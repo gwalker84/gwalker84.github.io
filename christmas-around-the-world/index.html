@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Around the World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful classroom adventure for 6th graders
+   IDEA: a holiday travel passport over a night map: each stop gets a stamp
+   PICTURE: large world map, ornament markers, a sleigh route from Marble City
+   COLOUR and TYPE: pine green field, cranberry red, gold ornaments; Mountains of Christmas + Nunito
+   LAYOUT: map + country card side by side, passport chips, quiz and map challenge tabs */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f3,#0b231b);--ink:light-dark(#15251f,#eef4ee);--muted:light-dark(#4f6359,#a9bdb2);
+--pine:light-dark(#0f4a36,#0f4a36);--card:light-dark(#ffffff,#123227);--line:light-dark(#d5e0d9,#24493b);
+--ocean:light-dark(#cfe3ef,#0c2c3e);--land:light-dark(#7fae86,#2f6b4c);--landedge:light-dark(#5e8f67,#4b8a67);
+--red:#c8102e;--gold:#e9b949;--grid:light-dark(rgba(20,60,90,.25),rgba(200,230,255,.18))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
+.top{background:var(--pine);color:#fff;padding:22px max(4vw,16px) 0;position:relative;overflow:hidden}
+.top h1{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(34px,5vw,52px);color:#fff}
+.top p{margin:4px 0 14px;color:#cfe5d8;max-width:70ch}
+.snow{position:absolute;inset:0;pointer-events:none}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(260px)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}.route{animation:none!important}}
+nav{display:flex;gap:6px;flex-wrap:wrap;position:relative}
+nav button{font:800 16px Nunito,sans-serif;border:0;background:rgba(255,255,255,.12);color:#fff;padding:12px 18px;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+button:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding:18px max(4vw,16px) 40px;max-width:1400px;margin:0 auto}
+.explore{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:1000px){.explore{grid-template-columns:minmax(0,1fr)}}
+.mapbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;position:relative}
+.mapbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 4px 8px}
+.mapbar span{color:var(--muted);font-size:14px}
+.btn{font:800 15px Nunito,sans-serif;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+svg.map{width:100%;height:auto;display:block;border-radius:10px;background:var(--ocean);touch-action:manipulation}
+.land{fill:var(--land);stroke:var(--landedge);stroke-width:.8;stroke-linejoin:round}
+.water{fill:var(--ocean)}
+.gl{stroke:var(--grid);stroke-width:1;fill:none}
+.gl.eq{stroke:var(--red);stroke-width:1.6;stroke-dasharray:8 6}
+.gl.pm{stroke:var(--gold);stroke-width:1.6;stroke-dasharray:8 6}
+.gt{fill:var(--muted);font:700 13px Nunito,sans-serif}
+.route{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-dasharray:6 7;animation:dash 30s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-400}}
+.mk{cursor:pointer;outline:none}.mk:focus-visible .ball{stroke:var(--gold);stroke-width:5}.far .mk.eu .lbl{display:none}
+.mk .ball{fill:var(--red);stroke:#fff;stroke-width:2.5}
+.mk.seen .ball{fill:var(--gold)}
+.mk.on .ball{fill:#fff;stroke:var(--red);stroke-width:4}
+.mk text{font:800 13px Nunito,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.mk.seen text{fill:#3a2a00}.mk.on text{fill:var(--red)}
+.mk .cap{fill:var(--gold)}
+.mk .lbl{fill:var(--ink);font-size:14px;paint-order:stroke;stroke:var(--card);stroke-width:4px;text-anchor:start}
+.mk.seen .lbl,.mk.on .lbl{fill:var(--ink)}
+.home .ball{fill:#2a7de1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px 6px 8px;font:700 15px Nunito,sans-serif;cursor:pointer;min-height:44px}
+.chip svg{width:30px;height:20px;border-radius:3px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.chip.seen{border-color:var(--gold)}
+.chip.on{background:var(--red);color:#fff;border-color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.card .hd{display:flex;gap:14px;align-items:center;padding:16px;background:linear-gradient(var(--pine),#0c3b2b);color:#fff}
+.card .hd svg{width:84px;height:56px;border-radius:6px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.card h2{font-family:"Mountains of Christmas",Georgia,serif;font-size:36px}
+.greet{font-weight:800;color:var(--gold);font-size:19px}
+.say{font-size:14px;color:#cfe5d8}
+.say button{margin-left:6px;font:800 13px Nunito;border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;padding:6px 10px;cursor:pointer;min-height:32px}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;font:800 15px Nunito,sans-serif;border:0;background:none;color:var(--muted);padding:12px 6px;cursor:pointer;min-height:44px;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--red);border-color:var(--red)}
+.body{padding:16px 18px 18px}
+.body h3{font-size:17px;margin:14px 0 6px;color:var(--red)}
+.body h3:first-child{margin-top:0}
+.body ul{margin:0;padding-left:20px}.body li{margin:4px 0}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}
+dt{font-weight:800;color:var(--muted);font-size:14px}dd{margin:0}
+.fun{margin-top:14px;background:light-dark(#fdf4dc,#2b2a14);border-left:5px solid var(--gold);padding:10px 12px;border-radius:8px}
+.nextrow{display:flex;justify-content:space-between;gap:8px;padding:0 18px 18px}
+.empty{padding:28px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;font-family:"Mountains of Christmas",Georgia,serif;font-size:30px;color:var(--ink);margin-bottom:6px}
+.meter{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:4px 0 2px}
+.meter i{display:block;height:100%;background:var(--gold)}
+.passport{margin-top:14px;font-weight:800}
+.quiz{max-width:760px;margin:0 auto}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.qcard h2{font-size:clamp(22px,3vw,30px);margin:6px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font:700 17px Nunito,sans-serif;padding:12px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:48px}
+.opt.right{border-color:#1f9d55;background:light-dark(#e3f6ea,#123d27)}
+.opt.wrong{border-color:var(--red);background:light-dark(#fbe4e7,#3d1219)}
+.why{margin-top:14px;min-height:24px}
+.qtop{display:flex;justify-content:space-between;color:var(--muted);font-weight:800}
+.chal{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.prompt{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.prompt h2{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(28px,4vw,40px)}
+.score{font-weight:800;color:var(--muted)}
+.hidden{display:none!important}
+.note{color:var(--muted);font-size:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="snow" id="snow"></div>
+  <h1>Christmas Around the World</h1>
+  <p>Take off from Marble City, Oklahoma, and visit all 11 stops from our 6th grade Christmas program. Click a glowing ornament to learn about its Christmas traditions, country facts, and where it is on Earth.</p>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-view="explore">Explore the Map</button>
+    <button role="tab" aria-selected="false" data-view="quiz">Christmas Quiz</button>
+    <button role="tab" aria-selected="false" data-view="challenge">Map Challenge</button>
+  </nav>
+</header>
+
+<main>
+<section class="band" id="v-explore">
+  <div class="explore">
+    <div>
+      <div class="mapbox">
+        <div class="mapbar"><span id="maphint">Follow the gold sleigh route, or click any ornament.</span><button class="btn ghost hidden" id="zoomout">Back to whole world</button></div>
+        <svg class="map" id="map" viewBox="0 0 1440 580" role="img" aria-label="World map with 11 Christmas stops"></svg>
+      </div>
+      <div class="passport">Passport stamps: <span id="stampct">0</span> of 11</div>
+      <div class="meter"><i id="stampbar" style="width:0%"></i></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="card" id="card"></div>
+  </div>
+</section>
+
+<section class="band hidden" id="v-quiz"><div class="quiz" id="quiz"></div></section>
+
+<section class="band hidden" id="v-challenge">
+  <div class="chal">
+    <div class="prompt"><div><div class="score" id="chround"></div><h2 id="chask"></h2></div><div class="score" id="chscore"></div></div>
+    <div class="mapbox"><svg class="map" id="map2" viewBox="0 0 1440 580" role="img" aria-label="Map challenge"></svg></div>
+    <div class="why" id="chmsg"></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const HOME={name:"Marble City, OK",lat:35.58,lon:-94.82,high:"about 50°F"};
+const C=[
+{id:"mexico",name:"Mexico",greet:"¡Feliz Navidad!",say:"feh-LEES nah-vee-DAHD",lang:"es-MX",lat:19.43,lon:-99.13,dx:16,dy:4,
+ when:"December 16 to January 6. The big family dinner, Nochebuena, is on the night of December 24.",
+ giver:"Santa Clos, and the Three Kings (Los Reyes Magos), who bring gifts on January 6",
+ trad:["Las Posadas: for 9 nights, people walk the neighborhood acting out Mary and Joseph's search for a place to stay, then celebrate with food and a piñata.","Día de Reyes (January 6): families share a ring-shaped sweet bread called rosca de reyes with a tiny baby figure hidden inside.","Whoever finds the baby figure in the rosca hosts a tamale party on February 2!"],
+ food:"Tamales, ponche (warm fruit punch), buñuelos (crispy fried dough with sugar)",
+ cap:"Mexico City",cont:"North America",pop:"about 131 million",langs:"Spanish (plus 60+ native languages)",money:"Mexican peso",
+ facts:["The poinsettia comes from Mexico, where it is called flor de Nochebuena, the Christmas Eve flower.","Mexico City is built on top of Tenochtitlan, the old Aztec capital that sat on an island in a lake.","Chocolate, corn, and chili peppers were first grown by people in Mexico and Central America."],
+ hemi:"Northern and Western",high:"about 70°F, sunny with chilly nights",season:"Dry season: mild and sunny",water:"Pacific Ocean, Gulf of Mexico, Caribbean Sea"},
+{id:"brazil",name:"Brazil",greet:"Feliz Natal!",say:"feh-LEES nah-TOW",lang:"pt-BR",lat:-15.79,lon:-47.88,dx:16,dy:4,
+ when:"December 24 and 25. Families stay up late on Christmas Eve and celebrate at midnight.",
+ giver:"Papai Noel (Father Noel)",
+ trad:["Christmas comes in summer, so many people celebrate at the beach or outside.","Fireworks light up the sky at midnight on Christmas Eve.","Amigo secreto (secret friend): a gift swap where you secretly draw a name, a lot like Secret Santa."],
+ food:"Roast turkey, rabanada (like French toast), and panettone sweet bread",
+ cap:"Brasília",cont:"South America",pop:"about 213 million",langs:"Portuguese",money:"Brazilian real",
+ facts:["Brazil is the largest country in South America. It covers almost half the continent!","Most of the Amazon rainforest, the biggest rainforest on Earth, is in Brazil.","The equator crosses northern Brazil, so a small part of it is in the Northern Hemisphere."],
+ hemi:"Mostly Southern and Western (the equator crosses the north)",high:"about 81°F with afternoon rain",season:"Summer and rainy season",water:"Atlantic Ocean"},
+{id:"england",name:"England",greet:"Happy Christmas!",say:"(the British way to say Merry Christmas)",lang:"en-GB",lat:51.51,lon:-0.13,dx:-14,dy:-14,anchor:"end",
+ when:"December 25, plus Boxing Day on December 26",
+ giver:"Father Christmas",
+ trad:["Christmas crackers: two people pull a paper tube until it goes POP. Inside are a paper crown, a little toy, and a corny joke.","Some kids toss their letters to Father Christmas into the fireplace so the smoke carries them up the chimney.","Many families watch the King's Christmas message on TV in the afternoon."],
+ food:"Roast turkey, Christmas pudding, mince pies",
+ cap:"London",cont:"Europe",pop:"about 57 million (the whole United Kingdom has about 69 million)",langs:"English",money:"Pound sterling",
+ facts:["England is part of the United Kingdom, along with Scotland, Wales, and Northern Ireland.","Every year since 1947, Norway has given London a giant Christmas tree for Trafalgar Square as a thank-you for help during World War II.","The Prime Meridian (0° longitude) runs right through Greenwich in London."],
+ hemi:"Northern, on the Prime Meridian (both Eastern and Western)",high:"about 48°F, cloudy and damp",season:"Winter",water:"North Sea, English Channel, Atlantic Ocean"},
+{id:"iceland",name:"Iceland",greet:"Gleðileg jól!",say:"GLEH-thih-leg YOHL",lang:"is-IS",lat:64.15,lon:-21.94,dx:-14,dy:-12,anchor:"end",
+ when:"Christmas starts at 6 p.m. on December 24, and the season lasts 26 days, until January 6.",
+ giver:"The 13 Yule Lads",
+ trad:["The 13 Yule Lads visit one at a time on the 13 nights before Christmas. Good kids find a treat in their shoe on the windowsill. Naughty kids get a rotten potato!","Each Yule Lad has a silly name, like Spoon-Licker, Door-Slammer, and Sausage-Swiper.","Jólabókaflóð (the Christmas Book Flood): people give books on Christmas Eve and stay up reading."],
+ food:"Smoked lamb and laufabrauð (thin, fried leaf bread cut into snowflake-like patterns)",
+ cap:"Reykjavík",cont:"Europe (an island in the North Atlantic)",pop:"about 390,000",langs:"Icelandic",money:"Icelandic króna",
+ facts:["Legend says the giant Yule Cat prowls on Christmas and gobbles up anyone who did not get new clothes!","Reykjavík is the farthest-north capital city of any country in the world.","Iceland has dozens of volcanoes and huge glaciers, which is why it is called the land of fire and ice."],
+ hemi:"Northern and Western",high:"about 37°F, windy and dark",season:"Winter, with only about 4 hours of daylight",water:"Atlantic Ocean, Greenland Sea"},
+{id:"sweden",name:"Sweden",greet:"God Jul!",say:"goo YOOL",lang:"sv-SE",lat:59.33,lon:18.07,dx:14,dy:-10,
+ when:"December 24 (Christmas Eve) is the main day. St. Lucia Day is December 13.",
+ giver:"Jultomten, a gnome-like Santa",
+ trad:["St. Lucia Day: a girl wears a white gown and a crown of candles and leads a parade of singers to bring light to the darkest time of year.","At 3 p.m. on Christmas Eve, millions of Swedes watch the same Donald Duck Christmas cartoon special. They have done it since 1959!","The town of Gävle builds a giant straw Christmas goat every year."],
+ food:"Julbord (Christmas buffet): meatballs, ham, pickled herring, and saffron buns called lussekatter",
+ cap:"Stockholm",cont:"Europe (Scandinavia)",pop:"about 10.6 million",langs:"Swedish",money:"Swedish krona",
+ facts:["Sweden has more than 260,000 islands, more than almost any other country.","In northern Sweden, there is a hotel made completely of ice that gets rebuilt every winter.","In parts of northern Sweden, the sun does not rise at all for weeks in December."],
+ hemi:"Northern and Eastern",high:"about 35°F, often snowy",season:"Winter, with about 6 hours of daylight",water:"Baltic Sea"},
+{id:"germany",name:"Germany",greet:"Frohe Weihnachten!",say:"FROH-uh VY-nahk-ten",lang:"de-DE",lat:52.52,lon:13.4,dx:14,dy:12,
+ when:"Gifts are opened on the evening of December 24. St. Nicholas Day is December 6.",
+ giver:"The Christkind (a golden-haired angel-like figure) and the Weihnachtsmann (Christmas Man)",
+ trad:["The Christmas tree tradition started in Germany hundreds of years ago.","Advent calendars and Advent wreaths with 4 candles also come from Germany.","Christmas markets: towns fill with wooden booths selling ornaments, nutcrackers, gingerbread, and roasted nuts.","On the night of December 5, kids leave shoes out for St. Nicholas to fill with candy."],
+ food:"Stollen (fruit bread), lebkuchen (gingerbread), roast goose",
+ cap:"Berlin",cont:"Europe",pop:"about 83 million",langs:"German",money:"Euro",
+ facts:["Germany has more people than any other country in the European Union.","The Brothers Grimm collected fairy tales like Hansel and Gretel (with its gingerbread house!) in Germany.","The song O Tannenbaum (O Christmas Tree) is a German song."],
+ hemi:"Northern and Eastern",high:"about 39°F, gray and cold",season:"Winter, with about 7½ hours of daylight",water:"North Sea, Baltic Sea"},
+{id:"italy",name:"Italy",greet:"Buon Natale!",say:"bwohn nah-TAH-lay",lang:"it-IT",lat:41.9,lon:12.5,dx:14,dy:14,
+ when:"December 24 to January 6 (Epiphany)",
+ giver:"Babbo Natale (Father Christmas) and La Befana",
+ trad:["La Befana, a kind old woman on a broomstick, fills stockings on the night of January 5: candy for good kids, coal for naughty ones.","Families set up a presepe (nativity scene). The first living nativity scene is said to have been made in Italy by St. Francis in 1223.","In Rome, bagpipe players called zampognari play Christmas music in the streets."],
+ food:"La Vigilia (Christmas Eve seafood dinner), panettone, pandoro",
+ cap:"Rome",cont:"Europe",pop:"about 59 million",langs:"Italian",money:"Euro",
+ facts:["Italy is shaped like a boot kicking a ball (the island of Sicily).","Vatican City, the smallest country in the world, is completely inside the city of Rome.","Panettone, the tall sweet Christmas bread, comes from the city of Milan."],
+ hemi:"Northern and Eastern",high:"about 56°F, mild",season:"Winter (mild), about 9 hours of daylight",water:"Mediterranean Sea, Adriatic Sea"},
+{id:"ukraine",name:"Ukraine",greet:"Z Rizdvom Khrystovym!",say:"z RIZ-dvom khris-TOH-vim",lang:"uk-UA",lat:50.45,lon:30.52,dx:14,dy:-8,
+ when:"December 24 and 25. (Ukraine moved Christmas from January 7 to December 25 in 2023.)",
+ giver:"St. Nicholas (Sviatyi Mykolai), on December 6",
+ trad:["Holy Supper: on Christmas Eve, families wait for the first star in the sky, then share 12 dishes with no meat.","Spider web ornaments: a legend says spiders decorated a poor family's tree, and the webs turned silver and gold in the morning sun.","Kids go caroling door to door singing koliadky (Christmas carols)."],
+ food:"Kutia (wheat berries with honey and poppy seeds), varenyky (dumplings), borscht",
+ cap:"Kyiv",cont:"Europe (Eastern Europe)",pop:"about 37 million (estimates vary)",langs:"Ukrainian",money:"Hryvnia",
+ facts:["The tune of Carol of the Bells comes from a Ukrainian folk song called Shchedryk.","Ukraine is the largest country that is completely inside Europe.","Ukraine grows huge amounts of wheat and sunflowers, which is why it is called a breadbasket of Europe."],
+ hemi:"Northern and Eastern",high:"about 32°F, snowy",season:"Winter, about 8 hours of daylight",water:"Black Sea, Sea of Azov"},
+{id:"japan",name:"Japan",greet:"Merii Kurisumasu!",say:"MEH-ree koo-ree-SOO-mah-soo",lang:"ja-JP",lat:35.68,lon:139.69,dx:16,dy:4,
+ when:"December 24 and 25, but it is not a national holiday, so most people go to work and school.",
+ giver:"Santa-san",
+ trad:["Since a 1974 ad campaign, millions of families eat fried chicken from KFC for Christmas. Some order weeks ahead!","Cities put up huge, glowing light displays called illuminations.","New Year's (Oshōgatsu) is the bigger family holiday in Japan."],
+ food:"Fried chicken and Christmas cake (sponge cake with whipped cream and strawberries)",
+ cap:"Tokyo",cont:"Asia (East Asia)",pop:"about 124 million",langs:"Japanese",money:"Yen",
+ facts:["Japan is made up of more than 14,000 islands.","Mount Fuji, a volcano, is Japan's tallest mountain at about 12,388 feet.","Tokyo is one of the biggest cities in the world."],
+ hemi:"Northern and Eastern",high:"about 53°F, clear and dry",season:"Winter, about 9¾ hours of daylight",water:"Pacific Ocean, Sea of Japan"},
+{id:"philippines",name:"Philippines",greet:"Maligayang Pasko!",say:"mah-lee-GAH-yahng PAHS-koh",lang:"fil-PH",lat:14.6,lon:120.98,dx:16,dy:6,
+ when:"September through early January, one of the longest Christmas seasons in the world!",
+ giver:"Santa Claus, plus godparents (ninong and ninang) who give kids gifts",
+ trad:["Christmas songs and decorations start in the \"-ber\" months: September, October, November, December.","Parols: bright star-shaped lanterns hang everywhere to stand for the Star of Bethlehem.","Simbang Gabi: nine early-morning church services from December 16 to 24."],
+ food:"Noche Buena midnight feast: lechón (roast pig), ham, cheese, and rice cakes called bibingka",
+ cap:"Manila",cont:"Asia (Southeast Asia)",pop:"about 115 million",langs:"Filipino and English",money:"Philippine peso",
+ facts:["The Philippines is made up of more than 7,600 islands.","The city of San Fernando holds a Giant Lantern Festival with parols as big as a house.","The Philippines has the largest number of Christians of any country in Asia."],
+ hemi:"Northern and Eastern",high:"about 87°F, sunny",season:"Tropical: warm all year, December is the cooler dry season",water:"Pacific Ocean, South China Sea"},
+{id:"australia",name:"Australia",greet:"Merry Christmas, mate!",say:"(Australian English)",lang:"en-AU",lat:-35.28,lon:149.13,dx:16,dy:6,
+ when:"December 25, plus Boxing Day on December 26",
+ giver:"Santa (who sometimes arrives on a surfboard!)",
+ trad:["Christmas is in summer, so families head to the beach, have a barbecue, or eat outside.","Carols by Candlelight: thousands of people gather in parks at night to sing by candlelight. It started in Melbourne in 1938.","On Boxing Day, the famous Sydney to Hobart sailboat race begins."],
+ food:"Prawns (shrimp), cold ham, and pavlova (a meringue dessert topped with fruit)",
+ cap:"Canberra",cont:"Australia / Oceania",pop:"about 27 million",langs:"English",money:"Australian dollar",
+ facts:["Australia is the only country that is also a whole continent.","Canberra was built as the capital because Sydney and Melbourne could not agree on which one should be it.","Australia has more than 10,000 beaches."],
+ hemi:"Southern and Eastern",high:"about 80°F, hot and dry",season:"Summer, about 14½ hours of daylight",water:"Pacific Ocean, Indian Ocean"}
+];
+
+/* ---------- flags ---------- */
+const star=(cx,cy,r,n=5,ir=.42)=>{let p=[];for(let i=0;i<n*2;i++){const a=Math.PI/n*i-Math.PI/2,rr=i%2?r*ir:r;p.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1))}return`<polygon points="${p.join(" ")}" fill="#fff"/>`};
+const F={
+mexico:`<rect width="20" height="40" fill="#006847"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce1126"/><circle cx="30" cy="20" r="5" fill="#8c5a2b"/>`,
+brazil:`<rect width="60" height="40" fill="#009b3a"/><polygon points="6,20 30,4 54,20 30,36" fill="#fedf00"/><circle cx="30" cy="20" r="8" fill="#002776"/><path d="M22.5 18.5 Q30 16 37.6 21.5" stroke="#fff" stroke-width="1.6" fill="none"/>`,
+england:`<rect width="60" height="40" fill="#fff"/><rect x="26" width="8" height="40" fill="#ce1124"/><rect y="16" width="60" height="8" fill="#ce1124"/>`,
+iceland:`<rect width="60" height="40" fill="#02529c"/><rect x="16" width="10" height="40" fill="#fff"/><rect y="15" width="60" height="10" fill="#fff"/><rect x="18.5" width="5" height="40" fill="#dc1e35"/><rect y="17.5" width="60" height="5" fill="#dc1e35"/>`,
+sweden:`<rect width="60" height="40" fill="#006aa7"/><rect x="18" width="7" height="40" fill="#fecc02"/><rect y="16.5" width="60" height="7" fill="#fecc02"/>`,
+germany:`<rect width="60" height="13.4" fill="#000"/><rect y="13.3" width="60" height="13.4" fill="#dd0000"/><rect y="26.6" width="60" height="13.4" fill="#ffce00"/>`,
+italy:`<rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ce2b37"/>`,
+ukraine:`<rect width="60" height="20" fill="#0057b7"/><rect y="20" width="60" height="20" fill="#ffd700"/>`,
+japan:`<rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="12" fill="#bc002d"/>`,
+philippines:`<rect width="60" height="20" fill="#0038a8"/><rect y="20" width="60" height="20" fill="#ce1126"/><polygon points="0,0 34.6,20 0,40" fill="#fff"/><circle cx="11" cy="20" r="4.5" fill="#fcd116"/>${star(4,5,2.2).replace('#fff','#fcd116')}${star(4,35,2.2).replace('#fff','#fcd116')}${star(28,20,2.2).replace('#fff','#fcd116')}`,
+australia:`<rect width="60" height="40" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.5"/><rect y="7" width="30" height="6" fill="#fff"/><rect x="12" width="6" height="20" fill="#fff"/><rect y="8.5" width="30" height="3" fill="#c8102e"/><rect x="13.5" width="3" height="20" fill="#c8102e"/>${star(15,30,4.5,7,.45)}${star(45,7,2.4,7)}${star(38,17,2.4,7)}${star(52,15,2.4,7)}${star(45,33,2.6,7)}${star(48.5,22,1.3)}`
+};
+const flag=id=>`<svg viewBox="0 0 60 40" aria-hidden="true">${F[id]}</svg>`;
+
+/* ---------- map ---------- */
+const K=4,PX=lon=>(lon+180)*K,PY=lat=>(85-lat)*K;
+const LAND=[
+[[-168,66],[-162,70],[-156,71],[-140,70],[-128,70],[-115,68],[-95,72],[-82,73],[-80,63],[-94,59],[-92,57],[-82,55],[-79,51],[-75,60],[-65,60],[-60,55],[-56,52],[-60,47],[-66,44],[-70,42],[-74,40],[-76,35],[-81,31],[-80,26],[-82,27],[-84,30],[-89,30],[-94,29],[-97,26],[-97,22],[-96,19],[-91,19],[-87,21],[-88,16],[-84,15],[-83,11],[-79,9],[-77,8],[-80,8],[-85,10],[-88,13],[-92,15],[-96,16],[-105,20],[-109,25],[-113,31],[-117,32],[-121,35],[-124,40],[-124,46],[-125,50],[-133,56],[-140,60],[-150,61],[-158,57],[-165,55],[-160,59],[-165,62]],
+[[-73,78],[-60,82],[-30,83],[-20,80],[-18,75],[-22,70],[-32,68],[-42,60],[-48,61],[-53,66],[-55,70],[-60,76]],
+[[-77,8],[-72,12],[-62,11],[-52,5],[-50,0],[-44,-2],[-35,-5],[-35,-9],[-39,-14],[-40,-21],[-48,-26],[-53,-33],[-58,-38],[-62,-39],[-65,-45],[-68,-50],[-69,-53],[-72,-54],[-74,-50],[-73,-42],[-72,-30],[-71,-18],[-76,-14],[-81,-6],[-80,-2],[-80,1],[-78,4]],
+[[-9,43],[-9,37],[-6,36],[-2,37],[0,39],[3,42],[4,43],[8,44],[10,44],[12,42],[16,38],[16,40],[18,40],[14,45],[13,45.5],[19,42],[20,40],[22,37],[24,38],[23,40],[26,41],[29,41],[36,41],[41,41],[36,36],[35,33],[34,31],[32,30],[35,28],[39,22],[43,13],[45,13],[52,16],[57,19],[59,22],[56,26],[51,24],[48,29],[50,30],[57,26],[62,25],[67,24],[70,21],[73,16],[77,8],[80,13],[80,16],[87,21],[91,22],[94,17],[98,16],[98,8],[101,3],[104,1],[103,6],[100,13],[104,10],[106,9],[109,12],[108,17],[106,20],[110,21],[117,23],[121,28],[122,31],[120,36],[122,37],[118,38],[121,40],[125,40],[127,38],[129,35],[129,38],[131,43],[138,46],[141,52],[137,54],[143,59],[155,59],[156,51],[163,57],[162,60],[170,60],[179,65],[180,69],[170,70],[160,70],[140,72],[130,71],[113,74],[105,78],[95,76],[80,73],[70,73],[67,69],[60,70],[55,68],[45,68],[40,66],[33,69],[28,71],[20,70],[15,68],[12,65],[5,62],[5,58],[8,58],[11,59],[12,56],[16,56],[19,59.5],[17.5,61],[21,64],[25,65],[22,60],[28,60],[24,57],[21,55],[14,54],[10,54],[8,57],[8,54],[5,53],[2,51],[-2,48],[-4,48],[-1,46],[-2,43.5]],
+[[-17,21],[-17,15],[-15,11],[-13,8],[-8,4.5],[-2,5],[5,6],[9,4],[9,1],[13,-5],[12,-13],[14,-22],[17,-29],[18,-34],[20,-35],[25,-34],[32,-29],[35,-24],[35,-20],[40,-15],[40,-10],[39,-5],[42,0],[48,5],[51,11],[44,11],[43,12],[39,18],[37,22],[35,27],[32,31],[29,31],[20,32],[19,30],[11,33],[10,37],[3,37],[-2,35],[-6,36],[-10,30],[-13,27]],
+[[44,-25],[47,-25],[50,-15],[49,-12],[44,-17]],
+[[-5.7,50],[1,51],[1.5,53],[0,54],[-2,56],[-2,57.5],[-4,58.6],[-5,58],[-6,57],[-5,55],[-3,54.5],[-3,53.3],[-4.5,52.5],[-5,51.6],[-3,51.3]],
+[[-6,52],[-6,54],[-7.5,55.3],[-10,54],[-10,52],[-8,51.5]],
+[[-24,65.5],[-22,66.5],[-16,66.5],[-13.5,65],[-15,64],[-18,63.4],[-22,63.8]],
+[[130,31],[132,34],[135,34],[140,35],[141,38],[142,40],[140,41.5],[139,40],[137,37],[133,35.5],[130,34]],
+[[140,42],[142,42],[145,43],[144,44.5],[141,45.5]],
+[[120,15],[120.5,18.5],[122,18.5],[122,14],[124,13],[121,13.5]],
+[[122,7],[126,7],[126.5,9],[125,9.5],[123,8.5]],
+[[123,10],[124,11.2],[125.2,11],[124,9.8]],
+[[120.2,22.5],[121.5,25],[121.8,24],[120.8,22]],
+[[95,5.5],[98,4],[104,-1],[106,-6],[102,-4],[97,1]],
+[[109,1],[110,-2],[116,-4],[118,1],[117,7],[114,4]],
+[[105,-6],[110,-7],[114,-8],[106,-7]],
+[[131,-1],[138,-1.5],[145,-4],[150,-10],[141,-9],[138,-8],[135,-4],[132,-3]],
+[[114,-22],[114,-26],[115,-34],[118,-35],[124,-34],[129,-31.5],[135,-34],[138,-35],[140,-38],[146,-39],[150,-37],[153,-32],[153,-25],[150,-22],[146,-19],[145,-15],[143,-11],[141,-13],[141,-17],[137,-16],[136,-12],[131,-11],[129,-15],[126,-14],[122,-17],[121,-19]],
+[[145,-41],[148,-41],[148,-43],[146,-43.5]],
+[[173,-35],[176,-37],[178,-38],[175,-41.5],[174,-39.5]],
+[[174,-41],[171,-44],[167,-46],[169,-46.5],[173,-43.5]]
+];
+const WATER=[[[28,41],[28,44],[30,46],[33,46],[37,47],[39,47],[41,42],[36,41.5],[29,41]],[[47,45],[50,47],[53,45],[52,41],[54,37],[50,37],[49,40],[47,43]]];
+const poly=(p,c)=>`<path class="${c}" d="M${p.map(([x,y])=>PX(x).toFixed(1)+" "+PY(y).toFixed(1)).join("L")}Z"/>`;
+const base=()=>{
+  let g="";
+  for(let la=-60;la<=80;la+=20)g+=`<line class="gl" x1="0" x2="1440" y1="${PY(la)}" y2="${PY(la)}"/>`;
+  for(let lo=-150;lo<=150;lo+=30)g+=`<line class="gl" y1="0" y2="580" x1="${PX(lo)}" x2="${PX(lo)}"/>`;
+  g+=LAND.map(p=>poly(p,"land")).join("")+WATER.map(p=>poly(p,"water")).join("");
+  g+=`<line class="gl eq" x1="0" x2="1440" y1="${PY(0)}" y2="${PY(0)}"/><line class="gl pm" y1="0" y2="580" x1="${PX(0)}" x2="${PX(0)}"/>`;
+  g+=`<text class="gt" x="8" y="${PY(0)-6}">Equator 0°</text><text class="gt" x="${PX(0)+6}" y="572">Prime Meridian 0°</text>`;
+  g+=`<text class="gt" x="8" y="${PY(0)-28}">▲ Northern Hemisphere</text><text class="gt" x="8" y="${PY(0)+22}">▼ Southern Hemisphere</text>`;
+  return g;
+};
+const map=document.getElementById("map"),map2=document.getElementById("map2");
+const route=`<polyline class="route" points="${[HOME,...C].map(c=>PX(c.lon)+","+PY(c.lat)).join(" ")}"/>`;
+const mk=(c,i,cls,label)=>`<g class="mk ${cls}${["england","iceland","sweden","germany","italy","ukraine"].includes(c.id)?" eu":""}" data-id="${c.id||"home"}" transform="translate(${PX(c.lon)},${PY(c.lat)})" tabindex="0" role="button" aria-label="${c.name}">
+  <g class="sc"><circle r="18" fill="transparent"/><rect class="cap" x="-4" y="-17" width="8" height="5" rx="1"/><circle class="ball" r="12"/><text>${i}</text>${label?`<text class="lbl" x="${(c.dx||16)*(c.anchor?1:1)}" y="${c.dy||4}" style="text-anchor:${c.anchor||"start"}">${c.name}</text>`:""}</g></g>`;
+const drawExplore=()=>{
+  map.innerHTML=base()+route+mk(HOME,"★","home",true)+C.map((c,i)=>mk(c,i+1,"",true)).join("");
+  map.querySelectorAll(".mk:not(.home)").forEach(g=>{g.onclick=()=>select(g.dataset.id);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(g.dataset.id)}}});
+  sizeMarks();refresh();
+};
+
+/* ---------- zoom ---------- */
+let vb=[0,0,1440,580],anim;
+const setVB=(t,svg=map)=>{cancelAnimationFrame(anim);const s=[...vb],t0=performance.now(),d=matchMedia("(prefers-reduced-motion:reduce)").matches?1:600;
+  const step=now=>{const k=Math.min(1,(now-t0)/d),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;vb=s.map((v,i)=>v+(t[i]-v)*e);svg.setAttribute("viewBox",vb.join(" "));
+    sizeMarks(svg);if(k<1)anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step)};
+const sizeMarks=(svg=map)=>{const z=1440/vb[2];svg.classList.toggle("far",z<2);svg.querySelectorAll(".sc").forEach(n=>n.setAttribute("transform",`scale(${(1.5/Math.pow(z,.75)).toFixed(3)})`))};
+const zoomTo=c=>{const z=c.id==="iceland"||["england","sweden","germany","italy","ukraine"].includes(c.id)?3.2:2.2,w=1440/z,h=580/z;
+  let x=Math.max(0,Math.min(1440-w,PX(c.lon)-w/2)),y=Math.max(0,Math.min(580-h,PY(c.lat)-h/2));setVB([x,y,w,h]);document.getElementById("zoomout").classList.remove("hidden")};
+document.getElementById("zoomout").onclick=()=>{setVB([0,0,1440,580]);document.getElementById("zoomout").classList.add("hidden")};
+
+/* ---------- geography math ---------- */
+const miles=(a,b)=>{const R=3958.8,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(h))/10)*10};
+const daylight=lat=>{const r=Math.PI/180,x=-Math.tan(lat*r)*Math.tan(-23.44*r);return x<=-1?24:x>=1?0:24/Math.PI*Math.acos(x)};
+const hrs=h=>{const H=Math.floor(h),m=Math.round((h-H)*60);return`${H} hr ${m} min`};
+const deg=(v,p,n)=>`${Math.abs(v).toFixed(1)}° ${v>=0?p:n}`;
+
+/* ---------- state + card ---------- */
+let cur=null,tab="christmas";const seen=new Set();
+try{JSON.parse(localStorage.getItem("catw-seen")||"[]").forEach(x=>seen.add(x))}catch(e){}
+const card=document.getElementById("card"),chips=document.getElementById("chips");
+chips.innerHTML=C.map((c,i)=>`<button class="chip" data-id="${c.id}">${flag(c.id)}${i+1}. ${c.name}</button>`).join("");
+chips.querySelectorAll(".chip").forEach(b=>b.onclick=()=>select(b.dataset.id));
+const speak=c=>{try{const u=new SpeechSynthesisUtterance(c.greet.replace(/[¡!]/g,""));u.lang=c.lang;u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const body=c=>{
+  if(tab==="christmas")return`<h3>When</h3><p style="margin:0">${c.when}</p><h3>Who brings the gifts</h3><p style="margin:0">${c.giver}</p>
+   <h3>Traditions</h3><ul>${c.trad.map(t=>`<li>${t}</li>`).join("")}</ul><h3>Christmas food</h3><p style="margin:0">${c.food}</p>`;
+  if(tab==="facts")return`<dl><dt>Capital</dt><dd>${c.cap}</dd><dt>Continent</dt><dd>${c.cont}</dd><dt>Population</dt><dd>${c.pop}</dd><dt>Language</dt><dd>${c.langs}</dd><dt>Money</dt><dd>${c.money}</dd></dl>
+   <h3>Fun facts</h3><ul>${c.facts.slice(1).map(t=>`<li>${t}</li>`).join("")}</ul>`;
+  const d=miles(HOME,c),dl=daylight(c.lat),hd=daylight(HOME.lat);
+  return`<dl><dt>Location of ${c.cap}</dt><dd>${deg(c.lat,"N","S")}, ${deg(c.lon,"E","W")}</dd><dt>Hemispheres</dt><dd>${c.hemi}</dd>
+   <dt>Nearby water</dt><dd>${c.water}</dd><dt>Distance from Marble City</dt><dd>about ${d.toLocaleString()} miles (as the crow flies)</dd>
+   <dt>December season</dt><dd>${c.season}</dd><dt>Average December high</dt><dd>${c.high} (Marble City: ${HOME.high})</dd></dl>
+   <h3>Daylight on December 21</h3><div>${c.cap}: <b>about ${hrs(dl)}</b></div><div class="meter"><i style="width:${dl/24*100}%"></i></div>
+   <div>Marble City: <b>about ${hrs(hd)}</b></div><div class="meter"><i style="width:${hd/24*100}%;background:#2a7de1"></i></div>
+   <p class="note">${c.lat<0?"It's summer here in December because the Southern Hemisphere is tilted toward the sun.":Math.abs(c.lat)<23.5?"Close to the equator, daylight stays about 11 to 13 hours all year.":"In December the Northern Hemisphere is tilted away from the sun, so days are short and cold."}</p>`;
+};
+const render=()=>{
+  if(!cur){card.innerHTML=`<div class="empty"><b>Where to first?</b>Click ornament number 1 on the map, or press Start the trip, to fly to Mexico.<div style="margin-top:16px"><button class="btn" id="start">Start the trip</button></div></div>`;
+    document.getElementById("start").onclick=()=>select(C[0].id);return}
+  const c=C.find(x=>x.id===cur),i=C.indexOf(c);
+  card.innerHTML=`<div class="hd">${flag(c.id)}<div><h2>${c.name}</h2><div class="greet">${c.greet}</div><div class="say">Say it: ${c.say}<button id="hear">Hear it</button></div></div></div>
+  <div class="tabs" role="tablist">${[["christmas","Christmas"],["facts","Country Facts"],["where","Where on Earth"]].map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div>
+  <div class="body">${body(c)}<div class="fun"><b>Did you know?</b> ${c.facts[0]}</div></div>
+  <div class="nextrow"><button class="btn ghost" id="prev" ${i?"":"disabled"}>Previous stop</button><button class="btn" id="next">${i<C.length-1?"Next stop: "+C[i+1].name:"Trip complete!"}</button></div>`;
+  card.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  document.getElementById("hear").onclick=()=>speak(c);
+  document.getElementById("prev").onclick=()=>i&&select(C[i-1].id);
+  document.getElementById("next").onclick=()=>{if(i<C.length-1)select(C[i+1].id);else{cur=null;document.getElementById("zoomout").click();render();refresh()}};
+};
+const refresh=()=>{
+  map.querySelectorAll(".mk:not(.home)").forEach(g=>{g.classList.toggle("seen",seen.has(g.dataset.id));g.classList.toggle("on",g.dataset.id===cur)});
+  chips.querySelectorAll(".chip").forEach(b=>{b.classList.toggle("seen",seen.has(b.dataset.id));b.classList.toggle("on",b.dataset.id===cur)});
+  document.getElementById("stampct").textContent=seen.size;document.getElementById("stampbar").style.width=seen.size/11*100+"%";
+};
+function select(id){cur=id;seen.add(id);try{localStorage.setItem("catw-seen",JSON.stringify([...seen]))}catch(e){}
+  const c=C.find(x=>x.id===id);zoomTo(c);render();refresh();
+  if(innerWidth<1000)card.scrollIntoView({behavior:"smooth",block:"start"})}
+
+/* ---------- quiz ---------- */
+const Q=[
+["Which country celebrates Christmas in summer AND is a whole continent?",["Brazil","Australia","Philippines","Mexico"],1,"Australia is the only country that is also a continent, and it's in the Southern Hemisphere."],
+["How many Yule Lads visit kids in Iceland?",["3","7","12","13"],3,"13 Yule Lads visit on the 13 nights before Christmas."],
+["Who flies on a broomstick to bring gifts in Italy?",["The Christkind","La Befana","Jultomten","Papai Noel"],1,"La Befana fills stockings on the night of January 5."],
+["What do millions of families in Japan eat for Christmas?",["Turkey","Tamales","KFC fried chicken","Meatballs"],2,"It started with a KFC ad campaign in 1974."],
+["Which country's Christmas season starts in September?",["Philippines","Sweden","England","Germany"],0,"The Philippines celebrates through all the \"-ber\" months."],
+["The tune of Carol of the Bells comes from a folk song from which country?",["Italy","Germany","Ukraine","Iceland"],2,"It comes from the Ukrainian song Shchedryk."],
+["Brazil and Australia have summer at Christmas because they are in the ___ Hemisphere.",["Northern","Eastern","Western","Southern"],3,"The Southern Hemisphere is tilted toward the sun in December."],
+["In which country does a girl wear a crown of candles on December 13?",["Sweden","Mexico","Japan","Brazil"],0,"That's St. Lucia Day in Sweden, a festival of light."],
+["Which imaginary line runs through London, England?",["The Equator","The Prime Meridian","The Tropic of Cancer","The Arctic Circle"],1,"The Prime Meridian (0° longitude) runs through Greenwich in London."],
+["Las Posadas in Mexico acts out what?",["The Three Kings' trip","Santa's sleigh ride","Mary and Joseph searching for a place to stay","The first Christmas tree"],2,"For 9 nights, people knock on doors and sing until they're welcomed in."],
+["Which Christmas flower first came from Mexico?",["Holly","Poinsettia","Mistletoe","Rose"],1,"In Mexico it's called flor de Nochebuena."],
+["What goes POP at an English Christmas dinner?",["A balloon","A Christmas cracker","A piñata","Popcorn"],1,"Inside: a paper crown, a toy, and a corny joke."],
+["Where did the Christmas tree tradition start?",["Germany","Australia","Japan","Brazil"],0,"Germans were decorating evergreen trees hundreds of years ago."],
+["In which country do people say \"Feliz Natal\"?",["Mexico","Italy","Brazil","Philippines"],2,"Brazilians speak Portuguese, so they say Feliz Natal."],
+["Which stop on our trip is the farthest north?",["Sweden","England","Iceland","Ukraine"],2,"Reykjavík is the farthest-north capital city in the world."]
+];
+let qi=0,qs=0,qOrder=[];
+const qStart=()=>{qOrder=Q.map((_,i)=>i).sort(()=>Math.random()-.5);qi=0;qs=0;qShow()};
+const qShow=()=>{const el=document.getElementById("quiz");
+  if(qi>=Q.length){el.innerHTML=`<div class="qcard" style="text-align:center"><h2>You scored ${qs} out of ${Q.length}!</h2><p>${qs>=13?"World traveler! Santa should hire you to plan his route.":qs>=9?"Great trip! Explore the map again to collect the rest.":"Keep exploring the map, then try again!"}</p><button class="btn" id="again">Play again</button></div>`;
+    document.getElementById("again").onclick=qStart;return}
+  const [q,o,a,w]=Q[qOrder[qi]];
+  el.innerHTML=`<div class="qcard"><div class="qtop"><span>Question ${qi+1} of ${Q.length}</span><span>Score: ${qs}</span></div><h2>${q}</h2>
+   <div class="opts">${o.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join("")}</div><div class="why" id="why"></div></div>`;
+  el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(el.dataset.done==="1")return;el.dataset.done="1";const pick=+b.dataset.i;
+    el.querySelectorAll(".opt")[a].classList.add("right");if(pick!==a)b.classList.add("wrong");else qs++;
+    document.getElementById("why").innerHTML=`<b>${pick===a?"Correct!":"Not quite."}</b> ${w}<div style="margin-top:12px"><button class="btn" id="qn">${qi<Q.length-1?"Next question":"See my score"}</button></div>`;
+    document.getElementById("qn").onclick=()=>{qi++;el.dataset.done="0";qShow()}});
+};
+
+/* ---------- map challenge ---------- */
+let co=[],cr=0,cs=0,tries=0;
+const chStart=()=>{co=C.map(c=>c.id).sort(()=>Math.random()-.5);cr=0;cs=0;chShow()};
+const chShow=()=>{
+  map2.innerHTML=base()+C.map(c=>mk(c,"","",false)).join("");
+  map2.querySelectorAll(".sc").forEach(n=>n.setAttribute("transform","scale(1.3)"));
+  const msg=document.getElementById("chmsg");
+  if(cr>=co.length){document.getElementById("chask").textContent=`Done! ${cs} of 11 on the first try`;document.getElementById("chround").textContent="Map Challenge";document.getElementById("chscore").textContent="";
+    msg.innerHTML=`<button class="btn" id="cha">Play again</button>`;document.getElementById("cha").onclick=chStart;return}
+  tries=0;const t=C.find(c=>c.id===co[cr]);
+  document.getElementById("chround").textContent=`Round ${cr+1} of 11`;document.getElementById("chask").textContent=`Find ${t.name}!`;
+  document.getElementById("chscore").textContent=`First-try finds: ${cs}`;msg.textContent="Click the ornament where you think it is. Hint: check its hemisphere!";
+  map2.querySelectorAll(".mk").forEach(g=>g.onclick=()=>{
+    if(g.dataset.id===t.id){if(!tries)cs++;g.classList.add("seen");msg.innerHTML=`<b>Yes!</b> That's ${t.name}, in ${t.cont}. ${t.greet}`;
+      map2.querySelectorAll(".mk").forEach(x=>x.onclick=null);setTimeout(()=>{cr++;chShow()},1600)}
+    else{tries++;const w=C.find(c=>c.id===g.dataset.id);msg.innerHTML=`Oops, that's <b>${w.name}</b>. ${t.name} is in ${t.cont}. Try again!`}});
+};
+
+/* ---------- views + snow ---------- */
+const views={explore:"v-explore",quiz:"v-quiz",challenge:"v-challenge"};
+const show=v=>{document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===v));
+  Object.entries(views).forEach(([k,id])=>document.getElementById(id).classList.toggle("hidden",k!==v));
+  if(v==="quiz"&&!qOrder.length)qStart();if(v==="challenge"&&!co.length)chStart()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));
+document.getElementById("snow").innerHTML=Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*12}s;"></i>`).join("");
+drawExplore();render();
+}
+</script>
+</body>
+</html>
