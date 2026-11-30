@@ -1,1 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Cells to Traits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* VOICE: friendly middle-school lab, clear and confident
+   IDEA: a stained microscope slide you zoom out from: cell, tissue, organ, system, organism, then DNA and traits
+   PICTURE: a big clickable plant/animal cell, then a body map, then a growing plant
+   COLOUR and TYPE: hematoxylin purple, eosin pink accent, chlorophyll green for plants; Baloo 2 + Nunito
+   LAYOUT: explorer first, then each zoom level as its own band, check-yourself at the end */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#130d22);--ink:light-dark(#21163a,#efe9fb);--muted:light-dark(#5d5175,#b9aed2);--card:light-dark(#f6f1fd,#1f1638);--line:light-dark(#e2d8f2,#352a5c);--stain:light-dark(#2a1a4a,#1b1131);--pink:#e0337a;--green:light-dark(#2f8a3e,#62c873);--purple:light-dark(#6a3fa6,#b48ef0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800}h2{font-size:clamp(28px,4vw,38px);font-weight:800}h3{font-size:24px;font-weight:800}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}.alt{background:var(--card)}
+.top{background:var(--stain);color:#f3ecff}
+.top p.lede{color:#cbbbe8;margin:6px 0 18px;max-width:66ch}
+.scroll{overflow-x:auto;display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:800;padding:10px 14px;border-radius:999px}
+.scroll a:hover,.scroll a:focus-visible{background:var(--card)}
+@media(min-width:900px){.scroll{position:sticky;top:0;z-index:5}}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+button,select{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid transparent}
+select{font-size:16px;padding:6px 10px;background:var(--bg);color:var(--ink);border-color:var(--line)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.seg{display:inline-flex;flex-wrap:wrap;background:#ffffff1a;border-radius:14px;padding:4px;gap:4px}
+.seg button{background:transparent;color:#e9dfff;padding:6px 16px;font-weight:800}
+.seg button[aria-pressed=true]{background:#fff;color:#2a1a4a}
+.lt .seg{background:var(--line)}.lt .seg button{color:var(--ink)}.lt .seg button[aria-pressed=true]{background:var(--stain);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tog{background:transparent;color:#e9dfff;border-color:#ffffff40;padding:6px 14px;font-weight:700}
+.tog[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.ex{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+.slide{background:#0f0920;border-radius:22px;padding:8px;box-shadow:0 18px 40px #0006}
+#cell{width:100%;height:auto;display:block}
+.org,.bo{cursor:pointer;transition:opacity .25s}
+#cell.has-sel .org:not(.sel){opacity:.42}
+.org.sel,.bo.sel{filter:drop-shadow(0 0 6px #e0337a) drop-shadow(0 0 2px #e0337a)}
+.lbl{font:700 15px Nunito,sans-serif;fill:#2a1a4a}.lbl line{stroke:#2a1a4a;stroke-width:1.5}
+#cell:not(.labels) .lbl{display:none}
+@media(max-width:600px){.lbl{display:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:#ffffff14;color:#f3ecff;border-color:#ffffff2a;padding:6px 12px;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:#fff;color:#2a1a4a}
+.info{background:#fff;color:#21163a;border-radius:20px;padding:22px;min-height:340px}
+.badge{display:inline-block;font-size:14px;font-weight:800;padding:4px 12px;border-radius:999px;margin:10px 0 6px}
+.b-both{background:#eadffa;color:#4b2a85}.b-plant{background:#dff3d7;color:#1f6a2c}.b-animal{background:#fde0ec;color:#a3164f}
+.info dt{font-weight:800;color:#6a3fa6;margin-top:12px;font-size:15px}.info dd{margin:2px 0 0}
+.note{margin-top:14px;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#5a4300;font-size:15px}
+.sub{color:var(--muted);margin:8px 0 0;max-width:68ch}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.col{background:var(--card);border-radius:18px;padding:18px;border-top:6px solid var(--c)}
+.col h3{font-size:22px}.col ul{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.col button{background:var(--bg);color:var(--ink);border-color:var(--line);padding:6px 12px;font-weight:700;font-size:15px}
+.col button:hover{border-color:var(--c)}
+.diffs{margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+.diffs p{margin:0}.diffs b{color:var(--purple)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.sc{background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:14px}
+.sc svg{width:100%;height:92px;display:block;background:light-dark(#fbf6fd,#2a2048);border-radius:12px;margin-bottom:8px}
+.sc h3{font-size:21px}.sc p{margin:4px 0 0;font-size:16px}.sc b{color:var(--purple)}
+.tag{font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.tissue{margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.trow.good select{border-color:var(--green)}.trow.bad select{border-color:var(--pink)}
+.jobs{margin:0;padding:0;list-style:none}.jobs li{padding:6px 0}.jobs b{color:var(--pink);margin-right:6px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:18px}
+.step{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:12px;text-align:center;position:relative}
+.step svg{width:100%;max-width:110px;aspect-ratio:1;display:block;margin:0 auto 6px}
+.step b{display:block;font-family:"Baloo 2";font-size:20px;line-height:1.1}.step span{font-size:14px;color:var(--muted)}
+.step[aria-pressed=true]{border-color:var(--pink);background:light-dark(#fff0f6,#3a1730)}
+.step:not(:last-child)::after{content:"";position:absolute;right:-12px;top:50%;width:12px;height:3px;background:var(--line)}
+.scale{display:flex;justify-content:space-between;font-size:14px;font-weight:800;color:var(--muted);margin:10px 4px 0}
+.detail{margin-top:16px;background:var(--bg);border-radius:18px;padding:18px 20px;border-left:6px solid var(--pink)}
+.detail h3{font-size:22px}.detail p{margin:6px 0 0}
+.uni{margin-top:14px;color:var(--muted);font-size:16px}
+.body{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start;margin-top:20px}
+#bodySvg{width:100%;height:auto;max-height:560px;display:block;background:light-dark(#fbf6fd,#1f1638);border-radius:22px}
+.sys{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.sys button{background:var(--bg);color:var(--ink);border-color:var(--line);padding:6px 14px;font-weight:800}
+.sys button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.trip{background:var(--card);border-radius:18px;padding:18px;margin-top:6px}
+.dots{display:flex;gap:6px;margin:10px 0}.dots i{flex:1;height:8px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--pink)}
+.trip .big{font-size:20px;font-weight:800;margin:6px 0 2px}
+.stag{display:inline-block;font-size:13px;font-weight:800;color:#fff;padding:2px 10px;border-radius:999px}
+.chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}
+.chain div{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:12px}
+.chain b{font-family:"Baloo 2";font-size:20px;display:block;color:var(--purple)}.chain p{margin:2px 0 0;font-size:15px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.panel{background:var(--card);border-radius:20px;padding:20px}.alt .panel{background:var(--bg)}
+.ia{font-size:24px;font-family:"Baloo 2";font-weight:800;text-align:center;margin:18px 0 12px;min-height:2.2em;display:flex;align-items:center;justify-content:center}
+.ia2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ia2 button{padding:8px;font-weight:800;color:#fff}
+.plants{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.plants svg{width:100%;height:auto;display:block;background:light-dark(#eef7ff,#1a2440);border-radius:14px}
+.ctrl{display:grid;gap:6px;margin-top:8px;font-size:15px}.ctrl label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:700}
+.ctrl select{min-height:40px;font-size:16px}
+.pool,.ans{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;margin-top:10px}
+.ans{border:2px dashed var(--line);border-radius:14px;padding:6px;counter-reset:a}
+.pool button,.ans button{background:var(--bg);color:var(--ink);border-color:var(--line);padding:6px 14px;font-weight:800}
+.ans button::before{counter-increment:a;content:counter(a) ". ";color:var(--pink)}
+.act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pri{background:var(--stain);color:#fff;padding:6px 18px;font-weight:800}.sec{background:transparent;color:var(--ink);border-color:var(--line);padding:6px 16px;font-weight:700}
+.fb{margin-top:10px;font-weight:700;min-height:1.5em}.ok{color:var(--green)}.no{color:var(--pink)}
+.q{font-weight:800;font-size:19px;margin:8px 0 12px}
+.opts{display:grid;gap:8px}.opts button{text-align:left;background:var(--bg);color:var(--ink);border-color:var(--line);padding:8px 14px;font-weight:700}
+.opts button.right{border-color:var(--green);background:light-dark(#e7f6e3,#183522)}.opts button.wrong{border-color:var(--pink);background:light-dark(#fde7ef,#3a1424)}
+.meter{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--pink);transition:width .3s}
+.count{font-size:14px;color:var(--muted);font-weight:800}
+footer{color:var(--muted);font-size:14px}
+@media(max-width:900px){.ex,.duo,.tissue,.body{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.steps,.chain{grid-template-columns:repeat(3,minmax(0,1fr))}.step::after{display:none}.info{min-height:0}#bodySvg{max-width:300px;margin:0 auto}}
+@media(max-width:600px){.diffs,.cards{grid-template-columns:minmax(0,1fr)}.steps,.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band top" id="explore">
+<div class="wrap">
+<h1>From Cells to Traits</h1>
+<p class="lede">Start inside one cell, then zoom out to tissues, organs, body systems and whole organisms, and finish with the DNA that shapes every trait. Click any part of the cell to find out what it does.</p>
+<div class="tools">
+<div class="seg" role="group" aria-label="Cell type"><button id="bAnimal" aria-pressed="true">Animal cell</button><button id="bPlant" aria-pressed="false">Plant cell</button></div>
+<button class="tog" id="bLbl" aria-pressed="false">Show labels</button>
+</div>
+<div class="ex">
+<div><div class="slide"><svg id="cell" viewBox="0 0 760 460" role="img" aria-label="Diagram of a cell"></svg></div>
+<div class="chips" id="chips"></div></div>
+<aside class="info" id="info" aria-live="polite"></aside>
+</div>
+</div>
+</header>
+<nav class="scroll" aria-label="Sections"><a href="#explore">1 · Cell parts</a><a href="#compare">2 · Plant vs. animal</a><a href="#work">3 · Cells at work</a><a href="#levels">4 · Levels</a><a href="#systems">5 · Body systems</a><a href="#traits">6 · DNA &amp; traits</a><a href="#check">7 · Check yourself</a></nav>
 
+<section class="band" id="compare"><div class="wrap">
+<h2>Plant cells vs. animal cells</h2>
+<p class="sub">Both have a nucleus and many of the same parts, but plant cells have a few extras. Click a part to see it in the cell.</p>
+<div class="cols" id="cols"></div>
+<div class="diffs">
+<p><b>Shape:</b> Animal cells are rounded and flexible. Plant cells are boxy because the cell wall holds them stiff.</p>
+<p><b>Food:</b> Plant cells make their own food with chloroplasts. Animals have to get food by eating.</p>
+<p><b>Water storage:</b> Plant cells have one big central vacuole. Animal cells have small vacuoles, if they have any.</p>
+<p><b>Energy:</b> <i>Both</i> have mitochondria, because plants need energy from their food too.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="work"><div class="wrap">
+<h2>Cells at work: structure fits function</h2>
+<p class="sub">In a many-celled organism, cells specialize. A cell's <b>structure</b> (its shape and how it is built) fits its <b>function</b> (its job).</p>
+<div class="cards" id="cards"></div>
+<div class="tissue">
+<div class="panel"><h3>Four types of animal tissue</h3><p class="sub">A tissue is a group of similar cells doing one job. Match each tissue to its job.</p><div id="trows"></div>
+<div class="act"><button class="pri" id="tCheck">Check matches</button><button class="sec" id="tReset">Clear</button></div><div class="fb" id="tFb" aria-live="polite"></div></div>
+<div class="panel"><h3>Jobs</h3><ul class="jobs" id="jobs"></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="levels"><div class="wrap">
+<h2>Levels of organization</h2>
+<p class="sub">Cells team up into bigger and bigger groups. Each level is built from the one before it: cell → tissue → organ → organ system → organism.</p>
+<div class="lt" style="margin-top:16px"><div class="seg" role="group" aria-label="Example"><button data-lk="heart" aria-pressed="true">Heart</button><button data-lk="stomach" aria-pressed="false">Stomach</button><button data-lk="plant" aria-pressed="false">Plant</button></div></div>
+<div class="steps" id="steps"></div>
+<div class="scale"><span>Smallest</span><span>Largest</span></div>
+<div class="detail" id="lvd" aria-live="polite"></div>
+<p class="uni"><b>Remember:</b> Some organisms, like bacteria or an amoeba, are only one cell (unicellular). For them the single cell is the whole organism, so there are no tissues, organs or organ systems.</p>
+</div></section>
+
+<section class="band alt" id="systems"><div class="wrap">
+<h2>The body is a system of systems</h2>
+<p class="sub">No organ system works alone. Pick a system to see its organs, then follow a trip through the body to see how systems team up to keep every cell alive.</p>
+<div class="body">
+<svg id="bodySvg" viewBox="0 0 200 400" role="img" aria-label="Body map with organs"></svg>
+<div>
+<div class="sys" id="sysBtns"></div>
+<div class="detail" id="sysInfo" style="margin-top:0" aria-live="polite"></div>
+<div class="lt" style="margin-top:18px"><div class="seg" role="group" aria-label="Trip"><button data-tr="oxygen" aria-pressed="true">Oxygen's trip to a leg muscle</button><button data-tr="food" aria-pressed="false">Food's trip to a leg muscle</button></div></div>
+<div class="trip" aria-live="polite"><div class="dots" id="dots"></div><div id="tripTxt"></div>
+<div class="act"><button class="sec" id="tPrev">Back</button><button class="pri" id="tNext">Next step</button></div></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="traits"><div class="wrap">
+<h2>From DNA to traits</h2>
+<p class="sub">The nucleus of almost every cell holds DNA, the instruction book for building and running the organism. Zoom in:</p>
+<div class="chain">
+<div><b>Cell</b><p>The basic unit of life.</p></div>
+<div><b>Nucleus</b><p>The control center inside the cell.</p></div>
+<div><b>DNA</b><p>The instructions stored in the nucleus.</p></div>
+<div><b>Gene</b><p>A section of DNA with instructions for one trait.</p></div>
+<div><b>Trait</b><p>A characteristic, like eye color or leaf shape.</p></div>
+</div>
+<p class="sub"><b>Variation</b> means differences in a trait among members of a species. In sexual reproduction, offspring get half their genes from each parent, so each child gets a different mix. Every cell in your body has the same DNA, but each kind of cell uses different genes. That's how one set of instructions builds both nerve cells and muscle cells.</p>
+<div class="duo">
+<div class="panel">
+<h3>Inherited or acquired?</h3>
+<p class="sub"><b>Inherited</b> traits pass from parents through genes. <b>Acquired</b> traits are gained during life, and they are not passed on through genes.</p>
+<div class="count" id="iaCount"></div>
+<div class="ia" id="iaTrait"></div>
+<div class="ia2"><button id="bI" style="background:#6a3fa6">Inherited</button><button id="bA" style="background:#e0337a">Acquired</button></div>
+<div class="fb" id="iaFb" aria-live="polite"></div>
+<div class="act" id="iaAct"></div>
+</div>
+<div class="panel">
+<h3>Genes + environment</h3>
+<p class="sub">These two bean plants grew from seeds of the same parent plant, so they have similar genes. Change their environment and watch what happens.</p>
+<div class="plants" id="plants"></div>
+<p class="sub" id="plantMsg" aria-live="polite"></p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="check"><div class="wrap">
+<h2>Check yourself</h2>
+<div class="duo">
+<div class="panel">
+<h3>Put the levels in order</h3>
+<p class="sub">Tap the levels from smallest to largest. Tap one in your answer to take it back.</p>
+<div class="pool" id="pool"></div>
+<div class="ans" id="ans" aria-label="Your order"></div>
+<div class="act"><button class="pri" id="oCheck">Check order</button><button class="sec" id="oReset">Shuffle again</button></div>
+<div class="fb" id="oFb" aria-live="polite"></div>
+</div>
+<div class="panel">
+<div class="lt" style="margin-bottom:10px"><div class="seg" role="group" aria-label="Quiz set"><button data-qs="cells" aria-pressed="true">Cell parts</button><button data-qs="traits" aria-pressed="false">Cells to traits</button></div></div>
+<div id="quiz" aria-live="polite"></div>
+</div>
+</div>
+</div></section>
+<footer class="band"><div class="wrap">Mr. Walker's science · Cell parts (6.LS1.1, 6.LS1.2) · Body systems (6.LS1.3) · Traits, genes and environment (8.LS1.5, 8.LS3.2)</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const press=(sel,attr,val)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val));
+
+/* ---------- 1. Cell explorer ---------- */
+const ORG={
+membrane:{n:'Cell membrane',w:'both',job:'A thin, flexible layer around the cell that controls what goes in and out.',like:'The security guard at the school door, deciding who gets in.'},
+wall:{n:'Cell wall',w:'plant',job:'A stiff outer layer made of cellulose that supports and protects the plant cell and gives it a boxy shape.',like:'The brick walls of the school building.',note:'It sits outside the cell membrane. Animal cells do not have one.'},
+nucleus:{n:'Nucleus',w:'both',job:'The control center. It holds the DNA, the instructions for everything the cell does.',like:'The principal’s office, where the decisions are made.',note:'DNA is split into genes. Each gene carries the instructions for one trait, like eye color.'},
+cytoplasm:{n:'Cytoplasm',w:'both',job:'The jelly-like fluid that fills the cell. The organelles float in it, and many of the cell’s chemical reactions happen here.',like:'The hallways and open space that everything sits in.'},
+mito:{n:'Mitochondria',w:'both',job:'The powerhouse. Mitochondria use oxygen to break down sugar and release the energy the cell needs (cellular respiration).',like:'A power plant, or the cafeteria giving everyone energy.',note:'Plant cells have mitochondria too. They make sugar in chloroplasts, then use mitochondria to get energy from it.'},
+chloro:{n:'Chloroplast',w:'plant',job:'Uses energy from sunlight, water and carbon dioxide to make sugar (photosynthesis). Chlorophyll inside makes it green.',like:'Solar panels attached to a kitchen.'},
+vac:{n:'Vacuole',w:'both',job:'A storage sac for water, food and waste.',like:'A storage closet or water tower.'},
+ribo:{n:'Ribosomes',w:'both',job:'Tiny dots that build proteins. Some float in the cytoplasm and some sit on the rough ER.',like:'Workers on an assembly line.'},
+er:{n:'Endoplasmic reticulum (ER)',w:'both',job:'A folded network of tubes that moves materials through the cell. Rough ER is covered in ribosomes and helps make proteins.',like:'Hallways or conveyor belts.'},
+golgi:{n:'Golgi body',w:'both',job:'Sorts, packages and ships proteins and other materials to where they are needed.',like:'The mailroom or post office.'},
+lyso:{n:'Lysosome',w:'animal',job:'A small sac with digestive chemicals that breaks down waste, food and worn-out cell parts.',like:'The custodian and recycling crew.',note:'Lysosomes are mostly found in animal cells.'}
+};
+const BADGE={both:['b-both','Plant & animal cells'],plant:['b-plant','Plant cells only'],animal:['b-animal','Mostly animal cells']};
+const g=(k,s)=>`<g class="org" data-k="${k}">${s}</g>`;
+const mito=(x,y,r)=>g('mito',`<g transform="translate(${x},${y}) rotate(${r})"><ellipse rx="26" ry="13" fill="#f59a5b" stroke="#b5521b" stroke-width="2.5"/><path d="M-18 0q4-9 8 0t8 0t8 0t8 0" fill="none" stroke="#b5521b" stroke-width="2"/></g>`);
+const chloro=(x,y,r)=>g('chloro',`<g transform="translate(${x},${y}) rotate(${r})"><ellipse rx="24" ry="12" fill="#6cc04a" stroke="#2c7a22" stroke-width="2.5"/><g fill="#2c7a22"><rect x="-14" y="-5" width="6" height="10" rx="2"/><rect x="-3" y="-5" width="6" height="10" rx="2"/><rect x="8" y="-5" width="6" height="10" rx="2"/></g></g>`);
+const golgi=(x,y)=>g('golgi',`<g transform="translate(${x},${y})" fill="none" stroke="#e0a400" stroke-width="5" stroke-linecap="round">${[0,9,18,27].map(i=>`<path d="M${-30+i*.6} ${i}Q0 ${i-14} ${30-i*.6} ${i}"/>`).join('')}</g>`);
+const ribos=pts=>g('ribo',pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#3b2a7a"/>`).join(''));
+const nuc=(x,y,r)=>g('nucleus',`<circle cx="${x}" cy="${y}" r="${r}" fill="#b894e6" stroke="#6a3fa6" stroke-width="4"/><circle cx="${x+10}" cy="${y-8}" r="${r*.3}" fill="#6a3fa6"/>`);
+const blob='M120 220C110 110 230 50 340 60C470 70 540 130 530 240C520 350 430 410 310 400C190 392 128 330 120 220Z';
+const CELLS={
+animal:{parts:['membrane','nucleus','cytoplasm','mito','ribo','er','golgi','vac','lyso'],
+draw:()=>g('cytoplasm',`<path d="${blob}" fill="#f9d3e3"/>`)+
+g('vac',`<circle cx="175" cy="240" r="18" fill="#d6ecff" stroke="#5b8fc7" stroke-width="2.5"/>`)+
+g('er',`<g fill="none" stroke="#4f86c6" stroke-width="5" stroke-linecap="round"><path d="M385 165Q412 220 385 275"/><path d="M398 155Q430 220 398 285"/><path d="M411 148Q448 220 411 292"/></g>`)+
+ribos([[406,192],[410,248],[424,176],[428,264],[260,120],[280,300],[372,332],[470,180],[160,300],[390,118],[350,372],[500,282]])+
+nuc(320,220,60)+mito(440,330,-20)+mito(200,150,30)+mito(430,118,15)+golgi(230,318)+
+g('lyso',`<circle cx="300" cy="345" r="11" fill="#9be0c9" stroke="#21866a" stroke-width="2.5"/><circle cx="490" cy="230" r="10" fill="#9be0c9" stroke="#21866a" stroke-width="2.5"/>`)+
+g('membrane',`<path d="${blob}" fill="none" stroke="#c2185b" stroke-width="6"/><path d="${blob}" fill="none" stroke="transparent" stroke-width="16" pointer-events="stroke"/>`),
+labels:[['Mitochondrion',0,110,260,150],['Nucleus',0,200,320,215],['Vacuole',0,260,235,240],['Golgi body',0,330,265,320],['Ribosome',0,405,220,300],
+['Cell membrane',1,80,538,92],['Rough ER',1,170,490,220],['Lysosome',1,235,550,230],['Cytoplasm',1,300,525,265]]},
+plant:{parts:['wall','membrane','nucleus','cytoplasm','chloro','vac','mito','ribo','er','golgi'],
+draw:()=>g('wall',`<rect x="110" y="40" width="420" height="380" rx="22" fill="#7bbf5a" stroke="#2f7a2c" stroke-width="3"/>`)+
+g('cytoplasm',`<rect x="122" y="52" width="396" height="356" rx="16" fill="#eaf6dc"/>`)+
+g('vac',`<rect x="250" y="105" width="250" height="255" rx="40" fill="#d6ecff" stroke="#5b8fc7" stroke-width="3"/>`)+
+g('er',`<g fill="none" stroke="#4f86c6" stroke-width="5" stroke-linecap="round"><path d="M150 192Q185 212 220 192"/><path d="M145 207Q185 231 225 207"/></g>`)+
+ribos([[162,198],[206,198],[170,218],[200,218],[240,80],[230,240],[350,392],[480,394],[232,388]])+
+nuc(185,135,42)+mito(190,265,80)+golgi(190,318)+chloro(300,78,0)+chloro(400,78,0)+chloro(470,80,0)+chloro(300,385,0)+chloro(420,385,0)+chloro(180,382,0)+chloro(150,250,90)+
+g('membrane',`<rect x="122" y="52" width="396" height="356" rx="16" fill="none" stroke="#c2185b" stroke-width="4"/><rect x="122" y="52" width="396" height="356" rx="16" fill="none" stroke="transparent" stroke-width="12" pointer-events="stroke"/>`),
+labels:[['Cell wall',0,60,176,82],['Nucleus',0,140,203,135],['Rough ER',0,205,210,200],['Chloroplast',0,255,198,250],['Mitochondrion',0,305,237,275],['Golgi body',0,348,225,330],['Cell membrane',0,420,182,395],
+['Central vacuole',1,230,560,230],['Cytoplasm',1,330,569,330],['Ribosome',1,410,540,395]]}
+};
+let kind='animal',sel='nucleus',lbl=false;
+const svg=$('cell'),chips=$('chips'),info=$('info');
+const field=`<defs><radialGradient id="lt" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#fffafd"/><stop offset="1" stop-color="#efe3f3"/></radialGradient></defs><rect width="760" height="460" rx="18" fill="url(#lt)"/>`;
+function drawCell(){
+const c=CELLS[kind];
+const L=c.labels.map(([t,side,y,tx,ty])=>`<g class="lbl"><line x1="${side?606:168}" y1="${y-5}" x2="${tx}" y2="${ty}"/><circle cx="${tx}" cy="${ty}" r="3" fill="#2a1a4a"/><text x="${side?612:162}" y="${y}" text-anchor="${side?'start':'end'}">${t}</text></g>`).join('');
+svg.innerHTML=field+`<g transform="translate(60,0)">${c.draw()}</g>`+L;
+svg.setAttribute('aria-label',(kind==='plant'?'Plant':'Animal')+' cell diagram. Use the buttons below to pick a part.');
+chips.innerHTML=c.parts.map(k=>`<button class="chip" data-k="${k}" aria-pressed="false">${ORG[k].n}</button>`).join('');
+mark();}
+function mark(){
+svg.classList.toggle('has-sel',!!sel);svg.classList.toggle('labels',lbl);
+svg.querySelectorAll('.org').forEach(o=>o.classList.toggle('sel',o.dataset.k===sel));
+chips.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===sel));
+const o=ORG[sel],[bc,bt]=BADGE[o.w];
+let note=o.note||'';
+if(sel==='vac')note=kind==='plant'?'This plant cell has one huge central vacuole. It pushes against the cell wall to keep the plant firm. When it loses water, the plant wilts.':'Animal cells have small vacuoles, and sometimes several. Plant cells have one huge central vacuole instead.';
+info.innerHTML=`<h3>${o.n}</h3><span class="badge ${bc}">${bt}</span><dl><dt>Its job</dt><dd>${o.job}</dd><dt>Think of it like…</dt><dd>${o.like}</dd></dl>${note?`<div class="note">${note}</div>`:''}`;}
+function select(k){sel=k;mark();}
+function setKind(k){kind=k;if(!CELLS[k].parts.includes(sel))sel='nucleus';$('bAnimal').setAttribute('aria-pressed',k==='animal');$('bPlant').setAttribute('aria-pressed',k==='plant');drawCell();}
+svg.addEventListener('click',e=>{const o=e.target.closest('.org');if(o)select(o.dataset.k)});
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)select(b.dataset.k)});
+$('bAnimal').onclick=()=>setKind('animal');
+$('bPlant').onclick=()=>setKind('plant');
+const bL=$('bLbl');bL.onclick=()=>{lbl=!lbl;bL.setAttribute('aria-pressed',lbl);bL.textContent=lbl?'Hide labels':'Show labels';mark();};
+drawCell();
+
+/* ---------- 2. Compare ---------- */
+const COLS=[['Animal cells (mostly)','#e0337a',[['lyso','animal','Lysosomes'],['vac','animal','Small vacuoles']]],
+['Both','#6a3fa6',[['membrane','animal','Cell membrane'],['nucleus','animal','Nucleus'],['cytoplasm','animal','Cytoplasm'],['mito','plant','Mitochondria'],['ribo','animal','Ribosomes'],['er','animal','Endoplasmic reticulum'],['golgi','animal','Golgi body']]],
+['Plant cells only','#2f8a3e',[['wall','plant','Cell wall'],['chloro','plant','Chloroplasts'],['vac','plant','Large central vacuole']]]];
+const cols=$('cols');
+cols.innerHTML=COLS.map(([t,c,items])=>`<div class="col" style="--c:${c}"><h3>${t}</h3><ul>${items.map(([k,kd,n])=>`<li><button data-k="${k}" data-kind="${kd}">${n}</button></li>`).join('')}</ul></div>`).join('');
+cols.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setKind(b.dataset.kind);select(b.dataset.k);$('explore').scrollIntoView();});
+
+/* ---------- 3. Cells at work ---------- */
+const CARDS=[
+['Nerve cell','animal','Long, with branches at both ends.','Carries messages over long distances, from your toes to your brain.',`<circle cx="28" cy="40" r="13" fill="#b894e6" stroke="#6a3fa6" stroke-width="2.5"/><circle cx="28" cy="40" r="5" fill="#6a3fa6"/><path d="M17 32L6 22M17 48L6 58M28 27V12M41 40H104M104 40L114 30M104 40L114 50M104 40H116" stroke="#6a3fa6" stroke-width="3" fill="none" stroke-linecap="round"/>`],
+['Red blood cell','animal','A smooth, flexible disk that dips in the middle. No nucleus, so there is more room for oxygen.','Carries oxygen and squeezes through tiny blood vessels.',`<circle cx="44" cy="40" r="26" fill="#e03a3a"/><circle cx="44" cy="40" r="12" fill="#f07a7a"/><path d="M88 14Q100 14 98 40Q100 66 88 66Q80 66 84 40Q80 14 88 14Z" fill="#e03a3a"/>`],
+['Muscle cell','animal','Long and stretchy, packed with mitochondria.','Contracts (shortens) to move body parts.',`<path d="M6 28Q60 10 114 28Q60 46 6 28Z" fill="#f4a3b8" stroke="#b0174f" stroke-width="2"/><path d="M6 54Q60 36 114 54Q60 72 6 54Z" fill="#f4a3b8" stroke="#b0174f" stroke-width="2"/><ellipse cx="60" cy="28" rx="6" ry="4" fill="#6a3fa6"/><ellipse cx="60" cy="54" rx="6" ry="4" fill="#6a3fa6"/>`],
+['Skin (epithelial) cell','animal','Flat and packed tightly together like tiles.','Covers and protects the body, keeping germs out.',[0,1].map(r=>[0,1,2,3].map(c=>`<rect x="${(r?20:6)+c*26}" y="${26+r*16}" width="24" height="14" rx="3" fill="#f6c9a8" stroke="#b4704a" stroke-width="2"/>`).join('')).join('')],
+['Root hair cell','plant','Has a long, thin finger that reaches into the soil.','More surface area to soak up water and minerals.',`<path d="M6 26H52V54H6Z" fill="#efe2c4" stroke="#8a6a2b" stroke-width="2.5"/><path d="M52 35H108Q116 40 108 45H52" fill="#efe2c4" stroke="#8a6a2b" stroke-width="2.5"/><circle cx="24" cy="40" r="6" fill="#6a3fa6"/>`],
+['Guard cells','plant','Two bean-shaped cells around a tiny opening (stoma) on a leaf.','Open and close the opening to let gases in and out and save water.',`<ellipse cx="48" cy="40" rx="14" ry="30" fill="#6cc04a" stroke="#2c7a22" stroke-width="2.5"/><ellipse cx="72" cy="40" rx="14" ry="30" fill="#6cc04a" stroke="#2c7a22" stroke-width="2.5"/><ellipse cx="60" cy="40" rx="4" ry="18" fill="#21401a"/>`]];
+$('cards').innerHTML=CARDS.map(([n,k,s,f,ic])=>`<div class="sc"><svg viewBox="0 0 120 80" aria-hidden="true">${ic}</svg><h3>${n}<span class="tag ${k==='plant'?'b-plant':'b-animal'}">${k==='plant'?'Plant':'Animal'}</span></h3><p><b>Structure:</b> ${s}</p><p><b>Function:</b> ${f}</p></div>`).join('');
+const TIS=[['Muscle tissue','C'],['Nerve tissue','D'],['Epithelial tissue','A'],['Connective tissue','B']];
+const JOBS=[['A','Covers and protects body surfaces, like skin'],['B','Supports the body and connects parts (bone, blood)'],['C','Contracts to move the body'],['D','Carries messages through the body']];
+$('jobs').innerHTML=JOBS.map(([l,t])=>`<li><b>${l}</b>${t}</li>`).join('');
+$('trows').innerHTML=TIS.map(([n],i)=>`<div class="trow" id="tr${i}"><label for="ts${i}">${n}</label><select id="ts${i}"><option value="">Pick…</option>${JOBS.map(([l])=>`<option>${l}</option>`).join('')}</select></div>`).join('');
+$('tCheck').onclick=()=>{let r=0;TIS.forEach(([,a],i)=>{const ok=$('ts'+i).value===a;if(ok)r++;$('tr'+i).className='trow '+(ok?'good':'bad');});const f=$('tFb');f.className='fb '+(r===4?'ok':'no');f.textContent=r===4?'All four correct!':`${r} of 4 correct. Fix the ones outlined in pink.`;};
+$('tReset').onclick=()=>{TIS.forEach((_,i)=>{$('ts'+i).value='';$('tr'+i).className='trow';});$('tFb').textContent='';};
+
+/* ---------- 4. Levels ---------- */
+const heart='M50 84C20 62 10 44 18 30C26 16 44 18 50 32C56 18 74 16 82 30C90 44 80 62 50 84Z';
+const stom='M40 6V30C40 40 24 44 22 60C20 82 44 94 64 86C84 78 88 58 80 44C72 32 58 38 52 30V6Z';
+const pcell=(x,y)=>`<g transform="translate(${x},${y})"><rect width="28" height="28" rx="4" fill="#e3f4d3" stroke="#2f8a3e" stroke-width="2.5"/><ellipse cx="9" cy="9" rx="4" ry="2.5" fill="#4fae3a"/><ellipse cx="19" cy="18" rx="4" ry="2.5" fill="#4fae3a"/><ellipse cx="10" cy="21" rx="4" ry="2.5" fill="#4fae3a"/></g>`;
+const leaf=(x,y,s,r)=>`<path transform="translate(${x},${y}) rotate(${r}) scale(${s})" d="M0 0C0-14 12-24 30-24C30-8 18 2 0 0Z" fill="#4fae3a" stroke="#2c7a22" stroke-width="2"/>`;
+const person=extra=>`<circle cx="50" cy="20" r="13" fill="#6a3fa6"/><path d="M28 94V54Q28 38 50 38Q72 38 72 54V94Z" fill="#6a3fa6"/>${extra}`;
+const spindle=(y,s)=>`<path d="M${8} ${y}Q50 ${y-14*s} 92 ${y}Q50 ${y+14*s} 8 ${y}Z" fill="#f2b8a8" stroke="#b5523b" stroke-width="2"/><ellipse cx="50" cy="${y}" rx="6" ry="3.5" fill="#6a3fa6"/>`;
+const LV={
+heart:[
+['Cell','Heart muscle cell','The smallest unit of life. A heart muscle cell can squeeze (contract) to help pump blood.',`<rect x="10" y="34" width="80" height="32" rx="16" fill="#f4a3b8" stroke="#b0174f" stroke-width="3"/>${[28,40,60,72].map(x=>`<line x1="${x}" y1="39" x2="${x}" y2="61" stroke="#b0174f" stroke-width="2" opacity=".5"/>`).join('')}<ellipse cx="50" cy="50" rx="7" ry="9" fill="#6a3fa6"/>`],
+['Tissue','Cardiac muscle tissue','A group of similar cells doing the same job. Many heart muscle cells squeeze together as one.',[22,50,78].map((y,r)=>[0,1].map(c=>{const x=(r%2?12:4)+c*46;return `<rect x="${x}" y="${y-11}" width="42" height="22" rx="11" fill="#f4a3b8" stroke="#b0174f" stroke-width="2"/><circle cx="${x+21}" cy="${y}" r="4" fill="#6a3fa6"/>`}).join('')).join('')],
+['Organ','Heart','Different tissues working together on one job. Muscle, nerve and connective tissue together make the heart pump blood.',`<path d="${heart}" fill="#d6336c" stroke="#9c1446" stroke-width="3"/><path d="M28 34C30 28 36 26 40 28" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>`],
+['Organ system','Circulatory system','Organs working together. The heart, blood vessels and blood carry oxygen and nutrients to every cell.',`<path d="M44 40V10M44 12L26 4M44 62V94L30 98M30 50H6" stroke="#d6336c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56 40V10M56 12L74 4M56 62V94L70 98M70 50H94" stroke="#3b6fd1" stroke-width="4" fill="none" stroke-linecap="round"/><path transform="translate(27,28) scale(.46)" d="${heart}" fill="#d6336c" stroke="#9c1446" stroke-width="5"/>`],
+['Organism','Human','A whole living thing. All of its organ systems work together to keep it alive.',person(`<path transform="translate(39,48) scale(.22)" d="${heart}" fill="#ff6b9a"/>`)]],
+stomach:[
+['Cell','Smooth muscle cell','A long, spindle-shaped muscle cell that can contract slowly and steadily.',spindle(50,1.4)],
+['Tissue','Smooth muscle tissue','A group of similar cells doing the same job. Layers of these cells squeeze together.',[22,42,62,82].map(y=>spindle(y,.9)).join('')],
+['Organ','Stomach','Different tissues working together. Muscle tissue churns food, epithelial tissue lines the inside, nerve tissue sends signals and connective tissue holds it together.',`<path d="${stom}" fill="#f2a08a" stroke="#b5523b" stroke-width="3"/>`],
+['Organ system','Digestive system','Organs working together. The mouth, esophagus, stomach and intestines break food into nutrients.',`<path d="M38 2V16" stroke="#d98a5f" stroke-width="5" stroke-linecap="round"/><path transform="translate(14,8) scale(.6)" d="${stom}" fill="#f2a08a" stroke="#b5523b" stroke-width="4"/><path d="M30 74H70Q78 74 78 80T70 86H30Q22 86 22 92T30 98H70" fill="none" stroke="#e8a3a0" stroke-width="6" stroke-linecap="round"/>`],
+['Organism','Human','A whole living thing. All of its organ systems work together to keep it alive.',person(`<path transform="translate(40,50) scale(.2)" d="${stom}" fill="#f2a08a"/>`)]],
+plant:[
+['Cell','Leaf cell','The smallest unit of life. This leaf cell is packed with chloroplasts to capture sunlight and make food.',`<rect x="14" y="14" width="72" height="72" rx="10" fill="#e3f4d3" stroke="#2f8a3e" stroke-width="5"/><rect x="42" y="28" width="36" height="40" rx="10" fill="#cfe8ff"/><circle cx="29" cy="31" r="8" fill="#6a3fa6"/>${[[28,55],[28,72],[50,77],[68,77]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="4" fill="#4fae3a"/>`).join('')}`],
+['Tissue','Food-making leaf tissue','A group of similar cells doing the same job. Layers of leaf cells all do photosynthesis together.',[0,1,2].map(r=>[0,1,2].map(c=>pcell(6+c*30,6+r*30)).join('')).join('')],
+['Organ','Leaf','Different tissues working together. The food-making layer, the protective outer layer (epidermis) and the veins work together to make food.',`<path d="M18 84C16 44 46 14 86 14C86 54 58 84 18 84Z" fill="#4fae3a" stroke="#2c7a22" stroke-width="3"/><path d="M18 84L78 22M40 62L38 44M54 48L52 32M40 62L58 62M54 48L70 46" stroke="#d8f0c6" stroke-width="2.5" fill="none" stroke-linecap="round"/>`],
+['Organ system','Shoot system','Organs working together. Stems, leaves and flowers hold the plant up, make food and make seeds.',`<path d="M50 96V22" stroke="#2c7a22" stroke-width="5" stroke-linecap="round"/>${leaf(50,80,1,-20)}${leaf(50,60,1,200)}${leaf(50,42,.8,-25)}<circle cx="50" cy="16" r="9" fill="#f5b70a" stroke="#c48a00" stroke-width="2"/>`],
+['Organism','Sunflower','A whole living thing. The shoot system and the root system work together to keep the plant alive.',`<path d="M50 88V36" stroke="#2c7a22" stroke-width="5"/>${leaf(50,72,1,-20)}${leaf(50,60,1,200)}<path d="M50 88L38 98M50 88L62 98M50 88V99" stroke="#8a5a2b" stroke-width="2.5"/>${[...Array(10)].map((_,i)=>`<ellipse cx="50" cy="12" rx="5" ry="10" fill="#f5b70a" transform="rotate(${i*36} 50 26)"/>`).join('')}<circle cx="50" cy="26" r="9" fill="#7a4a1d"/>`]]
+};
+let lk='heart',li=0;
+const steps=$('steps');
+function drawLv(){
+steps.innerHTML=LV[lk].map(([l,ex,,ic],i)=>`<button class="step" data-i="${i}" aria-pressed="${i===li}"><svg viewBox="0 0 100 100" aria-hidden="true">${ic}</svg><b>${l}</b><span>${ex}</span></button>`).join('');
+const [l,ex,t]=LV[lk][li];$('lvd').innerHTML=`<h3>${li+1}. ${l}: ${ex}</h3><p>${t}</p>`;press('[data-lk]','lk',lk);}
+steps.addEventListener('click',e=>{const b=e.target.closest('.step');if(b){li=+b.dataset.i;drawLv();}});
+document.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{lk=b.dataset.lk;drawLv();});
+drawLv();
+
+/* ---------- 5. Body systems ---------- */
+const SYS={
+digestive:{n:'Digestive system',c:'#d9822b',o:['esoph','stomach','intest'],t:'Breaks food into nutrients your cells can use.',parts:'Mouth, esophagus, stomach, small and large intestines'},
+respiratory:{n:'Respiratory system',c:'#3b8fd1',o:['trachea','lungs','diaph'],t:'Brings oxygen into the body and removes carbon dioxide.',parts:'Nose, trachea, lungs, diaphragm'},
+circulatory:{n:'Circulatory system',c:'#d6336c',o:['heart','vessels'],t:'Carries oxygen and nutrients to every cell and picks up wastes.',parts:'Heart, blood vessels, blood'},
+muscular:{n:'Muscular system',c:'#8a4fc9',o:['muscle'],t:'Muscles contract to move the body. Muscle cells need oxygen and nutrients delivered by the other systems.',parts:'Muscles, like the ones in your leg'}};
+const bodySvg=$('bodySvg');
+const bo=(k,s)=>`<g class="bo" data-o="${k}">${s}</g>`;
+bodySvg.innerHTML=`<g style="fill:var(--line)"><circle cx="100" cy="40" r="28"/><rect x="90" y="62" width="20" height="16"/><rect x="58" y="74" width="84" height="196" rx="30"/><rect x="34" y="80" width="22" height="150" rx="11"/><rect x="144" y="80" width="22" height="150" rx="11"/><rect x="62" y="250" width="34" height="146" rx="16"/><rect x="104" y="250" width="34" height="146" rx="16"/></g>`+
+bo('vessels',`<path d="M104 160C96 200 84 240 80 290V370M110 160C116 200 122 240 120 300V370M100 150L60 110L46 200M114 150L150 110L154 200" fill="none" stroke="#d6336c" stroke-width="3" opacity=".7"/>`)+
+bo('trachea',`<path d="M100 62V118" stroke="#3b8fd1" stroke-width="7" stroke-linecap="round"/>`)+
+bo('esoph',`<path d="M108 62V182" stroke="#d9822b" stroke-width="5" stroke-linecap="round"/>`)+
+bo('lungs',`<ellipse cx="80" cy="142" rx="19" ry="32" fill="#8ec5f2" stroke="#2f6fa8" stroke-width="2"/><ellipse cx="124" cy="142" rx="17" ry="30" fill="#8ec5f2" stroke="#2f6fa8" stroke-width="2"/>`)+
+bo('heart',`<path transform="translate(90,138) scale(.32)" d="${heart}" fill="#d6336c" stroke="#9c1446" stroke-width="5"/>`)+
+bo('diaph',`<path d="M62 184Q100 166 138 184" fill="none" stroke="#2f6fa8" stroke-width="4" stroke-linecap="round"/>`)+
+bo('stomach',`<path transform="translate(96,180) scale(.42)" d="${stom}" fill="#f2a08a" stroke="#b5523b" stroke-width="5"/>`)+
+bo('intest',`<path d="M76 222H124Q132 222 132 229T124 236H76Q68 236 68 243T76 250H124" fill="none" stroke="#e08a6a" stroke-width="6" stroke-linecap="round"/>`)+
+bo('muscle',`<ellipse cx="79" cy="310" rx="11" ry="32" fill="#c98ae6" stroke="#7a3fa6" stroke-width="2"/>`);
+let sysSel='respiratory',trip='oxygen',ti=0;
+const TRIPS={
+oxygen:[['trachea','respiratory','You breathe in. Air travels down the trachea (windpipe).'],['lungs','respiratory','The diaphragm pulls air into the lungs. Oxygen passes from tiny air sacs into the blood.'],['heart','circulatory','The heart pumps the oxygen-rich blood out to the body.'],['vessels','circulatory','Blood vessels carry the oxygen all the way down to your leg.'],['muscle','muscular','Oxygen moves out of the blood and into a leg muscle cell.'],['muscle','cell','Inside the cell, mitochondria use the oxygen to release energy from sugar, so the muscle can contract.']],
+food:[['esoph','digestive','You swallow. Food travels down the esophagus.'],['stomach','digestive','Muscle tissue in the stomach churns and mixes the food.'],['intest','digestive','In the small intestine, nutrients like sugar pass into the blood.'],['heart','circulatory','The heart pumps the nutrient-rich blood out to the body.'],['vessels','circulatory','Blood vessels deliver the nutrients to your leg.'],['muscle','cell','Mitochondria in the leg muscle cell release energy from the sugar.']]};
+const CELLTAG={n:'Cell level',c:'#2a1a4a'};
+function hi(list){bodySvg.querySelectorAll('.bo').forEach(o=>{o.classList.toggle('sel',list.includes(o.dataset.o));o.style.opacity=list.length&&!list.includes(o.dataset.o)?.35:1;});}
+$('sysBtns').innerHTML=Object.entries(SYS).map(([k,s])=>`<button data-sy="${k}" style="--c:${s.c}" aria-pressed="false">${s.n}</button>`).join('');
+function showSys(k){sysSel=k;const s=SYS[k];press('[data-sy]','sy',k);$('sysInfo').innerHTML=`<h3>${s.n}</h3><p><b>Job:</b> ${s.t}</p><p><b>Parts:</b> ${s.parts}</p>`;hi(s.o);}
+function showTrip(){const T=TRIPS[trip],[o,sk,t]=T[ti],s=sk==='cell'?CELLTAG:SYS[sk];
+$('dots').innerHTML=T.map((_,i)=>`<i class="${i<=ti?'on':''}"></i>`).join('');
+$('tripTxt').innerHTML=`<span class="stag" style="background:${s.c}">${s.n}</span><p class="big">Step ${ti+1} of ${T.length}</p><p style="margin:0">${t}</p>${ti===T.length-1?`<p class="sub"><b>Takeaway:</b> ${trip==='oxygen'?'The respiratory and circulatory systems work together to get oxygen to every cell.':'The digestive and circulatory systems work together to get energy to every cell.'} If one system has a problem, the others are affected too.</p>`:''}`;
+$('tPrev').disabled=ti===0;$('tNext').textContent=ti===T.length-1?'Start over':'Next step';
+press('[data-tr]','tr',trip);press('[data-sy]','sy','');hi([o]);}
+$('sysBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showSys(b.dataset.sy);});
+bodySvg.addEventListener('click',e=>{const o=e.target.closest('.bo');if(!o)return;const k=Object.keys(SYS).find(s=>SYS[s].o.includes(o.dataset.o));if(k)showSys(k);});
+document.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{trip=b.dataset.tr;ti=0;showTrip();});
+$('tNext').onclick=()=>{ti=ti===TRIPS[trip].length-1?0:ti+1;showTrip();};
+$('tPrev').onclick=()=>{if(ti>0){ti--;showTrip();}};
+showSys('respiratory');
+{const T=TRIPS[trip];$('dots').innerHTML=T.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('');$('tripTxt').innerHTML=`<p class="big">Press "Next step" to start the trip.</p><p style="margin:0">${T[0][2]}</p>`;$('tPrev').disabled=true;}
+
+/* ---------- 6. Traits ---------- */
+const IA=[['Eye color','I'],['Speaking Spanish','A'],['Dimples','I'],['A scar on your knee','A'],['Natural hair color','I'],['Dyed purple hair','A'],['Muscles built by exercise','A'],['Blood type','I'],['Knowing how to ride a bike','A'],['Attached earlobes','I'],['A dog that learned to sit','A'],['The shape of an oak tree’s leaves','I']];
+let ia=[],ii=0,isc=0,iaDone=false;
+function iaStart(){ia=shuffle(IA);ii=0;isc=0;iaShow();}
+function iaShow(){iaDone=false;$('iaFb').textContent='';$('iaAct').innerHTML='';
+if(ii>=ia.length){$('iaTrait').textContent=`You sorted ${isc} of ${ia.length} correctly!`;$('iaCount').textContent='Done';$('bI').disabled=$('bA').disabled=true;$('iaAct').innerHTML='<button class="pri" id="iaAgain">Play again</button>';$('iaAgain').onclick=()=>{$('bI').disabled=$('bA').disabled=false;iaStart();};return;}
+$('iaCount').textContent=`Trait ${ii+1} of ${ia.length} · Score ${isc}`;$('iaTrait').textContent=ia[ii][0];}
+function iaPick(v){if(iaDone||ii>=ia.length)return;iaDone=true;const [t,a]=ia[ii],ok=v===a;if(ok)isc++;
+$('iaFb').className='fb '+(ok?'ok':'no');$('iaFb').textContent=(ok?'Correct! ':'Not quite. ')+`${t} is ${a==='I'?'inherited: it comes from genes passed down by parents.':'acquired: it was gained during life and is not passed on through genes.'}`;
+$('iaAct').innerHTML='<button class="pri" id="iaN">Next trait</button>';$('iaN').onclick=()=>{ii++;iaShow();};}
+$('bI').onclick=()=>iaPick('I');$('bA').onclick=()=>iaPick('A');
+iaStart();
+
+const LIGHT=[['Dark closet',.42],['Some sun',.75],['Full sun',1]],WATER=[['Very little',.55],['Some',.82],['Plenty',1]];
+const P=[{l:2,w:2},{l:0,w:2}];
+function plantSvg(p,i){const L=LIGHT[p.l][1],W=WATER[p.w][1],h=Math.round(170*L*W),top=225-h,col=p.l===0?'#c9c66a':'#4fae3a',stem=p.l===0?'#b5b25a':'#2c7a22',droop=p.w===0?40:p.w===1?15:0;
+const n=Math.max(1,Math.floor(h/36));let lv='';for(let k=1;k<=n;k++){const y=225-k*(h/(n+.6));const s=.55+.5*L;lv+=`<path transform="translate(100,${y}) rotate(${-30+droop}) scale(${s})" d="M0 0C0-14 12-24 30-24C30-8 18 2 0 0Z" fill="${col}" stroke="${stem}" stroke-width="2"/><path transform="translate(100,${y}) scale(-1,1) rotate(${-30+droop}) scale(${s})" d="M0 0C0-14 12-24 30-24C30-8 18 2 0 0Z" fill="${col}" stroke="${stem}" stroke-width="2"/>`;}
+return `<svg viewBox="0 0 200 270" role="img" style="overflow:hidden" aria-label="Plant ${i+1}, ${h} units tall"><line x1="10" y1="55" x2="190" y2="55" stroke="#6a3fa6" stroke-width="2" stroke-dasharray="6 5"/><text x="12" y="26" font-size="12" font-weight="700" fill="#6a3fa6">Tallest its genes allow</text><path d="M100 225V${top}" stroke="${stem}" stroke-width="5" stroke-linecap="round"/>${lv}<path d="M62 222H138L130 262H70Z" fill="#b8693a"/><rect x="58" y="218" width="84" height="10" rx="3" fill="#9c5530"/></svg>`;}
+function drawPlants(){
+$('plants').innerHTML=P.map((p,i)=>`<div>${plantSvg(p,i)}<div class="ctrl"><b>Plant ${i===0?'A':'B'}</b><label>Light <select data-p="${i}" data-f="l">${LIGHT.map(([t],j)=>`<option value="${j}"${j===p.l?' selected':''}>${t}</option>`).join('')}</select></label><label>Water <select data-p="${i}" data-f="w">${WATER.map(([t],j)=>`<option value="${j}"${j===p.w?' selected':''}>${t}</option>`).join('')}</select></label></div></div>`).join('');
+const same=P[0].l===P[1].l&&P[0].w===P[1].w;
+$('plantMsg').innerHTML=same?'Same genes <i>and</i> the same environment, so the plants grow about the same.':'Same parent plant, different environments, so the plants look different. Genes set the limit, and the environment decides how close each plant gets to it.';}
+$('plants').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;P[+s.dataset.p][s.dataset.f]=+s.value;drawPlants();});
+drawPlants();
+
+/* ---------- 7. Check yourself ---------- */
+const ORDER=['Cell','Tissue','Organ','Organ system','Organism'];
+let pool=[],ans=[];
+const poolEl=$('pool'),ansEl=$('ans'),oFb=$('oFb');
+function drawOrder(){poolEl.innerHTML=pool.map((w,i)=>`<button data-i="${i}">${w}</button>`).join('');ansEl.innerHTML=ans.map((w,i)=>`<button data-i="${i}">${w}</button>`).join('');}
+function resetOrder(){do{pool=shuffle(ORDER);}while(pool.join()===ORDER.join());ans=[];oFb.textContent='';oFb.className='fb';drawOrder();}
+poolEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ans.push(pool.splice(+b.dataset.i,1)[0]);oFb.textContent='';drawOrder();});
+ansEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pool.push(ans.splice(+b.dataset.i,1)[0]);oFb.textContent='';drawOrder();});
+$('oCheck').onclick=()=>{
+if(ans.length<5){oFb.className='fb no';oFb.textContent='Place all five levels first.';return;}
+const right=ans.filter((w,i)=>w===ORDER[i]).length;
+oFb.className='fb '+(right===5?'ok':'no');
+oFb.textContent=right===5?'Perfect! Cell → tissue → organ → organ system → organism.':`${right} of 5 are in the right spot. Hint: tissues are made of cells, and organs are made of tissues.`;};
+$('oReset').onclick=resetOrder;
+resetOrder();
+
+const QB={cells:[
+['Which part is the control center that holds the cell’s DNA?',['Nucleus','Ribosome','Vacuole','Cell wall'],'The nucleus holds the DNA, the instructions for the cell.'],
+['Which part makes food from sunlight and is found only in plant cells?',['Chloroplast','Mitochondria','Golgi body','Lysosome'],'Chloroplasts do photosynthesis. Animal cells don’t have them.'],
+['Where does the cell release energy from sugar?',['Mitochondria','Nucleus','Cell membrane','Cytoplasm'],'Mitochondria are the powerhouse of the cell.'],
+['A plant wilts when it isn’t watered. Which part has lost water?',['Central vacuole','Cell wall','Nucleus','Ribosome'],'The central vacuole stores water and keeps the plant firm.'],
+['What gives a plant cell its stiff, boxy shape?',['Cell wall','Cell membrane','Cytoplasm','Chloroplast'],'The cell wall is a stiff layer made of cellulose.'],
+['Which part controls what goes in and out of every cell?',['Cell membrane','Cell wall','Golgi body','Vacuole'],'The cell membrane is in every cell and acts like a gatekeeper.'],
+['Do plant cells have mitochondria?',['Yes, plants need energy from food too','No, chloroplasts replace them','Only in the roots','Only at night'],'Plants make sugar in chloroplasts, then use mitochondria to release its energy.'],
+['Which part builds proteins?',['Ribosome','Vacuole','Cell wall','Lysosome'],'Ribosomes are the tiny protein builders.'],
+['Which part packages and ships proteins?',['Golgi body','Nucleus','Chloroplast','Cytoplasm'],'The Golgi body works like the cell’s post office.'],
+['Which part breaks down waste and worn-out cell parts?',['Lysosome','Ribosome','Chloroplast','Cell wall'],'Lysosomes are the cleanup crew, mostly in animal cells.']],
+traits:[
+['Which list is in order from smallest to largest?',['Cell, tissue, organ, organ system, organism','Tissue, cell, organ, organism, organ system','Organ, tissue, cell, organism, organ system','Organism, organ system, organ, tissue, cell'],'Each level is built from the one before it.'],
+['A group of similar cells that work together to do one job is a(n)…',['Tissue','Organ','Organ system','Organism'],'Similar cells working together form a tissue.'],
+['The stomach is an example of a(n)…',['Organ','Cell','Tissue','Organism'],'The stomach is made of several kinds of tissue working together.'],
+['Which two systems work together to deliver oxygen to your cells?',['Respiratory and circulatory','Digestive and skeletal','Nervous and digestive','Skeletal and muscular'],'The lungs load oxygen into the blood, and the heart and blood vessels deliver it.'],
+['Nerve cells are long and branched. This is an example of…',['Structure fitting function','An acquired trait','Variation','An organ system'],'Their long shape lets them carry messages over long distances.'],
+['A gene is…',['A section of DNA with instructions for one trait','A whole organ','An acquired trait','A type of tissue'],'Genes are sections of DNA.'],
+['Dogs of the same breed have different coat colors. This shows…',['Variation','An acquired trait','An organ system','Structure and function'],'Variation is differences in a trait among members of a species.'],
+['Which is an acquired trait?',['The ability to swim','Eye color','Blood type','Dimples'],'Swimming is learned during life, so it is not passed on through genes.'],
+['In sexual reproduction, offspring get…',['Half of their genes from each parent','All of their genes from the mother','No genes from their parents','All of their genes from the father'],'Each parent gives half, so every child gets a different mix.'],
+['Two bean seeds from the same plant grow. The one in a dark closet is pale and thin. Why?',['Different environments (light)','Different genes','Different species','Different parents'],'Same parent, different light, so the environment caused the difference.'],
+['Identical twins have the same DNA. One lifts weights and gets much stronger. This shows…',['Actions and environment can change traits','Their DNA changed','Strength is only inherited','Twins never share traits'],'Their genes are the same, so the difference came from what one twin did.'],
+['A person’s adult height is influenced by…',['Both genes and environment, like nutrition','Genes only','Environment only','Neither'],'Genes set how tall you can grow, and nutrition helps you get there.']]};
+let qset='cells',qs=[],qi=0,score=0,answered=false;
+const qEl=$('quiz');
+function startQuiz(){qs=shuffle(QB[qset]).map(([q,o,ex])=>({q,ex,a:o[0],o:shuffle(o)}));qi=0;score=0;press('[data-qs]','qs',qset);showQ();}
+function showQ(){
+answered=false;
+if(qi>=qs.length){qEl.innerHTML=`<h3>Quiz complete</h3><p class="q">You got ${score} out of ${qs.length}.</p><p class="sub">${score>=qs.length-1?'Excellent work!':score>=qs.length*.7?'Nice job! Review the parts you missed above.':'Keep exploring the sections above, then try again.'}</p><div class="act"><button class="pri" id="qAgain">Try again</button></div>`;$('qAgain').onclick=startQuiz;return;}
+const Q=qs[qi];
+qEl.innerHTML=`<h3>${qset==='cells'?'Cell parts quiz':'Cells to traits quiz'}</h3><div class="count">Question ${qi+1} of ${qs.length} · Score ${score}</div><div class="meter"><i style="width:${qi/qs.length*100}%"></i></div><p class="q">${Q.q}</p><div class="opts">${Q.o.map(o=>`<button>${o}</button>`).join('')}</div><div class="fb" id="qFb"></div><div class="act" id="qNext"></div>`;
+qEl.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+if(answered)return;answered=true;
+const ok=b.textContent===Q.a;if(ok)score++;
+qEl.querySelectorAll('.opts button').forEach(x=>{if(x.textContent===Q.a)x.classList.add('right');});
+if(!ok)b.classList.add('wrong');
+const fb=$('qFb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'Correct! ':'Not quite. ')+Q.ex;
+$('qNext').innerHTML=`<button class="pri" id="qN">${qi===qs.length-1?'See score':'Next question'}</button>`;
+$('qN').onclick=()=>{qi++;showQ();};
+});}
+document.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{qset=b.dataset.qs;startQuiz();});
+startQuiz();
+}
+</script>
+</body>
+</html>
