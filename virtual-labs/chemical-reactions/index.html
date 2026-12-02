@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chemical Reactions Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly classroom science lab, clear and encouraging for grades 5-8
+   IDEA: six lab stations along one bench; each tab is a working simulation
+   PICTURE: the live simulation fills each station, controls beside it
+   COLOUR and TYPE: deep teal bench, atom colours (O red, N blue, C charcoal, H white) as accents; Fredoka titles, Lexend body
+   LAYOUT: teal header with grade chips and station tabs; sim left, controls right; stacks below 860px */
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--teal:#0b4f5c;--teal2:light-dark(#0f6b7a,#4cc1cf);--soft:light-dark(#e6f2f0,#132a2e);--gold:#f2b632;--ok:light-dark(#18794e,#4ccf8f);--bad:light-dark(#b42318,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+header{background:var(--teal);color:#fff;padding:clamp(20px,3vw,36px) max(5vw,16px) 0}
+.top{max-width:1300px;margin:auto}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:6px 0 14px;color:#cfe7ea;max-width:62ch}
+.grades{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.grades span{font-size:14px;color:#cfe7ea;margin-right:4px}
+.chip{border:2px solid #ffffff60;background:transparent;color:#fff;border-radius:99px;padding:6px 16px;font:600 15px Lexend,sans-serif;cursor:pointer;min-height:44px}
+.chip.on{background:#fff;color:var(--teal);border-color:#fff}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav a{flex:none;color:#e6f4f5;text-decoration:none;padding:10px 16px 12px;border-radius:14px 14px 0 0;font:600 15px Lexend,sans-serif;display:flex;flex-direction:column}
+nav a small{font:400 12px Lexend,sans-serif;opacity:.8}
+nav a.on{background:var(--bg);color:var(--ink)}
+nav a.dim{opacity:.35}
+main{padding:clamp(20px,3vw,36px) max(5vw,16px);max-width:1300px;margin:auto}
+section{display:none}section.on{display:block}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.head h2{font-size:clamp(28px,3.4vw,38px)}
+.head p{margin:6px 0 0;color:var(--mut);max-width:70ch}
+.tag{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px;color:var(--mut);white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h3{font-size:19px;margin-bottom:8px}
+.fig{position:relative;min-height:340px}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+button{font:600 15px Lexend,sans-serif;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--teal2);border-color:var(--teal2);color:light-dark(#fff,#08191c)}
+button.sel{border-color:var(--teal2);background:var(--soft)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stack{display:grid;gap:14px}
+label{font-weight:600;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--teal2);height:32px}
+input[type=number]{font:16px Lexend,sans-serif;width:5em;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.try{margin-top:18px;background:var(--soft);border-radius:16px;padding:14px 20px}
+.try h3{font-size:18px;margin-bottom:6px}.try ol{margin:0;padding-left:22px}.try li{margin:3px 0}
+.msg{min-height:1.6em;font-weight:600}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.svgmut{fill:var(--mut);font:14px Lexend,sans-serif}
+.svgink{fill:var(--ink);font:600 14px Lexend,sans-serif}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* change detective */
+.scene{font:600 clamp(22px,3vw,30px)/1.25 Fredoka,sans-serif;min-height:3.2em;display:flex;align-items:center}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.big button{min-height:72px;font-size:18px}
+.clues{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.clues li{background:var(--soft);border-radius:99px;padding:4px 12px;font-size:14px}
+.meter{height:12px;background:var(--soft);border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:var(--teal2);transition:width .3s}
+/* molecules */
+.atoms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.atoms button{display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:6px 10px}
+.ball{width:26px;height:26px;border-radius:50%;flex:none;display:inline-block;box-shadow:inset -3px -3px 6px #0004}
+.targets{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.targets div{border:2px dashed var(--line);border-radius:12px;padding:6px;text-align:center;font-weight:600}
+.targets div.got{border-style:solid;border-color:var(--ok);color:var(--ok)}
+.fact{background:var(--soft);border-radius:14px;padding:12px 16px;min-height:3.4em}
+/* leftovers */
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.boxes{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+.box h3{font-size:17px;text-align:center}
+.box svg{width:100%;height:auto;display:block}
+.eqbar{font:600 clamp(20px,2.6vw,26px) Fredoka,sans-serif;text-align:center;margin:4px 0 14px}
+.pred{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pred label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:500}
+/* balance */
+.eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;font:600 clamp(24px,3.4vw,34px) Fredoka,sans-serif;padding:18px 0}
+.term{display:flex;align-items:center;gap:6px}
+.step{display:flex;flex-direction:column;align-items:center}
+.step button{min-height:36px;min-width:44px;padding:0 10px;font-size:18px;line-height:1}
+.step b{font-size:1.1em;color:var(--teal2)}
+.tally{display:grid;gap:8px}
+.trow{display:grid;grid-template-columns:4.5em minmax(0,1fr) 2.2em minmax(0,1fr);gap:8px;align-items:center;padding:8px;border-radius:12px;background:var(--soft)}
+.trow .side{display:flex;flex-wrap:wrap;gap:3px}
+.dot{width:16px;height:16px;border-radius:50%;box-shadow:inset -2px -2px 3px #0004}
+.trow .mk{text-align:center;font-weight:700;font-size:20px}
+/* rates */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats div{background:var(--soft);border-radius:12px;padding:8px}
+.stats b{display:block;font:600 24px Fredoka,sans-serif}
+.stats small{color:var(--mut);font-size:13px}
+.gfig{position:relative;height:200px}.gfig canvas{position:absolute;inset:0;width:100%;height:100%}
+@keyframes up{from{transform:translateY(0);opacity:1}to{transform:translateY(-70px);opacity:0}}
+.bub{animation:up 1.4s linear infinite}
+@keyframes fl{50%{transform:scaleY(1.15)}}
+.flame{animation:fl .4s ease-in-out infinite;transform-origin:center bottom;transform-box:fill-box}
+@media(prefers-reduced-motion:reduce){.bub,.flame{animation:none}.meter i{transition:none}}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="grads"></defs></svg>
+<header><div class="top">
+<h1>Mr. Walker's Chemical Reactions Lab</h1>
+<p>Six hands-on stations about how atoms rearrange to make new substances. Pick your grade to see which stations fit your class.</p>
+<div class="grades" id="grades"><span>Grade:</span>
+<button class="chip on" data-g="all">All stations</button><button class="chip" data-g="5">5th</button><button class="chip" data-g="6">6th</button><button class="chip" data-g="78">7th / 8th</button></div>
+<nav id="nav">
+<a href="#change" data-g="5 6 78">Change Detective<small>Grades 5–8</small></a>
+<a href="#mass" data-g="5 6 78">Mass Scale<small>Grades 5–8</small></a>
+<a href="#build" data-g="5 6 78">Build a Molecule<small>Grades 5–8</small></a>
+<a href="#leftovers" data-g="6 78">Reactants &amp; Leftovers<small>Grades 6–8</small></a>
+<a href="#balance" data-g="78">Balance It<small>Grades 7–8</small></a>
+<a href="#rates" data-g="6 78">Reaction Rates<small>Grades 6–8</small></a>
+</nav></div></header>
+<main>
+
+<section id="change">
+<div class="head"><div><h2>Change Detective</h2><p>Is it a physical change (same substance, new look) or a chemical change (a brand-new substance)? Read each case and decide.</p></div><span class="tag">Grades 5–8</span></div>
+<div class="grid">
+<div class="card">
+<div class="row" style="justify-content:space-between"><span id="cNum" class="tag"></span><span id="cScore" class="tag"></span></div>
+<p class="scene" id="cScene"></p>
+<div class="big"><button id="cP">Physical change</button><button id="cC">Chemical change</button></div>
+<p class="msg" id="cMsg" aria-live="polite"></p>
+<div class="row"><button class="pri" id="cNext" disabled>Next case →</button><button id="cRestart">Start over</button></div>
+</div>
+<div class="stack">
+<div class="card"><h3>Clues of a chemical change</h3>
+<ul class="clues"><li>Gas bubbles</li><li>Color change</li><li>Gets hot or cold</li><li>New smell</li><li>Light given off</li><li>A solid forms in a liquid</li><li>Can't easily be undone</li></ul>
+<p style="margin:10px 0 0;color:var(--mut);font-size:15px">Physical changes: melting, freezing, boiling, dissolving, cutting, crushing, bending. The substance is still the same stuff.</p></div>
+<div class="card"><h3>Progress</h3><div class="meter"><i id="cBar" style="width:0"></i></div></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Boiling water makes bubbles. Why is that NOT a chemical change?</li><li>Which clue was most useful for spotting chemical changes today?</li><li>Name a chemical change that happens in your kitchen.</li></ol></div>
+</section>
+
+<section id="mass">
+<div class="head"><div><h2>Mass Scale</h2><p>Put an experiment on the scale, predict, then run it. Does the total mass go up, go down, or stay the same? Try each one with an open and a closed container.</p></div><span class="tag">Grades 5–8 · conservation of mass</span></div>
+<div class="grid">
+<div class="card"><div class="fig" style="min-height:320px"><svg id="mSvg" viewBox="0 0 400 300" role="img" aria-label="Experiment on a digital scale"></svg></div>
+<p class="msg" id="mMsg" aria-live="polite"></p></div>
+<div class="stack">
+<div class="card"><h3>1. Choose an experiment</h3><div class="stack" id="mList" style="gap:6px"></div></div>
+<div class="card"><h3>2. Container</h3><div class="row"><button id="mOpen" class="sel">Open</button><button id="mClosed">Closed (sealed)</button></div></div>
+<div class="card"><h3>3. Predict the mass</h3><div class="row" id="mPred"><button data-p="up">Goes up</button><button data-p="down">Goes down</button><button data-p="same">Stays the same</button></div>
+<div class="row" style="margin-top:12px"><button class="pri" id="mRun">Run experiment</button><button id="mReset">Reset</button></div></div>
+</div></div>
+<div class="card" style="margin-top:18px"><h3>Data table</h3><div style="overflow-x:auto"><table><thead><tr><th>Experiment</th><th>Container</th><th class="n">Before (g)</th><th class="n">After (g)</th><th class="n">Change (g)</th></tr></thead><tbody id="mTable"><tr><td colspan="5" style="color:var(--mut)">Run an experiment to record data.</td></tr></tbody></table></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Why did baking soda and vinegar lose mass in the open bottle but not in the closed one?</li><li>The burning steel wool got heavier in the open dish. Where did the extra mass come from?</li><li>Write a rule about mass that works for every closed-container result.</li></ol></div>
+</section>
+
+<section id="build">
+<div class="head"><div><h2>Build a Molecule</h2><p>Add atoms to the workbench. When your atoms match a real molecule, it snaps together. Can you build all ten?</p></div><span class="tag">Grades 5–8</span></div>
+<div class="grid">
+<div class="card"><div class="fig" style="min-height:300px"><svg id="bSvg" viewBox="0 0 400 280" role="img" aria-label="Workbench"></svg></div>
+<div class="fact" id="bFact" aria-live="polite"></div></div>
+<div class="stack">
+<div class="card"><h3>Atom bins</h3><div class="atoms" id="bAtoms"></div>
+<div class="row" style="margin-top:10px"><button id="bUndo">Remove last</button><button id="bClear">Clear bench</button></div></div>
+<div class="card"><h3>Molecules to build <span id="bCount" class="tag"></span></h3><div class="targets" id="bTargets"></div></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>H₂O and H₂O₂ use the same kinds of atoms. Are they the same substance? Why not?</li><li>Which molecules on the list are made of only one kind of atom? What do we call those?</li><li>How many atoms are in one molecule of methane, CH₄?</li></ol></div>
+</section>
+
+<section id="leftovers">
+<div class="head"><div><h2>Reactants, Products &amp; Leftovers</h2><p>Choose how many reactant molecules go in. The reaction uses them in a set ratio. Whatever doesn't fit the ratio is left over.</p></div><span class="tag">Grades 6–8 · limiting reactant</span></div>
+<div class="card">
+<div class="row" id="lRx" style="justify-content:center;margin-bottom:6px"></div>
+<p class="eqbar" id="lEq"></p>
+<div class="boxes"><div class="box"><h3>Before: reactants</h3><div id="lB"></div></div><div class="box"><h3>After: products</h3><div id="lP"></div></div><div class="box"><h3>After: leftovers</h3><div id="lL"></div></div></div>
+<div class="grid" style="margin-top:16px">
+<div class="stack" id="lSliders"></div>
+<div class="stack"><label class="row"><input type="checkbox" id="lPredict" style="width:22px;height:22px"> Predict first (hide the answer)</label>
+<div id="lPredBox" hidden><div class="pred" id="lPredIn"></div><div class="row" style="margin-top:10px"><button class="pri" id="lCheck">Check my prediction</button></div></div>
+<p class="msg" id="lMsg" aria-live="polite"></p></div>
+</div>
+<h3 style="margin:14px 0 6px;font-size:18px">Atom count</h3><div style="overflow-x:auto"><table><thead><tr><th>Atom</th><th class="n">Before</th><th class="n">After</th></tr></thead><tbody id="lAtoms"></tbody></table></div>
+</div>
+<div class="try"><h3>Think about it</h3><ol><li>Making water: with 5 H₂ and 5 O₂, which reactant runs out first? That is the <b>limiting reactant</b>.</li><li>Look at the atom count table. Is it ever different before and after? What does that tell you?</li><li>Burning methane: how many O₂ do you need to burn 4 CH₄ with nothing left over?</li></ol></div>
+</section>
+
+<section id="balance">
+<div class="head"><div><h2>Balance It</h2><p>Atoms can't be created or destroyed, so both sides of an equation need the same atoms. Change the big numbers (coefficients), never the small ones.</p></div><span class="tag">Grades 7–8 · balancing equations</span></div>
+<div class="card">
+<div class="row" style="justify-content:space-between"><span class="tag" id="qNum"></span><span class="tag" id="qName"></span></div>
+<div class="eq" id="qEq"></div>
+<div class="tally" id="qTally"></div>
+<p class="msg" id="qMsg" aria-live="polite" style="margin-top:12px"></p>
+<div class="row"><button id="qPrev">← Previous</button><button id="qHint">Hint</button><button id="qResetB">Reset</button><button class="pri" id="qNext">Next equation →</button></div>
+</div>
+<div class="try"><h3>Think about it</h3><ol><li>Why can't you balance H₂ + O₂ → H₂O by changing it to H₂O₂?</li><li>In 2H₂O, how many hydrogen atoms are there? How many oxygen atoms?</li><li>Which equation was hardest? What strategy finally worked?</li></ol></div>
+</section>
+
+<section id="rates">
+<div class="head"><div><h2>Reaction Rates</h2><p>Red A and blue B particles react when they crash with enough energy. Change the temperature, the amount of particles, or add a catalyst, then compare the graphs.</p></div><span class="tag">Grades 6–8</span></div>
+<div class="grid">
+<div class="card"><div class="fig" style="min-height:330px"><canvas id="rCan" aria-label="Particle box"></canvas></div>
+<div class="legend" style="margin-top:8px"><span><i class="dot" style="background:#e2412f"></i>A</span><span><i class="dot" style="background:#2f6fe0"></i>B</span><span><i class="dot" style="background:#8a3fd1"></i>Product AB</span></div>
+<h3 style="margin:14px 0 4px;font-size:17px">Products made over time</h3>
+<div class="gfig"><canvas id="rG"></canvas></div>
+<p style="margin:4px 0 0;font-size:13px;color:var(--mut)">Teal line: this run. Gray dashed line: your last run, for comparing.</p></div>
+<div class="stack">
+<div class="card stack">
+<div><label for="rT">Temperature: <span id="rTv"></span></label><input type="range" id="rT" min="0" max="4" step="1" value="2"></div>
+<div><label for="rN">Particles of A and B: <span id="rNv"></span> each</label><input type="range" id="rN" min="5" max="30" step="1" value="15"></div>
+<label class="row"><input type="checkbox" id="rCat" style="width:22px;height:22px"> Add a catalyst (lowers the energy needed)</label>
+<div class="row"><button class="pri" id="rGo">Start</button><button id="rReset">New run</button></div>
+</div>
+<div class="card"><div class="stats"><div><b id="rTime">0</b><small>seconds</small></div><div><b id="rMade">0</b><small>products</small></div><div><b id="rHit">0%</b><small>collisions that reacted</small></div></div></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Run it Cold, then Hot. How did the graph change? Why do hot particles react faster?</li><li>Do more particles (higher concentration) make products faster? Explain with collisions.</li><li>Most collisions don't make a product. What extra thing does a collision need?</li></ol></div>
+</section>
+</main>
+<footer><a href="../" style="color:inherit">← All virtual labs</a> · Original simulations for Mr. Walker's science classes · Marble City Schools</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const EL={H:['#ffffff','#a9b4b8',.36,'Hydrogen','#223'],O:['#ff7a68','#b3200f',.52,'Oxygen'],C:['#7a8388','#1d2124',.52,'Carbon'],N:['#7ea6ff','#1f4fc0',.5,'Nitrogen'],Na:['#cfa8ff','#7440c4',.6,'Sodium'],Cl:['#8fe59a','#2a9a3a',.58,'Chlorine'],Fe:['#eba873','#9a5420',.6,'Iron'],Mg:['#dbe9aa','#7f9a3a',.58,'Magnesium']};
+$('grads').innerHTML=Object.entries(EL).map(([e,v])=>`<radialGradient id="g-${e}" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="${v[0]}"/><stop offset="1" stop-color="${v[1]}"/></radialGradient>`).join('');
+const SH={H2:[['H',-.42,0],['H',.42,0]],O2:[['O',-.5,0],['O',.5,0]],N2:[['N',-.48,0],['N',.48,0]],Cl2:[['Cl',-.55,0],['Cl',.55,0]],Na:[['Na',0,0]],H2O:[['H',-.68,.5],['H',.68,.5],['O',0,0]],CO2:[['O',-.95,0],['O',.95,0],['C',0,0]],CH4:[['H',0,-.8],['H',-.82,.1],['H',.82,.1],['C',0,0],['H',0,.78]],NH3:[['H',-.75,.45],['H',.75,.45],['H',0,-.8],['N',0,0]],NaCl:[['Na',-.55,0],['Cl',.62,0]],HCl:[['H',-.55,0],['Cl',.4,0]]};
+const fh=f=>f.replace(/(\d+)/g,'<sub>$1</sub>');
+const atom=(e,x,y,s)=>{const r=EL[e][2]*s;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#g-${e})" stroke="#0003"/>`+(r>8?`<text x="${x.toFixed(1)}" y="${(y+r*.3).toFixed(1)}" text-anchor="middle" font-family="Lexend,sans-serif" font-weight="600" font-size="${(r*.8).toFixed(1)}" fill="${EL[e][4]||'#fff'}">${e}</text>`:'');};
+const mol=(f,x,y,s)=>SH[f].map(([e,dx,dy])=>atom(e,x+dx*s,y+dy*s,s)).join('');
+const parse=f=>{const c={};for(const m of f.matchAll(/([A-Z][a-z]?)(\d*)/g))c[m[1]]=(c[m[1]]||0)+(+m[2]||1);return c;};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const ball=e=>`background:radial-gradient(circle at 35% 32%,${EL[e][0]},${EL[e][1]})`;
+
+/* ---------- routing + grade filter ---------- */
+const secs=[...document.querySelectorAll('main section')].map(s=>s.id);
+let grade='all';
+function show(){let id=location.hash.slice(1);if(!secs.includes(id))id=secs[0];
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+id));
+ rActive=id==='rates';if(rActive)rSize();}
+window.addEventListener('hashchange',show);
+function setGrade(g){grade=g;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.g===g));
+ let first=null;document.querySelectorAll('#nav a').forEach(a=>{const fit=g==='all'||a.dataset.g.split(' ').includes(g);a.classList.toggle('dim',!fit);if(fit&&!first)first=a;});
+ const cur=document.querySelector('#nav a.on');if(cur&&cur.classList.contains('dim')&&first)location.hash=first.hash;
+ try{localStorage.setItem('chemGrade',g)}catch(e){}}
+$('grades').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setGrade(b.dataset.g);});
+
+/* ---------- Change Detective ---------- */
+const CH=[
+['An ice cube melts in your hand.','p','Melting only changes the state from solid to liquid. It is still water, and it can freeze again.'],
+['Baking soda and vinegar are mixed and start fizzing.','c','The bubbles are a new gas, carbon dioxide. A new substance formed.'],
+['A bike chain left in the rain turns orange-brown.','c','Iron joined with oxygen to make rust (iron oxide), a new substance with a new color.'],
+['You tear a sheet of paper into pieces.','p','Each piece is still paper. Only the size and shape changed.'],
+['A log burns in a campfire.','c','Burning gives off heat and light and leaves ash and smoke. The wood became new substances.'],
+['Sugar dissolves in hot tea.','p','The sugar particles spread out in the tea. Let the water evaporate and the sugar is still there.'],
+['Cake batter bakes into a fluffy cake.','c','Heat causes reactions that make gas bubbles and new substances. You can\'t turn cake back into batter.'],
+['A sliced apple turns brown on the counter.','c','Chemicals in the apple react with oxygen in the air. The color change is a clue.'],
+['A glow stick is bent and starts to glow.','c','Two chemicals mix inside and give off light. Light is a clue of a chemical change.'],
+['A pot of water boils on the stove.','p','The bubbles are water vapor, still water. Boiling is a change of state.'],
+['Milk left out for a week smells sour.','c','Bacteria change substances in the milk, making new ones with a new smell.'],
+['You crush an empty soda can.','p','The can changed shape, but it is still the same aluminum.'],
+['Two clear liquids are mixed and a cloudy solid appears.','c','A solid forming from two liquids (a precipitate) means a new substance was made.'],
+['A hand warmer pack heats up after you shake it.','c','Iron powder inside reacts with oxygen and gives off heat. A temperature change is a clue.'],
+['Butter melts in a hot pan.','p','The butter changes from solid to liquid. Let it cool and it is solid butter again.'],
+['Hair dye changes the color of hair permanently.','c','The dye reacts with substances in the hair to make new colored molecules.']];
+let cOrd=[],ci=0,cSc=0,cDone=false;
+function cStart(){cOrd=shuffle(CH.map((_,i)=>i));ci=0;cSc=0;cShow();}
+function cShow(){if(ci>=cOrd.length){$('cScene').textContent=`Case closed! You got ${cSc} of ${cOrd.length} correct.`;$('cMsg').textContent=cSc>=13?'Excellent detective work!':'Press Start over to try for a better score.';$('cMsg').className='msg';$('cP').disabled=$('cC').disabled=true;$('cNext').disabled=true;$('cNum').textContent='Done';$('cBar').style.width='100%';return;}
+ const c=CH[cOrd[ci]];$('cScene').textContent=c[0];$('cMsg').textContent='';$('cP').disabled=$('cC').disabled=false;$('cNext').disabled=true;cDone=false;
+ $('cNum').textContent=`Case ${ci+1} of ${cOrd.length}`;$('cScore').textContent=`Score: ${cSc}`;$('cBar').style.width=(ci/cOrd.length*100)+'%';}
+function cAns(a){if(cDone)return;cDone=true;const c=CH[cOrd[ci]],ok=a===c[1];if(ok)cSc++;
+ $('cMsg').innerHTML=`<span class="${ok?'ok':'bad'}">${ok?'Correct!':'Not quite.'}</span> It's a ${c[1]==='p'?'physical':'chemical'} change. ${c[2]}`;
+ $('cP').disabled=$('cC').disabled=true;$('cNext').disabled=false;$('cScore').textContent=`Score: ${cSc}`;$('cNext').focus();}
+$('cP').onclick=()=>cAns('p');$('cC').onclick=()=>cAns('c');$('cNext').onclick=()=>{ci++;cShow();};$('cRestart').onclick=()=>{$('cP').disabled=$('cC').disabled=false;cStart();};
+cStart();
+
+/* ---------- Mass Scale ---------- */
+const MX=[
+{n:'Baking soda + vinegar',a:'bottle',b:'baking soda',am:200,bm:5,d:-2.6,gas:'out',chem:1,
+ o:'Carbon dioxide gas bubbled out of the open bottle into the air, so the scale reads less. The atoms were not destroyed. They just left.',
+ c:'The balloon trapped the carbon dioxide gas. Every atom stayed on the scale, so the mass stayed the same.'},
+{n:'Salt dissolving in water',a:'beaker',b:'salt',am:100,bm:10,d:0,
+ o:'The salt seems to disappear, but its particles are spread out in the water. Same particles, same mass.',c:'The salt particles are spread out in the water. Same particles, same mass.'},
+{n:'Ice melting',a:'beaker',b:'ice',am:40,bm:50,d:0,
+ o:'Melting is a physical change. The water molecules are the same ones, so the mass is the same.',c:'Melting is a physical change. The water molecules are the same ones, so the mass is the same.'},
+{n:'Steel wool burning',a:'dish',b:'steel wool',am:60,bm:5,d:0.6,gas:'in',chem:1,
+ o:'Iron atoms joined with oxygen from the AIR to make iron oxide. The scale now holds those extra oxygen atoms, so it reads more!',
+ c:'The oxygen came from air already sealed in the jar, already on the scale. The total mass stayed the same.'},
+{n:'Candle burning',a:'dish',b:'candle',am:60,bm:30,d:-1.8,gas:'out',chem:1,
+ o:'Burning wax makes carbon dioxide gas and water vapor that float away, so the scale reads less.',
+ c:'The carbon dioxide and water vapor stayed inside the sealed jar, so the total mass stayed the same.'}];
+let mi=0,mCl=false,mPr=null,mSt='before',mT=null;
+$('mList').innerHTML=MX.map((m,i)=>`<button data-i="${i}">${m.n}</button>`).join('');
+const total=m=>m.am+m.bm;
+function mAfter(m){return mCl?total(m):total(m)+m.d;}
+function mDraw(read){const m=MX[mi],after=mSt!=='before',run=mSt==='run';let s='';
+ // scale
+ s+=`<rect x="40" y="248" width="320" height="40" rx="10" fill="#2d3d42"/><rect x="30" y="236" width="340" height="14" rx="6" fill="#9fb2b6"/>`;
+ s+=`<rect x="150" y="256" width="100" height="26" rx="5" fill="#081410"/><text id="mRead" x="200" y="275" text-anchor="middle" font-family="ui-monospace,monospace" font-size="18" font-weight="700" fill="#6dff9e">${read.toFixed(1)} g</text>`;
+ const glass='fill="#bfe3ff33" stroke="#7fa9c4" stroke-width="3"';
+ if(m.a==='bottle'){
+  s+=`<rect x="150" y="128" width="90" height="108" rx="14" ${glass}/><rect x="180" y="96" width="30" height="34" ${glass}/>`;
+  s+=`<rect x="153" y="${after?168:176}" width="84" height="${after?65:57}" rx="10" fill="#f6efc9" opacity=".9"/>`;
+  if(after&&run)for(let i=0;i<6;i++)s+=`<circle class="bub" style="animation-delay:${i*.22}s" cx="${165+i*12}" cy="200" r="4" fill="#fff" stroke="#bbb"/>`;
+  if(mCl){const big=after;s+=big?`<ellipse cx="195" cy="62" rx="34" ry="38" fill="#ff6b8a" opacity=".85"/><rect x="185" y="88" width="20" height="12" fill="#ff6b8a"/>`:`<path d="M182 96 q13 -40 26 0 z" fill="#ff6b8a"/><text x="250" y="80" class="svgmut">balloon with baking soda</text>`;}
+  else{ if(!after)s+=`<path d="M262 236 l8 -26 h34 l8 26 z" fill="#d7dde0" stroke="#999"/><ellipse cx="287" cy="212" rx="16" ry="5" fill="#fff"/><text x="287" y="200" text-anchor="middle" class="svgmut">baking soda</text>`;
+   else s+=`<path d="M262 236 l8 -26 h34 l8 26 z" fill="#d7dde0" stroke="#999"/>`;
+   if(after)s+=`<text x="195" y="60" text-anchor="middle" class="svgink">CO₂ gas escapes ↑</text>`+(run?[0,1,2].map(i=>`<circle class="bub" style="animation-delay:${i*.4}s" cx="${185+i*10}" cy="92" r="5" fill="#bbb"/>`).join(''):'');}
+ } else if(m.a==='beaker'){
+  s+=`<path d="M140 120 v108 q0 8 8 8 h104 q8 0 8 -8 v-108" ${glass}/>`;
+  if(m.b==='salt'){s+=`<rect x="143" y="160" width="114" height="74" rx="6" fill="#7cc4ff" opacity=".6"/>`;
+   if(!after)s+=`<path d="M282 236 l8 -22 h34 l8 22 z" fill="#d7dde0" stroke="#999"/><ellipse cx="307" cy="215" rx="15" ry="5" fill="#fff"/><text x="307" y="202" text-anchor="middle" class="svgmut">salt</text>`;
+   else s+=`<path d="M282 236 l8 -22 h34 l8 22 z" fill="#d7dde0" stroke="#999"/>`+(run?[0,1,2,3,4].map(i=>`<circle cx="${160+i*20}" cy="${190+(i%2)*20}" r="2.5" fill="#fff"/>`).join(''):'');}
+  else{ if(!after){for(let i=0;i<5;i++)s+=`<rect x="${150+(i%3)*32}" y="${198-Math.floor(i/3)*30}" width="28" height="28" rx="5" fill="#e8f7ff" stroke="#9cc"/>`;}
+   else s+=`<rect x="143" y="${run?188:180}" width="114" height="${run?46:54}" rx="6" fill="#7cc4ff" opacity=".6"/>`+(run?`<rect x="170" y="166" width="22" height="22" rx="4" fill="#e8f7ff" stroke="#9cc"/>`:'');}
+  if(mCl)s+=`<rect x="134" y="110" width="132" height="12" rx="4" fill="#5d7882"/><text x="200" y="100" text-anchor="middle" class="svgmut">sealed lid</text>`;
+ } else {
+  s+=`<ellipse cx="200" cy="232" rx="80" ry="8" fill="#b9c4c8"/>`;
+  if(m.b==='steel wool'){const col=after?'#7a3b16':'#9aa3a8';for(let i=0;i<9;i++)s+=`<ellipse cx="${178+(i%3)*22}" cy="${214-Math.floor(i/3)*10}" rx="16" ry="9" fill="none" stroke="${col}" stroke-width="3"/>`;
+   if(run)s+=[0,1,2,3].map(i=>`<circle class="flame" cx="${185+i*12}" cy="${196-(i%2)*8}" r="3" fill="#ffb400"/>`).join('');
+   if(after&&!mCl)s+=`<text x="40" y="150" class="svgink">O₂ from the air →</text>`;}
+  else{const h=after?52:90;s+=`<rect x="186" y="${228-h}" width="28" height="${h}" rx="4" fill="#fff4d6" stroke="#d9c79a"/><line x1="200" y1="${228-h}" x2="200" y2="${220-h}" stroke="#333" stroke-width="2"/>`;
+   if(run)s+=`<path class="flame" d="M200 ${190-h} q-10 14 0 22 q10 -8 0 -22z" fill="#ffb400"/>`;
+   if(after&&!mCl)s+=`<text x="200" y="${run?150-h+60:150}" text-anchor="middle" class="svgink">CO₂ + water vapor escape ↑</text>`;}
+  if(mCl)s+=`<path d="M112 230 v-120 q0 -40 88 -40 q88 0 88 40 v120" ${glass}/><text x="300" y="90" class="svgmut">sealed jar</text>`;
+ }
+ s+=`<text x="200" y="22" text-anchor="middle" class="svgink">${m.n} · ${mCl?'closed':'open'} · ${after?'after':'before'}</text>`;
+ $('mSvg').innerHTML=s;}
+function mSel(){document.querySelectorAll('#mList button').forEach((b,i)=>b.classList.toggle('sel',i===mi));$('mOpen').classList.toggle('sel',!mCl);$('mClosed').classList.toggle('sel',mCl);
+ document.querySelectorAll('#mPred button').forEach(b=>b.classList.toggle('sel',b.dataset.p===mPr));}
+function mReset(){clearInterval(mT);mSt='before';mPr=null;$('mMsg').textContent='Predict what will happen to the total mass, then press Run.';$('mRun').disabled=false;mSel();mDraw(total(MX[mi]));}
+const mRows=[];
+$('mList').onclick=e=>{const b=e.target.closest('button');if(!b)return;mi=+b.dataset.i;mReset();};
+$('mOpen').onclick=()=>{mCl=false;mReset();};$('mClosed').onclick=()=>{mCl=true;mReset();};
+$('mPred').onclick=e=>{const b=e.target.closest('button');if(!b||mSt!=='before')return;mPr=b.dataset.p;mSel();};
+$('mReset').onclick=mReset;
+$('mRun').onclick=()=>{if(mSt!=='before')return;const m=MX[mi],a=total(m),b=mAfter(m);mSt='run';$('mRun').disabled=true;$('mMsg').textContent='Running…';let k=0;mDraw(a);
+ const step=()=>{k++;const v=a+(b-a)*Math.min(1,k/30);const t=$('mRead');if(t)t.textContent=v.toFixed(1)+' g';
+  if(k>=30){clearInterval(mT);mSt='after';mDraw(b);const real=Math.abs(b-a)<.05?'same':b>a?'up':'down';
+   const pre=mPr?(mPr===real?'<span class="ok">Your prediction was right!</span> ':'<span class="bad">Not what you predicted.</span> '):'';
+   $('mMsg').innerHTML=pre+(mCl?m.c:m.o);
+   mRows.unshift([m.n,mCl?'Closed':'Open',a,b]);$('mTable').innerHTML=mRows.slice(0,12).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2].toFixed(1)}</td><td class="n">${r[3].toFixed(1)}</td><td class="n">${(r[3]-r[2]>0?'+':'')+(r[3]-r[2]).toFixed(1)}</td></tr>`).join('');}};
+ mT=setInterval(step,60);};
+mReset();
+
+/* ---------- Build a Molecule ---------- */
+const BM={H2:'Hydrogen gas: the lightest gas in the universe. Some rockets burn it as fuel.',O2:'Oxygen gas: you breathe it in, and fires need it to burn.',N2:'Nitrogen gas: about 78% of the air around you is nitrogen.',Cl2:'Chlorine gas: poisonous, but tiny amounts keep pool water clean.',H2O:'Water: two hydrogen atoms and one oxygen atom. The most important molecule for life!',CO2:'Carbon dioxide: you breathe it out, and plants take it in to make food.',CH4:'Methane: natural gas, burned in gas stoves and furnaces.',NH3:'Ammonia: has a strong smell and is used to make plant fertilizer.',NaCl:'Sodium chloride: table salt! A dangerous metal plus a poisonous gas makes something you eat.',HCl:'Hydrogen chloride: dissolved in water it is hydrochloric acid, which is in your stomach.'};
+const sig=c=>Object.keys(c).filter(k=>c[k]).sort().map(k=>k+c[k]).join('');
+const BSIG={};Object.keys(BM).forEach(f=>BSIG[sig(parse(f))]=f);
+const BA=['H','O','C','N','Na','Cl'];let bench=[],found=new Set();
+try{JSON.parse(localStorage.getItem('chemFound')||'[]').forEach(f=>found.add(f))}catch(e){}
+$('bAtoms').innerHTML=BA.map(e=>`<button data-e="${e}"><span class="ball" style="${ball(e)}"></span>${e}<small style="font-weight:400;color:var(--mut);font-size:12px">${EL[e][3]}</small></button>`).join('');
+function bDraw(){const c={};bench.forEach(e=>c[e]=(c[e]||0)+1);const f=bench.length?BSIG[sig(c)]:null;let s='';
+ if(!bench.length)s=`<text x="200" y="140" text-anchor="middle" class="svgmut">Tap an atom bin to add atoms here</text>`;
+ else if(f){s=mol(f,200,135,62)+`<text x="200" y="262" text-anchor="middle" class="svgink" style="font-size:22px">${f.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])}</text>`;
+  if(!found.has(f)){found.add(f);try{localStorage.setItem('chemFound',JSON.stringify([...found]))}catch(e){}}
+  $('bFact').innerHTML=`<b class="ok">You built ${fh(f)}!</b> ${BM[f]}`;}
+ else{const n=bench.length,R=n>1?Math.min(95,30+n*10):0;bench.forEach((e,i)=>{const a=i/n*Math.PI*2-Math.PI/2;s+=atom(e,200+R*Math.cos(a),130+R*Math.sin(a),48);});
+  $('bFact').textContent=n>=2?'These atoms don\'t match a molecule on the list yet. Add, remove, or check the list for ideas.':'Add more atoms. Most molecules have two or more.';}
+ if(!bench.length)$('bFact').textContent='Each colored ball is one atom. Molecules are atoms joined together.';
+ $('bSvg').innerHTML=s;
+ $('bTargets').innerHTML=Object.keys(BM).map(f=>`<div class="${found.has(f)?'got':''}">${found.has(f)?'✓ ':''}${fh(f)}</div>`).join('');
+ $('bCount').textContent=`${found.size} of 10`;}
+$('bAtoms').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(bench.length>=8){$('bFact').textContent='The bench holds 8 atoms. Remove some first.';return;}bench.push(b.dataset.e);bDraw();};
+$('bUndo').onclick=()=>{bench.pop();bDraw();};$('bClear').onclick=()=>{bench=[];bDraw();};
+bDraw();
+
+/* ---------- Reactants & Leftovers ---------- */
+const RX=[{n:'Making water',r:[['H2',2],['O2',1]],p:[['H2O',2]],d:[6,2]},{n:'Making ammonia',r:[['N2',1],['H2',3]],p:[['NH3',2]],d:[3,7]},{n:'Burning methane',r:[['CH4',1],['O2',2]],p:[['CO2',1],['H2O',2]],d:[3,5]},{n:'Making table salt',r:[['Na',2],['Cl2',1]],p:[['NaCl',2]],d:[5,4]}];
+let li=0,lAmt=[...RX[0].d],lRev=false;
+$('lRx').innerHTML=RX.map((r,i)=>`<button data-i="${i}">${r.n}</button>`).join('');
+function boxSVG(list,empty){const W=300,H=220,n=list.length;
+ if(!n)return `<svg viewBox="0 0 300 220"><text x="150" y="115" text-anchor="middle" class="svgmut">${empty}</text></svg>`;
+ const cols=Math.max(1,Math.ceil(Math.sqrt(n*W/H))),rows=Math.ceil(n/cols),cw=W/cols,chh=H/rows,s=Math.min(cw/3.2,chh/2.3,30);
+ return `<svg viewBox="0 0 300 220">`+list.map((f,i)=>mol(f,cw*(i%cols+.5),chh*(Math.floor(i/cols)+.5),s)).join('')+'</svg>';}
+const qbox=`<svg viewBox="0 0 300 220"><text x="150" y="130" text-anchor="middle" class="svgink" style="font-size:64px">?</text></svg>`;
+function lCalc(){const R=RX[li],k=Math.min(...R.r.map(([f,c],i)=>Math.floor(lAmt[i]/c)));
+ return {k,prod:R.p.map(([f,c])=>[f,c*k]),left:R.r.map(([f,c],i)=>[f,lAmt[i]-c*k])};}
+const rep=pairs=>pairs.flatMap(([f,n])=>Array(n).fill(f));
+function cnt(pairs){const c={};pairs.forEach(([f,n])=>{const p=parse(f);for(const e in p)c[e]=(c[e]||0)+p[e]*n;});return c;}
+function lDraw(){const R=RX[li],{prod,left}=lCalc(),hide=$('lPredict').checked&&!lRev;
+ document.querySelectorAll('#lRx button').forEach((b,i)=>b.classList.toggle('sel',i===li));
+ $('lEq').innerHTML=R.r.map(([f,c])=>(c>1?c:'')+fh(f)).join(' + ')+' → '+R.p.map(([f,c])=>(c>1?c:'')+fh(f)).join(' + ');
+ const before=R.r.map(([f],i)=>[f,lAmt[i]]);
+ $('lB').innerHTML=boxSVG(rep(before),'Add reactants');
+ $('lP').innerHTML=hide?qbox:boxSVG(rep(prod),'No products — not enough to react');
+ $('lL').innerHTML=hide?qbox:boxSVG(rep(left),'Nothing left over!');
+ const cb=cnt(before),ca=cnt([...prod,...left]);
+ $('lAtoms').innerHTML=Object.keys(cb).map(e=>`<tr><td><span class="ball" style="${ball(e)};width:16px;height:16px;vertical-align:-2px"></span> ${EL[e][3]}</td><td class="n">${cb[e]}</td><td class="n">${hide?'?':ca[e]||0}</td></tr>`).join('');
+ $('lPredBox').hidden=!$('lPredict').checked;
+ if($('lPredict').checked&&!lRev)$('lPredIn').innerHTML=prod.map(([f])=>`<label>${fh(f)} made <input type="number" min="0" max="30" data-k="p${f}"></label>`).join('')+left.map(([f])=>`<label>${fh(f)} left <input type="number" min="0" max="30" data-k="l${f}"></label>`).join('');}
+function lSliders(){const R=RX[li];$('lSliders').innerHTML=R.r.map(([f],i)=>`<div><label for="ls${i}">${fh(f)} molecules: <b id="lv${i}">${lAmt[i]}</b></label><input type="range" id="ls${i}" min="0" max="10" value="${lAmt[i]}" data-i="${i}"></div>`).join('');}
+$('lSliders').oninput=e=>{const i=+e.target.dataset.i;lAmt[i]=+e.target.value;$('lv'+i).textContent=lAmt[i];lRev=false;$('lMsg').textContent='';lDraw();};
+$('lRx').onclick=e=>{const b=e.target.closest('button');if(!b)return;li=+b.dataset.i;lAmt=[...RX[li].d];lRev=false;$('lMsg').textContent='';lSliders();lDraw();};
+$('lPredict').onchange=()=>{lRev=false;$('lMsg').textContent='';lDraw();};
+$('lCheck').onclick=()=>{const {prod,left}=lCalc();let ok=0,tot=0;
+ [...prod.map(([f,n])=>['p'+f,n]),...left.map(([f,n])=>['l'+f,n])].forEach(([k,n])=>{const inp=document.querySelector(`#lPredIn [data-k="${k}"]`);tot++;if(inp&&inp.value!==''&&+inp.value===n){ok++;inp.style.borderColor='var(--ok)';}else if(inp)inp.style.borderColor='var(--bad)';});
+ lRev=true;lDraw();$('lMsg').innerHTML=ok===tot?`<span class="ok">All ${tot} correct!</span> Change the amounts and try again.`:`<span class="bad">${ok} of ${tot} correct.</span> Compare your numbers with the boxes above.`;};
+lSliders();lDraw();
+
+/* ---------- Balance It ---------- */
+const EQ=[{n:'Making water',r:['H2','O2'],p:['H2O']},{n:'Making ammonia',r:['N2','H2'],p:['NH3']},{n:'Making table salt',r:['Na','Cl2'],p:['NaCl']},{n:'Burning magnesium',r:['Mg','O2'],p:['MgO']},{n:'Burning methane',r:['CH4','O2'],p:['CO2','H2O']},{n:'Hydrogen peroxide breaking down',r:['H2O2'],p:['H2O','O2']},{n:'Rusting iron',r:['Fe','O2'],p:['Fe2O3']},{n:'Burning propane (grill gas)',r:['C3H8','O2'],p:['CO2','H2O']}];
+let qi=0,co=[];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function qInit(){const q=EQ[qi];co=Array(q.r.length+q.p.length).fill(1);qDraw();}
+function qTot(){const q=EQ[qi],L={},R={};q.r.forEach((f,i)=>{const p=parse(f);for(const e in p)L[e]=(L[e]||0)+p[e]*co[i];});q.p.forEach((f,j)=>{const p=parse(f);for(const e in p)R[e]=(R[e]||0)+p[e]*co[q.r.length+j];});return [L,R];}
+function qDraw(){const q=EQ[qi],all=[...q.r,...q.p];
+ $('qNum').textContent=`Equation ${qi+1} of ${EQ.length}`+(qi<4?' · starter':' · challenge');$('qName').textContent=q.n;
+ $('qEq').innerHTML=all.map((f,i)=>(i===q.r.length?'<span>→</span>':i?'<span>+</span>':'')+`<div class="term"><div class="step"><button data-i="${i}" data-d="1" aria-label="More ${f}">+</button><b>${co[i]}</b><button data-i="${i}" data-d="-1" aria-label="Fewer ${f}">−</button></div><span>${fh(f)}</span></div>`).join('');
+ const [L,R]=qTot(),els=Object.keys(L);let bal=true;
+ $('qTally').innerHTML=`<div class="trow" style="background:none;padding:0 8px;font-size:13px;color:var(--mut)"><span>Atom</span><span>Left side</span><span></span><span>Right side</span></div>`+els.map(e=>{const ok=L[e]===R[e];if(!ok)bal=false;const d=n=>`<span class="side">${Array(Math.min(n,40)).fill(`<i class="dot" style="${ball(e)}"></i>`).join('')}<b style="margin-left:4px">${n}</b></span>`;
+  return `<div class="trow"><b>${EL[e][3]}</b>${d(L[e])}<span class="mk ${ok?'ok':'bad'}">${ok?'=':'≠'}</span>${d(R[e]||0)}</div>`;}).join('');
+ const g=co.reduce(gcd);
+ $('qMsg').innerHTML=bal?(g>1?`<span class="ok">Balanced!</span> But every number can be divided by ${g}. Can you use smaller numbers?`:`<span class="ok">Balanced! Great job.</span> Same atoms on both sides.`):'Use + and − to change the coefficients until every row shows =.';}
+$('qEq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;co[i]=Math.max(1,Math.min(9,co[i]+ +b.dataset.d));qDraw();};
+$('qHint').onclick=()=>{const [L,R]=qTot(),e=Object.keys(L).find(k=>L[k]!==R[k]);$('qMsg').innerHTML=e?`<b>Hint:</b> ${EL[e][3]} has ${L[e]} on the left and ${R[e]} on the right. Change the coefficient in front of a molecule that has ${EL[e][3].toLowerCase()} in it. Tip: save oxygen and hydrogen for last.`:'It\'s already balanced!';};
+$('qResetB').onclick=qInit;$('qNext').onclick=()=>{qi=(qi+1)%EQ.length;qInit();};$('qPrev').onclick=()=>{qi=(qi+EQ.length-1)%EQ.length;qInit();};
+qInit();
+
+/* ---------- Reaction Rates ---------- */
+const TN=['Cold','Cool','Room temperature','Warm','Hot'],TF=[.45,.7,1,1.45,2.1];
+const cv=$('rCan'),cx=cv.getContext('2d'),gv=$('rG'),gx=gv.getContext('2d');
+let W=600,H=330,rActive=false,rRun=false,ps=[],rt=0,made=0,hits=0,rx=0,data=[],prev=null,raf=0,Tl=2;
+const SIG=1.5,RAD=7;
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const sigma=()=>SIG*Math.sqrt(TF[Tl]);
+function rNew(){if(data.length>2)prev=data;const n=+$('rN').value;ps=[];
+ for(let i=0;i<n*2;i++){const s=sigma();ps.push({t:i<n?'A':'B',x:RAD+Math.random()*(W-2*RAD),y:RAD+Math.random()*(H-2*RAD),vx:gauss()*s,vy:gauss()*s,dead:false});}
+ rt=0;made=0;hits=0;rx=0;data=[[0,0]];rStats();rPaint();gPaint();}
+function rStats(){$('rTime').textContent=Math.floor(rt);$('rMade').textContent=made;$('rHit').textContent=hits?Math.round(rx/hits*100)+'%':'0%';}
+function rStep(){const Ea=(($('rCat').checked)?7:15);
+ for(const p of ps){p.x+=p.vx;p.y+=p.vy;if(p.x<RAD){p.x=RAD;p.vx=Math.abs(p.vx);}if(p.x>W-RAD){p.x=W-RAD;p.vx=-Math.abs(p.vx);}if(p.y<RAD){p.y=RAD;p.vy=Math.abs(p.vy);}if(p.y>H-RAD){p.y=H-RAD;p.vy=-Math.abs(p.vy);}}
+ const A=ps.filter(p=>p.t==='A'&&!p.dead),B=ps.filter(p=>p.t==='B'&&!p.dead);
+ for(const a of A){if(a.dead)continue;for(const b of B){if(b.dead)continue;const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>4*RAD*RAD||d2===0)continue;
+  const dvx=b.vx-a.vx,dvy=b.vy-a.vy;if(dx*dvx+dy*dvy>=0)continue;hits++;
+  if(dvx*dvx+dvy*dvy>Ea){a.dead=b.dead=true;rx++;made++;ps.push({t:'P',x:(a.x+b.x)/2,y:(a.y+b.y)/2,vx:(a.vx+b.vx)/2,vy:(a.vy+b.vy)/2,dead:false});break;}
+  const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,pn=dvx*nx+dvy*ny;a.vx+=pn*nx;a.vy+=pn*ny;b.vx-=pn*nx;b.vy-=pn*ny;}}
+ ps=ps.filter(p=>!p.dead);rt+=1/60;
+ if(rt-data[data.length-1][0]>=.5)data.push([rt,made]);
+ if(rt>=60){rRun=false;$('rGo').textContent='Start';data.push([60,made]);}}
+function rPaint(){cx.clearRect(0,0,W,H);
+ for(const p of ps){if(p.t==='P'){dotC(p.x-4,p.y,RAD,'#e2412f');dotC(p.x+4,p.y,RAD,'#2f6fe0');}else dotC(p.x,p.y,RAD,p.t==='A'?'#e2412f':'#2f6fe0');}}
+function dotC(x,y,r,c){const g=cx.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r);g.addColorStop(0,'#ffffffcc');g.addColorStop(.35,c);g.addColorStop(1,c);cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();}
+function gPaint(){const w=gv.clientWidth,h=gv.clientHeight;if(!w)return;const dpr=devicePixelRatio||1;gv.width=w*dpr;gv.height=h*dpr;gx.setTransform(dpr,0,0,dpr,0,0);
+ const ink=getComputedStyle(document.body).color,L=34,Bm=22,T=8,Rm=10,pw=w-L-Rm,ph=h-T-Bm,ymax=30;
+ gx.clearRect(0,0,w,h);gx.strokeStyle=ink;gx.globalAlpha=.25;gx.lineWidth=1;
+ for(let y=0;y<=ymax;y+=10){const yy=T+ph-y/ymax*ph;gx.beginPath();gx.moveTo(L,yy);gx.lineTo(L+pw,yy);gx.stroke();}
+ gx.globalAlpha=1;gx.fillStyle=ink;gx.font='12px Lexend,sans-serif';gx.textAlign='right';for(let y=0;y<=ymax;y+=10)gx.fillText(y,L-6,T+ph-y/ymax*ph+4);
+ gx.textAlign='center';for(let s=0;s<=60;s+=(w<420?20:10))gx.fillText(s+'s',L+s/60*pw,h-5);
+ const line=(d,col,dash)=>{if(!d||d.length<2)return;gx.strokeStyle=col;gx.lineWidth=dash?2:3;gx.setLineDash(dash?[6,5]:[]);gx.beginPath();d.forEach(([t,v],i)=>{const X=L+t/60*pw,Y=T+ph-v/ymax*ph;i?gx.lineTo(X,Y):gx.moveTo(X,Y);});gx.stroke();gx.setLineDash([]);};
+ line(prev,'#8a9598',true);line(data,'#0f9aab',false);}
+function loop(){if(rRun&&rActive){rStep();rStep();rPaint();rStats();if(Math.round(rt*60)%30<2)gPaint();}raf=requestAnimationFrame(loop);}
+function rSize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const dpr=devicePixelRatio||1;cv.width=w*dpr;cv.height=h*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+ const ow=W,oh=H;W=w;H=h;ps.forEach(p=>{p.x=Math.min(W-RAD,p.x*W/ow);p.y=Math.min(H-RAD,p.y*H/oh);});rPaint();gPaint();}
+const rRO=new ResizeObserver(rSize);rRO.observe(cv);const gRO=new ResizeObserver(gPaint);gRO.observe(gv);
+$('rT').oninput=()=>{const old=TF[Tl];Tl=+$('rT').value;const f=Math.sqrt(TF[Tl]/old);ps.forEach(p=>{p.vx*=f;p.vy*=f;});$('rTv').textContent=TN[Tl];};
+$('rN').oninput=()=>{$('rNv').textContent=$('rN').value;rRun=false;$('rGo').textContent='Start';rNew();};
+$('rGo').onclick=()=>{if(rt>=60)rNew();rRun=!rRun;$('rGo').textContent=rRun?'Pause':'Start';};
+$('rReset').onclick=()=>{rRun=false;$('rGo').textContent='Start';rNew();};
+$('rTv').textContent=TN[2];$('rNv').textContent=15;
+rNew();loop();
+
+/* ---------- start ---------- */
+let g0='all';try{g0=localStorage.getItem('chemGrade')||'all'}catch(e){}
+show();setGrade(g0);
+}
+</script>
+</body></html>
