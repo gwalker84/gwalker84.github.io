@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waves Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+</head><body>
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Waves Lab</h1><p>Waves carry energy from place to place. Shape a wave, then see what happens when light and sound hit different materials.</p>
+<nav><a href="#maker">Wave Maker</a><a href="#materials">Waves &amp; Materials</a></nav></div></header>
+<main>
+<section id="maker">
+<div class="head"><h2>Wave Maker</h2><p>Shake one end of a rope. Change the amplitude and frequency and watch the wavelength and energy.</p></div>
+<div class="grid">
+<div class="card"><div class="fig" style="min-height:330px"><canvas id="wv" aria-label="Wave on a rope"></canvas></div>
+<div class="stats" style="margin-top:10px"><div><b id="sA"></b><small>amplitude (cm)</small></div><div><b id="sF"></b><small>frequency (waves/s)</small></div><div><b id="sL"></b><small>wavelength (cm)</small></div></div></div>
+<div class="stack">
+<div class="card stack">
+<div><label for="A">Amplitude: <span id="Av"></span> cm</label><input type="range" id="A" min="1" max="10" value="5"></div>
+<div><label for="F">Frequency: <span id="Fv"></span> waves per second</label><input type="range" id="F" min="0.5" max="3" step="0.5" value="1"></div>
+<label class="row"><input type="checkbox" id="frz"> Freeze the wave (to measure)</label>
+<label class="row"><input type="checkbox" id="lab" checked> Show labels</label>
+</div>
+<div class="card"><h3>Energy carried</h3><div class="bars" id="en"></div><p style="margin:8px 0 0;font-size:14px;color:var(--mut)">Bigger amplitude = much more energy. Doubling the amplitude carries 4 times the energy.</p></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Double the frequency. What happens to the wavelength?</li><li>Change only the amplitude. Does the wavelength change?</li><li>Which wave carries more energy: amplitude 2 or amplitude 8? How many times more?</li></ol></div>
+</section>
+
+<section id="materials">
+<div class="head"><h2>Waves &amp; Materials</h2><p>When a wave hits a material, its energy can be <b>reflected</b> (bounces back), <b>absorbed</b> (taken in, often as heat), or <b>transmitted</b> (passes through).</p></div>
+<div class="grid">
+<div class="card"><div class="fig" style="min-height:320px"><svg id="ms" viewBox="0 0 500 300" role="img" aria-label="Wave hitting a material"></svg></div><p class="info" id="why" style="margin:10px 0 0"></p></div>
+<div class="stack">
+<div class="card"><h3>Wave type</h3><div class="row"><button id="tL" class="sel">Light</button><button id="tS">Sound</button></div></div>
+<div class="card"><h3>Material</h3><div class="row" id="mats"></div></div>
+<div class="card"><h3>Where the energy goes</h3><div class="bars" id="rat"></div><p style="margin:8px 0 0;font-size:13px;color:var(--mut)">Approximate classroom values.</p></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Which material reflects the most light? Which absorbs the most?</li><li>Why do music studios cover walls with foam?</li><li>A black shirt feels hotter in the sun than a white shirt. Use the words <i>absorb</i> and <i>reflect</i> to explain.</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const V=40;let ph=0;const wv=$('wv');let cx;
+const A=()=>+$('A').value,F=()=>+$('F').value;
+function ui(){$('Av').textContent=A();$('Fv').textContent=F();$('sA').textContent=A();$('sF').textContent=F();$('sL').textContent=+(V/F()).toFixed(1);
+ const e=A()*A();bars($('en'),[{name:'This wave',v:e,max:100,color:'#e0702f',txt:Math.round(e)}]);}
+['A','F'].forEach(id=>$(id).oninput=ui);
+function draw(){if(!cx)return;const W=wv.W,H=wv.H;cx.clearRect(0,0,W,H);const mid=H/2,px=(W-40)/100,amp=A()*H/26,lam=V/F();
+ cx.strokeStyle=ink();cx.globalAlpha=.25;cx.setLineDash([4,6]);cx.beginPath();cx.moveTo(20,mid);cx.lineTo(W-20,mid);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;
+ cx.strokeStyle='#0f8a9a';cx.lineWidth=4;cx.beginPath();for(let x=0;x<=100;x+=.5){const y=mid-amp*Math.sin(2*Math.PI*(x/lam)-ph);x?cx.lineTo(20+x*px,y):cx.moveTo(20+x*px,y);}cx.stroke();
+ cx.fillStyle='#555';cx.fillRect(8,mid-amp-12,10,2*amp+24);
+ if($('lab').checked){cx.fillStyle=ink();cx.strokeStyle=ink();cx.lineWidth=1.5;cx.font='600 13px Lexend,sans-serif';
+  // find a crest location
+  let xc=((ph/(2*Math.PI))+.25)*lam;while(xc<5)xc+=lam;while(xc>5+lam)xc-=lam;
+  const X=20+xc*px;cx.beginPath();cx.moveTo(X,mid);cx.lineTo(X,mid-amp);cx.stroke();cx.fillText('amplitude',X+6,mid-amp/2);
+  if(xc+lam<=100){const X2=20+(xc+lam)*px,yy=mid-amp-14;cx.beginPath();cx.moveTo(X,yy);cx.lineTo(X2,yy);cx.stroke();[X,X2].forEach(x=>{cx.beginPath();cx.moveTo(x,yy-5);cx.lineTo(x,yy+5);cx.stroke();});cx.textAlign='center';cx.fillText(`wavelength ${+lam.toFixed(1)} cm`,(X+X2)/2,yy-7);cx.textAlign='left';}
+  cx.fillText('crest',X-16,mid-amp-30>10?mid-amp-30:mid+amp+20);}
+ cx.fillStyle=ink();cx.font='12px Lexend,sans-serif';cx.textAlign='right';cx.fillText('rope: 100 cm',W-20,H-8);cx.textAlign='left';}
+cx=fit(wv,draw);
+loop(dt=>{if(!$('frz').checked)ph+=2*Math.PI*F()*dt*.5;draw();});
+ui();
+
+/* materials */
+const M={light:[['Mirror',90,10,0,'A smooth, shiny surface reflects almost all light. That is why you can see yourself.'],['Clear glass',8,4,88,'Most light passes right through clear glass. That is why windows work.'],['Frosted glass',12,15,73,'Light gets through but scatters, so you cannot see clear shapes.'],['White paper',70,20,10,'White surfaces reflect most colors of light.'],['Black cloth',3,97,0,'Black absorbs almost all light. The energy turns into heat, so black cloth warms up in the sun.'],['Water',5,10,85,'Light passes through water, but some is absorbed. Deep water looks dark because light is absorbed with depth.'],['Brick',25,75,0,'Brick is opaque: no light gets through. Most is absorbed.']],
+sound:[['Brick wall',85,12,3,'Hard, heavy surfaces reflect sound. That causes echoes in gyms.'],['Foam panel',10,80,10,'Soft foam has many air pockets that absorb sound energy. Studios use it to stop echoes.'],['Glass window',60,10,30,'Glass reflects a lot of sound but lets some through. That is why you can hear traffic inside.'],['Curtain',25,55,20,'Thick fabric absorbs much of the sound.'],['Wood door',65,15,20,'A wood door reflects most sound but some still passes through.'],['Water',95,2,3,'Sound in air mostly bounces off a water surface. Underwater, sound travels well.']]};
+let type='light',mi=0;
+function mdraw(){const m=M[type][mi],[n,R,Ab,T]=[m[0],m[1],m[2],m[3]],L=type==='light';
+ document.querySelectorAll('#mats button').forEach((b,i)=>b.classList.toggle('sel',i===mi));
+ const col=L?'#f2b632':'#3b7bd6',mat={'Mirror':'#c9d6df','Clear glass':'#bfe3ff66','Frosted glass':'#dde9f0cc','White paper':'#f7f7f2','Black cloth':'#1d1d1d','Water':'#5aa7d8aa','Brick':'#b4533a','Brick wall':'#b4533a','Foam panel':'#6a6f7a','Glass window':'#bfe3ff66','Curtain':'#7b2f4f','Wood door':'#9a6a3a'}[n]||'#999';
+ const w=v=>Math.max(0,v/100*22);
+ const wavy=(x1,y1,x2,y2,wd,op)=>{if(wd<=0)return '';if(L)return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${wd}" stroke-linecap="round" opacity="${op}"/>`;
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;let s='';for(let d=14;d<len;d+=16){const cx=x1+ux*d,cy=y1+uy*d;s+=`<path d="M${cx-uy*(wd/2+6)-ux*2} ${cy+ux*(wd/2+6)-uy*2} Q${cx+ux*6} ${cy+uy*6} ${cx+uy*(wd/2+6)-ux*2} ${cy-ux*(wd/2+6)-uy*2}" fill="none" stroke="${col}" stroke-width="3" opacity="${op}"/>`;}return s;};
+ let s=`<rect x="240" y="20" width="40" height="260" rx="4" fill="${mat}" stroke="#0004" stroke-width="2"/><text x="260" y="296" text-anchor="middle" class="svgink">${n}</text>`;
+ s+=wavy(20,90,236,150,22,1);
+ s+=wavy(236,150,40,215,w(R),1);
+ s+=wavy(284,150,480,150,w(T),1);
+ if(Ab>0)s+=`<circle cx="260" cy="150" r="${10+Ab/4}" fill="#ff5a2a" opacity="${.15+Ab/200}"/>`;
+ s+=`<text x="60" y="80" class="svgink">incoming ${L?'light':'sound'}</text><text x="40" y="245" class="svgmut">reflected ${R}%</text><text x="300" y="130" class="svgmut">transmitted ${T}%</text><text x="300" y="60" class="svgmut">absorbed ${Ab}% (heat)</text><line x1="300" y1="65" x2="272" y2="140" stroke="var(--mut)" stroke-width="1"/>`;
+ $('ms').innerHTML=s;bars($('rat'),[{name:'Reflected',v:R,max:100,color:'#3b7bd6',txt:R+'%'},{name:'Absorbed',v:Ab,max:100,color:'#e0502f',txt:Ab+'%'},{name:'Transmitted',v:T,max:100,color:'#2f9a5a',txt:T+'%'}]);$('why').textContent=m[4];}
+function mats(){$('mats').innerHTML=M[type].map((m,i)=>`<button data-i="${i}">${m[0]}</button>`).join('');mi=0;$('tL').classList.toggle('sel',type==='light');$('tS').classList.toggle('sel',type==='sound');mdraw();}
+$('mats').onclick=e=>{const b=e.target.closest('button');if(b){mi=+b.dataset.i;mdraw();}};
+$('tL').onclick=()=>{type='light';mats();};$('tS').onclick=()=>{type='sound';mats();};
+mats();stations();
+}
+</script>
+</body></html>

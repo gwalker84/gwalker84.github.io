@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thermal Energy Transfer Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+</head><body>
+<header class="solo"><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Thermal Energy Transfer</h1><p>Put a hot block against a cold block. Fast-moving particles bump slower ones, and thermal energy flows from hot to cold until they match.</p></div></header>
+<main>
+<section id="lab">
+<div class="grid">
+<div class="card"><div class="fig" style="min-height:300px"><canvas id="cv" aria-label="Two blocks of particles"></canvas></div>
+<h3 style="margin:12px 0 0;font-size:17px">Temperature over time</h3><div class="gfig" style="height:220px"><canvas id="gc"></canvas></div>
+<p class="msg" id="msg" aria-live="polite"></p></div>
+<div class="stack">
+<div class="card stack">
+<div><label for="t1">Left block start: <span id="t1v"></span> °C</label><input type="range" id="t1" min="20" max="100" step="5" value="90"></div>
+<div><label for="t2">Right block start: <span id="t2v"></span> °C</label><input type="range" id="t2" min="0" max="60" step="5" value="10"></div>
+<div><label for="s2">Right block size</label><div class="row" id="s2"><button data-s="1" class="sel">Same size</button><button data-s="2">Twice as big</button></div></div>
+<div><label>Material</label><div class="row" id="mat"><button data-k="metal" class="sel">Metal</button><button data-k="glass">Glass</button><button data-k="wood">Wood</button></div></div>
+<label class="row"><input type="checkbox" id="ins"> Foam insulator between the blocks</label>
+<div class="row"><button class="pri" id="go">Touch the blocks</button><button id="rs">Reset</button></div>
+</div>
+<div class="card"><div class="stats"><div><b id="T1">90</b><small>left °C</small></div><div><b id="T2">10</b><small>right °C</small></div><div><b id="tt">0</b><small>minutes</small></div></div></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Which way does thermal energy flow: hot to cold, or cold to hot? How can you tell from the particles?</li><li>Run metal, then wood. Which is the better conductor? Which would make a better pot handle?</li><li>With equal-size blocks at 90 °C and 10 °C, what temperature do they end at? What changes when the right block is twice as big?</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const K={metal:.25,glass:.06,wood:.02};let mat='metal',s2=1,T1=90,T2=10,run=false,t=0,d1=[],d2=[],parts=[];
+const cv=$('cv');let cx;
+function mk(){parts=[];const n1=30,n2=30*s2;for(let i=0;i<n1;i++)parts.push({b:0,x:Math.random(),y:Math.random(),vx:rnd(-1,1),vy:rnd(-1,1)});for(let i=0;i<n2;i++)parts.push({b:1,x:Math.random(),y:Math.random(),vx:rnd(-1,1),vy:rnd(-1,1)});}
+const col=T=>{const f=clamp(T/100,0,1);return `rgb(${Math.round(60+195*f)},${Math.round(110-40*f)},${Math.round(230-200*f)})`;};
+function boxes(){const W=cv.W,H=cv.H,gap=$('ins').checked?28:4,bw=(W-60-gap)*(1/(1+s2)),b2=(W-60-gap)*(s2/(1+s2)),bh=Math.min(H-100,220);return [[30,34,bw,bh],[30+bw+gap,34,b2,bh]];}
+function draw(){if(!cx)return;const W=cv.W,H=cv.H;cx.clearRect(0,0,W,H);const bx=boxes();
+ [T1,T2].forEach((T,i)=>{const [x,y,w,h]=bx[i];cx.fillStyle=col(T)+'';cx.globalAlpha=.18;cx.fillRect(x,y,w,h);cx.globalAlpha=1;cx.strokeStyle=col(T);cx.lineWidth=3;cx.strokeRect(x,y,w,h);
+  cx.fillStyle=ink();cx.font='600 14px Lexend,sans-serif';cx.textAlign='center';cx.fillText(T.toFixed(1)+' °C',x+w/2,y-10);});
+ if($('ins').checked){const x=bx[0][0]+bx[0][2]+4,y=bx[0][1];cx.fillStyle='#f4e6a6';cx.fillRect(x,y,20,bx[0][3]);cx.fillStyle=ink();cx.font='11px Lexend,sans-serif';cx.save();cx.translate(x+14,y+bx[0][3]/2);cx.rotate(-Math.PI/2);cx.fillText('foam',0,0);cx.restore();}
+ parts.forEach(p=>{const [x,y,w,h]=bx[p.b];ball(cx,x+8+p.x*(w-16),y+8+p.y*(h-16),5,col(p.b?T2:T1));});
+ if(run&&Math.abs(T1-T2)>.5){const y=bx[0][1]+bx[0][3]+22,mid=bx[1][0]-2,d=T1>T2?1:-1;cx.strokeStyle='#e0502f';cx.fillStyle='#e0502f';cx.lineWidth=4;cx.beginPath();cx.moveTo(mid-40*d,y);cx.lineTo(mid+40*d,y);cx.stroke();cx.beginPath();cx.moveTo(mid+50*d,y);cx.lineTo(mid+38*d,y-8);cx.lineTo(mid+38*d,y+8);cx.fill();cx.font='600 12px Lexend,sans-serif';cx.textAlign='center';cx.fillText('thermal energy flows',mid,y+20);}}
+cx=fit(cv,draw);
+function g(){chart($('gc'),[{pts:d1,color:'#e0502f'},{pts:d2,color:'#2f6fe0'}],{xmax:Math.max(10,Math.ceil(t/10)*10),ymax:100,ystep:20,xl:'time (minutes)',yl:'°C'});}
+new ResizeObserver(g).observe($('gc'));
+loop(dt=>{const sp=T=>.15+Math.sqrt(T+20)*.06;
+ parts.forEach(p=>{const s=sp(p.b?T2:T1);p.x+=p.vx*s*dt*1.6;p.y+=p.vy*s*dt*1.6;if(p.x<0||p.x>1){p.vx*=-1;p.x=clamp(p.x,0,1);}if(p.y<0||p.y>1){p.vy*=-1;p.y=clamp(p.y,0,1);}if(Math.random()<.02){p.vx=rnd(-1,1);p.vy=rnd(-1,1);}});
+ if(run){const k=K[mat]*($('ins').checked?.08:1),m=dt*2;const q=k*(T1-T2)*m;T1-=q;T2+=q/s2;t+=m;
+  if(!d1.length||t-d1[d1.length-1][0]>.25){d1.push([t,T1]);d2.push([t,T2]);g();}
+  $('T1').textContent=T1.toFixed(1);$('T2').textContent=T2.toFixed(1);$('tt').textContent=t.toFixed(0);
+  if(Math.abs(T1-T2)<.3&&!$('msg').textContent)$('msg').innerHTML=`<span class="ok">Thermal equilibrium!</span> Both blocks are about ${((T1+T2)/2).toFixed(0)} °C after ${t.toFixed(0)} minutes.`;}
+ draw();});
+function reset(){run=false;T1=+$('t1').value;T2=+$('t2').value;t=0;d1=[[0,T1]];d2=[[0,T2]];$('msg').textContent='';$('T1').textContent=T1;$('T2').textContent=T2;$('tt').textContent=0;$('t1v').textContent=T1;$('t2v').textContent=T2;mk();g();draw();}
+['t1','t2','ins'].forEach(id=>$(id).addEventListener('input',reset));
+$('s2').onclick=e=>{const b=e.target.closest('button');if(!b)return;s2=+b.dataset.s;$('s2').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));reset();};
+$('mat').onclick=e=>{const b=e.target.closest('button');if(!b)return;mat=b.dataset.k;$('mat').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));reset();};
+$('go').onclick=()=>{if(t>0&&!run){run=true;return;}reset();run=true;};
+$('rs').onclick=reset;
+reset();stations();
+}
+</script>
+</body></html>

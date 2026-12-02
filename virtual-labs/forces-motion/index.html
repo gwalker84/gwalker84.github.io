@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forces and Motion Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+</head><body>
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Forces &amp; Motion</h1><p>A force is a push or a pull. See how balanced and unbalanced forces change motion, and how every push has an equal and opposite push back.</p>
+<nav><a href="#push">Push the Cart</a><a href="#pushoff">Push-Off (3rd Law)</a></nav></div></header>
+<main>
+<section id="push">
+<div class="head"><h2>Push the Cart</h2><p>Set the pushes on each side and press Go. You can change the forces while the cart is moving.</p></div>
+<div class="grid">
+<div class="card"><div class="fig" style="min-height:250px"><canvas id="cc" aria-label="Cart on a track"></canvas></div>
+<div class="stats" style="margin-top:8px"><div><b id="net">0 N</b><small>net force</small></div><div><b id="spd">0.0</b><small>speed (m/s)</small></div><div><b id="bal">Balanced</b><small>forces are</small></div></div>
+<h3 style="margin:12px 0 0;font-size:17px">Speed over time</h3><div class="gfig"><canvas id="gc"></canvas></div></div>
+<div class="stack">
+<div class="card stack">
+<div><label for="fl">Push from the left (→): <span id="flv"></span> N</label><input type="range" id="fl" min="0" max="100" step="10" value="60"></div>
+<div><label for="fr">Push from the right (←): <span id="frv"></span> N</label><input type="range" id="fr" min="0" max="100" step="10" value="20"></div>
+<div><label for="m">Cart mass: <span id="mv"></span> kg</label><input type="range" id="m" min="10" max="50" step="10" value="20"></div>
+<label class="row"><input type="checkbox" id="fric"> Friction on (rough floor)</label>
+<div class="row"><button class="pri" id="go">Go</button><button id="rs">Reset</button></div>
+</div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Set both pushes to 50 N. What happens? Why?</li><li>Get the cart moving, then make the forces balanced. Does it stop? (Try with friction off, then on.)</li><li>Keep the net force the same and double the mass. What happens to how fast the cart speeds up?</li></ol></div>
+</section>
+
+<section id="pushoff">
+<div class="head"><h2>Push-Off: Newton's Third Law</h2><p>Two skaters stand on ice and push off each other. Every action force has an equal and opposite reaction force.</p></div>
+<div class="grid">
+<div class="card"><div class="fig" style="min-height:260px"><canvas id="sc" aria-label="Two skaters"></canvas></div>
+<div class="scroll" style="margin-top:8px"><table><thead><tr><th></th><th class="n">Mass</th><th class="n">Force on them</th><th class="n">Speed after</th></tr></thead><tbody id="st"></tbody></table></div></div>
+<div class="stack">
+<div class="card stack">
+<div><label for="m1">Left skater mass: <span id="m1v"></span> kg</label><input type="range" id="m1" min="30" max="90" step="10" value="40"></div>
+<div><label for="m2">Right skater mass: <span id="m2v"></span> kg</label><input type="range" id="m2" min="30" max="90" step="10" value="80"></div>
+<div><label for="pf">Push strength: <span id="pfv"></span> N</label><input type="range" id="pf" min="100" max="400" step="50" value="200"></div>
+<div class="row"><button class="pri" id="po">Push off!</button><button id="pr">Reset</button></div>
+</div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Which skater feels the bigger force? (Look carefully at the table.)</li><li>If the forces are equal, why does one skater move faster?</li><li>Give a real example of Newton's third law from sports or playing outside.</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+/* ---------- cart ---------- */
+const cc=$('cc');let cctx,x=0,v=0,t=0,run=false,data=[[0,0]];
+const FL=()=>+$('fl').value,FR=()=>+$('fr').value,M=()=>+$('m').value;
+function fricF(){return $('fric').checked?0.15*M()*9.8:0;}
+function ui(){$('flv').textContent=FL();$('frv').textContent=FR();$('mv').textContent=M();const n=FL()-FR();$('net').textContent=Math.abs(n)+' N'+(n>0?' →':n<0?' ←':'');$('bal').textContent=n===0?'Balanced':'Unbalanced';}
+['fl','fr','m'].forEach(id=>$(id).addEventListener('input',ui));
+function arrow(c,x1,y,x2,col,txt){if(Math.abs(x2-x1)<2)return;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=6;c.beginPath();c.moveTo(x1,y);c.lineTo(x2,y);c.stroke();const d=Math.sign(x2-x1);c.beginPath();c.moveTo(x2+d*12,y);c.lineTo(x2-d*2,y-10);c.lineTo(x2-d*2,y+10);c.fill();c.font='600 13px Lexend,sans-serif';c.textAlign='center';c.fillText(txt,(x1+x2)/2,y-12);}
+function cdraw(){if(!cctx)return;const c=cctx,W=cc.W,H=cc.H,gy=H*.72;c.clearRect(0,0,W,H);
+ c.fillStyle=$('fric').checked?'#b8946a':'#c9d6df';c.fillRect(0,gy,W,10);
+ c.fillStyle=ink();c.font='11px Lexend,sans-serif';c.textAlign='center';for(let m=0;m<=50;m+=10){const px=20+m/50*(W-40);c.fillRect(px,gy+10,1.5,8);c.fillText(m+' m',px,gy+30);}
+ const px=20+clamp(x,0,50)/50*(W-40),cw=60+M()/2,ch=36;c.fillStyle='#d9534f';c.fillRect(px-cw/2,gy-ch-12,cw,ch);c.fillStyle='#333';[px-cw/3,px+cw/3].forEach(wx=>{c.beginPath();c.arc(wx,gy-8,8,0,7);c.fill();});
+ c.fillStyle='#fff';c.font='600 12px Lexend,sans-serif';c.fillText(M()+' kg',px,gy-ch+8);
+ const s=1.1;arrow(c,px-cw/2-8-FL()*s,gy-ch,px-cw/2-8,'#2f6fe0',FL()?FL()+' N':'');arrow(c,px+cw/2+8+FR()*s,gy-ch,px+cw/2+8,'#e0702f',FR()?FR()+' N':'');
+ if(fricF()&&Math.abs(v)>.01){const d=-Math.sign(v);arrow(c,px,gy+4+18,px+d*fricF()*s*.8,'#8a6a3a','friction');}}
+cctx=fit(cc,cdraw);
+function gdraw(){chart($('gc'),[{pts:data,color:'#0f8a9a'}],{xmax:Math.max(10,Math.ceil(t/5)*5),ymin:-8,ymax:8,ystep:4,xl:'time (s)',yl:'speed (m/s)'});}
+new ResizeObserver(gdraw).observe($('gc'));
+loop(dt=>{if(run){const n=FL()-FR();let a=n/M();const ff=fricF();
+ if(ff){if(Math.abs(v)<.02&&Math.abs(n)<=ff){v=0;a=0;}else{const dir=Math.abs(v)>.02?Math.sign(v):Math.sign(n);a-=dir*ff/M();}}
+ const nv=v+a*dt;if(ff&&v!==0&&Math.sign(nv)!==Math.sign(v)&&Math.abs(n)<=ff)v=0;else v=nv;x+=v*dt;t+=dt;
+ if(x<0||x>50){x=clamp(x,0,50);v=0;run=false;$('go').textContent='Go';}
+ if(!data.length||t-data[data.length-1][0]>.2){data.push([t,v]);gdraw();}
+ $('spd').textContent=Math.abs(v).toFixed(1);}
+ cdraw();});
+$('go').onclick=()=>{run=!run;$('go').textContent=run?'Pause':'Go';};
+$('rs').onclick=()=>{run=false;x=25;v=0;t=0;data=[[0,0]];$('go').textContent='Go';$('spd').textContent='0.0';gdraw();};
+x=25;ui();
+
+/* ---------- push-off ---------- */
+const sc=$('sc');let sctx,p1=0,p2=0,v1=0,v2=0,pushed=false,pt=0;
+function sui(){$('m1v').textContent=$('m1').value;$('m2v').textContent=$('m2').value;$('pfv').textContent=$('pf').value;}
+['m1','m2','pf'].forEach(id=>$(id).addEventListener('input',()=>{sui();if(!pushed)sdraw();}));
+function skater(c,x,y,m,col){const s=.6+m/150;c.fillStyle=col;c.beginPath();c.arc(x,y-62*s,10*s,0,7);c.fill();c.fillRect(x-9*s,y-52*s,18*s,30*s);c.strokeStyle=col;c.lineWidth=6*s;c.beginPath();c.moveTo(x-5*s,y-22*s);c.lineTo(x-8*s,y-4);c.moveTo(x+5*s,y-22*s);c.lineTo(x+8*s,y-4);c.stroke();c.fillStyle='#555';c.fillRect(x-14*s,y-4,28*s,3);c.fillStyle=ink();c.font='600 12px Lexend,sans-serif';c.textAlign='center';c.fillText(m+' kg',x,y+16);}
+function sdraw(){if(!sctx)return;const c=sctx,W=sc.W,H=sc.H,gy=H*.75,mid=W/2;c.clearRect(0,0,W,H);c.fillStyle='#dff1fb';c.fillRect(0,gy,W,H-gy);
+ const x1=mid-24-p1*40,x2=mid+24+p2*40;skater(c,x1,gy,+$('m1').value,'#2f6fe0');skater(c,x2,gy,+$('m2').value,'#d9534f');
+ if(pushed&&pt<.8){const F=+$('pf').value,L=F/6;arrow(c,x1-10,gy-90,x1-10-L,'#2f6fe0',F+' N');arrow(c,x2+10,gy-90,x2+10+L,'#d9534f',F+' N');}}
+sctx=fit(sc,sdraw);
+function stab(){const F=+$('pf').value,m1=+$('m1').value,m2=+$('m2').value;$('st').innerHTML=pushed?`<tr><td><b style="color:#2f6fe0">Left</b></td><td class="n">${m1} kg</td><td class="n">${F} N ←</td><td class="n">${(F*.5/m1).toFixed(2)} m/s</td></tr><tr><td><b style="color:#d9534f">Right</b></td><td class="n">${m2} kg</td><td class="n">${F} N →</td><td class="n">${(F*.5/m2).toFixed(2)} m/s</td></tr>`:'<tr><td colspan="4" style="color:var(--mut)">Press Push off!</td></tr>';}
+loop(dt=>{if(pushed){pt+=dt;p1+=v1*dt;p2+=v2*dt;if(p1*40>sc.W/2-40||p2*40>sc.W/2-40){v1=v2=0;}}sdraw();});
+$('po').onclick=()=>{const F=+$('pf').value;p1=p2=0;pt=0;v1=F*.5/+$('m1').value;v2=F*.5/+$('m2').value;pushed=true;stab();};
+$('pr').onclick=()=>{p1=p2=v1=v2=0;pushed=false;stab();sdraw();};
+sui();stab();
+stations();
+}
+</script>
+</body></html>

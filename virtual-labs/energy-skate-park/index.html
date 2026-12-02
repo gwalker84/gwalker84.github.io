@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energy Skate Park Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+</head><body>
+<header class="solo"><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Energy Skate Park</h1><p>A skater rolls back and forth on a half-pipe. Watch energy change between potential (height) and kinetic (motion), and see where it goes when there is friction.</p></div></header>
+<main>
+<section id="park">
+<div class="grid">
+<div class="card"><div class="fig" style="min-height:360px"><canvas id="cv" aria-label="Skater on a half-pipe"></canvas></div>
+<div class="stats" style="margin-top:8px"><div><b id="sh">0</b><small>height (m)</small></div><div><b id="sv">0</b><small>speed (m/s)</small></div><div><b id="st">0</b><small>time (s)</small></div></div></div>
+<div class="stack">
+<div class="card"><h3>Energy (joules)</h3><div class="bars" id="eb"></div></div>
+<div class="card stack">
+<div><label for="h0">Start height: <span id="h0v"></span> m</label><input type="range" id="h0" min="1" max="8" step="1" value="6"></div>
+<div><label for="m">Skater mass: <span id="mv"></span> kg</label><input type="range" id="m" min="20" max="80" step="10" value="50"></div>
+<div><label for="mu">Friction: <span id="muv"></span></label><input type="range" id="mu" min="0" max="3" step="1" value="0"></div>
+<div class="row"><button class="pri" id="go">Drop skater</button><button id="pz">Pause</button></div>
+</div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Where does the skater have the most kinetic energy? The most potential energy?</li><li>With no friction, does the total energy ever change? With friction, where does the "lost" energy go?</li><li>Double the mass. What happens to each kind of energy? Does the top speed change?</li><li>From what height must the skater start to reach a speed of about 10 m/s at the bottom?</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const g=9.8,HM=8,XM=10,h=x=>HM*(x/XM)**2,hp=x=>2*HM*x/(XM*XM);
+const MU=['none','low','medium','high'],MUV=[0,.03,.07,.12];
+let x=-10,vx=0,E0=0,th=0,run=false,t=0,trail=[];
+const cv=$('cv');let cx;
+const M=()=>+$('m').value;
+function ui(){$('h0v').textContent=$('h0').value;$('mv').textContent=M();$('muv').textContent=MU[+$('mu').value];}
+function speed(){return Math.abs(vx)*Math.sqrt(1+hp(x)**2);}
+function drop(){const h0=+$('h0').value;x=-XM*Math.sqrt(h0/HM);vx=0;th=0;t=0;trail=[];E0=M()*g*h0;run=true;}
+function step(dt){const s=hp(x),k=1+s*s;let ax=-g*s/k;const mu=MUV[+$('mu').value];
+ const v=speed();if(v>1e-3&&mu>0){const fa=mu*g/Math.sqrt(k);ax-=Math.sign(vx)*fa/Math.sqrt(k);}
+ const ke0=.5*M()*v*v,pe0=M()*g*h(x);
+ vx+=ax*dt;x+=vx*dt;x=clamp(x,-XM,XM);
+ const ke=.5*M()*speed()**2,pe=M()*g*h(x);
+ if(mu>0){th+=Math.max(0,(ke0+pe0)-(ke+pe));}
+ else{const sc=ke>0?Math.sqrt(Math.max(0,E0-pe)/ke):0;vx*=sc;} // keep energy exact with no friction
+ if(mu>0&&speed()<.05&&Math.abs(x)<.15){vx=0;}}
+function draw(){if(!cx)return;const W=cv.W,H=cv.H,L=40,R=W-40,T=30,B=H-40,sx=X=>L+(X+XM)/(2*XM)*(R-L),sy=Y=>B-Y/HM*(B-T);
+ cx.clearRect(0,0,W,H);cx.strokeStyle=ink();cx.globalAlpha=.15;cx.lineWidth=1;cx.font='11px Lexend,sans-serif';cx.fillStyle=ink();
+ for(let y=0;y<=8;y+=2){cx.beginPath();cx.moveTo(L,sy(y));cx.lineTo(R,sy(y));cx.stroke();}cx.globalAlpha=1;cx.textAlign='right';for(let y=0;y<=8;y+=2)cx.fillText(y+' m',L-6,sy(y)+4);
+ cx.strokeStyle='#7a8f99';cx.lineWidth=8;cx.beginPath();for(let X=-XM;X<=XM;X+=.2){const p=[sx(X),sy(h(X))];X===-XM?cx.moveTo(...p):cx.lineTo(...p);}cx.stroke();
+ cx.fillStyle='#0f8a9a33';trail.forEach(([a,b])=>{cx.beginPath();cx.arc(a,b,3,0,7);cx.fill();});
+ const px=sx(x),py=sy(h(x)),ang=Math.atan(-hp(x)*(B-T)/HM/((R-L)/(2*XM)));
+ cx.save();cx.translate(px,py);cx.rotate(ang);cx.fillStyle='#333';cx.fillRect(-16,-8,32,5);cx.fillStyle='#e0702f';cx.beginPath();cx.arc(0,-40,8,0,7);cx.fill();cx.fillRect(-6,-32,12,20);cx.strokeStyle='#2f6fe0';cx.lineWidth=5;cx.beginPath();cx.moveTo(-3,-12);cx.lineTo(-8,-6);cx.moveTo(3,-12);cx.lineTo(8,-6);cx.stroke();cx.restore();
+ cx.fillStyle=ink();cx.textAlign='left';cx.font='600 12px Lexend,sans-serif';cx.fillText('start height '+$('h0').value+' m',L+4,T-10);
+ cx.setLineDash([5,5]);cx.strokeStyle='#e0702f';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(L,sy(+$('h0').value));cx.lineTo(R,sy(+$('h0').value));cx.stroke();cx.setLineDash([]);}
+cx=fit(cv,draw);
+function side(){const v=speed(),ke=.5*M()*v*v,pe=M()*g*h(x),tot=ke+pe+th,mx=80*g*8;
+ bars($('eb'),[{name:'Kinetic',v:ke,max:mx,color:'#2f9a5a'},{name:'Potential',v:pe,max:mx,color:'#2f6fe0'},{name:'Thermal',v:th,max:mx,color:'#e0502f'},{name:'Total',v:tot,max:mx,color:'#555'}]);
+ $('sh').textContent=h(x).toFixed(1);$('sv').textContent=v.toFixed(1);$('st').textContent=t.toFixed(1);}
+let k=0;loop(dt=>{if(run){for(let i=0;i<10;i++)step(dt/10);t+=dt;if(++k%3===0){const W=cv.W,H=cv.H;trail.push([40+(x+XM)/(2*XM)*(W-80),H-40-h(x)/HM*(H-70)]);if(trail.length>60)trail.shift();}}draw();side();});
+['h0','m','mu'].forEach(id=>$(id).addEventListener('input',()=>{ui();if(id!=='mu'){drop();run=false;$('pz').textContent='Resume';}}));
+$('go').onclick=()=>{drop();$('pz').textContent='Pause';};
+$('pz').onclick=()=>{run=!run;$('pz').textContent=run?'Pause':'Resume';};
+ui();drop();run=false;$('pz').textContent='Resume';stations();
+}
+</script>
+</body></html>

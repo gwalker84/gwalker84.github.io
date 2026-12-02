@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar Cooker Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.opt .row button{min-height:38px;padding:4px 12px;font-size:14px}.opt>div{margin-bottom:10px}</style>
+</head><body>
+<header class="solo"><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Solar Cooker Challenge</h1><p>Design a solar oven that traps the Sun's energy. Your goal: get it to 90 °C in one hour, hot enough to bake s'mores. Test, change one thing, and test again.</p></div></header>
+<main>
+<section id="lab">
+<div class="grid">
+<div class="card"><div class="fig" style="min-height:280px"><canvas id="cv" aria-label="Solar cooker in the sun"></canvas></div>
+<h3 style="margin:10px 0 0;font-size:17px">Temperature inside (°C)</h3><div class="gfig" style="height:220px"><canvas id="gc"></canvas></div>
+<p class="msg" id="msg" aria-live="polite"></p></div>
+<div class="stack">
+<div class="card opt"><h3>Your design</h3>
+<div><label>Reflector flap</label><div class="row" data-k="ref"><button data-v="none">None</button><button data-v="paper">White paper</button><button data-v="foil">Aluminum foil</button></div></div>
+<div><label>Inside color</label><div class="row" data-k="in"><button data-v="white">White</button><button data-v="foil">Foil</button><button data-v="black">Black</button></div></div>
+<div><label>Window cover</label><div class="row" data-k="cov"><button data-v="none">None</button><button data-v="wrap">Plastic wrap</button></div></div>
+<div><label>Insulation in walls</label><div class="row" data-k="ins"><button data-v="none">None</button><button data-v="news">Crumpled newspaper</button></div></div>
+<div><label for="ang">Flap angle: <span id="angv"></span>°</label><input type="range" id="ang" min="0" max="90" step="15" value="45"></div>
+<div><label>Weather</label><div class="row" data-k="sky"><button data-v="sun">Sunny</button><button data-v="cloud">Partly cloudy</button></div></div>
+<div class="row"><button class="pri" id="go">Test for 60 minutes</button><button id="clr">Clear tests</button></div></div>
+<div class="card"><h3>Tests</h3><div class="scroll"><table><thead><tr><th>#</th><th>Design</th><th class="n">Max °C</th></tr></thead><tbody id="tb"><tr><td colspan="3" style="color:var(--mut)">No tests yet.</td></tr></tbody></table></div></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Which single change raised the temperature the most?</li><li>Why does a black inside get hotter than a white one?</li><li>What does the plastic wrap do? What does the newspaper do? (Hint: one traps heat, one slows heat loss through the walls.)</li><li>Describe your best design and explain why each choice helped.</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const D={ref:'none',in:'white',cov:'none',ins:'none',sky:'sun'};
+const N={ref:{none:'no flap',paper:'paper flap',foil:'foil flap'},in:{white:'white inside',foil:'foil inside',black:'black inside'},cov:{none:'no cover',wrap:'plastic wrap'},ins:{none:'no insulation',news:'newspaper'},sky:{sun:'sunny',cloud:'cloudy'}};
+const COLS=['#e0502f','#2f6fe0','#2f9a5a','#a845c9','#d39a1a','#555'];
+let tests=[],cur=null,run=false,t=0;
+document.querySelectorAll('.opt .row[data-k]').forEach(r=>{const k=r.dataset.k;r.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.v===D[k]));r.onclick=e=>{const b=e.target.closest('button');if(!b||run)return;D[k]=b.dataset.v;r.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));draw();};});
+$('ang').oninput=()=>{$('angv').textContent=$('ang').value;draw();};$('angv').textContent=$('ang').value;
+function model(){const a=+$('ang').value,best=45,af=Math.max(0,Math.cos((a-best)*Math.PI/180))**2;
+ const ref={none:0,paper:.4,foil:.85}[D.ref]*af,abs={white:.35,foil:.5,black:1}[D.in],sky=D.sky==='sun'?1:.6;
+ const G=sky*(1+ref)*abs,L=(D.cov==='wrap'?.55:1)*(D.ins==='news'?.62:1);return {Tmax:25+22*G/L,tau:12+10*(1-L)};}
+const cv=$('cv');let cx;
+function draw(){if(!cx)return;const W=cv.W,H=cv.H;cx.clearRect(0,0,W,H);const sk=D.sky==='sun';
+ cx.fillStyle=sk?'#ffd84a':'#f3e3a0';cx.beginPath();cx.arc(W*.85,H*.18,26,0,7);cx.fill();if(!sk){cx.fillStyle='#d5dde3';[[W*.8,H*.2,30],[W*.86,H*.15,24],[W*.9,H*.22,22]].forEach(([x,y,r])=>{cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();});}
+ const bx=W*.25,by=H*.55,bw=W*.42,bh=H*.32;
+ cx.fillStyle='#c9a26a';cx.fillRect(bx,by,bw,bh);cx.fillStyle={white:'#f3f3ee',foil:'#d7dde2',black:'#222'}[D.in];cx.fillRect(bx+10,by,bw-20,bh*.35);
+ if(D.ins==='news'){cx.fillStyle='#bbb';for(let i=0;i<8;i++)cx.fillRect(bx+4+i*(bw-8)/8,by+bh*.4,(bw-8)/8-3,bh*.5);}
+ if(D.cov==='wrap'){cx.fillStyle='rgba(190,230,255,.55)';cx.fillRect(bx,by-4,bw,6);}
+ const a=+$('ang').value*Math.PI/180,fl=bh*1.4;if(D.ref!=='none'){cx.strokeStyle=D.ref==='foil'?'#c3ccd3':'#fafafa';cx.lineWidth=8;cx.beginPath();cx.moveTo(bx+bw,by);cx.lineTo(bx+bw+fl*Math.cos(Math.PI/2-a+.0),by-fl*Math.sin(Math.PI/2-a+.0));cx.stroke();}
+ cx.strokeStyle=sk?'rgba(255,200,40,.7)':'rgba(240,210,90,.45)';cx.lineWidth=2;for(let i=0;i<4;i++){cx.beginPath();cx.moveTo(W*.85-20-i*10,H*.18+20);cx.lineTo(bx+bw*.3+i*bw*.12,by);cx.stroke();}
+ cx.fillStyle=ink();cx.font='600 15px Lexend,sans-serif';cx.textAlign='center';cx.fillText(cur?cur.T.toFixed(0)+' °C':'25 °C',bx+bw/2,by+bh+22);}
+cx=fit(cv,draw);
+function g(){const s=tests.map((x,i)=>({pts:x.pts,color:COLS[i%COLS.length],dash:i<tests.length-1}));if(cur)s.push({pts:cur.pts,color:COLS[tests.length%COLS.length]});chart($('gc'),s,{xmax:60,ymax:160,ystep:40,xstep:10,xl:'minutes',yl:'°C'});
+ const c=$('gc').getContext('2d'),w=$('gc').clientWidth,h=$('gc').clientHeight,y=10+(h-44)*(1-90/160);c.setLineDash([3,4]);c.strokeStyle='#e0502f';c.lineWidth=1.5;c.beginPath();c.moveTo(42,y);c.lineTo(w-12,y);c.stroke();c.setLineDash([]);c.fillStyle='#e0502f';c.font='11px Lexend,sans-serif';c.textAlign='left';c.fillText('goal 90 °C',46,y-4);}
+new ResizeObserver(g).observe($('gc'));
+function tb(){$('tb').innerHTML=tests.length?tests.map((x,i)=>`<tr><td><b style="color:${COLS[i%COLS.length]}">${i+1}</b></td><td style="font-size:13px">${x.d}</td><td class="n"><b>${x.max.toFixed(0)}</b></td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--mut)">No tests yet.</td></tr>';}
+loop(dt=>{if(run){t+=dt*12;const m=cur.m,T=25+(m.Tmax-25)*(1-Math.exp(-Math.min(t,60)/m.tau));cur.T=T;cur.pts.push([Math.min(t,60),T]);
+ if(t>=60){run=false;cur.max=T;tests.push(cur);const ok=T>=90;$('msg').innerHTML=ok?`<span class="ok">Success! It reached ${T.toFixed(0)} °C.</span> S'mores time.`:`<span class="bad">It reached ${T.toFixed(0)} °C.</span> Not hot enough yet. Change one thing and test again.`;cur=null;tb();$('go').disabled=false;}
+ g();}draw();});
+$('go').onclick=()=>{const d=['ref','in','cov','ins'].map(k=>N[k][D[k]]).join(', ')+`, ${$('ang').value}°, ${N.sky[D.sky]}`;cur={m:model(),pts:[[0,25]],T:25,d};t=0;run=true;$('go').disabled=true;$('msg').textContent='Testing…';};
+$('clr').onclick=()=>{if(run)return;tests=[];tb();g();$('msg').textContent='';};
+tb();stations();
+}
+</script>
+</body></html>
