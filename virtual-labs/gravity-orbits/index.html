@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gravity and Orbits Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>#cv{background:#0b1026;border-radius:12px}</style>
+</head><body class="earth">
+<header class="solo"><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Gravity &amp; Orbits</h1><p>Gravity pulls a planet toward its star while the planet's speed carries it forward. Balance the two and you get an orbit.</p></div></header>
+<main>
+<section id="lab">
+<div class="grid">
+<div class="card"><div class="fig" style="min-height:420px"><canvas id="cv" aria-label="Star and planet"></canvas></div>
+<p class="msg" id="msg" aria-live="polite"></p></div>
+<div class="stack">
+<div class="card stack">
+<div><label for="M">Star mass: <span id="Mv"></span> × the Sun</label><input type="range" id="M" min="0.5" max="2" step="0.25" value="1"></div>
+<div><label for="R">Starting distance: <span id="Rv"></span> AU</label><input type="range" id="R" min="1" max="4" step="0.5" value="2"></div>
+<div><label for="V">Starting speed: <span id="Vv"></span></label><input type="range" id="V" min="0" max="1.6" step="0.1" value="1"></div>
+<label class="row"><input type="checkbox" id="nog"> Turn gravity OFF</label>
+<label class="row"><input type="checkbox" id="arw" checked> Show force &amp; velocity arrows</label>
+<div class="row"><button class="pri" id="go">Launch</button><button id="pz">Pause</button></div>
+</div>
+<div class="card"><div class="stats"><div><b id="d">0</b><small>distance (AU)</small></div><div><b id="s">0</b><small>speed (km/s)</small></div><div><b id="yr">0</b><small>years</small></div></div></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Turn gravity off and launch. What path does the planet take? Why?</li><li>Set the speed to 0. What happens? Now try 1.6. What happens?</li><li>Make the star twice as massive. What speed do you now need for a circle-shaped orbit?</li><li>Do planets farther from the star take more or less time to go around once?</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+/* units: AU, years; GM_sun = 4*pi^2 */
+const GM0=4*Math.PI*Math.PI;let p={x:2,y:0},v={x:0,y:0},t=0,run=false,trail=[],status='',ang=0,lastA=0,laps=0;
+const cv=$('cv');let cx;const stars=[...Array(70)].map(()=>[Math.random(),Math.random(),Math.random()*1.4+.3]);
+function ui(){$('Mv').textContent=$('M').value;$('Rv').textContent=$('R').value;const f=+$('V').value;$('Vv').textContent=f===0?'0 (dropped)':f===1?'circle speed':(f<1?'slower':'faster')+` (${f}×)`;}
+function launch(){const M=+$('M').value,R=+$('R').value,vc=Math.sqrt(GM0*M/R);p={x:R,y:0};v={x:0,y:-vc*+$('V').value};t=0;trail=[];status='';run=true;lastA=Math.atan2(p.y,p.x);ang=0;$('msg').textContent='';$('pz').textContent='Pause';}
+function accel(q){if($('nog').checked)return {x:0,y:0};const M=+$('M').value,r=Math.hypot(q.x,q.y);const a=GM0*M/(r*r*r);return {x:-a*q.x,y:-a*q.y};}
+function step(dt){const a=accel(p);v.x+=a.x*dt/2;v.y+=a.y*dt/2;p.x+=v.x*dt;p.y+=v.y*dt;const b=accel(p);v.x+=b.x*dt/2;v.y+=b.y*dt/2;t+=dt;
+ const A=Math.atan2(p.y,p.x);let d=A-lastA;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang+=d;lastA=A;}
+const scale=()=>Math.min(cv.W,cv.H)/2/5.2;
+function draw(){if(!cx)return;const W=cv.W,H=cv.H,S=scale(),ox=W/2,oy=H/2;cx.clearRect(0,0,W,H);
+ stars.forEach(([a,b,r])=>{cx.fillStyle='#ffffff99';cx.fillRect(a*W,b*H,r,r);});
+ cx.strokeStyle='#ffffff22';cx.setLineDash([3,6]);[1,2,3,4,5].forEach(r=>{cx.beginPath();cx.arc(ox,oy,r*S,0,7);cx.stroke();});cx.setLineDash([]);
+ cx.fillStyle='#ffffff66';cx.font='11px Lexend,sans-serif';cx.textAlign='left';[1,2,3,4].forEach(r=>cx.fillText(r+' AU',ox+r*S+3,oy-3));
+ const M=+$('M').value,sr=10+M*6,g=cx.createRadialGradient(ox,oy,2,ox,oy,sr*2.2);g.addColorStop(0,'#fff6c8');g.addColorStop(.4,'#ffc93a');g.addColorStop(1,'rgba(255,150,40,0)');cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,sr*2.2,0,7);cx.fill();
+ cx.strokeStyle='#7fc4ff';cx.lineWidth=2;cx.beginPath();trail.forEach(([x,y],i)=>{const X=ox+x*S,Y=oy+y*S;i?cx.lineTo(X,Y):cx.moveTo(X,Y);});cx.stroke();
+ const X=ox+p.x*S,Y=oy+p.y*S;if(status!=='crash')ball(cx,X,Y,8,'#3b82f6');
+ if($('arw').checked&&status===''){const a=accel(p),am=Math.hypot(a.x,a.y);if(am>0){const L=Math.min(70,18+am*2);cx.strokeStyle=cx.fillStyle='#ff6b6b';ar(X,Y,X-p.x/Math.hypot(p.x,p.y)*L,Y-p.y/Math.hypot(p.x,p.y)*L,'gravity');}
+  const vm=Math.hypot(v.x,v.y);if(vm>0){const L=10+vm*6;cx.strokeStyle=cx.fillStyle='#6dff9e';ar(X,Y,X+v.x/vm*L,Y+v.y/vm*L,'velocity');}}}
+function ar(x1,y1,x2,y2,t){cx.lineWidth=3;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();const a=Math.atan2(y2-y1,x2-x1);cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));cx.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));cx.fill();cx.font='600 11px Lexend,sans-serif';cx.fillText(t,x2+4,y2-4);}
+cx=fit(cv,draw);
+let k=0;loop(dt=>{if(run){const sim=dt*.25;for(let i=0;i<40;i++)step(sim/40);
+ if(++k%2===0){trail.push([p.x,p.y]);if(trail.length>500)trail.shift();}
+ const r=Math.hypot(p.x,p.y);
+ if(r<.12+(+$('M').value)*.06){run=false;status='crash';$('msg').innerHTML='<span class="bad">Crash!</span> The planet was too slow, so gravity pulled it into the star.';}
+ else if(r>5.2){run=false;status='escape';$('msg').innerHTML=$('nog').checked?'With no gravity, the planet moves in a straight line forever (Newton\'s first law).':'<span class="bad">Escaped!</span> The planet was moving too fast for gravity to hold it.';}
+ if(Math.abs(ang)>=2*Math.PI&&!laps){laps=1;$('msg').innerHTML=`<span class="ok">One full orbit</span> took ${t.toFixed(2)} years.`;}
+ $('d').textContent=r.toFixed(2);$('s').textContent=(Math.hypot(v.x,v.y)*4.74).toFixed(1);$('yr').textContent=t.toFixed(2);}
+ draw();});
+$('go').onclick=()=>{laps=0;launch();};
+$('pz').onclick=()=>{if(status)return;run=!run;$('pz').textContent=run?'Pause':'Resume';};
+['M','R','V'].forEach(id=>$(id).addEventListener('input',()=>{ui();if(!run||t<.02){const R=+$('R').value;p={x:R,y:0};trail=[];status='';v={x:0,y:-Math.sqrt(GM0*+$('M').value/R)*+$('V').value};run=false;draw();}}));
+ui();p={x:2,y:0};v={x:0,y:-Math.sqrt(GM0/2)};stations();
+}
+</script>
+</body></html>

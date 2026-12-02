@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moon Phases and Eclipses Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.space{background:#0b1026;border-radius:12px}.moonview{max-width:240px;margin:auto}.moonview svg{width:100%;height:auto}#ph{font:600 26px Fredoka,sans-serif;text-align:center;margin:6px 0 0}</style>
+</head><body class="earth">
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Moon Phases &amp; Eclipses</h1><p>The Sun always lights half of the Moon. As the Moon orbits Earth, we see different amounts of that lit half.</p>
+<nav><a href="#phases">Phases</a><a href="#eclipses">Eclipses</a></nav></div></header>
+<main>
+<section id="phases">
+<div class="head"><h2>Moon Phases</h2><p>Drag the slider (or press Play) to move the Moon around Earth. The right panel shows what the Moon looks like from Earth.</p></div>
+<div class="grid">
+<div class="card"><div class="fig space" style="min-height:380px"><svg id="top" viewBox="0 0 400 380" role="img" aria-label="View from above"></svg></div></div>
+<div class="stack">
+<div class="card"><h3>Seen from Earth</h3><div class="moonview"><svg id="mv" viewBox="0 0 200 200" role="img" aria-label="Moon as seen from Earth"></svg></div><p id="ph"></p><p id="pd" style="text-align:center;color:var(--mut);margin:2px 0 0"></p></div>
+<div class="card stack"><div><label for="day">Day of the Moon's cycle: <span id="dv"></span> of 29.5</label><input type="range" id="day" min="0" max="29.5" step="0.5" value="0"></div>
+<div class="row"><button class="pri" id="play">Play</button></div></div>
+<div class="card"><h3>Phase quiz</h3><p id="qq" style="margin:0 0 8px">Press New question.</p><div class="row" id="qa"></div><div class="row" style="margin-top:8px"><button id="qn">New question</button><span class="tag" id="qs">0 / 0</span></div></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Where is the Moon (compared to the Sun and Earth) during a new moon? A full moon?</li><li>How many days pass from new moon to full moon?</li><li>Is the Moon ever really "half gone"? Explain what a phase really is.</li></ol></div>
+</section>
+
+<section id="eclipses">
+<div class="head"><h2>Eclipses</h2><p>This is a side view. The Moon's orbit is tilted a little (about 5°), so most months the Moon passes above or below the shadows. Pick a month and a phase.</p></div>
+<div class="grid">
+<div class="card"><div class="fig space" style="min-height:300px"><svg id="side" viewBox="0 0 600 300" role="img" aria-label="Side view of Sun, Earth, Moon"></svg></div><p class="msg" id="eMsg" aria-live="polite"></p></div>
+<div class="stack"><div class="card stack">
+<div><label for="mo">Month: <span id="mov"></span></label><input type="range" id="mo" min="0" max="11" step="1" value="0"></div>
+<div class="row"><button id="bNew" class="sel">New moon</button><button id="bFull">Full moon</button></div>
+<label class="row"><input type="checkbox" id="tilt" checked> Moon's orbit is tilted (real life)</label>
+</div><div class="card"><h3>Eclipses found</h3><p id="found" style="margin:0;color:var(--mut)">None yet. Try every month.</p></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>During a solar eclipse, which body's shadow falls on which?</li><li>Which phase must the Moon be in for a lunar eclipse?</li><li>Turn off the tilt. How often would eclipses happen? Why don't we really get eclipses every month?</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const NAMES=[['New moon',0],['Waxing crescent',45],['First quarter',90],['Waxing gibbous',135],['Full moon',180],['Waning gibbous',225],['Third quarter',270],['Waning crescent',315]];
+const elong=d=>d/29.53*360%360;
+function pname(e){if(e<11.25||e>=348.75)return 'New moon';if(Math.abs(e-90)<11.25)return 'First quarter';if(Math.abs(e-180)<11.25)return 'Full moon';if(Math.abs(e-270)<11.25)return 'Third quarter';return e<90?'Waxing crescent':e<180?'Waxing gibbous':e<270?'Waning gibbous':'Waning crescent';}
+function moonDisk(e,cx0,cy0,r){const k=Math.cos(e*Math.PI/180),rx=Math.abs(k)*r,wax=e<180;let s=`<circle cx="${cx0}" cy="${cy0}" r="${r}" fill="#2c2f3a"/>`;
+ const side=wax?1:0;// lit half: right if waxing
+ const half=`M${cx0} ${cy0-r} A${r} ${r} 0 0 ${side} ${cx0} ${cy0+r} Z`;
+ s+=`<path d="${half}" fill="#f2efe2"/>`;
+ if(k>0)s+=`<ellipse cx="${cx0}" cy="${cy0}" rx="${rx}" ry="${r}" fill="#2c2f3a"/>`; else s+=`<ellipse cx="${cx0}" cy="${cy0}" rx="${rx}" ry="${r}" fill="#f2efe2"/>`;
+ return s;}
+function phases(){const d=+$('day').value,e=elong(d);$('dv').textContent=d;
+ // top view: Sun to the left. Moon angle measured from the Sun direction (new = toward Sun = left)
+ const ex=220,ey=190,R=125,a=Math.PI+e*Math.PI/180*-1,mx=ex+R*Math.cos(a),my=ey+R*Math.sin(a);
+ let s='';for(let i=0;i<7;i++)s+=`<line x1="0" y1="${40+i*50}" x2="40" y2="${40+i*50}" stroke="#ffd84a" stroke-width="3" marker-end="url(#sa)"/>`;
+ s=`<defs><marker id="sa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd84a"/></marker></defs>`+s+`<text x="6" y="22" font-family="Lexend,sans-serif" font-size="12" fill="#ffd84a">sunlight</text>`;
+ s+=`<circle cx="${ex}" cy="${ey}" r="${R}" fill="none" stroke="#ffffff33" stroke-dasharray="4 6"/>`;
+ s+=`<circle cx="${ex}" cy="${ey}" r="24" fill="#2f6fe0"/><path d="M${ex} ${ey-24} A24 24 0 0 1 ${ex} ${ey+24} Z" fill="#0a1a3a" opacity=".75"/><text x="${ex}" y="${ey+42}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12" fill="#fff">Earth</text>`;
+ s+=`<circle cx="${mx}" cy="${my}" r="12" fill="#f2efe2"/><path d="M${mx} ${my-12} A12 12 0 0 1 ${mx} ${my+12} Z" fill="#2c2f3a"/>`;
+ s+=`<line x1="${ex}" y1="${ey}" x2="${mx}" y2="${my}" stroke="#7fc4ff" stroke-width="1" stroke-dasharray="3 4"/><text x="${mx}" y="${my-18}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12" fill="#fff">Moon</text>`;
+ NAMES.forEach(([n,ang])=>{const aa=Math.PI-ang*Math.PI/180,x=ex+(R+40)*Math.cos(aa),y=ey+(R+40)*Math.sin(aa);if(x>40&&x<395&&y>8&&y<375)s+=`<text x="${x}" y="${y}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="10" fill="#ffffff88">${n.replace(' moon','')}</text>`;});
+ $('top').innerHTML=s;$('mv').innerHTML=moonDisk(e,100,100,80);$('ph').textContent=pname(e);
+ const lit=Math.round((1-Math.cos(e*Math.PI/180))/2*100);$('pd').textContent=`${lit}% of the side facing Earth is lit`;}
+$('day').oninput=phases;let pl=null;
+$('play').onclick=()=>{if(pl){clearInterval(pl);pl=null;$('play').textContent='Play';return;}$('play').textContent='Stop';pl=setInterval(()=>{let d=+$('day').value+.5;if(d>29.5)d=0;$('day').value=d;phases();},180);};
+phases();
+let qc=0,qt=0,qe=0;const QN=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Third quarter','Waning crescent'];
+$('qn').onclick=()=>{const i=Math.floor(Math.random()*8);qe=i*45;$('qq').innerHTML=`<svg viewBox="0 0 200 200" width="90" style="display:block;margin:auto">${moonDisk(qe===0?2:qe,100,100,80)}</svg>Which phase is this?`;$('qa').innerHTML=shuffle([...QN]).slice(0,8).map(n=>`<button data-n="${n}" style="min-height:36px;padding:4px 10px;font-size:13px">${n}</button>`).join('');};
+$('qa').onclick=e=>{const b=e.target.closest('button');if(!b)return;qt++;const ok=b.dataset.n===pname(qe===0?2:qe);if(ok)qc++;b.style.borderColor=ok?'var(--ok)':'var(--bad)';$('qs').textContent=`${qc} / ${qt}`;$('qa').querySelectorAll('button').forEach(x=>x.disabled=true);};
+
+/* eclipses */
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let full=false;const found=new Set();
+function ecl(){const m=+$('mo').value;$('mov').textContent=MON[m];const tilt=$('tilt').checked,h=tilt?5*Math.sin(2*Math.PI*(m-2.2)/12):0;
+ // nodes aligned about months 2 and 8 (two eclipse seasons)
+ const ex=330,ey=150,sY=150;let s=`<circle cx="-60" cy="${sY}" r="120" fill="#ffc93a"/><text x="20" y="40" font-family="Lexend,sans-serif" font-size="13" fill="#ffd84a">Sun</text>`;
+ s+=`<circle cx="${ex}" cy="${ey}" r="34" fill="#2f6fe0"/><text x="${ex}" y="${ey+52}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12" fill="#fff">Earth</text>`;
+ s+=`<path d="M${ex} ${ey-34} L600 ${ey-14} L600 ${ey+14} L${ex} ${ey+34}Z" fill="#000" opacity=".55"/>`;
+ const mx=full?530:150+80,my=ey-h*11;s+=`<line x1="${full?ex:ex}" y1="${ey}" x2="${mx}" y2="${ey}" stroke="#ffffff22" stroke-dasharray="4 4"/>`;
+ const hit=Math.abs(h)<1.4;
+ if(!full){s+=`<path d="M${mx} ${my-10} L${ex} ${my-4} L${ex} ${my+4} L${mx} ${my+10}Z" fill="#000" opacity=".6"/>`;}
+ s+=`<circle cx="${mx}" cy="${my}" r="10" fill="${full&&hit?'#b5492c':'#ddd'}"/><text x="${mx}" y="${my-16}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12" fill="#fff">Moon</text>`;
+ if(!full&&hit)s+=`<circle cx="${ex-30}" cy="${ey}" r="6" fill="#000"/><text x="${ex-30}" y="${ey-44}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="11" fill="#fff">shadow on Earth</text>`;
+ $('side').innerHTML=s;
+ const name=full?'Lunar eclipse':'Solar eclipse';
+ if(hit){found.add(`${name} in ${MON[m]}`);$('eMsg').innerHTML=`<span class="ok">${name}!</span> `+(full?'The Moon passes through Earth\'s shadow and turns a coppery red.':'The Moon\'s shadow falls on part of Earth, blocking the Sun.');}
+ else $('eMsg').textContent=`No eclipse. The Moon passes ${h>0?'above':'below'} ${full?'Earth\'s shadow':'the line between the Sun and Earth'}.`;
+ $('found').textContent=found.size?[...found].join(' · '):'None yet. Try every month.';
+ $('bNew').classList.toggle('sel',!full);$('bFull').classList.toggle('sel',full);}
+$('mo').oninput=ecl;$('tilt').onchange=ecl;$('bNew').onclick=()=>{full=false;ecl();};$('bFull').onclick=()=>{full=true;ecl();};
+ecl();stations();
+}
+</script>
+</body></html>

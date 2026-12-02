@@ -5,7 +5,6 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ink = () => getComputedStyle(document.body).color;
-const acc = () => getComputedStyle(document.body).getPropertyValue('--hd').trim() || '#0b4f5c';
 
 /* Station tabs: <nav><a href="#id"> + <main><section id> */
 function stations(onShow) {

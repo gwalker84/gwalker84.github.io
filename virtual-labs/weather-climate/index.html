@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather and Climate Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>#fr{width:100%;height:auto;display:block;border-radius:12px}.zone{font:600 26px Fredoka,sans-serif;margin:0}</style>
+</head><body class="earth">
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Weather &amp; Climate</h1><p>Weather is what the air is doing today. Climate is the usual weather of a place over many years. Explore both.</p>
+<nav><a href="#fronts">Fronts &amp; Forecasts</a><a href="#climate">Climate Builder</a></nav></div></header>
+<main>
+<section id="fronts">
+<div class="head"><h2>Fronts &amp; Forecasts</h2><p>A front is where two air masses meet. Pick the air mass moving in, then slide it across town and watch the weather change.</p></div>
+<div class="grid">
+<div class="card"><svg id="fr" viewBox="0 0 600 320" role="img" aria-label="Cross section of a front"></svg></div>
+<div class="stack">
+<div class="card"><h3>Air mass moving in</h3><div class="row"><button id="bCold" class="sel">Cold, dry air (from Canada)</button><button id="bWarm">Warm, moist air (from the Gulf)</button></div></div>
+<div class="card"><label for="pos">Move the front: <span id="posv"></span></label><input type="range" id="pos" min="0" max="100" value="20"></div>
+<div class="card"><h3>Forecast for town</h3><div class="stats"><div><b id="ft">--</b><small>temperature °F</small></div><div><b id="fs">--</b><small>sky</small></div></div><p class="info" id="fx" style="margin:10px 0 0"></p></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>When a cold front passes, what happens to the temperature? Why do cold fronts often bring thunderstorms?</li><li>How are the clouds of a warm front different from a cold front's?</li><li>Oklahoma gets lots of severe storms in spring. Which two air masses meet over Oklahoma?</li></ol></div>
+</section>
+
+<section id="climate">
+<div class="head"><h2>Climate Builder</h2><p>Design a place on Earth and see its climate graph (a climograph): average temperature each month (line) and precipitation (bars).</p></div>
+<div class="grid">
+<div class="card"><p class="zone" id="zone"></p><p id="zd" style="margin:4px 0 8px;color:var(--mut)"></p><div class="gfig" style="height:280px"><canvas id="cg"></canvas></div>
+<div class="legend" style="display:flex;gap:14px;font-size:14px;color:var(--mut);margin-top:6px"><span><b style="color:#e0502f">—</b> temperature (°F)</span><span><b style="color:#2f6fe0">▮</b> precipitation (inches)</span></div></div>
+<div class="stack"><div class="card stack">
+<div><label for="lat">Distance from the equator (latitude): <span id="latv"></span>°</label><input type="range" id="lat" min="0" max="80" step="5" value="35"></div>
+<div><label for="el">Elevation: <span id="elv"></span> ft</label><input type="range" id="el" min="0" max="12000" step="1000" value="1000"></div>
+<div><label>Near the ocean?</label><div class="row" id="oc"><button data-v="1">Coastal</button><button data-v="0" class="sel">Inland</button></div></div>
+<div><label>Mountains nearby</label><div class="row" id="mt"><button data-v="none" class="sel">None</button><button data-v="wind">Windward side (wet)</button><button data-v="lee">Leeward side (rain shadow)</button></div></div>
+<div class="row"><button id="pOK">Oklahoma</button><button id="pSea">Pacific NW coast</button><button id="pAm">Amazon</button><button id="pSa">Sahara</button></div>
+</div><div class="card"><div class="stats"><div><b id="avg">--</b><small>yearly avg °F</small></div><div><b id="tot">--</b><small>yearly precip (in)</small></div></div></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Move from the equator toward the pole. What happens to temperature? Why?</li><li>Raise the elevation. What happens? Why are mountaintops snowy even near the equator?</li><li>Compare windward and leeward sides of a mountain. Why is one side so much drier?</li><li>Why do coastal places have smaller temperature swings than inland places?</li></ol><p style="font-size:13px;color:var(--mut);margin:8px 0 0">This is a simplified model for learning. Real climates also depend on ocean currents, winds, and more.</p></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+/* ---------- fronts ---------- */
+let cold=true;
+function front(){const p=+$('pos').value,town=380,fx=40+p*5.2;$('posv').textContent=fx<town?'still west of town':'passed town';
+ let s=`<rect width="600" height="320" fill="${cold?'#d8ecfb':'#eaf3fb'}"/>`;
+ const ca=cold?'#7fb2e8':'#f7b77a',wa=cold?'#f7b77a':'#7fb2e8';
+ // ahead air (east) and incoming air (west). Cold air is a wedge underneath.
+ if(cold){s+=`<rect x="0" y="0" width="600" height="280" fill="${wa}" opacity=".35"/><path d="M0 280 L0 120 Q${fx-90} 140 ${fx} 280Z" fill="${ca}" opacity=".85"/>`;
+  s+=`<g opacity=".95"><path d="M${fx-20} 200 q-10 -60 30 -110 q40 -40 70 10 q30 40 0 100Z" fill="#fff"/><path d="M${fx-20} 200 q-10 -60 30 -110 q40 -40 70 10 q30 40 0 100Z" fill="#6c7a89" opacity=".45"/></g>`;
+  for(let i=0;i<7;i++)s+=`<line x1="${fx-10+i*12}" y1="215" x2="${fx-16+i*12}" y2="255" stroke="#2f6fe0" stroke-width="2"/>`;
+  s+=`<path d="M${fx+40} 120 l-12 26 h10 l-8 22 l20 -30 h-10 l8 -18z" fill="#ffd84a"/>`;}
+ else{s+=`<rect x="0" y="0" width="600" height="280" fill="${wa}" opacity=".35"/><path d="M${fx} 280 L600 280 L600 120 Q${fx+260} 200 ${fx} 280Z" fill="${'#7fb2e8'}" opacity=".85"/><path d="M0 280 L0 60 L${fx+300} 60 Q${fx+200} 140 ${fx} 280Z" fill="${'#f7b77a'}" opacity=".5"/>`;
+  for(let i=0;i<4;i++)s+=`<ellipse cx="${fx+60+i*70}" cy="${200-i*35}" rx="70" ry="14" fill="#fff" opacity=".9"/>`;
+  for(let i=0;i<6;i++)s+=`<line x1="${fx+30+i*14}" y1="220" x2="${fx+26+i*14}" y2="250" stroke="#2f6fe0" stroke-width="1.5" opacity=".7"/>`;}
+ s+=`<rect x="0" y="280" width="600" height="40" fill="#7b9b4a"/>`;
+ // front symbol on ground
+ for(let i=0;i<1;i++){}const sym=cold?`<path d="M${fx-6} 280 l8 -14 l8 14z" fill="#2f6fe0"/><path d="M${fx-30} 280 l8 -14 l8 14z" fill="#2f6fe0"/>`:`<path d="M${fx-14} 280 a8 8 0 0 1 16 0z" fill="#e0502f"/><path d="M${fx-40} 280 a8 8 0 0 1 16 0z" fill="#e0502f"/>`;s+=`<line x1="${fx-60}" y1="280" x2="${fx+10}" y2="280" stroke="${cold?'#2f6fe0':'#e0502f'}" stroke-width="4"/>`+sym;
+ s+=`<rect x="${town-14}" y="258" width="28" height="22" fill="#b4533a"/><path d="M${town-18} 258 l18 -14 l18 14z" fill="#7a2e1e"/><text x="${town}" y="305" text-anchor="middle" font-family="Lexend,sans-serif" font-size="13" font-weight="600" fill="#fff">Town</text>`;
+ s+=`<text x="20" y="30" font-family="Lexend,sans-serif" font-size="13" font-weight="600" fill="#123">${cold?'Cold air moving in →':'Warm air moving in →'}</text><text x="580" y="30" text-anchor="end" font-family="Lexend,sans-serif" font-size="13" font-weight="600" fill="#123">${cold?'Warm air ahead':'Cool air ahead'}</text>`;
+ $('fr').innerHTML=s;
+ const d=fx-town;let T,sky,txt;
+ if(cold){if(d<-80){T=78;sky='☀ Sunny';txt='Warm and humid ahead of the front. Winds from the south.';}else if(d<40){T=70;sky='⛈ Storms';txt='The cold front is here! Cold air shoves warm air up fast, building tall clouds, thunderstorms, and gusty winds.';}else{T=52;sky='🌤 Clear';txt='The front has passed. Cooler, drier air, clearing skies, and winds from the north.';}}
+ else{if(d<-260){T=48;sky='☁ Cloudy';txt='High, thin clouds arrive first, long before a warm front.';}else if(d<-40){T=50;sky='🌧 Rain';txt='Warm air slides gently up over the cool air, making layers of clouds and long, steady rain.';}else{T=72;sky='🌤 Warm';txt='The warm front has passed. Warmer, more humid air and partly cloudy skies.';}}
+ $('ft').textContent=T;$('fs').textContent=sky;$('fx').textContent=txt;$('bCold').classList.toggle('sel',cold);$('bWarm').classList.toggle('sel',!cold);}
+$('pos').oninput=front;$('bCold').onclick=()=>{cold=true;front();};$('bWarm').onclick=()=>{cold=false;front();};front();
+
+/* ---------- climate ---------- */
+let oc=0,mt='none';const MON='JFMAMJJASOND';
+function model(){const lat=+$('lat').value,el=+$('el').value*0.3048;const Tm=29-.25*lat-.003*lat*lat-6.5*el/1000;const amp=Math.min(15,1+.3*lat)*(oc?.6:1);
+ let P=2400*Math.exp(-((lat/9)**2))+1300*Math.exp(-(((lat-48)/14)**2))+300;P*=oc?1.1:.95;P*=mt==='wind'?1.6:mt==='lee'?.35:1;
+ const T=[...Array(12)].map((_,m)=>Tm-amp*Math.cos(2*Math.PI*(m-.5)/12));
+ const pm=[...Array(12)].map((_,m)=>P/12*(1+(oc?-.15:.3)*Math.cos(2*Math.PI*(m-6)/12)*(lat>10?1:0)+(lat<=10?.25*Math.sin(2*Math.PI*m/6):0)));
+ return {T,pm,P,Tm};}
+function zone(T,P,el){const mx=Math.max(...T),mn=Math.min(...T);if(el>2500&&mx<12)return['Highland (mountain)','Cold and snowy because temperature drops as you go higher.'];
+ if(mx<10)return['Polar','Cold all year. Short, cool summers at best.'];if(P<350)return['Desert','Very dry. Few clouds, big temperature swings between day and night.'];
+ if(mn>18)return P>1500?['Tropical rainforest','Hot and wet all year.']:['Tropical savanna','Hot all year with a wet and a dry season.'];
+ if(P<600)return['Semi-arid (steppe)','Dry grasslands. Not quite a desert.'];if(mn>0)return['Temperate','Mild winters, warm summers, rain spread through the year.'];return['Continental','Cold winters and warm or hot summers.'];}
+const F=c=>c*9/5+32;
+function climate(){$('latv').textContent=$('lat').value;$('elv').textContent=(+$('el').value).toLocaleString();const {T,pm,P,Tm}=model(),[z,zd]=zone(T,P,+$('el').value*0.3048);$('zone').textContent=z;$('zd').textContent=zd;
+ $('avg').textContent=F(Tm).toFixed(0);$('tot').textContent=(P/25.4).toFixed(0);
+ const cv=$('cg'),c=cv.getContext('2d'),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const d=devicePixelRatio||1;cv.width=w*d;cv.height=h*d;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+ const L=40,R=44,Tp=10,B=26,pw=w-L-R,ph=h-Tp-B,bw=pw/12,ty=v=>Tp+ph-(v+20)/(110+20)*ph,py=v=>Tp+ph-v/12*ph,col=ink();
+ c.font='12px Lexend,sans-serif';c.fillStyle=col;c.strokeStyle=col;c.globalAlpha=.2;for(let v=-20;v<=110;v+=26){c.beginPath();c.moveTo(L,ty(v));c.lineTo(L+pw,ty(v));c.stroke();}c.globalAlpha=1;
+ c.textAlign='right';for(let v=-20;v<=110;v+=26)c.fillText(v+'°',L-5,ty(v)+4);c.textAlign='left';for(let v=0;v<=12;v+=3)c.fillText(v+'"',L+pw+5,py(v)+4);
+ c.fillStyle='#2f6fe0';pm.forEach((p,i)=>{const v=Math.min(12,p/25.4);c.fillRect(L+i*bw+bw*.18,py(v),bw*.64,ph+Tp-py(v));});
+ c.fillStyle=col;c.textAlign='center';[...MON].forEach((m,i)=>c.fillText(m,L+i*bw+bw/2,h-8));
+ c.strokeStyle='#e0502f';c.lineWidth=3;c.beginPath();T.forEach((t,i)=>{const x=L+i*bw+bw/2,y=ty(F(t));i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();c.fillStyle='#e0502f';T.forEach((t,i)=>{c.beginPath();c.arc(L+i*bw+bw/2,ty(F(t)),3.5,0,7);c.fill();});}
+['lat','el'].forEach(id=>$(id).oninput=climate);
+const sel=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));f(b.dataset.v);climate();};
+sel('oc',v=>oc=+v);sel('mt',v=>mt=v);
+const preset=(lat,el,o,m)=>{$('lat').value=lat;$('el').value=el;oc=o;mt=m;$('oc').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',+b.dataset.v===o));$('mt').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.v===m));climate();};
+$('pOK').onclick=()=>preset(35,1000,0,'none');$('pSea').onclick=()=>preset(45,0,1,'wind');$('pAm').onclick=()=>preset(5,0,0,'none');$('pSa').onclick=()=>preset(25,1000,0,'lee');
+new ResizeObserver(climate).observe($('cg'));climate();stations();
+}
+</script>
+</body></html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water Cycle Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>#sc{width:100%;height:auto;display:block;border-radius:12px}.log{max-height:300px;overflow:auto;margin:0;padding-left:22px}.log li{margin:4px 0}.here{font:600 28px Fredoka,sans-serif}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}.chips span.got{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#08191c)}</style>
+</head><body class="earth">
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Water Cycle</h1><p>Water moves between the ocean, the air, and the land, powered by the Sun's energy and pulled down by gravity.</p>
+<nav><a href="#cycle">The Cycle</a><a href="#journey">A Drop's Journey</a></nav></div></header>
+<main>
+<section id="cycle">
+<div class="head"><h2>The Cycle</h2><p>Change the temperature and what covers the ground. Watch how fast water moves through each part of the cycle.</p></div>
+<div class="grid">
+<div class="card"><svg id="sc" viewBox="0 0 520 380" role="img" aria-label="Water cycle scene"></svg><p class="msg" id="msg" aria-live="polite"></p></div>
+<div class="stack">
+<div class="card stack">
+<div><label>Temperature</label><div class="row" id="tmp"><button data-v="0">Cool</button><button data-v="1" class="sel">Warm</button><button data-v="2">Hot</button></div></div>
+<div><label>Ground cover on land</label><div class="row" id="gnd"><button data-v="pave">Pavement</button><button data-v="grass" class="sel">Grass</button><button data-v="forest">Forest</button></div></div>
+</div>
+<div class="card"><h3>Water moved per day</h3><div class="bars" id="rates"></div><p style="margin:8px 0 0;font-size:13px;color:var(--mut)">Model units (relative amounts).</p></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>What gives water the energy to evaporate? What happens to evaporation on a hot day?</li><li>Change grass to pavement. What happens to runoff and infiltration? Why do cities have more flooding?</li><li>How do trees put water back into the air?</li></ol></div>
+</section>
+
+<section id="journey">
+<div class="head"><h2>A Drop's Journey</h2><p>You are a water drop! Press Move to see where you go next. Can you visit all 10 places?</p></div>
+<div class="grid">
+<div class="card"><p style="margin:0;color:var(--mut)">You are in the</p><p class="here" id="here" style="margin:0">Ocean</p><p class="info" id="desc"></p><div class="row" style="margin-top:10px"><button class="pri" id="mv">Move</button><button id="rs">Start over</button><span class="tag" id="steps">0 moves</span></div>
+<h3 style="margin:16px 0 6px;font-size:17px">Places visited</h3><div class="chips" id="chips"></div></div>
+<div class="card"><h3>Journey log</h3><ol class="log" id="log"></ol></div>
+</div>
+<div class="try"><h3>Think about it</h3><ol><li>Which place did your drop stay in the longest? Why might water stay there a long time?</li><li>Compare your journey with a partner's. Were they the same? Why not?</li><li>Write your drop's journey as a short story using at least 4 water cycle words.</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+let T=1,G='grass';const TF=[.5,1,1.6],INF={pave:.1,grass:.5,forest:.7},TR={pave:0,grass:4,forest:9};
+function rates(){const ev=22*TF[T],tr=TR[G]*TF[T],pr=ev+tr,pl=pr*.45,inf=pl*INF[G],ro=pl-inf;return {Evaporation:ev,Transpiration:tr,Condensation:pr,Precipitation:pr,Infiltration:inf,Runoff:ro};}
+const PATHS={Evaporation:'M110 300 C120 230 150 170 190 120',Transpiration:'M420 270 C410 220 390 170 350 120',Condensation:'M190 110 C230 95 290 95 340 110',Precipitation:'M330 140 C340 190 370 230 390 270',Runoff:'M400 300 C350 315 290 318 220 312',Infiltration:'M430 310 C432 330 430 345 420 360 C380 365 300 362 220 345'};
+const CL={Evaporation:'#ff9e3d',Transpiration:'#2f9a5a',Condensation:'#8fa3b8',Precipitation:'#2f6fe0',Infiltration:'#8a5a2a',Runoff:'#1a8fb8'};
+let dots=[],paths={};
+function scene(){const g=G,t=T;let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t===2?'#ffd9a8':t===0?'#c7dff7':'#bfe3ff'}"/><stop offset="1" stop-color="#eaf6ff"/></linearGradient></defs>`;
+ s+=`<rect width="520" height="380" fill="url(#sky)"/><circle cx="470" cy="50" r="${22+t*6}" fill="#ffc93a"/>`;
+ s+=`<path d="M0 300 L230 300 L230 380 L0 380Z" fill="#2c7fc4"/><text x="70" y="345" class="svgink" style="fill:#fff">Ocean</text>`;
+ s+=`<path d="M230 300 C260 290 300 285 330 282 L420 280 L470 190 L520 230 L520 380 L230 380Z" fill="${g==='pave'?'#8d949a':'#7b9b4a'}"/>`;
+ s+=`<path d="M230 340 L520 335 L520 380 L230 380Z" fill="#6b5132" opacity=".55"/><text x="440" y="372" class="svgmut" style="fill:#fff">groundwater</text>`;
+ if(g==='pave'){for(let i=0;i<4;i++)s+=`<rect x="${255+i*40}" y="${250-i%2*20}" width="28" height="${36+i%2*20}" fill="#b9c0c6" stroke="#666"/>`;}
+ else{const n=g==='forest'?8:0;for(let i=0;i<n;i++){const x=300+i*24,y=275-(i>5?15*(i-5):0);s+=`<rect x="${x-2}" y="${y-6}" width="4" height="14" fill="#6b4a2a"/><circle cx="${x}" cy="${y-14}" r="12" fill="#2f7d32"/>`;}
+  if(g==='grass')for(let i=0;i<14;i++)s+=`<path d="M${250+i*14} 290 l3 -10 l3 10" stroke="#3e7d2a" stroke-width="2" fill="none"/>`;}
+ [[200,95,28],[230,82,34],[265,92,30],[300,86,32],[330,100,24]].forEach(([x,y,r])=>s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".95"/>`);
+ Object.entries(PATHS).forEach(([k,d])=>s+=`<path id="p-${k}" d="${d}" fill="none" stroke="${CL[k]}" stroke-width="2" stroke-dasharray="5 6" opacity=".55"/>`);
+ s+=`<g id="dg"></g>`;
+ const L=[['Evaporation',60,200],['Transpiration',395,180],['Condensation',225,60],['Precipitation',345,205],['Runoff',275,330],['Infiltration',380,352]];
+ L.forEach(([k,x,y])=>s+=`<text x="${x}" y="${y}" class="svgink" style="font-size:12px;fill:${CL[k]};paint-order:stroke;stroke:#fff;stroke-width:3px">${k}</text>`);
+ $('sc').innerHTML=s;Object.keys(PATHS).forEach(k=>paths[k]=$('p-'+k));
+ const r=rates();bars($('rates'),Object.entries(r).map(([k,v])=>({name:k,v,max:50,color:CL[k],txt:v.toFixed(0)})));
+ $('msg').innerHTML=r.Runoff>12?'<span class="bad">Lots of runoff!</span> Water rushes over the ground instead of soaking in. Flooding is more likely.':r.Evaporation>30?'Hot weather gives water more energy, so it evaporates faster.':'';
+ dots=[];}
+const sel=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));f(b.dataset.v);scene();};
+sel('tmp',v=>T=+v);sel('gnd',v=>G=v);
+let acc={};loop(dt=>{if(!document.getElementById('cycle').classList.contains('on'))return;const r=rates();
+ for(const k in r){acc[k]=(acc[k]||0)+r[k]*dt*.08;while(acc[k]>=1){acc[k]--;dots.push({k,u:0});}}
+ dots.forEach(d=>d.u+=dt*.35);dots=dots.filter(d=>d.u<1);
+ const dg=$('dg');if(!dg)return;dg.innerHTML=dots.map(d=>{const p=paths[d.k],L=p.getTotalLength(),pt=p.getPointAtLength(d.u*L);return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="${CL[d.k]}"/>`;}).join('');});
+scene();
+
+/* journey */
+const PL={Ocean:['Most of Earth\'s water is here, salty and deep.',[['Atmosphere',.4,'The Sun heated you and you <b>evaporated</b> into the air.'],['Ocean',.6,'You drifted with the ocean currents.']]],
+Atmosphere:['You are water vapor, an invisible gas in the air.',[['Cloud',.8,'You cooled high up and <b>condensed</b> into a tiny droplet in a cloud.'],['Atmosphere',.2,'You floated around as vapor.']]],
+Cloud:['You are a tiny droplet with billions of others.',[['Ocean',.3,'You got heavy and fell as <b>precipitation</b> (rain) into the ocean.'],['Lake',.15,'You fell as rain into a lake.'],['River',.15,'You fell as rain into a river.'],['Soil',.25,'You fell as rain and landed on the ground.'],['Glacier',.1,'It was freezing, so you fell as snow on a glacier.'],['Cloud',.05,'You stayed in the cloud.']]],
+Lake:['Fresh water, calm and still.',[['Atmosphere',.4,'You <b>evaporated</b> from the lake surface.'],['River',.3,'You flowed out of the lake into a river.'],['Groundwater',.2,'You soaked down through the lake bottom (<b>infiltration</b>).'],['Lake',.1,'You stayed in the lake.']]],
+River:['Flowing downhill, pulled by gravity.',[['Ocean',.5,'The river carried you all the way to the ocean.'],['Lake',.2,'The river carried you into a lake.'],['Animal',.1,'A thirsty deer drank you!'],['Atmosphere',.2,'You <b>evaporated</b> from the river.']]],
+Soil:['You are in the dirt between tiny rock pieces.',[['Plant',.4,'A plant\'s roots soaked you up.'],['Groundwater',.3,'You trickled deep underground (<b>infiltration</b>).'],['River',.2,'You flowed across the ground as <b>runoff</b> into a river.'],['Atmosphere',.1,'You <b>evaporated</b> from the soil.']]],
+Plant:['You are inside a leaf.',[['Atmosphere',.8,'You escaped through a tiny hole in a leaf (<b>transpiration</b>).'],['Plant',.2,'You helped the plant make food.']]],
+Groundwater:['Deep underground, moving very slowly.',[['River',.25,'You seeped out into a river.'],['Lake',.15,'You seeped into a lake.'],['Ocean',.15,'You slowly flowed underground to the ocean.'],['Groundwater',.45,'You stayed underground a long time.']]],
+Glacier:['Frozen in a huge sheet of ice.',[['River',.3,'Summer came and you melted into a stream.'],['Atmosphere',.1,'You turned straight from ice to vapor (<b>sublimation</b>).'],['Glacier',.6,'You stayed frozen for a long, long time.']]],
+Animal:['You are inside an animal!',[['Soil',.5,'The animal released you back to the ground.'],['Atmosphere',.5,'You left as breath or sweat and evaporated.']]]};
+let here='Ocean',seen=new Set(['Ocean']),n=0;
+function jr(){$('here').textContent=here;$('desc').textContent=PL[here][0];$('steps').textContent=n+' moves';$('chips').innerHTML=Object.keys(PL).map(k=>`<span class="${seen.has(k)?'got':''}">${k}</span>`).join('');}
+$('mv').onclick=()=>{let r=Math.random();const opts=PL[here][1];let c=opts[opts.length-1];for(const o of opts){r-=o[1];if(r<=0){c=o;break;}}
+ here=c[0];n++;seen.add(here);const li=document.createElement('li');li.innerHTML=c[2];$('log').prepend(li);jr();
+ if(seen.size===10&&!$('log').dataset.done){$('log').dataset.done=1;const w=document.createElement('li');w.innerHTML=`<b class="ok">You visited all 10 places in ${n} moves!</b>`;$('log').prepend(w);}};
+$('rs').onclick=()=>{here='Ocean';seen=new Set(['Ocean']);n=0;$('log').innerHTML='';delete $('log').dataset.done;jr();};
+jr();stations();
+}
+</script>
+</body></html>
