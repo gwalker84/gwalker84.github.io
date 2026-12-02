@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scale Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.space{background:#0b1026;border-radius:12px}.bigs{font:600 30px Fredoka,sans-serif;margin:0}.track{overflow-x:auto;background:#0b1026;border-radius:12px;padding:20px 0}.track svg{display:block}</style>
+</head><body class="earth">
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Scale Explorer</h1><p>How big is big? How small is small? Zoom from an atom to the galaxy, then shrink the solar system down to a size you can walk.</p>
+<nav><a href="#zoom">Powers of Ten</a><a href="#solar">Solar System to Scale</a></nav></div></header>
+<main>
+<section id="zoom"><div class="head"><h2>Powers of Ten</h2><p>Each step of the slider makes the view 10 times bigger. Every circle shows a real object at its true size compared with the others.</p></div>
+<div class="grid"><div class="card"><div class="fig space" style="min-height:420px"><canvas id="zc" aria-label="Zoom view"></canvas></div></div>
+<div class="stack"><div class="card"><p style="margin:0;color:var(--mut)">The view is about</p><p class="bigs" id="vw"></p><p id="vwn" style="margin:2px 0 0;color:var(--mut)"></p>
+<input type="range" id="z" min="-10" max="21" step="0.1" value="0" aria-label="Zoom level" style="margin-top:10px"><div class="row"><button id="zin">Zoom in ×10</button><button id="zout">Zoom out ×10</button><button id="tour">Play tour</button></div></div>
+<div class="card"><h3>In view now</h3><div id="inv" style="font-size:15px"></div></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>About how many times wider is a human hair than a bacterium?</li><li>Which is closer in size to Earth: the Moon or the Sun?</li><li>How many "zoom out ×10" steps does it take to go from you to the size of Oklahoma?</li></ol></div></section>
+
+<section id="solar"><div class="head"><h2>Solar System to Scale</h2><p>If the Sun were the size of a basketball, how big would the planets be, and how far away? Scroll the track to walk out through the solar system.</p></div>
+<div class="card"><div class="track" id="trk"></div><p style="margin:8px 0 0;font-size:14px;color:var(--mut)">Planet dots are enlarged so you can see them (at true scale Earth would be a speck). Distances are true to scale.</p></div>
+<div class="card" style="margin-top:18px"><div class="scroll"><table><thead><tr><th>Object</th><th class="n">Real diameter</th><th class="n">Distance from Sun</th><th class="n">Basketball-Sun model size</th><th class="n">Model distance</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>In the model, Earth is about the size of a grain of what?</li><li>Which planet would be past the length of 7 football fields?</li><li>Why do most posters of the solar system NOT show it to scale?</li></ol></div></section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const OB=[['Hydrogen atom',1.06e-10,'#9fe'],['DNA strand (width)',2.5e-9,'#c9f'],['Virus',1e-7,'#f99'],['Bacterium',2e-6,'#9f9'],['Red blood cell',8e-6,'#f66'],['Human hair (width)',7e-5,'#fc9'],['Ant',3e-3,'#c96'],['Marble',1.5e-2,'#9cf'],['Your hand',.18,'#fca'],['You',1.6,'#fda'],['School bus',12,'#fd4'],['Football field',110,'#6c6'],['Mount Everest (height)',8849,'#ccc'],['Oklahoma (width)',7.5e5,'#c96'],['The Moon',3.47e6,'#ddd'],['Earth',1.27e7,'#4af'],['Jupiter',1.43e8,'#ec9'],['The Sun',1.39e9,'#fd5'],['Earth\'s orbit',3e11,'#8af'],['Solar system (Neptune\'s orbit)',9e12,'#8af'],['Distance light travels in a year',9.46e15,'#fff'],['Milky Way galaxy',1e21,'#cdf']];
+const zc=$('zc');let zx;
+function fmt(m){const u=[[9.46e15,'light-years'],[1e3,'km'],[1,'m'],[1e-2,'cm'],[1e-3,'mm'],[1e-6,'micrometers'],[1e-9,'nanometers']];for(const [v,n] of u)if(m>=v)return `${(m/v).toPrecision(2).replace(/\.0+$/,'')} ${n}`;return `${(m/1e-9).toPrecision(2)} nanometers`;}
+function zdraw(){if(!zx)return;const W=zc.W,H=zc.H,z=+$('z').value,view=10**z,pxm=Math.min(W,H)*.9/view;zx.clearRect(0,0,W,H);const inv=[];
+ OB.forEach(([n,s,c])=>{const r=s*pxm/2;if(r<1.5||r>Math.max(W,H)*1.6)return;inv.push([n,s]);zx.strokeStyle=c;zx.globalAlpha=.9;zx.lineWidth=2;zx.beginPath();zx.arc(W/2,H/2,r,0,7);zx.stroke();zx.globalAlpha=1;
+  if(r<Math.max(W,H)/2+40){const a=-.6-(inv.length%3)*.35,x=W/2+r*Math.cos(a),y=H/2+r*Math.sin(a);zx.fillStyle=c;zx.font='600 12px Lexend,sans-serif';zx.textAlign='left';zx.fillText(n,clamp(x+4,4,W-150),clamp(y-4,14,H-6));}});
+ $('vw').textContent=fmt(view)+' wide';$('vwn').textContent='10^'+z.toFixed(1)+' meters';
+ $('inv').innerHTML=inv.length?inv.map(([n,s])=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${n}</span><span class="n">${fmt(s)}</span></div>`).join(''):'<span style="color:var(--mut)">Zoom to find objects.</span>';}
+zx=fit(zc,zdraw);$('z').oninput=zdraw;
+$('zin').onclick=()=>{$('z').value=Math.max(-10,+$('z').value-1);zdraw();};$('zout').onclick=()=>{$('z').value=Math.min(21,+$('z').value+1);zdraw();};
+let tour=null;$('tour').onclick=()=>{if(tour){clearInterval(tour);tour=null;$('tour').textContent='Play tour';return;}$('z').value=-10;$('tour').textContent='Stop';tour=setInterval(()=>{let v=+$('z').value+.05;if(v>21){clearInterval(tour);tour=null;$('tour').textContent='Play tour';v=21;}$('z').value=v;zdraw();},40);};
+
+/* solar system */
+const PL=[['Sun',1392700,0,'#fd5'],['Mercury',4879,.39,'#bbb'],['Venus',12104,.72,'#eca'],['Earth',12756,1,'#4af'],['Mars',6792,1.52,'#e74'],['Jupiter',142984,5.2,'#ec9'],['Saturn',120536,9.54,'#edb'],['Uranus',51118,19.2,'#9ee'],['Neptune',49528,30.1,'#57e']];
+const K=24/1392700,AU=1.496e8;// cm per km
+const cm=v=>v<1?`${(v*10).toFixed(1)} mm`:v<100?`${v.toFixed(1)} cm`:`${(v/100).toFixed(v<1e4?0:0)} m`;
+$('tb').innerHTML=PL.map(([n,d,a])=>`<tr><td>${n}</td><td class="n">${d.toLocaleString()} km</td><td class="n">${a?a+' AU':'—'}</td><td class="n">${cm(d*K)}</td><td class="n">${a?cm(a*AU*K):'—'}</td></tr>`).join('');
+const pxPerM=6,len=30.1*AU*K/100*pxPerM+200;let s=`<svg width="${len}" height="170" viewBox="0 0 ${len} 170">`;
+for(let m=0;m<=780;m+=100){const x=60+m*pxPerM;s+=`<line x1="${x}" y1="130" x2="${x}" y2="140" stroke="#ffffff66"/><text x="${x}" y="158" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12" fill="#ffffff99">${m} m</text>`;}
+s+=`<line x1="60" y1="130" x2="${len-40}" y2="130" stroke="#ffffff33"/>`;
+PL.forEach(([n,d,a,c],i)=>{const x=60+a*AU*K/100*pxPerM,r=i?Math.max(2,Math.sqrt(d)/40):12;s+=`<circle cx="${x}" cy="80" r="${r}" fill="${c}"/><text x="${x}" y="${i%2?118:40}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12" font-weight="600" fill="#fff">${n}</text>`;});
+$('trk').innerHTML=s+'</svg>';
+stations(zdraw);
+}
+</script>
+</body></html>

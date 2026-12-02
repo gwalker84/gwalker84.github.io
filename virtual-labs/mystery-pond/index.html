@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mystery of the Dying Fish</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>#sc{width:100%;height:auto;display:block;border-radius:14px}#sc .cl{cursor:pointer}#sc .cl circle{animation:pulse 1.6s infinite}@keyframes pulse{50%{opacity:.45}}.nb{display:grid;gap:8px}.nb div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px}.nb label{display:flex;gap:8px;align-items:flex-start;font-weight:500}.exp button{text-align:left;display:block;width:100%;margin-bottom:8px}textarea{width:100%;min-height:80px;font:16px Lexend,sans-serif;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}</style>
+</head><body class="life">
+<header class="solo"><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Mystery of the Dying Fish</h1><p>Fish are dying in the Harper family's farm pond. You are the ecosystem detective. Tap the glowing spots to collect evidence, then solve the case.</p></div></header>
+<main><section id="case">
+<div class="grid">
+<div class="stack"><div class="card"><svg id="sc" viewBox="0 0 600 360" role="img" aria-label="Farm pond scene"></svg><p class="info" id="cur" style="margin:10px 0 0">Tap a glowing circle to investigate.</p></div>
+<div class="card exp" id="solve"><h3>Solve the case</h3><p id="need" style="margin:0 0 8px;color:var(--mut)"></p><div id="choices"></div><p class="msg" id="res"></p></div></div>
+<div class="stack"><div class="card"><h3>Evidence notebook <span class="tag" id="cnt">0 of 7</span></h3><div class="nb" id="nb"><div style="color:var(--mut)">No evidence yet.</div></div></div>
+<div class="card" id="cer" hidden><h3>Write it up (CER)</h3><p style="margin:0 0 6px;font-size:15px">Check the clues that SUPPORT your answer, then write your reasoning.</p><div id="cerck"></div><textarea placeholder="Reasoning: explain how the evidence connects, step by step."></textarea><p class="msg" id="cerm"></p><button id="cerb">Check my evidence</button></div></div>
+</div>
+<div class="try"><h3>Think about it</h3><ol><li>Which two clues turned out NOT to matter? How did you rule them out?</li><li>Draw the chain of events from the fertilizer to the dying fish.</li><li>What could the Harpers do to stop this from happening again?</li></ol></div>
+</section></main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const C=[
+{x:300,y:230,t:'Water test',d:'Dissolved oxygen is only 2 mg/L. Most fish need at least 5 mg/L to breathe.',key:1},
+{x:220,y:200,t:'Pond surface',d:'A thick, bright green layer of algae covers most of the pond. Some of it is brown and dying.',key:1},
+{x:520,y:60,t:'Farmer\'s notebook',d:'"Spread fertilizer on the corn field on May 2. Big rainstorm May 3." The fish started dying about two weeks later.',key:1},
+{x:470,y:170,t:'Drainage ditch',d:'A ditch carries rainwater from the corn field straight into the pond.',key:1},
+{x:80,y:90,t:'Upstream pond',d:'The neighbor\'s pond has no fields around it. Its water is clear and the fish are healthy.',key:1},
+{x:140,y:250,t:'New wooden dock',d:'Built last month. A lab test found no harmful chemicals leaking from the wood.',key:0},
+{x:380,y:290,t:'Thermometer',d:'Water temperature is 72 °F, normal for this time of year.',key:0}];
+const X=[['A. Chemicals from the new dock poisoned the fish.',0,'The lab test found no chemicals from the dock.'],['B. The water got too hot for the fish.',0,'The water temperature is normal.'],['C. Fertilizer washed into the pond and caused an algae bloom. When the algae died, decomposers used up the oxygen, so the fish could not breathe.',1,''],['D. There were too many fish, so they ran out of food.',0,'Nothing in the evidence points to a food shortage, and low oxygen explains the deaths.']];
+const got=new Set();
+function scene(){let s=`<rect width="600" height="360" fill="#bfe3ff"/><rect y="110" width="600" height="250" fill="#7cae4a"/><path d="M380 110 H600 V200 L420 200Z" fill="#d9c27a"/>`+[...Array(12)].map((_,k)=>`<path d="M${400+k*17} 120 v60" stroke="#8a9a3a" stroke-width="3"/>`).join('')+`<text x="500" y="105" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12" font-weight="600" fill="#234">corn field</text>`;
+ s+=`<path d="M470 180 Q450 200 400 205" stroke="#7a5a3a" stroke-width="10" fill="none"/>`;
+ s+=`<ellipse cx="280" cy="235" rx="200" ry="80" fill="#3f8f6a"/><ellipse cx="280" cy="235" rx="200" ry="80" fill="#9ccc3a" opacity=".75"/>`+[...Array(9)].map((_,k)=>`<ellipse cx="${150+k*30}" cy="${220+k%3*18}" rx="18" ry="6" fill="#6a8a2a" opacity=".7"/>`).join('');
+ s+=`<rect x="90" y="235" width="80" height="14" fill="#9a6a3a"/><path d="M60 80 h70 v30 h-70z" fill="#5aa7d8"/><text x="95" y="72" text-anchor="middle" font-family="Lexend,sans-serif" font-size="11" fill="#234">neighbor's pond</text>`;
+ s+=`<rect x="505" y="40" width="40" height="30" fill="#fff" stroke="#888"/><path d="M265 210 l14 6 l-14 6z" fill="#ddd" transform="rotate(20 270 216)"/>`;
+ C.forEach((c,k)=>{s+=`<g class="cl" data-k="${k}" role="button" tabindex="0" aria-label="${c.t}"><circle cx="${c.x}" cy="${c.y}" r="16" fill="${got.has(k)?'#18794e':'#f2b632'}" opacity=".9"/><text x="${c.x}" y="${c.y+5}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="14" font-weight="700" fill="#123">${got.has(k)?'✓':'?'}</text></g>`;});
+ $('sc').innerHTML=s;}
+function nb(){$('cnt').textContent=`${got.size} of 7`;$('nb').innerHTML=got.size?[...got].map(k=>`<div><b>${C[k].t}:</b> ${C[k].d}</div>`).join(''):'<div style="color:var(--mut)">No evidence yet.</div>';
+ const ready=got.size>=5;$('need').textContent=ready?'Which explanation fits ALL the evidence?':`Collect at least 5 clues first (${got.size} so far).`;
+ $('choices').innerHTML=X.map(([t],j)=>`<button data-j="${j}" ${ready?'':'disabled'}>${t}</button>`).join('');}
+function open(k){got.add(k);$('cur').innerHTML=`<b>${C[k].t}:</b> ${C[k].d}`;scene();nb();}
+$('sc').onclick=e=>{const g=e.target.closest('g.cl');if(g)open(+g.dataset.k);};
+$('sc').onkeydown=e=>{const g=e.target.closest('g.cl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(+g.dataset.k);}};
+$('choices').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=X[+b.dataset.j];
+ if(x[1]){$('res').innerHTML='<span class="ok">Case solved!</span> Extra nutrients from fertilizer fed a huge algae bloom. When the algae died, decomposers breaking it down used up the oxygen in the water.';$('cer').hidden=false;
+  $('cerck').innerHTML=C.map((c,k)=>`<label><input type="checkbox" data-k="${k}"> ${c.t}</label>`).join('');}
+ else $('res').innerHTML=`<span class="bad">Not quite.</span> ${x[2]}`;};
+$('cerb').onclick=()=>{const ch=[...document.querySelectorAll('#cerck input')].filter(i=>i.checked).map(i=>+i.dataset.k);const good=ch.filter(k=>C[k].key).length,bad=ch.filter(k=>!C[k].key).length;
+ $('cerm').innerHTML=bad?`<span class="bad">${bad} of your checked clues do not support this explanation.</span> Which clues were red herrings?`:good===5?'<span class="ok">Perfect! All five supporting clues.</span>':`<span class="bad">${good} of 5 supporting clues.</span> Look for more.`;};
+scene();nb();stations();
+}
+</script>
+</body></html>

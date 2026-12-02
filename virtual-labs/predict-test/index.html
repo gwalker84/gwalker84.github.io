@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predict and Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>textarea{width:100%;min-height:70px;font:16px Lexend,sans-serif;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}.step{font:600 13px Lexend,sans-serif;color:var(--mut);text-transform:none}</style>
+</head><body>
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Predict &amp; Test</h1><p>Scientists predict first, then test. Lock in your prediction, run the experiment, and explain what happened.</p>
+<nav><a href="#pend">Pendulum</a><a href="#ramp">Ramp</a><a href="#dis">Dissolving</a></nav></div></header>
+<main>
+<section id="pend"><div class="head"><h2>Pendulum Swing</h2><p>Does a pendulum's length or its weight change how long one swing takes?</p></div><div class="grid"><div class="card"><div class="fig" style="min-height:320px"><canvas id="pc"></canvas></div></div><div class="stack" id="pUI"></div></div></section>
+<section id="ramp"><div class="head"><h2>Ramp Roll</h2><p>A ball rolls down a ramp and across the floor. How does ramp height change how far it rolls?</p></div><div class="grid"><div class="card"><div class="fig" style="min-height:260px"><canvas id="rc"></canvas></div></div><div class="stack" id="rUI"></div></div></section>
+<section id="dis"><div class="head"><h2>Dissolving Race</h2><p>Drop a sugar cube in water. How does water temperature change how long it takes to dissolve?</p></div><div class="grid"><div class="card"><div class="fig" style="min-height:300px"><canvas id="dc"></canvas></div></div><div class="stack" id="dUI"></div></div></section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+/* generic experiment UI */
+function exp(id,cfg){const ui=$(id+'UI');
+ ui.innerHTML=`<div class="card stack"><div><span class="step">STEP 1 · Choose the setup</span>${cfg.vars.map((v,i)=>`<div style="margin-top:6px"><b style="font-size:15px">${v.n}</b><div class="row" data-v="${i}">${v.o.map((o,j)=>`<button data-j="${j}" class="${j===v.d?'sel':''}">${o}</button>`).join('')}</div></div>`).join('')}</div>
+ <div><span class="step">STEP 2 · Predict</span><p style="margin:4px 0 6px">${cfg.pq}</p><div class="row" id="${id}P">${cfg.po.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div></div>
+ <div><span class="step">STEP 3 · Test</span><div class="row" style="margin-top:6px"><button class="pri" id="${id}Go" disabled>Run it</button></div><p class="msg" id="${id}M"></p></div></div>
+ <div class="card"><h3>Results</h3><div class="scroll"><table><thead><tr>${cfg.vars.map(v=>`<th>${v.n}</th>`).join('')}<th>Predicted</th><th class="n">${cfg.unit}</th></tr></thead><tbody id="${id}T"><tr><td colspan="9" style="color:var(--mut)">No tests yet.</td></tr></tbody></table></div></div>
+ <div class="card"><h3>Explain</h3><textarea placeholder="${cfg.ex}"></textarea></div>`;
+ const st={v:cfg.vars.map(v=>v.d),p:null,rows:[]};
+ ui.querySelectorAll('[data-v]').forEach(r=>r.onclick=e=>{const b=e.target.closest('button');if(!b)return;st.v[+r.dataset.v]=+b.dataset.j;r.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));st.p=null;$(id+'P').querySelectorAll('button').forEach(x=>x.classList.remove('sel'));$(id+'Go').disabled=true;cfg.show(st.v);});
+ $(id+'P').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.p=+b.dataset.j;$(id+'P').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));$(id+'Go').disabled=false;};
+ $(id+'Go').onclick=()=>{$(id+'Go').disabled=true;cfg.run(st.v,res=>{st.rows.push([...st.v.map((j,i)=>cfg.vars[i].o[j]),cfg.po[st.p],res.txt]);
+  $(id+'T').innerHTML=st.rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i===r.length-1?'n':''}">${c}</td>`).join('')}</tr>`).join('');
+  const ok=res.judge(st.p);$(id+'M').innerHTML=`${ok?'<span class="ok">Your prediction matched!</span>':'<span class="bad">Surprise!</span> That is not what you predicted.'} ${res.msg}`;$(id+'Go').disabled=false;});};
+ cfg.show(st.v);}
+
+/* pendulum */
+const pc=$('pc');let pcx,pL=1,pm=0,pa=0,pt=0,prun=false,pcount=0,pdone=null;const PL=[.25,.5,1],PM=['light','heavy'];
+function pdraw(){if(!pcx)return;const W=pc.W,H=pc.H,ox=W/2,oy=20,len=(H-70)*PL[pL]/1,ang=prun?.5*Math.cos(2*Math.PI*pt/T()):.5;
+ pcx.clearRect(0,0,W,H);pcx.fillStyle='#777';pcx.fillRect(ox-60,oy-8,120,8);const x=ox+len*Math.sin(ang),y=oy+len*Math.cos(ang);pcx.strokeStyle=ink();pcx.lineWidth=2;pcx.beginPath();pcx.moveTo(ox,oy);pcx.lineTo(x,y);pcx.stroke();ball(pcx,x,y,pm?16:10,pm?'#555':'#e0702f');
+ pcx.fillStyle=ink();pcx.font='600 14px Lexend,sans-serif';pcx.textAlign='left';pcx.fillText(`length ${PL[pL]*100} cm · ${PM[pm]} bob`,12,46);if(prun)pcx.fillText(`time ${pt.toFixed(1)} s · swings ${pcount}`,12,66);}
+const T=()=>2*Math.PI*Math.sqrt(PL[pL]/9.8);
+pcx=fit(pc,pdraw);
+exp('p',{vars:[{n:'Length',o:['25 cm','50 cm','100 cm'],d:2},{n:'Bob',o:['Light','Heavy'],d:0}],pq:'Compared with a 50 cm light pendulum, one swing will take…',po:['Less time','About the same','More time'],unit:'Seconds per swing',ex:'What changed the swing time? What did NOT change it? Use your data.',
+ show:v=>{pL=v[0];pm=v[1];prun=false;pdraw();},
+ run:(v,done)=>{pL=v[0];pm=v[1];pt=0;pcount=0;prun=true;pdone=()=>{const per=T(),base=2*Math.PI*Math.sqrt(.5/9.8);done({txt:per.toFixed(2),msg:`One full swing took ${per.toFixed(2)} s. Length changes swing time; the weight of the bob does not.`,judge:p=>p===(Math.abs(per-base)<.05?1:per<base?0:2)});};}});
+loop(dt=>{if(prun){pt+=dt;const n=Math.floor(pt/T());if(n>pcount)pcount=n;if(pt>=T()*3&&pdone){const f=pdone;pdone=null;f();}if(pt>T()*6)prun=false;}pdraw();});
+
+/* ramp */
+const rc=$('rc');let rcx,rh=1,rx=0,rrun=false,rdist=0,rdone=null;const RH=[10,20,40];
+function rdraw(){if(!rcx)return;const W=rc.W,H=rc.H,g=H-40,rw=W*.25,h=RH[rh]*3.2,sc=(W-rw-30)/200;rcx.clearRect(0,0,W,H);
+ rcx.fillStyle='#9fb2b6';rcx.beginPath();rcx.moveTo(10,g-h);rcx.lineTo(10+rw,g);rcx.lineTo(10,g);rcx.fill();rcx.fillStyle='#b8946a';rcx.fillRect(0,g,W,8);
+ rcx.fillStyle=ink();rcx.font='11px Lexend,sans-serif';rcx.textAlign='center';for(let d=0;d<=200;d+=50){const x=10+rw+d*sc;rcx.fillRect(x,g+8,1.5,8);rcx.fillText(d+' cm',x,g+28);}
+ const bx=rrun||rdist?10+rw+rx*sc:20,by=rrun||rdist?g-9:g-h-4;ball(rcx,bx,by,9,'#2f6fe0');rcx.textAlign='left';rcx.font='600 13px Lexend,sans-serif';rcx.fillText(`ramp height ${RH[rh]} cm`,14,20);}
+rcx=fit(rc,rdraw);
+exp('r',{vars:[{n:'Ramp height',o:['10 cm','20 cm','40 cm'],d:1}],pq:'Doubling the ramp height will make the ball roll…',po:['Less far','About the same distance','About twice as far','Four times as far'],unit:'Distance (cm)',ex:'How did height change distance? Use the words energy and height.',
+ show:v=>{rh=v[0];rrun=false;rdist=0;rx=0;rdraw();},
+ run:(v,done)=>{rh=v[0];rx=0;rdist=0;rrun=true;const target=RH[rh]*4*(1+rnd(-.04,.04));rdone=()=>done({txt:target.toFixed(0),msg:`It rolled ${target.toFixed(0)} cm. Twice the height gives about twice the distance: a higher start means more potential energy.`,judge:p=>p===2});rc.target=target;}});
+loop(dt=>{if(rrun){const tg=rc.target,sp=Math.max(8,(tg-rx)*1.6);rx+=sp*dt;if(rx>=tg-.5){rx=tg;rrun=false;rdist=tg;if(rdone){const f=rdone;rdone=null;f();}}}rdraw();});
+
+/* dissolving */
+const dc=$('dc');let dcx,dT=1,dt0=0,drun=false,dleft=1,ddone=null;const DT=[10,25,50,80],dtime=T=>300*Math.exp(-T/30);
+function ddraw(){if(!dcx)return;const W=dc.W,H=dc.H,bx=W*.3,bw=W*.4,by=40,bh=H-80;dcx.clearRect(0,0,W,H);const T=DT[dT];
+ dcx.fillStyle=T>60?'rgba(255,140,110,.3)':T<15?'rgba(120,170,255,.35)':'rgba(110,190,230,.3)';dcx.fillRect(bx,by+20,bw,bh-20);dcx.strokeStyle='#7fa9c4';dcx.lineWidth=4;dcx.strokeRect(bx,by,bw,bh);
+ const s=34*Math.sqrt(dleft);if(dleft>0){dcx.fillStyle='#fafafa';dcx.strokeStyle='#ccc';dcx.lineWidth=1;dcx.fillRect(bx+bw/2-s/2,by+bh-s-4,s,s);dcx.strokeRect(bx+bw/2-s/2,by+bh-s-4,s,s);}
+ if(drun){dcx.fillStyle='#ffffffaa';for(let i=0;i<30*(1-dleft);i++){dcx.beginPath();dcx.arc(bx+10+((i*53)%(bw-20)),by+30+((i*97)%(bh-50)),2,0,7);dcx.fill();}}
+ dcx.fillStyle=ink();dcx.font='600 14px Lexend,sans-serif';dcx.textAlign='center';dcx.fillText(`${T} °C water`,bx+bw/2,by+bh+22);if(drun||dleft<1)dcx.fillText(`${dt0.toFixed(0)} s`,bx+bw/2,by-10);}
+dcx=fit(dc,ddraw);
+exp('d',{vars:[{n:'Water temperature',o:['10 °C','25 °C','50 °C','80 °C'],d:1}],pq:'Compared with 25 °C water, the sugar cube will dissolve…',po:['Faster','About the same','Slower'],unit:'Time (s)',ex:'Why does temperature change how fast sugar dissolves? Think about particle motion.',
+ show:v=>{dT=v[0];drun=false;dleft=1;dt0=0;ddraw();},
+ run:(v,done)=>{dT=v[0];dleft=1;dt0=0;drun=true;const tt=dtime(DT[dT]);ddone=()=>done({txt:tt.toFixed(0),msg:`It took ${tt.toFixed(0)} seconds. Hotter water particles move faster and pull sugar particles away quicker.`,judge:p=>p===(dT===1?1:dT>1?0:2)});}});
+loop(dt=>{if(drun){const tt=dtime(DT[dT]);dt0+=dt*tt/5;dleft=Math.max(0,1-dt0/tt);if(dleft<=0){drun=false;dt0=tt;if(ddone){const f=ddone;ddone=null;f();}}}ddraw();});
+stations(()=>{pdraw();rdraw();ddraw();});
+}
+</script>
+</body></html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oklahoma Virtual Field Trip</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>#map{width:100%;height:auto;display:block}#map g.st{cursor:pointer}#scene{width:100%;height:auto;display:block;border-radius:14px}.facts{margin:10px 0;padding-left:20px}.facts li{margin:4px 0}.stamps{display:flex;flex-wrap:wrap;gap:6px}.stamps span{font-size:13px;border:2px dashed var(--line);border-radius:10px;padding:4px 8px;color:var(--mut)}.stamps span.got{border-style:solid;border-color:var(--ok);color:var(--ok)}</style>
+</head><body class="earth">
+<header class="solo"><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Oklahoma Virtual Field Trip</h1><p>Visit eight natural wonders across Oklahoma. Read about each stop, then answer the question to earn a passport stamp.</p></div></header>
+<main><section id="trip">
+<div class="grid">
+<div class="stack">
+<div class="card"><svg id="scene" viewBox="0 0 600 300" role="img" aria-label="Scene of the current stop"></svg>
+<div class="row" style="justify-content:space-between;margin-top:10px"><div><span class="tag" id="reg"></span><h2 id="nm" style="font-size:28px;margin-top:6px"></h2></div><div class="row"><button id="prev">← Back</button><button class="pri" id="next">Next stop →</button></div></div>
+<ul class="facts" id="facts"></ul>
+<div class="info"><b id="q"></b><div class="row" id="opts" style="margin-top:8px"></div><p class="msg" id="qm" style="margin:6px 0 0"></p></div></div>
+</div>
+<div class="stack">
+<div class="card"><h3>Trip map</h3><svg id="map" viewBox="0 0 520 260" role="img" aria-label="Map of Oklahoma with stops"></svg></div>
+<div class="card"><h3>Passport stamps <span class="tag" id="sc"></span></h3><div class="stamps" id="stamps"></div></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Which stops were shaped mostly by water? Which by wind? Which by volcanoes or moving plates?</li><li>Compare the panhandle with eastern Oklahoma. How are the land, plants, and rainfall different?</li><li>Which stop would you most like to visit for real? Give two science reasons.</li></ol></div>
+</section></main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const S=[
+{n:'Ozark Plateau',r:'Northeast Oklahoma · near Marble City',lon:-94.85,lat:35.75,k:'ozark',f:['Rolling hills covered in oak and hickory forest, cut by clear, spring-fed streams like the Illinois River.','Much of the rock here is limestone. Rainwater is slightly acidic and slowly dissolves limestone.','Over thousands of years that dissolving makes caves, sinkholes, and springs.'],q:'What does slightly acidic water slowly do to limestone?',o:['Turns it into sand','Dissolves it, forming caves','Melts it into lava'],a:1},
+{n:'Ouachita Mountains',r:'Southeast Oklahoma',lon:-94.9,lat:34.65,k:'ouachita',f:['One of the few mountain ranges in the United States that runs east to west.','The mountains formed long ago when moving plates pushed together and folded layers of rock like a rug.','Thick pine and oak forests cover the ridges. This is the rainiest part of the state.'],q:'How did the Ouachita Mountains form?',o:['A volcano erupted','Rock layers folded when plates pushed together','Wind piled up sand'],a:1},
+{n:'Tallgrass Prairie Preserve',r:'North-central Oklahoma · near Pawhuska',lon:-96.4,lat:36.85,k:'prairie',f:['The largest protected area of tallgrass prairie left in the world.','Grasses like big bluestem can grow taller than an adult.','A large herd of bison grazes here. Managers also use controlled fires, which clear out shrubs and trees and help new grass grow.'],q:'Why do managers set controlled fires on the prairie?',o:['To keep shrubs and trees from taking over','To scare the bison away','To make the soil salty'],a:0},
+{n:'Great Salt Plains',r:'North Oklahoma · near Jet',lon:-98.2,lat:36.75,k:'salt',f:['About 11,000 acres of flat, white salt flats.','Salty water rises from underground and evaporates in the sun, leaving a crust of salt behind.','It is the only place in the world where you can dig for hourglass selenite crystals.'],q:'What process leaves the salt behind on the flats?',o:['Condensation','Evaporation','Erosion'],a:1},
+{n:'Little Sahara',r:'Northwest Oklahoma · near Waynoka',lon:-98.88,lat:36.53,k:'dunes',f:['Rolling sand dunes, some taller than a five-story building.','Wind picked up sand from the nearby Cimarron River and piled it into dunes.','The dunes slowly move as wind pushes sand up one side and it slides down the other.'],q:'What moved the sand to build these dunes?',o:['Glaciers','Ocean waves','Wind'],a:2},
+{n:'Alabaster Caverns',r:'Northwest Oklahoma · near Freedom',lon:-99.15,lat:36.7,k:'cave',f:['The largest natural gypsum cave in the world that is open to the public.','Water flowing underground dissolved the soft gypsum rock and carved the cave.','Rare black alabaster is found here, one of only three places in the world. Bats roost in the cave.'],q:'Which rock did water dissolve to carve this cave?',o:['Granite','Gypsum','Basalt'],a:1},
+{n:'Black Mesa',r:'Oklahoma Panhandle · near Kenton',lon:-102.95,lat:36.93,k:'mesa',f:['The highest point in Oklahoma, at 4,973 feet above sea level.','A layer of hard, dark lava rock caps the mesa. It protects the softer rock beneath from wearing away.','This dry, high area gets the least rain in the state. Dinosaur tracks have been found nearby.'],q:'Why has Black Mesa stayed so high and flat-topped?',o:['A hard lava cap resists erosion','It is still growing','Wind keeps adding sand'],a:0},
+{n:'Wichita Mountains',r:'Southwest Oklahoma · near Lawton',lon:-98.65,lat:34.75,k:'granite',f:['Some of the oldest mountains in North America, made of granite over 500 million years old.','Wind, water, and freezing have weathered the granite into rounded boulders.','The wildlife refuge here protects bison, elk, and Texas longhorns.'],q:'What made the granite boulders so rounded?',o:['Weathering over a long time','Bulldozers','Lava cooling quickly'],a:0}];
+let i=0;const got=new Set();try{JSON.parse(localStorage.getItem('ok-trip')||'[]').forEach(x=>got.add(x))}catch(e){}
+const OK=[[-103,37],[-94.62,37],[-94.43,35.4],[-94.48,33.64],[-95.5,33.88],[-96.4,33.75],[-97.2,33.85],[-98,34.12],[-99.2,34.4],[-100,34.56],[-100,36.5],[-103,36.5]];
+const mx=l=>10+(l+103)/8.6*500,my=a=>10+(37-a)/3.4*240;
+function sky(c1,c2){return `<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="600" height="300" fill="url(#sk)"/>`;}
+const SC={
+ozark:()=>sky('#a9d6f5','#e6f4fb')+`<path d="M0 170 Q150 110 300 160 T600 140 V300 H0Z" fill="#3f7d3a"/><path d="M0 200 Q200 150 380 200 T600 190 V300 H0Z" fill="#2f6a2e"/><path d="M0 250 Q150 230 300 250 T600 240 V300 H0Z" fill="#5aa7d8"/>`+[60,120,180,420,480,540].map((x,k)=>`<circle cx="${x}" cy="${185-k%2*10}" r="22" fill="#2a5e28"/>`).join('')+`<path d="M250 200 q20 -30 40 0z" fill="#3a2a1e"/>`,
+ouachita:()=>sky('#b9d9f2','#eef6fb')+`<path d="M0 180 L80 120 L160 170 L250 110 L340 165 L430 105 L520 160 L600 125 V300 H0Z" fill="#41693b"/><path d="M0 220 L100 170 L210 215 L320 165 L440 215 L600 170 V300 H0Z" fill="#2f5a2c"/>`+[...Array(14)].map((_,k)=>`<path d="M${20+k*42} 270 l10 -34 l10 34z" fill="#1f4a20"/>`).join(''),
+prairie:()=>sky('#9fd0f2','#f2f7e6')+`<rect y="170" width="600" height="130" fill="#b7a24a"/>`+[...Array(60)].map((_,k)=>`<path d="M${k*10} 300 q3 -${60+k%5*12} 6 -${80+k%3*15}" stroke="#8a7a2e" stroke-width="2" fill="none"/>`).join('')+[[150,215],[330,225],[450,210]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="34" ry="20" fill="#4a3424"/><circle cx="${x-34}" cy="${y-4}" r="13" fill="#3a2818"/>`).join(''),
+salt:()=>sky('#a8d4f7','#fdfdf8')+`<rect y="170" width="600" height="130" fill="#f4f2ea"/>`+[...Array(30)].map((_,k)=>`<path d="M${k*20} ${180+k%4*25} l40 ${10-k%3*8}" stroke="#d9d4c4" stroke-width="2"/>`).join('')+`<path d="M280 250 l12 -30 l12 30 l-12 -10z" fill="#c9b8a2" stroke="#8a7a62"/>`,
+dunes:()=>sky('#9fd0f2','#fbeed3')+`<path d="M0 200 Q120 120 240 200 Q340 140 450 200 Q520 160 600 190 V300 H0Z" fill="#e9c27a"/><path d="M0 240 Q150 180 300 245 Q450 200 600 240 V300 H0Z" fill="#d9a85c"/>`+[...Array(8)].map((_,k)=>`<path d="M${30+k*70} 270 q20 -8 40 0" stroke="#c38f45" stroke-width="2" fill="none"/>`).join(''),
+cave:()=>`<rect width="600" height="300" fill="#2a2420"/><path d="M0 0 H600 V60 Q500 120 420 70 Q330 140 250 80 Q160 130 80 70 Q30 100 0 70Z" fill="#4a3e36"/><path d="M0 300 V230 Q150 200 300 240 T600 220 V300Z" fill="#5a4c42"/>`+[[120,90],[300,100],[470,95]].map(([x,y])=>`<path d="M${x} ${y} l8 40 l8 -40z" fill="#efe6dc"/>`).join('')+`<ellipse cx="300" cy="160" rx="120" ry="60" fill="#f3e8da" opacity=".12"/><path d="M430 140 l10 -6 l10 6 l-10 3z" fill="#111"/>`,
+mesa:()=>sky('#8cc6f0','#f6e8cf')+`<path d="M60 220 L140 110 L460 110 L540 220Z" fill="#b5764a"/><rect x="140" y="98" width="320" height="16" fill="#2b2622"/><rect y="210" width="600" height="90" fill="#cfa86a"/>`+[...Array(10)].map((_,k)=>`<circle cx="${30+k*60}" cy="${240+k%2*20}" r="8" fill="#7d8a4a"/>`).join('')+`<text x="300" y="90" text-anchor="middle" font-family="Lexend,sans-serif" font-size="13" fill="#2b2622" font-weight="600">hard lava cap</text>`,
+granite:()=>sky('#a3d2f4','#f1f4ea')+`<path d="M0 200 Q100 100 200 170 Q290 90 380 165 Q470 110 600 180 V300 H0Z" fill="#9a8a86"/><rect y="220" width="600" height="80" fill="#a8b25a"/>`+[[120,215,26],[160,225,18],[400,215,30],[440,228,16]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.8}" fill="#b49a92"/>`).join('')+`<ellipse cx="300" cy="250" rx="30" ry="16" fill="#4a3424"/><circle cx="270" cy="244" r="11" fill="#3a2818"/>`};
+function render(){const s=S[i];$('scene').innerHTML=SC[s.k]();$('nm').textContent=s.n;$('reg').textContent=`Stop ${i+1} of 8 · ${s.r}`;$('facts').innerHTML=s.f.map(f=>`<li>${f}</li>`).join('');
+ $('q').textContent=s.q;$('opts').innerHTML=s.o.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('');$('qm').textContent=got.has(i)?'Stamp earned!':'';
+ let m=`<polygon points="${OK.map(([a,b])=>mx(a)+','+my(b)).join(' ')}" fill="var(--soft)" stroke="var(--acc)" stroke-width="2"/>`;
+ m+=`<polyline points="${S.map(s=>mx(s.lon)+','+my(s.lat)).join(' ')}" fill="none" stroke="var(--mut)" stroke-dasharray="4 5"/>`;
+ S.forEach((s,j)=>{const x=mx(s.lon),y=my(s.lat);m+=`<g class="st" data-j="${j}"><circle cx="${x}" cy="${y}" r="${j===i?11:8}" fill="${got.has(j)?'var(--ok)':j===i?'var(--acc)':'var(--card)'}" stroke="var(--acc)" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="10" font-weight="700" fill="${j===i||got.has(j)?'#fff':'var(--ink)'}">${j+1}</text></g>`;});
+ m+=`<text x="${mx(-94.82)-8}" y="${my(35.58)+20}" text-anchor="end" class="svgmut" style="font-size:11px">Marble City ★</text>`;
+ $('map').innerHTML=m;$('stamps').innerHTML=S.map((s,j)=>`<span class="${got.has(j)?'got':''}">${got.has(j)?'✓ ':''}${s.n}</span>`).join('');$('sc').textContent=`${got.size} of 8`;
+ $('prev').disabled=i===0;$('next').textContent=i===7?'Back to start':'Next stop →';}
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=S[i],ok=+b.dataset.j===s.a;b.style.borderColor=ok?'var(--ok)':'var(--bad)';
+ if(ok){got.add(i);try{localStorage.setItem('ok-trip',JSON.stringify([...got]))}catch(e){}render();$('qm').innerHTML=got.size===8?'<span class="ok">Stamp earned! You completed the whole trip!</span>':'<span class="ok">Stamp earned!</span>';}else $('qm').innerHTML='<span class="bad">Not quite. Reread the facts and try again.</span>';};
+$('next').onclick=()=>{i=(i+1)%8;render();};$('prev').onclick=()=>{i=Math.max(0,i-1);render();};
+$('map').onclick=e=>{const g=e.target.closest('g.st');if(g){i=+g.dataset.j;render();}};
+render();stations();
+}
+</script>
+</body></html>

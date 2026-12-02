@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Science Models</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.space{background:radial-gradient(circle at 50% 40%,#1b2547,#070b18);border-radius:12px;cursor:grab}.space:active{cursor:grabbing}.pm{display:grid;grid-template-columns:7em 2.6em 2.6em 2.6em;gap:6px;align-items:center}.pm button{min-height:40px;padding:0;font-size:20px}.big{font:600 40px Fredoka,sans-serif;margin:0}</style>
+</head><body class="earth">
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>3D Science Models</h1><p>Drag to spin each model. Tap the parts to learn about them.</p>
+<nav><a href="#earth">Earth's Layers</a><a href="#atom">Build an Atom</a></nav></div></header>
+<main>
+<section id="earth"><div class="head"><h2>Earth's Layers</h2><p>A slice is cut out of Earth so you can see inside. Drag to turn it. Tap a layer.</p></div>
+<div class="grid"><div class="card"><div class="fig space" style="min-height:420px"><canvas id="ec" aria-label="3D cutaway of Earth"></canvas></div></div>
+<div class="stack"><div class="card"><h3 id="ln">Tap a layer</h3><p id="lt" style="margin:0">Earth has four main layers. Tap the colored rings in the cutaway.</p><div class="stats" style="margin-top:10px"><div><b id="lth">—</b><small>thickness</small></div><div><b id="ltp">—</b><small>temperature</small></div></div></div>
+<div class="card"><h3>Layers</h3><div class="row" id="lbtn"></div></div>
+<div class="card"><label class="row"><input type="checkbox" id="spin" checked> Slowly spin</label></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Which layer is the thinnest? Which is the thickest?</li><li>Both parts of the core are made of iron and nickel. Why is the inner core solid even though it is the hottest?</li><li>Which layer do we live on? Which layer moves slowly and carries the plates?</li></ol></div></section>
+
+<section id="atom"><div class="head"><h2>Build an Atom</h2><p>Add protons, neutrons, and electrons. The number of protons decides which element you made.</p></div>
+<div class="grid"><div class="card"><div class="fig space" style="min-height:420px"><canvas id="ac" aria-label="3D atom"></canvas></div></div>
+<div class="stack"><div class="card"><p class="big" id="sym">H</p><h3 id="ename" style="margin:0">Hydrogen</h3><div class="stats" style="margin-top:10px"><div><b id="mass">1</b><small>mass number</small></div><div><b id="chg">0</b><small>charge</small></div><div><b id="stb">—</b><small>nucleus</small></div></div></div>
+<div class="card stack"><div class="pm"><b style="color:#e2412f">Protons</b><button data-k="p" data-d="-1">−</button><b id="np" style="text-align:center">1</b><button data-k="p" data-d="1">+</button></div>
+<div class="pm"><b style="color:#8a9aa8">Neutrons</b><button data-k="n" data-d="-1">−</button><b id="nn" style="text-align:center">0</b><button data-k="n" data-d="1">+</button></div>
+<div class="pm"><b style="color:#2f8ae0">Electrons</b><button data-k="e" data-d="-1">−</button><b id="ne" style="text-align:center">1</b><button data-k="e" data-d="1">+</button></div>
+<p class="info" id="tip" style="margin:0"></p></div>
+<div class="card"><h3>Challenge</h3><p id="ch" style="margin:0 0 8px"></p><button id="chn">New challenge</button><p class="msg" id="chm"></p></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Add a proton. What changes: the element, the charge, or both?</li><li>Add a neutron. Does the element change? What does change?</li><li>What is an ion? Make one and explain how you did it.</li></ol></div></section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+/* tiny 3D helpers */
+const rot=(p,yaw,pitch)=>{let [x,y,z]=p;const cy=Math.cos(yaw),sy=Math.sin(yaw);[x,z]=[x*cy+z*sy,-x*sy+z*cy];const cp=Math.cos(pitch),sp=Math.sin(pitch);[y,z]=[y*cp-z*sp,y*sp+z*cp];return [x,y,z];};
+function drag(cv,st){let d=null;cv.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY,st.yaw,st.pitch,false];cv.setPointerCapture(e.pointerId);});
+ cv.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d[0],dy=e.clientY-d[1];if(Math.abs(dx)+Math.abs(dy)>4)d[4]=true;st.yaw=d[2]+dx*.01;st.pitch=clamp(d[3]+dy*.01,-1.2,1.2);});
+ cv.addEventListener('pointerup',e=>{if(d&&!d[4]&&st.tap){const r=cv.getBoundingClientRect();st.tap(e.clientX-r.left,e.clientY-r.top);}d=null;});}
+
+/* ---------- Earth ---------- */
+const LY=[['Crust','#8b6b4a',1,'The thin, rocky outer layer we live on. Continents and ocean floor are part of it.','5–70 km','up to 870 °C'],
+['Mantle','#e0702f',.99,'Hot, solid rock that flows very slowly, like thick putty. Its slow movement carries the tectonic plates.','about 2,900 km','about 1,000–3,700 °C'],
+['Outer core','#f2b632',.55,'Liquid iron and nickel. Its swirling motion creates Earth\'s magnetic field.','about 2,200 km','about 4,000–5,000 °C'],
+['Inner core','#fff0a0',.19,'A solid ball of iron and nickel. It is the hottest layer, but huge pressure keeps it solid.','about 1,220 km radius','about 5,200 °C']];
+const ec=$('ec');let ecx;const E={yaw:-.6,pitch:.35,sel:-1};
+function ePick(i){E.sel=i;const l=LY[i];$('ln').textContent=l[0];$('lt').textContent=l[3];$('lth').textContent=l[4];$('ltp').textContent=l[5];document.querySelectorAll('#lbtn button').forEach((b,j)=>b.classList.toggle('sel',j===i));}
+$('lbtn').innerHTML=LY.map((l,i)=>`<button data-i="${i}"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${l[1]};margin-right:6px"></span>${l[0]}</button>`).join('');
+$('lbtn').onclick=e=>{const b=e.target.closest('button');if(b)ePick(+b.dataset.i);};
+let eFaces=[];
+function eDraw(){if(!ecx)return;const W=ec.W,H=ec.H,R=Math.min(W,H)*.38,cx0=W/2,cy0=H/2;ecx.clearRect(0,0,W,H);const faces=[];const L=[.4,-.6,.7];
+ const P=p=>{const q=rot(p,E.yaw,E.pitch);return [cx0+q[0]*R,cy0-q[1]*R,q[2]];};
+ const N=24,M=12;// sphere minus octant x>0,y>0,z>0
+ for(let i=0;i<N;i++)for(let j=0;j<M;j++){const t0=i/N*2*Math.PI,t1=(i+1)/N*2*Math.PI,p0=j/M*Math.PI,p1=(j+1)/M*Math.PI;
+  const v=(t,p)=>[Math.sin(p)*Math.cos(t),Math.cos(p),Math.sin(p)*Math.sin(t)];const c=v((t0+t1)/2,(p0+p1)/2);if(c[0]>0&&c[1]>0&&c[2]>0)continue;
+  const pts=[v(t0,p0),v(t1,p0),v(t1,p1),v(t0,p1)];const rc=rot(c,E.yaw,E.pitch);if(rc[2]<-.05)continue;
+  const sh=clamp(.35+.65*(c[0]*L[0]+c[1]*L[1]+c[2]*L[2]+.3),0,1);const land=(Math.sin(t0*3+1)*Math.sin(p0*4)+Math.cos(t0*5)*.4)>.35;
+  faces.push({z:rc[2],pts:pts.map(P),fill:land?`rgb(${70*sh+30|0},${140*sh+40|0},${70*sh+30|0})`:`rgb(${40*sh+20|0},${100*sh+40|0},${200*sh+40|0})`,layer:0});}
+ // cut faces: planes x=0 (y>0,z>0), y=0 (x>0,z>0), z=0 (x>0,y>0)
+ const planes=[[a=>[0,Math.cos(a),Math.sin(a)]],[a=>[Math.cos(a),0,Math.sin(a)]],[a=>[Math.cos(a),Math.sin(a),0]]];
+ planes.forEach(([f])=>{const pz=rot(f(Math.PI/4).map(v=>v*.5),E.yaw,E.pitch)[2];LY.forEach((l,k)=>{const r=k===0?1:l[2];const pts=[[0,0,0]];for(let s=0;s<=10;s++)pts.push(f(s/10*Math.PI/2).map(v=>v*r));
+  faces.push({z:pz+k*.0001+.02,pts:pts.map(P),fill:l[1],layer:k,cut:true,stroke:E.sel===k});});});
+ faces.sort((a,b)=>a.z-b.z);eFaces=faces;
+ faces.forEach(f=>{ecx.beginPath();f.pts.forEach((p,i)=>i?ecx.lineTo(p[0],p[1]):ecx.moveTo(p[0],p[1]));ecx.closePath();ecx.fillStyle=f.fill;ecx.fill();ecx.strokeStyle=f.stroke?'#fff':'rgba(0,0,0,.15)';ecx.lineWidth=f.stroke?2.5:1;ecx.stroke();});
+ // label selected layer
+ if(E.sel>=0){const r=E.sel===0?.99:(LY[E.sel][2]+(LY[E.sel+1]?LY[E.sel+1][2]:0))/2;const p=P([r*.6,r*.6,r*.05]);ecx.fillStyle='#fff';ecx.font='600 14px Lexend,sans-serif';ecx.textAlign='center';ecx.fillText(LY[E.sel][0],p[0],p[1]);}}
+E.tap=(x,y)=>{for(let i=eFaces.length-1;i>=0;i--){const f=eFaces[i];if(!f.cut)continue;ecx.beginPath();f.pts.forEach((p,j)=>j?ecx.lineTo(p[0],p[1]):ecx.moveTo(p[0],p[1]));ecx.closePath();if(ecx.isPointInPath(x*(devicePixelRatio||1),y*(devicePixelRatio||1))){ePick(f.layer);return;}}};
+ecx=fit(ec,eDraw);drag(ec,E);
+
+/* ---------- Atom ---------- */
+const ELS=['','H Hydrogen 1','He Helium 4','Li Lithium 7','Be Beryllium 9','B Boron 11','C Carbon 12','N Nitrogen 14','O Oxygen 16','F Fluorine 19','Ne Neon 20','Na Sodium 23','Mg Magnesium 24','Al Aluminum 27','Si Silicon 28','P Phosphorus 31','S Sulfur 32','Cl Chlorine 35','Ar Argon 40'];
+const A={p:1,n:0,e:1,yaw:.3,pitch:.3,t:0};let nuc=[];
+function mkNuc(){const tot=A.p+A.n;nuc=[];const r=Math.cbrt(tot)*.55;for(let i=0;i<tot;i++){let x,y,z;do{x=rnd(-1,1);y=rnd(-1,1);z=rnd(-1,1);}while(x*x+y*y+z*z>1);nuc.push({x:x*r,y:y*r,z:z*r,t:i<A.p?'p':'n'});}shuffle(nuc);}
+function aInfo(){const el=A.p?ELS[A.p].split(' '):['—','No element','0'];$('sym').textContent=el[0];$('ename').textContent=el[1];$('np').textContent=A.p;$('nn').textContent=A.n;$('ne').textContent=A.e;$('mass').textContent=A.p+A.n;const c=A.p-A.e;$('chg').textContent=(c>0?'+':'')+c;
+ const typical=A.p?(+el[2])-A.p:0,stable=A.p&&Math.abs(A.n-typical)<=1;$('stb').textContent=A.p?(stable?'Stable':'Unstable'):'—';
+ $('tip').textContent=!A.p?'Add a proton to make an element.':c!==0?`This is an ion: it has ${c>0?'more protons than electrons, so it is positive':'more electrons than protons, so it is negative'}.`:!stable?`Most ${el[1]} atoms have about ${typical} neutrons. Too many or too few makes the nucleus unstable.`:`A neutral, stable ${el[1]} atom.`;chk();}
+document.querySelectorAll('.pm button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;A[k]=clamp(A[k]+ +b.dataset.d,0,18);if(k!=='e')mkNuc();aInfo();});
+const ac=$('ac');let acx;
+function aDraw(){if(!acx)return;const W=ac.W,H=ac.H,S=Math.min(W,H)/2/4.2,cx0=W/2,cy0=H/2;acx.clearRect(0,0,W,H);const items=[];
+ const P=p=>{const q=rot(p,A.yaw,A.pitch);const f=1/(1+q[2]*.08);return [cx0+q[0]*S*f,cy0-q[1]*S*f,q[2],f];};
+ nuc.forEach(n=>{const p=P([n.x,n.y,n.z]);items.push({z:p[2],d:()=>ball(acx,p[0],p[1],10*p[3]*(S/40),n.t==='p'?'#e2412f':'#8a9aa8')});});
+ const shells=[2,8,8];let left=A.e;shells.forEach((cap,si)=>{const ne=Math.min(cap,left);left-=ne;if(ne<=0&&si>0)return;const r=1.6+si*1.1,tilt=[.4,-.5,.9][si];
+  const ringPts=[];for(let k=0;k<=48;k++){const a=k/48*Math.PI*2;ringPts.push(P(rot([r*Math.cos(a),0,r*Math.sin(a)],0,tilt)));}
+  items.push({z:-99,d:()=>{acx.strokeStyle='rgba(140,180,255,.35)';acx.lineWidth=1.2;acx.beginPath();ringPts.forEach((p,i)=>i?acx.lineTo(p[0],p[1]):acx.moveTo(p[0],p[1]));acx.stroke();}});
+  for(let k=0;k<ne;k++){const a=A.t*(1.2-si*.3)+k/ne*Math.PI*2;const p=P(rot([r*Math.cos(a),0,r*Math.sin(a)],0,tilt));items.push({z:p[2],d:()=>ball(acx,p[0],p[1],6*p[3],'#2f8ae0')});}});
+ items.sort((a,b)=>b.z-a.z).forEach(i=>i.d());}
+acx=fit(ac,aDraw);drag(ac,A);
+const CH=[['Make a neutral carbon atom',()=>A.p===6&&A.e===6&&A.n>=5&&A.n<=7],['Make a stable helium atom',()=>A.p===2&&Math.abs(A.n-2)<=1],['Make an oxygen ion with a −2 charge',()=>A.p===8&&A.e===10],['Make a sodium ion with a +1 charge',()=>A.p===11&&A.e===10],['Make neon with mass number 20',()=>A.p===10&&A.n===10]];
+let ci=0;function chk(){if(CH[ci][1]())$('chm').innerHTML='<span class="ok">Challenge complete!</span>';else $('chm').textContent='';}
+$('chn').onclick=()=>{ci=(ci+1)%CH.length;$('ch').textContent=CH[ci][0];chk();};$('ch').textContent=CH[0][0];
+mkNuc();aInfo();
+loop(dt=>{if($('spin').checked&&document.getElementById('earth').classList.contains('on'))E.yaw+=dt*.15;A.t+=dt;eDraw();aDraw();});
+stations();ePick(0);
+}
+</script>
+</body></html>

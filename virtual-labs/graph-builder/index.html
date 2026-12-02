@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graph Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.ti input,.f input{font:16px Lexend,sans-serif;min-height:40px;padding:4px 8px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}.ti td{padding:3px}textarea{width:100%;min-height:70px;font:16px Lexend,sans-serif;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}.f{display:grid;gap:8px}.f label{display:grid;gap:4px}#gt{font:600 20px Fredoka,sans-serif;text-align:center;margin:0 0 6px}</style>
+</head><body>
+<header class="solo"><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Graph Builder</h1><p>Type in your lab data and get a graph. Then write a claim using your data as evidence. Your work saves on this computer.</p></div></header>
+<main><section id="gb">
+<div class="grid">
+<div class="card"><p id="gt"></p><div class="gfig" style="height:340px"><canvas id="gc"></canvas></div>
+<div class="row" style="margin-top:10px"><a class="tag" id="dl" download="my-graph.png" href="#" style="text-decoration:none;font-size:15px;padding:8px 14px">Download graph image</a></div>
+<h3 style="margin:16px 0 6px;font-size:18px">Claim, Evidence, Reasoning</h3>
+<div class="f"><label>Claim<textarea id="cl" placeholder="What does your data show?"></textarea></label><label>Evidence<textarea id="ev" placeholder="Use numbers from your data table."></textarea></label><label>Reasoning<textarea id="rs" placeholder="Explain WHY, using science ideas."></textarea></label></div></div>
+<div class="stack">
+<div class="card f"><label>Graph title<input id="title"></label><label>X-axis label (what you changed)<input id="xl"></label><label>Y-axis label (what you measured)<input id="yl"></label>
+<div><span style="font-weight:600;font-size:15px">Graph type</span><div class="row" id="type" style="margin-top:4px"><button data-t="bar">Bar</button><button data-t="line">Line</button><button data-t="scatter">Dots</button></div></div>
+<p style="margin:0;font-size:14px;color:var(--mut)">Tip: use a bar graph for groups (like plant types) and a line graph for numbers that change steadily (like time or temperature).</p></div>
+<div class="card"><h3>Data table</h3><table class="ti"><thead><tr><th>X</th><th>Y</th></tr></thead><tbody id="rows"></tbody></table><div class="row" style="margin-top:8px"><button id="add">Add row</button><button id="ex">Load example</button><button id="clr">Clear all</button></div></div>
+</div></div>
+</section></main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+let S={title:'',xl:'',yl:'',t:'bar',rows:[['',''],['',''],['',''],['','']],cl:'',ev:'',rs:''};
+try{const s=JSON.parse(localStorage.getItem('graph-builder')||'null');if(s)S=s;}catch(e){}
+const save=()=>{try{localStorage.setItem('graph-builder',JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function rows(){$('rows').innerHTML=S.rows.map((r,i)=>`<tr><td><input data-i="${i}" data-c="0" value="${esc(r[0])}"></td><td><input data-i="${i}" data-c="1" inputmode="decimal" value="${esc(r[1])}"></td></tr>`).join('');}
+function draw(){$('gt').textContent=S.title||'My Graph';const pts=S.rows.filter(r=>r[0]!==''&&r[1]!==''&&!isNaN(+r[1]));const cv=$('gc');
+ document.querySelectorAll('#type button').forEach(b=>b.classList.toggle('sel',b.dataset.t===S.t));
+ if(!pts.length){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);return;}
+ const ys=pts.map(r=>+r[1]),ymax=niceMax(Math.max(...ys,0));
+ if(S.t==='bar'||pts.some(r=>isNaN(+r[0])))barChart(cv,pts.map(r=>r[0]),ys,{ymax,ystep:ymax/5,color:'#0f8a9a',xl:S.xl,yl:S.yl});
+ else{const xs=pts.map(r=>+r[0]),xmin=Math.min(0,...xs),xmax=niceMax(Math.max(...xs));const sorted=pts.map(r=>[+r[0],+r[1]]).sort((a,b)=>a[0]-b[0]);
+  chart(cv,[{pts:sorted,color:S.t==='scatter'?'rgba(0,0,0,0)':'#0f8a9a',dots:S.t!=='scatter'}],{xmin,xmax,ymax,ystep:ymax/5,xstep:(xmax-xmin)/5,xl:S.xl,yl:S.yl});
+  if(S.t==='scatter'){const c=cv.getContext('2d'),w=cv.clientWidth,h=cv.clientHeight,L=42,B=34,T=10,R=12,pw=w-L-R,ph=h-T-B;c.fillStyle='#0f8a9a';sorted.forEach(([x,y])=>{c.beginPath();c.arc(L+(x-xmin)/(xmax-xmin)*pw,T+ph-y/ymax*ph,5,0,7);c.fill();});}}
+ try{$('dl').href=cv.toDataURL('image/png');}catch(e){}}
+function niceMax(v){if(v<=0)return 10;const p=10**Math.floor(Math.log10(v)),n=v/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p;}
+function all(){['title','xl','yl','cl','ev','rs'].forEach(k=>$(k).value=S[k]);rows();draw();}
+['title','xl','yl','cl','ev','rs'].forEach(k=>$(k).oninput=()=>{S[k]=$(k).value;save();if(k.length<6)draw();});
+$('rows').oninput=e=>{const t=e.target;S.rows[+t.dataset.i][+t.dataset.c]=t.value;save();draw();};
+$('type').onclick=e=>{const b=e.target.closest('button');if(b){S.t=b.dataset.t;save();draw();}};
+$('add').onclick=()=>{if(S.rows.length<20){S.rows.push(['','']);rows();save();}};
+$('ex').onclick=()=>{S={...S,title:'Plant Height Over Two Weeks',xl:'Day',yl:'Height (cm)',t:'line',rows:[['0','2'],['2','3.1'],['4','4.5'],['6','5.8'],['8','7.4'],['10','8.6'],['12','10.1'],['14','11.5']]};save();all();};
+$('clr').onclick=()=>{S={title:'',xl:'',yl:'',t:'bar',rows:[['',''],['',''],['',''],['','']],cl:'',ev:'',rs:''};save();all();};
+new ResizeObserver(draw).observe($('gc'));all();stations();
+}
+</script>
+</body></html>

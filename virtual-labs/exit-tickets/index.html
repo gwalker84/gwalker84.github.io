@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exit Tickets</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.done{font:600 64px Fredoka,sans-serif;text-align:center;margin:0}.f input,.f textarea{font:16px Lexend,sans-serif;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}.f .qb{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px}.f .opt{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:center}</style>
+</head><body>
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Exit Tickets</h1><p>Three quick questions at the end of class. Students see right away how they did, then show the teacher their score screen.</p>
+<nav><a href="#take">Take a ticket</a><a href="#make">Make your own</a></nav></div></header>
+<main>
+<section id="take"><div class="card" id="pickc"><h3>Choose today's topic</h3><div class="topics" id="topics"></div></div><div class="card" id="tk" hidden style="margin-top:18px"></div></section>
+<section id="make"><div class="head"><h2>Make your own exit ticket</h2><p>Type three questions. Press "Create link" and share the link with students (Google Classroom, a QR code, or the board).</p></div>
+<div class="grid"><div class="card f stack" id="form"></div><div class="stack"><div class="card"><button class="pri" id="mk">Create link</button><p class="msg" id="mkm"></p><input id="lnk" readonly style="width:100%;font:14px Lexend,sans-serif;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)"><div class="row" style="margin-top:8px"><button id="cp">Copy link</button><button id="tr">Try it now</button></div></div></div></div></section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const B={
+'Cells':[['Which organelle is the control center of the cell?',['Nucleus','Vacuole','Cell wall','Cytoplasm'],0],['Which part do plant cells have that animal cells do not?',['Cell membrane','Mitochondria','Chloroplast','Nucleus'],2],['Cells → tissues → ____ → organ systems',['Organisms','Organs','Atoms','Molecules'],1]],
+'States of matter':[['In which state are particles packed tightly and only vibrate?',['Solid','Liquid','Gas','All three'],0],['What happens to particles when you heat them?',['They slow down','They speed up','They disappear','They shrink'],1],['Water boils at…',['0 °C','50 °C','100 °C','212 °C'],2]],
+'Chemical changes':[['Which is a chemical change?',['Cutting paper','Melting butter','Burning a match','Freezing water'],2],['Which is a clue a chemical change happened?',['Shape changed','New gas bubbles','It got smaller','It was stirred'],1],['In a sealed container, mass after a reaction is…',['More','Less','The same','Zero'],2]],
+'Thermal energy':[['Thermal energy always flows from…',['Cold to hot','Hot to cold','Up to down','Left to right'],1],['Which is the best insulator?',['Copper','Aluminum','Foam','Iron'],2],['Heat moving through a metal spoon is called…',['Convection','Radiation','Conduction','Evaporation'],2]],
+'Waves':[['The distance from one crest to the next is the…',['Amplitude','Wavelength','Frequency','Trough'],1],['More amplitude means…',['Less energy','More energy','Same energy','No wave'],1],['Black cloth mostly ____ light.',['Reflects','Transmits','Absorbs','Bends'],2]],
+'Forces & motion':[['Balanced forces cause…',['A change in motion','No change in motion','Faster speed','Slower speed'],1],['Newton\'s 3rd law: for every action there is…',['A bigger reaction','No reaction','An equal and opposite reaction','A slower reaction'],2],['Same force, more mass means…',['More acceleration','Less acceleration','No change','The object floats'],1]],
+'Energy':[['A ball at the top of a hill has the most…',['Kinetic energy','Potential energy','Sound energy','Light energy'],1],['A moving car has…',['Kinetic energy','Only potential energy','No energy','Nuclear energy'],0],['When friction slows a skater, energy turns into…',['Nothing','Mass','Thermal energy','Light'],2]],
+'Ecosystems':[['Which is a producer?',['Rabbit','Mushroom','Grass','Hawk'],2],['Decomposers…',['Make food from sunlight','Break down dead things','Only eat plants','Hunt animals'],1],['Arrows in a food web point toward…',['The eater','The food','The Sun','The soil'],0]],
+'Earth & space':[['Earth makes one full rotation in about…',['1 hour','1 day','1 month','1 year'],1],['A lunar eclipse happens at which moon phase?',['New moon','First quarter','Full moon','Third quarter'],2],['Rock formed from cooled magma is…',['Sedimentary','Metamorphic','Igneous','Fossil'],2]],
+'Weather':[['A cold front often brings…',['Thunderstorms','Fog only','Nothing','Hurricanes'],0],['Water vapor turning into cloud droplets is…',['Evaporation','Condensation','Precipitation','Runoff'],1],['Climate is…',['Today\'s weather','The usual weather over many years','Only rain','Only temperature'],1]]};
+const L='ABCD';
+function run(title,qs){$('pickc').hidden=true;const tk=$('tk');tk.hidden=false;let i=0,score=0,ans=[];
+ const show=()=>{if(i>=qs.length){tk.innerHTML=`<p style="text-align:center;margin:0;color:var(--mut)">${title}</p><p class="done">${score} / ${qs.length}</p><p style="text-align:center;font-size:18px">${score===qs.length?'Great job! Show your teacher.':'Show your teacher, then check the right answers below.'}</p>${qs.map((q,k)=>`<p style="margin:6px 0"><b>${k+1}.</b> ${q[0]} <span class="${ans[k]===q[2]?'ok':'bad'}">${ans[k]===q[2]?'✓':'✗'}</span> Answer: <b>${q[1][q[2]]}</b></p>`).join('')}<div class="row" style="justify-content:center;margin-top:12px"><button id="again">Next student</button><button id="other">Pick another topic</button></div>`;
+   $('again').onclick=()=>run(title,qs);$('other').onclick=()=>{tk.hidden=true;$('pickc').hidden=false;history.replaceState(null,'',location.pathname+'#take');};return;}
+  const q=qs[i];tk.innerHTML=`<p style="margin:0;color:var(--mut)">${title} · Question ${i+1} of ${qs.length}</p><p style="font:600 24px/1.3 Fredoka,sans-serif;margin:10px 0 14px">${q[0]}</p><div class="stack" style="gap:8px">${q[1].map((o,j)=>`<button data-j="${j}" style="text-align:left;font-size:17px"><b>${L[j]}.</b> ${o}</button>`).join('')}</div><p class="msg" id="fb"></p>`;
+  tk.querySelector('.stack').onclick=e=>{const b=e.target.closest('button');if(!b||ans[i]!==undefined)return;const j=+b.dataset.j;ans[i]=j;const ok=j===q[2];if(ok)score++;b.style.borderColor=ok?'var(--ok)':'var(--bad)';$('fb').innerHTML=ok?'<span class="ok">Correct!</span>':`<span class="bad">Not quite.</span> The answer is ${L[q[2]]}. ${q[1][q[2]]}.`;setTimeout(()=>{i++;show();},1400);};};
+ show();}
+$('topics').innerHTML=Object.keys(B).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('topics').onclick=e=>{const b=e.target.closest('button');if(b)run(b.dataset.k,B[b.dataset.k]);};
+/* custom */
+$('form').innerHTML=`<label>Ticket title<input id="ct" value="Exit Ticket"></label>`+[0,1,2].map(k=>`<div class="qb"><b>Question ${k+1}</b><input data-q="${k}" placeholder="Type the question">${[0,1,2,3].map(j=>`<div class="opt"><label style="font-weight:500"><input type="radio" name="r${k}" value="${j}" ${j?'':'checked'}> ${L[j]}</label><input data-q="${k}" data-o="${j}" placeholder="Choice ${L[j]}"></div>`).join('')}<small style="color:var(--mut)">Select the radio button next to the correct answer.</small></div>`).join('');
+function collect(){const qs=[0,1,2].map(k=>[document.querySelector(`input[data-q="${k}"]:not([data-o])`).value.trim(),[0,1,2,3].map(j=>document.querySelector(`input[data-q="${k}"][data-o="${j}"]`).value.trim()),+document.querySelector(`input[name="r${k}"]:checked`).value]);return {t:$('ct').value.trim()||'Exit Ticket',q:qs.filter(q=>q[0]&&q[1].filter(Boolean).length>=2).map(q=>[q[0],q[1].filter(Boolean),q[2]])};}
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+$('mk').onclick=()=>{const o=collect();if(!o.q.length){$('mkm').innerHTML='<span class="bad">Add at least one question with two choices.</span>';return;}$('lnk').value=location.origin+location.pathname+'?t='+enc(o);$('mkm').innerHTML=`<span class="ok">Link ready</span> (${o.q.length} question${o.q.length>1?'s':''}).`;};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('lnk').value);$('mkm').innerHTML='<span class="ok">Copied!</span>';}catch(e){$('lnk').select();$('mkm').textContent='Press Ctrl+C to copy.';}};
+$('tr').onclick=()=>{const o=collect();if(o.q.length){location.hash='take';run(o.t,o.q);}};
+stations();
+const p=new URLSearchParams(location.search).get('t');if(p){try{const o=dec(p);location.hash='take';run(o.t,o.q);}catch(e){}}
+}
+</script>
+</body></html>

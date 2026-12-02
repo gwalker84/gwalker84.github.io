@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Egg Drop Design Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.opt>div{margin-bottom:10px}.opt .row button{min-height:38px;padding:4px 10px;font-size:14px}.cost{font-size:12px;color:var(--mut);margin-left:4px}</style>
+</head><body>
+<header class="solo"><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Egg Drop Design Challenge</h1><p>Design a package that keeps an egg from cracking when dropped. You have a budget of 8 points. Test, look at the force on the egg, and redesign.</p></div></header>
+<main><section id="lab">
+<div class="grid">
+<div class="card"><div class="fig" style="min-height:380px"><canvas id="cv" aria-label="Egg drop"></canvas></div><p class="msg" id="msg" aria-live="polite"></p>
+<div class="stats" style="margin-top:8px"><div><b id="sp">—</b><small>landing speed (m/s)</small></div><div><b id="fo">—</b><small>force on egg (N)</small></div><div><b id="lim">25 N</b><small>egg cracks above</small></div></div></div>
+<div class="stack">
+<div class="card opt"><h3>Design <span class="tag" id="bud"></span></h3>
+<div><label>Parachute</label><div class="row" data-k="chute"></div></div>
+<div><label>Padding around the egg</label><div class="row" data-k="pad"></div></div>
+<div><label>Straw crumple frame</label><div class="row" data-k="straw"></div></div>
+<div><label>Drop height</label><div class="row" data-k="h"></div></div>
+<div class="row"><button class="pri" id="go">Drop it!</button></div></div>
+<div class="card"><h3>Test log</h3><div class="scroll"><table><thead><tr><th>#</th><th>Design</th><th class="n">Force</th><th>Result</th></tr></thead><tbody id="tb"><tr><td colspan="4" style="color:var(--mut)">No drops yet.</td></tr></tbody></table></div></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>A parachute and padding protect the egg in different ways. What does each one change?</li><li>Why does a longer stopping distance mean less force on the egg?</li><li>What is the cheapest design that survives the 6 m drop? Explain your trade-offs.</li></ol></div>
+</section></main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const O={chute:[['None',0,0],['Small',2,6],['Medium',3,4],['Large',4,2.5]],pad:[['None',0,.005],['Paper',1,.02],['Bubble wrap',3,.05],['Foam',4,.08]],straw:[['No',0,0],['Yes',2,.04]],h:[['3 m',0,3],['6 m',0,6]]};
+const D={chute:0,pad:0,straw:0,h:1},BUD=8,M=.06,LIM=25;let log=[],anim=null;
+function cost(){return O.chute[D.chute][1]+O.pad[D.pad][1]+O.straw[D.straw][1];}
+function ui(){Object.keys(O).forEach(k=>{const r=document.querySelector(`[data-k="${k}"]`);r.innerHTML=O[k].map((o,j)=>`<button data-j="${j}" class="${D[k]===j?'sel':''}">${o[0]}${o[1]?`<span class="cost">${o[1]} pt</span>`:''}</button>`).join('');});
+ const c=cost();$('bud').textContent=`${c} of ${BUD} points`;$('bud').style.color=c>BUD?'var(--bad)':'';$('go').disabled=c>BUD||!!anim;if(c>BUD)$('msg').innerHTML='<span class="bad">Over budget!</span> Remove something.';else if(!anim)$('msg').textContent='';}
+document.querySelectorAll('[data-k]').forEach(r=>r.onclick=e=>{const b=e.target.closest('button');if(!b||anim)return;D[r.dataset.k]=+b.dataset.j;ui();draw(0,false,null);});
+function physics(){const h=O.h[D.h][2],free=Math.sqrt(2*9.8*h),ch=O.chute[D.chute][2],v=ch?Math.min(ch,free):free,d=O.pad[D.pad][2]+O.straw[D.straw][2],F=M*v*v/(2*d);return {v,F,d};}
+const cv=$('cv');let cx;
+function egg(x,y,broke){cx.save();cx.translate(x,y);cx.fillStyle='#fff6e0';cx.strokeStyle='#c9b48a';cx.lineWidth=2;cx.beginPath();cx.ellipse(0,0,11,15,0,0,7);cx.fill();cx.stroke();if(broke){cx.strokeStyle='#8a5a2a';cx.beginPath();cx.moveTo(-10,-2);cx.lineTo(-3,3);cx.lineTo(2,-4);cx.lineTo(10,2);cx.stroke();cx.fillStyle='#f2b632';cx.beginPath();cx.ellipse(16,14,12,5,0,0,7);cx.fill();}cx.restore();}
+function draw(f,landed,res){if(!cx)return;const W=cv.W,H=cv.H,g=H-30,top=40,h=O.h[D.h][2],y=top+(g-top-30)*f;cx.clearRect(0,0,W,H);
+ cx.fillStyle='#8a6a4a';cx.fillRect(0,g,W,30);cx.fillStyle=ink();cx.font='12px Lexend,sans-serif';cx.textAlign='left';
+ for(let m=0;m<=6;m++){const yy=g-(g-top-30)*m/6;cx.globalAlpha=.4;cx.fillRect(10,yy,10,1.5);cx.globalAlpha=1;cx.fillText(m+' m',24,yy+4);}
+ const x=W/2,ch=D.chute;if(ch&&!landed){const r=10+ch*12;cx.fillStyle='#e0502f';cx.beginPath();cx.arc(x,y-60,r,Math.PI,0);cx.fill();cx.strokeStyle=ink();cx.lineWidth=1;[-r,0,r].forEach(dx=>{cx.beginPath();cx.moveTo(x+dx,y-60);cx.lineTo(x,y-20);cx.stroke();});}
+ const bs=26+D.pad*4;cx.fillStyle=['#c9b48a','#eee','#cde7f7','#f5d48a'][D.pad];cx.fillRect(x-bs,y-bs,bs*2,bs*2);if(D.straw){cx.strokeStyle='#e0702f';cx.lineWidth=3;cx.strokeRect(x-bs-8,y-bs-8,bs*2+16,bs*2+16);}
+ egg(x,y,res==='crack');if(res){cx.fillStyle=res==='crack'?'#c0281a':'#18794e';cx.font='600 22px Fredoka,sans-serif';cx.textAlign='center';cx.fillText(res==='crack'?'CRACK!':'SAFE!',x,top);}}
+cx=fit(cv,()=>draw(anim?anim.f:0,false,null));
+$('go').onclick=()=>{if(cost()>BUD)return;const p=physics(),h=O.h[D.h][2],dur=Math.max(.6,Math.min(3,h/p.v*1.4));anim={f:0,t:0,dur,p};$('go').disabled=true;$('msg').textContent='Falling…';};
+loop(dt=>{if(!anim)return;anim.t+=dt;anim.f=Math.min(1,anim.t/anim.dur);draw(anim.f,false,null);if(anim.f>=1){const p=anim.p,ok=p.F<=LIM,res=ok?'safe':'crack';draw(1,true,res);
+ $('sp').textContent=p.v.toFixed(1);$('fo').textContent=p.F.toFixed(0);
+ const d=`${O.chute[D.chute][0]} chute, ${O.pad[D.pad][0].toLowerCase()} padding${D.straw?', straws':''}, ${O.h[D.h][0]} (${cost()} pt)`;log.push([d,p.F,ok]);
+ $('tb').innerHTML=log.map((r,i)=>`<tr><td>${i+1}</td><td style="font-size:13px">${r[0]}</td><td class="n">${r[1].toFixed(0)} N</td><td class="${r[2]?'ok':'bad'}">${r[2]?'Safe':'Cracked'}</td></tr>`).join('');
+ $('msg').innerHTML=ok?`<span class="ok">The egg survived!</span> ${p.F.toFixed(0)} N is under the 25 N limit.`:`<span class="bad">Cracked.</span> ${p.F.toFixed(0)} N was too much. Slow the egg down more, or give it more distance to stop.`;anim=null;ui();}});
+ui();stations();
+}
+</script>
+</body></html>
