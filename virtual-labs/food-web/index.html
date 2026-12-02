@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food Web Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+#web{width:100%;height:auto;display:block}
+#web g.org{cursor:pointer}
+#web g.org:hover circle{stroke:#f2b632;stroke-width:4}
+.quiz{display:grid;gap:8px}
+.qrow{display:grid;grid-template-columns:8em 1fr;gap:8px;align-items:center}
+.qrow .row button{min-height:38px;padding:4px 10px;font-size:14px}
+.pyr{display:grid;gap:6px;justify-items:center}
+.pyr div{background:var(--acc);color:light-dark(#fff,#08191c);border-radius:8px;padding:6px 10px;text-align:center;font-weight:600;font-size:14px;transition:width .3s}
+</style></head><body class="life">
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Food Web Builder</h1><p>Energy and matter move through an ecosystem when living things eat each other. Remove a living thing and see what happens to everything else.</p>
+<nav><a href="#web-lab">Change the Web</a><a href="#roles">Roles &amp; Energy</a></nav></div></header>
+<main>
+<section id="web-lab">
+<div class="head"><h2>Change the Web</h2><p>Arrows point from the food to the eater, showing which way energy flows. Tap a living thing to remove it (or bring it back), then run the seasons.</p></div>
+<div class="grid">
+<div class="card"><svg id="web" viewBox="0 0 520 400" role="img" aria-label="Food web"></svg>
+<div class="row" style="margin-top:8px"><button class="pri" id="run">Run 12 seasons</button><button id="reset">Reset</button><span class="tag" id="season">Season 0</span></div></div>
+<div class="stack">
+<div class="card"><h3>Populations</h3><div class="bars" id="pops"></div><p style="margin:8px 0 0;font-size:13px;color:var(--mut)">100 = normal population size</p></div>
+<div class="card"><h3 id="oName">Tap a living thing</h3><p id="oText" style="margin:0">Removed living things turn gray.</p></div>
+</div></div>
+<p class="msg" id="sum" aria-live="polite"></p>
+<div class="try"><h3>Think about it</h3><ol><li>Remove the fox. What happens to the rabbits and mice? Why?</li><li>Remove the decomposers. Why do the grass and shrubs slowly shrink?</li><li>Remove the grass AND shrubs. What happens to every animal? What does this tell you about producers?</li></ol></div>
+</section>
+
+<section id="roles">
+<div class="head"><h2>Roles &amp; Energy</h2><p>Sort each living thing by its role. Then see how much energy makes it up the food chain.</p></div>
+<div class="grid">
+<div class="card"><h3>Producer, consumer, or decomposer?</h3><div class="quiz" id="quiz"></div><p class="msg" id="qMsg" aria-live="polite"></p></div>
+<div class="card"><h3>Energy pyramid</h3><label for="e0">Energy captured by plants: <span id="e0v"></span> units</label><input type="range" id="e0" min="1000" max="20000" step="1000" value="10000">
+<div class="pyr" id="pyr" style="margin-top:12px"></div>
+<p style="margin:10px 0 0;font-size:15px;color:var(--mut)">Only about 10% of the energy at one level is passed to the next. The rest is used for living (moving, growing, staying warm) or lost as heat.</p></div>
+</div>
+<div class="try"><h3>Think about it</h3><ol><li>If plants capture 10,000 units of energy, how much reaches the hawk at the top?</li><li>Why are there usually fewer hawks than rabbits in an ecosystem?</li><li>Where do decomposers get their energy?</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const O={
+grass:{n:'Grass',x:90,y:345,c:'#5bb04a',r:'Producer',eats:[],d:'Makes its own food from sunlight, water, and carbon dioxide.'},
+shrub:{n:'Shrubs',x:260,y:345,c:'#3d8f3a',r:'Producer',eats:[],d:'Bushes with leaves and berries. Makes its own food.'},
+hopper:{n:'Grasshopper',x:60,y:245,c:'#a8c23a',r:'Consumer (herbivore)',eats:['grass'],d:'Eats grass leaves.'},
+rabbit:{n:'Rabbit',x:175,y:245,c:'#b89270',r:'Consumer (herbivore)',eats:['grass','shrub'],d:'Eats grass and shrubs.'},
+mouse:{n:'Mouse',x:290,y:245,c:'#9a8c86',r:'Consumer (herbivore)',eats:['grass','shrub'],d:'Eats seeds and berries.'},
+deer:{n:'Deer',x:410,y:245,c:'#a8743f',r:'Consumer (herbivore)',eats:['shrub','grass'],d:'Eats leaves, twigs, and grass.'},
+frog:{n:'Frog',x:75,y:145,c:'#3f9a6a',r:'Consumer (carnivore)',eats:['hopper'],d:'Catches insects with its tongue.'},
+snake:{n:'Snake',x:215,y:145,c:'#7a8f3a',r:'Consumer (carnivore)',eats:['mouse','frog'],d:'Eats mice and frogs.'},
+fox:{n:'Fox',x:360,y:145,c:'#d9742f',r:'Consumer (omnivore)',eats:['rabbit','mouse','shrub'],d:'Eats rabbits, mice, and berries.'},
+hawk:{n:'Hawk',x:250,y:60,c:'#7c5a3a',r:'Consumer (top carnivore)',eats:['snake','rabbit','mouse'],d:'Hunts snakes, rabbits, and mice from the sky.'},
+decomp:{n:'Decomposers',x:450,y:345,c:'#8a6a9a',r:'Decomposer',eats:[],d:'Mushrooms, worms, and bacteria break down dead plants and animals, returning nutrients to the soil for plants.'}};
+const K=Object.keys(O);
+const preds=k=>K.filter(j=>O[j].eats.includes(k));
+let pop={},gone=new Set(),season=0,timer=null;
+const reset=()=>{K.forEach(k=>pop[k]=gone.has(k)?0:100);season=0;$('season').textContent='Season 0';$('sum').textContent='';};
+function step(){const nx={};
+ K.forEach(k=>{if(gone.has(k)||pop[k]<=0){nx[k]=0;return;}const o=O[k];let f;
+  if(k==='decomp')f=K.filter(j=>j!==k).reduce((s,j)=>s+pop[j],0)/((K.length-1)*100);
+  else if(!o.eats.length)f=gone.has('decomp')||pop.decomp<=0?.7:Math.min(1,.7+.3*pop.decomp/100);
+  else f=o.eats.reduce((s,j)=>s+pop[j],0)/(o.eats.length*100);
+  const pr=preds(k);const p=pr.length?pr.reduce((s,j)=>s+pop[j],0)/(pr.length*100):1;
+  let v=pop[k]*(1+.28*(Math.min(f,1.6)-1)-.22*(p-1));if(!o.eats.length&&k!=='decomp')v=Math.min(v,100*f*1.6+0*v);
+  if(o.eats.length&&f<=0.01)v=pop[k]*.5;
+  nx[k]=v<3?0:clamp(v,0,250);});
+ pop=nx;season++;}
+function draw(){let s='<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>';
+ K.forEach(k=>O[k].eats.forEach(j=>{const a=O[j],b=O[k],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),R=26;const off=gone.has(k)||gone.has(j);
+  s+=`<line x1="${a.x+dx/L*R}" y1="${a.y+dy/L*R}" x2="${b.x-dx/L*(R+3)}" y2="${b.y-dy/L*(R+3)}" stroke="currentColor" stroke-width="2" opacity="${off?.12:.5}" marker-end="url(#ar)" style="color:var(--ink)"/>`;}));
+ s+=`<line x1="450" y1="318" x2="290" y2="345" stroke="#8a6a9a" stroke-width="2" stroke-dasharray="5 4" opacity=".7"/><text x="372" y="318" text-anchor="middle" class="svgmut">nutrients back to soil</text>`;
+ K.forEach(k=>{const o=O[k],g=gone.has(k);s+=`<g class="org" data-k="${k}" role="button" tabindex="0" aria-label="${o.n}"><circle cx="${o.x}" cy="${o.y}" r="26" fill="${g?'#9aa':o.c}" stroke="var(--card)" stroke-width="3" opacity="${g?.45:1}"/><text x="${o.x}" y="${k==='hawk'?o.y-33:o.y+42}" text-anchor="middle" class="svgink" style="font-size:12.5px;paint-order:stroke;stroke:var(--card);stroke-width:4px">${o.n}</text>${g?`<path d="M${o.x-12} ${o.y-12}l24 24M${o.x+12} ${o.y-12}l-24 24" stroke="#c0281a" stroke-width="5" stroke-linecap="round"/>`:''}</g>`;});
+ $('web').innerHTML=s;
+ bars($('pops'),K.map(k=>({name:O[k].n,v:pop[k],max:250,color:pop[k]>115?'#2f9a3a':pop[k]<85?'#d0452f':'#7a8f99',txt:gone.has(k)?'gone':Math.round(pop[k])})));}
+function toggle(k){if(timer)return;gone.has(k)?gone.delete(k):gone.add(k);reset();draw();const o=O[k];$('oName').textContent=o.n+(gone.has(k)?' (removed)':'');$('oText').textContent=`${o.r}. ${o.d}`;}
+$('web').addEventListener('click',e=>{const g=e.target.closest('g.org');if(g)toggle(g.dataset.k);});
+$('web').addEventListener('keydown',e=>{const g=e.target.closest('g.org');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(g.dataset.k);}});
+$('run').onclick=()=>{if(timer)return;reset();const start={...pop};$('run').disabled=true;
+ timer=setInterval(()=>{step();draw();$('season').textContent='Season '+season;
+  if(season>=12){clearInterval(timer);timer=null;$('run').disabled=false;
+   const up=K.filter(k=>!gone.has(k)&&pop[k]>115).map(k=>O[k].n),dn=K.filter(k=>!gone.has(k)&&pop[k]<85&&pop[k]>0).map(k=>O[k].n),ex=K.filter(k=>!gone.has(k)&&pop[k]===0).map(k=>O[k].n);
+   $('sum').innerHTML=gone.size?[up.length?`<span class="ok">Grew:</span> ${up.join(', ')}.`:'',dn.length?`<span class="bad">Shrank:</span> ${dn.join(', ')}.`:'',ex.length?`<span class="bad">Disappeared:</span> ${ex.join(', ')}.`:''].join(' ')||'Not much changed. Try removing something else.':'Everything stayed balanced. Remove a living thing and run again.';}},350);};
+$('reset').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('run').disabled=false;}gone.clear();reset();draw();$('oName').textContent='Tap a living thing';$('oText').textContent='Removed living things turn gray.';};
+reset();draw();
+
+/* Roles quiz */
+const R=['Producer','Consumer','Decomposer'];let qa={};
+$('quiz').innerHTML=shuffle([...K]).map(k=>`<div class="qrow"><b>${O[k].n}</b><div class="row" data-k="${k}">${R.map(r=>`<button data-r="${r}">${r}</button>`).join('')}</div></div>`).join('');
+$('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.parentNode.dataset.k,right=O[k].r.split(' ')[0];
+ b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.remove('sel');x.style.borderColor='';});b.classList.add('sel');b.style.borderColor=b.dataset.r===right?'var(--ok)':'var(--bad)';qa[k]=b.dataset.r===right;
+ const n=Object.keys(qa).length,c=Object.values(qa).filter(Boolean).length;$('qMsg').innerHTML=n===K.length?(c===n?'<span class="ok">All correct!</span>':`<span class="bad">${c} of ${n} correct.</span> Red borders need another look.`):`${c} correct so far.`;};
+const L=['Plants (producers)','Rabbits, mice (herbivores)','Snakes, foxes (carnivores)','Hawks (top carnivores)'];
+function pyr(){const e=+$('e0').value;$('e0v').textContent=e.toLocaleString();$('pyr').innerHTML=L.map((l,i)=>{const v=e/10**i;return `<div style="width:${100-i*22}%">${l}: ${v.toLocaleString()}</div>`;}).reverse().join('');}
+$('e0').oninput=pyr;pyr();
+stations();
+}
+</script>
+</body></html>

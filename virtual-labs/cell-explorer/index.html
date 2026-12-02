@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cell Explorer Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+.scope{max-width:460px;margin:auto;aspect-ratio:1;position:relative}
+.scope svg{width:100%;height:100%}
+.diagram svg{width:100%;height:auto;display:block}
+.diagram [data-part]{cursor:pointer}
+.diagram [data-part]:hover{filter:brightness(1.12)}
+.diagram [data-part].hi{stroke:#f2b632!important;stroke-width:4!important}
+</style></head><body class="life">
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Cell Explorer</h1><p>Look at real kinds of cells under a virtual microscope, then explore the parts of plant and animal cells.</p>
+<nav><a href="#scope">Microscope</a><a href="#parts">Cell Parts</a></nav></div></header>
+<main>
+<section id="scope">
+<div class="head"><h2>Virtual Microscope</h2><p>Choose a slide and zoom in. At the highest power, the parts of one cell are labeled.</p></div>
+<div class="grid">
+<div class="card"><div class="scope"><svg id="mSvg" viewBox="0 0 400 400" role="img" aria-label="Microscope view"></svg></div></div>
+<div class="stack">
+<div class="card"><h3>Slide</h3><div class="stack" id="slides" style="gap:6px"></div></div>
+<div class="card"><h3>Magnification</h3><div class="row" id="zooms"></div><p class="info" id="mInfo" style="margin:12px 0 0"></p></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Which slides showed a cell wall? Which showed chloroplasts?</li><li>Onion cells come from a plant, but they have no chloroplasts. Why might that be? (Hint: where does an onion grow?)</li><li>How are cheek cells shaped differently from plant cells? What causes that?</li></ol></div>
+</section>
+
+<section id="parts">
+<div class="head"><h2>Cell Parts</h2><p>Tap any part to learn what it does. Then try Find It mode.</p></div>
+<div class="grid">
+<div class="card diagram"><div class="row" style="margin-bottom:8px"><button id="tPlant" class="sel">Plant cell</button><button id="tAnimal">Animal cell</button></div><svg id="dSvg" viewBox="0 0 520 380" role="img" aria-label="Cell diagram"></svg></div>
+<div class="stack">
+<div class="card"><h3 id="pName">Tap a part</h3><p id="pText" style="margin:0">Each part of a cell has a job, like workers in a factory.</p></div>
+<div class="card"><h3>Find It</h3><p id="fPrompt" style="margin:0 0 8px">Press Start, then tap the part named.</p><div class="row"><button class="pri" id="fGo">Start</button><span class="tag" id="fScore">Score 0</span></div><p class="msg" id="fMsg" aria-live="polite"></p></div>
+<div class="card"><h3>Plant vs animal</h3><table><thead><tr><th>Part</th><th>Plant</th><th>Animal</th></tr></thead><tbody id="cmp"></tbody></table></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Name two parts that plant cells have but animal cells do not.</li><li>Why do plants need chloroplasts but animals do not?</li><li>Which part would you compare to the "control center" of a school? Explain.</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+/* ---------- Microscope ---------- */
+const SL=[
+{n:'Onion skin',k:'onion',d:'Onion skin cells are brick-shaped plant cells with a cell wall, nucleus, and a big vacuole. No chloroplasts: the part of the onion we eat grows underground, away from light.'},
+{n:'Elodea leaf (pond plant)',k:'elodea',d:'Elodea leaf cells are plant cells packed with green chloroplasts that make food from sunlight.'},
+{n:'Cheek cells',k:'cheek',d:'Cheek cells are animal cells. They have a flexible cell membrane but no cell wall, so they are rounder and uneven.'}];
+const ZM=[[4,.5],[10,1.2],[40,3],[100,6]];
+let si=0,zi=1;
+$('slides').innerHTML=SL.map((s,i)=>`<button data-i="${i}">${s.n}</button>`).join('');
+$('zooms').innerHTML=ZM.map((z,i)=>`<button data-i="${i}">${z[0]}×</button>`).join('');
+const seed=n=>{const x=Math.sin(n*91.7+13.1)*43758.5;return x-Math.floor(x);};
+function mDraw(){const s=ZM[zi][1],k=SL[si].k,C=200;let g='';
+ const bg=k==='onion'?'#f3e6c4':k==='elodea'?'#eef6dd':'#e3ecf8';
+ if(k!=='cheek'){const W=60,H=30;const nx=Math.ceil(220/(W*s))+1,ny=Math.ceil(220/(H*s))+1;
+  for(let j=-ny;j<=ny;j++)for(let i=-nx;i<=nx;i++){const off=(j&1)?W/2:0,x=C+(i*W+off-W/2)*s,y=C+(j*H-H/2)*s;
+   g+=`<rect x="${x}" y="${y}" width="${W*s}" height="${H*s}" fill="${k==='onion'?'#f7ecd0':'#e7f3cf'}" stroke="${k==='onion'?'#b08a4a':'#5f8f2e'}" stroke-width="${Math.max(1,s*1.4)}"/>`;
+   if(s>=1.2){const vx=x+W*s*.12,vy=y+H*s*.15;g+=`<rect x="${vx}" y="${vy}" width="${W*s*.7}" height="${H*s*.62}" rx="${4*s}" fill="${k==='onion'?'#fbf6e8':'#f4faea'}" opacity=".9"/>`;
+    const nxp=x+W*s*(.78+seed(i*7+j)*.08),nyp=y+H*s*(.45+seed(i+j*5)*.2);g+=`<circle cx="${nxp}" cy="${nyp}" r="${4.5*s}" fill="${k==='onion'?'#a8772f':'#6b8f3a'}" opacity=".85"/>`;
+    if(k==='elodea')for(let c=0;c<12;c++){const cx=x+W*s*(.06+seed(c*3+i+j*11)*.88),cy=y+H*s*(.12+seed(c*5+j+i*3)*.76);g+=`<ellipse cx="${cx}" cy="${cy}" rx="${2.6*s}" ry="${1.6*s}" fill="#2f9a3a"/>`;}}
+   else if(k==='elodea')g+=`<rect x="${x+2}" y="${y+2}" width="${W*s-4}" height="${H*s-4}" fill="#8cc26a" opacity=".5"/>`;}}
+ else{const SP=46,n=Math.ceil(220/(SP*s))+1;for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){if(seed(i*13+j*29)<.35&&!(i===0&&j===0))continue;
+   const cx=C+(i*SP+(seed(i+j*7)-.5)*14)*s,cy=C+(j*SP+(seed(j+i*3)-.5)*14)*s,r=17*s;let pts='';for(let a=0;a<12;a++){const rr=r*(.85+seed(a+i*5+j*9)*.3),an=a/12*Math.PI*2;pts+=`${cx+rr*Math.cos(an)},${cy+rr*Math.sin(an)} `;}
+   g+=`<polygon points="${pts}" fill="#cfe0f6" stroke="#4d74b8" stroke-width="${Math.max(1,s)}"/>`;if(s>=1.2)g+=`<circle cx="${cx+3*s}" cy="${cy-2*s}" r="${4*s}" fill="#2e5aa8"/>`;}}
+ let lab='';
+ if(s>=6){const L=(x1,y1,x2,y2,t)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#111" stroke-width="1.5"/><rect x="${x2-4}" y="${y2-13}" width="${t.length*7.4+8}" height="18" rx="4" fill="#fffd"/><text x="${x2}" y="${y2}" font-family="Lexend,sans-serif" font-size="13" font-weight="600" fill="#111">${t}</text>`;
+  if(k==='cheek')lab=L(C+18,C-12,C+70,C-80,'nucleus')+L(C-60,C+40,C-150,C+120,'cell membrane')+L(C-30,C-20,C-160,C-90,'cytoplasm');
+  else{lab=L(C+130,C+3,C+70,C-110,'nucleus')+L(C-170,C,C-170,C-120,'cell wall')+L(C-40,C+10,C-110,C+130,'vacuole');if(k==='elodea')lab+=L(C+40,C-40,C+40,C+150,'chloroplast');}}
+ $('mSvg').innerHTML=`<defs><clipPath id="cl"><circle cx="200" cy="200" r="190"/></clipPath></defs><circle cx="200" cy="200" r="198" fill="#222"/><g clip-path="url(#cl)"><rect width="400" height="400" fill="${bg}"/>${g}${lab}</g><circle cx="200" cy="200" r="190" fill="none" stroke="#111" stroke-width="6"/><text x="200" y="385" text-anchor="middle" font-family="Lexend,sans-serif" font-size="14" font-weight="600" fill="#fff">${ZM[zi][0]}×</text>`;
+ document.querySelectorAll('#slides button').forEach((b,i)=>b.classList.toggle('sel',i===si));document.querySelectorAll('#zooms button').forEach((b,i)=>b.classList.toggle('sel',i===zi));
+ $('mInfo').textContent=(zi<2?'Zoom in to see inside the cells. ':'')+SL[si].d;}
+$('slides').onclick=e=>{const b=e.target.closest('button');if(b){si=+b.dataset.i;mDraw();}};
+$('zooms').onclick=e=>{const b=e.target.closest('button');if(b){zi=+b.dataset.i;mDraw();}};
+mDraw();
+
+/* ---------- Cell Parts ---------- */
+const P={wall:['Cell wall','A stiff outer layer that supports and protects a plant cell and gives it a boxy shape. Animal cells do not have one.',1,0],
+membrane:['Cell membrane','A thin, flexible layer that controls what goes into and out of the cell.',1,1],
+nucleus:['Nucleus','The control center. It holds DNA, the instructions for everything the cell does.',1,1],
+cytoplasm:['Cytoplasm','The jelly-like fluid that fills the cell and holds the organelles in place.',1,1],
+chloroplast:['Chloroplast','Uses energy from sunlight to make food (sugar) through photosynthesis. Only plant cells have them.',1,0],
+mito:['Mitochondria','The powerhouse: breaks down food to release energy the cell can use.',1,1],
+vacuole:['Vacuole','Stores water, food, and wastes. Plant cells have one big central vacuole; animal cells have small ones.',1,1]};
+let plant=true,find=null,fs=0,fn=0;
+function dDraw(){let s='';const g=(p,inner)=>`<g data-part="${p}">${inner}</g>`;
+ if(plant){s+=g('wall',`<rect x="40" y="30" width="440" height="320" rx="18" fill="#9ccf6e" stroke="#4d7f22" stroke-width="3"/>`);
+  s+=g('cytoplasm',`<rect x="56" y="46" width="408" height="288" rx="12" fill="#f1f7df" stroke="none"/>`);
+  s+=g('membrane',`<rect x="56" y="46" width="408" height="288" rx="12" fill="none" stroke="#d88a3b" stroke-width="5"/>`);
+  s+=g('vacuole',`<rect x="150" y="90" width="210" height="200" rx="40" fill="#bfe3f5" stroke="#5b9fc2" stroke-width="3"/>`);
+  s+=g('nucleus',`<circle cx="400" cy="120" r="38" fill="#b77fd6" stroke="#6e3d8f" stroke-width="3"/><circle cx="408" cy="114" r="12" fill="#7b4aa0"/>`);
+  s+=g('chloroplast',[[95,90],[100,250],[400,260],[120,170],[390,200],[200,310]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="24" ry="13" fill="#2f9a3a" stroke="#1d6b26" stroke-width="2"/>`).join(''));
+  s+=g('mito',[[300,315],[420,310],[90,310]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="20" ry="10" fill="#f08a6a" stroke="#b34f2f" stroke-width="2"/>`).join(''));}
+ else{s+=g('cytoplasm',`<ellipse cx="260" cy="190" rx="220" ry="160" fill="#fbe9ec"/>`);
+  s+=g('membrane',`<ellipse cx="260" cy="190" rx="220" ry="160" fill="none" stroke="#d88a3b" stroke-width="5"/>`);
+  s+=g('nucleus',`<circle cx="260" cy="185" r="55" fill="#b77fd6" stroke="#6e3d8f" stroke-width="3"/><circle cx="270" cy="178" r="17" fill="#7b4aa0"/>`);
+  s+=g('mito',[[130,140],[380,250],[160,260],[370,120]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="24" ry="12" fill="#f08a6a" stroke="#b34f2f" stroke-width="2"/>`).join(''));
+  s+=g('vacuole',[[330,300],[120,200]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="15" fill="#bfe3f5" stroke="#5b9fc2" stroke-width="2"/>`).join(''));}
+ $('dSvg').innerHTML=s;$('tPlant').classList.toggle('sel',plant);$('tAnimal').classList.toggle('sel',!plant);}
+const has=k=>plant?P[k][2]:P[k][3];
+function fNext(){const ks=Object.keys(P).filter(has);find=pick(ks);$('fPrompt').innerHTML=`Find the <b>${P[find][0].toLowerCase()}</b>.`;}
+$('dSvg').onclick=e=>{const el=e.target.closest('[data-part]');if(!el)return;const k=el.dataset.part;
+ document.querySelectorAll('#dSvg .hi').forEach(x=>x.classList.remove('hi'));el.querySelectorAll('*').forEach(x=>x.classList.add('hi'));
+ $('pName').textContent=P[k][0];$('pText').textContent=P[k][1];
+ if(find){fn++;if(k===find){fs++;$('fMsg').innerHTML='<span class="ok">Correct!</span>';}else $('fMsg').innerHTML=`<span class="bad">That's the ${P[k][0].toLowerCase()}.</span>`;$('fScore').textContent=`Score ${fs} of ${fn}`;fNext();}};
+$('fGo').onclick=()=>{fs=0;fn=0;$('fScore').textContent='Score 0';$('fMsg').textContent='';fNext();$('fGo').textContent='Restart';};
+$('tPlant').onclick=()=>{plant=true;dDraw();if(find)fNext();};$('tAnimal').onclick=()=>{plant=false;dDraw();if(find)fNext();};
+$('cmp').innerHTML=Object.values(P).map(p=>`<tr><td>${p[0]}</td><td>${p[2]?'✓':'—'}</td><td>${p[3]?'✓':'—'}</td></tr>`).join('');
+dDraw();
+stations();
+}
+</script>
+</body></html>

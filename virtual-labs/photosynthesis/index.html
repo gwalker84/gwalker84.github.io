@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photosynthesis Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+.eqb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;font:600 20px Fredoka,sans-serif;margin:10px 0}
+.eqb select{font-size:16px}
+</style></head><body class="life">
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Photosynthesis Lab</h1><p>An underwater plant called elodea gives off oxygen bubbles while it makes food. Count the bubbles to measure how fast photosynthesis is happening.</p>
+<nav><a href="#bubbles">Bubble Counter</a><a href="#equation">The Recipe</a></nav></div></header>
+<main>
+<section id="bubbles">
+<div class="head"><h2>Bubble Counter</h2><p>Change ONE variable at a time, record a 1-minute trial, and compare. More bubbles per minute means faster photosynthesis.</p></div>
+<div class="grid">
+<div class="card"><div class="fig" style="min-height:360px"><canvas id="cv" aria-label="Plant in water with a lamp"></canvas></div>
+<div class="stats" style="margin-top:10px"><div><b id="rate">0</b><small>bubbles per minute</small></div><div><b id="tm">0</b><small>seconds this trial</small></div><div><b id="cnt">0</b><small>bubbles counted</small></div></div></div>
+<div class="stack">
+<div class="card stack">
+<div><label for="L">Light: <span id="Lv"></span>%</label><input type="range" id="L" min="0" max="100" step="10" value="60"></div>
+<div><label for="C">Carbon dioxide (baking soda): <span id="Cv"></span> scoops</label><input type="range" id="C" min="0" max="5" step="1" value="2"></div>
+<div><label for="T">Water temperature: <span id="Tv"></span> °C</label><input type="range" id="T" min="5" max="45" step="5" value="25"></div>
+<div class="row"><button class="pri" id="go">Record 1-minute trial</button><button id="clear">Clear data</button></div>
+</div>
+<div class="card"><h3>Data table</h3><div class="scroll"><table><thead><tr><th>#</th><th class="n">Light</th><th class="n">CO₂</th><th class="n">Temp</th><th class="n">Bubbles/min</th></tr></thead><tbody id="tb"><tr><td colspan="5" style="color:var(--mut)">No trials yet.</td></tr></tbody></table></div></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Keep CO₂ and temperature the same. Test light at 20%, 60%, and 100%. What pattern do you see?</li><li>What happens at 0% light? Why?</li><li>Why do the bubbles slow down when the water gets very hot?</li><li>Which variables did you keep the same (control) in each test? Why does that matter?</li></ol></div>
+</section>
+
+<section id="equation">
+<div class="head"><h2>The Recipe</h2><p>Photosynthesis is like a recipe. Fill in what goes in and what comes out.</p></div>
+<div class="card">
+<div class="eqb"><select id="i1"></select><span>+</span><select id="i2"></select><span>+ light energy →</span><select id="o1"></select><span>+</span><select id="o2"></select></div>
+<div class="row" style="justify-content:center"><button class="pri" id="chk">Check</button></div>
+<p class="msg" id="eMsg" style="text-align:center" aria-live="polite"></p>
+<p style="color:var(--mut);max-width:70ch;margin:14px auto 0;text-align:center">Plants take in carbon dioxide from the air through their leaves and water through their roots. Chloroplasts use light energy to turn them into sugar (food), and release oxygen.</p>
+</div>
+<div class="try"><h3>Think about it</h3><ol><li>Which output of photosynthesis do animals need to breathe?</li><li>Where does the matter in a tree's wood mostly come from: the soil, the water, or the air?</li><li>In the Bubble Counter, what gas made up the bubbles?</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const cv=$('cv');let cx;let bubs=[],acc=0,running=false,t=0,count=0,trials=[];
+const rateNow=()=>{const L=+$('L').value,C=+$('C').value,T=+$('T').value;return 40*(1-Math.exp(-L/35))*(1-Math.exp(-(C+.3)/1.2))*Math.exp(-(((T-25)/12)**2));};
+function ui(){$('Lv').textContent=$('L').value;$('Cv').textContent=$('C').value;$('Tv').textContent=$('T').value;$('rate').textContent=running?'…':'?';}
+['L','C','T'].forEach(id=>$(id).oninput=()=>{if(running)return;ui();});
+function draw(){const W=cv.W,H=cv.H;cx.clearRect(0,0,W,H);const L=+$('L').value/100,T=+$('T').value;
+ const bx=W*.18,bw=W*.5,by=H*.12,bh=H*.8;
+ // lamp
+ const lx=W*.86,ly=H*.32;cx.fillStyle='#555';cx.fillRect(lx-4,ly,8,H*.6);cx.beginPath();cx.moveTo(lx-30,ly);cx.lineTo(lx+20,ly-20);cx.lineTo(lx+20,ly+30);cx.closePath();cx.fill();
+ if(L>0){const g=cx.createRadialGradient(lx-28,ly+5,2,lx-28,ly+5,W*.5);g.addColorStop(0,`rgba(255,220,90,${.55*L})`);g.addColorStop(1,'rgba(255,220,90,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.fillStyle='#ffd84a';cx.beginPath();cx.arc(lx-30,ly+5,9,0,7);cx.fill();}
+ // water
+ const wc=T>35?'rgba(255,140,110,.28)':T<15?'rgba(120,170,255,.32)':'rgba(110,190,230,.3)';cx.fillStyle=wc;cx.fillRect(bx,by+bh*.12,bw,bh*.88);
+ cx.strokeStyle='#7fa9c4';cx.lineWidth=4;cx.beginPath();cx.moveTo(bx,by);cx.lineTo(bx,by+bh);cx.lineTo(bx+bw,by+bh);cx.lineTo(bx+bw,by);cx.stroke();
+ // plant
+ const px=bx+bw/2;cx.strokeStyle='#2f7d32';cx.lineWidth=4;cx.beginPath();cx.moveTo(px,by+bh-6);cx.quadraticCurveTo(px-10,by+bh*.6,px+4,by+bh*.28);cx.stroke();
+ cx.fillStyle='#3ca043';for(let i=0;i<12;i++){const y=by+bh-20-i*(bh*.6/12),s=i%2?1:-1;cx.beginPath();cx.ellipse(px+s*12-(i>6?2:6),y,14,5,s*.5,0,7);cx.fill();}
+ // bubbles
+ cx.fillStyle='rgba(255,255,255,.9)';cx.strokeStyle='#8ab';cx.lineWidth=1;bubs.forEach(b=>{cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill();cx.stroke();});
+ cx.fillStyle=ink();cx.font='13px Lexend,sans-serif';cx.textAlign='center';cx.fillText(`${$('T').value} °C water`,bx+bw/2,by+bh+18);}
+cx=fit(cv,draw);
+loop(dt=>{const r=rateNow();acc+=r/60*dt*(running?6:.6);const px=cv.W*.18+cv.W*.25;
+ while(acc>=1){acc--;bubs.push({x:px+rnd(-6,8),y:cv.H*.12+cv.H*.8*.32,r:rnd(3,5.5)});if(running){count++;$('cnt').textContent=count;}}
+ bubs.forEach(b=>b.y-=55*dt);bubs=bubs.filter(b=>b.y>cv.H*.12+cv.H*.8*.12);
+ if(running){t+=dt*6;$('tm').textContent=Math.min(60,Math.floor(t));if(t>=60){running=false;const v=count;$('rate').textContent=v;
+  trials.push([+$('L').value,+$('C').value,+$('T').value,v]);$('tb').innerHTML=trials.map((r,i)=>`<tr><td>${i+1}</td><td class="n">${r[0]}%</td><td class="n">${r[1]}</td><td class="n">${r[2]} °C</td><td class="n"><b>${r[3]}</b></td></tr>`).join('');
+  $('go').disabled=false;['L','C','T'].forEach(id=>$(id).disabled=false);}}
+ draw();});
+$('go').onclick=()=>{running=true;t=0;count=0;acc=0;$('cnt').textContent=0;$('rate').textContent='…';$('go').disabled=true;['L','C','T'].forEach(id=>$(id).disabled=true);};
+$('clear').onclick=()=>{trials=[];$('tb').innerHTML='<tr><td colspan="5" style="color:var(--mut)">No trials yet.</td></tr>';};
+ui();
+const p=document.createElement('p');p.style.cssText='margin:8px 0 0;font-size:13px;color:var(--mut)';p.textContent='A 1-minute trial runs in 10 seconds (sped up 6×).';$('go').parentNode.after(p);
+
+/* Equation */
+const opts=['carbon dioxide','water','oxygen','sugar (glucose)','nitrogen','soil'];
+['i1','i2','o1','o2'].forEach(id=>$(id).innerHTML='<option value="">choose…</option>'+opts.map(o=>`<option>${o}</option>`).join(''));
+$('chk').onclick=()=>{const ins=[$('i1').value,$('i2').value].sort().join(),outs=[$('o1').value,$('o2').value].sort().join();
+ const a=ins===['carbon dioxide','water'].sort().join(),b=outs===['oxygen','sugar (glucose)'].sort().join();
+ $('eMsg').innerHTML=a&&b?'<span class="ok">Perfect! carbon dioxide + water + light → sugar + oxygen</span>':`<span class="bad">${a?'Inputs are right.':'Check the inputs.'} ${b?'Outputs are right.':'Check the outputs.'}</span>`;};
+stations();
+}
+</script>
+</body></html>

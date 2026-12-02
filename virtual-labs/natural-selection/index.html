@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Natural Selection Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>#cv{cursor:crosshair;border-radius:12px}</style></head><body class="life">
+<header class="solo"><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Natural Selection: Bug Hunt</h1><p>You are a hungry bird. Bugs that are easy to see get eaten. The survivors have babies that look like them. Watch the population change over generations.</p></div></header>
+<main>
+<section id="hunt">
+<div class="grid">
+<div class="card"><div class="fig" style="min-height:360px"><canvas id="cv" aria-label="Bugs on the ground"></canvas></div>
+<div class="row" style="margin-top:10px"><button class="pri" id="hunt">Be the bird (10 s)</button><button id="auto">Auto bird: 1 generation</button><button id="auto5">Auto × 5</button></div>
+<p class="msg" id="msg" aria-live="polite">Press "Be the bird" and click as many bugs as you can find.</p></div>
+<div class="stack">
+<div class="card"><h3>Environment</h3><div class="row"><button id="eGrass" class="sel">Green grass</button><button id="eDirt">Brown dirt</button></div></div>
+<div class="card"><div class="stats"><div><b id="gen">0</b><small>generation</small></div><div><b id="time">10</b><small>seconds left</small></div><div><b id="eaten">0</b><small>eaten</small></div></div></div>
+<div class="card"><h3>Bug population</h3><div class="bars" id="now"></div><div class="gfig"><canvas id="gc"></canvas></div><button id="restart" style="margin-top:8px">Start over</button></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>After 5 generations in green grass, which bug color was most common? Why?</li><li>Switch to brown dirt and keep going. What happens? Did any single bug change its color?</li><li>Explain natural selection in your own words using the words <i>variation</i>, <i>survive</i>, and <i>offspring</i>.</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const COL={green:'#4f9a34',brown:'#7a5530',orange:'#e8812a'},CK=Object.keys(COL),N=30;
+const ENV={grass:{bg:'#5c9c3e',bl:['#4f9a34','#6aad45','#3f8a2c','#78b552','#4a8f33']},dirt:{bg:'#80603c',bl:['#7a5530','#8c6a42','#6b4a2a','#967350','#7a5530']}};
+let env='grass',bugs=[],blobs=[],gen=0,hist=[],hunting=false,tl=10,eaten=0;
+const cv=$('cv');let cx;
+function mkBlobs(){blobs=[];for(let i=0;i<420;i++)blobs.push({x:Math.random(),y:Math.random(),r:rnd(4,13),c:pick(ENV[env].bl),a:rnd(0,3)});}
+function place(colors){bugs=colors.map(c=>({c,x:rnd(.04,.96),y:rnd(.05,.95),a:rnd(0,6.28)}));}
+function counts(){const n={green:0,brown:0,orange:0};bugs.forEach(b=>n[b.c]++);return n;}
+function draw(){if(!cx)return;const W=cv.W,H=cv.H;cx.fillStyle=ENV[env].bg;cx.fillRect(0,0,W,H);
+ blobs.forEach(b=>{cx.fillStyle=b.c;cx.beginPath();cx.ellipse(b.x*W,b.y*H,b.r,b.r*.6,b.a,0,7);cx.fill();});
+ bugs.forEach(b=>{const x=b.x*W,y=b.y*H;cx.save();cx.translate(x,y);cx.rotate(b.a);cx.fillStyle=COL[b.c];cx.beginPath();cx.ellipse(0,0,8,5.5,0,0,7);cx.fill();cx.beginPath();cx.arc(7,0,3.2,0,7);cx.fill();cx.strokeStyle=COL[b.c];cx.lineWidth=1.3;for(const s of[-1,1])for(const k of[-4,0,4]){cx.beginPath();cx.moveTo(k,0);cx.lineTo(k+(k?k/2:0),s*9);cx.stroke();}cx.restore();});
+ if(!hunting&&gen===0&&!bugs.length){}}
+function side(){const n=counts();bars($('now'),CK.map(k=>({name:k[0].toUpperCase()+k.slice(1),v:n[k],max:N,color:COL[k]})));$('gen').textContent=gen;
+ chart($('gc'),CK.map(k=>({pts:hist.map((h,i)=>[i,h[k]]),color:COL[k],dots:hist.length<12})),{xmax:Math.max(5,hist.length-1),ymax:N,ystep:10,xstep:hist.length>15?5:1,xl:'Generation',yl:'Bugs'});
+ if(hist.length>6){/* fewer x labels */}}
+function breed(){const surv=bugs.map(b=>b.c);if(!surv.length){place(CK.flatMap(k=>Array(10).fill(k)));return;}
+ const kids=[];for(let i=0;i<N;i++){let c=surv[i%surv.length];if(Math.random()<.05)c=pick(CK);kids.push(c);}place(shuffle(kids));gen++;hist.push(counts());}
+const vis=b=>env==='grass'?(b.c==='green'?1:b.c==='brown'?3.5:6):(b.c==='brown'?1:b.c==='green'?3.5:6);
+function autoGen(){for(let i=0;i<15&&bugs.length;i++){const tot=bugs.reduce((s,b)=>s+vis(b),0);let r=Math.random()*tot,j=0;for(;j<bugs.length;j++){r-=vis(bugs[j]);if(r<=0)break;}bugs.splice(Math.min(j,bugs.length-1),1);}breed();}
+function newGame(){gen=0;mkBlobs();place(CK.flatMap(k=>Array(10).fill(k)));hist=[counts()];side();draw();$('msg').textContent='Press "Be the bird" and click as many bugs as you can find.';}
+cx=fit(cv,draw);
+cv.addEventListener('pointerdown',e=>{if(!hunting)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/cv.W,y=(e.clientY-r.top)/cv.H;
+ let best=-1,bd=1e9;bugs.forEach((b,i)=>{const d=Math.hypot((b.x-x)*cv.W,(b.y-y)*cv.H);if(d<bd){bd=d;best=i;}});if(best>=0&&bd<14){bugs.splice(best,1);eaten++;$('eaten').textContent=eaten;draw();}});
+let tmr=null;
+$('hunt').onclick=()=>{if(hunting)return;hunting=true;tl=10;eaten=0;$('eaten').textContent=0;$('msg').textContent='Hunt! Click the bugs you can see.';['hunt','auto','auto5','eGrass','eDirt'].forEach(i=>$(i).disabled=true);
+ tmr=setInterval(()=>{tl--;$('time').textContent=tl;if(tl<=0){clearInterval(tmr);hunting=false;$('time').textContent=10;['hunt','auto','auto5','eGrass','eDirt'].forEach(i=>$(i).disabled=false);
+  $('msg').textContent=`You ate ${eaten} bugs. The ${bugs.length} survivors had babies to make a new generation of ${N}.`;breed();side();draw();}},1000);};
+$('auto').onclick=()=>{autoGen();side();draw();$('msg').textContent='The auto bird ate 15 bugs. It spots bugs that stand out more easily.';};
+$('auto5').onclick=()=>{for(let i=0;i<5;i++)autoGen();side();draw();$('msg').textContent='5 generations passed.';};
+const setEnv=e=>{env=e;$('eGrass').classList.toggle('sel',e==='grass');$('eDirt').classList.toggle('sel',e==='dirt');mkBlobs();draw();$('msg').textContent=`The environment is now ${e==='grass'?'green grass':'brown dirt'}. The bugs did not change, only their surroundings.`;};
+$('eGrass').onclick=()=>setEnv('grass');$('eDirt').onclick=()=>setEnv('dirt');
+$('restart').onclick=newGame;
+new ResizeObserver(side).observe($('gc'));
+newGame();stations();
+}
+</script>
+</body></html>

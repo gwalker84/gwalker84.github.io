@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Traits and Heredity Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+.parents{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.par{text-align:center}.par svg{width:110px;height:90px}
+.gt{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0}
+.gt button{min-height:38px;padding:4px 12px;font-size:16px}
+.pun{display:grid;grid-template-columns:3em 1fr 1fr;gap:4px;max-width:420px;margin:12px auto}
+.pun div{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;padding:6px;font:600 20px Fredoka,sans-serif}
+.pun .h{background:var(--soft)}.pun .c{border:2px solid var(--line)}
+.pun svg{width:70px;height:56px}
+.babies{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:10px}
+.babies svg{width:100%;height:auto}
+@media(max-width:600px){.babies{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style></head><body class="life">
+<header class="solo"><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Traits &amp; Heredity</h1><p>Meet the Glorps! Each Glorp gets one gene for each trait from each parent. Predict the babies with a Punnett square, then breed them to test it.</p></div></header>
+<main>
+<section id="breed">
+<div class="grid">
+<div class="card">
+<div class="row" style="justify-content:space-between"><h3>Trait</h3><div class="row" id="traits"></div></div>
+<p id="tInfo" style="margin:4px 0 10px;color:var(--mut)"></p>
+<div class="parents">
+<div class="par"><b>Parent 1</b><div id="p1pic"></div><div class="gt" id="g1"></div></div>
+<div class="par"><b>Parent 2</b><div id="p2pic"></div><div class="gt" id="g2"></div></div>
+</div>
+<h3 style="margin-top:12px;text-align:center">Punnett square</h3>
+<div class="pun" id="pun"></div>
+</div>
+<div class="stack">
+<div class="card"><h3>Predicted babies</h3><div class="bars" id="pred"></div></div>
+<div class="card"><h3>Breed 20 babies</h3><button class="pri" id="breedBtn">Breed!</button><div class="babies" id="babies"></div><div class="bars" id="act" style="margin-top:10px"></div></div>
+<div class="card"><h3>Mystery parent</h3><p style="margin:0 0 8px">Hide Parent 2's genes, breed, and figure out what they are.</p><div class="row"><button id="myst">Hide Parent 2</button><select id="guess" hidden><option value="">My guess…</option></select><button id="reveal" hidden>Check guess</button></div><p class="msg" id="mMsg"></p></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Two blue Glorps (Bb × Bb) had a yellow baby. How is that possible?</li><li>What percent of babies from Bb × bb should be yellow? Did your 20 babies match exactly? Why not?</li><li>What is the difference between a dominant and a recessive allele?</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const TR={fur:{n:'Fur color',D:'B',r:'b',dom:'blue',rec:'yellow',info:'B = blue fur (dominant), b = yellow fur (recessive).'},
+horn:{n:'Horns',D:'H',r:'h',dom:'horns',rec:'no horns',info:'H = horns (dominant), h = no horns (recessive).'},
+eye:{n:'Eyes',D:'E',r:'e',dom:'one big eye',rec:'two eyes',info:'E = one big eye (dominant), e = two small eyes (recessive).'}};
+let tr='fur',g1={fur:'Bb',horn:'Hh',eye:'ee'},g2={fur:'Bb',horn:'hh',eye:'Ee'},hidden=false;
+const opts=t=>[TR[t].D+TR[t].D,TR[t].D+TR[t].r,TR[t].r+TR[t].r];
+const shows=(t,g)=>g.includes(TR[t].D);
+function glorp(g,sz){const blue=shows('fur',g.fur),horns=shows('horn',g.horn),one=shows('eye',g.eye);
+ return `<svg viewBox="0 0 110 90" ${sz?`width="${sz}"`:''}><ellipse cx="55" cy="58" rx="38" ry="28" fill="${blue?'#4a8ee0':'#f2c94c'}" stroke="#0004" stroke-width="2"/>`+
+ (horns?`<path d="M32 38l-8-24 16 16zM78 38l8-24-16 16z" fill="#c9a06a" stroke="#0004"/>`:'')+
+ (one?`<circle cx="55" cy="52" r="12" fill="#fff" stroke="#0005"/><circle cx="57" cy="53" r="6" fill="#222"/>`:`<circle cx="44" cy="52" r="7" fill="#fff" stroke="#0005"/><circle cx="66" cy="52" r="7" fill="#fff" stroke="#0005"/><circle cx="45" cy="53" r="3.5" fill="#222"/><circle cx="67" cy="53" r="3.5" fill="#222"/>`)+
+ `<path d="M45 70q10 7 20 0" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="35" cy="84" rx="9" ry="5" fill="#0003"/><ellipse cx="75" cy="84" rx="9" ry="5" fill="#0003"/></svg>`;}
+const sortG=(a,b,t)=>{const D=TR[t].D;return (a===D||b!==D)?a+b:b+a;};
+function render(){const T=TR[tr];$('traits').innerHTML=Object.keys(TR).map(k=>`<button data-t="${k}" class="${k===tr?'sel':''}">${TR[k].n}</button>`).join('');$('tInfo').textContent=T.info;
+ $('p1pic').innerHTML=glorp(g1);$('p2pic').innerHTML=hidden?`<svg viewBox="0 0 110 90"><text x="55" y="60" text-anchor="middle" font-size="44" font-weight="700" fill="var(--mut)">?</text></svg>`:glorp(g2);
+ $('g1').innerHTML=opts(tr).map(o=>`<button data-o="${o}" class="${g1[tr]===o?'sel':''}">${o}</button>`).join('');
+ $('g2').innerHTML=hidden?'<span class="tag">hidden</span>':opts(tr).map(o=>`<button data-o="${o}" class="${g2[tr]===o?'sel':''}">${o}</button>`).join('');
+ const a=g1[tr],b=g2[tr];let h='<div></div>'+[...b].map(x=>`<div class="h">${hidden?'?':x}</div>`).join('');const res=[];
+ [...a].forEach(x=>{h+=`<div class="h">${x}</div>`;[...b].forEach(y=>{const g=sortG(x,y,tr);res.push(g);const kid={...g1,[tr]:g};h+=`<div class="c">${hidden?'?':g}${hidden?'':glorp(kid)}</div>`;});});
+ $('pun').innerHTML=h;
+ const dom=res.filter(g=>g.includes(T.D)).length;
+ bars($('pred'),hidden?[{name:'?',v:0,max:4,color:'#999',txt:'?'}]:[{name:T.dom,v:dom,max:4,color:'#4a8ee0',txt:dom*25+'%'},{name:T.rec,v:4-dom,max:4,color:'#f2c94c',txt:(4-dom)*25+'%'}]);}
+$('traits').onclick=e=>{const b=e.target.closest('button');if(b){tr=b.dataset.t;render();clearB();}};
+$('g1').onclick=e=>{const b=e.target.closest('button');if(b){g1[tr]=b.dataset.o;render();clearB();}};
+$('g2').onclick=e=>{const b=e.target.closest('button');if(b){g2[tr]=b.dataset.o;render();clearB();}};
+function clearB(){$('babies').innerHTML='';$('act').innerHTML='';}
+$('breedBtn').onclick=()=>{const T=TR[tr];let d=0,html='';for(let i=0;i<20;i++){const kid={};for(const k in TR)kid[k]=sortG(pick([...g1[k]]),pick([...g2[k]]),k);if(kid[tr].includes(T.D))d++;html+=glorp(kid);}
+ $('babies').innerHTML=html;bars($('act'),[{name:T.dom,v:d,max:20,color:'#4a8ee0',txt:d+' of 20'},{name:T.rec,v:20-d,max:20,color:'#f2c94c',txt:(20-d)+' of 20'}]);};
+$('myst').onclick=()=>{hidden=!hidden;if(hidden){g2[tr]=pick(opts(tr));$('guess').innerHTML='<option value="">My guess…</option>'+opts(tr).map(o=>`<option>${o}</option>`).join('');$('mMsg').textContent='Breed a few times and look at the babies for clues.';}else $('mMsg').textContent='';
+ $('myst').textContent=hidden?'Cancel mystery':'Hide Parent 2';$('guess').hidden=$('reveal').hidden=!hidden;render();clearB();};
+$('reveal').onclick=()=>{const v=$('guess').value;if(!v)return;const ok=v===g2[tr];$('mMsg').innerHTML=ok?`<span class="ok">Correct! Parent 2 is ${g2[tr]}.</span>`:`<span class="bad">Not quite. Parent 2 was ${g2[tr]}.</span>`;hidden=false;$('myst').textContent='Hide Parent 2';$('guess').hidden=$('reveal').hidden=true;render();};
+render();stations();
+}
+</script>
+</body></html>
