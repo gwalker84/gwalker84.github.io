@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landforms Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.dg{width:100%;height:auto;display:block;touch-action:none}.dg .tg{cursor:pointer}.bank{display:flex;flex-wrap:wrap;gap:8px}.bank button{min-height:40px;font-size:14px}.bank button.used{opacity:.3;pointer-events:none}.bank button.pick{background:var(--acc);color:light-dark(#fff,#08191c);border-color:var(--acc)}</style>
+</head><body class="geo">
+<header><div class="top"><a class="back" href="../">← Geography Lab home</a>
+<h1>Landforms Lab</h1><p>Tap a label, then tap the numbered spot where it belongs. Right answers lock in.</p>
+<nav><a href="#land">Landforms</a><a href="#water">Land &amp; Water</a></nav></div></header>
+<main>
+<section id="land"></section><section id="water"></section>
+<div class="try" style="max-width:1300px;margin:0 auto"><h3>Think about it</h3><ol><li>Which landforms on these diagrams can be found in Oklahoma?</li><li>The Isthmus of Panama connects North and South America. Why is it important for trade and travel?</li><li>Why do many cities grow near bays, rivers, and deltas?</li></ol></div></main>
+<footer><a href="../">Geography Lab home</a> · Mr. Walker's Geography Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const D={
+land:{t:'Landforms',p:'A landform is a natural shape of Earth\'s surface. Label the landforms in this side view.',art:`<rect width="500" height="360" fill="#cfe8fb"/><path d="M0 260 L50 60 L110 170 L150 90 L200 260Z" fill="#7d6b5a"/><path d="M42 92 L50 60 L58 92Z M144 112 L150 90 L156 112Z" fill="#fff"/>
+<path d="M200 260 Q240 180 280 260Z" fill="#7fae52"/><path d="M290 260 L310 130 L360 130 L362 230 L392 230 L395 130 L470 130 L490 260Z" fill="#c9895a"/><path d="M362 230 L392 230 L392 260 L362 260Z" fill="#cfe8fb"/><path d="M366 252 Q377 245 388 252" stroke="#3a7fc4" stroke-width="5" fill="none"/>
+<path d="M110 200 Q150 250 200 262" stroke="#3a7fc4" stroke-width="5" fill="none"/><rect y="260" width="500" height="100" fill="#9cc65a"/>`,
+ L:[['Mountain',55,85,'A very high landform with steep sides and a peak.'],['Valley',150,235,'Low land between hills or mountains, often with a river.'],['Hill',240,225,'A raised, rounded landform lower than a mountain.'],['Plateau',430,150,'A high, flat landform that rises steeply above the land around it.'],['Canyon',377,215,'A deep, narrow valley with steep sides, often carved by a river.'],['Plain',250,320,'A large area of flat or gently rolling land.']]},
+water:{t:'Land and Water Features',p:'This is a map view, looking down from above. Label where land and water meet.',art:`<rect width="500" height="360" fill="#5aa7d8"/>
+<path d="M240 40 L500 30 L500 360 L240 360 L240 205 L300 205 L330 172 L300 135 L240 135Z" fill="#a9c97a"/><path d="M240 58 L240 102 L140 96 L115 84 L140 66Z" fill="#a9c97a"/>
+<ellipse cx="80" cy="82" rx="22" ry="16" fill="#a9c97a"/><path d="M60 250 L170 250 L170 340 L60 340Z" fill="#a9c97a"/><rect x="170" y="284" width="72" height="14" fill="#a9c97a"/>
+<ellipse cx="420" cy="290" rx="40" ry="22" fill="#5aa7d8"/><path d="M385 284 Q360 240 334 194" stroke="#5aa7d8" stroke-width="6" fill="none"/><path d="M334 194 L318 182 M334 194 L322 196 M334 194 L330 180" stroke="#c9a46a" stroke-width="5"/>`,
+ L:[['Peninsula',185,82,'Land surrounded by water on three sides.'],['Island',80,82,'Land surrounded by water on all sides.'],['Strait',108,96,'A narrow channel of water connecting two larger bodies of water.'],['Bay',275,170,'Part of a sea or lake that curves into the land.'],['Lake',420,290,'A body of water surrounded by land.'],['River',362,240,'A large natural stream of water flowing in a channel.'],['Delta',322,188,'Land built from sediment where a river enters a larger body of water.'],['Isthmus',206,291,'A narrow strip of land connecting two larger land areas.']]}};
+Object.entries(D).forEach(([id,d])=>{const sec=$(id);
+ sec.innerHTML=`<div class="head"><h2>${d.t}</h2><p>${d.p}</p></div><div class="grid"><div class="card"><svg class="dg" viewBox="0 0 500 360" role="img" aria-label="${d.t}"></svg></div><div class="stack"><div class="card"><h3>Labels</h3><div class="bank"></div></div><div class="card"><div class="stats"><div><b class="sc">0 / ${d.L.length}</b><small>placed</small></div><div><b class="mi">0</b><small>misses</small></div></div><p class="info inf" style="margin:10px 0 0">Tap a label to start.</p><div class="row" style="margin-top:10px"><button class="rs">Reset</button></div></div></div></div>`;
+ const svg=sec.querySelector('svg'),bank=sec.querySelector('.bank');let pick=null,done=new Set(),miss=0;
+ const order=shuffle(d.L.map((_,k)=>k));
+ function draw(){svg.innerHTML=d.art+d.L.map(([n,x,y],k)=>{const ok=done.has(k);return `<g class="tg" data-k="${k}"><circle cx="${x}" cy="${y}" r="13" fill="${ok?'#18794e':'#fff'}" stroke="#123" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="13" font-weight="700" fill="${ok?'#fff':'#123'}">${ok?'✓':k+1}</text>${ok?`<text x="${x+(x>330?-18:18)}" y="${y+5}" text-anchor="${x>330?'end':'start'}" font-family="Lexend,sans-serif" font-size="13" font-weight="700" fill="#123" style="paint-order:stroke;stroke:#fff;stroke-width:4px">${n}</text>`:''}</g>`;}).join('');
+  bank.innerHTML=order.map(k=>`<button data-k="${k}" class="${done.has(k)?'used':''} ${pick===k?'pick':''}">${d.L[k][0]}</button>`).join('');
+  sec.querySelector('.sc').textContent=`${done.size} / ${d.L.length}`;sec.querySelector('.mi').textContent=miss;}
+ bank.onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=+b.dataset.k;sec.querySelector('.inf').textContent=`Now tap the spot for "${d.L[pick][0]}".`;draw();};
+ svg.onclick=e=>{const g=e.target.closest('g.tg');if(!g||pick===null)return;const k=+g.dataset.k;
+  if(k===pick){done.add(k);sec.querySelector('.inf').innerHTML=`<span class="ok">${d.L[k][0]}:</span> ${d.L[k][3]}`;pick=null;if(done.size===d.L.length)sec.querySelector('.inf').innerHTML+=`<br><b class="ok">All labeled with ${miss} miss${miss===1?'':'es'}!</b>`;}
+  else{miss++;sec.querySelector('.inf').innerHTML=`<span class="bad">Not there.</span> Try another spot for "${d.L[pick][0]}".`;}draw();};
+ sec.querySelector('.rs').onclick=()=>{done.clear();miss=0;pick=null;sec.querySelector('.inf').textContent='Tap a label to start.';draw();};
+ draw();});
+stations();
+}
+</script>
+</body></html>

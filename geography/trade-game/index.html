@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trade Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.inv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.inv div{background:var(--soft);border-radius:12px;padding:8px;text-align:center}.inv b{display:block;font:600 26px Fredoka,sans-serif}.inv .met{outline:3px solid var(--ok)}.offers{display:grid;gap:10px}.ctry{border:1px solid var(--line);border-radius:14px;padding:12px}.ctry h3{font-size:18px}.ctry p{margin:2px 0 8px;font-size:14px;color:var(--mut)}.log{margin:0;padding-left:20px;max-height:200px;overflow:auto;font-size:15px}</style>
+</head><body class="geo">
+<header class="solo"><div class="top"><a class="back" href="../">← Geography Lab home</a>
+<h1>Trade Game: Chile</h1><p>You run trade for Chile. Chile has lots of copper and fruit, but it needs wheat, a car, coffee, and lumber. Make smart trades with other countries in the Americas. You only have 6 trades!</p></div></header>
+<main><section id="game">
+<div class="grid">
+<div class="stack">
+<div class="card"><h3>Chile's warehouse <span class="tag" id="tl"></span></h3><div class="inv" id="inv"></div><p class="msg" id="msg" aria-live="polite"></p><div class="row"><button id="rs">Start over</button></div></div>
+<div class="card"><h3>Trade partners</h3><div class="offers" id="off"></div></div>
+</div>
+<div class="stack">
+<div class="card"><h3>What Chile needs</h3><div class="inv" id="need"></div></div>
+<div class="card"><h3>Trade log</h3><ol class="log" id="log"></ol></div>
+<div class="card"><h3>Real-world facts</h3><ul style="margin:0;padding-left:20px;font-size:15px"><li>Chile is the world's largest producer of copper.</li><li>Brazil grows more coffee than any other country.</li><li>Canada exports lots of lumber and wheat.</li><li>Mexico grows the most avocados in the world and builds many cars.</li></ul></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>What did Chile export (sell)? What did Chile import (buy)?</li><li>Why doesn't Chile just grow its own coffee and build its own cars? Use the word <i>specialize</i>.</li><li>How does trade make countries depend on each other (interdependence)?</li></ol></div>
+</section></main>
+<footer><a href="../">Geography Lab home</a> · Mr. Walker's Geography Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const NEED={wheat:2,car:1,coffee:1,lumber:1},NAME={copper:'Copper',fruit:'Fruit',wheat:'Wheat',car:'Car',coffee:'Coffee',lumber:'Lumber',avocado:'Avocado'};
+const OFF=[['Canada','Exports wheat and lumber. Wants copper for wiring.',[[{copper:2},{wheat:1}],[{copper:2},{lumber:1}]]],['Brazil','Exports coffee. Wants fruit in its winter.',[[{fruit:2},{coffee:1}]]],['Mexico','Exports cars and avocados. Wants copper.',[[{copper:3},{car:1}],[{fruit:2},{avocado:1}]]],['United States','Exports cars and wheat. Wants fruit.',[[{fruit:3},{car:1}],[{fruit:2},{wheat:1}]]]];
+let S,left,log;
+function reset(){S={copper:8,fruit:6,wheat:0,car:0,coffee:0,lumber:0,avocado:0};left=6;log=[];$('msg').textContent='';draw();}
+const txt=o=>Object.entries(o).map(([k,v])=>`${v} ${NAME[k].toLowerCase()}`).join(', ');
+function done(){return Object.entries(NEED).every(([k,v])=>S[k]>=v);}
+function draw(){$('tl').textContent=`${left} trade${left===1?'':'s'} left`;
+ $('inv').innerHTML=Object.keys(S).filter(k=>S[k]||k==='copper'||k==='fruit').map(k=>`<div><b>${S[k]}</b>${NAME[k]}</div>`).join('');
+ $('need').innerHTML=Object.entries(NEED).map(([k,v])=>`<div class="${S[k]>=v?'met':''}"><b>${Math.min(S[k],v)}/${v}</b>${NAME[k]}</div>`).join('');
+ $('off').innerHTML=OFF.map(([n,d,os],ci)=>`<div class="ctry"><h3>${n}</h3><p>${d}</p><div class="row">${os.map(([g,r],oi)=>{const can=left>0&&!done()&&Object.entries(g).every(([k,v])=>S[k]>=v);return `<button data-c="${ci}" data-o="${oi}" ${can?'':'disabled'}>Give ${txt(g)} → get ${txt(r)}</button>`;}).join('')}</div></div>`).join('');
+ $('log').innerHTML=log.map(l=>`<li>${l}</li>`).join('')||'<li style="color:var(--mut);list-style:none;margin-left:-20px">No trades yet.</li>';}
+$('off').onclick=e=>{const b=e.target.closest('button');if(!b)return;const [n,,os]=OFF[+b.dataset.c],[g,r]=os[+b.dataset.o];
+ Object.entries(g).forEach(([k,v])=>S[k]-=v);Object.entries(r).forEach(([k,v])=>S[k]+=v);left--;log.push(`Traded ${txt(g)} to ${n} for ${txt(r)}.`);
+ if(r.avocado)$('msg').innerHTML='<span class="bad">Tasty, but Chile didn\'t need avocados!</span> Spending resources on things you don\'t need can cost you.';else $('msg').textContent='';
+ if(done())$('msg').innerHTML=`<span class="ok">Success! Chile got everything it needs</span> with ${left} trade${left===1?'':'s'} to spare.`;
+ else if(!left||!OFF.some(([,,os])=>os.some(([g])=>Object.entries(g).every(([k,v])=>S[k]>=v))))$('msg').innerHTML='<span class="bad">Out of trades or resources.</span> Plan which partner gives the best deal for each need, then try again.';
+ draw();};
+$('rs').onclick=reset;reset();stations();
+}
+</script>
+</body></html>

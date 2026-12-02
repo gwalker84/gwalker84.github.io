@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capital Finder</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>#map{width:100%;height:auto;display:block;background:var(--water);border-radius:14px}#map .cap{cursor:pointer}.big{font:600 26px Fredoka,sans-serif;margin:0}</style>
+</head><body class="geo2">
+<header><div class="top"><a class="back" href="../">← Geography Lab home</a>
+<h1>Capital Finder</h1><p>Every country in the Americas has a capital city where its national government meets. Explore the map, then test yourself.</p>
+<nav><a href="#explore">Explore</a><a href="#quiz">Quiz</a></nav></div></header>
+<main>
+<section id="explore"><div class="grid"><div class="card"><svg id="m1" class="mp" viewBox="0 0 520 560" role="img" aria-label="Map of the Americas with capitals"></svg></div>
+<div class="stack"><div class="card"><span class="tag" id="rg">Tap a dot</span><p class="big" id="cn" style="margin-top:6px">Pick a capital</p><p id="cc" style="margin:2px 0 0;font-size:18px"></p><p id="ll" style="margin:6px 0 0;color:var(--mut)"></p></div>
+<div class="card"><h3>Filter by region</h3><div class="row" id="flt"></div></div></div></div></section>
+<section id="quiz"><div class="grid"><div class="card"><svg id="m2" class="mp" viewBox="0 0 520 560" role="img" aria-label="Quiz map"></svg></div>
+<div class="stack"><div class="card"><div class="row" id="qm"><button data-m="find" class="sel">Find the capital on the map</button><button data-m="name">Name the capital</button></div><p class="big" id="qq" style="margin-top:12px"></p><div class="row" id="qo" style="margin-top:10px"></div><p class="msg" id="qr"></p><div class="row"><button class="pri" id="qn">Next</button><span class="tag" id="qs">0 / 0</span></div></div>
+<div class="card"><h3>Region</h3><div class="row" id="qf"></div></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Which capitals are on a coast? Why might a coastal city become a capital?</li><li>Which South American capital is high in the Andes Mountains?</li><li>Brasília was built in the middle of Brazil on purpose. Why might a country move its capital inland?</li></ol></div></section>
+</main>
+<footer><a href="../">Geography Lab home</a> · Mr. Walker's Geography Lab</footer>
+<script src="../shared/lab.js"></script><script src="../shared/geo.js"></script>
+<script>
+{
+const P=proj(520,560),REG=['All','North America','Central America','Caribbean','South America'];
+let f1='All',f2='All',sel=-1,mode='find',cur=-1,hl=-1,right=0,tot=0,answered=false;
+function map(svg,filter,opts){let s=landSVG(P);
+ for(let g=-50;g<=70;g+=10){s+=`<line x1="${P.x(-170)}" y1="${P.y(g)}" x2="${P.x(-25)}" y2="${P.y(g)}" stroke="var(--acc)" stroke-opacity=".12"/>`;}
+ CAPITALS.forEach((c,i)=>{if(filter!=='All'&&c[4]!==filter)return;const x=P.x(c[3]),y=P.y(c[2]),on=opts.on===i,mark=opts.mark&&opts.mark[i];
+  s+=`<g class="cap" data-i="${i}"><circle cx="${x}" cy="${y}" r="12" fill="transparent"/><circle cx="${x}" cy="${y}" r="${on?7:5}" fill="${mark||(on?'#f2b632':'#c0392b')}" stroke="#fff" stroke-width="1.5"/>${opts.labels||on?`<text x="${x+8}" y="${y+4}" font-family="Lexend,sans-serif" font-size="11" font-weight="600" fill="var(--ink)" style="paint-order:stroke;stroke:var(--card);stroke-width:3px">${on?c[1]:''}</text>`:''}</g>`;});
+ svg.innerHTML=s;}
+function ex(){map($('m1'),f1,{on:sel});$('flt').innerHTML=REG.map(r=>`<button data-r="${r}" class="${r===f1?'sel':''}">${r}</button>`).join('');}
+$('m1').onclick=e=>{const g=e.target.closest('g.cap');if(!g)return;sel=+g.dataset.i;const c=CAPITALS[sel];$('rg').textContent=c[4];$('cn').textContent=c[1];$('cc').textContent='Capital of '+c[0];$('ll').textContent=`${Math.abs(c[2]).toFixed(1)}° ${c[2]>=0?'N':'S'}, ${Math.abs(c[3]).toFixed(1)}° W`;ex();};
+$('flt').onclick=e=>{const b=e.target.closest('button');if(b){f1=b.dataset.r;sel=-1;ex();}};
+/* quiz */
+const pool=()=>CAPITALS.map((c,i)=>i).filter(i=>f2==='All'||CAPITALS[i][4]===f2);
+function q(){answered=false;cur=pick(pool());const c=CAPITALS[cur];$('qr').textContent='';
+ if(mode==='find'){$('qq').textContent=`Tap the capital of ${c[0]}.`;$('qo').innerHTML='';map($('m2'),f2,{});}
+ else{$('qq').textContent=`What is the capital of the highlighted country?`;const opts=shuffle([cur,...shuffle(pool().filter(i=>i!==cur)).slice(0,3)]);$('qo').innerHTML=opts.map(i=>`<button data-i="${i}">${CAPITALS[i][1]}</button>`).join('');map($('m2'),f2,{on:-1,mark:{[cur]:'#f2b632'}});}
+ $('qm').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.m===mode));$('qf').innerHTML=REG.map(r=>`<button data-r="${r}" class="${r===f2?'sel':''}">${r}</button>`).join('');}
+function score(ok){if(answered)return;answered=true;tot++;if(ok)right++;$('qs').textContent=`${right} / ${tot}`;const c=CAPITALS[cur];$('qr').innerHTML=ok?`<span class="ok">Correct!</span> ${c[1]} is the capital of ${c[0]}.`:`<span class="bad">Not quite.</span> The capital of ${c[0]} is ${c[1]} (shown in green).`;map($('m2'),f2,{on:cur,mark:{[cur]:'#18794e'}});}
+$('m2').onclick=e=>{if(mode!=='find')return;const g=e.target.closest('g.cap');if(g)score(+g.dataset.i===cur);};
+$('qo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ok=+b.dataset.i===cur;b.style.borderColor=ok?'var(--ok)':'var(--bad)';$('qq').textContent=`What is the capital of ${CAPITALS[cur][0]}?`;score(ok);};
+$('qm').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;q();}};
+$('qf').onclick=e=>{const b=e.target.closest('button');if(b){f2=b.dataset.r;q();}};
+$('qn').onclick=q;
+ex();q();stations();
+}
+</script>
+</body></html>

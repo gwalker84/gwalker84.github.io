@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map Skills Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>svg.mp{width:100%;height:auto;display:block;background:var(--water);border-radius:14px;touch-action:none}.big{font:600 26px Fredoka,sans-serif;margin:0}input[type=number]{font:16px Lexend,sans-serif;width:7em;min-height:44px;padding:4px 8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}</style>
+</head><body class="geo">
+<header><div class="top"><a class="back" href="../">← Geography Lab home</a>
+<h1>Map Skills Lab</h1><p>Practice the tools geographers use: latitude and longitude, map scale, and cardinal directions.</p>
+<nav><a href="#latlong">Latitude &amp; Longitude</a><a href="#scale">Map Scale</a><a href="#dir">Directions</a></nav></div></header>
+<main>
+<section id="latlong"><div class="head"><h2>Latitude &amp; Longitude</h2><p>Latitude lines run east–west and measure how far north or south of the equator. Longitude lines run north–south and measure how far west of the Prime Meridian. Move over the map to read the coordinates.</p></div>
+<div class="grid"><div class="card"><svg id="ll" class="mp" viewBox="0 0 520 560" role="img" aria-label="Map with latitude and longitude grid"></svg></div>
+<div class="stack"><div class="card"><p style="margin:0;color:var(--mut)">Pointer is at</p><p class="big" id="pos">—</p></div>
+<div class="card"><h3>Challenge</h3><p id="cq" style="margin:0 0 8px;font-size:18px"></p><p class="msg" id="cm"></p><div class="row"><button class="pri" id="cn">New challenge</button><span class="tag" id="cs">0 / 0</span></div></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Is Oklahoma north or south of the equator? About what latitude is it?</li><li>Why are all the longitudes on this map "West"?</li><li>Which line of latitude passes through South America and Africa: the equator or the Tropic of Cancer?</li></ol></div></section>
+
+<section id="scale"><div class="head"><h2>Map Scale</h2><p>A map scale shows how distance on a map compares with real distance. Use the scale bar to estimate the straight-line distance between two Oklahoma cities.</p></div>
+<div class="grid"><div class="card"><svg id="sm" class="mp" viewBox="0 0 520 300" role="img" aria-label="Map of Oklahoma with cities"></svg></div>
+<div class="stack"><div class="card"><p id="sq" style="margin:0;font-size:18px"></p><div class="row" style="margin-top:10px"><label>My estimate <input type="number" id="se" min="0" max="600"> miles</label><button class="pri" id="sc">Check</button></div><p class="msg" id="sr"></p><div class="row"><button id="sn">New cities</button><label class="row"><input type="checkbox" id="rl"> Show a ruler line</label></div></div>
+<div class="card"><p style="margin:0;font-size:15px;color:var(--mut)">Tip: lay a piece of paper along the line, mark both cities, then line the paper up with the scale bar. Answers within 15% count as correct.</p></div></div></div></section>
+
+<section id="dir"><div class="head"><h2>Cardinal &amp; Intermediate Directions</h2><p>North, south, east, and west are cardinal directions. Northeast, northwest, southeast, and southwest are in between.</p></div>
+<div class="grid"><div class="card"><svg id="dm" class="mp" viewBox="0 0 520 300" role="img" aria-label="Map of Oklahoma for directions"></svg></div>
+<div class="stack"><div class="card"><p id="dq" style="margin:0;font-size:18px"></p><div class="row" id="do" style="margin-top:10px"></div><p class="msg" id="dr"></p><div class="row"><button class="pri" id="dn">Next</button><span class="tag" id="ds">0 / 0</span></div></div></div></div></section>
+</main>
+<footer><a href="../">Geography Lab home</a> · Mr. Walker's Geography Lab</footer>
+<script src="../shared/lab.js"></script><script src="../shared/geo.js"></script>
+<script>
+{
+/* lat long */
+const P=proj(520,560);let tgt=null,ok=0,n=0,mark=null;
+const PL=[['Oklahoma City',35.5,-97.5],['Mexico City',19.4,-99.1],['Rio de Janeiro',-22.9,-43.2],['New York City',40.7,-74],['Lima, Peru',-12,-77],['Panama Canal',9,-79.6],['Anchorage, Alaska',61.2,-149.9],['Buenos Aires',-34.6,-58.4],['Havana, Cuba',23.1,-82.4],['Quito, Ecuador (on the equator)',-0.2,-78.5]];
+function llDraw(){let s=landSVG(P);
+ for(let g=-50;g<=70;g+=10){const y=P.y(g),eq=g===0;s+=`<line x1="${P.x(-170)}" y1="${y}" x2="${P.x(-25)}" y2="${y}" stroke="${eq?'#c0392b':'var(--acc)'}" stroke-opacity="${eq?.9:.35}" stroke-width="${eq?2:1}"/><text x="${P.x(-168)}" y="${y-3}" font-family="Lexend,sans-serif" font-size="10" fill="var(--mut)">${Math.abs(g)}°${g>0?'N':g<0?'S':''}${eq?' Equator':''}</text>`;}
+ for(let g=-160;g<=-30;g+=20){const x=P.x(g);s+=`<line x1="${x}" y1="${P.y(76)}" x2="${x}" y2="${P.y(-58)}" stroke="var(--acc)" stroke-opacity=".35"/><text x="${x+2}" y="${P.y(-56)}" font-family="Lexend,sans-serif" font-size="10" fill="var(--mut)">${-g}°W</text>`;}
+ [[23.4,'Tropic of Cancer'],[-23.4,'Tropic of Capricorn']].forEach(([l,t])=>s+=`<line x1="${P.x(-170)}" y1="${P.y(l)}" x2="${P.x(-25)}" y2="${P.y(l)}" stroke="#d68a1a" stroke-dasharray="5 5"/><text x="${P.x(-40)}" y="${P.y(l)-3}" text-anchor="end" font-family="Lexend,sans-serif" font-size="10" fill="#b36b00">${t}</text>`);
+ if(mark)s+=`<circle cx="${P.x(mark[1])}" cy="${P.y(mark[0])}" r="7" fill="${mark[2]}" stroke="#fff" stroke-width="2"/>`;
+ if(tgt&&tgt.show)s+=`<circle cx="${P.x(tgt.lon)}" cy="${P.y(tgt.lat)}" r="9" fill="none" stroke="#18794e" stroke-width="3"/>`;
+ $('ll').innerHTML=s;}
+const fmtLL=(la,lo)=>`${Math.abs(la).toFixed(0)}° ${la>=0?'N':'S'}, ${Math.abs(lo).toFixed(0)}° W`;
+const pt=e=>{const sv=$('ll'),r=sv.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*520,Y=(e.clientY-r.top)/r.height*560;return P.inv(X,Y);};
+$('ll').addEventListener('pointermove',e=>{const [lo,la]=pt(e);$('pos').textContent=la>76||la<-58||lo>-25||lo<-170?'—':fmtLL(la,lo);});
+$('ll').addEventListener('pointerdown',e=>{if(!tgt||tgt.done)return;const [lo,la]=pt(e);n++;const d=Math.hypot(la-tgt.lat,lo-tgt.lon),good=d<=4;if(good)ok++;tgt.done=true;tgt.show=true;mark=[la,lo,good?'#18794e':'#c0392b'];
+ $('cm').innerHTML=good?`<span class="ok">Correct!</span> That's ${tgt.n}, at ${fmtLL(tgt.lat,tgt.lon)}.`:`<span class="bad">Not quite.</span> You tapped ${fmtLL(la,lo)}. The answer (green circle) is ${tgt.n}.`;$('cs').textContent=`${ok} / ${n}`;llDraw();});
+$('cn').onclick=()=>{const p=pick(PL);tgt={n:p[0],lat:p[1],lon:p[2]};mark=null;$('cq').innerHTML=`Tap the map at about <b>${fmtLL(p[1],p[2])}</b>.`;$('cm').textContent='';llDraw();};
+llDraw();$('cn').click();
+
+/* Oklahoma maps */
+const OK=[[-103,37],[-94.62,37],[-94.43,35.4],[-94.48,33.64],[-95.5,33.88],[-96.4,33.75],[-97.2,33.85],[-98,34.12],[-99.2,34.4],[-100,34.56],[-100,36.5],[-103,36.5]];
+const C=[['Oklahoma City',35.47,-97.52],['Tulsa',36.15,-95.99],['Lawton',34.60,-98.39],['Marble City',35.58,-94.82],['Guymon',36.68,-101.48],['Ardmore',34.17,-97.14],['Enid',36.40,-97.88],['Woodward',36.43,-99.39],['McAlester',34.93,-95.77],['Altus',34.64,-99.33]];
+const OP=proj(520,300,-103.3,-94.1,33.4,37.3,14);
+function okMap(svg,a,b,ruler){let s=`<polygon points="${OK.map(([x,y])=>OP.x(x)+','+OP.y(y)).join(' ')}" fill="var(--soft)" stroke="var(--acc)" stroke-width="2"/>`;
+ if(a!==undefined&&b!==undefined&&ruler)s+=`<line x1="${OP.x(C[a][2])}" y1="${OP.y(C[a][1])}" x2="${OP.x(C[b][2])}" y2="${OP.y(C[b][1])}" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4"/>`;
+ C.forEach((c,i)=>{const on=i===a||i===b,x=OP.x(c[2]),y=OP.y(c[1]);s+=`<circle cx="${x}" cy="${y}" r="${on?6:3.5}" fill="${on?'#c0392b':'var(--ink)'}"/><text x="${x+(x>420?-8:8)}" y="${y-6}" text-anchor="${x>420?'end':'start'}" font-family="Lexend,sans-serif" font-size="${on?13:10}" font-weight="${on?700:400}" fill="var(--ink)" style="paint-order:stroke;stroke:var(--soft);stroke-width:3px">${c[0]}</text>`;});
+ const mi100=100/69/Math.cos(35.5*Math.PI/180)*OP.s;s+=`<g transform="translate(24,272)"><rect x="0" y="0" width="${mi100/2}" height="8" fill="var(--ink)"/><rect x="${mi100/2}" y="0" width="${mi100/2}" height="8" fill="none" stroke="var(--ink)"/><text x="0" y="-4" font-family="Lexend,sans-serif" font-size="11" fill="var(--ink)">0</text><text x="${mi100/2}" y="-4" text-anchor="middle" font-family="Lexend,sans-serif" font-size="11" fill="var(--ink)">50</text><text x="${mi100}" y="-4" text-anchor="middle" font-family="Lexend,sans-serif" font-size="11" fill="var(--ink)">100 miles</text></g>`;
+ s+=`<g transform="translate(486,40)"><path d="M0 -20 L6 0 L0 -4 L-6 0Z" fill="var(--ink)"/><text x="0" y="14" text-anchor="middle" font-family="Lexend,sans-serif" font-size="12" font-weight="700" fill="var(--ink)">N</text></g>`;
+ svg.innerHTML=s;}
+let sa,sb;function snew(){[sa,sb]=shuffle(C.map((_,i)=>i)).slice(0,2);$('sq').innerHTML=`About how many miles is it from <b>${C[sa][0]}</b> to <b>${C[sb][0]}</b>?`;$('se').value='';$('sr').textContent='';okMap($('sm'),sa,sb,$('rl').checked);}
+$('sn').onclick=snew;$('rl').onchange=()=>okMap($('sm'),sa,sb,$('rl').checked);
+$('sc').onclick=()=>{const d=haversineMi([C[sa][1],C[sa][2]],[C[sb][1],C[sb][2]]),g=+$('se').value;if(!g){$('sr').textContent='Type an estimate first.';return;}const good=Math.abs(g-d)/d<=.15;$('sr').innerHTML=`${good?'<span class="ok">Great estimate!</span>':'<span class="bad">Not quite.</span>'} The straight-line distance is about <b>${Math.round(d)} miles</b>. You were off by ${Math.abs(Math.round(g-d))} miles.`;okMap($('sm'),sa,sb,true);};
+snew();
+
+/* directions */
+let da,db,dok=0,dn=0,dans=false;const DIRS=['north','northeast','east','southeast','south','southwest','west','northwest'];
+function dnew(){dans=false;do{[da,db]=shuffle(C.map((_,i)=>i)).slice(0,2);}while(haversineMi([C[da][1],C[da][2]],[C[db][1],C[db][2]])<40);
+ $('dq').innerHTML=`Which direction would you travel to go from <b>${C[da][0]}</b> to <b>${C[db][0]}</b>?`;$('do').innerHTML=DIRS.map(d=>`<button data-d="${d}">${d[0].toUpperCase()+d.slice(1)}</button>`).join('');$('dr').textContent='';okMap($('dm'),da,db,false);}
+$('do').onclick=e=>{const b=e.target.closest('button');if(!b||dans)return;dans=true;dn++;const ans=bearing8([C[da][1],C[da][2]],[C[db][1],C[db][2]]),good=b.dataset.d===ans;if(good)dok++;b.style.borderColor=good?'var(--ok)':'var(--bad)';
+ $('dr').innerHTML=good?'<span class="ok">Correct!</span>':`<span class="bad">Not quite.</span> The answer is <b>${ans}</b>.`;$('ds').textContent=`${dok} / ${dn}`;okMap($('dm'),da,db,true);};
+$('dn').onclick=dnew;dnew();
+stations();
+}
+</script>
+</body></html>

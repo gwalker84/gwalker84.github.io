@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geography Data Detective</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>textarea{width:100%;min-height:90px;font:16px Lexend,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}.src{font-size:13px;color:var(--mut)}.src a{color:inherit}</style>
+</head><body class="geo">
+<header><div class="top"><a class="back" href="../">← Geography Lab home</a>
+<h1>Geography Data Detective</h1><p>Real numbers about people and places. Graph them, find patterns, and back up a claim with evidence.</p>
+<nav><a href="#pop">Population</a><a href="#density">Crowded or Spread Out?</a><a href="#ok">Oklahoma Over Time</a></nav></div></header>
+<main>
+<section id="pop"><div class="head"><h2>Biggest Populations in the Americas</h2><p>The nine countries in the Americas with the most people, in millions.</p></div>
+<div class="grid"><div class="card"><div class="gfig" style="height:300px"><canvas id="pc"></canvas></div><div class="scroll"><table id="pt"></table></div><p class="src">Source: United Nations World Population Prospects 2024, via <a href="https://www.worldometers.info/population/countries-in-latin-america-and-the-caribbean-by-population/">Worldometer</a>. 2024–2025 estimates, rounded.</p></div>
+<div class="stack"><div class="card"><h3>Investigate</h3><div id="pq"></div></div><div class="card"><h3>Your claim</h3><textarea id="pcl" placeholder="Claim: ... Evidence: ... Reasoning: ..."></textarea></div></div></div></section>
+<section id="density"><div class="head"><h2>Crowded or Spread Out?</h2><p>Population density is the number of people per square kilometer of land. Big countries are not always crowded.</p></div>
+<div class="grid"><div class="card"><div class="row" style="margin-bottom:8px"><span class="tag">Show</span><button data-d="area" class="sel">Land area</button><button data-d="dens">Density</button></div><div class="gfig" style="height:300px"><canvas id="dc"></canvas></div><div class="scroll"><table id="dt"></table></div><p class="src">Land area from <a href="https://srv1.worldometers.info/geography/7-continents/north-america/">Worldometer</a>. Density = population ÷ land area.</p></div>
+<div class="stack"><div class="card"><h3>Investigate</h3><div id="dq"></div></div></div></div></section>
+<section id="ok"><div class="head"><h2>Oklahoma's Population Over Time</h2><p>Every 10 years the U.S. Census counts everyone. Here is Oklahoma's count from 1910 to 2020.</p></div>
+<div class="grid"><div class="card"><div class="gfig" style="height:300px"><canvas id="oc"></canvas></div><div class="scroll"><table id="ot"></table></div><p class="src">Source: U.S. Census Bureau decennial census counts.</p></div>
+<div class="stack"><div class="card"><h3>Investigate</h3><div id="oq"></div></div><div class="card"><h3>Your claim</h3><textarea id="ocl" placeholder="Claim: ... Evidence: ... Reasoning: ..."></textarea></div></div></div></section>
+</main>
+<footer><a href="../">Geography Lab home</a> · Mr. Walker's Geography Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const C=['United States','Brazil','Mexico','Colombia','Argentina','Canada','Peru','Venezuela','Chile'],SH=['USA','Brazil','Mexico','Colom.','Argen.','Canada','Peru','Venez.','Chile'];
+const POP=[345,212,131,53,46,40,35,29,20],AREA=[9.15,8.36,1.94,1.11,2.74,9.09,1.28,.88,.74],DEN=POP.map((p,i)=>Math.round(p/AREA[i]));
+const pd=()=>barChart($('pc'),SH,POP,{ymax:400,ystep:100,color:'#a8571a',xl:'country',yl:'people (millions)'});
+$('pt').innerHTML='<tr><th>Country</th><th class="n">Population (millions)</th></tr>'+C.map((c,i)=>`<tr><td>${c}</td><td class="n">${POP[i]}</td></tr>`).join('');
+mcq($('pq'),[{q:'Which country in the Americas has the most people?',opts:['Brazil','Canada','United States','Mexico'],a:2,why:'About 345 million people.'},{q:'Which South American country has the most people?',opts:['Argentina','Brazil','Colombia','Peru'],a:1,why:'Brazil has about 212 million.'},{q:'About how many times more people live in Mexico than in Canada?',opts:['About 2','About 3','About 10'],a:1,why:'131 ÷ 40 ≈ 3.'},{q:'The top 3 countries together have about how many people?',opts:['About 390 million','About 690 million','About 1 billion'],a:1,why:'345 + 212 + 131 = 688 million.'}]);
+let dm='area';const dd=()=>{dm==='area'?barChart($('dc'),SH,AREA,{ymax:10,ystep:2,color:'#1d7f8a',xl:'country',yl:'land area (million km²)'}):barChart($('dc'),SH,DEN,{ymax:80,ystep:20,color:'#c0392b',xl:'country',yl:'people per km²'});};
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dm=b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('sel',x===b));dd();});
+$('dt').innerHTML='<tr><th>Country</th><th class="n">Land (million km²)</th><th class="n">People per km²</th></tr>'+C.map((c,i)=>`<tr><td>${c}</td><td class="n">${AREA[i]}</td><td class="n">${DEN[i]}</td></tr>`).join('');
+mcq($('dq'),[{q:'Canada has almost as much land as the United States. Why is its density so much lower?',opts:['It has far fewer people','It has more water','It is closer to the equator'],a:0,why:'About 40 million people spread over a huge area: about 4 per km².'},{q:'Which country is the most crowded (highest density) on this list?',opts:['United States','Mexico','Brazil','Canada'],a:1,why:'Mexico has about 67 people per km².'},{q:'Most Canadians live near the southern border. What geographic reason could explain this?',opts:['Warmer climate and better farmland','More mountains','Colder winters'],a:0,why:'The far north is very cold, so people cluster where the climate is milder.'}]);
+const Y=[1910,1920,1930,1940,1950,1960,1970,1980,1990,2000,2010,2020],OKP=[1657155,2028283,2396040,2336434,2233351,2328284,2559229,3025290,3145585,3450654,3751351,3959353];
+const od=()=>chart($('oc'),[{pts:Y.map((y,i)=>[y,OKP[i]/1e6]),color:'#a8571a',dots:true}],{xmin:1910,xmax:2020,ymin:0,ymax:4.5,ystep:.5,xstep:10,xl:'census year',yl:'people (millions)'});
+$('ot').innerHTML='<tr><th>Year</th><th class="n">Population</th></tr>'+Y.map((y,i)=>`<tr><td>${y}</td><td class="n">${OKP[i].toLocaleString()}</td></tr>`).join('');
+mcq($('oq'),[{q:'Between which censuses did Oklahoma\'s population go DOWN?',opts:['1910–1930','1930–1950','1980–2000'],a:1,why:'It fell from about 2.40 million in 1930 to about 2.23 million in 1950.'},{q:'What event in the 1930s pushed many Oklahomans to leave?',opts:['The Dust Bowl and Great Depression','The Gold Rush','The Land Run'],a:0,why:'Drought, dust storms, and hard times pushed many families west to California.'},{q:'About how many people lived in Oklahoma in 2020?',opts:['About 2 million','About 4 million','About 10 million'],a:1,why:'3,959,353 people, close to 4 million.'},{q:'What kind of graph is best for showing change over time?',opts:['Line graph','Pie chart','Map'],a:0,why:'A line graph shows the trend year to year.'}]);
+['pcl','ocl'].forEach(id=>{try{$(id).value=localStorage.getItem('gdd-'+id)||''}catch(e){}$(id).oninput=()=>{try{localStorage.setItem('gdd-'+id,$(id).value)}catch(e){}};});
+[['pc',pd],['dc',dd],['oc',od]].forEach(([id,f])=>new ResizeObserver(f).observe($(id)));
+stations(()=>{pd();dd();od();});
+}
+</script>
+</body></html>

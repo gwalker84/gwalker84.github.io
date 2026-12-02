@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build a City Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>#map{width:100%;height:auto;display:block;border-radius:14px}#map .site{cursor:pointer}textarea{width:100%;min-height:80px;font:16px Lexend,sans-serif;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}</style>
+</head><body class="geo">
+<header class="solo"><div class="top"><a class="back" href="../">← Geography Lab home</a>
+<h1>Build a City Challenge</h1><p>It's 1850 and your group of settlers needs a place to build a new town. Study the map, pick the best site, and see how your town grows over 100 years.</p></div></header>
+<main><section id="city">
+<div class="grid">
+<div class="card"><svg id="map" viewBox="0 0 600 420" role="img" aria-label="Map with six possible town sites"></svg><p class="info" id="hov" style="margin:10px 0 0">Tap a lettered site to see what is there.</p></div>
+<div class="stack">
+<div class="card"><h3>Your reason</h3><p style="margin:0 0 6px;font-size:15px;color:var(--mut)">Before you build, explain why you picked your site.</p><textarea id="why" placeholder="I picked site __ because..."></textarea><div class="row" style="margin-top:8px"><button class="pri" id="build" disabled>Build here</button><button id="rs">Start over</button></div><p class="msg" id="msg" aria-live="polite"></p></div>
+<div class="card" id="scorec" hidden><h3>Scorecard</h3><div class="bars" id="bars"></div><div class="stats" style="margin-top:10px"><div><b id="popn">0</b><small>people after 100 years</small></div></div></div>
+</div></div>
+<div class="card" id="cmp" hidden style="margin-top:18px"><h3>Compare every site</h3><div class="scroll"><table id="ct"></table></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Why do so many cities grow beside rivers or on coasts? Name an Oklahoma city on a river.</li><li>Which site looked good but had a hidden problem?</li><li>What would change if a railroad were built through site E?</li></ol></div>
+</section></main>
+<footer><a href="../">Geography Lab home</a> · Mr. Walker's Geography Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const F=['Fresh water','Farmland','Transportation','Safety from floods','Building materials','Climate'];
+const S={A:{x:110,y:110,d:'On a high, rocky mountain slope with pine forests.',s:[1,0,0,3,3,1],note:'Safe and full of wood and stone, but little water, no farmland, and hard to reach.'},
+B:{x:270,y:205,d:'On a low bluff beside a wide river, near flat fields.',s:[3,3,3,2,2,2],note:'The river gives water and a route for boats, the fields grow food, and the bluff keeps it above most floods.'},
+C:{x:330,y:270,d:'Right on the riverbank in the floodplain. Very rich soil.',s:[3,3,3,0,1,2],note:'Great soil and water, but spring floods wash through town again and again.'},
+D:{x:470,y:330,d:'On a sheltered bay on the coast.',s:[1,1,3,1,1,3],note:'A great harbor for trade, but little fresh water (the bay is salty) and storms hit hard.'},
+E:{x:500,y:110,d:'In the middle of a dry desert, far from water.',s:[0,0,1,3,1,0],note:'No floods, but almost no water or food. Settlers would struggle to survive.'},
+F:{x:170,y:320,d:'Beside a swamp with thick reeds and mosquitoes.',s:[2,1,1,0,1,1],note:'Water is everywhere, but the land is soggy, floods often, and mosquitoes spread disease.'}};
+const K=Object.keys(S);let pick=null,built=false;
+const total=k=>S[k].s.reduce((a,b)=>a+b,0),popOf=k=>Math.round(120*Math.exp(total(k)/3.2)/10)*10;
+function draw(){let s=`<rect width="600" height="420" fill="#bcd98a"/><path d="M380 0 H600 V200 Q520 230 450 180 Q400 150 380 0Z" fill="#e8d49a"/><text x="510" y="60" class="svgmut" style="font-size:12px">desert</text>
+<path d="M0 0 H230 Q200 120 120 170 Q60 190 0 170Z" fill="#8a9a7a"/><path d="M40 150 L90 60 L140 150Z M120 160 L170 80 L210 165Z" fill="#6f7c66"/><text x="20" y="30" class="svgmut" style="font-size:12px;fill:#fff">mountains</text>
+<path d="M60 0 Q150 150 260 210 Q360 260 410 330 Q440 380 430 420" stroke="#4a90c8" stroke-width="26" fill="none"/><path d="M260 230 Q320 270 380 300 L400 260 Q330 240 280 200Z" fill="#a8c46a" opacity=".6"/><text x="350" y="310" class="svgmut" style="font-size:11px">floodplain</text>
+<path d="M600 260 Q520 290 470 360 Q450 400 470 420 H600Z" fill="#3a7fc4"/><text x="540" y="400" class="svgmut" style="font-size:12px;fill:#fff">ocean</text>
+<ellipse cx="150" cy="340" rx="90" ry="45" fill="#6f8f5a"/>${[...Array(12)].map((_,i)=>`<path d="M${90+i*10} 345 l3 -14" stroke="#3f5f3a" stroke-width="2"/>`).join('')}<text x="110" y="395" class="svgmut" style="font-size:12px">swamp</text>
+${[...Array(8)].map((_,i)=>`<rect x="${200+i%4*30}" y="${140+Math.floor(i/4)*24}" width="24" height="18" fill="#d9c45a" opacity=".7"/>`).join('')}<text x="215" y="130" class="svgmut" style="font-size:11px">fields</text>`;
+ K.forEach(k=>{const p=S[k],on=pick===k;s+=`<g class="site" data-k="${k}" role="button" tabindex="0" aria-label="Site ${k}"><circle cx="${p.x}" cy="${p.y}" r="${on?20:16}" fill="${on?'#f2b632':'#fff'}" stroke="#5a2d0c" stroke-width="3"/><text x="${p.x}" y="${p.y+6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="18" font-weight="700" fill="#5a2d0c">${k}</text></g>`;
+  if(built&&on){const n=Math.min(14,Math.round(popOf(k)/400));for(let i=0;i<n;i++)s+=`<rect x="${p.x-30+(i%5)*13}" y="${p.y+24+Math.floor(i/5)*12}" width="10" height="9" fill="#a8571a" stroke="#fff"/>`;}});
+ $('map').innerHTML=s;}
+function sel(k){if(built)return;pick=k;$('hov').innerHTML=`<b>Site ${k}:</b> ${S[k].d}`;$('build').disabled=false;draw();}
+$('map').onclick=e=>{const g=e.target.closest('g.site');if(g)sel(g.dataset.k);};
+$('map').onkeydown=e=>{const g=e.target.closest('g.site');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel(g.dataset.k);}};
+$('build').onclick=()=>{if(!pick)return;if($('why').value.trim().length<10){$('msg').innerHTML='<span class="bad">Write your reason first.</span>';return;}built=true;$('build').disabled=true;draw();
+ const best=K.reduce((a,b)=>total(b)>total(a)?b:a);$('scorec').hidden=false;bars($('bars'),F.map((f,i)=>({name:f,v:S[pick].s[i],max:3,color:['#c0392b','#f2b632','#2f9a5a','#2f9a5a'][S[pick].s[i]],txt:S[pick].s[i]+'/3'})));
+ let n=0;const tgt=popOf(pick),iv=setInterval(()=>{n=Math.min(tgt,n+Math.ceil(tgt/30));$('popn').textContent=n.toLocaleString();if(n>=tgt)clearInterval(iv);},40);
+ $('msg').innerHTML=(pick===best?'<span class="ok">Excellent choice!</span> ':'')+S[pick].note;
+ $('cmp').hidden=false;$('ct').innerHTML=`<tr><th>Site</th>${F.map(f=>`<th class="n">${f}</th>`).join('')}<th class="n">Total</th></tr>`+K.map(k=>`<tr${k===pick?' style="font-weight:700"':''}><td>${k}</td>${S[k].s.map(v=>`<td class="n">${v}</td>`).join('')}<td class="n">${total(k)}/18</td></tr>`).join('');};
+$('rs').onclick=()=>{pick=null;built=false;$('build').disabled=true;$('scorec').hidden=true;$('cmp').hidden=true;$('msg').textContent='';$('hov').textContent='Tap a lettered site to see what is there.';draw();};
+draw();stations();
+}
+</script>
+</body></html>

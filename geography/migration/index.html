@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Migration Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two h3{font-size:17px}.q{display:grid;gap:8px}.qr{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 10px}.qr .row button{min-height:36px;padding:2px 10px;font-size:13px}</style>
+</head><body class="geo">
+<header><div class="top"><a class="back" href="../">← Geography Lab home</a>
+<h1>Migration Lab</h1><p>People move for reasons. Push factors drive people away from a place. Pull factors draw people toward a new place.</p>
+<nav><a href="#sim">Push &amp; Pull Simulator</a><a href="#sort">Push or Pull?</a></nav></div></header>
+<main>
+<section id="sim"><div class="head"><h2>Push &amp; Pull Simulator</h2><p>Set the conditions in each place, then run 10 years and watch where people go. Or load a real event.</p></div>
+<div class="grid"><div class="card"><div class="fig" style="min-height:300px"><canvas id="cv" aria-label="Two towns with people moving"></canvas></div><h3 style="margin:12px 0 0;font-size:17px">Population over time</h3><div class="gfig"><canvas id="gc"></canvas></div><p class="msg" id="msg"></p></div>
+<div class="stack"><div class="card"><h3>Load an example</h3><div class="row" id="sc"></div><p class="info" id="sd" style="margin:10px 0 0">Or set the sliders yourself.</p></div>
+<div class="card two"><div class="stack" id="hA"></div><div class="stack" id="hB"></div></div>
+<div class="card row"><button class="pri" id="go">Run 10 years</button><button id="rs">Reset</button></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Load the Dust Bowl example. Name two push factors and one pull factor.</li><li>What could make people move back to Home Town?</li><li>Why don't ALL the people leave, even when conditions are bad?</li></ol></div></section>
+<section id="sort"><div class="head"><h2>Push or Pull?</h2><p>For each reason someone might move, decide: is it a push factor (from the old place) or a pull factor (toward the new place)?</p></div>
+<div class="card"><div class="q" id="q"></div><p class="msg" id="qm"></p></div></section>
+</main>
+<footer><a href="../">Geography Lab home</a> · Mr. Walker's Geography Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const F=[['jobs','Jobs available',1],['safe','Safety',1],['dis','Drought or disasters',-1],['fam','Family & friends',1]];
+let A={jobs:5,safe:6,dis:2,fam:6},B={jobs:5,safe:6,dis:2,fam:2},names=['Home Town','New City'],pop=[100,0],yr=0,hist=[[0,100,0]],timer=null,people=[];
+const SC=[['Dust Bowl (1930s)','Oklahoma farm town → California',{jobs:2,safe:6,dis:10,fam:7},{jobs:6,safe:6,dis:1,fam:2},'In the 1930s, drought and dust storms ruined farms on the Great Plains. Many Oklahoma families moved west to California hoping for farm work.'],
+['Factory opens','Small town → growing city',{jobs:3,safe:7,dis:1,fam:6},{jobs:9,safe:6,dis:1,fam:2},'A new factory in the city offers many jobs. Young people especially move for work.'],
+['Hurricane','Island town → mainland city',{jobs:4,safe:3,dis:9,fam:8},{jobs:5,safe:7,dis:2,fam:3},'A hurricane damaged homes on the island. Some people leave, but family ties keep many there to rebuild.'],
+['Even match','Two similar towns',{jobs:5,safe:6,dis:2,fam:6},{jobs:5,safe:6,dis:2,fam:2},'When places are similar, most people stay where their family and friends are.']];
+$('sc').innerHTML=SC.map((s,i)=>`<button data-i="${i}">${s[0]}</button>`).join('');
+function sliders(){[['hA',A,0],['hB',B,1]].forEach(([id,o,k])=>{$(id).innerHTML=`<h3>${names[k]}</h3>`+F.map(([f,n])=>`<div><label style="font-size:14px">${n}: <b>${o[f]}</b></label><input type="range" min="0" max="10" value="${o[f]}" data-f="${f}" data-k="${k}"></div>`).join('');});}
+document.querySelector('.two').oninput=e=>{const t=e.target;if(!t.dataset.f)return;(t.dataset.k==='0'?A:B)[t.dataset.f]=+t.value;t.previousElementSibling.querySelector('b').textContent=t.value;reset();};
+$('sc').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=SC[+b.dataset.i];A={...s[2]};B={...s[3]};names=s[1].split(' → ');$('sd').textContent=s[4];sliders();reset();};
+const score=o=>o.jobs*1.2+o.safe-o.dis*1.1+o.fam*.5;
+function step(){const d=score(B)-score(A),move=d>2?Math.round(pop[0]*clamp((d-2)*.012,0,.3)):d<-2?-Math.round(pop[1]*clamp((-d-2)*.012,0,.3)):0;const prev=[...pop];pop=[pop[0]-move,pop[1]+move];yr++;hist.push([yr,pop[0],pop[1]]);
+ const n=Math.abs(move);for(let i=0;i<n;i++)people.push({f:move>0?0:1,t:rnd(-.6,0),y:rnd(.35,.65)});g();}
+const cv=$('cv');let cx;
+function draw(){if(!cx)return;const W=cv.W,H=cv.H;cx.clearRect(0,0,W,H);const tw=W*.3;
+ [[0,A],[1,B]].forEach(([k,o])=>{const x0=k?W-tw-10:10;cx.fillStyle=o.dis>6?'#d9c09a':k?'#cfe3c4':'#e9dcc0';cx.fillRect(x0,30,tw,H-60);cx.fillStyle=ink();cx.font='600 15px Lexend,sans-serif';cx.textAlign='center';cx.fillText(`${names[k]}: ${pop[k]}`,x0+tw/2,22);
+  for(let i=0;i<pop[k];i++){const c=i%10,r=Math.floor(i/10);cx.fillStyle=k?'#2f6fe0':'#a8571a';cx.beginPath();cx.arc(x0+12+c*(tw-24)/9,44+r*((H-90)/10),4,0,7);cx.fill();}});
+ cx.strokeStyle='#999';cx.setLineDash([8,6]);cx.lineWidth=3;cx.beginPath();cx.moveTo(tw+14,H/2);cx.lineTo(W-tw-14,H/2);cx.stroke();cx.setLineDash([]);
+ people.forEach(p=>{if(p.t<0||p.t>1)return;const x=p.f===0?tw+14+(W-2*tw-28)*p.t:W-tw-14-(W-2*tw-28)*p.t;cx.fillStyle='#f2b632';cx.beginPath();cx.arc(x,H*p.y,5,0,7);cx.fill();});}
+cx=fit(cv,draw);
+function g(){chart($('gc'),[{pts:hist.map(h=>[h[0],h[1]]),color:'#a8571a',dots:true},{pts:hist.map(h=>[h[0],h[2]]),color:'#2f6fe0',dots:true}],{xmax:10,ymax:100,ystep:25,xstep:1,xl:'year',yl:'people'});}
+new ResizeObserver(g).observe($('gc'));
+loop(dt=>{people.forEach(p=>p.t+=dt*.8);people=people.filter(p=>p.t<1.1);draw();});
+function reset(){if(timer){clearInterval(timer);timer=null;}pop=[100,0];yr=0;hist=[[0,100,0]];people=[];$('msg').textContent='';$('go').disabled=false;g();}
+$('go').onclick=()=>{reset();$('go').disabled=true;timer=setInterval(()=>{step();if(yr>=10){clearInterval(timer);timer=null;$('go').disabled=false;
+ const moved=pop[1];$('msg').innerHTML=moved>50?`<b>${moved} of 100 people moved.</b> The pull of ${names[1]} and the push from ${names[0]} were strong.`:moved>0?`<b>${moved} of 100 people moved.</b> Some left, but many stayed.`:`<b>Nobody moved.</b> Conditions were not different enough to make people leave home.`;}},500);};
+$('rs').onclick=reset;sliders();reset();
+
+/* sort */
+const Q=[['A drought destroys crops on your farm.',0],['A city has many new jobs.',1],['War breaks out in your country.',0],['A country offers religious freedom.',1],['Your town has no schools nearby.',0],['A relative already lives in the new city and can help you.',1],['High crime makes your neighborhood unsafe.',0],['A place has better hospitals.',1],['A hurricane destroys your home.',0],['A region has cheap land for farming.',1]];
+$('q').innerHTML=shuffle(Q.map((_,i)=>i)).map(i=>`<div class="qr" data-i="${i}"><span>${Q[i][0]}</span><span class="row"><button data-a="0">Push</button><button data-a="1">Pull</button></span></div>`).join('');
+let qd=0,qc=0;$('q').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.qr');if(r.dataset.done)return;r.dataset.done=1;qd++;const ok=+b.dataset.a===Q[+r.dataset.i][1];if(ok)qc++;b.style.borderColor=ok?'var(--ok)':'var(--bad)';if(!ok)r.querySelector(`[data-a="${Q[+r.dataset.i][1]}"]`).style.borderColor='var(--ok)';$('qm').innerHTML=qd===Q.length?`<b>${qc} of ${Q.length} correct.</b>`:`${qc} correct so far.`;};
+stations();
+}
+</script>
+</body></html>

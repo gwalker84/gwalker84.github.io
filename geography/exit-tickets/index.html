@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geography Exit Tickets</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.done{font:600 64px Fredoka,sans-serif;text-align:center;margin:0}.f input,.f textarea{font:16px Lexend,sans-serif;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}.f .qb{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px}.f .opt{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:center}</style>
+</head><body class="geo">
+<header><div class="top"><a class="back" href="../">← Geography Lab home</a>
+<h1>Geography Exit Tickets</h1><p>Three quick questions at the end of class. Students see right away how they did, then show the teacher their score screen.</p>
+<nav><a href="#take">Take a ticket</a><a href="#make">Make your own</a></nav></div></header>
+<main>
+<section id="take"><div class="card" id="pickc"><h3>Choose today's topic</h3><div class="topics" id="topics"></div></div><div class="card" id="tk" hidden style="margin-top:18px"></div></section>
+<section id="make"><div class="head"><h2>Make your own exit ticket</h2><p>Type three questions. Press "Create link" and share the link with students (Google Classroom, a QR code, or the board).</p></div>
+<div class="grid"><div class="card f stack" id="form"></div><div class="stack"><div class="card"><button class="pri" id="mk">Create link</button><p class="msg" id="mkm"></p><input id="lnk" readonly style="width:100%;font:14px Lexend,sans-serif;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)"><div class="row" style="margin-top:8px"><button id="cp">Copy link</button><button id="tr">Try it now</button></div></div></div></div></section>
+</main>
+<footer><a href="../">Geography Lab home</a> · Mr. Walker's Geography Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const B={
+'Map skills':[['Lines of latitude run…',['North to south','East to west','In circles around a pole','Diagonally'],1],['The equator is at…',['0° latitude','0° longitude','90° N','180°'],0],['Which tool tells you what map symbols mean?',['Compass rose','Scale','Legend','Grid'],2]],
+'Landforms':[['A high, flat landform with steep sides is a…',['Valley','Plateau','Plain','Delta'],1],['Land surrounded by water on three sides is a…',['Island','Peninsula','Isthmus','Bay'],1],['Land built where a river meets the sea is a…',['Canyon','Delta','Mesa','Strait'],1]],
+'Climate & vegetation':[['The Amazon has which climate?',['Tropical','Polar','Arid','Tundra'],0],['Climate is…',['Today\'s weather','The usual weather over many years','Only temperature','Only rain'],1],['A rain shadow forms on which side of a mountain?',['The wet side','The dry side','The top','The bottom'],1]],
+'Population & migration':[['Which is a pull factor?',['War','Drought','New jobs','Crime'],2],['Population density compares people to…',['Land area','Money','Time','Rivers'],0],['Many Oklahomans moved to California in the 1930s because of…',['The Dust Bowl','A gold rush','A hurricane','A volcano'],0]],
+'Economy & trade':[['A good a country sells to another country is an…',['Import','Export','Tariff','Service'],1],['Which is a service?',['A car','A haircut','Lumber','Coffee'],1],['Countries depending on each other for goods is called…',['Interdependence','Migration','Diffusion','Erosion'],0]],
+'Government':[['In a democracy, leaders are chosen by…',['A king','Citizens voting','The army','Chance'],1],['The capital of Oklahoma is…',['Tulsa','Norman','Oklahoma City','Lawton'],2],['A written plan of government is a…',['Constitution','Map','Treaty','Tariff'],0]],
+'Canada':[['Canada\'s capital is…',['Toronto','Ottawa','Vancouver','Montreal'],1],['Canada\'s two official languages are…',['English and Spanish','English and French','French and Spanish','English only'],1],['Most Canadians live…',['In the far north','Near the U.S. border','On islands','In deserts'],1]],
+'Mexico & Central America':[['The capital of Mexico is…',['Mexico City','Cancún','Guadalajara','Havana'],0],['The narrow land connecting North and South America is the…',['Isthmus of Panama','Gulf of Mexico','Andes','Amazon'],0],['The most common language in Mexico and Central America is…',['Portuguese','Spanish','French','English'],1]],
+'Caribbean':[['Most Caribbean islands have which climate?',['Tropical','Polar','Arid','Tundra'],0],['Hurricane season in the Caribbean is…',['December to March','June to November','All year the same','Only in winter'],1],['Which is a Caribbean island country?',['Peru','Cuba','Chile','Canada'],1]],
+'South America':[['The longest mountain range on land is the…',['Rockies','Andes','Alps','Ouachitas'],1],['Brazil\'s main language is…',['Spanish','Portuguese','English','French'],1],['The largest rainforest on Earth is the…',['Amazon','Congo','Atacama','Patagonia'],0]]};
+const L='ABCD';
+function run(title,qs){$('pickc').hidden=true;const tk=$('tk');tk.hidden=false;let i=0,score=0,ans=[];
+ const show=()=>{if(i>=qs.length){tk.innerHTML=`<p style="text-align:center;margin:0;color:var(--mut)">${title}</p><p class="done">${score} / ${qs.length}</p><p style="text-align:center;font-size:18px">${score===qs.length?'Great job! Show your teacher.':'Show your teacher, then check the right answers below.'}</p>${qs.map((q,k)=>`<p style="margin:6px 0"><b>${k+1}.</b> ${q[0]} <span class="${ans[k]===q[2]?'ok':'bad'}">${ans[k]===q[2]?'✓':'✗'}</span> Answer: <b>${q[1][q[2]]}</b></p>`).join('')}<div class="row" style="justify-content:center;margin-top:12px"><button id="again">Next student</button><button id="other">Pick another topic</button></div>`;
+   $('again').onclick=()=>run(title,qs);$('other').onclick=()=>{tk.hidden=true;$('pickc').hidden=false;history.replaceState(null,'',location.pathname+'#take');};return;}
+  const q=qs[i];tk.innerHTML=`<p style="margin:0;color:var(--mut)">${title} · Question ${i+1} of ${qs.length}</p><p style="font:600 24px/1.3 Fredoka,sans-serif;margin:10px 0 14px">${q[0]}</p><div class="stack" style="gap:8px">${q[1].map((o,j)=>`<button data-j="${j}" style="text-align:left;font-size:17px"><b>${L[j]}.</b> ${o}</button>`).join('')}</div><p class="msg" id="fb"></p>`;
+  tk.querySelector('.stack').onclick=e=>{const b=e.target.closest('button');if(!b||ans[i]!==undefined)return;const j=+b.dataset.j;ans[i]=j;const ok=j===q[2];if(ok)score++;b.style.borderColor=ok?'var(--ok)':'var(--bad)';$('fb').innerHTML=ok?'<span class="ok">Correct!</span>':`<span class="bad">Not quite.</span> The answer is ${L[q[2]]}. ${q[1][q[2]]}.`;setTimeout(()=>{i++;show();},1400);};};
+ show();}
+$('topics').innerHTML=Object.keys(B).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('topics').onclick=e=>{const b=e.target.closest('button');if(b)run(b.dataset.k,B[b.dataset.k]);};
+/* custom */
+$('form').innerHTML=`<label>Ticket title<input id="ct" value="Exit Ticket"></label>`+[0,1,2].map(k=>`<div class="qb"><b>Question ${k+1}</b><input data-q="${k}" placeholder="Type the question">${[0,1,2,3].map(j=>`<div class="opt"><label style="font-weight:500"><input type="radio" name="r${k}" value="${j}" ${j?'':'checked'}> ${L[j]}</label><input data-q="${k}" data-o="${j}" placeholder="Choice ${L[j]}"></div>`).join('')}<small style="color:var(--mut)">Select the radio button next to the correct answer.</small></div>`).join('');
+function collect(){const qs=[0,1,2].map(k=>[document.querySelector(`input[data-q="${k}"]:not([data-o])`).value.trim(),[0,1,2,3].map(j=>document.querySelector(`input[data-q="${k}"][data-o="${j}"]`).value.trim()),+document.querySelector(`input[name="r${k}"]:checked`).value]);return {t:$('ct').value.trim()||'Exit Ticket',q:qs.filter(q=>q[0]&&q[1].filter(Boolean).length>=2).map(q=>[q[0],q[1].filter(Boolean),q[2]])};}
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+$('mk').onclick=()=>{const o=collect();if(!o.q.length){$('mkm').innerHTML='<span class="bad">Add at least one question with two choices.</span>';return;}$('lnk').value=location.origin+location.pathname+'?t='+enc(o);$('mkm').innerHTML=`<span class="ok">Link ready</span> (${o.q.length} question${o.q.length>1?'s':''}).`;};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('lnk').value);$('mkm').innerHTML='<span class="ok">Copied!</span>';}catch(e){$('lnk').select();$('mkm').textContent='Press Ctrl+C to copy.';}};
+$('tr').onclick=()=>{const o=collect();if(o.q.length){location.hash='take';run(o.t,o.q);}};
+stations();
+const p=new URLSearchParams(location.search).get('t');if(p){try{const o=dec(p);location.hash='take';run(o.t,o.q);}catch(e){}}
+}
+</script>
+</body></html>
