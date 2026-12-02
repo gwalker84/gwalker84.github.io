@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Growing Nation</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>textarea{width:100%;min-height:90px;font:16px Lexend,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}.steps{display:grid;gap:8px}.steps button{text-align:left;display:block;width:100%}</style>
+</head><body class="us2">
+<header class="solo"><div class="top"><a class="back" href="../">← Social Studies Lab home</a>
+<h1>A Growing Nation</h1><p>Between 1783 and 1867, the United States grew from 13 states along the Atlantic to a nation stretching across North America. Step through each addition and watch the total grow.</p></div></header>
+<main><section id="grow">
+<div class="grid">
+<div class="card"><h3 style="font-size:17px">Land added (square miles)</h3><div class="gfig" style="height:280px"><canvas id="bc"></canvas></div><h3 style="margin:14px 0 0;font-size:17px">Total size of the United States</h3><div class="gfig" style="height:220px"><canvas id="tc"></canvas></div>
+<p style="font-size:13px;color:var(--mut);margin:6px 0 0">Areas are approximate and rounded.</p></div>
+<div class="stack"><div class="card"><h3>Step through history</h3><div class="steps" id="steps"></div><p class="info" id="info" style="margin:10px 0 0"></p></div>
+<div class="card"><h3>Investigate</h3><div id="q"></div></div>
+<div class="card"><h3>Your claim</h3><textarea id="cl" placeholder="Which addition mattered most? Claim, evidence, reasoning."></textarea></div></div></div>
+</section></main>
+<footer><a href="../">Social Studies Lab home</a> · Mr. Walker's Social Studies Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const A=[['1783','Original U.S.',889000,'After the Treaty of Paris, the U.S. stretched from the Atlantic to the Mississippi River.'],['1803','Louisiana Purchase',828000,'Bought from France for about $15 million. It roughly doubled the size of the country.'],['1819','Florida',72000,'Gained from Spain in the Adams-Onís Treaty.'],['1845','Texas',390000,'Texas, an independent republic, was annexed as a state.'],['1846','Oregon Country',286000,'Divided with Britain by treaty at the 49th parallel.'],['1848','Mexican Cession',529000,'Gained from Mexico after the Mexican-American War. Included California.'],['1853','Gadsden Purchase',30000,'Bought from Mexico for a southern railroad route.'],['1867','Alaska',586000,'Bought from Russia for about $7.2 million. Some called it "Seward\'s Folly."']];
+let n=1;
+function draw(){const L=A.slice(0,n);barChart($('bc'),L.map(a=>a[0]),L.map(a=>a[2]/1000),{ymax:1000,ystep:250,colors:L.map((a,i)=>i===n-1?'#a32a3a':'#2f4a9a'),xl:'year',yl:'thousand sq mi'});
+ let t=0;const pts=L.map(a=>[+a[0],(t+=a[2])/1e6]);chart($('tc'),[{pts,color:'#a32a3a',dots:true}],{xmin:1780,xmax:1870,ymin:0,ymax:4,ystep:1,xstep:10,xl:'year',yl:'million sq mi'});
+ $('steps').innerHTML=A.map((a,i)=>`<button data-i="${i}" class="${i<n?'sel':''}">${a[0]} · ${a[1]}</button>`).join('');const c=A[n-1];$('info').innerHTML=`<b>${c[0]} · ${c[1]}:</b> about ${c[2].toLocaleString()} square miles. ${c[3]}<br><b>Running total:</b> about ${(t/1e6).toFixed(2)} million square miles.`;}
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b){n=+b.dataset.i+1;draw();}};
+mcq($('q'),[{q:'Which single addition added the most land after 1783?',opts:['Louisiana Purchase','Texas','Alaska','Mexican Cession'],a:0,why:'The Louisiana Purchase added about 828,000 square miles and roughly doubled the young nation.'},{q:'Which two additions came from Mexico?',opts:['Florida and Texas','Mexican Cession and Gadsden Purchase','Oregon and Alaska','Louisiana and Florida'],a:1,why:'The Mexican Cession (1848) and Gadsden Purchase (1853).'},{q:'About how big was the U.S. by 1867?',opts:['About 1 million sq mi','About 2 million sq mi','About 3.6 million sq mi'],a:2,why:'Add them up: about 3.6 million square miles.'},{q:'Which belief encouraged Americans to push west in the 1840s?',opts:['Manifest Destiny','The Monroe Doctrine','Federalism','Abolition'],a:0,why:'Many believed the U.S. was meant to stretch to the Pacific.'}]);
+try{$('cl').value=localStorage.getItem('gn-cl')||''}catch(e){}$('cl').oninput=()=>{try{localStorage.setItem('gn-cl',$('cl').value)}catch(e){}};
+new ResizeObserver(draw).observe($('bc'));stations(draw);
+}
+</script>
+</body></html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5th Grade U.S. History Vocab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.fc{perspective:800px;height:170px;cursor:pointer;border:0;background:none;padding:0;min-height:0}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center}
+.fc .f{background:var(--hd);color:#fff;font:600 22px Fredoka,sans-serif}
+.fc .b{background:var(--card);border:2px solid var(--line);transform:rotateY(180deg);font:15px/1.4 Lexend,sans-serif;color:var(--ink)}
+.fc .b small{color:var(--mut);margin-top:6px;font-size:13px}
+.qz{font:600 20px/1.4 Lexend,sans-serif;margin:0 0 12px}
+</style></head><body class="us">
+<header><div class="top"><a class="back" href="../">← Social Studies Lab home</a>
+<h1>5th Grade U.S. History Vocab</h1><p>Tap a card to flip it. Switch to Quiz mode to test yourself.</p>
+<nav id="nav"></nav></div></header>
+<main id="main"></main>
+<footer><a href="../">Social Studies Lab home</a> · Mr. Walker's Social Studies Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const V={
+colonies:['Exploration & Colonies',[['Explorer','A person who travels to learn about new places.','Christopher Columbus.'],['Colony','A settlement ruled by another country.','Virginia was an English colony.'],['Settlement','A small community in a new place.','Jamestown.'],['Pilgrims','Settlers who came on the Mayflower for religious freedom.','They founded Plymouth.'],['Mayflower Compact','An agreement by the Pilgrims to make fair laws.','Signed in 1620.'],['Plantation','A large farm that grows cash crops.','Tobacco plantations.'],['Cash crop','A crop grown to sell for money.','Tobacco, rice.'],['Indentured servant','A person who worked for years to pay for the trip to America.','Many came to Virginia.'],['House of Burgesses','The first elected lawmaking group in the colonies.','Met in Virginia in 1619.'],['Triangular trade','Trade routes linking Europe, Africa, and the Americas.','Included the slave trade.']]],
+rev:['The American Revolution',[['Tax','Money people must pay to a government.','The Stamp Act tax.'],['Stamp Act','A 1765 British tax on printed papers.','Colonists protested it.'],['Boycott','Refusing to buy goods as a protest.','Colonists boycotted British tea.'],['Patriot','A colonist who wanted independence.','Samuel Adams.'],['Loyalist','A colonist who stayed loyal to Britain.','Many royal officials.'],['Boston Tea Party','Colonists dumped British tea into Boston Harbor in 1773.','A protest against the tea tax.'],['Militia','Citizens trained to fight when needed.','Minutemen.'],['Declaration of Independence','The 1776 document announcing the colonies were free.','Written mostly by Thomas Jefferson.'],['Continental Army','The army of the colonies.','Led by George Washington.'],['Treaty of Paris','The 1783 agreement that ended the war.','Britain recognized U.S. independence.']]],
+gov:['The Constitution',[['Constitution','The written plan for the U.S. government.','Written in 1787.'],['Articles of Confederation','The first U.S. plan of government, which was too weak.','Replaced by the Constitution.'],['Legislative branch','Makes the laws.','Congress.'],['Executive branch','Carries out the laws.','The President.'],['Judicial branch','Decides what laws mean.','The Supreme Court.'],['Checks and balances','Each branch can limit the others.','The President can veto a law.'],['Bill of Rights','The first 10 amendments to the Constitution.','Freedom of speech.'],['Amendment','A change or addition to the Constitution.','There are 27 amendments.'],['Federalism','Power shared between national and state governments.','States run schools.'],['Citizen','A member of a country with rights and duties.','Voting, obeying laws.']]]};
+$('nav').innerHTML=Object.entries(V).map(([k,v])=>`<a href="#${k}">${v[0]}</a>`).join('');
+$('main').innerHTML=Object.entries(V).map(([k,[t,w]])=>`<section id="${k}"><div class="head"><h2>${t}</h2></div><div class="row" style="margin-bottom:12px"><button class="sel md" data-m="study">Study cards</button><button class="md" data-m="quiz">Quiz mode</button><button class="fa">Flip all</button></div><div class="wall">${w.map(([a,d,e])=>`<button class="fc" aria-label="${a}"><div class="in"><div class="f">${a}</div><div class="b">${d}<small>Example: ${e}</small></div></div></button>`).join('')}</div><div class="card qzc" hidden><p class="qz"></p><div class="row qo"></div><p class="msg qm"></p><div class="row" style="margin-top:8px"><button class="pri qn">Next</button><span class="tag qs">0 / 0</span></div></div></section>`).join('');
+document.querySelectorAll('main>section').forEach(sec=>{const w=V[sec.id][1];let right=0,tot=0,cur=null;
+ sec.querySelector('.wall').onclick=e=>{const c=e.target.closest('.fc');if(c)c.classList.toggle('flip');};
+ sec.querySelector('.fa').onclick=()=>{const all=[...sec.querySelectorAll('.fc')],any=all.some(c=>!c.classList.contains('flip'));all.forEach(c=>c.classList.toggle('flip',any));};
+ const next=()=>{cur=pick(w);const opts=shuffle([cur,...shuffle(w.filter(x=>x!==cur)).slice(0,3)]);sec.querySelector('.qz').textContent=cur[1];sec.querySelector('.qm').textContent='';sec.querySelector('.qo').innerHTML=opts.map(o=>`<button data-a="${o[0]}">${o[0]}</button>`).join('');};
+ sec.querySelector('.qo').onclick=e=>{const b=e.target.closest('button');if(!b||sec.querySelector('.qm').textContent)return;tot++;const ok=b.dataset.a===cur[0];if(ok)right++;b.style.borderColor=ok?'var(--ok)':'var(--bad)';sec.querySelector('.qm').innerHTML=ok?'<span class="ok">Correct!</span>':`<span class="bad">It was "${cur[0]}".</span>`;sec.querySelector('.qs').textContent=`${right} / ${tot}`;};
+ sec.querySelector('.qn').onclick=next;
+ sec.querySelectorAll('.md').forEach(b=>b.onclick=()=>{const q=b.dataset.m==='quiz';sec.querySelectorAll('.md').forEach(x=>x.classList.toggle('sel',x===b));sec.querySelector('.wall').hidden=q;sec.querySelector('.fa').hidden=q;sec.querySelector('.qzc').hidden=!q;if(q)next();});});
+stations();
+}
+</script>
+</body></html>

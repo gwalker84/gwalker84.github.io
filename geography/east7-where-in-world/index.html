@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where in the World?</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>#map{width:100%;height:auto;display:block;background:var(--water);border-radius:14px}#map .cap{cursor:pointer}.clues{display:grid;gap:8px;margin:0;padding:0;list-style:none}.clues li{background:var(--soft);border-radius:12px;padding:10px 14px}.clues li b{color:var(--acc)}.big{font:600 40px Fredoka,sans-serif;margin:0}</style>
+</head><body class="geo2">
+<header class="solo"><div class="top"><a class="back" href="../">← Social Studies Lab home</a>
+<h1>Where in the World?</h1><p>Read the clues like a detective. When you think you know the country, tap its capital on the map. Fewer clues = more points!</p></div></header>
+<main><section id="game">
+<div class="grid">
+<div class="card"><svg id="map" viewBox="0 0 520 340" role="img" aria-label="Map of the Americas"></svg></div>
+<div class="stack">
+<div class="card"><div class="row" style="justify-content:space-between"><span class="tag" id="rd"></span><span class="tag" id="pts"></span></div><h3 style="margin:10px 0 8px">Clues</h3><ol class="clues" id="clues"></ol><div class="row" style="margin-top:10px"><button id="more">Show another clue</button><button class="pri" id="nx" hidden>Next mystery</button></div><p class="msg" id="msg" aria-live="polite"></p></div>
+<div class="card"><div class="stats"><div><b class="big" id="score">0</b><small>total points</small></div><div><b class="big" id="solved">0</b><small>solved</small></div></div></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Which kind of clue helped you most: climate, landforms, history, or landmarks?</li><li>Write four clues about a country you studied, from hardest to easiest.</li><li>Trade clues with a partner and play each other's mysteries.</li></ol></div>
+</section></main>
+<footer><a href="../">Social Studies Lab home</a> · Mr. Walker's Social Studies Lab</footer>
+<script src="../shared/lab.js"></script><script src="../shared/geo-east.js"></script>
+<script>
+{
+const M=[
+['Egypt',['The Nile flows through me to the Mediterranean Sea.','Most of my land is desert.','Ancient pyramids stand near my capital.','My capital is Cairo.']],
+['Japan',['I am a chain of islands in the Pacific Ocean.','Earthquakes and volcanoes are common here.','Mount Fuji is my tallest mountain.','My capital is Tokyo.']],
+['India',['Monsoon rains are very important to my farmers.','The Himalayas form part of my northern border.','I have more people than any other country.','My capital is New Delhi.']],
+['Australia',['I am both a country and a continent.','Most of my people live along the coasts; the dry middle is the Outback.','Kangaroos and koalas live here.','My capital is Canberra, not Sydney!']],
+['China',['The Great Wall stretches across my north.','The Yangtze, the longest river in Asia, flows through me.','Giant pandas live in my mountains.','My capital is Beijing.']],
+['Kenya',['The equator crosses me.','Huge herds of animals migrate across my savanna.','Many famous long-distance runners come from my highlands.','My capital is Nairobi.']],
+['Italy',['I am shaped like a boot.','The ancient Roman Empire began here.','The Alps form my northern border.','My capital is Rome.']],
+['Russia',['I am the largest country in the world by area.','I stretch across both Europe and Asia.','Lake Baikal, the deepest lake on Earth, is here.','My capital is Moscow.']],
+['Saudi Arabia',['I have no permanent rivers, and most of my land is desert.','I cover most of the Arabian Peninsula.','I am one of the world\'s largest oil producers.','My capital is Riyadh.']],
+['United Kingdom',['I am made of islands off the northwest coast of Europe.','England, Scotland, Wales, and Northern Ireland are part of me.','The clock tower called Big Ben is in my capital.','My capital is London.']],
+['South Africa',['I am at the southern tip of Africa.','I have many official languages.','Nelson Mandela became my president after our first fully democratic election.','My executive capital is Pretoria.']]];
+let order=shuffle(M.map((_,i)=>i)),r=0,clue=1,score=0,solved=0,done=false,wrong=new Set();
+const P=proj(520,340);
+function map(right){let s=landSVG(P);CAPITALS.forEach((c,i)=>{const x=P.x(c[3]),y=P.y(c[2]),w=wrong.has(i),ok=right===i;s+=`<g class="cap" data-i="${i}"><circle cx="${x}" cy="${y}" r="12" fill="transparent"/><circle cx="${x}" cy="${y}" r="${ok?8:5}" fill="${ok?'#18794e':w?'#999':'#c0392b'}" stroke="#fff" stroke-width="1.5"/>${ok?`<text x="${x+10}" y="${y+4}" font-family="Lexend,sans-serif" font-size="12" font-weight="700" fill="var(--ink)" style="paint-order:stroke;stroke:var(--card);stroke-width:3px">${c[0]}</text>`:''}</g>`;});$('map').innerHTML=s;}
+function show(){const m=M[order[r]];$('rd').textContent=`Mystery ${r+1} of ${M.length}`;$('pts').textContent=done?'':`Worth ${5-clue} point${5-clue===1?'':'s'}`;$('clues').innerHTML=m[1].slice(0,clue).map((c,k)=>`<li><b>Clue ${k+1}:</b> ${c}</li>`).join('');$('more').disabled=clue>=4||done;$('score').textContent=score;$('solved').textContent=solved;}
+function start(){clue=1;done=false;wrong.clear();$('msg').textContent='';$('nx').hidden=true;map();show();}
+$('more').onclick=()=>{if(clue<4){clue++;show();}};
+$('map').onclick=e=>{if(done)return;const g=e.target.closest('g.cap');if(!g)return;const i=+g.dataset.i,ans=M[order[r]][0];
+ if(CAPITALS[i][0]===ans){done=true;const p=5-clue;score+=p;solved++;$('msg').innerHTML=`<span class="ok">You found it: ${ans}!</span> +${p} point${p===1?'':'s'}.`;map(i);$('nx').hidden=false;$('nx').textContent=r===M.length-1?'See final score':'Next mystery';}
+ else{wrong.add(i);if(clue<4){clue++;$('msg').innerHTML=`<span class="bad">Not ${CAPITALS[i][0]}.</span> Here's another clue.`;}else{done=true;const k=CAPITALS.findIndex(c=>c[0]===ans);$('msg').innerHTML=`<span class="bad">Out of clues.</span> It was <b>${ans}</b>.`;map(k);$('nx').hidden=false;}if(!done)map();}
+ show();};
+$('nx').onclick=()=>{r++;if(r>=M.length){$('clues').innerHTML=`<li><b>Game over!</b> You scored ${score} of ${M.length*4} points and solved ${solved} of ${M.length} mysteries.</li>`;$('nx').textContent='Play again';$('nx').onclick=()=>location.reload();$('more').disabled=true;$('pts').textContent='';return;}start();};
+start();stations();
+}
+</script>
+</body></html>

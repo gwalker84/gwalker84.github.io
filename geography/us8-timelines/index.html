@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8th Grade U.S. History Timelines</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.tl{width:100%;height:auto;display:block}.tl .ev{cursor:pointer}.ord{display:grid;gap:6px}.ord button{text-align:left;justify-content:flex-start;display:flex;gap:10px;align-items:center}.ord b{min-width:1.6em;text-align:center;background:var(--soft);border-radius:8px}</style>
+</head><body class="us2">
+<header><div class="top"><a class="back" href="../">← Social Studies Lab home</a>
+<h1>8th Grade U.S. History Timelines</h1><p>Tap any event on a timeline to read about it. Then try putting the events in order without looking.</p>
+<nav><a href="#grow">Founding & Growth</a><a href="#war">Civil War & Reconstruction</a></nav></div></header>
+<main><section id="grow"></section><section id="war"></section></main>
+<footer><a href="../">Social Studies Lab home</a> · Mr. Walker's Social Studies Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const T={
+grow:['Founding & Growth','From the French and Indian War to a nation stretching to the Pacific.',[[1754,'1754','French and Indian War','Britain and France fought for control of North America.'],[1776,'1776','Declaration of Independence','The colonies declared independence from Britain.'],[1787,'1787','Constitution','The Constitution was written in Philadelphia.'],[1803,'1803','Louisiana Purchase','The U.S. bought a huge territory from France, doubling its size.'],[1812,'1812','War of 1812','The U.S. fought Britain again, ending in 1815.'],[1823,'1823','Monroe Doctrine','The U.S. warned Europe against new colonies in the Americas.'],[1830,'1830','Indian Removal Act','Native nations were forced west; the Trail of Tears followed.'],[1845,'1845','Texas annexed','Texas became a state.'],[1848,'1848','Mexican Cession & Gold Rush','The U.S. gained land from Mexico, and gold was found in California.']],'year'],
+war:['Civil War & Reconstruction','How disagreements over slavery split and rebuilt the nation.',[[1820,'1820','Missouri Compromise','Missouri entered as a slave state and Maine as a free state.'],[1850,'1850','Compromise of 1850','California entered as a free state, and a stricter Fugitive Slave Act was passed.'],[1854,'1854','Kansas-Nebraska Act','Let settlers vote on slavery, leading to violence in Kansas.'],[1857,'1857','Dred Scott decision','The Supreme Court ruled that enslaved people were not citizens.'],[1860,'1860','Lincoln elected','Abraham Lincoln\'s election led Southern states to secede.'],[1861,'1861','Fort Sumter','Confederate forces fired on Fort Sumter, starting the Civil War.'],[1863,'1863','Emancipation & Gettysburg','Lincoln issued the Emancipation Proclamation; the Union won at Gettysburg.'],[1865,'1865','War ends','Lee surrendered at Appomattox. The 13th Amendment abolished slavery.'],[1868,'1868','14th Amendment','Gave citizenship and equal protection to all people born in the U.S.'],[1870,'1870','15th Amendment','Protected the right of Black men to vote.'],[1877,'1877','Reconstruction ends','Federal troops left the South.']],'year']};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+Object.entries(T).forEach(([id,[t,p,ev,kind]])=>{const s=$(id);
+ s.innerHTML=`<div class="head"><h2>${t}</h2><p>${p}</p></div><div class="card"><svg class="tl" viewBox="0 0 900 220" role="img" aria-label="${t}"></svg><div class="info inf" style="margin-top:10px">Tap a dot on the timeline.</div></div><div class="grid" style="margin-top:18px"><div class="card"><h3>Put them in order</h3><p style="margin:0 0 8px;color:var(--mut)">Tap the events from ${kind==='year'?'earliest to latest':'oldest to newest'}.</p><div class="ord"></div><div class="row" style="margin-top:8px"><button class="rs">Shuffle again</button></div><p class="msg om"></p></div><div class="card"><h3>Think about it</h3><p style="margin:0" class="tq"></p></div></div>`;
+ const svg=s.querySelector('svg'),L=50,R=870;let pos;
+ if(kind==='year'){const order=ev.map(e=>e[0]);pos=ev.map((e,i)=>L+i*(R-L)/(ev.length-1));}
+ else pos=ev.map(e=>L+(1-e[0]/4600)*(R-L));
+ let sel=-1;
+ const draw=()=>{let g=`<line x1="${L}" y1="110" x2="${R}" y2="110" stroke="currentColor" style="color:var(--mut)" stroke-width="4"/>`;
+  if(kind==='mya')MON.forEach((m,i)=>{const x=L+i/12*(R-L);g+=`<line x1="${x}" y1="100" x2="${x}" y2="120" stroke="currentColor" style="color:var(--mut)"/><text x="${x+(R-L)/24}" y="140" text-anchor="middle" class="svgmut">${m}</text>`;});
+  ev.forEach((e,i)=>{const x=pos[i],up=i%2===0,lx=L+40+i*(R-L-80)/(ev.length-1),y=up?50:180,nm=e[2].length>20?e[2].slice(0,19)+'…':e[2];
+   g+=`<g class="ev" data-i="${i}"><polyline points="${x},110 ${x},${up?92:128} ${lx},${up?70:160}" fill="none" stroke="var(--acc)" stroke-width="1.5"/><circle cx="${x}" cy="110" r="${sel===i?11:8}" fill="${sel===i?'#f2b632':'var(--acc)'}"/><text x="${lx}" y="${up?y+8:y}" text-anchor="middle" class="svgink" style="font-size:12px">${nm}</text>${kind==='year'?`<text x="${lx}" y="${up?y-8:y+16}" text-anchor="middle" class="svgmut" style="font-size:11px">${e[1]}</text>`:''}<rect x="${lx-60}" y="${up?y-14:y-14}" width="120" height="30" fill="transparent"/></g>`;});
+  svg.innerHTML=g;};
+ svg.onclick=e=>{const g=e.target.closest('g.ev');if(!g)return;sel=+g.dataset.i;const v=ev[sel];s.querySelector('.inf').innerHTML=`<b>${v[1]} · ${v[2]}</b><br>${v[3]}`;draw();};
+ let done=[];const ord=()=>{const sh=shuffle(ev.map((_,i)=>i));s.querySelector('.ord').innerHTML=sh.map(i=>`<button data-i="${i}"><b></b>${ev[i][2]}</button>`).join('');done=[];s.querySelector('.om').textContent='';};
+ s.querySelector('.ord').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i;if(i===done.length){done.push(i);b.disabled=true;b.querySelector('b').textContent=done.length;if(done.length===ev.length)s.querySelector('.om').innerHTML='<span class="ok">Perfect order!</span>';}else{s.querySelector('.om').innerHTML=`<span class="bad">Not next yet.</span> Look for an earlier event.`;}};
+ s.querySelector('.rs').onclick=ord;ord();
+ s.querySelector('.tq').innerHTML={grow:'How did geography (rivers, mountains, oceans) shape where and how the U.S. grew?',war:'Choose two events. Explain how one helped cause the other.'}[id];
+ draw();});
+stations();
+}
+</script>
+</body></html>

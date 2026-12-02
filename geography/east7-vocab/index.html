@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7th Grade Eastern Hemisphere Vocab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.fc{perspective:800px;height:170px;cursor:pointer;border:0;background:none;padding:0;min-height:0}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center}
+.fc .f{background:var(--hd);color:#fff;font:600 22px Fredoka,sans-serif}
+.fc .b{background:var(--card);border:2px solid var(--line);transform:rotateY(180deg);font:15px/1.4 Lexend,sans-serif;color:var(--ink)}
+.fc .b small{color:var(--mut);margin-top:6px;font-size:13px}
+.qz{font:600 20px/1.4 Lexend,sans-serif;margin:0 0 12px}
+</style></head><body class="geo2">
+<header><div class="top"><a class="back" href="../">← Social Studies Lab home</a>
+<h1>7th Grade Eastern Hemisphere Vocab</h1><p>Tap a card to flip it. Switch to Quiz mode to test yourself.</p>
+<nav id="nav"></nav></div></header>
+<main id="main"></main>
+<footer><a href="../">Social Studies Lab home</a> · Mr. Walker's Social Studies Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const V={
+eur:['Europe & Russia',[['Peninsula','Land surrounded by water on three sides.','Italy and Spain.'],['Fjord','A long, narrow sea inlet between steep cliffs carved by glaciers.','Norway\'s coast.'],['Alps','A major mountain range in central Europe.','Switzerland, Austria.'],['North European Plain','Flat, fertile farmland across northern Europe.','France to Russia.'],['European Union','A group of European countries that cooperate on trade and travel.','Uses the euro.'],['Euro','The currency many EU countries share.','Used in France and Germany.'],['Tundra','A cold, treeless plain with frozen ground.','Northern Russia.'],['Steppe','A wide, dry grassland.','Southern Russia and Central Asia.'],['Siberia','The huge eastern region of Russia.','Very cold winters.'],['Ural Mountains','Mountains often used as the border between Europe and Asia.','In Russia.']]],
+afr:['Africa & Southwest Asia',[['Sahara','The largest hot desert on Earth.','Northern Africa.'],['Sahel','A dry strip of land south of the Sahara.','Mali, Niger, Chad.'],['Desertification','When land slowly turns into desert.','Happening in the Sahel.'],['Savanna','A grassland with scattered trees.','Kenya\'s Serengeti region.'],['Nile River','A major African river that flows north into the Mediterranean Sea.','Egypt depends on it.'],['Oasis','A place in the desert with water.','Palm trees grow there.'],['Arabian Peninsula','Land between the Red Sea and the Persian Gulf.','Saudi Arabia.'],['Petroleum','Oil found underground, used for fuel.','Saudi Arabia exports it.'],['Nomad','A person who moves from place to place.','Herders in the desert.'],['Great Rift Valley','A long valley formed where Earth\'s crust is splitting apart.','East Africa.']]],
+asia:['South & East Asia, Oceania',[['Monsoon','A seasonal wind that brings heavy summer rains to South Asia.','India\'s rainy season.'],['Himalayas','The highest mountain range on Earth.','Mount Everest.'],['Subcontinent','A large region that is part of a continent.','The Indian subcontinent.'],['Archipelago','A chain of islands.','Japan, Indonesia.'],['Typhoon','A hurricane in the western Pacific Ocean.','Hits the Philippines.'],['Tsunami','A giant wave caused by an undersea earthquake.','Japan, 2011.'],['Ring of Fire','Areas around the Pacific with many volcanoes and earthquakes.','Japan and Indonesia.'],['Rice paddy','A flooded field for growing rice.','Southeast Asia.'],['Outback','The dry interior of Australia.','Few people live there.'],['Coral reef','An underwater structure built by tiny animals called coral.','The Great Barrier Reef.']]]};
+$('nav').innerHTML=Object.entries(V).map(([k,v])=>`<a href="#${k}">${v[0]}</a>`).join('');
+$('main').innerHTML=Object.entries(V).map(([k,[t,w]])=>`<section id="${k}"><div class="head"><h2>${t}</h2></div><div class="row" style="margin-bottom:12px"><button class="sel md" data-m="study">Study cards</button><button class="md" data-m="quiz">Quiz mode</button><button class="fa">Flip all</button></div><div class="wall">${w.map(([a,d,e])=>`<button class="fc" aria-label="${a}"><div class="in"><div class="f">${a}</div><div class="b">${d}<small>Example: ${e}</small></div></div></button>`).join('')}</div><div class="card qzc" hidden><p class="qz"></p><div class="row qo"></div><p class="msg qm"></p><div class="row" style="margin-top:8px"><button class="pri qn">Next</button><span class="tag qs">0 / 0</span></div></div></section>`).join('');
+document.querySelectorAll('main>section').forEach(sec=>{const w=V[sec.id][1];let right=0,tot=0,cur=null;
+ sec.querySelector('.wall').onclick=e=>{const c=e.target.closest('.fc');if(c)c.classList.toggle('flip');};
+ sec.querySelector('.fa').onclick=()=>{const all=[...sec.querySelectorAll('.fc')],any=all.some(c=>!c.classList.contains('flip'));all.forEach(c=>c.classList.toggle('flip',any));};
+ const next=()=>{cur=pick(w);const opts=shuffle([cur,...shuffle(w.filter(x=>x!==cur)).slice(0,3)]);sec.querySelector('.qz').textContent=cur[1];sec.querySelector('.qm').textContent='';sec.querySelector('.qo').innerHTML=opts.map(o=>`<button data-a="${o[0]}">${o[0]}</button>`).join('');};
+ sec.querySelector('.qo').onclick=e=>{const b=e.target.closest('button');if(!b||sec.querySelector('.qm').textContent)return;tot++;const ok=b.dataset.a===cur[0];if(ok)right++;b.style.borderColor=ok?'var(--ok)':'var(--bad)';sec.querySelector('.qm').innerHTML=ok?'<span class="ok">Correct!</span>':`<span class="bad">It was "${cur[0]}".</span>`;sec.querySelector('.qs').textContent=`${right} / ${tot}`;};
+ sec.querySelector('.qn').onclick=next;
+ sec.querySelectorAll('.md').forEach(b=>b.onclick=()=>{const q=b.dataset.m==='quiz';sec.querySelectorAll('.md').forEach(x=>x.classList.toggle('sel',x===b));sec.querySelector('.wall').hidden=q;sec.querySelector('.fa').hidden=q;sec.querySelector('.qzc').hidden=!q;if(q)next();});});
+stations();
+}
+</script>
+</body></html>
