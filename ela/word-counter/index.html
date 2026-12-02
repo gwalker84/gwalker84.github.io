@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writing Data Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>textarea{width:100%;min-height:220px;font:16px/1.6 Lexend,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--soft);background:transparent;color:inherit;box-sizing:border-box;resize:vertical}.gfig{height:220px}.flags{font-size:15px;margin:0;padding-left:20px}.cmp{width:100%;border-collapse:collapse;font-size:15px}.cmp td,.cmp th{padding:6px 8px;border-bottom:1px solid var(--soft);text-align:left}</style>
+</head><body class="ela">
+<header><div class="top"><a class="back" href="../">← ELA Lab home</a>
+<h1>Writing Data Lab</h1><p>Turn writing into data! Paste or type a paragraph to measure sentence length, word choice, and variety. Then compare sample paragraphs like a scientist.</p></div>
+<nav><a href="#mine">My Writing</a><a href="#compare">Compare Samples</a></nav></header>
+<main>
+<section id="mine"><div class="grid">
+<div class="card"><label for="tx"><b>Your writing</b></label><textarea id="tx" placeholder="Type or paste a paragraph here…"></textarea>
+<div class="row"><button id="s1">Load sample: choppy</button><button id="s2">Load sample: varied</button><button id="clr">Clear</button></div>
+<h3 style="margin-top:12px">Words per sentence</h3><div class="gfig"><canvas id="cv1" aria-label="Bar chart of words in each sentence"></canvas></div></div>
+<div class="stack"><div class="card"><div class="stats"><div><b id="w">0</b><small>words</small></div><div><b id="sn">0</b><small>sentences</small></div><div><b id="avg">0</b><small>avg words / sentence</small></div><div><b id="uniq">0%</b><small>different words</small></div><div><b id="lw">—</b><small>longest word</small></div></div></div>
+<div class="card"><h3>Most-used words</h3><div class="gfig" style="height:180px"><canvas id="cv2" aria-label="Bar chart of most used words"></canvas></div><small>Small words like "the" and "and" are skipped.</small></div>
+<div class="card"><h3>Writing coach</h3><ul class="flags" id="flags"><li>Start typing to get feedback.</li></ul></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Is your sentence-length chart flat or bumpy? Good writing usually mixes short and long sentences.</li><li>Which word did you use most? Replace two uses with stronger synonyms and watch the data change.</li><li>Revise your paragraph to raise the "different words" percentage. Did it get better to read?</li></ol></div>
+</section>
+<section id="compare"><div class="grid">
+<div class="card"><h3>Three paragraphs about the same storm</h3><div class="row" id="pick"></div><p id="ptext" style="font-size:16px;line-height:1.6;background:var(--soft);padding:12px;border-radius:12px"></p>
+<h3>Words per sentence</h3><div class="gfig"><canvas id="cv3" aria-label="Sentence lengths for the chosen sample"></canvas></div></div>
+<div class="stack"><div class="card"><table class="cmp" id="tbl"></table></div>
+<div class="card"><h3>Analyze the data</h3><div id="q"></div></div></div></div>
+</section></main>
+<footer><a href="../">ELA Lab home</a> · Mr. Walker's ELA Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const STOP=new Set('the a an and or but so of to in on at for with is was were are be been it its this that as by from he she they we i you my your our their his her them me us there then than had has have not no do did just very can will would could into up out about all were what when who which if one'.split(' '));
+const sents=t=>t.split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(s=>/[a-z0-9]/i.test(s));
+const words=t=>(t.toLowerCase().match(/[a-z0-9']+/g)||[]).map(w=>w.replace(/^'+|'+$/g,'')).filter(Boolean);
+function stats(t){const S=sents(t),W=words(t),lens=S.map(s=>words(s).length);const u=new Set(W).size;const freq={};W.filter(w=>!STOP.has(w)&&w.length>2).forEach(w=>freq[w]=(freq[w]||0)+1);
+ const top=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,6);const longest=W.reduce((a,b)=>b.length>a.length?b:a,'');
+ const starts={};S.forEach(s=>{const f=(words(s)[0]||'');starts[f]=(starts[f]||0)+1;});
+ return {S,W,lens,u,top,longest,starts,avg:S.length?W.length/S.length:0,pct:W.length?Math.round(u/W.length*100):0};}
+const C1='#6a3fb0',C2='#d07a1f';
+function draw(){const st=stats($('tx').value);$('w').textContent=st.W.length;$('sn').textContent=st.S.length;$('avg').textContent=st.avg.toFixed(1);$('uniq').textContent=st.pct+'%';$('lw').textContent=st.longest||'—';
+ barChart($('cv1'),st.lens.map((_,i)=>i+1),st.lens.length?st.lens:[0],{color:C1,xl:'sentence number',yl:'words'});
+ barChart($('cv2'),st.top.length?st.top.map(x=>x[0]):['—'],st.top.length?st.top.map(x=>x[1]):[0],{color:C2,ystep:1});
+ const f=[];if(!st.W.length){$('flags').innerHTML='<li>Start typing to get feedback.</li>';return;}
+ if(st.S.length>=3){const mn=Math.min(...st.lens),mx=Math.max(...st.lens);if(mx-mn<=4)f.push('Your sentences are all about the same length. Try combining two short ones or adding a short, punchy one.');else f.push('<span class="ok">Nice sentence variety!</span> Lengths range from '+mn+' to '+mx+' words.');}
+ if(st.lens.some(l=>l>30))f.push('One sentence is over 30 words. Check it for a run-on.');
+ const rep=Object.entries(st.starts).filter(([w,c])=>w&&c>=3);if(rep.length)f.push(`${rep[0][1]} sentences start with "${rep[0][0]}." Try starting some sentences differently.`);
+ if(st.top[0]&&st.top[0][1]>=4)f.push(`You used "${st.top[0][0]}" ${st.top[0][1]} times. Could a synonym help?`);
+ const weak=st.W.filter(w=>['very','really','good','bad','nice','thing','things','stuff','got','a lot'].includes(w));if(weak.length>=2)f.push(`Watch out for vague words (${[...new Set(weak)].join(', ')}). Use more precise ones.`);
+ if(st.pct>=70&&st.W.length>=40)f.push('<span class="ok">Strong word variety.</span>');
+ if(!f.length)f.push('Keep writing! Feedback appears after about three sentences.');$('flags').innerHTML=f.map(x=>`<li>${x}</li>`).join('');}
+const SA='The dog was big. The dog was brown. It ran to the park. It saw a cat. The cat ran up a tree. The dog barked a lot. The dog was really loud. Then the dog went home.';
+const SB='The enormous brown dog bolted toward the park. Halfway there, he spotted a skinny orange cat sunning itself on the sidewalk. The cat streaked up the nearest oak. Barking wildly, the dog circled the trunk until his owner whistled. Defeated, he trotted home.';
+$('tx').oninput=draw;$('s1').onclick=()=>{$('tx').value=SA;draw();};$('s2').onclick=()=>{$('tx').value=SB;draw();};$('clr').onclick=()=>{$('tx').value='';draw();};
+// compare
+const P={A:['Sample A','The storm came. The wind blew hard. The rain fell. The lights went out. We were scared. We got a flashlight. We waited. The storm stopped.'],
+B:['Sample B','The storm came in the evening and the wind blew very hard and the rain fell on the roof and then the lights went out and we were scared so we got a flashlight and we waited in the hallway until the storm finally stopped late at night.'],
+C:['Sample C','By evening, the sky had turned the color of a bruise. Wind slammed against the windows. When the lights flickered and died, my little brother grabbed my arm. We huddled in the hallway with one flashlight, listening to hail rattle the roof. Then, just as suddenly as it began, the storm was gone.']};
+const SS=Object.fromEntries(Object.entries(P).map(([k,v])=>[k,stats(v[1])]));
+$('tbl').innerHTML='<tr><th></th>'+Object.values(P).map(v=>`<th>${v[0]}</th>`).join('')+'</tr>'+[['Words',s=>s.W.length],['Sentences',s=>s.S.length],['Avg words / sentence',s=>s.avg.toFixed(1)],['Shortest sentence',s=>Math.min(...s.lens)],['Longest sentence',s=>Math.max(...s.lens)],['Different words',s=>s.pct+'%']].map(([n,f])=>`<tr><td>${n}</td>${Object.values(SS).map(s=>`<td>${f(s)}</td>`).join('')}</tr>`).join('');
+let cur='A';$('pick').innerHTML=Object.entries(P).map(([k,v])=>`<button data-k="${k}">${v[0]}</button>`).join('');
+const showP=()=>{$('ptext').textContent=P[cur][1];$('pick').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.k===cur));barChart($('cv3'),SS[cur].lens.map((_,i)=>i+1),SS[cur].lens,{color:C1,xl:'sentence number',yl:'words',ymax:50,ystep:10});};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.k;showP();}};
+mcq($('q'),[{q:'Which sample is most likely a run-on?',opts:['A','B','C'],a:1,why:'Sample B is one long sentence strung together with "and."'},{q:'Which sample has the most sentence variety?',opts:['A','B','C'],a:2,why:'Sample C mixes short and long sentences.'},{q:'Sample A\'s chart is flat and low. That shows…',opts:['Choppy, repetitive sentences','Too many long sentences','A strong hook'],a:0,why:'Every sentence is short, so the writing feels choppy.'},{q:'What makes Sample C stronger besides sentence length?',opts:['Precise details and imagery','More uses of "and"','Fewer words'],a:0,why:'Details like hail rattling the roof help the reader picture the storm.'}]);
+stations(()=>{draw();showP();});
+new ResizeObserver(()=>{draw();showP();}).observe(document.querySelector('main'));
+}
+</script>
+</body></html>

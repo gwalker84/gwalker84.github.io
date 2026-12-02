@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story Sequencer</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.seq{list-style:none;margin:10px 0;padding:0}.seq li{display:flex;align-items:center;gap:8px;padding:10px 12px;margin:0 0 8px;border:2px solid var(--line,#ccc);border-radius:12px;background:var(--card,#fff);font-size:16px;line-height:1.35}.seq li .n{font:700 20px Fredoka,sans-serif;min-width:26px;color:var(--acc)}.seq li .t{flex:1}.seq li .mv{display:flex;flex-direction:column;gap:4px}.seq li .mv button{min-height:30px;padding:0 10px}.seq li.ok{border-color:var(--ok)}.seq li.no{border-color:var(--bad)}.seq li .lab{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);white-space:nowrap}</style>
+</head><body class="ela">
+<header><div class="top"><a class="back" href="../">← ELA Lab home</a>
+<h1>Story Sequencer</h1><p>Each short story got scrambled! Use the arrows to put the events back in order, then check your work. Signal words and cause-and-effect clues will help.</p></div>
+<nav id="nav"></nav></header>
+<main id="main"></main>
+<footer><a href="../">ELA Lab home</a> · Mr. Walker's ELA Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const PL=['Exposition','Conflict','Rising action','Climax','Falling action','Resolution'];
+const ST={
+garden:['The Garden Plan','Grades 5–6',['Lena moved to a new town where she didn\'t know anyone, but she noticed an empty lot full of weeds next to her apartment.','She asked the landlord if she could plant a garden there, but he said she would need the neighbors to agree first.','Lena knocked on every door with a hand-drawn sign-up sheet, and slowly a few neighbors agreed to help.','On planting day, a sudden thunderstorm flooded the lot just as everyone arrived with seeds and shovels.','Instead of giving up, the neighbors dug little trenches together to drain the water, laughing as they got covered in mud.','By summer, the lot was full of tomatoes and sunflowers, and Lena knew the names of everyone on her street.']],
+robot:['The Science Fair Robot','Grades 5–6',['Marcus spent every afternoon in his garage building a robot that could sort recycling for the science fair.','Two days before the fair, the robot\'s arm snapped while he was testing it.','He tried glue, tape, and wire, but each fix broke as soon as the arm lifted a bottle.','At midnight, his grandmother showed him how to make a brace from an old wooden ruler, and the arm finally held.','At the fair, the robot sorted every item correctly, even though it creaked a little with each move.','Marcus didn\'t win first place, but he decided to name the robot "Grandma\'s Ruler" and keep improving it.']],
+cave:['The Echo Cave','Grades 7–8',['Every summer, Tess and her older cousin Jo explored the bluffs near the river behind their grandparents\' farm.','This year, Jo dared Tess to go farther into the Echo Cave than anyone had gone before, even though Tess was afraid of the dark.','Tess followed the narrow tunnel deeper, counting her steps and marking the walls with chalk so she could find her way back.','When her flashlight died, Tess froze, but she remembered her chalk marks and felt along the wall to find them.','She crawled toward the faint light of the entrance, where Jo was waiting, pale and worried.','Jo apologized for the dare, and Tess realized that being brave didn\'t mean she couldn\'t feel afraid.']],
+debate:['The Debate','Grades 7–8',['Andre had always been the quietest student in his eighth grade class.','When his teacher assigned debate teams, Andre was chosen to give the final speech arguing for a later school start time.','He spent the week researching sleep studies and practicing in front of his little sister, who kept falling asleep.','During the debate, his notes slipped off the podium and scattered across the floor, and the room went silent.','Andre took a breath, left the notes on the floor, and spoke from memory about what he had learned.','His team lost by one point, but afterward three classmates asked him to join the speech club.']]};
+let nav='',main='';
+for(const [id,[t,g]] of Object.entries(ST)){nav+=`<a href="#${id}">${t}</a>`;main+=`<section id="${id}"><div class="grid"><div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${t}</h3><span class="tag">${g}</span></div><ol class="seq" id="L-${id}"></ol><div class="row"><button class="pri" data-chk="${id}">Check order</button><button data-shuf="${id}">Shuffle again</button><button data-lab="${id}" hidden>Show plot parts</button></div><p class="msg" id="M-${id}" aria-live="polite"></p></div>
+<div class="stack"><div class="card"><h3>Clue tips</h3><ul style="margin:0;padding-left:20px;font-size:15px"><li>The exposition introduces the character and setting.</li><li>Look for cause and effect: what must happen before something else can?</li><li>The climax is the turning point with the most tension.</li><li>The resolution shows how things end and what was learned.</li></ul></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>What is the theme of this story? Use events as evidence.</li><li>How does the main character change from the beginning to the end?</li><li>Rewrite the ending. How does the theme change?</li></ol></div></section>`;}
+$('nav').innerHTML=nav;$('main').innerHTML=main;
+const order={};
+function render(id){const L=$('L-'+id);L.innerHTML=order[id].map((i,k)=>`<li data-i="${i}"><span class="n">${k+1}</span><span class="t">${ST[id][2][i]}</span><span class="mv"><button data-up="${k}" aria-label="Move up">↑</button><button data-dn="${k}" aria-label="Move down">↓</button></span></li>`).join('');}
+function shuf(id){let o;do{o=shuffle([0,1,2,3,4,5]);}while(o.every((v,i)=>v===i));order[id]=o;render(id);$('M-'+id).textContent='';document.querySelector(`[data-lab="${id}"]`).hidden=true;}
+Object.keys(ST).forEach(shuf);
+$('main').onclick=e=>{const b=e.target.closest('button');if(!b)return;const sec=b.closest('section').id,o=order[sec];
+ if(b.dataset.up!==undefined){const k=+b.dataset.up;if(k>0){[o[k-1],o[k]]=[o[k],o[k-1]];render(sec);}}
+ else if(b.dataset.dn!==undefined){const k=+b.dataset.dn;if(k<5){[o[k+1],o[k]]=[o[k],o[k+1]];render(sec);}}
+ else if(b.dataset.shuf)shuf(sec);
+ else if(b.dataset.chk){const right=o.filter((v,i)=>v===i).length;$('L-'+sec).querySelectorAll('li').forEach((li,i)=>li.classList.add(o[i]===i?'ok':'no'));
+  $('M-'+sec).innerHTML=right===6?'<span class="ok">Perfect order! The story makes sense again.</span>':`<span class="bad">${right} of 6 in the right spot.</span> Green events are placed correctly; move the red ones.`;
+  if(right===6)document.querySelector(`[data-lab="${sec}"]`).hidden=false;}
+ else if(b.dataset.lab){$('L-'+sec).querySelectorAll('li').forEach((li,i)=>{if(!li.querySelector('.lab'))li.insertAdjacentHTML('beforeend',`<span class="lab">${PL[i]}</span>`);});}};
+stations();
+}
+</script>
+</body></html>

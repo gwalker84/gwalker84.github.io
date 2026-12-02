@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5th Grade ELA Vocab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.fc{perspective:800px;height:170px;cursor:pointer;border:0;background:none;padding:0;min-height:0}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center}
+.fc .f{background:var(--hd);color:#fff;font:600 22px Fredoka,sans-serif}
+.fc .b{background:var(--card);border:2px solid var(--line);transform:rotateY(180deg);font:15px/1.4 Lexend,sans-serif;color:var(--ink)}
+.fc .b small{color:var(--mut);margin-top:6px;font-size:13px}
+.qz{font:600 20px/1.4 Lexend,sans-serif;margin:0 0 12px}
+</style></head><body class="life">
+<header><div class="top"><a class="back" href="../">← ELA Lab home</a>
+<h1>5th Grade ELA Vocab</h1><p>Tap a card to flip it. Switch to Quiz mode to test yourself.</p>
+<nav id="nav"></nav></div></header>
+<main id="main"></main>
+<footer><a href="../">ELA Lab home</a> · Mr. Walker's ELA Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const V={
+pos:['Parts of Speech',[['Noun','A person, place, thing, or idea.','teacher, Oklahoma, freedom'],['Verb','A word that shows action or a state of being.','run, is, think'],['Adjective','Describes a noun.','shiny, tall, three'],['Adverb','Describes a verb, adjective, or other adverb; often tells how or when.','quickly, very, soon'],['Pronoun','Takes the place of a noun.','he, they, it'],['Preposition','Shows how a noun relates to another word.','under, beside, during'],['Conjunction','Joins words or groups of words.','and, but, or'],['Interjection','A word that shows strong feeling.','Wow! Oops!']]],
+lit:['Reading & Literature',[['Main idea','What a text is mostly about.','The article is mostly about saving water.'],['Supporting detail','A fact or example that backs up the main idea.','A statistic about water use.'],['Theme','The lesson or message of a story.','Honesty matters.'],['Character','A person or animal in a story.','The brave fox.'],['Setting','When and where a story happens.','A farm in 1930.'],['Plot','The events of a story in order.','Beginning, middle, end.'],['Conflict','The problem in a story.','A storm threatens the town.'],['Summary','A short retelling of the most important ideas.','Three sentences about a chapter.'],['Inference','A smart guess using clues and what you know.','Her umbrella is wet, so it is raining.'],['Narrator','The voice telling the story.','"I" in a first-person story.']]],
+fig:['Figurative Language',[['Simile','Compares two things using like or as.','as quiet as a mouse'],['Metaphor','Compares two things without like or as.','The classroom was a zoo.'],['Personification','Gives human traits to non-human things.','The wind whispered.'],['Hyperbole','A huge exaggeration.','I have a million chores.'],['Onomatopoeia','A word that imitates a sound.','buzz, crash'],['Alliteration','Repeating the first sound in nearby words.','Silly snakes slither.'],['Idiom','A phrase that means something different from its words.','It\'s raining cats and dogs.'],['Imagery','Words that appeal to the five senses.','The crunchy, golden toast.']]]};
+$('nav').innerHTML=Object.entries(V).map(([k,v])=>`<a href="#${k}">${v[0]}</a>`).join('');
+$('main').innerHTML=Object.entries(V).map(([k,[t,w]])=>`<section id="${k}"><div class="head"><h2>${t}</h2></div><div class="row" style="margin-bottom:12px"><button class="sel md" data-m="study">Study cards</button><button class="md" data-m="quiz">Quiz mode</button><button class="fa">Flip all</button></div><div class="wall">${w.map(([a,d,e])=>`<button class="fc" aria-label="${a}"><div class="in"><div class="f">${a}</div><div class="b">${d}<small>Example: ${e}</small></div></div></button>`).join('')}</div><div class="card qzc" hidden><p class="qz"></p><div class="row qo"></div><p class="msg qm"></p><div class="row" style="margin-top:8px"><button class="pri qn">Next</button><span class="tag qs">0 / 0</span></div></div></section>`).join('');
+document.querySelectorAll('main>section').forEach(sec=>{const w=V[sec.id][1];let right=0,tot=0,cur=null;
+ sec.querySelector('.wall').onclick=e=>{const c=e.target.closest('.fc');if(c)c.classList.toggle('flip');};
+ sec.querySelector('.fa').onclick=()=>{const all=[...sec.querySelectorAll('.fc')],any=all.some(c=>!c.classList.contains('flip'));all.forEach(c=>c.classList.toggle('flip',any));};
+ const next=()=>{cur=pick(w);const opts=shuffle([cur,...shuffle(w.filter(x=>x!==cur)).slice(0,3)]);sec.querySelector('.qz').textContent=cur[1];sec.querySelector('.qm').textContent='';sec.querySelector('.qo').innerHTML=opts.map(o=>`<button data-a="${o[0]}">${o[0]}</button>`).join('');};
+ sec.querySelector('.qo').onclick=e=>{const b=e.target.closest('button');if(!b||sec.querySelector('.qm').textContent)return;tot++;const ok=b.dataset.a===cur[0];if(ok)right++;b.style.borderColor=ok?'var(--ok)':'var(--bad)';sec.querySelector('.qm').innerHTML=ok?'<span class="ok">Correct!</span>':`<span class="bad">It was "${cur[0]}".</span>`;sec.querySelector('.qs').textContent=`${right} / ${tot}`;};
+ sec.querySelector('.qn').onclick=next;
+ sec.querySelectorAll('.md').forEach(b=>b.onclick=()=>{const q=b.dataset.m==='quiz';sec.querySelectorAll('.md').forEach(x=>x.classList.toggle('sel',x===b));sec.querySelector('.wall').hidden=q;sec.querySelector('.fa').hidden=q;sec.querySelector('.qzc').hidden=!q;if(q)next();});});
+stations();
+}
+</script>
+</body></html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sentence Fixer</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.sent{font:500 clamp(20px,2.6vw,26px)/1.9 Lexend,sans-serif;margin:12px 0}.sent button{font:inherit;padding:2px 6px;margin:2px;border-radius:8px;min-height:0}.sent button.hit{border-color:var(--ok);background:var(--soft)}.sent button.miss{border-color:var(--bad)}.opts{display:flex;flex-wrap:wrap;gap:8px}.opts button{min-width:110px}.big{font:600 34px Fredoka,sans-serif;display:block}.fixed{font:500 19px Lexend,sans-serif;padding:10px 14px;border-radius:12px;background:var(--soft)}</style>
+</head><body class="ela">
+<header><div class="top"><a class="back" href="../">← ELA Lab home</a>
+<h1>Sentence Fixer</h1><p>Every sentence has one mistake. Find it, fix it, and learn the rule. Then decide if word groups are fragments, run-ons, or complete sentences.</p></div>
+<nav><a href="#fix">Find &amp; Fix</a><a href="#kind">Fragment or Run-on?</a></nav></header>
+<main>
+<section id="fix"><div class="grid">
+<div class="card"><div class="row" style="justify-content:space-between"><span class="tag" id="fl"></span><span class="tag" id="fc"></span></div>
+<p style="margin:6px 0 0"><b>Step 1:</b> Tap the word with the mistake.</p><div class="sent" id="sent"></div>
+<div id="step2" hidden><p style="margin:0 0 6px"><b>Step 2:</b> Choose the fix.</p><div class="opts" id="opts"></div></div>
+<p class="msg" id="msg" aria-live="polite"></p><div id="fixed"></div><div class="row"><button class="pri" id="next" disabled>Next sentence →</button></div></div>
+<div class="stack"><div class="card"><div class="stats"><div><b class="big" id="sc">0</b><small>fixed</small></div><div><b class="big" id="tries">0</b><small>attempts</small></div></div></div>
+<div class="card"><h3>Level</h3><div class="row" id="lvl"><button data-l="1" class="sel">Grades 5–6</button><button data-l="2">Grades 7–8</button></div></div>
+<div class="card"><h3>Mistake types</h3><p style="font-size:15px;margin:0">Capitalization · Subject-verb agreement · Pronouns · Commonly confused words · Verb tense · Apostrophes · Modifiers · Comparisons</p></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Which type of mistake fooled you most? Write the rule in your own words.</li><li>Find one sentence in your own writing with a mistake from this game and fix it.</li></ol></div>
+</section>
+<section id="kind"><div class="grid">
+<div class="card"><div class="row" style="justify-content:space-between"><span class="tag">Is it a sentence?</span><span class="tag" id="kc"></span></div>
+<p class="sent" id="ktext"></p><div class="opts" id="kopts"><button data-k="F">Fragment</button><button data-k="R">Run-on</button><button data-k="C">Complete sentence</button></div>
+<p class="msg" id="kmsg" aria-live="polite"></p><div class="row"><button class="pri" id="knext" disabled>Next →</button></div></div>
+<div class="stack"><div class="card"><div class="stats"><div><b class="big" id="ksc">0</b><small>correct</small></div><div><b class="big" id="kn">0</b><small>tried</small></div></div></div>
+<div class="card"><h3>Remember</h3><ul style="margin:0;padding-left:20px;font-size:15px"><li><b>Fragment:</b> missing a subject, a verb, or a complete thought.</li><li><b>Run-on:</b> two or more sentences jammed together without correct punctuation.</li><li><b>Complete:</b> has a subject, a verb, and a complete thought.</li></ul></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Fix three of the fragments by adding what is missing.</li><li>Show three ways to fix a run-on: a period, a comma + conjunction, or a semicolon.</li></ol></div>
+</section></main>
+<footer><a href="../">ELA Lab home</a> · Mr. Walker's ELA Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+// [sentence with *wrong* word, correct word, distractors, rule]
+const S={1:[['my family drove to *oklahoma* City for the fair.','Oklahoma',['oklahomas','OKLAHOMA'],'Capitalization: names of places are proper nouns and need capital letters.'],
+['The dogs *barks* at the mail carrier every morning.','bark',['barking','barked loudly'],'Subject-verb agreement: a plural subject (dogs) takes a plural verb (bark).'],
+['*Me and Jada* finished the science project.','Jada and I',['Me and Jada','Jada and me'],'Pronouns: use I (not me) when you are part of the subject, and name the other person first.'],
+['The students left *there* backpacks in the gym.','their',['they\'re','there\'s'],'Their shows ownership. There is a place. They\'re means they are.'],
+['Yesterday we *walk* to the creek after school.','walked',['walks','will walk'],'Verb tense: "yesterday" tells us the action is in the past.'],
+['The *teachers* desk was covered with papers.','teacher\'s',['teachers\'s','teacher'],'Apostrophes: add \'s to show that one teacher owns the desk.'],
+['Your going to love the new library books.','You\'re',['Yours','Youre'],'You\'re means you are. Your shows ownership.'],
+['This is the *most tallest* tree in the park.','tallest',['more taller','tall'],'Comparisons: never use most with -est. Use tallest or most + adjective, not both.'],
+['Each of the boys *have* a baseball glove.','has',['having','are having'],'Subject-verb agreement: each is singular, so it takes has.'],
+['The puppy wagged *it\'s* tail when we got home.','its',['its\'','it is'],'Its shows ownership. It\'s means it is.'],
+['We had *to* much homework last night.','too',['two','tooo'],'Too means "also" or "more than enough." To shows direction. Two is a number.'],
+['Neither the cat nor the dogs *was* hungry.','were',['is','being'],'With neither/nor, the verb agrees with the closer subject: dogs → were.']],
+2:[['*Running* to the bus, my backpack fell open.','As I was running',['Ran','To run'],'Dangling modifier: the backpack wasn\'t running. Name who did the action.'],
+['The coach gave the trophy to Alex and *I*.','me',['myself','mine'],'Pronouns: use me as the object of a preposition (to Alex and me).'],
+['If I *was* the principal, I would add a longer lunch.','were',['am','be being'],'Subjunctive mood: use were for wishes and situations that are not true.'],
+['Everyone in the band *have* a solo this year.','has',['having','are having'],'Indefinite pronouns like everyone and each are singular, so they take has.'],
+['The data from the experiments *was* surprising to the whole class.','were',['been','be'],'In formal writing, data is plural: the data were.'],
+['She *laid* down on the couch after practice.','lay',['layed','lied'],'Lie/lay: you lie down yourself; you lay something down. The past of lie is lay.'],
+['The loud music *effected* my concentration during the test.','affected',['effect','affection'],'Affect is usually a verb (to influence). Effect is usually a noun (a result).'],
+['Between you and *I*, the ending was confusing.','me',['myself','mine'],'Between is a preposition, so use the object pronoun me.'],
+['The team *have* won three games in a row.','has',['having','are'],'A collective noun acting as one unit takes a singular verb.'],
+['I *could of* finished sooner if the power had stayed on.','could have',['could\'ve of','could off'],'Could of is never correct. The phrase is could have (could\'ve).'],
+['Less students came to the game because of the rain.','Fewer',['Lesser','Least'],'Use fewer for things you can count; less for amounts you can\'t count.'],
+['The book that is on the table *belong* to Ms. Ruiz.','belongs',['belonging','are belonging'],'Subject-verb agreement: the subject is book (singular), not table.']]};
+// fix entries whose wrong word is the first word without asterisks
+S[1][6][0]='*Your* going to love the new library books.';S[2][10][0]='*Less* students came to the game because of the rain.';
+let L=1,pool=[],cur,sc=0,tries=0,n=0,found=false;
+function show(){const m=cur[0].match(/^(.*)\*(.+?)\*(.*)$/);const words=[];m[1].split(' ').filter(Boolean).forEach(w=>words.push([w,0]));words.push([m[2],1]);m[3].split(' ').filter(Boolean).forEach(w=>words.push([w,0]));
+ $('sent').innerHTML=words.map(([w,t],i)=>`<button data-t="${t}">${w}</button>`).join(' ');}
+function nx(){if(!pool.length)pool=shuffle([...S[L]]);cur=pool.pop();found=false;n++;show();$('step2').hidden=true;$('msg').textContent='';$('fixed').innerHTML='';$('next').disabled=true;$('fl').textContent=L===1?'Grades 5–6':'Grades 7–8';$('fc').textContent='Sentence '+n;}
+$('sent').onclick=e=>{const b=e.target.closest('button');if(!b||found)return;tries++;$('tries').textContent=tries;
+ if(b.dataset.t==='1'){found=true;b.classList.add('hit');$('msg').innerHTML='<span class="ok">Found it!</span> Now pick the fix.';$('step2').hidden=false;$('opts').innerHTML=shuffle([cur[1],...cur[2]]).map(o=>`<button data-o="${o}">${o}</button>`).join('');}
+ else{b.classList.add('miss');$('msg').innerHTML='<span class="bad">That word is fine.</span> Look again.';}};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||$('next').disabled===false)return;tries++;$('tries').textContent=tries;
+ if(b.dataset.o===cur[1]){sc++;$('sc').textContent=sc;b.style.borderColor='var(--ok)';const fixed=cur[0].replace(/\*(.+?)\*/,`<b>${cur[1]}</b>`);$('msg').innerHTML=`<span class="ok">Fixed!</span> ${cur[3]}`;$('fixed').innerHTML=`<p class="fixed">${fixed}</p>`;$('next').disabled=false;$('next').focus();}
+ else{b.style.borderColor='var(--bad)';b.disabled=true;$('msg').innerHTML='<span class="bad">Not that one.</span> Try another fix.';}};
+$('next').onclick=nx;
+$('lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;L=+b.dataset.l;pool=[];n=0;$('lvl').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));nx();};
+nx();
+// fragments / run-ons
+const K=[['After the game ended.','F','No complete thought: what happened after the game ended?'],['Ran across the field.','F','Missing a subject: who ran?'],['The tall girl with the red backpack.','F','Missing a verb: what did she do?'],['Because the bus was late.','F','A dependent clause alone is a fragment.'],['Hoping for snow tomorrow.','F','Missing a subject and a main verb.'],
+['I love pizza my brother loves tacos.','R','Two sentences with no punctuation. Try: I love pizza, but my brother loves tacos.'],['The storm was loud, we hid in the basement.','R','A comma splice. Use a period or a semicolon, or add "so."'],['We went to the lake it was too cold to swim we went home.','R','Three sentences jammed together.'],['Mia finished her essay she turned it in early.','R','Two complete thoughts. Add a period or "and."'],['The bell rang, everyone grabbed their things.','R','A comma splice. Fix it with a semicolon or ", and."'],
+['The bus was late.','C','Subject (bus), verb (was), complete thought.'],['After lunch, we played kickball.','C','Subject (we), verb (played), complete thought.'],['Because it rained, the game was canceled.','C','A dependent clause plus an independent clause is complete.'],['My cousin and I built a birdhouse.','C','Compound subject, one verb, complete thought.'],['Close the door, please.','C','Commands have an understood subject: (You) close the door.']];
+let kp=[],kc,ks=0,kn=0,kdone=false;
+function knx(){if(!kp.length)kp=shuffle([...K]);kc=kp.pop();kdone=false;$('ktext').textContent=kc[0];$('kmsg').textContent='';$('knext').disabled=true;$('kopts').querySelectorAll('button').forEach(b=>b.style.borderColor='');$('kc').textContent='#'+(kn+1);}
+$('kopts').onclick=e=>{const b=e.target.closest('button');if(!b||kdone)return;kdone=true;kn++;const ok=b.dataset.k===kc[1];if(ok)ks++;b.style.borderColor=ok?'var(--ok)':'var(--bad)';$('kopts').querySelector(`[data-k="${kc[1]}"]`).style.borderColor='var(--ok)';
+ $('kmsg').innerHTML=`${ok?'<span class="ok">Correct!</span>':'<span class="bad">Not quite.</span>'} ${kc[2]}`;$('ksc').textContent=ks;$('kn').textContent=kn;$('knext').disabled=false;};
+$('knext').onclick=knx;knx();
+stations();
+}
+</script>
+</body></html>

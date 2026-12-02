@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Figurative Language Detective</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.clue{font:600 clamp(22px,3vw,30px)/1.3 Fredoka,sans-serif;min-height:3em;margin:10px 0}.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.opts button{min-height:56px;font-size:16px}.big{font:600 34px Fredoka,sans-serif;display:block}</style>
+</head><body class="ela">
+<header class="solo"><div class="top"><a class="back" href="../">← ELA Lab home</a>
+<h1>Figurative Language Detective</h1><p>Authors use figurative language to paint pictures with words. Read each line and identify the type. Build a streak!</p></div></header>
+<main><section id="game">
+<div class="grid">
+<div class="card"><div class="row" style="justify-content:space-between"><span class="tag" id="lv"></span><span class="tag" id="ct"></span></div><p class="clue" id="clue"></p><div class="opts" id="opts"></div><p class="msg" id="msg" aria-live="polite"></p><div class="row"><button class="pri" id="next" disabled>Next clue →</button></div></div>
+<div class="stack"><div class="card"><div class="stats"><div><b class="big" id="sc">0</b><small>correct</small></div><div><b class="big" id="st">0</b><small>streak</small></div><div><b class="big" id="best">0</b><small>best streak</small></div></div></div>
+<div class="card"><h3>Level</h3><div class="row" id="lvl"><button data-l="1" class="sel">Grades 5–6</button><button data-l="2">Grades 7–8</button></div></div>
+<div class="card"><h3>Case notes</h3><ul style="margin:0;padding-left:20px;font-size:15px" id="notes"></ul></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Write your own simile and metaphor about the same thing. How do they feel different?</li><li>Why might an author use hyperbole instead of saying something plainly?</li><li>Find an example of figurative language in a book you're reading. What does it really mean?</li></ol></div>
+</section></main>
+<footer><a href="../">ELA Lab home</a> · Mr. Walker's ELA Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const DEF={Simile:'Compares using like or as.',Metaphor:'Compares without like or as; says one thing IS another.',Personification:'Gives human qualities to non-human things.',Hyperbole:'A huge exaggeration.',Onomatopoeia:'A word that imitates a sound.',Alliteration:'Repeats the same beginning sound.',Idiom:'A saying that means something different from its words.',Imagery:'Details that appeal to the senses.',Allusion:'A reference to a well-known story, person, or event.',Oxymoron:'Two opposite words placed together.','Verbal irony':'Saying the opposite of what you mean.'};
+const Q={1:[['The thunder grumbled like an angry giant.','Simile'],['My little brother is a tornado in the kitchen.','Metaphor'],['The old car coughed and wheezed up the hill.','Personification'],['I\'ve told you a billion times to clean your room!','Hyperbole'],['Sizzle went the bacon in the pan.','Onomatopoeia'],['Silly Sally sold seven seashells.','Alliteration'],['Don\'t spill the beans about the surprise party.','Idiom'],['The sweet smell of warm cinnamon rolls filled the hall.','Imagery'],['Her smile was as bright as the sun.','Simile'],['The stars winked at us from the dark sky.','Personification'],['Ms. Lee\'s backpack weighs a ton.','Hyperbole'],['Grandpa\'s garden is a jungle.','Metaphor'],['Buzz! The alarm clock went off.','Onomatopoeia'],['Break a leg in the play tonight!','Idiom'],['Big brown bears bounced on blue balloons.','Alliteration'],['Cold, slick rain stung my cheeks.','Imagery']],
+2:[['The silence was deafening.','Oxymoron'],['He\'s a real Hercules when it comes to moving furniture.','Allusion'],['"Oh, great, another flat tire," Dad groaned.','Verbal irony'],['The leaves gossiped in the autumn breeze.','Personification'],['Her words were daggers.','Metaphor'],['We waited for an eternity at the doctor\'s office.','Hyperbole'],['It was a jumbo shrimp.','Oxymoron'],['That test was a piece of cake.','Idiom'],['He opened Pandora\'s box when he asked that question.','Allusion'],['"I just love cleaning up after the dog," she said, frowning.','Verbal irony'],['The wind howled through the empty streets.','Personification'],['The lake was a mirror reflecting the mountains.','Metaphor'],['Crisp golden leaves crunched beneath our boots.','Imagery'],['She ran like a deer across the field.','Simile']]};
+let L=1,pool=[],cur=null,sc=0,st=0,best=0,n=0,answered=false;
+$('notes').innerHTML=Object.entries(DEF).map(([k,v])=>`<li><b>${k}:</b> ${v}</li>`).join('');
+function nx(){if(!pool.length)pool=shuffle([...Q[L]]);cur=pool.pop();answered=false;n++;const types=[...new Set(Q[L].map(q=>q[1]))];const opts=shuffle([cur[1],...shuffle(types.filter(t=>t!==cur[1])).slice(0,3)]);
+ $('clue').textContent=`"${cur[0]}"`;$('opts').innerHTML=opts.map(o=>`<button data-o="${o}">${o}</button>`).join('');$('msg').textContent='';$('next').disabled=true;$('lv').textContent=L===1?'Grades 5–6':'Grades 7–8';$('ct').textContent=`Clue ${n}`;}
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||answered)return;answered=true;const ok=b.dataset.o===cur[1];b.style.borderColor=ok?'var(--ok)':'var(--bad)';
+ if(ok){sc++;st++;best=Math.max(best,st);}else{st=0;$('opts').querySelector(`[data-o="${cur[1]}"]`).style.borderColor='var(--ok)';}
+ $('msg').innerHTML=`${ok?'<span class="ok">Case solved!</span>':'<span class="bad">Not quite.</span>'} It's <b>${cur[1]}</b>: ${DEF[cur[1]]}`;$('sc').textContent=sc;$('st').textContent=st;$('best').textContent=best;$('next').disabled=false;$('next').focus();};
+$('next').onclick=nx;
+$('lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;L=+b.dataset.l;pool=[];$('lvl').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));nx();};
+nx();stations();
+}
+</script>
+</body></html>

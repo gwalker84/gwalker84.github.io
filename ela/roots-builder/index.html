@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roots &amp; Affixes Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.col h3{margin:0 0 6px;font-size:16px}.col button{display:block;width:100%;margin:0 0 6px;text-align:left;min-height:40px;font-size:15px}.col button small{opacity:.7;display:block;font-size:12px}.word{font:700 clamp(30px,4vw,44px) Fredoka,sans-serif;text-align:center;margin:8px 0}.word span{padding:0 4px;border-radius:8px}.p{background:#fde3c8;color:#7a3d00}.r{background:#e4dbf6;color:#4b2a7a}.s{background:#d6efe0;color:#1d5a35}.found{display:flex;flex-wrap:wrap;gap:6px}.found span{background:var(--soft);padding:4px 10px;border-radius:99px;font-size:14px}.big{font:600 34px Fredoka,sans-serif;display:block}.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}</style>
+</head><body class="ela">
+<header><div class="top"><a class="back" href="../">← ELA Lab home</a>
+<h1>Roots &amp; Affixes Builder</h1><p>Many English words are built from Greek and Latin parts. Snap a prefix, root, and suffix together to build real words, then test yourself on what the parts mean.</p></div>
+<nav><a href="#build">Word Builder</a><a href="#meaning">Meaning Match</a></nav></header>
+<main>
+<section id="build"><div class="grid">
+<div class="card"><p style="margin:0">Pick one from each column (prefix and suffix are optional). Build as many real words as you can!</p>
+<div class="word" id="word" aria-live="polite">—</div><p class="msg" id="bmsg" style="text-align:center"></p>
+<div class="cols"><div class="col"><h3>Prefix</h3><div id="cp"></div></div><div class="col"><h3>Root</h3><div id="cr"></div></div><div class="col"><h3>Suffix</h3><div id="cs"></div></div></div>
+<div class="row"><button id="clear">Clear</button></div></div>
+<div class="stack"><div class="card"><div class="stats"><div><b class="big" id="nf">0</b><small>words built</small></div><div><b class="big" id="nt"></b><small>possible</small></div></div></div>
+<div class="card"><h3>Words you built</h3><div class="found" id="found"><small>None yet.</small></div></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Pick a root and list three more words that use it.</li><li>How does knowing roots help you figure out a word you have never seen?</li><li>Invent a new word from these parts and write its meaning.</li></ol></div>
+</section>
+<section id="meaning"><div class="grid">
+<div class="card"><div class="row" style="justify-content:space-between"><span class="tag" id="mt"></span><span class="tag" id="mc"></span></div>
+<p class="word" id="mq" style="font-size:clamp(26px,3.5vw,38px)"></p><p style="text-align:center;margin:0" id="mhint"></p><div class="opts" id="mopts" style="margin-top:12px"></div>
+<p class="msg" id="mmsg" aria-live="polite"></p><div class="row"><button class="pri" id="mnext" disabled>Next →</button></div></div>
+<div class="stack"><div class="card"><div class="stats"><div><b class="big" id="msc">0</b><small>correct</small></div><div><b class="big" id="mst">0</b><small>streak</small></div></div></div></div></div>
+</section></main>
+<footer><a href="../">ELA Lab home</a> · Mr. Walker's ELA Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const P={un:'not',re:'again',pre:'before',dis:'not, opposite',in:'into / not',tele:'far',trans:'across',sub:'under',inter:'between',bi:'two',auto:'self',micro:'small'};
+const R={port:'carry',dict:'say',spect:'look',scrib:'write',graph:'write',rupt:'break',struct:'build',vis:'see',phon:'sound',scope:'see',ject:'throw',bio:'life',form:'shape',tract:'pull'};
+const SU={able:'can be',er:'one who',ion:'act of',ful:'full of',ive:'having the quality of',or:'one who',y:'study of / quality',ology:'study of',ic:'relating to',ure:'result of'};
+// valid words: [prefix,root,suffix,meaning]
+const W=[['','port','able','able to be carried'],['trans','port','','to carry across'],['re','port','er','one who carries back news'],['im','port','','—'],['ex','port','','—'],['','port','er','one who carries bags'],['trans','port','ation','—'],
+['pre','dict','','to say before it happens'],['','dict','ion','the way words are said'],['contra','dict','','—'],['pre','dict','ion','a statement about the future'],
+['in','spect','','to look into closely'],['in','spect','or','one who looks closely'],['','spect','ator','—'],['re','spect','','to look back on with honor'],['re','spect','ful','full of respect'],['','spect','acle','—'],
+['sub','scrib','e','—'],['','scrib','e','—'],
+['auto','graph','','a person\'s own signature'],['bio','graph','y','a written story of a life'],['tele','graph','','a device to write far away'],['','graph','ic','relating to pictures or writing'],['','phon','ic','—'],
+['inter','rupt','','to break between'],['dis','rupt','','to break apart'],['','rupt','ure','a break or burst'],['inter','rupt','ion','the act of breaking in'],['dis','rupt','ive','causing a break or disturbance'],
+['','struct','ure','something built'],['re','struct','ure','—'],['','struct','ion','—'],['in','struct','or','one who builds knowledge; a teacher'],['in','struct','ion','the act of teaching'],
+['','vis','ion','the act of seeing'],['re','vis','ion','the act of seeing again and changing'],['tele','vis','ion','seeing from far away'],['in','vis','ible','—'],['','vis','ible','—'],
+['tele','phon','e','—'],['micro','phon','e','—'],
+['micro','scope','','a tool to see small things'],['tele','scope','','a tool to see far things'],
+['in','ject','ion','the act of throwing (putting) in'],['pro','ject','','—'],['re','ject','ion','the act of throwing back'],['re','ject','','to throw back; refuse'],['sub','ject','','—'],
+['','bio','ology','—'],['','form','','—'],['trans','form','','to change shape'],['re','form','','to shape again'],['trans','form','er','something that changes shape'],['in','form','','to give shape to knowledge; tell'],['un','form','ed','—'],
+['','tract','or','a machine that pulls'],['sub','tract','','to pull under; take away'],['dis','tract','','to pull attention away'],['dis','tract','ion','something that pulls attention away'],['re','tract','','to pull back'],['at','tract','ive','—'],['bi','cycle','','—'],['un','port','able','—'],['re','port','','to carry back news']];
+const V=W.filter(w=>w[3]!=='—'&&(w[0]===''||P[w[0]])&&R[w[1]]&&(w[2]===''||SU[w[2]]));
+// nicer spellings
+const SPELL={'biology':'biology','':''};
+const key=(p,r,s)=>p+'|'+r+'|'+s;const VM=Object.fromEntries(V.map(w=>[key(w[0],w[1],w[2]),w[3]]));
+const spell=(p,r,s)=>{let w=p+r+s;w=w.replace('scribe','scribe').replace('dictor','dictor');if(r==='bio'&&s==='ology')w='biology';return w;};
+let sel={p:'',r:'',s:''},found=new Set();$('nt').textContent=V.length;
+const btn=(t,k,v,m)=>`<button data-t="${t}" data-k="${k}">${k?(t==='p'?k+'-':t==='s'?'-'+k:k):'(none)'}<small>${m}</small></button>`;
+$('cp').innerHTML=btn('p','','','no prefix')+Object.entries(P).map(([k,m])=>btn('p',k,k,m)).join('');
+$('cr').innerHTML=Object.entries(R).map(([k,m])=>btn('r',k,k,m)).join('');
+$('cs').innerHTML=btn('s','','','no suffix')+Object.entries(SU).map(([k,m])=>btn('s',k,k,m)).join('');
+function upd(){document.querySelectorAll('.col button').forEach(b=>b.classList.toggle('sel',sel[b.dataset.t]===b.dataset.k&&(b.dataset.k!==''||true)&&(b.dataset.t!=='r'||sel.r)));
+ if(!sel.r){$('word').innerHTML=(sel.p?`<span class="p">${sel.p}</span>`:'')+'<span class="r">?</span>'+(sel.s?`<span class="s">${sel.s}</span>`:'');$('bmsg').textContent='Pick a root.';return;}
+ $('word').innerHTML=(sel.p?`<span class="p">${sel.p}</span>`:'')+`<span class="r">${sel.r}</span>`+(sel.s?`<span class="s">${sel.s}</span>`:'');
+ const m=VM[key(sel.p,sel.r,sel.s)];
+ if(m){const w=spell(sel.p,sel.r,sel.s);if(!found.has(w)){found.add(w);$('nf').textContent=found.size;$('found').innerHTML=[...found].map(x=>`<span>${x}</span>`).join('');}
+  $('bmsg').innerHTML=`<span class="ok">Real word: <b>${w}</b></span> — ${m}.`;}
+ else $('bmsg').innerHTML=`Not a word on our list. Parts mean: ${sel.p?P[sel.p]+' + ':''}${R[sel.r]}${sel.s?' + '+SU[sel.s]:''}.`;}
+document.querySelector('.cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel[b.dataset.t]=b.dataset.k;upd();};
+$('clear').onclick=()=>{sel={p:'',r:'',s:''};upd();};upd();
+// meaning match
+const ALL=[...Object.entries(P).map(([k,m])=>[k+'-','prefix',m]),...Object.entries(R).map(([k,m])=>[k,'root',m]),...Object.entries(SU).map(([k,m])=>['-'+k,'suffix',m])];
+const EX={tele:'telephone, telescope',port:'portable, transport',dict:'predict, dictionary',spect:'inspect, spectator',scrib:'scribble, describe',graph:'autograph, paragraph',rupt:'erupt, interrupt',struct:'structure, construct',vis:'vision, visible',phon:'phone, symphony',scope:'microscope',ject:'eject, project',bio:'biology, biome',form:'transform, uniform',tract:'tractor, subtract',auto:'automobile, autograph',micro:'microscope, microwave',bi:'bicycle, binoculars'};
+let mp=[],mc,ms=0,mst=0,mdone=false,mn=0;
+function mnx(){if(!mp.length)mp=shuffle([...ALL]);mc=mp.pop();mdone=false;mn++;const others=shuffle([...new Set(ALL.filter(a=>a[2]!==mc[2]).map(a=>a[2]))]).slice(0,3);
+ $('mq').textContent=mc[0];const bare=mc[0].replace(/-/g,'');$('mhint').textContent=EX[bare]?'Found in: '+EX[bare]:'';$('mt').textContent=mc[1];$('mc').textContent='#'+mn;
+ $('mopts').innerHTML=shuffle([mc[2],...others]).map(o=>`<button data-o="${o}">${o}</button>`).join('');$('mmsg').textContent='';$('mnext').disabled=true;}
+$('mopts').onclick=e=>{const b=e.target.closest('button');if(!b||mdone)return;mdone=true;const ok=b.dataset.o===mc[2];if(ok){ms++;mst++;}else mst=0;b.style.borderColor=ok?'var(--ok)':'var(--bad)';
+ $('mopts').querySelector(`[data-o="${CSS.escape(mc[2])}"]`).style.borderColor='var(--ok)';$('mmsg').innerHTML=(ok?'<span class="ok">Yes!</span> ':'<span class="bad">Not quite.</span> ')+`<b>${mc[0]}</b> means "${mc[2]}."`;$('msc').textContent=ms;$('mst').textContent=mst;$('mnext').disabled=false;};
+$('mnext').onclick=mnx;mnx();
+stations();
+}
+</script>
+</body></html>

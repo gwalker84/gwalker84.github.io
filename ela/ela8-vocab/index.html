@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8th Grade ELA Vocab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.fc{perspective:800px;height:170px;cursor:pointer;border:0;background:none;padding:0;min-height:0}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center}
+.fc .f{background:var(--hd);color:#fff;font:600 22px Fredoka,sans-serif}
+.fc .b{background:var(--card);border:2px solid var(--line);transform:rotateY(180deg);font:15px/1.4 Lexend,sans-serif;color:var(--ink)}
+.fc .b small{color:var(--mut);margin-top:6px;font-size:13px}
+.qz{font:600 20px/1.4 Lexend,sans-serif;margin:0 0 12px}
+</style></head><body class="us2">
+<header><div class="top"><a class="back" href="../">← ELA Lab home</a>
+<h1>8th Grade ELA Vocab</h1><p>Tap a card to flip it. Switch to Quiz mode to test yourself.</p>
+<nav id="nav"></nav></div></header>
+<main id="main"></main>
+<footer><a href="../">ELA Lab home</a> · Mr. Walker's ELA Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const V={
+lit:['Literary Analysis',[['Dramatic irony','When the reader knows something a character does not.','We know the villain is hiding.'],['Situational irony','When the opposite of what is expected happens.','A fire station burns down.'],['Verbal irony','Saying the opposite of what you mean.','"Great weather!" during a storm.'],['Suspense','Tension about what will happen next.','A ticking clock.'],['Allusion','A reference to a well-known person, place, or story.','"He\'s a real Romeo."'],['Archetype','A typical character or pattern seen in many stories.','The wise mentor.'],['Analogy','A comparison that explains something by showing how it is like something else.','A cell is like a factory.'],['Tone','The author\'s attitude toward the subject.','Sarcastic, hopeful.'],['Mood','The feeling the reader gets.','Tense, peaceful.'],['Objective summary','A summary without opinions.','Key events only.']]],
+lang:['Grammar',[['Verbal','A verb form used as another part of speech.','Gerund, participle, infinitive.'],['Gerund','A verb + -ing used as a noun.','Swimming is fun.'],['Participle','A verb form used as an adjective.','The broken window.'],['Infinitive','"To" + a verb.','I want to read.'],['Active voice','The subject does the action.','The dog chased the cat.'],['Passive voice','The subject receives the action.','The cat was chased by the dog.'],['Mood (verb)','Shows the attitude of a verb: indicative, imperative, conditional, subjunctive.','If I were you...'],['Ellipsis','Three dots that show omitted words or a pause.','"I think... maybe."'],['Dash','A mark that shows a break or adds emphasis.','She had one goal—win.'],['Comma splice','Two sentences joined with only a comma (an error).','I ran, I fell.']]],
+arg:['Argument',[['Claim','The position an author argues.','Phones should be allowed at lunch.'],['Counterclaim','An opposing claim.','Phones distract students.'],['Rebuttal','A response proving the counterclaim weaker.','Lunch is a break, not class time.'],['Evidence','Facts, data, quotes, or examples.','A survey of 200 students.'],['Reasoning','Explains how evidence supports the claim.','This shows that...'],['Fallacy','A flaw in reasoning.','Everyone does it, so it\'s fine.'],['Bandwagon','A fallacy saying something is right because many people do it.','Everyone has this shoe!'],['Ethos','Persuading with credibility.','"As a doctor, I..."'],['Pathos','Persuading with emotion.','A sad photo of a lost puppy.'],['Logos','Persuading with logic and facts.','Statistics and data.']]]};
+$('nav').innerHTML=Object.entries(V).map(([k,v])=>`<a href="#${k}">${v[0]}</a>`).join('');
+$('main').innerHTML=Object.entries(V).map(([k,[t,w]])=>`<section id="${k}"><div class="head"><h2>${t}</h2></div><div class="row" style="margin-bottom:12px"><button class="sel md" data-m="study">Study cards</button><button class="md" data-m="quiz">Quiz mode</button><button class="fa">Flip all</button></div><div class="wall">${w.map(([a,d,e])=>`<button class="fc" aria-label="${a}"><div class="in"><div class="f">${a}</div><div class="b">${d}<small>Example: ${e}</small></div></div></button>`).join('')}</div><div class="card qzc" hidden><p class="qz"></p><div class="row qo"></div><p class="msg qm"></p><div class="row" style="margin-top:8px"><button class="pri qn">Next</button><span class="tag qs">0 / 0</span></div></div></section>`).join('');
+document.querySelectorAll('main>section').forEach(sec=>{const w=V[sec.id][1];let right=0,tot=0,cur=null;
+ sec.querySelector('.wall').onclick=e=>{const c=e.target.closest('.fc');if(c)c.classList.toggle('flip');};
+ sec.querySelector('.fa').onclick=()=>{const all=[...sec.querySelectorAll('.fc')],any=all.some(c=>!c.classList.contains('flip'));all.forEach(c=>c.classList.toggle('flip',any));};
+ const next=()=>{cur=pick(w);const opts=shuffle([cur,...shuffle(w.filter(x=>x!==cur)).slice(0,3)]);sec.querySelector('.qz').textContent=cur[1];sec.querySelector('.qm').textContent='';sec.querySelector('.qo').innerHTML=opts.map(o=>`<button data-a="${o[0]}">${o[0]}</button>`).join('');};
+ sec.querySelector('.qo').onclick=e=>{const b=e.target.closest('button');if(!b||sec.querySelector('.qm').textContent)return;tot++;const ok=b.dataset.a===cur[0];if(ok)right++;b.style.borderColor=ok?'var(--ok)':'var(--bad)';sec.querySelector('.qm').innerHTML=ok?'<span class="ok">Correct!</span>':`<span class="bad">It was "${cur[0]}".</span>`;sec.querySelector('.qs').textContent=`${right} / ${tot}`;};
+ sec.querySelector('.qn').onclick=next;
+ sec.querySelectorAll('.md').forEach(b=>b.onclick=()=>{const q=b.dataset.m==='quiz';sec.querySelectorAll('.md').forEach(x=>x.classList.toggle('sel',x===b));sec.querySelector('.wall').hidden=q;sec.querySelector('.fa').hidden=q;sec.querySelector('.qzc').hidden=!q;if(q)next();});});
+stations();
+}
+</script>
+</body></html>

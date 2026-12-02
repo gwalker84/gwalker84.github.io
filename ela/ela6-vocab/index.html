@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6th Grade ELA Vocab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.fc{perspective:800px;height:170px;cursor:pointer;border:0;background:none;padding:0;min-height:0}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center}
+.fc .f{background:var(--hd);color:#fff;font:600 22px Fredoka,sans-serif}
+.fc .b{background:var(--card);border:2px solid var(--line);transform:rotateY(180deg);font:15px/1.4 Lexend,sans-serif;color:var(--ink)}
+.fc .b small{color:var(--mut);margin-top:6px;font-size:13px}
+.qz{font:600 20px/1.4 Lexend,sans-serif;margin:0 0 12px}
+</style></head><body class="geo2">
+<header><div class="top"><a class="back" href="../">← ELA Lab home</a>
+<h1>6th Grade ELA Vocab</h1><p>Tap a card to flip it. Switch to Quiz mode to test yourself.</p>
+<nav id="nav"></nav></div></header>
+<main id="main"></main>
+<footer><a href="../">ELA Lab home</a> · Mr. Walker's ELA Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const V={
+read:['Reading Literature',[['Point of view','Who is telling the story.','First person uses "I."'],['First person','The narrator is a character using I and me.','"I ran to the door."'],['Third person','The narrator is outside the story using he, she, they.','"She ran to the door."'],['Theme','The message about life in a story.','Courage means acting even when afraid.'],['Characterization','How an author shows what a character is like.','Actions, words, thoughts.'],['Flashback','A scene that goes back to an earlier time.','Remembering a summer years ago.'],['Foreshadowing','Hints about what will happen later.','Dark clouds before a storm scene.'],['Mood','The feeling a reader gets.','Spooky, cheerful.'],['Tone','The author\'s attitude.','Serious, playful.'],['Dialogue','Words characters say.','"Let\'s go!" said Maya.']]],
+info:['Informational Text',[['Text structure','How an author organizes information.','Compare and contrast.'],['Cause and effect','Explains why something happened and its result.','Rain caused a flood.'],['Compare and contrast','Shows how things are alike and different.','Frogs vs toads.'],['Chronological order','Events in time order.','First, next, then, last.'],['Problem and solution','Describes a problem and ways to fix it.','Litter and recycling.'],['Central idea','The most important idea of a text.','The text explains how bees help farms.'],['Evidence','Facts, quotes, or examples that support a point.','A quote from a scientist.'],['Author\'s purpose','Why an author writes: to persuade, inform, or entertain.','An ad persuades.'],['Text features','Headings, captions, bold words, diagrams.','A labeled map.'],['Objective summary','A summary without your opinions.','Just the key facts.']]],
+lang:['Language',[['Greek root','A word part from Greek.','"photo" means light.'],['Latin root','A word part from Latin.','"port" means carry.'],['Prefix','A word part added to the beginning.','pre-, un-, re-'],['Suffix','A word part added to the end.','-able, -ful, -ness'],['Context clues','Hints in the text that help define a word.','A definition in the next sentence.'],['Synonym','A word with the same meaning.','big / large'],['Antonym','A word with the opposite meaning.','hot / cold'],['Connotation','The feeling a word gives.','"Thrifty" vs "cheap."'],['Pronoun case','Using the right form: I or me, she or her.','"She and I went."'],['Idiom','A phrase that means more than its words.','Hit the books.']]]};
+$('nav').innerHTML=Object.entries(V).map(([k,v])=>`<a href="#${k}">${v[0]}</a>`).join('');
+$('main').innerHTML=Object.entries(V).map(([k,[t,w]])=>`<section id="${k}"><div class="head"><h2>${t}</h2></div><div class="row" style="margin-bottom:12px"><button class="sel md" data-m="study">Study cards</button><button class="md" data-m="quiz">Quiz mode</button><button class="fa">Flip all</button></div><div class="wall">${w.map(([a,d,e])=>`<button class="fc" aria-label="${a}"><div class="in"><div class="f">${a}</div><div class="b">${d}<small>Example: ${e}</small></div></div></button>`).join('')}</div><div class="card qzc" hidden><p class="qz"></p><div class="row qo"></div><p class="msg qm"></p><div class="row" style="margin-top:8px"><button class="pri qn">Next</button><span class="tag qs">0 / 0</span></div></div></section>`).join('');
+document.querySelectorAll('main>section').forEach(sec=>{const w=V[sec.id][1];let right=0,tot=0,cur=null;
+ sec.querySelector('.wall').onclick=e=>{const c=e.target.closest('.fc');if(c)c.classList.toggle('flip');};
+ sec.querySelector('.fa').onclick=()=>{const all=[...sec.querySelectorAll('.fc')],any=all.some(c=>!c.classList.contains('flip'));all.forEach(c=>c.classList.toggle('flip',any));};
+ const next=()=>{cur=pick(w);const opts=shuffle([cur,...shuffle(w.filter(x=>x!==cur)).slice(0,3)]);sec.querySelector('.qz').textContent=cur[1];sec.querySelector('.qm').textContent='';sec.querySelector('.qo').innerHTML=opts.map(o=>`<button data-a="${o[0]}">${o[0]}</button>`).join('');};
+ sec.querySelector('.qo').onclick=e=>{const b=e.target.closest('button');if(!b||sec.querySelector('.qm').textContent)return;tot++;const ok=b.dataset.a===cur[0];if(ok)right++;b.style.borderColor=ok?'var(--ok)':'var(--bad)';sec.querySelector('.qm').innerHTML=ok?'<span class="ok">Correct!</span>':`<span class="bad">It was "${cur[0]}".</span>`;sec.querySelector('.qs').textContent=`${right} / ${tot}`;};
+ sec.querySelector('.qn').onclick=next;
+ sec.querySelectorAll('.md').forEach(b=>b.onclick=()=>{const q=b.dataset.m==='quiz';sec.querySelectorAll('.md').forEach(x=>x.classList.toggle('sel',x===b));sec.querySelector('.wall').hidden=q;sec.querySelector('.fa').hidden=q;sec.querySelector('.qzc').hidden=!q;if(q)next();});});
+stations();
+}
+</script>
+</body></html>
