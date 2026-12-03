@@ -30,7 +30,7 @@
 .views{display:flex;gap:6px;margin-bottom:18px;border-bottom:2px solid var(--line)}
 .views button{border:0;border-radius:12px 12px 0 0;background:transparent;font-size:16px;padding:10px 20px}
 .views button.on{background:var(--acc);color:#fff}
-.filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .filters label{display:grid;gap:4px;font-size:13px;font-weight:600}
 .filters select,.filters input{min-height:40px;font-size:15px;padding:6px 8px}
 .sum{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);margin:4px 0 12px;font-size:15px}
@@ -43,7 +43,7 @@
 .tbl td.miss{color:var(--mut);max-width:260px}
 .steps ol{padding-left:22px}.steps li{margin:8px 0}
 .steps code{background:var(--soft);padding:1px 6px;border-radius:6px}
-@media(max-width:800px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.views{display:none}.hd,.tools,footer{display:none}body{background:#fff;color:#000}.card{border:0;padding:0 0 18px;margin:0}.k li b{color:#000}.wrap{padding:0}}
 </style>
 </head>
@@ -134,6 +134,8 @@ function wireSetup(){const b=$("copyScript");if(!b)return;b.addEventListener("cl
     try{await navigator.clipboard.writeText(t);$("cs").textContent="Copied! Now paste it into Apps Script."}
     catch(e){const ta=$("scriptText");ta.value=t;ta.style.display="block";ta.select();$("cs").textContent="Select all the text in the box below and copy it."}}
   catch(e){$("cs").textContent="Could not load the script. Check your internet and try again."}})}
+const dayKey=iso=>{const d=new Date(iso);return isNaN(d)?"":d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dayLabel=k=>{const [y,m,d]=k.split("-").map(Number);const o={weekday:"short",month:"short",day:"numeric"};if(y!==new Date().getFullYear())o.year="numeric";return new Date(y,m-1,d).toLocaleDateString(undefined,o)};
 const fmt=iso=>{const d=new Date(iso);return isNaN(d)?esc(iso):d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})};
 async function results(){
   const R=$("res");
@@ -149,20 +151,23 @@ function opts(vals,all){return `<option value="">${all}</option>`+[...new Set(va
 function table(){
   const R=$("res");
   R.innerHTML=`<div class="filters">
+   <label>Date<select id="fd"><option value="">All dates</option>${[...new Set(ROWS.map(r=>dayKey(r.at)).filter(Boolean))].sort().reverse().map(k=>`<option value="${k}">${esc(dayLabel(k))}</option>`).join("")}</select></label>
    <label>Grade<select id="fg">${opts(ROWS.map(r=>String(r.grade)),"All grades")}</select></label>
    <label>Test<select id="ft">${opts(ROWS.map(r=>r.test),"All tests")}</select></label>
    <label>Hour<select id="fh">${opts(ROWS.map(r=>r.hour),"All hours")}</select></label>
    <label>Student<input id="fs" type="search" placeholder="Name"></label>
-   <label>Sort<select id="fo"><option value="new">Newest first</option><option value="name">Student A–Z</option><option value="hi">Score high–low</option><option value="lo">Score low–high</option></select></label></div>
+   <label>Sort<select id="fo"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Student A–Z</option><option value="hi">Score high–low</option><option value="lo">Score low–high</option></select></label></div>
    <div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="sum" id="sum"></div><div class="row"><button id="rf">Refresh</button><button id="csv">Download CSV</button></div></div>
    <div class="tbl"><table><thead><tr><th>Submitted</th><th>Student</th><th>Hour</th><th>Test</th><th>Score</th><th>Bonus</th><th>Total</th><th>Missed</th></tr></thead><tbody id="tb"></tbody></table></div>
    <details style="margin-top:20px"><summary>Score saving setup help</summary>${setupHtml()}</details>`;
-  ["fg","ft","fh","fs","fo"].forEach(i=>$(i).addEventListener("input",fill));
+  ["fd","fg","ft","fh","fs","fo"].forEach(i=>$(i).addEventListener("input",fill));
   $("rf").addEventListener("click",results);$("csv").addEventListener("click",csv);wireSetup();fill();
 }
 function cur(){
-  const g=$("fg").value,t=$("ft").value,h=$("fh").value,q=$("fs").value.trim().toLowerCase(),o=$("fo").value;
-  let r=ROWS.filter(x=>(!g||String(x.grade)===g)&&(!t||x.test===t)&&(!h||x.hour===h)&&(!q||String(x.name).toLowerCase().includes(q)));
+  const dd=$("fd").value,g=$("fg").value,t=$("ft").value,h=$("fh").value,q=$("fs").value.trim().toLowerCase(),o=$("fo").value;
+  let r=ROWS.filter(x=>(!dd||dayKey(x.at)===dd)&&(!g||String(x.grade)===g)&&(!t||x.test===t)&&(!h||x.hour===h)&&(!q||String(x.name).toLowerCase().includes(q)));
+  const ts=x=>new Date(x.at).getTime()||0;
+  if(o==="new")r=r.slice().sort((a,b)=>ts(b)-ts(a));if(o==="old")r=r.slice().sort((a,b)=>ts(a)-ts(b));
   if(o==="name")r=r.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   if(o==="hi")r=r.slice().sort((a,b)=>b.score-a.score);if(o==="lo")r=r.slice().sort((a,b)=>a.score-b.score);
   return r;
