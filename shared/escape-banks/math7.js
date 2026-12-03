@@ -1,0 +1,2 @@
+/* Escape room question bank. */
+window.ESC_BANK={"words": [["The distance around a circle.", "CIRCUMFERENCE"], ["Half of the diameter.", "RADIUS"], ["How likely an event is to happen.", "PROBABILITY"], ["Two angles that add to 90°.", "COMPLEMENTARY"], ["Two angles that add to 180°.", "SUPPLEMENTARY"], ["Two ratios that are equal.", "PROPORTION"], ["The ratio of a drawing to the real object.", "SCALE"]]};

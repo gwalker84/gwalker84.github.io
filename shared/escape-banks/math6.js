@@ -1,0 +1,2 @@
+/* Escape room question bank. */
+window.ESC_BANK={"words": [["A comparison of two quantities.", "RATIO"], ["The middle value of an ordered data set.", "MEDIAN"], ["The value that appears most often.", "MODE"], ["The difference between the greatest and least values.", "RANGE"], ["Whole numbers and their opposites.", "INTEGERS"], ["A ratio that compares a number to 100.", "PERCENT"], ["A letter that stands for a number.", "VARIABLE"]]};

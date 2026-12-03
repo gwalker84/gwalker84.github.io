@@ -1,0 +1,2 @@
+/* Escape room question bank. */
+window.ESC_BANK={"words": [["The top number of a fraction.", "NUMERATOR"], ["The bottom number of a fraction.", "DENOMINATOR"], ["The amount of space inside a 3-D figure.", "VOLUME"], ["The answer to a division problem.", "QUOTIENT"], ["The answer to multiplication.", "PRODUCT"], ["Volume is measured in ____ units.", "CUBIC"], ["Fractions with the same value.", "EQUIVALENT"]]};

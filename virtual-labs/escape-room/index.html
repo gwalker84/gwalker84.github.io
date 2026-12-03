@@ -15,7 +15,7 @@ body{--hd:#3a2350;--acc:light-dark(#6b3fa0,#c39bf0);--soft:light-dark(#f1ebf8,#2
 .seq{display:flex;gap:8px;flex-wrap:wrap}.slot{min-width:110px;min-height:44px;border:2px dashed #ffffff55;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600;padding:0 8px}
 </style></head><body>
 <header class="solo"><div class="top"><a class="back" href="../">← All virtual labs</a>
-<h1>Science Escape Room</h1><p>You are locked in the science wing! Solve five locks using what you learned this semester to escape. Hints cost 1 minute.</p></div></header>
+<h1>Science Escape Room</h1><p>You are locked in the science wing! Solve five locks using what you learned this semester to escape. Hints cost 1 minute. The questions change every game.</p></div></header>
 <main><section id="esc">
 <div class="grid">
 <div class="room" id="room"></div>
@@ -26,6 +26,7 @@ body{--hd:#3a2350;--acc:light-dark(#6b3fa0,#c39bf0);--soft:light-dark(#f1ebf8,#2
 </div></div>
 </section></main>
 <footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../../tests/data/g6.js"></script><script src="../../tests/data/g7.js"></script><script src="../../shared/escape-rotate.js"></script>
 <script src="../shared/lab.js"></script>
 <script>
 {
@@ -35,6 +36,7 @@ const R=[
 {n:'Wave Chamber',type:'arrows',sol:['down','up','up','up'],intro:'A direction lock. For each statement: ↑ if TRUE, ↓ if FALSE.',qs:['1. Sound can travel through empty space.','2. A mirror reflects most of the light that hits it.','3. Black cloth absorbs most of the light that hits it.','4. A wave with a bigger amplitude carries more energy.'],hint:'Sound needs particles (a medium) to travel through.'},
 {n:'Cell Vault',type:'seq',sol:['Cell','Tissue','Organ','Organ system','Organism'],intro:'A sequence lock. Tap the levels of organization from SMALLEST to LARGEST.',qs:[],hint:'Cells make tissues; tissues make organs.'},
 {n:'Reaction Exit',type:'letters',sol:['B','C','A','D'],intro:'The final lock uses 4 letters. Answer each question; the letters of the right answers open the door.',qs:[['Which is a chemical change?','A. Ice melting · B. Iron rusting · C. Sugar dissolving · D. Glass breaking'],['In a chemical reaction, atoms are…','A. destroyed · B. created · C. rearranged · D. melted'],['Which is a clue that a chemical reaction happened?','A. Gas bubbles form · B. Shape changes · C. Size changes · D. Nothing changes'],['Baking soda + vinegar in a sealed bag. The total mass after is…','A. greater · B. less · C. zero · D. the same']],hint:'Mass is conserved in a sealed container.'}];
+escRotate(R);
 let ri=0,t0=Date.now(),pen=0,hints=0,done=false,st={};
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 setInterval(()=>{if(!done)$('tm').textContent=fmt((Date.now()-t0)/1000+pen*60);},500);
@@ -58,7 +60,7 @@ $('room').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=R[
 $('room').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='w')$('try').click();});
 function win(){done=true;doors();const s=(Date.now()-t0)/1000+pen*60;$('room').innerHTML=`<h2>You escaped!</h2><p style="font-size:20px">Final time: <b>${fmt(s)}</b> with ${hints} hint${hints===1?'':'s'}.</p><p>Write your time on the board and challenge another group to beat it.</p>`;}
 $('hb').onclick=()=>{if(done||!R[ri])return;hints++;pen++;$('hn').textContent=hints;$('hint').textContent=R[ri].hint;};
-$('restart').onclick=()=>{ri=0;t0=Date.now();pen=0;hints=0;done=false;$('hn').textContent=0;room();};
+$('restart').onclick=()=>{escRotate(R);ri=0;t0=Date.now();pen=0;hints=0;done=false;$('hn').textContent=0;room();};
 room();stations();
 }
 </script>

@@ -1,0 +1,2 @@
+/* Escape room question bank. */
+window.ESC_BANK={"words": [["The steepness of a line.", "SLOPE"], ["A number like √2 that can't be written as a fraction.", "IRRATIONAL"], ["The side across from the right angle.", "HYPOTENUSE"], ["A rule where each input has exactly one output.", "FUNCTION"], ["Where a line crosses the y-axis.", "INTERCEPT"], ["The small number showing repeated multiplication.", "EXPONENT"], ["A slide, flip, or turn of a figure.", "TRANSFORMATION"]]};

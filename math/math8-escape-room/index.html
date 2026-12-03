@@ -15,7 +15,7 @@ body{--hd:#5a2d0c;--acc:light-dark(#6b3fa0,#c39bf0);--soft:light-dark(#f1ebf8,#2
 .seq{display:flex;gap:8px;flex-wrap:wrap}.slot{min-width:110px;min-height:44px;border:2px dashed #ffffff55;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600;padding:0 8px}
 </style></head><body class="us2">
 <header class="solo"><div class="top"><a class="back" href="../">← Math Lab home</a>
-<h1>8th Grade Math Escape Room</h1><p>You are locked in the observatory! Solve five math locks to escape.</p></div></header>
+<h1>8th Grade Math Escape Room</h1><p>You are locked in the observatory! Solve five math locks to escape. The questions change every game.</p></div></header>
 <main><section id="esc">
 <div class="grid">
 <div class="room" id="room"></div>
@@ -26,6 +26,7 @@ body{--hd:#5a2d0c;--acc:light-dark(#6b3fa0,#c39bf0);--soft:light-dark(#f1ebf8,#2
 </div></div>
 </section></main>
 <footer><a href="../">Math Lab home</a> · Mr. Walker's Math Lab</footer>
+<script src="../../shared/escape-banks/math8.js"></script><script>window.MATH_GRADE=8;</script><script src="../../shared/escape-banks/mathgen.js"></script><script src="../../shared/escape-rotate.js"></script>
 <script src="../shared/lab.js"></script>
 <script>
 {
@@ -36,6 +37,7 @@ const R=[
 {n:'Observatory Vault',type:'seq',sol:['3.0 × 10⁻²','√2','2.5','π','4.0 × 10¹'],intro:'Order from least to greatest.',qs:[],hint:'3.0 × 10⁻² = 0.03 and √2 ≈ 1.41.'},
 {n:'Dome Exit',type:'letters',sol:['A','C','B','D'],intro:'The final lock uses 4 letters.',qs:[['Slope through (0, 1) and (2, 7)?','A. 3 · B. 4 · C. 6 · D. 1/3'],['x⁵ ÷ x² = ?','A. x¹⁰ · B. x⁷ · C. x³ · D. x²·⁵'],['Reflecting (3, 2) over the x-axis gives…','A. (−3, 2) · B. (3, −2) · C. (2, 3) · D. (−3, −2)'],['Volume of a cylinder with r = 3, h = 2?','A. 6π · B. 12π · C. 9π · D. 18π']],hint:'Reflecting over the x-axis flips the y sign.'}
 ];
+escRotate(R);
 let ri=0,t0=Date.now(),pen=0,hints=0,done=false,st={};
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 setInterval(()=>{if(!done)$('tm').textContent=fmt((Date.now()-t0)/1000+pen*60);},500);
@@ -59,7 +61,7 @@ $('room').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=R[
 $('room').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='w')$('try').click();});
 function win(){done=true;doors();const s=(Date.now()-t0)/1000+pen*60;$('room').innerHTML=`<h2>You escaped!</h2><p style="font-size:20px">Final time: <b>${fmt(s)}</b> with ${hints} hint${hints===1?'':'s'}.</p><p>Write your time on the board and challenge another group to beat it.</p>`;}
 $('hb').onclick=()=>{if(done||!R[ri])return;hints++;pen++;$('hn').textContent=hints;$('hint').textContent=R[ri].hint;};
-$('restart').onclick=()=>{ri=0;t0=Date.now();pen=0;hints=0;done=false;$('hn').textContent=0;room();};
+$('restart').onclick=()=>{escRotate(R);ri=0;t0=Date.now();pen=0;hints=0;done=false;$('hn').textContent=0;room();};
 room();stations();
 }
 </script>

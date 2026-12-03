@@ -15,7 +15,7 @@ body{--hd:#5a2d0c;--acc:light-dark(#6b3fa0,#c39bf0);--soft:light-dark(#f1ebf8,#2
 .seq{display:flex;gap:8px;flex-wrap:wrap}.slot{min-width:110px;min-height:44px;border:2px dashed #ffffff55;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600;padding:0 8px}
 </style></head><body class="life">
 <header class="solo"><div class="top"><a class="back" href="../">← ELA Lab home</a>
-<h1>5th Grade ELA Escape Room</h1><p>You are locked in the library! Solve five reading and grammar locks to escape.</p></div></header>
+<h1>5th Grade ELA Escape Room</h1><p>You are locked in the library! Solve five reading and grammar locks to escape. The questions change every game.</p></div></header>
 <main><section id="esc">
 <div class="grid">
 <div class="room" id="room"></div>
@@ -26,6 +26,7 @@ body{--hd:#5a2d0c;--acc:light-dark(#6b3fa0,#c39bf0);--soft:light-dark(#f1ebf8,#2
 </div></div>
 </section></main>
 <footer><a href="../">ELA Lab home</a> · Mr. Walker's ELA Lab</footer>
+<script src="../../shared/escape-banks/ela5.js"></script><script src="../../shared/escape-rotate.js"></script>
 <script src="../shared/lab.js"></script>
 <script>
 {
@@ -36,6 +37,7 @@ const R=[
 {n:'Plot Vault',type:'seq',sol:['Beginning','Problem','Rising action','Climax','Resolution'],intro:'Put the parts of a story plot in order.',qs:[],hint:'The climax is the most exciting turning point.'},
 {n:'Library Exit',type:'letters',sol:['B','D','A','C'],intro:'The final lock uses 4 letters from the right answers.',qs:[['"The leaves danced in the wind" is…','A. Simile · B. Personification · C. Hyperbole · D. Idiom'],['Which word is a pronoun?','A. Desk · B. Quickly · C. Blue · D. They'],['"Buzz" and "pop" are examples of…','A. Onomatopoeia · B. Metaphor · C. Theme · D. Setting'],['An inference is…','A. A quote · B. A title · C. A smart guess using clues · D. A list']],hint:'Pronouns replace nouns.'}
 ];
+escRotate(R);
 let ri=0,t0=Date.now(),pen=0,hints=0,done=false,st={};
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 setInterval(()=>{if(!done)$('tm').textContent=fmt((Date.now()-t0)/1000+pen*60);},500);
@@ -59,7 +61,7 @@ $('room').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=R[
 $('room').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='w')$('try').click();});
 function win(){done=true;doors();const s=(Date.now()-t0)/1000+pen*60;$('room').innerHTML=`<h2>You escaped!</h2><p style="font-size:20px">Final time: <b>${fmt(s)}</b> with ${hints} hint${hints===1?'':'s'}.</p><p>Write your time on the board and challenge another group to beat it.</p>`;}
 $('hb').onclick=()=>{if(done||!R[ri])return;hints++;pen++;$('hn').textContent=hints;$('hint').textContent=R[ri].hint;};
-$('restart').onclick=()=>{ri=0;t0=Date.now();pen=0;hints=0;done=false;$('hn').textContent=0;room();};
+$('restart').onclick=()=>{escRotate(R);ri=0;t0=Date.now();pen=0;hints=0;done=false;$('hn').textContent=0;room();};
 room();stations();
 }
 </script>
