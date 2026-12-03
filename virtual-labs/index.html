@@ -128,11 +128,11 @@ const G={
  ['Earth, Moon & Solar System','8.ESS1.1, 8.ESS1.2, 8.ESS1.3','g8-space','earth',['moon-phases','gravity-orbits','scale-explorer','sun-moon-earth']]]};
 const EVERY=['escape-rooms','data-detective','graph-builder','predict-test','card-sorts','vocab-wall','exit-tickets'];
 const card=k=>{const l=L[k];return `<a class="lab" href="${l[0]}" style="--c:${C[l[3]]}">${l[4]?'<span class="new">New</span>':''}<h4>${l[1].replace(/&/g,'&amp;')}</h4><p>${l[2]}</p></a>`};
-const xFor=std=>{const cs=std.split(', ');return (window.EXPLORERS||[]).filter(x=>x.href.indexOf('../')!==0&&cs.includes(x.code));};
+const xFor=id=>(window.EXPLORERS||[]).filter(x=>x.unit===id).sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));
 Object.entries(G).forEach(([g,units])=>{const n=new Set(units.flatMap(u=>u[4])).size;
  $('g'+g).innerHTML=`<div class="intro"><div><h2>${g}th Grade Science</h2><p>${units.length} units · ${n} labs · Oklahoma Academic Standards for Science</p></div></div>`+
  units.map(u=>`<div class="unit" style="--c:${C[u[3]]}"><div class="uh"><h3>${u[0].replace(/&/g,'&amp;')}</h3><span class="std">${u[1]}</span></div><div class="cards">${u[4].map(card).join('')}</div>
- <div class="ux"><a href="escape-rooms/room/?u=${u[2]}">🔐 Escape room</a><a href="../tests/take/?u=${u[2]}&amp;m=review">📝 Review</a><a href="../tests/take/?u=${u[2]}&amp;m=test">✅ Unit test</a><a href="../tests/take/?u=v-${u[2]}&amp;m=test">📖 Vocab test</a>${xFor(u[1]).map(x=>`<a href="../explorers/${x.href}">🔭 ${x.code}</a>`).join('')}</div></div>`).join('')+
+ <div class="ux"><a href="escape-rooms/room/?u=${u[2]}">🔐 Escape room</a><a href="../tests/take/?u=${u[2]}&amp;m=review">📝 Review</a><a href="../tests/take/?u=${u[2]}&amp;m=test">✅ Unit test</a><a href="../tests/take/?u=v-${u[2]}&amp;m=test">📖 Vocab test</a>${xFor(u[2]).map(x=>`<a href="../explorers/${x.href}">🔭 ${x.code}</a>`).join('')}</div></div>`).join('')+
  `<div class="every"><h3>Use with any unit</h3><div class="cards">${EVERY.map(card).join('')}</div></div>`;});
 const CAT=[['life','Life Science'],['phys','Physical Science'],['earth','Earth & Space Science'],['explore','Explore'],['data','Data & Graphs'],['puzzle','Puzzles & Challenges'],['review','Review & Practice']];
 $('all').innerHTML=`<div class="intro"><div><h2>All Labs</h2><p>${Object.values(L).filter(l=>l[3]!=='teach').length} labs and tools, sorted by topic.</p></div></div>`+CAT.map(([c,n])=>`<div class="cat"><h2><i style="background:${C[c]}"></i>${n.replace(/&/g,'&amp;')}</h2><div class="cards">${Object.keys(L).filter(k=>L[k][3]===c).map(card).join('')}</div></div>`).join('');
