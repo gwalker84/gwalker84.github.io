@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geometry Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.big{font:600 34px Fredoka,sans-serif;display:block}.eq{font:600 clamp(24px,3.2vw,34px) Fredoka,sans-serif;text-align:center;margin:6px 0}#vb,#cb,#pb{color:inherit}</style>
+</head><body class="math">
+<header><div class="top"><a class="back" href="../">← Math Lab home</a>
+<h1>Geometry Lab</h1><p>Build boxes to explore volume and surface area, unroll a circle to discover π, and see the Pythagorean theorem with real squares.</p></div><nav><a href="#volume">Volume Builder</a><a href="#circle">Circle Lab</a><a href="#pyth">Pythagorean Theorem</a></nav></header>
+<main><section id="volume"><div class="grid"><div class="card"><svg id="vb" viewBox="0 0 560 380" style="width:100%;height:auto"></svg><p class="eq" id="vf"></p></div>
+<div class="stack"><div class="card"><label>Length: <b id="lv"></b></label><input type="range" id="l" min="1" max="8" value="4"><label>Width: <b id="wv"></b></label><input type="range" id="w" min="1" max="6" value="3"><label>Height: <b id="hv"></b></label><input type="range" id="h" min="1" max="6" value="2"></div>
+<div class="card"><div class="stats"><div><b id="vol"></b><small>volume (cubic units)</small></div><div><b id="sa"></b><small>surface area (sq units)</small></div><div><b id="base"></b><small>base area</small></div></div></div>
+<div class="card"><h3>Box challenge</h3><p id="cq" style="margin:0 0 8px;font-size:15px"></p><div class="row"><button class="pri" id="cn">New challenge</button></div><p class="msg" id="cm"></p></div></div></div><div class="try"><h3>Think about it</h3><ol><li>Find two different boxes with a volume of 24. Do they have the same surface area?</li><li>Why is volume measured in cubic units but surface area in square units?</li><li>If you double the height, what happens to the volume?</li></ol></div></section><section id="circle"><div class="grid"><div class="card"><svg id="cb" viewBox="0 0 560 360" style="width:100%;height:auto"></svg><p class="eq" id="cf"></p></div>
+<div class="stack"><div class="card"><label>Radius: <b id="rv"></b></label><input type="range" id="r" min="1" max="10" value="4"><label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="unroll"> Unroll the circumference</label></div>
+<div class="card"><div class="stats"><div><b id="dd"></b><small>diameter</small></div><div><b id="cc"></b><small>circumference</small></div><div><b id="aa"></b><small>area</small></div><div><b id="ratio"></b><small>C ÷ d</small></div></div></div>
+<div class="card"><h3>Formulas</h3><p style="margin:0;font-size:15px">d = 2r · C = πd = 2πr · A = πr² · π ≈ 3.14</p></div></div></div><div class="try"><h3>Think about it</h3><ol><li>Change the radius. What stays the same about C ÷ d? What is that number called?</li><li>If the radius doubles, does the area double? Test it.</li><li>Measure a real circle (a lid or cup) and check C ÷ d.</li></ol></div></section><section id="pyth"><div class="grid"><div class="card"><svg id="pb" viewBox="0 0 560 420" style="width:100%;height:auto"></svg><p class="eq" id="pf"></p></div>
+<div class="stack"><div class="card"><label>Leg a: <b id="av"></b></label><input type="range" id="a" min="1" max="8" value="3"><label>Leg b: <b id="bv"></b></label><input type="range" id="b" min="1" max="8" value="4"></div>
+<div class="card"><div class="stats"><div><b id="a2"></b><small>a²</small></div><div><b id="b2"></b><small>b²</small></div><div><b id="c2"></b><small>c² = a² + b²</small></div><div><b id="cv"></b><small>c (hypotenuse)</small></div></div></div>
+<div class="card"><h3>Pythagorean triples</h3><p style="margin:0;font-size:15px">Find legs that make a whole-number hypotenuse: <span id="tr"></span></p></div></div></div><div class="try"><h3>Think about it</h3><ol><li>Which leg settings give a whole-number hypotenuse? These are Pythagorean triples.</li><li>Why does the theorem only work for right triangles?</li><li>A ladder is 10 ft long and its base is 6 ft from a wall. How high does it reach?</li></ol></div></section></main>
+<footer><a href="../">Math Lab home</a> · Mr. Walker's Math Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+
+const C1='#e8742c',C2='#2f6db0',C3='#18794e';
+function iso(l,w,h){const s=Math.min(34,300/(l+w+h*.9)),c=Math.cos(Math.PI/6)*s,sn=.5*s,ox=280-(l-w)*c/2,oy=330-(l+w)*sn/2+h*s/2;const P=(i,j,k)=>[ox+(i-j)*c,oy-(i+j)*sn-k*s].map(v=>v.toFixed(1)).join(',');
+ const poly=(pts,f)=>`<polygon points="${pts.join(' ')}" fill="${f}" stroke="currentColor" stroke-width="1.5"/>`;let t='';
+ // front-right face j=0 (i,k) ; front-left face i=0 (j,k); top k=h
+ for(let i=0;i<l;i++)for(let k=0;k<h;k++)t+=poly([P(i,0,k),P(i+1,0,k),P(i+1,0,k+1),P(i,0,k+1)],'#f6b48a');
+ for(let j=0;j<w;j++)for(let k=0;k<h;k++)t+=poly([P(0,j,k),P(0,j+1,k),P(0,j+1,k+1),P(0,j,k+1)],'#e8742c');
+ for(let i=0;i<l;i++)for(let j=0;j<w;j++)t+=poly([P(i,j,h),P(i+1,j,h),P(i+1,j+1,h),P(i,j+1,h)],'#fcd9c2');
+ const lab=(p,txt)=>{const [x,y]=p.split(',');return `<text x="${x}" y="${y}" font-size="16" font-family="Fredoka" fill="currentColor" text-anchor="middle">${txt}</text>`;};
+ // note: with this projection, i runs to the right-up, j to the left-up
+ return t+lab(P(l/2,0,0).split(',').map((v,i)=>+v+(i?22:14)).join(','),'length '+l)+lab(P(0,w/2,0).split(',').map((v,i)=>+v+(i?22:-14)).join(','),'width '+w)+lab(P(l,0,h/2).split(',').map((v,i)=>+v+(i?0:40)).join(','),'height '+h);}
+let CH=null;
+function updV(){const l=+$('l').value,w=+$('w').value,h=+$('h').value;$('lv').textContent=l;$('wv').textContent=w;$('hv').textContent=h;$('vb').innerHTML=iso(l,w,h);const V=l*w*h,SA=2*(l*w+l*h+w*h);
+ $('vol').textContent=V;$('sa').textContent=SA;$('base').textContent=l*w;$('vf').textContent=`V = l × w × h = ${l} × ${w} × ${h} = ${V}`;
+ if(CH){const ok=CH.t==='v'?V===CH.v:(V===CH.v&&SA===CH.s);$('cm').innerHTML=ok?'<span class="ok">Challenge complete!</span>':'';if(ok)CH=null;}}
+['l','w','h'].forEach(i=>$(i).oninput=updV);
+$('cn').onclick=()=>{const l=1+Math.floor(Math.random()*8),w=1+Math.floor(Math.random()*6),h=1+Math.floor(Math.random()*6);if(Math.random()<.6){CH={t:'v',v:l*w*h};$('cq').textContent=`Build any box with a volume of ${l*w*h} cubic units.`;}else{CH={t:'vs',v:l*w*h,s:2*(l*w+l*h+w*h)};$('cq').textContent=`Build a box with volume ${CH.v} and surface area ${CH.s}.`;}$('cm').textContent='';};
+$('cq').textContent='Press New challenge.';updV();
+function updC(){const r=+$('r').value,d=2*r,C=Math.PI*d,A=Math.PI*r*r;$('rv').textContent=r;$('dd').textContent=d;$('cc').textContent=C.toFixed(2);$('aa').textContent=A.toFixed(2);$('ratio').textContent=(C/d).toFixed(5);
+ const s=14,cx=130,cy=170;let t=`<circle cx="${cx}" cy="${cy}" r="${r*s}" fill="${C2}" fill-opacity=".15" stroke="${C2}" stroke-width="3"/><line x1="${cx}" y1="${cy}" x2="${cx+r*s}" y2="${cy}" stroke="${C1}" stroke-width="3"/><text x="${cx+r*s/2}" y="${cy-6}" text-anchor="middle" font-size="14" fill="${C1}">r = ${r}</text><line x1="${cx-r*s}" y1="${cy+r*s+12}" x2="${cx+r*s}" y2="${cy+r*s+12}" stroke="${C3}" stroke-width="3"/><text x="${cx}" y="${cy+r*s+30}" text-anchor="middle" font-size="14" fill="${C3}">d = ${d}</text>`;
+ if($('unroll').checked){const L=C*s*.36,x0=270,y=60;t+=`<text x="${x0}" y="${y-14}" font-size="14" fill="currentColor">circumference unrolled (scaled):</text><line x1="${x0}" y1="${y}" x2="${x0+L}" y2="${y}" stroke="${C2}" stroke-width="5"/>`;for(let k=0;k<3;k++)t+=`<line x1="${x0+k*d*s*.36}" y1="${y+16}" x2="${x0+(k+1)*d*s*.36}" y2="${y+16}" stroke="${C3}" stroke-width="5" opacity="${1-k*.2}"/>`;t+=`<text x="${x0}" y="${y+40}" font-size="14" fill="currentColor">3 diameters (green) fit, with a little left over: π ≈ 3.14</text>`;}
+ $('cb').innerHTML=t;$('cf').textContent=`C = π × ${d} ≈ ${C.toFixed(2)} · A = π × ${r}² ≈ ${A.toFixed(2)}`;}
+$('r').oninput=$('unroll').oninput=updC;updC();
+function updP(){const a=+$('a').value,b=+$('b').value,c2=a*a+b*b,c=Math.sqrt(c2);$('av').textContent=a;$('bv').textContent=b;$('a2').textContent=a*a;$('b2').textContent=b*b;$('c2').textContent=c2;$('cv').textContent=Number.isInteger(c)?c:c.toFixed(2);
+ const s=Math.min(24,110/Math.max(a,b)),O=[200,250],A=[200,250-a*s],B=[200+b*s,250];const sq=(p,q,col,n)=>{const dx=q[0]-p[0],dy=q[1]-p[1];const r=[q[0]+dy,q[1]-dx],t=[p[0]+dy,p[1]-dx];return `<polygon points="${[p,q,r,t].map(v=>v.join(',')).join(' ')}" fill="${col}" fill-opacity=".3" stroke="${col}" stroke-width="2"/><text x="${(p[0]+r[0])/2}" y="${(p[1]+r[1])/2+6}" text-anchor="middle" font-size="16" font-family="Fredoka" fill="${col}">${n}</text>`;};
+ $('pb').innerHTML=sq(O,A,C1,a*a)+sq(B,O,C2,b*b)+sq(A,B,C3,Number.isInteger(c2)?c2:'')+`<polygon points="${[O,A,B].map(v=>v.join(',')).join(' ')}" fill="var(--card)" stroke="currentColor" stroke-width="3"/><rect x="200" y="${250-12}" width="12" height="12" fill="none" stroke="currentColor"/><text x="206" y="${250-a*s/2+5}" text-anchor="start" font-size="15" fill="currentColor">a=${a}</text><text x="${200+b*s/2}" y="268" text-anchor="middle" font-size="15" fill="currentColor">b=${b}</text>`;
+ $('pf').textContent=`${a}² + ${b}² = ${a*a} + ${b*b} = ${c2}, so c = √${c2} ${Number.isInteger(c)?'= '+c:'≈ '+c.toFixed(2)}`;
+ $('tr').innerHTML=[[3,4],[6,8]].map(([x,y])=>`<b>${x}, ${y}</b>`).join(' · ')+(Number.isInteger(c)?` · <span class="ok">You found one: ${a}, ${b}, ${c}!</span>`:'');}
+$('a').oninput=$('b').oninput=updP;updP();
+
+stations();
+}
+</script>
+</body></html>

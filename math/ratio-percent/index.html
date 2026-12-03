@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ratios & Percents</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.big{font:600 34px Fredoka,sans-serif;display:block}.eq{font:600 clamp(24px,3.2vw,34px) Fredoka,sans-serif;text-align:center;margin:6px 0}</style>
+</head><body class="math">
+<header><div class="top"><a class="back" href="../">← Math Lab home</a>
+<h1>Ratios & Percents</h1><p>Mix lemonade to see equivalent ratios, ratio tables, and unit rates on a graph. Then use a percent bar to find percents of numbers, discounts, and tax.</p></div><nav><a href="#ratio">Ratio Mixer</a><a href="#percent">Percent Bar</a></nav></header>
+<main><section id="ratio"><div class="grid"><div class="card"><svg id="cups" viewBox="0 0 600 200" style="width:100%;height:auto"></svg><p class="eq" id="rt"></p><svg id="rg" viewBox="0 0 600 300" style="width:100%;height:auto"></svg></div>
+<div class="stack"><div class="card"><label>Scoops of lemon mix: <b id="lv"></b></label><input type="range" id="lm" min="1" max="6" value="2"><label>Cups of water: <b id="wv"></b></label><input type="range" id="wm" min="1" max="9" value="3"><label>Batches: <b id="bv"></b></label><input type="range" id="bm" min="1" max="4" value="1"></div>
+<div class="card"><h3>Ratio table</h3><table id="tbl" style="width:100%;border-collapse:collapse;font-size:15px;text-align:center"></table></div>
+<div class="card"><p style="margin:0;font-size:15px" id="ur"></p></div></div></div><div class="try"><h3>Think about it</h3><ol><li>Which recipe tastes more lemony, 2:3 or 3:5? Use unit rates to decide.</li><li>Why does the graph of equivalent ratios make a straight line through (0, 0)?</li><li>Make a ratio table for a recipe at home.</li></ol></div></section><section id="percent"><div class="grid"><div class="card"><svg id="pb" viewBox="0 0 600 220" style="width:100%;height:auto"></svg><p class="eq" id="pe"></p><p class="msg" id="pw" style="text-align:center"></p></div>
+<div class="stack"><div class="card"><label>Whole (100%): <b id="wh"></b></label><input type="range" id="w" min="10" max="200" step="5" value="80"><label>Percent: <b id="pc"></b></label><input type="range" id="p" min="0" max="150" step="5" value="25"></div>
+<div class="card"><h3>Shopping problem</h3><p id="sq" style="margin:0 0 8px;font-size:15px"></p><div class="row"><input id="sa" type="number" step="0.01" style="width:120px;font:600 20px Fredoka" aria-label="answer"><button class="pri" id="sc">Check</button><button id="sn">New</button></div><p class="msg" id="sm"></p></div></div></div><div class="try"><h3>Think about it</h3><ol><li>Why is 10% of a number easy to find in your head? Use it to find 30%.</li><li>What does it mean to have more than 100%?</li><li>A $50 game is 20% off and then has 10% tax. What is the final price?</li></ol></div></section></main>
+<footer><a href="../">Math Lab home</a> · Mr. Walker's Math Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+
+function updR(){const l=+$('lm').value,w=+$('wm').value,b=+$('bm').value;$('lv').textContent=l;$('wv').textContent=w;$('bv').textContent=b;
+ let t='',x=20;const L=l*b,Wt=w*b,s=Math.min(36,560/(L+Wt+1));for(let i=0;i<L;i++,x+=s)t+=`<circle cx="${x+s/2}" cy="70" r="${s*.42}" fill="#e0b020" stroke="currentColor"/>`;x+=s/2;for(let i=0;i<Wt;i++,x+=s)t+=`<rect x="${x+2}" y="${70-s*.45}" width="${s-4}" height="${s*.9}" rx="4" fill="#5aa9e6" stroke="currentColor"/>`;
+ t+=`<text x="20" y="150" font-size="16" fill="currentColor">${L} scoops lemon : ${Wt} cups water</text>`;$('cups').innerHTML=t;
+ const g=(a,c)=>c?g(c,a%c):a,k=g(l,w);$('rt').textContent=`${L} : ${Wt}`+(k>1||b>1?` = ${l/k} : ${w/k} (simplest)`:'');
+ $('tbl').innerHTML='<tr><th>Lemon</th>'+[1,2,3,4].map(i=>`<td>${l*i}</td>`).join('')+'</tr><tr><th>Water</th>'+[1,2,3,4].map(i=>`<td>${w*i}</td>`).join('')+'</tr>';
+ $('ur').innerHTML=`Unit rate: <b>${(w/l).toFixed(2).replace(/\.00$/,'')}</b> cups of water per scoop · <b>${(l/w).toFixed(2).replace(/\.00$/,'')}</b> scoops per cup of water.`;
+ const sx=v=>50+v*20,sy=v=>270-v*7;let gr=`<line x1="50" y1="270" x2="580" y2="270" stroke="currentColor"/><line x1="50" y1="270" x2="50" y2="10" stroke="currentColor"/><text x="315" y="296" text-anchor="middle" font-size="12" fill="currentColor">scoops of lemon</text><text transform="translate(16 140) rotate(-90)" text-anchor="middle" font-size="12" fill="currentColor">cups of water</text>`;
+ for(let v=0;v<=24;v+=4)gr+=`<text x="${sx(v)}" y="284" font-size="11" text-anchor="middle" fill="currentColor">${v}</text>`;for(let v=0;v<=36;v+=6)gr+=`<text x="44" y="${sy(v)+4}" font-size="11" text-anchor="end" fill="currentColor">${v}</text>`;
+ const mx=Math.min(24/l,36/w);gr+=`<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(l*mx)}" y2="${sy(w*mx)}" stroke="#e8742c" stroke-width="2" stroke-dasharray="6 4"/>`;
+ for(let i=1;i<=4;i++)gr+=`<circle cx="${sx(l*i)}" cy="${sy(w*i)}" r="${i===b?8:5}" fill="${i===b?'#e8742c':'#6a3fb0'}"/>`;gr+=`<text x="${sx(0)+8}" y="${sy(0)-8}" font-size="12" fill="currentColor">(0, 0)</text>`;$('rg').innerHTML=gr;}
+['lm','wm','bm'].forEach(i=>$(i).oninput=updR);updR();
+const f2=v=>Math.round(v*100)/100;
+function updP(){const W=+$('w').value,P=+$('p').value,part=W*P/100;$('wh').textContent=W;$('pc').textContent=P+'%';const s=400/150*100/100;const X=v=>40+v*3.6;
+ let t=`<rect x="${X(0)}" y="40" width="${X(100)-X(0)}" height="50" fill="none" stroke="currentColor" stroke-width="2"/>`;for(let k=0;k<=10;k++)t+=`<line x1="${X(k*10)}" x2="${X(k*10)}" y1="40" y2="90" stroke="currentColor" opacity=".3"/><text x="${X(k*10)}" y="112" font-size="12" text-anchor="middle" fill="currentColor">${k*10}%</text><text x="${X(k*10)}" y="30" font-size="11" text-anchor="middle" fill="currentColor">${f2(W*k/10)}</text>`;
+ t+=`<rect x="${X(0)}" y="44" width="${X(P)-X(0)}" height="42" fill="#e8742c" opacity=".75"/><text x="${X(P)}" y="150" font-size="16" font-family="Fredoka" text-anchor="middle" fill="#e8742c">${P}% = ${f2(part)}</text>`;$('pb').innerHTML=t;
+ $('pe').textContent=`${P}% of ${W} = ${P}/100 × ${W} = ${f2(part)}`;$('pw').textContent=`10% of ${W} is ${f2(W/10)}, so ${P}% is ${P/10} × ${f2(W/10)} = ${f2(part)}.`;}
+$('w').oninput=$('p').oninput=updP;updP();
+let SQ;function ns(){const price=pick([20,24,30,36,40,45,50,60,75,80]),pct=pick([10,15,20,25,30,40,50]),k=pick(['off','tax','tip']);SQ={a:f2(k==='off'?price*(1-pct/100):price*(1+pct/100))};
+ $('sq').textContent=k==='off'?`A $${price} jacket is ${pct}% off. What is the sale price?`:k==='tax'?`A $${price} toy has ${pct}% sales tax. What is the total?`:`A $${price} meal gets a ${pct}% tip. What is the total with tip?`;$('sa').value='';$('sm').textContent='';}
+$('sc').onclick=()=>{const v=+$('sa').value;$('sm').innerHTML=Math.abs(v-SQ.a)<.01?'<span class="ok">Correct!</span>':'<span class="bad">Not yet.</span> Find the percent amount first, then add or subtract.';};$('sn').onclick=ns;ns();
+
+stations();
+}
+</script>
+</body></html>

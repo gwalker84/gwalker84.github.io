@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Integer Number Line</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.big{font:600 34px Fredoka,sans-serif;display:block}.eq{font:600 clamp(24px,3.2vw,34px) Fredoka,sans-serif;text-align:center;margin:6px 0}</style>
+</head><body class="math">
+<header><div class="top"><a class="back" href="../">← Math Lab home</a>
+<h1>Integer Number Line</h1><p>See adding and subtracting integers as hops on a number line. Then practice all four operations with positive and negative numbers.</p></div><nav><a href="#line">Number Line Hops</a><a href="#practice">Practice</a></nav></header>
+<main><section id="line"><div class="grid"><div class="card"><p class="eq" id="ex"></p><svg id="nl" viewBox="0 0 640 200" style="width:100%;height:auto"></svg><p class="msg" id="rule" style="text-align:center"></p></div>
+<div class="stack"><div class="card"><label>Start: <b id="sv"></b></label><input type="range" id="s" min="-10" max="10" value="-3"><label>Operation</label><div class="row" id="op"><button data-o="+" class="sel">+ add</button><button data-o="-">− subtract</button></div><label>Number: <b id="nv"></b></label><input type="range" id="n" min="-10" max="10" value="5"></div>
+<div class="card"><h3>Rules</h3><ul style="margin:0;padding-left:20px;font-size:15px"><li>Adding a positive: move right.</li><li>Adding a negative: move left.</li><li>Subtracting a number = adding its opposite.</li><li>So subtracting a negative moves right!</li></ul></div></div></div><div class="try"><h3>Think about it</h3><ol><li>What happens when you add a number and its opposite? Why?</li><li>Explain why 5 − (−3) is the same as 5 + 3 using the number line.</li><li>Write a real-life story for −4 + 7 (temperature, money, or elevation).</li></ol></div></section><section id="practice"><div class="grid"><div class="card"><div class="row" style="justify-content:space-between"><span class="tag" id="ql"></span><span class="tag" id="qn"></span></div><p class="eq" id="q"></p><div class="row" style="justify-content:center"><input id="qa" type="number" style="width:110px;font:600 24px Fredoka;text-align:center" aria-label="answer"><button class="pri" id="qc">Check</button></div><p class="msg" id="qm" style="text-align:center" aria-live="polite"></p><svg id="qnl" viewBox="0 0 640 200" style="width:100%;height:auto"></svg><div class="row" style="justify-content:center"><button id="qx">Next →</button></div></div>
+<div class="stack"><div class="card"><div class="stats"><div><b class="big" id="qs">0</b><small>correct</small></div><div><b class="big" id="qk">0</b><small>streak</small></div></div></div>
+<div class="card"><h3>Mode</h3><div class="row" id="qmode"><button data-m="as" class="sel">Add &amp; subtract</button><button data-m="md">Multiply &amp; divide</button></div></div>
+<div class="card"><h3>Sign rules for × and ÷</h3><ul style="margin:0;padding-left:20px;font-size:15px"><li>Same signs → positive</li><li>Different signs → negative</li></ul></div></div></div></section></main>
+<footer><a href="../">Math Lab home</a> · Mr. Walker's Math Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+
+const X=v=>320+v*14.5;
+function line(el,s,n,op,show=true){let t='';for(let v=-20;v<=20;v++){t+=`<line x1="${X(v)}" x2="${X(v)}" y1="${v%5?126:120}" y2="${v%5?134:140}" stroke="currentColor"/>`;if(v%5===0)t+=`<text x="${X(v)}" y="160" text-anchor="middle" font-size="14" fill="currentColor">${v}</text>`;}
+ t+=`<line x1="${X(-20)}" x2="${X(20)}" y1="130" y2="130" stroke="currentColor" stroke-width="2"/><line x1="${X(0)}" x2="${X(0)}" y1="112" y2="148" stroke="currentColor" stroke-width="3"/>`;
+ if(show){const step=op==='+'?n:-n,e=s+step;const dir=Math.sign(step);t+=`<circle cx="${X(s)}" cy="130" r="8" fill="#2f6db0"/>`;
+  if(step){const y=95-Math.min(40,Math.abs(step)*3);t+=`<path d="M${X(s)} 122 Q${(X(s)+X(e))/2} ${y} ${X(e)} 122" fill="none" stroke="${dir>0?'#18794e':'#b42318'}" stroke-width="3" marker-end="url(#ah${dir>0?'g':'r'})"/><text x="${(X(s)+X(e))/2}" y="${y+18}" text-anchor="middle" font-size="15" fill="currentColor">${dir>0?'right':'left'} ${Math.abs(step)}</text>`;}
+  t+=`<circle cx="${X(e)}" cy="130" r="9" fill="#e8742c"/><text x="${X(e)}" y="190" text-anchor="middle" font-size="16" font-weight="700" fill="#e8742c">${e}</text>`;}
+ el.innerHTML=`<defs>${['g','r'].map(k=>`<marker id="ah${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${k==='g'?'#18794e':'#b42318'}"/></marker>`).join('')}</defs>`+t;}
+let OP='+';const p=v=>v<0?`(${v})`:v;
+function upd(){const s=+$('s').value,n=+$('n').value;$('sv').textContent=s;$('nv').textContent=n;const r=OP==='+'?s+n:s-n;$('ex').textContent=`${s} ${OP==='+'?'+':'−'} ${p(n)} = ${r}`;line($('nl'),s,n,OP);
+ $('rule').innerHTML=OP==='-'?`Subtracting ${p(n)} is the same as adding ${p(-n)}: ${s} + ${p(-n)} = ${r}`:n<0?`Adding a negative moves left.`:n>0?'Adding a positive moves right.':'Adding zero does not move.';}
+$('s').oninput=$('n').oninput=upd;$('op').onclick=e=>{const b=e.target.closest('button');if(!b)return;OP=b.dataset.o;$('op').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));upd();};upd();
+let M='as',Q,qs=0,qk=0,qn=0,qd=false;const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function nq(){qd=false;qn++;let a,b,o;if(M==='as'){a=ri(-10,10);b=ri(-10,10);o=pick(['+','−']);Q={a,b,o,r:o==='+'?a+b:a-b};}else{b=ri(-9,9)||2;const r=ri(-9,9);o=pick(['×','÷']);a=o==='×'?ri(-9,9):r*b;Q={a,b,o,r:o==='×'?a*b:r};}
+ if(M==='as'&&Math.abs(Q.r)>20)return nq(),qn--;$('q').textContent=`${Q.a} ${Q.o} ${p(Q.b)} = ?`;$('qa').value='';$('qm').textContent='';$('qn').textContent='#'+qn;$('ql').textContent=M==='as'?'Add & subtract':'Multiply & divide';line($('qnl'),0,0,'+',false);}
+$('qc').onclick=()=>{if(qd||$('qa').value==='')return;qd=true;const ok=+$('qa').value===Q.r;if(ok){qs++;qk++;}else qk=0;$('qs').textContent=qs;$('qk').textContent=qk;
+ $('qm').innerHTML=ok?'<span class="ok">Correct!</span>':`<span class="bad">Not quite.</span> The answer is ${Q.r}.`;if(M==='as')line($('qnl'),Q.a,Q.b,Q.o==='+'?'+':'-');else $('qm').innerHTML+=` ${Math.sign(Q.a)*Math.sign(Q.b)>=0?'Same signs (or a zero)':'Different signs'} → ${Q.r>0?'positive':Q.r<0?'negative':'zero'}.`;};
+$('qa').onkeydown=e=>{if(e.key==='Enter')qd?nq():$('qc').click();};$('qx').onclick=nq;
+$('qmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;M=b.dataset.m;$('qmode').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));nq();};nq();
+
+stations();
+}
+</script>
+</body></html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coordinate Plane & Slope</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.big{font:600 34px Fredoka,sans-serif;display:block}.eq{font:600 clamp(24px,3.2vw,34px) Fredoka,sans-serif;text-align:center;margin:6px 0}</style>
+</head><body class="math">
+<header><div class="top"><a class="back" href="../">← Math Lab home</a>
+<h1>Coordinate Plane & Slope</h1><p>Plot points in all four quadrants, then explore how slope and y-intercept change a line in y = mx + b.</p></div><nav><a href="#plot">Plot Points</a><a href="#slope">Slope Explorer</a></nav></header>
+<main><section id="plot"><div class="grid"><div class="card"><p class="eq">Plot <span id="tg"></span></p><svg id="pl" viewBox="0 0 440 440" style="width:100%;max-width:520px;display:block;margin:auto;cursor:crosshair;touch-action:none"></svg><p class="msg" id="pm" style="text-align:center" aria-live="polite"></p></div>
+<div class="stack"><div class="card"><div class="stats"><div><b class="big" id="ps">0</b><small>correct</small></div><div><b class="big" id="pt">0</b><small>tries</small></div></div></div>
+<div class="card"><h3>Mode</h3><div class="row" id="pmode"><button data-m="1" class="sel">Quadrant I (5th)</button><button data-m="4">All 4 quadrants</button><button data-m="q">Name the quadrant</button></div></div>
+<div class="card"><h3>Remember</h3><ul style="margin:0;padding-left:20px;font-size:15px"><li>(x, y): go across first, then up or down.</li><li>Quadrants are numbered counterclockwise: I (+,+), II (−,+), III (−,−), IV (+,−).</li></ul></div></div></div><div class="try"><h3>Think about it</h3><ol><li>Why does the order of the numbers in (x, y) matter? Plot (2, 5) and (5, 2) to explain.</li><li>What do all the points in Quadrant III have in common?</li><li>Plot a shape, then reflect it across the y-axis. What happens to the coordinates?</li></ol></div></section><section id="slope"><div class="grid"><div class="card"><p class="eq" id="le"></p><svg id="sl" viewBox="0 0 440 440" style="width:100%;max-width:520px;display:block;margin:auto"></svg><p class="msg" id="lm" style="text-align:center" aria-live="polite"></p></div>
+<div class="stack"><div class="card"><label>Slope m: <b id="mv"></b></label><input type="range" id="m" min="-4" max="4" step="0.5" value="1"><label>y-intercept b: <b id="bv"></b></label><input type="range" id="b" min="-8" max="8" step="1" value="2"><label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="tri" checked> Show rise / run</label></div>
+<div class="card"><h3>Match the line</h3><p style="margin:0 0 8px;font-size:15px">A mystery line appears dashed. Move the sliders to match it.</p><div class="row"><button class="pri" id="chal">New mystery line</button><button id="off">Turn off</button></div><div class="stats" style="margin-top:8px"><div><b class="big" id="ms">0</b><small>matched</small></div></div></div></div></div><div class="try"><h3>Think about it</h3><ol><li>What happens to the line when the slope is negative? When it is 0?</li><li>How can you find the y-intercept just by looking at the graph?</li><li>A phone plan costs $20 plus $5 per GB. Write it as y = mx + b and set the sliders to graph it.</li></ol></div></section></main>
+<footer><a href="../">Math Lab home</a> · Mr. Walker's Math Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+
+const G=(R=10)=>{const s=400/(2*R),X=v=>220+v*s,Y=v=>220-v*s;let t='';for(let v=-R;v<=R;v++){t+=`<line x1="${X(v)}" x2="${X(v)}" y1="20" y2="420" stroke="currentColor" opacity="${v?0.15:0.8}" stroke-width="${v?1:2}"/><line y1="${Y(v)}" y2="${Y(v)}" x1="20" x2="420" stroke="currentColor" opacity="${v?0.15:0.8}" stroke-width="${v?1:2}"/>`;if(v&&v%2===0)t+=`<text x="${X(v)}" y="${Y(0)+15}" font-size="11" text-anchor="middle" fill="currentColor">${v}</text><text x="${X(0)-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="currentColor">${v}</text>`;}
+ t+=`<text x="414" y="${Y(0)-6}" font-size="14" fill="currentColor">x</text><text x="${X(0)+6}" y="32" font-size="14" fill="currentColor">y</text>`;return {t,X,Y,s};};
+// plotting
+let PM='1',T,ps=0,pt=0,pts=[];const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const Q=(x,y)=>x>0&&y>0?'I':x<0&&y>0?'II':x<0&&y<0?'III':x>0&&y<0?'IV':'an axis';
+function npt(){if(PM==='1')T=[ri(0,10),ri(0,10)];else do{T=[ri(-9,9),ri(-9,9)];}while(PM==='q'&&(!T[0]||!T[1]));$('tg').textContent=PM==='q'?`(${T[0]}, ${T[1]}) — which quadrant?`:`(${T[0]}, ${T[1]})`;drawP();}
+function drawP(extra=''){const g=G(10);let qb='';if(PM==='q')qb=[['I',310,110],['II',130,110],['III',130,330],['IV',310,330]].map(([q,x,y])=>`<g class="qb" data-q="${q}" style="cursor:pointer"><rect x="${x-50}" y="${y-30}" width="100" height="60" rx="12" fill="var(--soft)" opacity=".85"/><text x="${x}" y="${y+10}" text-anchor="middle" font-size="28" font-family="Fredoka" fill="currentColor">${q}</text></g>`).join('');
+ $('pl').innerHTML=g.t+qb+pts.map(([x,y,ok])=>`<circle cx="${g.X(x)}" cy="${g.Y(y)}" r="7" fill="${ok?'#18794e':'#b42318'}" opacity="${ok?1:.6}"/>`).join('')+extra;}
+$('pl').onclick=e=>{const r=$('pl').getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*440,sy=(e.clientY-r.top)/r.height*440;const g=G(10);
+ if(PM==='q'){const q=e.target.closest('.qb');if(!q)return;pt++;const ok=q.dataset.q===Q(...T);if(ok)ps++;$('pm').innerHTML=ok?`<span class="ok">Yes!</span> (${T[0]}, ${T[1]}) is in Quadrant ${Q(...T)}.`:`<span class="bad">No.</span> Signs (${T[0]<0?'−':'+'}, ${T[1]<0?'−':'+'}) → Quadrant ${Q(...T)}.`;$('ps').textContent=ps;$('pt').textContent=pt;setTimeout(npt,1300);return;}
+ const x=Math.round((sx-220)/g.s),y=Math.round((220-sy)/g.s);if(Math.abs(x)>10||Math.abs(y)>10)return;pt++;const ok=x===T[0]&&y===T[1];if(ok)ps++;pts.push([x,y,ok]);if(pts.length>12)pts.shift();
+ $('pm').innerHTML=ok?`<span class="ok">Correct!</span> (${x}, ${y})`:`<span class="bad">You plotted (${x}, ${y}).</span> `+(x===T[1]&&y===T[0]?'You switched x and y!':'Go across to x first, then up/down to y.');$('ps').textContent=ps;$('pt').textContent=pt;
+ if(ok)npt();else drawP();};
+$('pmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;PM=b.dataset.m;pts=[];$('pm').textContent='';$('pmode').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));npt();};npt();
+// slope
+let C=null,ms=0;const fm=v=>Number.isInteger(v)?v:v.toFixed(1);
+function drawL(){const m=+$('m').value,b=+$('b').value;$('mv').textContent=fm(m);$('bv').textContent=b;const g=G(10);const yv=x=>m*x+b;let s=g.t;
+ const ln=(m,b,st)=>`<line x1="${g.X(-10)}" y1="${g.Y(m*-10+b)}" x2="${g.X(10)}" y2="${g.Y(m*10+b)}" ${st}/>`;
+ s=`<defs><clipPath id="cp"><rect x="20" y="20" width="400" height="400"/></clipPath></defs>`+s+`<g clip-path="url(#cp)">`;
+ if(C)s+=ln(C[0],C[1],'stroke="#6a3fb0" stroke-width="4" stroke-dasharray="10 7" opacity=".8"')+C[2].map(([x,y])=>`<circle cx="${g.X(x)}" cy="${g.Y(y)}" r="6" fill="#6a3fb0"/>`).join('');
+ s+=ln(m,b,'stroke="#e8742c" stroke-width="4"');
+ if($('tri').checked&&Math.abs(b+m*2)<=10)s+=`<line x1="${g.X(0)}" y1="${g.Y(b)}" x2="${g.X(2)}" y2="${g.Y(b)}" stroke="#2f6db0" stroke-width="3"/><line x1="${g.X(2)}" y1="${g.Y(b)}" x2="${g.X(2)}" y2="${g.Y(yv(2))}" stroke="#18794e" stroke-width="3"/><text x="${g.X(1)}" y="${g.Y(b)+(m>=0?16:-8)}" text-anchor="middle" font-size="13" fill="#2f6db0">run 2</text><text x="${g.X(2)+6}" y="${(g.Y(b)+g.Y(yv(2)))/2}" font-size="13" fill="#18794e">rise ${fm(2*m)}</text>`;
+ s+=`</g><circle cx="${g.X(0)}" cy="${g.Y(b)}" r="7" fill="#e8742c" stroke="#fff" stroke-width="2"/>`;$('sl').innerHTML=s;
+ $('le').textContent=`y = ${m===0?'':(m===1?'':m===-1?'−':fm(m))+'x'}${m===0?b:b>0?' + '+b:b<0?' − '+(-b):''}`.replace('-','−');
+ $('lm').innerHTML=(m>0?'Positive slope: the line rises left to right.':m<0?'Negative slope: the line falls left to right.':'Zero slope: a horizontal line.')+` It crosses the y-axis at (0, ${b}).`;
+ if(C&&m===C[0]&&b===C[1]){ms++;$('ms').textContent=ms;$('lm').innerHTML=`<span class="ok">Matched! y = ${fm(m)}x + ${b}.</span> Press New mystery line for another.`;C=null;setTimeout(drawL,50);}}
+['m','b','tri'].forEach(i=>$(i).oninput=drawL);
+$('chal').onclick=()=>{let m,b;do{m=pick([-3,-2,-1.5,-1,-.5,.5,1,1.5,2,3]);b=Math.floor(Math.random()*13)-6;}while(m===+$('m').value&&b===+$('b').value);const xs=[0,2,-2,4,-4].filter(x=>Math.abs(m*x+b)<=9&&Number.isInteger(m*x+b)).slice(0,2);C=[m,b,xs.map(x=>[x,m*x+b])];drawL();$('lm').textContent='Find the slope (rise over run between the dots) and the y-intercept.';};
+$('off').onclick=()=>{C=null;drawL();};drawL();
+
+stations();
+}
+</script>
+</body></html>

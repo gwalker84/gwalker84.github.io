@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fraction Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.big{font:600 34px Fredoka,sans-serif;display:block}.eq{font:600 clamp(24px,3.2vw,34px) Fredoka,sans-serif;text-align:center;margin:6px 0}#fb text,#ab text{fill:currentColor}</style>
+</head><body class="math">
+<header><div class="top"><a class="back" href="../">← Math Lab home</a>
+<h1>Fraction Lab</h1><p>Build fractions with bars to compare them and find equivalents. Then practice adding, subtracting, and multiplying fractions with a model.</p></div><nav><a href="#bars">Compare & Equivalent</a><a href="#ops">Fraction Operations</a></nav></header>
+<main><section id="bars"><div class="grid"><div class="card"><svg id="fb" viewBox="0 0 600 260" style="width:100%;height:auto"></svg><p class="eq" id="cmp"></p><p class="msg" id="fmsg" style="text-align:center"></p></div>
+<div class="stack"><div class="card"><h3 style="color:#c2410c">Fraction A</h3><label>Numerator: <b id="an"></b></label><input type="range" id="ra" min="0" max="12" value="3"><label>Denominator: <b id="ad"></b></label><input type="range" id="rad" min="1" max="12" value="4"></div>
+<div class="card"><h3 style="color:#2f6db0">Fraction B</h3><label>Numerator: <b id="bn"></b></label><input type="range" id="rb" min="0" max="12" value="2"><label>Denominator: <b id="bd"></b></label><input type="range" id="rbd" min="1" max="12" value="3"></div>
+<div class="card"><div class="row"><button id="eqv">Make B equivalent to A</button><button id="simp">Simplify A</button></div></div></div></div><div class="try"><h3>Think about it</h3><ol><li>Find three fractions equivalent to 1/2. What pattern do you notice?</li><li>Why is 1/8 smaller than 1/4 even though 8 is bigger than 4?</li><li>Set A to 5/6 and B to 7/8. Which is bigger? How can you tell from the bars?</li></ol></div></section><section id="ops"><div class="grid"><div class="card"><div class="row" style="justify-content:space-between"><span class="tag" id="lvl"></span><span class="tag" id="pn"></span></div><p class="eq" id="prob"></p><svg id="ab" viewBox="0 0 600 230" style="width:100%;height:auto"></svg>
+<div class="row" style="justify-content:center;align-items:center;gap:6px;font:600 22px Fredoka"><input id="un" type="number" style="width:80px;font:inherit;text-align:center" aria-label="numerator"> / <input id="ud" type="number" style="width:80px;font:inherit;text-align:center" aria-label="denominator"><button class="pri" id="chk">Check</button></div>
+<p class="msg" id="amsg" aria-live="polite" style="text-align:center"></p><div class="row" style="justify-content:center"><button id="nx">New problem →</button><button id="hint">Show common denominator</button></div></div>
+<div class="stack"><div class="card"><div class="stats"><div><b class="big" id="sc">0</b><small>correct</small></div><div><b class="big" id="tr">0</b><small>tried</small></div></div></div>
+<div class="card"><h3>Type</h3><div class="row" id="ty"><button data-t="add" class="sel">Add</button><button data-t="sub">Subtract</button><button data-t="mul">Multiply</button></div></div>
+<div class="card"><h3>Steps</h3><ol style="margin:0;padding-left:20px;font-size:15px"><li>Find a common denominator.</li><li>Rename each fraction.</li><li>Add or subtract numerators.</li><li>Simplify if you can.</li></ol><p style="font-size:14px;margin:6px 0 0">To multiply: numerator × numerator, denominator × denominator.</p></div></div></div></section></main>
+<footer><a href="../">Math Lab home</a> · Mr. Walker's Math Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+
+const g=(a,b)=>b?g(b,a%b):a,l=(a,b)=>a*b/g(a,b);
+const CA='#e8742c',CB='#2f6db0',CS='#6a3fb0';
+function bar(n,d,y,c,lab){let s=`<text x="10" y="${y+30}" font-size="22" font-family="Fredoka" fill="currentColor">${lab}</text>`;const x0=110,W=470,w=W/d;
+ for(let i=0;i<d;i++)s+=`<rect x="${x0+i*w}" y="${y}" width="${w}" height="46" fill="${i<n?c:'transparent'}" fill-opacity="${i<n?.85:0}" stroke="currentColor" stroke-width="2"/>`;
+ if(n>d)s+=`<text x="${x0+W}" y="${y-4}" text-anchor="end" font-size="13" fill="currentColor">more than 1 whole</text>`;return s;}
+function upd(){let [an,ad,bn,bd]=['ra','rad','rb','rbd'].map(i=>+$(i).value);$('ra').max=ad;$('rb').max=bd;an=Math.min(an,ad);bn=Math.min(bn,bd);$('ra').value=an;$('rb').value=bn;
+ $('an').textContent=an;$('ad').textContent=ad;$('bn').textContent=bn;$('bd').textContent=bd;
+ $('fb').innerHTML=bar(an,ad,30,CA,`A = ${an}/${ad}`)+bar(bn,bd,120,CB,`B = ${bn}/${bd}`)+`<line x1="110" y1="200" x2="580" y2="200" stroke="currentColor"/>${[0,.25,.5,.75,1].map(v=>`<line x1="${110+v*470}" y1="194" x2="${110+v*470}" y2="206" stroke="currentColor"/><text x="${110+v*470}" y="226" text-anchor="middle" font-size="14" fill="currentColor">${['0','1/4','1/2','3/4','1'][v*4]}</text>`).join('')}<line x1="${110+an/ad*470}" x2="${110+an/ad*470}" y1="20" y2="250" stroke="${CA}" stroke-dasharray="5 4" stroke-width="2"/><line x1="${110+bn/bd*470}" x2="${110+bn/bd*470}" y1="20" y2="250" stroke="${CB}" stroke-dasharray="5 4" stroke-width="2"/>`;
+ const a=an/ad,b=bn/bd,s=Math.abs(a-b)<1e-9?'=':a>b?'>':'<';$('cmp').innerHTML=`<span style="color:${CA}">${an}/${ad}</span> ${s} <span style="color:${CB}">${bn}/${bd}</span>`;
+ $('fmsg').innerHTML=`A = ${(a).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')} = ${Math.round(a*1000)/10}% · B = ${(b).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')} = ${Math.round(b*1000)/10}%`+(s==='='?' · <span class="ok">Equivalent fractions!</span>':'');}
+['ra','rad','rb','rbd'].forEach(i=>$(i).oninput=upd);
+$('eqv').onclick=()=>{const an=+$('ra').value,ad=+$('rad').value;let k=Math.floor(12/ad);if(k<2){$('fmsg').textContent='Denominator is too big to scale up here; try simplify.';return;}k=2+Math.floor(Math.random()*(k-1));$('rbd').value=ad*k;$('rb').max=ad*k;$('rb').value=an*k;upd();};
+$('simp').onclick=()=>{const an=+$('ra').value,ad=+$('rad').value,k=g(an,ad)||1;$('rad').value=ad/k;$('ra').max=ad/k;$('ra').value=an/k;upd();};upd();
+// practice
+const D=[2,3,4,5,6,8,10,12];let T='add',P,sc=0,tr=0,n=0,done=false;
+function newP(){done=false;n++;let a,b,c,d;do{b=pick(D);d=pick(D);a=1+Math.floor(Math.random()*(b-1||1));c=1+Math.floor(Math.random()*(d-1||1));}while(a>=b&&b>1||T==='sub'&&a/b<=c/d||T!=='mul'&&b===d&&Math.random()<.5);
+ P={a,b,c,d};const op={add:'+',sub:'−',mul:'×'}[T];$('prob').textContent=`${a}/${b} ${op} ${c}/${d} = ?`;$('un').value='';$('ud').value='';$('amsg').textContent='';$('pn').textContent='#'+n;$('lvl').textContent={add:'Adding',sub:'Subtracting',mul:'Multiplying'}[T];drawP(false);}
+function ans(){const {a,b,c,d}=P;if(T==='mul')return [a*c,b*d];const L=l(b,d);return [T==='add'?a*L/b+c*L/d:a*L/b-c*L/d,L];}
+function drawP(show){const {a,b,c,d}=P;const L=l(b,d);if(T==='mul'){const w=240;let s='';for(let i=0;i<b;i++)for(let j=0;j<d;j++){const inA=i<a,inC=j<c;s+=`<rect x="${180+j*w/d}" y="${10+i*200/b}" width="${w/d}" height="${200/b}" fill="${inA&&inC?CS:inA?CA:inC?CB:'transparent'}" fill-opacity="${inA&&inC?.9:.25}" stroke="currentColor"/>`;}
+  $('ab').innerHTML=s+`<text x="20" y="110" font-size="16" fill="currentColor">${a}/${b} of the rows</text><text x="440" y="110" font-size="16" fill="currentColor">${c}/${d} of the columns</text>`+(show?`<text x="300" y="228" text-anchor="middle" font-size="15" fill="currentColor">Overlap: ${a*c} of ${b*d} parts</text>`:'');return;}
+ const db=show?L:b,dd=show?L:d,na=show?a*L/b:a,nc=show?c*L/d:c;$('ab').innerHTML=bar(na,db,10,CA,`${na}/${db}`)+bar(nc,dd,80,CB,`${nc}/${dd}`)+(show?bar(...ans(),150,CS,`${ans()[0]}/${L}`):'');}
+$('chk').onclick=()=>{if(done)return;const un=+$('un').value,ud=+$('ud').value;if(!ud){$('amsg').textContent='Enter a numerator and a denominator.';return;}tr++;const [N,Dn]=ans();
+ if(Math.abs(un/ud-N/Dn)<1e-9){done=true;sc++;const k=g(N,Dn);$('amsg').innerHTML=`<span class="ok">Correct!</span> ${N}/${Dn}`+(k>1?` simplifies to ${N/k}/${Dn/k}.`:' is already in simplest form.');drawP(true);}
+ else $('amsg').innerHTML='<span class="bad">Not yet.</span> '+(T==='mul'?'Multiply the numerators, then the denominators.':'Did you rename both fractions with a common denominator?');$('sc').textContent=sc;$('tr').textContent=tr;};
+$('nx').onclick=newP;$('hint').onclick=()=>{drawP(true);if(T!=='mul')$('amsg').textContent=`Common denominator: ${l(P.b,P.d)}`;};
+$('ty').onclick=e=>{const b=e.target.closest('button');if(!b)return;T=b.dataset.t;$('ty').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));newP();};newP();
+
+stations();
+}
+</script>
+</body></html>

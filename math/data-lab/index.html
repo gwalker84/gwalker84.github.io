@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data & Probability Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.big{font:600 34px Fredoka,sans-serif;display:block}.eq{font:600 clamp(24px,3.2vw,34px) Fredoka,sans-serif;text-align:center;margin:6px 0}</style>
+</head><body class="math">
+<header><div class="top"><a class="back" href="../">← Math Lab home</a>
+<h1>Data & Probability Lab</h1><p>Build dot plots to see mean, median, mode, and range. Run probability experiments thousands of times, and fit lines to scatter plots.</p></div><nav><a href="#stats">Dot Plot Stats</a><a href="#prob">Probability Experiments</a><a href="#scatter">Scatter Plots</a></nav></header>
+<main><section id="stats"><div class="grid"><div class="card"><p style="margin:0">Tap the number line to add a data point. Tap a dot to remove it.</p><svg id="dp" viewBox="0 0 600 300" style="width:100%;height:auto;cursor:pointer;touch-action:none"></svg>
+<div class="row"><button id="rand">Random data</button><button id="outl">Add an outlier</button><button id="clr">Clear</button></div></div>
+<div class="stack"><div class="card"><div class="stats"><div><b id="mean" style="color:#e8742c">—</b><small>mean</small></div><div><b id="med" style="color:#2f6db0">—</b><small>median</small></div><div><b id="mode" style="color:#18794e">—</b><small>mode</small></div><div><b id="rng">—</b><small>range</small></div><div><b id="cnt">0</b><small>count</small></div></div></div>
+<div class="card"><h3>Work shown</h3><p id="work" style="margin:0;font-size:15px"></p></div></div></div><div class="try"><h3>Think about it</h3><ol><li>Add an outlier. Which changes more, the mean or the median? Why?</li><li>Make a data set where the mean, median, and mode are all 10.</li><li>Make a data set with no mode.</li></ol></div></section><section id="prob"><div class="grid"><div class="card"><div class="row" id="ex"><button data-e="coin" class="sel">Coin</button><button data-e="die">Number cube</button><button data-e="spin">Spinner</button><button data-e="sum">Two dice sum</button></div><svg id="vis" viewBox="0 0 600 150" style="width:100%;height:auto"></svg><svg id="pc" viewBox="0 0 600 260" style="width:100%;height:auto"></svg>
+<div class="row"><button class="pri" data-n="1">Run 1</button><button data-n="10">Run 10</button><button data-n="100">Run 100</button><button data-n="1000">Run 1,000</button><button id="reset">Reset</button></div></div>
+<div class="stack"><div class="card"><div class="stats"><div><b id="trials">0</b><small>trials</small></div><div><b id="last">—</b><small>last result</small></div></div></div>
+<div class="card"><h3>Key</h3><p style="margin:0;font-size:15px"><span style="color:#e8742c">■</span> experimental (what happened) &nbsp; <span style="color:#2f6db0">■</span> theoretical (what math predicts)</p></div>
+<div class="card"><h3>Theoretical probability</h3><p id="th" style="margin:0;font-size:15px"></p></div></div></div><div class="try"><h3>Think about it</h3><ol><li>After 10 trials, do the results match the theory? After 1,000?</li><li>Why do more trials make experimental probability closer to theoretical probability?</li><li>With two dice, why is 7 the most common sum?</li></ol></div></section><section id="scatter"><div class="grid"><div class="card"><svg id="sc" viewBox="0 0 600 400" style="width:100%;height:auto"></svg><p class="msg" id="fitm" style="text-align:center"></p></div>
+<div class="stack"><div class="card"><div class="row" id="ds"><button data-d="0" class="sel">Study time vs score</button><button data-d="1">Temperature vs hot cocoa</button><button data-d="2">Shoe size vs birthday</button></div></div>
+<div class="card"><h3>Draw a line of best fit</h3><label>Slope: <b id="msv"></b></label><input type="range" id="ms" min="-6" max="6" step="0.1" value="0"><label>y-intercept: <b id="mbv"></b></label><input type="range" id="mb" min="0" max="100" step="1" value="50"><div class="row"><button id="show">Show the best line</button></div></div>
+<div class="card"><h3>Correlation</h3><div class="row" id="corr"><button data-c="pos">Positive</button><button data-c="neg">Negative</button><button data-c="none">None</button></div><p class="msg" id="cm"></p></div></div></div><div class="try"><h3>Think about it</h3><ol><li>Describe the correlation in each data set in a sentence.</li><li>Use your line to predict a score for 7 hours of study.</li><li>Does correlation mean one thing causes the other? Give an example.</li></ol></div></section></main>
+<footer><a href="../">Math Lab home</a> · Mr. Walker's Math Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+
+let D=[3,5,5,7,8,10,12];const X=v=>40+v*26;
+function st(a){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),n=s.length,mean=s.reduce((x,y)=>x+y,0)/n,med=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;const f={};s.forEach(v=>f[v]=(f[v]||0)+1);const mx=Math.max(...Object.values(f));const mode=mx>1?Object.keys(f).filter(k=>f[k]===mx).map(Number):[];return {s,n,mean,med,mode,range:s[n-1]-s[0]};}
+const r1=v=>Math.round(v*10)/10;
+function drawD(){const S=st(D);let t='';for(let v=0;v<=20;v++)t+=`<line x1="${X(v)}" x2="${X(v)}" y1="240" y2="250" stroke="currentColor"/><text x="${X(v)}" y="270" font-size="13" text-anchor="middle" fill="currentColor">${v}</text>`;
+ t+=`<rect x="20" y="20" width="560" height="225" fill="transparent"/><line x1="${X(0)}" x2="${X(20)}" y1="240" y2="240" stroke="currentColor" stroke-width="2"/>`;const c={};
+ [...D].sort((a,b)=>a-b).forEach(v=>{c[v]=(c[v]||0)+1;t+=`<circle class="dot" data-v="${v}" cx="${X(v)}" cy="${240-c[v]*22}" r="9" fill="#6a3fb0"/>`;});
+ if(S){t+=`<line x1="${X(S.mean)}" x2="${X(S.mean)}" y1="40" y2="240" stroke="#e8742c" stroke-width="3" stroke-dasharray="6 4"/><text x="${X(S.mean)}" y="34" font-size="13" text-anchor="middle" fill="#e8742c">mean</text><line x1="${X(S.med)}" x2="${X(S.med)}" y1="60" y2="240" stroke="#2f6db0" stroke-width="3"/><text x="${X(S.med)}" y="${Math.abs(S.med-S.mean)<1.2?54:34}" font-size="13" text-anchor="middle" fill="#2f6db0">median</text>`;
+  t+=`<line x1="${X(S.s[0])}" x2="${X(S.s[S.n-1])}" y1="288" y2="288" stroke="currentColor" stroke-width="2"/><text x="${(X(S.s[0])+X(S.s[S.n-1]))/2}" y="284" font-size="12" text-anchor="middle" fill="currentColor">range</text>`;}
+ $('dp').innerHTML=t;$('cnt').textContent=D.length;
+ if(!S){['mean','med','mode','rng'].forEach(i=>$(i).textContent='—');$('work').textContent='Add some data.';return;}
+ $('mean').textContent=r1(S.mean);$('med').textContent=S.med;$('mode').textContent=S.mode.length?S.mode.join(', '):'none';$('rng').textContent=S.range;
+ $('work').innerHTML=`Ordered: ${S.s.join(', ')}<br>Mean = ${S.s.reduce((a,b)=>a+b,0)} ÷ ${S.n} = ${r1(S.mean)}<br>Median = ${S.n%2?'the middle value':'average of the two middle values'} = ${S.med}<br>Range = ${S.s[S.n-1]} − ${S.s[0]} = ${S.range}`;}
+$('dp').onclick=e=>{const d=e.target.closest('.dot');if(d){D.splice(D.indexOf(+d.dataset.v),1);drawD();return;}const r=$('dp').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*600,v=Math.round((x-40)/26);if(v<0||v>20)return;if(D.filter(z=>z===v).length>=9)return;D.push(v);drawD();};
+$('rand').onclick=()=>{D=Array.from({length:7+Math.floor(Math.random()*5)},()=>Math.round(4+Math.random()*10));drawD();};$('outl').onclick=()=>{D.push(pick([0,1,19,20]));drawD();};$('clr').onclick=()=>{D=[];drawD();};drawD();
+// probability
+const EX={coin:{o:['Heads','Tails'],p:[.5,.5],th:'P(heads) = 1/2 = 50%. P(tails) = 1/2 = 50%.'},die:{o:['1','2','3','4','5','6'],p:Array(6).fill(1/6),th:'Each number: 1/6 ≈ 16.7%.'},spin:{o:['Red','Blue','Green','Yellow'],p:[.5,.25,.125,.125],c:['#d64545','#2f6db0','#18794e','#e0b020'],th:'Red covers half the spinner (1/2). Blue is 1/4. Green and yellow are each 1/8.'},sum:{o:['2','3','4','5','6','7','8','9','10','11','12'],p:[1,2,3,4,5,6,5,4,3,2,1].map(v=>v/36),th:'There are 36 equally likely rolls. A sum of 7 can happen 6 ways (6/36 = 1/6). A sum of 2 only 1 way (1/36).'}};
+let E='coin',R=[],last=null;
+function roll(){const ex=EX[E];if(E==='sum'){const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);last=[a,b];return a+b-2;}let u=Math.random(),i=0;while(u>ex.p[i]&&i<ex.p.length-1){u-=ex.p[i];i++;}last=i;return i;}
+function drawE(){const ex=EX[E],n=ex.o.length,cnt=Array(n).fill(0);R.forEach(i=>cnt[i]++);const T=R.length;$('trials').textContent=T;$('th').textContent=ex.th;
+ const W=540/n,ys=v=>230-v*(E==='sum'?700:E==='die'?600:330);let t=`<line x1="40" x2="580" y1="230" y2="230" stroke="currentColor"/>`;
+ for(let k=0;k<=4;k++){const v=k*(E==='sum'?.05:E==='die'?.08:.15);t+=`<line x1="40" x2="580" y1="${ys(v)}" y2="${ys(v)}" stroke="currentColor" opacity=".15"/><text x="34" y="${ys(v)+4}" font-size="11" text-anchor="end" fill="currentColor">${Math.round(v*100)}%</text>`;}
+ ex.o.forEach((o,i)=>{const x=40+i*W,e=T?cnt[i]/T:0;t+=`<rect x="${x+W*.12}" y="${ys(e)}" width="${W*.36}" height="${230-ys(e)}" fill="#e8742c"/><rect x="${x+W*.52}" y="${ys(ex.p[i])}" width="${W*.36}" height="${230-ys(ex.p[i])}" fill="#2f6db0" opacity=".75"/><text x="${x+W/2}" y="248" font-size="12" text-anchor="middle" fill="currentColor">${o}</text>`;if(T)t+=`<text x="${x+W*.3}" y="${ys(e)-4}" font-size="10" text-anchor="middle" fill="currentColor">${Math.round(e*100)}%</text>`;});
+ $('pc').innerHTML=t;let v='';
+ if(E==='coin')v=`<circle cx="300" cy="75" r="55" fill="#e0b020" stroke="currentColor" stroke-width="3"/><text x="300" y="86" font-size="30" font-family="Fredoka" text-anchor="middle" fill="#222">${last===null?'?':last?'T':'H'}</text>`;
+ else if(E==='die'||E==='sum'){const faces=E==='sum'?(last||[1,1]):[last===null?1:last+1];v=faces.map((f,k)=>{const cx=300+(faces.length===2?(k?70:-70):0);const pip={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]}[f];return `<rect x="${cx-50}" y="25" width="100" height="100" rx="16" fill="#fff" stroke="currentColor" stroke-width="3"/>`+pip.map(([a,b])=>`<circle cx="${cx+a*26}" cy="${75+b*26}" r="9" fill="#222"/>`).join('');}).join('');}
+ else{let a0=-Math.PI/2;v=ex.p.map((p,i)=>{const a1=a0+p*2*Math.PI,lg=p>.5?1:0,s=`<path d="M300 75 L${300+60*Math.cos(a0)} ${75+60*Math.sin(a0)} A60 60 0 ${lg} 1 ${300+60*Math.cos(a1)} ${75+60*Math.sin(a1)} Z" fill="${ex.c[i]}" stroke="#fff" stroke-width="2"/>`;a0=a1;return s;}).join('');if(last!==null){let a=-Math.PI/2;for(let i=0;i<last;i++)a+=ex.p[i]*2*Math.PI;a+=ex.p[last]*Math.PI;v+=`<line x1="300" y1="75" x2="${300+52*Math.cos(a)}" y2="${75+52*Math.sin(a)}" stroke="#111" stroke-width="5" stroke-linecap="round"/>`;}v+=`<circle cx="300" cy="75" r="6" fill="#111"/>`;}
+ $('vis').innerHTML=v;$('last').textContent=last===null?'—':E==='sum'?`${last[0]}+${last[1]}=${last[0]+last[1]}`:ex.o[last];}
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{for(let k=0;k<+b.dataset.n;k++)R.push(roll());drawE();});
+$('reset').onclick=()=>{R=[];last=null;drawE();};$('ex').onclick=e=>{const b=e.target.closest('button');if(!b)return;E=b.dataset.e;R=[];last=null;$('ex').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));drawE();};drawE();
+// scatter (sample data made up for practice)
+const DS=[{n:'Study time vs score',x:'Hours studied',y:'Test score',xm:10,ym:100,c:'pos',p:[[1,52],[1.5,58],[2,55],[2.5,64],[3,62],[3.5,70],[4,68],[4.5,75],[5,73],[5.5,80],[6,78],[6.5,84],[7,88],[8,90],[9,95]]},
+{n:'Temperature vs hot cocoa',x:'Temperature (°F)',y:'Cups sold',xm:100,ym:100,c:'neg',p:[[20,92],[25,88],[30,85],[35,76],[40,72],[45,70],[50,60],[55,55],[60,48],[65,40],[70,35],[75,28],[80,22],[90,12]]},
+{n:'Shoe size vs birthday',x:'Shoe size',y:'Day of month born',xm:14,ym:32,c:'none',p:[[5,12],[6,28],[6.5,3],[7,19],[7.5,25],[8,8],[8.5,30],[9,14],[9.5,2],[10,22],[10.5,17],[11,6],[11.5,27],[12,11],[13,20]]}];
+let di=0,cd=null;
+function lsq(p){const n=p.length,mx=p.reduce((a,q)=>a+q[0],0)/n,my=p.reduce((a,q)=>a+q[1],0)/n;let sxy=0,sxx=0;p.forEach(([x,y])=>{sxy+=(x-mx)*(y-my);sxx+=(x-mx)**2;});const m=sxy/sxx;return [m,my-m*mx];}
+function setSl(){const d=DS[di],[m,b]=lsq(d.p);const R=Math.max(Math.abs(m)*3,1);$('ms').min=-R;$('ms').max=R;$('ms').step=R/60;$('ms').value=0;$('mb').max=d.ym;$('mb').value=Math.round(d.ym/2);}
+function drawS(best){const d=DS[di],L=60,B=340,W=520,H=310,sx=v=>L+v/d.xm*W,sy=v=>B-v/d.ym*H;let t='';for(let k=0;k<=5;k++){t+=`<line x1="${L}" x2="${L+W}" y1="${sy(k*d.ym/5)}" y2="${sy(k*d.ym/5)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${sy(k*d.ym/5)+4}" font-size="11" text-anchor="end" fill="currentColor">${Math.round(k*d.ym/5)}</text><text x="${sx(k*d.xm/5)}" y="${B+16}" font-size="11" text-anchor="middle" fill="currentColor">${k*d.xm/5}</text>`;}
+ t+=`<line x1="${L}" y1="${B}" x2="${L+W}" y2="${B}" stroke="currentColor"/><line x1="${L}" y1="${B}" x2="${L}" y2="${B-H}" stroke="currentColor"/><text x="${L+W/2}" y="${B+38}" font-size="13" text-anchor="middle" fill="currentColor">${d.x}</text><text transform="translate(16 ${B-H/2}) rotate(-90)" font-size="13" text-anchor="middle" fill="currentColor">${d.y}</text>`;
+ t+=d.p.map(([x,y])=>`<circle cx="${sx(x)}" cy="${sy(y)}" r="6" fill="#6a3fb0"/>`).join('');const m=+$('ms').value,b=+$('mb').value;$('msv').textContent=(Math.round(m*100)/100);$('mbv').textContent=b;
+ t+=`<defs><clipPath id="sclip"><rect x="${L}" y="${B-H}" width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#sclip)"><line x1="${sx(0)}" y1="${sy(b)}" x2="${sx(d.xm)}" y2="${sy(m*d.xm+b)}" stroke="#e8742c" stroke-width="3"/>`;
+ const [fm,fb]=lsq(d.p);if(best)t+=`<line x1="${sx(0)}" y1="${sy(fb)}" x2="${sx(d.xm)}" y2="${sy(fm*d.xm+fb)}" stroke="#2f6db0" stroke-width="3" stroke-dasharray="8 6"/>`;t+='</g>';$('sc').innerHTML=t;
+ const err=d.p.reduce((a,[x,y])=>a+Math.abs(y-(m*x+b)),0)/d.p.length;$('fitm').innerHTML=`Average distance from your line to the points: <b>${err.toFixed(1)}</b>`+(best?` · Best line: y = ${fm.toFixed(2)}x + ${fb.toFixed(1)}`:'')+(err<d.ym*.06&&d.c!=='none'?' · <span class="ok">Great fit!</span>':'');}
+$('ms').oninput=$('mb').oninput=()=>drawS(false);$('show').onclick=()=>drawS(true);
+$('ds').onclick=e=>{const b=e.target.closest('button');if(!b)return;di=+b.dataset.d;$('ds').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));$('cm').textContent='';setSl();drawS(false);};
+$('corr').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ok=b.dataset.c===DS[di].c;$('cm').innerHTML=ok?'<span class="ok">Correct!</span> '+{pos:'As one goes up, the other tends to go up.',neg:'As one goes up, the other tends to go down.',none:'There is no pattern; the points are scattered.'}[DS[di].c]:'<span class="bad">Look again</span> at the overall direction of the points.';};
+setSl();drawS(false);
+
+stations();
+}
+</script>
+</body></html>

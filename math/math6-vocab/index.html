@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6th Grade Math Vocab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.fc{perspective:800px;height:170px;cursor:pointer;border:0;background:none;padding:0;min-height:0}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center}
+.fc .f{background:var(--hd);color:#fff;font:600 22px Fredoka,sans-serif}
+.fc .b{background:var(--card);border:2px solid var(--line);transform:rotateY(180deg);font:15px/1.4 Lexend,sans-serif;color:var(--ink)}
+.fc .b small{color:var(--mut);margin-top:6px;font-size:13px}
+.qz{font:600 20px/1.4 Lexend,sans-serif;margin:0 0 12px}
+</style></head><body class="geo2">
+<header><div class="top"><a class="back" href="../">← Math Lab home</a>
+<h1>6th Grade Math Vocab</h1><p>Tap a card to flip it. Switch to Quiz mode to test yourself.</p>
+<nav id="nav"></nav></div></header>
+<main id="main"></main>
+<footer><a href="../">Math Lab home</a> · Mr. Walker's Math Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const V={
+ratio:['Ratios & Rates',[['Ratio','A comparison of two quantities.','3 cats to 5 dogs, 3:5'],['Rate','A ratio comparing different units.','60 miles per hour'],['Unit rate','A rate with 1 in the denominator.','$2 per pound'],['Percent','A ratio out of 100.','45% = 45/100'],['Equivalent ratios','Ratios that show the same relationship.','2:3 = 4:6'],['Ratio table','A table of equivalent ratios.','1:4, 2:8, 3:12'],['Unit price','The cost of one item or unit.','$0.50 per apple']]],
+num:['Numbers',[['Integer','A whole number or its opposite.','−3, 0, 7'],['Opposite','A number the same distance from 0 on the other side.','5 and −5'],['Absolute value','A number\'s distance from zero.','|−8| = 8'],['Rational number','A number that can be written as a fraction.','3/4, −2, 0.5'],['Greatest common factor (GCF)','The largest factor two numbers share.','GCF of 12 and 18 is 6'],['Least common multiple (LCM)','The smallest multiple two numbers share.','LCM of 4 and 6 is 12'],['Reciprocal','A number that multiplies with another to give 1.','3/4 and 4/3']]],
+alg:['Expressions & Equations',[['Variable','A letter that stands for an unknown number.','x, n'],['Expression','Numbers, variables, and operations with no equal sign.','3x + 2'],['Equation','A statement that two expressions are equal.','x + 4 = 10'],['Coefficient','The number multiplied by a variable.','5 in 5n'],['Constant','A number that does not change.','7 in 2x + 7'],['Inequality','A statement that compares with <, >, ≤, or ≥.','x > 3'],['Exponent','Tells how many times to multiply a base by itself.','2³ = 8'],['Like terms','Terms with the same variable.','3x and 5x']]],
+stat:['Data',[['Mean','The average: sum divided by count.','(2+4+6)/3 = 4'],['Median','The middle value when data is in order.','1, 3, 9 → 3'],['Mode','The value that appears most.','2, 2, 5 → 2'],['Range','Greatest value minus least value.','9 − 1 = 8'],['Outlier','A value far from the others.','2, 3, 3, 40'],['Histogram','A bar graph that shows how often data falls in intervals.','Ages 0–9, 10–19']]]};
+$('nav').innerHTML=Object.entries(V).map(([k,v])=>`<a href="#${k}">${v[0]}</a>`).join('');
+$('main').innerHTML=Object.entries(V).map(([k,[t,w]])=>`<section id="${k}"><div class="head"><h2>${t}</h2></div><div class="row" style="margin-bottom:12px"><button class="sel md" data-m="study">Study cards</button><button class="md" data-m="quiz">Quiz mode</button><button class="fa">Flip all</button></div><div class="wall">${w.map(([a,d,e])=>`<button class="fc" aria-label="${a}"><div class="in"><div class="f">${a}</div><div class="b">${d}<small>Example: ${e}</small></div></div></button>`).join('')}</div><div class="card qzc" hidden><p class="qz"></p><div class="row qo"></div><p class="msg qm"></p><div class="row" style="margin-top:8px"><button class="pri qn">Next</button><span class="tag qs">0 / 0</span></div></div></section>`).join('');
+document.querySelectorAll('main>section').forEach(sec=>{const w=V[sec.id][1];let right=0,tot=0,cur=null;
+ sec.querySelector('.wall').onclick=e=>{const c=e.target.closest('.fc');if(c)c.classList.toggle('flip');};
+ sec.querySelector('.fa').onclick=()=>{const all=[...sec.querySelectorAll('.fc')],any=all.some(c=>!c.classList.contains('flip'));all.forEach(c=>c.classList.toggle('flip',any));};
+ const next=()=>{cur=pick(w);const opts=shuffle([cur,...shuffle(w.filter(x=>x!==cur)).slice(0,3)]);sec.querySelector('.qz').textContent=cur[1];sec.querySelector('.qm').textContent='';sec.querySelector('.qo').innerHTML=opts.map(o=>`<button data-a="${o[0]}">${o[0]}</button>`).join('');};
+ sec.querySelector('.qo').onclick=e=>{const b=e.target.closest('button');if(!b||sec.querySelector('.qm').textContent)return;tot++;const ok=b.dataset.a===cur[0];if(ok)right++;b.style.borderColor=ok?'var(--ok)':'var(--bad)';sec.querySelector('.qm').innerHTML=ok?'<span class="ok">Correct!</span>':`<span class="bad">It was "${cur[0]}".</span>`;sec.querySelector('.qs').textContent=`${right} / ${tot}`;};
+ sec.querySelector('.qn').onclick=next;
+ sec.querySelectorAll('.md').forEach(b=>b.onclick=()=>{const q=b.dataset.m==='quiz';sec.querySelectorAll('.md').forEach(x=>x.classList.toggle('sel',x===b));sec.querySelector('.wall').hidden=q;sec.querySelector('.fa').hidden=q;sec.querySelector('.qzc').hidden=!q;if(q)next();});});
+stations();
+}
+</script>
+</body></html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Equation Balance</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.big{font:600 34px Fredoka,sans-serif;display:block}.eq{font:600 clamp(24px,3.2vw,34px) Fredoka,sans-serif;text-align:center;margin:6px 0}</style>
+</head><body class="math">
+<header class="solo"><div class="top"><a class="back" href="../">← Math Lab home</a>
+<h1>Equation Balance</h1><p>An equation is like a balanced scale. Use balance moves to get x alone, and see why every move must happen on both sides.</p></div></header>
+<main><section id="scale"><div class="grid"><div class="card"><div class="row" style="justify-content:space-between"><span class="tag" id="lv"></span><span class="tag" id="mv">0 moves</span></div><p class="eq" id="eq"></p><svg id="bal" viewBox="0 0 640 300" style="width:100%;height:auto"></svg><p class="msg" id="msg" style="text-align:center" aria-live="polite"></p>
+<div class="row" style="justify-content:center"><button id="sub1">−1 from both sides</button><button id="subAll">− all extra units</button><button id="add1">+1 to both sides</button><button id="div">÷ both sides</button></div>
+<div class="row" style="justify-content:center"><button id="oops">Take 1 from left side only</button><button class="pri" id="new">New equation</button></div></div>
+<div class="stack"><div class="card"><h3>Level</h3><div class="row" id="lvl"><button data-l="1" class="sel">x + b = c</button><button data-l="2">ax = c</button><button data-l="3">ax + b = c</button><button data-l="4">x − b = c</button></div></div>
+<div class="card"><h3>Key</h3><p style="margin:0;font-size:15px"><span style="display:inline-block;width:18px;height:18px;background:#e8742c;border-radius:4px;vertical-align:middle"></span> x block (unknown) &nbsp; <span style="display:inline-block;width:14px;height:14px;background:#2f6db0;border-radius:50%;vertical-align:middle"></span> +1 &nbsp; <span style="display:inline-block;width:14px;height:14px;background:#b42318;border-radius:50%;vertical-align:middle"></span> −1</p></div>
+<div class="card"><h3>Goal</h3><p style="margin:0;font-size:15px">Get one x block alone on the left side. Whatever you do to one side, do to the other so the scale stays balanced!</p></div></div></div><div class="try"><h3>Think about it</h3><ol><li>Why must you do the same thing to both sides of an equation?</li><li>For 3x + 2 = 14, why do you subtract the 2 before dividing by 3?</li><li>Write an equation the balance could show, then trade with a partner.</li></ol></div></section></main>
+<footer><a href="../">Math Lab home</a> · Mr. Walker's Math Lab</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+
+let L=1,S,mv=0,tilt=0;const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function gen(){const x=ri(1,9);let a=1,b=0;if(L===1){b=ri(1,9);}else if(L===2){a=ri(2,4);}else if(L===3){a=ri(2,4);b=ri(1,8);}else{b=-ri(1,8);}
+ S={a,b,c:a*x+b,x,da:1};if(S.c<0)return gen();mv=0;tilt=0;draw();$('msg').textContent='Choose a move.';$('mv').textContent='0 moves';$('lv').textContent=['','Level 1','Level 2','Level 3','Level 4'][L];}
+const txt=()=>{const {a,b,c}=S;const lhs=(a===1?'x':a+'x')+(b>0?` + ${b}`:b<0?` − ${-b}`:'');return `${lhs} = ${c}`;};
+function items(xs,u,cx,y){let s='';const n=xs+Math.abs(u);const per=Math.max(4,Math.ceil(Math.sqrt(n*1.6)));let i=0;
+ const at=k=>[cx-(per-1)*13+(k%per)*26,y-14-Math.floor(k/per)*26];
+ for(let k=0;k<xs;k++,i++){const [px,py]=at(i);s+=`<rect x="${px-11}" y="${py-11}" width="22" height="22" rx="4" fill="#e8742c"/><text x="${px}" y="${py+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">x</text>`;}
+ for(let k=0;k<Math.abs(u);k++,i++){const [px,py]=at(i);s+=`<circle cx="${px}" cy="${py}" r="10" fill="${u>0?'#2f6db0':'#b42318'}"/><text x="${px}" y="${py+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${u>0?'+':'−'}</text>`;}return s;}
+function draw(){const ang=tilt*6,r=ang*Math.PI/180,dy=Math.sin(r)*170;const ly=200+dy,ry=200-dy;
+ $('bal').innerHTML=`<polygon points="320,200 300,280 340,280" fill="currentColor" opacity=".5"/><line x1="150" y1="${ly-40}" x2="490" y2="${ry-40}" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+ <line x1="80" x2="220" y1="${ly}" y2="${ly}" stroke="currentColor" stroke-width="5"/><line x1="420" x2="560" y1="${ry}" y2="${ry}" stroke="currentColor" stroke-width="5"/><line x1="150" x2="150" y1="${ly-40}" y2="${ly}" stroke="currentColor"/><line x1="490" x2="490" y1="${ry-40}" y2="${ry}" stroke="currentColor"/>`+items(S.a,S.b,150,ly)+items(0,S.c,490,ry)+`<line x1="320" y1="160" x2="320" y2="200" stroke="currentColor" stroke-width="6"/>`;
+ $('eq').innerHTML=tilt?'<span class="bad">Unbalanced!</span>':txt();}
+function done(){if(S.a===1&&S.b===0){$('msg').innerHTML=`<span class="ok">Solved in ${mv} moves! x = ${S.c}.</span> Check: put ${S.c} back into the original equation.`;return true;}return false;}
+function act(f){if(tilt){$('msg').textContent='Fix the balance first: press New equation or put the unit back.';return;}const m=f();if(m===false)return;mv++;$('mv').textContent=mv+' moves';draw();if(!done())$('msg').innerHTML=m;}
+$('sub1').onclick=()=>act(()=>{if(S.c<=0&&S.b<=0){$('msg').textContent='Right side has no positive units to remove.';return false;}S.b--;S.c--;return S.b<0&&S.b>-1?'':'Removed 1 from both sides.'+(S.b<0?' Now the left has a negative unit—try +1 instead!':'');});
+$('subAll').onclick=()=>act(()=>{if(S.b<=0){$('msg').textContent='There are no extra positive units on the left.';return false;}const b=S.b;S.c-=b;S.b=0;return `Subtracted ${b} from both sides.`;});
+$('add1').onclick=()=>act(()=>{S.b++;S.c++;return S.b===0?'Zero pair! +1 and −1 cancel out.':'Added 1 to both sides.';});
+$('div').onclick=()=>act(()=>{if(S.b!==0){$('msg').innerHTML='<span class="bad">Clear the units from the left first</span> so only x blocks remain.';return false;}if(S.a===1){$('msg').textContent='There is already just one x.';return false;}const a=S.a;S.a=1;S.c/=a;return `Divided both sides by ${a}: each x block balances ${S.c} units.`;});
+$('oops').onclick=()=>{if(tilt){tilt=0;draw();$('msg').textContent='Unit put back. Balanced again.';$('oops').textContent='Take 1 from left side only';return;}tilt=-1;draw();$('msg').innerHTML='<span class="bad">The scale tipped!</span> Changing only one side breaks the equation. Click again to put the unit back.';$('oops').textContent='Put the unit back';};
+$('new').onclick=gen;$('lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;L=+b.dataset.l;$('lvl').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));gen();};gen();
+
+stations();
+}
+</script>
+</body></html>
