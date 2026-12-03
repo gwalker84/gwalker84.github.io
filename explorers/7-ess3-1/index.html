@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Resources Are Where They Are · 7.ESS3.1</title>
+<meta name="description" content="Dig into a cross-section to see why oil, coal, ores, and groundwater are only found in certain places.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function section(hl){const o=k=>hl&&hl!==k?.25:1;return `<rect width="800" height="460" fill="#cfe6f2"/><path d="M0 150 L120 110 L220 150 L330 60 L420 150 L800 150 V460 H0z" fill="#b5a07a"/>
+${[0,1,2,3].map(i=>`<path d="M0 ${180+i*50} Q400 ${120+i*50} 800 ${180+i*50}" stroke="#8a7a5a" stroke-width="2" fill="none"/>`).join("")}
+<g data-s="oil" opacity="${o("oil")}"><path d="M480 250 Q600 170 720 250 L720 270 Q600 195 480 270z" fill="#222"/><path d="M500 245 Q600 182 700 245" stroke="#c9a84a" stroke-width="3" fill="none"/><text x="600" y="300" fill="#222" font-size="15" font-weight="800" text-anchor="middle">Oil trapped under a rock dome</text></g>
+<g data-s="water" opacity="${o("water")}"><path d="M0 330 Q400 290 800 330 V370 Q400 330 0 370z" fill="#3a8fd8" opacity=".8"/><text x="120" y="360" fill="#fff" font-size="15" font-weight="800">Aquifer (groundwater)</text></g>
+<g data-s="coal" opacity="${o("coal")}"><path d="M0 250 Q200 225 400 245" stroke="#111" stroke-width="12" fill="none"/><text x="80" y="230" fill="#111" font-size="15" font-weight="800">Coal seam</text></g>
+<g data-s="ore" opacity="${o("ore")}"><path d="M330 60 L300 200 L360 200z" fill="#7a3a2a"/>${[0,1,2,3].map(i=>`<circle cx="${315+i*12}" cy="${150+(i%2)*20}" r="5" fill="#ffd23d"/>`).join("")}<text x="330" y="40" fill="#5a1a00" font-size="15" font-weight="800" text-anchor="middle">Old volcano: metal ores</text></g>
+<g data-s="soil" opacity="${o("soil")}"><path d="M420 150 H800 V162 H420z" fill="#4a3a1a"/><text x="700" y="140" fill="#3a2a08" font-size="14" font-weight="800">Rich river soil</text></g>
+<g data-s="magma" opacity="${o("magma")}"><ellipse cx="250" cy="430" rx="120" ry="30" fill="#ff5a2a"/><text x="250" y="436" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">Heat from deep magma</text></g>`;}
+const R={oil:["Oil & natural gas","Tiny sea organisms buried millions of years ago were heated and pressed into oil, which rose until trapped under curved, solid rock layers.","Only where ancient seas, the right burial, and a trap all came together."],water:["Groundwater","Rain soaks into porous rock like sandstone and is stored in aquifers. The Ogallala Aquifer lies under the Oklahoma Panhandle.","Depends on rock type and rainfall; some aquifers refill slowly."],coal:["Coal","Ancient swamp plants were buried and squeezed over millions of years.","Only where huge swamps existed long ago."],ore:["Metal ores","Hot fluids from magma carried metals like copper and gold and deposited them in cracks.","Usually near old volcanoes and plate boundaries."],soil:["Fertile soil","Rivers deposit nutrient-rich sediment on floodplains, and weathering of certain rocks makes good soil.","Floodplains and certain climates have much better soil than others."],magma:["Geothermal heat","Places near volcanoes or thin crust have hot rock near the surface that can heat water for power.","Only in geologically active areas like Iceland or Yellowstone."]};
+return {
+code:"7.ESS3.1",grade:7,dom:"earth",unit:"g7-resources",short:"Uneven resources",
+title:"Why Resources Are Where They Are",
+std:"Construct a scientific explanation based on evidence for how the uneven distributions of Earth's mineral, energy, and groundwater resources are the result of past and current geoscience processes.",
+card:"Dig into a cross-section to see why oil, coal, ores, and groundwater are only found in certain places.",
+lede:"Oil, coal, metals, and groundwater aren't spread evenly across Earth. They're found only where certain <b>geoscience processes</b>, like burial, heating, volcanoes, and water seeping into rock, happened in the past or are happening now. Click each resource.",
+hero:{svg:()=>`<svg viewBox="0 0 800 460" role="img" aria-label="Cross-section showing where resources form">${section()}</svg>`,start:"oil",spots:{
+ oil:{n:"Oil and natural gas",tag:"Energy resource",t:R.oil[1],note:"Oklahoma has lots of oil because ancient shallow seas covered it for millions of years."},
+ water:{n:"Groundwater aquifer",tag:"Water resource",t:R.water[1]},
+ coal:{n:"Coal",tag:"Energy resource",t:R.coal[1]},
+ ore:{n:"Metal ores",tag:"Mineral resource",t:R.ore[1]},
+ soil:{n:"Fertile soil",tag:"Land resource",t:R.soil[1]},
+ magma:{n:"Geothermal heat",tag:"Energy resource",t:R.magma[1]}}},
+sims:[{t:"Resource finder",nav:"Find a resource",
+ sub:"Pick a resource to highlight where it forms, the process that made it, and why it's found in only some places.",
+ btns:Object.entries(R).map(([k,v])=>[k,v[0]]),
+ draw(v){const r=R[v.btn];return{svg:`<svg viewBox="0 0 800 460">${section(v.btn)}</svg>`,read:[["Resource",r[0]],["Why uneven?",r[2]]],big:["How it formed",r[1]]};}}],
+sort:{t:"Which process made it?",nav:"Sort it",sub:"Which geoscience process is mainly responsible for each resource?",bins:["Burial of ancient life","Volcanic / magma activity","Water moving through rock or soil"],
+ help:"<p><b>Burial of life:</b> oil, natural gas, coal (fossil fuels).</p><p><b>Magma:</b> metal ores like copper and gold, geothermal heat.</p><p><b>Water:</b> groundwater in aquifers, river soils, salt and some minerals left by evaporating seas.</p>",
+ items:[["Oklahoma oil fields",0,"Ancient sea life buried and heated."],["Copper deposits in Arizona",1,"Hot fluids from magma."],["The Ogallala Aquifer",2,"Water stored in porous rock."],["Coal in Appalachia",0,"Ancient swamp plants."],["Geothermal power in Iceland",1,"Magma near the surface."],["Fertile Nile River soil",2,"Floods deposit sediment."],["Natural gas in shale",0,"Fossil fuel."],["Gold veins in the Rocky Mountains",1,"Magma-related fluids."]]},
+order:{t:"How an oil field forms",sub:"Put the steps in order.",
+ steps:["Tiny organisms live in an ancient shallow sea","They die and settle into mud on the seafloor","Layers of sediment bury them deeply","Heat and pressure over millions of years turn them into oil","The oil rises through porous rock","A dome of solid rock traps the oil"],
+ why:"Only places where all these steps happened have oil."},
+cer:{q:"Why does Oklahoma have a lot of oil while many other places have none?",
+ claim:[["Past geoscience processes, like ancient seas and deep burial, formed and trapped oil under Oklahoma.",1],["Oil is spread evenly everywhere.",0],["People put the oil there.",0]],
+ ev:[["Rock layers show Oklahoma was covered by shallow seas for millions of years.",1],["Oil forms from buried sea organisms heated over millions of years.",1],["Oil is found trapped under domes of solid rock layers.",1],["Oklahoma is in the middle of the U.S.",0],["Oil is black.",0]],
+ re:[["Oil only forms where the right organisms were buried under the right conditions, and only stays where it's trapped, so it's found in some places and not others.",1],["Oil grows underground like plants.",0],["Oil comes from dinosaurs only.",0]]},
+words:[["natural resource","A material from Earth that people use."],["mineral resource","A useful material like metal ore or salt."],["energy resource","A source of energy like oil, coal, or geothermal heat."],["groundwater","Water stored underground."],["aquifer","Underground rock layer that holds water."],["fossil fuel","Coal, oil, or gas formed from ancient life."],["ore","Rock with enough metal to be worth mining."],["uneven distribution","Being found in some places much more than others."]],
+quiz:[
+["Why are resources unevenly distributed?",["They form only where certain geologic processes happened","People moved them","They fell from space","They're everywhere equally"],"Geology decides."],
+["Oil forms from…",["Ancient sea organisms buried and heated","Volcanoes","Rainwater","Sand"],"Fossil fuel."],
+["Coal formed mainly from…",["Ancient swamp plants","Sea shells","Magma","Ice"],"Buried plants."],
+["Metal ores like copper often form near…",["Old volcanoes and magma","Beaches","Glaciers","Lakes"],"Hot fluids."],
+["An aquifer is…",["Rock that stores groundwater","A type of oil","A volcano","A mineral"],"Water storage."],
+["Oklahoma's oil came from…",["Ancient shallow seas that covered the state","Dinosaurs only","Rivers today","Volcanoes"],"Marine organisms."],
+["Oil stays underground because it's trapped by…",["Solid rock layers above it","Ice","Plants","Air"],"Traps."],
+["Which resource depends on rainfall soaking into rock?",["Groundwater","Coal","Gold","Oil"],"Aquifers refill from rain."],
+["Geothermal energy is best in…",["Volcanically active areas","Flat farmland","Deserts only","Every place equally"],"Hot rock near surface."],
+["Fossil fuels are nonrenewable because…",["They take millions of years to form","They're made from air","They refill daily","They're synthetic"],"Very slow processes."],
+["Fertile soil is common on…",["River floodplains","Mountaintops","Glaciers","Sand dunes"],"Sediment deposits."],
+["The Ogallala Aquifer is found under…",["The Great Plains, including the Oklahoma Panhandle","The Pacific Ocean","Alaska","The Moon"],"A huge aquifer."]],
+more:[["../7-ess3-4/","🔭 More People, More Resources"],["../../virtual-labs/earth-systems/","🌍 Earth Systems lab"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Nature to New Materials · 7.PS1.3</title>
+<meta name="description" content="Trace plastics, medicines, fertilizer, and fuels back to the natural resources they're made from.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const box=(x,y,w,t,c,k)=>`<g ${k?`data-s="${k}"`:""}><rect x="${x}" y="${y}" width="${w}" height="70" rx="14" fill="${c}"/><text x="${x+w/2}" y="${y+42}" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">${t}</text></g>`;
+const ar=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#ffc23d" stroke-width="5" marker-end="url(#ay)"/>`;
+const defs=`<defs><marker id="ay" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ffc23d"/></marker></defs>`;
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Natural resources processed into synthetic materials">${defs}<rect width="800" height="460" fill="#14202e"/>
+<text x="120" y="35" fill="#9fd4ff" font-size="16" font-weight="800" text-anchor="middle">Natural resource</text><text x="400" y="35" fill="#9fd4ff" font-size="16" font-weight="800" text-anchor="middle">Chemical process</text><text x="680" y="35" fill="#9fd4ff" font-size="16" font-weight="800" text-anchor="middle">Synthetic material</text>
+${box(40,60,160,"Crude oil","#3a3a3a","oil")}${ar(205,95,295,95)}${box(300,60,200,"Refining + polymerizing","#5a3a8a","process")}${ar(505,95,595,95)}${box(600,60,170,"Plastic bottle","#2e7dd8","plastic")}
+${box(40,170,160,"Natural gas","#4a5a6a","gas")}${ar(205,205,295,205)}${box(300,170,200,"Reacting with air","#5a3a8a")}${ar(505,205,595,205)}${box(600,170,170,"Fertilizer","#5aa04a","fert")}
+${box(40,280,160,"Sand","#c9a46a","sand")}${ar(205,315,295,315)}${box(300,280,200,"Melting at 1700 °C","#5a3a8a")}${ar(505,315,595,315)}${box(600,280,170,"Glass","#7fcfe0","glass")}
+${box(40,385,160,"Corn","#e8c06a","corn")}${ar(205,420,295,420)}${box(300,385,200,"Fermenting + polymerizing","#5a3a8a")}${ar(505,420,595,420)}${box(600,385,170,"Bioplastic (PLA)","#2e9a6a","bio")}</svg>`;}
+const P={bottle:["Plastic water bottle","Crude oil","Refining oil, then linking small molecules into polymers","Cheap, light, waterproof containers","Made from a nonrenewable resource; plastic waste can last hundreds of years"],nylon:["Nylon jacket","Crude oil","Chemical reactions that make long polymer chains","Strong, light, quick-drying cloth","Nonrenewable source; microfibers can wash into water"],med:["Aspirin (medicine)","Willow bark / crude oil chemicals","Reacting salicylic acid with other chemicals","Relieves pain and fever for millions","Must be made carefully and tested for safety"],fert:["Fertilizer","Natural gas + nitrogen from air","High-pressure reaction to make ammonia","Helps farms grow food for billions of people","Runoff can pollute rivers and lakes"],pla:["Bioplastic fork","Corn starch","Fermenting sugar, then polymerizing","Made from a renewable resource","Needs special composting to break down"],fuel:["Biodiesel","Soybean oil","Reacting plant oil with alcohol","Renewable fuel for trucks and tractors","Uses farmland that could grow food"]};
+return {
+code:"7.PS1.3",grade:7,dom:"phys",unit:"g7-reactions",short:"Synthetic materials",
+title:"From Nature to New Materials",
+std:"Gather and make sense of information to describe that synthetic materials come from natural resources and impact society.",
+card:"Trace plastics, medicines, fertilizer, and fuels back to the natural resources they're made from.",
+lede:"<b>Synthetic materials</b> are made by people using chemical processes, but they always start from <b>natural resources</b> like oil, gas, plants, or minerals. Click each part of the flow chart.",
+hero:{svg:hero,start:"process",spots:{
+ oil:{n:"Crude oil",tag:"Nonrenewable",t:"Oil from underground is a mixture of many molecules. It's the starting material for most plastics, nylon, and many medicines."},
+ process:{n:"Chemical process",tag:"Atoms rearranged",t:"Chemical reactions rearrange atoms from the natural resource into new substances with new, useful properties."},
+ plastic:{n:"Plastic",tag:"Synthetic polymer",t:"Plastics are <b>polymers</b>: very long chains of repeated small molecules. They're light, strong, and waterproof.",note:"Most plastics don't break down naturally, so they can pollute land and oceans."},
+ gas:{n:"Natural gas",tag:"Nonrenewable",t:"Natural gas is used to make hydrogen, which is combined with nitrogen from the air to make ammonia."},
+ fert:{n:"Fertilizer",tag:"Impacts society",t:"Synthetic fertilizer helps farmers grow much more food, but extra fertilizer can wash into rivers and harm fish."},
+ sand:{n:"Sand",tag:"Mineral resource",t:"Sand is mostly silicon dioxide (quartz)."},
+ glass:{n:"Glass",tag:"Synthetic material",t:"Melting sand with other minerals at very high temperatures and cooling it makes clear, hard glass."},
+ corn:{n:"Corn",tag:"Renewable",t:"Corn is a plant resource we can grow again each year."},
+ bio:{n:"Bioplastic",tag:"Renewable plastic",t:"PLA plastic is made from corn sugar instead of oil. It can be composted in special facilities."}}},
+sims:[{t:"Trace a product",nav:"Trace a product",
+ sub:"Pick a synthetic product. Trace where it came from, how it was made, and how it affects society.",
+ btns:Object.entries(P).map(([k,v])=>[k,v[0]]),
+ draw(v){const p=P[v.btn];return{svg:`<svg viewBox="0 0 640 380">${defs}<rect width="640" height="380" fill="#14202e"/><rect x="20" y="40" width="180" height="70" rx="14" fill="#3a3a3a"/><text x="110" y="82" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">${p[1]}</text>${ar(205,75,235,75)}<rect x="240" y="40" width="170" height="70" rx="14" fill="#5a3a8a"/><text x="325" y="72" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Chemical</text><text x="325" y="92" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">process</text>${ar(415,75,445,75)}${box(450,40,170,"","#2e7dd8")}<text x="535" y="82" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">${p[0]}</text>
+  <rect x="20" y="150" width="600" height="100" rx="14" fill="#1f3a2a"/><text x="40" y="185" fill="#9ff0b8" font-size="16" font-weight="800">👍 Benefit</text><text x="40" y="220" fill="#fff" font-size="16">${p[3]}</text>
+  <rect x="20" y="265" width="600" height="100" rx="14" fill="#3a1f2a"/><text x="40" y="300" fill="#ffb3c4" font-size="16" font-weight="800">⚠️ Tradeoff</text><text x="40" y="335" fill="#fff" font-size="16">${p[4]}</text></svg>`,
+  read:[["Natural resource",p[1]],["Process",p[2]]],big:["Every synthetic material starts in nature",`The ${p[0].toLowerCase()} is made by a chemical process that turns ${p[1].toLowerCase()} into a substance with new properties.`]};}}],
+sort:{t:"Natural or synthetic?",nav:"Sort it",sub:"Is each material found in nature, or made by people through a chemical process?",bins:["Natural","Synthetic"],
+ help:"<p><b>Natural:</b> used as found or just physically changed (cut, shaped): wood, cotton, wool, stone.</p><p><b>Synthetic:</b> made by chemical reactions: plastic, nylon, polyester, most medicines.</p>",
+ items:[["Cotton",0,"It grows on plants."],["Nylon",1,"Made from oil chemicals."],["Wool",0,"From sheep."],["Polyester",1,"A synthetic polymer."],["Granite countertop",0,"Cut stone."],["Plastic bag",1,"Made from oil or gas."],["Leather",0,"From animal hide."],["Aspirin",1,"Made in a lab."],["Silk",0,"Made by silkworms."]]},
+order:{t:"How a plastic bottle is made",sub:"Put the steps in order.",
+ steps:["Drill crude oil from underground","Ship it to a refinery","Separate it into smaller molecules","Link small molecules into long polymer chains","Melt and mold the plastic into a bottle","Fill and sell the bottle"],
+ why:"Natural resource → chemical process → synthetic product."},
+cer:{q:"Where does the plastic in a water bottle come from?",
+ claim:[["It comes from a natural resource, crude oil, changed by chemical processes.",1],["Plastic grows on trees.",0],["Plastic is made from nothing.",0]],
+ ev:[["Refineries separate crude oil into smaller molecules used to make plastic.",1],["Plastic is a polymer made by linking small molecules from oil.",1],["Some plastics can also be made from corn, another natural resource.",1],["Bottles hold water.",0],["Plastic is clear.",0]],
+ re:[["Chemical processes rearrange atoms from natural resources into new substances, so all synthetic materials, including plastic, start in nature.",1],["Factories create new atoms.",0],["Anything in a store is natural.",0]]},
+words:[["synthetic material","A material made by people through chemical processes."],["natural resource","A material from nature that people use."],["polymer","A large molecule made of repeating units."],["crude oil","A fossil fuel used to make fuels and plastics."],["chemical process","A process that changes substances through reactions."],["renewable","Able to be replaced naturally."],["nonrenewable","Can't be replaced quickly."],["bioplastic","Plastic made from plants."]],
+quiz:[
+["Synthetic materials are made from…",["Natural resources","Nothing","Only air","Only water"],"Everything starts in nature."],
+["Most plastics are made from…",["Crude oil","Cotton","Sand","Wool"],"Petroleum."],
+["A polymer is…",["A long chain of repeating molecules","A single atom","A type of rock","A gas"],"Poly = many."],
+["Which is a synthetic material?",["Nylon","Cotton","Wool","Wood"],"Made from oil."],
+["Glass is made by melting…",["Sand","Oil","Corn","Ice"],"Silicon dioxide."],
+["What makes bioplastic different from most plastic?",["It's made from plants, a renewable resource","It's heavier","It's made of metal","It's natural"],"Corn starch."],
+["A benefit of synthetic fertilizer is…",["More food can be grown","It cleans rivers","It's natural","It never runs off"],"Higher crop yields."],
+["A drawback of plastic is…",["It can last hundreds of years as waste","It's too heavy","It's always expensive","It dissolves in rain"],"Pollution."],
+["Which is a natural material?",["Silk","Polyester","Plastic wrap","Nylon"],"Silkworms make it."],
+["Making synthetic materials involves…",["Chemical reactions that rearrange atoms","Only cutting and shaping","Freezing only","Painting"],"New substances form."],
+["Crude oil is a…",["Nonrenewable resource","Renewable resource","Synthetic material","Polymer"],"Takes millions of years to form."],
+["How do synthetic materials impact society?",["They bring benefits and also tradeoffs like pollution","Only benefits","Only harm","No effect"],"Weigh both."]],
+more:[["../7-ps1-2/","🔭 Did a Reaction Happen?"],["../../virtual-labs/chemical-reactions/","⚗️ Chemical Reactions lab"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

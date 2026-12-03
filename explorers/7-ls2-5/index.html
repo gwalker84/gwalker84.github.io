@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protecting Biodiversity · 7.LS2.5</title>
+<meta name="description" content="Compare real solutions for protecting a stream, weighing biodiversity, water quality, and cost.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="A watershed showing ecosystem services"><rect width="800" height="460" fill="#cfe6f2"/><path d="M0 220 L200 140 L400 200 L600 130 L800 190 V460 H0z" fill="#9ac26a"/>
+<g data-s="farm">${[0,1,2,3,4].map(i=>`<rect x="${30+i*36}" y="250" width="30" height="70" fill="${i%2?"#d9c26a":"#c9a84a"}"/>`).join("")}<text x="120" y="240" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Farm fields</text></g>
+<g data-s="buffer">${Array.from({length:14},(_,i)=>`<circle cx="${220+i*10}" cy="${300+(i%3)*12}" r="9" fill="#2e7d32"/>`).join("")}<text x="290" y="280" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Native plant buffer</text></g>
+<g data-s="stream"><path d="M360 460 Q380 360 450 330 T600 260 T800 240" stroke="#3a8fd8" stroke-width="22" fill="none"/><text x="560" y="300" fill="#0b2a5a" font-size="15" font-weight="800">Stream</text></g>
+<g data-s="wetland"><ellipse cx="660" cy="380" rx="110" ry="40" fill="#5a9aa0"/>${[0,1,2,3,4,5].map(i=>`<path d="M${590+i*24} 380 v-30" stroke="#3a6a2a" stroke-width="4"/>`).join("")}<text x="660" y="440" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Wetland</text></g>
+<g data-s="bees"><circle cx="460" cy="180" r="8" fill="#ffc23d" stroke="#222" stroke-width="2"/><circle cx="480" cy="170" r="8" fill="#ffc23d" stroke="#222" stroke-width="2"/><path d="M440 210 q10 -20 20 0 q10 -20 20 0" fill="#e05a9a"/><text x="470" y="150" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Pollinators</text></g>
+<g data-s="services"><rect x="560" y="20" width="220" height="90" rx="14" fill="#ffffffdd" stroke="#2e7d32" stroke-width="3"/><text x="670" y="50" fill="#1f5a2a" font-size="16" font-weight="800" text-anchor="middle">Ecosystem services</text><text x="670" y="74" fill="#123" font-size="13" text-anchor="middle">clean water · pollination</text><text x="670" y="94" fill="#123" font-size="13" text-anchor="middle">flood control · healthy soil</text></g></svg>`;}
+const SOL={buffer:["Plant a native buffer strip",[9,8,6,6]],channel:["Line the stream with concrete",[1,3,3,7]],limits:["Limit fertilizer use",[6,7,8,4]],wetland:["Restore a wetland",[10,9,4,5]],none:["Do nothing",[2,2,10,10]]};
+const CR=["Biodiversity","Water quality","Low cost","Keeps farmland"];
+return {
+code:"7.LS2.5",grade:7,dom:"life",unit:"g7-eco",short:"Biodiversity solutions",
+title:"Protecting Biodiversity",
+std:"Evaluate competing design solutions for maintaining biodiversity and ecosystem services.",
+card:"Compare real solutions for protecting a stream, weighing biodiversity, water quality, and cost.",
+lede:"<b>Biodiversity</b> (the variety of life) keeps ecosystems healthy, and healthy ecosystems give people free <b>ecosystem services</b> like clean water and pollination. When there's a problem, people must compare solutions using <b>criteria</b> and <b>constraints</b>. Click the watershed.",
+hero:{svg:hero,start:"services",spots:{
+ services:{n:"Ecosystem services",tag:"Free benefits",t:"Healthy ecosystems clean water, pollinate crops, prevent floods, and build soil. Replacing these with technology would cost billions."},
+ farm:{n:"Farm fields",tag:"The problem",t:"Rain can wash fertilizer and soil from fields into streams, causing algae blooms that use up oxygen and kill fish."},
+ buffer:{n:"Buffer strip",tag:"A solution",t:"A strip of native plants along the stream catches runoff, holds soil, and gives habitat to insects and birds."},
+ stream:{n:"Stream",tag:"Biodiversity",t:"A healthy stream supports fish, insects, frogs, and birds. More species = more stable ecosystem."},
+ wetland:{n:"Wetland",tag:"Nature's filter",t:"Wetlands soak up floodwater and filter pollutants. They are some of the most biodiverse habitats."},
+ bees:{n:"Pollinators",tag:"Ecosystem service",t:"Bees and butterflies pollinate many crops. Planting native flowers supports them."}}},
+sims:[{t:"Evaluate the solutions",nav:"Compare solutions",
+ sub:"Problem: fertilizer runoff is killing fish in a stream. Compare each solution against the criteria. Which is the best balance?",
+ btns:Object.entries(SOL).map(([k,v])=>[k,v[0]]),
+ draw(v){const s0=SOL[v.btn],tot=s0[1].reduce((a,b)=>a+b);let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#12241a"/><text x="320" y="36" fill="#ffe49b" font-size="18" font-weight="800" text-anchor="middle">${s0[0]}</text>`;
+  CR.forEach((c,i)=>{const y=70+i*62;s+=`<text x="30" y="${y+24}" fill="#cfe3ff" font-size="16" font-weight="800">${c}</text><rect x="200" y="${y}" width="380" height="34" rx="10" fill="#ffffff14"/><rect x="200" y="${y}" width="${s0[1][i]*38}" height="34" rx="10" fill="${s0[1][i]>=7?"#5fd08b":s0[1][i]>=4?"#ffc23d":"#ff6b4a"}"/><text x="${210+s0[1][i]*38}" y="${y+24}" fill="#fff" font-size="15" font-weight="800">${s0[1][i]}/10</text>`;});
+  s+=`<text x="320" y="345" fill="#fff" font-size="20" font-weight="800" text-anchor="middle">Total: ${tot}/40</text></svg>`;
+  return{svg:s,read:[["Total score",tot+"/40"],["Biggest strength",CR[s0[1].indexOf(Math.max(...s0[1]))]],["Biggest weakness",CR[s0[1].indexOf(Math.min(...s0[1]))]]],big:[tot>=29?"Strong solution":tot>=24?"Has tradeoffs":"Weak solution",v.btn==="none"?"Doing nothing is cheap, but fish and the services the stream provides keep declining.":v.btn==="channel"?"Concrete moves water fast but destroys habitat, so biodiversity crashes.":"Real decisions involve tradeoffs. Communities often combine solutions, like a buffer strip plus fertilizer limits."]};}}],
+sort:{t:"Helps or hurts biodiversity?",nav:"Sort it",sub:"Would each action help or hurt biodiversity?",bins:["Helps biodiversity","Hurts biodiversity"],
+ help:"<p><b>Helps:</b> protecting and restoring habitats, removing invasive species, reducing pollution, connecting habitats.</p><p><b>Hurts:</b> destroying habitat, pollution, invasive species, overharvesting.</p>",
+ items:[["Planting native wildflowers",0,"Food for pollinators."],["Paving over a wetland",1,"Habitat lost."],["Building a wildlife bridge over a highway",0,"Connects habitats."],["Releasing pet goldfish into a pond",1,"Potential invasive species."],["Creating a national park",0,"Protects habitat."],["Overfishing a lake",1,"Removes a population."],["Removing invasive plants",0,"Native species return."],["Spraying pesticides that kill bees",1,"Harms pollinators."]]},
+order:{t:"Evaluate a design solution",sub:"Put the steps of evaluating solutions in order.",
+ steps:["Identify the problem harming the ecosystem","List criteria (what a good solution must do) and constraints (limits like cost)","Research several possible solutions","Score each solution on every criterion","Compare tradeoffs","Choose and test the best solution"],
+ why:"Criteria and constraints guide the choice."},
+cer:{q:"Which solution best protects the stream: a native plant buffer strip or a concrete channel?",
+ claim:[["The native plant buffer strip is the better solution.",1],["The concrete channel is the better solution.",0],["Neither one does anything.",0]],
+ ev:[["Buffer strips scored higher for biodiversity and water quality.",1],["Native plants filter runoff and provide habitat for insects and birds.",1],["Concrete channels remove habitat from stream banks.",1],["Concrete is gray.",0],["Plants are green.",0]],
+ re:[["The best solution meets the most important criteria, keeping biodiversity and the stream's ecosystem services, at a reasonable cost.",1],["The most expensive solution always wins.",0],["Any solution is fine.",0]]},
+words:[["biodiversity","The variety of living things in an area."],["ecosystem services","Benefits people get from healthy ecosystems."],["criteria","What a solution needs to accomplish."],["constraint","A limit on a solution, like money or time."],["tradeoff","Giving up one benefit to get another."],["runoff","Water flowing over land into streams."],["wetland","Land covered by shallow water much of the time."],["habitat","The place where an organism lives."]],
+quiz:[
+["Biodiversity means…",["The variety of life in an area","The number of rocks","Only big animals","Only plants"],"Variety of species."],
+["Which is an ecosystem service?",["Wetlands cleaning water","A car wash","A water bottle","A dam's concrete"],"Free benefit from nature."],
+["A constraint is…",["A limit like cost or time","The goal of a design","A type of plant","A kind of animal"],"Limits."],
+["Criteria are…",["What a good solution must do","Things you can't spend","Random guesses","Animals"],"Requirements."],
+["Why compare multiple solutions?",["Each has different tradeoffs","Only one ever works","To waste time","Solutions are all the same"],"Weigh pros and cons."],
+["Pollination by bees is worth billions because…",["Many crops need pollinators","Bees make money","Bees are pretty","Bees eat crops"],"Food production."],
+["Higher biodiversity usually makes an ecosystem…",["More stable","Less stable","Smaller","Saltier"],"More resilient."],
+["Which helps reduce fertilizer runoff into a stream?",["A native plant buffer strip","Removing all plants","Adding more fertilizer","Paving the banks"],"Plants catch runoff."],
+["A tradeoff means…",["Giving up one benefit to get another","Getting everything","Trading animals","Doing nothing"],"Compromise."],
+["Destroying habitat usually…",["Lowers biodiversity","Raises biodiversity","Has no effect","Creates species"],"Habitat loss."],
+["Restoring a wetland can help with…",["Flood control and water quality","Making deserts","Air pollution only","Building roads"],"Multiple services."],
+["When evaluating solutions, you should use…",["Evidence and data","Only opinions","Coin flips","The cheapest choice always"],"Evidence-based."]],
+more:[["../7-ls2-4/","🔭 Ripple Effects"],["../5-ess3-1/","🔭 Protecting Our Planet"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

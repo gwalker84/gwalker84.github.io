@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atoms Don't Disappear · 7.PS1.5</title>
+<meta name="description" content="Model reactions atom by atom and balance equations to show mass is conserved.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const COL={H:"#ffffff",O:"#e0301f",C:"#333",N:"#3a6fe0",Na:"#9b59d0",Cl:"#2ecc71"};
+const at=(x,y,e,r)=>`<circle cx="${x}" cy="${y}" r="${r||16}" fill="${COL[e]}" stroke="#0008" stroke-width="2"/><text x="${x}" y="${y+5}" font-size="13" font-weight="800" text-anchor="middle" fill="${e==="H"?"#333":"#fff"}">${e}</text>`;
+const ch4=(x,y)=>at(x,y,"C")+at(x-26,y-20,"H",11)+at(x+26,y-20,"H",11)+at(x-26,y+20,"H",11)+at(x+26,y+20,"H",11);
+const o2=(x,y)=>at(x-14,y,"O")+at(x+14,y,"O");
+const co2=(x,y)=>at(x-30,y,"O")+at(x,y,"C")+at(x+30,y,"O");
+const h2o=(x,y)=>at(x,y,"O")+at(x-22,y+18,"H",11)+at(x+22,y+18,"H",11);
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Methane burning: atoms before and after"><rect width="800" height="460" fill="#141a33"/>
+<g data-s="react"><rect x="30" y="40" width="330" height="230" rx="18" fill="#1f2a55"/><text x="195" y="70" fill="#9fd4ff" font-size="18" font-weight="800" text-anchor="middle">Reactants</text>${ch4(100,150)}${o2(240,120)}${o2(240,200)}<text x="195" y="255" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">CH₄ + 2 O₂</text></g>
+<g data-s="arrow"><path d="M375 155 H420" stroke="#ffc23d" stroke-width="8"/><path d="M420 140 l20 15 l-20 15z" fill="#ffc23d"/></g>
+<g data-s="prod"><rect x="450" y="40" width="320" height="230" rx="18" fill="#3a1f4a"/><text x="610" y="70" fill="#ffc9e8" font-size="18" font-weight="800" text-anchor="middle">Products</text>${co2(530,150)}${h2o(670,120)}${h2o(670,200)}<text x="610" y="255" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">CO₂ + 2 H₂O</text></g>
+<g data-s="count"><rect x="120" y="300" width="560" height="130" rx="16" fill="#1d2440"/><text x="230" y="335" fill="#ffe49b" font-size="16" font-weight="800" text-anchor="middle">Atom</text><text x="400" y="335" fill="#ffe49b" font-size="16" font-weight="800" text-anchor="middle">Before</text><text x="570" y="335" fill="#ffe49b" font-size="16" font-weight="800" text-anchor="middle">After</text>${[["C",1,1],["H",4,4],["O",4,4]].map(([e,a,b],i)=>`<text x="230" y="${362+i*24}" fill="#fff" font-size="16" text-anchor="middle">${e}</text><text x="400" y="${362+i*24}" fill="#fff" font-size="16" text-anchor="middle">${a}</text><text x="570" y="${362+i*24}" fill="#6dffb0" font-size="16" font-weight="800" text-anchor="middle">${b} ✓</text>`).join("")}</g></svg>`;}
+const RX=[["Water","H2","O2","H2O",[{H:2},{O:2}],[{H:2,O:1}],[2,1,2]],["Burning methane","CH4","O2","CO2 + H2O",[{C:1,H:4},{O:2}],[{C:1,O:2},{H:2,O:1}],[1,2,1,2]],["Ammonia","N2","H2","NH3",[{N:2},{H:2}],[{N:1,H:3}],[1,3,2]],["Table salt","Na","Cl2","NaCl",[{Na:1},{Cl:2}],[{Na:1,Cl:1}],[2,1,2]]];
+const sub=s=>s.replace(/(\d)/g,m=>"₀₁₂₃₄₅₆₇₈₉"[m]);
+return {
+code:"7.PS1.5",grade:7,dom:"phys",unit:"g7-reactions",short:"Conserving atoms",
+title:"Atoms Don't Disappear",
+std:"Develop and use a model to describe how the total number of atoms does not change in a chemical reaction and thus mass is conserved.",
+card:"Model reactions atom by atom and balance equations to show mass is conserved.",
+lede:"In a chemical reaction, atoms are <b>rearranged</b>, never created or destroyed. Count every atom before and after and the numbers match, which is why <b>mass is conserved</b>. Click the model of burning methane (natural gas).",
+hero:{svg:hero,start:"count",spots:{
+ react:{n:"Reactants",tag:"Before",t:"One methane molecule (CH₄) and two oxygen molecules (O₂). That's 1 carbon, 4 hydrogen, and 4 oxygen atoms."},
+ arrow:{n:"The arrow",tag:"“Yields”",t:"Bonds between atoms break and new bonds form. The atoms themselves stay the same."},
+ prod:{n:"Products",tag:"After",t:"One carbon dioxide (CO₂) and two water molecules (H₂O). Count them: still 1 carbon, 4 hydrogen, and 4 oxygen!"},
+ count:{n:"Atom count",tag:"Conservation",t:"Same atoms before and after means the same total mass. This is the <b>law of conservation of mass</b>.",note:"The big numbers in front (coefficients) tell how many molecules. The small numbers (subscripts) tell how many atoms in each molecule."}}},
+sims:[{t:"Balance the equation",nav:"Balance it",
+ sub:"Change the coefficients (number of molecules) until every atom is the same on both sides. Don't change the subscripts, since that would make a different substance!",
+ mount(svgEl,readEl,bigEl){let r=0,co=[1,1,1,1],won=false;
+  const draw=(checked)=>{const R=RX[r],nl=R[4].length,np=R[5].length;co=co.slice(0,nl+np);const L={},P={};R[4].forEach((m,i)=>Object.entries(m).forEach(([e,n])=>L[e]=(L[e]||0)+n*co[i]));R[5].forEach((m,i)=>Object.entries(m).forEach(([e,n])=>P[e]=(P[e]||0)+n*co[nl+i]));
+   const els=[...new Set([...Object.keys(L),...Object.keys(P)])],bal=els.every(e=>L[e]===P[e]);
+   const names=[R[1],R[2]].concat(R[3].split(" + "));
+   svgEl.innerHTML=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#141a33"/><text x="320" y="50" fill="#ffe49b" font-size="22" font-weight="800" text-anchor="middle">${names.map((n,i)=>(co[i]>1?co[i]+" ":"")+sub(n)).slice(0,nl).join(" + ")} → ${names.map((n,i)=>(co[i]>1?co[i]+" ":"")+sub(n)).slice(nl).join(" + ")}</text>${els.map((e,i)=>`<g transform="translate(${130+i*150} 120)">${at(0,0,e,24)}<text x="0" y="60" fill="#9fd4ff" font-size="16" font-weight="800" text-anchor="middle">Left: ${L[e]||0}</text><text x="0" y="86" fill="#ffc9e8" font-size="16" font-weight="800" text-anchor="middle">Right: ${P[e]||0}</text><text x="0" y="118" font-size="26" text-anchor="middle">${L[e]===P[e]?"✅":"❌"}</text></g>`).join("")}<text x="320" y="340" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">Molecules: ${co.reduce((a,b)=>a+b)} · Atoms left: ${Object.values(L).reduce((a,b)=>a+b)} · Atoms right: ${Object.values(P).reduce((a,b)=>a+b)}</text></svg>`;
+   readEl.innerHTML=`<div style="flex-basis:100%"><small>Reaction</small><div class="sim-btns" style="margin-top:4px">${RX.map((x,i)=>`<button data-r="${i}" aria-pressed="${i===r}">${x[0]}</button>`).join("")}</div></div>${names.map((n,i)=>`<div><small>${sub(n)}</small><b><button class="sec" data-m="${i}" style="min-height:36px;padding:0 10px">−</button> ${co[i]} <button class="sec" data-p="${i}" style="min-height:36px;padding:0 10px">+</button></b></div>`).join("")}<div style="flex-basis:100%"><button class="pri" id="balCheck">Check balance</button></div>`;
+   bigEl.innerHTML=checked?(bal?`<h3 class="msg ok">Balanced! ⚖️</h3><p>Every atom on the left is also on the right. The atoms just rearranged, so mass is conserved.</p>`:`<h3 class="msg bad">Not balanced yet</h3><p>Look for the ❌ atoms and change the number of molecules (not the subscripts).</p>`):`<h3>Count the atoms</h3><p>Use the + and − buttons to change how many of each molecule there are.</p>`;
+   readEl.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{r=+b.dataset.r;co=[1,1,1,1];draw();});
+   readEl.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{co[+b.dataset.p]=Math.min(6,co[+b.dataset.p]+1);draw();});
+   readEl.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{co[+b.dataset.m]=Math.max(1,co[+b.dataset.m]-1);draw();});
+   readEl.querySelector("#balCheck").onclick=()=>draw(true);};
+  draw();}}],
+sort:{t:"True or false?",nav:"Sort it",sub:"Decide whether each statement about chemical reactions is true or false.",bins:["True","False"],
+ help:"<p>In every reaction: atoms are <b>rearranged</b>; the number of each kind of atom stays the same; total mass stays the same (in a closed system). Molecules can change in number.</p>",
+ items:[["Atoms are rearranged in a chemical reaction",0,"Bonds break and form."],["New atoms are created in a reaction",1,"Atoms are never created."],["The total mass before equals the total mass after",0,"Conservation of mass."],["The number of molecules always stays the same",1,"Molecules can change in number; atoms don't."],["A burning log loses mass because atoms are destroyed",1,"The atoms leave as gases."],["Subscripts tell how many atoms are in a molecule",0,"H₂O has 2 H."],["You balance an equation by changing subscripts",1,"That makes a different substance; change coefficients."],["Each kind of atom must match on both sides",0,"That's what balanced means."]]},
+order:{t:"Burning methane, step by step",sub:"Put the steps of the model in order.",
+ steps:["Count atoms in the reactants: 1 C, 4 H, 4 O","Bonds in CH₄ and O₂ break","Atoms separate and rearrange","New bonds form CO₂ and H₂O","Count atoms in the products: 1 C, 4 H, 4 O","Conclude that the mass is conserved"],
+ why:"Atoms in = atoms out."},
+cer:{q:"Why does the mass stay the same in a sealed-bag reaction?",
+ claim:[["The atoms are rearranged, not created or destroyed, so the mass stays the same.",1],["Some atoms are destroyed but new ones replace them.",0],["The bag makes extra mass.",0]],
+ ev:[["The model shows 1 C, 4 H, and 4 O atoms before and after.",1],["The sealed bag weighed the same before and after the reaction.",1],["A balanced equation has the same number of each atom on both sides.",1],["The reaction made bubbles.",0],["The bag got cold.",0]],
+ re:[["Mass comes from atoms. If every atom present at the start is still there at the end, just rearranged, the total mass can't change.",1],["Gases have no mass.",0],["Reactions always lose mass.",0]]},
+words:[["atom","The smallest unit of an element."],["molecule","Two or more atoms bonded."],["chemical reaction","Atoms rearrange to form new substances."],["reactant","A starting substance."],["product","A substance formed by the reaction."],["coefficient","The number in front of a formula; how many molecules."],["subscript","The small number in a formula; how many atoms."],["conservation of mass","Mass is not created or destroyed in a reaction."]],
+quiz:[
+["In a chemical reaction, atoms are…",["Rearranged","Destroyed","Created","Turned to energy"],"Same atoms, new bonds."],
+["How many oxygen atoms are in 2 H₂O?",["2","4","1","3"],"2 molecules × 1 O."],
+["How many hydrogen atoms are in 2 H₂O?",["4","2","1","6"],"2 × 2."],
+["A balanced equation has…",["The same number of each atom on both sides","The same number of molecules on both sides","More products","More reactants"],"Atoms match."],
+["To balance an equation, you change…",["Coefficients","Subscripts","Element symbols","The arrow"],"Changing subscripts changes the substance."],
+["2 H₂ + O₂ → 2 H₂O. How many atoms on each side?",["6","3","4","5"],"4 H + 2 O."],
+["Why does a sealed reaction weigh the same after?",["No atoms escaped and none were created","Gas weighs nothing","The scale resets","Heat adds mass"],"Closed system."],
+["A burning candle seems to lose mass because…",["Products like CO₂ and water vapor escape into the air","Atoms are destroyed","Wax disappears from the universe","Light has mass"],"Open system."],
+["In CH₄, the 4 tells you…",["There are 4 hydrogen atoms","There are 4 molecules","There are 4 carbons","The temperature"],"Subscript."],
+["Which is balanced?",["2 Na + Cl₂ → 2 NaCl","Na + Cl₂ → NaCl","Na + Cl → NaCl₂","2 Na + 2 Cl₂ → NaCl"],"2 Na, 2 Cl each side."],
+["The law of conservation of mass says mass is…",["Neither created nor destroyed","Always lost","Always gained","Only conserved in solids"],"Lavoisier's law."],
+["In N₂ + 3 H₂ → 2 NH₃, how many hydrogen atoms are on the right?",["6","3","2","9"],"2 × 3."]],
+more:[["../7-ps1-2/","🔭 Did a Reaction Happen?"],["../5-ps1-2/","🔭 Nothing Lost, Nothing Gained"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a Hot or Cold Pack · 7.PS1.6</title>
+<meta name="description" content="Take apart hand warmers and cold packs, then design your own using real chemical reactions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function hero(m){const H=m==="hot";return `<svg viewBox="0 0 800 460" role="img" aria-label="Cutaway of a ${H?"hand warmer":"cold pack"}"><rect width="800" height="460" fill="${H?"#2a1414":"#0f2236"}"/>
+<g data-s="${H?"pouch":"bag"}"><rect x="160" y="80" width="480" height="300" rx="40" fill="${H?"#f3e3c8":"#dff2ff"}" stroke="${H?"#ff9b5a":"#7fd4ff"}" stroke-width="8"/><text x="400" y="420" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">${H?"Outer pouch: lets air in slowly":"Outer bag: holds everything"}</text></g>
+${H?`<g data-s="iron">${Array.from({length:60},(_,i)=>{const h=Math.sin(i*12.9898)*43758.5453,r=h-Math.floor(h),h2=Math.sin(i*78.233)*12543.12,r2=h2-Math.floor(h2);return `<circle cx="${(210+r*380).toFixed(0)}" cy="${(140+r2*210).toFixed(0)}" r="7" fill="#555"/>`;}).join("")}<text x="250" y="125" fill="#333" font-size="16" font-weight="800">iron powder</text></g><g data-s="salt">${Array.from({length:20},(_,i)=>`<rect x="${230+(i*61)%330}" y="${170+(i*29)%160}" width="9" height="9" fill="#fff" stroke="#999"/>`).join("")}<text x="470" y="125" fill="#333" font-size="16" font-weight="800">salt + water</text></g><g data-s="air"><path d="M120 200 H200 M120 260 H200" stroke="#9fd4ff" stroke-width="5" stroke-dasharray="10 6"/><text x="60" y="190" fill="#9fd4ff" font-size="15" font-weight="800">oxygen</text></g><g data-s="heatout"><path d="M660 150 q20 -15 0 -30 q-20 -15 0 -30 M700 170 q20 -15 0 -30 q-20 -15 0 -30" stroke="#ff6b4a" stroke-width="5" fill="none"/><text x="690" y="200" fill="#ffb3a1" font-size="16" font-weight="800" text-anchor="middle">heat out!</text></g>`
+ :`<g data-s="water"><rect x="200" y="120" width="190" height="220" rx="24" fill="#4ea3ff88" stroke="#fff" stroke-width="3"/><text x="295" y="235" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">inner water bag</text></g><g data-s="crystals">${Array.from({length:40},(_,i)=>`<rect x="${420+(i*29)%180}" y="${130+(i*47)%200}" width="12" height="12" fill="#fff" stroke="#9ab"/>`).join("")}<text x="510" y="355" fill="#123" font-size="16" font-weight="800" text-anchor="middle">ammonium nitrate</text></g><g data-s="squeeze"><path d="M395 230 h20" stroke="#ff6b4a" stroke-width="6"/><text x="405" y="105" fill="#ff6b4a" font-size="16" font-weight="800" text-anchor="middle">squeeze to break</text></g><g data-s="heatin"><path d="M700 160 l-40 0 M700 220 l-40 0" stroke="#7fd4ff" stroke-width="5"/><path d="M660 150 l-12 10 l12 10z M660 210 l-12 10 l12 10z" fill="#7fd4ff"/><text x="700" y="260" fill="#a9e6ff" font-size="16" font-weight="800" text-anchor="middle">heat in from</text><text x="700" y="280" fill="#a9e6ff" font-size="16" font-weight="800" text-anchor="middle">your ankle</text></g>`}</svg>`;}
+const CHEM={iron:["Iron powder + salt + air",22,"exo"],cacl:["Calcium chloride + water",3.2,"exo"],nh4:["Ammonium nitrate + water",-1.1,"endo"],soda:["Baking soda + vinegar",-0.25,"endo"]};
+return {
+code:"7.PS1.6",grade:7,dom:"phys",unit:"g7-reactions",short:"Hot & cold packs",
+title:"Design a Hot or Cold Pack",
+std:"Undertake a design project to construct, test, and modify a device that either releases or absorbs thermal energy by chemical processes.",
+card:"Take apart hand warmers and cold packs, then design your own using real chemical reactions.",
+lede:"Some reactions <b>release</b> thermal energy (<b>exothermic</b>) and feel hot. Others <b>absorb</b> thermal energy (<b>endothermic</b>) and feel cold. Engineers use them to build hand warmers and instant cold packs. Click the cutaways.",
+hero:{svg:hero,modes:[["hot","Hand warmer"],["cold","Instant cold pack"]],spots:{
+ pouch:{mode:"hot",n:"Breathable pouch",tag:"Controls the speed",t:"Tiny holes let oxygen in slowly, so the reaction lasts for hours instead of minutes."},
+ iron:{mode:"hot",n:"Iron powder",tag:"Reactant",t:"Iron reacts with oxygen to form iron oxide (rust). Rusting is normally slow, but fine powder has lots of surface area, so it rusts fast."},
+ salt:{mode:"hot",n:"Salt and water",tag:"Speeds it up",t:"Salt water helps the iron rust faster."},
+ air:{mode:"hot",n:"Oxygen from air",tag:"Reactant",t:"Opening the package lets oxygen reach the iron and start the reaction."},
+ heatout:{mode:"hot",n:"Exothermic",tag:"Releases energy",t:"The reaction <b>releases</b> thermal energy to the surroundings, so the pouch warms to about 50 °C."},
+ bag:{mode:"cold",n:"Outer bag",tag:"The device",t:"Holds a water pouch and solid crystals separately until you need it."},
+ water:{mode:"cold",n:"Water pouch",tag:"Reactant",t:"A thin inner bag of water breaks when you squeeze the pack."},
+ crystals:{mode:"cold",n:"Ammonium nitrate",tag:"Reactant",t:"When these crystals dissolve in water, the process <b>absorbs</b> energy."},
+ squeeze:{mode:"cold",n:"Squeeze to start",tag:"Activation",t:"Breaking the inner pouch mixes water with the crystals."},
+ heatin:{mode:"cold",n:"Endothermic",tag:"Absorbs energy",t:"Thermal energy flows <b>from</b> your skin <b>into</b> the pack, so your ankle feels cold."}}},
+sims:[{t:"Prototype tester",nav:"Test a design",
+ sub:"Choose a chemical process and amounts. Your goal: a hand warmer between 40 and 55 °C, or a cold pack between 0 and 8 °C. Room temperature is 22 °C.",
+ btns:Object.entries(CHEM).map(([k,v])=>[k,v[0]]),
+ ctl:[{k:"g",l:"Amount of chemical",min:5,max:50,step:5,v:20,u:" g"},{k:"w",l:"Water",min:50,max:200,step:25,v:100,u:" mL"}],
+ draw(v){const c=CHEM[v.btn],dT=c[1]*v.g*(c[2]==="exo"&&v.btn==="iron"?0.07:1)*100/(v.w+v.g)*(v.btn==="iron"?1.6:1),peak=Math.max(-15,Math.min(95,22+dT));
+  const pts=[];for(let t=0;t<=30;t++){const k=v.btn==="iron"?Math.min(1,t/6)*Math.exp(-t/120):Math.min(1,t/2)*Math.exp(-t/25);pts.push(22+(peak-22)*k);}
+  const X=t=>60+t*18,Y=T=>320-(T+10)*2.6;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#16202e"/><rect x="60" y="${Y(55)}" width="540" height="${Y(40)-Y(55)}" fill="#ff6b4a22"/><rect x="60" y="${Y(8)}" width="540" height="${Y(0)-Y(8)}" fill="#7fd4ff22"/>`;
+  [0,20,40,60,80].forEach(T=>s+=`<text x="52" y="${Y(T)+5}" fill="#cfd8e6" font-size="13" text-anchor="end">${T}°</text><line x1="60" x2="600" y1="${Y(T)}" y2="${Y(T)}" stroke="#ffffff14"/>`);
+  s+=`<polyline points="${pts.map((T,t)=>X(t)+","+Y(T)).join(" ")}" fill="none" stroke="${c[2]==="exo"?"#ff6b4a":"#7fd4ff"}" stroke-width="5"/><text x="330" y="360" fill="#cfd8e6" font-size="14" text-anchor="middle">minutes →</text><text x="590" y="${Y(55)+16}" fill="#ffb3a1" font-size="13" text-anchor="end">hand warmer goal</text><text x="590" y="${Y(8)+16}" fill="#a9e6ff" font-size="13" text-anchor="end">cold pack goal</text></svg>`;
+  const goalHot=peak>=40&&peak<=55,goalCold=peak>=0&&peak<=8,ok=goalHot||goalCold;
+  return{svg:s,read:[["Type",c[2]==="exo"?"Exothermic (releases)":"Endothermic (absorbs)"],["Peak temp",peak.toFixed(0)+" °C"],["Goal met?",ok?"Yes ✅":"Not yet"]],
+   big:ok?["Your prototype works!",goalHot?"A safe, warm hand warmer. Real designs also control how long the heat lasts.":"A cold pack cold enough to reduce swelling. Engineers then test it again to make sure the results repeat."]:[peak>55?"Too hot! Could burn skin":peak<0?"Too cold! Could hurt skin":"Not strong enough","Modify your design: change the amount of chemical or water, then test again. That's how engineers improve a prototype."]};}}],
+sort:{t:"Exothermic or endothermic?",nav:"Sort it",sub:"Does each process release thermal energy (exothermic) or absorb it (endothermic)?",bins:["Exothermic (releases, feels hot)","Endothermic (absorbs, feels cold)"],
+ help:"<p><b>Exo</b> = exit: energy leaves the reaction, and surroundings get warmer.</p><p><b>Endo</b> = enter: energy goes into the reaction, and surroundings get colder.</p>",
+ items:[["A hand warmer heating up",0,"Iron rusting releases energy."],["An instant cold pack getting icy",1,"Dissolving ammonium nitrate absorbs energy."],["A campfire burning",0,"Combustion releases energy."],["Baking soda and vinegar making the cup cooler",1,"It absorbs a little energy."],["Calcium chloride melting ice on a sidewalk and warming",0,"Dissolving it releases heat."],["Cooking an egg (energy must be added)",1,"The egg absorbs energy to change."],["A glow stick lighting up",0,"Releases energy as light."],["Photosynthesis in a leaf",1,"Plants absorb light energy."]]},
+order:{t:"The engineering design cycle",sub:"Put the steps of designing a cold pack in order.",
+ steps:["Define the problem: a pack that gets below 8 °C for an injured ankle","Research endothermic processes","Choose chemicals and amounts","Build a prototype","Test it and record the temperature","Modify the design and test again"],
+ why:"Define, research, build, test, and modify."},
+cer:{q:"Which process should you use for an instant cold pack?",
+ claim:[["Dissolving ammonium nitrate in water, because it absorbs thermal energy.",1],["Iron powder rusting, because it gets hot.",0],["Calcium chloride in water, because it releases heat.",0]],
+ ev:[["In testing, ammonium nitrate and water dropped to about 2 °C.",1],["The iron and calcium chloride designs got warmer than room temperature.",1],["The ammonium nitrate pack felt cold because energy flowed from the skin into the pack.",1],["Ammonium nitrate is white.",0],["Cold packs come in blue bags.",0]],
+ re:[["A cold pack needs an endothermic process that absorbs thermal energy from its surroundings, and test data showed ammonium nitrate does that.",1],["Any chemical in a bag gets cold.",0],["Cold energy flows into your skin.",0]]},
+words:[["exothermic","A process that releases thermal energy."],["endothermic","A process that absorbs thermal energy."],["thermal energy","Energy of moving particles; felt as heat."],["chemical process","A change that makes new substances."],["prototype","A first working model of a design."],["criteria","What a design must do to succeed."],["constraint","A limit on a design, like cost or safety."],["surroundings","Everything around the reaction."]],
+quiz:[
+["An exothermic reaction…",["Releases thermal energy","Absorbs thermal energy","Has no energy change","Only happens in ice"],"Exo = exit."],
+["Why does a cold pack feel cold?",["It absorbs thermal energy from your skin","It gives cold to your skin","It's frozen","It's made of metal"],"Energy flows into the pack."],
+["A hand warmer works by…",["Iron rusting quickly","Ice melting","Water freezing","Batteries"],"Exothermic oxidation."],
+["What is a prototype?",["A first model built to test","The final product","A type of chemical","A safety rule"],"Build, test, improve."],
+["A design gets to 70 °C. What should the engineer do?",["Modify it to be cooler and test again","Sell it","Add more chemical","Stop testing"],"Too hot is unsafe."],
+["Which is endothermic?",["Dissolving ammonium nitrate in water","Burning wood","A hand warmer","Fireworks"],"It gets cold."],
+["Why is iron powder used instead of an iron nail?",["More surface area makes it react faster","Nails are too heavy","Nails are not iron","Powder is magnetic"],"More exposed atoms."],
+["A criterion for a hand warmer might be…",["Stays between 40 and 55 °C for hours","Weighs 100 kg","Is very cold","Glows in the dark"],"What it must do."],
+["A constraint for a cold pack might be…",["It must be safe and cheap","It must be hot","It must explode","It must be heavy"],"A limit."],
+["During testing, you should measure…",["Temperature over time","Only color","Only the bag's size","Nothing"],"Data shows performance."],
+["Burning fuel in a stove is…",["Exothermic","Endothermic","Neither","Only physical"],"Releases heat."],
+["In an endothermic reaction, the thermometer reading…",["Drops","Rises","Stays the same","Goes to 100 °C"],"Energy is absorbed."]],
+more:[["../../virtual-labs/thermal-energy/","🔥 Thermal Energy lab"],["../7-ps1-2/","🔭 Did a Reaction Happen?"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

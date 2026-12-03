@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stored Energy · 7.PS3.2</title>
+<meta name="description" content="Lift books, pull magnets apart, and stretch springs to see how arrangement changes stored energy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Systems that store potential energy: a roller coaster, magnets, and a bow"><rect width="800" height="460" fill="#141b33"/>
+<g data-s="coaster"><path d="M20 400 Q120 60 230 300 T420 380" stroke="#ffc23d" stroke-width="6" fill="none"/><rect x="100" y="120" width="40" height="22" rx="5" fill="#ff6b4a"/><text x="120" y="100" fill="#ffe49b" font-size="15" font-weight="800" text-anchor="middle">most PE at the top</text></g>
+<g data-s="earth"><rect y="410" width="440" height="50" fill="#3a6a3a"/><text x="220" y="445" fill="#cfe" font-size="15" font-weight="800" text-anchor="middle">Earth (pulls with gravity)</text></g>
+<g data-s="magnets"><rect x="480" y="90" width="80" height="40" fill="#d0301f"/><rect x="560" y="90" width="80" height="40" fill="#2e7dd8"/><text x="520" y="117" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">N</text><text x="600" y="117" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">S</text><rect x="680" y="90" width="80" height="40" fill="#d0301f"/><text x="720" y="117" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">N</text><path d="M650 110 h20" stroke="#fff" stroke-width="3"/><text x="620" y="165" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Repelling magnets pushed close</text></g>
+<g data-s="bow"><path d="M560 230 Q640 330 560 430" stroke="#a3825a" stroke-width="8" fill="none"/><path d="M560 230 L680 330 L560 430" stroke="#eee" stroke-width="2" fill="none"/><path d="M680 330 H540" stroke="#ccc" stroke-width="4"/><text x="785" y="300" fill="#fff" font-size="15" font-weight="800" text-anchor="end">Bow pulled back</text></g>
+<g data-s="system"><rect x="250" y="40" width="200" height="60" rx="12" fill="#2b3566"/><text x="350" y="77" fill="#c9d4ff" font-size="16" font-weight="800" text-anchor="middle">PE belongs to a SYSTEM</text></g></svg>`;}
+const SYS={grav:["Book and Earth (gravity)","Height above floor","attract"],mag:["Two attracting magnets","Distance apart","attract"],rep:["Two repelling magnets","Distance apart","repel"],spr:["Spring","How far it's stretched","spring"]};
+return {
+code:"7.PS3.2",grade:7,dom:"phys",unit:"g7-energy",short:"Potential energy",
+title:"Stored Energy",
+std:"Develop a model to describe that when the arrangement of objects interacting at a distance changes, different amounts of potential energy are stored in the system.",
+card:"Lift books, pull magnets apart, and stretch springs to see how arrangement changes stored energy.",
+lede:"<b>Potential energy</b> is stored energy that depends on how objects are <b>arranged</b>. When objects that push or pull on each other (by gravity, magnetism, or a spring) change their distance apart, the stored energy changes. Click each system.",
+hero:{svg:hero,start:"system",spots:{
+ system:{n:"A system",tag:"Two objects interacting",t:"Potential energy isn't stored in one object alone. It's stored in the <b>system</b> of objects that are pulling or pushing on each other, like a book and Earth."},
+ coaster:{n:"Roller coaster at the top",tag:"Gravitational PE",t:"The higher the car is above the ground, the farther it is from Earth, and the more gravitational potential energy the car–Earth system stores. That energy turns into kinetic energy on the way down."},
+ earth:{n:"Earth",tag:"Pulls with gravity",t:"Earth and the coaster car attract each other. Pulling them farther apart (lifting) takes work and stores energy."},
+ magnets:{n:"Repelling magnets",tag:"Magnetic PE",t:"Two north poles push apart. Forcing them <b>closer</b> stores energy. Let go, and they fly apart!",note:"Attracting magnets are the opposite: pulling them farther apart stores energy."},
+ bow:{n:"Bow and arrow",tag:"Elastic PE",t:"Pulling the string back bends the bow, changing the arrangement of its parts and storing elastic potential energy that launches the arrow."}}},
+sims:[{t:"Arrange the system",nav:"Change distance",
+ sub:"Pick a system and change the distance. Watch the potential energy stored in the system.",
+ btns:Object.entries(SYS).map(([k,v])=>[k,v[0]]),
+ ctl:[{k:"d",l:"Distance",min:1,max:10,v:3,f:v=>v+" units"}],
+ draw(v){const S=SYS[v.btn],t=S[2];const PE=t==="repel"?Math.round(100/v.d):t==="spring"?Math.round((v.d-1)*(v.d-1)*1.2):Math.round(v.d*10);
+  let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#141b33"/>`;
+  if(v.btn==="grav"){s+=`<rect x="0" y="330" width="420" height="50" fill="#3a6a3a"/><rect x="170" y="${310-v.d*27}" width="70" height="20" fill="#d0301f"/><line x1="140" y1="330" x2="140" y2="${320-v.d*27}" stroke="#ffc23d" stroke-width="3" stroke-dasharray="6 5"/>`;}
+  else if(v.btn==="spr"){const L=60+v.d*28;s+=`<rect x="20" y="130" width="20" height="100" fill="#888"/><polyline points="${Array.from({length:17},(_,i)=>(40+i*L/16)+","+(180+(i%2?-20:20)*(i&&i<16?1:0))).join(" ")}" fill="none" stroke="#cfd8e6" stroke-width="4"/><rect x="${40+L}" y="150" width="50" height="60" fill="#3fd0d4"/>`;}
+  else{const gap=20+v.d*30,c=v.btn==="mag";s+=`<rect x="${200-gap/2-80}" y="160" width="40" height="50" fill="#2e7dd8"/><rect x="${200-gap/2-40}" y="160" width="40" height="50" fill="#d0301f"/><text x="${200-gap/2-20}" y="192" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">N</text><rect x="${200+gap/2}" y="160" width="40" height="50" fill="${c?"#2e7dd8":"#d0301f"}"/><rect x="${200+gap/2+40}" y="160" width="40" height="50" fill="${c?"#d0301f":"#2e7dd8"}"/><text x="${200+gap/2+20}" y="192" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">${c?"S":"N"}</text>`;}
+  s+=`<rect x="490" y="40" width="60" height="290" rx="10" fill="#ffffff14"/><rect x="490" y="${330-Math.min(290,PE*2.6)}" width="60" height="${Math.min(290,PE*2.6)}" rx="10" fill="#ffc23d"/><text x="520" y="360" fill="#ffe49b" font-size="15" font-weight="800" text-anchor="middle">Stored PE</text></svg>`;
+  const more=t==="repel"?"closer":"farther apart";
+  return{svg:s,read:[["Arrangement",S[1]+": "+v.d],["Stored PE",PE+" units"],["More PE when…",t==="spring"?"stretched more":"objects are "+more]],
+   big:[S[0],t==="repel"?"Repelling objects push apart, so forcing them closer stores more energy.":t==="spring"?"Stretching a spring farther changes the arrangement of its coils and stores more elastic energy.":"These objects pull toward each other, so separating them farther stores more potential energy in the system."]};}}],
+sort:{t:"More or less potential energy?",nav:"Sort it",sub:"Does each change store more or less potential energy in the system?",bins:["More PE","Less PE"],
+ help:"<p><b>Attracting</b> objects (Earth and a book, N–S magnets): farther apart → more PE.</p><p><b>Repelling</b> objects (N–N magnets): closer together → more PE.</p><p><b>Springs and bows</b>: stretched or bent more → more PE.</p>",
+ items:[["Lifting a backpack onto a high shelf",0,"Farther from Earth."],["A ball rolling down a ramp",1,"Closer to Earth."],["Pulling two attracting magnets apart",0,"Attracting + farther = more."],["Pushing two repelling magnets closer",0,"Repelling + closer = more."],["Letting a stretched rubber band relax",1,"Less stretch."],["Pulling a bowstring farther back",0,"More bend."],["A skydiver falling toward the ground",1,"Closer to Earth."],["Two attracting magnets snapping together",1,"Closer = less PE for attracting."]]},
+order:{t:"Rank the stored energy",sub:"Order the book–Earth system from LEAST to MOST gravitational potential energy.",
+ steps:["Book on the floor","Book on a chair","Book on a desk","Book on a top shelf","Book held up on a 2nd-floor balcony"],
+ why:"The farther the book is from Earth, the more energy is stored."},
+cer:{q:"Does a book on a high shelf store more energy than a book on a low shelf?",
+ claim:[["Yes. The book–Earth system stores more potential energy when the book is higher.",1],["No. Height doesn't matter.",0],["No. Only moving objects have energy.",0]],
+ ev:[["A book dropped from the high shelf hits the floor faster than from the low shelf.",1],["It takes more work to lift a book higher.",1],["In the model, the PE bar grew as height increased.",1],["The high shelf is dusty.",0],["The book is about science.",0]],
+ re:[["Earth and the book attract each other, so separating them farther stores more energy, which turns into more kinetic energy when the book falls.",1],["High things are lighter.",0],["Gravity is stronger on high shelves.",0]]},
+words:[["potential energy","Stored energy due to arrangement or position."],["system","A group of interacting objects."],["gravitational potential energy","Energy stored by objects pulled by gravity."],["elastic potential energy","Energy stored in stretched or compressed objects."],["magnetic potential energy","Energy stored in magnets due to their arrangement."],["attract","Pull toward each other."],["repel","Push away from each other."],["work","Using a force to move something."]],
+quiz:[
+["Potential energy is…",["Stored energy due to arrangement","Energy of motion only","Light energy","Sound energy"],"Stored, ready to be used."],
+["Lifting a book higher increases the system's…",["Gravitational PE","Kinetic energy","Mass","Temperature"],"Farther from Earth."],
+["Pushing two repelling magnets closer…",["Stores more potential energy","Lowers potential energy","Has no effect","Destroys energy"],"Repelling + closer."],
+["Pulling two attracting magnets apart…",["Stores more potential energy","Releases all energy","Turns them into repelling magnets","Has no effect"],"Attracting + farther."],
+["Where is a roller coaster's PE greatest?",["At the top of the highest hill","At the bottom","Halfway down","In the station"],"Highest point."],
+["Potential energy is stored in…",["A system of interacting objects","One object alone","Empty space only","Sound"],"Objects interacting."],
+["A stretched rubber band stores…",["Elastic potential energy","Chemical energy only","Sound energy","No energy"],"Stretched = stored."],
+["As a ball falls, its gravitational PE…",["Decreases","Increases","Stays the same","Doubles"],"Turns into KE."],
+["Which has the MOST gravitational PE (same book)?",["On a 2nd-floor balcony","On the floor","On a chair","In your hand at waist height"],"Highest."],
+["Why does a pulled-back bow launch an arrow?",["Stored elastic PE changes to kinetic energy","The arrow is light","Air pushes it","Gravity pushes it forward"],"Energy transforms."],
+["Two attracting magnets snap together. The PE of the system…",["Decreases","Increases","Stays the same","Becomes infinite"],"Closer = less for attracting."],
+["To store energy in Earth–object systems, you must…",["Do work to separate them","Paint them","Cool them","Do nothing"],"Lifting takes work."]],
+more:[["../../virtual-labs/energy-skate-park/","🛹 Energy Skate Park"],["../7-ps3-1/","🔭 Mass, Speed, and Kinetic Energy"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

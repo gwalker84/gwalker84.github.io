@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building Blocks of Matter · 7.PS1.1</title>
+<meta name="description" content="Build ball-and-stick models of molecules and explore repeating crystal structures like salt and diamond.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const COL={H:["#ffffff",16],O:["#e0301f",24],C:["#333333",24],N:["#3a6fe0",23],Na:["#9b59d0",26],Cl:["#2ecc71",30]};
+const atom=(x,y,e,k)=>`<g ${k?`data-s="${k}"`:""}><circle cx="${x}" cy="${y}" r="${COL[e][1]}" fill="${COL[e][0]}" stroke="#0008" stroke-width="2"/><text x="${x}" y="${y+6}" font-size="16" font-weight="800" text-anchor="middle" fill="${e==="H"?"#333":"#fff"}">${e}</text></g>`;
+const bond=(a,b,n)=>{let s="";for(let i=0;i<(n||1);i++){const o=(i-((n||1)-1)/2)*7,dx=b[1]-a[1],dy=a[0]-b[0],L=Math.hypot(dx,dy)||1;s+=`<line x1="${a[0]+dx/L*o}" y1="${a[1]+dy/L*o}" x2="${b[0]+dx/L*o}" y2="${b[1]+dy/L*o}" stroke="#bbb" stroke-width="6"/>`;}return s;};
+const MOL={h2o:["Water","H₂O",[["O",0,0],["H",-55,40],["H",55,40]],[[0,1,1],[0,2,1]]],co2:["Carbon dioxide","CO₂",[["C",0,0],["O",-75,0],["O",75,0]],[[0,1,2],[0,2,2]]],o2:["Oxygen gas","O₂",[["O",-35,0],["O",35,0]],[[0,1,2]]],ch4:["Methane","CH₄",[["C",0,0],["H",0,-65],["H",62,20],["H",-62,20],["H",0,62]],[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]],nh3:["Ammonia","NH₃",[["N",0,0],["H",-60,35],["H",60,35],["H",0,-62]],[[0,1,1],[0,2,1],[0,3,1]]],glu:["Glucose (simplified)","C₆H₁₂O₆",null,null]};
+function drawMol(k,cx,cy,tag){const m=MOL[k];let s="";m[3].forEach(([i,j,n])=>s+=bond([cx+m[2][i][1],cy+m[2][i][2]],[cx+m[2][j][1],cy+m[2][j][2]],n));m[2].forEach(([e,x,y])=>s+=atom(cx+x,cy+y,e));return `<g data-s="${tag}">${s}<text x="${cx}" y="${cy+110}" fill="#e3e6ff" font-size="17" font-weight="800" text-anchor="middle">${m[0]} (${m[1]})</text></g>`;}
+function lattice(cx,cy,n,tag){let s="";for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=cx+(i-(n-1)/2)*48,y=cy+(j-(n-1)/2)*48;if(i<n-1)s+=`<line x1="${x}" y1="${y}" x2="${x+48}" y2="${y}" stroke="#666" stroke-width="3"/>`;if(j<n-1)s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+48}" stroke="#666" stroke-width="3"/>`;}
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)s+=atom(cx+(i-(n-1)/2)*48,cy+(j-(n-1)/2)*48,(i+j)%2?"Na":"Cl");return `<g data-s="${tag}">${s}</g>`;}
+function hero(m){let s=`<svg viewBox="0 0 800 460" role="img" aria-label="${m==="mol"?"Models of simple molecules":"Model of a salt crystal and diamond"}"><rect width="800" height="460" fill="#0e1430"/>`;
+ if(m==="mol")s+=drawMol("h2o",140,170,"h2o")+drawMol("co2",400,170,"co2")+drawMol("o2",660,170,"o2")+`<g data-s="key"><rect x="160" y="350" width="480" height="70" rx="14" fill="#1b2350"/>${atom(210,385,"H")}<text x="235" y="391" fill="#fff" font-size="15">hydrogen</text>${atom(340,385,"O")}<text x="370" y="391" fill="#fff" font-size="15">oxygen</text>${atom(480,385,"C")}<text x="510" y="391" fill="#fff" font-size="15">carbon</text></g>`;
+ else{s+=lattice(220,210,5,"salt")+`<text x="220" y="360" fill="#e3e6ff" font-size="17" font-weight="800" text-anchor="middle">Table salt (NaCl) crystal</text>`;
+  let d="";const P=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++)P.push([520+i*55+(j%2)*27,120+j*48]);P.forEach((p,i)=>P.forEach((q,j)=>{if(j>i&&Math.hypot(p[0]-q[0],p[1]-q[1])<62)d+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#888" stroke-width="4"/>`;}));P.forEach(p=>d+=atom(p[0],p[1],"C"));
+  s+=`<g data-s="diamond">${d}</g><text x="610" y="360" fill="#e3e6ff" font-size="17" font-weight="800" text-anchor="middle">Diamond (all carbon)</text><g data-s="pattern"><text x="400" y="420" fill="#ffe49b" font-size="16" font-weight="800" text-anchor="middle">The pattern repeats on and on…</text></g>`;}
+ return s+"</svg>";}
+return {
+code:"7.PS1.1",grade:7,dom:"phys",unit:"g7-atoms",short:"Atoms & molecules",
+title:"Building Blocks of Matter",
+std:"Develop models to describe the atomic composition of simple molecules and extended structures.",
+card:"Build ball-and-stick models of molecules and explore repeating crystal structures like salt and diamond.",
+lede:"Everything is made of <b>atoms</b>. Atoms join to make <b>molecules</b> (small groups with a set number of atoms) or <b>extended structures</b> (huge repeating patterns). Switch views and click each model.",
+hero:{svg:hero,modes:[["mol","Simple molecules"],["ext","Extended structures"]],spots:{
+ h2o:{mode:"mol",n:"Water, H₂O",tag:"3 atoms",t:"One oxygen atom bonded to two hydrogen atoms. Every water molecule in the universe has exactly this recipe.",dl:[["Subscript","The small 2 means two hydrogen atoms"]]},
+ co2:{mode:"mol",n:"Carbon dioxide, CO₂",tag:"3 atoms",t:"One carbon atom with two oxygen atoms, each attached by a double bond. You breathe it out; plants take it in."},
+ o2:{mode:"mol",n:"Oxygen gas, O₂",tag:"2 atoms, 1 element",t:"Two oxygen atoms bonded together. It's a molecule, but it's still an <b>element</b> because it has only one kind of atom."},
+ key:{mode:"mol",n:"Atom colors",tag:"Model key",t:"Scientists use standard colors: hydrogen white, oxygen red, carbon black, nitrogen blue. The sticks show bonds."},
+ salt:{mode:"ext",n:"Salt crystal (NaCl)",tag:"Extended structure",t:"Sodium (purple) and chlorine (green) alternate in a repeating cube pattern. A single grain of salt has about 10<sup>18</sup> atoms! There's no “salt molecule”, just a 1:1 ratio repeated."},
+ diamond:{mode:"ext",n:"Diamond",tag:"Extended structure",t:"Each carbon atom bonds to four others in a strong 3-D network, which is why diamond is the hardest natural material."},
+ pattern:{mode:"ext",n:"Repeating patterns",tag:"Key idea",t:"Extended structures keep repeating the same unit in every direction, so the formula gives a <b>ratio</b> (like NaCl = 1 sodium : 1 chlorine), not an exact count."}}},
+sims:[{t:"Molecule viewer",nav:"Count atoms",
+ sub:"Choose a molecule. Count its atoms and see what its chemical formula means.",
+ btns:Object.entries(MOL).filter(([k])=>k!=="glu").map(([k,v])=>[k,v[0]]),
+ draw(v){const m=MOL[v.btn],cnt={};m[2].forEach(([e])=>cnt[e]=(cnt[e]||0)+1);
+  return{svg:`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#0e1430"/>${drawMol(v.btn,320,170,"x").replace(/data-s="x"/,"")}</svg>`,
+   read:[["Formula",m[1]],["Total atoms",m[2].length],["Elements",Object.entries(cnt).map(([e,n])=>n+" "+e).join(", ")]],
+   big:[m[0],`The formula ${m[1]} tells you exactly which atoms and how many. Subscripts count the atom right before them; no subscript means 1. ${Object.keys(cnt).length>1?"It has more than one element, so it's a compound.":"It has only one element, so it is an element, not a compound."}`]};}}],
+sort:{t:"Molecule or extended structure?",nav:"Sort it",sub:"Is each substance made of separate molecules, or one big repeating extended structure?",bins:["Separate molecules","Extended structure"],
+ help:"<p><b>Molecules:</b> small groups with a fixed number of atoms (most gases and liquids, like water, CO₂, sugar).</p><p><b>Extended structures:</b> huge repeating networks (salt, metals, diamond, quartz).</p>",
+ items:[["Water (H₂O)",0,"Each molecule has 3 atoms."],["Table salt (NaCl)",1,"A repeating crystal."],["Carbon dioxide",0,"Separate CO₂ molecules."],["Diamond",1,"A 3-D carbon network."],["Oxygen gas",0,"O₂ molecules."],["Copper metal",1,"Metal atoms in a repeating pattern."],["Methane (CH₄)",0,"One C and four H."],["Quartz (SiO₂) sand",1,"A repeating network."]]},
+order:{t:"From atom to crystal",sub:"Put these in order from smallest to largest.",
+ steps:["One sodium atom","A sodium and a chlorine atom bonded","A tiny cube of 8 alternating atoms","A single grain of salt","A spoonful of salt"],
+ why:"Extended structures repeat the same pattern over and over."},
+cer:{q:"Is table salt made of individual molecules like water is?",
+ claim:[["No. Salt is an extended structure: a repeating pattern of sodium and chlorine.",1],["Yes. Salt is made of separate NaCl molecules.",0],["Salt isn't made of atoms.",0]],
+ ev:[["Models of salt show sodium and chlorine alternating in a cube pattern in every direction.",1],["Salt crystals are cube-shaped, matching the repeating pattern.",1],["Each sodium is surrounded by six chlorines, not just one partner.",1],["Salt tastes salty.",0],["Salt dissolves in water.",0]],
+ re:[["Because the atoms are linked in a pattern that repeats without a set end, there's no single salt molecule, only a 1:1 ratio repeated many times.",1],["Anything white is a molecule.",0],["Crystals have no atoms.",0]]},
+words:[["atom","The smallest unit of an element."],["element","A substance made of only one kind of atom."],["molecule","Two or more atoms bonded together."],["compound","A substance made of two or more different elements bonded."],["chemical formula","Symbols and numbers that show the atoms in a substance."],["subscript","A small number showing how many atoms."],["extended structure","A huge repeating pattern of atoms."],["crystal","A solid with a regular repeating pattern."]],
+quiz:[
+["How many atoms are in one H₂O molecule?",["3","2","1","4"],"2 H + 1 O."],
+["CO₂ contains…",["1 carbon and 2 oxygen atoms","2 carbon and 1 oxygen","1 cobalt atom","3 carbon atoms"],"The 2 goes with O."],
+["O₂ is…",["An element made of molecules","A compound","An extended structure","Not matter"],"Only one kind of atom."],
+["Which is an extended structure?",["Table salt","Water","Carbon dioxide","Oxygen gas"],"A repeating crystal."],
+["Why is diamond so hard?",["Each carbon bonds to four others in a 3-D network","It's made of metal","It has no atoms","It's a gas"],"Strong network bonds."],
+["What does the formula NaCl tell you about salt?",["A 1:1 ratio of sodium to chlorine","Exactly 2 atoms total","It has carbon","It's a gas"],"Ratio, not count."],
+["Which is a compound?",["CH₄","O₂","H₂","N₂"],"Two different elements."],
+["In a molecular model, sticks represent…",["Bonds","Protons","Electrons only","Heat"],"Connections between atoms."],
+["How many hydrogen atoms in CH₄?",["4","1","2","5"],"Subscript 4."],
+["Metals like copper are made of…",["Atoms in a repeating pattern","Separate small molecules","No atoms","Only gases"],"Extended structure."],
+["An element is…",["Made of only one kind of atom","Always a molecule","Always a gas","Made of two kinds of atoms"],"Like O₂ or gold."],
+["A model of glucose, C₆H₁₂O₆, has how many atoms?",["24","3","12","6"],"6 + 12 + 6."]],
+more:[["../../virtual-labs/atom-builder/","⚛️ Atom Builder"],["../../virtual-labs/3d-models/","🧊 3D Science Models"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

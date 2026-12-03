@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matter Cycles, Energy Flows · 7.LS2.3</title>
+<meta name="description" content="Build an energy pyramid and see why matter cycles but energy flows one way.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const LV=[["Producers","grass","#5aa04a"],["Primary consumers","grasshoppers","#c9b060"],["Secondary consumers","frogs","#3aa06a"],["Tertiary consumers","snakes","#8a6a3a"],["Top predator","hawk","#a0522d"]];
+function pyr(E,p,click){let s="";const H=60;LV.forEach((l,i)=>{const w=620-i*115,y=380-(i+1)*H,x=400-w/2;const e=E*Math.pow(p/100,i);s+=`<g ${click?`data-s="l${i}"`:""}><rect x="${x}" y="${y}" width="${w}" height="${H-6}" rx="8" fill="${l[2]}"/><text x="400" y="${y+24}" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">${l[0]}</text><text x="400" y="${y+44}" fill="#fff" font-size="13" text-anchor="middle">${l[1]} · ${e>=10?Math.round(e).toLocaleString():e.toFixed(1)} kcal</text></g>`;});return s;}
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Energy pyramid with the Sun, heat loss, and decomposers"><rect width="800" height="460" fill="#10241a"/>
+<g data-s="sun"><circle cx="70" cy="70" r="40" fill="#ffd23d"/><text x="70" y="135" fill="#ffe49b" font-size="15" font-weight="800" text-anchor="middle">Sunlight</text></g>
+${pyr(10000,10,1)}
+<g data-s="heat"><text x="720" y="120" font-size="28" text-anchor="middle">🔥</text><text x="720" y="150" fill="#ffb3a1" font-size="14" font-weight="800" text-anchor="middle">heat lost</text><text x="720" y="168" fill="#ffb3a1" font-size="14" font-weight="800" text-anchor="middle">at every level</text></g>
+<g data-s="decomp"><rect x="40" y="395" width="720" height="50" rx="12" fill="#5a3a2a"/><text x="400" y="426" fill="#f3e3c8" font-size="16" font-weight="800" text-anchor="middle">Decomposers recycle matter from every level back to the soil and air</text></g></svg>`;}
+return {
+code:"7.LS2.3",grade:7,dom:"life",unit:"g7-eco",short:"Matter & energy",
+title:"Matter Cycles, Energy Flows",
+std:"Develop a model to describe the cycling of matter and flow of energy among living and nonliving parts of an ecosystem.",
+card:"Build an energy pyramid and see why matter cycles but energy flows one way.",
+lede:"In an ecosystem, <b>matter cycles</b>: the same atoms are used again and again. But <b>energy flows</b> one way: it enters as sunlight and leaves as heat. Only about 10% of the energy passes up each level. Click the energy pyramid.",
+hero:{svg:hero,start:"l0",spots:{
+ sun:{n:"Sunlight",tag:"Energy source",t:"Nearly all energy in ecosystems comes from the Sun. Producers capture only a small part of the sunlight that hits them."},
+ l0:{n:"Producers",tag:"Level 1",t:"Plants and algae turn light energy into chemical energy in food. They hold the most energy and usually the most biomass."},
+ l1:{n:"Primary consumers",tag:"Herbivores",t:"Grasshoppers eat grass, but only about 10% of the grass's energy becomes grasshopper body. The rest is used for living and lost as heat."},
+ l2:{n:"Secondary consumers",tag:"Eat herbivores",t:"Frogs get about 10% of the grasshoppers' energy."},
+ l3:{n:"Tertiary consumers",tag:"Eat carnivores",t:"Snakes eat frogs. There's much less energy available up here."},
+ l4:{n:"Top predator",tag:"Least energy",t:"The hawk level has the least energy, which is why there are far fewer hawks than grasshoppers."},
+ heat:{n:"Heat loss",tag:"Energy leaves",t:"Organisms use energy to move, grow, and stay warm, and most ends up as heat that leaves the ecosystem. That's why energy <b>flows</b> instead of cycling."},
+ decomp:{n:"Decomposers",tag:"Matter cycles",t:"Fungi and bacteria break down dead organisms and wastes, returning carbon, nitrogen, and other matter to the soil and air so producers can use it again."}}},
+sims:[{t:"Energy pyramid builder",nav:"Energy pyramid",
+ sub:"Change the energy producers capture and the percent transferred to the next level. See how much reaches the hawk.",
+ ctl:[{k:"E",l:"Energy captured by producers",min:1000,max:20000,step:1000,v:10000,f:v=>v.toLocaleString()+" kcal"},{k:"p",l:"Percent passed up each level",min:5,max:20,v:10,u:"%"}],
+ draw(v){const top=v.E*Math.pow(v.p/100,4);return{svg:`<svg viewBox="0 0 800 400"><rect width="800" height="400" fill="#10241a"/>${pyr(v.E,v.p,0)}</svg>`,
+  read:[["Reaches the hawk",top>=10?Math.round(top)+" kcal":top.toFixed(2)+" kcal"],["Lost as heat",Math.round((1-top/v.E)*100)+"%"],["Levels",5]],big:["Energy shrinks at each step",`Only ${v.p}% moves up each level, so the top predator gets just ${(top/v.E*100).toFixed(v.p<10?4:2)}% of the energy producers captured. That's why food chains rarely have more than 4 or 5 levels.`]};}}],
+sort:{t:"Cycles or flows?",nav:"Sort it",sub:"Does each statement describe MATTER (which cycles) or ENERGY (which flows one way)?",bins:["Matter (cycles)","Energy (flows)"],
+ help:"<p><b>Matter:</b> atoms like carbon and nitrogen are reused over and over: plants → animals → decomposers → soil/air → plants.</p><p><b>Energy:</b> enters as sunlight, passes up food chains, and leaves as heat. It isn't reused.</p>",
+ items:[["Carbon atoms move from air to plants to animals and back to air",0,"Matter cycles."],["A rabbit loses body heat to the air",1,"Energy leaving as heat."],["Decomposers return nitrogen to the soil",0,"Matter recycled."],["Sunlight is captured by grass",1,"Energy enters."],["Only 10% of energy moves to the next level",1,"Energy flow."],["Water is taken up by roots and released by leaves",0,"Matter cycles."],["A hawk uses energy from food to fly",1,"Energy used and lost as heat."],["Dead leaves become new soil",0,"Matter recycled."]]},
+order:{t:"Follow a carbon atom",sub:"Put the steps of the carbon cycle in order.",
+ steps:["Carbon is in CO₂ in the air","Grass uses the CO₂ in photosynthesis","A grasshopper eats the grass","A frog eats the grasshopper","The frog dies and decomposers break it down","Decomposers release the carbon as CO₂ again"],
+ why:"The same carbon atom cycles through living and nonliving parts."},
+cer:{q:"Why are there fewer hawks than grasshoppers in a field?",
+ claim:[["Less energy is available at higher levels of the food chain, so fewer hawks can be supported.",1],["Hawks don't like fields.",0],["Grasshoppers eat hawks.",0]],
+ ev:[["Only about 10% of energy passes from one level to the next.",1],["Most energy at each level is used for life processes and lost as heat.",1],["The energy pyramid shows the hawk level has the least energy.",1],["Hawks have feathers.",0],["Grasshoppers are green.",0]],
+ re:[["Because energy is lost as heat at every step, a top predator level has very little energy available, which can only support a small population.",1],["Hawks are lazy.",0],["Energy is recycled by decomposers.",0]]},
+words:[["energy pyramid","A model showing energy decreasing at each feeding level."],["producer","An organism that makes its own food."],["consumer","An organism that eats others."],["decomposer","An organism that breaks down dead matter."],["trophic level","A feeding level in a food chain."],["matter cycle","The reuse of atoms in an ecosystem."],["energy flow","One-way movement of energy through an ecosystem."],["biomass","Total mass of living things at a level."]],
+quiz:[
+["Matter in an ecosystem…",["Cycles and is reused","Flows one way and is lost","Is created by plants","Comes from the Sun"],"Atoms are recycled."],
+["Energy in an ecosystem…",["Flows one way and leaves as heat","Cycles forever","Is created by decomposers","Never changes"],"In as light, out as heat."],
+["About what percent of energy passes to the next level?",["10%","90%","50%","100%"],"The 10% rule."],
+["Which level has the most energy?",["Producers","Top predators","Secondary consumers","Decomposers only"],"Bottom of the pyramid."],
+["Where does most of the 'lost' energy go?",["Heat","Back to the Sun","Into rocks","Into new atoms"],"Body heat, movement."],
+["Who returns matter to the soil?",["Decomposers","Top predators","The Sun","Herbivores only"],"Recyclers."],
+["Why do food chains rarely have more than 5 levels?",["There isn't enough energy left at the top","Animals get bored","Plants stop growing","Matter runs out"],"Energy runs low."],
+["If producers capture 10,000 kcal, about how much reaches primary consumers?",["1,000 kcal","10,000 kcal","100 kcal","9,000 kcal"],"10%."],
+["Carbon moves from the air into living things through…",["Photosynthesis","Respiration","Decomposition","Heat"],"Plants take in CO₂."],
+["Carbon returns to the air through…",["Respiration and decomposition","Photosynthesis","Sunlight","Rain"],"CO₂ released."],
+["Nonliving parts of an ecosystem in the matter cycle include…",["Air, water, and soil","Only animals","Only plants","Only the Sun"],"Abiotic parts."],
+["An energy pyramid is wide at the bottom because…",["Producers hold the most energy","Producers are heavy","Predators are small","It looks nice"],"Most energy at the base."]],
+more:[["../../virtual-labs/food-web/","🕸️ Food Web lab"],["../5-ls2-1/","🔭 Nothing Goes to Waste"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

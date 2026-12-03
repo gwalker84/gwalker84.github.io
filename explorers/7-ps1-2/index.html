@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did a Reaction Happen? · 7.PS1.2</title>
+<meta name="description" content="Compare density, melting point, and other properties before and after to decide if a reaction occurred.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const row=(y,cells,head)=>cells.map((c,i)=>`<text x="${[150,330,500,660][i]}" y="${y}" fill="${head?"#ffe49b":"#fff"}" font-size="${head?16:15}" font-weight="${head?800:700}" text-anchor="middle">${c}</text>`).join("");
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Data table comparing properties before and after a reaction"><rect width="800" height="460" fill="#16122e"/>
+<g data-s="before"><rect x="40" y="40" width="340" height="170" rx="16" fill="#23305e"/><text x="210" y="74" fill="#9fd4ff" font-size="19" font-weight="800" text-anchor="middle">BEFORE: iron + sulfur</text><rect x="90" y="100" width="90" height="70" rx="8" fill="#8a9099"/><rect x="240" y="100" width="90" height="70" rx="8" fill="#f2df3a"/><text x="135" y="195" fill="#fff" font-size="14" text-anchor="middle">gray, magnetic</text><text x="285" y="195" fill="#fff" font-size="14" text-anchor="middle">yellow powder</text></g>
+<g data-s="heat"><path d="M395 125 H430" stroke="#ff6b4a" stroke-width="8" marker-end="url(#h)"/><text x="412" y="100" fill="#ffb3a1" font-size="14" font-weight="800" text-anchor="middle">heat</text><defs><marker id="h" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ff6b4a"/></marker></defs></g>
+<g data-s="after"><rect x="440" y="40" width="320" height="170" rx="16" fill="#3a2350"/><text x="600" y="74" fill="#ffc9e8" font-size="19" font-weight="800" text-anchor="middle">AFTER: iron sulfide</text><rect x="555" y="100" width="90" height="70" rx="8" fill="#3a3a3a"/><text x="600" y="195" fill="#fff" font-size="14" text-anchor="middle">black, NOT magnetic</text></g>
+<g data-s="table"><rect x="40" y="235" width="720" height="200" rx="16" fill="#1f2547"/>${row(265,["Property","Iron","Sulfur","Iron sulfide"],1)}${row(300,["Color","gray","yellow","black"])}${row(335,["Magnetic?","yes","no","no"])}${row(370,["Melting point","1538 °C","115 °C","1194 °C"])}${row(405,["Density (g/cm³)","7.9","2.1","4.8"])}</g></svg>`;}
+const RX={fe:["Iron + sulfur → iron sulfide",[["Color","gray / yellow","black"],["Magnetic","yes / no","no"],["Melting point","1538 / 115 °C","1194 °C"],["Density","7.9 / 2.1","4.8 g/cm³"]],1],soda:["Baking soda + vinegar → CO₂ + water + sodium acetate",[["State","solid / liquid","gas bubbles form"],["Odor","none / sour","less sour"],["Solubility","dissolves","gas escapes"],["Reacts with acid","yes","no"]],1],burn:["Burning wood (with oxygen)",[["Color","brown","gray ash"],["Flammable","yes","ash isn't"],["State","solid + gas","ash + smoke + gases"],["Density","0.6","ash is powdery"]],1],melt:["Melting ice (not a reaction)",[["Color","clear/white","clear"],["Melting point","0 °C","0 °C"],["Density","0.92","1.00 g/cm³"],["Substance","water","still water"]],0],dissolve:["Dissolving sugar in water (not a reaction)",[["Taste","sweet","still sweet"],["Melting point","186 °C","sugar unchanged"],["Can it be recovered?","—","yes, by evaporating"],["Substance","sugar","still sugar"]],0]};
+return {
+code:"7.PS1.2",grade:7,dom:"phys",unit:"g7-reactions",short:"Chemical reactions",
+title:"Did a Reaction Happen?",
+std:"Analyze and interpret data on the properties of substances before and after the substances interact to determine if a chemical reaction has occurred.",
+card:"Compare density, melting point, and other properties before and after to decide if a reaction occurred.",
+lede:"In a <b>chemical reaction</b>, atoms rearrange to make new substances with <b>different properties</b>. To prove a reaction happened, compare characteristic properties, like density, melting point, solubility, and odor, before and after. Click the data.",
+hero:{svg:hero,start:"table",spots:{
+ before:{n:"The reactants",tag:"Starting substances",t:"Iron is a gray, magnetic metal. Sulfur is a yellow powder. If you just mix them, you can still pull the iron out with a magnet. That's a mixture."},
+ heat:{n:"Heating",tag:"Starts the reaction",t:"Heating the mixture gives the atoms enough energy to break and form new bonds."},
+ after:{n:"The product",tag:"A new substance",t:"Iron sulfide is black and is <b>not</b> magnetic. A magnet can't pull iron out anymore: the iron atoms are now bonded to sulfur atoms."},
+ table:{n:"Property data",tag:"The evidence",t:"Characteristic properties like <b>density</b> and <b>melting point</b> identify a substance. Because the product's values don't match either reactant, a new substance formed.",note:"Color alone can be tricky. Measured properties are stronger evidence."}}},
+sims:[{t:"Before-and-after data",nav:"Analyze data",
+ sub:"Choose a change and compare the property data. Do the properties change into new ones (reaction) or stay the same (no reaction)?",
+ btns:Object.entries(RX).map(([k,v])=>[k,v[0].split(" (")[0].split(" →")[0]]),
+ draw(v){const r=RX[v.btn];let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#16122e"/><text x="320" y="40" fill="#ffe49b" font-size="17" font-weight="800" text-anchor="middle">${r[0]}</text>`;
+  s+=`<rect x="30" y="60" width="580" height="${40+r[1].length*50}" rx="14" fill="#1f2547"/>`;[["Property","Before","After"]].concat(r[1]).forEach((row,i)=>row.forEach((c,j)=>s+=`<text x="${[130,320,500][j]}" y="${95+i*50}" fill="${i===0?"#9fd4ff":j===2&&r[2]?"#ffc9e8":"#fff"}" font-size="${i?15:16}" font-weight="800" text-anchor="middle">${c}</text>`));
+  return{svg:s+"</svg>",read:[["New properties?",r[2]?"Yes":"No"],["Conclusion",r[2]?"Chemical reaction":"No reaction"]],big:[r[2]?"A chemical reaction occurred":"No new substance",r[2]?"The products have different characteristic properties than the reactants, so the atoms rearranged into new substances.":"The characteristic properties didn't change. The substance changed form or mixed, but it's still the same substance."]};}}],
+sort:{t:"Reaction or not?",nav:"Sort it",sub:"Based on the data, did a chemical reaction occur?",bins:["Chemical reaction","No reaction"],
+ help:"<p>A reaction happened if the <b>characteristic properties</b> after are different from before: a new melting point, density, solubility, flammability, or odor.</p><p>Changes in shape, size, or state alone don't count.</p>",
+ items:[["A clear liquid + another clear liquid → a yellow solid with a new melting point",0,"A new solid with new properties."],["Ice at 0 °C → water at 0 °C, same substance",1,"A state change."],["Sugar burns → black solid that doesn't dissolve",0,"Different solubility."],["Copper wire cut into pieces, density still 8.96 g/cm³",1,"Same density, same substance."],["Steel wool + oxygen → reddish powder, not magnetic",0,"Rust has new properties."],["Salt dissolves; evaporating returns salt with the same melting point",1,"Salt was unchanged."],["Milk + lemon juice → curds that don't dissolve",0,"New solid."],["Wax melts and re-hardens, same melting point",1,"Physical change."]]},
+order:{t:"Analyze a reaction",sub:"Put the steps of an investigation in order.",
+ steps:["Measure the properties of each starting substance","Record them in a data table","Let the substances interact","Measure the properties of what's left","Compare the before and after data","Conclude whether new substances formed"],
+ why:"Comparing data before and after is the evidence."},
+cer:{q:"Did heating iron and sulfur cause a chemical reaction?",
+ claim:[["Yes. A new substance, iron sulfide, formed.",1],["No. It's still iron and sulfur mixed together.",0],["No. Heating never causes reactions.",0]],
+ ev:[["The product is not magnetic, but iron is.",1],["The product's melting point (1194 °C) doesn't match iron or sulfur.",1],["The product's density (4.8 g/cm³) is different from both reactants.",1],["The product is in a test tube.",0],["Sulfur smells.",0]],
+ re:[["Characteristic properties identify substances, and the product's properties don't match either reactant, so the atoms rearranged into a new substance.",1],["Black things are always new substances.",0],["Heat makes everything magnetic.",0]]},
+words:[["chemical reaction","A process where atoms rearrange to make new substances."],["reactant","A starting substance in a reaction."],["product","A new substance made by a reaction."],["characteristic property","A property that identifies a substance, like density."],["density","Mass per unit volume."],["melting point","The temperature at which a solid melts."],["solubility","How well a substance dissolves."],["flammability","How easily a substance burns."]],
+quiz:[
+["Which is the BEST evidence of a chemical reaction?",["The product has a different melting point and density","The substance changed shape","It got smaller","It was stirred"],"Characteristic properties changed."],
+["Ice melting is not a reaction because…",["It's still water with the same properties","It gets wet","It needs heat","It changes state"],"No new substance."],
+["Starting substances in a reaction are called…",["Reactants","Products","Mixtures","Solutions"],"They react."],
+["Iron sulfide isn't magnetic but iron is. This shows…",["A new substance formed","The magnet broke","Iron is still free","Nothing happened"],"Properties changed."],
+["Which is a characteristic property?",["Density","Size","Shape","Mass of the sample"],"Same for any amount."],
+["Burning wood leaves ash that won't burn again. This shows a change in…",["Flammability","Color only","Size only","Temperature only"],"New substance."],
+["During a reaction, atoms are…",["Rearranged","Destroyed","Created","Turned into energy"],"They regroup."],
+["A substance with density 2.7 g/cm³ is cut in half. Each half's density is…",["2.7 g/cm³","1.35 g/cm³","5.4 g/cm³","0"],"Density doesn't depend on amount."],
+["Why compare data BEFORE and AFTER?",["To see if properties changed","To waste time","To make it heavier","To change the reactants"],"Comparison is evidence."],
+["Dissolving salt is not a reaction because…",["You can recover the same salt","It disappears forever","It changes color","It makes gas"],"Evaporate to get it back."],
+["New substances made in a reaction are called…",["Products","Reactants","Elements only","Atoms"],"What's produced."],
+["Which property would change if a reaction happened?",["Boiling point","Volume of the container","Location","Who measured it"],"Boiling point is characteristic."]],
+more:[["../../virtual-labs/chemical-reactions/","⚗️ Chemical Reactions lab"],["../7-ps1-5/","🔭 Atoms Don't Disappear"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

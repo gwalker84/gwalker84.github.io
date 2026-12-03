@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuel for Cells · 7.LS1.7</title>
+<meta name="description" content="Watch mitochondria rearrange food molecules to release energy, then exercise to speed them up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const ar=(x1,y1,x2,y2,c)=>`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${c}" stroke-width="6" marker-end="url(#a${c.slice(1)})"/>`;
+const mk=c=>`<marker id="a${c.slice(1)}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10z" fill="${c}"/></marker>`;
+const mito=(cx,cy,sc)=>`<g transform="translate(${cx} ${cy}) scale(${sc})"><ellipse rx="170" ry="90" fill="#ff8a5c" stroke="#b5401b" stroke-width="8"/><path d="M-140 0 q20 -55 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#b5401b" stroke-width="7" fill="none"/></g>`;
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="A mitochondrion with the inputs and outputs of cellular respiration"><defs>${mk("#f0b45a")}${mk("#7fe0ff")}${mk("#9aa")}${mk("#4ea3ff")}${mk("#ffd23d")}</defs><rect width="800" height="460" fill="#24101a"/>
+<g data-s="mito">${mito(400,230,1)}<text x="400" y="355" fill="#ffd0c0" font-size="18" font-weight="800" text-anchor="middle">Mitochondrion</text></g>
+<g data-s="glucose">${ar(90,150,220,200,"#f0b45a")}<text x="40" y="135" fill="#ffd9a0" font-size="16" font-weight="800">Glucose (from food)</text></g>
+<g data-s="oxygen">${ar(90,320,220,270,"#7fe0ff")}<text x="40" y="350" fill="#bff4ff" font-size="16" font-weight="800">Oxygen (from lungs)</text></g>
+<g data-s="co2">${ar(580,190,710,140,"#9aa")}<text x="610" y="120" fill="#d6dde6" font-size="16" font-weight="800">CO₂ (breathed out)</text></g>
+<g data-s="water">${ar(580,270,710,320,"#4ea3ff")}<text x="640" y="350" fill="#9fd4ff" font-size="16" font-weight="800">Water</text></g>
+<g data-s="energy">${ar(400,130,400,50,"#ffd23d")}<text x="400" y="35" fill="#ffe49b" font-size="17" font-weight="800" text-anchor="middle">⚡ Energy for the cell</text></g>
+<g data-s="eq"><rect x="150" y="395" width="500" height="50" rx="12" fill="#3a1a2a"/><text x="400" y="427" fill="#ffd0c0" font-size="16" font-weight="800" text-anchor="middle">C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + energy</text></g></svg>`;}
+const ACT=["Sleeping","Sitting","Walking","Jogging","Running","Sprinting"];
+return {
+code:"7.LS1.7",grade:7,dom:"life",unit:"g7-photo",short:"Cellular respiration",
+title:"Fuel for Cells",
+std:"Develop a model to describe how food is rearranged through chemical reactions forming new molecules that support growth and/or release energy as matter moves through an organism.",
+card:"Watch mitochondria rearrange food molecules to release energy, then exercise to speed them up.",
+lede:"The food you eat is broken down and its atoms <b>rearranged</b> into new molecules. Some become new body parts (<b>growth</b>). Others go through <b>cellular respiration</b> in mitochondria, which <b>releases energy</b>. Click the model.",
+hero:{svg:hero,start:"mito",spots:{
+ mito:{n:"Mitochondrion",tag:"The powerhouse",t:"Inside mitochondria, glucose reacts with oxygen. Bonds break, atoms rearrange into CO₂ and water, and stored chemical energy is released for the cell to use."},
+ glucose:{n:"Glucose",tag:"Matter + energy in",t:"Your digestive system breaks food into small molecules like glucose. Blood carries glucose to every cell."},
+ oxygen:{n:"Oxygen",tag:"Matter in",t:"Your lungs take in oxygen and your blood delivers it to cells."},
+ co2:{n:"Carbon dioxide",tag:"Matter out",t:"The carbon atoms from food leave as CO₂ in your breath. Most of the weight you lose when you lose weight is breathed out as CO₂!"},
+ water:{n:"Water",tag:"Matter out",t:"Hydrogen and oxygen atoms recombine into water molecules."},
+ energy:{n:"Energy released",tag:"Powers life",t:"The released energy powers muscle movement, brain signals, building new molecules, and keeping you warm."},
+ eq:{n:"The equation",tag:"Reverse of photosynthesis",t:"Respiration uses the products of photosynthesis (glucose + O₂) and makes its reactants (CO₂ + H₂O). Matter cycles between plants and animals.",note:"Plants do cellular respiration too, day and night."}}},
+sims:[{t:"Cells at work",nav:"Exercise",anim:true,
+ sub:"Change your activity level. Busy muscle cells need more energy, so their mitochondria rearrange more glucose and oxygen.",
+ ctl:[{k:"a",l:"Activity",min:0,max:5,v:1,f:v=>ACT[v]}],
+ draw(v,t){const r=[0.6,1,2.5,6,9,12][v.a];let s=`<svg viewBox="0 0 640 380"><defs>${mk("#ffd23d")}</defs><rect width="640" height="380" fill="#24101a"/>${mito(320,190,1.1)}`;
+  const n=Math.round(r*2);for(let i=0;i<n;i++){const p=((t*(0.3+r/10)+i/n)%1),a=i*2.4;s+=`<text x="${320+Math.cos(a)*(40+p*230)}" y="${190+Math.sin(a)*(20+p*150)}" font-size="20" opacity="${1-p}">⚡</text>`;}
+  for(let i=0;i<Math.round(r);i++){const p=((t*.4+i/r)%1);s+=`<circle cx="${40+p*180}" cy="${100+i*14}" r="7" fill="#f0b45a"/><circle cx="${40+p*180}" cy="${300-i*10}" r="6" fill="#7fe0ff"/>`;}
+  s+=`<text x="40" y="70" fill="#ffd9a0" font-size="14" font-weight="800">glucose →</text><text x="40" y="350" fill="#bff4ff" font-size="14" font-weight="800">oxygen →</text></svg>`;
+  return{svg:s,read:[["Energy use","×"+r+" resting"],["Breathing",Math.round(12+r*3.5)+" breaths/min"],["CO₂ out","×"+r]],big:v.a<2?["Resting","Even asleep, your cells use energy to keep your heart beating, your brain working, and your body warm."]:["Respiration speeds up","Your muscles need more energy, so mitochondria break down more glucose. That uses more oxygen and makes more CO₂, which is why you breathe harder."]};}}],
+sort:{t:"Growth or energy?",nav:"Sort it",sub:"Is the food's matter mainly being used to build new molecules for growth and repair, or broken down in respiration to release energy?",bins:["Growth & repair","Release energy"],
+ help:"<p><b>Growth/repair:</b> atoms from food are rearranged into new body molecules (proteins in muscle, new skin, bone).</p><p><b>Energy:</b> food molecules are broken down with oxygen into CO₂ and water.</p>",
+ items:[["Building new muscle after weight training",0,"Proteins from food are rearranged."],["Running a mile",1,"Muscles need energy."],["Healing a cut with new skin",0,"New cells are built."],["Keeping warm on a cold day",1,"Respiration releases heat."],["A baby's bones getting longer",0,"Growth."],["Your heart beating all day",1,"Constant energy use."],["Hair growing",0,"New proteins."],["Thinking hard during a test",1,"Your brain uses lots of glucose."]]},
+order:{t:"From sandwich to energy",sub:"Put the steps in order.",
+ steps:["You eat a sandwich","Your digestive system breaks it into glucose","Glucose is absorbed into your blood","Blood carries glucose and oxygen to a muscle cell","Mitochondria rearrange glucose and oxygen into CO₂ and water","Energy is released and your muscle moves"],
+ why:"Matter moves through the body and is rearranged in cells."},
+cer:{q:"Why do you breathe faster when you exercise?",
+ claim:[["Muscle cells need more energy, so they do more cellular respiration, which uses more oxygen and makes more CO₂.",1],["Your lungs get tired.",0],["Exercise makes oxygen disappear from the air.",0]],
+ ev:[["Breathing rate goes up during exercise.",1],["Exhaled air has more CO₂ than inhaled air.",1],["Cellular respiration uses glucose and oxygen and releases energy.",1],["Running shoes are bouncy.",0],["Gyms are noisy.",0]],
+ re:[["More activity means cells need more energy, so respiration speeds up; more oxygen must come in and more CO₂ must go out, so breathing gets faster.",1],["Breathing makes energy from air alone.",0],["Fast breathing cools the brain.",0]]},
+words:[["cellular respiration","Breaking down glucose with oxygen to release energy."],["mitochondria","Organelles where cellular respiration happens."],["glucose","A sugar molecule that stores energy."],["energy","The ability to do work or cause change."],["digestion","Breaking food into small molecules."],["molecule","Atoms bonded together."],["growth","Building new body parts from food molecules."],["carbon dioxide","A waste gas from respiration."]],
+quiz:[
+["Where does cellular respiration happen?",["Mitochondria","Chloroplasts","Nucleus","Cell wall"],"The powerhouse."],
+["What are the reactants of cellular respiration?",["Glucose and oxygen","Carbon dioxide and water","Light and water","Protein and fat"],"Food + O₂."],
+["What are the products of cellular respiration?",["Carbon dioxide, water, and energy","Glucose and oxygen","Light and sugar","Soil and water"],"Reverse of photosynthesis."],
+["Why do you breathe harder when running?",["Cells need more oxygen for respiration","Your lungs shrink","There's less air outside","To cool your feet"],"More energy needed."],
+["Food molecules can be rearranged to…",["Build new body parts or release energy","Make sunlight","Disappear","Become new atoms"],"Growth or energy."],
+["Which organisms do cellular respiration?",["Plants and animals","Only animals","Only plants","Only bacteria"],"All living cells need energy."],
+["The carbon in exhaled CO₂ came from…",["Food you ate","The air you inhaled only","Water","Your bones"],"Glucose carbons."],
+["Cellular respiration and photosynthesis are…",["Opposite processes that cycle matter","The same process","Unrelated","Only in plants"],"Products ↔ reactants."],
+["Healing a scraped knee uses food matter for…",["Repair and growth","Only energy","Nothing","Making oxygen"],"New cells."],
+["In respiration, atoms are…",["Rearranged into new molecules","Destroyed","Created","Turned into light"],"Conserved."],
+["Muscle cells probably have many mitochondria because they…",["Need lots of energy","Make food","Store water","Are green"],"Energy hungry."],
+["Energy released by respiration is used to…",["Move, grow, and stay warm","Make glucose from light","Absorb sunlight","Make soil"],"Powers life."]],
+more:[["../7-ls1-6/","🔭 Capturing Sunlight"],["../../virtual-labs/photosynthesis/","🍃 Photosynthesis lab"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

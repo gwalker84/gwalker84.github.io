@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Did the Energy Go? · 7.PS3.5</title>
+<meta name="description" content="Crash carts, kick balls, and hit the brakes to track energy transferring from object to object.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Examples of energy transfer: a kick, bowling, braking, and Newton's cradle"><rect width="800" height="460" fill="#10202e"/><rect y="380" width="800" height="80" fill="#2d4a2d"/>
+<g data-s="kick"><circle cx="90" cy="300" r="20" fill="#f3c9a8"/><rect x="78" y="320" width="24" height="40" fill="#2e7dd8"/><path d="M100 345 L150 370" stroke="#333" stroke-width="9" stroke-linecap="round"/><circle cx="175" cy="365" r="16" fill="#fff" stroke="#222" stroke-width="2"/><path d="M200 365 h50" stroke="#ffc23d" stroke-width="5" stroke-dasharray="8 5"/><text x="140" y="270" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Kick</text></g>
+<g data-s="bowl"><circle cx="330" cy="356" r="24" fill="#222"/>${[0,1,2].map(i=>`<path d="M${410+i*24} 380 q-8 -30 0 -50 q8 20 0 50z" fill="#fff" stroke="#d0301f" stroke-width="2" transform="rotate(${i*12-12} ${410+i*24} 380)"/>`).join("")}<text x="400" y="300" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Strike!</text></g>
+<g data-s="brake"><rect x="520" y="320" width="110" height="40" rx="10" fill="#d0301f"/><circle cx="545" cy="365" r="14" fill="#222" stroke="#ff6b4a" stroke-width="4"/><circle cx="605" cy="365" r="14" fill="#222" stroke="#ff6b4a" stroke-width="4"/><path d="M540 340 q-10 -20 0 -40 M605 340 q-10 -20 0 -40" stroke="#ff6b4a" stroke-width="3" fill="none"/><text x="575" y="290" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Braking</text></g>
+<g data-s="cradle"><rect x="650" y="60" width="130" height="8" fill="#aaa"/>${[0,1,2,3,4].map(i=>`<line x1="${680+i*18}" y1="68" x2="${i===0?650:680+i*18}" y2="${i===0?150:170}" stroke="#ccc" stroke-width="2"/><circle cx="${i===0?650:680+i*18}" cy="${i===0?158:178}" r="9" fill="#c0c8d6"/>`).join("")}<text x="715" y="215" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Newton's cradle</text></g>
+<g data-s="claim"><rect x="40" y="40" width="540" height="110" rx="16" fill="#1d3a4a" stroke="#3fd0d4" stroke-width="3"/><text x="310" y="82" fill="#bff6f7" font-size="20" font-weight="800" text-anchor="middle">When an object's kinetic energy changes,</text><text x="310" y="114" fill="#bff6f7" font-size="20" font-weight="800" text-anchor="middle">energy was transferred to or from it.</text></g></svg>`;}
+return {
+code:"7.PS3.5",grade:7,dom:"phys",unit:"g7-energy",short:"Energy transfer",
+title:"Where Did the Energy Go?",
+std:"Construct, use, and present arguments to support the claim that when the kinetic energy of an object changes, energy is transferred to or from the object.",
+card:"Crash carts, kick balls, and hit the brakes to track energy transferring from object to object.",
+lede:"Energy can't appear or vanish. If something <b>speeds up</b>, energy was transferred <b>to</b> it. If it <b>slows down</b>, energy was transferred <b>from</b> it, to another object or to the surroundings as heat and sound. Click each example.",
+hero:{svg:hero,start:"claim",spots:{
+ claim:{n:"The big claim",tag:"Energy is transferred",t:"Kinetic energy changes only when energy moves into or out of an object. The total energy is conserved."},
+ kick:{n:"Kicking a ball",tag:"Energy in",t:"Your leg does work on the ball. Energy is transferred <b>to</b> the ball, so its kinetic energy goes up."},
+ bowl:{n:"Bowling strike",tag:"Energy shared",t:"The ball slows down because it transfers kinetic energy to the pins, which go flying. Some energy also becomes sound (the crash!)."},
+ brake:{n:"Braking",tag:"Energy out as heat",t:"Brakes use friction to slow the car. The car's kinetic energy is transferred to the brakes and tires as <b>thermal energy</b>: they get hot!"},
+ cradle:{n:"Newton's cradle",tag:"Passed along",t:"The first ball stops and the last ball swings out. Energy was transferred through the middle balls. The clicks are some energy becoming sound, so it eventually stops."}}},
+sims:[{t:"Collision lab",nav:"Collide carts",
+ sub:"Cart A rolls into cart B (same mass, B at rest). Choose bouncy bumpers or sticky Velcro and set cart A's speed. Track where the energy goes.",
+ btns:[["bounce","Bouncy bumpers"],["stick","Sticky Velcro"]],
+ ctl:[{k:"v",l:"Cart A speed",min:1,max:5,v:3,u:" m/s"},{k:"t",l:"Before / after",min:0,max:1,v:0,f:v=>v?"After the crash":"Before the crash"}],
+ draw(v){const m=1,KE0=0.5*m*v.v*v.v,B=v.btn==="bounce";let va=0,vb=0,lost=0;if(v.t){if(B){va=0;vb=v.v;lost=KE0*0.05;vb=Math.sqrt(2*(KE0-lost)/m);}else{va=vb=v.v/2;lost=KE0-0.5*2*m*va*va;}}
+  const KA=v.t?0.5*m*va*va:KE0,KB=v.t?0.5*m*vb*vb:0;
+  const ax=v.t?(B?260:250):80,bx=v.t?(B?470:300):300;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#10202e"/><rect y="200" width="640" height="10" fill="#556"/><rect x="${ax}" y="150" width="50" height="50" rx="6" fill="#3fd0d4"/><text x="${ax+25}" y="181" fill="#10202e" font-size="18" font-weight="800" text-anchor="middle">A</text><rect x="${bx}" y="150" width="50" height="50" rx="6" fill="#ffc23d"/><text x="${bx+25}" y="181" fill="#10202e" font-size="18" font-weight="800" text-anchor="middle">B</text>`;
+  if(!v.t)s+=`<path d="M140 130 h60" stroke="#fff" stroke-width="4" marker-end="url(#m)"/>`;else{if(va)s+=`<path d="M${ax+60} 130 h40" stroke="#fff" stroke-width="4" marker-end="url(#m)"/>`;s+=`<path d="M${bx+60} 130 h${vb*12}" stroke="#fff" stroke-width="4" marker-end="url(#m)"/>`;if(lost>.2)s+=`<text x="${(ax+bx)/2+25}" y="120" fill="#ff9b6a" font-size="15" font-weight="800" text-anchor="middle">🔥 heat + 🔊 sound</text>`;}
+  const bar=(x,val,c,l)=>`<rect x="${x}" y="${350-val*12}" width="70" height="${val*12}" fill="${c}"/><text x="${x+35}" y="370" fill="#cfe3ff" font-size="13" text-anchor="middle">${l}</text><text x="${x+35}" y="${344-val*12}" fill="#fff" font-size="13" text-anchor="middle">${val.toFixed(1)} J</text>`;
+  s+=bar(170,KA,"#3fd0d4","Cart A KE")+bar(285,KB,"#ffc23d","Cart B KE")+bar(400,lost,"#ff6b4a","Heat & sound")+`<defs><marker id="m" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10z" fill="#fff"/></marker></defs></svg>`;
+  return{svg:s,read:[["Total energy",KE0.toFixed(1)+" J"],["A's KE change",v.t?(KA-KE0).toFixed(1)+" J":"—"],["B's KE change",v.t?"+"+KB.toFixed(1)+" J":"—"]],
+   big:!v.t?["Before","Cart A has all the kinetic energy. Slide to “after” to see where it goes."]:B?["Energy transferred to B","Cart A lost almost all its kinetic energy and cart B gained it. A tiny bit became sound and heat. The total stayed the same."]:["Energy shared, some to heat","Both carts move together at half speed. They have only half the kinetic energy; the other half was transferred to the surroundings as thermal energy and sound when the Velcro squished."]};}}],
+sort:{t:"Energy to or from the object?",nav:"Sort it",sub:"Was energy transferred TO the object (its KE went up) or FROM the object (its KE went down)?",bins:["Energy TO the object","Energy FROM the object"],
+ help:"<p>Speeding up → energy transferred <b>to</b> it. Slowing down → energy transferred <b>from</b> it, to something else or to heat and sound.</p>",
+ items:[["A soccer ball after it's kicked",0,"It speeds up."],["A bike slowing as you squeeze the brakes",1,"Energy goes to heat in the brakes."],["A baseball hit by a bat",0,"The bat transfers energy to the ball."],["A bowling ball after hitting the pins",1,"It gives energy to the pins."],["A sled sliding to a stop in the snow",1,"Friction transfers energy to heat."],["A pinball launched by a spring",0,"The spring transfers energy to it."],["A car speeding up as the engine runs",0,"Chemical energy from fuel is transferred."],["A baseball caught in a glove",1,"Energy goes into the glove as heat and sound."]]},
+order:{t:"Follow the energy in a strike",sub:"Put the energy transfers in order for a bowling strike.",
+ steps:["Your arm transfers energy to the bowling ball","The ball rolls with lots of kinetic energy","The ball hits the pins and slows down","Energy is transferred to the pins, which fly","Some energy becomes sound and heat","Everything comes to rest; the energy spread out to the surroundings"],
+ why:"Every change in kinetic energy means energy moved somewhere."},
+cer:{q:"When a moving car brakes to a stop, what happens to its kinetic energy?",
+ claim:[["It's transferred to the brakes, tires, and air as thermal energy and sound.",1],["It's destroyed.",0],["It stays in the car as kinetic energy.",0]],
+ ev:[["Brakes get very hot after stopping a car.",1],["You can hear the brakes squeal.",1],["The car's speed went to zero, so its kinetic energy decreased.",1],["The car is red.",0],["Cars use gasoline.",0]],
+ re:[["Energy can't be destroyed, so when the car's kinetic energy decreases, that energy must be transferred somewhere, and the hot brakes and sound show where it went.",1],["Stopping objects lose energy forever.",0],["Brakes create energy.",0]]},
+words:[["kinetic energy","Energy of motion."],["energy transfer","Energy moving from one object or place to another."],["conservation of energy","Energy is not created or destroyed."],["thermal energy","Energy of particle motion; felt as heat."],["friction","A force that opposes motion and creates heat."],["collision","When two objects hit each other."],["system","The objects being studied together."],["work","A force moving an object, which transfers energy."]],
+quiz:[
+["If an object speeds up, energy was…",["Transferred to it","Transferred from it","Destroyed","Created from nothing"],"KE increased."],
+["When a car brakes, its kinetic energy mostly becomes…",["Thermal energy","Light","Chemical energy","More kinetic energy"],"Hot brakes."],
+["In a collision, cart A stops and cart B moves away. Energy was…",["Transferred from A to B","Destroyed in A","Created in B","Lost forever"],"Passed along."],
+["The law of conservation of energy says…",["Energy is not created or destroyed","Energy always disappears","Energy only comes from the Sun","Moving objects never stop"],"Total stays the same."],
+["Why does Newton's cradle eventually stop?",["Energy is transferred to sound and heat","Energy is destroyed","Gravity turns off","The balls get lighter"],"Clicks = energy leaving."],
+["A sticky collision has less kinetic energy afterward because…",["Some energy became heat and sound","Energy was destroyed","The carts got heavier","Mass was lost"],"Transferred to surroundings."],
+["A baseball caught in a glove slows down. Its energy goes to…",["The glove and your hand as heat and sound","Nowhere","The sky","The pitcher"],"Transfer!"],
+["Which shows energy transferred TO an object?",["A ball being kicked","A sled stopping","A car braking","A ball being caught"],"Speeds up."],
+["Sound in a collision is evidence that…",["Some energy was transferred to the air","No energy changed","Energy was created","The objects got faster"],"Sound carries energy."],
+["Rubbing your hands together makes them warm because…",["Kinetic energy is transferred to thermal energy","Hands make heat from nothing","Air is hot","Friction destroys energy"],"Friction."],
+["A bowling ball hits pins and slows down. Its KE…",["Decreased because it transferred energy","Increased","Stayed exactly the same","Became mass"],"Pins got energy."],
+["To support the claim that energy transferred, you should show…",["Evidence that one object lost KE while another gained energy","A drawing of a car","The color of the objects","How heavy the table is"],"Energy accounting."]],
+more:[["../7-ps3-1/","🔭 Mass, Speed, and Kinetic Energy"],["../../virtual-labs/forces-motion/","🛷 Forces & Motion lab"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

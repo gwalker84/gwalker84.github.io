@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capturing Sunlight · 7.LS1.6</title>
+<meta name="description" content="Follow atoms and energy through a chloroplast, then change the light to measure oxygen bubbles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const ar=(x1,y1,x2,y2,c)=>`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${c}" stroke-width="6" marker-end="url(#a${c.slice(1)})"/>`;
+const mk=c=>`<marker id="a${c.slice(1)}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10z" fill="${c}"/></marker>`;
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="A leaf and chloroplast with the inputs and outputs of photosynthesis"><defs>${mk("#ffd23d")}${mk("#9aa")}${mk("#4ea3ff")}${mk("#7fe0ff")}${mk("#f0b45a")}</defs><rect width="800" height="460" fill="#0e2418"/>
+<g data-s="chloro"><ellipse cx="400" cy="230" rx="170" ry="100" fill="#3fae4a" stroke="#1f6b2a" stroke-width="8"/>${[0,1,2,3,4].map(i=>`<g transform="translate(${310+i*45} ${200+(i%2)*40})">${[0,1,2,3].map(j=>`<rect x="-14" y="${j*8-16}" width="28" height="6" rx="3" fill="#1f6b2a"/>`).join("")}</g>`).join("")}<text x="400" y="355" fill="#c8f5d6" font-size="18" font-weight="800" text-anchor="middle">Chloroplast</text></g>
+<g data-s="light">${ar(120,40,270,150,"#ffd23d")}<circle cx="90" cy="40" r="30" fill="#ffd23d"/><text x="150" y="95" fill="#ffe49b" font-size="16" font-weight="800">Light energy</text></g>
+<g data-s="co2">${ar(80,230,220,230,"#9aa")}<text x="30" y="210" fill="#d6dde6" font-size="16" font-weight="800">Carbon dioxide (CO₂)</text></g>
+<g data-s="h2o">${ar(220,420,300,320,"#4ea3ff")}<text x="80" y="440" fill="#9fd4ff" font-size="16" font-weight="800">Water (H₂O) from roots</text></g>
+<g data-s="o2">${ar(580,230,720,230,"#7fe0ff")}<text x="610" y="210" fill="#bff4ff" font-size="16" font-weight="800">Oxygen (O₂) out</text></g>
+<g data-s="sugar">${ar(520,320,620,410,"#f0b45a")}<text x="620" y="440" fill="#ffd9a0" font-size="16" font-weight="800">Glucose (sugar)</text></g>
+<g data-s="eq"><rect x="250" y="20" width="520" height="50" rx="12" fill="#14361f"/><text x="510" y="52" fill="#c8f5d6" font-size="16" font-weight="800" text-anchor="middle">6 CO₂ + 6 H₂O + light → C₆H₁₂O₆ + 6 O₂</text></g></svg>`;}
+return {
+code:"7.LS1.6",grade:7,dom:"life",unit:"g7-photo",short:"Photosynthesis",
+title:"Capturing Sunlight",
+std:"Construct a scientific explanation based on evidence for the role of photosynthesis in the cycling of matter and flow of energy into and out of organisms.",
+card:"Follow atoms and energy through a chloroplast, then change the light to measure oxygen bubbles.",
+lede:"Photosynthesis is how plants bring <b>energy</b> from sunlight into living things and turn <b>matter</b> from the air and water into food. Click each part of the chloroplast model.",
+hero:{svg:hero,start:"chloro",spots:{
+ chloro:{n:"Chloroplast",tag:"Where it happens",t:"Chloroplasts contain green <b>chlorophyll</b>, which absorbs light. Inside, light energy is used to rearrange atoms from CO₂ and H₂O into glucose."},
+ light:{n:"Light energy",tag:"Energy IN",t:"Sunlight provides the energy. It gets stored in the chemical bonds of glucose. That's how energy <b>flows into</b> food webs."},
+ co2:{n:"Carbon dioxide",tag:"Matter IN",t:"Enters through tiny leaf pores called stomata. Its carbon atoms become the backbone of glucose."},
+ h2o:{n:"Water",tag:"Matter IN",t:"Travels up from the roots through tubes in the stem."},
+ o2:{n:"Oxygen",tag:"Matter OUT",t:"Released into the air through stomata. The oxygen we breathe comes from photosynthesis!"},
+ sugar:{n:"Glucose",tag:"Food made",t:"The plant uses glucose for energy and to build its body (cellulose, starch). Animals that eat plants get this matter and energy."},
+ eq:{n:"The equation",tag:"Atoms rearranged",t:"Count the atoms: 6 C, 12 H, and 18 O on each side. Matter is conserved; atoms are just rearranged.",note:"Light energy is stored as chemical energy in glucose."}}},
+sims:[{t:"Elodea bubble lab",nav:"Bubble lab",anim:true,
+ sub:"Water plants like elodea give off oxygen bubbles during photosynthesis. Change the light and the carbon dioxide (baking soda added to the water) and count the bubbles per minute.",
+ ctl:[{k:"L",l:"Light brightness",min:0,max:10,v:6,f:v=>v===0?"Dark":v*10+"%"},{k:"C",l:"CO₂ in water (baking soda)",min:0,max:10,v:5,f:v=>v===0?"None":v*10+"%"}],
+ draw(v,t){const rate=Math.round(40*(1-Math.exp(-v.L/3))*(0.15+0.85*(1-Math.exp(-v.C/3))));let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#0e2418"/><circle cx="560" cy="60" r="${10+v.L*3}" fill="#ffd23d" opacity="${0.2+v.L/12}"/>`;
+  s+=`<path d="M160 60 h220 v280 q0 10 -10 10 h-200 q-10 0 -10 -10z" fill="#4ea3ff33" stroke="#cfe3ff" stroke-width="4"/><path d="M270 340 V150" stroke="#2e8b3a" stroke-width="8"/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M270 ${330-i*22} q${i%2?28:-28} -8 ${i%2?36:-36} -24" stroke="#3fae4a" stroke-width="7" fill="none"/>`).join("")}`;
+  const n=Math.round(rate/4);for(let i=0;i<n;i++){const y=150-((t*60*(0.4+rate/50)+i*37)%110);s+=`<circle cx="${270+Math.sin(i*2+t)*6}" cy="${y}" r="5" fill="#fff" opacity=".8"/>`;}
+  const X=b=>430+b*20;s+=`<text x="520" y="200" fill="#c8f5d6" font-size="14" font-weight="800" text-anchor="middle">bubbles/min</text><rect x="460" y="${330-rate*2.8}" width="120" height="${rate*2.8}" fill="#7fe0ff"/><text x="520" y="${322-rate*2.8}" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">${rate}</text></svg>`;
+  return{svg:s,read:[["Oxygen bubbles",rate+" per minute"],["Light",v.L*10+"%"],["CO₂",v.C*10+"%"]],big:v.L===0?["No light, no bubbles","Without light energy, photosynthesis stops."]:v.C===0?["Running low on CO₂","Without carbon dioxide, the plant has very little matter to build sugar with, so few bubbles form."]:["Photosynthesis in action","More light and more CO₂ speed up photosynthesis, up to a limit. The bubbles are oxygen, evidence that matter is being rearranged."]};}}],
+sort:{t:"In or out?",nav:"Sort it",sub:"During photosynthesis, does each thing go INTO the process or come OUT of it?",bins:["Goes in","Comes out"],
+ help:"<p><b>In:</b> carbon dioxide, water, light energy.</p><p><b>Out:</b> glucose (stored chemical energy) and oxygen.</p>",
+ items:[["Carbon dioxide",0,"Taken from the air."],["Oxygen",1,"Released into the air."],["Water",0,"From the roots."],["Glucose",1,"The sugar made."],["Light energy",0,"Absorbed by chlorophyll."],["Stored chemical energy in sugar",1,"Light energy is stored."]]},
+order:{t:"Carbon's journey",sub:"Follow one carbon atom. Put the steps in order.",
+ steps:["A carbon atom is in CO₂ in the air","It enters a leaf through a stoma","In a chloroplast, light energy helps rebuild it into glucose","The glucose becomes part of a leaf","A deer eats the leaf","The deer breathes the carbon atom out as CO₂ again"],
+ why:"Photosynthesis moves carbon from the air into living things, starting the cycle again."},
+cer:{q:"Where does the energy in a plant's sugar come from?",
+ claim:[["From sunlight captured during photosynthesis.",1],["From the soil.",0],["From the water.",0]],
+ ev:[["Elodea makes no oxygen bubbles in the dark.",1],["More light produces more oxygen bubbles, up to a limit.",1],["Chlorophyll in chloroplasts absorbs light.",1],["Plants are green.",0],["Water is clear.",0]],
+ re:[["Photosynthesis only happens with light, and the light energy is stored in the bonds of glucose, so the energy in the sugar came from sunlight.",1],["Water has lots of energy.",0],["Plants make energy from nothing.",0]]},
+words:[["photosynthesis","Process using light energy to make glucose from CO₂ and water."],["chloroplast","Organelle where photosynthesis happens."],["chlorophyll","Green pigment that absorbs light."],["glucose","A sugar that stores chemical energy."],["stomata","Tiny leaf openings for gas exchange."],["producer","An organism that makes its own food."],["matter cycling","Matter moving between living and nonliving things."],["energy flow","Energy moving through organisms, starting with sunlight."]],
+quiz:[
+["What are the reactants of photosynthesis?",["Carbon dioxide and water","Oxygen and glucose","Soil and sunlight","Nitrogen and water"],"Plus light energy."],
+["What are the products of photosynthesis?",["Glucose and oxygen","Carbon dioxide and water","Soil and minerals","Heat only"],"Sugar and O₂."],
+["Where does photosynthesis happen?",["Chloroplasts","Mitochondria","Nucleus","Cell wall"],"Green organelles."],
+["What energy does photosynthesis capture?",["Light energy","Sound energy","Electrical energy","Nuclear energy"],"From the Sun."],
+["The bubbles from elodea are…",["Oxygen","Carbon dioxide","Water vapor","Air from the store"],"A product."],
+["If you put elodea in the dark, the bubbles will…",["Stop","Double","Turn green","Get bigger"],"No light energy."],
+["Photosynthesis moves carbon from…",["The air into living things","Living things into rocks","The Sun to Earth","Water to soil"],"Matter cycling."],
+["How does energy flow into food webs?",["Plants capture sunlight in glucose","Animals make sunlight","Soil provides it","Decomposers create it"],"Producers first."],
+["Gases enter and leave leaves through…",["Stomata","Roots","Flowers","Bark"],"Tiny pores."],
+["In the equation, the number of atoms on each side is…",["The same","Doubled on the right","Halved on the right","Random"],"Conserved."],
+["Adding baking soda to elodea's water increases bubbles because it adds…",["Carbon dioxide","Oxygen","Light","Sugar"],"More CO₂."],
+["Plants use glucose to…",["Get energy and build their bodies","Make soil","Make light","Absorb water"],"Food and building material."]],
+more:[["../../virtual-labs/photosynthesis/","🍃 Photosynthesis lab"],["../7-ls1-7/","🔭 Fuel for Cells"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Warming World · 7.ESS3.5</title>
+<meta name="description" content="Explore the greenhouse effect and graph CO₂ and global temperature since 1880.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const D=[[1880,290,-0.17],[1900,296,-0.08],[1920,303,-0.25],[1940,310,0.08],[1960,317,-0.02],[1980,339,0.26],[2000,370,0.39],[2020,414,0.98]];
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="The greenhouse effect and sources of greenhouse gases"><rect width="800" height="460" fill="#0a1030"/>
+<g data-s="sun"><circle cx="80" cy="70" r="40" fill="#ffd23d"/>${[0,1,2].map(i=>`<path d="M${120+i*30} ${90+i*10} L${300+i*60} 330" stroke="#ffd23d" stroke-width="4"/>`).join("")}<text x="80" y="140" fill="#ffe49b" font-size="15" font-weight="800" text-anchor="middle">Sunlight in</text></g>
+<g data-s="atmo"><path d="M0 170 Q400 110 800 170" stroke="#7fb2ff" stroke-width="30" fill="none" opacity=".4"/><text x="620" y="135" fill="#bcd6ff" font-size="15" font-weight="800">Greenhouse gases (CO₂, methane)</text></g>
+<g data-s="heat">${[0,1,2].map(i=>`<path d="M${430+i*60} 330 q10 -40 0 -80 q-10 -40 0 -75" stroke="#ff6b4a" stroke-width="4" fill="none"/><path d="M${430+i*60} 175 q20 30 50 40" stroke="#ff6b4a" stroke-width="3" fill="none" stroke-dasharray="6 4"/>`).join("")}<text x="560" y="250" fill="#ffb3a1" font-size="15" font-weight="800">Heat trapped</text></g>
+<rect y="330" width="800" height="130" fill="#3a6a3a"/>
+<g data-s="fuel"><rect x="40" y="250" width="80" height="80" fill="#6a6a7a"/><rect x="90" y="200" width="18" height="50" fill="#555"/><circle cx="99" cy="185" r="18" fill="#999" opacity=".7"/><rect x="160" y="300" width="60" height="26" rx="8" fill="#d0301f"/><text x="130" y="360" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Burning fossil fuels</text></g>
+<g data-s="forest">${[0,1,2].map(i=>`<rect x="${260+i*36}" y="${305}" width="8" height="${i===1?25:12}" fill="#6b4a2a"/>`).join("")}<circle cx="300" cy="290" r="18" fill="#2e7d32"/><text x="300" y="360" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Deforestation</text></g>
+<g data-s="cows"><ellipse cx="680" cy="310" rx="40" ry="18" fill="#fff"/><circle cx="660" cy="306" r="8" fill="#222"/><circle cx="718" cy="300" r="11" fill="#fff"/><text x="680" y="360" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Livestock & landfills (methane)</text></g>
+<g data-s="natural"><text x="400" y="410" fill="#cfe" font-size="14" font-weight="800" text-anchor="middle">Natural factors too: the Sun's output, volcanoes, ocean cycles</text></g></svg>`;}
+return {
+code:"7.ESS3.5",grade:7,dom:"earth",unit:"g7-resources",short:"Global temperature",
+title:"A Warming World",
+std:"Ask questions to clarify evidence of the factors that have caused the rise in global temperatures over the past century.",
+card:"Explore the greenhouse effect and graph CO₂ and global temperature since 1880.",
+lede:"Earth's average surface temperature has risen about 1 °C since the late 1800s. Scientists ask questions and gather evidence about the <b>factors</b> that cause it, both natural and human. Click the model.",
+hero:{svg:hero,start:"atmo",spots:{
+ sun:{n:"Sunlight",tag:"Energy in",t:"Sunlight passes through the atmosphere and warms Earth's surface. Measurements show the Sun's energy output hasn't increased enough to explain recent warming."},
+ atmo:{n:"Greenhouse gases",tag:"Trap heat",t:"Gases like carbon dioxide (CO₂) and methane let sunlight in but absorb heat that Earth gives off. Without any greenhouse gases, Earth would be frozen. Adding more traps more heat."},
+ heat:{n:"Trapped heat",tag:"The greenhouse effect",t:"Earth's warm surface gives off infrared energy. Greenhouse gases absorb some and send it back down, warming the lower atmosphere."},
+ fuel:{n:"Burning fossil fuels",tag:"Biggest human factor",t:"Burning coal, oil, and gas for electricity, cars, and factories releases CO₂ that was stored underground for millions of years."},
+ forest:{n:"Deforestation",tag:"Human factor",t:"Trees absorb CO₂. Cutting and burning forests releases carbon and leaves fewer trees to absorb it."},
+ cows:{n:"Methane sources",tag:"Human factor",t:"Livestock, rice farms, landfills, and gas leaks release methane, a powerful greenhouse gas."},
+ natural:{n:"Natural factors",tag:"Also studied",t:"Changes in the Sun, big volcanic eruptions (which cool Earth briefly), and ocean cycles like El Niño also affect temperatures. Scientists compare all factors using evidence."}}},
+sims:[{t:"Graph the evidence",nav:"CO₂ & temperature",
+ sub:"These approximate data show atmospheric CO₂ and how much warmer or cooler each year was than the 20th-century average. Slide through time and compare the two lines.",
+ ctl:[{k:"i",l:"Year",min:0,max:7,v:7,f:v=>D[v][0]}],
+ draw(v){const X=i=>70+i*72,Yc=c=>330-(c-280)*1.8,Yt=t=>220-t*130;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#0a1030"/><line x1="60" y1="335" x2="600" y2="335" stroke="#cfe3ff"/>`;
+  s+=`<polyline points="${D.slice(0,v.i+1).map((d,i)=>X(i)+","+Yc(d[1])).join(" ")}" fill="none" stroke="#ffc23d" stroke-width="4"/><polyline points="${D.slice(0,v.i+1).map((d,i)=>X(i)+","+Yt(d[2])).join(" ")}" fill="none" stroke="#ff6b4a" stroke-width="4"/><line x1="60" x2="600" y1="${Yt(0)}" y2="${Yt(0)}" stroke="#ffffff30" stroke-dasharray="5 5"/>`;
+  D.forEach((d,i)=>s+=`<text x="${X(i)}" y="355" fill="#cfe3ff" font-size="12" text-anchor="middle">${d[0]}</text>`);
+  s+=`<circle cx="${X(v.i)}" cy="${Yc(D[v.i][1])}" r="7" fill="#ffc23d"/><circle cx="${X(v.i)}" cy="${Yt(D[v.i][2])}" r="7" fill="#ff6b4a"/><text x="70" y="30" fill="#ffe49b" font-size="15" font-weight="800">— CO₂ (parts per million)</text><text x="330" y="30" fill="#ffb3a1" font-size="15" font-weight="800">— Temperature vs. 20th-century avg</text></svg>`;
+  const d=D[v.i];return{svg:s,read:[["Year",d[0]],["CO₂",d[1]+" ppm"],["Temperature",(d[2]>0?"+":"")+d[2]+" °C"]],big:v.i<5?["Small ups and downs","Before 1960, temperatures went up and down with natural factors, and CO₂ rose slowly."]:["Rising together","Since about 1960, CO₂ has risen faster and temperature has climbed with it. Scientists also measured that the Sun's output didn't rise enough to explain it, which is evidence that greenhouse gases from human activities are the main factor."]};}}],
+sort:{t:"Natural or human factor?",nav:"Sort it",sub:"Is each factor that can affect global temperature natural or caused by humans?",bins:["Natural factor","Human factor"],
+ help:"<p><b>Natural:</b> changes in the Sun, volcanic eruptions, ocean cycles, Earth's orbit (very slow).</p><p><b>Human:</b> burning fossil fuels, deforestation, livestock, landfills, some industrial processes.</p>",
+ items:[["A large volcanic eruption",0,"Ash can cool Earth for a year or two."],["Burning gasoline in cars",1,"Releases CO₂."],["Changes in the Sun's energy output",0,"A natural factor."],["Clearing rainforest for farms",1,"Deforestation."],["El Niño warming the Pacific Ocean",0,"A natural ocean cycle."],["Coal-burning power plants",1,"Major CO₂ source."],["Methane from landfills",1,"Human waste."],["Slow changes in Earth's orbit over thousands of years",0,"Natural, very slow."]]},
+order:{t:"Ask good questions",sub:"Put the steps of investigating global temperature rise in order.",
+ steps:["Notice data: average temperatures have risen since 1880","Ask: what factors could cause this?","List possible factors, natural and human","Gather evidence for each factor (Sun, volcanoes, CO₂…)","Compare which factors match the timing and size of the warming","Explain which factors are most responsible"],
+ why:"Asking questions and comparing evidence helps clarify causes."},
+cer:{q:"What has been the main factor in global warming over the past century?",
+ claim:[["Increased greenhouse gases from human activities, mainly burning fossil fuels.",1],["The Sun getting much brighter.",0],["Earth getting closer to the Sun.",0]],
+ ev:[["CO₂ rose from about 290 ppm in 1880 to over 410 ppm in 2020.",1],["Global temperatures rose most when CO₂ rose fastest, after about 1960.",1],["Satellite measurements show the Sun's output hasn't increased enough to explain the warming.",1],["Summer is hot.",0],["Some days are colder than others.",0]],
+ re:[["Greenhouse gases trap heat. The rise in CO₂ matches the timing of the warming, while natural factors like the Sun don't, so human greenhouse gases are the best explanation.",1],["Hot days prove warming.",0],["Weather and climate are the same thing.",0]]},
+words:[["global warming","The rise in Earth's average surface temperature."],["greenhouse effect","Gases in the atmosphere trapping heat."],["greenhouse gas","A gas like CO₂ or methane that traps heat."],["carbon dioxide","A greenhouse gas released by burning fuels."],["methane","A powerful greenhouse gas."],["fossil fuel","Coal, oil, or gas formed from ancient life."],["climate","Long-term average weather."],["ppm","Parts per million, a way to measure gas amounts."]],
+quiz:[
+["Greenhouse gases…",["Trap heat in the atmosphere","Block all sunlight","Cool the planet","Have no effect"],"They absorb outgoing heat."],
+["The largest human source of CO₂ is…",["Burning fossil fuels","Breathing","Volcanoes","Rain"],"Coal, oil, gas."],
+["Without any greenhouse effect, Earth would be…",["Much colder","Much hotter","Exactly the same","Made of ice cream"],"About −18 °C average."],
+["CO₂ in the air has gone from about 290 ppm in 1880 to about…",["Over 410 ppm","100 ppm","290 ppm","5,000 ppm"],"Measured increase."],
+["Which is a natural factor affecting temperature?",["Volcanic eruptions","Cars","Deforestation","Landfills"],"Natural."],
+["Deforestation adds to warming because…",["Fewer trees absorb CO₂, and burning releases carbon","Trees make heat","Trees block wind","Forests are dark"],"Carbon sink lost."],
+["Methane comes from…",["Livestock, landfills, and gas leaks","Only the Sun","Only oceans","Ice"],"Human and natural sources."],
+["Why do scientists think the Sun isn't the main cause of recent warming?",["Measurements show its output hasn't risen enough","The Sun is shrinking fast","The Sun is far away","The Sun is cold"],"Evidence."],
+["Climate is…",["Long-term average weather","Today's weather","One storm","Tomorrow's forecast"],"Decades of data."],
+["A good scientific question about warming would be…",["How has CO₂ changed compared to temperature since 1880?","Is hot weather annoying?","Who likes summer?","What color is CO₂?"],"Testable with data."],
+["Earth's average temperature has risen about…",["1 °C since the late 1800s","50 °C","0 °C","10 °C per year"],"About 1 °C."],
+["Which action reduces greenhouse gas emissions?",["Using solar and wind power","Burning more coal","Cutting more forests","Wasting electricity"],"Clean energy."]],
+more:[["../7-ess3-4/","🔭 More People, More Resources"],["../6-ess2-6/","🔭 Why Climates Differ"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

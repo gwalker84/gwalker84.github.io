@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enough to Go Around? · 7.LS2.1</title>
+<meta name="description" content="Change food and water in a prairie and graph how the deer population grows or crashes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="A prairie with deer, grass, water, shelter and predators"><rect width="800" height="460" fill="#cfe6f2"/><rect y="250" width="800" height="210" fill="#b8c96a"/>
+<g data-s="food">${Array.from({length:30},(_,i)=>`<path d="M${30+i*25} 300 q4 -26 8 0 q4 -20 8 0" fill="#6a9a3a"/>`).join("")}<text x="120" y="335" fill="#2a3a10" font-size="16" font-weight="800">Grass (food)</text></g>
+<g data-s="water"><ellipse cx="620" cy="380" rx="140" ry="40" fill="#3a8fd8"/><text x="620" y="386" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Pond (water)</text></g>
+<g data-s="deer">${[[260,360],[330,380],[400,350],[470,375]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="28" ry="15" fill="#a0703a"/><circle cx="${x+26}" cy="${y-16}" r="9" fill="#a0703a"/><path d="M${x-18} ${y+10} v18 M${x+18} ${y+10} v18" stroke="#a0703a" stroke-width="5"/>`).join("")}<text x="360" y="430" fill="#3a2a10" font-size="16" font-weight="800" text-anchor="middle">Deer population</text></g>
+<g data-s="shelter"><rect x="40" y="150" width="14" height="110" fill="#6b4a2a"/><circle cx="47" cy="130" r="45" fill="#2e7d32"/><rect x="110" y="170" width="12" height="90" fill="#6b4a2a"/><circle cx="116" cy="155" r="35" fill="#2e7d32"/><text x="90" y="105" fill="#123" font-size="16" font-weight="800">Shelter</text></g>
+<g data-s="wolf"><ellipse cx="700" cy="250" rx="30" ry="14" fill="#666"/><path d="M728 240 l14 -12 l2 18z" fill="#666"/><text x="700" y="225" fill="#123" font-size="16" font-weight="800" text-anchor="middle">Predator</text></g>
+<g data-s="weather"><path d="M480 60 q20 -40 60 -20 q30 -30 70 0 q40 0 30 35 q-80 20 -160 -15z" fill="#fff"/>${[0,1,2,3].map(i=>`<line x1="${510+i*25}" y1="90" x2="${500+i*25}" y2="115" stroke="#3a6fb0" stroke-width="3"/>`).join("")}<text x="560" y="140" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Rainfall</text></g></svg>`;}
+return {
+code:"7.LS2.1",grade:7,dom:"life",unit:"g7-eco",short:"Resources & populations",
+title:"Enough to Go Around?",
+std:"Analyze and interpret data to provide evidence for the effects of resource availability on organisms and populations of organisms in an ecosystem.",
+card:"Change food and water in a prairie and graph how the deer population grows or crashes.",
+lede:"Every organism needs <b>resources</b>: food, water, shelter, and space. When resources are plentiful, populations grow. When resources run short, they become <b>limiting factors</b> and populations shrink. Click the prairie.",
+hero:{svg:hero,start:"food",spots:{
+ food:{n:"Food",tag:"Resource",t:"Deer eat grass and plants. In a drought, less grass grows, so less food is available."},
+ water:{n:"Water",tag:"Resource",t:"Animals need water every day. A shrinking pond can limit how many animals live nearby."},
+ shelter:{n:"Shelter and space",tag:"Resource",t:"Trees and brush give hiding spots and places to raise young. Without enough, animals compete for space."},
+ deer:{n:"Deer population",tag:"Responds to resources",t:"Births go up when food is plentiful; starvation and disease go up when it's scarce. The population rises and falls with the resources."},
+ wolf:{n:"Predators",tag:"Also limit populations",t:"Predators eat some deer. If deer become scarce, predators also have less food."},
+ weather:{n:"Rainfall",tag:"Changes resources",t:"Rain affects how much grass grows and how full the pond is, so weather can change resources from year to year."}}},
+sims:[{t:"Population model",nav:"Population graph",
+ sub:"Set how much food and water the prairie has. The graph shows the deer population over 20 years. The population levels off at the <b>carrying capacity</b>.",
+ ctl:[{k:"f",l:"Food (grass)",min:1,max:10,v:6},{k:"w",l:"Water",min:1,max:10,v:8},{k:"d",l:"Drought in year 10?",min:0,max:1,v:0,f:v=>v?"Yes":"No"}],
+ draw(v){const K0=Math.min(v.f,v.w)*20;let N=20;const pts=[];for(let y=0;y<=20;y++){const K=v.d&&y>=10?K0*0.4:K0;pts.push(N);N=N+0.5*N*(1-N/K);N=Math.max(2,N);}
+  const X=y=>60+y*26,Y=n=>330-n*1.25;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#12241a"/><line x1="60" y1="330" x2="590" y2="330" stroke="#cfe3ff"/><line x1="60" y1="80" x2="60" y2="330" stroke="#cfe3ff"/>`;
+  [0,50,100,150,200].forEach(n=>s+=`<text x="52" y="${Y(n)+5}" fill="#cfe3ff" font-size="12" text-anchor="end">${n}</text>`);
+  s+=`<line x1="60" x2="${v.d?X(10):590}" y1="${Y(K0)}" y2="${Y(K0)}" stroke="#ffc23d" stroke-dasharray="6 5"/><text x="64" y="${Y(K0)-6}" fill="#ffe49b" font-size="13">carrying capacity</text>`;
+  if(v.d)s+=`<line x1="${X(10)}" x2="590" y1="${Y(K0*.4)}" y2="${Y(K0*.4)}" stroke="#ff6b4a" stroke-dasharray="6 5"/><rect x="${X(10)}" y="80" width="${590-X(10)}" height="250" fill="#ff6b4a14"/><text x="${X(15)}" y="100" fill="#ffb3a1" font-size="14" text-anchor="middle">drought</text>`;
+  s+=`<polyline points="${pts.map((n,y)=>X(y)+","+Y(n)).join(" ")}" fill="none" stroke="#8fe07a" stroke-width="4"/><text x="325" y="360" fill="#cfe3ff" font-size="13" text-anchor="middle">years</text></svg>`;
+  const lim=v.f<v.w?"Food":v.w<v.f?"Water":"Food and water";
+  return{svg:s,read:[["Carrying capacity",Math.round(K0)+" deer"],["Limiting factor",lim],["Year 20",Math.round(pts[20])+" deer"]],big:v.d?["Drought!","Less rain means less grass and water, so the carrying capacity drops. Deer compete harder, some starve or move away, and the population falls to a new, lower level."]:["Growth, then leveling off","At first resources are plentiful and the population grows fast. As it nears the carrying capacity, resources become limiting and growth slows. The scarcest resource ("+lim.toLowerCase()+") sets the limit."]};}}],
+sort:{t:"Grow or shrink?",nav:"Sort it",sub:"Will each change most likely make the population grow or shrink?",bins:["Population grows","Population shrinks"],
+ help:"<p>More food, water, shelter, or space → populations can <b>grow</b>.</p><p>Less of a resource, more competition, or more predators → populations <b>shrink</b>.</p>",
+ items:[["A rainy year makes lots of grass for rabbits",0,"More food."],["A drought dries up a pond used by frogs",1,"Water is limiting."],["A fire destroys the trees owls nest in",1,"Less shelter."],["Farmers plant clover that deer love",0,"More food."],["A new predator moves into the area",1,"More deaths."],["Wolves are removed, and deer have plenty of food",0,"Fewer deaths, at least for a while."],["Too many deer eat all the young plants",1,"They overshoot the food supply."],["A new pond is dug for wildlife",0,"More water."]]},
+order:{t:"Boom and bust",sub:"Put the events in order to show what happens when a resource runs out.",
+ steps:["A wet spring grows lots of grass","The rabbit population grows quickly","Rabbits eat grass faster than it grows back","Food becomes a limiting factor","Some rabbits starve or move away","The population drops to what the land can support"],
+ why:"Populations rise and fall with resource availability."},
+cer:{q:"Why did the deer population stop growing at about 120 deer?",
+ claim:[["Limited resources, like food, set a carrying capacity of about 120 deer.",1],["Deer stop having babies at 120.",0],["The scientists stopped counting.",0]],
+ ev:[["The graph rose quickly at first, then leveled off around 120.",1],["When more food was added, the population leveled off at a higher number.",1],["During the drought, the population dropped.",1],["Deer are brown.",0],["The prairie has a pond.",0]],
+ re:[["When resources are limited, organisms compete for them, so the population can only grow until it reaches the number the resources can support.",1],["Populations always grow forever.",0],["Deer don't need food.",0]]},
+words:[["resource","Something an organism needs, like food or water."],["population","All members of one species in an area."],["limiting factor","A resource in short supply that limits growth."],["carrying capacity","The largest population an area can support."],["competition","Organisms struggling for the same resources."],["ecosystem","Living and nonliving things interacting in an area."],["drought","A long period with little rain."],["predator","An animal that hunts other animals."]],
+quiz:[
+["A limiting factor is…",["A resource that limits population growth","A predator's name","A type of rock","Extra food"],"The scarcest need."],
+["Carrying capacity is…",["The largest population an environment can support","The number of babies born","The size of an animal","The weight a deer can carry"],"Set by resources."],
+["If food decreases, a population will most likely…",["Decrease","Increase","Stay exactly the same","Double"],"Less food."],
+["On a population graph, leveling off means the population…",["Reached its carrying capacity","Died out","Is growing fastest","Doubled"],"Limit reached."],
+["Which is NOT a resource for deer?",["Sunglasses","Water","Food","Shelter"],"Ha!"],
+["A drought reduces grass. Which population is affected FIRST?",["Grass-eating animals","Wolves","Hawks","Fish in the ocean"],"Direct food loss."],
+["When resources are limited, organisms…",["Compete for them","Share equally always","Stop needing them","Grow faster"],"Competition."],
+["Population growth is fastest when…",["Resources are plentiful","Resources are scarce","Predators are many","It's a drought"],"Few limits."],
+["If water is scarce but food is plentiful, the limiting factor is…",["Water","Food","Shelter","Space"],"Scarcest resource."],
+["Adding more food to an ecosystem can…",["Raise the carrying capacity","Lower the carrying capacity","Have no effect","Remove all predators"],"More support."],
+["A population that grows past its food supply will…",["Likely crash","Keep growing forever","Turn into another species","Stop eating"],"Overshoot."],
+["Data showing fewer births in dry years is evidence that…",["Resource availability affects populations","Rain is wet","Deer like rain","Nothing"],"Cause and effect."]],
+more:[["../../virtual-labs/eco-town/","🏘️ Eco Town lab"],["../7-ls2-2/","🔭 Who Interacts with Whom?"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

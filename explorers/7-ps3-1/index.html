@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mass, Speed, and Kinetic Energy · 7.PS3.1</title>
+<meta name="description" content="Crash carts of different mass and speed into a block and graph how kinetic energy changes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Objects with different masses and speeds"><rect width="800" height="460" fill="#0f2430"/><rect y="380" width="800" height="80" fill="#3a4a3a"/>
+<g data-s="bowling"><circle cx="120" cy="340" r="40" fill="#222" stroke="#666" stroke-width="3"/><circle cx="108" cy="325" r="5" fill="#666"/><circle cx="124" cy="322" r="5" fill="#666"/><text x="120" y="420" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Bowling ball 7 kg</text></g>
+<g data-s="tennis"><circle cx="300" cy="364" r="16" fill="#d6f02a"/><text x="300" y="420" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Tennis ball 0.06 kg</text><path d="M240 364 h-40 M240 354 h-30" stroke="#ffffff70" stroke-width="3"/></g>
+<g data-s="truck"><rect x="430" y="270" width="160" height="90" rx="8" fill="#d0301f"/><rect x="590" y="300" width="60" height="60" rx="6" fill="#d0301f"/><circle cx="470" cy="368" r="18" fill="#222"/><circle cx="610" cy="368" r="18" fill="#222"/><text x="540" y="420" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Truck 20,000 kg</text></g>
+<g data-s="car"><rect x="670" y="320" width="100" height="40" rx="10" fill="#2e7dd8"/><circle cx="695" cy="364" r="12" fill="#222"/><circle cx="745" cy="364" r="12" fill="#222"/><text x="720" y="310" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Car 1,500 kg</text></g>
+<g data-s="formula"><rect x="200" y="40" width="400" height="110" rx="16" fill="#1d3a4a" stroke="#3fd0d4" stroke-width="3"/><text x="400" y="85" fill="#bff6f7" font-size="26" font-weight="800" text-anchor="middle">KE = ½ × mass × speed²</text><text x="400" y="122" fill="#e3f7f8" font-size="16" text-anchor="middle">Double the mass → 2× KE · Double the speed → 4× KE</text></g>
+<g data-s="speed"><path d="M60 200 h120" stroke="#ffc23d" stroke-width="6" stroke-dasharray="14 8"/><text x="120" y="190" fill="#ffe49b" font-size="15" font-weight="800" text-anchor="middle">speed</text></g></svg>`;}
+return {
+code:"7.PS3.1",grade:7,dom:"phys",unit:"g7-energy",short:"Kinetic energy",
+title:"Mass, Speed, and Kinetic Energy",
+std:"Construct and interpret graphical displays of data to describe the relationships of kinetic energy to the mass of an object and to the speed of an object.",
+card:"Crash carts of different mass and speed into a block and graph how kinetic energy changes.",
+lede:"<b>Kinetic energy</b> is energy of motion. Anything moving has it. How much depends on its <b>mass</b> and its <b>speed</b>, but speed matters much more! Click each object.",
+hero:{svg:hero,start:"formula",spots:{
+ formula:{n:"The KE formula",tag:"½mv²",t:"Kinetic energy depends on mass times speed <b>squared</b>. Mass has a <b>linear</b> relationship (straight-line graph). Speed has a <b>squared</b> relationship (curved graph)."},
+ bowling:{n:"Bowling ball",tag:"Lots of mass",t:"Rolling at the same speed as a tennis ball, the bowling ball has over 100 times more kinetic energy, because it has over 100 times more mass."},
+ tennis:{n:"Tennis ball",tag:"Little mass, high speed",t:"A tennis serve can reach 50 m/s. Even with little mass, high speed gives it plenty of kinetic energy."},
+ truck:{n:"Truck",tag:"Huge mass",t:"A truck has about 13 times the mass of a car. At the same speed it has 13 times the KE, which is why trucks need much more distance to stop."},
+ car:{n:"Car",tag:"Speed matters",t:"A car at 60 mph has <b>4 times</b> the kinetic energy it has at 30 mph. That's why crashes at high speed are so much more dangerous."},
+ speed:{n:"Speed",tag:"Squared!",t:"Doubling speed multiplies kinetic energy by 4. Tripling speed multiplies it by 9."}}},
+sims:[{t:"Crash test",nav:"Crash test",
+ sub:"Set the cart's mass and speed. The cart hits a block, and the more kinetic energy it has, the farther the block slides. The graph shows KE vs. speed for this mass.",
+ ctl:[{k:"m",l:"Mass",min:1,max:4,v:1,u:" kg"},{k:"v",l:"Speed",min:0,max:4,v:2,u:" m/s"}],
+ draw(v){const KE=0.5*v.m*v.v*v.v,slide=KE*7;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#0f2430"/><rect y="170" width="640" height="10" fill="#556"/>`;
+  s+=`<rect x="40" y="${170-20-v.m*8}" width="${50+v.m*6}" height="${20+v.m*8}" rx="6" fill="#3fd0d4"/><circle cx="55" cy="170" r="9" fill="#222"/><circle cx="${80+v.m*6}" cy="170" r="9" fill="#222"/><rect x="${150+slide}" y="130" width="40" height="40" fill="#d9a866"/><text x="${170+slide}" y="122" fill="#fff" font-size="13" text-anchor="middle">${slide.toFixed(0)} cm</text>`;
+  const X=sp=>360+sp*60,Y=e=>350-e*4.5;s+=`<line x1="360" y1="350" x2="610" y2="350" stroke="#cfe3ff"/><line x1="360" y1="350" x2="360" y2="200" stroke="#cfe3ff"/><text x="485" y="372" fill="#cfe3ff" font-size="13" text-anchor="middle">speed (m/s)</text><text x="350" y="210" fill="#cfe3ff" font-size="13" text-anchor="end">KE</text>`;
+  for(let m=1;m<=4;m++)s+=`<polyline points="${Array.from({length:21},(_,i)=>{const sp=i/5;return X(sp)+","+Math.max(200,Y(.5*m*sp*sp));}).join(" ")}" fill="none" stroke="${m===v.m?"#ffc23d":"#ffffff25"}" stroke-width="${m===v.m?4:2}"/>`;
+  s+=KE*4.5<150?`<circle cx="${X(v.v)}" cy="${Y(KE)}" r="8" fill="#ff6b4a" stroke="#fff" stroke-width="2"/>`:"";
+  const base=0.5*v.m*1;return{svg:s+"</svg>",read:[["Kinetic energy",KE.toFixed(1)+" J"],["Compared to 1 m/s",v.v?(KE/base).toFixed(0)+"×":"0×"],["Block slides",slide.toFixed(0)+" cm"]],
+   big:[v.v===0?"Not moving = no kinetic energy":"Speed counts twice!",v.v===0?"Kinetic energy needs motion.":`At ${v.v} m/s the cart has ${(v.v*v.v)}× the KE it would have at 1 m/s, but doubling the mass only doubles the KE. That's why the KE vs. speed graph curves upward while KE vs. mass is a straight line.`]};}}],
+sort:{t:"More or less kinetic energy?",nav:"Sort it",sub:"Compared with a 1,000 kg car moving at 10 m/s, does each object have more or less kinetic energy?",bins:["More KE","Less KE","The same"],
+ help:"<p>KE = ½ × m × v². Compare: double the mass → 2×. Double the speed → 4×. Half the speed → ¼.</p>",
+ items:[["A 1,000 kg car at 20 m/s",0,"Double speed → 4× KE."],["A 2,000 kg truck at 10 m/s",0,"Double mass → 2× KE."],["A 1,000 kg car at 5 m/s",1,"Half speed → ¼ KE."],["A 500 kg car at 10 m/s",1,"Half mass → ½ KE."],["A 1,000 kg car parked",1,"Not moving = 0 KE."],["A 2,000 kg truck at 5 m/s",1,"2× mass but ¼ from speed → ½ KE."],["A 1,000 kg car at 10 m/s going the other direction",2,"Direction doesn't change KE."],["A 4,000 kg truck at 5 m/s",2,"4× mass × ¼ = the same."]]},
+order:{t:"Rank by kinetic energy",sub:"Order from LEAST to MOST kinetic energy (all have mass 1 kg).",
+ steps:["A ball at rest","A ball rolling at 1 m/s","A ball rolling at 2 m/s","A ball thrown at 5 m/s","A ball pitched at 30 m/s"],
+ why:"For the same mass, more speed always means more KE, and it grows fast."},
+cer:{q:"Does changing speed or changing mass have a bigger effect on kinetic energy?",
+ claim:[["Changing speed has a bigger effect.",1],["Changing mass has a bigger effect.",0],["They have exactly the same effect.",0]],
+ ev:[["Doubling the cart's mass doubled how far the block slid.",1],["Doubling the cart's speed made the block slide 4 times as far.",1],["The KE vs. speed graph curves upward, but KE vs. mass is a straight line.",1],["The cart was blue.",0],["The block was made of wood.",0]],
+ re:[["Kinetic energy depends on speed squared but only on mass to the first power, so doubling speed quadruples KE while doubling mass only doubles it.",1],["Heavier things are always faster.",0],["Speed doesn't affect energy.",0]]},
+words:[["kinetic energy","Energy of motion."],["mass","The amount of matter in an object."],["speed","Distance traveled per unit of time."],["joule","The unit of energy."],["linear relationship","A straight-line graph; one doubles, the other doubles."],["squared relationship","A curved graph; doubling one makes the other 4×."],["proportional","Changes by the same factor."],["graph","A picture of data showing relationships."]],
+quiz:[
+["Kinetic energy is energy of…",["Motion","Position","Light only","Heat only"],"Moving objects."],
+["If you double an object's speed, its KE becomes…",["4 times as much","2 times as much","Half","The same"],"Speed is squared."],
+["If you double an object's mass at the same speed, its KE becomes…",["2 times as much","4 times as much","Half","The same"],"Linear."],
+["A parked car has how much kinetic energy?",["Zero","A lot","Same as moving","Infinite"],"No motion, no KE."],
+["Which has more KE: a 7 kg bowling ball or a 0.06 kg tennis ball at the same speed?",["The bowling ball","The tennis ball","They're equal","Neither"],"More mass."],
+["A graph of KE vs. speed is shaped like…",["An upward curve","A straight line","A flat line","A circle"],"Squared relationship."],
+["A graph of KE vs. mass is shaped like…",["A straight line","A curve","A wave","A circle"],"Linear."],
+["Why are high-speed crashes so dangerous?",["KE increases with speed squared","Cars get lighter","Mass increases with speed","Friction stops working"],"Much more energy."],
+["The unit for energy is the…",["Joule","Newton","Meter","Kilogram"],"J."],
+["A cart at 3 m/s compared to 1 m/s (same mass) has…",["9 times the KE","3 times the KE","6 times the KE","The same KE"],"3² = 9."],
+["Which variable should you keep the same to test how mass affects KE?",["Speed","Mass","KE","Block size only"],"Control speed."],
+["A truck has 10× the mass of a car. At the same speed, its KE is…",["10× as much","100× as much","The same","1/10"],"Linear with mass."]],
+more:[["../../virtual-labs/energy-skate-park/","🛹 Energy Skate Park"],["../7-ps3-2/","🔭 Stored Energy"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measure It, Then Fix It · 7.ESS3.3</title>
+<meta name="description" content="Use an air-quality sensor to monitor pollution in a city and test ways to reduce it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="A city with human impacts and monitoring tools"><rect width="800" height="460" fill="#c9d6e0"/><rect y="320" width="800" height="140" fill="#7a8a7a"/>
+<g data-s="factory"><rect x="40" y="200" width="140" height="120" fill="#6a6a7a"/><rect x="140" y="110" width="26" height="90" fill="#555"/><circle cx="153" cy="90" r="22" fill="#999" opacity=".8"/><circle cx="175" cy="65" r="28" fill="#aaa" opacity=".6"/><text x="110" y="345" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Factory smoke</text></g>
+<g data-s="cars"><rect x="230" y="360" width="60" height="26" rx="8" fill="#d0301f"/><rect x="310" y="360" width="60" height="26" rx="8" fill="#2e7dd8"/><rect x="390" y="360" width="60" height="26" rx="8" fill="#ffc23d"/><path d="M225 375 q-15 -10 -25 0" stroke="#888" stroke-width="5" fill="none"/><text x="340" y="410" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Traffic exhaust</text></g>
+<g data-s="sensor"><rect x="490" y="240" width="8" height="80" fill="#444"/><rect x="470" y="210" width="48" height="34" rx="6" fill="#3fd0d4"/><text x="494" y="232" fill="#0b3b46" font-size="12" font-weight="800" text-anchor="middle">AQI</text><text x="494" y="200" fill="#0b3b46" font-size="14" font-weight="800" text-anchor="middle">Air sensor</text></g>
+<g data-s="stream"><path d="M560 460 Q600 400 660 380 T800 340" stroke="#5a8aa0" stroke-width="20" fill="none"/><rect x="690" y="330" width="20" height="30" rx="4" fill="#fff" stroke="#123"/><text x="700" y="320" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Water test</text></g>
+<g data-s="garden"><ellipse cx="600" cy="300" rx="50" ry="14" fill="#5a8a3a"/>${[0,1,2,3].map(i=>`<circle cx="${570+i*20}" cy="290" r="8" fill="#e05a9a"/>`).join("")}<text x="600" y="275" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Rain garden</text></g>
+<g data-s="trash"><rect x="250" y="260" width="40" height="50" rx="4" fill="#2e9a4a"/><text x="270" y="292" fill="#fff" font-size="18" text-anchor="middle">♻</text><text x="270" y="250" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Recycling</text></g></svg>`;}
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],TR=[1,1,1,1,1.1,.6,.5];
+return {
+code:"7.ESS3.3",grade:7,dom:"earth",unit:"g7-resources",short:"Monitoring impacts",
+title:"Measure It, Then Fix It",
+std:"Apply scientific principles to design a method for monitoring and minimizing a human impact on the environment.",
+card:"Use an air-quality sensor to monitor pollution in a city and test ways to reduce it.",
+lede:"People change the environment through pollution, runoff, and waste. Scientists <b>monitor</b> the impact with tools that collect data, then design ways to <b>minimize</b> it and use data to check whether the solution works. Click the city.",
+hero:{svg:hero,start:"sensor",spots:{
+ sensor:{n:"Air-quality sensor",tag:"Monitoring",t:"Sensors measure tiny particles and gases in the air and report an <b>Air Quality Index (AQI)</b>. Above 100 is unhealthy for sensitive groups."},
+ factory:{n:"Factory smoke",tag:"Human impact",t:"Burning fuel releases particles and gases. Scrubbers and filters on smokestacks can remove much of the pollution."},
+ cars:{n:"Traffic",tag:"Human impact",t:"Car exhaust is a major source of city air pollution, especially during rush hour."},
+ stream:{n:"Water testing",tag:"Monitoring",t:"Scientists test streams for nitrates, oxygen levels, and bacteria to find pollution from runoff."},
+ garden:{n:"Rain garden",tag:"Minimizing",t:"A planted low spot catches runoff from roofs and parking lots so plants and soil can filter it before it reaches the stream."},
+ trash:{n:"Recycling",tag:"Minimizing",t:"Recycling and composting reduce landfill waste and the need to mine or cut new resources."}}},
+sims:[{t:"Air quality experiment",nav:"Air quality",
+ sub:"Monitor a city's air for a week. Then test solutions: get more people to ride buses or bikes, add smokestack filters, and plant trees. Can you keep the AQI under 100 every day?",
+ ctl:[{k:"b",l:"People riding buses or bikes",min:0,max:60,step:10,v:10,u:"%"},{k:"f",l:"Smokestack filters",min:0,max:1,v:0,f:v=>v?"Installed":"None"},{k:"t",l:"Trees planted",min:0,max:5000,step:1000,v:0}],
+ draw(v){const aq=DAYS.map((d,i)=>Math.round((70*TR[i]*(1-v.b/100*0.9)+55*(v.f?0.35:1)+18)*(1-v.t/5000*0.12)));
+  const X=i=>70+i*75,Y=a=>330-a*1.4;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#1a2530"/><rect x="50" y="${Y(200)}" width="560" height="${Y(150)-Y(200)}" fill="#ff6b4a33"/><rect x="50" y="${Y(150)}" width="560" height="${Y(100)-Y(150)}" fill="#ffc23d33"/><rect x="50" y="${Y(100)}" width="560" height="${Y(0)-Y(100)}" fill="#5fd08b22"/><text x="605" y="${Y(100)-6}" fill="#ffe49b" font-size="13" text-anchor="end">unhealthy for sensitive groups (100+)</text>`;
+  aq.forEach((a,i)=>s+=`<rect x="${X(i)}" y="${Y(a)}" width="48" height="${a*1.4}" rx="6" fill="${a>100?"#ff6b4a":a>50?"#ffc23d":"#5fd08b"}"/><text x="${X(i)+24}" y="${Y(a)-6}" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">${a}</text><text x="${X(i)+24}" y="352" fill="#cfd8e6" font-size="13" text-anchor="middle">${DAYS[i]}</text>`);
+  const bad=aq.filter(a=>a>100).length,avg=Math.round(aq.reduce((a,b)=>a+b)/7);
+  return{svg:s+"</svg>",read:[["Average AQI",avg],["Unhealthy days",bad],["Worst day",DAYS[aq.indexOf(Math.max(...aq))]]],big:bad?["Still unhealthy on "+bad+" day"+(bad>1?"s":""),"Weekdays are worst because of rush-hour traffic. Try combining solutions, then check the data again."]:["Clean air all week! 🎉","The monitoring data show your solutions worked. Scientists keep monitoring to make sure the improvement lasts."]};}}],
+sort:{t:"Monitor or minimize?",nav:"Sort it",sub:"Is each action a way to MONITOR an impact (collect data) or MINIMIZE it (reduce it)?",bins:["Monitor (collect data)","Minimize (reduce the impact)"],
+ help:"<p><b>Monitor:</b> measuring, testing, sampling, counting, satellite images.</p><p><b>Minimize:</b> filters, recycling, rain gardens, renewable energy, laws, conservation.</p>",
+ items:[["Testing stream water for nitrates every month",0,"Collecting data."],["Building a rain garden",1,"Reduces runoff."],["Counting fish in a river each year",0,"Monitoring populations."],["Installing smokestack scrubbers",1,"Reduces pollution."],["Using satellite photos to track forest loss",0,"Monitoring."],["Starting a carpool program",1,"Fewer cars."],["Placing air sensors around a school",0,"Collecting AQI data."],["Switching to LED light bulbs",1,"Less energy used."]]},
+order:{t:"Design a monitoring plan",sub:"Put the steps in order.",
+ steps:["Identify a human impact (runoff polluting a creek)","Choose what to measure (nitrate levels)","Collect baseline data before any changes","Design and build a solution (a rain garden)","Keep collecting data after the solution","Compare before and after data to see if it worked"],
+ why:"Monitoring before and after shows whether a solution minimizes the impact."},
+cer:{q:"Did the rain garden reduce pollution in the creek?",
+ claim:[["Yes. Nitrate levels went down after the rain garden was built.",1],["No. Rain gardens add pollution.",0],["We can't know without any data.",0]],
+ ev:[["Nitrate levels averaged 8 mg/L before and 3 mg/L after the rain garden.",1],["Data were collected at the same spot and time of month before and after.",1],["Plants and soil in rain gardens absorb nutrients from runoff.",1],["The rain garden has pretty flowers.",0],["It rained on Tuesday.",0]],
+ re:[["Comparing monitoring data before and after, collected the same way, shows a drop in nitrates, and rain gardens are known to filter runoff, so the garden minimized the impact.",1],["Flowers always fix pollution.",0],["Less rain means no pollution.",0]]},
+words:[["human impact","A change people cause to the environment."],["monitor","To collect data over time to watch for changes."],["minimize","To reduce something as much as possible."],["Air Quality Index","A number that shows how polluted the air is."],["runoff","Water flowing over land into streams."],["baseline data","Measurements taken before a change."],["pollution","Harmful substances added to the environment."],["rain garden","A planted area that soaks up and filters runoff."]],
+quiz:[
+["Monitoring means…",["Collecting data over time","Fixing a problem","Ignoring a problem","Building a factory"],"Measure and watch."],
+["Why collect baseline data?",["To compare before and after a solution","To waste time","Because it's required by law always","To make graphs pretty"],"For comparison."],
+["Which reduces car exhaust?",["More people riding buses and bikes","More rush-hour traffic","Idling engines","Longer commutes"],"Fewer cars."],
+["An AQI of 150 means the air is…",["Unhealthy","Very clean","Perfect","Not measured"],"Above 100 is a concern."],
+["A rain garden helps by…",["Filtering runoff before it reaches streams","Adding fertilizer","Making floods","Polluting the air"],"Plants and soil filter."],
+["Smokestack scrubbers…",["Remove pollution from factory smoke","Add pollution","Monitor water","Plant trees"],"Minimize impact."],
+["Which tool would monitor water quality?",["A nitrate test kit","A hammer","A thermometer for air only","A ruler"],"Measures pollutants."],
+["Why was AQI worse on weekdays in the model?",["More traffic","More trees","Less sunlight","Weekend smoke"],"Rush hour."],
+["The best way to know if a solution worked is to…",["Compare data before and after","Ask a friend","Guess","Look once"],"Evidence."],
+["Planting trees in a city can help…",["Clean the air and cool the city","Increase pollution","Block all rain","Raise AQI"],"Trees filter air."],
+["Satellite images can monitor…",["Forest loss over time","Your homework","Your thoughts","Nothing"],"Big-picture data."],
+["Which is a human impact on the environment?",["Fertilizer runoff into a stream","A thunderstorm","An earthquake","Sunrise"],"Caused by people."]],
+more:[["../7-ess3-4/","🔭 More People, More Resources"],["../5-ess3-1/","🔭 Protecting Our Planet"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

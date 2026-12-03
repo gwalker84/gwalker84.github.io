@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More People, More Resources · 7.ESS3.4</title>
+<meta name="description" content="Change population and per-person resource use to see how many Earths it would take.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const POP=[[1800,1],[1900,1.6],[1950,2.5],[1975,4.1],[2000,6.1],[2025,8.2]];
+function hero(){const X=y=>80+(y-1800)*2.3,Y=p=>380-p*36;return `<svg viewBox="0 0 800 460" role="img" aria-label="Graph of world population growth with resource use examples"><rect width="800" height="460" fill="#16202e"/>
+<g data-s="graph"><line x1="80" y1="380" x2="620" y2="380" stroke="#cfe3ff"/><line x1="80" y1="60" x2="80" y2="380" stroke="#cfe3ff"/>${[0,2,4,6,8].map(p=>`<text x="70" y="${Y(p)+5}" fill="#cfe3ff" font-size="13" text-anchor="end">${p}B</text>`).join("")}${[1800,1900,2000].map(y=>`<text x="${X(y)}" y="400" fill="#cfe3ff" font-size="13" text-anchor="middle">${y}</text>`).join("")}<polyline points="${POP.map(([y,p])=>X(y)+","+Y(p)).join(" ")}" fill="none" stroke="#ffc23d" stroke-width="5"/><text x="300" y="50" fill="#ffe49b" font-size="17" font-weight="800" text-anchor="middle">World population (billions)</text></g>
+<g data-s="today"><circle cx="${X(2025)}" cy="${Y(8.2)}" r="10" fill="#ff6b4a"/><text x="${X(2025)-10}" y="${Y(8.2)-16}" fill="#ffb3a1" font-size="15" font-weight="800" text-anchor="end">about 8 billion today</text></g>
+<g data-s="percap"><rect x="640" y="70" width="140" height="130" rx="14" fill="#2a2f50"/><text x="710" y="100" fill="#c9d4ff" font-size="15" font-weight="800" text-anchor="middle">Per-capita</text><text x="710" y="122" fill="#c9d4ff" font-size="15" font-weight="800" text-anchor="middle">consumption</text><text x="710" y="160" font-size="30" text-anchor="middle">🛒</text><text x="710" y="188" fill="#fff" font-size="13" text-anchor="middle">use per person</text></g>
+<g data-s="total"><rect x="640" y="230" width="140" height="150" rx="14" fill="#3a2350"/><text x="710" y="262" fill="#ffc9e8" font-size="15" font-weight="800" text-anchor="middle">Total impact</text><text x="710" y="300" fill="#fff" font-size="15" text-anchor="middle">people</text><text x="710" y="322" fill="#fff" font-size="15" text-anchor="middle">×</text><text x="710" y="344" fill="#fff" font-size="15" text-anchor="middle">use per person</text></g></svg>`;}
+return {
+code:"7.ESS3.4",grade:7,dom:"earth",unit:"g7-resources",short:"Population & consumption",
+title:"More People, More Resources",
+std:"Construct an argument supported by evidence for how increases in human population and per-capita consumption of natural resources impact Earth's systems.",
+card:"Change population and per-person resource use to see how many Earths it would take.",
+lede:"Human population has grown from about 1 billion in 1800 to about 8 billion today. Our total impact depends on <b>how many people</b> there are and <b>how much each person uses</b> (per-capita consumption). Click the graph.",
+hero:{svg:hero,start:"graph",spots:{
+ graph:{n:"Population growth",tag:"The data",t:"It took all of human history until about 1800 to reach 1 billion people. Then better medicine, farming, and sanitation helped population grow much faster."},
+ today:{n:"Today",tag:"About 8 billion",t:"More people need more food, water, energy, land, and materials, which affects the atmosphere, hydrosphere, biosphere, and geosphere."},
+ percap:{n:"Per-capita consumption",tag:"Use per person",t:"How much one person uses on average. It varies a lot: an average person in the U.S. uses far more energy than the world average."},
+ total:{n:"Total impact",tag:"Multiply!",t:"Total resource use ≈ population × per-capita consumption. Impacts can grow even if population stays the same, if each person uses more."}}},
+sims:[{t:"How many Earths?",nav:"How many Earths?",
+ sub:"This simplified model estimates how many Earths' worth of resources humanity uses each year. Change the population and how much each person uses compared to today's world average.",
+ ctl:[{k:"p",l:"World population",min:2,max:12,v:8,f:v=>v+" billion"},{k:"c",l:"Use per person (1.0 = today's world average)",min:2,max:20,v:10,f:v=>(v/10).toFixed(1)+"×"}],
+ draw(v){const E=v.p/8*(v.c/10)*1.7;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#0a1030"/>`;const n=Math.ceil(E);for(let i=0;i<Math.min(n,8);i++){const fr=Math.min(1,E-i);const x=80+(i%4)*150,y=i<4?110:270;s+=`<circle cx="${x}" cy="${y}" r="58" fill="#1a2a4a" stroke="#3a5a8a" stroke-width="2"/><clipPath id="c${i}"><rect x="${x-58}" y="${y+58-116*fr}" width="116" height="${116*fr}"/></clipPath><g clip-path="url(#c${i})"><circle cx="${x}" cy="${y}" r="58" fill="#2f6fb0"/><path d="M${x-30} ${y-20} q20 -20 40 0 q10 25 -15 30z" fill="#4caf50"/></g>`;}
+  s+=`<text x="320" y="370" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">Humanity uses about ${E.toFixed(1)} Earths of resources per year</text></svg>`;
+  return{svg:s,read:[["Earths needed",E.toFixed(1)],["Population",v.p+" billion"],["Use per person",(v.c/10).toFixed(1)+"× today"]],big:E>1?["Using resources faster than Earth renews them","When use goes over 1 Earth, we cut trees faster than they regrow, catch fish faster than they reproduce, and release more CO₂ than plants and oceans can absorb."]:["Within Earth's limits","Resources are used no faster than Earth can renew them."]};}}],
+sort:{t:"Raises or lowers total impact?",nav:"Sort it",sub:"Would each change raise or lower humanity's total impact on Earth's systems?",bins:["Raises impact","Lowers impact"],
+ help:"<p>Total impact = population × use per person. Anything that increases either one raises the impact (unless technology makes each use cleaner).</p>",
+ items:[["World population grows by 1 billion",0,"More people."],["Each person drives less",1,"Lower per-capita use."],["Families buy twice as many electronics",0,"Higher per-capita use."],["Switching power plants from coal to solar",1,"Same energy, less impact."],["Throwing away more food",0,"Wasted resources."],["Recycling more aluminum",1,"Less mining."],["Cities spread onto farmland and forest",0,"Habitat loss."],["Using water-saving irrigation",1,"Less water per crop."]]},
+order:{t:"From more people to a changed system",sub:"Put the chain of effects in order.",
+ steps:["A city's population doubles","More homes, roads, and stores are built","Forests and fields are cleared (biosphere)","More rain runs off pavement into rivers (hydrosphere)","More cars burn fuel and release CO₂ (atmosphere)","Scientists measure changes in Earth's systems"],
+ why:"More people and more consumption affect many of Earth's systems."},
+cer:{q:"How do increases in population and consumption affect Earth's systems?",
+ claim:[["As population and per-capita consumption rise, human impacts on Earth's systems increase.",1],["Population has no effect on Earth.",0],["Only population matters, not how much people use.",0]],
+ ev:[["World population grew from about 1 billion in 1800 to about 8 billion today.",1],["As population grew, forests were cleared for farms and cities.",1],["Countries with higher per-capita energy use release more CO₂ per person.",1],["Some countries have big cities.",0],["People like shopping.",0]],
+ re:[["Total resource use is population times use per person, so increases in either one mean more land cleared, more water used, and more pollution, which changes Earth's systems.",1],["Earth's resources never run out.",0],["Technology always makes impact zero.",0]]},
+words:[["population","The number of people living in an area."],["per-capita consumption","The amount of a resource used per person."],["natural resource","A material from Earth people use."],["Earth's systems","Atmosphere, hydrosphere, biosphere, and geosphere."],["sustainable","Able to continue without using up resources."],["ecological footprint","The land and water needed to support a person's use."],["renewable resource","A resource that can be replaced naturally."],["deforestation","Clearing large areas of forest."]],
+quiz:[
+["About how many people live on Earth today?",["About 8 billion","About 1 billion","About 800 million","About 80 billion"],"Mid-2020s."],
+["Per-capita consumption means…",["How much each person uses on average","The total population","A country's size","The number of cities"],"Per person."],
+["Total resource use is about…",["Population × per-capita use","Population ÷ use","Just population","Just per-capita use"],"Multiply."],
+["If population stays the same but each person uses twice as much, total use…",["Doubles","Halves","Stays the same","Drops to zero"],"2× per person."],
+["Clearing forests for cities mainly affects the…",["Biosphere","Moon","Sun","Core"],"Living things lose habitat."],
+["More cars burning gasoline affects the…",["Atmosphere","Mantle","Inner core","Moon"],"Air pollution and CO₂."],
+["Using more than 1 Earth's worth of resources means…",["We use resources faster than they renew","We have extra resources","Nothing","Earth gets bigger"],"Overuse."],
+["Which lowers per-capita consumption?",["Biking instead of driving","Buying more stuff","Leaving lights on","Wasting food"],"Less use per person."],
+["Why did population grow quickly after 1800?",["Better medicine, farming, and sanitation","More meteors","Less sunlight","Fewer farms"],"People lived longer."],
+["Which is evidence for this standard?",["Data on population and resource use over time","An opinion","A cartoon","A guess"],"Use data."],
+["A sustainable lifestyle…",["Uses resources no faster than they can be replaced","Uses everything up","Ignores resources","Only uses oil"],"Can last."],
+["Switching to renewable energy helps because…",["The same energy is made with less impact","It uses more coal","It increases population","It stops the Sun"],"Cleaner per use."]],
+more:[["../7-ess3-3/","🔭 Measure It, Then Fix It"],["../7-ess3-5/","🔭 A Warming World"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>
