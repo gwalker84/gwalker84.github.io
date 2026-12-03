@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Science Escape Rooms</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+body{--hd:#3a2350;--acc:light-dark(#6b3fa0,#c39bf0);--soft:light-dark(#f1ebf8,#211830)}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.rm{display:flex;flex-direction:column;gap:6px;border-radius:18px;padding:18px;color:#f2ecff;text-decoration:none;min-height:190px;position:relative;overflow:hidden;background:linear-gradient(160deg,var(--a),var(--b))}
+.rm.p{--a:#0f3a44;--b:#0a1a1f}.rm.l{--a:#173d2a;--b:#0b1a12}.rm.e{--a:#1f2a50;--b:#0d1124}.rm.x{--a:#2b1d3d;--b:#14101f}
+.rm:hover,.rm:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.rm small{font-size:13px;opacity:.8}.rm h3{font-size:23px;color:#fff}.rm p{margin:0;color:#d9e0ea;font-size:15px;flex:1}
+.rm .go{align-self:flex-start;background:#f2b632;color:#1d1230;font-weight:600;border-radius:10px;padding:8px 14px}
+.rm .best{position:absolute;top:14px;right:14px;font-size:12px;background:#ffffff22;border-radius:99px;padding:2px 8px}
+.how{background:var(--soft);border-radius:16px;padding:14px 20px;margin-top:22px}
+.how ul{margin:6px 0 0;padding-left:20px}
+</style></head><body>
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Science Escape Rooms</h1><p>One escape room for every science unit. Crack five locks with what you learned. Every hint adds a minute to your time.</p>
+<nav><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a></nav></div></header>
+<main><section id="g5"></section><section id="g6"></section><section id="g7"></section><section id="g8"></section></main>
+<footer><a href="../">All virtual labs</a> · <a href="../../tests/">Test Center</a> · Mr. Walker's Virtual Labs</footer>
+<script src="../shared/lab.js"></script>
+<script src="data/sci5.js"></script>
+<script src="data/sci6.js"></script>
+<script src="data/sci7.js"></script>
+<script src="data/sci8.js"></script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const best=id=>{try{const b=+localStorage.getItem('escBest-'+id);return b?`Best ${fmt(b)}`:''}catch(e){return ''}};
+const card=r=>{const b=best(r.id);return `<a class="rm ${r.d}" href="room/?u=${encodeURIComponent(r.id)}">${b?`<span class="best">${b}</span>`:''}<small>${esc(r.t)} · ${esc(r.s)}</small><h3>${esc(r.name)}</h3><p>${esc(r.story)}</p><span class="go">Enter room</span></a>`};
+['5','6','7','8'].forEach(g=>{
+  const rs=window.ROOMS.filter(r=>r.g===g);
+  const extra=g==='6'?`<a class="rm x" href="../escape-room/"><small>Semester review · all units</small><h3>The Science Wing</h3><p>The original escape room: matter, thermal energy, waves, cells, and reactions all in one.</p><span class="go">Enter room</span></a>`:'';
+  $('g'+g).innerHTML=`<div class="head"><h2>${g}th Grade Science</h2></div><div class="rooms">${rs.map(card).join('')}${extra}</div>
+  <div class="how"><b>How to play</b><ul><li>Each room has 5 locks: a number dial, a secret word, true/false arrows, an order puzzle, and a final question lock.</li><li>Work in small groups. Stuck? A hint costs 1 minute.</li><li>Your best time is saved on this device. Race other groups to beat it.</li></ul></div>`;
+});
+stations();
+}
+</script>
+</body></html>
