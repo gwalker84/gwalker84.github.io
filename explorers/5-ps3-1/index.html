@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunshine for Lunch · 5.PS3.1</title>
+<meta name="description" content="Trace any food back to the Sun and see how your body uses that energy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const ar=(x1,x2,y)=>`<path d="M${x1} ${y} H${x2}" stroke="#ffc23d" stroke-width="6" marker-end="url(#ey)"/>`;
+const defs=`<defs><marker id="ey" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ffc23d"/></marker></defs>`;
+const IC={sun:x=>`<circle cx="${x}" cy="200" r="50" fill="#ffd23d"/>`,grass:x=>`<path d="M${x-40} 250 q10 -60 15 -80 q5 30 10 80 q5 -60 15 -90 q5 40 10 90 q5 -50 15 -70 q5 30 10 70z" fill="#4caf50"/>`,cow:x=>`<rect x="${x-50}" y="170" width="90" height="50" rx="16" fill="#fff"/><circle cx="${x-20}" cy="185" r="10" fill="#222"/><circle cx="${x+15}" cy="205" r="12" fill="#222"/><rect x="${x+30}" y="160" width="30" height="30" rx="8" fill="#fff"/><path d="M${x-40} 220 v30 M${x-20} 220 v30 M${x+10} 220 v30 M${x+30} 220 v30" stroke="#fff" stroke-width="7"/>`,kid:x=>`<circle cx="${x}" cy="150" r="20" fill="#f3c9a8"/><rect x="${x-18}" y="172" width="36" height="50" rx="10" fill="#5b7bd5"/><path d="M${x-10} 222 v36 M${x+10} 222 v36" stroke="#333" stroke-width="7"/>`,tree:x=>`<rect x="${x-8}" y="190" width="16" height="60" fill="#6b4a2a"/><circle cx="${x}" cy="175" r="38" fill="#2e8b3a"/><circle cx="${x+15}" cy="170" r="7" fill="#e0301f"/>`,wheat:x=>`<path d="M${x} 250 V160" stroke="#d9a866" stroke-width="5"/>${[0,1,2,3].map(i=>`<ellipse cx="${x-7}" cy="${170+i*14}" rx="6" ry="9" fill="#e8c06a"/><ellipse cx="${x+7}" cy="${170+i*14}" rx="6" ry="9" fill="#e8c06a"/>`).join("")}`,chicken:x=>`<ellipse cx="${x}" cy="210" rx="35" ry="28" fill="#fff"/><circle cx="${x+28}" cy="185" r="14" fill="#fff"/><path d="M${x+40} 185 l10 4 l-10 4z" fill="#f2a33a"/><path d="M${x+24} 170 l4 -8 l4 8z" fill="#e0301f"/>`};
+function chain(items,k){let s="",n=items.length,gap=760/n;items.forEach((it,i)=>{const x=60+gap*i+gap/2-40;s+=`<g ${k?`data-s="${it}"`:""}>${IC[it](x)}<text x="${x}" y="300" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">${{sun:"Sun",grass:"Grass",cow:"Cow",kid:"You",tree:"Apple tree",wheat:"Wheat",chicken:"Chicken"}[it]}</text></g>`;if(i<n-1)s+=ar(x+55,x+gap-60,200);});return s;}
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Energy flows from the Sun to grass to a cow to you">${defs}<rect width="800" height="460" fill="#12243a"/>${chain(["sun","grass","cow","kid"],1)}
+<g data-s="uses"><rect x="160" y="340" width="480" height="90" rx="16" fill="#1f3a5a" stroke="#5fd08b" stroke-width="3"/><text x="400" y="375" fill="#c8f5d6" font-size="18" font-weight="800" text-anchor="middle">Your body uses food energy for:</text><text x="400" y="405" fill="#fff" font-size="16" text-anchor="middle">🏃 motion · 📏 growth · 🩹 repair · 🌡️ body warmth</text></g></svg>`;}
+const F={burger:["Hamburger",["sun","grass","cow","kid"]],apple:["Apple",["sun","tree","kid"]],bread:["Bread",["sun","wheat","kid"]],egg:["Egg",["sun","wheat","chicken","kid"]],milk:["Milk",["sun","grass","cow","kid"]]};
+return {
+code:"5.PS3.1",grade:5,dom:"phys",unit:"g5-energy",short:"Food energy",
+title:"Sunshine for Lunch",
+std:"Use models to describe that energy in animals' food (used for body repair, growth, motion, and to maintain body warmth) was once energy from the sun.",
+card:"Trace any food back to the Sun and see how your body uses that energy.",
+lede:"The energy in your lunch started out as <b>sunlight</b>! Plants capture energy from the Sun and store it in food. Animals eat plants (or other animals), and the energy moves along. Click each part of the model.",
+hero:{svg:hero,start:"sun",spots:{
+ sun:{n:"The Sun",tag:"Where it all starts",t:"The Sun gives off huge amounts of light energy. Almost all the energy in every food chain on Earth starts here."},
+ grass:{n:"Grass (producer)",tag:"Captures sunlight",t:"Plants use sunlight, water, and carbon dioxide to make <b>sugar</b>. The Sun's energy is now stored in the plant as food."},
+ cow:{n:"Cow (consumer)",tag:"Eats plants",t:"The cow eats grass and uses that stored energy to move, grow, and stay warm. Some energy is stored in its body, like in milk and muscle."},
+ kid:{n:"You (consumer)",tag:"Eats food",t:"When you eat a hamburger or drink milk, you get energy that was in the cow, which came from the grass, which came from the <b>Sun</b>."},
+ uses:{n:"How your body uses energy",tag:"4 big uses",t:"Your body uses food energy to <b>move</b>, <b>grow</b>, <b>repair</b> injuries like scraped knees, and keep you <b>warm</b> (about 37 °C or 98.6 °F)."}}},
+sims:[{t:"Trace your food to the Sun",nav:"Trace food",
+ sub:"Pick a food. Follow the energy backward until you reach the Sun.",
+ btns:Object.entries(F).map(([k,v])=>[k,v[0]]),
+ draw(v){const f=F[v.btn];return{svg:`<svg viewBox="0 0 800 360">${defs}<rect width="800" height="360" fill="#12243a"/>${chain(f[1],0)}<text x="400" y="340" fill="#ffe49b" font-size="18" font-weight="800" text-anchor="middle">${f[0]}: energy came from the Sun!</text></svg>`,
+  read:[["Food",f[0]],["Steps from the Sun",f[1].length-1],["Producer",{grass:"Grass",tree:"Apple tree",wheat:"Wheat"}[f[1][1]]]],big:["Every food leads back to the Sun",f[1].length===3?"This food comes straight from a plant, so it's just one step from the plant's stored sunlight.":"An animal ate a plant first, then you ate food from that animal. The energy still began as sunlight."]};}}],
+sort:{t:"How is the energy used?",nav:"Sort it",sub:"Which way is the body using food energy in each example?",bins:["Motion","Growth","Repair","Warmth"],
+ help:"<p><b>Motion:</b> running, breathing, heartbeat. <b>Growth:</b> getting taller, new hair. <b>Repair:</b> healing cuts and bones. <b>Warmth:</b> keeping body temperature steady.</p>",
+ items:[["Running at recess",0,"Muscles use energy to move."],["Getting taller over the summer",1,"Building new body parts takes energy."],["A scraped knee healing",2,"New skin cells repair the cut."],["Staying warm on a cold day",3,"Your body turns food energy into heat."],["A broken arm mending",2,"Bones repair themselves."],["Your heart beating",0,"Heart muscles move all the time."],["Shivering in the snow",3,"Shivering makes heat."],["Your hair growing longer",1,"Growth!"]]},
+order:{t:"Follow the energy",sub:"Put the steps in order to show how energy gets from the Sun to your muscles.",
+ steps:["The Sun gives off light energy","Grass uses sunlight to make and store sugar","A cow eats the grass","The cow's body stores some energy in milk","You drink the milk","Your muscles use the energy to play soccer"],
+ why:"Sun → producer → consumer → you."},
+cer:{q:"Where did the energy in a hamburger originally come from?",
+ claim:[["The energy came from the Sun.",1],["The energy came from the grill.",0],["The energy came from the soil.",0]],
+ ev:[["Grass uses sunlight to make food.",1],["The cow got energy by eating grass.",1],["The hamburger is made from the cow.",1],["Hamburgers taste good.",0],["Cows are black and white.",0]],
+ re:[["Energy moves along the food chain: the Sun's energy was stored in grass, the cow ate the grass, and the hamburger came from the cow, so its energy began as sunlight.",1],["Cooking creates all the energy in food.",0],["Animals make energy from nothing.",0]]},
+words:[["energy","The ability to cause change or do work."],["producer","A living thing that makes its own food, like a plant."],["consumer","A living thing that eats other living things."],["food chain","The path energy takes from one living thing to another."],["photosynthesis","How plants use sunlight to make food."],["sunlight","Light energy from the Sun."],["body warmth","Heat your body makes from food energy."],["repair","To fix or heal a part of the body."]],
+quiz:[
+["Where does almost all the energy in food come from?",["The Sun","The soil","Water","The refrigerator"],"Plants capture sunlight."],
+["Plants are called producers because they…",["Make their own food from sunlight","Eat other animals","Produce noise","Don't need energy"],"Photosynthesis."],
+["Which uses food energy to keep you warm?",["Your body","The Sun directly","Your clothes","The food itself"],"Your body turns food energy into heat."],
+["In the chain Sun → grass → cow → you, the cow is a…",["Consumer","Producer","Decomposer","Sun"],"It eats grass."],
+["Which is NOT a way your body uses food energy?",["Making sunlight","Growing","Moving","Repairing cuts"],"Bodies don't make sunlight."],
+["An apple's energy came from…",["Sunlight captured by the apple tree","The apple's seeds only","Rain","The store"],"The tree stored it."],
+["When you eat an egg, the energy traveled: Sun → wheat → ___ → you.",["Chicken","Cow","Fish","Grass"],"Chickens eat grain."],
+["Healing a scraped knee uses energy for…",["Repair","Motion","Warmth","Sleep only"],"New skin cells."],
+["What do plants make using the Sun's energy?",["Sugar (food)","Meat","Rocks","Milk"],"Stored chemical energy."],
+["Why do you need to eat every day?",["Your body keeps using energy","Food is fun","Plants need you to","To make sunlight"],"Energy gets used up."],
+["A model showing arrows from the Sun to plants to animals shows…",["How energy flows","How rocks form","How rain falls","How magnets work"],"Energy flow."],
+["Your normal body temperature is about…",["37 °C (98.6 °F)","0 °C","100 °C","10 °F"],"Food energy keeps it steady."]],
+more:[["../../virtual-labs/food-web/","🕸️ Food Web lab"],["../5-ls1-1/","🔭 Built from Air and Water"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

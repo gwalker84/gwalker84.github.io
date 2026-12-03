@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protecting Our Planet · 5.ESS3.1</title>
+<meta name="description" content="Plan a greener town and see how science ideas protect air, water, and land.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function town(){return `<svg viewBox="0 0 800 460" role="img" aria-label="A town using science ideas to protect resources"><rect width="800" height="460" fill="#bfe6f7"/><rect y="300" width="800" height="160" fill="#7ab55a"/>
+<g data-s="wind">${[0,1].map(i=>`<rect x="${60+i*70}" y="120" width="6" height="180" fill="#eee"/><g transform="translate(${63+i*70} 120)"><path d="M0 0 L0 -55 M0 0 L48 28 M0 0 L-48 28" stroke="#fff" stroke-width="6"/></g>`).join("")}<text x="100" y="330" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Wind turbines</text></g>
+<g data-s="solar"><rect x="220" y="200" width="110" height="100" fill="#d9a866"/><path d="M210 205 L275 150 L340 205z" fill="#1f3a8a"/><path d="M235 190 L275 158 M255 195 L295 162 M275 198 L315 168" stroke="#7fb2ff" stroke-width="2"/><text x="275" y="330" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Solar panels</text></g>
+<g data-s="recycle"><rect x="370" y="240" width="40" height="60" rx="4" fill="#2e7dd8"/><rect x="415" y="240" width="40" height="60" rx="4" fill="#2e9a4a"/><text x="390" y="275" fill="#fff" font-size="20" text-anchor="middle">♻</text><text x="435" y="275" fill="#fff" font-size="20" text-anchor="middle">♻</text><text x="412" y="330" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Recycling</text></g>
+<g data-s="garden"><rect x="490" y="270" width="110" height="30" fill="#6b4a2a"/>${[0,1,2,3,4].map(i=>`<circle cx="${502+i*22}" cy="262" r="10" fill="#2e8b3a"/>`).join("")}<text x="545" y="330" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Compost garden</text></g>
+<g data-s="trees">${[0,1,2].map(i=>`<rect x="${648+i*40}" y="250" width="8" height="50" fill="#6b4a2a"/><circle cx="${652+i*40}" cy="240" r="20" fill="#2e8b3a"/>`).join("")}<text x="692" y="330" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Planting trees</text></g>
+<g data-s="river"><path d="M0 390 Q200 360 400 395 T800 380 V420 Q600 430 400 425 T0 420z" fill="#3a8fd8"/><circle cx="260" cy="398" r="11" fill="#f3c9a8"/><rect x="252" y="408" width="16" height="20" fill="#ffc23d"/><text x="300" y="450" fill="#123" font-size="15" font-weight="800">River cleanup</text></g>
+<g data-s="bike"><circle cx="560" cy="440" r="12" fill="none" stroke="#333" stroke-width="3"/><circle cx="600" cy="440" r="12" fill="none" stroke="#333" stroke-width="3"/><path d="M560 440 L578 418 L600 440 M578 418 h14" stroke="#d0301f" stroke-width="3" fill="none"/><text x="660" y="445" fill="#123" font-size="15" font-weight="800">Bike lanes</text></g></svg>`;}
+const A=[["solar","Solar panels on schools",3,0,0],["wind","Build a wind farm",3,0,1],["recycle","Start curbside recycling",0,1,3],["trees","Plant 1,000 trees",2,1,2],["compost","Compost food scraps",1,0,2],["clean","Clean up the river",0,3,1],["bike","Add bike lanes & buses",2,0,0],["fix","Fix leaky pipes, use low-flow toilets",0,3,0],["nofert","Use less fertilizer on lawns",0,2,1]];
+return {
+code:"5.ESS3.1",grade:5,dom:"earth",unit:"g5-impact",short:"Protecting Earth",
+title:"Protecting Our Planet",
+std:"Obtain and combine information about ways individual communities use science ideas to protect the Earth's resources and environment.",
+card:"Plan a greener town and see how science ideas protect air, water, and land.",
+lede:"People use Earth's resources every day: water, soil, air, energy. Communities use <b>science ideas</b> to protect those resources. Click around this town to see how.",
+hero:{svg:town,start:"solar",spots:{
+ wind:{n:"Wind turbines",tag:"Renewable energy",t:"Wind spins the blades to make electricity without burning fuel. Oklahoma makes a big share of its electricity from wind!",note:"Less fuel burned = cleaner air."},
+ solar:{n:"Solar panels",tag:"Renewable energy",t:"Panels turn sunlight into electricity. Sunlight will never run out, so it's a renewable resource."},
+ recycle:{n:"Recycling",tag:"Reduce, reuse, recycle",t:"Recycling turns old cans, paper, and plastic into new products, which saves resources and keeps trash out of landfills."},
+ garden:{n:"Compost garden",tag:"Decomposers at work",t:"Food scraps become rich soil when decomposers break them down. Compost puts nutrients back into the soil instead of a landfill."},
+ trees:{n:"Planting trees",tag:"Protects land and air",t:"Tree roots hold soil in place so it doesn't erode. Trees also take in carbon dioxide and give shade that cools cities."},
+ river:{n:"River cleanup",tag:"Protects water",t:"Volunteers remove trash so it doesn't harm fish and wildlife or end up in drinking water."},
+ bike:{n:"Bike lanes and buses",tag:"Cleaner air",t:"When more people bike, walk, or ride buses, fewer cars burn gasoline, so the air stays cleaner."}}},
+sims:[{t:"Plan a greener town",nav:"Town planner",
+ sub:"You have room for 4 projects. Pick projects to protect the town's air, water, and land. Try to get every meter to at least 4!",
+ mount(svgEl,readEl,bigEl){let on=new Set();const draw=(m)=>{let air=0,wat=0,land=0;on.forEach(k=>{const a=A.find(x=>x[0]===k);air+=a[2];wat+=a[3];land+=a[4];});
+   const bar=(y,l,v,c)=>`<text x="40" y="${y+18}" fill="#123" font-size="17" font-weight="800">${l}</text><rect x="170" y="${y}" width="420" height="26" rx="13" fill="#ffffffaa"/><rect x="170" y="${y}" width="${Math.min(8,v)/8*420}" height="26" rx="13" fill="${c}"/><text x="600" y="${y+19}" fill="#123" font-size="16" font-weight="800">${v}</text>`;
+   svgEl.innerHTML=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#bfe6f7"/><rect y="280" width="640" height="100" fill="#7ab55a"/>${bar(50,"🌬️ Air",air,"#7fb2ff")}${bar(110,"💧 Water",wat,"#3a8fd8")}${bar(170,"🌱 Land",land,"#6aa84f")}<text x="320" y="330" fill="#123" font-size="18" font-weight="800" text-anchor="middle">Projects chosen: ${on.size} of 4</text></svg>`;
+   readEl.innerHTML=`<div style="flex-basis:100%"><small>Pick up to 4 projects</small><div class="sim-btns" style="margin-top:4px">${A.map(a=>`<button data-k="${a[0]}" aria-pressed="${on.has(a[0])}">${a[1]}</button>`).join("")}</div></div>`;
+   const win=air>=4&&wat>=4&&land>=4;bigEl.innerHTML=m?`<h3 class="msg bad">Only 4 projects!</h3><p>Click a chosen project to remove it first.</p>`:win?`<h3 class="msg ok">A balanced green town! 🎉</h3><p>Your plan protects air, water, and land. Real communities mix projects too, since each one protects different resources.</p>`:`<h3>Keep planning</h3><p>Each project protects different resources. Energy projects help the air; cleanups and saving water help the water; trees, compost, and recycling help the land.</p>`;
+   readEl.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(on.has(k)){on.delete(k);draw();}else if(on.size>=4)draw(true);else{on.add(k);draw();}});};draw();}}],
+sort:{t:"Which resource does it protect?",nav:"Sort it",sub:"Which resource does each action mainly protect?",bins:["Air","Water","Land & soil"],
+ help:"<p><b>Air:</b> less burning of fuel (clean energy, biking, carpooling). <b>Water:</b> cleanups, saving water, less pollution in runoff. <b>Land:</b> recycling, composting, planting, stopping erosion.</p>",
+ items:[["Using wind power instead of burning coal",0,"No smoke from burning."],["Fixing a leaky faucet",1,"Saves fresh water."],["Composting food scraps",2,"Builds healthy soil and less landfill."],["Riding the bus to school",0,"Fewer car exhaust fumes."],["Picking up trash by a creek",1,"Keeps water clean."],["Planting grass on a bare hillside",2,"Roots stop erosion."],["Recycling aluminum cans",2,"Less mining and landfill space."],["Not pouring oil down storm drains",1,"Storm drains lead to rivers."],["Turning off lights you aren't using",0,"Less fuel burned at power plants."]]},
+order:{t:"Start a school recycling program",sub:"Put the steps in order.",
+ steps:["Research how much trash the school throws away","Find out what materials can be recycled locally","Make a plan and share it with the principal","Set up labeled recycling bins","Teach classmates what goes in each bin","Weigh the recycling each week to measure success"],
+ why:"Gather information, plan, act, and measure results."},
+cer:{q:"Does planting trees help protect a community's land?",
+ claim:[["Yes. Planting trees helps protect the land.",1],["No. Trees harm the soil.",0],["Trees don't affect land at all.",0]],
+ ev:[["Tree roots hold soil in place so rain doesn't wash it away.",1],["Hillsides with plants lose less soil in storms than bare hillsides.",1],["Fallen leaves add nutrients to the soil as they decompose.",1],["Trees are tall.",0],["Some trees have flowers.",0]],
+ re:[["Roots hold soil together and leaves feed the soil, so trees reduce erosion and keep land healthy.",1],["Anything green protects everything.",0],["Trees make the ground heavier.",0]]},
+words:[["natural resource","A material from nature that people use."],["renewable resource","A resource nature replaces, like sunlight or wind."],["nonrenewable resource","A resource that can't be replaced quickly, like oil."],["conservation","Protecting resources by using them wisely."],["pollution","Harmful materials added to air, water, or land."],["recycle","Turn used materials into new products."],["erosion","Soil and rock being carried away."],["compost","Decayed food and plants used to enrich soil."]],
+quiz:[
+["Which is a renewable energy source?",["Wind","Coal","Oil","Natural gas"],"Wind never runs out."],
+["Planting trees on a hillside helps prevent…",["Erosion","Rain","Sunlight","Wind power"],"Roots hold soil."],
+["Riding a bike instead of a car mainly protects…",["Air","Soil","Rocks","Glaciers"],"No exhaust."],
+["Composting turns food scraps into…",["Rich soil","Plastic","Gasoline","Metal"],"Decomposers help."],
+["Which action saves water?",["Fixing leaky pipes","Leaving the hose running","Taking longer showers","Watering at noon in summer"],"Every drip counts."],
+["What does recycling do?",["Turns used materials into new products","Burns trash","Buries trash","Makes more trash"],"Saves resources."],
+["Why shouldn't you dump oil down a storm drain?",["Storm drains flow to rivers and lakes","Oil makes drains faster","It's good for fish","Oil disappears"],"It pollutes water."],
+["Solar panels make electricity from…",["Sunlight","Wind","Coal","Water"],"Light energy."],
+["A community river cleanup protects…",["Water and wildlife","Only the air","Only rocks","Nothing"],"Less trash in water."],
+["Which is a nonrenewable resource?",["Oil","Sunlight","Wind","Trees (if replanted)"],"Takes millions of years to form."],
+["Communities use science ideas to…",["Protect Earth's resources","Make more pollution","Waste water","Stop recycling"],"Science helps solve problems."],
+["Turning off lights when you leave a room protects the air because…",["Power plants burn less fuel","Lights make smoke","It's darker","Bulbs are heavy"],"Less energy used."]],
+more:[["../../virtual-labs/eco-town/","🏘️ Eco Town lab"],["../5-ess2-2/","🔭 Where Is Earth's Water?"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

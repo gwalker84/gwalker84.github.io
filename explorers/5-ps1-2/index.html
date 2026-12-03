@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nothing Lost, Nothing Gained · 5.PS1.2</title>
+<meta name="description" content="Melt, freeze, dissolve, and fizz on a scale to prove matter's weight is conserved.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const scale=(x,y,g,col)=>`<rect x="${x-90}" y="${y}" width="180" height="40" rx="8" fill="#e6e6e6"/><rect x="${x-60}" y="${y-8}" width="120" height="10" rx="4" fill="#bbb"/><rect x="${x-50}" y="${y+10}" width="100" height="24" rx="4" fill="#123"/><text x="${x}" y="${y+28}" fill="#6dffb0" font-size="17" text-anchor="middle" font-family="monospace">${g}</text>`;
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Three scales: melting ice, dissolving salt, and a sealed bag reaction"><rect width="800" height="460" fill="#122033"/>
+<g data-s="ice"><rect x="100" y="230" width="100" height="90" rx="6" fill="#ffffff22" stroke="#cfe3ff" stroke-width="3"/><rect x="120" y="270" width="30" height="30" rx="5" fill="#bfe8ff"/><rect x="155" y="280" width="28" height="28" rx="5" fill="#bfe8ff"/><rect x="103" y="300" width="94" height="18" fill="#4ea3ff"/>${scale(150,330,"250.0 g")}<text x="150" y="410" fill="#e3e6ff" font-size="16" font-weight="800" text-anchor="middle">Melting ice</text></g>
+<g data-s="salt"><rect x="350" y="230" width="100" height="90" rx="6" fill="#4ea3ff55" stroke="#cfe3ff" stroke-width="3"/><path d="M380 210 l20 -40 l20 40z" fill="#fff"/>${scale(400,330,"215.0 g")}<text x="400" y="410" fill="#e3e6ff" font-size="16" font-weight="800" text-anchor="middle">Dissolving salt</text></g>
+<g data-s="bag"><path d="M580 230 q50 -30 110 0 v90 h-110z" fill="#ffffff33" stroke="#cfe3ff" stroke-width="3"/>${[0,1,2,3,4].map(i=>`<circle cx="${600+i*18}" cy="${300-(i%2)*12}" r="6" fill="#fff8"/>`).join("")}${scale(635,330,"312.4 g")}<text x="635" y="410" fill="#e3e6ff" font-size="16" font-weight="800" text-anchor="middle">Fizzing in a sealed bag</text></g>
+<g data-s="law"><rect x="210" y="40" width="380" height="80" rx="16" fill="#1f3a5a" stroke="#ffc23d" stroke-width="3"/><text x="400" y="75" fill="#ffe49b" font-size="20" font-weight="800" text-anchor="middle">Weight before = weight after</text><text x="400" y="102" fill="#cfe3ff" font-size="15" text-anchor="middle">conservation of matter</text></g></svg>`;}
+const CH={melt:["Melt ice",250,250,"Solid ice becomes liquid water. Same particles, same weight."],freeze:["Freeze water",250,250,"Liquid water becomes ice. It looks bigger, but it weighs the same."],dissolve:["Dissolve salt",215,215,"200 g water + 15 g salt = 215 g salt water. The salt particles are still there."],sealed:["Fizz in a sealed bag",312.4,312.4,"Baking soda + vinegar make a new gas. The bag traps it, so the total weight stays the same."],open:["Fizz in an open cup",312.4,309.8,"The gas escaped into the air! The matter didn't disappear. It just left the cup, so the scale couldn't weigh it."]};
+return {
+code:"5.PS1.2",grade:5,dom:"phys",unit:"g5-matter",short:"Conservation",
+title:"Nothing Lost, Nothing Gained",
+std:"Measure and graph quantities to provide evidence that regardless of the type of change that occurs when heating, cooling, or mixing substances, the total weight of matter is conserved.",
+card:"Melt, freeze, dissolve, and fizz on a scale to prove matter's weight is conserved.",
+lede:"When matter melts, freezes, dissolves, or even makes something new, the <b>total weight stays the same</b>, as long as nothing escapes. This is called <b>conservation of matter</b>. Click each experiment.",
+hero:{svg:hero,start:"law",spots:{
+ law:{n:"Conservation of matter",tag:"The big idea",t:"Matter can change form, but it is never created or destroyed. If you weigh everything before and after a change, the weights match."},
+ ice:{n:"Melting ice",tag:"Heating",t:"A cup of ice weighs 250 g. After it melts, the water still weighs <b>250 g</b>. The particles are the same; they just move more freely."},
+ salt:{n:"Dissolving salt",tag:"Mixing",t:"200 g of water plus 15 g of salt makes <b>215 g</b> of salt water, even though the salt seems to disappear."},
+ bag:{n:"Sealed bag reaction",tag:"New substance",t:"Mixing baking soda and vinegar makes bubbles of a new gas (carbon dioxide). In a sealed bag the gas can't escape, so the weight stays the same.",note:"In an open cup, the gas floats away and the scale reads less. The matter didn't vanish; it just left!"}}},
+sims:[{t:"Scale lab",nav:"Scale lab",
+ sub:"Pick a change and slide time forward. Watch the scale and the bar graph comparing the weight before and after.",
+ btns:Object.entries(CH).map(([k,v])=>[k,v[0]]),
+ ctl:[{k:"t",l:"Time",min:0,max:10,v:0,f:v=>v===0?"Before":v===10?"After":"…"}],
+ draw(v){const c=CH[v.btn],w=c[1]+(c[2]-c[1])*v.t/10,f=v.t/10;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#122033"/>`;
+  const cup=v.btn==="sealed"?`<path d="M90 140 q70 -40 140 0 v120 h-140z" fill="#ffffff22" stroke="#cfe3ff" stroke-width="3"/>`:`<rect x="100" y="140" width="120" height="120" rx="6" fill="#ffffff18" stroke="#cfe3ff" stroke-width="3"/>`;
+  s+=cup;if(v.btn==="melt"){s+=`<rect x="103" y="${255-60*f}" width="114" height="${60*f}" fill="#4ea3ff"/>`;for(let i=0;i<Math.round(4*(1-f));i++)s+=`<rect x="${115+i*25}" y="200" width="22" height="22" rx="4" fill="#bfe8ff"/>`;}
+  else if(v.btn==="freeze"){s+=`<rect x="103" y="${195-8*f}" width="114" height="${60+8*f}" fill="${f>.5?"#bfe8ff":"#4ea3ff"}"/>`;}
+  else{s+=`<rect x="103" y="195" width="114" height="62" fill="#4ea3ff99"/>`;if(v.btn==="dissolve")s+=`<path d="M140 ${190-10*(1-f)} l20 -${20*(1-f)} l20 ${20*(1-f)}z" fill="#fff"/>`;else for(let i=0;i<Math.round(12*f);i++)s+=`<circle cx="${110+(i*31)%100}" cy="${v.btn==="open"?180-i*10:180-(i%4)*8}" r="5" fill="#fff9"/>`;}
+  s+=scale(160,270,w.toFixed(1)+" g");
+  const X=b=>400+b*110,H=g=>g/320*250;s+=`<line x1="380" y1="330" x2="620" y2="330" stroke="#cfe3ff"/><rect x="${X(0)}" y="${330-H(c[1])}" width="70" height="${H(c[1])}" fill="#7fb2ff"/><rect x="${X(1)}" y="${330-H(w)}" width="70" height="${H(w)}" fill="${w<c[1]?"#ff6b4a":"#5fd08b"}"/><text x="${X(0)+35}" y="352" fill="#cfe3ff" font-size="14" text-anchor="middle">Before</text><text x="${X(1)+35}" y="352" fill="#cfe3ff" font-size="14" text-anchor="middle">Now</text><text x="${X(0)+35}" y="${320-H(c[1])}" fill="#fff" font-size="13" text-anchor="middle">${c[1]} g</text><text x="${X(1)+35}" y="${320-H(w)}" fill="#fff" font-size="13" text-anchor="middle">${w.toFixed(1)} g</text></svg>`;
+  return{svg:s,read:[["Before",c[1]+" g"],["Now",w.toFixed(1)+" g"],["Difference",(w-c[1]).toFixed(1)+" g"]],big:[v.t<10?"Watch the scale…":c[1]===c[2]?"Weight conserved!":"Some matter escaped",c[3]]};}}],
+sort:{t:"Same weight or less?",nav:"Sort it",sub:"After each change, will the scale show the same weight, or less weight because something escaped?",bins:["Same weight","Less weight (something escaped)"],
+ help:"<p>If <b>everything stays on the scale</b>, the weight stays the same, no matter what change happens.</p><p>If a gas can <b>escape into the air</b>, the scale shows less, even though the matter still exists.</p>",
+ items:[["A closed jar of ice melts",0,"Nothing left the jar."],["Sugar dissolves in a cup of tea",0,"The sugar is still in the tea."],["Baking soda and vinegar fizz in an open bowl",1,"The gas floated away."],["Water freezes in a sealed bottle",0,"Same particles, same weight."],["Soda fizzes after the cap is left off for a day",1,"Carbon dioxide gas escaped."],["Chocolate melts in a closed bag",0,"Nothing escaped."],["Salt and pepper are mixed together",0,"Mixing doesn't change total weight."],["A pot of water boils with no lid",1,"Water vapor escaped into the air."]]},
+order:{t:"Test conservation",sub:"Put the steps of a fair test in order.",
+ steps:["Put baking soda and a small cup of vinegar inside a zip bag","Seal the bag","Weigh the sealed bag and record it","Tip the cup so they mix and fizz","Weigh the sealed bag again","Compare the two weights on a bar graph"],
+ why:"Weigh everything before and after in a closed system."},
+cer:{q:"Does matter disappear when ice melts?",
+ claim:[["No. The weight of the water equals the weight of the ice.",1],["Yes. Melted ice weighs less.",0],["Yes. Melted ice weighs more.",0]],
+ ev:[["The cup of ice weighed 250 g and the melted water weighed 250 g.",1],["Nothing was added or taken out of the cup.",1],["Repeating the test gave the same result.",1],["The water was cold.",0],["Ice cubes are square.",0]],
+ re:[["Melting only changes how the particles move. The same particles are there, so the total weight is conserved.",1],["Liquids are always heavier.",0],["Cold things don't have weight.",0]]},
+words:[["conservation of matter","Matter is not created or destroyed; total weight stays the same."],["weight","How heavy something is, measured on a scale."],["gram","A unit used to measure mass or weight."],["physical change","A change in form, not a new substance."],["chemical change","A change that makes a new substance."],["dissolve","To break into tiny particles in a liquid."],["closed system","A container where nothing can get in or out."],["bar graph","A graph that uses bars to compare amounts."]],
+quiz:[
+["250 g of ice melts in a closed cup. The water weighs…",["250 g","More than 250 g","Less than 250 g","0 g"],"Weight is conserved."],
+["When salt dissolves in water, the total weight…",["Stays the same","Goes down","Goes up","Disappears"],"The salt is still there."],
+["Why did the open cup of fizzing vinegar weigh less afterward?",["Gas escaped into the air","Matter was destroyed","The scale broke","Vinegar is light"],"The gas left the cup."],
+["Conservation of matter means…",["Matter is not created or destroyed","Matter always disappears","Matter only melts","Everything gets heavier"],"It just changes form."],
+["To show conservation with a fizzing reaction, you should use…",["A sealed bag","An open bowl","A fan","No scale"],"Trap the gas."],
+["Water freezes into ice. The ice weighs…",["The same as the water","More than the water","Less than the water","Nothing"],"Same particles."],
+["Which tool measures weight?",["Scale","Thermometer","Ruler","Magnet"],"A balance or scale."],
+["100 g of water + 20 g of sugar = ?",["120 g of sugar water","100 g","80 g","20 g"],"Add the weights."],
+["A good way to show before-and-after weights is a…",["Bar graph","Map","Poem","Pie chart of colors"],"Bars compare amounts."],
+["Boiling water in an open pot loses weight because…",["Water vapor escapes","Heat destroys water","The pot gets lighter","Water turns to nothing"],"The vapor still exists in the air."],
+["Mixing baking soda and vinegar makes a new…",["Gas","Rock","Metal","Plant"],"Carbon dioxide bubbles."],
+["Which change will NOT change the total weight in a closed container?",["Any of them: melting, freezing, dissolving, or reacting","Only melting","Only freezing","None—weight always changes"],"All changes conserve matter."]],
+more:[["../../virtual-labs/chemical-reactions/","⚗️ Chemical Reactions lab"],["../5-ps1-4/","🔭 Mix It Up"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

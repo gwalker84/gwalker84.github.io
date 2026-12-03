@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Built from Air and Water · 5.LS1.1</title>
+<meta name="description" content="Repeat a famous 400-year-old experiment to find out where a tree's mass really comes from.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="A growing plant taking in carbon dioxide and water"><rect width="800" height="460" fill="#cfeaf7"/>
+<g data-s="sun"><circle cx="90" cy="70" r="40" fill="#ffd23d"/><path d="M130 90 L250 160" stroke="#ffb000" stroke-width="5" stroke-dasharray="10 6"/><text x="90" y="135" fill="#5a3a00" font-size="15" font-weight="800" text-anchor="middle">Light energy</text></g>
+<g data-s="air"><text x="560" y="70" fill="#123" font-size="17" font-weight="800">Carbon dioxide in the air</text>${[0,1,2].map(i=>`<g transform="translate(${560+i*60} ${100+i*22})"><circle r="10" fill="#555"/><circle cx="-16" r="8" fill="#e0301f"/><circle cx="16" r="8" fill="#e0301f"/></g>`).join("")}<path d="M560 160 L450 200" stroke="#555" stroke-width="4" stroke-dasharray="8 5"/></g>
+<g data-s="leaf"><path d="M400 300 V150" stroke="#2e7d32" stroke-width="10"/><path d="M400 210 q-90 -60 -130 0 q60 40 130 0z" fill="#4caf50"/><path d="M400 180 q90 -70 140 -10 q-60 45 -140 10z" fill="#4caf50"/><path d="M400 150 q-30 -60 0 -90 q30 30 0 90z" fill="#66bb6a"/></g>
+<g data-s="oxygen"><text x="150" y="195" fill="#0b4a8a" font-size="15" font-weight="800">↖ Oxygen out</text></g>
+<g data-s="soil"><path d="M300 300 h200 l-20 140 h-160z" fill="#b5653d"/><rect x="295" y="290" width="210" height="20" rx="4" fill="#c97a4a"/><path d="M310 312 h180 v8 h-180z" fill="#5a3a1a"/><text x="560" y="390" fill="#3a1a08" font-size="16" font-weight="800">Soil (only a tiny bit used)</text></g>
+<g data-s="roots"><path d="M400 312 v60 M400 340 l-30 30 M400 350 l35 35 M400 330 l-40 10" stroke="#e8d0a0" stroke-width="5" fill="none"/></g>
+<g data-s="water"><path d="M230 300 q-10 -20 0 -30 q10 10 0 30z" fill="#4ea3ff"/><path d="M180 260 l60 -30 l15 30z" fill="#7a8a9a"/><text x="140" y="330" fill="#0b4a8a" font-size="16" font-weight="800">Water</text></g></svg>`;}
+return {
+code:"5.LS1.1",grade:5,dom:"life",unit:"g5-energy",short:"Plant growth",
+title:"Built from Air and Water",
+std:"Support an argument that plants get the materials they need for growth chiefly from air and water.",
+card:"Repeat a famous 400-year-old experiment to find out where a tree's mass really comes from.",
+lede:"A tiny seed can grow into a huge tree. Where does all that stuff come from? Most people guess the soil, but the answer is surprising: plants are built mostly from <b>air and water</b>! Click each part of the plant.",
+hero:{svg:hero,start:"air",spots:{
+ air:{n:"Carbon dioxide",tag:"The main ingredient!",t:"Plants take in <b>carbon dioxide</b>, a gas in the air, through tiny holes in their leaves. Its carbon becomes most of the plant's body.",note:"Wood is about half carbon, and that carbon came from the air."},
+ water:{n:"Water",tag:"Ingredient #2",t:"Roots take in water. Plants use water to make food and to keep their cells firm."},
+ sun:{n:"Sunlight",tag:"Energy, not matter",t:"Light gives the plant <b>energy</b> to combine carbon dioxide and water into sugar. Light has no mass, so it doesn't add weight."},
+ leaf:{n:"Leaves",tag:"Food factory",t:"Inside the leaves, the plant combines carbon dioxide and water to make sugar. The sugar builds stems, leaves, roots, and fruit. This process is <b>photosynthesis</b>."},
+ oxygen:{n:"Oxygen",tag:"Given off",t:"Leftover oxygen is released into the air, which is good for us!"},
+ soil:{n:"Soil",tag:"A small helper",t:"Soil holds the plant up and gives tiny amounts of <b>nutrients</b>, like vitamins for plants. But the soil hardly loses any weight as a plant grows."},
+ roots:{n:"Roots",tag:"Water in",t:"Roots anchor the plant and soak up water and small amounts of nutrients."}}},
+sims:[{t:"The willow tree experiment",nav:"Willow experiment",
+ sub:"About 400 years ago, scientist Jan van Helmont planted a small willow tree in a pot of weighed soil and gave it only water for 5 years. Slide time forward and watch the weights.",
+ ctl:[{k:"y",l:"Years",min:0,max:5,v:0}],
+ draw(v){const tree=5+164*(v.y/5)**1.3,soil=200-0.125*(v.y/5),h=60+v.y*42;
+  let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#cfeaf7"/><path d="M140 300 h160 l-15 70 h-130z" fill="#b5653d"/><rect x="134" y="292" width="172" height="14" fill="#c97a4a"/><rect x="214" y="${300-h}" width="12" height="${h}" fill="#6b4a2a"/>`;
+  for(let i=0;i<5+v.y*3;i++)s+=`<path d="M220 ${300-h+10} q${(i%2?1:-1)*(20+i*6)} ${10+i*4} ${(i%2?1:-1)*(30+i*7)} ${40+i*7}" stroke="#5aa04a" stroke-width="4" fill="none"/>`;
+  const X=b=>400+b*110,H=w=>w/200*250;s+=`<line x1="380" y1="330" x2="630" y2="330" stroke="#123"/><rect x="${X(0)}" y="${330-H(tree)}" width="70" height="${H(tree)}" fill="#4caf50"/><rect x="${X(1)}" y="${330-H(soil)}" width="70" height="${H(soil)}" fill="#b5653d"/><text x="${X(0)+35}" y="352" font-size="15" text-anchor="middle" fill="#123" font-weight="800">Tree</text><text x="${X(1)+35}" y="352" font-size="15" text-anchor="middle" fill="#123" font-weight="800">Soil</text><text x="${X(0)+35}" y="${322-H(tree)}" font-size="14" text-anchor="middle" fill="#123">${tree.toFixed(0)} lb</text><text x="${X(1)+35}" y="${322-H(soil)}" font-size="14" text-anchor="middle" fill="#123">${soil.toFixed(2)} lb</text></svg>`;
+  return{svg:s,read:[["Tree weight",tree.toFixed(0)+" lb"],["Soil weight",soil.toFixed(2)+" lb"],["Soil lost",((200-soil)*16).toFixed(0)+" ounces"]],big:v.y<5?["Keep watching…","He only added water. Watch how much the tree gains compared to what the soil loses."]:["The tree gained 164 pounds!","But the soil lost only about 2 ounces. So the tree's mass couldn't have come from the soil. Today we know it came mostly from carbon dioxide in the air, plus water."]};}}],
+sort:{t:"Where does it come from?",nav:"Sort it",sub:"Is each statement about where a plant gets materials true or false?",bins:["True","False"],
+ help:"<p>Plants are built mostly from <b>carbon dioxide (air)</b> and <b>water</b>. Light gives energy, not mass. Soil gives only small amounts of nutrients.</p>",
+ items:[["Most of a tree's mass comes from the air",0,"Carbon from carbon dioxide."],["Plants eat soil to grow",1,"The soil barely loses any weight."],["Plants take in carbon dioxide through their leaves",0,"Tiny holes let gases in."],["Sunlight adds weight to a plant",1,"Light gives energy, not matter."],["Water is one of the materials plants use to grow",0,"Water is an ingredient."],["Plants can grow without soil if given water and nutrients",0,"Hydroponic farms do this."],["Soil is the main ingredient in wood",1,"Wood is mostly carbon from air."],["Plants give off oxygen",0,"It's a leftover from photosynthesis."]]},
+order:{t:"Van Helmont's investigation",sub:"Put his experiment in order.",
+ steps:["Weigh 200 pounds of dry soil","Weigh a small willow tree (5 pounds)","Plant the tree in the soil","Add only rainwater for 5 years","Weigh the tree again: 169 pounds","Dry and weigh the soil again: lost only about 2 ounces"],
+ why:"Weighing before and after showed the soil wasn't the source."},
+cer:{q:"Where do plants get most of the materials they need to grow?",
+ claim:[["Mostly from air (carbon dioxide) and water.",1],["Mostly from the soil.",0],["Mostly from sunlight.",0]],
+ ev:[["Van Helmont's tree gained 164 pounds, but the soil lost only about 2 ounces.",1],["Plants take in carbon dioxide from the air through their leaves.",1],["Plants can grow in water with no soil at all.",1],["Some plants have flowers.",0],["Trees are tall.",0]],
+ re:[["Since the soil barely changed but the tree grew a lot, the matter had to come from what the plant took in: carbon dioxide from the air and water.",1],["Sunlight turns into wood.",0],["Plants make matter from nothing.",0]]},
+words:[["carbon dioxide","A gas in the air that plants use to make food."],["photosynthesis","How plants make sugar from air, water, and light."],["nutrients","Small amounts of helpful materials plants get from soil."],["mass","The amount of matter in something."],["producer","A living thing that makes its own food."],["roots","Plant parts that take in water."],["leaves","Where plants make most of their food."],["misconception","An idea many people believe that isn't correct."]],
+quiz:[
+["Most of a plant's mass comes from…",["Carbon dioxide in the air","Soil","Sunlight","Fertilizer"],"Carbon comes from the air."],
+["In van Helmont's experiment, the soil lost…",["Only about 2 ounces","164 pounds","Half its weight","All its weight"],"Almost nothing!"],
+["What does sunlight give a plant?",["Energy","Most of its mass","Soil","Carbon dioxide"],"Energy, not matter."],
+["Plants take in carbon dioxide through their…",["Leaves","Flowers only","Roots only","Seeds"],"Tiny holes in leaves."],
+["What gas do plants give off?",["Oxygen","Carbon dioxide only","Helium","Smoke"],"A leftover of photosynthesis."],
+["The idea that plants get their mass from soil is a…",["Misconception","Fact","Law","Theory"],"It's a common mistake."],
+["What does soil give plants?",["Small amounts of nutrients and support","Most of their mass","Light","Oxygen"],"Like plant vitamins."],
+["Plants growing in water with no soil show that…",["Soil isn't the main source of plant mass","Plants don't need water","Plants eat rocks","Soil is required"],"Hydroponics."],
+["What two materials do plants combine to make sugar?",["Carbon dioxide and water","Soil and rocks","Oxygen and salt","Sunlight and soil"],"Photosynthesis ingredients."],
+["Why did van Helmont weigh the soil before and after?",["To see if the tree used up the soil","To make it heavier","For fun","To feed the tree"],"Measuring tests the idea."],
+["Roots mainly take in…",["Water","Carbon dioxide","Sunlight","Oxygen gas from leaves"],"Water and some nutrients."],
+["Wood is about half…",["Carbon that came from the air","Soil","Water","Sunlight"],"Carbon from CO₂."]],
+more:[["../../virtual-labs/plant-growth/","🌱 Plant Growth lab"],["../../virtual-labs/photosynthesis/","🍃 Photosynthesis lab"],["../5-ps3-1/","🔭 Sunshine for Lunch"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

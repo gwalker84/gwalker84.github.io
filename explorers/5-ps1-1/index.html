@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Too Small to See · 5.PS1.1</title>
+<meta name="description" content="Dissolve sugar, blow up a balloon, and zoom in to see the tiny particles that make up all matter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const R=(i,k)=>{let h=Math.sin(i*127.1+k*311.7)*43758.5453;return h-Math.floor(h);};
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="A glass of water with sugar dissolving, a balloon, and a magnifying lens showing particles"><rect width="800" height="460" fill="#0e1a3a"/>
+<g data-s="sugar"><rect x="60" y="300" width="120" height="90" rx="8" fill="#fff"/>${[0,1,2,3,4,5].map(i=>`<rect x="${78+i*16}" y="320" width="10" height="10" fill="#e8e8e8" stroke="#bbb"/>`).join("")}<text x="120" y="415" fill="#e3e6ff" font-size="17" font-weight="800" text-anchor="middle">Sugar cubes</text></g>
+<g data-s="water"><path d="M230 180 h150 v200 q0 10 -10 10 h-130 q-10 0 -10 -10z" fill="#4ea3ff55" stroke="#cfe3ff" stroke-width="4"/><text x="305" y="415" fill="#e3e6ff" font-size="17" font-weight="800" text-anchor="middle">Sugar water</text></g>
+<g data-s="lens"><circle cx="560" cy="210" r="140" fill="#0b2244" stroke="#c9b37a" stroke-width="14"/>${Array.from({length:40},(_,i)=>`<circle cx="${450+R(i,1)*220}" cy="${110+R(i,2)*200}" r="9" fill="#4ea3ff"/>`).join("")}${Array.from({length:10},(_,i)=>`<rect x="${460+R(i,3)*200}" y="${120+R(i,4)*180}" width="16" height="16" rx="3" fill="#fff"/>`).join("")}<path d="M660 310 L740 400" stroke="#c9b37a" stroke-width="22" stroke-linecap="round"/><text x="560" y="390" fill="#ffe49b" font-size="17" font-weight="800" text-anchor="middle">Zoomed way in</text></g>
+<g data-s="balloon"><ellipse cx="120" cy="140" rx="60" ry="75" fill="#ff6b4a"/><path d="M120 215 l-8 14 h16z M120 228 q10 30 -5 60" fill="#ff6b4a" stroke="#ffb3a1" stroke-width="2"/><text x="120" y="40" fill="#e3e6ff" font-size="17" font-weight="800" text-anchor="middle">Balloon</text></g></svg>`;}
+return {
+code:"5.PS1.1",grade:5,dom:"phys",unit:"g5-matter",short:"Tiny particles",
+title:"Too Small to See",
+std:"Develop a model to describe that matter is made of particles too small to be seen.",
+card:"Dissolve sugar, blow up a balloon, and zoom in to see the tiny particles that make up all matter.",
+lede:"All matter is made of <b>particles</b> so tiny you can't see them, even with a regular magnifying glass. We can't see them, but we can find <b>evidence</b> they're there. Click each thing to find out how.",
+hero:{svg:hero,start:"water",spots:{
+ sugar:{n:"Sugar cubes",tag:"Solid",t:"A sugar cube looks like one solid piece, but it's made of millions and millions of tiny sugar particles stuck together."},
+ water:{n:"Sugar water",tag:"Evidence!",t:"Drop sugar in water and stir. The sugar seems to disappear, but the water tastes sweet! The sugar broke into particles too small to see, and they spread out between the water particles.",note:"You can get the sugar back by letting the water evaporate."},
+ lens:{n:"Zoomed-in model",tag:"A model",t:"If we could zoom in super far, we'd see water particles (blue) and sugar particles (white) mixed together. This drawing is a <b>model</b>: it helps us picture something we can't see."},
+ balloon:{n:"Balloon",tag:"Gas particles",t:"You can't see air, but a balloon gets bigger and firmer when you blow into it. Tiny gas particles push on the inside of the balloon from every direction."}}},
+sims:[{t:"Dissolve and zoom",nav:"Dissolve it",anim:true,
+ sub:"Add sugar to the water and stir. Then zoom in to see what's really happening.",
+ ctl:[{k:"s",l:"Spoonfuls of sugar",min:0,max:5,v:2},{k:"st",l:"Stirring",min:0,max:10,v:0,f:v=>v===0?"Not stirred":v<10?"Stirring…":"All dissolved"},{k:"z",l:"Zoom",min:0,max:1,v:0,f:v=>v?"Particle view":"Normal view"}],
+ draw(v,t){const n=v.s*6,mix=v.st/10;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#0e1a3a"/>`;
+  if(!v.z){s+=`<path d="M220 60 h200 v280 q0 12 -12 12 h-176 q-12 0 -12 -12z" fill="#4ea3ff44" stroke="#cfe3ff" stroke-width="4"/>`;
+   const lump=Math.round(n*(1-mix));for(let i=0;i<lump;i++)s+=`<rect x="${250+(i*23)%140}" y="${325-Math.floor(i/6)*14}" width="12" height="12" fill="#fff"/>`;
+   s+=`<text x="320" y="40" fill="#e3e6ff" font-size="18" font-weight="800" text-anchor="middle">${n===0?"Plain water":lump===0?"The sugar disappeared?!":"Sugar at the bottom"}</text>`;}
+  else{s+=`<circle cx="320" cy="190" r="170" fill="#0b2244" stroke="#c9b37a" stroke-width="10"/>`;for(let i=0;i<46;i++)s+=`<circle cx="${(320+Math.cos(i*2.4)*Math.sqrt(i)*23+Math.sin(t*2+i)*4).toFixed(1)}" cy="${(190+Math.sin(i*2.4)*Math.sqrt(i)*23+Math.cos(t*2.3+i)*4).toFixed(1)}" r="9" fill="#4ea3ff"/>`;
+   for(let i=0;i<n;i++){const sp=mix;const bx=260+(i*17)%120,by=300+Math.floor(i/8)*8;const fx=320+Math.cos(i*1.7)*130*R(i,5),fy=190+Math.sin(i*1.7)*130*R(i,6);const x=bx+(fx-bx)*sp,y=by+(fy-by)*sp;s+=`<rect x="${(x+Math.sin(t*2+i)*3).toFixed(1)}" y="${(y+Math.cos(t*2+i)*3).toFixed(1)}" width="13" height="13" rx="3" fill="#fff"/>`;}}
+  s+="</svg>";const tastes=n===0?"Just water":mix>0?"Sweet!":"Sweet only at the bottom";
+  return{svg:s,read:[["Sugar added",v.s+" spoon"+(v.s===1?"":"s")],["Can you see sugar?",n===0?"No sugar":mix===1?"No!":"Some"],["Taste",tastes]],big:v.z?["Particle view","The sugar particles (white) spread out between the water particles (blue). They're still there, just too small to see."]:["What you'd see",mix===1&&n?"The sugar seems to vanish, but the sweet taste is evidence the sugar particles are still in the water.":"Try stirring, then zoom in!"]};}}],
+sort:{t:"Evidence of tiny particles?",nav:"Sort it",sub:"Does each observation give evidence that matter is made of particles too small to see?",bins:["Yes, it's evidence","No, it isn't"],
+ help:"<p>Good evidence is something you <b>can</b> observe that is best explained by tiny particles you <b>can't</b> see, like a smell spreading, sugar dissolving, or air filling a balloon.</p>",
+ items:[["You smell cookies baking from another room",0,"Tiny particles from the cookies travel through the air to your nose."],["Salt disappears in water but the water tastes salty",0,"The salt broke into particles too small to see."],["A pumped-up basketball feels firm",0,"Air particles push on the inside."],["A rock is gray",1,"Color alone doesn't show particles."],["A puddle slowly disappears on a sunny day",0,"Water particles escape into the air."],["A dog is bigger than a cat",1,"That's just size, not particles."],["Food coloring slowly spreads through still water",0,"Particles move and mix."],["The Moon is round",1,"Shape doesn't show tiny particles."]]},
+order:{t:"Where did the salt go?",sub:"Put the steps of this experiment in order.",
+ steps:["Stir a spoonful of salt into a cup of water","Watch the salt seem to disappear","Taste a drop: it's salty","Pour the salt water into a pan in the sun","Wait for the water to evaporate","Find salt crystals left in the pan"],
+ why:"The salt was there the whole time as particles too small to see."},
+cer:{q:"Where does sugar go when it disappears in water?",
+ claim:[["The sugar breaks into particles too small to see that spread through the water.",1],["The sugar is destroyed and is gone forever.",0],["The sugar turns into water.",0]],
+ ev:[["The water tastes sweet after the sugar disappears.",1],["When the water evaporates, sugar is left behind.",1],["The sugar water weighs as much as the water plus the sugar.",1],["The cup is made of glass.",0],["Sugar is white.",0]],
+ re:[["If the sugar were gone, the water wouldn't taste sweet or leave sugar behind, so the sugar must still be there as tiny particles.",1],["Things we can't see don't exist.",0],["Water eats sugar.",0]]},
+words:[["matter","Anything that has mass and takes up space."],["particle","A tiny piece of matter too small to see."],["model","A drawing or object that helps explain something."],["dissolve","When a solid breaks into tiny particles in a liquid."],["evidence","Observations that support an idea."],["gas","Matter with particles spread far apart."],["evaporate","When a liquid turns into a gas."],["solution","A mixture where one substance dissolves in another."]],
+quiz:[
+["All matter is made of…",["Tiny particles","Water","Air only","Nothing"],"Particles too small to see."],
+["Sugar seems to disappear in water. What's the best evidence it's still there?",["The water tastes sweet","The water is clear","The cup is cold","The spoon is shiny"],"Taste is evidence."],
+["Why does a balloon get bigger when you blow into it?",["Air particles push on the inside","The rubber grows","Light fills it","It gets lighter"],"Gas particles take up space."],
+["You can smell popcorn across the room because…",["Tiny particles travel through the air","Popcorn is loud","Air is empty","Noses can see far"],"Particles reach your nose."],
+["A drawing of particles we can't see is a…",["Model","Graph","Rock","Prediction only"],"Models help explain."],
+["After salt water evaporates, what's left?",["Salt","Nothing","Sugar","More water"],"The salt particles stay."],
+["Which is matter?",["Air","Light","A thought","A shadow"],"Air has mass and takes up space."],
+["Why can't we see particles?",["They are too small","They are invisible ghosts","They don't exist","They are always moving away"],"Way too tiny for our eyes."],
+["Food coloring spreads through water even without stirring because…",["Particles are always moving","Water is blue","The cup is round","Light pushes it"],"Particles move and mix."],
+["Is air made of particles?",["Yes, gas particles","No, air is nothing","Only on windy days","Only in balloons"],"Gas particles are far apart."],
+["When sugar dissolves, the particles…",["Spread out between water particles","Get bigger","Turn into ice","Float to the top"],"They mix evenly."],
+["Which is the best evidence that air takes up space?",["A cup pushed upside down into water stays dry inside","Air is clear","Wind is cold","Birds fly"],"Air particles fill the cup."]],
+more:[["../../virtual-labs/states-of-matter/","🧊 States of Matter lab"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

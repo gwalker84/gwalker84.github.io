@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mystery Materials · 5.PS1.3</title>
+<meta name="description" content="Run magnet, circuit, and water tests to identify mystery materials by their properties.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function table(){return `<svg viewBox="0 0 800 460" role="img" aria-label="A lab table with materials and testing tools"><rect width="800" height="460" fill="#1a1d2e"/><rect y="300" width="800" height="160" fill="#6b4a2a"/>
+<g data-s="magnet"><path d="M60 180 v80 a40 40 0 0 0 80 0 v-80 h-25 v80 a15 15 0 0 1 -30 0 v-80z" fill="#d0301f"/><rect x="60" y="180" width="25" height="20" fill="#ccc"/><rect x="115" y="180" width="25" height="20" fill="#ccc"/><text x="100" y="330" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Magnet</text></g>
+<g data-s="circuit"><rect x="200" y="230" width="60" height="34" rx="4" fill="#333"/><rect x="262" y="240" width="8" height="14" fill="#c0c0c0"/><circle cx="330" cy="200" r="18" fill="#ffe066"/><path d="M230 230 V200 H312 M330 218 V280 H300 M290 280 H250" stroke="#ff6b4a" stroke-width="4" fill="none"/><text x="270" y="330" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Circuit tester</text></g>
+<g data-s="water"><path d="M400 200 h90 v100 h-90z" fill="#4ea3ff66" stroke="#cfe3ff" stroke-width="3"/><text x="445" y="330" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Water cup</text></g>
+<g data-s="nail"><rect x="540" y="270" width="90" height="8" fill="#8a9099"/><rect x="530" y="264" width="10" height="20" fill="#8a9099"/><text x="585" y="330" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Iron nail</text></g>
+<g data-s="foil"><path d="M660 250 l80 -10 l10 40 l-85 10z" fill="#d8dde6" stroke="#9aa"/><text x="710" y="330" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Foil</text></g>
+<g data-s="wood"><rect x="120" y="370" width="110" height="50" fill="#c98d5a"/><text x="175" y="445" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Wood</text></g>
+<g data-s="salt"><path d="M330 420 l30 -40 l30 40z" fill="#fff"/><text x="360" y="445" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Salt</text></g>
+<g data-s="rubber"><ellipse cx="530" cy="400" rx="50" ry="20" fill="none" stroke="#f2a33a" stroke-width="7"/><text x="530" y="445" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Rubber band</text></g>
+<g data-s="properties"><rect x="250" y="30" width="300" height="80" rx="14" fill="#2b3150" stroke="#ffc23d" stroke-width="3"/><text x="400" y="65" fill="#ffe49b" font-size="20" font-weight="800" text-anchor="middle">Properties</text><text x="400" y="92" fill="#cfd3ef" font-size="14" text-anchor="middle">color · hardness · magnetic · conducts · dissolves</text></g></svg>`;}
+const M={iron:["Iron nail",{mag:"Yes",cond:"Yes",dis:"No",flt:"Sinks",hard:"Hard",col:"Gray, shiny"}],alum:["Aluminum foil",{mag:"No",cond:"Yes",dis:"No",flt:"Sinks (flat sheet may float)",hard:"Soft, bends",col:"Silver, shiny"}],wood:["Wood block",{mag:"No",cond:"No",dis:"No",flt:"Floats",hard:"Medium",col:"Brown"}],salt:["Salt",{mag:"No",cond:"No (dry)",dis:"Yes",flt:"Sinks, then dissolves",hard:"Hard tiny crystals",col:"White"}],rub:["Rubber band",{mag:"No",cond:"No",dis:"No",flt:"Sinks slowly",hard:"Stretchy",col:"Tan"}],copper:["Copper wire",{mag:"No",cond:"Yes",dis:"No",flt:"Sinks",hard:"Bends",col:"Orange-brown, shiny"}]};
+const T=[["col","Look at color"],["hard","Hardness / flexibility"],["mag","Magnet test"],["cond","Circuit test"],["dis","Put in water: dissolves?"],["flt","Floats or sinks?"]];
+return {
+code:"5.PS1.3",grade:5,dom:"phys",unit:"g5-matter",short:"Properties",
+title:"Mystery Materials",
+std:"Make observations and measurements to identify materials based on their properties.",
+card:"Run magnet, circuit, and water tests to identify mystery materials by their properties.",
+lede:"Every material has <b>properties</b>: things you can observe or measure, like color, hardness, whether it's magnetic, conducts electricity, dissolves, or floats. Scientists use properties like clues to identify materials. Click the lab table.",
+hero:{svg:table,start:"properties",spots:{
+ properties:{n:"Properties",tag:"Clues",t:"A property is a characteristic you can observe or measure. One property alone may not be enough, so scientists test several properties to be sure."},
+ magnet:{n:"Magnet test",tag:"Magnetism",t:"Only some metals, like <b>iron</b>, nickel, and steel, are attracted to a magnet. Aluminum and copper are metals, but they are <b>not</b> magnetic!"},
+ circuit:{n:"Circuit tester",tag:"Conductivity",t:"If the bulb lights when you touch a material to the wires, the material is an electrical <b>conductor</b>. Metals conduct. Wood, rubber, and plastic are <b>insulators</b>."},
+ water:{n:"Water test",tag:"Solubility & floating",t:"Does it <b>dissolve</b>, like salt or sugar? Does it <b>float or sink</b>? These properties help tell materials apart."},
+ nail:{n:"Iron nail",tag:"Metal",t:"Gray, hard, magnetic, conducts electricity, sinks in water."},
+ foil:{n:"Aluminum foil",tag:"Metal",t:"Shiny, bends easily, conducts electricity, but is not magnetic."},
+ wood:{n:"Wood",tag:"Natural material",t:"Brown, floats, doesn't conduct electricity, not magnetic."},
+ salt:{n:"Salt",tag:"Crystals",t:"White crystals that dissolve in water. Dry salt doesn't conduct, but salt water does!"},
+ rubber:{n:"Rubber band",tag:"Stretchy",t:"Flexible and stretchy. Doesn't conduct electricity, which is why wires are coated in rubber or plastic."}}},
+sims:[{t:"Identify the mystery sample",nav:"Mystery tests",
+ sub:"Pick a mystery sample, run tests to gather clues, then make your identification.",
+ mount(svgEl,readEl,bigEl){const keys=Object.keys(M);let order=keys.slice().sort(()=>Math.random()-.5),cur=0,done={},msg=null,score=0,solved=new Set();
+  const draw=()=>{const k=order[cur];svgEl.innerHTML=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#1a1d2e"/><text x="320" y="44" fill="#ffe49b" font-size="22" font-weight="800" text-anchor="middle">Mystery sample ${"ABCDEF"[cur]}</text><rect x="250" y="70" width="140" height="100" rx="18" fill="#3a4060" stroke="#ffc23d" stroke-width="3" stroke-dasharray="8 6"/><text x="320" y="132" fill="#fff" font-size="40" font-weight="800" text-anchor="middle">?</text>${T.map(([t,l],i)=>`<text x="40" y="${215+i*27}" fill="#cfd3ef" font-size="16" font-weight="800">${l}:</text><text x="330" y="${215+i*27}" fill="${done[t]?"#6dffb0":"#666b8a"}" font-size="16" font-weight="800">${done[t]?M[k][1][t]:"not tested"}</text>`).join("")}</svg>`;
+   readEl.innerHTML=`<div style="flex-basis:100%"><small>Run a test</small><div class="sim-btns" style="margin-top:4px">${T.map(([t,l])=>`<button data-t="${t}" ${done[t]?'aria-pressed="true"':""}>${l}</button>`).join("")}</div></div><div style="flex-basis:100%"><small>It's…</small><div class="sim-btns" style="margin-top:4px">${keys.map(x=>`<button data-g="${x}">${M[x][0]}</button>`).join("")}</div></div><div><small>Sample</small><b>${"ABCDEF"[cur]} of 6</b></div><div><small>Solved</small><b>${solved.size}</b></div>`;
+   bigEl.innerHTML=msg?`<h3 class="msg ${msg[0]?"ok":"bad"}">${msg[0]?"Correct!":"Not quite"}</h3><p>${msg[1]}</p>${msg[0]?`<div class="act"><button class="pri" id="mNext">${cur<5?"Next sample":"Start over"}</button></div>`:""}`:`<h3>Gather clues</h3><p>Try at least two or three tests before you decide.</p>`;
+   readEl.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{done[b.dataset.t]=1;msg=null;draw();});
+   readEl.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const ok=b.dataset.g===k;if(ok)solved.add(k);msg=[ok,ok?`It's ${M[k][0].toLowerCase()}. ${Object.keys(done).length<=2?"Nice detective work with only a few tests!":"Your test results matched its properties."}`:`Look at your clues again. ${M[b.dataset.g][0]} would be ${Object.keys(done).map(t=>T.find(x=>x[0]===t)[1].toLowerCase()+": "+M[b.dataset.g][1][t]).join("; ")||"different in some tests"}. Run more tests if you need to.`];draw();});
+   const nb=bigEl.querySelector("#mNext");if(nb)nb.onclick=()=>{cur=(cur+1)%6;if(cur===0){order=keys.slice().sort(()=>Math.random()-.5);solved.clear();}done={};msg=null;draw();};};
+  draw();}}],
+sort:{t:"Conductor or insulator?",nav:"Sort it",sub:"Would each material light the bulb in a circuit tester?",bins:["Conductor (bulb lights)","Insulator (no light)"],
+ help:"<p><b>Conductors</b> let electricity flow: most metals, and salt water.</p><p><b>Insulators</b> block electricity: wood, rubber, plastic, glass, dry paper.</p>",
+ items:[["Copper wire",0,"Copper is used inside electric wires."],["Rubber eraser",1,"Rubber is an insulator."],["Aluminum foil",0,"Metals conduct."],["Wooden craft stick",1,"Wood doesn't conduct."],["Steel paper clip",0,"Steel is a metal."],["Plastic spoon",1,"Plastic coats wires to keep us safe."],["Glass marble",1,"Glass is an insulator."],["Salt water",0,"Dissolved salt lets electricity flow."],["Cotton string",1,"Dry cloth doesn't conduct."]]},
+order:{t:"Separate a mixture by properties",sub:"Put the steps in order to separate a mix of iron filings, sand, and salt.",
+ steps:["Drag a magnet through the mix to pull out the iron filings","Pour water on the sand and salt","Stir so the salt dissolves","Pour through a filter to catch the sand","Let the salty water evaporate","Collect the salt crystals left behind"],
+ why:"Magnetism, solubility, and particle size let you separate each material."},
+cer:{q:"Is mystery sample X iron or aluminum?",
+ claim:[["Sample X is iron.",1],["Sample X is aluminum.",0],["Sample X is wood.",0]],
+ ev:[["A magnet attracted sample X.",1],["Sample X lit the bulb in the circuit tester.",1],["Sample X is gray and hard and sinks in water.",1],["Sample X was on the left side of the table.",0],["I like iron better.",0]],
+ re:[["Both iron and aluminum conduct, but only iron is magnetic, so the magnet test shows sample X is iron.",1],["All gray things are iron.",0],["Metals always float.",0]]},
+words:[["property","A characteristic you can observe or measure."],["magnetic","Attracted to a magnet."],["conductor","A material that lets electricity or heat pass through."],["insulator","A material that blocks electricity or heat."],["dissolve","To mix completely into a liquid."],["hardness","How easily a material can be scratched or bent."],["observation","Information gathered with your senses or tools."],["measurement","A number found using a tool."]],
+quiz:[
+["Which material is attracted to a magnet?",["Iron","Aluminum","Copper","Wood"],"Iron is magnetic."],
+["A material that lets electricity flow is a…",["Conductor","Insulator","Magnet","Solution"],"Metals are conductors."],
+["Which would NOT light the bulb in a circuit tester?",["Rubber","Copper","Aluminum","Steel"],"Rubber insulates."],
+["Salt and sand are mixed. Which property helps separate them?",["Salt dissolves in water","Sand is magnetic","Salt floats","Sand is a metal"],"Solubility."],
+["Why do scientists test more than one property?",["One property might match several materials","Tests are fun","One test is always wrong","To use more water"],"More clues = better identification."],
+["Aluminum foil is a metal. Is it magnetic?",["No","Yes","Only when cold","Only when wet"],"Not all metals are magnetic."],
+["Which is an example of a property?",["Floats in water","Bought at a store","Belongs to my friend","Was found yesterday"],"Floating is observable."],
+["Why are wires covered in plastic?",["Plastic is an insulator","Plastic is magnetic","Plastic conducts best","Plastic is shiny"],"It keeps electricity in the wire."],
+["Which material floats in water?",["Wood","Iron nail","Copper coin","Glass marble"],"Wood is less dense than water."],
+["To find out if sugar dissolves, you should…",["Stir it into water and observe","Use a magnet","Heat it on a stove","Weigh a rock"],"Test solubility."],
+["Dry salt doesn't conduct, but salt water…",["Does conduct","Is magnetic","Floats","Turns to sand"],"Dissolved salt carries current."],
+["A shiny, bendy, orange-brown metal that conducts but isn't magnetic is probably…",["Copper","Iron","Wood","Rubber"],"Copper wire!"]],
+more:[["../../virtual-labs/magnet-lab/","🧲 Magnet Lab"],["../5-ps1-4/","🔭 Mix It Up"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

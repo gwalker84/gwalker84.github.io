@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Is Earth's Water? · 5.ESS2.2</title>
+<meta name="description" content="Split all of Earth's water into 100 cups and graph how little is fresh water we can use.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function cups(){let s=`<svg viewBox="0 0 800 460" role="img" aria-label="100 cups representing all of Earth's water"><rect width="800" height="460" fill="#10233a"/><text x="400" y="34" fill="#fff" font-size="19" font-weight="800" text-anchor="middle">If all of Earth's water filled 100 cups…</text>`;
+ s+=`<g data-s="ocean">`;for(let i=0;i<97;i++){const x=40+(i%20)*28,y=60+Math.floor(i/20)*44;s+=`<path d="M${x} ${y} h20 l-3 32 h-14z" fill="#2f6fb0" stroke="#9fd0ff" stroke-width="1.5"/>`;}s+=`<text x="320" y="300" fill="#9fd0ff" font-size="17" font-weight="800" text-anchor="middle">97 cups of salt water (oceans)</text></g>`;
+ s+=`<g data-s="ice"><path d="M620 60 h40 l-6 60 h-28z" fill="#e8f6ff" stroke="#fff" stroke-width="2"/><path d="M680 60 h40 l-6 60 h-28z" fill="#e8f6ff" stroke="#fff" stroke-width="2"/><text x="670" y="145" fill="#e8f6ff" font-size="15" font-weight="800" text-anchor="middle">2 cups frozen</text><text x="670" y="163" fill="#e8f6ff" font-size="13" text-anchor="middle">(glaciers, ice caps)</text></g>`;
+ s+=`<g data-s="ground"><path d="M650 200 h40 l-6 60 h-28z" fill="none" stroke="#c9a46a" stroke-width="2"/><path d="M654 214 h32 l-5 46 h-22z" fill="#8a6a3a"/><text x="670" y="285" fill="#e8d0a0" font-size="15" font-weight="800" text-anchor="middle">almost 1 cup</text><text x="670" y="303" fill="#e8d0a0" font-size="13" text-anchor="middle">groundwater</text></g>`;
+ s+=`<g data-s="surface"><circle cx="670" cy="360" r="8" fill="#4ea3ff"/><text x="670" y="392" fill="#9fd0ff" font-size="15" font-weight="800" text-anchor="middle">a few spoonfuls</text><text x="670" y="410" fill="#9fd0ff" font-size="13" text-anchor="middle">lakes, rivers, air</text></g>`;
+ s+=`<g data-s="fresh"><rect x="580" y="45" width="180" height="380" rx="16" fill="none" stroke="#ffc23d" stroke-width="3" stroke-dasharray="10 6"/><text x="670" y="445" fill="#ffe49b" font-size="15" font-weight="800" text-anchor="middle">Fresh water: only 3 cups</text></g>`;
+ s+=`<g data-s="use"><rect x="60" y="340" width="460" height="80" rx="14" fill="#1f3a5a"/><text x="290" y="372" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Water we can easily use: lakes, rivers,</text><text x="290" y="396" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">and some groundwater: much less than 1 cup!</text></g></svg>`;return s;}
+const ALL=[["Oceans (salt)",97,"#2f6fb0"],["Ice & glaciers",2,"#e8f6ff"],["Groundwater",0.9,"#8a6a3a"],["Lakes, rivers, air",0.1,"#4ea3ff"]],FR=[["Ice & glaciers",69,"#e8f6ff"],["Groundwater",30,"#8a6a3a"],["Lakes, rivers, air & more",1,"#4ea3ff"]];
+return {
+code:"5.ESS2.2",grade:5,dom:"earth",unit:"g5-water",short:"Earth's water",
+title:"Where Is Earth's Water?",
+std:"Describe and graph the amounts and percentages of water and fresh water in various reservoirs to provide evidence about the distribution of water on Earth.",
+card:"Split all of Earth's water into 100 cups and graph how little is fresh water we can use.",
+lede:"Earth is called the blue planet, but almost all its water is <b>salty</b>. Most fresh water is frozen or underground. If all of Earth's water filled 100 cups, here's how it would split up. Click each group.",
+hero:{svg:cups,start:"ocean",spots:{
+ ocean:{n:"Oceans",tag:"About 97%",t:"Almost all of Earth's water is salt water in the oceans. We can't drink it or water crops with it unless the salt is removed, which takes lots of energy."},
+ fresh:{n:"Fresh water",tag:"About 3%",t:"Only about 3 out of every 100 cups of Earth's water is fresh, and most of that is hard to reach."},
+ ice:{n:"Ice and glaciers",tag:"About 2% of all water",t:"Most fresh water is frozen in ice caps and glaciers, mostly in Antarctica and Greenland."},
+ ground:{n:"Groundwater",tag:"Almost 1%",t:"Water stored underground in soil and rock. People pump it up with wells. Much of Oklahoma's drinking water comes from groundwater."},
+ surface:{n:"Lakes, rivers, and air",tag:"A tiny amount",t:"All the lakes, rivers, swamps, and water vapor in the air add up to only a few spoonfuls out of 100 cups!"},
+ use:{n:"Water we can use",tag:"Precious!",t:"Because so little water is fresh and easy to reach, it's important to protect and conserve it."}}},
+sims:[{t:"Graph Earth's water",nav:"Graph it",
+ sub:"Switch between graphing all of Earth's water and just the fresh water. Notice how the numbers change.",
+ btns:[["all","All water"],["fresh","Just fresh water"]],
+ draw(v){const D=v.btn==="all"?ALL:FR;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#10233a"/><text x="320" y="32" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">${v.btn==="all"?"All of Earth's water":"Earth's fresh water"} (percent)</text><line x1="70" y1="320" x2="610" y2="320" stroke="#cfe3ff"/><line x1="70" y1="60" x2="70" y2="320" stroke="#cfe3ff"/>`;
+  [0,25,50,75,100].forEach(p=>s+=`<text x="62" y="${325-p*2.6}" fill="#cfe3ff" font-size="13" text-anchor="end">${p}%</text>`);
+  D.forEach(([n,p,c],i)=>{const w=500/D.length,x=80+i*w,h=Math.max(2,p*2.6);s+=`<rect x="${x+10}" y="${320-h}" width="${w-20}" height="${h}" fill="${c}" stroke="#fff" stroke-width="1"/><text x="${x+w/2}" y="${312-h}" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">${p}%</text><text x="${x+w/2}" y="344" fill="#cfe3ff" font-size="13" text-anchor="middle">${n}</text>`;});
+  return{svg:s+"</svg>",read:v.btn==="all"?[["Salt water","97%"],["Fresh water","3%"],["Frozen fresh water","2%"]]:[["Frozen","69%"],["Underground","30%"],["Lakes, rivers & air","1%"]],big:v.btn==="all"?["Mostly salty","97% of Earth's water is in the oceans. Only 3% is fresh."]:["Mostly frozen","Of the small amount of fresh water, most is locked in ice. Only about 1% of fresh water is in lakes and rivers."]};}}],
+sort:{t:"Salt or fresh?",nav:"Sort it",sub:"Is the water in each place salt water or fresh water?",bins:["Salt water","Fresh water"],
+ help:"<p><b>Salt water:</b> oceans, seas, and some salty lakes.</p><p><b>Fresh water:</b> glaciers, ice caps, groundwater, most lakes and rivers, rain, and water vapor.</p>",
+ items:[["Pacific Ocean",0,"Oceans are salty."],["Antarctic ice sheet",1,"Ice caps are frozen fresh water."],["A well in Oklahoma",1,"Groundwater is fresh."],["Gulf of Mexico",0,"Part of the ocean."],["Arkansas River",1,"Most rivers are fresh."],["Rain",1,"Evaporation leaves salt behind."],["Great Salt Lake",0,"Some lakes are salty."],["Lake Texoma",1,"A freshwater lake."],["A glacier in Alaska",1,"Frozen fresh water."]]},
+order:{t:"From most to least",sub:"Order these water reservoirs from MOST water to LEAST water.",
+ steps:["Oceans","Ice caps and glaciers","Groundwater","Lakes","Water vapor in the air","Rivers"],
+ why:"Oceans hold almost all water; rivers hold the least."},
+cer:{q:"Why should people conserve fresh water even though Earth is covered in water?",
+ claim:[["Only a tiny amount of Earth's water is fresh and easy to use.",1],["Earth will never run out of water we can drink.",0],["Ocean water is safe to drink.",0]],
+ ev:[["About 97% of Earth's water is salt water in the oceans.",1],["Most fresh water is frozen in ice caps and glaciers.",1],["Lakes and rivers hold only about 1% of fresh water.",1],["Water is wet.",0],["Oceans are blue.",0]],
+ re:[["Since almost all water is salty or frozen, the water we can actually use is very limited, so we need to protect it.",1],["Water appears from nowhere.",0],["Glaciers are easy to drink.",0]]},
+words:[["salt water","Water with a lot of salt, like ocean water."],["fresh water","Water that is not salty."],["glacier","A huge, slow-moving mass of ice."],["ice cap","Thick ice covering land near the poles."],["groundwater","Water stored underground."],["reservoir","A place where water is stored."],["percent","Parts out of 100."],["conservation","Using less to protect a resource."]],
+quiz:[
+["About what percent of Earth's water is in the oceans?",["97%","50%","3%","75%"],"Almost all of it."],
+["Most of Earth's fresh water is…",["Frozen in ice and glaciers","In rivers","In clouds","In swimming pools"],"About 69% of fresh water."],
+["About what percent of Earth's water is fresh?",["3%","97%","50%","25%"],"Only 3 cups of 100."],
+["Where does much of Oklahoma's drinking water come from?",["Groundwater and lakes","Glaciers","The ocean","Ice caps"],"Wells and reservoirs."],
+["Which holds the LEAST water?",["Rivers","Oceans","Ice caps","Groundwater"],"Rivers hold a tiny amount."],
+["Why can't we drink ocean water?",["It's too salty","It's too cold","It's too deep","It's too blue"],"Salt makes it unsafe."],
+["A graph comparing amounts of water in different places is best shown as a…",["Bar graph","Map","Timeline","Poem"],"Bars compare amounts."],
+["If you had 100 cups of Earth's water, how many would be fresh?",["About 3","About 50","About 97","About 1/2"],"3%."],
+["Groundwater is…",["Water stored in soil and rock underground","Ocean water","Water in clouds","Ice"],"Wells reach it."],
+["Which is fresh water?",["Rain","Ocean","Sea","Gulf of Mexico"],"Rain is fresh."],
+["Why is it important to conserve water?",["Usable fresh water is limited","Water is free","Oceans are shrinking","Water is heavy"],"Very little is easy to use."],
+["Where is most ice on Earth?",["Antarctica and Greenland","Oklahoma","Texas","The equator"],"Huge ice sheets."]],
+more:[["../../virtual-labs/water-cycle/","💧 Water Cycle lab"],["../5-ess3-1/","🔭 Protecting Our Planet"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

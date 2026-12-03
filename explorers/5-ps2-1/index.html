@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Way Is Down? · 5.PS2.1</title>
+<meta name="description" content="Drop balls all around the globe to discover that “down” always means toward Earth's center.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const C=[400,240],R=150;
+function person(a,k,lbl,ball){const r=a*Math.PI/180,x=C[0]+Math.sin(r)*R,y=C[1]-Math.cos(r)*R;
+ return `<g transform="translate(${x} ${y}) rotate(${a})" ${k?`data-s="${k}"`:""}><rect x="-6" y="-46" width="12" height="30" fill="#ffc23d"/><circle cx="0" cy="-54" r="9" fill="#f3c9a8"/><line x1="-5" y1="-16" x2="-5" y2="0" stroke="#5b7bd5" stroke-width="4"/><line x1="5" y1="-16" x2="5" y2="0" stroke="#5b7bd5" stroke-width="4"/>${ball!==false?`<circle cx="18" cy="${-40+(ball||0)}" r="7" fill="#ff6b4a"/><path d="M18 ${-28+(ball||0)} v14" stroke="#fff" stroke-width="3" marker-end="url(#dn)"/>`:""}</g>${lbl?`<text x="${C[0]+Math.sin(r)*(R+85)}" y="${C[1]-Math.cos(r)*(R+85)+5}" fill="#e3e6ff" font-size="15" font-weight="800" text-anchor="middle">${lbl}</text>`:""}`;}
+const defs=`<defs><marker id="dn" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10z" fill="#fff"/></marker></defs>`;
+function hero(){return `<svg viewBox="0 0 800 480" role="img" aria-label="Earth with people around it each dropping a ball toward Earth's center">${defs}<rect width="800" height="480" fill="#0a1030"/>
+<g data-s="earth"><circle cx="400" cy="240" r="150" fill="#2f6fb0"/><path d="M330 150 q40 -30 80 0 q30 40 -10 70 q-50 10 -70 -30z M420 280 q50 -20 70 20 q-20 50 -60 30z" fill="#4caf50"/></g>
+<g data-s="center"><circle cx="400" cy="240" r="9" fill="#ffc23d"/><text x="400" y="268" fill="#ffe49b" font-size="14" font-weight="800" text-anchor="middle">Earth's center</text></g>
+${person(0,"ok","Oklahoma")}${person(150,"aus","Australia")}${person(255,"other","South America")}
+<g data-s="arrows">${[0,60,120,180,240,300].map(a=>{const r=a*Math.PI/180;return `<line x1="${400+Math.sin(r)*135}" y1="${240-Math.cos(r)*135}" x2="${400+Math.sin(r)*30}" y2="${240-Math.cos(r)*30}" stroke="#ffffff70" stroke-width="3" marker-end="url(#dn)"/>`;}).join("")}</g>
+<g data-s="moon"><circle cx="700" cy="80" r="26" fill="#ddd"/><text x="700" y="128" fill="#e3e6ff" font-size="14" font-weight="800" text-anchor="middle">Moon</text></g></svg>`;}
+return {
+code:"5.PS2.1",grade:5,dom:"phys",unit:"g5-forces",short:"Gravity",
+title:"Which Way Is Down?",
+std:"Support an argument that the gravitational force exerted by Earth on objects is directed down.",
+card:"Drop balls all around the globe to discover that “down” always means toward Earth's center.",
+lede:"Drop a ball and it falls <b>down</b>. But Earth is round, so what does “down” mean for someone in Australia? Click the people around the globe to find out.",
+hero:{svg:hero,start:"ok",spots:{
+ ok:{n:"You in Oklahoma",tag:"Down = toward the center",t:"When you drop a ball, Earth's gravity pulls it straight down toward the ground, which is toward Earth's center."},
+ aus:{n:"A kid in Australia",tag:"Not upside down!",t:"Australia is on the other side of Earth, but kids there don't fall off! Their dropped balls also fall toward Earth's center, which is “down” for them."},
+ other:{n:"Someone in South America",tag:"Same rule",t:"No matter where you stand on Earth, gravity pulls objects toward Earth's center."},
+ earth:{n:"Earth",tag:"Pulls everything",t:"Earth has a huge mass, so it pulls on every object near it with a force called <b>gravity</b>."},
+ center:{n:"Earth's center",tag:"Where “down” points",t:"Gravity always pulls toward the center of Earth. That's why we say gravity is directed <b>down</b>."},
+ arrows:{n:"Gravity arrows",tag:"Force direction",t:"These arrows show the direction of Earth's gravity. Every arrow points toward the center, like spokes on a wheel."},
+ moon:{n:"The Moon",tag:"Gravity reaches far",t:"Earth's gravity even reaches the Moon and keeps it orbiting around us."}}},
+sims:[{t:"Drop it anywhere",nav:"Drop a ball",anim:true,
+ sub:"Move the person around the globe. Watch which way the dropped ball falls.",
+ ctl:[{k:"a",l:"Where on Earth",min:0,max:345,step:15,v:0,f:v=>v===0?"Top (like Oklahoma)":v===180?"Bottom (like Australia)":v+"° around"}],
+ draw(v,t){const fall=(t*40)%40;return{svg:`<svg viewBox="0 0 800 480">${defs}<rect width="800" height="480" fill="#0a1030"/><circle cx="400" cy="240" r="150" fill="#2f6fb0"/><circle cx="400" cy="240" r="8" fill="#ffc23d"/>${person(v.a,null,"",fall)}<line x1="${400+Math.sin(v.a*Math.PI/180)*190}" y1="${240-Math.cos(v.a*Math.PI/180)*190}" x2="400" y2="240" stroke="#ffc23d" stroke-width="2" stroke-dasharray="6 6"/></svg>`,
+  read:[["Ball falls toward","Earth's center"],["Person feels","Feet on the ground"],["Is the person upside down?","No!"]],big:["“Down” is toward the center","Wherever you stand, gravity pulls the ball toward Earth's center, so it always falls toward your feet."]};}}],
+sort:{t:"Gravity or not?",nav:"Sort it",sub:"Is Earth's gravity the main force causing each motion?",bins:["Earth's gravity","Something else"],
+ help:"<p><b>Gravity</b> pulls things <b>down</b> toward Earth's center: falling, rolling downhill, rain, sitting in your chair.</p><p>Other forces include pushes, pulls, magnets, and wind.</p>",
+ items:[["An apple falls from a tree",0,"Gravity pulls it down."],["A magnet pulls a paper clip sideways",1,"That's magnetism."],["Rain falls from clouds",0,"Gravity pulls raindrops down."],["You kick a ball across the field",1,"Your push moves it."],["A sled slides down a snowy hill",0,"Gravity pulls it downhill."],["The wind blows a kite up",1,"Wind pushes the kite."],["A ball you throw up comes back down",0,"Gravity pulls it back."],["Water flows downhill in a river",0,"Gravity!"]]},
+order:{t:"Make your argument",sub:"Put the parts of a scientific argument in order.",
+ steps:["Ask: which way does Earth's gravity pull?","Drop objects and watch them fall","Notice that people all over Earth see objects fall toward the ground","Draw a model with arrows pointing to Earth's center","Claim: gravity pulls objects down toward Earth's center"],
+ why:"Observations and a model support the claim."},
+cer:{q:"Which direction does Earth's gravity pull objects?",
+ claim:[["Down, toward the center of Earth.",1],["Toward the North Pole only.",0],["Up, into space.",0]],
+ ev:[["Balls dropped in Oklahoma fall toward the ground.",1],["Balls dropped in Australia also fall toward the ground, not into space.",1],["Water in rivers always flows downhill.",1],["Balls are round.",0],["Australia has kangaroos.",0]],
+ re:[["Since objects everywhere on Earth fall toward the ground, and Earth is round, the pull must point toward Earth's center, which is “down” everywhere.",1],["Heavy things go down and light things go up.",0],["Gravity only works in the U.S.",0]]},
+words:[["gravity","A force that pulls objects toward each other."],["force","A push or pull."],["down","Toward Earth's center."],["mass","The amount of matter in an object."],["fall","To move downward because of gravity."],["claim","A statement that answers a question."],["evidence","Observations that support a claim."],["reasoning","How the evidence supports the claim."]],
+quiz:[
+["Earth's gravity pulls objects toward…",["Earth's center","The North Pole","Space","The Sun only"],"Down = center."],
+["A kid in Australia drops a ball. It falls…",["Toward the ground","Up into space","Sideways","It floats"],"Gravity works everywhere on Earth."],
+["Gravity is a…",["Pull","Push","Light","Sound"],"It pulls objects together."],
+["Why don't people in Australia fall off Earth?",["Gravity pulls them toward Earth's center","They hold on to trees","They wear heavy shoes","Australia is on top"],"Down is toward the center everywhere."],
+["Which is caused by gravity?",["A raindrop falling","A magnet attracting a nail","Wind pushing a sail","Kicking a ball"],"Rain falls down."],
+["Arrows showing gravity all around Earth would point…",["To the center","Away from Earth","All to the right","In circles"],"Like wheel spokes."],
+["Why does a ball thrown up come back down?",["Gravity pulls it down","The air pushes it","It gets tired","Clouds push it"],"Gravity never stops pulling."],
+["What keeps the Moon orbiting Earth?",["Earth's gravity","Wind","Magnets","Sunlight"],"Gravity reaches far."],
+["A good piece of evidence that gravity pulls down is…",["Dropped objects always fall toward the ground","Balls are round","The sky is blue","Rocks are hard"],"Observation."],
+["In a CER, the reasoning…",["Explains how evidence supports the claim","Is a guess","Is the question","Is a drawing only"],"It connects the pieces."],
+["Which direction does a sled go on a snowy hill if no one pushes?",["Downhill","Uphill","It stays still forever","Sideways"],"Gravity pulls it down the slope."],
+["“Down” for someone at the South Pole means…",["Toward Earth's center","Toward space","Toward the North Pole","Nowhere"],"Same rule."]],
+more:[["../../virtual-labs/gravity-orbits/","🪐 Gravity & Orbits lab"],["../../virtual-labs/forces-motion/","🛷 Forces & Motion lab"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mix It Up · 5.PS1.4</title>
+<meta name="description" content="Mix kitchen chemicals and look for clues that a brand-new substance was made.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const cup=(x,c,extra)=>`<path d="M${x-50} 200 h100 v120 q0 8 -8 8 h-84 q-8 0 -8 -8z" fill="#ffffff18" stroke="#cfe3ff" stroke-width="3"/><rect x="${x-47}" y="260" width="94" height="65" fill="${c}"/>${extra||""}`;
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Four cups showing different mixtures"><rect width="800" height="460" fill="#1d1630"/>
+<g data-s="soda">${cup(110,"#e9e3c8",Array.from({length:10},(_,i)=>`<circle cx="${80+(i*13)%60}" cy="${250-(i*17)%80}" r="${5+i%3}" fill="#fff9"/>`).join(""))}<text x="110" y="360" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Baking soda +</text><text x="110" y="380" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">vinegar</text></g>
+<g data-s="salt">${cup(300,"#4ea3ff99")}<text x="300" y="360" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Salt + water</text></g>
+<g data-s="milk">${cup(490,"#f6f1e3",[0,1,2,3,4].map(i=>`<circle cx="${465+i*12}" cy="${300+(i%2)*8}" r="7" fill="#e3d6a8"/>`).join(""))}<text x="490" y="360" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Milk + vinegar</text></g>
+<g data-s="sand">${cup(680,"#4ea3ff66",`<rect x="633" y="305" width="94" height="20" fill="#d9b77a"/>`)}<text x="680" y="360" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Sand + water</text></g>
+<g data-s="signs"><rect x="210" y="40" width="380" height="110" rx="16" fill="#2b2150" stroke="#ff9bd2" stroke-width="3"/><text x="400" y="75" fill="#ffc9e8" font-size="19" font-weight="800" text-anchor="middle">Signs of a new substance</text><text x="400" y="104" fill="#e8dcff" font-size="15" text-anchor="middle">gas bubbles · color change · temperature change</text><text x="400" y="128" fill="#e8dcff" font-size="15" text-anchor="middle">a new solid forms · new smell · light</text></g></svg>`;}
+const MX={soda:["Baking soda + vinegar",1,"#e9e3c8","Lots of bubbles and the cup feels colder.",["Gas bubbles","Temperature change"],"A new gas, carbon dioxide, formed."],salt:["Salt + water",0,"#4ea3ff99","The salt disappears, but the water tastes salty.",[],"No new substance. The salt just dissolved, and you can get it back by evaporating the water."],milk:["Milk + vinegar",1,"#f6f1e3","Lumpy white solids (curds) form.",["New solid forms"],"A new solid formed. You can't turn it back into milk."],sand:["Sand + water",0,"#4ea3ff66","The sand sinks to the bottom.",[],"No new substance. It's a mixture you can separate with a filter."],cabbage:["Red cabbage juice + vinegar",1,"#ff5aa5","The purple juice turns pink.",["Color change"],"A color change shows a new substance formed."],sugar:["Sugar + water",0,"#4ea3ff88","The sugar dissolves.",[],"No new substance, just a solution."],steel:["Steel wool + salt water (overnight)",1,"#b5653d","Orange-brown rust appears.",["Color change","New solid forms"],"Rust is a new substance."],trail:["Raisins + peanuts",0,"#6b4a2a","They're all mixed together.",[],"A mixture. You can pick them apart."]};
+return {
+code:"5.PS1.4",grade:5,dom:"phys",unit:"g5-matter",short:"Mixing",
+title:"Mix It Up",
+std:"Conduct an investigation to determine whether the mixing of two or more substances results in new substances.",
+card:"Mix kitchen chemicals and look for clues that a brand-new substance was made.",
+lede:"When you mix things, sometimes you just get a <b>mixture</b> (everything is still there), and sometimes you make a <b>new substance</b>. Look for clues! Click each cup.",
+hero:{svg:hero,start:"signs",spots:{
+ signs:{n:"Clues of a new substance",tag:"What to look for",t:"Gas bubbles, a color change, a temperature change, a new solid forming, a new smell, or light are signs that a <b>chemical change</b> made a new substance."},
+ soda:{n:"Baking soda + vinegar",tag:"New substance!",t:"It fizzes and gets cold. The bubbles are <b>carbon dioxide</b>, a gas that wasn't there before."},
+ salt:{n:"Salt + water",tag:"Mixture (solution)",t:"The salt dissolves, but it's still salt. Let the water evaporate and the salt comes back. No new substance."},
+ milk:{n:"Milk + vinegar",tag:"New substance!",t:"Solid lumps called <b>curds</b> form. People once used this to make a kind of plastic glue!"},
+ sand:{n:"Sand + water",tag:"Mixture",t:"The sand just sinks. Pour it through a filter and you have sand and water again. No new substance."}}},
+sims:[{t:"Mixing station",nav:"Mix things",anim:true,
+ sub:"Choose two things to mix. Watch for clues, then decide: new substance or just a mixture?",
+ btns:Object.entries(MX).map(([k,v])=>[k,v[0]]),
+ draw(v,t){const m=MX[v.btn];let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#1d1630"/><path d="M220 100 h200 v230 q0 12 -12 12 h-176 q-12 0 -12 -12z" fill="#ffffff14" stroke="#cfe3ff" stroke-width="4"/><rect x="224" y="200" width="192" height="138" fill="${m[2]}"/>`;
+  if(v.btn==="soda")for(let i=0;i<24;i++){const y=330-((t*90+i*37)%180);s+=`<circle cx="${240+(i*29)%160}" cy="${y}" r="${4+i%4}" fill="#fffb"/>`;}
+  if(v.btn==="milk")for(let i=0;i<14;i++)s+=`<circle cx="${245+(i*31)%150}" cy="${300+(i*17)%30}" r="9" fill="#e3d6a8"/>`;
+  if(v.btn==="sand")s+=`<rect x="224" y="310" width="192" height="28" fill="#d9b77a"/>`;
+  if(v.btn==="trail")for(let i=0;i<30;i++)s+=`<circle cx="${240+(i*37)%160}" cy="${215+(i*23)%115}" r="8" fill="${i%2?"#3a1a2a":"#d9a866"}"/>`;
+  if(v.btn==="steel")s+=`<path d="M260 300 q60 -40 120 0" stroke="#b5653d" stroke-width="18" fill="none"/>`;
+  if(v.btn==="soda")s+=`<text x="470" y="200" fill="#9fd4ff" font-size="20" font-weight="800">❄ colder</text>`;
+  s+=`<text x="320" y="70" fill="#fff" font-size="20" font-weight="800" text-anchor="middle">${m[0]}</text></svg>`;
+  return{svg:s,read:[["You observe",m[3]],["Clues",m[4].length?m[4].join(", "):"None"],["Result",m[1]?"New substance":"Mixture"]],big:[m[1]?"✨ New substance!":"Just a mixture",m[5]]};}}],
+sort:{t:"New substance or mixture?",nav:"Sort it",sub:"Does mixing make a new substance?",bins:["New substance","Just a mixture"],
+ help:"<p><b>New substance:</b> look for gas, color change, temperature change, or a new solid that you can't easily undo.</p><p><b>Mixture:</b> each part keeps its properties and can be separated.</p>",
+ items:[["Mixing baking soda and vinegar",0,"It makes carbon dioxide gas."],["Mixing salt and pepper",1,"You could pick them apart."],["Baking cake batter into cake",0,"Heat makes new substances; you can't unbake it."],["Stirring sugar into lemonade",1,"The sugar dissolves but is still sugar."],["An iron nail rusting in rain",0,"Rust is a new substance."],["Mixing sand and gravel",1,"Use a screen to separate them."],["A glow stick lighting up when bent",0,"Light is a sign of a chemical change."],["Mixing water and food coloring",1,"The color just spreads out."],["Burning a match",0,"Ash and smoke are new substances."]]},
+order:{t:"Plan the investigation",sub:"Put the steps of testing whether two substances make something new in order.",
+ steps:["Observe and record the properties of each substance first","Predict what will happen when they mix","Mix them in a cup","Watch for gas, color, temperature, or a new solid","Record your observations","Decide: new substance or mixture, and explain why"],
+ why:"Compare properties before and after mixing."},
+cer:{q:"Does mixing baking soda and vinegar make a new substance?",
+ claim:[["Yes. It makes a new substance: a gas.",1],["No. It's just a mixture.",0],["No. Nothing happens when they mix.",0]],
+ ev:[["Bubbles formed that weren't there before.",1],["The cup felt colder after mixing.",1],["The bubbles could put out a small candle flame, which air can't do.",1],["Vinegar smells sour.",0],["Baking soda is white.",0]],
+ re:[["Gas bubbles and a temperature change are signs that the particles rearranged to form a new substance with different properties.",1],["All mixing makes new substances.",0],["Bubbles are just air from stirring.",0]]},
+words:[["mixture","Two or more substances combined but not changed."],["solution","A mixture where one substance dissolves in another."],["new substance","Matter with different properties than what you started with."],["chemical change","A change that makes a new substance."],["physical change","A change in size, shape, or state; no new substance."],["property","A characteristic that describes matter."],["gas","Matter that spreads out to fill a space."],["observe","To use your senses to gather information."]],
+quiz:[
+["Which is a sign that a new substance formed?",["Gas bubbles appear","The mixture is wet","It's in a cup","It's stirred"],"Gas is a clue."],
+["Salt dissolved in water is a…",["Mixture","New substance","Gas","Rock"],"Evaporate the water to get salt back."],
+["Which is a chemical change?",["Rust forming on a bike","Ice melting","Cutting paper","Mixing beads"],"Rust is new."],
+["Milk mixed with vinegar forms lumps. This is evidence of…",["A new substance","A mixture","Melting","Freezing"],"A new solid formed."],
+["How can you separate sand from water?",["Pour it through a filter","You can't","Heat it until it explodes","Use a magnet"],"It's a mixture."],
+["A color change when mixing is a clue that…",["A new substance may have formed","Nothing happened","The cup is dirty","It's a solution only"],"Look for other clues too."],
+["Before mixing, you should first…",["Observe the properties of each substance","Throw them away","Taste them","Freeze them"],"So you can compare."],
+["Trail mix is a mixture because…",["Each part keeps its properties","It makes a gas","It changes color","It's hot"],"You can pick it apart."],
+["Baking soda and vinegar make what gas?",["Carbon dioxide","Oxygen","Helium","Steam"],"CO₂ bubbles."],
+["Which change is NOT easy to undo?",["Baking a cake","Mixing sand and water","Dissolving sugar","Melting ice"],"Chemical changes are hard to undo."],
+["Mixing two clear liquids makes a cloudy solid appear. This solid is…",["A new substance","Part of a mixture only","Air","Water"],"A new solid forming."],
+["A cup gets cold when you mix two things. This suggests…",["A new substance formed","Nothing happened","The cup is metal","It's winter"],"Temperature change is a clue."]],
+more:[["../../virtual-labs/chemical-reactions/","⚗️ Chemical Reactions lab"],["../5-ps1-2/","🔭 Nothing Lost, Nothing Gained"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

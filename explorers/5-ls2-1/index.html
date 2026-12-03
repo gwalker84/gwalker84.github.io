@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nothing Goes to Waste · 5.LS2.1</title>
+<meta name="description" content="Follow matter from plants to animals to decomposers and back into the soil and air.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function scene(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Forest scene with plants, animals, decomposers, soil and air"><rect width="800" height="460" fill="#cfeaf7"/><rect y="320" width="800" height="140" fill="#6b4a2a"/><rect y="300" width="800" height="24" fill="#5aa04a"/>
+<g data-s="air"><text x="40" y="50" fill="#123" font-size="16" font-weight="800">Air: carbon dioxide + oxygen</text>${[0,1,2,3].map(i=>`<circle cx="${60+i*40}" cy="80" r="7" fill="#9aa"/>`).join("")}</g>
+<g data-s="plant"><rect x="140" y="170" width="24" height="135" fill="#6b4a2a"/><circle cx="152" cy="150" r="70" fill="#2e8b3a"/><text x="152" y="140" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Producer</text></g>
+<g data-s="rabbit"><ellipse cx="340" cy="285" rx="30" ry="20" fill="#bba58a"/><circle cx="368" cy="270" r="13" fill="#bba58a"/><ellipse cx="366" cy="248" rx="5" ry="15" fill="#bba58a"/><ellipse cx="376" cy="250" rx="5" ry="14" fill="#bba58a"/><text x="340" y="240" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Rabbit</text></g>
+<g data-s="fox"><ellipse cx="520" cy="275" rx="44" ry="22" fill="#e0782a"/><path d="M560 262 l28 -10 l-6 22z" fill="#e0782a"/><path d="M476 272 q-40 -10 -50 20 q30 0 50 -10z" fill="#e0782a"/><text x="520" y="235" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Fox</text></g>
+<g data-s="log"><rect x="620" y="285" width="140" height="30" rx="14" fill="#7a5a3a"/><circle cx="635" cy="300" r="12" fill="#a3825a"/><text x="690" y="345" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Dead log</text></g>
+<g data-s="decomp"><path d="M680 285 q15 -25 30 0z" fill="#e8d0a0"/><rect x="692" y="283" width="6" height="12" fill="#f3e8cc"/><path d="M720 288 q10 -18 20 0z" fill="#e8d0a0"/><text x="760" y="250" fill="#5a2a00" font-size="15" font-weight="800" text-anchor="end">Mushrooms</text></g>
+<g data-s="worm"><path d="M420 380 q15 -12 30 0 t30 0 t30 0" stroke="#e58aa0" stroke-width="10" fill="none" stroke-linecap="round"/><text x="465" y="420" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Worms & bacteria</text></g>
+<g data-s="soil"><text x="140" y="400" fill="#f3e3c8" font-size="16" font-weight="800">Soil nutrients</text>${[0,1,2,3,4].map(i=>`<circle cx="${150+i*25}" cy="420" r="6" fill="#ffd36b"/>`).join("")}</g></svg>`;}
+return {
+code:"5.LS2.1",grade:5,dom:"life",unit:"g5-eco",short:"Matter cycling",
+title:"Nothing Goes to Waste",
+std:"Develop a model to describe the movement of matter among plants, animals, decomposers, and the environment.",
+card:"Follow matter from plants to animals to decomposers and back into the soil and air.",
+lede:"In nature, matter moves in a loop. Plants take materials from air, water, and soil. Animals eat plants and each other. <b>Decomposers</b> break down dead things and return the materials to the soil and air so plants can use them again. Click each part.",
+hero:{svg:scene,start:"plant",spots:{
+ plant:{n:"Plants (producers)",tag:"Start of the loop",t:"Plants use carbon dioxide from the air, water, and nutrients from the soil to build their bodies."},
+ rabbit:{n:"Rabbit (herbivore)",tag:"Consumer",t:"The rabbit eats plants. Matter from the plant becomes part of the rabbit's body."},
+ fox:{n:"Fox (carnivore)",tag:"Consumer",t:"The fox eats the rabbit, and the matter moves on again. Animals also breathe out carbon dioxide and leave droppings."},
+ log:{n:"Dead log",tag:"Dead matter",t:"When plants and animals die, their matter isn't wasted. Decomposers get to work."},
+ decomp:{n:"Mushrooms (fungi)",tag:"Decomposer",t:"Fungi break down dead wood and leaves, returning <b>nutrients</b> to the soil and carbon dioxide to the air."},
+ worm:{n:"Worms and bacteria",tag:"Decomposers",t:"Earthworms and tiny bacteria break dead material into soil. Without them, dead leaves would pile up forever!"},
+ soil:{n:"Soil nutrients",tag:"Environment",t:"Nutrients returned by decomposers are taken up by plant roots, and the loop starts again."},
+ air:{n:"Air",tag:"Environment",t:"Plants take carbon dioxide from the air. Animals and decomposers return carbon dioxide to the air."}}},
+sims:[{t:"What if decomposers disappeared?",nav:"No decomposers?",
+ sub:"Change how many decomposers live in the forest, then let the years pass. Watch dead leaves, soil nutrients, and plant growth.",
+ ctl:[{k:"d",l:"Decomposers",min:0,max:10,v:10,f:v=>v===0?"None":v===10?"Normal":v*10+"%"},{k:"y",l:"Years passed",min:0,max:10,v:3}],
+ draw(v){const r=v.d/10,dead=Math.min(100,10+v.y*9*(1-r)),nut=Math.max(5,100-v.y*9*(1-r)),grow=Math.round(nut*0.95);
+  let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#cfeaf7"/><rect y="280" width="640" height="100" fill="#6b4a2a"/>`;
+  for(let i=0;i<5;i++){const h=40+grow*1.2;s+=`<rect x="${70+i*110}" y="${280-h}" width="12" height="${h}" fill="#6b4a2a"/><circle cx="${76+i*110}" cy="${280-h}" r="${15+grow*.3}" fill="${grow>50?"#2e8b3a":"#9aa04a"}"/>`;}
+  s+=`<rect y="${280-dead*.8}" width="640" height="${dead*.8}" fill="#b5653d" opacity=".75"/>`;for(let i=0;i<dead/3;i++)s+=`<ellipse cx="${(i*47)%640}" cy="${280-(i*13)%(dead*.8+1)}" rx="9" ry="5" fill="#c97a2a"/>`;
+  s+=`<text x="20" y="30" fill="#123" font-size="17" font-weight="800">${v.d===0?"No decomposers!":"Decomposers at work"}</text></svg>`;
+  return{svg:s,read:[["Dead leaf pile",Math.round(dead)+"%"],["Soil nutrients",Math.round(nut)+"%"],["Plant growth",grow+"%"]],big:v.d<5&&v.y>3?["The loop is broken!","Dead matter piles up, but its nutrients stay locked inside. The soil runs low, so plants struggle, and then animals that eat plants have less food too."]:["Matter keeps cycling","Decomposers return nutrients to the soil as fast as things die, so plants keep growing."]};}}],
+sort:{t:"Who's who?",nav:"Sort it",sub:"Is each living thing a producer, consumer, or decomposer?",bins:["Producer","Consumer","Decomposer"],
+ help:"<p><b>Producer:</b> makes its own food (plants). <b>Consumer:</b> eats other living things (animals). <b>Decomposer:</b> breaks down dead things (fungi, bacteria, worms).</p>",
+ items:[["Oak tree",0,"Plants make their own food."],["Deer",1,"It eats plants."],["Mushroom",2,"Fungi break down dead matter."],["Grass",0,"A producer."],["Hawk",1,"It eats other animals."],["Earthworm",2,"Worms turn dead leaves into soil."],["Bacteria in the soil",2,"Tiny decomposers."],["Sunflower",0,"A producer."],["Grasshopper",1,"It eats plants."]]},
+order:{t:"Round the loop",sub:"Put these in order to follow matter around the cycle.",
+ steps:["A plant uses air, water, and soil nutrients to grow","A rabbit eats the plant","A fox eats the rabbit","The fox dies","Decomposers break down its body","Nutrients go back into the soil for new plants"],
+ why:"Matter moves from producers to consumers to decomposers and back to the environment."},
+cer:{q:"Why are decomposers important to an ecosystem?",
+ claim:[["Decomposers return matter from dead things to the soil and air so plants can use it again.",1],["Decomposers are not important.",0],["Decomposers make food from sunlight.",0]],
+ ev:[["Fallen leaves on the forest floor turn into soil over time.",1],["Without decomposers in the model, dead leaves piled up and plants grew less.",1],["Fungi grow on dead logs and make them crumble.",1],["Mushrooms come in many colors.",0],["Worms live underground.",0]],
+ re:[["Plants need nutrients from the soil, and decomposers recycle those nutrients from dead matter, so without decomposers, the cycle of matter would stop.",1],["Decomposers eat living plants.",0],["Dead things disappear on their own.",0]]},
+words:[["producer","A living thing that makes its own food."],["consumer","A living thing that eats other living things."],["decomposer","A living thing that breaks down dead matter."],["nutrients","Materials in soil that living things need."],["ecosystem","Living and nonliving things in an area interacting."],["matter cycle","Matter moving among living things and the environment."],["food web","Connected food chains in an ecosystem."],["environment","Everything around a living thing."]],
+quiz:[
+["Which is a decomposer?",["Mushroom","Deer","Grass","Hawk"],"Fungi break down dead things."],
+["What do decomposers return to the soil?",["Nutrients","Sunlight","Plastic","Rocks"],"Recycled materials."],
+["A rabbit eating grass is an example of matter moving from a…",["Producer to a consumer","Consumer to a producer","Decomposer to the Sun","Rock to a plant"],"Plant → animal."],
+["What would happen without decomposers?",["Dead matter would pile up and soil would lose nutrients","Plants would grow faster","Nothing","Animals would never die"],"The cycle breaks."],
+["Plants get carbon dioxide from the…",["Air","Soil","Rocks","Decomposers' homes"],"Leaves take it in."],
+["Animals return carbon dioxide to the air by…",["Breathing out","Eating","Sleeping","Running only"],"Exhaling."],
+["Which is NOT a decomposer?",["Fox","Earthworm","Bacteria","Mold"],"A fox is a consumer."],
+["In a food chain, arrows show…",["The direction matter and energy move","Who is biggest","Where animals sleep","The weather"],"From eaten to eater."],
+["The matter in a dead leaf eventually…",["Returns to the soil and air","Disappears forever","Turns into a rock","Goes to space"],"Matter is recycled."],
+["A model of matter cycling should include plants, animals, decomposers, and…",["The environment (air, water, soil)","Cars","Toys","Clouds only"],"The nonliving parts too."],
+["Composting food scraps in a garden uses…",["Decomposers","Producers only","Magnets","Fire"],"Worms and bacteria make compost."],
+["An owl eats a mouse that ate seeds. Where did the matter in the owl come from?",["The seeds, through the mouse","Only the sunlight","The owl's feathers","Nowhere"],"Matter moves along the chain."]],
+more:[["../../virtual-labs/food-web/","🕸️ Food Web lab"],["../../virtual-labs/mystery-pond/","🐸 Mystery Pond"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

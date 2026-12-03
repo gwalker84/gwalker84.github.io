@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four Spheres, One Earth · 5.ESS2.1</title>
+<meta name="description" content="Discover Earth's four spheres and see how volcanoes, storms, and beavers make them interact.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function scene(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Landscape showing the geosphere, hydrosphere, atmosphere and biosphere"><rect width="800" height="460" fill="#9fd4f5"/>
+<g data-s="atmo"><path d="M80 80 q20 -40 60 -20 q30 -30 70 0 q40 0 30 35 q-80 20 -160 -15z" fill="#fff"/><path d="M300 60 q40 10 80 0 M310 80 q40 10 80 0" stroke="#fff" stroke-width="4" fill="none"/><text x="420" y="75" fill="#123" font-size="17" font-weight="800">Atmosphere (air)</text></g>
+<g data-s="geo"><path d="M0 300 L150 140 L260 260 L360 180 L470 300z" fill="#8a7a6a"/><path d="M130 160 l20 -20 l20 22z" fill="#fff"/><rect y="300" width="800" height="160" fill="#a3825a"/><text x="200" y="250" fill="#fff" font-size="17" font-weight="800">Geosphere (land, rock)</text></g>
+<g data-s="hydro"><path d="M470 300 h330 v80 h-330z" fill="#2f6fb0"/><path d="M260 260 Q330 290 470 305" stroke="#3a8fd8" stroke-width="9" fill="none"/><text x="620" y="345" fill="#dff0ff" font-size="17" font-weight="800">Hydrosphere (water)</text></g>
+<g data-s="bio"><rect x="545" y="230" width="12" height="70" fill="#6b4a2a"/><circle cx="551" cy="215" r="34" fill="#2e8b3a"/><rect x="655" y="245" width="10" height="55" fill="#6b4a2a"/><circle cx="660" cy="232" r="26" fill="#2e8b3a"/><ellipse cx="720" cy="290" rx="20" ry="11" fill="#7a5a3a"/><circle cx="738" cy="282" r="7" fill="#7a5a3a"/><text x="600" y="170" fill="#123" font-size="17" font-weight="800">Biosphere (life)</text></g>
+<g data-s="inter"><rect x="40" y="380" width="380" height="60" rx="12" fill="#ffffffcc"/><text x="230" y="407" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Example: rain (water) wears down a mountain</text><text x="230" y="428" fill="#123" font-size="15" font-weight="800" text-anchor="middle">(rock) and carries soil to the sea.</text></g></svg>`;}
+const SP=[["geo","Geosphere","#8a7a6a",160,110],["hydro","Hydrosphere","#2f6fb0",480,110],["atmo","Atmosphere","#7fb2ff",160,280],["bio","Biosphere","#2e8b3a",480,280]];
+const EV={rain:["Rain erodes a hillside",["atmo","hydro","geo"],"Clouds in the atmosphere drop rain (hydrosphere) that washes soil and rock (geosphere) downhill."],volcano:["A volcano erupts",["geo","atmo","bio"],"Magma from the geosphere blasts ash into the atmosphere, which can block sunlight and harm plants and animals."],roots:["Tree roots crack a rock",["bio","geo"],"Growing roots (biosphere) push into cracks and break rock apart (geosphere)."],hurricane:["A hurricane hits the coast",["hydro","atmo","geo","bio"],"Warm ocean water (hydrosphere) fuels storm winds (atmosphere) that reshape beaches (geosphere) and damage forests and towns (biosphere)."],wind:["Wind builds sand dunes",["atmo","geo"],"Moving air (atmosphere) piles up sand (geosphere)."],beaver:["Beavers build a dam",["bio","hydro","geo"],"Beavers (biosphere) use wood and mud (geosphere) to block a stream (hydrosphere), making a pond."],plants:["Plants release water vapor",["bio","atmo","hydro"],"Plants (biosphere) give off water vapor into the air (atmosphere), which can form clouds and rain (hydrosphere)."]};
+return {
+code:"5.ESS2.1",grade:5,dom:"earth",unit:"g5-spheres",short:"Earth's spheres",
+title:"Four Spheres, One Earth",
+std:"Develop a model using an example to describe ways the geosphere, biosphere, hydrosphere, and/or atmosphere interact.",
+card:"Discover Earth's four spheres and see how volcanoes, storms, and beavers make them interact.",
+lede:"Earth has four big systems, called <b>spheres</b>: land, water, air, and life. They are always affecting each other. Click each sphere in the picture.",
+hero:{svg:scene,start:"geo",spots:{
+ geo:{n:"Geosphere",tag:"Land",t:"All the rock, soil, sand, mountains, and even the hot melted rock deep inside Earth."},
+ hydro:{n:"Hydrosphere",tag:"Water",t:"All of Earth's water: oceans, rivers, lakes, ice, groundwater, and water vapor."},
+ atmo:{n:"Atmosphere",tag:"Air",t:"The layer of gases surrounding Earth. Weather and wind happen here."},
+ bio:{n:"Biosphere",tag:"Life",t:"All living things: plants, animals, people, fungi, and tiny microbes."},
+ inter:{n:"Spheres interact",tag:"Example",t:"Rain from the atmosphere falls as water (hydrosphere), wears away rock (geosphere), and carries soil that plants (biosphere) grow in. One event can involve all four spheres!"}}},
+sims:[{t:"Interaction finder",nav:"Find interactions",
+ sub:"Pick an event and see which spheres interact. The lit-up arrows show the connections.",
+ btns:Object.entries(EV).map(([k,v])=>[k,v[0]]),
+ draw(v){const e=EV[v.btn],on=k=>e[1].includes(k);let s=`<svg viewBox="0 0 640 390"><rect width="640" height="390" fill="#12243a"/>`;
+  for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=SP[i],b=SP[j],lit=on(a[0])&&on(b[0]);s+=`<line x1="${a[3]}" y1="${a[4]}" x2="${b[3]}" y2="${b[4]}" stroke="${lit?"#ffc23d":"#ffffff20"}" stroke-width="${lit?7:3}"/>`;}
+  SP.forEach(([k,n,c,x,y])=>{s+=`<circle cx="${x}" cy="${y}" r="62" fill="${c}" opacity="${on(k)?1:.25}" stroke="${on(k)?"#ffc23d":"none"}" stroke-width="5"/><text x="${x}" y="${y+6}" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">${n}</text>`;});
+  s+=`<text x="320" y="375" fill="#ffe49b" font-size="17" font-weight="800" text-anchor="middle">${e[0]}</text></svg>`;
+  return{svg:s,read:[["Spheres involved",e[1].length+" of 4"]],big:[e[0],e[2]]};}}],
+sort:{t:"Which sphere?",nav:"Sort it",sub:"Which sphere does each thing belong to?",bins:["Geosphere","Hydrosphere","Atmosphere","Biosphere"],
+ help:"<p><b>Geo</b> = rock and land. <b>Hydro</b> = water. <b>Atmo</b> = air. <b>Bio</b> = life.</p>",
+ items:[["Mountain",0,"Rock and land."],["Ocean",1,"Water."],["Wind",2,"Moving air."],["Oak tree",3,"Living thing."],["Glacier",1,"Frozen water is part of the hydrosphere."],["Sand",0,"Tiny bits of rock."],["Clouds of water droplets",1,"Water in the sky is still hydrosphere."],["Oxygen gas",2,"Part of the air."],["Mushroom",3,"Alive!"],["Lava",0,"Melted rock."]]},
+order:{t:"One event, many spheres",sub:"Put the steps in order to model a volcano's effects.",
+ steps:["Magma rises inside the volcano (geosphere)","The volcano erupts ash into the air (atmosphere)","Ash blocks some sunlight and the air cools","Ash falls into rivers and lakes (hydrosphere)","Plants and animals nearby are affected (biosphere)"],
+ why:"An event in one sphere causes changes in the others."},
+cer:{q:"Can one event affect more than one of Earth's spheres?",
+ claim:[["Yes. One event can affect several spheres because they interact.",1],["No. Each sphere is separate.",0],["Only the biosphere can change.",0]],
+ ev:[["A hurricane forms over warm ocean water and its winds damage forests and beaches.",1],["Rain wears down rock and carries soil into rivers.",1],["Beavers use mud and sticks to dam a stream, creating a pond.",1],["Earth has four spheres.",0],["Beavers have big teeth.",0]],
+ re:[["In each example, a change in one sphere causes changes in another, showing that Earth's systems are connected.",1],["Things that happen at the same time are always unrelated.",0],["Only people can make spheres interact.",0]]},
+words:[["geosphere","The solid Earth: rocks, soil, and landforms."],["hydrosphere","All of Earth's water."],["atmosphere","The layer of gases around Earth."],["biosphere","All living things on Earth."],["interact","When things affect each other."],["system","A group of parts that work together."],["erosion","Moving rock and soil from one place to another."],["weathering","Breaking rock into smaller pieces."]],
+quiz:[
+["Which sphere includes all living things?",["Biosphere","Geosphere","Hydrosphere","Atmosphere"],"Bio = life."],
+["Clouds, oceans, and glaciers are part of the…",["Hydrosphere","Geosphere","Biosphere","Atmosphere only"],"All water."],
+["Wind is part of the…",["Atmosphere","Geosphere","Hydrosphere","Biosphere"],"Moving air."],
+["Rocks and soil are part of the…",["Geosphere","Atmosphere","Hydrosphere","Biosphere"],"Geo = Earth."],
+["Tree roots cracking a rock shows the…",["Biosphere and geosphere interacting","Atmosphere alone","Hydrosphere alone","No interaction"],"Life affects rock."],
+["A volcano throws ash into the sky. Which two spheres interact first?",["Geosphere and atmosphere","Biosphere and hydrosphere","Hydrosphere and atmosphere only","None"],"Rock and air."],
+["Rain washing soil into a river involves…",["Hydrosphere and geosphere","Only the biosphere","Only the atmosphere","No spheres"],"Water moves land."],
+["Plants releasing water vapor into the air connects the…",["Biosphere, atmosphere, and hydrosphere","Geosphere only","Atmosphere only","Nothing"],"Transpiration."],
+["Why are Earth's spheres called a system?",["They are parts that interact","They are all the same","They never change","They are in space"],"Connected parts."],
+["Which event involves all four spheres?",["A hurricane hitting a coastal forest","A rock sitting still","Air in a jar","A fish in a tank only"],"Water, air, land, life."],
+["Wind piling up sand dunes shows…",["Atmosphere and geosphere interacting","Biosphere only","Hydrosphere only","No interaction"],"Air moves sand."],
+["Beavers building a dam changes the…",["Hydrosphere","Atmosphere only","Nothing","Moon"],"They change where water flows."]],
+more:[["../../virtual-labs/earth-systems/","🌍 Earth Systems lab"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>
