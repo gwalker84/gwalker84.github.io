@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Science Test Hub</title>
-<meta name="description" content="Self-grading unit tests and review practice for 5th-8th grade science, aligned to the Oklahoma Academic Standards for Science.">
+<title>Test Hub</title>
+<meta name="description" content="Self-grading unit tests and review practice for 5th-8th grade science and 6th grade geography, aligned to the Oklahoma Academic Standards.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared/tests.css">
 <style>
@@ -20,7 +20,7 @@
 .tools input{max-width:340px}
 .units{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .u{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
-.u.p{--c:#0f6b7a}.u.l{--c:#22804f}.u.e{--c:#3b55a8}
+.u.p{--c:#0f6b7a}.u.l{--c:#22804f}.u.e{--c:#3b55a8}.u.g{--c:#9a5418}
 .u h3{font-size:22px}
 .u p{margin:0;color:var(--mut);font-size:15px;flex:1}
 .std{display:flex;flex-wrap:wrap;gap:4px}
@@ -32,7 +32,7 @@
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:0 0 16px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .feat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:18px;padding:16px 20px;margin-bottom:22px}
-.feat h3{font-size:22px}.feat p{margin:4px 0 0;color:var(--mut)}
+.feat[hidden]{display:none}.feat h3{font-size:22px}.feat p{margin:4px 0 0;color:var(--mut)}
 .feat a{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--gold);color:#231a00;font-weight:600;text-decoration:none}
 .how{background:var(--soft);border-radius:16px;padding:14px 20px;margin-top:26px;font-size:15px}
 .how h3{font-size:19px;margin-bottom:6px}.how ul{margin:0;padding-left:20px}
@@ -43,14 +43,14 @@
 <body>
 <header class="hd hub"><div class="top">
   <a class="back" href="../virtual-labs/">← Mr. Walker's Virtual Labs</a>
-  <h1>Science Test Hub</h1>
-  <p>Unit tests that grade themselves, plus Review practice with instant feedback. Grades 5–8, Oklahoma Academic Standards for Science.</p>
-  <nav id="tabs"><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a></nav>
+  <h1>Mr. Walker's Test Hub</h1>
+  <p>Unit tests that grade themselves, plus Review practice with instant feedback. 5th–8th grade science and 6th grade geography, aligned to the Oklahoma Academic Standards.</p>
+  <nav id="tabs"><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a><a href="#geo6">6th Geography</a></nav>
 </div></header>
 <main class="main">
   <div class="tools"><h2 id="gh">5th Grade Science</h2><input id="q" type="search" placeholder="Search a topic or standard, like 6.LS1.2" aria-label="Search units"></div>
   <div class="feat" id="feat" hidden><div><h3>Cell Labeling Test</h3><p>Label a plant cell and an animal cell from word banks, plus 10 multiple choice, 5 fill in the blank, and a bonus.</p></div><a href="cell-labeling/">Open test</a></div>
-  <div class="legend"><span><i style="background:#0f6b7a"></i>Physical science</span><span><i style="background:#22804f"></i>Life science</span><span><i style="background:#3b55a8"></i>Earth &amp; space science</span></div>
+  <div class="legend"><span><i style="background:#0f6b7a"></i>Physical science</span><span><i style="background:#22804f"></i>Life science</span><span><i style="background:#3b55a8"></i>Earth &amp; space science</span><span><i style="background:#9a5418"></i>Geography</span></div>
   <div class="units" id="units"></div>
   <section class="how">
     <h3>How it works</h3>
@@ -62,17 +62,18 @@
     </ul>
   </section>
 </main>
-<footer>Mr. Walker's Science Test Hub · Marble City Schools · <a href="teacher/">Teacher</a></footer>
+<footer>Mr. Walker's Test Hub · Marble City Schools · <a href="teacher/">Teacher</a></footer>
 <script src="data/g5.js"></script>
 <script src="data/g6.js"></script>
 <script src="data/g7.js"></script>
 <script src="data/g8.js"></script>
+<script src="data/geo6.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const U=window.UNITS||[];
-const N={g5:"5th Grade Science",g6:"6th Grade Science",g7:"7th Grade Science",g8:"8th Grade Science"};
+const N={g5:"5th Grade Science",g6:"6th Grade Science",g7:"7th Grade Science",g8:"8th Grade Science",geo6:"6th Grade Geography: The Western Hemisphere"};
 function card(u){
   const link=(m)=>`take/?u=${encodeURIComponent(u.id)}&m=${m}`;
   return `<article class="u ${u.d}"><h3>${esc(u.t)}</h3><div class="std">${u.s.split(", ").map(s=>`<span>${esc(s)}</span>`).join("")}</div><p>${esc(u.desc)}</p>
@@ -80,10 +81,10 @@ function card(u){
   <div class="go"><a href="${link("review")}">Review</a><a class="t" href="${link("test")}">Take test</a></div></article>`;
 }
 function render(){
-  const g=/^#g[5-8]$/.test(location.hash)?location.hash.slice(1):"g5";
+  const g=/^#(g[5-8]|geo6)$/.test(location.hash)?location.hash.slice(1):"g5";
   const q=$("q").value.trim().toLowerCase();
   document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+g&&!q));
-  let list=q?U.filter(u=>(u.t+" "+u.s+" "+u.desc).toLowerCase().includes(q)):U.filter(u=>"g"+u.g===g);
+  let list=q?U.filter(u=>(u.t+" "+u.s+" "+u.desc+(u.subj==="geo"?" geography":"")).toLowerCase().includes(q)):U.filter(u=>g==="geo6"?u.subj==="geo":(!u.subj&&"g"+u.g===g));
   $("gh").textContent=q?`Search results (${list.length})`:N[g];
   $("feat").hidden=!(q?"cell labeling cells 6.ls1.2".includes(q)||list.some(u=>u.id==="g6-cells"):g==="g6");
   $("units").innerHTML=list.length?list.map(card).join(""):`<p class="empty">No units match that search.</p>`;

@@ -49,9 +49,9 @@
 </head>
 <body>
 <header class="hd"><div class="top">
-  <a class="back" href="../">← Science Test Hub</a>
+  <a class="back" href="../">← Test Hub</a>
   <h1>Teacher Page</h1>
-  <p>Student results and answer keys for every unit test and the Cell Labeling Test.</p>
+  <p>Student results and answer keys for every science and geography unit test and the Cell Labeling Test.</p>
 </div></header>
 <main class="wrap" style="max-width:1100px">
   <section class="card gate" id="gate">
@@ -76,7 +76,7 @@
   </div>
   </div>
 </main>
-<footer>Mr. Walker's Science Test Hub · Teacher page</footer>
+<footer>Mr. Walker's Test Hub · Teacher page</footer>
 <script src="keys.js"></script>
 <script src="../shared/config.js"></script>
 <script>
@@ -97,7 +97,7 @@ async function unlock(pw){
 const qList=(items,start=1)=>`<ol start="${start}">${items.map(([q,a])=>`<li><span>${esc(q)}</span><br><b>${esc(a)}</b></li>`).join("")}</ol>`;
 function unitHtml(u){
   const link=`../take/?u=${encodeURIComponent(u.id)}&m=test`;
-  return `<section class="card k"><h2>${esc(u.t)}</h2><p class="std">${u.g}th Grade · ${esc(u.s)} · <a class="links" href="${link}">Open test</a></p>
+  return `<section class="card k"><h2>${esc(u.t)}</h2><p class="std">${u.g}th Grade ${u.subj==="geo"?"Geography":"Science"} · ${esc(u.s)} · <a class="links" href="${link}">Open test</a></p>
   <h3>Multiple choice (6 pts each)</h3>${qList(u.mc)}
   <h3>Fill in the blank (8 pts each)</h3>${qList(u.fib,11)}
   <h3>Bonus (+10)</h3>${qList([u.bonus])}</section>`;
@@ -111,9 +111,9 @@ function cellHtml(c){
   <h3>Bonus (+10)</h3>${qList([c.bonus])}</section>`;
 }
 function render(){
-  const T=[["all","All"],["5","5th"],["6","6th"],["7","7th"],["8","8th"]];
-  $("tabs").innerHTML=T.map(([v,n])=>`<button data-t="${v}" class="${tab===v?"on":""}">${n} Grade${v==="all"?"s":""}</button>`).join("");
-  const us=K.units.filter(u=>tab==="all"||u.g===tab);
+  const T=[["all","All"],["5","5th"],["6","6th"],["7","7th"],["8","8th"],["geo","6th Geography"]];
+  $("tabs").innerHTML=T.map(([v,n])=>`<button data-t="${v}" class="${tab===v?"on":""}">${n}${v==="geo"?"":" Grade"}${v==="all"?"s":""}</button>`).join("");
+  const us=K.units.filter(u=>tab==="all"||(tab==="geo"?u.subj==="geo":(!u.subj&&u.g===tab)));
   $("list").innerHTML=((tab==="all"||tab==="6")?cellHtml(K.cell):"")+us.map(unitHtml).join("");
 }
 function show(json){K=JSON.parse(json);$("gate").hidden=true;$("app").hidden=false;render();view("res")}

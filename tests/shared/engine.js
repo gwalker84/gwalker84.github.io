@@ -9,6 +9,7 @@ function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j
 function fibOk(v,acc){const n=norm(v);if(!n)return false;return acc.some(x=>{const a=norm(x);if(n===a)return true;const k=lev(n,a);return a.length>=9?k<=2:a.length>=5?k<=1:false})}
 const blankHtml=s=>esc(s).replace(/_{3,}/,'<span class="blank"></span>');
 const GR={"5":"5th Grade","6":"6th Grade","7":"7th Grade","8":"8th Grade"};
+const subjName=u=>u.subj==="geo"?"Geography":"Science";
 
 const P=new URLSearchParams(location.search);
 const id=P.get("u"),mode=P.get("m")==="review"?"review":"test";
@@ -19,7 +20,7 @@ else{
 document.body.className=U.d;
 document.title=`${U.t} ${mode==="review"?"Review":"Test"}`;
 $("title").textContent=`${U.t} · ${mode==="review"?"Review":"Unit Test"}`;
-$("meta").textContent=`${GR[U.g]} Science · ${U.s}`;
+$("meta").textContent=`${GR[U.g]} ${subjName(U)} · ${U.s}`;
 $("mRev").href=`?u=${encodeURIComponent(id)}&m=review`;$("mTest").href=`?u=${encodeURIComponent(id)}&m=test`;
 $(mode==="review"?"mRev":"mTest").classList.add("on");
 const MC=U.mc.map(m=>({q:m[0],o:m.slice(1,5),ex:m[5]||""}));
@@ -71,7 +72,7 @@ function test(){
     app.querySelectorAll("input,select").forEach(e=>e.disabled=true);
     const base=mc+fb,tot=base+bo,nm=$("name").value.trim(),hr=$("hour").value;
     const when=new Date().toLocaleString(undefined,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
-    const txt=`${GR[U.g]} Science: ${U.t} Test (${U.s}) | ${nm} | ${hr} hour | Score: ${base}/100 + bonus ${bo} = ${tot} | Multiple choice ${mc}/60, Fill in the blank ${fb}/40, Bonus ${bo}/10 | Submitted ${when}`;
+    const txt=`${GR[U.g]} ${subjName(U)}: ${U.t} Test (${U.s}) | ${nm} | ${hr} hour | Score: ${base}/100 + bonus ${bo} = ${tot} | Multiple choice ${mc}/60, Fill in the blank ${fb}/40, Bonus ${bo}/10 | Submitted ${when}`;
     const r=$("results");r.hidden=false;
     r.innerHTML=`<h2>${esc(nm)}, your test is graded</h2><p class="sub">${esc(hr)} hour · ${esc(U.t)} · submitted ${esc(when)}</p>
       <div class="big">${tot}<small> points (${base}/100${bo?" + 10 bonus":""})</small></div>
@@ -84,7 +85,7 @@ function test(){
     try{localStorage.removeItem(KEY)}catch(e){}
     const miss=[];MC.forEach((m,i)=>{if(radio("mc"+i)!=="0")miss.push(i+1)});FIB.forEach((f,i)=>{if(!fibOk($("fb"+i).value,f.a))miss.push(i+11)});
     if(window.sendResult){$("smsg").textContent=window.RESULTS_URL?"Saving your score…":"";
-      window.sendResult({id:U.id,grade:U.g,test:U.t,standards:U.s,name:nm,hour:hr,mc,fib:fb,bonus:bo,score:base,total:tot,missed:(miss.length?"#"+miss.join(", #"):"none")+(bok?"":"; bonus")})
+      window.sendResult({id:U.id,grade:U.subj==="geo"?U.g+" Geography":U.g,test:U.t,standards:U.s,name:nm,hour:hr,mc,fib:fb,bonus:bo,score:base,total:tot,missed:(miss.length?"#"+miss.join(", #"):"none")+(bok?"":"; bonus")})
       .then(st=>{const e=$("smsg");e.textContent=window.resultStatusText(st);e.className="msg "+(st==="saved"?"ok":"")});}
     r.scrollIntoView({behavior:"smooth"});
   }
