@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant Growth and Reproduction Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+.gh svg{width:100%;height:auto;display:block;border-radius:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{min-height:40px;padding:4px 12px;font-size:14px}
+.seg button.sel{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#08191c)}
+.ctl{margin:8px 0}.ctl label{display:flex;justify-content:space-between}
+.flowers{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.fl{border:2px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px}
+.fl svg{width:90px;height:90px;margin:auto;display:block}
+.fl.right{border-color:var(--ok)}.fl.wrong{border-color:var(--bad)}
+.fl p{margin:0;font-size:14px;color:var(--mut)}
+.sort{display:grid;gap:8px}.sort .it{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,12em);gap:8px;align-items:center;padding:8px;border-radius:12px;border:2px solid var(--line)}
+.sort .it.right{border-color:var(--ok)}.sort .it.wrong{border-color:var(--bad)}
+</style></head><body class="life">
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Plant Growth &amp; Reproduction</h1><p>How big a living thing grows depends on its genes AND its environment. Run a greenhouse experiment, match flowers to their pollinators, and sort the clever ways living things reproduce.</p>
+<nav><a href="#grow">1. Genes vs. environment</a><a href="#pollen">2. Pollinator match</a><a href="#strat">3. Reproduction strategies</a></nav></div></header>
+<main>
+<section id="grow">
+<div class="grid">
+<div class="stack"><div class="card gh"><svg id="ghsvg" viewBox="0 0 600 330" role="img" aria-label="Greenhouse with six bean plants"></svg></div>
+<div class="card"><h3>Results after 21 days</h3><div class="scroll"><table><thead><tr><th>Plant</th><th>Seed type</th><th class="n">Height (cm)</th></tr></thead><tbody id="res"><tr><td colspan="3">Set the conditions and press Grow.</td></tr></tbody></table></div></div></div>
+<div class="stack"><div class="card"><h3>Greenhouse conditions</h3>
+<div class="ctl"><label for="light"><span>Light per day</span><b id="lv">12 hours</b></label><input type="range" id="light" min="0" max="16" step="2" value="12"></div>
+<div class="ctl"><b>Water</b><div class="seg" id="water"><button data-v="low">Too little</button><button data-v="good" class="sel">Just right</button><button data-v="high">Flooded</button></div></div>
+<div class="ctl"><b>Fertilizer</b><div class="seg" id="fert"><button data-v="none">None</button><button data-v="some" class="sel">Some</button><button data-v="lots">Way too much</button></div></div>
+<p style="margin:6px 0;color:var(--mut);font-size:14px">Plants 1–3 have genes for a <b>tall</b> variety. Plants 4–6 have genes for a <b>short</b> variety.</p>
+<div class="row"><button class="pri" id="go">🌱 Grow for 21 days</button></div></div>
+<div class="card"><div class="info" id="ginfo">Change ONE condition at a time so your test is fair.</div></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Plants 1–3 have the same genes. Why aren't they exactly the same height?</li><li>Can a short-variety plant ever grow taller than a tall-variety plant? Under what conditions?</li><li>Which matters more for plant height, genes or environment? Use your data.</li></ol></div>
+</section>
+
+<section id="pollen">
+<div class="card"><h3>Which pollinator visits each flower?</h3><p style="margin:0 0 10px;color:var(--mut)">Flowers have structures that attract certain animals. Read the clues and choose the best pollinator.</p><div class="flowers" id="flowers"></div>
+<div class="row" style="margin-top:12px"><button class="pri" id="pchk">Check</button><span class="msg" id="pmsg" style="margin:0"></span></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Why would a flower that opens at night be white and strongly scented?</li><li>Corn and grasses have tiny, plain flowers. How do they get pollinated?</li></ol></div>
+</section>
+
+<section id="strat">
+<div class="grid">
+<div class="card"><h3>What does each one help with?</h3><div class="sort" id="sort"></div><div class="row" style="margin-top:10px"><button class="pri" id="schk">Check</button></div><p class="msg" id="smsg"></p></div>
+<div class="card"><h3>Behaviors and structures</h3><p style="margin:0">Animals have <b>behaviors</b> (like dancing, singing, and building nests), and plants have <b>structures</b> (like bright petals, nectar, and hooked seeds). Both raise the chance of <b>successful reproduction</b>.</p></div></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs · 8.LS1.4, 8.LS1.5</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const env={water:'good',fert:'some'};
+['water','fert'].forEach(k=>$(k).onclick=e=>{const b=e.target.closest('button');if(!b)return;env[k]=b.dataset.v;$(k).querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));});
+$('light').oninput=()=>$('lv').textContent=$('light').value+' hours';
+let H=[0,0,0,0,0,0],timer=null;
+function factor(){const l=+$('light').value;const lf=l===0?0.03:Math.min(1,l/12)*(l>14?.95:1);const wf={low:.45,good:1,high:.35}[env.water];const ff={none:.7,some:1,lots:.5}[env.fert];return lf*wf*ff;}
+function drawGH(h,day){const leaf=f=>f<.2?'#a3a35a':'#2f9e44';let s=`<rect width="600" height="330" style="fill:light-dark(#e8f4ec,#13281c)"/><path d="M20 40 L300 6 L580 40" stroke="#9cc9e8" stroke-width="6" fill="none"/><rect x="20" y="40" width="560" height="6" fill="#9cc9e8"/><text x="300" y="30" text-anchor="middle" class="svgmut">Day ${day}</text>`;
+ const f=factor();for(let i=0;i<6;i++){const x=60+i*95,ht=h[i]*3.2,top=268-ht;s+=`<rect x="${x-26}" y="268" width="52" height="40" rx="6" fill="#b5651d"/><text x="${x}" y="322" text-anchor="middle" class="svgmut">${i+1} ${i<3?'Tall':'Short'}</text>`;
+  if(ht>1){s+=`<path d="M${x} 268 L${x} ${top}" stroke="#2b8a3e" stroke-width="5"/>`;for(let k=1;k<=Math.min(7,Math.floor(ht/24));k++){const y=268-k*24,sd=k%2?1:-1;s+=`<ellipse cx="${x+sd*14}" cy="${y}" rx="14" ry="7" fill="${leaf(f)}" transform="rotate(${sd*-25} ${x+sd*14} ${y})"/>`;}s+=`<circle cx="${x}" cy="${top}" r="6" fill="${leaf(f)}"/>`;}}
+ $('ghsvg').innerHTML=s;}
+$('go').onclick=()=>{clearInterval(timer);const f=factor(),final=[0,1,2,3,4,5].map(i=>Math.max(1,(i<3?60:25)*f+(Math.random()*6-3)*f));let d=0;$('go').disabled=true;
+ const step=()=>{d++;const k=d/21;drawGH(final.map(v=>v*k),d);if(d>=21){clearInterval(timer);$('go').disabled=false;H=final;
+  $('res').innerHTML=final.map((v,i)=>`<tr><td>Plant ${i+1}</td><td>${i<3?'Tall variety':'Short variety'}</td><td class="n">${v.toFixed(1)}</td></tr>`).join('');
+  const l=+$('light').value,tallAvg=(final[0]+final[1]+final[2])/3,shortAvg=(final[3]+final[4]+final[5])/3;
+  $('ginfo').innerHTML=l===0?'With no light the plants cannot make food by photosynthesis. Even tall-variety plants barely grow. The environment matters!':f>0.85?`Great conditions! Tall-variety plants averaged <b>${tallAvg.toFixed(0)} cm</b> and short-variety plants averaged <b>${shortAvg.toFixed(0)} cm</b>. With a good environment, genes decide the difference.`:`Tall-variety plants averaged <b>${tallAvg.toFixed(0)} cm</b> and short-variety plants averaged <b>${shortAvg.toFixed(0)} cm</b>. Poor conditions kept even the tall variety from reaching its full height (about 60 cm).`;}};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){d=20;step();}else timer=setInterval(step,90);};
+drawGH(H,0);
+
+/* pollinators */
+const PO=[['bee','Bee'],['bird','Hummingbird'],['night','Moth or bat'],['wind','Wind']];
+const FL=[{n:'Sunflower',p:'bee',c:'#ffd43b',sh:'open',clues:'Yellow, flat landing pad, sweet smell, open in the day.'},{n:'Trumpet vine',p:'bird',c:'#e8590c',sh:'tube',clues:'Bright red-orange, long tube, lots of nectar, no smell.'},{n:'Moonflower',p:'night',c:'#f8f9fa',sh:'open',clues:'White, very strong sweet smell, opens only at night.'},{n:'Corn tassel',p:'wind',c:'#c9b458',sh:'plain',clues:'No petals, no smell, makes huge amounts of light, dusty pollen.'},{n:'Lavender',p:'bee',c:'#9775fa',sh:'spike',clues:'Purple-blue, sweet smell, small flowers to land on, open in the day.'},{n:'Saguaro cactus flower',p:'night',c:'#fff5d6',sh:'open',clues:'Creamy white, opens at night, strong scent, lots of nectar for bats.'}];
+const pick={};
+const flSvg=f=>f.sh==='tube'?`<svg viewBox="0 0 90 90"><path d="M45 85 L38 30 Q45 10 52 30 Z" fill="${f.c}" stroke="#0003"/><path d="M30 30 Q45 18 60 30" fill="${f.c}" stroke="#0003"/><path d="M45 85 v-10" stroke="#2f9e44" stroke-width="4"/></svg>`:f.sh==='plain'?`<svg viewBox="0 0 90 90"><path d="M45 88 V20" stroke="#8a7a3a" stroke-width="3"/>${[0,1,2,3,4].map(i=>`<path d="M45 ${24+i*8} l${i%2?16:-16} -10" stroke="${f.c}" stroke-width="4"/>`).join('')}</svg>`:f.sh==='spike'?`<svg viewBox="0 0 90 90"><path d="M45 88 V20" stroke="#2f9e44" stroke-width="3"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${45+(i%2?6:-6)}" cy="${22+i*9}" r="6" fill="${f.c}"/>`).join('')}</svg>`:`<svg viewBox="0 0 90 90">${[0,1,2,3,4,5,6,7].map(i=>`<ellipse cx="45" cy="22" rx="9" ry="20" fill="${f.c}" stroke="#0002" transform="rotate(${i*45} 45 45)"/>`).join('')}<circle cx="45" cy="45" r="12" fill="${f.n==='Sunflower'?'#6b4423':'#f2c94c'}"/></svg>`;
+$('flowers').innerHTML=FL.map((f,i)=>`<div class="fl" id="fl${i}">${flSvg(f)}<b>${f.n}</b><p>${f.clues}</p><select data-i="${i}" aria-label="Pollinator for ${f.n}"><option value="">Choose…</option>${PO.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select></div>`).join('');
+$('flowers').addEventListener('change',e=>{pick[e.target.dataset.i]=e.target.value;$('fl'+e.target.dataset.i).className='fl';});
+$('pchk').onclick=()=>{let n=0;FL.forEach((f,i)=>{const ok=pick[i]===f.p;if(ok)n++;$('fl'+i).className='fl '+(ok?'right':'wrong');});$('pmsg').className='msg '+(n===6?'ok':'');$('pmsg').textContent=n===6?'All 6 correct! Flower structures match their pollinators.':`${n} of 6 correct. Hint: color, shape, scent, and time of day are clues.`;};
+
+/* strategies */
+const PU=['Attract a mate','Care for young','Pollination','Seed dispersal'];
+const ST=[['A peacock spreads its colorful tail feathers.',0],['Robins build a nest and feed their chicks.',1],['A flower makes sweet nectar that bees drink.',2],['Burrs with hooks stick to a dog\'s fur.',3],['Frogs call loudly from a pond at night.',0],['Wolves bring food back to their pups.',1],['Birds eat berries and drop the seeds far away.',3],['Bright petals help bees find the flower.',2]];
+const sp={};
+$('sort').innerHTML=ST.map((s,i)=>`<div class="it" id="st${i}"><span>${s[0]}</span><select data-i="${i}" aria-label="Purpose"><option value="">Helps with…</option>${PU.map((p,k)=>`<option value="${k}">${p}</option>`).join('')}</select></div>`).join('');
+$('sort').addEventListener('change',e=>{sp[e.target.dataset.i]=e.target.value;$('st'+e.target.dataset.i).className='it';});
+$('schk').onclick=()=>{let n=0;ST.forEach((s,i)=>{const ok=+sp[i]===s[1]&&sp[i]!=='';if(ok)n++;$('st'+i).className='it '+(ok?'right':'wrong');});$('smsg').className='msg '+(n===8?'ok':'');$('smsg').textContent=n===8?'Perfect! Each behavior or structure helps living things reproduce successfully.':`${n} of 8 correct.`;};
+stations();
+}
+</script>
+</body></html>

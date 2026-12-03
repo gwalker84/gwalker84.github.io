@@ -1,26 +1,144 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mr. Walker's Virtual Labs</title>
-<meta name="description" content="Free interactive science simulations for grades 5-8 from Mr. Walker's classes at Marble City Schools.">
+<meta name="description" content="Free interactive science simulations for grades 5-8 from Mr. Walker's classes at Marble City Schools, organized by grade and unit.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--soft:light-dark(#e6f2f0,#132a2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif}
-header{background:linear-gradient(110deg,#1f5a3a,#0b4f5c 50%,#2b3a67);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px)}
-h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;line-height:1.1;margin:0}
-header h1{font-size:clamp(32px,5vw,50px)}header p{color:#ffffffd0;max-width:60ch;margin:8px 0 0}
-main{max-width:1200px;margin:auto;padding:clamp(20px,3vw,40px) max(5vw,16px)}
-section{margin-bottom:30px}section h2{font-size:26px;display:flex;align-items:center;gap:10px;margin-bottom:12px}section h2 i{width:14px;height:14px;border-radius:4px;display:inline-block}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.lab{display:block;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:16px 18px;color:inherit;text-decoration:none;transition:transform .15s}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(110deg,#1f5a3a,#0b4f5c 50%,#2b3a67);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) 0}
+.top{max-width:1200px;margin:auto}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+header h1{font-size:clamp(32px,5vw,50px)}header p{color:#ffffffd0;max-width:64ch;margin:8px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 18px}.links a{color:#fff;font-weight:600;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav a{flex:none;color:#eef6f6;text-decoration:none;padding:10px 18px 12px;border-radius:14px 14px 0 0;font-weight:600}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{max-width:1200px;margin:auto;padding:clamp(20px,3vw,36px) max(5vw,16px)}
+main>section{display:none}main>section.on{display:block}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.intro h2{font-size:clamp(28px,3.4vw,38px)}.intro p{margin:4px 0 0;color:var(--mut)}
+.unit{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.uh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}
+.uh h3{font-size:23px}.std{font-size:13px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.lab{display:block;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:12px 14px;color:inherit;text-decoration:none;transition:transform .15s;position:relative}
+.unit .lab{background:var(--bg)}
 .lab:hover,.lab:focus-visible{transform:translateY(-3px);outline:3px solid #f2b632}
-.lab h3{font-size:21px;margin:8px 0 4px}.lab p{margin:0;color:var(--mut);font-size:15px}
-.tag{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--mut)}
+.lab h4{font:600 18px Fredoka,Lexend,sans-serif;margin:0 0 4px}.lab p{margin:0;color:var(--mut);font-size:14px}
+.new{position:absolute;top:10px;right:10px;background:#f2b632;color:#231a00;font-size:11px;font-weight:600;border-radius:99px;padding:1px 8px}
+.ux{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ux a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:10px;background:var(--soft);color:inherit;text-decoration:none;font-weight:600;font-size:14px}
+.ux a:hover,.ux a:focus-visible{outline:3px solid #f2b632}
+.cat{margin-bottom:28px}.cat h2{font-size:26px;display:flex;align-items:center;gap:10px;margin-bottom:12px}.cat h2 i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.every{background:var(--soft);border-radius:16px;padding:16px 18px;margin-top:22px}.every h3{font-size:20px;margin-bottom:10px}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
 @media(prefers-reduced-motion:reduce){.lab{transition:none}}
 </style></head><body>
-<header><h1>Mr. Walker's Virtual Labs</h1><p>Interactive science labs, games, and tools for grades 5–8. <a href="units/" style="color:#fff;font-weight:600">Browse by unit →</a> · <a href="../tests/" style="color:#fff;font-weight:600">Test Center →</a> <a href="escape-rooms/" style="color:#fff;font-weight:600">Escape Rooms →</a> · <a href="../geography/" style="color:#fff;font-weight:600">Social Studies Lab →</a> · <a href="../ela/" style="color:#fff;font-weight:600">ELA Lab →</a> · <a href="../math/" style="color:#fff;font-weight:600">Math Lab →</a></p></header>
-<main><section><h2><i style="background:#1f5a3a"></i>Life Science</h2><div class="cards"><a class="lab" href="cell-explorer/" style="--c:#1f5a3a"><span class="tag">Grades 5–8</span><h3>Cell Explorer</h3><p>Virtual microscope (onion, elodea, cheek cells) and plant vs animal cell parts.</p></a><a class="lab" href="food-web/" style="--c:#1f5a3a"><span class="tag">Grades 5–8</span><h3>Food Web Builder</h3><p>Remove a living thing and watch the whole ecosystem change. Energy pyramid.</p></a><a class="lab" href="photosynthesis/" style="--c:#1f5a3a"><span class="tag">Grades 5–8</span><h3>Photosynthesis Lab</h3><p>Count oxygen bubbles from a pond plant as you change light, CO₂, and temperature.</p></a><a class="lab" href="heredity/" style="--c:#1f5a3a"><span class="tag">Grades 6–8</span><h3>Traits &amp; Heredity</h3><p>Punnett squares, breeding Glorps, and a mystery-parent challenge.</p></a><a class="lab" href="natural-selection/" style="--c:#1f5a3a"><span class="tag">Grades 6–8</span><h3>Natural Selection: Bug Hunt</h3><p>Be the bird. Watch camouflage win out over generations.</p></a></div></section><section><h2><i style="background:#0b4f5c"></i>Physical Science</h2><div class="cards"><a class="lab" href="chemical-reactions/" style="--c:#0b4f5c"><span class="tag">Grades 5–8</span><h3>Chemical Reactions Lab</h3><p>Change Detective, Mass Scale, Build a Molecule, Leftovers, Balance It, Reaction Rates.</p></a><a class="lab" href="waves/" style="--c:#0b4f5c"><span class="tag">Grades 6–8</span><h3>Waves Lab</h3><p>Change amplitude and frequency; test how light and sound interact with materials.</p></a><a class="lab" href="forces-motion/" style="--c:#0b4f5c"><span class="tag">Grades 5–8</span><h3>Forces &amp; Motion</h3><p>Balanced and unbalanced forces, friction, and Newton&#x27;s third law push-off.</p></a><a class="lab" href="energy-skate-park/" style="--c:#0b4f5c"><span class="tag">Grades 6–8</span><h3>Energy Skate Park</h3><p>Kinetic and potential energy on a ramp, with mass, height, and friction.</p></a><a class="lab" href="thermal-energy/" style="--c:#0b4f5c"><span class="tag">Grades 6–8</span><h3>Thermal Energy Transfer</h3><p>Hot meets cold: particle motion and temperature over time.</p></a><a class="lab" href="solar-cooker/" style="--c:#0b4f5c"><span class="tag">Grades 5–8</span><h3>Solar Cooker Challenge</h3><p>Design a solar oven and test how hot it gets.</p></a><a class="lab" href="states-of-matter/" style="--c:#0b4f5c"><span class="tag">Grades 5–8</span><h3>States of Matter</h3><p>Heat and cool particles and graph a heating curve.</p></a></div></section><section><h2><i style="background:#2b3a67"></i>Earth & Space Science</h2><div class="cards"><a class="lab" href="gravity-orbits/" style="--c:#2b3a67"><span class="tag">Grades 5–8</span><h3>Gravity &amp; Orbits</h3><p>Change star mass, distance, and speed to make an orbit.</p></a><a class="lab" href="moon-phases/" style="--c:#2b3a67"><span class="tag">Grades 5–8</span><h3>Moon Phases &amp; Eclipses</h3><p>Move the Moon around Earth and see each phase and eclipse.</p></a><a class="lab" href="water-cycle/" style="--c:#2b3a67"><span class="tag">Grades 5–8</span><h3>Water Cycle</h3><p>Change temperature and ground cover; track evaporation, rain, and runoff.</p></a><a class="lab" href="rock-cycle/" style="--c:#2b3a67"><span class="tag">Grades 5–8</span><h3>Rock Cycle</h3><p>Use heat, pressure, weathering, and melting to change rocks.</p></a><a class="lab" href="weather-climate/" style="--c:#2b3a67"><span class="tag">Grades 6–8</span><h3>Weather &amp; Climate</h3><p>Fronts and forecasts, plus what makes a place&#x27;s climate.</p></a></div></section><section><h2><i style="background:#7a4fb0"></i>Explore</h2><div class="cards"><a class="lab" href="3d-models/" style="--c:#7a4fb0"><span class="tag">Grades 5–8</span><h3>3D Science Models</h3><p>Spin a cutaway of Earth&#x27;s layers and build an atom in 3D.</p></a><a class="lab" href="scale-explorer/" style="--c:#7a4fb0"><span class="tag">Grades 5–8</span><h3>Scale Explorer</h3><p>Zoom from an atom to the galaxy, and walk a scale model of the solar system.</p></a><a class="lab" href="oklahoma-field-trip/" style="--c:#7a4fb0"><span class="tag">Grades 5–8</span><h3>Oklahoma Virtual Field Trip</h3><p>Eight natural wonders of Oklahoma with passport stamps.</p></a><a class="lab" href="label-it/" style="--c:#7a4fb0"><span class="tag">Grades 5–8</span><h3>Label-It Diagrams</h3><p>Label a flower, the heart, the atmosphere, and the ocean floor.</p></a></div></section><section><h2><i style="background:#b0571f"></i>Data & Graphs</h2><div class="cards"><a class="lab" href="data-detective/" style="--c:#b0571f"><span class="tag">Grades 5–8</span><h3>Data Detective</h3><p>Real Oklahoma data: earthquakes, climate, and tornadoes.</p></a><a class="lab" href="graph-builder/" style="--c:#b0571f"><span class="tag">Grades 5–8</span><h3>Graph Builder</h3><p>Turn your lab data into a graph and write a CER.</p></a><a class="lab" href="predict-test/" style="--c:#b0571f"><span class="tag">Grades 5–8</span><h3>Predict &amp; Test</h3><p>Lock in a prediction, run the test, explain the results.</p></a></div></section><section><h2><i style="background:#6b3fa0"></i>Puzzles & Challenges</h2><div class="cards"><a class="lab" href="escape-rooms/" style="--c:#6b3fa0"><span class="tag">Grades 5–8 · 28 rooms</span><h3>Escape Rooms by Unit</h3><p>A themed escape room for every science unit. Five locks, one clock.</p></a><a class="lab" href="escape-room/" style="--c:#6b3fa0"><span class="tag">Grades 6–8</span><h3>Science Escape Room</h3><p>Five locks of review questions. Race the clock!</p></a><a class="lab" href="mystery-pond/" style="--c:#6b3fa0"><span class="tag">Grades 5–8</span><h3>Mystery of the Dying Fish</h3><p>Collect evidence and solve an ecosystem mystery.</p></a><a class="lab" href="egg-drop/" style="--c:#6b3fa0"><span class="tag">Grades 5–8</span><h3>Egg Drop Design Challenge</h3><p>Design, test, and redesign on a budget.</p></a><a class="lab" href="card-sorts/" style="--c:#6b3fa0"><span class="tag">Grades 5–8</span><h3>Card Sorts &amp; Concept Maps</h3><p>Sort cards into groups and complete a concept map.</p></a></div></section><section><h2><i style="background:#1f6b8a"></i>Review & Practice</h2><div class="cards"><a class="lab" href="vocab-wall/" style="--c:#1f6b8a"><span class="tag">Grades 5–8</span><h3>Science Vocab Wall</h3><p>Flip cards and quizzes for six units.</p></a><a class="lab" href="timelines/" style="--c:#1f6b8a"><span class="tag">Grades 5–8</span><h3>Science Timelines</h3><p>The atom, the cell, and Earth&#x27;s history in one year.</p></a><a class="lab" href="exit-tickets/" style="--c:#1f6b8a"><span class="tag">Grades 5–8</span><h3>Exit Tickets</h3><p>Three-question checks, or make your own and share a link.</p></a></div></section><section><h2><i style="background:#555"></i>Teacher Tools</h2><div class="cards"><a class="lab" href="units/" style="--c:#555"><span class="tag">For teachers</span><h3>Unit Hubs</h3><p>Every resource for each unit, by grade.</p></a><a class="lab" href="class-tools/" style="--c:#555"><span class="tag">For teachers</span><h3>Class Tools</h3><p>Timer, name picker, group maker, noise meter, station rotation.</p></a></div></section></main>
+<header><div class="top">
+<h1>Mr. Walker's Virtual Labs</h1><p>Interactive science labs, games, and tools for grades 5–8, organized by grade and unit.</p>
+<div class="links"><a href="../tests/">Test Center →</a><a href="escape-rooms/">Escape Rooms →</a><a href="../geography/">Social Studies Lab →</a><a href="../ela/">ELA Lab →</a><a href="../math/">Math Lab →</a></div>
+<nav><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a><a href="#all">All Labs</a><a href="#tools">Teacher Tools</a></nav>
+</div></header>
+<main><section id="g5"></section><section id="g6"></section><section id="g7"></section><section id="g8"></section><section id="all"></section><section id="tools"></section></main>
 <footer>Mr. Walker · Science · Marble City Schools</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const C={life:'#1f5a3a',phys:'#0b4f5c',earth:'#2b3a67',explore:'#7a4fb0',data:'#b0571f',puzzle:'#6b3fa0',review:'#1f6b8a',teach:'#555'};
+/* key: [href, title, description, category, new?] */
+const L={
+'cell-explorer':['cell-explorer/','Cell Explorer','Virtual microscope (onion, elodea, cheek cells) and plant vs animal cell parts.','life'],
+'food-web':['food-web/','Food Web Builder','Remove a living thing and watch the whole ecosystem change. Energy pyramid.','life'],
+'photosynthesis':['photosynthesis/','Photosynthesis Lab','Count oxygen bubbles from a pond plant as you change light, CO₂, and temperature.','life'],
+'heredity':['heredity/','Traits & Heredity','Punnett squares, breeding Glorps, and a mystery-parent challenge.','life'],
+'natural-selection':['natural-selection/','Natural Selection: Bug Hunt','Be the bird. Watch camouflage win out over generations.','life'],
+'plant-growth':['plant-growth/','Plant Growth & Reproduction','Genes vs. environment greenhouse, pollinator match, and reproduction strategies.','life',1],
+'cells-to-traits':['../cells-to-traits/','From Cells to Traits','Start inside one cell, zoom out to organs and organisms, and finish with DNA and traits.','life'],
+'body-systems':['../body-systems-genetics/','Body Systems & the Genetic Code','Click an organ to see its system, then zoom down to cells and the DNA that builds them.','life'],
+'chemical-reactions':['chemical-reactions/','Chemical Reactions Lab','Change Detective, Mass Scale, Build a Molecule, Leftovers, Balance It, Reaction Rates.','phys'],
+'waves':['waves/','Waves Lab','Change amplitude and frequency; test how light and sound interact with materials.','phys'],
+'forces-motion':['forces-motion/','Forces & Motion','Balanced and unbalanced forces, friction, and Newton\'s third law push-off.','phys'],
+'energy-skate-park':['energy-skate-park/','Energy Skate Park','Kinetic and potential energy on a ramp, with mass, height, and friction.','phys'],
+'thermal-energy':['thermal-energy/','Thermal Energy Transfer','Hot meets cold: particle motion and temperature over time.','phys'],
+'solar-cooker':['solar-cooker/','Solar Cooker Challenge','Design a solar oven and test how hot it gets.','phys'],
+'states-of-matter':['states-of-matter/','States of Matter','Heat and cool particles and graph a heating curve.','phys'],
+'atom-builder':['atom-builder/','Atom Builder','Build atoms and ions from protons, neutrons, and electrons. Count atoms in molecules and crystals.','phys',1],
+'magnet-lab':['magnet-lab/','Magnets, Charges & Gravity','Build an electromagnet, push and pull charges and magnets, and test gravity.','phys',1],
+'gravity-orbits':['gravity-orbits/','Gravity & Orbits','Change star mass, distance, and speed to make an orbit.','earth'],
+'moon-phases':['moon-phases/','Moon Phases & Eclipses','Move the Moon around Earth and see each phase and eclipse.','earth'],
+'water-cycle':['water-cycle/','Water Cycle','Change temperature and ground cover; track evaporation, rain, and runoff.','earth'],
+'rock-cycle':['rock-cycle/','Rock Cycle','Use heat, pressure, weathering, and melting to change rocks.','earth'],
+'weather-climate':['weather-climate/','Weather & Climate','Fronts and forecasts, plus what makes a place\'s climate.','earth'],
+'earth-systems':['earth-systems/','Earth Systems & Water','Find the four spheres, sort how they interact, and see where Earth\'s water really is.','earth',1],
+'eco-town':['eco-town/','Eco Town Planner','Run a town for 20 years and see what your choices do to air, water, habitat, and resources.','earth',1],
+'plate-tectonics':['plate-tectonics/','Plate Tectonics & Rock Layers','Rebuild Pangaea with fossil clues, read rock layers, and fit Earth\'s history into one day.','earth',1],
+'sun-and-stars':['../sun-and-stars/','The Sun & Other Stars','Day or night, click anything in the sky to find out why the Sun looks so much brighter than other stars.','earth'],
+'sun-moon-earth':['../sun-moon-earth/','Sun, Moon & Earth Patterns','Earth spins, track the Sun\'s shadow, find the Moon, and see sky patterns through the year.','earth'],
+'3d-models':['3d-models/','3D Science Models','Spin a cutaway of Earth\'s layers and build an atom in 3D.','explore'],
+'scale-explorer':['scale-explorer/','Scale Explorer','Zoom from an atom to the galaxy, and walk a scale model of the solar system.','explore'],
+'oklahoma-field-trip':['oklahoma-field-trip/','Oklahoma Virtual Field Trip','Eight natural wonders of Oklahoma with passport stamps.','explore'],
+'label-it':['label-it/','Label-It Diagrams','Label a flower, the heart, the atmosphere, and the ocean floor.','explore'],
+'data-detective':['data-detective/','Data Detective','Real Oklahoma data: earthquakes, climate, and tornadoes.','data'],
+'graph-builder':['graph-builder/','Graph Builder','Turn your lab data into a graph and write a CER.','data'],
+'predict-test':['predict-test/','Predict & Test','Lock in a prediction, run the test, explain the results.','data'],
+'escape-rooms':['escape-rooms/','Escape Rooms by Unit','A themed escape room for every science unit. Five locks, one clock.','puzzle'],
+'escape-room':['escape-room/','Science Escape Room','The original: five locks of semester review. Race the clock!','puzzle'],
+'mystery-pond':['mystery-pond/','Mystery of the Dying Fish','Collect evidence and solve an ecosystem mystery.','puzzle'],
+'egg-drop':['egg-drop/','Egg Drop Design Challenge','Design, test, and redesign on a budget.','puzzle'],
+'card-sorts':['card-sorts/','Card Sorts & Concept Maps','Sort cards into groups and complete a concept map.','puzzle'],
+'vocab-wall':['vocab-wall/','Science Vocab Wall','Flip cards and quizzes for six units.','review'],
+'timelines':['timelines/','Science Timelines','The atom, the cell, and Earth\'s history in one year.','review'],
+'exit-tickets':['exit-tickets/','Exit Tickets','Three-question checks, or make your own and share a link.','review'],
+'units':['units/','Unit Hubs','Every resource for each unit, by grade.','teach'],
+'class-tools':['class-tools/','Class Tools','Timer, name picker, group maker, noise meter, station rotation.','teach'],
+'cell-labeling':['../tests/cell-labeling/','Cell Labeling Test','Label plant and animal cells. Grades itself.','review']};
+/* [unit title, standards, test/escape id, domain, [lab keys]] — matches the Test Center units */
+const G={
+'5':[['Matter & Chemical Changes','5.PS1.1–5.PS1.4','g5-matter','phys',['states-of-matter','chemical-reactions','predict-test']],
+ ['Forces & Gravity','5.PS2.1','g5-forces','phys',['gravity-orbits','forces-motion','egg-drop']],
+ ['Energy in Living Systems','5.PS3.1, 5.LS1.1','g5-energy','life',['photosynthesis','solar-cooker']],
+ ['Ecosystems & Matter Cycling','5.LS2.1','g5-eco','life',['food-web','mystery-pond']],
+ ['Sun, Moon & Stars','5.ESS1.1, 5.ESS1.2','g5-space','earth',['sun-and-stars','sun-moon-earth','scale-explorer']],
+ ['Earth\'s Interacting Systems','5.ESS2.1','g5-spheres','earth',['earth-systems','rock-cycle','3d-models']],
+ ['Earth\'s Water','5.ESS2.2','g5-water','earth',['earth-systems','water-cycle']],
+ ['Human Impacts','5.ESS3.1','g5-impact','earth',['eco-town','oklahoma-field-trip']]],
+'6':[['Particle Motion & Thermal Energy','6.PS1.4, 6.PS3.3, 6.PS3.4','g6-thermal','phys',['states-of-matter','thermal-energy','solar-cooker']],
+ ['Waves','6.PS4.2','g6-waves','phys',['waves']],
+ ['Cells','6.LS1.1, 6.LS1.2','g6-cells','life',['cell-explorer','cells-to-traits','label-it','cell-labeling']],
+ ['Body Systems & Senses','6.LS1.3, 6.LS1.8','g6-body','life',['body-systems','cells-to-traits','label-it']],
+ ['Geologic Time & Plate Tectonics','6.ESS1.4, 6.ESS2.3','g6-history','earth',['plate-tectonics','timelines','3d-models']],
+ ['Earth\'s Materials & Hazards','6.ESS2.1, 6.ESS2.2, 6.ESS3.2','g6-earth','earth',['rock-cycle','data-detective','oklahoma-field-trip']],
+ ['Water Cycle, Weather & Climate','6.ESS2.4, 6.ESS2.5, 6.ESS2.6','g6-weather','earth',['water-cycle','weather-climate','data-detective']]],
+'7':[['Atoms, Molecules & Materials','7.PS1.1, 7.PS1.3','g7-atoms','phys',['atom-builder','3d-models','scale-explorer']],
+ ['Chemical Reactions','7.PS1.2, 7.PS1.5, 7.PS1.6','g7-reactions','phys',['chemical-reactions','solar-cooker']],
+ ['Kinetic & Potential Energy','7.PS3.1, 7.PS3.2, 7.PS3.5','g7-energy','phys',['energy-skate-park','egg-drop']],
+ ['Photosynthesis & Respiration','7.LS1.6, 7.LS1.7','g7-photo','life',['photosynthesis']],
+ ['Ecosystems & Interactions','7.LS2.1–7.LS2.5','g7-eco','life',['food-web','mystery-pond']],
+ ['Earth\'s Resources & Human Impact','7.ESS3.1, 7.ESS3.3, 7.ESS3.4, 7.ESS3.5','g7-resources','earth',['eco-town','data-detective']]],
+'8':[['Newton\'s Laws & Collisions','8.PS2.1, 8.PS2.2','g8-newton','phys',['forces-motion','egg-drop']],
+ ['Electric, Magnetic & Gravitational Forces','8.PS2.3, 8.PS2.4, 8.PS2.5','g8-fields','phys',['magnet-lab','gravity-orbits']],
+ ['Waves & Digital Signals','8.PS4.1, 8.PS4.3','g8-waves','phys',['waves']],
+ ['Growth & Reproduction','8.LS1.4, 8.LS1.5','g8-growth','life',['plant-growth','label-it']],
+ ['Heredity & Genetics','8.LS3.1, 8.LS3.2','g8-heredity','life',['heredity','body-systems','cells-to-traits']],
+ ['Fossils, Evolution & Selection','8.LS4.1, 8.LS4.2, 8.LS4.5, 8.LS4.6','g8-evolution','life',['natural-selection','plate-tectonics','timelines']],
+ ['Earth, Moon & Solar System','8.ESS1.1, 8.ESS1.2, 8.ESS1.3','g8-space','earth',['moon-phases','gravity-orbits','scale-explorer','sun-moon-earth']]]};
+const EVERY=['escape-rooms','data-detective','graph-builder','predict-test','card-sorts','vocab-wall','exit-tickets'];
+const card=k=>{const l=L[k];return `<a class="lab" href="${l[0]}" style="--c:${C[l[3]]}">${l[4]?'<span class="new">New</span>':''}<h4>${l[1].replace(/&/g,'&amp;')}</h4><p>${l[2]}</p></a>`};
+Object.entries(G).forEach(([g,units])=>{const n=new Set(units.flatMap(u=>u[4])).size;
+ $('g'+g).innerHTML=`<div class="intro"><div><h2>${g}th Grade Science</h2><p>${units.length} units · ${n} labs · Oklahoma Academic Standards for Science</p></div></div>`+
+ units.map(u=>`<div class="unit" style="--c:${C[u[3]]}"><div class="uh"><h3>${u[0].replace(/&/g,'&amp;')}</h3><span class="std">${u[1]}</span></div><div class="cards">${u[4].map(card).join('')}</div>
+ <div class="ux"><a href="escape-rooms/room/?u=${u[2]}">🔐 Escape room</a><a href="../tests/take/?u=${u[2]}&amp;m=review">📝 Review</a><a href="../tests/take/?u=${u[2]}&amp;m=test">✅ Unit test</a></div></div>`).join('')+
+ `<div class="every"><h3>Use with any unit</h3><div class="cards">${EVERY.map(card).join('')}</div></div>`;});
+const CAT=[['life','Life Science'],['phys','Physical Science'],['earth','Earth & Space Science'],['explore','Explore'],['data','Data & Graphs'],['puzzle','Puzzles & Challenges'],['review','Review & Practice']];
+$('all').innerHTML=`<div class="intro"><div><h2>All Labs</h2><p>${Object.values(L).filter(l=>l[3]!=='teach').length} labs and tools, sorted by topic.</p></div></div>`+CAT.map(([c,n])=>`<div class="cat"><h2><i style="background:${C[c]}"></i>${n.replace(/&/g,'&amp;')}</h2><div class="cards">${Object.keys(L).filter(k=>L[k][3]===c).map(card).join('')}</div></div>`).join('');
+$('tools').innerHTML=`<div class="intro"><div><h2>Teacher Tools</h2><p>Planning and classroom tools.</p></div></div><div class="cards">${['units','class-tools'].map(card).join('')}<a class="lab" href="../tests/teacher/" style="--c:${C.teach}"><h4>Test Center: Teacher Page</h4><p>Student scores and answer keys (password protected).</p></a></div>`;
+const ids=['g5','g6','g7','g8','all','tools'];
+function show(){let id=location.hash.slice(1);if(!ids.includes(id)){try{id=localStorage.getItem('vlTab')}catch(e){}if(!ids.includes(id))id='g5';}
+ ids.forEach(s=>$(s).classList.toggle('on',s===id));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+id));try{localStorage.setItem('vlTab',id)}catch(e){}}
+addEventListener('hashchange',show);show();
+}
+</script>
 </body></html>

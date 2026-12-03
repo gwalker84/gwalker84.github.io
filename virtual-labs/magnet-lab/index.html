@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magnets, Charges and Gravity Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+.sim svg{width:100%;height:auto;display:block;border-radius:14px}
+.ctl{margin:8px 0}.ctl label{display:flex;justify-content:space-between}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{min-height:40px;padding:4px 12px;font-size:14px}
+.seg button.sel{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#08191c)}
+</style></head><body>
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Magnets, Charges &amp; Gravity</h1><p>Some forces act without touching. Build an electromagnet and collect data, push and pull charges and magnets, and test what makes gravity stronger.</p>
+<nav><a href="#em">1. Electromagnet</a><a href="#field">2. Forces at a distance</a><a href="#grav">3. Gravity</a></nav></div></header>
+<main>
+<section id="em">
+<div class="grid">
+<div class="stack"><div class="card sim"><svg id="emsvg" viewBox="0 0 600 340" role="img" aria-label="Electromagnet with a battery and paper clips"></svg></div>
+<div class="card"><h3>Data table</h3><div class="scroll"><table><thead><tr><th>Trial</th><th class="n">Turns</th><th class="n">Batteries</th><th>Core</th><th class="n">Clips</th></tr></thead><tbody id="tbody"><tr><td colspan="5">Click "Record trial" to save data.</td></tr></tbody></table></div></div></div>
+<div class="stack"><div class="card">
+<div class="ctl"><label for="turns"><span>Turns of wire</span><b id="tv">20</b></label><input type="range" id="turns" min="5" max="50" step="5" value="20"></div>
+<div class="ctl"><label for="bat"><span>Batteries</span><b id="bv">1</b></label><input type="range" id="bat" min="0" max="4" value="1"></div>
+<div class="ctl"><b>Core inside the coil</b><div class="seg" id="core"><button data-c="iron" class="sel">Iron nail</button><button data-c="air">No core (air)</button><button data-c="wood">Wood pencil</button></div></div>
+<div class="stats"><div><b id="clips">0</b><small>paper clips lifted</small></div></div>
+<div class="row" style="margin-top:10px"><button class="pri" id="rec">Record trial</button><button id="clr">Clear table</button></div></div>
+<div class="card"><div class="info" id="eminfo"></div></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Change only the turns of wire and record 3 trials. What pattern do you see?</li><li>What happens with 0 batteries? What does that tell you about electromagnets?</li><li>Why does an iron core make the magnet so much stronger than wood?</li></ol></div>
+</section>
+
+<section id="field">
+<div class="grid">
+<div class="card sim"><svg id="fsvg" viewBox="0 0 600 300" role="img" aria-label="Two objects pushing or pulling on each other"></svg>
+<div class="ctl"><label for="dist"><span>Distance apart</span><b id="dv">3 cm</b></label><input type="range" id="dist" min="1" max="8" value="3"></div></div>
+<div class="stack"><div class="card"><h3>Choose the objects</h3><div class="seg" id="mode" style="margin-bottom:10px"><button data-m="charge" class="sel">Electric charges</button><button data-m="magnet">Bar magnets</button></div>
+<div class="row"><span>Left:</span><div class="seg" id="left"></div></div><div class="row" style="margin-top:6px"><span>Right:</span><div class="seg" id="right"></div></div>
+<div class="stats" style="margin-top:12px"><div><b id="fdir">Repel</b><small>push or pull</small></div><div><b id="fstr">11</b><small>force strength</small></div></div></div>
+<div class="card"><div class="info" id="finfo"></div></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Double the distance. Is the force cut in half, or by more than half?</li><li>How are electric charges and magnetic poles alike?</li></ol></div>
+</section>
+
+<section id="grav">
+<div class="grid">
+<div class="card sim"><svg id="gsvg" viewBox="0 0 600 300" role="img" aria-label="Two masses attracting each other"></svg>
+<div class="ctl"><label for="m1"><span>Mass of object 1</span><b id="m1v">2</b></label><input type="range" id="m1" min="1" max="10" value="2"></div>
+<div class="ctl"><label for="m2"><span>Mass of object 2</span><b id="m2v">2</b></label><input type="range" id="m2" min="1" max="10" value="2"></div>
+<div class="ctl"><label for="gd"><span>Distance apart</span><b id="gdv">4</b></label><input type="range" id="gd" min="2" max="8" value="4"></div></div>
+<div class="stack"><div class="card"><div class="stats"><div><b id="gf">1.0</b><small>gravity force (relative)</small></div></div><div class="info" id="ginfo" style="margin-top:10px"></div></div>
+<div class="card"><h3>Your weight on other worlds</h3><label for="me">Your weight on Earth (lb)</label><input type="range" id="me" min="50" max="200" value="100"><div class="bars" id="worlds"></div></div></div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Gravity between two objects depends on two things. What are they?</li><li>Why do you weigh less on the Moon, even though your mass is the same?</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs · 8.PS2.3, 8.PS2.4, 8.PS2.5</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+/* electromagnet */
+let core='iron',trials=[];const CF={iron:1,air:.08,wood:.08};
+const clipsNow=()=>Math.min(40,Math.floor(+$('turns').value*+$('bat').value*CF[core]*0.3));
+function em(){const t=+$('turns').value,b=+$('bat').value,c=clipsNow();$('tv').textContent=t;$('bv').textContent=b;$('clips').textContent=c;
+ const coil=Array.from({length:t},(_,i)=>{const x=200+i*(220/t);return `<ellipse cx="${x}" cy="130" rx="5" ry="30" fill="none" stroke="#c77b30" stroke-width="3"/>`}).join('');
+ const field=b>0&&c>0?Array.from({length:3},(_,i)=>`<ellipse cx="310" cy="130" rx="${150+i*30}" ry="${50+i*18}" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="5 6" opacity="${.6-i*.15}"/>`).join(''):'';
+ const coreSvg=core==='iron'?'<rect x="180" y="118" width="260" height="24" rx="4" fill="#8d99a6"/><path d="M440 118 l30 12 l-30 12z" fill="#8d99a6"/>':core==='wood'?'<rect x="180" y="118" width="260" height="24" rx="4" fill="#e9b872"/><path d="M440 118 l30 12 l-30 12z" fill="#f3d9a4"/>':'';
+ const stuck=Array.from({length:Math.min(c,24)},(_,i)=>`<rect x="${255+(i%12)*14}" y="${170+Math.floor(i/12)*22}" width="8" height="20" rx="4" fill="none" stroke="#adb5bd" stroke-width="2.5"/>`).join('');
+ const pile=Array.from({length:Math.max(0,24-Math.min(c,24))},(_,i)=>`<rect x="${210+(i%14)*16}" y="${300+Math.floor(i/14)*10}" width="20" height="8" rx="4" fill="none" stroke="#adb5bd" stroke-width="2.5" transform="rotate(${(i*37)%60-30} ${220+(i%14)*16} ${304})"/>`).join('');
+ const cells=Array.from({length:b},(_,i)=>`<g transform="translate(${30+i*30} 220)"><rect width="26" height="60" rx="4" fill="#2b2b2b"/><rect y="0" width="26" height="14" rx="4" fill="#f2b632"/><rect x="9" y="-6" width="8" height="6" fill="#999"/></g>`).join('');
+ $('emsvg').innerHTML=`${field}${coreSvg}${coil}<path d="M200 160 C120 200 80 210 ${b?45:60} 214" stroke="#d6336c" stroke-width="3" fill="none"/><path d="M420 160 C400 260 200 300 ${b?30+b*30-10:70} 280" stroke="#1c7ed6" stroke-width="3" fill="none"/>${cells}${b?'':'<text x="40" y="250" class="svgmut">no battery</text>'}${stuck}${pile}<text x="300" y="40" text-anchor="middle" class="svgink">${c} clip${c===1?'':'s'} lifted</text>`;
+ $('eminfo').innerHTML=b===0?'No battery means no electric current, so there is no magnetic field. Electromagnets only work while current flows.':core!=='iron'?'Without an iron core the coil is only a weak magnet. Iron concentrates the magnetic field.':`More turns and more batteries (more current) make a stronger magnetic field. Right now: <b>${t} turns × ${b} batter${b===1?'y':'ies'}</b>.`;}
+['turns','bat'].forEach(id=>$(id).oninput=em);
+$('core').onclick=e=>{const b=e.target.closest('button');if(!b)return;core=b.dataset.c;$('core').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));em();};
+$('rec').onclick=()=>{trials.push([+$('turns').value,+$('bat').value,core,clipsNow()]);$('tbody').innerHTML=trials.map((t,i)=>`<tr><td>${i+1}</td><td class="n">${t[0]}</td><td class="n">${t[1]}</td><td>${{iron:'Iron',air:'Air',wood:'Wood'}[t[2]]}</td><td class="n">${t[3]}</td></tr>`).join('');};
+$('clr').onclick=()=>{trials=[];$('tbody').innerHTML='<tr><td colspan="5">Click "Record trial" to save data.</td></tr>';};
+em();
+
+/* forces at a distance */
+let mode='charge',L='+',R='+';
+function opts(){const o=mode==='charge'?[['+','Positive +'],['-','Negative −']]:[['N','N pole facing'],['S','S pole facing']];if(!o.some(x=>x[0]===L))L=o[0][0];if(!o.some(x=>x[0]===R))R=o[0][0];
+ $('left').innerHTML=o.map(x=>`<button data-v="${x[0]}" class="${L===x[0]?'sel':''}">${x[1]}</button>`).join('');$('right').innerHTML=o.map(x=>`<button data-v="${x[0]}" class="${R===x[0]?'sel':''}">${x[1]}</button>`).join('');}
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('mode').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));opts();field();};
+$('left').onclick=e=>{const b=e.target.closest('button');if(!b)return;L=b.dataset.v;opts();field();};
+$('right').onclick=e=>{const b=e.target.closest('button');if(!b)return;R=b.dataset.v;opts();field();};
+$('dist').oninput=field;
+function field(){const d=+$('dist').value,same=L===R,f=100/(d*d),x1=300-d*30,x2=300+d*30;$('dv').textContent=d+' cm';$('fdir').textContent=same?'Repel':'Attract';$('fstr').textContent=f>=10?Math.round(f):f.toFixed(1);
+ const len=Math.max(10,Math.min(120,f*1.2));
+ const obj=(x,v,side)=>mode==='charge'?`<circle cx="${x}" cy="150" r="34" fill="${v==='+'?'#e03131':'#1c7ed6'}"/><text x="${x}" y="164" text-anchor="middle" font-family="Fredoka, Lexend, sans-serif" font-size="42" fill="#fff">${v==='+'?'+':'−'}</text>`:
+  (()=>{const faceN=v==='N',w=90,xl=side<0?x-w:x;const left=side<0?(faceN?'S':'N'):(faceN?'N':'S'),right=side<0?(faceN?'N':'S'):(faceN?'S':'N');return `<rect x="${xl}" y="126" width="${w/2}" height="48" fill="${left==='N'?'#e03131':'#1c7ed6'}"/><rect x="${xl+w/2}" y="126" width="${w/2}" height="48" fill="${right==='N'?'#e03131':'#1c7ed6'}"/><text x="${xl+w/4}" y="158" text-anchor="middle" font-family="Fredoka, Lexend, sans-serif" font-size="22" fill="#fff">${left}</text><text x="${xl+3*w/4}" y="158" text-anchor="middle" font-family="Fredoka, Lexend, sans-serif" font-size="22" fill="#fff">${right}</text>`})();
+ const arrow=(x,s)=>{const x2=x+s*len;return `<line x1="${x}" y1="230" x2="${x2}" y2="230" stroke="var(--ink)" stroke-width="5"/><path d="M${x2} 230 l${-s*12} -9 v18z" fill="var(--ink)"/>`};
+ $('fsvg').innerHTML=`<line x1="${x1}" y1="200" x2="${x2}" y2="200" stroke="var(--mut)" stroke-dasharray="4 4"/><text x="300" y="194" text-anchor="middle" class="svgmut">${d} cm</text>${obj(x1,L,-1)}${obj(x2,R,1)}${arrow(x1,same?-1:1)}${arrow(x2,same?1:-1)}`;
+ $('finfo').innerHTML=`${same?(mode==='charge'?'Like charges':'Like poles')+' repel (push apart).':(mode==='charge'?'Opposite charges':'Opposite poles')+' attract (pull together).'} At ${d} cm the force is ${f>=10?Math.round(f):f.toFixed(1)}. ${d>1?`Doubling the distance makes the force about <b>4 times weaker</b>.`:''}`;}
+opts();field();
+
+/* gravity */
+const W=[['Moon',.166],['Mars',.38],['Earth',1],['Jupiter',2.53],['Sun',27.9]];
+function grav(){const a=+$('m1').value,b=+$('m2').value,d=+$('gd').value,f=a*b/(d*d)/0.25;$('m1v').textContent=a;$('m2v').textContent=b;$('gdv').textContent=d;$('gf').textContent=f.toFixed(1);
+ const r1=14+a*3,r2=14+b*3,x1=300-d*30,x2=300+d*30,len=Math.min(110,8+f*6);
+ $('gsvg').innerHTML=`<circle cx="${x1}" cy="140" r="${r1}" fill="#5c7cfa"/><circle cx="${x2}" cy="140" r="${r2}" fill="#f59f00"/><text x="${x1}" y="146" text-anchor="middle" font-family="Fredoka, Lexend, sans-serif" font-size="18" fill="#fff">${a}</text><text x="${x2}" y="146" text-anchor="middle" font-family="Fredoka, Lexend, sans-serif" font-size="18" fill="#fff">${b}</text>
+ <line x1="${x1}" y1="240" x2="${x1+len}" y2="240" stroke="var(--ink)" stroke-width="5"/><path d="M${x1+len} 240 l-12 -9 v18z" fill="var(--ink)"/><line x1="${x2}" y1="240" x2="${x2-len}" y2="240" stroke="var(--ink)" stroke-width="5"/><path d="M${x2-len} 240 l12 -9 v18z" fill="var(--ink)"/><text x="300" y="280" text-anchor="middle" class="svgmut">Gravity always pulls the objects together</text>`;
+ $('ginfo').innerHTML=`More mass means more gravity. Farther apart means less gravity. Gravity is <b>always attractive</b>. It never pushes.`;}
+['m1','m2','gd'].forEach(id=>$(id).oninput=grav);
+function worlds(){const me=+$('me').value;$('worlds').innerHTML=W.map(w=>`<div class="bar"><span>${w[0]}</span><span class="t"><i style="width:${Math.min(100,w[1]*me/30)}%;background:var(--acc)"></i></span><span class="n">${Math.round(w[1]*me)} lb</span></div>`).join('');}
+$('me').oninput=worlds;grav();worlds();
+stations();
+}
+</script>
+</body></html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Earth Systems and Water Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+.scene svg{width:100%;height:auto;display:block;border-radius:14px}
+.scene .zone{cursor:pointer;transition:opacity .2s}.scene .zone:hover,.scene .zone:focus{opacity:.8;outline:none}
+.ev{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border-bottom:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:38px;padding:4px 12px;font-size:14px}
+.chips button.sel{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#08191c)}
+.ev.right{background:light-dark(#e3f5ea,#123223);border-radius:12px;padding:12px}.ev.wrong{background:light-dark(#fde8e6,#3a1714);border-radius:12px;padding:12px}
+.cups{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:460px}
+.cup{aspect-ratio:3/4;border-radius:4px 4px 8px 8px;background:var(--line);transition:background .3s}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:10px}.key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.guess{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:8px;align-items:center;margin:6px 0}
+.guess input{font:16px Lexend,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+</style></head><body class="earth">
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Earth Systems &amp; Water</h1><p>Earth has four big systems that are always working together. Find them in a scene, sort real events by the spheres they connect, then see where all of Earth's water really is.</p>
+<nav><a href="#scene">1. Meet the spheres</a><a href="#sort">2. Sphere sorter</a><a href="#water">3. 100 cups of water</a></nav></div></header>
+<main>
+<section id="scene">
+<div class="grid">
+<div class="card scene"><svg viewBox="0 0 600 360" role="img" aria-label="Landscape with sky, mountain, ocean, and living things. Tap each part to learn its sphere.">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4f0"/><stop offset="1" stop-color="#d4eefc"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f86c9"/><stop offset="1" stop-color="#174d80"/></linearGradient></defs>
+<g class="zone" data-z="atmo" tabindex="0" role="button" aria-label="Atmosphere"><rect width="600" height="230" fill="url(#sky)"/><g fill="#fff" opacity=".95"><ellipse cx="120" cy="60" rx="46" ry="18"/><ellipse cx="150" cy="50" rx="30" ry="18"/><ellipse cx="430" cy="80" rx="54" ry="20"/><ellipse cx="465" cy="68" rx="32" ry="18"/></g><circle cx="540" cy="48" r="26" fill="#ffd34d"/></g>
+<g class="zone" data-z="geo" tabindex="0" role="button" aria-label="Geosphere"><path d="M0 230 L120 120 L200 190 L280 100 L380 230 Z" fill="#8a6a4a"/><path d="M280 100 L250 128 L268 124 L282 138 L298 120 L312 128 Z" fill="#fff"/><rect y="230" width="600" height="130" fill="#7b5a3c"/><path d="M0 250 Q80 236 160 248 T340 244 L340 360 L0 360 Z" fill="#9b7a52"/></g>
+<g class="zone" data-z="hydro" tabindex="0" role="button" aria-label="Hydrosphere"><path d="M330 236 Q460 224 600 232 L600 360 L360 360 Q340 300 330 236 Z" fill="url(#sea)"/><path d="M360 260 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#bfe3ff" stroke-width="2" fill="none"/><path d="M90 250 Q110 270 140 300 T190 360 L170 360 Q150 310 120 290 Z" fill="#3b8fd0"/></g>
+<g class="zone" data-z="bio" tabindex="0" role="button" aria-label="Biosphere"><rect x="56" y="196" width="10" height="40" fill="#6b4423"/><circle cx="61" cy="186" r="26" fill="#2e8b3e"/><circle cx="44" cy="200" r="16" fill="#38a14b"/><rect x="226" y="214" width="8" height="26" fill="#6b4423"/><circle cx="230" cy="206" r="18" fill="#2e8b3e"/><g transform="translate(470 300)"><ellipse rx="22" ry="10" fill="#f39c4a"/><path d="M20 0 l14 -9 v18 z" fill="#f39c4a"/><circle cx="-12" cy="-2" r="2.4" fill="#222"/></g><g transform="translate(300 270)" fill="#5a4636"><ellipse rx="16" ry="10"/><circle cx="14" cy="-8" r="7"/><rect x="-12" y="6" width="4" height="10"/><rect x="6" y="6" width="4" height="10"/></g></g>
+</svg></div>
+<div class="stack">
+<div class="card"><h3>Tap each part of the picture</h3><div class="info" id="zinfo">Every part of Earth belongs to a sphere. Tap the sky, the land, the water, or a living thing.</div>
+<div class="stats" style="margin-top:12px"><div><b id="found">0/4</b><small>spheres found</small></div></div></div>
+<div class="card"><h3>Remember</h3><p style="margin:0"><b>Geo</b> = Earth (rock, soil) · <b>Hydro</b> = water · <b>Atmo</b> = air · <b>Bio</b> = life</p></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Name one way the hydrosphere changes the geosphere in Oklahoma.</li><li>Which sphere do you belong to? Which spheres do you use every minute?</li></ol></div>
+</section>
+
+<section id="sort">
+<div class="grid">
+<div class="card"><h3>Which spheres are interacting?</h3><p style="margin:0 0 6px;color:var(--mut)">For each event, tap every sphere that is involved. Then check your answers.</p><div id="events"></div>
+<div class="row" style="margin-top:10px"><button class="pri" id="chk">Check my answers</button><button id="rs">Reset</button></div><p class="msg" id="smsg"></p></div>
+<div class="stack"><div class="card"><div class="stats"><div><b id="score">0/8</b><small>correct</small></div></div></div>
+<div class="card"><h3>Tip</h3><p style="margin:0">Look for the <b>cause</b> and the <b>thing that changed</b>. Wind (air) moving sand (rock) is atmosphere + geosphere.</p></div></div></div>
+</section>
+
+<section id="water">
+<div class="grid">
+<div class="card"><h3>If all of Earth's water fit in 100 cups…</h3>
+<p style="margin:0 0 8px;color:var(--mut)">Predict how many cups would be in each place. Your numbers should add up to 100.</p>
+<div id="guesses"></div><p class="msg" id="sum"></p>
+<div class="row"><button class="pri" id="reveal">Reveal the real answer</button><button id="again">Try again</button></div>
+<h3 style="margin-top:16px">The 100 cups</h3><div class="cups" id="cups"></div><div class="key" id="key"></div></div>
+<div class="stack">
+<div class="card"><h3>Where is the FRESH water?</h3><p style="margin:0 0 8px;color:var(--mut)">Only about 3 of the 100 cups are fresh. Here is where that fresh water is:</p><div class="bars" id="fresh"></div></div>
+<div class="card"><div class="info" id="winfo">Make your prediction, then reveal the answer.</div></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>Most fresh water is frozen. Why does that make fresh water hard for people to use?</li><li>Lakes and rivers hold less than one cup out of 100. Why is it important to keep them clean?</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs · 5.ESS2.1, 5.ESS2.2</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const Z={atmo:['Atmosphere','The layer of gases (air) around Earth. Clouds, wind, and weather happen here.'],geo:['Geosphere','The solid Earth: rocks, soil, mountains, sand, and the hot layers deep inside.'],hydro:['Hydrosphere','All of Earth\'s water: oceans, rivers, lakes, groundwater, ice, and water vapor.'],bio:['Biosphere','All living things: plants, animals, fungi, bacteria, and people.']};
+const seen=new Set();
+document.querySelectorAll('.zone').forEach(z=>{const go=()=>{const k=z.dataset.z;seen.add(k);$('zinfo').innerHTML=`<b>${Z[k][0]}</b><br>${Z[k][1]}`;$('found').textContent=`${seen.size}/4`;};z.addEventListener('click',go);z.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
+
+const S=[['geo','Geosphere'],['hydro','Hydrosphere'],['atmo','Atmosphere'],['bio','Biosphere']];
+const EV=[['Waves crash and wear away a rocky cliff.',['hydro','geo']],['Tree roots grow into a crack and split a rock.',['bio','geo']],['Wind blows sand into tall dunes.',['atmo','geo']],['A volcano sends ash high into the sky.',['geo','atmo']],['Rain falls and fills a pond where frogs live.',['atmo','hydro','bio']],['Plants take in carbon dioxide from the air.',['bio','atmo']],['A glacier slowly carves a valley.',['hydro','geo']],['Fish breathe oxygen that is dissolved in a lake.',['bio','hydro']]];
+let pick=EV.map(()=>new Set());
+function drawEv(){$('events').innerHTML=EV.map((e,i)=>`<div class="ev" id="ev${i}"><b>${i+1}. ${e[0]}</b><div class="chips">${S.map(([k,n])=>`<button data-i="${i}" data-k="${k}" class="${pick[i].has(k)?'sel':''}" aria-pressed="${pick[i].has(k)}">${n}</button>`).join('')}</div></div>`).join('');}
+$('events').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=pick[+b.dataset.i];s.has(b.dataset.k)?s.delete(b.dataset.k):s.add(b.dataset.k);b.classList.toggle('sel');b.setAttribute('aria-pressed',s.has(b.dataset.k));$('ev'+b.dataset.i).className='ev';});
+$('chk').onclick=()=>{let n=0;EV.forEach((e,i)=>{const ok=e[1].length===pick[i].size&&e[1].every(k=>pick[i].has(k));if(ok)n++;$('ev'+i).className='ev '+(ok?'right':'wrong');});$('score').textContent=`${n}/8`;$('smsg').className='msg '+(n===8?'ok':'');$('smsg').textContent=n===8?'Perfect! You found every interaction.':`You got ${n} of 8. Red events need another look.`;};
+$('rs').onclick=()=>{pick=EV.map(()=>new Set());drawEv();$('score').textContent='0/8';$('smsg').textContent='';};
+drawEv();
+
+const W=[['Oceans (salt water)',97,'#1f6fb5'],['Ice caps & glaciers',2,'#cfe8f7'],['Groundwater',1,'#7b5a3c'],['Lakes, rivers & air',0,'#3fb3c9']];
+$('guesses').innerHTML=W.map((w,i)=>`<label class="guess"><span>${w[0]}</span><input type="number" min="0" max="100" id="gq${i}" value="25" inputmode="numeric"></label>`).join('');
+const total=()=>W.reduce((a,_,i)=>a+(+$('gq'+i).value||0),0);
+const showSum=()=>{const t=total();$('sum').className='msg '+(t===100?'ok':'bad');$('sum').textContent=`Your total: ${t} cups${t===100?' ✓':' (should be 100)'}`;};
+$('guesses').addEventListener('input',showSum);showSum();
+function cups(counts){let h='';counts.forEach((c,i)=>{for(let k=0;k<c;k++)h+=`<div class="cup" style="background:${W[i][2]}" title="${W[i][0]}"></div>`});const left=100-counts.reduce((a,b)=>a+b,0);for(let k=0;k<left;k++)h+='<div class="cup"></div>';$('cups').innerHTML=h;}
+$('key').innerHTML=W.map(w=>`<span><i style="background:${w[2]}"></i>${w[0]}</span>`).join('');
+cups([0,0,0,0]);
+$('reveal').onclick=()=>{cups(W.map(w=>w[1]));const g=W.map((_,i)=>+$('gq'+i).value||0);const off=g[0]-97;
+ $('winfo').innerHTML=`<b>The real answer:</b> about 97 cups are salty ocean water, 2 cups are frozen in ice, and 1 cup is groundwater. All the lakes, rivers, and water in the air together are less than one cup, about a spoonful!<br><br>${Math.abs(off)<=5?'Your ocean guess was close. Great thinking!':off<0?'You guessed too little ocean water. The oceans are huge!':'You guessed more ocean than there is, but you were in the right direction.'}`;};
+$('again').onclick=()=>{W.forEach((_,i)=>$('gq'+i).value=25);showSum();cups([0,0,0,0]);$('winfo').textContent='Make your prediction, then reveal the answer.';};
+freshBars();
+function freshBars(){const F=[['Ice caps & glaciers',69,'#9cc9e8'],['Groundwater',30,'#7b5a3c'],['Lakes, rivers, swamps & air',1,'#3fb3c9']];$('fresh').innerHTML=F.map(f=>`<div class="bar"><span>${f[0]}</span><span class="t"><i style="width:${f[1]}%;background:${f[2]}"></i></span><span class="n">~${f[1]}%</span></div>`).join('');}
+stations();
+}
+</script>
+</body></html>

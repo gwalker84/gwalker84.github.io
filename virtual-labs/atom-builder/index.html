@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atom Builder Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>
+.atom svg,.mol svg{width:100%;height:auto;display:block}
+.ctl{display:grid;grid-template-columns:7em 44px 3em 44px;gap:8px;align-items:center;margin:6px 0}
+.ctl b{text-align:center;font:600 22px Fredoka,sans-serif}
+.ctl button{padding:0;font-size:22px}
+.elbox{display:grid;place-items:center;width:110px;height:120px;border:3px solid var(--acc);border-radius:12px;background:var(--soft);margin:auto}
+.elbox b{font:700 44px Fredoka,sans-serif;line-height:1}.elbox small{font-size:13px;color:var(--mut)}
+.goals{display:grid;gap:6px}
+.goals button{text-align:left;font-weight:500}
+.goals button.got{border-color:var(--ok);background:light-dark(#e3f5ea,#123223)}
+.cnt{display:grid;grid-template-columns:minmax(0,1fr) 44px 3em 44px;gap:8px;align-items:center;margin:6px 0}
+.cnt b{text-align:center;font:600 22px Fredoka,sans-serif}
+</style></head><body>
+<header><div class="top"><a class="back" href="../">← All virtual labs</a>
+<h1>Atom Builder</h1><p>Every element is made of atoms, and every atom is built from protons, neutrons, and electrons. Build atoms and ions, then see how atoms join into molecules and giant crystal structures.</p>
+<nav><a href="#build">1. Build an atom</a><a href="#mol">2. Molecules &amp; crystals</a></nav></div></header>
+<main>
+<section id="build">
+<div class="grid">
+<div class="card atom"><svg id="bohr" viewBox="0 0 400 400" role="img" aria-label="Bohr model of your atom"></svg></div>
+<div class="stack">
+<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div>
+<div class="ctl"><span>Protons <span style="color:#e03131">●</span></span><button data-p="p" data-d="-1" aria-label="Remove proton">−</button><b id="np">1</b><button data-p="p" data-d="1" aria-label="Add proton">+</button></div>
+<div class="ctl"><span>Neutrons <span style="color:#868e96">●</span></span><button data-p="n" data-d="-1" aria-label="Remove neutron">−</button><b id="nn">0</b><button data-p="n" data-d="1" aria-label="Add neutron">+</button></div>
+<div class="ctl"><span>Electrons <span style="color:#1c7ed6">●</span></span><button data-p="e" data-d="-1" aria-label="Remove electron">−</button><b id="ne">1</b><button data-p="e" data-d="1" aria-label="Add electron">+</button></div>
+</div><div class="elbox" id="elbox"></div></div>
+<div class="stats" style="margin-top:12px"><div><b id="mass">1</b><small>mass number</small></div><div><b id="chg">0</b><small>charge</small></div><div><b id="kind">Atom</b><small>neutral or ion?</small></div></div>
+<div class="info" id="ainfo" style="margin-top:10px"></div></div>
+<div class="card"><h3>Challenges</h3><div class="goals" id="goals"></div><p class="msg" id="gmsg"></p></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>What changes the element: protons, neutrons, or electrons? Test it.</li><li>What happens to the charge when you add an extra electron? When you remove one?</li><li>Carbon-12 and carbon-14 are both carbon. What is different about them?</li></ol></div>
+</section>
+
+<section id="mol">
+<div class="grid">
+<div class="card mol"><div class="row" id="mlist" style="margin-bottom:10px"></div><svg id="msvg" viewBox="0 0 400 300" role="img" aria-label="Model of the selected substance"></svg><p id="mcap" style="margin:6px 0 0;color:var(--mut);text-align:center"></p></div>
+<div class="stack">
+<div class="card"><h3>Count the atoms</h3><p style="margin:0 0 6px;color:var(--mut)">How many of each atom are in ONE <span id="unit">molecule</span>?</p><div id="counts"></div><div class="row" style="margin-top:8px"><button class="pri" id="mchk">Check</button></div><p class="msg" id="mmsg"></p></div>
+<div class="card"><div class="info" id="minfo"></div></div>
+</div></div>
+<div class="try"><h3>Think about it</h3><ol><li>What is the difference between a molecule like CO₂ and an extended structure like salt?</li><li>Glucose and carbon dioxide both contain carbon and oxygen. Why are they such different substances?</li></ol></div>
+</section>
+</main>
+<footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs · 7.PS1.1</footer>
+<script src="../shared/lab.js"></script>
+<script>
+{
+const EL=[null,['H','Hydrogen'],['He','Helium'],['Li','Lithium'],['Be','Beryllium'],['B','Boron'],['C','Carbon'],['N','Nitrogen'],['O','Oxygen'],['F','Fluorine'],['Ne','Neon'],['Na','Sodium'],['Mg','Magnesium'],['Al','Aluminum'],['Si','Silicon'],['P','Phosphorus'],['S','Sulfur'],['Cl','Chlorine'],['Ar','Argon']];
+const NORM=[0,0,2,4,5,6,6,7,8,10,10,12,12,14,14,16,16,18,22];
+const A={p:1,n:0,e:1};
+const lim={p:[1,18],n:[0,22],e:[0,20]};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;A[k]=clamp(A[k]+ +b.dataset.d,...lim[k]);draw();});
+function draw(){const [sym,name]=EL[A.p],mass=A.p+A.n,ch=A.p-A.e;
+ $('np').textContent=A.p;$('nn').textContent=A.n;$('ne').textContent=A.e;$('mass').textContent=mass;$('chg').textContent=ch>0?'+'+ch:ch;$('kind').textContent=ch===0?'Neutral':ch>0?'+ ion':'− ion';
+ $('elbox').innerHTML=`<small>${A.p}</small><b>${sym}</b><small>${name}</small>`;
+ const stable=Math.abs(A.n-NORM[A.p])<=2||(A.p===1&&A.n<=2);
+ $('ainfo').innerHTML=`You built <b>${name}-${mass}</b>. ${A.p} proton${A.p>1?'s':''} make it ${name}. ${ch===0?'Protons and electrons are equal, so it is a neutral atom.':ch>0?`It has ${ch} more proton${ch>1?'s':''} than electrons, so it is a positive ion.`:`It has ${-ch} extra electron${-ch>1?'s':''}, so it is a negative ion.`}${stable?'':' <br>⚠️ This many neutrons would make the nucleus unstable (radioactive).'}`;
+ const sh=[2,8,8,2];let left=A.e,s=`<circle cx="200" cy="200" r="190" fill="var(--soft)"/>`;
+ const rings=[];for(let i=0;i<4&&left>0;i++){const c=Math.min(sh[i],left);rings.push(c);left-=c;}
+ rings.forEach((c,i)=>{const r=70+i*38;s+=`<circle cx="200" cy="200" r="${r}" fill="none" stroke="var(--mut)" stroke-dasharray="4 5"/>`;for(let k=0;k<c;k++){const a=k/c*2*Math.PI-Math.PI/2;s+=`<circle cx="${200+r*Math.cos(a)}" cy="${200+r*Math.sin(a)}" r="9" fill="#1c7ed6" stroke="#fff" stroke-width="2"/>`;}});
+ const nuc=[];for(let i=0;i<A.p;i++)nuc.push('#e03131');for(let i=0;i<A.n;i++)nuc.push('#868e96');
+ const order=nuc.map((c,i)=>({c,i})).sort((a,b)=>((a.i*7919)%97)-((b.i*7919)%97));
+ order.forEach((o,k)=>{const r=Math.sqrt(k)*7.5,a=k*2.4;s+=`<circle cx="${200+r*Math.cos(a)}" cy="${200+r*Math.sin(a)}" r="8" fill="${o.c}" stroke="#fff" stroke-width="1.5"/>`;});
+ s+=`<text x="200" y="388" text-anchor="middle" class="svgmut">Nucleus: ${A.p} protons + ${A.n} neutrons</text>`;
+ $('bohr').innerHTML=s;checkGoals();}
+const G=[['Build a neutral hydrogen atom with no neutrons',a=>a.p===1&&a.n===0&&a.e===1],['Build carbon-12 (neutral)',a=>a.p===6&&a.n===6&&a.e===6],['Build a neutral oxygen-16 atom',a=>a.p===8&&a.n===8&&a.e===8],['Build a sodium ion with a +1 charge (sodium-23)',a=>a.p===11&&a.n===12&&a.e===10],['Build a chloride ion with a −1 charge (chlorine-35)',a=>a.p===17&&a.n===18&&a.e===18]];
+const got=new Set();
+function checkGoals(){G.forEach((g,i)=>{if(g[1](A))got.add(i)});$('goals').innerHTML=G.map((g,i)=>`<button class="${got.has(i)?'got':''}" disabled>${got.has(i)?'✓':'○'} ${g[0]}</button>`).join('');$('gmsg').className='msg ok';$('gmsg').textContent=got.size===G.length?'All challenges complete! You are an atom architect.':`${got.size} of ${G.length} complete`;}
+draw();
+
+/* molecules */
+const C={H:'#f1f3f5',O:'#e03131',C:'#343a40',N:'#4263eb',Na:'#7950f2',Cl:'#37b24d'};
+const MOL=[
+ {k:'H2O',n:'Water',f:'H₂O',a:{H:2,O:1},u:'molecule',at:[['O',200,140],['H',140,190],['H',260,190]],b:[[0,1],[0,2]],info:'Water is a molecule: 2 hydrogen atoms bonded to 1 oxygen atom.'},
+ {k:'CO2',n:'Carbon dioxide',f:'CO₂',a:{C:1,O:2},u:'molecule',at:[['O',110,150],['C',200,150],['O',290,150]],b:[[0,1],[1,2]],info:'Carbon dioxide has 1 carbon and 2 oxygen atoms. You breathe it out, and plants take it in.'},
+ {k:'O2',n:'Oxygen gas',f:'O₂',a:{O:2},u:'molecule',at:[['O',160,150],['O',240,150]],b:[[0,1]],info:'The oxygen we breathe is a molecule of 2 oxygen atoms. It is an element, but still a molecule!'},
+ {k:'NH3',n:'Ammonia',f:'NH₃',a:{N:1,H:3},u:'molecule',at:[['N',200,130],['H',130,190],['H',200,220],['H',270,190]],b:[[0,1],[0,2],[0,3]],info:'Ammonia, used in fertilizers and cleaners, has 1 nitrogen and 3 hydrogens.'},
+ {k:'CH4',n:'Methane',f:'CH₄',a:{C:1,H:4},u:'molecule',at:[['C',200,150],['H',200,70],['H',120,180],['H',280,180],['H',200,230]],b:[[0,1],[0,2],[0,3],[0,4]],info:'Methane is natural gas, burned for heat in many Oklahoma homes. It has 1 carbon and 4 hydrogens.'},
+ {k:'NaCl',n:'Table salt',f:'NaCl',a:{Na:1,Cl:1},u:'pair (the crystal repeats this pair)',grid:true,info:'Salt is not made of separate molecules. Sodium and chloride ions stack in a huge repeating pattern called an extended structure (a crystal). The ratio is always 1 Na to 1 Cl.'}];
+let cur=MOL[0],guess={};
+$('mlist').innerHTML=MOL.map((m,i)=>`<button data-m="${i}" class="${i?'':'sel'}">${m.f}</button>`).join('');
+$('mlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=MOL[+b.dataset.m];$('mlist').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));drawMol();};
+function drawMol(){let s='';if(cur.grid){for(let r=0;r<5;r++)for(let c=0;c<7;c++){const na=(r+c)%2===0,x=50+c*50,y=50+r*50;if(c<6)s+=`<line x1="${x}" y1="${y}" x2="${x+50}" y2="${y}" stroke="var(--mut)" stroke-width="3"/>`;if(r<4)s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+50}" stroke="var(--mut)" stroke-width="3"/>`;}
+ for(let r=0;r<5;r++)for(let c=0;c<7;c++){const na=(r+c)%2===0;s+=`<circle cx="${50+c*50}" cy="${50+r*50}" r="${na?13:19}" fill="${na?C.Na:C.Cl}" stroke="#fff" stroke-width="2"/>`;}}
+ else{cur.b.forEach(([i,j])=>{const a=cur.at[i],b=cur.at[j];s+=`<line x1="${a[1]}" y1="${a[2]}" x2="${b[1]}" y2="${b[2]}" stroke="var(--mut)" stroke-width="10" stroke-linecap="round"/>`;if(cur.k==='CO2'||cur.k==='O2')s+=`<line x1="${a[1]}" y1="${a[2]+14}" x2="${b[1]}" y2="${b[2]+14}" stroke="var(--mut)" stroke-width="6" stroke-linecap="round"/>`;});
+ cur.at.forEach(([e,x,y])=>{const r=e==='H'?20:32;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${C[e]}" stroke="#495057" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" font-family="Fredoka, Lexend, sans-serif" font-size="18" fill="${e==='H'?'#222':'#fff'}">${e}</text>`;});}
+ $('msvg').innerHTML=s;$('mcap').textContent=`${cur.n} · ${cur.f}${cur.grid?' (part of a crystal)':''}`;$('unit').textContent=cur.u;
+ const els=Object.keys(C).filter(e=>['H','C','N','O','Na','Cl'].includes(e));guess={};
+ $('counts').innerHTML=els.map(e=>`<div class="cnt"><span><span style="color:${e==='H'?'#adb5bd':C[e]}">●</span> ${e}</span><button data-e="${e}" data-d="-1" aria-label="Fewer ${e}">−</button><b id="c${e}">0</b><button data-e="${e}" data-d="1" aria-label="More ${e}">+</button></div>`).join('');
+ $('mmsg').textContent='';$('minfo').textContent='Count the atoms in the model, then check.';}
+$('counts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.e;guess[k]=clamp((guess[k]||0)+ +b.dataset.d,0,12);$('c'+k).textContent=guess[k];});
+$('mchk').onclick=()=>{const keys=new Set([...Object.keys(cur.a),...Object.keys(guess)]);const ok=[...keys].every(k=>(cur.a[k]||0)===(guess[k]||0));$('mmsg').className='msg '+(ok?'ok':'bad');$('mmsg').textContent=ok?`Correct! ${cur.f}`:'Not quite. Count each color of ball again.';if(ok)$('minfo').textContent=cur.info;};
+drawMol();
+stations();
+}
+</script>
+</body></html>
