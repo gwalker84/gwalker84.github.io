@@ -28,6 +28,31 @@ const FIB=U.fib.map(f=>({s:f[0],a:f[1].split("|")}));
 const BON={q:U.bonus[0],o:U.bonus.slice(1,5),ex:U.bonus[5]||""};
 if(mode==="test")test();else review();
 
+/* ---------------- VOCABULARY SHEET (vocab tests) ----------------
+   Students write each word to memorize it before the test. Saved on this device; can be printed. */
+function vsheetHtml(){
+  const W=U.words;
+  return `<details class="card vsheet" id="vsheet" open><summary><h2>📝 Vocabulary Sheet</h2><span class="sub">Write each word and its meaning to help you memorize them. Tap here to hide the sheet when you are ready to start the test.</span></summary>
+  <div class="vtools row"><span class="sub" id="vcount"></span><button type="button" id="vprint">🖨️ Print this sheet</button><button type="button" id="vclear">Clear my writing</button></div>
+  <ol class="vlist">${W.map((w,i)=>`<li class="vrow" id="vr${i}"><div class="vterm"><b>${esc(w[0])}</b><span>${esc(w[1])}</span></div>
+    <div class="vwrite"><span class="vl">Write the word 3 times</span><div class="v3">${[0,1,2].map(k=>`<input type="text" id="vw${i}_${k}" data-i="${i}" autocomplete="off" spellcheck="false" aria-label="Write ${esc(w[0])}, try ${k+1}">`).join("")}</div>
+    <label class="vl" for="vo${i}">What it means, in my own words</label><input type="text" id="vo${i}" class="vown" autocomplete="off"></div></li>`).join("")}</ol></details>`;
+}
+function vsheetWire(){
+  const W=U.words,KEY="vocabSheet-"+id,box=$("vsheet");
+  const done=()=>W.filter((w,i)=>[0,1,2].every(k=>norm($("vw"+i+"_"+k).value)===norm(w[0]))).length;
+  const paint=i=>{[0,1,2].forEach(k=>{const e=$("vw"+i+"_"+k),v=norm(e.value);e.classList.toggle("vok",!!v&&v===norm(W[i][0]))});};
+  const count=()=>{$("vcount").textContent=`${done()} of ${W.length} words written 3 times`;};
+  try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)for(const k in o){const e=$(k);if(e)e.value=o[k]}}catch(e){}
+  W.forEach((w,i)=>paint(i));count();
+  box.addEventListener("input",e=>{e.stopPropagation();const t=e.target;if(t.dataset.i!==undefined)paint(+t.dataset.i);count();
+    try{const o={};box.querySelectorAll("input").forEach(x=>{if(x.value)o[x.id]=x.value});localStorage.setItem(KEY,JSON.stringify(o))}catch(err){}});
+  $("vclear").addEventListener("click",()=>{if(!confirmClear())return;box.querySelectorAll("input").forEach(x=>x.value="");W.forEach((w,i)=>paint(i));count();try{localStorage.removeItem(KEY)}catch(e){}});
+  $("vprint").addEventListener("click",()=>{box.open=true;document.body.classList.add("ps");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("ps"));
+  function confirmClear(){const b=$("vclear");if(b.dataset.sure){delete b.dataset.sure;b.textContent="Clear my writing";return true}b.dataset.sure="1";b.textContent="Tap again to clear";setTimeout(()=>{delete b.dataset.sure;b.textContent="Clear my writing"},3000);return false}
+}
+
 /* ---------------- TEST MODE ---------------- */
 function test(){
   const KEY="sciTest-"+id;let done=false;
@@ -35,6 +60,7 @@ function test(){
   const bank=shuffle(FIB.map(f=>f.a[0]));
   const today=new Date().toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
   app.innerHTML=`<section class="card res" id="results" hidden aria-live="polite"></section>
+  ${U.words&&U.words.length?vsheetHtml():""}
   <section class="card"><div class="who">
     <label>Your name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
     <label>Class hour<select id="hour"><option value="">Choose…</option>${["1st","2nd","3rd","4th","5th","6th","7th","8th"].map(h=>`<option>${h}</option>`).join("")}</select></label>
@@ -47,6 +73,7 @@ function test(){
     ${FIB.map((f,i)=>`<div class="fib" id="fr${i}"><label for="fb${i}"><b>${i+11}.</b> ${blankHtml(f.s)}</label><div class="r"><input type="text" id="fb${i}" autocomplete="off" spellcheck="false"><span class="mk" aria-hidden="true"></span></div></div>`).join("")}</section>
   <section class="card bonus"><h2>Bonus <span class="pill">+10 points</span></h2><p class="sub">Extra credit. Think it through.</p>
     <fieldset id="bonf"><legend><span class="q">B.</span><span>${esc(BON.q)}</span></legend><div class="opts">${optsHtml("bonus",BON.o)}</div></fieldset></section>`;
+  if(U.words&&U.words.length)vsheetWire();
   $("bar").hidden=false;
   const radio=n=>{const r=document.querySelector(`input[name="${n}"]:checked`);return r?r.value:""};
   const TOTAL=MC.length+FIB.length+1;

@@ -82,3 +82,34 @@ textarea{width:100%;font:inherit;font-size:14px;margin-top:10px;display:none;bor
 footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
 @media(max-width:640px){.who{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.key ol{columns:1}.bar .lbl{display:none}.brk{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* vocabulary sheet (vocab tests) */
+.vsheet{border:2px solid #8a3f8f;padding:0}
+.vsheet>summary{list-style:none;cursor:pointer;padding:clamp(16px,3vw,26px);display:grid;gap:4px}
+.vsheet>summary::-webkit-details-marker{display:none}
+.vsheet>summary h2::after{content:" ▾";color:var(--mut);font-size:18px}
+.vsheet:not([open])>summary h2::after{content:" ▸"}
+.vsheet>summary .sub{margin:0}
+.vsheet[open]>summary{padding-bottom:8px}
+.vtools{padding:0 clamp(16px,3vw,26px) 12px}.vtools .sub{margin:0 auto 0 0}
+.vlist{list-style:none;margin:0;padding:0 clamp(16px,3vw,26px) clamp(16px,3vw,26px);counter-reset:v}
+.vrow{counter-increment:v;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px 18px;padding:14px 0;border-top:1px solid var(--line)}
+.vterm b{display:block;font:600 20px Fredoka,Lexend,sans-serif;color:#8a3f8f}
+.vterm b::before{content:counter(v) ". ";color:var(--mut)}
+@media(prefers-color-scheme:dark){.vterm b{color:#e7a3ea}.vsheet{border-color:#c77fca}}
+.vterm span{color:var(--ink)}
+.vwrite{display:grid;gap:6px}
+.vl{font-size:13px;font-weight:600;color:var(--mut)}
+.v3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.v3 input.vok{border-color:var(--ok);background:var(--oks)}
+@media(max-width:640px){.vrow{grid-template-columns:minmax(0,1fr)}.v3{grid-template-columns:minmax(0,1fr)}}
+@media print{
+  body.ps .hd,body.ps .bar,body.ps footer,body.ps main>:not(#vsheet),body.ps .vtools button{display:none!important}
+  body.ps{background:#fff;color:#000}
+  body.ps .vsheet{border:0}
+  body.ps .vsheet>summary h2::after{content:""}
+  body.ps .vsheet>summary .sub{display:none}
+  body.ps .vsheet>summary::after{content:"Name: ______________________   Hour: ______   Date: ____________";font-size:14px;margin-top:10px;color:#000}
+  body.ps .vrow{break-inside:avoid}
+  body.ps input{border:0;border-bottom:1px solid #000;border-radius:0;background:#fff!important;color:#000;min-height:30px}
+}
