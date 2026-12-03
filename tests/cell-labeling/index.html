@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cell Labeling Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clear, friendly printed classroom test — calm, readable, no clutter
+   IDEA: the science test packet on a lab bench, with two labeled cell figures
+   PICTURE: hand-drawn plant and animal cell diagrams with numbered leader lines
+   COLOUR and TYPE: leaf green for plant, plum for animal, amber for the bonus; Lexend throughout
+   LAYOUT: header band, diagram + label rows side by side (stacked on phones), questions in one column, sticky submit bar */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f0,#121612);--card:light-dark(#ffffff,#1b211b);--ink:light-dark(#1b1f1b,#e8ece6);--mute:light-dark(#5b645b,#a5aea4);--line:light-dark(#d9dfd4,#323b32);--leaf:#2e7d32;--leaf2:light-dark(#e6f2dc,#1f2d1f);--plum:#8a3f8f;--plum2:light-dark(#f6e8f4,#2b1f2c);--amb:#e9a520;--amb2:light-dark(#fdf3dc,#2e2614);--ok:#1f8a3b;--no:#c62828}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--leaf);color:#fff}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;opacity:.92}
+.who{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:20px}
+.who label{display:grid;gap:4px;font-size:14px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+header input,header select{border-color:transparent}
+input:focus-visible,select:focus-visible,button:focus-visible,.opt input:focus-visible+span{outline:3px solid var(--amb);outline-offset:2px}
+.pts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font-size:14px}
+.pts span{background:rgba(255,255,255,.16);padding:4px 10px;border-radius:99px}
+section.part{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px);margin-bottom:22px}
+h2{font-size:24px;line-height:1.15;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px}
+.lab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+.fig{background:#fff;border-radius:12px;border:1px solid #dfe3da;padding:6px}
+.fig svg{display:block;width:100%;height:auto}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:10px;border-radius:10px;border:1.5px dashed var(--c)}
+.bank b{width:100%;font-size:14px;color:var(--mute);font-weight:500}
+.chip{font-size:14px;padding:3px 10px;border-radius:99px;background:var(--c2);border:1px solid var(--c);white-space:nowrap}
+.chip.used{opacity:.4;text-decoration:line-through}
+.rows{display:grid;gap:8px}
+.lrow{display:grid;grid-template-columns:34px minmax(0,1fr) 26px;gap:8px;align-items:center}
+.num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;border:2px solid var(--c);background:var(--c2)}
+.mark{font-weight:700;font-size:20px;text-align:center}
+.ok .mark,.ok>.mark{color:var(--ok)}.no .mark,.no>.mark{color:var(--no)}
+.ok select,.ok input[type=text]{border-color:var(--ok)}.no select,.no input[type=text]{border-color:var(--no)}
+.plant{--c:var(--leaf);--c2:var(--leaf2)}.animal{--c:var(--plum);--c2:var(--plum2)}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font-weight:600;padding:0;margin-bottom:8px;display:flex;gap:8px;width:100%}
+legend .q{flex:none;color:var(--leaf)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt span{display:block;min-height:44px;padding:10px 12px 10px 38px;border:1.5px solid var(--line);border-radius:10px;position:relative}
+.opt span::before{content:"";position:absolute;left:12px;top:13px;width:16px;height:16px;border-radius:50%;border:2px solid var(--mute)}
+.opt input:checked+span{border-color:var(--leaf);background:var(--leaf2)}
+.opt input:checked+span::before{border-color:var(--leaf);background:radial-gradient(var(--leaf) 45%,transparent 50%)}
+fieldset.ok legend::after{content:"✓";color:var(--ok);margin-left:auto}fieldset.no legend::after{content:"✗";color:var(--no);margin-left:auto}
+.fib{display:grid;gap:6px;margin-bottom:16px}
+.fib .row{display:grid;grid-template-columns:minmax(0,1fr) 26px;gap:8px;align-items:center}
+.bonus{border-color:var(--amb);background:var(--amb2)}
+.bonus h2 span{background:var(--amb);color:#231a00;font-size:14px;padding:3px 10px;border-radius:99px;vertical-align:middle;margin-left:6px}
+.bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:14px;align-items:center;justify-content:space-between;z-index:5}
+.meter{flex:1;max-width:420px;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--leaf);transition:width .3s}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 20px;border-radius:10px;border:0;background:var(--leaf);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+#results{display:none;border:2px solid var(--leaf)}
+.big{font-size:clamp(40px,8vw,64px);font-weight:700;line-height:1;margin:6px 0 12px}
+.big small{font-size:20px;color:var(--mute);font-weight:500}
+.brk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.brk div{background:var(--leaf2);border-radius:10px;padding:10px 12px}
+.brk b{display:block;font-size:22px}
+.over{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;padding:16px;z-index:9}
+.over .box{background:var(--card);border-radius:14px;padding:22px;max-width:420px}
+.err{color:var(--no);font-size:14px;min-height:1.2em;margin:6px 0 0}
+#key{display:none}#key:target{display:block}
+#key ol{columns:2;column-gap:28px}
+textarea{width:100%;font:inherit;font-size:14px;margin-top:10px;display:none}
+@media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}.brk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.who{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}#key ol{columns:1}.bar .lbl{display:none}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <a href="../" style="color:#e8f3e8;font-size:14px;text-decoration:none;display:inline-block;margin-bottom:8px">← Science Test Hub</a>
+  <h1>Cell Labeling Test</h1>
+  <p>6th Grade Science · Plant and Animal Cells · Mr. Walker</p>
+  <div class="who">
+    <label>Your name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
+    <label>Class hour<select id="hour"><option value="">Choose…</option><option>1st</option><option>2nd</option><option>3rd</option><option>4th</option><option>5th</option><option>6th</option><option>7th</option><option>8th</option></select></label>
+    <label>Date<input id="date" type="text" readonly></label>
+  </div>
+  <div class="pts"><span>Part A Plant cell · 20 pts</span><span>Part B Animal cell · 20 pts</span><span>Part C Multiple choice · 40 pts</span><span>Part D Fill in the blank · 20 pts</span><span>Bonus · +10 pts</span></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section id="results" class="part" aria-live="polite"></section>
+
+  <section class="part plant">
+    <h2>Part A · Label the plant cell</h2>
+    <p class="sub">Choose the correct word from the word bank for each number. Each word is used once. 2 points each.</p>
+    <div class="lab">
+      <div class="fig" id="plantFig"></div>
+      <div><div class="bank" id="pBank"></div><div class="rows" id="pRows"></div></div>
+    </div>
+  </section>
+
+  <section class="part animal">
+    <h2>Part B · Label the animal cell</h2>
+    <p class="sub">Choose the correct word from the word bank for each number. Each word is used once. 2 points each.</p>
+    <div class="lab">
+      <div class="fig" id="animalFig"></div>
+      <div><div class="bank" id="aBank"></div><div class="rows" id="aRows"></div></div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>Part C · Multiple choice</h2>
+    <p class="sub">Pick the best answer. 4 points each.</p>
+    <div id="mc"></div>
+  </section>
+
+  <section class="part">
+    <h2>Part D · Fill in the blank</h2>
+    <p class="sub">Type the missing cell part. Spelling counts, but small typos are forgiven. 4 points each.</p>
+    <div id="fib"></div>
+  </section>
+
+  <section class="part bonus">
+    <h2>Bonus question <span>+10 points</span></h2>
+    <p class="sub">Think it through. This one is extra credit.</p>
+    <div id="bon"></div>
+  </section>
+
+  <section class="part" id="key">
+    <h2>Teacher answer key</h2>
+    <p class="sub">Only shown when the link ends in #teacher-key.</p>
+    <div id="keyBody"></div>
+  </section>
+</div></main>
+
+<div class="bar">
+  <span class="lbl" id="count">0 of 36 answered</span>
+  <div class="meter" aria-hidden="true"><i id="fill"></i></div>
+  <button id="submit">Submit test</button>
+</div>
+
+<div class="over" id="over" role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <div class="box"><h2 id="ovT">Submit your test?</h2><p id="ovMsg"></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="yes">Yes, submit</button><button class="ghost" id="no">Keep working</button></div></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="chl"><ellipse rx="22" ry="12" fill="#5aa84a" stroke="#2f6b26" stroke-width="2"/><path d="M-12 -4v8M-4 -6v12M4 -6v12M12 -4v8" stroke="#2f6b26" stroke-width="3" stroke-linecap="round"/></g>
+    <g id="mit"><ellipse rx="19" ry="10" fill="#f6a04d" stroke="#b5601a" stroke-width="2"/><path d="M-13 0l4 -5l4 9l4 -9l4 9l4 -9l4 5" fill="none" stroke="#b5601a" stroke-width="1.6"/></g>
+    <g id="gol" fill="none" stroke="#3f8f8a" stroke-width="4" stroke-linecap="round"><path d="M-25 -9q25 -12 50 0"/><path d="M-22 -1q22 -11 44 0"/><path d="M-19 7q19 -10 38 0"/><path d="M-15 14q15 -8 30 0"/></g>
+    <g id="er" fill="none" stroke="#d07fae" stroke-width="5" stroke-linecap="round"><path d="M0 0q-16 10 0 20q16 10 0 20q-16 10 0 20"/><path d="M-12 4q-16 10 0 20q16 10 0 20q-16 10 0 20"/></g>
+  </defs>
+</svg>
+
+<script>
+{
+const PLANT=[
+ {n:1,a:"Cell wall",bx:30,by:50,tx:110,ty:78},
+ {n:2,a:"Chloroplast",bx:30,by:96,tx:148,ty:92},
+ {n:3,a:"Endoplasmic reticulum",bx:30,by:140,tx:262,ty:126},
+ {n:4,a:"Ribosome",bx:30,by:188,tx:140,ty:157},
+ {n:5,a:"Cell membrane",bx:30,by:234,tx:124,ty:215},
+ {n:6,a:"Mitochondrion",bx:30,by:330,tx:181,ty:322},
+ {n:7,a:"Nucleus",bx:490,by:62,tx:362,ty:92},
+ {n:8,a:"Cytoplasm",bx:490,by:160,tx:388,ty:168},
+ {n:9,a:"Central vacuole",bx:490,by:244,tx:298,ty:245},
+ {n:10,a:"Golgi apparatus",bx:490,by:322,tx:310,ty:318}];
+const ANIMAL=[
+ {n:1,a:"Cell membrane",bx:30,by:56,tx:147,ty:99},
+ {n:2,a:"Vacuole",bx:30,by:108,tx:199,ty:105},
+ {n:3,a:"Mitochondrion",bx:30,by:152,tx:161,ty:140},
+ {n:4,a:"Ribosome",bx:30,by:196,tx:134,ty:182},
+ {n:5,a:"Lysosome",bx:30,by:240,tx:151,ty:216},
+ {n:6,a:"Golgi apparatus",bx:30,by:290,tx:175,ty:288},
+ {n:7,a:"Nucleus",bx:490,by:66,tx:305,ty:148},
+ {n:8,a:"Nucleolus",bx:490,by:128,tx:299,ty:172},
+ {n:9,a:"Endoplasmic reticulum",bx:490,by:212,tx:356,ty:220},
+ {n:10,a:"Cytoplasm",bx:490,by:300,tx:385,ty:258}];
+
+const MC=[
+ {q:"Which pair of structures is found in plant cells but NOT in animal cells?",o:["Cell wall and chloroplasts","Nucleus and mitochondria","Cell membrane and cytoplasm","Ribosomes and Golgi apparatus"]},
+ {q:"What is the main job of the cell membrane?",o:["It controls what enters and leaves the cell","It makes food from sunlight","It stores the cell's DNA","It breaks down waste"]},
+ {q:"How is the vacuole in a plant cell different from the vacuoles in an animal cell?",o:["Plant cells have one large central vacuole that stores water and keeps the cell firm","Plant vacuoles make proteins for the cell","Animal cells have one giant vacuole and plant cells have none","Plant vacuoles hold the cell's DNA"]},
+ {q:"Which cell part builds proteins?",o:["Ribosome","Lysosome","Vacuole","Cell wall"]},
+ {q:"What does the Golgi apparatus do?",o:["Packages and ships proteins to where they are needed","Releases energy from food","Gives the cell its rigid shape","Captures sunlight"]},
+ {q:"Which organelle breaks down waste and worn-out cell parts?",o:["Lysosome","Chloroplast","Nucleolus","Cell wall"]},
+ {q:"A cell has a nucleus, mitochondria, and lysosomes, but no cell wall and no chloroplasts. What kind of cell is it most likely?",o:["An animal cell","A plant cell","A leaf cell","It is not a cell"]},
+ {q:"Why do plant cells usually have a boxy, rectangular shape?",o:["They have a stiff cell wall around the membrane","They have more mitochondria","Their nucleus is square","Their cytoplasm is frozen solid"]},
+ {q:"What is the endoplasmic reticulum (ER)?",o:["A network of passageways that moves materials through the cell","The outer wall of a plant cell","The dark spot inside the nucleus","A sac that stores water"]},
+ {q:"Which list shows the levels of organization from smallest to largest?",o:["Cell → tissue → organ → organ system → organism","Organism → organ → tissue → cell → organ system","Tissue → cell → organ system → organ → organism","Cell → organ → tissue → organism → organ system"]}];
+
+const FIB=[
+ {q:"The ____ is the control center of the cell and holds its DNA.",a:["nucleus"]},
+ {q:"Photosynthesis takes place in the green ____ of a plant cell.",a:["chloroplast","chloroplasts"]},
+ {q:"The ____ is called the powerhouse of the cell because it releases energy from food.",a:["mitochondria","mitochondrion","mitochondrias"]},
+ {q:"The stiff outer layer that supports and protects a plant cell is the ____.",a:["cell wall","cell walls","cellwall"]},
+ {q:"The jelly-like fluid that fills the cell and holds the organelles is the ____.",a:["cytoplasm","cytoplasma"]}];
+
+const BON={q:"A student finds a mystery cell under a microscope. It has a nucleus, mitochondria, ribosomes, a cell wall, and a large central vacuole, but NO chloroplasts. What is the best conclusion?",o:["It is a plant cell from a part that gets no sunlight, like a root","It must be an animal cell because it has no chloroplasts","It cannot be alive because it cannot make food","It is a bacterium because it has a cell wall"]};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const d=new Date();$("date").value=d.toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
+
+function leaders(list,p){return list.map(l=>`<line x1="${l.bx}" y1="${l.by}" x2="${l.tx}" y2="${l.ty}" stroke="#222" stroke-width="1.6"/><circle cx="${l.tx}" cy="${l.ty}" r="3.2" fill="#222"/><g id="${p}b${l.n}"><circle cx="${l.bx}" cy="${l.by}" r="15" fill="#fff" stroke="#222" stroke-width="2"/><text x="${l.bx}" y="${l.by+5}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="15" font-weight="700" fill="#222">${l.n}</text></g>`).join("")}
+
+const dots=(pts)=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#3b3b3b"/>`).join("");
+
+$("plantFig").innerHTML=`<svg viewBox="0 0 520 390" role="img" aria-label="Plant cell diagram with 10 numbered parts">
+<rect x="110" y="50" width="300" height="300" rx="18" fill="#dcecc6" stroke="#2e7d32" stroke-width="10"/>
+<rect x="124" y="64" width="272" height="272" rx="10" fill="#f5fae9" stroke="#8bc34a" stroke-width="3"/>
+<rect x="160" y="150" width="150" height="145" rx="36" fill="#cde4f7" stroke="#4a8fcf" stroke-width="2.5"/>
+<circle cx="335" cy="118" r="40" fill="#dccbf0" stroke="#6a4fa0" stroke-width="3"/><circle cx="342" cy="112" r="12" fill="#7d5cb8"/>
+<use href="#er" x="282" y="88"/>
+<use href="#chl" x="170" y="92"/><use href="#chl" x="228" y="100"/>
+<use href="#chl" transform="translate(372 205) rotate(90)"/><use href="#chl" transform="translate(143 262) rotate(90)"/>
+<use href="#mit" x="360" y="275"/><use href="#mit" x="200" y="322"/>
+<use href="#gol" x="285" y="320"/>
+${dots([[140,157],[148,150],[153,159],[252,140],[330,182],[380,300],[228,135],[268,90],[276,154],[250,314]])}
+${leaders(PLANT,"p")}</svg>`;
+
+$("animalFig").innerHTML=`<svg viewBox="0 0 520 390" role="img" aria-label="Animal cell diagram with 10 numbered parts">
+<path d="M260 60C350 58 425 120 420 205C415 290 345 342 255 338C165 334 98 290 100 200C102 115 170 62 260 60Z" fill="#fbe6ee" stroke="#b0306f" stroke-width="4"/>
+<circle cx="275" cy="185" r="48" fill="#dccbf0" stroke="#6a4fa0" stroke-width="3"/><circle cx="288" cy="178" r="15" fill="#7d5cb8"/>
+<use href="#er" x="352" y="192"/>
+<ellipse cx="215" cy="105" rx="16" ry="12" fill="#cde4f7" stroke="#4a8fcf" stroke-width="2"/>
+<use href="#mit" x="180" y="140"/><use href="#mit" x="345" y="292"/>
+<use href="#gol" x="200" y="288"/>
+<g fill="#f2b05a" stroke="#a8641c" stroke-width="2"><circle cx="160" cy="216" r="9"/><circle cx="272" cy="304" r="9"/><circle cx="232" cy="248" r="8"/></g>
+${dots([[134,182],[141,176],[143,188],[250,110],[400,178],[300,250],[320,130],[200,190]])}
+${leaders(ANIMAL,"a")}</svg>`;
+
+function labelSet(list,p){
+  const bank=list.map(l=>l.a).sort();
+  $(p+"Bank").innerHTML=`<b>Word bank</b>`+bank.map(w=>`<span class="chip" data-w="${esc(w)}">${esc(w)}</span>`).join("");
+  $(p+"Rows").innerHTML=list.map(l=>`<label class="lrow" id="${p}r${l.n}"><span class="num">${l.n}</span><select id="${p}s${l.n}" aria-label="Part ${l.n}"><option value="">Choose…</option>${bank.map(w=>`<option>${esc(w)}</option>`).join("")}</select><span class="mark" aria-hidden="true"></span></label>`).join("");
+}
+labelSet(PLANT,"p");labelSet(ANIMAL,"a");
+
+function optsHtml(name,opts){return shuffle(opts.map((t,i)=>({t,i}))).map(o=>`<label class="opt"><input type="radio" name="${name}" value="${o.i}"><span>${esc(o.t)}</span></label>`).join("")}
+$("mc").innerHTML=MC.map((m,i)=>`<fieldset id="mcf${i}"><legend><span class="q">${i+1}.</span><span>${esc(m.q)}</span></legend><div class="opts">${optsHtml("mc"+i,m.o)}</div></fieldset>`).join("");
+$("fib").innerHTML=FIB.map((f,i)=>`<div class="fib" id="fr${i}"><label for="fb${i}"><b>${i+11}.</b> ${esc(f.q)}</label><div class="row"><input type="text" id="fb${i}" autocomplete="off" spellcheck="false"><span class="mark" aria-hidden="true"></span></div></div>`).join("");
+$("bon").innerHTML=`<fieldset id="bonf"><legend><span class="q">B.</span><span>${esc(BON.q)}</span></legend><div class="opts">${optsHtml("bonus",BON.o)}</div></fieldset>`;
+
+$("keyBody").innerHTML=`<h3>Plant cell</h3><ol>${PLANT.map(l=>`<li>${l.a}</li>`).join("")}</ol><h3>Animal cell</h3><ol>${ANIMAL.map(l=>`<li>${l.a}</li>`).join("")}</ol><h3>Multiple choice</h3><ol>${MC.map(m=>`<li>${esc(m.o[0])}</li>`).join("")}</ol><h3>Fill in the blank</h3><ol start="11">${FIB.map(f=>`<li>${esc(f.a[0])}</li>`).join("")}</ol><h3>Bonus</h3><p>${esc(BON.o[0])}</p>`;
+
+const norm=s=>s.toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim().replace(/^(the|a|an) /,"");
+function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return m[a.length][b.length]}
+function fibOk(v,acc){const n=norm(v);if(!n)return false;return acc.some(a=>{if(n===a)return true;const k=lev(n,a);return a.length>=9?k<=2:a.length>=5?k<=1:false})}
+
+const radio=n=>{const r=document.querySelector(`input[name="${n}"]:checked`);return r?r.value:""};
+const KEY="cellLabelTest-v1";
+let done=false;
+
+function update(){
+  for(const p of ["p","a"]){const used=new Set([...document.querySelectorAll(`#${p}Rows select`)].map(s=>s.value).filter(Boolean));
+    document.querySelectorAll(`#${p}Bank .chip`).forEach(c=>c.classList.toggle("used",used.has(c.dataset.w)))}
+  let n=0;document.querySelectorAll(".rows select").forEach(s=>{if(s.value)n++});
+  MC.forEach((m,i)=>{if(radio("mc"+i))n++});FIB.forEach((f,i)=>{if($("fb"+i).value.trim())n++});if(radio("bonus"))n++;
+  $("count").textContent=`${n} of 36 answered`;$("fill").style.width=(n/36*100)+"%";
+  return 36-n;
+}
+function save(){if(done)return;try{const o={name:$("name").value,hour:$("hour").value,v:{},r:{}};
+  document.querySelectorAll(".rows select,#fib input").forEach(e=>o.v[e.id]=e.value);
+  document.querySelectorAll('input[type=radio]:checked').forEach(r=>o.r[r.name]=r.value);
+  localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(!o)return;$("name").value=o.name||"";$("hour").value=o.hour||"";
+  for(const id in o.v){const e=$(id);if(e)e.value=o.v[id]}
+  for(const n in o.r){const r=document.querySelector(`input[name="${n}"][value="${CSS.escape(o.r[n])}"]`);if(r)r.checked=true}}catch(e){}}
+load();update();
+document.addEventListener("input",()=>{update();save()});document.addEventListener("change",()=>{update();save()});
+
+function setMark(el,ok){el.classList.add(ok?"ok":"no");const m=el.querySelector(".mark");if(m)m.textContent=ok?"✓":"✗"}
+function badge(id,ok){const g=$(id);if(!g)return;g.querySelector("circle").setAttribute("fill",ok?"#c8ecd0":"#f8cccc");g.querySelector("circle").setAttribute("stroke",ok?"#1f8a3b":"#c62828")}
+
+function grade(){
+  done=true;let lab=0,mc=0,fb=0,bo=0;
+  for(const [list,p] of [[PLANT,"p"],[ANIMAL,"a"]])list.forEach(l=>{const ok=$(p+"s"+l.n).value===l.a;if(ok)lab+=2;setMark($(p+"r"+l.n),ok);badge(p+"b"+l.n,ok)});
+  MC.forEach((m,i)=>{const ok=radio("mc"+i)==="0";if(ok)mc+=4;$("mcf"+i).classList.add(ok?"ok":"no")});
+  FIB.forEach((f,i)=>{const ok=fibOk($("fb"+i).value,f.a);if(ok)fb+=4;setMark($("fr"+i),ok)});
+  const bok=radio("bonus")==="0";if(bok)bo=10;$("bonf").classList.add(bok?"ok":"no");
+  document.querySelectorAll("input,select").forEach(e=>e.disabled=true);
+  const base=lab+mc+fb,tot=base+bo,nm=$("name").value.trim(),hr=$("hour").value;
+  const when=new Date().toLocaleString(undefined,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
+  const txt=`Cell Labeling Test | ${nm} | ${hr} hour | Score: ${base}/100 + bonus ${bo} = ${tot} | Labeling ${lab}/40, Multiple choice ${mc}/40, Fill in the blank ${fb}/20, Bonus ${bo}/10 | Submitted ${when}`;
+  const r=$("results");r.style.display="block";
+  r.innerHTML=`<h2>${esc(nm)}, your test is graded</h2><p class="sub">${esc(hr)} hour · submitted ${esc(when)}</p>
+  <div class="big">${tot}<small> points (${base}/100${bo?" + 10 bonus":""})</small></div>
+  <div class="brk"><div>Cell labeling<b>${lab}/40</b></div><div>Multiple choice<b>${mc}/40</b></div><div>Fill in the blank<b>${fb}/20</b></div><div>Bonus<b>${bo}/10</b></div></div>
+  <p>Green ✓ marks are correct and red ✗ marks are wrong. Copy your results and turn them in the way your teacher asked.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="copy">Copy my results</button><button class="ghost" id="top">See my answers</button></div>
+  <p class="err" id="cmsg"></p><textarea id="ctext" rows="3" readonly>${esc(txt)}</textarea>`;
+  $("copy").addEventListener("click",()=>{navigator.clipboard.writeText(txt).then(()=>{$("cmsg").style.color="var(--ok)";$("cmsg").textContent="Copied! Paste it where your teacher asked."}).catch(()=>{$("ctext").style.display="block";$("ctext").select();$("cmsg").textContent="Copy did not work here. Select the text below and copy it."})});
+  $("top").addEventListener("click",()=>document.querySelector(".plant").scrollIntoView({behavior:"smooth"}));
+  $("submit").disabled=true;$("submit").textContent="Submitted";
+  try{localStorage.removeItem(KEY)}catch(e){}
+  r.scrollIntoView({behavior:"smooth"});
+}
+
+$("submit").addEventListener("click",()=>{
+  if(done)return;
+  if(!$("name").value.trim()||!$("hour").value){$("ovT").textContent="Add your name and hour";$("ovMsg").textContent="Type your name and pick your class hour at the top before you submit.";$("yes").style.display="none";$("no").textContent="OK";$("over").style.display="grid";return}
+  const left=update();$("ovT").textContent="Submit your test?";$("yes").style.display="";$("no").textContent="Keep working";
+  $("ovMsg").textContent=left?`You still have ${left} unanswered question${left>1?"s":""}. Blank answers are marked wrong. Once you submit, you cannot change your answers.`:"Once you submit, you cannot change your answers.";
+  $("over").style.display="grid";$("yes").focus();
+});
+$("no").addEventListener("click",()=>{$("over").style.display="none";if(!$("name").value.trim())$("name").focus()});
+$("yes").addEventListener("click",()=>{$("over").style.display="none";grade()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("over").style.display="none"});
+}
+</script>
+</body>
+</html>
