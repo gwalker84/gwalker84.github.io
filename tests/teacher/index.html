@@ -97,7 +97,7 @@ async function unlock(pw){
 const qList=(items,start=1)=>`<ol start="${start}">${items.map(([q,a])=>`<li><span>${esc(q)}</span><br><b>${esc(a)}</b></li>`).join("")}</ol>`;
 function unitHtml(u){
   const link=`../take/?u=${encodeURIComponent(u.id)}&m=test`;
-  return `<section class="card k"><h2>${esc(u.t)}</h2><p class="std">${u.g}th Grade ${u.subj==="geo"?"Geography":"Science"} · ${esc(u.s)} · <a class="links" href="${link}">Open test</a></p>
+  return `<section class="card k"><h2>${esc(u.t)}</h2><p class="std">${u.g}th Grade ${u.subj==="geo"?"Geography":u.subj==="vocab"?"Science Vocabulary":"Science"} · ${esc(u.s)} · <a class="links" href="${link}">Open test</a></p>
   <h3>Multiple choice (6 pts each)</h3>${qList(u.mc)}
   <h3>Fill in the blank (8 pts each)</h3>${qList(u.fib,11)}
   <h3>Bonus (+10)</h3>${qList([u.bonus])}</section>`;
@@ -111,9 +111,9 @@ function cellHtml(c){
   <h3>Bonus (+10)</h3>${qList([c.bonus])}</section>`;
 }
 function render(){
-  const T=[["all","All"],["5","5th"],["6","6th"],["7","7th"],["8","8th"],["geo","6th Geography"]];
-  $("tabs").innerHTML=T.map(([v,n])=>`<button data-t="${v}" class="${tab===v?"on":""}">${n}${v==="geo"?"":" Grade"}${v==="all"?"s":""}</button>`).join("");
-  const us=K.units.filter(u=>tab==="all"||(tab==="geo"?u.subj==="geo":(!u.subj&&u.g===tab)));
+  const T=[["all","All"],["5","5th"],["6","6th"],["7","7th"],["8","8th"],["geo","6th Geography"],["vocab","Science Vocab"]];
+  $("tabs").innerHTML=T.map(([v,n])=>`<button data-t="${v}" class="${tab===v?"on":""}">${n}${v==="geo"||v==="vocab"?"":" Grade"}${v==="all"?"s":""}</button>`).join("");
+  const us=K.units.filter(u=>tab==="all"||(tab==="geo"?u.subj==="geo":tab==="vocab"?u.subj==="vocab":(!u.subj&&u.g===tab)));
   $("list").innerHTML=((tab==="all"||tab==="6")?cellHtml(K.cell):"")+us.map(unitHtml).join("");
 }
 function show(json){K=JSON.parse(json);$("gate").hidden=true;$("app").hidden=false;render();view("res")}

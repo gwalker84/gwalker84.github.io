@@ -9,7 +9,7 @@ function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j
 function fibOk(v,acc){const n=norm(v);if(!n)return false;return acc.some(x=>{const a=norm(x);if(n===a)return true;const k=lev(n,a);return a.length>=9?k<=2:a.length>=5?k<=1:false})}
 const blankHtml=s=>esc(s).replace(/_{3,}/,'<span class="blank"></span>');
 const GR={"5":"5th Grade","6":"6th Grade","7":"7th Grade","8":"8th Grade"};
-const subjName=u=>u.subj==="geo"?"Geography":"Science";
+const subjName=u=>u.subj==="geo"?"Geography":u.subj==="vocab"?"Science Vocabulary":"Science";
 
 const P=new URLSearchParams(location.search);
 const id=P.get("u"),mode=P.get("m")==="review"?"review":"test";
@@ -19,7 +19,7 @@ if(!U){app.innerHTML=`<div class="card"><h2>Test not found</h2><p>Go back to the
 else{
 document.body.className=U.d;
 document.title=`${U.t} ${mode==="review"?"Review":"Test"}`;
-$("title").textContent=`${U.t} · ${mode==="review"?"Review":"Unit Test"}`;
+$("title").textContent=`${U.t} · ${mode==="review"?"Review":U.subj==="vocab"?"Vocab Test":"Unit Test"}`;
 $("meta").textContent=`${GR[U.g]} ${subjName(U)} · ${U.s}`;
 $("mRev").href=`?u=${encodeURIComponent(id)}&m=review`;$("mTest").href=`?u=${encodeURIComponent(id)}&m=test`;
 $(mode==="review"?"mRev":"mTest").classList.add("on");
@@ -87,7 +87,7 @@ function test(){
     try{localStorage.removeItem(KEY)}catch(e){}
     const miss=[];MC.forEach((m,i)=>{if(radio("mc"+i)!=="0")miss.push(i+1)});FIB.forEach((f,i)=>{if(!fibOk($("fb"+i).value,f.a))miss.push(i+11)});
     if(window.sendResult){$("smsg").textContent=window.RESULTS_URL?"Saving your score…":"";
-      window.sendResult({id:U.id,grade:U.subj==="geo"?U.g+" Geography":U.g,test:U.t,standards:U.s,name:nm,hour:hr,mc,fib:fb,bonus:bo,score:base,total:tot,missed:(miss.length?"#"+miss.join(", #"):"none")+(bok?"":"; bonus")})
+      window.sendResult({id:U.id,grade:U.subj==="geo"?U.g+" Geography":U.subj==="vocab"?U.g+" Vocab":U.g,test:U.t,standards:U.s,name:nm,hour:hr,mc,fib:fb,bonus:bo,score:base,total:tot,missed:(miss.length?"#"+miss.join(", #"):"none")+(bok?"":"; bonus")})
       .then(st=>{const e=$("smsg");e.textContent=window.resultStatusText(st);e.className="msg "+(st==="saved"?"ok":"")});}
     r.scrollIntoView({behavior:"smooth"});
   }

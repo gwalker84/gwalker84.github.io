@@ -20,7 +20,7 @@
 .tools input{max-width:340px}
 .units{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .u{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
-.u.p{--c:#0f6b7a}.u.l{--c:#22804f}.u.e{--c:#3b55a8}.u.g{--c:#9a5418}
+.u.p{--c:#0f6b7a}.u.l{--c:#22804f}.u.e{--c:#3b55a8}.u.g{--c:#9a5418}.u.vocab{--c:#8a3f8f}
 .u h3{font-size:22px}
 .u p{margin:0;color:var(--mut);font-size:15px;flex:1}
 .std{display:flex;flex-wrap:wrap;gap:4px}
@@ -44,8 +44,8 @@
 <header class="hd hub"><div class="top">
   <a class="back" href="../virtual-labs/">← Mr. Walker's Virtual Labs</a>
   <h1>Mr. Walker's Test Center</h1>
-  <p>Unit tests that grade themselves, plus Review practice with instant feedback. 5th–8th grade science and 6th grade geography, aligned to the Oklahoma Academic Standards.</p>
-  <nav id="tabs"><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a><a href="#geo6">6th Geography</a></nav>
+  <p>Unit tests that grade themselves, plus Review practice with instant feedback. 5th–8th grade science (unit and vocab tests) and 6th grade geography, aligned to the Oklahoma Academic Standards.</p>
+  <nav id="tabs"><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a><a href="#geo6">6th Geography</a><a href="#vocab">Science Vocab</a></nav>
 </div></header>
 <main class="main">
   <div class="tools"><h2 id="gh">5th Grade Science</h2><input id="q" type="search" placeholder="Search a topic or standard, like 6.LS1.2" aria-label="Search units"></div>
@@ -68,24 +68,25 @@
 <script src="data/g7.js"></script>
 <script src="data/g8.js"></script>
 <script src="data/geo6.js"></script>
+<script src="data/vocab.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const U=window.UNITS||[];
-const N={g5:"5th Grade Science",g6:"6th Grade Science",g7:"7th Grade Science",g8:"8th Grade Science",geo6:"6th Grade Geography: The Western Hemisphere"};
+const N={g5:"5th Grade Science",g6:"6th Grade Science",g7:"7th Grade Science",g8:"8th Grade Science",geo6:"6th Grade Geography: The Western Hemisphere",vocab:"Science Vocabulary Tests"};
 function card(u){
   const link=(m)=>`take/?u=${encodeURIComponent(u.id)}&m=${m}`;
-  return `<article class="u ${u.d}"><h3>${esc(u.t)}</h3><div class="std">${u.s.split(", ").map(s=>`<span>${esc(s)}</span>`).join("")}</div><p>${esc(u.desc)}</p>
+  return `<article class="u ${u.subj==="vocab"?"vocab":u.d}">${u.subj==="vocab"?`<span class="std"><span>${u.g}th Grade</span></span>`:""}<h3>${esc(u.t)}</h3><div class="std">${u.s.split(", ").map(s=>`<span>${esc(s)}</span>`).join("")}</div><p>${esc(u.desc)}</p>
   ${u.id==="g6-cells"?`<a class="extra" href="cell-labeling/">+ Cell Labeling Test (plant &amp; animal diagrams)</a>`:""}
-  ${u.subj?"":`<a class="extra" href="../virtual-labs/escape-rooms/room/?u=${encodeURIComponent(u.id)}">🔐 Escape room for this unit</a>`}
+  ${u.subj?"":`<a class="extra" href="../virtual-labs/escape-rooms/room/?u=${encodeURIComponent(u.id)}">🔐 Escape room for this unit</a> <a class="extra" href="take/?u=v-${encodeURIComponent(u.id)}&m=test">📖 Vocab test</a>`}
   <div class="go"><a href="${link("review")}">Review</a><a class="t" href="${link("test")}">Take test</a></div></article>`;
 }
 function render(){
-  const g=/^#(g[5-8]|geo6)$/.test(location.hash)?location.hash.slice(1):"g5";
+  const g=/^#(g[5-8]|geo6|vocab)$/.test(location.hash)?location.hash.slice(1):"g5";
   const q=$("q").value.trim().toLowerCase();
   document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+g&&!q));
-  let list=q?U.filter(u=>(u.t+" "+u.s+" "+u.desc+(u.subj==="geo"?" geography":"")).toLowerCase().includes(q)):U.filter(u=>g==="geo6"?u.subj==="geo":(!u.subj&&"g"+u.g===g));
+  let list=q?U.filter(u=>(u.t+" "+u.s+" "+u.desc+(u.subj==="geo"?" geography":"")).toLowerCase().includes(q)):U.filter(u=>g==="geo6"?u.subj==="geo":g==="vocab"?u.subj==="vocab":(!u.subj&&"g"+u.g===g));
   $("gh").textContent=q?`Search results (${list.length})`:N[g];
   $("feat").hidden=!(q?"cell labeling cells 6.ls1.2".includes(q)||list.some(u=>u.id==="g6-cells"):g==="g6");
   $("units").innerHTML=list.length?list.map(card).join(""):`<p class="empty">No units match that search.</p>`;
