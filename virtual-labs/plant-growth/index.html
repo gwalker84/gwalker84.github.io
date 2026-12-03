@@ -74,7 +74,7 @@ const pick={};
 const flSvg=f=>f.sh==='tube'?`<svg viewBox="0 0 90 90"><path d="M45 85 L38 30 Q45 10 52 30 Z" fill="${f.c}" stroke="#0003"/><path d="M30 30 Q45 18 60 30" fill="${f.c}" stroke="#0003"/><path d="M45 85 v-10" stroke="#2f9e44" stroke-width="4"/></svg>`:f.sh==='plain'?`<svg viewBox="0 0 90 90"><path d="M45 88 V20" stroke="#8a7a3a" stroke-width="3"/>${[0,1,2,3,4].map(i=>`<path d="M45 ${24+i*8} l${i%2?16:-16} -10" stroke="${f.c}" stroke-width="4"/>`).join('')}</svg>`:f.sh==='spike'?`<svg viewBox="0 0 90 90"><path d="M45 88 V20" stroke="#2f9e44" stroke-width="3"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${45+(i%2?6:-6)}" cy="${22+i*9}" r="6" fill="${f.c}"/>`).join('')}</svg>`:`<svg viewBox="0 0 90 90">${[0,1,2,3,4,5,6,7].map(i=>`<ellipse cx="45" cy="22" rx="9" ry="20" fill="${f.c}" stroke="#0002" transform="rotate(${i*45} 45 45)"/>`).join('')}<circle cx="45" cy="45" r="12" fill="${f.n==='Sunflower'?'#6b4423':'#f2c94c'}"/></svg>`;
 $('flowers').innerHTML=FL.map((f,i)=>`<div class="fl" id="fl${i}">${flSvg(f)}<b>${f.n}</b><p>${f.clues}</p><select data-i="${i}" aria-label="Pollinator for ${f.n}"><option value="">Choose…</option>${PO.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select></div>`).join('');
 $('flowers').addEventListener('change',e=>{pick[e.target.dataset.i]=e.target.value;$('fl'+e.target.dataset.i).className='fl';});
-$('pchk').onclick=()=>{let n=0;FL.forEach((f,i)=>{const ok=pick[i]===f.p;if(ok)n++;$('fl'+i).className='fl '+(ok?'right':'wrong');});$('pmsg').className='msg '+(n===6?'ok':'');$('pmsg').textContent=n===6?'All 6 correct! Flower structures match their pollinators.':`${n} of 6 correct. Hint: color, shape, scent, and time of day are clues.`;};
+$('pchk').onclick=()=>{let n=0;FL.forEach((f,i)=>{const ok=pick[i]===f.p;if(ok)n++;$('fl'+i).className='fl '+(ok?'right':'wrong');});$('pmsg').className='msg '+(n===6?'ok':'bad');$('pmsg').textContent=n===6?'All 6 correct! Flower structures match their pollinators.':`${n} of 6 correct. Hint: color, shape, scent, and time of day are clues.`;};
 
 /* strategies */
 const PU=['Attract a mate','Care for young','Pollination','Seed dispersal'];
@@ -82,7 +82,7 @@ const ST=[['A peacock spreads its colorful tail feathers.',0],['Robins build a n
 const sp={};
 $('sort').innerHTML=ST.map((s,i)=>`<div class="it" id="st${i}"><span>${s[0]}</span><select data-i="${i}" aria-label="Purpose"><option value="">Helps with…</option>${PU.map((p,k)=>`<option value="${k}">${p}</option>`).join('')}</select></div>`).join('');
 $('sort').addEventListener('change',e=>{sp[e.target.dataset.i]=e.target.value;$('st'+e.target.dataset.i).className='it';});
-$('schk').onclick=()=>{let n=0;ST.forEach((s,i)=>{const ok=+sp[i]===s[1]&&sp[i]!=='';if(ok)n++;$('st'+i).className='it '+(ok?'right':'wrong');});$('smsg').className='msg '+(n===8?'ok':'');$('smsg').textContent=n===8?'Perfect! Each behavior or structure helps living things reproduce successfully.':`${n} of 8 correct.`;};
+$('schk').onclick=()=>{let n=0;ST.forEach((s,i)=>{const ok=+sp[i]===s[1]&&sp[i]!=='';if(ok)n++;$('st'+i).className='it '+(ok?'right':'wrong');});$('smsg').className='msg '+(n===8?'ok':'bad');$('smsg').textContent=n===8?'Perfect! Each behavior or structure helps living things reproduce successfully.':`${n} of 8 correct.`;};
 stations();
 }
 </script>

@@ -74,14 +74,14 @@ const EV=[['Waves crash and wear away a rocky cliff.',['hydro','geo']],['Tree ro
 let pick=EV.map(()=>new Set());
 function drawEv(){$('events').innerHTML=EV.map((e,i)=>`<div class="ev" id="ev${i}"><b>${i+1}. ${e[0]}</b><div class="chips">${S.map(([k,n])=>`<button data-i="${i}" data-k="${k}" class="${pick[i].has(k)?'sel':''}" aria-pressed="${pick[i].has(k)}">${n}</button>`).join('')}</div></div>`).join('');}
 $('events').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=pick[+b.dataset.i];s.has(b.dataset.k)?s.delete(b.dataset.k):s.add(b.dataset.k);b.classList.toggle('sel');b.setAttribute('aria-pressed',s.has(b.dataset.k));$('ev'+b.dataset.i).className='ev';});
-$('chk').onclick=()=>{let n=0;EV.forEach((e,i)=>{const ok=e[1].length===pick[i].size&&e[1].every(k=>pick[i].has(k));if(ok)n++;$('ev'+i).className='ev '+(ok?'right':'wrong');});$('score').textContent=`${n}/8`;$('smsg').className='msg '+(n===8?'ok':'');$('smsg').textContent=n===8?'Perfect! You found every interaction.':`You got ${n} of 8. Red events need another look.`;};
+$('chk').onclick=()=>{let n=0;EV.forEach((e,i)=>{const ok=e[1].length===pick[i].size&&e[1].every(k=>pick[i].has(k));if(ok)n++;$('ev'+i).className='ev '+(ok?'right':'wrong');});$('score').textContent=`${n}/8`;$('smsg').className='msg '+(n===8?'ok':'bad');$('smsg').textContent=n===8?'Perfect! You found every interaction.':`You got ${n} of 8. Red events need another look.`;};
 $('rs').onclick=()=>{pick=EV.map(()=>new Set());drawEv();$('score').textContent='0/8';$('smsg').textContent='';};
 drawEv();
 
 const W=[['Oceans (salt water)',97,'#1f6fb5'],['Ice caps & glaciers',2,'#cfe8f7'],['Groundwater',1,'#7b5a3c'],['Lakes, rivers & air',0,'#3fb3c9']];
 $('guesses').innerHTML=W.map((w,i)=>`<label class="guess"><span>${w[0]}</span><input type="number" min="0" max="100" id="gq${i}" value="25" inputmode="numeric"></label>`).join('');
 const total=()=>W.reduce((a,_,i)=>a+(+$('gq'+i).value||0),0);
-const showSum=()=>{const t=total();$('sum').className='msg '+(t===100?'ok':'bad');$('sum').textContent=`Your total: ${t} cups${t===100?' ✓':' (should be 100)'}`;};
+const showSum=()=>{const t=total();$('sum').style.color=t===100?'var(--ok)':'var(--bad)';$('sum').textContent=`Your total: ${t} cups${t===100?' ✓':' (should be 100)'}`;};
 $('guesses').addEventListener('input',showSum);showSum();
 function cups(counts){let h='';counts.forEach((c,i)=>{for(let k=0;k<c;k++)h+=`<div class="cup" style="background:${W[i][2]}" title="${W[i][0]}"></div>`});const left=100-counts.reduce((a,b)=>a+b,0);for(let k=0;k<left;k++)h+='<div class="cup"></div>';$('cups').innerHTML=h;}
 $('key').innerHTML=W.map(w=>`<span><i style="background:${w[2]}"></i>${w[0]}</span>`).join('');

@@ -1,0 +1,114 @@
+/* Mr. Walker's student work tracker.
+   Loaded on every lab page. Students sign in once (name, grade, hour; saved on the device).
+   - Lab pages: one row per visit in the "Science Test Results" Google Sheet, updated as they work
+     (checks answered correctly / checked, minutes on the page).
+   - Escape rooms: one row when the group escapes (time and hints).
+   Results go to the same Apps Script web app as the Test Center (tests/shared/config.js). */
+(function () {
+  if (window.__mwTracker) return; window.__mwTracker = true;
+  var K = 'mwStudent';
+  function getS() { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { return null; } }
+  function setS(v) { try { localStorage.setItem(K, JSON.stringify(v)); } catch (e) {} }
+  window.mwStudent = { get: getS, set: setS };
+
+  var path = location.pathname, parts = path.split('/').filter(Boolean);
+  var SITES = { 'virtual-labs': 'Science Lab', 'geography': 'Social Studies Lab', 'ela': 'ELA Lab', 'math': 'Math Lab', 'tests': 'Test Center' };
+  var site = SITES[parts[0]] || 'Science Lab';
+  if (parts[0] === 'tests') return; /* the Test Center saves its own scores */
+  var SKIP = ['units', 'class-tools', 'shared'];
+  var isHub = parts.length < 2 || SKIP.indexOf(parts[1]) >= 0 || (parts[1] === 'escape-rooms' && parts.length === 2);
+  var isEscape = /escape/.test(path); /* escape rooms report escapes, not lab visits */
+  var URL_ = '';
+  function loadCfg(cb) { if (window.RESULTS_URL !== undefined) { URL_ = window.RESULTS_URL || ''; return cb && cb(); } var s = document.createElement('script'); s.src = '/tests/shared/config.js'; s.onload = function () { URL_ = window.RESULTS_URL || ''; cb && cb(); }; document.head.appendChild(s); }
+
+  function send(d, beacon) {
+    if (!URL_) return;
+    var body = JSON.stringify(d);
+    try { if (beacon && navigator.sendBeacon && navigator.sendBeacon(URL_, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return; } catch (e) {}
+    try { fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, keepalive: true }).catch(function () {}); } catch (e) {}
+  }
+  function title() { var h = document.querySelector('header h1'); return ((h && h.textContent) || document.title || 'Lab').trim().slice(0, 80); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ---------- sign-in bar ---------- */
+  var css = '.mw-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;padding:8px 16px;font:14px/1.4 Lexend,system-ui,sans-serif;background:light-dark(#fff4d6,#3a2f12);color:light-dark(#3d2e00,#ffe9a8);border-bottom:1px solid light-dark(#f0d48a,#5a4a1a)}' +
+    '.mw-bar button{font:600 14px Lexend,sans-serif;min-height:36px;padding:4px 14px;border-radius:10px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}.mw-bar button.mw-g{background:transparent;color:inherit}' +
+    '.mw-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:99999}' +
+    '.mw-box{background:light-dark(#fff,#15252a);color:light-dark(#122326,#e6f0ef);border-radius:16px;padding:22px;width:min(400px,100%);font:16px/1.5 Lexend,system-ui,sans-serif;display:grid;gap:10px}' +
+    '.mw-box h2{font:600 24px Fredoka,Lexend,sans-serif;margin:0}.mw-box label{display:grid;gap:4px;font-weight:600;font-size:14px}' +
+    '.mw-box input,.mw-box select{font:16px Lexend,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid light-dark(#d3dfdd,#2a3e43);background:inherit;color:inherit}' +
+    '.mw-box .mw-r{display:flex;gap:8px;flex-wrap:wrap}.mw-box button{font:600 15px Lexend,sans-serif;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}.mw-box button.mw-g{background:transparent;color:inherit;border-color:light-dark(#d3dfdd,#2a3e43)}.mw-err{color:#c92a2a;font-size:14px;min-height:1.2em;margin:0}' +
+    '.mw-bar button:focus-visible,.mw-box :focus-visible{outline:3px solid #f2b632;outline-offset:2px}';
+  function bar() {
+    var b = document.getElementById('mw-bar'); if (!b) { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); b = document.createElement('div'); b.id = 'mw-bar'; b.className = 'mw-bar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Student sign in'); document.body.insertBefore(b, document.body.firstChild); }
+    var s = getS();
+    b.innerHTML = s ? '<span>👤 <b>' + esc(s.name) + '</b> · ' + esc(s.grade) + 'th grade · ' + esc(s.hour) + ' hour. Your work is saved for Mr. Walker.</span><button class="mw-g" id="mw-chg">Not you?</button>'
+      : '<span>Sign in so Mr. Walker can see your work.</span><button id="mw-in">Sign in</button>';
+    var x = document.getElementById('mw-chg') || document.getElementById('mw-in'); x.onclick = dialog;
+  }
+  function dialog() {
+    var s = getS() || {}, ov = document.createElement('div'); ov.className = 'mw-ov';
+    var hrs = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
+    ov.innerHTML = '<form class="mw-box" role="dialog" aria-modal="true" aria-labelledby="mw-t"><h2 id="mw-t">Sign in</h2><p style="margin:0;font-size:14px">Use your first and last name so your work is saved for Mr. Walker.</p>' +
+      '<label>Your name<input id="mw-n" autocomplete="name" value="' + esc(s.name || '') + '" required></label>' +
+      '<label>Grade<select id="mw-gr">' + ['5', '6', '7', '8'].map(function (g) { return '<option' + (s.grade === g ? ' selected' : '') + ' value="' + g + '">' + g + 'th grade</option>'; }).join('') + '</select></label>' +
+      '<label>Class hour<select id="mw-h"><option value="">Choose…</option>' + hrs.map(function (h) { return '<option' + (s.hour === h ? ' selected' : '') + '>' + h + '</option>'; }).join('') + '</select></label>' +
+      '<p class="mw-err" id="mw-e"></p><div class="mw-r"><button type="submit">Save</button>' + (s.name ? '<button type="button" class="mw-g" id="mw-out">Sign out</button>' : '') + '<button type="button" class="mw-g" id="mw-x">Cancel</button></div></form>';
+    document.body.appendChild(ov); var n = document.getElementById('mw-n'); n.focus();
+    function close() { ov.remove(); }
+    ov.querySelector('form').onsubmit = function (e) { e.preventDefault(); var nm = n.value.trim().replace(/\s+/g, ' '), h = document.getElementById('mw-h').value;
+      if (nm.length < 2 || !h) { document.getElementById('mw-e').textContent = 'Type your name and choose your hour.'; return; }
+      setS({ name: nm.slice(0, 60), grade: document.getElementById('mw-gr').value, hour: h }); close(); bar(); queue(); };
+    document.getElementById('mw-x').onclick = close;
+    var o = document.getElementById('mw-out'); if (o) o.onclick = function () { try { localStorage.removeItem(K); } catch (e) {} close(); bar(); };
+    ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  }
+
+  /* ---------- lab activity ---------- */
+  var sid = 'lab-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  var t0 = Date.now(), right = 0, wrong = 0, lastAct = 0, sentOnce = false, timer = null, escSent = false;
+  var seen = new WeakMap();
+  function mins() { return Math.round((Date.now() - t0) / 60000); }
+  function labRow() {
+    var s = getS(); if (!s) return null; var tot = right + wrong;
+    return { id: 'lab:' + path, sid: sid, name: s.name, hour: s.hour, grade: s.grade, test: title(), standards: site,
+      mc: right, fib: tot, score: tot ? Math.round(100 * right / tot) : '', total: tot ? Math.round(100 * right / tot) : '', bonus: '',
+      missed: (tot ? right + ' of ' + tot + ' checks correct · ' : 'No checks answered · ') + mins() + ' min on page' };
+  }
+  function flush(beacon) { if (isHub || isEscape) return; var r = labRow(); if (!r) return; if (!(r.fib > 0 || mins() >= 1)) return; sentOnce = true; send(r, beacon); }
+  function queue() { clearTimeout(timer); timer = setTimeout(function () { flush(false); }, 4000); }
+  document.addEventListener('click', function () { lastAct = Date.now(); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter') lastAct = Date.now(); }, true);
+  document.addEventListener('change', function () { lastAct = Date.now(); }, true);
+  function judge(el) {
+    if (!el || Date.now() - lastAct > 3000) return;
+    var ok = el.classList.contains('ok') || !!el.querySelector('.ok'), bad = el.classList.contains('bad') || !!el.querySelector('.bad');
+    if (!ok && !bad) return;
+    var key = (ok ? 'ok:' : 'bad:') + el.textContent.trim().slice(0, 120); if (seen.get(el) === key) return; seen.set(el, key);
+    if (ok && !bad) right++; else wrong++;
+    queue();
+  }
+  function escapeCheck(node) {
+    if (escSent) return; var h = node.querySelector ? node.querySelector('h2') : null; if (!h || h.textContent.trim() !== 'You escaped!') return;
+    var s = getS(); var txt = node.textContent; var m = txt.match(/Final time:\s*(\d+:\d\d)/), hn = txt.match(/with (\d+) hint/);
+    escSent = true; if (!s) return;
+    send({ id: 'esc:' + path + location.search, sid: 'esc-' + sid, name: s.name, hour: s.hour, grade: s.grade, test: 'Escape room: ' + title(), standards: site,
+      mc: '', fib: '', score: '', total: '', bonus: '', missed: 'Escaped in ' + (m ? m[1] : '?') + ' with ' + (hn ? hn[1] : '0') + ' hint' + (hn && hn[1] === '1' ? '' : 's') + ' · ' + mins() + ' min' }, false);
+  }
+  function watch() {
+    new MutationObserver(function (list) {
+      list.forEach(function (m) {
+        var t = m.target.nodeType === 3 ? m.target.parentElement : m.target; if (!t || !t.closest) return;
+        if (t.id === 'mw-bar' || t.closest('#mw-bar,.mw-ov')) return;
+        var msg = t.closest('.msg') || (t.querySelector && t.classList && t.classList.contains('msg') ? t : null); if (msg) judge(msg);
+        if (m.addedNodes) m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.classList && n.classList.contains('msg')) judge(n); else if (n.querySelectorAll) n.querySelectorAll('.msg').forEach(judge); } });
+        var room = t.closest('#room'); if (room) escapeCheck(room);
+      });
+    }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+  }
+  addEventListener('pagehide', function () { flush(true); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(true); });
+  setInterval(function () { if (document.visibilityState === 'visible' && Date.now() - lastAct < 120000) flush(false); }, 120000);
+  function start() { bar(); watch(); loadCfg(); }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();

@@ -270,7 +270,7 @@ function save(){if(done)return;try{const o={name:$("name").value,hour:$("hour").
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(!o)return;$("name").value=o.name||"";$("hour").value=o.hour||"";
   for(const id in o.v){const e=$(id);if(e)e.value=o.v[id]}
   for(const n in o.r){const r=document.querySelector(`input[name="${n}"][value="${CSS.escape(o.r[n])}"]`);if(r)r.checked=true}}catch(e){}}
-load();update();
+load();try{const ms=JSON.parse(localStorage.getItem("mwStudent")||"null");if(ms){if(!$("name").value)$("name").value=ms.name||"";if(!$("hour").value)$("hour").value=ms.hour||"";}}catch(e){}update();
 document.addEventListener("input",()=>{update();save()});document.addEventListener("change",()=>{update();save()});
 
 function setMark(el,ok){el.classList.add(ok?"ok":"no");const m=el.querySelector(".mark");if(m)m.textContent=ok?"✓":"✗"}
@@ -284,6 +284,7 @@ function grade(){
   const bok=radio("bonus")==="0";if(bok)bo=10;$("bonf").classList.add(bok?"ok":"no");
   document.querySelectorAll("input,select").forEach(e=>e.disabled=true);
   const base=lab+mc+fb,tot=base+bo,nm=$("name").value.trim(),hr=$("hour").value;
+  try{localStorage.setItem("mwStudent",JSON.stringify({name:nm,hour:hr,grade:"6"}))}catch(e){}
   const when=new Date().toLocaleString(undefined,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
   const txt=`Cell Labeling Test | ${nm} | ${hr} hour | Score: ${base}/100 + bonus ${bo} = ${tot} | Labeling ${lab}/40, Multiple choice ${mc}/40, Fill in the blank ${fb}/20, Bonus ${bo}/10 | Submitted ${when}`;
   const r=$("results");r.style.display="block";

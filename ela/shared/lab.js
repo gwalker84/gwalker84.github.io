@@ -107,3 +107,6 @@ function mcq(el, qs, onDone) {
     box.querySelector('.msg').innerHTML = `<span class="${ok ? 'ok' : 'bad'}">${ok ? 'Correct.' : 'Not quite.'}</span> ${q.why || ''}`;
     if (done === qs.length && onDone) onDone(right, qs.length); };
 }
+
+/* Student work tracker (sign-in bar + saving lab results for the teacher) */
+(function(){if(document.querySelector('script[src="/shared/tracker.js"]'))return;var s=document.createElement('script');s.src='/shared/tracker.js';document.head.appendChild(s);})();

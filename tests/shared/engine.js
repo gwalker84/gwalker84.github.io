@@ -62,6 +62,7 @@ function test(){
   try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o){$("name").value=o.name||"";$("hour").value=o.hour||"";
     for(const i in o.f){const e=$("fb"+i);if(e)e.value=o.f[i]}
     for(const n in o.r){const r=document.querySelector(`input[name="${n}"][value="${o.r[n]}"]`);if(r)r.checked=true}}}catch(e){}
+  try{const ms=JSON.parse(localStorage.getItem("mwStudent")||"null");if(ms){if(!$("name").value)$("name").value=ms.name||"";if(!$("hour").value)$("hour").value=ms.hour||"";}}catch(e){}
   update();
   app.addEventListener("input",()=>{update();save()});app.addEventListener("change",()=>{update();save()});
   function grade(){
@@ -71,6 +72,7 @@ function test(){
     const bok=radio("bonus")==="0";if(bok)bo=10;$("bonf").classList.add(bok?"ok":"no");
     app.querySelectorAll("input,select").forEach(e=>e.disabled=true);
     const base=mc+fb,tot=base+bo,nm=$("name").value.trim(),hr=$("hour").value;
+    try{localStorage.setItem("mwStudent",JSON.stringify({name:nm,hour:hr,grade:U.g}))}catch(e){}
     const when=new Date().toLocaleString(undefined,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
     const txt=`${GR[U.g]} ${subjName(U)}: ${U.t} Test (${U.s}) | ${nm} | ${hr} hour | Score: ${base}/100 + bonus ${bo} = ${tot} | Multiple choice ${mc}/60, Fill in the blank ${fb}/40, Bonus ${bo}/10 | Submitted ${when}`;
     const r=$("results");r.hidden=false;

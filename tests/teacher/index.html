@@ -30,7 +30,7 @@
 .views{display:flex;gap:6px;margin-bottom:18px;border-bottom:2px solid var(--line)}
 .views button{border:0;border-radius:12px 12px 0 0;background:transparent;font-size:16px;padding:10px 20px}
 .views button.on{background:var(--acc);color:#fff}
-.filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.filters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .filters label{display:grid;gap:4px;font-size:13px;font-weight:600}
 .filters select,.filters input{min-height:40px;font-size:15px;padding:6px 8px}
 .sum{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);margin:4px 0 12px;font-size:15px}
@@ -43,7 +43,7 @@
 .tbl td.miss{color:var(--mut);max-width:260px}
 .steps ol{padding-left:22px}.steps li{margin:8px 0}
 .steps code{background:var(--soft);padding:1px 6px;border-radius:6px}
-@media(max-width:900px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.filters{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:760px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.views{display:none}.hd,.tools,footer{display:none}body{background:#fff;color:#000}.card{border:0;padding:0 0 18px;margin:0}.k li b{color:#000}.wrap{padding:0}}
 </style>
 </head>
@@ -51,7 +51,7 @@
 <header class="hd"><div class="top">
   <a class="back" href="../">← Test Center</a>
   <h1>Teacher Page</h1>
-  <p>Student results and answer keys for every science and geography unit test and the Cell Labeling Test.</p>
+  <p>Student work from tests, labs, and escape rooms, plus answer keys for every unit test.</p>
 </div></header>
 <main class="wrap" style="max-width:1100px">
   <section class="card gate" id="gate">
@@ -148,41 +148,58 @@ async function results(){
   catch(e){R.innerHTML=`<section class="card"><h2>Could not reach your Google Sheet</h2><p>Check your internet connection, then try again.</p><button class="pri" id="retry">Try again</button></section>`;$("retry").addEventListener("click",results)}
 }
 function opts(vals,all){return `<option value="">${all}</option>`+[...new Set(vals)].filter(Boolean).sort().map(v=>`<option>${esc(v)}</option>`).join("")}
+const typeOf=x=>{const i=String(x.id||"");return i.startsWith("lab:")?"Lab":i.startsWith("esc:")?"Escape room":"Test"};
+const num=v=>v===""||v==null||isNaN(Number(v))?null:Number(v);
+let VIEW="list";
 function table(){
   const R=$("res");
   R.innerHTML=`<div class="filters">
    <label>Date<select id="fd"><option value="">All dates</option>${[...new Set(ROWS.map(r=>dayKey(r.at)).filter(Boolean))].sort().reverse().map(k=>`<option value="${k}">${esc(dayLabel(k))}</option>`).join("")}</select></label>
+   <label>Type<select id="fy"><option value="">All work</option><option>Test</option><option>Lab</option><option>Escape room</option></select></label>
    <label>Grade<select id="fg">${opts(ROWS.map(r=>String(r.grade)),"All grades")}</select></label>
-   <label>Test<select id="ft">${opts(ROWS.map(r=>r.test),"All tests")}</select></label>
+   <label>Activity<select id="ft">${opts(ROWS.map(r=>r.test),"All activities")}</select></label>
    <label>Hour<select id="fh">${opts(ROWS.map(r=>r.hour),"All hours")}</select></label>
    <label>Student<input id="fs" type="search" placeholder="Name"></label>
    <label>Sort<select id="fo"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Student A–Z</option><option value="hi">Score high–low</option><option value="lo">Score low–high</option></select></label></div>
-   <div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="sum" id="sum"></div><div class="row"><button id="rf">Refresh</button><button id="csv">Download CSV</button></div></div>
-   <div class="tbl"><table><thead><tr><th>Submitted</th><th>Student</th><th>Hour</th><th>Test</th><th>Score</th><th>Bonus</th><th>Total</th><th>Missed</th></tr></thead><tbody id="tb"></tbody></table></div>
+   <div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="row"><div class="views" style="border:0;margin:0" role="tablist"><button id="vl" class="${VIEW==="list"?"on":""}">Every result</button><button id="vs" class="${VIEW==="stu"?"on":""}">By student</button></div><div class="sum" id="sum" style="margin:0"></div></div><div class="row"><button id="rf">Refresh</button><button id="csv">Download CSV</button></div></div>
+   <div class="tbl" id="tw"></div>
    <details style="margin-top:20px"><summary>Score saving setup help</summary>${setupHtml()}</details>`;
-  ["fd","fg","ft","fh","fs","fo"].forEach(i=>$(i).addEventListener("input",fill));
+  ["fd","fy","fg","ft","fh","fs","fo"].forEach(i=>$(i).addEventListener("input",fill));
+  $("vl").onclick=()=>{VIEW="list";$("vl").classList.add("on");$("vs").classList.remove("on");fill()};
+  $("vs").onclick=()=>{VIEW="stu";$("vs").classList.add("on");$("vl").classList.remove("on");fill()};
   $("rf").addEventListener("click",results);$("csv").addEventListener("click",csv);wireSetup();fill();
 }
 function cur(){
-  const dd=$("fd").value,g=$("fg").value,t=$("ft").value,h=$("fh").value,q=$("fs").value.trim().toLowerCase(),o=$("fo").value;
-  let r=ROWS.filter(x=>(!dd||dayKey(x.at)===dd)&&(!g||String(x.grade)===g)&&(!t||x.test===t)&&(!h||x.hour===h)&&(!q||String(x.name).toLowerCase().includes(q)));
-  const ts=x=>new Date(x.at).getTime()||0;
+  const dd=$("fd").value,y=$("fy").value,g=$("fg").value,t=$("ft").value,h=$("fh").value,q=$("fs").value.trim().toLowerCase(),o=$("fo").value;
+  let r=ROWS.filter(x=>(!dd||dayKey(x.at)===dd)&&(!y||typeOf(x)===y)&&(!g||String(x.grade)===g)&&(!t||x.test===t)&&(!h||x.hour===h)&&(!q||String(x.name).toLowerCase().includes(q)));
+  const ts=x=>new Date(x.at).getTime()||0,sc=x=>num(x.score)??-1;
   if(o==="new")r=r.slice().sort((a,b)=>ts(b)-ts(a));if(o==="old")r=r.slice().sort((a,b)=>ts(a)-ts(b));
   if(o==="name")r=r.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-  if(o==="hi")r=r.slice().sort((a,b)=>b.score-a.score);if(o==="lo")r=r.slice().sort((a,b)=>a.score-b.score);
+  if(o==="hi")r=r.slice().sort((a,b)=>sc(b)-sc(a));if(o==="lo")r=r.slice().sort((a,b)=>sc(a)-sc(b));
   return r;
 }
+function scoreCell(x){const t=typeOf(x),s=num(x.score);return t==="Test"?`${esc(x.score)}/100`:t==="Lab"?(s==null?"—":`${s}%`):"—"}
+function detail(x){const t=typeOf(x);return t==="Test"?(x.missed&&x.missed!=="none"?"Missed "+esc(x.missed):"Missed none"):esc(x.missed)}
 function fill(){
   const r=cur();
-  $("tb").innerHTML=r.length?r.map(x=>`<tr><td>${fmt(x.at)}</td><td>${esc(x.name)}</td><td>${esc(x.hour)}</td><td>${esc(x.test)}</td><td class="n">${esc(x.score)}/100</td><td class="n">${esc(x.bonus)}</td><td class="n"><b>${esc(x.total)}</b></td><td class="miss">${esc(x.missed)}</td></tr>`).join(""):`<tr><td colspan="8">${ROWS.length?"No results match these filters.":"No results yet. Scores show up here after students submit a test."}</td></tr>`;
-  const avg=r.length?Math.round(r.reduce((a,x)=>a+Number(x.score||0),0)/r.length):0;
-  $("sum").innerHTML=`<span><b>${r.length}</b> result${r.length===1?"":"s"}</span>${r.length?`<span>Average score <b>${avg}</b>/100</span>`:""}`;
+  const tests=r.filter(x=>typeOf(x)==="Test"),labs=r.filter(x=>typeOf(x)==="Lab"),escs=r.filter(x=>typeOf(x)==="Escape room");
+  const tAvg=tests.length?Math.round(tests.reduce((a,x)=>a+(num(x.score)||0),0)/tests.length):null;
+  const chk=labs.reduce((a,x)=>[a[0]+(num(x.mc)||0),a[1]+(num(x.fib)||0)],[0,0]);
+  $("sum").innerHTML=`<span><b>${r.length}</b> result${r.length===1?"":"s"}</span>${tests.length?`<span>Test average <b>${tAvg}</b>/100</span>`:""}${chk[1]?`<span>Lab checks <b>${Math.round(100*chk[0]/chk[1])}%</b> correct</span>`:""}${escs.length?`<span><b>${escs.length}</b> escape${escs.length===1?"":"s"}</span>`:""}`;
+  if(VIEW==="stu"){
+    const G=new Map();r.forEach(x=>{const k=String(x.name).trim().toLowerCase()+"|"+x.hour;if(!G.has(k))G.set(k,{name:x.name,hour:x.hour,grade:x.grade,t:[],l:[],e:[],last:0});const g=G.get(k);g[typeOf(x)==="Test"?"t":typeOf(x)==="Lab"?"l":"e"].push(x);g.last=Math.max(g.last,new Date(x.at).getTime()||0);});
+    const L=[...G.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+    $("tw").innerHTML=`<table><thead><tr><th>Student</th><th>Hour</th><th class="n">Tests</th><th class="n">Test avg</th><th class="n">Labs</th><th class="n">Lab checks</th><th class="n">Lab minutes</th><th class="n">Escapes</th><th>Last active</th></tr></thead><tbody>${L.length?L.map((g,i)=>{const ta=g.t.length?Math.round(g.t.reduce((a,x)=>a+(num(x.score)||0),0)/g.t.length):null;const c=g.l.reduce((a,x)=>[a[0]+(num(x.mc)||0),a[1]+(num(x.fib)||0)],[0,0]);const mins=g.l.reduce((a,x)=>{const m=String(x.missed).match(/(\d+) min/);return a+(m?+m[1]:0)},0);
+      return `<tr><td><button class="lnk" data-n="${esc(g.name)}" style="min-height:0;padding:0;border:0;background:none;color:var(--acc);text-decoration:underline;font:inherit">${esc(g.name)}</button></td><td>${esc(g.hour)}</td><td class="n">${g.t.length}</td><td class="n">${ta==null?"—":`<b>${ta}</b>`}</td><td class="n">${g.l.length}</td><td class="n">${c[1]?Math.round(100*c[0]/c[1])+"%":"—"}</td><td class="n">${mins}</td><td class="n">${g.e.length}</td><td>${g.last?fmt(new Date(g.last).toISOString()):""}</td></tr>`}).join(""):`<tr><td colspan="9">No students match these filters.</td></tr>`}</tbody></table>`;
+    $("tw").querySelectorAll(".lnk").forEach(b=>b.onclick=()=>{$("fs").value=b.dataset.n;VIEW="list";$("vl").classList.add("on");$("vs").classList.remove("on");fill();});
+    return;}
+  $("tw").innerHTML=`<table><thead><tr><th>Submitted</th><th>Student</th><th>Hour</th><th>Type</th><th>Activity</th><th>Score</th><th>Bonus</th><th>Total</th><th>Details</th></tr></thead><tbody>${r.length?r.map(x=>{const t=typeOf(x);return `<tr><td>${fmt(x.at)}</td><td>${esc(x.name)}</td><td>${esc(x.hour)}</td><td>${t}</td><td>${esc(x.test)}${t!=="Test"&&x.standards?`<br><small style="color:var(--mut)">${esc(x.standards)}</small>`:""}</td><td class="n">${scoreCell(x)}</td><td class="n">${t==="Test"?esc(x.bonus):"—"}</td><td class="n"><b>${t==="Test"?esc(x.total):"—"}</b></td><td class="miss">${detail(x)}</td></tr>`}).join(""):`<tr><td colspan="9">${ROWS.length?"No results match these filters.":"No results yet. Work shows up here after students submit a test, finish an escape room, or check answers in a lab."}</td></tr>`}</tbody></table>`;
 }
 function csv(){
   const r=cur(),q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
-  const lines=[["Submitted","Student","Hour","Grade","Test","Standards","Multiple choice","Fill in blank","Labeling","Bonus","Score","Total","Missed"].map(q).join(",")]
-    .concat(r.map(x=>[new Date(x.at).toLocaleString(),x.name,x.hour,x.grade,x.test,x.standards,x.mc,x.fib,x.lab,x.bonus,x.score,x.total,x.missed].map(q).join(",")));
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="science-test-results.csv";document.body.appendChild(a);a.click();a.remove();
+  const lines=[["Submitted","Student","Hour","Grade","Type","Activity","Lab or subject","Score","Bonus","Total","Details"].map(q).join(",")]
+    .concat(r.map(x=>{const t=typeOf(x);return [new Date(x.at).toLocaleString(),x.name,x.hour,x.grade,t,x.test,x.standards,t==="Escape room"?"":x.score,t==="Test"?x.bonus:"",t==="Test"?x.total:"",t==="Test"?"Missed: "+x.missed:x.missed].map(q).join(",")}));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="student-work.csv";document.body.appendChild(a);a.click();a.remove();
 }
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;render()});
 $("f").addEventListener("submit",async e=>{
