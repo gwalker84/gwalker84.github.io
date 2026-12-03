@@ -1,4 +1,4 @@
-/* Mr. Walker's Science Test Hub — test and review engine.
+/* Mr. Walker's Test Center — test and review engine.
    Data: window.UNITS = [{id,g,d:'p|l|e',t,s,desc,mc:[[q,correct,w1,w2,w3,why]],fib:[[sentence with ___,ans|alt]],bonus:[q,correct,w1,w2,w3,why]}] */
 {
 const $=id=>document.getElementById(id);
@@ -15,7 +15,7 @@ const P=new URLSearchParams(location.search);
 const id=P.get("u"),mode=P.get("m")==="review"?"review":"test";
 const U=(window.UNITS||[]).find(x=>x.id===id);
 const app=$("app");
-if(!U){app.innerHTML=`<div class="card"><h2>Test not found</h2><p>Go back to the <a href="../">Test Hub</a> and pick a unit.</p></div>`;}
+if(!U){app.innerHTML=`<div class="card"><h2>Test not found</h2><p>Go back to the <a href="../">Test Center</a> and pick a unit.</p></div>`;}
 else{
 document.body.className=U.d;
 document.title=`${U.t} ${mode==="review"?"Review":"Test"}`;
