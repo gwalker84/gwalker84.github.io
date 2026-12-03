@@ -12,31 +12,35 @@ const GR={"5":"5th Grade","6":"6th Grade","7":"7th Grade","8":"8th Grade"};
 const subjName=u=>u.subj==="geo"?"Geography":u.subj==="vocab"?"Science Vocabulary":"Science";
 
 const P=new URLSearchParams(location.search);
-const id=P.get("u"),mode=P.get("m")==="review"?"review":"test";
+const id=P.get("u"),mm=P.get("m");
 const U=(window.UNITS||[]).find(x=>x.id===id);
 const app=$("app");
 if(!U){app.innerHTML=`<div class="card"><h2>Test not found</h2><p>Go back to the <a href="../">Test Center</a> and pick a unit.</p></div>`;}
 else{
+const hasSheet=!!(U.words&&U.words.length);
+const mode=mm==="review"?"review":mm==="sheet"&&hasSheet?"sheet":"test";
 document.body.className=U.d;
-document.title=`${U.t} ${mode==="review"?"Review":"Test"}`;
-$("title").textContent=`${U.t} · ${mode==="review"?"Review":U.subj==="vocab"?"Vocab Test":"Unit Test"}`;
+document.title=`${U.t} ${mode==="review"?"Review":mode==="sheet"?"Vocab Sheet":"Test"}`;
+$("title").textContent=`${U.t} · ${mode==="review"?"Review":mode==="sheet"?"Vocab Sheet":U.subj==="vocab"?"Vocab Test":"Unit Test"}`;
 $("meta").textContent=`${GR[U.g]} ${subjName(U)} · ${U.s}`;
 $("mRev").href=`?u=${encodeURIComponent(id)}&m=review`;$("mTest").href=`?u=${encodeURIComponent(id)}&m=test`;
-$(mode==="review"?"mRev":"mTest").classList.add("on");
+if(hasSheet&&$("mSheet")){$("mSheet").hidden=false;$("mSheet").href=`?u=${encodeURIComponent(id)}&m=sheet`;}
+$(mode==="review"?"mRev":mode==="sheet"?"mSheet":"mTest").classList.add("on");
 const MC=U.mc.map(m=>({q:m[0],o:m.slice(1,5),ex:m[5]||""}));
 const FIB=U.fib.map(f=>({s:f[0],a:f[1].split("|")}));
 const BON={q:U.bonus[0],o:U.bonus.slice(1,5),ex:U.bonus[5]||""};
-if(mode==="test")test();else review();
+if(mode==="test")test();else if(mode==="sheet")sheet();else review();
 
 /* ---------------- VOCABULARY SHEET (vocab tests) ----------------
    Students write each word to memorize it before the test. Saved on this device; can be printed. */
 function vsheetHtml(){
   const W=U.words;
-  return `<details class="card vsheet" id="vsheet" open><summary><h2>📝 Vocabulary Sheet</h2><span class="sub">Write each word and its meaning to help you memorize them. Tap here to hide the sheet when you are ready to start the test.</span></summary>
+  return `<section class="card vsheet" id="vsheet"><div class="vhead"><h2>📝 Vocabulary Sheet</h2><p class="sub">Write each word 3 times and tell what it means in your own words. This helps you memorize the words before the test.</p></div>
   <div class="vtools row"><span class="sub" id="vcount"></span><button type="button" id="vprint">🖨️ Print this sheet</button><button type="button" id="vclear">Clear my writing</button></div>
   <ol class="vlist">${W.map((w,i)=>`<li class="vrow" id="vr${i}"><div class="vterm"><b>${esc(w[0])}</b><span>${esc(w[1])}</span></div>
     <div class="vwrite"><span class="vl">Write the word 3 times</span><div class="v3">${[0,1,2].map(k=>`<input type="text" id="vw${i}_${k}" data-i="${i}" autocomplete="off" spellcheck="false" aria-label="Write ${esc(w[0])}, try ${k+1}">`).join("")}</div>
-    <label class="vl" for="vo${i}">What it means, in my own words</label><input type="text" id="vo${i}" class="vown" autocomplete="off"></div></li>`).join("")}</ol></details>`;
+    <label class="vl" for="vo${i}">What it means, in my own words</label><input type="text" id="vo${i}" class="vown" autocomplete="off"></div></li>`).join("")}</ol></section>
+  <section class="card"><div class="row"><a class="btnlink pri" href="?u=${encodeURIComponent(id)}&m=review">Practice in Review →</a><a class="btnlink" href="?u=${encodeURIComponent(id)}&m=test">Take the test →</a></div></section>`;
 }
 function vsheetWire(){
   const W=U.words,KEY="vocabSheet-"+id,box=$("vsheet");
@@ -48,10 +52,12 @@ function vsheetWire(){
   box.addEventListener("input",e=>{e.stopPropagation();const t=e.target;if(t.dataset.i!==undefined)paint(+t.dataset.i);count();
     try{const o={};box.querySelectorAll("input").forEach(x=>{if(x.value)o[x.id]=x.value});localStorage.setItem(KEY,JSON.stringify(o))}catch(err){}});
   $("vclear").addEventListener("click",()=>{if(!confirmClear())return;box.querySelectorAll("input").forEach(x=>x.value="");W.forEach((w,i)=>paint(i));count();try{localStorage.removeItem(KEY)}catch(e){}});
-  $("vprint").addEventListener("click",()=>{box.open=true;document.body.classList.add("ps");window.print();});
+  $("vprint").addEventListener("click",()=>{document.body.classList.add("ps");window.print();});
   window.addEventListener("afterprint",()=>document.body.classList.remove("ps"));
   function confirmClear(){const b=$("vclear");if(b.dataset.sure){delete b.dataset.sure;b.textContent="Clear my writing";return true}b.dataset.sure="1";b.textContent="Tap again to clear";setTimeout(()=>{delete b.dataset.sure;b.textContent="Clear my writing"},3000);return false}
 }
+
+function sheet(){app.innerHTML=vsheetHtml();vsheetWire();}
 
 /* ---------------- TEST MODE ---------------- */
 function test(){
@@ -60,7 +66,6 @@ function test(){
   const bank=shuffle(FIB.map(f=>f.a[0]));
   const today=new Date().toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
   app.innerHTML=`<section class="card res" id="results" hidden aria-live="polite"></section>
-  ${U.words&&U.words.length?vsheetHtml():""}
   <section class="card"><div class="who">
     <label>Your name<input id="name" type="text" autocomplete="name" placeholder="First and last name"></label>
     <label>Class hour<select id="hour"><option value="">Choose…</option>${["1st","2nd","3rd","4th","5th","6th","7th","8th"].map(h=>`<option>${h}</option>`).join("")}</select></label>
@@ -73,7 +78,6 @@ function test(){
     ${FIB.map((f,i)=>`<div class="fib" id="fr${i}"><label for="fb${i}"><b>${i+11}.</b> ${blankHtml(f.s)}</label><div class="r"><input type="text" id="fb${i}" autocomplete="off" spellcheck="false"><span class="mk" aria-hidden="true"></span></div></div>`).join("")}</section>
   <section class="card bonus"><h2>Bonus <span class="pill">+10 points</span></h2><p class="sub">Extra credit. Think it through.</p>
     <fieldset id="bonf"><legend><span class="q">B.</span><span>${esc(BON.q)}</span></legend><div class="opts">${optsHtml("bonus",BON.o)}</div></fieldset></section>`;
-  if(U.words&&U.words.length)vsheetWire();
   $("bar").hidden=false;
   const radio=n=>{const r=document.querySelector(`input[name="${n}"]:checked`);return r?r.value:""};
   const TOTAL=MC.length+FIB.length+1;
