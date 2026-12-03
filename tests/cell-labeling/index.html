@@ -75,11 +75,9 @@ button:disabled{opacity:.5;cursor:default}
 .over{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;padding:16px;z-index:9}
 .over .box{background:var(--card);border-radius:14px;padding:22px;max-width:420px}
 .err{color:var(--no);font-size:14px;min-height:1.2em;margin:6px 0 0}
-#key{display:none}#key:target{display:block}
-#key ol{columns:2;column-gap:28px}
 textarea{width:100%;font:inherit;font-size:14px;margin-top:10px;display:none}
 @media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}.brk{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.who{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}#key ol{columns:1}.bar .lbl{display:none}}
+@media(max-width:600px){.who{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.bar .lbl{display:none}}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
 </style>
 </head>
@@ -135,11 +133,6 @@ textarea{width:100%;font:inherit;font-size:14px;margin-top:10px;display:none}
     <div id="bon"></div>
   </section>
 
-  <section class="part" id="key">
-    <h2>Teacher answer key</h2>
-    <p class="sub">Only shown when the link ends in #teacher-key.</p>
-    <div id="keyBody"></div>
-  </section>
 </div></main>
 
 <div class="bar">
@@ -253,7 +246,6 @@ $("mc").innerHTML=MC.map((m,i)=>`<fieldset id="mcf${i}"><legend><span class="q">
 $("fib").innerHTML=FIB.map((f,i)=>`<div class="fib" id="fr${i}"><label for="fb${i}"><b>${i+11}.</b> ${esc(f.q)}</label><div class="row"><input type="text" id="fb${i}" autocomplete="off" spellcheck="false"><span class="mark" aria-hidden="true"></span></div></div>`).join("");
 $("bon").innerHTML=`<fieldset id="bonf"><legend><span class="q">B.</span><span>${esc(BON.q)}</span></legend><div class="opts">${optsHtml("bonus",BON.o)}</div></fieldset>`;
 
-$("keyBody").innerHTML=`<h3>Plant cell</h3><ol>${PLANT.map(l=>`<li>${l.a}</li>`).join("")}</ol><h3>Animal cell</h3><ol>${ANIMAL.map(l=>`<li>${l.a}</li>`).join("")}</ol><h3>Multiple choice</h3><ol>${MC.map(m=>`<li>${esc(m.o[0])}</li>`).join("")}</ol><h3>Fill in the blank</h3><ol start="11">${FIB.map(f=>`<li>${esc(f.a[0])}</li>`).join("")}</ol><h3>Bonus</h3><p>${esc(BON.o[0])}</p>`;
 
 const norm=s=>s.toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim().replace(/^(the|a|an) /,"");
 function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return m[a.length][b.length]}

@@ -45,12 +45,7 @@ function test(){
     <div class="bank" id="bank"><b>Word bank</b>${bank.map(w=>`<span class="chip" data-w="${esc(norm(w))}">${esc(w)}</span>`).join("")}</div>
     ${FIB.map((f,i)=>`<div class="fib" id="fr${i}"><label for="fb${i}"><b>${i+11}.</b> ${blankHtml(f.s)}</label><div class="r"><input type="text" id="fb${i}" autocomplete="off" spellcheck="false"><span class="mk" aria-hidden="true"></span></div></div>`).join("")}</section>
   <section class="card bonus"><h2>Bonus <span class="pill">+10 points</span></h2><p class="sub">Extra credit. Think it through.</p>
-    <fieldset id="bonf"><legend><span class="q">B.</span><span>${esc(BON.q)}</span></legend><div class="opts">${optsHtml("bonus",BON.o)}</div></fieldset></section>
-  <section class="card key" id="key" ${location.hash==="#key"?"":"hidden"}><h2>Teacher answer key</h2>
-    <h3 style="margin-top:12px">Multiple choice</h3><ol>${MC.map(m=>`<li>${esc(m.o[0])}</li>`).join("")}</ol>
-    <h3 style="margin-top:12px">Fill in the blank</h3><ol start="11">${FIB.map(f=>`<li>${esc(f.a[0])}</li>`).join("")}</ol>
-    <h3 style="margin-top:12px">Bonus</h3><p>${esc(BON.o[0])}</p></section>`;
-  window.addEventListener("hashchange",()=>{$("key").hidden=location.hash!=="#key"});
+    <fieldset id="bonf"><legend><span class="q">B.</span><span>${esc(BON.q)}</span></legend><div class="opts">${optsHtml("bonus",BON.o)}</div></fieldset></section>`;
   $("bar").hidden=false;
   const radio=n=>{const r=document.querySelector(`input[name="${n}"]:checked`);return r?r.value:""};
   const TOTAL=MC.length+FIB.length+1;
