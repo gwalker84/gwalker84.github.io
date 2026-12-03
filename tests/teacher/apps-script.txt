@@ -1,0 +1,60 @@
+/**
+ * Mr. Walker's Science Test Hub — results collector.
+ * Paste this into Extensions > Apps Script of a Google Sheet, then Deploy > New deployment > Web app
+ * (Execute as: Me, Who has access: Anyone). Students' scores are added to the "Test Results" tab.
+ */
+const PASSWORD = "PUT_PASSWORD_HERE";
+const TAB = "Test Results";
+const HEAD = ["Submitted", "Student", "Hour", "Grade", "Test", "Standards", "Multiple choice", "Fill in blank", "Labeling", "Bonus", "Score (out of 100)", "Total with bonus", "Missed", "Test ID", "Submission ID"];
+
+function getSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(TAB);
+  if (!sh) {
+    sh = ss.insertSheet(TAB);
+    sh.appendRow(HEAD);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, HEAD.length).setFontWeight("bold");
+  }
+  return sh;
+}
+function text_(v) {
+  let s = String(v == null ? "" : v).slice(0, 200);
+  if (/^[=+\-@]/.test(s)) s = "'" + s; // keep student text from running as a formula
+  return s;
+}
+function num_(v) { const n = Number(v); return isFinite(n) ? n : ""; }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const d = JSON.parse(e.postData.contents);
+    const sh = getSheet_();
+    const last = sh.getLastRow();
+    if (d.sid && last > 1) {
+      const start = Math.max(2, last - 999);
+      const ids = sh.getRange(start, 15, last - start + 1, 1).getValues();
+      if (ids.some(r => r[0] === d.sid)) return out_({ ok: true, duplicate: true });
+    }
+    sh.appendRow([new Date(), text_(d.name), text_(d.hour), text_(d.grade), text_(d.test), text_(d.standards),
+      num_(d.mc), num_(d.fib), d.lab == null ? "" : num_(d.lab), num_(d.bonus), num_(d.score), num_(d.total),
+      text_(d.missed), text_(d.id), text_(d.sid)]);
+    return out_({ ok: true });
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet(e) {
+  if (!e.parameter || e.parameter.pw !== PASSWORD) return out_({ ok: false, error: "password" });
+  const v = getSheet_().getDataRange().getValues();
+  const rows = v.slice(1).map(r => ({
+    at: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), name: r[1], hour: r[2], grade: String(r[3]), test: r[4],
+    standards: r[5], mc: r[6], fib: r[7], lab: r[8], bonus: r[9], score: r[10], total: r[11], missed: r[12], id: r[13]
+  }));
+  return out_({ ok: true, rows: rows });
+}

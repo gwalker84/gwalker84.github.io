@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Teacher Answer Keys</title>
+<title>Teacher Page</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/tests.css">
 <style>
@@ -27,14 +27,31 @@
 .lab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .k .links{font-size:14px}
 @media(max-width:600px){.lab{grid-template-columns:minmax(0,1fr)}}
-@media print{.hd,.tools,footer{display:none}body{background:#fff;color:#000}.card{border:0;padding:0 0 18px;margin:0}.k li b{color:#000}.wrap{padding:0}}
+.views{display:flex;gap:6px;margin-bottom:18px;border-bottom:2px solid var(--line)}
+.views button{border:0;border-radius:12px 12px 0 0;background:transparent;font-size:16px;padding:10px 20px}
+.views button.on{background:var(--acc);color:#fff}
+.filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.filters label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.filters select,.filters input{min-height:40px;font-size:15px;padding:6px 8px}
+.sum{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);margin:4px 0 12px;font-size:15px}
+.sum b{color:var(--ink)}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{background:var(--soft);position:sticky;top:0}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl td.miss{color:var(--mut);max-width:260px}
+.steps ol{padding-left:22px}.steps li{margin:8px 0}
+.steps code{background:var(--soft);padding:1px 6px;border-radius:6px}
+@media(max-width:800px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.views{display:none}.hd,.tools,footer{display:none}body{background:#fff;color:#000}.card{border:0;padding:0 0 18px;margin:0}.k li b{color:#000}.wrap{padding:0}}
 </style>
 </head>
 <body>
 <header class="hd"><div class="top">
   <a class="back" href="../">← Science Test Hub</a>
-  <h1>Teacher Answer Keys</h1>
-  <p>Answer keys for every unit test and the Cell Labeling Test. Correct answers are in bold.</p>
+  <h1>Teacher Page</h1>
+  <p>Student results and answer keys for every unit test and the Cell Labeling Test.</p>
 </div></header>
 <main class="wrap" style="max-width:1100px">
   <section class="card gate" id="gate">
@@ -47,22 +64,28 @@
       <p class="err" id="err" aria-live="polite"></p>
     </form>
   </section>
+  <div id="app" hidden>
+  <div class="views" role="tablist"><button id="vRes" class="on">Results</button><button id="vKey">Answer keys</button><button id="lock" style="margin-left:auto">Lock</button></div>
+  <div id="res"></div>
   <div id="keys" hidden>
     <div class="tools">
       <div class="tabs" id="tabs"></div>
-      <button id="print">Print</button><button id="lock">Lock</button>
+      <button id="print">Print</button>
     </div>
     <div id="list"></div>
+  </div>
   </div>
 </main>
 <footer>Mr. Walker's Science Test Hub · Teacher page</footer>
 <script src="keys.js"></script>
+<script src="../shared/config.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const SK="sciTestKeys";
+const SK="sciTestKeys",PK="sciTestPw";
+let PW="",ROWS=[];
 let K=null,tab="all";
 async function unlock(pw){
   const E=window.ENC;
@@ -93,17 +116,79 @@ function render(){
   const us=K.units.filter(u=>tab==="all"||u.g===tab);
   $("list").innerHTML=((tab==="all"||tab==="6")?cellHtml(K.cell):"")+us.map(unitHtml).join("");
 }
-function show(json){K=JSON.parse(json);$("gate").hidden=true;$("keys").hidden=false;render()}
+function show(json){K=JSON.parse(json);$("gate").hidden=true;$("app").hidden=false;render();view("res")}
+function view(v){$("vRes").classList.toggle("on",v==="res");$("vKey").classList.toggle("on",v==="key");$("res").hidden=v!=="res";$("keys").hidden=v!=="key";if(v==="res")results()}
+$("vRes").addEventListener("click",()=>view("res"));$("vKey").addEventListener("click",()=>view("key"));
+const URL_=window.RESULTS_URL||"";
+const setupHtml=()=>`<section class="card steps"><h2>${URL_?"Set up or update score saving":"Turn on automatic score saving"}</h2>
+<p class="sub">One-time setup, about 5 minutes. Use your school Google account.</p><ol>
+<li>Go to <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> to make a new Google Sheet. Name it <b>Science Test Results</b>.</li>
+<li>In the Sheet, click <b>Extensions → Apps Script</b>.</li>
+<li>Delete the code that is there. Click this button, then paste: <button class="pri" id="copyScript">Copy the script</button> <span id="cs" class="msg"></span></li>
+<li>Click the <b>Save</b> icon. Then click <b>Deploy → New deployment</b>. Click the gear and choose <b>Web app</b>.</li>
+<li>Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>. Click <b>Deploy</b>, then <b>Authorize access</b> and allow it. (If Google says the app isn't verified, click <b>Advanced → Go to project</b>.)</li>
+<li>Copy the <b>Web app URL</b> (it ends in <code>/exec</code>) and send it to Claude to connect your tests.</li></ol>
+<textarea id="scriptText" rows="4" readonly style="display:none"></textarea></section>`;
+function wireSetup(){const b=$("copyScript");if(!b)return;b.addEventListener("click",async()=>{
+  try{let t=await (await fetch("apps-script.txt",{cache:"no-store"})).text();t=t.replace("PUT_PASSWORD_HERE",PW.replace(/\\/g,"\\\\").replace(/"/g,'\\"'));
+    try{await navigator.clipboard.writeText(t);$("cs").textContent="Copied! Now paste it into Apps Script."}
+    catch(e){const ta=$("scriptText");ta.value=t;ta.style.display="block";ta.select();$("cs").textContent="Select all the text in the box below and copy it."}}
+  catch(e){$("cs").textContent="Could not load the script. Check your internet and try again."}})}
+const fmt=iso=>{const d=new Date(iso);return isNaN(d)?esc(iso):d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})};
+async function results(){
+  const R=$("res");
+  if(!PW){R.innerHTML=`<section class="card"><h2>Sign in again</h2><p>Click <b>Lock</b>, then type the password again to see results.</p></section>`;return}
+  if(!URL_){R.innerHTML=setupHtml();wireSetup();return}
+  R.innerHTML=`<p class="sub">Loading results…</p>`;
+  try{const j=await (await fetch(URL_+"?pw="+encodeURIComponent(PW),{cache:"no-store"})).json();
+    if(!j.ok){R.innerHTML=`<section class="card"><h2>Could not open results</h2><p>${j.error==="password"?"The password in your Apps Script does not match this page. Copy the script again below and redeploy it.":esc(j.error)}</p></section>`+setupHtml();wireSetup();return}
+    ROWS=j.rows.slice().reverse();table();}
+  catch(e){R.innerHTML=`<section class="card"><h2>Could not reach your Google Sheet</h2><p>Check your internet connection, then try again.</p><button class="pri" id="retry">Try again</button></section>`;$("retry").addEventListener("click",results)}
+}
+function opts(vals,all){return `<option value="">${all}</option>`+[...new Set(vals)].filter(Boolean).sort().map(v=>`<option>${esc(v)}</option>`).join("")}
+function table(){
+  const R=$("res");
+  R.innerHTML=`<div class="filters">
+   <label>Grade<select id="fg">${opts(ROWS.map(r=>String(r.grade)),"All grades")}</select></label>
+   <label>Test<select id="ft">${opts(ROWS.map(r=>r.test),"All tests")}</select></label>
+   <label>Hour<select id="fh">${opts(ROWS.map(r=>r.hour),"All hours")}</select></label>
+   <label>Student<input id="fs" type="search" placeholder="Name"></label>
+   <label>Sort<select id="fo"><option value="new">Newest first</option><option value="name">Student A–Z</option><option value="hi">Score high–low</option><option value="lo">Score low–high</option></select></label></div>
+   <div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="sum" id="sum"></div><div class="row"><button id="rf">Refresh</button><button id="csv">Download CSV</button></div></div>
+   <div class="tbl"><table><thead><tr><th>Submitted</th><th>Student</th><th>Hour</th><th>Test</th><th>Score</th><th>Bonus</th><th>Total</th><th>Missed</th></tr></thead><tbody id="tb"></tbody></table></div>
+   <details style="margin-top:20px"><summary>Score saving setup help</summary>${setupHtml()}</details>`;
+  ["fg","ft","fh","fs","fo"].forEach(i=>$(i).addEventListener("input",fill));
+  $("rf").addEventListener("click",results);$("csv").addEventListener("click",csv);wireSetup();fill();
+}
+function cur(){
+  const g=$("fg").value,t=$("ft").value,h=$("fh").value,q=$("fs").value.trim().toLowerCase(),o=$("fo").value;
+  let r=ROWS.filter(x=>(!g||String(x.grade)===g)&&(!t||x.test===t)&&(!h||x.hour===h)&&(!q||String(x.name).toLowerCase().includes(q)));
+  if(o==="name")r=r.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  if(o==="hi")r=r.slice().sort((a,b)=>b.score-a.score);if(o==="lo")r=r.slice().sort((a,b)=>a.score-b.score);
+  return r;
+}
+function fill(){
+  const r=cur();
+  $("tb").innerHTML=r.length?r.map(x=>`<tr><td>${fmt(x.at)}</td><td>${esc(x.name)}</td><td>${esc(x.hour)}</td><td>${esc(x.test)}</td><td class="n">${esc(x.score)}/100</td><td class="n">${esc(x.bonus)}</td><td class="n"><b>${esc(x.total)}</b></td><td class="miss">${esc(x.missed)}</td></tr>`).join(""):`<tr><td colspan="8">${ROWS.length?"No results match these filters.":"No results yet. Scores show up here after students submit a test."}</td></tr>`;
+  const avg=r.length?Math.round(r.reduce((a,x)=>a+Number(x.score||0),0)/r.length):0;
+  $("sum").innerHTML=`<span><b>${r.length}</b> result${r.length===1?"":"s"}</span>${r.length?`<span>Average score <b>${avg}</b>/100</span>`:""}`;
+}
+function csv(){
+  const r=cur(),q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const lines=[["Submitted","Student","Hour","Grade","Test","Standards","Multiple choice","Fill in blank","Labeling","Bonus","Score","Total","Missed"].map(q).join(",")]
+    .concat(r.map(x=>[new Date(x.at).toLocaleString(),x.name,x.hour,x.grade,x.test,x.standards,x.mc,x.fib,x.lab,x.bonus,x.score,x.total,x.missed].map(q).join(",")));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="science-test-results.csv";document.body.appendChild(a);a.click();a.remove();
+}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;render()});
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();$("err").textContent="";$("go").disabled=true;$("go").textContent="Checking…";
-  try{const j=await unlock($("pw").value);try{sessionStorage.setItem(SK,j)}catch(x){}show(j)}
+  try{const j=await unlock($("pw").value);PW=$("pw").value;try{sessionStorage.setItem(SK,j);sessionStorage.setItem(PK,PW)}catch(x){}show(j)}
   catch(x){$("err").textContent="That password is not correct.";$("pw").select()}
   $("go").disabled=false;$("go").textContent="Unlock keys";
 });
 $("print").addEventListener("click",()=>window.print());
-$("lock").addEventListener("click",()=>{try{sessionStorage.removeItem(SK)}catch(x){}K=null;$("list").innerHTML="";$("keys").hidden=true;$("gate").hidden=false;$("pw").value="";$("pw").focus()});
-try{const j=sessionStorage.getItem(SK);if(j)show(j)}catch(x){}
+$("lock").addEventListener("click",()=>{try{sessionStorage.removeItem(SK);sessionStorage.removeItem(PK)}catch(x){}K=null;PW="";ROWS=[];$("list").innerHTML="";$("res").innerHTML="";$("app").hidden=true;$("gate").hidden=false;$("pw").value="";$("pw").focus()});
+try{PW=sessionStorage.getItem(PK)||"";const j=sessionStorage.getItem(SK);if(j)show(j)}catch(x){}
 }
 </script>
 </body>

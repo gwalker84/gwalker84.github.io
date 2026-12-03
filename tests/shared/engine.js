@@ -78,10 +78,14 @@ function test(){
       <div class="brk"><div>Multiple choice<b>${mc}/60</b></div><div>Fill in the blank<b>${fb}/40</b></div><div>Bonus<b>${bo}/10</b></div></div>
       <p>Green ✓ marks are correct and red ✗ marks are wrong. Copy your results and turn them in the way your teacher asked.</p>
       <div class="row"><button class="pri" id="copy">Copy my results</button><a href="?u=${encodeURIComponent(id)}&m=review">Practice this unit in Review</a></div>
-      <p class="msg" id="cmsg"></p><textarea id="ctext" rows="3" readonly>${esc(txt)}</textarea>`;
+      <p class="msg" id="smsg" style="font-size:16px;font-weight:600"></p><p class="msg" id="cmsg"></p><textarea id="ctext" rows="3" readonly>${esc(txt)}</textarea>`;
     $("copy").addEventListener("click",()=>{navigator.clipboard.writeText(txt).then(()=>{$("cmsg").className="msg ok";$("cmsg").textContent="Copied! Paste it where your teacher asked."}).catch(()=>{$("ctext").style.display="block";$("ctext").select();$("cmsg").textContent="Copy did not work here. Select the text below and copy it."})});
     $("submit").disabled=true;$("submit").textContent="Submitted";
     try{localStorage.removeItem(KEY)}catch(e){}
+    const miss=[];MC.forEach((m,i)=>{if(radio("mc"+i)!=="0")miss.push(i+1)});FIB.forEach((f,i)=>{if(!fibOk($("fb"+i).value,f.a))miss.push(i+11)});
+    if(window.sendResult){$("smsg").textContent=window.RESULTS_URL?"Saving your score…":"";
+      window.sendResult({id:U.id,grade:U.g,test:U.t,standards:U.s,name:nm,hour:hr,mc,fib:fb,bonus:bo,score:base,total:tot,missed:(miss.length?"#"+miss.join(", #"):"none")+(bok?"":"; bonus")})
+      .then(st=>{const e=$("smsg");e.textContent=window.resultStatusText(st);e.className="msg "+(st==="saved"?"ok":"")});}
     r.scrollIntoView({behavior:"smooth"});
   }
   const ov=$("over");

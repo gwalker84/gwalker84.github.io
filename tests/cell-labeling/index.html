@@ -292,11 +292,16 @@ function grade(){
   <div class="brk"><div>Cell labeling<b>${lab}/40</b></div><div>Multiple choice<b>${mc}/40</b></div><div>Fill in the blank<b>${fb}/20</b></div><div>Bonus<b>${bo}/10</b></div></div>
   <p>Green ✓ marks are correct and red ✗ marks are wrong. Copy your results and turn them in the way your teacher asked.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="copy">Copy my results</button><button class="ghost" id="top">See my answers</button></div>
-  <p class="err" id="cmsg"></p><textarea id="ctext" rows="3" readonly>${esc(txt)}</textarea>`;
+  <p id="smsg" style="font-weight:600;margin:8px 0 0"></p><p class="err" id="cmsg"></p><textarea id="ctext" rows="3" readonly>${esc(txt)}</textarea>`;
   $("copy").addEventListener("click",()=>{navigator.clipboard.writeText(txt).then(()=>{$("cmsg").style.color="var(--ok)";$("cmsg").textContent="Copied! Paste it where your teacher asked."}).catch(()=>{$("ctext").style.display="block";$("ctext").select();$("cmsg").textContent="Copy did not work here. Select the text below and copy it."})});
   $("top").addEventListener("click",()=>document.querySelector(".plant").scrollIntoView({behavior:"smooth"}));
   $("submit").disabled=true;$("submit").textContent="Submitted";
   try{localStorage.removeItem(KEY)}catch(e){}
+  const miss=[];[[PLANT,"p","Plant "],[ANIMAL,"a","Animal "]].forEach(([list,p,n])=>list.forEach(l=>{if($(p+"s"+l.n).value!==l.a)miss.push(n+l.n)}));
+  MC.forEach((m,i)=>{if(radio("mc"+i)!=="0")miss.push("#"+(i+1))});FIB.forEach((f,i)=>{if(!fibOk($("fb"+i).value,f.a))miss.push("#"+(i+11))});if(!bok)miss.push("bonus");
+  if(window.sendResult){$("smsg").textContent=window.RESULTS_URL?"Saving your score…":"";
+    window.sendResult({id:"cell-labeling",grade:"6",test:"Cell Labeling Test",standards:"6.LS1.1, 6.LS1.2",name:nm,hour:hr,mc,fib:fb,lab,bonus:bo,score:base,total:tot,missed:miss.length?miss.join(", "):"none"})
+    .then(st=>{$("smsg").textContent=window.resultStatusText(st);$("smsg").style.color=st==="saved"?"var(--ok)":""});}
   r.scrollIntoView({behavior:"smooth"});
 }
 
@@ -312,5 +317,7 @@ $("yes").addEventListener("click",()=>{$("over").style.display="none";grade()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("over").style.display="none"});
 }
 </script>
+<script src="../shared/config.js"></script>
+<script src="../shared/results.js"></script>
 </body>
 </html>
