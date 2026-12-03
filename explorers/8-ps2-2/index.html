@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Force, Mass, and Motion · 8.PS2.2</title>
+<meta name="description" content="Push, add friction, and change mass to see how net force and mass control acceleration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10z" fill="${c}"/></marker>`;
+const defs=`<defs>${mk("r","#ff6b4a")}${mk("b","#5fb0ff")}${mk("y","#ffc23d")}${mk("g","#6dffb0")}</defs>`;
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Tug of war showing balanced and unbalanced forces">${defs}<rect width="800" height="460" fill="#12202e"/><rect y="320" width="800" height="140" fill="#3a5a3a"/>
+<g data-s="team1">${[0,1,2].map(i=>`<circle cx="${110+i*50}" cy="250" r="16" fill="#f3c9a8"/><rect x="${99+i*50}" y="268" width="22" height="52" rx="6" fill="#d0301f"/>`).join("")}<path d="M90 225 H30" stroke="#ff6b4a" stroke-width="8" marker-end="url(#r)"/><text x="140" y="210" fill="#ffb3a1" font-size="16" font-weight="800" text-anchor="middle">300 N ←</text></g>
+<g data-s="team2">${[0,1,2].map(i=>`<circle cx="${590+i*50}" cy="250" r="16" fill="#f3c9a8"/><rect x="${579+i*50}" y="268" width="22" height="52" rx="6" fill="#2e7dd8"/>`).join("")}<path d="M710 225 H770" stroke="#5fb0ff" stroke-width="8" marker-end="url(#b)"/><text x="640" y="210" fill="#a9d4ff" font-size="16" font-weight="800" text-anchor="middle">→ 350 N</text></g>
+<g data-s="rope"><path d="M220 285 H580" stroke="#c9a46a" stroke-width="8"/><rect x="392" y="270" width="16" height="30" fill="#ffc23d"/></g>
+<g data-s="net"><path d="M400 360 H460" stroke="#6dffb0" stroke-width="10" marker-end="url(#g)"/><text x="400" y="410" fill="#bfffe0" font-size="18" font-weight="800" text-anchor="middle">Net force: 50 N → (unbalanced)</text></g>
+<g data-s="law"><rect x="200" y="40" width="400" height="90" rx="16" fill="#1d3a5a" stroke="#3fd0d4" stroke-width="3"/><text x="400" y="78" fill="#bff6f7" font-size="24" font-weight="800" text-anchor="middle">a = F(net) ÷ m</text><text x="400" y="110" fill="#e3f7f8" font-size="15" text-anchor="middle">acceleration = net force ÷ mass</text></g></svg>`;}
+return {
+code:"8.PS2.2",grade:8,dom:"phys",unit:"g8-newton",short:"Force & mass",
+title:"Force, Mass, and Motion",
+std:"Plan an investigation to provide evidence that the change in an object's motion depends on the sum of the forces on the object and the mass of the object.",
+card:"Push, add friction, and change mass to see how net force and mass control acceleration.",
+lede:"An object's motion changes only when the forces on it are <b>unbalanced</b>. The bigger the <b>net force</b> (sum of all forces), the bigger the change. The bigger the <b>mass</b>, the smaller the change. Click the tug of war.",
+hero:{svg:hero,start:"net",spots:{
+ team1:{n:"Red team",tag:"300 N left",t:"Forces have size and direction. We draw them as arrows; longer arrows mean bigger forces."},
+ team2:{n:"Blue team",tag:"350 N right",t:"Blue pulls a bit harder."},
+ rope:{n:"The rope",tag:"Object being pulled",t:"If both teams pulled with 300 N, forces would be balanced and the rope wouldn't change its motion."},
+ net:{n:"Net force",tag:"The sum",t:"Add forces in the same direction; subtract opposite ones. 350 N right − 300 N left = <b>50 N right</b>. Because it isn't zero, the rope accelerates to the right."},
+ law:{n:"Newton's second law",tag:"a = F ÷ m",t:"Double the net force → double the acceleration. Double the mass → half the acceleration."}}},
+sims:[{t:"Push the cart",nav:"Push experiment",anim:true,
+ sub:"Set your push, the friction, and the cart's mass. The cart speeds up only if the net force isn't zero. Plan a fair test by changing one variable at a time.",
+ ctl:[{k:"p",l:"Your push (right)",min:0,max:100,step:10,v:50,u:" N"},{k:"f",l:"Friction (left)",min:0,max:60,step:10,v:20,u:" N"},{k:"m",l:"Mass",min:5,max:50,step:5,v:10,u:" kg"}],
+ draw(v,t){const net=Math.max(0,v.p-v.f),a=net/v.m,tt=t%4,x=60+Math.min(420,0.5*a*tt*tt*18);
+  let s=`<svg viewBox="0 0 640 380">${defs}<rect width="640" height="380" fill="#12202e"/><rect y="250" width="640" height="10" fill="#556"/><rect x="${x}" y="${200-v.m*0.8}" width="${60+v.m}" height="${50+v.m*0.8}" rx="6" fill="#3fd0d4"/><text x="${x+30+v.m/2}" y="238" fill="#12202e" font-size="15" font-weight="800" text-anchor="middle">${v.m} kg</text>`;
+  if(v.p)s+=`<path d="M${x-v.p*0.9-10} 225 H${x-6}" stroke="#ffc23d" stroke-width="7" marker-end="url(#y)"/>`;if(v.f)s+=`<path d="M${x+20} 268 H${x+20-v.f*0.9}" stroke="#ff6b4a" stroke-width="7" marker-end="url(#r)"/>`;
+  s+=`<text x="320" y="320" fill="#bfffe0" font-size="18" font-weight="800" text-anchor="middle">Net force: ${v.p-v.f>0?(v.p-v.f)+" N right":v.p-v.f<0?"friction holds it (no motion)":"0 N (balanced)"}</text></svg>`;
+  return{svg:s,read:[["Net force",net+" N"],["Acceleration",a.toFixed(2)+" m/s²"],["Forces",net?"Unbalanced":"Balanced"]],big:net?["Motion is changing","The cart speeds up because the forces are unbalanced. Try doubling the mass: the acceleration is cut in half."]:["Balanced forces","The push doesn't beat friction, so the net force is zero and the cart's motion doesn't change."]};}}],
+sort:{t:"Balanced or unbalanced?",nav:"Sort it",sub:"Are the forces on the object balanced (no change in motion) or unbalanced (motion changes)?",bins:["Balanced","Unbalanced"],
+ help:"<p><b>Balanced:</b> net force = 0, so the object stays still or keeps moving at a steady speed in a straight line.</p><p><b>Unbalanced:</b> net force ≠ 0, so the object speeds up, slows down, or changes direction.</p>",
+ items:[["A book resting on a table",0,"Gravity and the table's push cancel."],["A car speeding up onto a highway",1,"Speed is changing."],["A tug of war that isn't moving",0,"Equal pulls."],["A soccer ball curving after a kick",1,"Direction is changing."],["A skydiver falling at a steady top speed",0,"Air resistance equals gravity."],["A bike slowing down when braking",1,"Slowing = unbalanced."],["A hockey puck sliding at constant velocity on ice",0,"No change in motion."],["An apple starting to fall from a tree",1,"It speeds up."]]},
+order:{t:"Plan the investigation",sub:"Put the steps of testing how mass affects acceleration in order.",
+ steps:["Ask: how does mass affect a cart's acceleration?","Keep the net force the same for every trial","Change only the mass by adding weights","Measure the acceleration for each mass","Repeat each trial three times","Graph acceleration vs. mass and look for a pattern"],
+ why:"Change one variable, control the rest, and repeat."},
+cer:{q:"Why does a full shopping cart speed up more slowly than an empty one when pushed equally hard?",
+ claim:[["The full cart has more mass, so the same net force gives it less acceleration.",1],["The full cart has more friction only.",0],["The full cart feels less force.",0]],
+ ev:[["In tests with the same push, doubling the mass cut the acceleration in half.",1],["Newton's second law: acceleration = net force ÷ mass.",1],["With equal pushes, the empty cart reached a faster speed in the same time.",1],["Shopping carts have wheels.",0],["The full cart has food in it.",0]],
+ re:[["Since acceleration equals net force divided by mass, a larger mass with the same net force must have a smaller acceleration.",1],["Heavy things don't move.",0],["Mass makes the push weaker.",0]]},
+words:[["net force","The sum of all forces on an object."],["balanced forces","Forces that cancel; net force is zero."],["unbalanced forces","Forces that don't cancel; motion changes."],["acceleration","The rate at which velocity changes."],["mass","The amount of matter in an object."],["Newton's second law","Acceleration = net force ÷ mass."],["friction","A force that opposes motion."],["variable","A factor that can change in an experiment."]],
+quiz:[
+["What is the net force: 40 N right and 15 N left?",["25 N right","55 N right","25 N left","0 N"],"Subtract opposites."],
+["If forces are balanced, an object's motion…",["Doesn't change","Speeds up","Slows down","Reverses"],"Net force zero."],
+["Doubling the net force on an object makes its acceleration…",["Double","Half","Stay the same","Four times"],"a ∝ F."],
+["Doubling the mass with the same force makes the acceleration…",["Half","Double","Stay the same","Zero"],"a ∝ 1/m."],
+["a = F ÷ m. A 10 N net force on a 2 kg cart gives…",["5 m/s²","20 m/s²","12 m/s²","0.2 m/s²"],"10 ÷ 2."],
+["A skydiver at constant top speed has…",["Balanced forces","Unbalanced forces","No forces","Only gravity"],"Air resistance = weight."],
+["Which is evidence of an unbalanced force?",["A ball changing direction","A book sitting still","A car parked","A constant-speed train"],"Change in motion."],
+["To test how force affects acceleration, keep what the same?",["Mass","Force","Acceleration","Nothing"],"Control mass."],
+["Changing direction at the same speed is…",["Acceleration","Not acceleration","Balanced motion","Impossible"],"Velocity changed."],
+["A heavier truck needs a bigger engine force to…",["Get the same acceleration","Go slower","Stop","Weigh less"],"More mass."],
+["Why repeat trials?",["To make results more reliable","To change the variable","To use more carts","To get different answers"],"Reliability."],
+["Friction on a sliding box…",["Opposes its motion","Speeds it up","Has no effect","Points the same way as motion"],"Opposes."]],
+more:[["../../virtual-labs/forces-motion/","🛷 Forces & Motion lab"],["../8-ps2-1/","🔭 Equal and Opposite"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

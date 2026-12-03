@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patterns in the Fossil Record · 8.LS4.1</title>
+<meta name="description" content="Dig through rock layers and graph life's diversity, extinctions, and changes over 540 million years.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const LAY=[["Cenozoic: mammals, humans","#e8d29a","ceno"],["Mesozoic: dinosaurs","#c9a46a","meso"],["Late Paleozoic: amphibians","#a3825a","pal2"],["Early Paleozoic: trilobites","#8a6a4a","pal1"],["Precambrian: bacteria","#5a4a3a","pre"]];
+function hero(){let s=`<svg viewBox="0 0 800 460" role="img" aria-label="Rock column showing fossils from different eras"><rect width="800" height="460" fill="#1b1430"/>`;
+ LAY.forEach(([t,c,k],i)=>{const y=20+i*84;s+=`<g data-s="${k}"><rect x="40" y="${y}" width="420" height="80" fill="${c}"/><text x="480" y="${y+46}" fill="#efe3ff" font-size="15" font-weight="800">${t}</text></g>`;});
+ s+=`<path d="M70 50 q20 -15 40 0 q-10 12 -40 0z M150 55 l14 -12 l14 12 l-14 6z" fill="#5a3a1a"/><path d="M300 60 h40 l10 10 h-40z" fill="#3a2a10"/>`;
+ s+=`<ellipse cx="120" cy="140" rx="30" ry="12" fill="#3a2a10"/><path d="M260 130 l40 -10 l14 14 l-16 8z" fill="#3a2a10"/>`;
+ s+=`<path d="M100 230 q30 -20 60 0 q-30 15 -60 0z" fill="#2a1a08"/><path d="M280 220 l30 -20 l10 30z" fill="#2a1a08"/>`;
+ s+=`<ellipse cx="130" cy="310" rx="22" ry="13" fill="#2a2a1a"/>${[-12,-4,4,12].map(d=>`<line x1="${130+d}" y1="298" x2="${130+d}" y2="322" stroke="#8a6a4a" stroke-width="2"/>`).join("")}<path d="M280 300 q30 -15 60 0 q-30 15 -60 0z M340 300 l14 -8 v16z" fill="#2a2a1a"/>`;
+ s+=`<path d="M90 400 q20 -20 40 0 q20 -20 40 0" stroke="#3a3a2a" stroke-width="6" fill="none"/>`;
+ s+=`<g data-s="ext"><line x1="40" y1="104" x2="460" y2="104" stroke="#ff4040" stroke-width="5" stroke-dasharray="12 6"/><line x1="40" y1="188" x2="460" y2="188" stroke="#ff4040" stroke-width="5" stroke-dasharray="12 6"/><text x="465" y="110" fill="#ff8080" font-size="13" font-weight="800">mass extinction</text></g>`;
+ s+=`<g data-s="arrow"><path d="M20 440 V30" stroke="#ffc23d" stroke-width="4"/><text x="16" y="450" fill="#ffe49b" font-size="12" font-weight="800">older</text></g></svg>`;return s;}
+const EX=[[444,"Late Ordovician"],[372,"Late Devonian"],[252,"End-Permian (“Great Dying”)"],[201,"End-Triassic"],[66,"End-Cretaceous (dinosaurs)"]];
+const div=t=>{let d=0;if(t<=540)d=Math.min(380,(540-t)*4);if(t<=444)d=330+(444-t)*0.6;if(t<=372)d=300+(372-t)*0.9;if(t<=252)d=120+(252-t)*2.6;if(t<=201)d=230+(201-t)*1.4;if(t<=66)d=300+(66-t)*6.8;return d;};
+const groups=t=>[["Trilobites",t>=252&&t<=521],["Fish",t<=480],["Land plants",t<=470],["Amphibians",t<=370],["Dinosaurs",t>=66&&t<=233],["Mammals",t<=225],["Flowering plants",t<=130],["Humans",t<=0.3]];
+return {
+code:"8.LS4.1",grade:8,dom:"life",unit:"g8-evolution",short:"Fossil record",
+title:"Patterns in the Fossil Record",
+std:"Analyze and interpret data for patterns in the fossil record that document the existence, diversity, extinction, and change of life forms throughout the history of life on Earth under the assumption that natural laws operate today as in the past.",
+card:"Dig through rock layers and graph life's diversity, extinctions, and changes over 540 million years.",
+lede:"Rock layers are like pages in Earth's history book, and fossils show who lived on each page. Reading them in order reveals <b>patterns</b>: life getting more <b>diverse</b>, groups going <b>extinct</b>, and forms <b>changing</b> over time. Click the layers.",
+hero:{svg:hero,start:"pal1",spots:{
+ pre:{n:"Precambrian",tag:"Oldest life",t:"The oldest fossils are simple: bacteria and mats called stromatolites, more than 3 billion years old. Complex life is rare."},
+ pal1:{n:"Early Paleozoic",tag:"Life explodes",t:"Around 540 million years ago, many animal groups appear quickly (the Cambrian explosion): trilobites, shellfish, and the first fish."},
+ pal2:{n:"Late Paleozoic",tag:"Life moves onto land",t:"Fossils of land plants, insects, amphibians, and early reptiles appear in these layers."},
+ meso:{n:"Mesozoic",tag:"Age of reptiles",t:"Dinosaurs dominate. The first mammals and birds appear, but trilobites are gone; they are never found in these layers."},
+ ceno:{n:"Cenozoic",tag:"Age of mammals",t:"After the dinosaurs went extinct, mammals diversified. Humans appear only in the very top layers."},
+ ext:{n:"Mass extinction boundaries",tag:"Sudden losses",t:"At some boundaries, many kinds of fossils suddenly disappear. Five mass extinctions are recorded, including the one that ended the dinosaurs 66 million years ago."},
+ arrow:{n:"Older to younger",tag:"Superposition",t:"Lower layers are older. Simpler life forms appear in older layers; more complex and familiar forms appear in younger layers."}}},
+sims:[{t:"Diversity through time",nav:"Diversity graph",
+ sub:"This graph shows the approximate number of animal families in the fossil record. Slide through time to see which groups existed. Look for the dips: mass extinctions.",
+ ctl:[{k:"t",l:"Millions of years ago",min:0,max:540,step:6,v:252,f:v=>v===0?"Today":v+" Ma"}],
+ draw(v){const X=t=>40+(540-t)*1.05,Y=d=>330-d*0.3;let p="";for(let t=540;t>=0;t-=4)p+=(t===540?"M":"L")+X(t)+" "+Y(div(t)).toFixed(1)+" ";
+  let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#1b1430"/><line x1="40" y1="330" x2="610" y2="330" stroke="#cfd3ef"/><path d="${p}" stroke="#8fe07a" stroke-width="4" fill="none"/>`;
+  EX.forEach(([t,n])=>s+=`<line x1="${X(t)}" x2="${X(t)}" y1="60" y2="330" stroke="#ff404066" stroke-dasharray="4 4"/>`);
+  [500,400,300,200,100,0].forEach(t=>s+=`<text x="${X(t)}" y="350" fill="#cfd3ef" font-size="12" text-anchor="middle">${t}</text>`);
+  s+=`<line x1="${X(v.t)}" x2="${X(v.t)}" y1="40" y2="330" stroke="#ffc23d" stroke-width="3"/><text x="325" y="372" fill="#cfd3ef" font-size="12" text-anchor="middle">millions of years ago</text><text x="45" y="30" fill="#c8f5d6" font-size="14" font-weight="800">Number of animal families (approx.)</text></svg>`;
+  const g=groups(v.t).filter(x=>x[1]).map(x=>x[0]);const near=EX.find(([t])=>Math.abs(t-v.t)<8);
+  return{svg:s,read:[["Families (approx.)",Math.round(div(v.t))],["Living then",g.join(", ")||"Mostly simple sea life"]],big:near?["Mass extinction: "+near[1],"Many groups vanish from the fossil record at once. Afterward, survivors diversify into new forms."]:["Reading the pattern","Overall, diversity increases over time, interrupted by mass extinctions. Groups appear in a consistent order, and once a group goes extinct, it never reappears in younger layers."]};}}],
+sort:{t:"Older or younger layer?",nav:"Sort it",sub:"Would each fossil be found in older (deeper) or younger (higher) rock layers compared to dinosaur fossils?",bins:["Older than dinosaurs","Younger than dinosaurs"],
+ help:"<p>Dinosaurs lived about 233 to 66 million years ago. Trilobites, early fish, and the first land plants are older. Most mammals, grasses, and humans are younger.</p>",
+ items:[["Trilobite",0,"Extinct before dinosaurs appeared."],["Woolly mammoth",1,"Ice Age mammal."],["Stromatolite (bacteria mat)",0,"Billions of years old."],["Early human tools",1,"Very recent."],["First jawless fish",0,"Early Paleozoic."],["Saber-toothed cat",1,"Cenozoic."],["Giant dragonfly from coal swamps",0,"Late Paleozoic."],["Whale ancestor with legs",1,"About 50 million years ago."]]},
+order:{t:"The order of life",sub:"Put these in the order they first appear in the fossil record (oldest first).",
+ steps:["Bacteria","Trilobites","Fish","Amphibians","Dinosaurs","Humans"],
+ why:"The fossil record shows the same order everywhere on Earth."},
+cer:{q:"What patterns does the fossil record show about life on Earth?",
+ claim:[["Life has changed over time, becoming more diverse, with some groups going extinct.",1],["All life forms have always existed together.",0],["Life has never changed.",0]],
+ ev:[["Deeper, older layers contain only simple life; younger layers contain more complex and varied life.",1],["Trilobite fossils are never found above the layers where they disappear.",1],["Five times, many fossil groups vanish at the same boundary.",1],["Fossils are made of rock.",0],["Museums have dinosaur skeletons.",0]],
+ re:[["Because rock layers form in order and natural laws worked the same in the past, the order of fossils is a timeline, showing that life forms appeared, changed, and went extinct over time.",1],["Fossils were placed randomly.",0],["Older layers are on top.",0]]},
+words:[["fossil record","All fossils and their positions in rock layers."],["fossil","Preserved remains or traces of ancient life."],["extinction","When a species no longer exists."],["mass extinction","When many species die out in a short time."],["diversity","The variety of life forms."],["era","A major division of geologic time."],["Cambrian explosion","Rapid appearance of many animal groups about 540 Ma."],["superposition","Lower rock layers are older than upper layers."]],
+quiz:[
+["In undisturbed rock layers, the oldest fossils are…",["At the bottom","At the top","In the middle","Anywhere"],"Superposition."],
+["What do the oldest fossils show?",["Simple life like bacteria","Dinosaurs","Humans","Mammoths"],"Simple life first."],
+["A mass extinction appears in the fossil record as…",["Many fossil types disappearing at one boundary","A layer with more fossils","A volcano","A river"],"Sudden loss."],
+["The dinosaurs went extinct about…",["66 million years ago","6,000 years ago","540 million years ago","1 million years ago"],"End-Cretaceous."],
+["Trilobites are found in…",["Paleozoic rock","Cenozoic rock","Modern beaches","Every layer"],"Extinct 252 Ma."],
+["The fossil record shows that overall diversity has…",["Increased over time with setbacks","Stayed exactly the same","Only decreased","Never been measured"],"Up with dips."],
+["Why do scientists assume natural laws worked the same in the past?",["So they can use today's processes to interpret old rocks","Because it's a rule they invented for fun","They don't","Because rocks talk"],"Uniformitarianism."],
+["Which appeared first?",["Fish","Mammals","Birds","Flowering plants"],"Fish are Paleozoic."],
+["Once a species goes extinct, its fossils…",["Don't appear in younger layers","Reappear later","Move to the top","Turn into new species"],"Gone for good."],
+["The Cambrian explosion was…",["A rapid increase in animal diversity","A volcano","An asteroid","The end of life"],"About 540 Ma."],
+["Humans appear in…",["Only the youngest layers","The oldest layers","Paleozoic layers","With trilobites"],"Very recent."],
+["The biggest mass extinction was the…",["End-Permian “Great Dying”","End-Cretaceous","Ice Age","Cambrian explosion"],"About 252 Ma."]],
+more:[["../../virtual-labs/timelines/","🕰️ Timelines lab"],["../8-ls4-2/","🔭 Family Resemblance"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

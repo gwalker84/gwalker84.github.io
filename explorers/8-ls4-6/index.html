@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Survival of the Best Fit · 8.LS4.6</title>
+<meta name="description" content="Model peppered moths across generations and graph how natural selection changes a trait's frequency.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const moth=(x,y,c)=>`<path d="M${x} ${y} q-24 -16 -30 4 q10 16 30 0 q24 -16 30 4 q-10 16 -30 0z" fill="${c}" stroke="#0004"/>`;
+function hero(m){const D=m==="dark";return `<svg viewBox="0 0 800 460" role="img" aria-label="Peppered moths on ${D?"soot-darkened":"light lichen-covered"} tree bark"><rect width="800" height="460" fill="${D?"#2a2420":"#cfc8b8"}"/>${Array.from({length:40},(_,i)=>`<ellipse cx="${(i*97)%800}" cy="${(i*53)%460}" rx="${20+i%5*6}" ry="${6+i%3*3}" fill="${D?"#1a1612":"#e8e2d0"}" opacity=".6"/>`).join("")}
+<g data-s="light">${moth(200,140,"#e8e2d0")}${moth(560,320,"#e8e2d0")}<text x="200" y="185" fill="${D?"#fff":"#3a3020"}" font-size="15" font-weight="800" text-anchor="middle">Light moth</text></g>
+<g data-s="darkm">${moth(400,240,"#2a2420")}${moth(650,120,"#2a2420")}<text x="400" y="285" fill="${D?"#fff":"#3a3020"}" font-size="15" font-weight="800" text-anchor="middle">Dark moth</text></g>
+<g data-s="bird"><ellipse cx="90" cy="360" rx="40" ry="22" fill="#8a5a3a"/><circle cx="125" cy="345" r="14" fill="#8a5a3a"/><path d="M138 345 l14 4 l-14 4z" fill="#ffc23d"/><text x="90" y="410" fill="${D?"#fff":"#3a3020"}" font-size="15" font-weight="800" text-anchor="middle">Bird predator</text></g>
+<g data-s="bark"><rect x="600" y="400" width="190" height="44" rx="10" fill="#0008"/><text x="695" y="428" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">${D?"Soot-covered bark":"Lichen-covered bark"}</text></g></svg>`;}
+return {
+code:"8.LS4.6",grade:8,dom:"life",unit:"g8-evolution",short:"Natural selection",
+title:"Survival of the Best Fit",
+std:"Use mathematical representations to support explanations of how natural selection may lead to increases and decreases of specific traits in populations over time.",
+card:"Model peppered moths across generations and graph how natural selection changes a trait's frequency.",
+lede:"In England, peppered moths come in light and dark forms. When factory soot darkened the trees in the 1800s, birds could spot light moths more easily. Over generations, dark moths became common. Switch the tree bark and click.",
+hero:{svg:hero,modes:[["light","Clean, light bark"],["dark","Soot-darkened bark"]],spots:{
+ light:{n:"Light moths",tag:"Camouflaged on light bark",t:"On pale, lichen-covered bark, light moths blend in. On dark bark, they stand out to birds."},
+ darkm:{n:"Dark moths",tag:"Camouflaged on dark bark",t:"Color is an inherited trait. On sooty bark, dark moths are hidden, survive more often, and pass on genes for dark color."},
+ bird:{n:"Bird predators",tag:"Selecting pressure",t:"Birds eat the moths they can see. That's the environmental pressure that “selects” which moths survive to reproduce."},
+ bark:{n:"The environment",tag:"Changes over time",t:"When clean-air laws reduced soot, trees got lighter again, and light moths became common again. The best trait depends on the environment."}}},
+sims:[{t:"Moth population model",nav:"Graph the population",
+ sub:"Set the environment, the starting percent of dark moths, and how much better camouflaged moths survive. The graph shows the percent of dark moths over 30 generations.",
+ btns:[["dark","Dark bark (sooty)"],["light","Light bark (clean)"]],
+ ctl:[{k:"p",l:"Starting % dark moths",min:5,max:95,step:5,v:10,u:"%"},{k:"a",l:"Survival advantage for camouflaged moths",min:0,max:50,step:5,v:20,u:"%"}],
+ draw(v){let p=v.p/100;const adv=v.a/100,pts=[];for(let g=0;g<=30;g++){pts.push(p);const sd=v.btn==="dark"?1:1-adv,sl=v.btn==="dark"?1-adv:1;p=p*sd/(p*sd+(1-p)*sl);}
+  const X=g=>60+g*18,Y=q=>330-q*270;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#1d1a16"/><line x1="60" y1="330" x2="600" y2="330" stroke="#cfd3ef"/><line x1="60" y1="60" x2="60" y2="330" stroke="#cfd3ef"/>${[0,25,50,75,100].map(q=>`<text x="52" y="${Y(q/100)+5}" fill="#cfd3ef" font-size="12" text-anchor="end">${q}%</text>`).join("")}<polyline points="${pts.map((q,g)=>X(g)+","+Y(q)).join(" ")}" fill="none" stroke="#ffc23d" stroke-width="4"/>${[0,10,20,30].map(g=>`<text x="${X(g)}" y="350" fill="#cfd3ef" font-size="12" text-anchor="middle">${g}</text>`).join("")}<text x="330" y="372" fill="#cfd3ef" font-size="12" text-anchor="middle">generations</text><text x="70" y="45" fill="#ffe49b" font-size="14" font-weight="800">% of moths that are dark</text></svg>`;
+  const end=Math.round(pts[30]*100);return{svg:s,read:[["Start",v.p+"% dark"],["After 10 generations",Math.round(pts[10]*100)+"% dark"],["After 30 generations",end+"% dark"]],big:[v.a===0?"No selection, no change":end>v.p?"Dark moths increased":"Dark moths decreased",v.a===0?"If neither color has an advantage, the percentages stay the same.":`Each generation, camouflaged moths survive a little more often and have more offspring. That small difference adds up: the trait's frequency changes over generations. This is natural selection.`]};}}],
+sort:{t:"Increase or decrease?",nav:"Sort it",sub:"Would natural selection likely make each trait more common or less common in the population?",bins:["Trait increases","Trait decreases"],
+ help:"<p>Traits that help organisms <b>survive and reproduce</b> in their environment become more common over generations. Traits that make survival harder become less common.</p>",
+ items:[["Dark fur in mice living on dark lava rock",0,"Hidden from hawks."],["Light fur in mice living on dark lava rock",1,"Easy for hawks to spot."],["Antibiotic resistance in bacteria when antibiotics are used",0,"Survivors reproduce."],["Long necks in giraffes when only high leaves are left",0,"They can reach food."],["Thin fur in rabbits during a long ice age",1,"Harder to stay warm."],["Pesticide resistance in insects sprayed every year",0,"Resistant ones survive."],["Bright colors in prey animals with no toxins and many predators",1,"Easy to see, no defense."],["Thick beaks in finches when only hard seeds are available",0,"They can crack seeds."]]},
+order:{t:"Natural selection, step by step",sub:"Put the steps in order.",
+ steps:["Individuals in a population vary (some light, some dark)","The variation is inherited","More offspring are born than can survive","Individuals with helpful traits survive and reproduce more","They pass those traits to offspring","Over many generations, the helpful trait becomes more common"],
+ why:"Variation + inheritance + selection + time."},
+cer:{q:"Why did dark peppered moths become more common in sooty industrial areas?",
+ claim:[["Dark moths were better camouflaged, survived more often, and passed on the dark trait.",1],["Soot painted the moths dark.",0],["Moths chose to become dark.",0]],
+ ev:[["Studies showed birds ate more light moths than dark moths on sooty trees.",1],["Moth color is an inherited trait.",1],["Records show the percent of dark moths rose over generations, then fell after air pollution was reduced.",1],["Moths fly at night.",0],["Birds have beaks.",0]],
+ re:[["Because the dark trait is inherited and gave a survival advantage in that environment, more dark moths reproduced each generation, increasing the trait's frequency.",1],["Individuals change color during their lives to fit in.",0],["Pollution creates new moths.",0]]},
+words:[["natural selection","Organisms with helpful traits survive and reproduce more."],["adaptation","An inherited trait that helps survival."],["variation","Differences among individuals."],["inherited trait","A trait passed from parents to offspring."],["population","A group of the same species in an area."],["frequency","How common a trait is in a population."],["selective pressure","An environmental factor that affects survival."],["generation","One step in a line of descent."]],
+quiz:[
+["Natural selection requires…",["Inherited variation","No differences","Only one individual","Human choice"],"Variation to select from."],
+["In sooty forests, which moths survived more?",["Dark moths","Light moths","Both equally","Neither"],"Camouflage."],
+["Who or what does the “selecting” in natural selection?",["The environment (e.g., predators)","People","The organisms themselves","No one"],"Environmental pressure."],
+["If a trait gives no advantage, its frequency…",["Stays about the same","Always increases","Always decreases","Disappears instantly"],"No selection."],
+["A 20% survival advantage each generation leads to…",["Big changes over many generations","No change","Instant change","Extinction of all"],"Small differences add up."],
+["Can an individual moth change its genes to match the bark?",["No; populations change over generations","Yes, overnight","Yes, by choosing","Only in winter"],"Individuals don't evolve."],
+["After clean-air laws, light moths…",["Became common again","Went extinct","Turned dark","Stopped flying"],"Environment changed."],
+["Antibiotic resistance spreads in bacteria because…",["Resistant bacteria survive and reproduce","Antibiotics create resistance on purpose","Bacteria choose to resist","Doctors add it"],"Selection."],
+["A graph of trait frequency over generations shows…",["How common a trait is over time","Moth weight","Temperature","Wing length only"],"Frequency."],
+["Which is an adaptation?",["Camouflage coloring","A scratch","A haircut","A learned trick only"],"Inherited trait."],
+["Natural selection acts on…",["Individuals, but populations change","Only rocks","Only plants","Nothing"],"Population-level change."],
+["If 10% of moths are dark and they survive better, after many generations the percent dark will likely…",["Increase","Decrease","Stay at 10% forever","Become 0%"],"Advantage spreads."]],
+more:[["../../virtual-labs/natural-selection/","🦋 Natural Selection lab"],["../8-ls4-5/","🔭 Choosing the Traits"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

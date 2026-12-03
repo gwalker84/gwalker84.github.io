@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When the Code Changes · 8.LS3.1</title>
+<meta name="description" content="Change DNA letters and see how mutations can make proteins work the same, worse, or better.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const BC={A:"#ff6b4a",T:"#ffc23d",G:"#5fd08b",C:"#5fa8ff"};
+const AA={ATG:"Met",GGC:"Gly",GGT:"Gly",GAA:"Glu",GTA:"Val",TGT:"Cys",TTC:"Phe",CTT:"Leu",AAA:"Lys",TAA:"STOP",GGA:"Gly",CTG:"Leu",GTT:"Val"};
+const AC={Met:"#9b59d0",Gly:"#5fd08b",Glu:"#ff6b4a",Val:"#ffc23d",Cys:"#3fd0d4",Phe:"#e05a9a",Leu:"#5fa8ff",Lys:"#c9a46a",STOP:"#555"};
+function strand(seq,x,y,hl){return seq.split("").map((b,i)=>`<rect x="${x+i*24}" y="${y}" width="22" height="30" rx="4" fill="${BC[b]}" ${hl&&hl.includes(i)?'stroke="#fff" stroke-width="3"':""}/><text x="${x+i*24+11}" y="${y+21}" fill="#141a30" font-size="15" font-weight="800" text-anchor="middle">${b}</text>`).join("");}
+function protein(aas,cx,cy,shape){if(!aas.length)return "";let s="",pts=[];aas.forEach((a,i)=>{const ang=shape==="ok"?i*1.1:shape==="neutral"?i*1.05:i*0.4;const r=shape==="ok"||shape==="neutral"?22+i*7:i*20;pts.push([cx+Math.cos(ang)*r,cy+Math.sin(ang)*r*(shape==="broken"?0.2:1)]);});
+ s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#fff6" stroke-width="3"/>`;pts.forEach((p,i)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="${AC[aas[i]]}"/><text x="${p[0]}" y="${p[1]+4}" fill="#141a30" font-size="10" font-weight="800" text-anchor="middle">${aas[i]}</text>`);return s;}
+const tr=seq=>{const out=[];for(let i=0;i+3<=seq.length;i+=3){const a=AA[seq.slice(i,i+3)]||"Leu";if(a==="STOP")break;out.push(a);}return out;};
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="From chromosome to gene to DNA code to protein"><rect width="800" height="460" fill="#141a30"/>
+<g data-s="chrom"><path d="M80 60 q20 80 0 160 M110 60 q-20 80 0 160" stroke="#9b59d0" stroke-width="22" fill="none" stroke-linecap="round"/><rect x="72" y="120" width="46" height="14" fill="#ffc23d"/><text x="95" y="250" fill="#d9c4ff" font-size="15" font-weight="800" text-anchor="middle">Chromosome</text></g>
+<g data-s="gene"><path d="M120 127 L250 90" stroke="#ffc23d" stroke-width="2" stroke-dasharray="5 4"/><rect x="250" y="60" width="500" height="60" rx="12" fill="#2a2f50" stroke="#ffc23d" stroke-width="2"/><text x="500" y="50" fill="#ffe49b" font-size="15" font-weight="800" text-anchor="middle">Gene: a section of DNA</text></g>
+<g data-s="dna">${strand("ATGGGCGAATGTTTC",260,75)}<text x="500" y="150" fill="#cfd3ef" font-size="14" text-anchor="middle">DNA letters (bases): A, T, G, C read in groups of 3</text></g>
+<g data-s="codon"><rect x="258" y="70" width="74" height="40" rx="6" fill="none" stroke="#fff" stroke-width="3"/></g>
+<g data-s="protein">${protein(["Met","Gly","Glu","Cys","Phe"],480,300,"ok")}<text x="480" y="420" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Protein: amino acids folded into a shape</text></g>
+<g data-s="mut"><rect x="620" y="260" width="160" height="90" rx="14" fill="#3a1f2a" stroke="#ff6b4a" stroke-width="2"/><text x="700" y="292" fill="#ffb3a1" font-size="15" font-weight="800" text-anchor="middle">Mutation =</text><text x="700" y="316" fill="#ffb3a1" font-size="14" text-anchor="middle">a change in the</text><text x="700" y="336" fill="#ffb3a1" font-size="14" text-anchor="middle">DNA letters</text></g></svg>`;}
+const CASES={none:["No mutation","ATGGGCGAATGTTTC",[],"ok","Normal protein","The gene's code is read three letters at a time, and each group (codon) adds one amino acid. The chain folds into the right shape to do its job."],silent:["Neutral: same amino acid","ATGGGTGAATGTTTC",[5],"neutral","Neutral","GGC changed to GGT, but both code for glycine, so the protein is exactly the same. Many mutations are neutral."],harm:["Harmful substitution","ATGGGCGTATGTTTC",[7],"bad","Harmful","GAA (glutamic acid) became GTA (valine). In sickle cell disease, one change like this makes hemoglobin misfold, so red blood cells bend into sickle shapes."],del:["Deletion (frameshift)","ATGGGGAATGTTTC",[5],"broken","Harmful","One letter was deleted, so every group of three after it shifts. Nearly every amino acid changes, and the protein usually can't work."],ben:["Beneficial substitution","ATGGGCGAATGTCTG",[12,13,14],"ok","Beneficial","A change that happens to make a useful protein. For example, a mutation in a bacterium's protein can make it resistant to an antibiotic, helping it survive."]};
+return {
+code:"8.LS3.1",grade:8,dom:"life",unit:"g8-heredity",short:"Mutations",
+title:"When the Code Changes",
+std:"Develop and use a model to describe why structural changes to genes (mutations) located on chromosomes may affect proteins and may result in harmful, beneficial, or neutral effects to the structure and function of the organism.",
+card:"Change DNA letters and see how mutations can make proteins work the same, worse, or better.",
+lede:"<b>Genes</b> on chromosomes are instructions for building <b>proteins</b>. A <b>mutation</b> is a change in those instructions. It can change the protein, and that can be <b>harmful</b>, <b>beneficial</b>, or <b>neutral</b>. Click the model.",
+hero:{svg:hero,start:"gene",spots:{
+ chrom:{n:"Chromosome",tag:"Packaged DNA",t:"A chromosome is a long, tightly coiled DNA molecule. Humans have 46 chromosomes in most cells, each with hundreds to thousands of genes."},
+ gene:{n:"Gene",tag:"Instructions",t:"A gene is a section of DNA with the instructions to build one protein."},
+ dna:{n:"DNA bases",tag:"The code",t:"DNA is written with four bases: A, T, G, and C. Their order is the message."},
+ codon:{n:"Codon",tag:"3 letters = 1 amino acid",t:"The cell reads DNA three letters at a time. Each three-letter group codes for one amino acid."},
+ protein:{n:"Protein",tag:"Does the work",t:"Amino acids link into a chain that folds into a specific shape. A protein's shape decides its job, like carrying oxygen, fighting germs, or building muscle."},
+ mut:{n:"Mutation",tag:"A change in DNA",t:"Mutations can happen during DNA copying or from things like UV light. If a mutation changes the protein's shape, it can change how the organism's body works."}}},
+sims:[{t:"Mutation lab",nav:"Make a mutation",
+ sub:"Choose a mutation and compare the DNA code, the amino acid chain, and the protein shape to the original.",
+ btns:Object.entries(CASES).map(([k,v])=>[k,v[0]]),
+ draw(v){const c=CASES[v.btn],aa=tr(c[1]);let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#141a30"/><text x="20" y="30" fill="#cfd3ef" font-size="14" font-weight="800">Original:</text>${strand("ATGGGCGAATGTTTC",100,12)}<text x="20" y="78" fill="#ffe49b" font-size="14" font-weight="800">Mutated:</text>${strand(c[1],100,58,c[2])}`;
+  s+=`<text x="20" y="120" fill="#cfd3ef" font-size="14" font-weight="800">Amino acids: ${aa.join(" – ")}</text>${protein(aa,330,250,c[3])}</svg>`;
+  const changed=tr("ATGGGCGAATGTTTC").filter((a,i)=>a!==aa[i]).length;
+  return{svg:s,read:[["Effect",c[4]],["Amino acids changed",changed],["Protein shape",c[3]==="ok"||c[3]==="neutral"?"Folded":"Misfolded"]],big:[c[0],c[5]]};}}],
+sort:{t:"Harmful, beneficial, or neutral?",nav:"Sort it",sub:"Classify the effect of each mutation on the organism.",bins:["Harmful","Beneficial","Neutral"],
+ help:"<p><b>Harmful:</b> makes survival or health harder. <b>Beneficial:</b> helps the organism survive or reproduce in its environment. <b>Neutral:</b> no noticeable effect.</p>",
+ items:[["A change that causes sickle-shaped red blood cells",0,"Blood flow problems."],["A bacterium becomes resistant to an antibiotic",1,"It survives the drug."],["A DNA change that codes for the same amino acid",2,"Protein unchanged."],["A mutation that lets some adults digest milk sugar",1,"An extra food source."],["A deletion that stops a needed enzyme from working",0,"Missing function."],["A change in a gene that doesn't affect the protein's shape",2,"No noticeable effect."],["Fur color changing to match snowy surroundings",1,"Better camouflage there."],["A mutation causing an insect's wings not to form",0,"Can't fly."]]},
+order:{t:"From DNA to trait",sub:"Put the steps in order.",
+ steps:["A gene on a chromosome holds the code","The cell reads the DNA three letters at a time","Amino acids are linked in that order","The chain folds into a protein","The protein does its job in the body","The protein's job produces a trait"],
+ why:"DNA → amino acids → protein → trait. A mutation can change any step after the first."},
+cer:{q:"Why can a single changed letter in DNA cause sickle cell disease?",
+ claim:[["The change swaps one amino acid, which changes the shape of the hemoglobin protein.",1],["One letter can never make a difference.",0],["It deletes the whole chromosome.",0]],
+ ev:[["In sickle cell, GAG changes to GTG, swapping glutamic acid for valine.",1],["The altered hemoglobin molecules stick together and bend red blood cells.",1],["Protein shape determines protein function.",1],["Blood is red.",0],["Hemoglobin contains iron.",0]],
+ re:[["DNA codes for the order of amino acids, which controls how a protein folds. A one-letter change can swap an amino acid, change the shape, and change the protein's function.",1],["Mutations always help.",0],["Proteins are made of DNA letters.",0]]},
+words:[["gene","A section of DNA that codes for a protein."],["chromosome","A long, coiled DNA molecule carrying genes."],["DNA","The molecule that stores genetic instructions."],["mutation","A change in the DNA sequence."],["protein","A molecule made of amino acids that does a job."],["amino acid","A building block of proteins."],["codon","Three DNA bases that code for one amino acid."],["trait","A characteristic of an organism."]],
+quiz:[
+["A mutation is…",["A change in the DNA sequence","A new organism","A type of protein","A cell part"],"DNA change."],
+["Genes are located on…",["Chromosomes","Ribosomes","Cell walls","Proteins"],"Coiled DNA."],
+["How many DNA letters code for one amino acid?",["3","1","2","10"],"A codon."],
+["A protein's job depends on its…",["Shape","Color","Size of the cell","Temperature only"],"Structure → function."],
+["A mutation that codes for the same amino acid is usually…",["Neutral","Harmful","Beneficial","Deadly"],"No protein change."],
+["Antibiotic resistance in bacteria is an example of a…",["Beneficial mutation (for the bacteria)","Harmful mutation for bacteria","Neutral mutation","Not a mutation"],"Helps them survive."],
+["Why are deletions often very harmful?",["They shift every codon after them","They add extra proteins","They never change anything","They make cells bigger"],"Frameshift."],
+["DNA's four bases are…",["A, T, G, C","A, B, C, D","W, X, Y, Z","H, O, N, C"],"Adenine, thymine, guanine, cytosine."],
+["Proteins are made of chains of…",["Amino acids","Chromosomes","Sugars only","Lipids"],"Building blocks."],
+["Which can cause mutations?",["UV light from the Sun","Drinking water","Reading","Sleeping"],"UV damages DNA."],
+["Whether a mutation is harmful or beneficial can depend on…",["The environment","The day of the week","The color of DNA","Nothing"],"Context matters."],
+["Sickle cell disease is caused by a change in the protein…",["Hemoglobin","Insulin","Keratin","Collagen"],"Carries oxygen."]],
+more:[["../../body-systems-genetics/","🧬 Body Systems & the Genetic Code"],["../8-ls3-2/","🔭 Copies or Combinations?"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

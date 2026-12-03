@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stronger or Weaker? · 8.PS2.3</title>
+<meta name="description" content="Build an electromagnet and test how coils, current, and distance change its strength.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="An electromagnet picking up paper clips and a charged balloon"><rect width="800" height="460" fill="#141a30"/>
+<g data-s="battery"><rect x="60" y="300" width="110" height="60" rx="8" fill="#333"/><rect x="170" y="318" width="10" height="24" fill="#aaa"/><text x="115" y="337" fill="#ffc23d" font-size="18" font-weight="800" text-anchor="middle">+ 1.5V −</text><text x="115" y="390" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Battery (current)</text></g>
+<g data-s="coil"><rect x="250" y="190" width="230" height="30" rx="6" fill="#8a9099"/>${Array.from({length:14},(_,i)=>`<ellipse cx="${265+i*15}" cy="205" rx="6" ry="24" fill="none" stroke="#e0782a" stroke-width="4"/>`).join("")}<text x="365" y="170" fill="#ffd0a0" font-size="15" font-weight="800" text-anchor="middle">Wire coils around an iron nail</text></g>
+<path d="M175 330 Q200 230 255 220 M120 300 Q150 130 470 180" stroke="#e0782a" stroke-width="4" fill="none"/>
+<g data-s="clips">${[0,1,2,3,4].map(i=>`<rect x="${490+i*8}" y="${225+i*20}" width="10" height="24" rx="5" fill="none" stroke="#cfd8e6" stroke-width="3"/>`).join("")}<text x="560" y="350" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Paper clips</text></g>
+<g data-s="field">${[0,1,2].map(i=>`<ellipse cx="365" cy="205" rx="${150+i*30}" ry="${50+i*25}" fill="none" stroke="#7fd4ff" stroke-width="2" stroke-dasharray="6 6" opacity=".6"/>`).join("")}</g>
+<g data-s="balloon"><ellipse cx="680" cy="110" rx="44" ry="54" fill="#ff6b9a"/><text x="680" y="100" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">− − −</text><text x="680" y="125" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">− −</text><path d="M680 164 q-10 30 5 60" stroke="#fff" stroke-width="2" fill="none"/>${[0,1,2,3].map(i=>`<path d="M${650+i*20} 300 l${(i-1.5)*6} -40" stroke="#4a3a2a" stroke-width="3"/>`).join("")}<text x="680" y="330" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Charged balloon lifts hair</text></g></svg>`;}
+return {
+code:"8.PS2.3",grade:8,dom:"phys",unit:"g8-fields",short:"Electric & magnetic forces",
+title:"Stronger or Weaker?",
+std:"Ask questions about data to determine the factors that affect the strength of electric and magnetic forces.",
+card:"Build an electromagnet and test how coils, current, and distance change its strength.",
+lede:"Electric and magnetic forces can push or pull without touching. What makes them stronger or weaker? Scientists ask questions and test one <b>factor</b> at a time. Click the setup.",
+hero:{svg:hero,start:"coil",spots:{
+ coil:{n:"Wire coils",tag:"Factor: number of turns",t:"Current flowing through wire makes a magnetic field. Wrapping more <b>turns</b> of wire around the nail stacks the fields together and makes the electromagnet stronger."},
+ battery:{n:"Battery",tag:"Factor: current",t:"More batteries push more <b>current</b> through the wire, which makes a stronger magnetic field."},
+ clips:{n:"Paper clips",tag:"Measuring strength",t:"Counting how many paper clips the magnet picks up is a simple way to measure its strength."},
+ field:{n:"Magnetic field",tag:"Factor: distance",t:"Magnetic and electric forces get <b>weaker quickly with distance</b>. Move the clips farther away and fewer get picked up."},
+ balloon:{n:"Charged balloon",tag:"Electric force",t:"Rubbing a balloon on hair moves electrons onto the balloon. More charge means a stronger pull; more distance means a weaker pull."}}},
+sims:[{t:"Electromagnet tester",nav:"Test factors",
+ sub:"Change one factor at a time and count the paper clips. Which factors make the electromagnet stronger?",
+ btns:[["iron","Iron nail core"],["air","No core (air)"]],
+ ctl:[{k:"n",l:"Turns of wire",min:10,max:60,step:10,v:20},{k:"b",l:"Batteries",min:1,max:3,v:1},{k:"d",l:"Distance to clips",min:1,max:5,v:1,u:" cm"}],
+ draw(v){const core=v.btn==="iron"?1:0.08,str=v.n*v.b*core/(v.d*v.d),clips=Math.min(25,Math.floor(str/3));
+  let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#141a30"/><rect x="120" y="140" width="220" height="30" rx="6" fill="${v.btn==="iron"?"#8a9099":"#141a30"}" stroke="#555" stroke-dasharray="${v.btn==="iron"?"0":"6 4"}"/>`;
+  for(let i=0;i<Math.min(30,v.n/2);i++)s+=`<ellipse cx="${130+i*7}" cy="155" rx="4" ry="22" fill="none" stroke="#e0782a" stroke-width="3"/>`;
+  for(let i=0;i<v.b;i++)s+=`<rect x="${40+i*30}" y="250" width="24" height="56" rx="4" fill="#333" stroke="#ffc23d"/>`;
+  const cx=340+v.d*25;for(let i=0;i<clips;i++)s+=`<rect x="${cx+(i%5)*12}" y="${130+Math.floor(i/5)*28}" width="10" height="24" rx="5" fill="none" stroke="#cfd8e6" stroke-width="3"/>`;
+  for(let i=clips;i<25;i++)s+=`<rect x="${470+(i%8)*16}" y="${320+Math.floor(i/8)*8}" width="10" height="20" rx="5" fill="none" stroke="#5a6070" stroke-width="2" transform="rotate(80 ${475+(i%8)*16} 330)"/>`;
+  s+=`<text x="320" y="50" fill="#ffe49b" font-size="20" font-weight="800" text-anchor="middle">${clips} paper clip${clips===1?"":"s"} picked up</text></svg>`;
+  return{svg:s,read:[["Paper clips",clips],["Turns × batteries",v.n*v.b],["Distance",v.d+" cm"]],big:["What does the data say?",v.btn==="air"?"Without an iron core, the electromagnet is much weaker. The iron concentrates the magnetic field.":"More turns and more batteries (current) make it stronger. Moving the clips farther away makes it much weaker: doubling the distance cuts the strength to about a quarter!"]};}}],
+sort:{t:"Stronger or weaker?",nav:"Sort it",sub:"Would each change make the electric or magnetic force stronger or weaker?",bins:["Stronger","Weaker"],
+ help:"<p><b>Magnetic (electromagnet):</b> more turns, more current, an iron core → stronger. More distance → weaker.</p><p><b>Electric:</b> more charge → stronger. More distance → weaker.</p>",
+ items:[["Adding more coils of wire",0,"More turns."],["Moving the clips farther away",1,"Distance weakens force."],["Adding a second battery",0,"More current."],["Rubbing the balloon longer to add more charge",0,"More charge."],["Holding the charged balloon farther from your hair",1,"Distance."],["Removing the iron nail from the coil",1,"No core."],["Using fewer batteries",1,"Less current."],["Bringing two magnets closer together",0,"Closer = stronger."]]},
+order:{t:"Ask and test a question",sub:"Put the steps in order to find out if number of coils affects electromagnet strength.",
+ steps:["Ask: does the number of coils affect strength?","Predict what will happen","Keep the batteries, nail, and distance the same","Test 10, 20, 30, and 40 coils","Count paper clips for each","Graph the data and look for a pattern"],
+ why:"Testing one factor at a time answers the question."},
+cer:{q:"How does the number of wire coils affect an electromagnet's strength?",
+ claim:[["More coils make the electromagnet stronger.",1],["More coils make it weaker.",0],["Coils don't matter.",0]],
+ ev:[["With 20 coils it picked up 6 clips; with 40 coils it picked up 13 clips.",1],["The batteries, nail, and distance were kept the same in every trial.",1],["The pattern held in repeated trials.",1],["The wire was orange.",0],["Paper clips are metal.",0]],
+ re:[["Each coil adds to the magnetic field, so more coils produce a stronger field and pick up more clips, as the controlled test showed.",1],["Longer wires are heavier.",0],["Clips like coils.",0]]},
+words:[["electric force","A push or pull between charged objects."],["magnetic force","A push or pull caused by magnets or currents."],["electromagnet","A magnet made by current flowing through a coil of wire."],["current","The flow of electric charge."],["charge","A property of matter that causes electric forces."],["field","The region where a force acts without contact."],["factor","Something that affects a result."],["controlled variable","A factor kept the same during a test."]],
+quiz:[
+["Which makes an electromagnet stronger?",["More turns of wire","Fewer batteries","Removing the core","Moving clips farther away"],"More coils."],
+["As distance between magnets increases, the force…",["Decreases","Increases","Stays the same","Reverses"],"Weaker with distance."],
+["Adding more charge to a balloon makes its electric force…",["Stronger","Weaker","Zero","Magnetic"],"More charge."],
+["An iron core in an electromagnet…",["Makes the field stronger","Makes it weaker","Stops the current","Has no effect"],"Concentrates the field."],
+["To test the effect of current, you should change only…",["The number of batteries","The coils","The nail","The distance"],"One variable."],
+["What creates the magnetic field in an electromagnet?",["Electric current in the wire","The paper clips","The battery's color","Air"],"Moving charges."],
+["Doubling the distance from a magnet makes the force roughly…",["One-fourth as strong","Twice as strong","The same","Half as strong exactly"],"Inverse square, roughly."],
+["Two negatively charged balloons will…",["Repel","Attract","Do nothing","Stick together"],"Like charges repel."],
+["Which is a good question about data?",["Does more current always mean more clips?","Is the wire pretty?","Who made the nail?","What's for lunch?"],"Testable."],
+["Counting paper clips measures…",["Magnet strength","Temperature","Mass of the nail","Battery color"],"A measurement."],
+["Opposite charges…",["Attract","Repel","Cancel gravity","Do nothing"],"+ and − attract."],
+["Turning off the current makes an electromagnet…",["Lose most of its magnetism","Stronger","Explode","Turn into a battery"],"No current, little field."]],
+more:[["../../virtual-labs/magnet-lab/","🧲 Magnet Lab"],["../8-ps2-5/","🔭 Invisible Fields"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

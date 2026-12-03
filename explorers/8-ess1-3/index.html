@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Big? How Far? · 8.ESS1.3</title>
+<meta name="description" content="Graph planet sizes, distances, masses, and gravity, and build a scale model of the solar system.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+/* name, diameter (Earth=1), distance AU, mass (Earth=1), surface gravity (Earth=1), color */
+const P=[["Mercury",0.38,0.39,0.055,0.38,"#b0a090"],["Venus",0.95,0.72,0.815,0.91,"#e8c88a"],["Earth",1,1,1,1,"#2f6fb0"],["Mars",0.53,1.52,0.107,0.38,"#d0603a"],["Jupiter",11.2,5.2,318,2.53,"#d9a866"],["Saturn",9.45,9.5,95,1.07,"#e8d29a"],["Uranus",4.0,19.2,14.5,0.9,"#9fe0e8"],["Neptune",3.9,30.1,17.1,1.14,"#5a7ae0"]];
+function hero(){let x=170,s=`<svg viewBox="0 0 800 460" role="img" aria-label="Planets drawn to scale next to the edge of the Sun"><rect width="800" height="460" fill="#050818"/><g data-s="sun"><circle cx="-1100" cy="230" r="1240" fill="#ffd23d"/><text x="60" y="440" fill="#5a3a00" font-size="16" font-weight="800" text-anchor="middle">Sun (edge)</text></g>`;
+ P.forEach(([n,d,,,,c],i)=>{const r=Math.max(2,d*5.2);x+=r+12;s+=`<g data-s="p${i}"><circle cx="${x}" cy="230" r="${r}" fill="${c}"/>${n==="Saturn"?`<ellipse cx="${x}" cy="230" rx="${r*1.8}" ry="${r*0.4}" fill="none" stroke="#e8d29a" stroke-width="3"/>`:""}<text x="${x}" y="${230+r+(i%2?40:22)}" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">${n}</text></g>`;x+=r+(n==="Saturn"?18:4);});
+ s+=`<g data-s="scale"><rect x="230" y="30" width="400" height="56" rx="12" fill="#1d2440"/><text x="430" y="64" fill="#c9d4ff" font-size="16" font-weight="800" text-anchor="middle">Sizes to scale (distances are NOT)</text></g></svg>`;return s;}
+const PROP={d:["Diameter",1,"× Earth"],a:["Distance from Sun",2,"AU"],m:["Mass",3,"× Earth"],g:["Surface gravity",4,"× Earth"]};
+const spots={sun:{n:"The Sun",tag:"109 × Earth's diameter",t:"The Sun is so big that about 1.3 million Earths could fit inside it. Only a small piece of its edge fits here."},scale:{n:"Scale",tag:"Sizes vs. distances",t:"This picture shows sizes to scale, but if distances were to scale too, Neptune would be about 1.5 km away from the Sun on this screen!"}};
+P.forEach(([n,d,a,m,g],i)=>spots["p"+i]={n,tag:`${d}× Earth's diameter`,t:`${n} is ${a} AU from the Sun (1 AU = Earth's distance, about 150 million km). Its mass is ${m}× Earth's and its surface gravity is ${g}× Earth's.`,note:i>=4?"A gas or ice giant: no solid surface to stand on.":"A rocky, terrestrial planet."});
+return {
+code:"8.ESS1.3",grade:8,dom:"earth",unit:"g8-space",short:"Solar system scale",
+title:"How Big? How Far?",
+std:"Analyze and interpret data to determine scale properties of objects in the solar system.",
+card:"Graph planet sizes, distances, masses, and gravity, and build a scale model of the solar system.",
+lede:"The solar system is <b>huge</b>, and its objects are very different in size, mass, and distance. Scientists use <b>data</b> and <b>scale models</b> to make sense of it. Click the Sun and each planet.",
+hero:{svg:hero,start:"scale",spots},
+sims:[{t:"Graph the data",nav:"Planet data",
+ sub:"Choose a property to graph. Values are compared to Earth (or in AU for distance). Look for patterns between the inner and outer planets.",
+ btns:Object.entries(PROP).map(([k,v])=>[k,v[0]]),
+ draw(v){const pr=PROP[v.btn],vals=P.map(p=>p[pr[1]]),mx=Math.max(...vals),useLog=v.btn==="m";const H=x=>useLog?Math.max(4,(Math.log10(x)+1.5)/(Math.log10(mx)+1.5)*250):Math.max(3,x/mx*250);
+  let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#050818"/><line x1="30" y1="320" x2="620" y2="320" stroke="#cfd3ef"/>`;P.forEach((p,i)=>{const h=H(p[pr[1]]),x=45+i*72;s+=`<rect x="${x}" y="${320-h}" width="50" height="${h}" rx="6" fill="${p[5]}"/><text x="${x+25}" y="${312-h}" fill="#fff" font-size="12" font-weight="800" text-anchor="middle">${p[pr[1]]}</text><text x="${x+25}" y="340" fill="#cfd3ef" font-size="12" text-anchor="middle">${p[0]}</text>`;});
+  s+=`<text x="320" y="30" fill="#ffe49b" font-size="16" font-weight="800" text-anchor="middle">${pr[0]} (${pr[2]})${useLog?" — log scale":""}</text></svg>`;
+  const big=P[vals.indexOf(mx)][0];return{svg:s,read:[["Largest",big],["Smallest",P[vals.indexOf(Math.min(...vals))][0]],["Range",(mx/Math.min(...vals)).toFixed(0)+"× difference"]],big:[pr[0],v.btn==="a"?"The outer planets are spread far apart: Neptune is 30 times farther from the Sun than Earth.":v.btn==="m"?"Jupiter alone has more than twice the mass of all the other planets combined. A log scale lets us see tiny and huge values on one graph.":v.btn==="g"?"Surface gravity depends on mass AND size, so huge Saturn's gravity is only a little more than Earth's.":"The four inner planets are small and rocky; the four outer planets are giants."]};}},
+ {t:"Build a scale model",nav:"Scale model",
+ sub:"If the Sun were the size you choose, how big would Earth be, and how far away would the planets be? (Real Sun diameter: about 1.4 million km.)",
+ ctl:[{k:"s",l:"Model Sun diameter",min:10,max:100,step:10,v:30,u:" cm"}],
+ draw(v){const sun=v.s,e=sun/109,au=sun*107.5/100;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#050818"/><circle cx="60" cy="190" r="${Math.min(50,sun/2)}" fill="#ffd23d"/><text x="60" y="270" fill="#ffe49b" font-size="13" text-anchor="middle">Sun ${sun} cm</text>`;
+  P.forEach((p,i)=>{const x=140+Math.log10(p[2]*10)*170;s+=`<circle cx="${x}" cy="190" r="${Math.max(2,p[1]*1.6)}" fill="${p[5]}"/><text x="${x}" y="${i%2?160:225}" fill="#fff" font-size="11" text-anchor="middle">${p[0]}</text><text x="${x}" y="${i%2?146:240}" fill="#cfd3ef" font-size="11" text-anchor="middle">${(p[2]*au).toFixed(0)} m</text>`;});
+  s+=`<text x="320" y="340" fill="#cfd3ef" font-size="13" text-anchor="middle">(distance axis squeezed to fit)</text></svg>`;
+  return{svg:s,read:[["Earth's size",e<1?(e*10).toFixed(1)+" mm":e.toFixed(1)+" cm"],["Earth's distance",au.toFixed(0)+" m"],["Neptune's distance",(30.1*au/1000).toFixed(2)+" km"]],big:["Mostly empty space",`With a ${sun} cm Sun, Earth is the size of ${e<0.2?"a grain of sand":e<0.5?"a peppercorn":"a pea"} about ${au.toFixed(0)} meters away. The solar system is mostly empty space!`]};}}],
+sort:{t:"Inner or outer planet?",nav:"Sort it",sub:"Does each description match the inner (terrestrial) or outer (giant) planets?",bins:["Inner planets","Outer planets"],
+ help:"<p><b>Inner:</b> Mercury, Venus, Earth, Mars: small, rocky, close together, few or no moons.</p><p><b>Outer:</b> Jupiter, Saturn, Uranus, Neptune: huge, made of gas and ice, far apart, many moons and rings.</p>",
+ items:[["Small and rocky",0,"Terrestrial planets."],["Has rings and dozens of moons",1,"Giant planets."],["Made mostly of hydrogen and helium gas",1,"Gas giants."],["Closest to the Sun",0,"Within 1.5 AU."],["Takes over 80 years to orbit the Sun",1,"Uranus and Neptune."],["Has a solid surface you could stand on",0,"Rocky."],["More than 300 times Earth's mass",1,"Jupiter."],["Short orbits of less than 2 years",0,"Close to the Sun."]]},
+order:{t:"Order by size",sub:"Put these planets in order from smallest to largest diameter.",
+ steps:["Mercury","Mars","Venus","Earth","Neptune","Uranus","Saturn","Jupiter"],
+ why:"Data comparisons reveal scale: Jupiter is 11 times wider than Earth."},
+cer:{q:"Are the inner and outer planets different in scale?",
+ claim:[["Yes. The outer planets are much larger, more massive, and farther apart than the inner planets.",1],["No. All planets are about the same size.",0],["The inner planets are the largest.",0]],
+ ev:[["Jupiter's diameter is 11.2 times Earth's, while Mars's is only 0.53.",1],["Neptune is 30 AU from the Sun, while Mars is only 1.5 AU.",1],["Saturn's mass is 95 times Earth's.",1],["Mars is red.",0],["Saturn has pretty rings.",0]],
+ re:[["The data show big, consistent differences in size, mass, and distance between the two groups, so the outer planets are on a much larger scale.",1],["Planets farther away look smaller, so they are smaller.",0],["Colors show size.",0]]},
+words:[["scale","The size relationship between a model and the real thing."],["scale model","A model with all parts shrunk by the same amount."],["astronomical unit (AU)","Average Earth–Sun distance, about 150 million km."],["diameter","The distance across a circle or sphere."],["terrestrial planet","A small, rocky planet."],["gas giant","A large planet made mostly of gas."],["mass","The amount of matter in an object."],["surface gravity","The pull of gravity at a planet's surface."]],
+quiz:[
+["Which planet is largest?",["Jupiter","Saturn","Earth","Neptune"],"11× Earth's diameter."],
+["One astronomical unit (AU) is…",["The average Earth–Sun distance","The diameter of Earth","One light-year","The Moon's distance"],"About 150 million km."],
+["About how many Earths fit across the Sun?",["109","10","1,000","2"],"Diameter ratio."],
+["Neptune is about how far from the Sun?",["30 AU","1 AU","5 AU","100 AU"],"Very far."],
+["Which is a terrestrial planet?",["Mars","Jupiter","Saturn","Uranus"],"Rocky."],
+["Why is Saturn's surface gravity close to Earth's even though it's 95× more massive?",["It's also much larger, so its surface is far from its center","It has no gravity","It's very small","Its rings cancel gravity"],"Size matters too."],
+["In most pictures of the solar system, distances are…",["Not to scale","Exactly to scale","Too far apart","Measured in miles"],"Space is mostly empty."],
+["Jupiter's mass is about…",["318 × Earth's","2 × Earth's","1,000,000 × Earth's","Half of Earth's"],"Huge."],
+["Which planet is smallest?",["Mercury","Mars","Venus","Earth"],"0.38× Earth."],
+["A scale model must…",["Shrink all parts by the same amount","Make planets the same size","Ignore sizes","Use real sizes"],"Same ratio."],
+["The outer planets are mostly made of…",["Gas and ice","Rock and metal","Water only","Soil"],"Giants."],
+["If the Sun were 30 cm across, Earth would be about…",["The size of a peppercorn, 32 m away","The size of a beach ball, 1 m away","The same size","Inside the Sun"],"Tiny and far."]],
+more:[["../../virtual-labs/scale-explorer/","🔭 Scale Explorer"],["../8-ess1-2/","🔭 Gravity Runs the Universe"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

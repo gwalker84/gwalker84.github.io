@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analog vs. Digital · 8.PS4.3</title>
+<meta name="description" content="Send a message through noise and compare how analog and digital signals hold up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const R=(i,k)=>{let h=Math.sin(i*127.1+k*311.7)*43758.5453;return h-Math.floor(h)-0.5;};
+const BITS=[1,0,1,1,0,0,1,0,1,1,1,0,0,1,0,1];
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="A signal path from voice to analog to digital to receiver"><rect width="800" height="460" fill="#101828"/>
+<g data-s="mic"><circle cx="70" cy="110" r="30" fill="#555"/><rect x="62" y="140" width="16" height="50" fill="#777"/><text x="70" y="220" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Microphone</text></g>
+<g data-s="analog">${(()=>{let p="";for(let x=130;x<=330;x+=4)p+=(x===130?"M":"L")+x+" "+(110-35*Math.sin((x-130)/22)*Math.cos((x-130)/70)).toFixed(1);return `<path d="${p}" stroke="#3fd0d4" stroke-width="4" fill="none"/>`;})()}<text x="230" y="190" fill="#bff6f7" font-size="15" font-weight="800" text-anchor="middle">Analog signal (smooth)</text></g>
+<g data-s="adc"><rect x="350" y="80" width="100" height="60" rx="10" fill="#5a3a8a"/><text x="400" y="116" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Encoder</text></g>
+<g data-s="digital">${BITS.slice(0,10).map((b,i)=>`<rect x="${470+i*28}" y="${b?75:115}" width="26" height="${b?60:20}" fill="${b?"#ffc23d":"#ffc23d55"}"/>`).join("")}<text x="610" y="70" fill="#ffe49b" font-size="15" font-weight="800" text-anchor="middle">Digital: 1 0 1 1 0 0 1 0 1 1</text></g>
+<g data-s="noise"><path d="M80 300 h640" stroke="#7a8aa0" stroke-width="10"/>${Array.from({length:20},(_,i)=>`<path d="M${100+i*32} 290 l6 -14 l6 14" stroke="#ff6b4a" stroke-width="2" fill="none"/>`).join("")}<text x="400" y="340" fill="#ffb3a1" font-size="15" font-weight="800" text-anchor="middle">Noise picked up along the way</text></g>
+<g data-s="regen"><rect x="560" y="370" width="200" height="60" rx="10" fill="#1f5a3a"/><text x="660" y="396" fill="#c8f5d6" font-size="15" font-weight="800" text-anchor="middle">Receiver: “Is it a 1</text><text x="660" y="416" fill="#c8f5d6" font-size="15" font-weight="800" text-anchor="middle">or a 0?” → clean copy</text></g>
+<g data-s="binary"><rect x="40" y="370" width="300" height="60" rx="10" fill="#2a2f50"/><text x="190" y="400" fill="#c9d4ff" font-size="15" font-weight="800" text-anchor="middle">Binary: only 2 values, 1 and 0</text><text x="190" y="420" fill="#c9d4ff" font-size="13" text-anchor="middle">easy to tell apart even with noise</text></g></svg>`;}
+return {
+code:"8.PS4.3",grade:8,dom:"phys",unit:"g8-waves",short:"Digital signals",
+title:"Analog vs. Digital",
+std:"Integrate qualitative scientific and technical information to support the claim that digitized signals are a more reliable way to encode and transmit information than analog signals.",
+card:"Send a message through noise and compare how analog and digital signals hold up.",
+lede:"Your phone turns your voice into a <b>digital</b> signal of 1s and 0s before sending it. Why? Because when <b>noise</b> sneaks in, digital signals can be cleaned up and copied perfectly, but analog signals can't. Click each step.",
+hero:{svg:hero,start:"analog",spots:{
+ mic:{n:"Microphone",tag:"Sound to electricity",t:"Sound waves vibrate the microphone, which turns them into a changing electric signal."},
+ analog:{n:"Analog signal",tag:"Smooth and continuous",t:"An analog signal can be <b>any value</b>, smoothly changing like the original sound wave. Any noise added becomes part of the signal and can't be separated out."},
+ adc:{n:"Encoder",tag:"Digitizing",t:"Measures the analog signal thousands of times per second and turns each measurement into a binary number."},
+ digital:{n:"Digital signal",tag:"Separate values",t:"A digital signal has only a few possible values, usually 1 (on) and 0 (off). Information is encoded as patterns of bits."},
+ binary:{n:"Binary code",tag:"Only 1s and 0s",t:"With only two choices, a receiver just has to decide “high or low?”, which works even when the signal is noisy."},
+ noise:{n:"Noise",tag:"Unwanted changes",t:"Static, interference, and distance distort every signal as it travels."},
+ regen:{n:"Regeneration",tag:"A perfect copy",t:"The receiver reads each bit as 1 or 0 and rebuilds a clean signal. Repeaters do this along the way, so digital messages can travel huge distances and be copied without losing quality."}}},
+sims:[{t:"Signal through noise",nav:"Add noise",
+ sub:"Send the same message as analog and as digital. Add noise and pass it through more copies (like copying a copy). Compare what arrives.",
+ ctl:[{k:"n",l:"Noise level",min:0,max:10,v:3},{k:"c",l:"Times copied / relayed",min:1,max:5,v:1}],
+ draw(v){const noise=v.n*v.c*0.04;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#101828"/><text x="20" y="30" fill="#bff6f7" font-size="15" font-weight="800">Analog received</text><text x="20" y="215" fill="#ffe49b" font-size="15" font-weight="800">Digital received (after regeneration)</text>`;
+  let pa="",po="";for(let x=0;x<=600;x+=5){const y0=40*Math.sin(x/30)*Math.cos(x/120);po+=(x?"L":"M")+(20+x)+" "+(110-y0).toFixed(1);pa+=(x?"L":"M")+(20+x)+" "+(110-y0-R(x,v.c)*noise*160).toFixed(1);}
+  s+=`<path d="${po}" stroke="#ffffff30" stroke-width="2" fill="none"/><path d="${pa}" stroke="#3fd0d4" stroke-width="3" fill="none"/>`;
+  let err=0;BITS.forEach((b,i)=>{const val=b+R(i,v.c+7)*noise*2.2,got=val>0.5?1:0;if(got!==b)err++;s+=`<rect x="${20+i*37}" y="${got?245:300}" width="33" height="${got?70:15}" fill="${got===b?"#ffc23d":"#ff6b4a"}"/><text x="${36+i*37}" y="345" fill="${got===b?"#ffe49b":"#ff6b4a"}" font-size="15" font-weight="800" text-anchor="middle">${got}</text>`;});
+  const aq=Math.max(0,Math.round(100-noise*100));const dq=Math.round((BITS.length-err)/BITS.length*100);
+  return{svg:s+"</svg>",read:[["Analog quality",aq+"%"],["Digital bits correct",dq+"%"],["Bit errors",err]],big:[err===0?"Digital arrived perfectly":"Too much noise for some bits",err===0?"Even with noise, each bit is still clearly high or low, so the receiver rebuilds a perfect copy. The analog signal keeps every bit of noise, and it gets worse each time it's copied.":"With extreme noise, some bits flip. Engineers add error-checking codes to catch and fix these, which is another advantage of digital."]};}}],
+sort:{t:"Analog or digital?",nav:"Sort it",sub:"Is each one analog (smooth, continuous) or digital (separate values like 1s and 0s)?",bins:["Analog","Digital"],
+ help:"<p><b>Analog:</b> smooth, continuous values (vinyl records, clock hands, mercury thermometers).</p><p><b>Digital:</b> separate steps or numbers (MP3s, digital clocks, text messages).</p>",
+ items:[["A vinyl record's grooves",0,"Continuous waves cut into plastic."],["A song stored as an MP3",1,"Stored as numbers."],["A clock with sweeping hands",0,"Continuous motion."],["A text message",1,"Encoded as bits."],["An old cassette tape",0,"Continuous magnetic signal."],["A digital photo",1,"Pixels stored as numbers."],["A mercury thermometer",0,"Smooth level."],["A QR code",1,"Black or white squares."]]},
+order:{t:"How a phone call goes digital",sub:"Put the steps in order.",
+ steps:["You speak and make sound waves","The microphone makes an analog electric signal","The phone samples it and encodes it as 1s and 0s","The bits are sent as radio waves to a cell tower","Towers and receivers regenerate the clean bits","Your friend's phone decodes the bits back into sound"],
+ why:"Analog to digital, transmitted, regenerated, decoded."},
+cer:{q:"Why are digital signals more reliable than analog signals?",
+ claim:[["Digital signals can be regenerated perfectly even after picking up noise.",1],["Analog signals never pick up noise.",0],["Digital signals are always louder.",0]],
+ ev:[["In the model, digital bits arrived correctly at noise levels that badly distorted the analog signal.",1],["Copying an analog signal adds more noise each time, but a digital copy is identical.",1],["Receivers only need to decide between two values, 1 or 0.",1],["Digital clocks look modern.",0],["Analog records are old.",0]],
+ re:[["Because digital signals use only two clear values, noise doesn't change what the receiver reads, so the message can be rebuilt and copied without loss, which makes digital more reliable.",1],["Newer things always work better.",0],["Digital signals travel faster than light.",0]]},
+words:[["analog signal","A continuous signal that can have any value."],["digital signal","A signal made of separate values, like 1s and 0s."],["binary","A number system using only 0 and 1."],["bit","A single 0 or 1."],["noise","Unwanted disturbance in a signal."],["encode","To turn information into a signal or code."],["transmit","To send a signal from one place to another."],["regenerate","To rebuild a clean copy of a digital signal."]],
+quiz:[
+["A digital signal uses…",["Separate values like 1 and 0","Smooth continuous values","Only sound","Only light"],"Discrete values."],
+["Why is digital more reliable?",["It can be cleaned up and copied without loss","It never has noise","It's always louder","It uses more wires"],"Regeneration."],
+["Noise in an analog signal…",["Becomes part of the signal","Disappears","Turns into bits","Makes it louder only"],"Can't separate it."],
+["Binary uses how many symbols?",["2","10","16","26"],"0 and 1."],
+["Which is analog?",["A vinyl record","An MP3","A text message","A QR code"],"Continuous grooves."],
+["Copying an analog tape many times makes it…",["Worse each time","Better each time","Perfect","Digital"],"Noise adds up."],
+["What does a repeater do with a digital signal?",["Regenerates clean bits","Adds noise","Turns it to analog","Deletes it"],"Rebuilds it."],
+["A single 0 or 1 is called a…",["Bit","Byte","Hertz","Wave"],"Binary digit."],
+["Turning sound into numbers is called…",["Digitizing","Amplifying","Reflecting","Absorbing"],"Encoding as digital."],
+["Which is digital?",["A digital photo","A sundial","A mercury thermometer","A cassette tape"],"Pixels as numbers."],
+["Engineers add error-checking codes to digital signals to…",["Detect and fix flipped bits","Add noise","Make files bigger for fun","Slow them down"],"Extra reliability."],
+["Your voice on a phone call is first a(n)…",["Analog signal","Digital signal","Text","Photo"],"Then it's digitized."]],
+more:[["../8-ps4-1/","🔭 Amplitude and Energy"],["../../virtual-labs/waves/","🌊 Waves lab"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everything Pulls on Everything · 8.PS2.4</title>
+<meta name="description" content="Change masses and distances to see how gravity's attraction gets stronger or weaker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10z" fill="${c}"/></marker>`;
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Gravity between the Sun, Earth, Moon, an apple and two people"><defs>${mk("y","#ffc23d")}</defs><rect width="800" height="460" fill="#070b20"/>
+<g data-s="sun"><circle cx="90" cy="230" r="80" fill="#ffd23d"/><text x="90" y="340" fill="#ffe49b" font-size="16" font-weight="800" text-anchor="middle">Sun</text></g>
+<g data-s="earth"><circle cx="420" cy="230" r="34" fill="#2f6fb0"/><path d="M405 215 q12 -10 24 0 q6 16 -10 20z" fill="#4caf50"/><path d="M380 230 H200" stroke="#ffc23d" stroke-width="5" marker-end="url(#y)"/><text x="420" y="290" fill="#cfe3ff" font-size="16" font-weight="800" text-anchor="middle">Earth</text></g>
+<g data-s="moon"><circle cx="560" cy="160" r="14" fill="#ccc"/><path d="M548 168 L455 210" stroke="#ffc23d" stroke-width="4" marker-end="url(#y)"/><text x="590" y="150" fill="#ddd" font-size="15" font-weight="800">Moon</text></g>
+<g data-s="apple"><circle cx="680" cy="330" r="16" fill="#d0301f"/><path d="M680 314 v-8" stroke="#6b4a2a" stroke-width="3"/><text x="680" y="370" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Falling apple</text></g>
+<g data-s="people"><circle cx="560" cy="400" r="10" fill="#f3c9a8"/><rect x="552" y="410" width="16" height="30" fill="#5b7bd5"/><circle cx="620" cy="400" r="10" fill="#f3c9a8"/><rect x="612" y="410" width="16" height="30" fill="#d0301f"/><text x="590" y="455" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">Two people (tiny pull!)</text></g>
+<g data-s="law"><rect x="230" y="30" width="340" height="80" rx="14" fill="#1d2a5a" stroke="#ffc23d" stroke-width="3"/><text x="400" y="64" fill="#ffe49b" font-size="18" font-weight="800" text-anchor="middle">Gravity always ATTRACTS</text><text x="400" y="92" fill="#e3e6ff" font-size="15" text-anchor="middle">more mass → stronger · more distance → weaker</text></g></svg>`;}
+return {
+code:"8.PS2.4",grade:8,dom:"phys",unit:"g8-fields",short:"Gravity",
+title:"Everything Pulls on Everything",
+std:"Construct and present arguments using evidence to support the claim that gravitational interactions are attractive and depend on the masses of interacting objects.",
+card:"Change masses and distances to see how gravity's attraction gets stronger or weaker.",
+lede:"Every object with mass pulls on every other object with mass. Gravity is <b>always attractive</b> (it never pushes), and it's stronger when the objects have <b>more mass</b>. Click the objects.",
+hero:{svg:hero,start:"law",spots:{
+ law:{n:"Gravity's rules",tag:"Attractive only",t:"Unlike magnets, gravity never repels. The pull depends on both masses and on the distance between them."},
+ sun:{n:"The Sun",tag:"Huge mass",t:"The Sun has 99.8% of the solar system's mass, so its gravity holds all the planets in orbit."},
+ earth:{n:"Earth",tag:"Pulled by the Sun",t:"The Sun's gravity pulls Earth toward it, curving Earth's path into an orbit. Earth pulls on the Sun with an equal force, but the Sun is so massive it barely moves."},
+ moon:{n:"The Moon",tag:"Pulled by Earth",t:"Earth's gravity keeps the Moon in orbit. The Moon's gravity pulls on Earth's oceans, causing tides."},
+ apple:{n:"Falling apple",tag:"Earth's pull",t:"The apple falls because Earth's huge mass pulls it down. The apple pulls on Earth too, but Earth's mass is so big it doesn't noticeably move."},
+ people:{n:"Two people",tag:"Very small masses",t:"You and a friend really do attract each other by gravity, but your masses are so small the force is far too tiny to feel."}}},
+sims:[{t:"Gravity calculator",nav:"Change the masses",
+ sub:"Change the masses of two objects and the distance between them. The arrows show the gravitational pull on each one. Notice they're always equal and always point toward each other.",
+ ctl:[{k:"a",l:"Mass of object A",min:1,max:10,v:4},{k:"b",l:"Mass of object B",min:1,max:10,v:2},{k:"d",l:"Distance apart",min:1,max:5,v:2}],
+ draw(v){const F=v.a*v.b/(v.d*v.d),L=Math.min(110,F*5+8),cx=320,dx=v.d*50+30;const ra=12+v.a*4,rb=12+v.b*4;
+  let s=`<svg viewBox="0 0 640 380"><defs>${mk("y","#ffc23d")}</defs><rect width="640" height="380" fill="#070b20"/><circle cx="${cx-dx}" cy="180" r="${ra}" fill="#5fa8ff"/><circle cx="${cx+dx}" cy="180" r="${rb}" fill="#ff9b6a"/><text x="${cx-dx}" y="186" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">A</text><text x="${cx+dx}" y="186" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">B</text>`;
+  s+=`<path d="M${cx-dx+ra+4} 120 h${L}" stroke="#ffc23d" stroke-width="6" marker-end="url(#y)"/><path d="M${cx+dx-rb-4} 240 h-${L}" stroke="#ffc23d" stroke-width="6" marker-end="url(#y)"/><text x="320" y="330" fill="#ffe49b" font-size="20" font-weight="800" text-anchor="middle">Gravitational force: ${F.toFixed(2)} units</text></svg>`;
+  return{svg:s,read:[["Force on A",F.toFixed(2)],["Force on B",F.toFixed(2)],["Direction","Toward each other"]],big:["Always attractive","Doubling either mass doubles the force. Doubling the distance cuts it to one-quarter. The forces on A and B are always equal, because each pulls on the other."]};}}],
+sort:{t:"Stronger or weaker pull?",nav:"Sort it",sub:"Compared to the starting situation, would gravity's pull get stronger or weaker?",bins:["Stronger","Weaker"],
+ help:"<p>More mass (either object) → <b>stronger</b>. Closer together → <b>stronger</b>. Farther apart or less mass → <b>weaker</b>.</p>",
+ items:[["Doubling the mass of one object",0,"More mass."],["Moving two objects farther apart",1,"Distance weakens gravity."],["Standing on Jupiter instead of Earth",0,"Jupiter has much more mass."],["Standing on the Moon instead of Earth",1,"The Moon has less mass."],["Moving a satellite closer to Earth",0,"Closer."],["An astronaut flying far out into space",1,"Farther from Earth."],["Replacing a small rock with a boulder",0,"More mass."]]},
+order:{t:"Rank the pull",sub:"Order the weight of the same 50 kg student from LEAST to MOST on each body.",
+ steps:["On a small asteroid","On the Moon","On Mars","On Earth","On Jupiter"],
+ why:"Bodies with more mass pull harder (at their surfaces)."},
+cer:{q:"Is gravity always an attractive force that depends on mass?",
+ claim:[["Yes. Gravity always attracts, and it's stronger between objects with more mass.",1],["No. Gravity can push objects apart.",0],["No. Gravity is the same no matter the mass.",0]],
+ ev:[["Objects always fall toward Earth; nothing falls away from it.",1],["An astronaut weighs about 1/6 as much on the Moon, which has much less mass than Earth.",1],["The Sun, with the most mass, holds all the planets in orbit.",1],["Space is dark.",0],["Astronauts wear helmets.",0]],
+ re:[["Every observation shows objects pulled toward each other, never pushed away, and bodies with more mass pull harder, so gravity is attractive and depends on mass.",1],["Big things are always heavy.",0],["Gravity only works on Earth.",0]]},
+words:[["gravity","An attractive force between objects with mass."],["mass","The amount of matter in an object."],["weight","The force of gravity on an object."],["orbit","The curved path of one object around another."],["attractive force","A force that pulls objects together."],["distance","How far apart objects are."],["tides","Rising and falling ocean levels caused by the Moon's gravity."],["argument","A claim supported by evidence and reasoning."]],
+quiz:[
+["Gravity is always…",["Attractive","Repulsive","Magnetic","Electric"],"It only pulls."],
+["Which pair has the strongest gravitational pull?",["Earth and the Sun","Two pencils","Two people","A feather and a coin"],"Huge masses."],
+["You would weigh the most on…",["Jupiter","Earth","The Moon","Mars"],"Most massive planet."],
+["If the distance between two objects doubles, gravity…",["Becomes one-fourth as strong","Doubles","Stays the same","Becomes zero"],"Inverse square."],
+["Why don't you feel pulled toward your desk?",["The masses are too small to notice","Desks have no gravity","Gravity only works outside","Desks repel you"],"Tiny force."],
+["What keeps the Moon in orbit?",["Earth's gravity","Magnetism","Wind","The Sun pushing it"],"Gravity curves its path."],
+["Weight is…",["The force of gravity on an object","The same as mass","Always 50 kg","A type of energy"],"Measured in newtons."],
+["An astronaut's mass on the Moon is…",["The same as on Earth","1/6 as much","Zero","6 times more"],"Mass doesn't change; weight does."],
+["The Moon's gravity causes…",["Ocean tides","Earthquakes","Wind","Seasons"],"Pulls on water."],
+["Earth pulls an apple down. The apple pulls Earth…",["Up with an equal force","Not at all","Down","With a bigger force"],"Third law."],
+["Which evidence shows gravity depends on mass?",["Objects weigh less on the Moon","Rocks are hard","The sky is blue","Apples are red"],"Less mass, less pull."],
+["Increasing the mass of BOTH objects makes gravity…",["Much stronger","Weaker","The same","Repulsive"],"Both masses matter."]],
+more:[["../../virtual-labs/gravity-orbits/","🪐 Gravity & Orbits lab"],["../8-ess1-2/","🔭 Gravity Runs the Universe"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

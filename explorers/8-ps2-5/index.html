@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invisible Fields · 8.PS2.5</title>
+<meta name="description" content="Map a magnet's invisible field with a compass and compare attracting and repelling magnets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function field(poles,x,y){let bx=0,by=0;poles.forEach(([px,py,q])=>{const dx=x-px,dy=y-py,r=Math.max(12,Math.hypot(dx,dy));bx+=q*dx/r**3;by+=q*dy/r**3;});return[bx,by];}
+function grid(poles,W,H,col){let s="";for(let x=30;x<W;x+=40)for(let y=30;y<H;y+=40){if(poles.some(([px,py])=>Math.hypot(x-px,y-py)<45))continue;const[bx,by]=field(poles,x,y),a=Math.atan2(by,bx);s+=`<line x1="${x-9*Math.cos(a)}" y1="${y-9*Math.sin(a)}" x2="${x+9*Math.cos(a)}" y2="${y+9*Math.sin(a)}" stroke="${col}" stroke-width="2.5"/><circle cx="${x+9*Math.cos(a)}" cy="${y+9*Math.sin(a)}" r="2.5" fill="${col}"/>`;}return s;}
+const bar=(x,y,flip)=>`<rect x="${x-60}" y="${y-20}" width="60" height="40" fill="${flip?"#2e7dd8":"#d0301f"}"/><rect x="${x}" y="${y-20}" width="60" height="40" fill="${flip?"#d0301f":"#2e7dd8"}"/><text x="${x-30}" y="${y+7}" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">${flip?"S":"N"}</text><text x="${x+30}" y="${y+7}" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">${flip?"N":"S"}</text>`;
+function compass(x,y,poles){const[bx,by]=field(poles,x,y),a=Math.atan2(by,bx)*180/Math.PI;return `<g transform="translate(${x} ${y})"><circle r="26" fill="#fff" stroke="#333" stroke-width="3"/><g transform="rotate(${a})"><path d="M0 -6 L22 0 L0 6z" fill="#d0301f"/><path d="M0 -6 L-22 0 L0 6z" fill="#888"/></g></g>`;}
+function hero(){const P=[[230,230,1],[350,230,-1]];return `<svg viewBox="0 0 800 460" role="img" aria-label="A bar magnet's field shown with arrows and compasses, and a charged rod"><rect width="800" height="460" fill="#141a30"/>
+<g data-s="lines">${grid(P,560,460,"#7fd4ff")}</g><g data-s="magnet">${bar(290,230)}</g><g data-s="compass">${compass(140,110,P)}${compass(430,350,P)}</g>
+<g data-s="earth"><circle cx="680" cy="120" r="55" fill="#2f6fb0"/><path d="M680 40 Q760 120 680 200 M680 40 Q600 120 680 200" stroke="#7fd4ff" stroke-width="2" fill="none"/><text x="680" y="210" fill="#cfe3ff" font-size="15" font-weight="800" text-anchor="middle">Earth's magnetic field</text></g>
+<g data-s="rod"><rect x="630" y="300" width="120" height="16" rx="8" fill="#c9a46a" transform="rotate(-20 690 308)"/><text x="690" y="300" fill="#ffd0a0" font-size="16" font-weight="800" text-anchor="middle">+ + +</text><path d="M640 360 q20 -20 40 0" stroke="#ffd36b" stroke-width="2" fill="none" stroke-dasharray="4 4"/><text x="690" y="400" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Charged rod: electric field</text></g></svg>`;}
+const SET={one:[[[320,190,1],[440,190,-1]],[[380,190,0]]],att:[[[160,190,1],[260,190,-1],[380,190,1],[480,190,-1]],[[210,190,0],[430,190,0]]],rep:[[[160,190,1],[260,190,-1],[380,190,-1],[480,190,1]],[[210,190,0],[430,190,1]]]};
+return {
+code:"8.PS2.5",grade:8,dom:"phys",unit:"g8-fields",short:"Fields",
+title:"Invisible Fields",
+std:"Conduct an investigation and evaluate the experimental design to provide evidence that fields exist between objects exerting forces on each other even though the objects are not in contact.",
+card:"Map a magnet's invisible field with a compass and compare attracting and repelling magnets.",
+lede:"Magnets can push and pull without touching. That's because they're surrounded by an invisible <b>field</b>. We can't see it, but we can find <b>evidence</b> with compasses and iron filings. Click the investigation.",
+hero:{svg:hero,start:"lines",spots:{
+ magnet:{n:"Bar magnet",tag:"Source of the field",t:"Every magnet has a north and a south pole. The field comes out of the north pole and curves around into the south pole."},
+ lines:{n:"Field pattern",tag:"Evidence",t:"Sprinkle iron filings near a magnet and they line up in this pattern, showing the shape of the field even though nothing touches them."},
+ compass:{n:"Compasses",tag:"Field detectors",t:"A compass needle is a tiny magnet. It turns to line up with the field wherever you place it, giving evidence of the field's direction at that spot."},
+ earth:{n:"Earth's magnetic field",tag:"A giant magnet",t:"Earth's molten iron core makes a magnetic field that reaches far into space. That's why compasses point north."},
+ rod:{n:"Electric field",tag:"Charged objects",t:"Charged objects have electric fields. A charged rod can attract bits of paper or bend a thin stream of water without touching it."}}},
+sims:[{t:"Compass explorer",nav:"Map the field",
+ sub:"Choose a setup and slide the compass around. The arrows show the field direction everywhere. Watch how the compass lines up even though it never touches the magnet.",
+ btns:[["one","One magnet"],["att","Two magnets: N faces S"],["rep","Two magnets: S faces S"]],
+ ctl:[{k:"x",l:"Compass left–right",min:40,max:600,step:20,v:540},{k:"y",l:"Compass up–down",min:40,max:340,step:20,v:100}],
+ draw(v){const[P,B]=SET[v.btn];let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#141a30"/>${grid(P,640,380,"#7fd4ff")}${B.map(([x,y,f])=>bar(x,y,f)).join("")}${compass(v.x,v.y,P)}</svg>`;
+  const[bx,by]=field(P,v.x,v.y),mag=Math.hypot(bx,by)*1e6;
+  return{svg:s,read:[["Field strength here",mag>50?"Strong":mag>8?"Medium":"Weak"],["Compass touching magnet?","No"],["Setup",v.btn==="one"?"One magnet":v.btn==="att"?"Attracting":"Repelling"]],big:[v.btn==="rep"?"Fields push back":"Fields connect",v.btn==="rep"?"Between like poles, the field lines push away from each other and there's a spot where the field nearly cancels. The magnets would repel.":v.btn==="att"?"Between opposite poles, field lines connect straight across. The magnets would pull together.":"The compass lines up with the field everywhere, which is evidence the field exists in the space around the magnet."]};}}],
+sort:{t:"Evidence of a field?",nav:"Sort it",sub:"Does each observation provide evidence that a field exists between objects that aren't touching?",bins:["Evidence of a field","Not evidence"],
+ help:"<p>Evidence of a field: a force acts on an object <b>without contact</b>, like a compass turning, filings lining up, or hair rising toward a balloon.</p>",
+ items:[["A compass needle turns when a magnet comes near",0,"Force without touching."],["Iron filings form curved lines around a magnet",0,"They map the field."],["A ball moves after you kick it",1,"That's contact."],["A charged balloon makes your hair stand up",0,"Electric field."],["A paper clip jumps to a magnet before touching",0,"Magnetic field."],["A book slides when you push it",1,"Contact force."],["A compass points north anywhere on Earth",0,"Earth's magnetic field."],["Two magnets push apart with a gap between them",0,"Repelling fields."]]},
+order:{t:"Investigate a magnetic field",sub:"Put the steps of a good investigation in order.",
+ steps:["Place a bar magnet under a sheet of paper","Sprinkle iron filings evenly on the paper","Gently tap the paper","Observe and sketch the pattern","Place compasses around the magnet and record their directions","Repeat with a stronger magnet to compare"],
+ why:"Multiple kinds of evidence, collected carefully, show the field."},
+cer:{q:"Is there a field around a magnet even where nothing is touching it?",
+ claim:[["Yes. A magnetic field surrounds the magnet and exerts forces without contact.",1],["No. Magnets only work when touching.",0],["Only air touches magnets.",0]],
+ ev:[["Compass needles turned to line up in a pattern all around the magnet.",1],["Iron filings formed curved lines from pole to pole.",1],["The effects got weaker farther from the magnet.",1],["The magnet was red and blue.",0],["The paper was white.",0]],
+ re:[["Forces acted on the compass and filings without touching the magnet, in a consistent pattern that weakens with distance, which shows a field fills the space around the magnet.",1],["Air carries the magnet's force by blowing.",0],["Compasses always point the same way no matter what.",0]]},
+words:[["field","A region where a force acts on objects without contact."],["magnetic field","The area around a magnet where magnetic forces act."],["electric field","The area around a charged object where electric forces act."],["pole","An end of a magnet (north or south)."],["compass","A small magnetic needle that lines up with a field."],["non-contact force","A force that acts without touching."],["attract","Pull together."],["repel","Push apart."]],
+quiz:[
+["A field is…",["A region where a force acts without contact","A type of magnet","A grassy area only","A kind of charge"],"Invisible influence."],
+["Which shows a magnetic field's shape?",["Iron filings","Water","Sand","Salt"],"They line up."],
+["A compass needle lines up with…",["The magnetic field","The wind","Gravity only","Light"],"It's a tiny magnet."],
+["Magnetic field lines go from…",["North pole to south pole","South to north inside air","Nowhere","Top to bottom only"],"N → S outside."],
+["Like poles…",["Repel","Attract","Do nothing","Stick"],"N–N push apart."],
+["Which is a non-contact force?",["Magnetism","Pushing a cart","Friction","Kicking a ball"],"Acts at a distance."],
+["Why does a compass point north?",["Earth has a magnetic field","The North Pole is cold","Wind blows north","It's always red"],"Earth's core."],
+["The field is strongest…",["Close to the poles","Far away","In the middle of the room","Nowhere"],"Weakens with distance."],
+["A charged balloon bending a stream of water shows…",["An electric field","A magnetic field","Gravity only","Friction"],"Electric force at a distance."],
+["To improve an investigation of fields, you could…",["Test at several distances and repeat trials","Only look once","Change everything at once","Skip recording"],"Better design."],
+["Iron filings form lines because…",["Each filing becomes a tiny magnet in the field","They're sticky","Air pushes them","They're charged by light"],"They align."],
+["Two magnets with N facing S…",["Attract","Repel","Ignore each other","Spin forever"],"Opposites attract."]],
+more:[["../../virtual-labs/magnet-lab/","🧲 Magnet Lab"],["../8-ps2-3/","🔭 Stronger or Weaker?"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Better Odds of Babies · 8.LS1.4</title>
+<meta name="description" content="Design a flower to attract pollinators and explore animal behaviors that boost reproduction.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function flower(x,y,r,col,n){return `${Array.from({length:n||6},(_,i)=>{const a=i/(n||6)*Math.PI*2;return `<ellipse cx="${x+Math.cos(a)*r}" cy="${y+Math.sin(a)*r}" rx="${r*.75}" ry="${r*.45}" transform="rotate(${a*180/Math.PI} ${x+Math.cos(a)*r} ${y+Math.sin(a)*r})" fill="${col}"/>`;}).join("")}<circle cx="${x}" cy="${y}" r="${r*.55}" fill="#ffc23d"/>`;}
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="A flower with a bee, a peacock display, a bird nest and seeds spreading"><rect width="800" height="460" fill="#cfeaf7"/><rect y="340" width="800" height="120" fill="#7ab55a"/>
+<g data-s="flower"><path d="M140 340 V220" stroke="#2e7d32" stroke-width="7"/>${flower(140,200,26,"#e05a9a")}<text x="140" y="140" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Bright flower</text></g>
+<g data-s="bee"><ellipse cx="200" cy="180" rx="16" ry="10" fill="#ffc23d"/><path d="M194 171 v18 M202 171 v18" stroke="#222" stroke-width="3"/><ellipse cx="198" cy="166" rx="8" ry="5" fill="#fff" opacity=".8"/><text x="230" y="170" fill="#123" font-size="14" font-weight="800">Bee</text></g>
+<g data-s="peacock"><path d="M380 300 m-90 0 a90 90 0 0 1 180 0" fill="#1f6b8a"/>${Array.from({length:9},(_,i)=>{const a=Math.PI+i/8*Math.PI;return `<circle cx="${380+Math.cos(a)*72}" cy="${300+Math.sin(a)*72}" r="9" fill="#2ecc71" stroke="#ffc23d" stroke-width="3"/>`;}).join("")}<ellipse cx="380" cy="310" rx="16" ry="30" fill="#2a5aa0"/><circle cx="380" cy="272" r="9" fill="#2a5aa0"/><text x="380" y="370" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Peacock display</text></g>
+<g data-s="nest"><path d="M560 200 q60 40 120 0" stroke="#7a5a3a" stroke-width="12" fill="none"/><ellipse cx="600" cy="200" rx="8" ry="6" fill="#bfe6ff"/><ellipse cx="620" cy="202" rx="8" ry="6" fill="#bfe6ff"/><ellipse cx="640" cy="200" rx="8" ry="6" fill="#bfe6ff"/><path d="M660 170 l20 -8 l-4 14z" fill="#d0301f"/><text x="620" y="245" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Parent guarding nest</text></g>
+<g data-s="seeds"><path d="M720 340 V280" stroke="#2e7d32" stroke-width="4"/><circle cx="720" cy="270" r="18" fill="#fff" opacity=".8"/>${[0,1,2].map(i=>`<path d="M${740+i*14} ${250-i*14} l8 -8 m-8 8 l-8 -8" stroke="#888" stroke-width="2"/>`).join("")}<text x="720" y="380" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Dandelion seeds fly</text></g>
+<g data-s="scent"><path d="M90 170 q-15 -15 0 -30 q15 -15 0 -30" stroke="#c060ff" stroke-width="3" fill="none" stroke-dasharray="4 4"/><text x="60" y="100" fill="#5a2a8a" font-size="13" font-weight="800">scent</text></g></svg>`;}
+return {
+code:"8.LS1.4",grade:8,dom:"life",unit:"g8-growth",short:"Reproductive success",
+title:"Better Odds of Babies",
+std:"Use argument based on empirical evidence and scientific reasoning to support an explanation for how characteristic animal behaviors and specialized plant structures affect the probability of successful reproduction.",
+card:"Design a flower to attract pollinators and explore animal behaviors that boost reproduction.",
+lede:"Living things have special <b>behaviors</b> and <b>structures</b> that increase their chances of reproducing: attracting mates, getting pollinated, protecting young, and spreading seeds. Click each example.",
+hero:{svg:hero,start:"flower",spots:{
+ flower:{n:"Bright flower",tag:"Plant structure",t:"Bright petals act like a sign that says “food here!” Bees and butterflies visit, carrying pollen from flower to flower so seeds can form."},
+ bee:{n:"Pollinator",tag:"Helper",t:"As a bee drinks nectar, pollen sticks to its fuzzy body and rubs off on the next flower. More visits = more pollinated flowers = more seeds."},
+ scent:{n:"Scent",tag:"Plant structure",t:"Sweet smells attract pollinators from far away. Some flowers that bloom at night have strong scents to attract moths and bats."},
+ peacock:{n:"Peacock display",tag:"Animal behavior",t:"Males with bigger, brighter tail displays attract more mates. This behavior increases their chances of passing on their genes."},
+ nest:{n:"Protecting young",tag:"Animal behavior",t:"Building nests, guarding eggs, and feeding babies increase the chances the young survive to reproduce themselves."},
+ seeds:{n:"Seed dispersal",tag:"Plant structure",t:"Fluffy parachutes let dandelion seeds ride the wind far away, where they won't compete with the parent plant. Burrs hitch rides on fur; fruits get eaten and seeds are dropped elsewhere."}}},
+sims:[{t:"Design a flower",nav:"Flower designer",anim:true,
+ sub:"Adjust your flower's structures and see how many pollinator visits it gets per hour and how many seeds it makes.",
+ ctl:[{k:"c",l:"Petal color brightness",min:0,max:10,v:4},{k:"n",l:"Nectar",min:0,max:10,v:4},{k:"s",l:"Scent strength",min:0,max:10,v:2}],
+ draw(v,t){const visits=Math.round(2+v.c*1.4+v.n*1.6+v.s*1.1),seeds=Math.round(Math.min(100,visits*2.6));const col=`hsl(330,${20+v.c*8}%,${70-v.c*2}%)`;
+  let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#cfeaf7"/><rect y="300" width="640" height="80" fill="#7ab55a"/><path d="M200 300 V180" stroke="#2e7d32" stroke-width="8"/>${flower(200,150,22+v.c*2,col,6)}`;
+  if(v.s)for(let i=0;i<3;i++)s+=`<path d="M${150-i*25} ${140} q-15 -15 0 -30 q15 -15 0 -30" stroke="#c060ff" stroke-width="3" fill="none" stroke-dasharray="4 4" opacity="${v.s/10}"/>`;
+  const nb=Math.min(10,Math.round(visits/4));for(let i=0;i<nb;i++){const a=t*(1+i*0.2)+i*2;s+=`<ellipse cx="${200+Math.cos(a)*(80+i*12)}" cy="${150+Math.sin(a)*(50+i*6)}" rx="9" ry="6" fill="#ffc23d" stroke="#222" stroke-width="2"/>`;}
+  s+=`<text x="470" y="90" fill="#123" font-size="17" font-weight="800" text-anchor="middle">Seeds made</text>`;for(let i=0;i<Math.round(seeds/5);i++)s+=`<ellipse cx="${400+(i%5)*30}" cy="${120+Math.floor(i/5)*24}" rx="8" ry="5" fill="#6b4a2a"/>`;
+  return{svg:s+"</svg>",read:[["Pollinator visits",visits+" / hour"],["Seeds made",seeds],["Chance of reproducing",seeds>60?"High":seeds>30?"Medium":"Low"]],big:["More visits, more seeds","Brighter colors, more nectar, and stronger scent all attract more pollinators. More pollen gets moved, so more seeds form and the plant is more likely to reproduce successfully. (Real plants balance this against the energy it costs to make nectar and big petals.)"]};}}],
+sort:{t:"Behavior or structure?",nav:"Sort it",sub:"Is each one an animal behavior or a specialized plant structure that helps reproduction?",bins:["Animal behavior","Plant structure"],
+ help:"<p><b>Animal behaviors:</b> things animals do: courtship dances, songs, building nests, guarding young, migrating to breeding grounds.</p><p><b>Plant structures:</b> body parts: bright flowers, nectar, scent, fruit, seed wings, burrs.</p>",
+ items:[["A bird singing to attract a mate",0,"A behavior."],["Maple seeds with wings that spin",1,"A structure for dispersal."],["Salmon swimming upstream to lay eggs",0,"A migration behavior."],["Sweet, fleshy fruit around seeds",1,"Animals eat it and spread seeds."],["A wolf pack guarding its pups",0,"Protecting young."],["Burrs with tiny hooks",1,"They catch on fur."],["Fireflies flashing light patterns",0,"Courtship signals."],["Flowers shaped to fit a hummingbird's beak",1,"Structure matched to a pollinator."]]},
+order:{t:"From flower to new plant",sub:"Put the steps of plant reproduction in order.",
+ steps:["A bright flower and its scent attract a bee","The bee drinks nectar and pollen sticks to it","The bee visits another flower and drops pollen","Pollination leads to seeds forming","A bird eats the fruit and drops the seeds far away","A new plant grows"],
+ why:"Each structure and behavior increases the chance of success."},
+cer:{q:"Do brighter flowers have a better chance of reproducing?",
+ claim:[["Yes. Brighter flowers attract more pollinators, which increases seed production.",1],["No. Color doesn't matter to pollinators.",0],["Bright flowers make fewer seeds.",0]],
+ ev:[["In a study, bright flowers received about twice as many bee visits as pale ones.",1],["Flowers with more pollinator visits produced more seeds.",1],["Bees can see colors and are attracted to bright petals.",1],["Bright flowers are pretty.",0],["Pale flowers grow in shade.",0]],
+ re:[["More pollinator visits means more pollen is transferred, which increases the number of seeds and the probability of successful reproduction.",1],["Color makes seeds grow faster in the ground.",0],["Pollinators avoid all flowers.",0]]},
+words:[["reproduction","Making offspring."],["pollination","Moving pollen from one flower to another."],["pollinator","An animal that carries pollen."],["courtship","Behavior that attracts a mate."],["seed dispersal","Spreading seeds away from the parent plant."],["nectar","Sweet liquid in flowers that attracts pollinators."],["behavior","The way an organism acts."],["structure","A body part with a specific shape and job."]],
+quiz:[
+["Why do many flowers have bright petals?",["To attract pollinators","To scare animals","To store water","To make shade"],"Advertising!"],
+["A peacock's tail display is an example of…",["A behavior that attracts mates","A plant structure","Pollination","Seed dispersal"],"Courtship."],
+["How do dandelion seeds spread?",["Wind carries their fluffy parachutes","Bees carry them","They roll","They're thrown by birds"],"Wind dispersal."],
+["Why do birds build nests?",["To protect eggs and young","To store food only","To attract bees","To make shade"],"Higher survival."],
+["Fruit helps plants reproduce because…",["Animals eat it and spread seeds","It scares animals","It makes pollen","It stops growth"],"Seed dispersal."],
+["More pollinator visits usually means…",["More seeds","Fewer seeds","No seeds","Smaller roots"],"More pollination."],
+["Which is a specialized plant structure?",["Burrs that stick to fur","A bird's song","A wolf howl","A dance"],"Structure."],
+["Which is an animal behavior that increases reproduction?",["Salmon migrating upstream to spawn","A thorn on a rose","Nectar","Seed wings"],"Behavior."],
+["Flowers that bloom at night often have strong scents to attract…",["Moths and bats","Bees only","Fish","Cows"],"Night pollinators."],
+["Spreading seeds far away helps because…",["Seedlings don't compete with the parent","Seeds like to travel","It's random","Parent plants dislike seeds"],"Less competition."],
+["Empirical evidence comes from…",["Observations and measurements","Opinions","Guesses","Movies"],"Data."],
+["Hummingbird flowers are often red and tube-shaped because…",["They match hummingbirds' vision and long beaks","Bees like red","They're poisonous","Wind likes red"],"Matched structure."]],
+more:[["../8-ls1-5/","🔭 Genes vs. Environment"],["../../virtual-labs/plant-growth/","🌱 Plant Growth lab"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

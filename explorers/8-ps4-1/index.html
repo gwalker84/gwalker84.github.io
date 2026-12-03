@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amplitude and Energy · 8.PS4.1</title>
+<meta name="description" content="Change a wave's amplitude and frequency and calculate how its energy changes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const wave=(A,lam,ph,x0,x1,y0,c,w)=>{let p="";for(let x=x0;x<=x1;x+=4)p+=(x===x0?"M":"L")+x+" "+(y0-A*Math.sin((x-x0)/lam*2*Math.PI-ph)).toFixed(1)+" ";return `<path d="${p}" stroke="${c}" stroke-width="${w||5}" fill="none"/>`;};
+function hero(){const y0=240,A=90,L=260;return `<svg viewBox="0 0 800 460" role="img" aria-label="A labeled transverse wave"><rect width="800" height="460" fill="#0b1a30"/><line x1="40" x2="760" y1="${y0}" y2="${y0}" stroke="#ffffff40" stroke-dasharray="6 6"/>
+<g data-s="rest"><text x="770" y="${y0-8}" fill="#cfe3ff" font-size="14" font-weight="800" text-anchor="end">rest position</text></g>
+${wave(A,L,0,40,760,y0,"#3fd0d4")}
+<g data-s="crest"><circle cx="${40+L/4}" cy="${y0-A}" r="10" fill="#ffc23d"/><text x="${40+L/4}" y="${y0-A-20}" fill="#ffe49b" font-size="16" font-weight="800" text-anchor="middle">Crest</text></g>
+<g data-s="trough"><circle cx="${40+3*L/4}" cy="${y0+A}" r="10" fill="#ff6b4a"/><text x="${40+3*L/4}" y="${y0+A+32}" fill="#ffb3a1" font-size="16" font-weight="800" text-anchor="middle">Trough</text></g>
+<g data-s="amp"><path d="M${40+L+L/4} ${y0} V${y0-A}" stroke="#ff9bd2" stroke-width="5"/><text x="${40+L+L/4+12}" y="${y0-A/2}" fill="#ffc9e8" font-size="16" font-weight="800">Amplitude</text></g>
+<g data-s="wl"><path d="M${40+L/4} ${y0-A-50} H${40+L/4+L}" stroke="#a6ff7a" stroke-width="4"/><path d="M${40+L/4} ${y0-A-60} v20 M${40+L/4+L} ${y0-A-60} v20" stroke="#a6ff7a" stroke-width="4"/><text x="${40+L*0.75}" y="${y0-A-62}" fill="#d6ffbf" font-size="16" font-weight="800" text-anchor="middle">Wavelength</text></g>
+<g data-s="freq"><rect x="520" y="370" width="250" height="60" rx="12" fill="#1d2a4a"/><text x="645" y="397" fill="#c9d4ff" font-size="15" font-weight="800" text-anchor="middle">Frequency = waves per second</text><text x="645" y="418" fill="#c9d4ff" font-size="14" text-anchor="middle">measured in hertz (Hz)</text></g>
+<g data-s="energy"><rect x="40" y="370" width="300" height="60" rx="12" fill="#3a1f3a"/><text x="190" y="397" fill="#ffc9e8" font-size="15" font-weight="800" text-anchor="middle">Energy ∝ amplitude²</text><text x="190" y="418" fill="#ffc9e8" font-size="14" text-anchor="middle">2× amplitude → 4× energy</text></g></svg>`;}
+return {
+code:"8.PS4.1",grade:8,dom:"phys",unit:"g8-waves",short:"Wave properties",
+title:"Amplitude and Energy",
+std:"Use mathematical representations to describe a simple model for waves that includes how the amplitude of a wave is related to the energy in a wave.",
+card:"Change a wave's amplitude and frequency and calculate how its energy changes.",
+lede:"Waves carry <b>energy</b>. We describe them with a simple model: <b>amplitude</b> (height), <b>wavelength</b> (length), and <b>frequency</b> (how many per second). A wave's energy depends on the <b>square</b> of its amplitude. Click the wave.",
+hero:{svg:hero,start:"amp",spots:{
+ rest:{n:"Rest position",tag:"Calm level",t:"Where the medium sits when no wave passes. Amplitude is measured from here."},
+ crest:{n:"Crest",tag:"Highest point",t:"The top of a transverse wave."},
+ trough:{n:"Trough",tag:"Lowest point",t:"The bottom of a transverse wave."},
+ amp:{n:"Amplitude",tag:"Height from rest",t:"The distance from the rest position to a crest (or trough). Bigger amplitude = more energy: louder sounds, brighter light, bigger ocean waves."},
+ wl:{n:"Wavelength",tag:"Length of one wave",t:"The distance from one crest to the next. Shorter wavelength usually means higher frequency."},
+ freq:{n:"Frequency",tag:"Waves per second",t:"How many waves pass a point each second, in hertz (Hz). For sound, frequency is pitch."},
+ energy:{n:"Energy and amplitude",tag:"E ∝ A²",t:"If you double the amplitude, the energy is <b>4 times</b> as much. Triple the amplitude → <b>9 times</b> the energy.",note:"That's why a 2-meter ocean wave is so much more powerful than a 1-meter wave."}}},
+sims:[{t:"Wave energy machine",nav:"Wave machine",anim:true,
+ sub:"Change the amplitude and frequency of the wave. Compare the energy to a wave with amplitude 1.",
+ ctl:[{k:"a",l:"Amplitude",min:1,max:4,v:1},{k:"f",l:"Frequency",min:1,max:4,v:2,u:" Hz"}],
+ draw(v,t){const E=v.a*v.a;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#0b1a30"/><line x1="20" x2="620" y1="170" y2="170" stroke="#ffffff30" stroke-dasharray="6 6"/>${wave(v.a*30,600/(v.f*1.5),t*v.f*2.5,20,620,170,"#3fd0d4")}`;
+  s+=`<path d="M600 170 V${170-v.a*30}" stroke="#ff9bd2" stroke-width="4"/><text x="40" y="330" fill="#ffc9e8" font-size="16" font-weight="800">Energy (compared to amplitude 1):</text>`;for(let i=0;i<16;i++)s+=`<rect x="${330+(i%8)*34}" y="${300+Math.floor(i/8)*34}" width="28" height="28" rx="5" fill="${i<E?"#ff6b4a":"#ffffff14"}"/>`;
+  return{svg:s+"</svg>",read:[["Amplitude",v.a],["Energy",E+"×"],["Equation",`${v.a}² = ${E}`]],big:["Energy grows with amplitude squared",`An amplitude of ${v.a} carries ${E} times the energy of an amplitude-1 wave. Frequency changes how many waves arrive each second, which also changes how much energy is delivered over time.`]};}}],
+sort:{t:"More or less energy?",nav:"Sort it",sub:"Compared to the original wave, does each change give MORE or LESS energy?",bins:["More energy","Less energy"],
+ help:"<p>Energy ∝ amplitude². Bigger amplitude → more energy. Smaller amplitude → less energy.</p>",
+ items:[["A louder sound (larger amplitude)",0,"Louder = bigger amplitude."],["A wave with half the amplitude",1,"¼ the energy."],["A bigger ocean wave crashing on shore",0,"More amplitude."],["A dimmer light bulb (smaller amplitude)",1,"Less energy."],["Shaking a rope harder to make taller waves",0,"More amplitude."],["A whisper compared to a shout",1,"Smaller amplitude."],["Doubling the amplitude",0,"4× energy."]]},
+order:{t:"Rank by energy",sub:"Order these waves from LEAST to MOST energy.",
+ steps:["Amplitude 0.5 (¼ energy)","Amplitude 1 (1× energy)","Amplitude 2 (4× energy)","Amplitude 3 (9× energy)","Amplitude 4 (16× energy)"],
+ why:"Energy = amplitude squared (compared to amplitude 1)."},
+cer:{q:"How does doubling a wave's amplitude change its energy?",
+ claim:[["The energy becomes four times as much.",1],["The energy doubles.",0],["The energy stays the same.",0]],
+ ev:[["In the model, amplitude 2 showed 4 energy blocks; amplitude 1 showed 1.",1],["Energy is proportional to amplitude squared: 2² = 4.",1],["Doubling the height of ocean waves makes them far more destructive than twice as strong.",1],["The wave was blue.",0],["Waves move.",0]],
+ re:[["Because energy depends on the square of the amplitude, multiplying amplitude by 2 multiplies energy by 2 × 2 = 4.",1],["Doubling anything always doubles energy.",0],["Amplitude doesn't affect energy.",0]]},
+words:[["wave","A disturbance that carries energy."],["amplitude","Height of a wave from its rest position."],["wavelength","Distance from one crest to the next."],["frequency","Number of waves per second."],["hertz (Hz)","The unit of frequency."],["crest","The highest point of a wave."],["trough","The lowest point of a wave."],["energy","The ability to cause change; carried by waves."]],
+quiz:[
+["Amplitude is measured from…",["The rest position to a crest","Crest to crest","Trough to trough","One second to the next"],"Height."],
+["Doubling amplitude makes energy…",["4 times as much","2 times as much","Half","The same"],"Squared."],
+["Tripling amplitude makes energy…",["9 times as much","3 times as much","6 times as much","27 times as much"],"3² = 9."],
+["A louder sound has a larger…",["Amplitude","Wavelength","Speed in air","Color"],"Loudness ↔ amplitude."],
+["Frequency is measured in…",["Hertz","Meters","Joules","Newtons"],"Waves per second."],
+["Wavelength is the distance from…",["Crest to crest","Crest to trough","Rest to crest","Bottom to top"],"One full wave."],
+["Which wave has the most energy?",["Amplitude 5","Amplitude 1","Amplitude 2","Amplitude 3"],"Biggest amplitude."],
+["A wave with amplitude 1 has 1 unit of energy. Amplitude 4 has…",["16 units","4 units","8 units","2 units"],"4²."],
+["The highest point on a wave is the…",["Crest","Trough","Rest","Frequency"],"Top."],
+["Waves transfer…",["Energy, not matter","Matter only","Nothing","Mass"],"The medium stays put."],
+["Halving the amplitude makes energy…",["One-fourth","Half","Double","The same"],"(½)² = ¼."],
+["Bright light compared to dim light (same color) has…",["Larger amplitude","Smaller amplitude","Longer wavelength","No amplitude"],"Brightness ↔ amplitude."]],
+more:[["../../virtual-labs/waves/","🌊 Waves lab"],["../8-ps4-3/","🔭 Analog vs. Digital"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

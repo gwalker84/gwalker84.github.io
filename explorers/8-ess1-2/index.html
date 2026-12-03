@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravity Runs the Universe · 8.ESS1.2</title>
+<meta name="description" content="Launch a planet at different speeds to see how gravity creates orbits, from moons to galaxies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function hero(m){if(m==="sol"){const P=[["mercury",50,"#b0a090",5],["venus",80,"#e8c88a",8],["earthS",115,"#2f6fb0",9],["mars",150,"#d0603a",7],["jupiter",230,"#d9a866",20]];
+ return `<svg viewBox="0 0 800 460" role="img" aria-label="The Sun with planets in orbit"><rect width="800" height="460" fill="#050818"/><g data-s="sun"><circle cx="400" cy="230" r="30" fill="#ffd23d"/></g>${P.map(([k,r,c,s],i)=>`<ellipse cx="400" cy="230" rx="${r*1.4}" ry="${r*0.75}" fill="none" stroke="#ffffff25"/><g data-s="${k}"><circle cx="${400+r*1.4*Math.cos(i*1.3)}" cy="${230+r*0.75*Math.sin(i*1.3)}" r="${s}" fill="${c}"/></g>`).join("")}<g data-s="pull"><path d="M${400+230*1.4*Math.cos(5.2)} ${230+230*.75*Math.sin(5.2)} L${400+150*1.4*Math.cos(5.2)} ${230+150*.75*Math.sin(5.2)}" stroke="#ffc23d" stroke-width="4"/><text x="${400+190*1.4*Math.cos(5.2)+10}" y="${230+190*.75*Math.sin(5.2)}" fill="#ffe49b" font-size="14" font-weight="800">gravity →</text></g></svg>`;}
+ let s=`<svg viewBox="0 0 800 460" role="img" aria-label="The Milky Way galaxy with the Sun's location"><rect width="800" height="460" fill="#050818"/><g data-s="arms">`;for(let i=0;i<500;i++){const arm=i%2,t=(i/500)*4.5,r=20+t*40,a=t*1.3+arm*Math.PI;s+=`<circle cx="${400+r*Math.cos(a)+((i*37)%13-6)}" cy="${230+r*Math.sin(a)*0.6+((i*53)%11-5)}" r="${1+(i%3)*0.6}" fill="#cfd8ff" opacity=".7"/>`;}
+ s+=`</g><g data-s="core"><ellipse cx="400" cy="230" rx="45" ry="28" fill="#fff4c8"/></g><g data-s="sunG"><circle cx="${400+130*Math.cos(2.4)}" cy="${230+130*Math.sin(2.4)*.6}" r="7" fill="#ffd23d" stroke="#fff" stroke-width="2"/><text x="${400+130*Math.cos(2.4)}" y="${230+130*Math.sin(2.4)*.6+26}" fill="#ffe49b" font-size="14" font-weight="800" text-anchor="middle">You are here</text></g></svg>`;return s;}
+return {
+code:"8.ESS1.2",grade:8,dom:"earth",unit:"g8-space",short:"Gravity in space",
+title:"Gravity Runs the Universe",
+std:"Develop and use a model to describe the role of gravity in the motions within galaxies and the solar system.",
+card:"Launch a planet at different speeds to see how gravity creates orbits, from moons to galaxies.",
+lede:"<b>Gravity</b> holds the universe together. It keeps moons around planets, planets around the Sun, and the Sun and billions of other stars swirling around the center of the <b>Milky Way</b>. Switch models and click.",
+hero:{svg:hero,modes:[["sol","Solar system"],["gal","Milky Way galaxy"]],spots:{
+ sun:{mode:"sol",n:"The Sun",tag:"99.8% of the mass",t:"The Sun's enormous mass gives it the strongest gravity in the solar system, so everything orbits it."},
+ mercury:{mode:"sol",n:"Mercury",tag:"Fastest planet",t:"Closest to the Sun, where gravity is strongest, so it moves fastest: one orbit takes only 88 days."},
+ venus:{mode:"sol",n:"Venus",tag:"225-day orbit",t:"A rocky planet held in orbit by the Sun's gravity."},
+ earthS:{mode:"sol",n:"Earth",tag:"365-day orbit",t:"Earth moves about 30 km every second! Gravity constantly pulls it toward the Sun, bending its straight-line motion into a curve."},
+ mars:{mode:"sol",n:"Mars",tag:"687-day orbit",t:"Farther from the Sun, weaker pull, slower orbit."},
+ jupiter:{mode:"sol",n:"Jupiter",tag:"12-year orbit",t:"The most massive planet. Its own gravity holds about 95 known moons."},
+ pull:{mode:"sol",n:"Gravity's pull",tag:"Toward the Sun",t:"An orbit is a balance: the planet's forward motion would carry it off in a straight line, but gravity keeps pulling it inward. The result is a curved path."},
+ arms:{mode:"gal",n:"Spiral arms",tag:"Billions of stars",t:"The Milky Way contains roughly 100 to 400 billion stars, held together by their combined gravity."},
+ core:{mode:"gal",n:"Galactic center",tag:"Supermassive black hole",t:"At the center is a black hole about 4 million times the Sun's mass. Stars orbit the galaxy's center, just like planets orbit the Sun."},
+ sunG:{mode:"gal",n:"Our Sun",tag:"One orbit = 230 million years",t:"Our solar system is in a spiral arm about 26,000 light-years from the center. Gravity pulls us around the galaxy at about 230 km per second."}}},
+sims:[{t:"Orbit launcher",nav:"Launch a planet",
+ sub:"Launch a planet sideways at different speeds. Too slow and gravity pulls it into the star. Just right and it orbits. Too fast and it escapes!",
+ ctl:[{k:"v",l:"Launch speed",min:2,max:16,v:10},{k:"m",l:"Star's mass",min:1,max:3,v:2,f:v=>["Small","Medium","Large"][v-1]}],
+ draw(v){const GM=v.m*6000;let x=0,y=-120,vx=v.v*0.7,vy=0,pts=[],fate="orbit";for(let i=0;i<1600;i++){const r=Math.hypot(x,y);if(r<18){fate="crash";break;}if(r>420){fate="escape";break;}const a=GM/(r*r);vx+=-a*x/r*0.05;vy+=-a*y/r*0.05;x+=vx*0.05;y+=vy*0.05;if(i%4===0)pts.push([320+x,190+y]);}
+  const vc=Math.sqrt(GM/120)/0.7,ve=vc*Math.SQRT2;if(fate==="orbit"&&v.v>ve*0.98)fate="escape";
+  let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#050818"/><circle cx="320" cy="190" r="${10+v.m*6}" fill="#ffd23d"/><polyline points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#5fa8ff" stroke-width="3"/><circle cx="320" cy="70" r="8" fill="#2f6fb0" stroke="#fff" stroke-width="2"/><path d="M330 70 h40" stroke="#fff" stroke-width="3"/></svg>`;
+  return{svg:s,read:[["Result",fate==="crash"?"Pulled into the star":fate==="escape"?"Escaped":"Orbiting"],["Circular-orbit speed",vc.toFixed(1)],["Escape speed",ve.toFixed(1)]],big:fate==="crash"?["Too slow!","Gravity won: the planet didn't have enough sideways speed, so it fell into the star."]:fate==="escape"?["Too fast!","The planet moved so fast that gravity could only bend its path, not hold it. It flew off into space."]:["Stable orbit","Gravity pulls inward while the planet's motion carries it forward. The balance makes a closed orbit. A more massive star needs a faster planet to stay in orbit at the same distance."]};}}],
+sort:{t:"What does gravity hold together?",nav:"Sort it",sub:"Is each motion caused mainly by gravity?",bins:["Gravity","Not gravity"],
+ help:"<p>Gravity causes orbits (moons, planets, stars around galaxies), falling objects, tides, and holds stars and planets together as round shapes.</p>",
+ items:[["The Moon orbiting Earth",0,"Earth's gravity."],["Earth orbiting the Sun",0,"The Sun's gravity."],["Stars orbiting the center of the Milky Way",0,"The galaxy's gravity."],["A compass pointing north",1,"Magnetism."],["Ocean tides",0,"The Moon's and Sun's gravity."],["A balloon sticking to a wall after rubbing",1,"Static electricity."],["Planets being round",0,"Gravity pulls matter toward the center."],["A comet looping around the Sun",0,"Gravity."]]},
+order:{t:"From small to huge",sub:"Order these gravitationally bound systems from smallest to largest.",
+ steps:["Earth and the Moon","The solar system","A star cluster","The Milky Way galaxy","The Local Group of galaxies"],
+ why:"Gravity organizes motion at every scale."},
+cer:{q:"Why does Earth orbit the Sun instead of flying off in a straight line?",
+ claim:[["The Sun's gravity constantly pulls Earth inward, curving its path into an orbit.",1],["Earth is attached to the Sun by magnetism.",0],["Nothing is pushing Earth, so it stays still.",0]],
+ ev:[["In the model, a planet with no star would travel in a straight line.",1],["With the right speed and a star's gravity, the planet followed a closed curved path.",1],["Planets closer to the Sun orbit faster, where gravity is stronger.",1],["Earth has oceans.",0],["The Sun is hot.",0]],
+ re:[["Moving objects go straight unless a force acts on them. The Sun's gravity always pulls toward the Sun, bending Earth's path into a continuous curve: an orbit.",1],["Orbits are caused by wind in space.",0],["The Sun pushes Earth away.",0]]},
+words:[["gravity","The attractive force between objects with mass."],["orbit","The curved path of an object around another."],["galaxy","A huge system of stars, gas, and dust held by gravity."],["Milky Way","The galaxy that contains our solar system."],["solar system","The Sun and everything that orbits it."],["escape speed","The speed needed to break free of gravity."],["black hole","An object with gravity so strong light can't escape."],["light-year","The distance light travels in a year."]],
+quiz:[
+["What keeps the planets in orbit?",["The Sun's gravity","Magnetism","Air","Sunlight pressure"],"Gravity."],
+["Which planet orbits fastest?",["Mercury","Jupiter","Earth","Mars"],"Closest to the Sun."],
+["Our galaxy is called the…",["Milky Way","Andromeda","Solar System","Orion"],"Home."],
+["What's at the center of the Milky Way?",["A supermassive black hole","The Sun","Earth","Nothing"],"About 4 million Suns."],
+["If a planet moves too slowly sideways, it will…",["Fall toward the star","Escape","Orbit faster","Stop and float"],"Gravity wins."],
+["If a planet moves faster than escape speed, it will…",["Leave the star's system","Crash","Orbit closer","Turn around"],"Breaks free."],
+["How long does the Sun take to orbit the galaxy's center?",["About 230 million years","One year","1,000 years","It doesn't move"],"A galactic year."],
+["Why are stars and planets round?",["Gravity pulls matter toward the center","They spin","Wind shapes them","Magnets"],"Self-gravity."],
+["An orbit is a balance between…",["Forward motion and gravity's pull","Light and dark","Hot and cold","Two magnets"],"Inertia + gravity."],
+["Which object has the strongest gravity in the solar system?",["The Sun","Jupiter","Earth","The Moon"],"Most mass."],
+["Gravity holds together…",["Moons, planets, stars, and galaxies","Only Earth","Only the Moon","Nothing in space"],"All scales."],
+["A more massive star requires planets at the same distance to orbit…",["Faster","Slower","Not at all","Backward"],"Stronger pull."]],
+more:[["../../virtual-labs/gravity-orbits/","🪐 Gravity & Orbits lab"],["../8-ps2-4/","🔭 Everything Pulls on Everything"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genes vs. Environment · 8.LS1.5</title>
+<meta name="description" content="Grow tall and dwarf plants in different light, water, and fertilizer to separate genes from environment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const plant=(x,h,leaf,col)=>`<path d="M${x} 340 V${340-h}" stroke="#2e7d32" stroke-width="6"/>${Array.from({length:Math.max(1,Math.round(h/30))},(_,i)=>`<ellipse cx="${x+(i%2?18:-18)}" cy="${340-h+20+i*28}" rx="${leaf}" ry="${leaf*.45}" fill="${col||"#4caf50"}"/>`).join("")}`;
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Plants and animals showing genetic and environmental effects on growth"><rect width="800" height="460" fill="#e9f3e0"/><rect y="340" width="800" height="120" fill="#a3825a"/>
+<g data-s="same">${plant(90,220,20)}${plant(200,90,9,"#a8b85a")}<text x="145" y="380" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">Same seeds:</text><text x="145" y="400" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">sun vs. shade</text></g>
+<g data-s="genes">${plant(320,240,18)}${plant(400,70,16)}<text x="360" y="380" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">Tall vs. dwarf</text><text x="360" y="400" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">variety (genes)</text></g>
+<g data-s="hydrangea"><circle cx="520" cy="230" r="34" fill="#5a7ae0"/><circle cx="610" cy="230" r="34" fill="#e05a9a"/><path d="M520 264 V340 M610 264 V340" stroke="#2e7d32" stroke-width="5"/><text x="565" y="380" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">Hydrangea color</text><text x="565" y="400" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">depends on soil</text></g>
+<g data-s="fish"><rect x="660" y="80" width="120" height="70" rx="8" fill="#5aa8e0"/><ellipse cx="700" cy="115" rx="14" ry="8" fill="#ff9b3a"/><rect x="660" y="170" width="120" height="120" rx="8" fill="#5aa8e0"/><ellipse cx="720" cy="230" rx="30" ry="16" fill="#ff9b3a"/><text x="720" y="310" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Goldfish: small tank</text><text x="720" y="326" fill="#123" font-size="14" font-weight="800" text-anchor="middle">vs. big pond</text></g>
+<g data-s="both"><rect x="220" y="20" width="360" height="60" rx="14" fill="#2e5a3a"/><text x="400" y="56" fill="#c8f5d6" font-size="17" font-weight="800" text-anchor="middle">Growth = genes + environment</text></g></svg>`;}
+return {
+code:"8.LS1.5",grade:8,dom:"life",unit:"g8-growth",short:"Genes & environment",
+title:"Genes vs. Environment",
+std:"Construct a scientific explanation based on evidence for how environmental and genetic factors influence the growth of organisms.",
+card:"Grow tall and dwarf plants in different light, water, and fertilizer to separate genes from environment.",
+lede:"How big an organism grows depends on <b>genetic factors</b> (the genes it inherits) and <b>environmental factors</b> (light, water, food, temperature, space). Click the examples to tell them apart.",
+hero:{svg:hero,start:"both",spots:{
+ both:{n:"Two kinds of factors",tag:"Both matter",t:"Genes set the possible range, and the environment decides where in that range an organism ends up."},
+ same:{n:"Same seeds, different places",tag:"Environmental factor",t:"Seeds from the same packet have very similar genes. The one in full sun grows big; the one in shade stays small and yellowish. The difference comes from the <b>environment</b>."},
+ genes:{n:"Tall vs. dwarf varieties",tag:"Genetic factor",t:"In the same sunny garden with the same care, a dwarf pea variety stays short because of its <b>genes</b>, while a tall variety climbs high."},
+ hydrangea:{n:"Hydrangea flowers",tag:"Environmental factor",t:"The same hydrangea plant can bloom blue in acidic soil and pink in less acidic soil. The soil chemistry changes the flower color."},
+ fish:{n:"Goldfish",tag:"Environmental factor",t:"Goldfish kept in small, crowded tanks often stay small. The same kind of fish in a big pond with lots of food can grow much larger."}}},
+sims:[{t:"Grow your plants",nav:"Grow plants",
+ sub:"Choose a variety (genes), then set light, water, and fertilizer (environment). See how tall the plant grows after 8 weeks. Try to find out which factor matters most.",
+ btns:[["tall","Tall variety"],["dwarf","Dwarf variety"]],
+ ctl:[{k:"l",l:"Sunlight",min:0,max:10,v:6,f:v=>v*10+"%"},{k:"w",l:"Water",min:0,max:10,v:6,f:v=>["None","Very little","Little","Little","Some","Some","Good","Good","Lots","Too much","Flooded"][v]},{k:"f",l:"Fertilizer",min:0,max:10,v:3}],
+ draw(v){const gen=v.btn==="tall"?120:40,light=v.l/10,water=v.w<=7?v.w/7:Math.max(.2,1-(v.w-7)*.28),fert=0.6+Math.min(v.f,6)/15-Math.max(0,v.f-7)*.12;const h=Math.max(4,Math.round(gen*light*water*fert*1.4)),col=light<.4?"#b8c85a":"#4caf50";
+  let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="${light<.3?"#9aa0a6":"#e9f3e0"}"/><rect y="340" width="640" height="40" fill="#a3825a"/>${plant(220,Math.min(300,h*1.6),Math.max(6,8+h/12),col)}`;
+  s+=`<line x1="380" y1="340" x2="380" y2="40" stroke="#123"/>${[0,30,60,90,120,150,180].map(c=>`<line x1="374" x2="386" y1="${340-c*1.6}" y2="${340-c*1.6}" stroke="#123"/><text x="395" y="${345-c*1.6}" fill="#123" font-size="12">${c} cm</text>`).join("")}<text x="220" y="${330-Math.min(300,h*1.6)}" fill="#123" font-size="16" font-weight="800" text-anchor="middle">${h} cm</text></svg>`;
+  const lim=light<.5?"sunlight":water<.6?(v.w>7?"too much water":"water"):fert<.75?"fertilizer":null;
+  return{svg:s,read:[["Height after 8 weeks",h+" cm"],["Genes allow up to",Math.round(gen*1.4*1.0)+" cm"],["Limiting factor",lim||"none"]],big:[v.btn==="dwarf"&&!lim?"Genes set the limit":lim?"The environment is limiting growth":"Great conditions + tall genes",v.btn==="dwarf"?"Even with perfect conditions, the dwarf variety stays short. That's a genetic factor.":lim?`Your plant has tall genes, but ${lim} is holding it back. That's an environmental factor.`:"With good light, water, and nutrients, this plant reaches close to its genetic potential."]};}}],
+sort:{t:"Genetic or environmental?",nav:"Sort it",sub:"Is the difference in growth mainly caused by a genetic factor or an environmental factor?",bins:["Genetic factor","Environmental factor"],
+ help:"<p><b>Genetic:</b> inherited from parents: variety, breed, species, inherited traits.</p><p><b>Environmental:</b> light, water, nutrients, temperature, space, crowding, pollution.</p>",
+ items:[["A Great Dane grows bigger than a Chihuahua",0,"Different breeds = different genes."],["Corn grows taller in a wet year than a dry year",1,"Water."],["Identical twins fed differently end up different heights",1,"Same genes, different environment."],["A dwarf apple tree stays short in a sunny orchard",0,"Its genes."],["Plants under a tree grow thin and pale",1,"Not enough light."],["Hydrangeas turn blue in acidic soil",1,"Soil chemistry."],["Children of tall parents tend to be tall",0,"Inherited."],["Crowded fish in a small tank stay small",1,"Space and food."]]},
+order:{t:"Separate genes from environment",sub:"Put the steps of an experiment in order.",
+ steps:["Ask: is plant height controlled more by light or by variety?","Plant tall and dwarf seeds in identical pots and soil","Put half of each variety in sun and half in shade","Give all pots the same water","Measure every plant's height each week","Compare: which made the bigger difference, variety or light?"],
+ why:"Changing one factor at a time shows its effect."},
+cer:{q:"Why did two seeds from the same packet grow to different heights?",
+ claim:[["Environmental factors, like light, caused the difference, because their genes were nearly the same.",1],["Their genes were completely different.",0],["Plants grow randomly with no cause.",0]],
+ ev:[["The plant in full sun grew 60 cm; the plant in shade grew 20 cm.",1],["Both seeds came from the same packet, the same variety.",1],["They got the same water and soil.",1],["One pot was blue.",0],["The plants were green.",0]],
+ re:[["With genes and other conditions the same, the only big difference was light, so light (an environmental factor) explains the difference in growth.",1],["Taller plants have more genes.",0],["Shade makes genes change.",0]]},
+words:[["genetic factor","An inherited trait that influences growth."],["environmental factor","An outside condition that influences growth."],["gene","A segment of DNA that codes for a trait."],["trait","A characteristic of an organism."],["variety","A type of plant with specific genes."],["nutrients","Substances an organism needs to grow."],["independent variable","The factor changed in an experiment."],["controlled variable","A factor kept the same."]],
+quiz:[
+["Which is an environmental factor?",["Amount of sunlight","Inherited height","Breed of dog","Eye color genes"],"Outside condition."],
+["Which is a genetic factor?",["A plant being a dwarf variety","Amount of water","Soil type","Temperature"],"Inherited."],
+["Identical twins have different heights. The most likely cause is…",["Environmental factors","Different genes","Random chance only","Different species"],"Same genes."],
+["A plant with tall genes grows short in shade. This shows…",["The environment can limit growth","Genes don't matter","Shade adds genes","It's a dwarf variety"],"Both matter."],
+["Hydrangea flower color changes with…",["Soil chemistry","Genes only","Moonlight","Wind"],"Environment."],
+["To test the effect of light, you should keep what the same?",["Plant variety, water, and soil","Light","Nothing","Everything except water"],"Control variables."],
+["Goldfish in a big pond grow larger mainly because of…",["More space and food","Different genes","Colder water only","Fewer fins"],"Environment."],
+["Genes set…",["The possible range of growth","The exact height always","The weather","The soil"],"Potential."],
+["Too much water can…",["Limit plant growth","Always help","Change genes","Make more seeds instantly"],"Roots need air."],
+["A Chihuahua stays small even with lots of food because of…",["Genetics","Environment","Exercise","Sunlight"],"Breed."],
+["Malnutrition in children can result in…",["Shorter adult height than their genes allow","Taller height","New genes","No change"],"Environment matters."],
+["The best evidence that a factor is genetic is…",["A difference that remains even when environments are the same","A difference in one sunny day","An opinion","A photo"],"Control environment."]],
+more:[["../../virtual-labs/plant-growth/","🌱 Plant Growth lab"],["../8-ls1-4/","🔭 Better Odds of Babies"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

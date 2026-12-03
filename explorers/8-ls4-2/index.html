@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Resemblance · 8.LS4.2</title>
+<meta name="description" content="Compare the same bones in arms, legs, flippers, and wings to infer how living things are related.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const C={u:"#ff6b4a",r:"#ffc23d",c:"#5fd08b",p:"#5fa8ff"};
+function limb(x,y,k){const L={human:[60,50,40,14,45,6],cat:[55,55,28,12,30,4],whale:[30,28,45,14,30,7],bat:[40,55,25,6,110,9]}[k];
+ const [up,fo,wr,ww,fi,sp]=L;let s=`<rect x="${x-6}" y="${y}" width="12" height="${up}" rx="5" fill="${C.u}"/>`;s+=`<rect x="${x-10}" y="${y+up+4}" width="8" height="${fo}" rx="4" fill="${C.r}"/><rect x="${x+2}" y="${y+up+4}" width="8" height="${fo}" rx="4" fill="${C.r}"/>`;
+ const wy=y+up+fo+8;for(let i=0;i<4;i++)s+=`<rect x="${x-12+i*7}" y="${wy}" width="6" height="${ww}" rx="2" fill="${C.c}"/>`;
+ const fy=wy+ww+4;for(let i=0;i<5;i++){const a=(i-2)*sp;s+=`<rect x="${x-3+(i-2)*7}" y="${fy}" width="5" height="${fi}" rx="2" fill="${C.p}" transform="rotate(${a} ${x+(i-2)*7} ${fy})"/>`;}
+ if(k==="bat")s+=`<path d="M${x-40} ${fy+10} L${x-20} ${fy+fi} L${x+30} ${fy+fi} L${x+50} ${fy+10}" fill="#ffffff18"/>`;if(k==="whale")s+=`<ellipse cx="${x}" cy="${fy+12}" rx="34" ry="${fi}" fill="#ffffff12"/>`;return s;}
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Forelimb bones of a human, cat, whale and bat with matching colors"><rect width="800" height="460" fill="#141a30"/>
+${[["human","Human arm",110],["cat","Cat leg",300],["whale","Whale flipper",490],["bat","Bat wing",680]].map(([k,n,x])=>`<g data-s="${k}">${limb(x,60,k)}<text x="${x}" y="400" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">${n}</text></g>`).join("")}
+<g data-s="key"><rect x="160" y="412" width="480" height="38" rx="10" fill="#1d2440"/>${[["Upper arm","u"],["Forearm","r"],["Wrist","c"],["Fingers","p"]].map(([n,c],i)=>`<rect x="${180+i*120}" y="424" width="14" height="14" fill="${C[c]}"/><text x="${200+i*120}" y="436" fill="#fff" font-size="13" font-weight="800">${n}</text>`).join("")}</g></svg>`;}
+const PAIRS={hc:["Human & chimpanzee",["Backbone","Hair & milk (mammal)","Same arm bones","Five fingers","Forward-facing eyes","No tail"],"Very close"],hw:["Human & whale",["Backbone","Hair & milk (mammal)","Same arm bones","Five finger bones"],"Fairly close"],hf:["Human & fish",["Backbone","Paired fins/limbs"],"Distant"],hs:["Human & sea star",[],"Very distant"],wf:["Modern whale & fossil Ambulocetus",["Backbone","Mammal ear bones","Same limb bones","Long snout","Teeth shape"],"Close (ancestor-like)"],bd:["Bird & fossil Archaeopteryx",["Backbone","Feathers","Wishbone","Wing bones"],"Close (ancestor-like)"]};
+const ALL=["Backbone","Hair & milk (mammal)","Same arm bones","Five fingers","Forward-facing eyes","No tail"];
+return {
+code:"8.LS4.2",grade:8,dom:"life",unit:"g8-evolution",short:"Anatomical evidence",
+title:"Family Resemblance",
+std:"Apply scientific ideas to construct an explanation for the anatomical similarities and differences among modern organisms and between modern and fossil organisms to infer evolutionary relationships.",
+card:"Compare the same bones in arms, legs, flippers, and wings to infer how living things are related.",
+lede:"A human arm, a cat leg, a whale flipper, and a bat wing look different and do different jobs, but they have the <b>same bones in the same order</b>. These <b>homologous structures</b> suggest these animals share a common ancestor. Click each limb.",
+hero:{svg:hero,start:"key",spots:{
+ key:{n:"Matching colors",tag:"Same bones",t:"Each color is the same bone in every animal: one upper arm bone, two forearm bones, wrist bones, and finger bones."},
+ human:{n:"Human arm",tag:"Grasping",t:"Long fingers and a flexible wrist for grabbing and using tools."},
+ cat:{n:"Cat leg",tag:"Walking & pouncing",t:"The same bones, adapted for running on toes."},
+ whale:{n:"Whale flipper",tag:"Swimming",t:"Short, thick arm bones and long finger bones inside a paddle. Why would a swimmer have finger bones? Because it inherited the pattern from land-dwelling ancestors."},
+ bat:{n:"Bat wing",tag:"Flying",t:"Very long finger bones stretch skin into a wing. Same bones, very different job."}}},
+sims:[{t:"How closely related?",nav:"Compare organisms",
+ sub:"Pick two organisms (modern or fossil). The more detailed anatomical features they share, the more closely related scientists infer they are.",
+ btns:Object.entries(PAIRS).map(([k,v])=>[k,v[0]]),
+ draw(v){const p=PAIRS[v.btn],feats=v.btn==="wf"||v.btn==="bd"?p[1]:ALL;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#141a30"/><text x="320" y="36" fill="#ffe49b" font-size="18" font-weight="800" text-anchor="middle">${p[0]}</text>`;
+  feats.forEach((f,i)=>{const on=p[1].includes(f);s+=`<rect x="80" y="${60+i*44}" width="480" height="36" rx="10" fill="${on?"#1f5a3a":"#2a2f50"}"/><text x="100" y="${84+i*44}" fill="#fff" font-size="16" font-weight="800">${on?"✅":"⬜"} ${f}</text>`;});
+  return{svg:s+"</svg>",read:[["Shared features",p[1].length],["Relationship",p[2]]],big:["Shared structures → shared ancestry",p[1].length>=5?"Many detailed shared features are strong evidence of a recent common ancestor.":p[1].length?"Some shared features (like a backbone) suggest a more distant common ancestor.":"Almost nothing in common anatomically, so their common ancestor lived very long ago."]};}}],
+sort:{t:"Homologous or not?",nav:"Sort it",sub:"Are these structures homologous (same bones/origin, possibly different jobs) or just similar in function (different origins)?",bins:["Homologous (shared ancestry)","Same job, different origin"],
+ help:"<p><b>Homologous:</b> same underlying structure inherited from a common ancestor (human arm & bat wing).</p><p><b>Analogous:</b> same function but built differently (bird wing & butterfly wing).</p>",
+ items:[["Human arm and whale flipper",0,"Same bones."],["Bird wing and butterfly wing",1,"Bones vs. no bones."],["Cat leg and bat wing",0,"Same bone pattern."],["Shark fin and dolphin flipper",1,"Shark fins lack the mammal limb bones."],["Horse leg and human leg",0,"Same basic bones."],["Bat wing and insect wing",1,"Different origins."],["Lizard front leg and bird wing",0,"Same bone pattern."]]},
+order:{t:"Whales from land to sea",sub:"Put these fossil and modern organisms in the order they lived (oldest first).",
+ steps:["Pakicetus: a wolf-sized land mammal with whale-like ears","Ambulocetus: a walking, swimming “crocodile-like” mammal","Rodhocetus: shorter legs, more time in water","Dorudon: fully aquatic with tiny back legs","Modern whale: flippers and hip bone remnants"],
+ why:"Fossils show gradual anatomical changes connecting land mammals to modern whales."},
+cer:{q:"Are whales more closely related to cows or to sharks?",
+ claim:[["Whales are more closely related to cows (both mammals).",1],["Whales are more closely related to sharks.",0],["Whales aren't related to anything.",0]],
+ ev:[["Whale flippers have the same arm and finger bones as land mammals; shark fins don't.",1],["Whales breathe air, have hair (as babies), and feed milk to their young, like cows.",1],["Fossils show whale ancestors that walked on land.",1],["Whales and sharks both live in the ocean.",0],["Whales are big.",0]],
+ re:[["Many detailed shared structures, like limb bones and mammal traits, indicate a more recent common ancestor than shared habitat or body shape, which can evolve separately.",1],["Animals in the same place are always closely related.",0],["Size shows relationship.",0]]},
+words:[["homologous structure","Body parts with the same basic structure from a common ancestor."],["analogous structure","Body parts with the same job but different origins."],["common ancestor","An earlier species that two species descended from."],["evolution","Change in species over many generations."],["anatomy","The structure of an organism's body."],["fossil","Remains of an ancient organism."],["vestigial structure","A reduced body part with little or no use."],["inference","A conclusion based on evidence."]],
+quiz:[
+["Homologous structures have…",["The same basic bones from a common ancestor","Exactly the same job","No bones","Different bones but the same job"],"Shared origin."],
+["A bat wing and a human arm are…",["Homologous","Analogous","Unrelated","Identical"],"Same bones."],
+["A bird wing and an insect wing are…",["Analogous","Homologous","The same structure","Made of bone"],"Different origins."],
+["Why does a whale flipper contain finger bones?",["It inherited them from land-dwelling ancestors","Whales walk on the seafloor","For decoration","They grow from fins"],"Ancestry."],
+["More shared detailed features suggests species are…",["More closely related","Less related","Not related","The same species"],"Recent ancestor."],
+["Fossils of Pakicetus help show that whales…",["Evolved from land mammals","Came from sharks","Never changed","Are fish"],"Transitional fossils."],
+["Small leftover hip bones in whales are an example of…",["A vestigial structure","A new organ","An analogous structure","A fin"],"Leftover from ancestors."],
+["Which pair is MOST closely related?",["Human and chimpanzee","Human and sea star","Human and mushroom","Human and fish"],"Most shared features."],
+["Dolphins and sharks look similar because…",["They both evolved shapes for swimming","They're closely related","They're the same species","Sharks are mammals"],"Analogous body shapes."],
+["Scientists compare modern and fossil organisms to…",["Infer evolutionary relationships","Name them","Paint them","Count them"],"Evidence."],
+["The bones in a human arm in order are…",["Upper arm, forearm, wrist, fingers","Fingers, wrist, upper arm, forearm","Only one bone","Ribs, spine, skull"],"Same in all mammals."],
+["Archaeopteryx had feathers and teeth, linking…",["Birds and reptiles","Fish and mammals","Insects and birds","Plants and animals"],"Transitional fossil."]],
+more:[["../8-ls4-1/","🔭 Patterns in the Fossil Record"],["../../virtual-labs/natural-selection/","🦋 Natural Selection lab"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

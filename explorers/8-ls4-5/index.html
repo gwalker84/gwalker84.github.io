@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing the Traits · 8.LS4.5</title>
+<meta name="description" content="Breed bigger corn over generations and explore genetic engineering and gene editing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const cob=(x,y,len,w)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${len/2}" fill="#f2c94c" stroke="#b5882a" stroke-width="2"/>${Array.from({length:Math.max(2,Math.round(len/12))},(_,i)=>`<line x1="${x-w}" x2="${x+w}" y1="${y-len/2+8+i*12}" y2="${y-len/2+8+i*12}" stroke="#d9a83a" stroke-width="1.5"/>`).join("")}`;
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Wild mustard bred into many vegetables, teosinte into corn, and bacteria making insulin"><rect width="800" height="460" fill="#eef3e6"/>
+<g data-s="mustard"><path d="M120 200 V120" stroke="#5a8a3a" stroke-width="5"/>${[0,1,2].map(i=>`<circle cx="${110+i*10}" cy="${110-i*6}" r="6" fill="#ffd23d"/>`).join("")}<text x="120" y="225" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Wild mustard</text>
+<path d="M150 150 H200" stroke="#888" stroke-width="3"/>${[["Broccoli",80,"#3a8a3a"],["Cabbage",140,"#9ad08a"],["Kale",200,"#2e6a2e"],["Cauliflower",260,"#f3efe0"]].map(([n,y,c])=>`<circle cx="230" cy="${y}" r="20" fill="${c}" stroke="#5a8a3a" stroke-width="2"/><text x="260" y="${y+5}" fill="#123" font-size="14" font-weight="800">${n}</text>`).join("")}</g>
+<g data-s="corn">${cob(470,140,40,6)}<text x="470" y="185" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Teosinte</text><path d="M495 140 H540" stroke="#888" stroke-width="3"/>${cob(590,140,120,22)}<text x="590" y="225" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Modern corn</text></g>
+<g data-s="dogs"><ellipse cx="120" cy="350" rx="40" ry="20" fill="#888"/><circle cx="160" cy="335" r="14" fill="#888"/><text x="120" y="395" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Wolf ancestor</text><ellipse cx="250" cy="360" rx="18" ry="10" fill="#c98d5a"/><circle cx="268" cy="352" r="8" fill="#c98d5a"/><ellipse cx="330" cy="345" rx="40" ry="22" fill="#e8d0a0"/><circle cx="372" cy="330" r="14" fill="#e8d0a0"/><text x="300" y="395" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Dog breeds</text></g>
+<g data-s="gmo"><rect x="470" y="290" width="160" height="100" rx="14" fill="#dff2ff" stroke="#3f8fc4" stroke-width="3"/>${[0,1,2].map(i=>`<ellipse cx="${510+i*40}" cy="335" rx="16" ry="8" fill="#9ad0e8" stroke="#3f8fc4"/><circle cx="${510+i*40}" cy="335" r="3" fill="#d0301f"/>`).join("")}<text x="550" y="410" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Bacteria with human insulin gene</text></g>
+<g data-s="crispr"><rect x="660" y="290" width="120" height="100" rx="14" fill="#f3e6ff" stroke="#9b59d0" stroke-width="3"/><path d="M680 340 q20 -20 40 0 t40 0" stroke="#9b59d0" stroke-width="4" fill="none"/><path d="M712 320 l10 20 l10 -20" stroke="#d0301f" stroke-width="3" fill="none"/><text x="720" y="410" fill="#123" font-size="14" font-weight="800" text-anchor="middle">CRISPR gene editing</text></g></svg>`;}
+return {
+code:"8.LS4.5",grade:8,dom:"life",unit:"g8-evolution",short:"Human influence on traits",
+title:"Choosing the Traits",
+std:"Gather and synthesize information about technologies that have changed the way humans influence the inheritance of desired traits in organisms.",
+card:"Breed bigger corn over generations and explore genetic engineering and gene editing.",
+lede:"For thousands of years, people have chosen which plants and animals reproduce to get <b>desired traits</b>. Today, technologies like <b>genetic engineering</b> and <b>gene editing</b> let us change genes directly. Click each example.",
+hero:{svg:hero,start:"mustard",spots:{
+ mustard:{n:"Selective breeding: wild mustard",tag:"Artificial selection",t:"By choosing plants with big flower buds, big leaves, or thick stems, farmers bred one wild mustard plant into broccoli, cabbage, kale, cauliflower, and more."},
+ corn:{n:"Teosinte to corn",tag:"Artificial selection",t:"About 9,000 years ago in Mexico, farmers began planting seeds from teosinte with the biggest ears. Over thousands of years, the small grass became modern corn."},
+ dogs:{n:"Dog breeds",tag:"Artificial selection",t:"All dog breeds came from wolf ancestors. People bred dogs for herding, hunting, guarding, or companionship."},
+ gmo:{n:"Genetic engineering",tag:"Moving genes",t:"Scientists can insert a gene from one organism into another. Bacteria given the human insulin gene make insulin for people with diabetes. Some crops have genes that help them resist insects."},
+ crispr:{n:"CRISPR gene editing",tag:"Editing genes",t:"CRISPR works like molecular scissors that can cut DNA at an exact spot so scientists can change or remove a gene. It's being studied to treat genetic diseases.",note:"These technologies raise important questions about safety and ethics that society discusses."}}},
+sims:[{t:"Breed bigger corn",nav:"Selective breeding",
+ sub:"Each generation, you plant seeds only from the ears you choose. Pick how strictly you select (only the very biggest ears, or almost any ear) and how many generations to breed.",
+ ctl:[{k:"s",l:"Selection strength",min:0,max:10,v:6,f:v=>v===0?"Random (no selection)":v<5?"Gentle":v<8?"Strong":"Only the very biggest"},{k:"g",l:"Generations",min:0,max:30,step:2,v:10}],
+ draw(v){const gain=v.s*0.06,len=Math.min(300,40*Math.pow(1+gain,v.g)),w=Math.min(36,6+(len-40)*0.12);
+  let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#eef3e6"/>${cob(160,190,40,6)}<text x="160" y="350" fill="#123" font-size="15" font-weight="800" text-anchor="middle">Start (teosinte)</text>${cob(420,190,len,w)}<text x="420" y="350" fill="#123" font-size="15" font-weight="800" text-anchor="middle">After ${v.g} generations</text></svg>`;
+  return{svg:s,read:[["Ear length",(len/10).toFixed(1)+" cm"],["Compared to start",(len/40).toFixed(1)+"×"],["Method","Selective breeding"]],big:[v.s===0?"No change without selection":"Traits shift over generations",v.s===0?"If you plant random seeds, the average ear size stays about the same.":"By always choosing parents with the biggest ears, the genes for big ears become more common in each generation. Stronger selection and more generations mean bigger changes."]};}}],
+sort:{t:"Which technology?",nav:"Sort it",sub:"Is each example selective breeding (choosing parents) or genetic engineering (changing genes directly in a lab)?",bins:["Selective breeding","Genetic engineering / editing"],
+ help:"<p><b>Selective breeding:</b> people choose which organisms with desired traits reproduce. Slow, many generations.</p><p><b>Genetic engineering / editing:</b> scientists insert, remove, or change specific genes in a lab. Fast and precise.</p>",
+ items:[["Breeding cows that give the most milk",0,"Choosing parents."],["Bacteria given a human insulin gene",1,"A gene was inserted."],["Breeding roses for bigger blooms",0,"Selective breeding."],["Corn given a gene so insects won't eat it",1,"Genetic engineering."],["Breeding racehorses for speed",0,"Selective breeding."],["Using CRISPR to remove a disease gene in mice",1,"Gene editing."],["Developing seedless watermelons by crossing plants",0,"Breeding."],["Glow-in-the-dark fish with a jellyfish gene",1,"Gene from another species."]]},
+order:{t:"How insulin bacteria are made",sub:"Put the genetic engineering steps in order.",
+ steps:["Find the human gene for insulin","Cut the gene out of human DNA","Cut open a ring of bacterial DNA","Insert the insulin gene into the ring","Put the ring back into bacteria","Grow the bacteria; they make human insulin"],
+ why:"Moving a gene gives an organism a new trait."},
+cer:{q:"How did people turn small teosinte into modern corn?",
+ claim:[["Through selective breeding: planting seeds from the plants with the biggest ears for thousands of years.",1],["Corn suddenly appeared one day.",0],["Teosinte grew bigger from fertilizer alone.",0]],
+ ev:[["Ancient corncobs found in caves get gradually larger in younger layers.",1],["Teosinte and corn have very similar DNA.",1],["Breeding experiments show that selecting big ears increases ear size each generation.",1],["Corn is yellow.",0],["Mexico is warm.",0]],
+ re:[["Choosing parents with a desired trait passes their genes on more often, so over many generations the trait becomes more common and more extreme.",1],["Plants decide to change.",0],["Fertilizer changes genes.",0]]},
+words:[["artificial selection","People choosing which organisms reproduce."],["selective breeding","Breeding organisms for desired traits."],["genetic engineering","Changing an organism's genes in a lab."],["gene editing","Precisely cutting and changing DNA."],["CRISPR","A tool used to edit genes."],["GMO","A genetically modified organism."],["trait","A characteristic passed from parents to offspring."],["generation","One step in a family line."]],
+quiz:[
+["Selective breeding means…",["People choose which organisms reproduce","Genes are cut in a lab","Nature picks survivors","Animals choose mates freely"],"Artificial selection."],
+["Broccoli, cabbage, and kale came from…",["Wild mustard","Corn","Wheat","Lettuce"],"One ancestor."],
+["Modern corn was bred from…",["Teosinte","Rice","Oak trees","Grass from Europe"],"Mexico, ~9,000 years ago."],
+["Bacteria that make human insulin are an example of…",["Genetic engineering","Selective breeding","Natural selection","Cloning a cow"],"Gene inserted."],
+["CRISPR is a tool that…",["Edits genes at specific spots","Breeds dogs","Plants seeds","Makes fertilizer"],"Molecular scissors."],
+["All dog breeds descended from…",["Wolves","Foxes","Cats","Bears"],"Domestication."],
+["Selective breeding usually takes…",["Many generations","One day","One hour","No time"],"Slow."],
+["A GMO is…",["An organism with genes changed in a lab","Any organic food","A type of fertilizer","A wild plant"],"Genetically modified."],
+["Without selection, ear size in corn would…",["Stay about the same on average","Always grow","Always shrink","Disappear"],"Random seeds."],
+["Why do people breed cows for milk production?",["To get more milk per cow","For color","For speed","For no reason"],"Desired trait."],
+["One concern about genetic technologies is…",["Safety and ethics questions","They are too slow","They don't exist","They only work on rocks"],"Society debates them."],
+["Inserting a jellyfish gene into fish to make them glow shows that…",["Genes can be moved between species","Fish are jellyfish","Glowing is natural in all fish","Genes can't move"],"Genetic engineering."]],
+more:[["../8-ls4-6/","🔭 Survival of the Fittest"],["../../virtual-labs/heredity/","🧬 Heredity lab"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

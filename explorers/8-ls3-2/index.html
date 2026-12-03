@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copies or Combinations? · 8.LS3.2</title>
+<meta name="description" content="Compare cloning in asexual reproduction with the gene mixing of sexual reproduction.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const R=(i,k)=>{let h=Math.sin(i*127.1+k*311.7)*43758.5453;return h-Math.floor(h);};
+const PA=["#ff6b4a","#ff9b6a","#ffc23d","#ffd97a"],PB=["#3f7fe0","#5fa8ff","#3fd0d4","#8fe0e0"];
+function chroms(x,y,cols){return cols.map((c,i)=>`<rect x="${x+i*14}" y="${y}" width="10" height="${34-i*4}" rx="5" fill="${c}"/>`).join("");}
+function bug(x,y,cols,lbl){return `<ellipse cx="${x}" cy="${y}" rx="40" ry="28" fill="#2a2f50" stroke="${cols[0]}" stroke-width="4"/><g>${chroms(x-26,y-14,cols)}</g>${lbl?`<text x="${x}" y="${y+50}" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">${lbl}</text>`:""}`;}
+function hero(m){if(m==="asex")return `<svg viewBox="0 0 800 460" role="img" aria-label="Asexual reproduction: a bacterium splitting and a strawberry plant sending runners"><rect width="800" height="460" fill="#12202e"/>
+<g data-s="parentA">${bug(130,140,PA,"One parent")}</g><path d="M180 140 H260" stroke="#fff" stroke-width="4"/><g data-s="clones">${bug(320,90,PA,"")}${bug(320,200,PA,"Identical offspring")}</g>
+<g data-s="split"><text x="220" y="125" fill="#ffe49b" font-size="14" font-weight="800" text-anchor="middle">copy & split</text></g>
+<g data-s="runner"><rect y="380" width="800" height="80" fill="#5a3a2a"/>${[480,600,720].map((x,i)=>`<path d="M${x} 380 v-30" stroke="#2e7d32" stroke-width="5"/><ellipse cx="${x-10}" cy="345" rx="14" ry="8" fill="#4caf50"/><ellipse cx="${x+10}" cy="345" rx="14" ry="8" fill="#4caf50"/>${i<2?`<path d="M${x} 380 q60 -20 120 0" stroke="#2e7d32" stroke-width="3" fill="none"/>`:""}`).join("")}<text x="600" y="300" fill="#c8f5d6" font-size="15" font-weight="800" text-anchor="middle">Strawberry runners: clones</text></g></svg>`;
+ return `<svg viewBox="0 0 800 460" role="img" aria-label="Sexual reproduction: two parents give offspring a mix of genes"><rect width="800" height="460" fill="#12202e"/>
+<g data-s="parent1">${bug(150,100,PA,"Parent 1")}</g><g data-s="parent2">${bug(650,100,PB,"Parent 2")}</g>
+<g data-s="gametes"><circle cx="300" cy="200" r="20" fill="#2a2f50" stroke="#ff6b4a" stroke-width="3"/>${chroms(286,186,[PA[0],PA[2]])}<circle cx="500" cy="200" r="20" fill="#2a2f50" stroke="#3f7fe0" stroke-width="3"/>${chroms(486,186,[PB[1],PB[3]])}<text x="400" y="205" fill="#ffe49b" font-size="14" font-weight="800" text-anchor="middle">sex cells (half the genes each)</text></g>
+<g data-s="kids">${bug(250,350,[PA[0],PB[1],PA[2],PB[3]],"")}${bug(400,350,[PB[0],PA[1],PB[2],PA[3]],"")}${bug(550,350,[PA[0],PA[1],PB[2],PB[3]],"")}<text x="400" y="420" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">Offspring: different mixes = variation</text></g></svg>`;}
+return {
+code:"8.LS3.2",grade:8,dom:"life",unit:"g8-heredity",short:"Reproduction & variation",
+title:"Copies or Combinations?",
+std:"Develop and use a model to describe why asexual reproduction results in offspring with identical genetic information and sexual reproduction results in offspring with genetic variation.",
+card:"Compare cloning in asexual reproduction with the gene mixing of sexual reproduction.",
+lede:"In <b>asexual</b> reproduction, one parent copies its DNA, so offspring are <b>identical</b>. In <b>sexual</b> reproduction, two parents each give <b>half</b> their genes, so every offspring is a <b>new combination</b>. Switch models and click the parts. (Colored bars = chromosomes.)",
+hero:{svg:hero,modes:[["asex","Asexual"],["sex","Sexual"]],spots:{
+ parentA:{mode:"asex",n:"One parent",tag:"All the genes",t:"The parent copies all of its chromosomes."},
+ split:{mode:"asex",n:"Copy and split",tag:"Like bacteria",t:"The cell divides into two, and each new cell gets an exact copy of the DNA."},
+ clones:{mode:"asex",n:"Identical offspring",tag:"Clones",t:"The offspring have the same genetic information as the parent (unless a rare mutation happens). That's fast, but every individual has the same strengths and weaknesses."},
+ runner:{mode:"asex",n:"Strawberry runners",tag:"Plants clone too",t:"Strawberry plants grow stems called runners that sprout new, genetically identical plants."},
+ parent1:{mode:"sex",n:"Parent 1",tag:"Half its genes",t:"Each parent makes sex cells (egg or sperm, or pollen) that carry only <b>half</b> of its chromosomes."},
+ parent2:{mode:"sex",n:"Parent 2",tag:"Half its genes",t:"The other parent also passes on half its chromosomes, and which half is random."},
+ gametes:{mode:"sex",n:"Sex cells",tag:"Random halves",t:"When two sex cells join, the offspring gets one set from each parent."},
+ kids:{mode:"sex",n:"Offspring",tag:"Genetic variation",t:"Each offspring gets a different random mix, so siblings look different. Variation helps a population survive changes like new diseases."}}},
+sims:[{t:"Make offspring",nav:"Make offspring",
+ sub:"Choose a type of reproduction and how many offspring to make. Compare their chromosomes to the parents'.",
+ btns:[["asex","Asexual (one parent)"],["sex","Sexual (two parents)"]],
+ ctl:[{k:"n",l:"Number of offspring",min:2,max:8,v:4}],
+ draw(v){let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#12202e"/>`;const S=v.btn==="sex";
+  s+=S?bug(200,60,PA,"")+bug(440,60,PB,""):bug(320,60,PA,"");const kids=[];
+  for(let i=0;i<v.n;i++){const cols=S?[0,1,2,3].map(j=>R(i,j+v.n*3)<.5?PA[j]:PB[j]):PA.slice();kids.push(cols.join());const x=80+(i%4)*160,y=180+Math.floor(i/4)*110;s+=bug(x,y,cols,"");}
+  const uniq=new Set(kids).size;
+  return{svg:s+"</svg>",read:[["Parents",S?2:1],["Offspring",v.n],["Different gene combinations",uniq]],big:S?["Genetic variation","Each offspring randomly gets one chromosome of each pair from each parent. With just 4 pairs there are 16 possible combinations; humans have 23 pairs, giving over 8 million combinations from each parent!"]:["Identical copies","Every offspring got an exact copy of the parent's chromosomes. No variation (except rare mutations)."]};}}],
+sort:{t:"Asexual or sexual?",nav:"Sort it",sub:"Is each example asexual (one parent, identical offspring) or sexual (two parents, variation)?",bins:["Asexual","Sexual"],
+ help:"<p><b>Asexual:</b> one parent; offspring identical (binary fission, budding, runners, cuttings).</p><p><b>Sexual:</b> two parents; egg + sperm or pollen; offspring vary.</p>",
+ items:[["Bacteria splitting in two",0,"Binary fission."],["A puppy born to two dogs",1,"Two parents."],["Yeast budding",0,"A bud breaks off."],["Strawberry runners",0,"Plant clones."],["A flower pollinated by a bee, making seeds",1,"Pollen + egg."],["A potato sprouting from an “eye”",0,"A clone of the parent potato."],["Frogs laying eggs fertilized by a male",1,"Two parents."],["A sea star regrowing into a new star from an arm",0,"Regeneration, one parent."]]},
+order:{t:"How sexual reproduction makes variation",sub:"Put the steps in order.",
+ steps:["Each parent has pairs of chromosomes","Each parent makes sex cells with one chromosome from each pair","Which chromosome goes into each sex cell is random","An egg and sperm join at fertilization","The offspring has a new mix of chromosomes","Siblings end up with different combinations"],
+ why:"Random halves from two parents = variation."},
+cer:{q:"Why do siblings from the same parents look different, while bacteria clones look identical?",
+ claim:[["Sexual reproduction mixes genes from two parents, while asexual reproduction copies one parent's genes exactly.",1],["Siblings eat different foods, and that's the only reason.",0],["Bacteria don't have DNA.",0]],
+ ev:[["Each sex cell carries a random half of a parent's chromosomes.",1],["In the model, sexually produced offspring had many different combinations; asexual offspring all matched the parent.",1],["Bacteria reproduce by copying their DNA and splitting.",1],["Bacteria are tiny.",0],["Siblings live in the same house.",0]],
+ re:[["Combining random halves from two parents produces new gene combinations, causing variation, while copying a single parent's DNA produces identical offspring.",1],["Variation comes from the weather.",0],["All offspring are always identical.",0]]},
+words:[["asexual reproduction","One parent makes identical offspring."],["sexual reproduction","Two parents combine genes to make offspring."],["genetic variation","Differences in genes among individuals."],["clone","An organism genetically identical to its parent."],["chromosome","A coiled DNA molecule carrying genes."],["gamete","A sex cell (egg or sperm)."],["fertilization","When an egg and sperm join."],["binary fission","A cell splitting into two identical cells."]],
+quiz:[
+["Asexual reproduction involves…",["One parent","Two parents","Three parents","No parents"],"Single parent."],
+["Offspring from asexual reproduction are…",["Genetically identical to the parent","All different","Half like each parent","Random"],"Clones."],
+["Sexual reproduction produces…",["Genetic variation","Identical clones","No offspring","Only one offspring"],"New combinations."],
+["Each parent passes on…",["Half of its chromosomes","All of its chromosomes","None","Only the X chromosome"],"One from each pair."],
+["Why is genetic variation useful?",["Some individuals may survive changes like diseases","It makes everyone the same","It stops reproduction","It isn't useful"],"Survival advantage."],
+["Which is asexual reproduction?",["Yeast budding","Two birds mating","Pollination","Fertilizing eggs"],"One parent."],
+["A sex cell is also called a…",["Gamete","Clone","Chromosome","Ribosome"],"Egg or sperm."],
+["Bacteria reproduce by…",["Binary fission","Fertilization","Pollination","Mating"],"Splitting."],
+["An advantage of asexual reproduction is…",["It's fast and needs only one parent","It makes variety","It needs two parents","It's slow"],"Speed."],
+["Siblings from the same parents usually look…",["Different","Exactly identical (non-twins)","Like strangers' kids","Like clones"],"Different mixes."],
+["How many chromosomes does a human sex cell carry?",["23","46","92","12"],"Half of 46."],
+["Planting a cutting from a houseplant makes a…",["Clone","Hybrid","New species","Seed"],"Asexual."]],
+more:[["../../virtual-labs/heredity/","🧬 Heredity lab"],["../8-ls3-1/","🔭 When the Code Changes"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

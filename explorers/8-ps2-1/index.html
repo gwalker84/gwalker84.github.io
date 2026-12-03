@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equal and Opposite · 8.PS2.1</title>
+<meta name="description" content="Collide carts of different masses and design a bumper that protects cargo using Newton's third law.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const defs=`<defs><marker id="fa" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ffc23d"/></marker><marker id="fb" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ff6b4a"/></marker></defs>`;
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Examples of Newton's third law: skaters pushing, a rocket, and a car crash">${defs}<rect width="800" height="460" fill="#0e1a30"/>
+<g data-s="skaters"><circle cx="150" cy="140" r="18" fill="#f3c9a8"/><rect x="138" y="160" width="24" height="50" rx="8" fill="#2e7dd8"/><circle cx="250" cy="140" r="18" fill="#f3c9a8"/><rect x="238" y="160" width="24" height="50" rx="8" fill="#d0301f"/><path d="M165 180 H232" stroke="#fff" stroke-width="5"/><path d="M130 240 H70" stroke="#ffc23d" stroke-width="6" marker-end="url(#fa)"/><path d="M270 240 H330" stroke="#ff6b4a" stroke-width="6" marker-end="url(#fb)"/><text x="200" y="290" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Skaters push off</text></g>
+<g data-s="rocket"><path d="M560 60 l30 50 v100 h-60 v-100z" fill="#ddd"/><path d="M530 210 l-20 30 h20z M590 210 l20 30 h-20z" fill="#d0301f"/><path d="M545 215 q15 60 30 0" fill="#ffc23d"/><path d="M560 300 V350" stroke="#ff6b4a" stroke-width="6" marker-end="url(#fb)"/><path d="M620 140 V80" stroke="#ffc23d" stroke-width="6" marker-end="url(#fa)"/><text x="660" y="120" fill="#ffe49b" font-size="15" font-weight="800">rocket pushed up</text><text x="580" y="375" fill="#ffb3a1" font-size="15" font-weight="800">gas pushed down</text></g>
+<g data-s="crash"><rect x="120" y="360" width="90" height="36" rx="8" fill="#2e7dd8"/><rect x="214" y="350" width="140" height="46" rx="8" fill="#d0301f"/><text x="240" y="430" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Car hits truck</text></g>
+<g data-s="law"><rect x="420" y="390" width="360" height="56" rx="14" fill="#1d3a5a" stroke="#3fd0d4" stroke-width="3"/><text x="600" y="424" fill="#bff6f7" font-size="16" font-weight="800" text-anchor="middle">Every force has an equal, opposite force</text></g></svg>`;}
+return {
+code:"8.PS2.1",grade:8,dom:"phys",unit:"g8-newton",short:"Newton's third law",
+title:"Equal and Opposite",
+std:"Apply Newton's Third Law to design a solution to a problem involving the motion of two colliding objects.",
+card:"Collide carts of different masses and design a bumper that protects cargo using Newton's third law.",
+lede:"<b>Newton's third law</b>: when object A pushes on object B, B pushes back on A with a force that's <b>equal in size and opposite in direction</b>. In a crash, both objects feel the same force, but not the same effect. Click each example.",
+hero:{svg:hero,start:"law",spots:{
+ law:{n:"Newton's third law",tag:"Action–reaction pairs",t:"Forces always come in pairs. The two forces act on <b>different objects</b>, are equal in strength, and point in opposite directions."},
+ skaters:{n:"Skaters pushing",tag:"Equal forces",t:"When one skater pushes the other, both get pushed apart with equal force. The lighter skater speeds away faster because the same force changes a smaller mass more."},
+ rocket:{n:"Rocket launch",tag:"Gas pushed down, rocket pushed up",t:"The rocket pushes hot gas downward; the gas pushes the rocket upward. No ground is needed, which is why rockets work in space."},
+ crash:{n:"Car hits a truck",tag:"Same force, different effect",t:"The car and truck push on each other with <b>exactly equal force</b>. The car changes speed much more because it has less mass, so people in the car feel a bigger jolt."}}},
+sims:[{t:"Collision designer",nav:"Design a bumper",
+ sub:"A cart carrying an egg crashes into a wall. Choose a bumper and a cart mass. The force on the wall and the force on the cart are always equal. Can you design a crash the egg survives (peak force under 40 N)?",
+ btns:[["none","No bumper"],["foam","Foam bumper"],["spring","Spring bumper"],["crumple","Crumple zone"]],
+ ctl:[{k:"m",l:"Cart mass",min:1,max:4,v:2,u:" kg"},{k:"v",l:"Speed",min:1,max:4,v:2,u:" m/s"}],
+ draw(v){const stop={none:.01,foam:.12,spring:.08,crumple:.18}[v.btn],F=Math.round(v.m*v.v/stop),ok=F<40;
+  let s=`<svg viewBox="0 0 640 380">${defs}<rect width="640" height="380" fill="#0e1a30"/><rect x="560" y="100" width="40" height="200" fill="#777"/><rect y="250" width="560" height="10" fill="#556"/>`;
+  const bw={none:0,foam:40,spring:40,crumple:50}[v.btn],bx=520-bw;
+  s+=`<rect x="${bx-80-v.m*15}" y="${210-v.m*6}" width="${80+v.m*15}" height="${40+v.m*6}" rx="6" fill="#3fd0d4"/><ellipse cx="${bx-40-v.m*7}" cy="${200-v.m*6}" rx="12" ry="16" fill="${ok?"#fff6e0":"#ffe066"}" stroke="#c9a46a" stroke-width="2"/>`;
+  if(v.btn==="foam")s+=`<rect x="${bx}" y="205" width="40" height="45" rx="10" fill="#ffc23d"/>`;if(v.btn==="spring")s+=`<polyline points="${Array.from({length:9},(_,i)=>(bx+i*5)+","+(228+(i%2?-12:12))).join(" ")}" fill="none" stroke="#ddd" stroke-width="4"/>`;if(v.btn==="crumple")s+=`<polyline points="${Array.from({length:11},(_,i)=>(bx+i*5)+","+(205+(i%2?0:45))).join(" ")}" fill="none" stroke="#ff9b5a" stroke-width="4"/>`;
+  s+=`<path d="M560 140 H${520-Math.min(120,F)}" stroke="#ff6b4a" stroke-width="7" marker-end="url(#fb)"/><text x="${540-Math.min(120,F)/2}" y="128" fill="#ffb3a1" font-size="14" font-weight="800" text-anchor="middle">wall on cart: ${F} N</text><path d="M520 300 H${520+Math.min(120,F)*0.33+20}" stroke="#ffc23d" stroke-width="7" marker-end="url(#fa)"/><text x="470" y="330" fill="#ffe49b" font-size="14" font-weight="800" text-anchor="middle">cart on wall: ${F} N</text>`;
+  s+=`<text x="320" y="50" fill="${ok?"#6dffb0":"#ffb3a1"}" font-size="22" font-weight="800" text-anchor="middle">${ok?"🥚 The egg survived!":"💥 Splat! The egg broke."}</text></svg>`;
+  return{svg:s,read:[["Force on cart",F+" N"],["Force on wall",F+" N"],["Stopping time",stop+" s"]],big:[ok?"Good design!":"Too much force","The two forces are always equal and opposite. A bumper can't change that, but by squishing it makes the collision last longer, which lowers the peak force. Less mass or less speed also lowers the force."]};}}],
+sort:{t:"Find the force pair",nav:"Sort it",sub:"For each action force, is the reaction force described correctly?",bins:["Correct reaction force","Wrong"],
+ help:"<p>A reaction force acts on the <b>other object</b>, is <b>equal</b> in size, and points the <b>opposite</b> way. It doesn't come “later”; both happen at the same time.</p>",
+ items:[["Foot pushes ground back → ground pushes foot forward",0,"That's how you walk."],["Bat hits ball → ball hits bat with less force",1,"The forces are equal."],["Swimmer pushes water back → water pushes swimmer forward",0,"Correct pair."],["Earth pulls apple down → apple pulls Earth up",0,"Equal and opposite, even though Earth barely moves."],["Truck hits car → car pushes back on truck with less force",1,"Equal forces, different effects."],["Rocket pushes gas down → gas pushes rocket up",0,"Correct pair."],["Hand pushes wall → wall pushes hand in the same direction",1,"Opposite direction."]]},
+order:{t:"Design to protect cargo",sub:"Put the engineering steps in order.",
+ steps:["Define the problem: a cart crash breaks the egg","Identify the third-law force pair in the collision","Brainstorm ways to make the collision last longer","Build a bumper prototype","Test crashes and measure the force","Improve the bumper and test again"],
+ why:"Apply the science, then build, test, and improve."},
+cer:{q:"When a small car crashes into a big truck, which feels the bigger force?",
+ claim:[["Both feel exactly the same size force.",1],["The truck feels the bigger force.",0],["The car feels the bigger force.",0]],
+ ev:[["Force sensors on both carts in a collision read the same value.",1],["Newton's third law says action and reaction forces are equal and opposite.",1],["The small car changes speed more because it has less mass, not because of a bigger force.",1],["The truck is bigger.",0],["The car is red.",0]],
+ re:[["Forces come in equal and opposite pairs, so the forces are the same; the car's smaller mass is why it has a bigger change in motion.",1],["Big objects always push harder.",0],["Forces only act on the moving object.",0]]},
+words:[["force","A push or pull."],["Newton's third law","Every action force has an equal and opposite reaction force."],["force pair","Two equal, opposite forces acting on two objects."],["collision","When objects hit each other."],["newton (N)","The unit of force."],["mass","The amount of matter in an object."],["prototype","A model built to test a design."],["crumple zone","Part of a car designed to crush and absorb a crash."]],
+quiz:[
+["Newton's third law says forces…",["Come in equal and opposite pairs","Only push","Get used up","Only act on heavy objects"],"Action–reaction."],
+["A car hits a truck. The force on the car is…",["Equal to the force on the truck","Bigger","Smaller","Zero"],"Equal."],
+["Why does the car change speed more than the truck?",["It has less mass","It feels more force","It's faster","Trucks don't move"],"Same force, smaller mass."],
+["How does a rocket move in space?",["It pushes gas backward and the gas pushes it forward","It pushes on air","It pushes on stars","Gravity pushes it"],"Third law."],
+["When you walk, what pushes you forward?",["The ground pushing on your foot","Your foot pushing on itself","Air","Gravity"],"Reaction force."],
+["A bumper protects cargo by…",["Making the collision last longer, lowering the peak force","Making the forces unequal","Adding mass","Stopping the force pair"],"Longer stop time."],
+["Action and reaction forces act on…",["Different objects","The same object","Nothing","Only the ground"],"That's why they don't cancel."],
+["A crumple zone in a car is designed to…",["Crush and absorb energy","Make the car heavier","Point forward","Speed it up"],"Safety design."],
+["Two skaters push apart. The lighter one…",["Moves away faster","Doesn't move","Moves slower","Feels more force"],"Same force, less mass."],
+["Earth pulls you down with gravity. The reaction force is…",["You pulling Earth up","The floor pushing you up","Air pushing you","No reaction"],"Equal and opposite."],
+["Which would LOWER the force in a crash?",["A softer bumper","A faster cart","A heavier cart","A harder wall"],"More stopping time."],
+["The unit of force is the…",["Newton","Joule","Meter","Watt"],"N."]],
+more:[["../../virtual-labs/egg-drop/","🥚 Egg Drop lab"],["../../virtual-labs/forces-motion/","🛷 Forces & Motion lab"],["../8-ps2-2/","🔭 Force, Mass, and Motion"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>
