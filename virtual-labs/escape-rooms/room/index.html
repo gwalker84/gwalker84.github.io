@@ -40,6 +40,10 @@ body.p .room{background:linear-gradient(160deg,#0f3a44,#0a1a1f)}body.l .room{bac
 <script src="../data/sci6.js"></script>
 <script src="../data/sci7.js"></script>
 <script src="../data/sci8.js"></script>
+<script src="../../../tests/data/g5.js"></script>
+<script src="../../../tests/data/g6.js"></script>
+<script src="../../../tests/data/g7.js"></script>
+<script src="../../../tests/data/g8.js"></script>
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -50,16 +54,33 @@ else{
 document.body.classList.add(ROOM.d);
 document.title=ROOM.t+' Escape Room';
 $('title').textContent=ROOM.name;
-$('story').textContent=`${ROOM.g}th Grade · ${ROOM.t} (${ROOM.s}). ${ROOM.story} Hints cost 1 minute.`;
+$('story').textContent=`${ROOM.g}th Grade · ${ROOM.t} (${ROOM.s}). ${ROOM.story} The questions change every game. Hints cost 1 minute.`;
 $('tests').href=`../../../tests/take/?u=${encodeURIComponent(ROOM.id)}&m=review`;
 /* lock formats: [digits,name,[[q,d]..],hint] [word,name,WORD,clue,hint] [tf,name,[[stmt,bool]..],hint] [seq,name,intro,[items],hint] [mc,name,[[q,right,w,w,w]..],hint] */
-const R=ROOM.locks.map(L=>{const [type,n]=L;
- if(type==='digits')return{type,n,qs:L[2].map(x=>x[0]),sol:L[2].map(x=>x[1]),hint:L[3],intro:`A number lock with ${L[2].length} dials. Each clue gives one digit.`};
- if(type==='word'){const w=L[2];let s;do{s=shuffle(w.split('')).join('')}while(s===w&&w.length>1);return{type,n,sol:w,qs:[L[3]],scr:s,hint:L[4],intro:'A word lock. Use the clue and the scrambled letters to find the secret word.'};}
- if(type==='tf')return{type,n,qs:L[2].map(x=>x[0]),sol:L[2].map(x=>x[1]?'up':'down'),hint:L[3],intro:'An arrow lock. For each statement press ↑ if TRUE or ↓ if FALSE.'};
- if(type==='seq')return{type,n,sol:L[3],hint:L[4],intro:L[2]};
- if(type==='mc'){const qs=L[2].map(q=>{const o=shuffle(q.slice(1).map((t,i)=>({t,i})));return{q:q[0],o,ans:'ABCD'[o.findIndex(x=>x.i===0)]}});return{type,n,qs,sol:qs.map(q=>q.ans),hint:L[3],intro:'The final lock takes 4 letters. Pick the right answer to each question.'};}
-});
+/* Every game mixes the room's own puzzles with questions from this unit's Test Center bank, so the locks change each time. */
+const BANK=(window.UNITS||[]).find(u=>u.id===ROOM.id);
+const scram=w=>{let s;do{s=shuffle(w.split('')).join('')}while(s===w&&w.length>1);return s};
+const mcLock=(qs,n,hint)=>{const Q=qs.map(q=>{const o=shuffle(q.slice(1,5).map((t,i)=>({t,i})));return{q:q[0],o,ans:'ABCD'[o.findIndex(x=>x.i===0)]}});return{type:'mc',n,qs:Q,sol:Q.map(q=>q.ans),hint,intro:'The final lock takes 4 letters. Pick the right answer to each question.'}};
+function build(){
+ const used=new Set(),bmc=BANK?BANK.mc.map((m,i)=>({m,i})):[];
+ const take=k=>{const av=shuffle(bmc.filter(x=>!used.has(x.i))).slice(0,k);av.forEach(x=>used.add(x.i));return av.map(x=>x.m)};
+ return ROOM.locks.map(L=>{const [type,n]=L,alt=!!BANK&&Math.random()<0.6;
+  if(type==='digits'){
+   if(alt){const q=take(3).map(m=>{const o=shuffle(m.slice(1,5).map((t,i)=>({t,i})));return{t:`${m[0]}  (1) ${o[0].t}  (2) ${o[1].t}  (3) ${o[2].t}  (4) ${o[3].t}`,d:o.findIndex(x=>x.i===0)+1,why:m[5]}});
+    return{type,n,qs:q.map(x=>x.t),sol:q.map(x=>x.d),hint:q[0].why,intro:'A number lock with 3 dials. Each dial is the NUMBER (1–4) of the correct answer.'};}
+   return{type,n,qs:L[2].map(x=>x[0]),sol:L[2].map(x=>x[1]),hint:L[3],intro:`A number lock with ${L[2].length} dials. Each clue gives one digit.`};}
+  if(type==='word'){const pool=[{w:L[2],c:L[3],h:L[4]}];
+   if(BANK)BANK.fib.forEach(f=>{const w=f[1].split('|')[0].toUpperCase();if(/^[A-Z]{4,14}$/.test(w)&&w!==L[2])pool.push({w,c:f[0],h:`It starts with ${w[0]} and has ${w.length} letters.`});});
+   const p=alt?pool[Math.floor(Math.random()*pool.length)]:pool[0];
+   return{type,n,sol:p.w,qs:[p.c],scr:scram(p.w),hint:p.h,intro:'A word lock. Use the clue and the scrambled letters to find the secret word.'};}
+  if(type==='tf'){let items=L[2].map(x=>({s:x[0],v:x[1]}));
+   if(alt){take(3).forEach(m=>{const t=Math.random()<.5;items.push({s:`${m[0]} Answer: ${t?m[1]:m[2+Math.floor(Math.random()*3)]}`,v:t});});items=shuffle(items).slice(0,4);}
+   return{type,n,qs:items.map(x=>x.s),sol:items.map(x=>x.v?'up':'down'),hint:L[3],intro:'An arrow lock. For each statement press ↑ if TRUE or ↓ if FALSE.'};}
+  if(type==='seq')return{type,n,sol:L[3],hint:L[4],intro:L[2]};
+  if(type==='mc'){const qs=alt?shuffle(L[2].concat(take(6))).slice(0,4):L[2];return mcLock(qs,n,L[3]);}
+ });
+}
+let R=build();
 const KEY='escBest-'+ROOM.id;
 let ri=0,t0=Date.now(),pen=0,hints=0,done=false,st={};
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
@@ -68,7 +89,7 @@ setInterval(()=>{if(!done)$('tm').textContent=fmt((Date.now()-t0)/1000+pen*60);}
 function doors(){$('doors').innerHTML=R.map((r,i)=>`<span class="${i<ri?'open':i===ri?'cur':''}">${i<ri?'✓ ':''}${esc(r.n)}</span>`).join('');}
 function room(){doors();$('hint').textContent='Stuck? Get a hint (+1 minute).';const r=R[ri];if(!r)return win();st={v:[]};
  let h=`<p style="margin:0;font-size:14px;opacity:.8">Lock ${ri+1} of ${R.length}</p><h2>${esc(r.n)}</h2><p>${esc(r.intro)}</p>`;
- if(r.type==='digits'){h+=r.qs.map(q=>`<div class="q">${esc(q)}</div>`).join('')+`<div class="lock">${r.sol.map((_,k)=>`<div class="dial"><button data-k="${k}" data-d="1" aria-label="Dial ${k+1} up">▲</button><b id="d${k}">0</b><button data-k="${k}" data-d="-1" aria-label="Dial ${k+1} down">▼</button></div>`).join('')}<button class="pri" id="try">Try code</button></div>`;st.v=r.sol.map(()=>0);}
+ if(r.type==='digits'){h+=r.qs.map(q=>`<div class="q">${esc(q).replace(/  \((\d)\) /g,'<br><b>($1)</b> ')}</div>`).join('')+`<div class="lock">${r.sol.map((_,k)=>`<div class="dial"><button data-k="${k}" data-d="1" aria-label="Dial ${k+1} up">▲</button><b id="d${k}">0</b><button data-k="${k}" data-d="-1" aria-label="Dial ${k+1} down">▼</button></div>`).join('')}<button class="pri" id="try">Try code</button></div>`;st.v=r.sol.map(()=>0);}
  if(r.type==='word')h+=`<div class="q">${esc(r.qs[0])}</div><div class="q">Scrambled: <span class="scram">${esc(r.scr)}</span></div><div class="lock"><input type="text" id="w" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Secret word"><button class="pri" id="try">Try word</button></div>`;
  if(r.type==='tf')h+=r.qs.map((q,k)=>`<div class="q tf"><span>${k+1}. ${esc(q)}</span><span class="row"><button data-k="${k}" data-a="up" aria-label="True">↑</button><button data-k="${k}" data-a="down" aria-label="False">↓</button></span></div>`).join('')+`<div class="lock"><button class="pri" id="try">Try lock</button></div>`;
  if(r.type==='seq')h+=`<div class="seq" id="slots">${r.sol.map(()=>`<div class="slot"></div>`).join('')}</div><div class="lock" id="cards">${shuffle(r.sol.map((c,i)=>({c,i}))).map(x=>`<button data-c="${x.i}">${esc(x.c)}</button>`).join('')}</div><div class="lock"><button id="undo">Undo</button><button class="pri" id="try">Try order</button></div>`;
@@ -91,7 +112,7 @@ function win(){done=true;doors();const s=(Date.now()-t0)/1000+pen*60;let best=nu
  $('room').innerHTML=`<h2>You escaped!</h2><p style="font-size:20px">Final time: <b>${fmt(s)}</b> with ${hints} hint${hints===1?'':'s'}.</p>${nb?'<p>🏆 New best time on this device!</p>':''}<p>Write your time on the board and challenge another group to beat it.</p><div class="lock"><button class="pri" id="again">Play again</button><a href="../" style="color:#fff">Pick another room</a></div>`;
  $('again').onclick=()=>$('restart').click();}
 $('hb').onclick=()=>{if(done||!R[ri])return;hints++;pen++;$('hn').textContent=hints;$('hint').textContent=R[ri].hint;};
-$('restart').onclick=()=>{ri=0;t0=Date.now();pen=0;hints=0;done=false;$('hn').textContent=0;room();};
+$('restart').onclick=()=>{R=build();ri=0;t0=Date.now();pen=0;hints=0;done=false;$('hn').textContent=0;room();};
 room();
 }
 }
