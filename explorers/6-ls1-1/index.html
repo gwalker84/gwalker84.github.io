@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Made of Cells · 6.LS1.1</title>
+<meta name="description" content="Look through a virtual microscope at onion, cheek, and pond water to find cells everywhere.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const cellsGrid=(x0,y0,w,h,cw,ch,fill,stroke,nuc,chl)=>{let s="";for(let y=y0;y<y0+h;y+=ch)for(let x=x0+((y/ch)%2?cw/2:0)-cw/2;x<x0+w;x+=cw){s+=`<rect x="${x}" y="${y}" width="${cw-3}" height="${ch-3}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="3"/>`;if(nuc)s+=`<circle cx="${x+cw*.3}" cy="${y+ch*.5}" r="${Math.min(cw,ch)*.12}" fill="${nuc}"/>`;if(chl)for(let k=0;k<4;k++)s+=`<ellipse cx="${x+cw*(.5+.1*k)}" cy="${y+ch*(.25+.15*k)}" rx="5" ry="3" fill="#3fae4a"/>`;}return s;};
+function view(m){const clip=`<clipPath id="fov"><circle cx="330" cy="230" r="200"/></clipPath>`;let inner="";
+ if(m==="onion")inner=`<g data-s="ocell">${cellsGrid(130,30,420,400,120,60,"#f4eecf","#c7a64f","#b07a3a",false)}</g>`;
+ else if(m==="cheek")inner=`<rect x="130" y="30" width="420" height="400" fill="#f3e6ff"/>${[[220,140,70,50,-15],[360,120,60,48,20],[300,270,75,55,5],[440,300,62,46,-30],[200,330,58,44,25]].map(([x,y,a,b,r],i)=>`<g data-s="${i===2?"ccell":"ccell2"}"><ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" transform="rotate(${r} ${x} ${y})" fill="#e6c8f5" stroke="#9a5fbf" stroke-width="3"/><circle cx="${x+8}" cy="${y-4}" r="12" fill="#5b2a86"/></g>`).join("")}`;
+ else inner=`<rect x="130" y="30" width="420" height="400" fill="#e6f4ea"/>
+  <g data-s="amoeba"><path d="M200 150 q30 -60 80 -20 q50 -10 40 40 q30 50 -30 60 q-40 40 -70 -10 q-50 -20 -20 -70z" fill="#c8e7f5" stroke="#3b8bb3" stroke-width="3"/><circle cx="250" cy="170" r="14" fill="#2f6f8f"/></g>
+  <g data-s="para"><ellipse cx="420" cy="170" rx="90" ry="34" fill="#f2e8c8" stroke="#b08a2e" stroke-width="3"/>${Array.from({length:22},(_,i)=>{const a=i/22*Math.PI*2;return `<line x1="${420+90*Math.cos(a)}" y1="${170+34*Math.sin(a)}" x2="${420+100*Math.cos(a)}" y2="${170+42*Math.sin(a)}" stroke="#b08a2e" stroke-width="2"/>`;}).join("")}<circle cx="410" cy="170" r="12" fill="#8a6a1a"/></g>
+  <g data-s="euglena"><path d="M260 330 q60 -40 120 0 q-60 40 -120 0z" fill="#bfe8b5" stroke="#3a8a3a" stroke-width="3"/><path d="M380 330 q30 -20 50 10" stroke="#3a8a3a" stroke-width="3" fill="none"/><circle cx="320" cy="330" r="9" fill="#2a6a2a"/><circle cx="290" cy="326" r="5" fill="#3fae4a"/><circle cx="345" cy="335" r="5" fill="#3fae4a"/><circle cx="365" cy="325" r="5" fill="#ff4040"/></g>`;
+ return `<svg viewBox="0 0 800 460" role="img" aria-label="Microscope view"><rect width="800" height="460" fill="#06101a"/><defs>${clip}</defs><circle cx="330" cy="230" r="208" fill="#1b2a38"/><g clip-path="url(#fov)">${inner}</g><circle cx="330" cy="230" r="200" fill="none" stroke="#000" stroke-width="10"/>
+ <g data-s="scope"><rect x="610" y="330" width="150" height="24" rx="6" fill="#6b7896"/><rect x="665" y="140" width="22" height="190" fill="#8892a6"/><rect x="640" y="70" width="34" height="110" rx="8" transform="rotate(-20 657 125)" fill="#aab3c4"/><rect x="620" y="250" width="110" height="10" fill="#c3cad6"/><circle cx="700" cy="230" r="16" fill="#4b5878"/><text x="685" y="390" fill="#e3e6ff" font-size="17" font-weight="800" text-anchor="middle">Microscope</text></g></svg>`;}
+function zoom(v){const L=v.z;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#06101a"/><defs><clipPath id="z"><circle cx="230" cy="190" r="170"/></clipPath></defs><g clip-path="url(#z)">`;
+ if(L===0)s+=`<rect x="0" y="0" width="460" height="380" fill="#cfe9c4"/><path d="M60 300 Q230 -40 400 300 Q230 380 60 300z" fill="#4caf50" stroke="#2e7d32" stroke-width="6"/><path d="M80 300 Q230 160 390 300" stroke="#2e7d32" stroke-width="4" fill="none"/>`;
+ else if(L===1)s+=`<rect width="460" height="380" fill="#4caf50"/>`+cellsGrid(40,10,400,370,40,24,"#62bf5c","#2e7d32",null,false);
+ else if(L===2)s+=cellsGrid(40,10,400,370,110,70,"#7fd17a","#2e7d32","#3a6b2a",true);
+ else s+=`<rect width="460" height="380" fill="#6cbf66"/><rect x="70" y="40" width="320" height="300" rx="16" fill="#aee8a6" stroke="#1f6b2a" stroke-width="10"/><ellipse cx="300" cy="230" rx="80" ry="60" fill="#d8f4ff" stroke="#7ab"/><circle cx="160" cy="130" r="38" fill="#5a3a8a"/>${[[140,250],[200,300],[260,100],[330,120],[120,190],[220,190]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="22" ry="12" fill="#2f9a3a"/>`).join("")}`;
+ s+=`</g><circle cx="230" cy="190" r="170" fill="none" stroke="#000" stroke-width="8"/></svg>`;return s;}
+const Z=[["10×","A whole leaf","About 2 cm across","You can see the leaf's shape and veins, but no cells yet."],["40×","Lots of tiny boxes","About 5 mm across","Now you can see the leaf is made of many small cells packed together!"],["100×","Cells with green dots","About 2 mm across","Each cell has a wall, a nucleus, and green chloroplasts."],["400×","One plant cell","About 0.5 mm across","At high power you can see the parts inside a single cell."]];
+return {
+code:"6.LS1.1",grade:6,dom:"life",unit:"g6-cells",short:"Cells",
+title:"Made of Cells",
+std:"Conduct an investigation to provide evidence that living things are made of cells; either one cell or many different numbers and types of cells.",
+card:"Look through a virtual microscope at onion, cheek, and pond water to find cells everywhere.",
+lede:"Every living thing is made of cells. Some are made of just <b>one cell</b>; others are made of <b>trillions</b>. Switch slides on the microscope and click what you see.",
+hero:{svg:view,modes:[["onion","Onion skin"],["cheek","Cheek cells"],["pond","Pond water"]],spots:{
+ scope:{n:"Microscope",tag:"The tool",t:"Cells are too small to see with your eyes alone. A compound microscope uses lenses to magnify them 40 to 1,000 times.",note:"Robert Hooke first named “cells” in 1665 after looking at cork through a microscope."},
+ ocell:{mode:"onion",n:"Onion cells",tag:"Multicellular plant",t:"Onion skin is made of many brick-shaped cells lined up side by side. Each has a stiff <b>cell wall</b> and a <b>nucleus</b>.",dl:[["Evidence","A plant is made of many cells"]]},
+ ccell:{mode:"cheek",n:"Cheek cell",tag:"Multicellular animal",t:"Cheek cells are flat and rounded with no cell wall. Each has a dark <b>nucleus</b>. Your body is made of about 30 trillion cells!",dl:[["Evidence","Humans are made of many cells"]]},
+ ccell2:{mode:"cheek",n:"More cheek cells",tag:"Same type, many copies",t:"Many cells of the same type working together form a tissue. These cells line the inside of your mouth."},
+ amoeba:{mode:"pond",n:"Amoeba",tag:"Unicellular",t:"An amoeba is a whole organism made of <b>one cell</b>. It moves by stretching out parts of its body and engulfs food."},
+ para:{mode:"pond",n:"Paramecium",tag:"Unicellular",t:"A paramecium is a single-celled organism covered in tiny hairs called <b>cilia</b> that it uses to swim."},
+ euglena:{mode:"pond",n:"Euglena",tag:"Unicellular",t:"Euglena is one cell that can make food with chloroplasts like a plant, and swim with a whip-like tail called a flagellum."}}},
+sims:[{t:"Zoom into a leaf",nav:"Zoom in",
+ sub:"Turn the magnification up and watch a leaf turn into cells. This is the evidence scientists use to say plants are made of cells.",
+ ctl:[{k:"z",l:"Magnification",min:0,max:3,v:0,f:v=>Z[v][0]}],
+ draw(v){const z=Z[v.z];return{svg:zoom(v),read:[["Magnification",z[0]],["You see",z[1]],["Field of view",z[2]]],big:[z[1],z[3]]};}}],
+sort:{t:"One cell or many?",nav:"Sort it",sub:"Is each organism unicellular (one cell) or multicellular (many cells)?",bins:["Unicellular","Multicellular"],
+ help:"<p><b>Unicellular:</b> the whole organism is one cell. Most are microscopic: bacteria, amoebas, paramecia, many algae, yeast.</p><p><b>Multicellular:</b> made of many cells that often have different jobs: plants, animals, mushrooms.</p>",
+ items:[["Bacteria",0,"Each bacterium is one cell."],["Oak tree",1,"Trees have billions of cells."],["Amoeba",0,"One cell does everything."],["Human",1,"About 30 trillion cells."],["Yeast",0,"Yeast is a single-celled fungus."],["Mushroom",1,"Mushrooms are made of many fungal cells."],["Paramecium",0,"A single cell that swims with cilia."],["Earthworm",1,"Worms are animals with many cells."],["Grass",1,"Plants are multicellular."],["Euglena",0,"One cell with chloroplasts."]]},
+order:{t:"Make a cheek-cell slide",sub:"Put the steps of preparing and viewing a cheek cell slide in order.",
+ steps:["Gently scrape the inside of your cheek with a clean toothpick","Smear it on a drop of water on a slide","Add a drop of stain so cells are easier to see","Lower a cover slip on at an angle","Focus on low power first","Switch to high power and draw what you see"],
+ why:"Always start on low power, then zoom in."},
+cer:{q:"Are all living things made of cells?",
+ claim:[["Yes, all living things are made of one or more cells.",1],["No, only animals are made of cells.",0],["No, only things you can see are made of cells.",0]],
+ ev:[["Onion skin under a microscope shows many brick-shaped cells.",1],["Cheek cells scraped from a person show cells with nuclei.",1],["Pond water contains whole organisms that are only one cell.",1],["Rocks did not show cells.",0],["The microscope has a light.",0]],
+ re:[["Plants, animals, and tiny pond organisms all showed cells under the microscope, which supports the cell theory that cells are the basic unit of all life.",1],["Anything green is made of cells.",0],["Microscopes create cells when you look.",0]]},
+words:[["cell","The smallest unit of life."],["cell theory","All living things are made of cells; cells come from cells."],["organism","Any living thing."],["unicellular","Made of one cell."],["multicellular","Made of many cells."],["microscope","A tool that makes tiny things look larger."],["magnification","How many times bigger something looks."],["tissue","A group of similar cells working together."]],
+quiz:[
+["What is the smallest unit of life?",["Cell","Organ","Tissue","Atom"],"Cells are the basic unit of life."],
+["An organism made of only one cell is…",["Unicellular","Multicellular","Nonliving","A tissue"],"Uni- means one."],
+["Which is multicellular?",["A dog","A bacterium","An amoeba","A paramecium"],"Animals have many cells."],
+["Which tool do scientists use to see cells?",["Microscope","Telescope","Thermometer","Balance"],"Cells are microscopic."],
+["Cell theory says all cells come from…",["Other cells","Water","Air","Rocks"],"New cells form when cells divide."],
+["Why do you start on low power with a microscope?",["It's easier to find and focus on the specimen","High power is broken","Low power shows atoms","It is required by law"],"Find it first, then zoom."],
+["The evidence that a leaf is made of cells is…",["Seeing many small boxes under a microscope","Its green color","That it falls in autumn","Its smell"],"Observation is the evidence."],
+["A paramecium uses tiny hairs to move. They're called…",["Cilia","Roots","Fins","Walls"],"Cilia beat like oars."],
+["How many cells is the human body made of?",["About 30 trillion","About 100","Exactly 1","About 1,000"],"Trillions of cells!"],
+["Which statement is TRUE?",["Some living things are made of just one cell","All living things are big","Plants have no cells","Only animals have cells"],"Unicellular organisms exist."],
+["Who first named cells after looking at cork?",["Robert Hooke","Isaac Newton","Charles Darwin","Albert Einstein"],"Hooke, 1665."],
+["Adding stain to a slide helps you…",["See cell parts more clearly","Kill the microscope","Make cells bigger","Grow new cells"],"Stain adds contrast."]],
+more:[["../../virtual-labs/cell-explorer/","🔬 Cell Explorer lab"],["../../cells-to-traits/","🧬 From Cells to Traits"],["../../tests/cell-labeling/","🏷️ Cell labeling test"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

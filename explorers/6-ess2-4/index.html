@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Water Cycle Engine · 6.ESS2.4</title>
+<meta name="description" content="Click every step of the water cycle, then take a random water drop on its incredible journey.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function scene(){return `<svg viewBox="0 0 800 460" role="img" aria-label="The water cycle: ocean, sun, clouds, mountain, river, plants and groundwater"><rect width="800" height="460" fill="#8fd0f5"/>
+<g data-s="sun"><circle cx="80" cy="70" r="42" fill="#ffd23d"/><text x="80" y="135" fill="#5a3a00" font-size="15" font-weight="800" text-anchor="middle">Sun</text></g>
+<g data-s="ocean"><path d="M0 330 H330 L360 460 H0z" fill="#2f6fb0"/><text x="100" y="400" fill="#dff0ff" font-size="18" font-weight="800">Ocean</text></g>
+<path d="M330 330 L360 460 H800 V230 L700 120 L600 230 L500 280 L420 300z" fill="#7a9a4a"/>
+<g data-s="evap">${[0,1,2].map(i=>`<path d="M${140+i*50} 320 q-10 -20 0 -40 q10 -20 0 -40" stroke="#fff" stroke-width="4" fill="none" stroke-dasharray="6 6"/>`).join("")}<text x="150" y="220" fill="#fff" font-size="16" font-weight="800">Evaporation ↑</text></g>
+<g data-s="cond"><path d="M260 90 q20 -40 60 -20 q30 -30 70 0 q40 0 30 35 q-80 20 -160 -15z" fill="#fff"/><text x="345" y="140" fill="#123" font-size="16" font-weight="800" text-anchor="middle">Condensation (clouds)</text></g>
+<g data-s="precip"><path d="M560 70 q20 -40 60 -20 q30 -30 70 0 q40 0 30 35 q-80 20 -160 -15z" fill="#d6dde6"/>${[0,1,2,3,4].map(i=>`<line x1="${585+i*25}" y1="100" x2="${575+i*25}" y2="125" stroke="#2f6fb0" stroke-width="3"/>`).join("")}<text x="760" y="60" fill="#123" font-size="16" font-weight="800" text-anchor="end">Precipitation ↓</text></g>
+<g data-s="snow"><path d="M670 150 L700 120 L730 150 L715 160 L700 150 L685 160z" fill="#fff"/><text x="745" y="175" fill="#123" font-size="14" font-weight="800">Snow & ice</text></g>
+<g data-s="runoff"><path d="M690 170 Q640 240 560 270 Q460 300 345 335" stroke="#3a8fd8" stroke-width="9" fill="none"/><text x="520" y="250" fill="#0b2a5a" font-size="16" font-weight="800">Runoff (river)</text></g>
+<g data-s="trans"><rect x="455" y="270" width="10" height="40" fill="#6b4a2a"/><circle cx="460" cy="255" r="26" fill="#2e8b3a"/><path d="M445 225 q-6 -14 0 -28 M470 225 q-6 -14 0 -28" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="4 4"/><text x="460" y="190" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Transpiration</text></g>
+<g data-s="ground"><path d="M380 380 H800 V440 H400z" fill="#5a7ab0" opacity=".55"/><path d="M600 300 v70 M650 290 v80" stroke="#3a6fb0" stroke-width="3" stroke-dasharray="6 6"/><text x="600" y="420" fill="#fff" font-size="16" font-weight="800">Groundwater (infiltration ↓)</text></g>
+<g data-s="gravity"><text x="230" y="300" fill="#fff" font-size="15" font-weight="800">⬇ gravity</text></g></svg>`;}
+const P={ocean:["Ocean",[["cloud","Evaporation","sun",3],["ocean","Stays in the ocean","",2]]],cloud:["Cloud",[["ocean","Precipitation into the ocean","gravity",2],["land","Rain falls on land","gravity",2],["snow","Snow falls on a mountain","gravity",1],["cloud","Stays in the cloud","",1]]],land:["Land surface",[["river","Runoff into a river","gravity",2],["ground","Infiltration into the soil","gravity",2],["cloud","Evaporation","sun",1],["plant","A plant's roots take it up","",1]]],river:["River",[["ocean","Flows to the ocean","gravity",3],["cloud","Evaporation","sun",1],["ground","Soaks into the riverbed","gravity",1]]],ground:["Groundwater",[["river","Seeps into a river","gravity",1],["plant","A plant's roots take it up","",1],["ground","Stays underground for years","",3]]],plant:["Plant",[["cloud","Transpiration from leaves","sun",1]]],snow:["Snow & glacier",[["river","Melts into a stream","sun",2],["snow","Stays frozen","",2],["cloud","Sublimation (ice to vapor)","sun",1]]]};
+const pick=a=>{const t=a.reduce((s,x)=>s+x[3],0);let r=Math.random()*t;for(const x of a){r-=x[3];if(r<0)return x;}return a[0];};
+return {
+code:"6.ESS2.4",grade:6,dom:"earth",unit:"g6-weather",short:"Water cycle",
+title:"The Water Cycle Engine",
+std:"Develop a model to describe the cycling of water through Earth's systems driven by energy from the sun and the force of gravity.",
+card:"Click every step of the water cycle, then take a random water drop on its incredible journey.",
+lede:"The same water has been cycling around Earth for billions of years. Two things keep it moving: <b>energy from the Sun</b> lifts water up, and <b>gravity</b> pulls it back down. Click each part of the cycle.",
+hero:{svg:scene,start:"sun",spots:{
+ sun:{n:"The Sun",tag:"Energy source",t:"The Sun's energy heats water so its particles move fast enough to escape into the air. Without the Sun, water wouldn't rise into the sky."},
+ ocean:{n:"Ocean",tag:"Biggest storage",t:"About <b>97%</b> of Earth's water is salt water in the oceans. Most evaporation happens here."},
+ evap:{n:"Evaporation",tag:"Sun-powered ↑",t:"Liquid water gains energy from the Sun and turns into invisible <b>water vapor</b>. Salt stays behind, so rain is fresh water."},
+ cond:{n:"Condensation",tag:"Cooling",t:"As water vapor rises, the air gets colder. The vapor loses energy and condenses into tiny droplets that form <b>clouds</b>."},
+ precip:{n:"Precipitation",tag:"Gravity-powered ↓",t:"When cloud droplets join and get heavy, <b>gravity</b> pulls them down as rain, snow, sleet, or hail."},
+ snow:{n:"Snow and ice",tag:"Storage",t:"Water can be stored as snow and glaciers for days to thousands of years. When the Sun melts it, it flows downhill."},
+ runoff:{n:"Runoff",tag:"Gravity-powered ↓",t:"Water that doesn't soak in flows <b>downhill</b> over the ground into streams, rivers, and back to the ocean."},
+ trans:{n:"Transpiration",tag:"Sun-powered ↑",t:"Plants pull water up from their roots and release water vapor from their leaves. A big tree can give off hundreds of liters a day."},
+ ground:{n:"Groundwater",tag:"Gravity-powered ↓",t:"Some water soaks into the soil (<b>infiltration</b>) and fills spaces in rock underground. Wells pump up groundwater."},
+ gravity:{n:"Gravity",tag:"The other engine",t:"Gravity pulls rain and snow down from clouds and makes water flow downhill in rivers and underground."}}},
+sims:[{t:"A water drop's incredible journey",nav:"Drop journey",
+ sub:"Start as a drop in the ocean. Click “Move the drop” to see where it goes next. Each move is powered by the Sun, by gravity, or by living things.",
+ mount(svgEl,readEl,bigEl){let at="ocean",log=[],sun=0,grav=0;
+  const draw=(last)=>{svgEl.innerHTML=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#0f2a4a"/><text x="320" y="70" fill="#9fd4ff" font-size="18" font-weight="800" text-anchor="middle">Your drop is in the…</text><path d="M320 110 q-50 70 -50 110 a50 50 0 0 0 100 0 q0 -40 -50 -110z" fill="#4ea3ff" stroke="#fff" stroke-width="4"/><circle cx="305" cy="225" r="6" fill="#fff"/><circle cx="335" cy="225" r="6" fill="#fff"/><text x="320" y="320" fill="#fff" font-size="30" font-weight="800" text-anchor="middle">${P[at][0]}</text><text x="320" y="355" fill="#ffd36b" font-size="15" text-anchor="middle">${log.slice(-5).join(" → ")}</text></svg>`;
+   readEl.innerHTML=`<div style="flex-basis:100%"><button class="pri" id="dropGo">Move the drop</button> <button class="sec" id="dropReset">Start over</button></div><div><small>Moves</small><b>${log.length}</b></div><div><small>Sun-powered</small><b>${sun}</b></div><div><small>Gravity-powered</small><b>${grav}</b></div>`;
+   bigEl.innerHTML=last?`<h3 class="msg ok">${last[1]}</h3><p>${last[2]==="sun"?"Powered by the Sun's energy.":last[2]==="gravity"?"Powered by gravity.":last[1].includes("plant")?"Living things move water too.":"Sometimes water stays put for a while."}</p>`:`<h3>Ready</h3><p>The water cycle has no set path. A drop can take many different routes.</p>`;
+   readEl.querySelector("#dropGo").onclick=()=>{const m=pick(P[at][1]);at=m[0];log.push(P[at][0]);if(m[2]==="sun")sun++;if(m[2]==="gravity")grav++;draw(m);};
+   readEl.querySelector("#dropReset").onclick=()=>{at="ocean";log=[];sun=0;grav=0;draw(null);};};
+  draw(null);}}],
+sort:{t:"Sun or gravity?",nav:"Sort it",sub:"Which force or energy mainly drives each part of the water cycle?",bins:["Energy from the Sun","Gravity"],
+ help:"<p><b>Sun:</b> anything that moves water <b>up</b> or changes it into a gas: evaporation, transpiration, melting, sublimation.</p><p><b>Gravity:</b> anything that moves water <b>down</b>: precipitation, runoff, infiltration, rivers.</p>",
+ items:[["Evaporation from a lake",0,"Heat gives particles energy to escape."],["Rain falling from a cloud",1,"Heavy drops fall."],["A river flowing to the sea",1,"Water flows downhill."],["Water vapor leaving leaves",0,"Transpiration uses the Sun's energy."],["Rain soaking into the soil",1,"Infiltration moves water down."],["Snow melting in spring",0,"Sunlight melts snow."],["Water flowing down a mountain stream",1,"Downhill = gravity."],["A puddle drying up",0,"Evaporation."],["Hail falling in a storm",1,"Gravity pulls it down."]]},
+order:{t:"One trip around the cycle",sub:"Put the steps in order for one possible trip of a water drop.",
+ steps:["The Sun heats ocean water","Water evaporates into vapor","Vapor rises and cools","Vapor condenses into a cloud","Rain falls on a hill","Runoff flows downhill back to the ocean"],
+ why:"The Sun lifts water up; gravity brings it back down."},
+cer:{q:"What makes water move through the water cycle?",
+ claim:[["Energy from the Sun and the force of gravity move water through the cycle.",1],["Wind is the only thing that moves water.",0],["Water moves on its own with no energy.",0]],
+ ev:[["Puddles evaporate faster on sunny days.",1],["Rain and snow always fall down, never up.",1],["Rivers always flow from higher land to lower land.",1],["Clouds are white.",0],["The ocean is salty.",0]],
+ re:[["The Sun gives water energy to evaporate and rise, and gravity pulls precipitation down and makes water flow downhill, so together they keep water cycling.",1],["Clouds push water out of the sky.",0],["Gravity makes water evaporate.",0]]},
+words:[["evaporation","Liquid water changing into water vapor."],["condensation","Water vapor cooling into liquid droplets."],["precipitation","Water falling from clouds."],["transpiration","Water vapor released by plant leaves."],["runoff","Water flowing over land into streams."],["infiltration","Water soaking into the ground."],["groundwater","Water stored underground."],["gravity","The force that pulls water down."]],
+quiz:[
+["What provides the energy for evaporation?",["The Sun","Gravity","The Moon","Wind only"],"Sunlight heats water."],
+["What pulls precipitation down to Earth?",["Gravity","The Sun","Clouds","Magnetism"],"Heavy drops fall."],
+["Clouds form by…",["Condensation","Evaporation","Runoff","Infiltration"],"Vapor cools into droplets."],
+["Where is most of Earth's water?",["Oceans","Rivers","Clouds","Glaciers"],"About 97%."],
+["Water vapor released from plant leaves is called…",["Transpiration","Precipitation","Runoff","Condensation"],"Plants sweat!"],
+["Water that flows over the ground into rivers is…",["Runoff","Groundwater","Vapor","Transpiration"],"It runs off the land."],
+["Why is rain fresh water even though it often evaporates from the salty ocean?",["Salt stays behind when water evaporates","Clouds filter salt","Rain is made in factories","Salt evaporates first"],"Only water molecules evaporate."],
+["Which process moves water DOWN?",["Infiltration","Evaporation","Transpiration","Sublimation"],"Gravity pulls it into the soil."],
+["As water vapor rises, it…",["Cools and condenses","Heats up and boils","Turns into salt","Disappears forever"],"Higher air is colder."],
+["Which is NOT part of the water cycle?",["Photosynthesis making glucose only","Evaporation","Precipitation","Runoff"],"The others move water."],
+["Snow that melts in spring becomes…",["Runoff that flows downhill","Clouds immediately","Salt","Rock"],"Then gravity takes over."],
+["The water cycle has…",["No beginning or end","One fixed path","Only two steps","An end in the ocean"],"It's a cycle!"]],
+more:[["../../virtual-labs/water-cycle/","💧 Water Cycle lab"],["../6-ess2-5/","🔭 When Air Masses Meet"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

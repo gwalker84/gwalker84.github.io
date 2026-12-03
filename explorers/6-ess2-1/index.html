@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Never-Ending Rock Cycle · 6.ESS2.1</title>
+<meta name="description" content="Explore a landscape cross-section and take one rock on a journey through the whole rock cycle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function land(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Cross-section of land showing the rock cycle"><rect width="800" height="460" fill="#7ec8f0"/>
+<g data-s="sun"><circle cx="720" cy="60" r="38" fill="#ffd23d"/><path d="M670 90 L600 140" stroke="#ffd23d" stroke-width="5" stroke-dasharray="8 6"/><text x="660" y="125" fill="#5a3a00" font-size="15" font-weight="800">Sun's energy</text></g>
+<path d="M0 200 L120 120 L200 70 L280 130 L360 190 L470 210 L560 230 L800 230 V460 H0z" fill="#8a6f52"/>
+<g data-s="igneous"><path d="M120 120 L170 40 L220 120z" fill="#5a3b3b"/><path d="M160 46 q10 -20 20 0" fill="#ff6b4a"/><text x="60" y="34" fill="#3a1a1a" font-size="16" font-weight="800">Volcano: igneous rock</text></g>
+<g data-s="weather"><path d="M210 50 q20 -20 50 -5 q30 -10 40 15 q-50 15 -90 -10z" fill="#fff"/>${[0,1,2,3].map(i=>`<line x1="${225+i*15}" y1="70" x2="${220+i*15}" y2="88" stroke="#3a6fb0" stroke-width="3"/>`).join("")}<text x="300" y="60" fill="#103060" font-size="15" font-weight="800">Weathering</text></g>
+<g data-s="erosion"><path d="M260 135 Q320 170 380 196 Q430 210 470 214" stroke="#3a8fd8" stroke-width="9" fill="none"/><text x="330" y="160" fill="#0b2a5a" font-size="15" font-weight="800">River erosion</text></g>
+<g data-s="ocean"><path d="M470 214 L800 214 V260 H470z" fill="#2f6fb0"/><text x="620" y="236" fill="#dff0ff" font-size="15" font-weight="800">Sea</text></g>
+<g data-s="sedimentary">${["#d9b77a","#c79b5a","#e2c99a","#b8874a"].map((c,i)=>`<rect x="470" y="${262+i*18}" width="330" height="18" fill="${c}"/>`).join("")}<text x="560" y="300" fill="#3a2a10" font-size="16" font-weight="800">Sedimentary layers</text></g>
+<g data-s="metamorphic"><path d="M300 330 q40 -10 80 0 t80 0 t80 0 v40 q-40 10 -80 0 t-80 0 t-80 0z" fill="#6e6a8a"/><path d="M300 345 q40 -8 80 0 t80 0 t80 0" stroke="#c9c4e8" stroke-width="3" fill="none"/><text x="330" y="395" fill="#efeaff" font-size="16" font-weight="800">Metamorphic rock</text></g>
+<g data-s="magma"><ellipse cx="170" cy="380" rx="120" ry="50" fill="#ff5a2a"/><path d="M170 330 L170 120" stroke="#ff7a3a" stroke-width="12"/><text x="170" y="388" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">Magma</text></g>
+<g data-s="heat"><text x="560" y="440" fill="#ffd0b0" font-size="15" font-weight="800">Earth's internal heat ↑↑</text></g></svg>`;}
+const RK={ign:["Igneous rock","#5a3b3b"],sed:["Sedimentary rock","#c79b5a"],met:["Metamorphic rock","#6e6a8a"],sedi:["Sediment","#e2c99a"],mag:["Magma","#ff5a2a"]};
+const PR=[["we","Weathering & erosion"],["cc","Compaction & cementation"],["hp","Heat & pressure"],["me","Melting"],["co","Cooling"]];
+function step(r,p){if(p==="we")return r==="mag"?null:r==="sedi"?null:"sedi";if(p==="cc")return r==="sedi"?"sed":null;if(p==="hp")return ["ign","sed","met"].includes(r)?(r==="met"?null:"met"):null;if(p==="me")return r==="mag"||r==="sedi"?null:"mag";if(p==="co")return r==="mag"?"ign":null;}
+const WHY={we:"Wind, water, and ice break rock into small pieces and carry them away. This is powered by the Sun's energy and gravity.",cc:"Layers of sediment get pressed down (compaction) and glued by minerals (cementation).",hp:"Deep underground, heat and pressure change the rock without melting it.",me:"Earth's internal heat melts rock into magma.",co:"Magma or lava loses heat and hardens into igneous rock."};
+return {
+code:"6.ESS2.1",grade:6,dom:"earth",unit:"g6-earth",short:"Rock cycle",
+title:"The Never-Ending Rock Cycle",
+std:"Develop a model to describe the cycling of Earth's materials and the flow of energy that drives this process.",
+card:"Explore a landscape cross-section and take one rock on a journey through the whole rock cycle.",
+lede:"Rocks don't stay the same forever. Over millions of years they break down, build up, squeeze, melt, and cool. <b>Energy from the Sun</b> drives changes on the surface, and <b>Earth's internal heat</b> drives changes deep inside.",
+hero:{svg:land,start:"igneous",spots:{
+ igneous:{n:"Igneous rock",tag:"Fire-formed",t:"Forms when melted rock cools and hardens. Lava that cools fast on the surface makes small crystals (basalt); magma that cools slowly underground makes big crystals (granite)."},
+ weather:{n:"Weathering",tag:"Sun-powered",t:"Rain, ice, wind, and plant roots <b>break rock into smaller pieces</b>. The water cycle that brings the rain is powered by the Sun."},
+ erosion:{n:"Erosion and deposition",tag:"Gravity moves it",t:"Rivers, wind, and glaciers carry sediment away (<b>erosion</b>) and drop it somewhere else (<b>deposition</b>), often in lakes and seas."},
+ ocean:{n:"Sea",tag:"Where sediment settles",t:"When a river slows down at the sea, it drops its sediment. Layer after layer piles up on the sea floor."},
+ sedimentary:{n:"Sedimentary rock",tag:"Layered",t:"Sediment is buried, pressed (<b>compaction</b>), and glued by minerals (<b>cementation</b>) into rock like sandstone, shale, and limestone. Fossils are found here."},
+ metamorphic:{n:"Metamorphic rock",tag:"Changed rock",t:"Deep underground, <b>heat and pressure</b> change rocks without melting them. Shale becomes slate; limestone becomes marble; granite becomes gneiss."},
+ magma:{n:"Magma",tag:"Melted rock",t:"Any rock pushed deep enough can <b>melt</b> into magma. When magma rises and cools, it becomes igneous rock again."},
+ sun:{n:"Energy from the Sun",tag:"Surface engine",t:"The Sun heats Earth unevenly, driving wind and the water cycle. Those cause weathering and erosion on the surface."},
+ heat:{n:"Earth's internal heat",tag:"Deep engine",t:"Heat left over from Earth's formation and from radioactive elements drives melting, metamorphism, and the movement of plates."}}},
+sims:[{t:"Take a rock on a journey",nav:"Rock journey",
+ sub:"Start with a piece of granite. Pick a process to change it. Only processes that can really happen to your rock will work. How many different rock types can you visit?",
+ mount(svgEl,readEl,bigEl){let r="ign",path=["ign"],seen=new Set(["ign"]),msg="";
+  const draw=(ok)=>{const R=RK[r];svgEl.innerHTML=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#2a1f18"/><circle cx="320" cy="150" r="${r==="sedi"?0:95}" fill="${R[1]}"/>${r==="sedi"?Array.from({length:60},(_,i)=>`<circle cx="${230+(i*37)%180}" cy="${110+(i*53)%90}" r="${4+(i%4)}" fill="${R[1]}"/>`).join(""):""}<text x="320" y="290" fill="#fff" font-size="30" font-weight="800" text-anchor="middle">${R[0]}</text><text x="320" y="335" fill="#ffd9b0" font-size="16" text-anchor="middle">${path.map(k=>RK[k][0].replace(" rock","")).slice(-6).join(" → ")}</text></svg>`;
+   readEl.innerHTML=`<div style="flex-basis:100%"><small>Choose a process</small><div class="sim-btns" style="margin-top:4px">${PR.map(([k,l])=>`<button data-p="${k}">${l}</button>`).join("")}</div></div><div><small>Steps taken</small><b>${path.length-1}</b></div><div><small>Rock types visited</small><b>${seen.size} of 5</b></div>`;
+   bigEl.innerHTML=msg?`<h3 class="msg ${ok?"ok":"bad"}">${ok?"It worked!":"That can't happen"}</h3><p>${msg}</p>`:`<h3>Start: granite</h3><p>Granite is an igneous rock that formed from slowly cooled magma.</p>`;
+   readEl.querySelectorAll("button").forEach(b=>b.onclick=()=>{const p=b.dataset.p,nx=step(r,p);if(nx){r=nx;path.push(nx);seen.add(nx);msg=WHY[p]+(seen.size===5?" 🎉 You've visited every part of the rock cycle!":"");draw(true);}else{msg=`${RK[r][0]} can't go through “${PR.find(x=>x[0]===p)[1]}” right now. ${r==="mag"?"Magma has to cool first.":r==="sedi"?"Loose sediment has to be compacted and cemented into rock first.":p==="cc"?"Only loose sediment can be compacted and cemented.":p==="co"?"Only magma can cool into igneous rock.":"Try a different process."}`;draw(false);}});};
+  draw(true);}}],
+sort:{t:"Which energy drives it?",nav:"Sort it",sub:"Is each process driven mainly by energy from the Sun (on the surface) or Earth's internal heat (deep inside)?",bins:["Sun's energy","Earth's internal heat"],
+ help:"<p><b>Sun:</b> powers wind, rain, rivers, and ice, so weathering, erosion, and deposition.</p><p><b>Internal heat:</b> powers melting, metamorphism, volcanoes, and plate motion.</p>",
+ items:[["Rain wears down a mountain",0,"Rain comes from the Sun-powered water cycle."],["Rock melts into magma",1,"Deep heat melts rock."],["Wind blows sand across a desert",0,"Uneven heating by the Sun makes wind."],["Shale turns into slate",1,"Heat and pressure underground."],["A river carries mud to the sea",0,"Water cycle plus gravity."],["A volcano erupts lava",1,"Magma rises from deep heat."],["Ice cracks rocks open",0,"Freezing and thawing come from weather."],["Plates push up a mountain range",1,"Plate motion is driven by internal heat."]]},
+order:{t:"From mountain to sandstone",sub:"Put the steps in order to show how a mountain becomes sandstone.",
+ steps:["Rain and ice break the mountain's rock into pieces","A river carries sand downhill","The river drops the sand in the sea","Layers of sand pile up and are buried","The sand is compacted and cemented into sandstone"],
+ why:"Weathering → erosion → deposition → burial → compaction and cementation."},
+cer:{q:"What drives the rock cycle?",
+ claim:[["Energy from the Sun and Earth's internal heat drive the rock cycle.",1],["Rocks change because people move them.",0],["Only the Moon drives the rock cycle.",0]],
+ ev:[["Rain and wind, powered by the Sun's heating, cause weathering and erosion.",1],["Volcanoes show that Earth's inside is hot enough to melt rock.",1],["Metamorphic rocks form deep underground where it's hot.",1],["Granite is used for countertops.",0],["Some rocks are shiny.",0]],
+ re:[["Surface processes like weathering need energy from the Sun, while melting and metamorphism need Earth's internal heat, so both energy sources keep rock material cycling.",1],["Rocks have their own energy and decide to change.",0],["Gravity alone melts rocks.",0]]},
+words:[["igneous rock","Rock formed from cooled magma or lava."],["sedimentary rock","Rock formed from compacted, cemented sediment."],["metamorphic rock","Rock changed by heat and pressure."],["magma","Melted rock underground."],["weathering","Breaking rock into smaller pieces."],["erosion","Moving sediment from one place to another."],["compaction","Pressing sediment together."],["cementation","Minerals gluing sediment together."]],
+quiz:[
+["Which rock forms when magma or lava cools?",["Igneous","Sedimentary","Metamorphic","Sediment"],"Igneous means “from fire.”"],
+["Heat and pressure without melting make…",["Metamorphic rock","Igneous rock","Sediment","Lava"],"The rock changes form."],
+["Compaction and cementation make…",["Sedimentary rock","Magma","Igneous rock","Lava"],"Sediment becomes rock."],
+["Which energy source powers weathering and erosion?",["The Sun","Earth's core only","The Moon","Batteries"],"The Sun drives weather and the water cycle."],
+["Which energy source melts rock into magma?",["Earth's internal heat","Sunlight","Wind","Rain"],"Deep heat melts rock."],
+["Can a metamorphic rock become a sedimentary rock?",["Yes, by weathering, erosion, and then compaction","No, never","Only if it's painted","Only in space"],"Any rock can follow many paths."],
+["Where are you most likely to find fossils?",["Sedimentary rock","Igneous rock","Magma","Metamorphic rock deep underground"],"Sediment buries remains."],
+["What is the difference between weathering and erosion?",["Weathering breaks rock; erosion moves it","They are the same","Erosion breaks; weathering moves","Neither involves rock"],"Break, then move."],
+["Granite that cooled slowly underground has…",["Large crystals","No crystals","Layers of sand","Fossils"],"Slow cooling = big crystals."],
+["Limestone changed by heat and pressure becomes…",["Marble","Sandstone","Basalt","Granite"],"Marble is metamorphic."],
+["The rock cycle is called a cycle because…",["Rock material is recycled over and over","Rocks ride bicycles","It happens once","It only goes one way"],"No beginning or end."],
+["Why does a river drop its sediment at the sea?",["It slows down and loses energy","The water freezes","Sediment floats","The sea pushes it back"],"Slower water can't carry as much."]],
+more:[["../../virtual-labs/rock-cycle/","🪨 Rock Cycle lab"],["../../virtual-labs/earth-systems/","🌍 Earth Systems lab"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

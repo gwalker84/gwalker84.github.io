@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When Air Masses Meet · 6.ESS2.5</title>
+<meta name="description" content="Read a weather map, then push a cold front through town and watch the weather data change.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function map(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Weather map of the United States with air masses and fronts meeting over Oklahoma"><rect width="800" height="460" fill="#cfe3c4"/>
+<path d="M60 90 L740 70 L760 220 L700 300 L620 330 L560 420 L480 360 L380 380 L300 420 L220 330 L120 300 L60 220z" fill="#e8f0d8" stroke="#7a8a6a" stroke-width="3"/>
+<g data-s="cp"><ellipse cx="420" cy="60" rx="170" ry="50" fill="#5fa8ff" opacity=".55"/><text x="420" y="55" fill="#0b2a5a" font-size="17" font-weight="800" text-anchor="middle">Cold, dry air (Canada)</text><text x="420" y="78" fill="#0b2a5a" font-size="14" text-anchor="middle">continental polar</text></g>
+<g data-s="mt"><ellipse cx="430" cy="430" rx="160" ry="44" fill="#ff8a5c" opacity=".55"/><text x="430" y="428" fill="#5a1a00" font-size="17" font-weight="800" text-anchor="middle">Warm, moist air (Gulf of Mexico)</text><text x="430" y="450" fill="#5a1a00" font-size="14" text-anchor="middle">maritime tropical</text></g>
+<g data-s="ct"><ellipse cx="190" cy="350" rx="110" ry="40" fill="#ffc23d" opacity=".55"/><text x="190" y="350" fill="#5a3a00" font-size="16" font-weight="800" text-anchor="middle">Hot, dry air</text><text x="190" y="370" fill="#5a3a00" font-size="13" text-anchor="middle">continental tropical (desert SW)</text></g>
+<g data-s="cold"><path d="M560 130 Q470 200 380 280 Q330 320 290 340" stroke="#1f5fd0" stroke-width="6" fill="none"/>${[0,1,2,3,4].map(i=>{const x=540-i*55,y=150+i*45;return `<path d="M${x} ${y} l14 -2 l-6 14z" fill="#1f5fd0"/>`;}).join("")}<text x="580" y="140" fill="#1f5fd0" font-size="16" font-weight="800">Cold front</text></g>
+<g data-s="warm"><path d="M560 130 Q640 160 720 180" stroke="#d0301f" stroke-width="6" fill="none"/>${[0,1,2].map(i=>`<path d="M${600+i*45} ${148+i*12} a9 9 0 0 1 18 4z" fill="#d0301f"/>`).join("")}<text x="700" y="210" fill="#d0301f" font-size="16" font-weight="800">Warm front</text></g>
+<g data-s="low"><circle cx="560" cy="130" r="22" fill="#fff" stroke="#d0301f" stroke-width="4"/><text x="560" y="138" fill="#d0301f" font-size="22" font-weight="800" text-anchor="middle">L</text></g>
+<g data-s="high"><circle cx="250" cy="150" r="22" fill="#fff" stroke="#1f5fd0" stroke-width="4"/><text x="250" y="158" fill="#1f5fd0" font-size="22" font-weight="800" text-anchor="middle">H</text></g>
+<g data-s="ok"><path d="M370 250 h80 v15 h40 v35 h-140 v-30 h20z" fill="#fff6" stroke="#5a3a00" stroke-width="2"/><text x="420" y="290" fill="#3a2a00" font-size="15" font-weight="800" text-anchor="middle">Oklahoma</text><path d="M405 230 l10 -25 l-4 12 h10 l-12 25 l4 -12z" fill="#ffd23d" stroke="#5a3a00"/></g></svg>`;}
+return {
+code:"6.ESS2.5",grade:6,dom:"earth",unit:"g6-weather",short:"Air masses",
+title:"When Air Masses Meet",
+std:"Collect data to provide evidence for how the motions and complex interactions of air masses result in changes in weather conditions.",
+card:"Read a weather map, then push a cold front through town and watch the weather data change.",
+lede:"An <b>air mass</b> is a huge body of air with about the same temperature and humidity throughout. Weather changes when air masses move and bump into each other along <b>fronts</b>. Oklahoma sits right where they meet.",
+hero:{svg:map,start:"ok",spots:{
+ cp:{n:"Continental polar air",tag:"Cold and dry",t:"Forms over land in Canada. It brings cold, dry, clear weather when it sweeps south in winter."},
+ mt:{n:"Maritime tropical air",tag:"Warm and humid",t:"Forms over the warm Gulf of Mexico. It brings warm, muggy air and fuel for thunderstorms."},
+ ct:{n:"Continental tropical air",tag:"Hot and dry",t:"Forms over the deserts of the Southwest and Mexico. It brings hot, dry days, especially in summer."},
+ cold:{n:"Cold front",tag:"Blue triangles",t:"Cold, dense air pushes under warm air and shoves it up quickly. Expect <b>thunderstorms</b>, a wind shift, then cooler, drier air.",note:"Fast-moving cold fronts cause many Oklahoma severe storms."},
+ warm:{n:"Warm front",tag:"Red half-circles",t:"Warm air slides up over cold air gently. Expect <b>clouds and steady, light rain</b>, then warmer, more humid weather."},
+ low:{n:"Low pressure",tag:"L = stormy",t:"Air rises at a low. Rising air cools and condenses into clouds, so lows bring <b>cloudy, stormy</b> weather. Fronts often spin around lows."},
+ high:{n:"High pressure",tag:"H = fair",t:"Air sinks at a high. Sinking air warms and dries out, so highs usually bring <b>clear, calm</b> weather."},
+ ok:{n:"Oklahoma",tag:"Where they meet",t:"Oklahoma is between cold northern air, warm Gulf air, and dry desert air. When they collide, the weather can change fast. That's why we get big temperature swings, storms, and tornadoes."}}},
+sims:[{t:"A cold front passes through",nav:"Front passes",
+ sub:"Slide time forward as a cold front sweeps through your town. Collect the weather data and watch how it changes before, during, and after the front.",
+ ctl:[{k:"h",l:"Hour",min:0,max:12,v:0,f:v=>(v===0?"12 PM":v<12?(v)+" PM":"12 AM")}],
+ draw(v){const fx=700-v.h*55,town=330,passed=fx<town,near=Math.abs(fx-town)<70;
+  const T=passed?Math.max(45,80-(town-fx)/8):80,hum=passed?Math.max(30,70-(town-fx)/10):70+(near?15:0),P=near?1004:passed?1010+(town-fx)/80:1008-(near?3:0)-(700-fx)/150,wind=passed?"North":"South",sky=near?"⛈️ Storms":passed?"☀️ Clearing":"⛅ Warm & humid";
+  let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="${near?"#4a5468":"#9fd4f5"}"/><rect y="300" width="640" height="80" fill="#6a9a4a"/>`;
+  s+=`<rect x="0" y="0" width="${Math.max(0,fx)}" height="300" fill="#5fa8ff" opacity=".35"/><rect x="${Math.max(0,fx)}" y="0" width="${Math.max(0,640-Math.max(0,fx))}" height="300" fill="#ff8a5c" opacity=".25"/>`;
+  s+=`<path d="M${fx} 300 Q${fx+40} 200 ${fx+120} 60" stroke="#1f5fd0" stroke-width="6" fill="none"/>${near?`<path d="M${fx+20} 80 q30 -40 80 -10 q40 0 30 40 q-60 20 -110 -30z" fill="#555"/>${[0,1,2,3].map(i=>`<line x1="${fx+40+i*18}" y1="110" x2="${fx+32+i*18}" y2="140" stroke="#cfe3ff" stroke-width="3"/>`).join("")}`:""}`;
+  s+=`<rect x="${town-30}" y="250" width="60" height="50" fill="#8a5a3a"/><path d="M${town-38} 252 L${town} 220 L${town+38} 252z" fill="#5a3a2a"/><text x="${town}" y="330" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Your town</text>`;
+  s+=`<text x="20" y="30" fill="#0b2a5a" font-size="16" font-weight="800">← cold, dry air</text><text x="620" y="30" fill="#5a1a00" font-size="16" font-weight="800" text-anchor="end">warm, humid air →</text></svg>`;
+  return{svg:s,read:[["Temperature",Math.round(T)+" °F"],["Humidity",Math.round(hum)+"%"],["Pressure",P.toFixed(0)+" mb"],["Wind from",wind],["Sky",sky]],
+   big:near?["The front is here!","Cold air shoves warm, humid air upward fast. The rising air cools and condenses into tall storm clouds. Pressure is at its lowest."]:passed?["Behind the front","Cooler, drier air has moved in. Temperature and humidity dropped, pressure is rising, and the wind switched to come from the north."]:["Ahead of the front","Warm, humid Gulf air covers your town. Winds blow from the south and pressure is slowly falling."]};}}],
+sort:{t:"Cold front or warm front?",nav:"Sort it",sub:"Which kind of front would most likely cause each observation?",bins:["Cold front","Warm front"],
+ help:"<p><b>Cold front:</b> fast, steep. Sudden thunderstorms, gusty winds, then colder and clearer.</p><p><b>Warm front:</b> slow, gentle. Hours of gray clouds and light rain, then warmer and muggier.</p>",
+ items:[["Sudden thunderstorms, then temperatures drop 25 °F",0,"A classic cold front."],["A full day of gray skies and drizzle, then it feels muggy",1,"Warm fronts bring steady light rain."],["Wind suddenly shifts to blow from the north",0,"Cold air arrives from the north."],["High, thin clouds appear a day before rain",1,"Warm air slides up slowly ahead of the front."],["A line of severe storms forms in the afternoon",0,"Warm air is forced up fast."],["Temperatures slowly rise and humidity increases",1,"Warm, moist air moves in."],["Clear, crisp, dry air the next morning",0,"Cold, dry air behind the front."]]},
+order:{t:"Collect the data",sub:"Put the steps of a weather investigation in order.",
+ steps:["Ask: How does the weather change when a front passes?","Set up a thermometer, barometer, and rain gauge","Record temperature, pressure, humidity, and wind every hour","Note when the front passes on the weather map","Graph the data","Compare the data before and after the front"],
+ why:"Collecting data over time gives evidence for how air masses change the weather."},
+cer:{q:"Why did the temperature drop and storms form in Oklahoma yesterday?",
+ claim:[["A cold front passed through, replacing warm, humid air with cold, dry air.",1],["The Sun went out for a day.",0],["A warm front brought hot weather.",0]],
+ ev:[["The weather map showed a cold front moving across Oklahoma.",1],["Temperature dropped 25 °F and humidity fell after the storms.",1],["The wind changed from south to north as the storms passed.",1],["It was a Tuesday.",0],["The clouds were pretty.",0]],
+ re:[["When a cold air mass pushes into a warm, humid one, the warm air is forced up into storm clouds, and then the colder, drier air mass takes over, changing the weather.",1],["Storms always make it colder because rain is cold.",0],["Wind direction never changes.",0]]},
+words:[["air mass","A huge body of air with similar temperature and humidity."],["front","The boundary where two air masses meet."],["cold front","Cold air pushes under warm air; storms, then cooler."],["warm front","Warm air slides over cold air; steady rain, then warmer."],["humidity","The amount of water vapor in the air."],["air pressure","The weight of air pressing down."],["low pressure","Rising air; cloudy, stormy weather."],["high pressure","Sinking air; clear, calm weather."]],
+quiz:[
+["An air mass that forms over the Gulf of Mexico is usually…",["Warm and humid","Cold and dry","Hot and dry","Cold and humid"],"Warm water, moist air."],
+["A cold front usually brings…",["Quick storms, then cooler air","Days of drizzle","No change","Warmer, muggier air"],"Cold air shoves warm air up fast."],
+["On a weather map, blue triangles show a…",["Cold front","Warm front","High","Low"],"They point the way it moves."],
+["What kind of weather usually comes with high pressure?",["Clear and calm","Stormy","Tornadoes","Heavy snow"],"Sinking air dries out."],
+["Why does Oklahoma have such changeable weather?",["Different air masses meet over it","It's next to the ocean","It's very high up","It has no wind"],"Cold, warm, and dry air collide."],
+["After a cold front passes, the wind usually comes from the…",["North","South","East","It stops forever"],"Cold air from the north."],
+["Which data would show a front passed?",["A sudden change in temperature, humidity, and wind","The same temperature all day","More birds","Longer days"],"Fronts change the conditions."],
+["A boundary between two air masses is a…",["Front","Crust","Current","Tide"],"Fronts are where weather happens."],
+["Continental polar air forms over…",["Land near the poles (like Canada)","Warm oceans","Deserts","The equator"],"Cold and dry."],
+["Rising warm air at a front cools and forms…",["Clouds","Ice cubes","Sand","Fog only at night"],"Condensation makes clouds."],
+["What tool measures air pressure?",["Barometer","Thermometer","Rain gauge","Anemometer"],"Pressure drops as storms approach."],
+["Humidity measures…",["Water vapor in the air","Wind speed","Air temperature","Cloud color"],"Muggy air is humid."]],
+more:[["../../virtual-labs/weather-climate/","⛈️ Weather & Climate lab"],["../6-ess3-2/","🔭 Ready for the Storm"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

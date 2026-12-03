@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading the Rock Layers · 6.ESS1.4</title>
+<meta name="description" content="Read a canyon wall like a history book and squeeze 4.6 billion years into one day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const L=[["#c9a26b","Sandstone"],["#9a7b5a","Shale"],["#d8cfb4","Limestone"],["#b5653d","Red siltstone"],["#7c8a6a","Mudstone"],["#5b4a3a","Granite basement"]];
+function wall(){let s=`<svg viewBox="0 0 800 460" role="img" aria-label="Rock layers in a canyon wall with fossils, a fault, and an igneous intrusion"><rect width="800" height="460" fill="#1b1430"/><rect y="0" width="800" height="70" fill="#2a3a7a"/>`;
+ const ys=[70,130,190,250,310,370,460];
+ s+=`<g data-s="layers">`;for(let i=0;i<6;i++)s+=`<path d="M0 ${ys[i]} H${i<5?520:800} L${i<5?540:800} ${ys[i]+12} H800 V${ys[i+1]+(i<4?12:0)} H0z" fill="${L[i][0]}"/>`;s+=`</g>`;
+ s+=`<g data-s="fault"><path d="M530 60 L560 460" stroke="#1b1430" stroke-width="5" stroke-dasharray="12 6"/><text x="570" y="110" fill="#fff" font-size="16" font-weight="800">Fault</text></g>`;
+ s+=`<g data-s="intrusion"><path d="M650 460 L640 300 Q660 250 690 300 L700 460z" fill="#d1495b"/><text x="780" y="285" fill="#ffd0d6" font-size="16" font-weight="800" text-anchor="end">Igneous intrusion</text></g>`;
+ s+=`<g data-s="young"><text x="30" y="100" fill="#3a2a10" font-size="17" font-weight="800">Youngest layer (top)</text><path d="M260 92 q14 -14 28 0 q-14 10 -28 0z" fill="#5b3a1a"/></g>`;
+ s+=`<g data-s="old"><text x="30" y="420" fill="#efe3d3" font-size="17" font-weight="800">Oldest rock (bottom)</text></g>`;
+ s+=`<g data-s="trilobite"><ellipse cx="380" cy="340" rx="22" ry="14" fill="#3a3a2a"/>${[-12,-4,4,12].map(d=>`<line x1="${380+d}" y1="327" x2="${380+d}" y2="353" stroke="#7c8a6a" stroke-width="2"/>`).join("")}<text x="410" y="345" fill="#efe3d3" font-size="15" font-weight="800">trilobite</text></g>`;
+ s+=`<g data-s="index"><path d="M200 220 a14 14 0 1 1 0.1 0 M200 222 a8 8 0 1 1 0.1 0" stroke="#2a2a2a" stroke-width="4" fill="#efe3c8"/><text x="225" y="226" fill="#2a2a2a" font-size="15" font-weight="800">ammonite (index fossil)</text></g>`;
+ s+=`<g data-s="dino"><path d="M360 158 l30 -6 l10 10 l-12 6 z M372 162 l-4 14 M386 160 l2 14" stroke="#3a2a10" stroke-width="4" fill="#5b3a1a"/><text x="410" y="166" fill="#2a1a08" font-size="15" font-weight="800">dinosaur bone</text></g>`;
+ return s+`</svg>`;}
+const EV=[["Earth forms",4600],["First oceans",4400],["First life: bacteria",3700],["Oxygen fills the air",2400],["Cambrian explosion: lots of animals",540],["Trilobites everywhere",500],["First land plants",470],["First dinosaurs",230],["Pangaea breaks apart",200],["Dinosaurs go extinct",66],["First humans (Homo sapiens)",0.3]];
+return {
+code:"6.ESS1.4",grade:6,dom:"earth",unit:"g6-history",short:"Geologic time",
+title:"Reading the Rock Layers",
+std:"Construct a scientific explanation based on evidence from rock strata for how the geologic time scale is used to organize Earth's 4.6-billion-year-old history.",
+card:"Read a canyon wall like a history book and squeeze 4.6 billion years into one day.",
+lede:"Rock layers, called <b>strata</b>, stack up over time like pages in a book. Scientists read them, along with the fossils inside, to put Earth's long history in order. Click the canyon wall.",
+hero:{svg:wall,start:"layers",spots:{
+ layers:{n:"Strata (rock layers)",tag:"Sedimentary rock",t:"Each layer formed as sediment settled and hardened. Different kinds of rock mean the environment changed: sandstone from beaches or deserts, shale from mud, limestone from shallow seas."},
+ young:{n:"Top layer",tag:"Law of superposition",t:"In undisturbed layers, the <b>oldest is on the bottom</b> and the <b>youngest is on top</b>, because new sediment piles on top of old."},
+ old:{n:"Bottom rock",tag:"Oldest",t:"The deepest rocks formed first. Some rocks in the Grand Canyon's bottom are about 1.8 billion years old."},
+ fault:{n:"Fault",tag:"Younger than the layers it cuts",t:"A crack where rock moved. Because the layers had to exist before they could break, a fault is <b>younger</b> than every layer it cuts through."},
+ intrusion:{n:"Igneous intrusion",tag:"Cross-cutting",t:"Magma pushed up through the layers and cooled. It must be younger than the rocks it cuts across.",note:"This idea is called the law of cross-cutting relationships."},
+ trilobite:{n:"Trilobite fossil",tag:"Very old",t:"Trilobites were sea animals that lived from about 520 to 250 million years ago. Finding them tells you the rock is from the Paleozoic Era."},
+ index:{n:"Index fossil",tag:"A time stamp",t:"An <b>index fossil</b> lived for a short time but spread widely. Finding it in two places means the layers are about the same age.",note:"Ammonites are famous index fossils."},
+ dino:{n:"Dinosaur bone",tag:"Mesozoic Era",t:"Dinosaur fossils are found in rocks from the Mesozoic Era (about 252 to 66 million years ago), higher up than trilobites, so they are younger."}}},
+sims:[{t:"Earth's history in one day",nav:"Time in a day",
+ sub:"Earth's 4.6 billion years are hard to imagine. Squeeze all of it into one 24-hour day and see when each event happens.",
+ ctl:[{k:"e",l:"Event",min:0,max:EV.length-1,v:0,f:v=>EV[v][0]}],
+ draw(v){const [n,ma]=EV[v.e],frac=1-ma/4600,sec=frac*86400,h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=Math.floor(sec%60);
+  const clock=`${(h%12||12)}:${String(m).padStart(2,"0")}:${String(s2).padStart(2,"0")} ${h<12?"AM":"PM"}`;
+  const ang=frac*720*Math.PI/180;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#1b1430"/>`;
+  s+=`<circle cx="170" cy="190" r="130" fill="#fff" stroke="#ffc23d" stroke-width="10"/>${Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2;return `<text x="${170+105*Math.sin(a)}" y="${197-105*Math.cos(a)}" font-size="18" font-weight="800" text-anchor="middle" fill="#141a3a">${i||12}</text>`;}).join("")}`;
+  const ha=(h%12+m/60)/12*Math.PI*2,mi=m/60*Math.PI*2;
+  s+=`<line x1="170" y1="190" x2="${170+60*Math.sin(ha)}" y2="${190-60*Math.cos(ha)}" stroke="#141a3a" stroke-width="8" stroke-linecap="round"/><line x1="170" y1="190" x2="${170+95*Math.sin(mi)}" y2="${190-95*Math.cos(mi)}" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round"/><circle cx="170" cy="190" r="8" fill="#141a3a"/>`;
+  s+=`<rect x="350" y="40" width="40" height="300" rx="8" fill="#2b2050"/>`;EV.forEach(([nn,mm],i)=>{const y=40+300*(1-mm/4600);s+=`<line x1="345" x2="395" y1="${y}" y2="${y}" stroke="${i===v.e?"#ff6b4a":"#9f8cff"}" stroke-width="${i===v.e?5:2}"/>`;});
+  const y=40+300*frac;s+=`<text x="405" y="${Math.min(330,Math.max(50,y+6))}" fill="#ffd0c4" font-size="17" font-weight="800">${n}</text><text x="405" y="34" fill="#c9c0ff" font-size="14">midnight (4.6 billion yrs ago)</text><text x="405" y="358" fill="#c9c0ff" font-size="14">midnight (today)</text></svg>`;
+  return{svg:s,read:[["Real time ago",ma>=1000?(ma/1000).toFixed(1)+" billion yrs":ma>=1?ma+" million yrs":"300,000 yrs"],["Time on the clock",clock],["Day passed",(frac*100).toFixed(frac>.999?3:1)+"%"]],
+   big:[n,v.e>=9?"All of human history fits in the last few seconds before midnight! That's why scientists need the geologic time scale to organize such a huge amount of time.":"The geologic time scale divides Earth's history into eons, eras, and periods based on big changes recorded in rock layers and fossils."]};}}],
+sort:{t:"Older or younger?",nav:"Sort it",sub:"Use the laws of superposition and cross-cutting to decide.",bins:["Older","Younger"],
+ help:"<p><b>Superposition:</b> lower layers are older than higher layers.</p><p><b>Cross-cutting:</b> anything that cuts through rock (a fault or intrusion) is younger than the rock it cuts.</p>",
+ items:[["The bottom layer compared to the top layer",0,"Bottom layers formed first."],["A fault compared to the layers it cuts",1,"Layers must exist before they can break."],["A layer with dinosaur bones compared to a layer with trilobites below it",1,"It's higher, so it's younger."],["An igneous intrusion compared to the rock around it",1,"Magma cut through existing rock."],["Granite at the canyon bottom compared to sandstone at the top",0,"Deepest rock is oldest."],["A layer with human-made objects compared to any layer below it",1,"Top layers are youngest."],["The rock layers compared to the river canyon that cut through them",0,"The layers formed long before the river carved them."]]},
+order:{t:"Build the canyon's story",sub:"Put the events in order from first to last.",
+ steps:["Granite basement rock forms","Sea covers the area; layers of mudstone and limestone build up","Trilobites live and are buried in the sea mud","Sandstone layers form as the sea dries up","A fault breaks through all the layers","A river carves the canyon"],
+ why:"Superposition puts the layers in order, and features that cut layers come after them."},
+cer:{q:"Which is older: a layer with trilobite fossils near the bottom, or a layer with dinosaur bones near the top?",
+ claim:[["The trilobite layer is older.",1],["The dinosaur layer is older.",0],["They are the same age.",0]],
+ ev:[["The trilobite layer is lower in the undisturbed rock.",1],["Trilobites lived from about 520 to 250 million years ago.",1],["Dinosaurs lived from about 230 to 66 million years ago.",1],["Dinosaur bones are bigger.",0],["Trilobites lived in water.",0]],
+ re:[["By the law of superposition, lower layers formed first, and the fossil ages agree, so the trilobite layer is older.",1],["Bigger fossils are always older.",0],["Sea animals are always younger.",0]]},
+words:[["strata","Layers of rock."],["law of superposition","In undisturbed layers, the oldest is on the bottom."],["fossil","Remains or traces of ancient life in rock."],["index fossil","A fossil used to date and match rock layers."],["geologic time scale","Earth's history divided into eons, eras, and periods."],["era","A major division of geologic time."],["relative age","How old a rock is compared to other rocks."],["extinction","When a species completely dies out."]],
+quiz:[
+["In undisturbed rock layers, where is the oldest layer?",["At the bottom","At the top","In the middle","It changes every day"],"Superposition."],
+["A fault cuts through five layers. The fault is…",["Younger than all five layers","Older than all five","The same age as the top layer","Impossible to compare"],"Cross-cutting relationships."],
+["How old is Earth?",["About 4.6 billion years","About 6,000 years","About 1 million years","About 100 billion years"],"Based on radiometric dating."],
+["An index fossil is useful because it…",["Lived a short time over a wide area","Is the biggest fossil","Is always a dinosaur","Never existed"],"It works as a time marker."],
+["The geologic time scale is divided into…",["Eons, eras, and periods","Days, weeks, and months","Layers, fossils, and rocks","Hours and minutes"],"Huge spans of time."],
+["Scientists use big changes in fossils to mark boundaries between eras. One example is…",["A mass extinction","A sunny day","A new road","A thunderstorm"],"Mass extinctions change life on Earth."],
+["If humans appeared in the last seconds of a 24-hour Earth day, this shows that…",["Humans have existed for a tiny part of Earth's history","Humans are very old","Earth is young","Clocks are wrong"],"Earth's history is huge."],
+["Which rock type forms layers that hold most fossils?",["Sedimentary","Igneous","Metamorphic","Lava"],"Sediment buries remains."],
+["Finding the same index fossil in Oklahoma and Texas layers means…",["The layers are about the same age","The layers are different ages","Fossils can walk","The rock is igneous"],"Matching layers across distances."],
+["What does a change from sandstone to limestone in the layers tell you?",["The environment changed","Nothing happened","The rock is upside down","The fossils moved"],"Limestone often forms in shallow seas."],
+["The era of the dinosaurs is the…",["Mesozoic","Cenozoic","Paleozoic","Precambrian"],"Mesozoic: about 252 to 66 million years ago."],
+["An igneous intrusion cuts through rock layers. Which formed first?",["The rock layers","The intrusion","They formed together","Neither"],"The rock had to be there first."]],
+more:[["../../virtual-labs/timelines/","🕰️ Timelines lab"],["../6-ess2-3/","🔭 Puzzle of the Plates"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

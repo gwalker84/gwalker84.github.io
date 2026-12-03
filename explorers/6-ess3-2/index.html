@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ready for the Storm · 6.ESS3.2</title>
+<meta name="description" content="Use Oklahoma tornado patterns to forecast risk and explore the technology that keeps people safe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function town(){return `<svg viewBox="0 0 800 460" role="img" aria-label="An Oklahoma town facing natural hazards with warning and protection technology"><rect width="800" height="460" fill="#5d6f8a"/><rect y="300" width="800" height="160" fill="#6a9a4a"/>
+<g data-s="tornado"><path d="M120 40 h160 l-30 40 h-100 z" fill="#3a4152"/><path d="M150 80 L250 80 L220 140 L200 210 L192 290 L186 300 L180 290 L178 210 L170 140z" fill="#9aa3b5" opacity=".9"/><text x="200" y="30" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">Tornado</text></g>
+<g data-s="radar"><rect x="330" y="200" width="14" height="100" fill="#ddd"/><circle cx="337" cy="190" r="28" fill="#fff"/><text x="337" y="330" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Doppler radar</text></g>
+<g data-s="siren"><rect x="420" y="170" width="8" height="130" fill="#999"/><path d="M405 160 h38 l8 20 h-54z" fill="#ffc23d"/><path d="M455 165 q15 10 0 20 M465 158 q22 17 0 34" stroke="#ffc23d" stroke-width="3" fill="none"/><text x="424" y="330" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Warning siren</text></g>
+<g data-s="shelter"><rect x="480" y="280" width="80" height="24" rx="6" fill="#777"/><rect x="495" y="270" width="50" height="14" fill="#999"/><text x="520" y="330" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Storm shelter</text></g>
+<g data-s="flood"><path d="M590 300 Q650 330 800 320 V360 Q680 370 590 340z" fill="#3a8fd8"/><text x="700" y="390" fill="#0b2a5a" font-size="15" font-weight="800">Flooding river</text></g>
+<g data-s="levee"><path d="M590 300 Q650 300 800 290 L800 300 Q650 312 590 312z" fill="#8a6f52"/><text x="660" y="282" fill="#fff" font-size="14" font-weight="800">Levee</text></g>
+<g data-s="quake"><path d="M40 380 l30 -10 l-10 20 l30 -8 l-10 18" stroke="#3a2010" stroke-width="5" fill="none"/><text x="40" y="430" fill="#123" font-size="15" font-weight="800">Earthquake</text></g>
+<g data-s="seismo"><rect x="190" y="370" width="120" height="60" rx="8" fill="#fff"/><path d="M200 400 h20 l5 -20 l8 40 l8 -35 l6 25 l6 -10 h40" stroke="#c0392b" stroke-width="3" fill="none"/><text x="250" y="450" fill="#123" font-size="14" font-weight="800" text-anchor="middle">Seismometer</text></g>
+<g data-s="map"><rect x="600" y="40" width="170" height="110" rx="10" fill="#fff"/><path d="M620 60 h100 v30 h30 v40 h-130z" fill="#e8dbc4" stroke="#7a5a3a" stroke-width="2"/><circle cx="680" cy="95" r="14" fill="#ff6b4a" opacity=".7"/><text x="685" y="140" fill="#123" font-size="13" font-weight="800" text-anchor="middle">Hazard map</text></g></svg>`;}
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],TOR=[1,2,4,10,21,8,3,2,2,3,2,1];
+return {
+code:"6.ESS3.2",grade:6,dom:"earth",unit:"g6-earth",short:"Natural hazards",
+title:"Ready for the Storm",
+std:"Analyze and interpret data on natural hazards to forecast future catastrophic events and inform the development of technologies to mitigate their effects.",
+card:"Use Oklahoma tornado patterns to forecast risk and explore the technology that keeps people safe.",
+lede:"We can't stop tornadoes, floods, or earthquakes, but we can study <b>data</b> to <b>forecast</b> when and where they're likely, and build <b>technology</b> to protect people. Click the hazards and the tools that help.",
+hero:{svg:town,start:"tornado",spots:{
+ tornado:{n:"Tornado",tag:"Hazard",t:"A violently spinning column of air reaching from a thunderstorm to the ground. Oklahoma is in <b>Tornado Alley</b>, where warm, moist air from the Gulf meets cool, dry air."},
+ radar:{n:"Doppler radar",tag:"Forecasting tech",t:"Radar sends out radio waves that bounce off rain. Doppler radar can detect <b>spinning winds</b> inside a storm, giving minutes of warning before a tornado forms."},
+ siren:{n:"Warning siren",tag:"Mitigation",t:"Outdoor sirens warn people to take shelter. Phones also get Wireless Emergency Alerts."},
+ shelter:{n:"Storm shelter",tag:"Mitigation",t:"Underground or reinforced shelters protect people from flying debris. Many Oklahoma schools have safe rooms."},
+ flood:{n:"Flooding",tag:"Hazard",t:"Heavy rain can make rivers overflow. Flash floods are one of the deadliest weather hazards.",note:"Turn around, don't drown! Never drive through flooded roads."},
+ levee:{n:"Levee",tag:"Mitigation",t:"A raised bank along a river that holds back flood water. Dams and retention ponds also reduce flooding."},
+ quake:{n:"Earthquake",tag:"Hazard",t:"Shaking caused by rock suddenly slipping along a fault. Earthquakes can't be predicted to the minute, but maps show where they're most likely."},
+ seismo:{n:"Seismometer",tag:"Monitoring tech",t:"Seismometers record ground shaking. Data from many of them help scientists map risky areas and set building codes."},
+ map:{n:"Hazard map",tag:"Using data",t:"Scientists use records of past events to map where hazards are most likely. Engineers use these maps to design safer buildings and plan where to build."}}},
+sims:[{t:"Forecast tornado season",nav:"Tornado data",
+ sub:"These bars show the approximate average number of tornadoes in Oklahoma each month. Pick a month to read the data and decide how ready you should be.",
+ ctl:[{k:"m",l:"Month",min:0,max:11,v:4,f:v=>MON[v]}],
+ draw(v){const mx=22;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#1d2a3f"/><text x="320" y="32" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">Average Oklahoma tornadoes per month (approx.)</text>`;
+  TOR.forEach((n,i)=>{const h=n/mx*260,x=50+i*48;s+=`<rect x="${x}" y="${320-h}" width="36" height="${h}" rx="4" fill="${i===v.m?"#ff6b4a":"#7fb2ff"}"/><text x="${x+18}" y="345" fill="#c0c6ee" font-size="14" text-anchor="middle">${MON[i]}</text><text x="${x+18}" y="${312-h}" fill="#fff" font-size="13" text-anchor="middle">${n}</text>`;});
+  s+=`</svg>`;const n=TOR[v.m],lvl=n>=10?"High":n>=4?"Medium":"Low",pct=Math.round(TOR.slice(3,6).reduce((a,b)=>a+b)/TOR.reduce((a,b)=>a+b)*100);
+  return{svg:s,read:[["Tornadoes (avg)",n],["Risk",lvl],["April–June share",pct+"%"]],big:[`${MON[v.m]}: ${lvl} risk`,lvl==="High"?"Spring is peak tornado season because warm, moist Gulf air clashes with cold, dry air. Schools practice drills and families check their shelter plans before spring.":"Tornadoes can happen any month, so it's smart to always have a plan, but the data show the biggest risk is in spring."]};}}],
+sort:{t:"Forecast or protect?",nav:"Sort it",sub:"Does each tool help forecast/monitor a hazard, or help protect people and property (mitigate)?",bins:["Forecast or monitor","Protect (mitigate)"],
+ help:"<p><b>Forecast/monitor:</b> tools that collect data to know when and where a hazard is coming.</p><p><b>Mitigate:</b> things that reduce the damage when it happens.</p>",
+ items:[["Doppler radar",0,"It detects storms and rotation."],["Storm shelter",1,"It protects people."],["Seismometer network",0,"It monitors earthquakes."],["Levee along a river",1,"It holds back flood water."],["Weather satellite",0,"It tracks storms from space."],["Buildings built to sway in earthquakes",1,"Better building codes reduce damage."],["River gauges measuring water height",0,"They show when a river may flood."],["Fire breaks cleared around a town",1,"They stop wildfires from spreading."],["Hazard maps from past events",0,"They show where risks are highest."]]},
+order:{t:"From data to safety",sub:"Put the steps in order for how scientists use data to keep people safe from tornadoes.",
+ steps:["Collect records of past tornadoes","Find patterns in when and where they happen","Forecast high-risk days and seasons","Watch storms in real time with radar","Issue a tornado warning","People take shelter"],
+ why:"Data about the past helps forecast the future, and technology turns forecasts into warnings."},
+cer:{q:"When should Oklahoma schools focus most on tornado drills?",
+ claim:[["In early spring, before the April–June peak tornado season.",1],["In December, when tornadoes are most common.",0],["Never, because tornadoes can't be forecast.",0]],
+ ev:[["The data show May has the most tornadoes of any month.",1],["About two-thirds of Oklahoma tornadoes happen from April through June.",1],["Spring is when warm, moist Gulf air clashes with cool, dry air most often.",1],["Tornadoes are loud.",0],["Some schools have gyms.",0]],
+ re:[["Patterns in past data show when tornadoes are most likely, so practicing right before that season helps people be ready when the risk is highest.",1],["Tornadoes happen randomly, so data doesn't matter.",0],["Drills cause tornadoes.",0]]},
+words:[["natural hazard","A natural event that can harm people or property."],["forecast","A prediction based on data and patterns."],["mitigate","To reduce the harm of something."],["tornado","A violently spinning column of air touching the ground."],["Doppler radar","Radar that detects movement and rotation in storms."],["seismometer","An instrument that records earthquake shaking."],["levee","A raised bank that holds back flood water."],["Tornado Alley","A region of the central U.S. with many tornadoes."]],
+quiz:[
+["Which month has the most tornadoes in Oklahoma on average?",["May","December","August","January"],"Spring is peak season."],
+["What does it mean to mitigate a hazard?",["Reduce its harmful effects","Make it stronger","Cause it","Ignore it"],"Mitigation = protection."],
+["Which tool can detect rotation inside a storm?",["Doppler radar","Seismometer","Thermometer","Levee"],"It measures motion of rain."],
+["Scientists forecast hazards mainly by…",["Studying patterns in past data","Guessing","Flipping a coin","Waiting until it happens"],"Patterns help predict."],
+["Which is a way to mitigate flooding?",["Building levees and dams","Driving through water","Removing all trees","Building homes in floodplains"],"They hold back water."],
+["Why does Oklahoma get so many tornadoes?",["Warm, moist air meets cool, dry air","It's near an ocean","It has many volcanoes","It's very cold"],"Air masses clash."],
+["A seismometer measures…",["Ground shaking from earthquakes","Wind speed","Rainfall","Temperature"],"It records earthquakes."],
+["Which hazard can't be predicted to the exact minute?",["Earthquakes","Sunrise","High tide","The seasons"],"But risky areas can be mapped."],
+["What should you do during a tornado warning?",["Go to a shelter or interior room on the lowest floor","Go outside to watch","Stand by a window","Get in a car"],"Get low and away from windows."],
+["Engineers design buildings to sway in earthquakes to…",["Reduce damage","Make them taller","Make them colorful","Increase shaking"],"Flexible buildings survive better."],
+["Hazard maps are made from…",["Records of past events","Random guesses","Movie scenes","Dreams"],"Data shows where risk is high."],
+["Turn around, don't drown means…",["Don't drive or walk through flood water","Swim in floods","Turn on the radio","Drive faster"],"Flood water is dangerous."]],
+more:[["../../virtual-labs/weather-climate/","⛈️ Weather & Climate lab"],["../6-ess2-5/","🔭 When Air Masses Meet"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

@@ -40,10 +40,11 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
 <header><div class="top">
 <h1>Mr. Walker's Virtual Labs</h1><p>Interactive science labs, games, and tools for grades 5–8, organized by grade and unit.</p>
 <div class="links"><a href="../tests/">Test Center →</a><a href="escape-rooms/">Escape Rooms →</a><a href="../geography/">Social Studies Lab →</a><a href="../ela/">ELA Lab →</a><a href="../math/">Math Lab →</a></div>
-<nav><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a><a href="#all">All Labs</a><a href="#tools">Teacher Tools</a></nav>
+<nav><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a><a href="#explorers">Standard Explorers</a><a href="#all">All Labs</a><a href="#tools">Teacher Tools</a></nav>
 </div></header>
-<main><section id="g5"></section><section id="g6"></section><section id="g7"></section><section id="g8"></section><section id="all"></section><section id="tools"></section></main>
+<main><section id="g5"></section><section id="g6"></section><section id="g7"></section><section id="g8"></section><section id="explorers"></section><section id="all"></section><section id="tools"></section></main>
 <footer>Mr. Walker · Science · Marble City Schools</footer>
+<script src="../explorers/list.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -127,15 +128,18 @@ const G={
  ['Earth, Moon & Solar System','8.ESS1.1, 8.ESS1.2, 8.ESS1.3','g8-space','earth',['moon-phases','gravity-orbits','scale-explorer','sun-moon-earth']]]};
 const EVERY=['escape-rooms','data-detective','graph-builder','predict-test','card-sorts','vocab-wall','exit-tickets'];
 const card=k=>{const l=L[k];return `<a class="lab" href="${l[0]}" style="--c:${C[l[3]]}">${l[4]?'<span class="new">New</span>':''}<h4>${l[1].replace(/&/g,'&amp;')}</h4><p>${l[2]}</p></a>`};
+const xFor=std=>{const cs=std.split(', ');return (window.EXPLORERS||[]).filter(x=>x.href.indexOf('../')!==0&&cs.includes(x.code));};
 Object.entries(G).forEach(([g,units])=>{const n=new Set(units.flatMap(u=>u[4])).size;
  $('g'+g).innerHTML=`<div class="intro"><div><h2>${g}th Grade Science</h2><p>${units.length} units · ${n} labs · Oklahoma Academic Standards for Science</p></div></div>`+
  units.map(u=>`<div class="unit" style="--c:${C[u[3]]}"><div class="uh"><h3>${u[0].replace(/&/g,'&amp;')}</h3><span class="std">${u[1]}</span></div><div class="cards">${u[4].map(card).join('')}</div>
- <div class="ux"><a href="escape-rooms/room/?u=${u[2]}">🔐 Escape room</a><a href="../tests/take/?u=${u[2]}&amp;m=review">📝 Review</a><a href="../tests/take/?u=${u[2]}&amp;m=test">✅ Unit test</a><a href="../tests/take/?u=v-${u[2]}&amp;m=test">📖 Vocab test</a></div></div>`).join('')+
+ <div class="ux"><a href="escape-rooms/room/?u=${u[2]}">🔐 Escape room</a><a href="../tests/take/?u=${u[2]}&amp;m=review">📝 Review</a><a href="../tests/take/?u=${u[2]}&amp;m=test">✅ Unit test</a><a href="../tests/take/?u=v-${u[2]}&amp;m=test">📖 Vocab test</a>${xFor(u[1]).map(x=>`<a href="../explorers/${x.href}">🔭 ${x.code}</a>`).join('')}</div></div>`).join('')+
  `<div class="every"><h3>Use with any unit</h3><div class="cards">${EVERY.map(card).join('')}</div></div>`;});
 const CAT=[['life','Life Science'],['phys','Physical Science'],['earth','Earth & Space Science'],['explore','Explore'],['data','Data & Graphs'],['puzzle','Puzzles & Challenges'],['review','Review & Practice']];
 $('all').innerHTML=`<div class="intro"><div><h2>All Labs</h2><p>${Object.values(L).filter(l=>l[3]!=='teach').length} labs and tools, sorted by topic.</p></div></div>`+CAT.map(([c,n])=>`<div class="cat"><h2><i style="background:${C[c]}"></i>${n.replace(/&/g,'&amp;')}</h2><div class="cards">${Object.keys(L).filter(k=>L[k][3]===c).map(card).join('')}</div></div>`).join('');
 $('tools').innerHTML=`<div class="intro"><div><h2>Teacher Tools</h2><p>Planning and classroom tools.</p></div></div><div class="cards">${['units','class-tools'].map(card).join('')}<a class="lab" href="../tests/teacher/" style="--c:${C.teach}"><h4>Test Center: Teacher Page</h4><p>Student scores and answer keys (password protected).</p></a></div>`;
-const ids=['g5','g6','g7','g8','all','tools'];
+const XK={phys:C.phys,life:C.life,earth:C.earth};
+$('explorers').innerHTML=`<div class="intro"><div><h2>Standard Explorers</h2><p>One interactive page per standard: explore a model, run a simulation, sort, build a CER, and check yourself. <a href="../explorers/">Open the Explorers page →</a></p></div></div>`+[5,6,7,8].map(g=>{const xs=(window.EXPLORERS||[]).filter(x=>x.grade===g).sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));return `<div class="cat"><h2>${g}th Grade</h2>${xs.length?`<div class="cards">${xs.map(x=>`<a class="lab" href="../explorers/${x.href}" style="--c:${XK[x.dom]}"><h4>${x.code} · ${x.title.replace(/&/g,'&amp;')}</h4><p>${x.card}</p></a>`).join('')}</div>`:'<p>Coming soon!</p>'}</div>`}).join('');
+const ids=['g5','g6','g7','g8','explorers','all','tools'];
 function show(){let id=location.hash.slice(1);if(!ids.includes(id)){try{id=localStorage.getItem('vlTab')}catch(e){}if(!ids.includes(id))id='g5';}
  ids.forEach(s=>$(s).classList.toggle('on',s===id));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+id));try{localStorage.setItem('vlTab',id)}catch(e){}}
 addEventListener('hashchange',show);show();

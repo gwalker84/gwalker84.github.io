@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle of the Plates · 6.ESS2.3</title>
+<meta name="description" content="Fit South America and Africa back together using fossils, rocks, coastlines, and seafloor ages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const SA=[[120,60],[190,50],[240,80],[285,120],[262,185],[222,240],[192,320],[168,370],[148,330],[150,260],[118,200],[100,130]];
+const AF=[[300,50],[400,40],[470,80],[492,140],[452,200],[432,280],[402,345],[372,345],[352,270],[332,200],[290,170],[282,118]];
+const poly=(P,dx,fill,st)=>`<polygon points="${P.map(([x,y])=>(x+dx)+","+y).join(" ")}" fill="${fill}" stroke="${st}" stroke-width="3"/>`;
+function map(dx,opt){opt=opt||{};const mid=(285+282+dx)/2;let s=`<rect width="800" height="460" fill="#123a6b"/>`;
+ if(dx>4){const n=8;for(let i=n;i>0;i--){const w=(dx/2)*(i/n);s+=`<rect x="${mid-w}" y="20" width="${w*2}" height="420" fill="${["#ff6b4a","#ff9b5a","#ffc23d","#e8e06a","#a8d66a","#5fc48b","#3fa8b8","#2f7fc4"][n-i]}" opacity=".55"/>`;}
+  s+=`<g ${opt.click?'data-s="ridge"':""}><line x1="${mid}" y1="20" x2="${mid}" y2="440" stroke="#ff2d2d" stroke-width="5" stroke-dasharray="14 6"/></g>`;}
+ s+=`<g ${opt.click?'data-s="fit"':""}>${poly(SA,0,"#7aa95c","#e8f5d0")}${poly(AF,dx,"#c9a15c","#fff0c8")}</g>`;
+ const fos=(x,y,c,dash)=>`<ellipse cx="${x}" cy="${y}" rx="34" ry="18" fill="${c}" opacity=".85" stroke="#fff" stroke-width="2"/>`;
+ s+=`<g ${opt.click?'data-s="meso"':""}>${fos(240,230,"#6c7bff")}${fos(355+dx,250,"#6c7bff")}</g>`;
+ s+=`<g ${opt.click?'data-s="gloss"':""}>${fos(200,300,"#2ecc71")}${fos(395+dx,315,"#2ecc71")}</g>`;
+ s+=`<g ${opt.click?'data-s="rocks"':""}><path d="M230 110 l20 -12 l14 16" stroke="#5b3a1a" stroke-width="6" fill="none"/><path d="M${300+dx} 100 l18 -12 l16 14" stroke="#5b3a1a" stroke-width="6" fill="none"/></g>`;
+ return s;}
+function hero(){return `<svg viewBox="0 0 800 460" role="img" aria-label="Map of South America and Africa with matching fossils, rocks, and a mid-ocean ridge">${map(230,{click:1})}
+<text x="130" y="420" fill="#e8f5d0" font-size="18" font-weight="800">South America</text><text x="560" y="420" fill="#fff0c8" font-size="18" font-weight="800">Africa</text>
+<g data-s="trench"><path d="M92 80 Q80 220 140 380" stroke="#08203f" stroke-width="12" fill="none"/><text x="20" y="60" fill="#cfe3ff" font-size="15" font-weight="800">Trench</text></g>
+<g data-s="key"><rect x="600" y="20" width="185" height="96" rx="10" fill="#0b2244" opacity=".9"/><circle cx="618" cy="44" r="9" fill="#6c7bff"/><text x="634" y="50" fill="#fff" font-size="14" font-weight="800">Mesosaurus fossils</text><circle cx="618" cy="70" r="9" fill="#2ecc71"/><text x="634" y="76" fill="#fff" font-size="14" font-weight="800">Glossopteris fossils</text><path d="M610 98 l8 -6 l8 7" stroke="#c9a15c" stroke-width="4" fill="none"/><text x="634" y="102" fill="#fff" font-size="14" font-weight="800">Matching mountains</text></g></svg>`;}
+return {
+code:"6.ESS2.3",grade:6,dom:"earth",unit:"g6-history",short:"Plate evidence",
+title:"Puzzle of the Plates",
+std:"Analyze and interpret data on the distribution of fossils and rocks, continental shapes, and seafloor structures to provide evidence of the past plate motions.",
+card:"Fit South America and Africa back together using fossils, rocks, coastlines, and seafloor ages.",
+lede:"About 200 million years ago, the continents were joined in one supercontinent called <b>Pangaea</b>. How do we know? Click each clue on the map. Each one is evidence that the plates have moved.",
+hero:{svg:hero,start:"fit",spots:{
+ fit:{n:"Continent shapes",tag:"Clue 1: the coastlines",t:"The east coast of South America and the west coast of Africa fit together like puzzle pieces. Alfred Wegener noticed this in 1912 and proposed <b>continental drift</b>."},
+ meso:{n:"Mesosaurus fossils",tag:"Clue 2: fossils",t:"Mesosaurus was a small freshwater reptile. It couldn't swim across an ocean, yet its fossils are found in <b>both</b> South America and Africa.",note:"The best explanation: the two continents were once connected."},
+ gloss:{n:"Glossopteris fossils",tag:"Clue 2: fossils",t:"This seed fern's seeds were too heavy to blow across an ocean, but its fossils are found on South America, Africa, India, Antarctica, and Australia."},
+ rocks:{n:"Matching rocks and mountains",tag:"Clue 3: rocks",t:"Rock layers and old mountain belts of the same age and type line up across the ocean, like a torn newspaper whose lines still match."},
+ ridge:{n:"Mid-ocean ridge",tag:"Clue 4: the seafloor",t:"An underwater mountain chain runs down the middle of the Atlantic. New seafloor forms here as plates pull apart: <b>seafloor spreading</b>.",note:"Rocks near the ridge are youngest (red). They get older farther away (blue), in matching stripes on both sides."},
+ trench:{n:"Ocean trench",tag:"Where crust sinks",t:"Off the west coast of South America, an ocean plate dives under the continent at a deep trench. Old seafloor is destroyed here while new seafloor is made at ridges."},
+ key:{n:"Map key",tag:"Reading the data",t:"Look for patterns: when the same fossils, rocks, and mountains appear on both sides of an ocean, scientists conclude the land was once together."}}},
+sims:[{t:"Rewind the Atlantic",nav:"Rewind time",
+ sub:"Slide back in time to close the Atlantic Ocean. Watch the seafloor stripes disappear back into the ridge and the fossils line up.",
+ ctl:[{k:"y",l:"Millions of years ago",min:0,max:200,step:10,v:0,f:v=>v===0?"Today":v+" million"}],
+ draw(v){const dx=Math.round(230*(1-v.y/200));const w=(dx*25/230).toFixed(0);
+  return{svg:`<svg viewBox="0 0 800 460">${map(dx)}<text x="400" y="440" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">${v.y===0?"Today":v.y+" million years ago"}</text></svg>`,
+   read:[["Ocean width",v.y===200?"Closed!":Math.round(dx/230*4800)+" km"],["Spreading rate","about 2.5 cm/year"],["Supercontinent",v.y>=180?"Pangaea":"Breaking apart"]],
+   big:v.y>=180?["The pieces fit!","Fossils, rocks, and mountains line up perfectly. This is strong evidence that South America and Africa were once part of Pangaea."]:["Plates move slowly","At about 2.5 cm per year, about as fast as your fingernails grow, it took 200 million years to open the Atlantic."]};}}],
+sort:{t:"Evidence or not?",nav:"Sort it",sub:"Does each observation support the idea that continents have moved?",bins:["Supports plate motion","Doesn't help"],
+ help:"<p>Good evidence connects places on <b>different continents</b>, or shows the seafloor is moving: matching fossils, rocks, coastlines, or seafloor ages.</p>",
+ items:[["The same freshwater reptile fossils in Brazil and South Africa",0,"It couldn't have crossed an ocean."],["Africa and South America coastlines fit together",0,"Wegener's first clue."],["Seafloor rocks get older farther from the ridge",0,"New seafloor forms at the ridge and moves outward."],["Africa is hot in the summer",1,"Weather doesn't show plate motion."],["Coal and tropical plant fossils found in Antarctica",0,"Antarctica was once closer to the equator."],["South America has many rivers",1,"Rivers don't tell us about past plate positions."],["Matching mountain belts in Scotland and Canada",0,"They were once one mountain range."],["Glacier scratches in rocks of India and Africa that line up",0,"One ice sheet once covered joined continents."],["Oceans are salty",1,"Salt doesn't show plate motion."]]},
+order:{t:"Seafloor spreading",sub:"Put the steps of seafloor spreading in order.",
+ steps:["Two ocean plates pull apart at a mid-ocean ridge","Magma rises up into the crack","The magma cools into new seafloor rock","The new rock moves away from the ridge on both sides","Older seafloor sinks back into the mantle at a trench"],
+ why:"New crust forms at ridges and old crust is recycled at trenches."},
+cer:{q:"Were South America and Africa once connected?",
+ claim:[["Yes. South America and Africa were once joined and have moved apart.",1],["No. They have always been in the same place.",0],["They were connected by a long bridge.",0]],
+ ev:[["Their coastlines fit together like puzzle pieces.",1],["Mesosaurus fossils, from an animal that couldn't cross an ocean, are found on both.",1],["Seafloor between them gets older moving away from the mid-Atlantic ridge.",1],["Both continents have deserts.",0],["Africa is bigger than South America.",0]],
+ re:[["Matching shapes, fossils, and rocks only make sense if the land was once together, and seafloor spreading explains how they moved apart.",1],["Animals can swim across any ocean.",0],["Continents are floating on water.",0]]},
+words:[["Pangaea","The supercontinent of about 250–200 million years ago."],["continental drift","The idea that continents slowly move."],["tectonic plate","A huge moving piece of Earth's crust and upper mantle."],["mid-ocean ridge","Underwater mountain chain where new seafloor forms."],["seafloor spreading","New ocean crust forms at ridges and moves outward."],["trench","Deep ocean valley where a plate sinks."],["fossil","Remains or traces of ancient life."],["evidence","Data that supports a claim."]],
+quiz:[
+["What was the supercontinent called?",["Pangaea","Atlantis","Gondwana Island","Laurentia Bay"],"Pangaea means “all lands.”"],
+["Who proposed continental drift in 1912?",["Alfred Wegener","Isaac Newton","Charles Darwin","Marie Curie"],"Wegener collected fossil and rock evidence."],
+["Why is Mesosaurus strong evidence for drift?",["It lived in fresh water and couldn't cross an ocean","It was a huge flying reptile","It lived in the ocean","It was found only in Africa"],"Its fossils are on both continents."],
+["Where does new seafloor form?",["At mid-ocean ridges","At trenches","On beaches","In deserts"],"Magma rises and cools."],
+["As you move away from a mid-ocean ridge, the seafloor rocks get…",["Older","Younger","Hotter","Taller"],"They formed earlier and moved outward."],
+["Matching mountain belts on two continents suggest that…",["The continents were once joined","Mountains move by themselves","Mountains grow in oceans","Nothing"],"One range was split apart."],
+["About how fast do plates move?",["A few centimeters a year","A few meters a day","A kilometer a year","They don't move"],"About as fast as fingernails grow."],
+["Fossils of tropical plants were found in Antarctica. This suggests…",["Antarctica was once in a warmer place","Plants grow in ice","Antarctica was always tropical","Fossils fell from space"],"The plate moved."],
+["Old seafloor sinks back into the mantle at a…",["Trench","Ridge","Beach","Volcano top"],"Subduction happens at trenches."],
+["Which is NOT evidence of plate motion?",["Rainy weather in Brazil","Matching fossils","Fitting coastlines","Seafloor age stripes"],"Weather isn't plate evidence."],
+["The Atlantic Ocean is getting…",["Wider","Narrower","Saltier only","Frozen"],"Seafloor spreads at the Mid-Atlantic Ridge."],
+["Earth's surface is broken into large moving pieces called…",["Tectonic plates","Fault lines only","Continents only","Strata"],"Plates include crust and upper mantle."]],
+more:[["../../virtual-labs/plate-tectonics/","🌋 Plate Tectonics lab"],["../6-ess1-4/","🔭 Reading the Rock Layers"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

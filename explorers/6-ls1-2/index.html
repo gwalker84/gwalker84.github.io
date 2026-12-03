@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the Cell · 6.LS1.2</title>
+<meta name="description" content="Click every organelle in plant and animal cells, then switch parts off to see why each one matters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+const mito=(x,y,r)=>`<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="34" ry="17" fill="#ff8a5c" stroke="#b5401b" stroke-width="3"/><path d="M${x-24} ${y} q8 -12 14 0 t14 0 t14 0" stroke="#b5401b" stroke-width="3" fill="none"/></g>`;
+const chl=(x,y,r)=>`<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="30" ry="16" fill="#3fae4a" stroke="#1f6b2a" stroke-width="3"/>${[-14,-4,6,16].map(d=>`<rect x="${x+d-3}" y="${y-8}" width="6" height="16" rx="2" fill="#1f6b2a"/>`).join("")}</g>`;
+function cell(m,off){off=off||{};const P=m==="plant",g=(k,s)=>`<g data-s="${k}" opacity="${off[k]?.15:1}">${s}</g>`;
+ let s=`<svg viewBox="0 0 800 460" role="img" aria-label="${P?"Plant":"Animal"} cell with organelles"><rect width="800" height="460" fill="#071a10"/>`;
+ if(P)s+=g("wall",`<rect x="90" y="30" width="620" height="400" rx="26" fill="#9bd38a" stroke="#4e8a3a" stroke-width="14"/>`)+g("membrane",`<rect x="106" y="46" width="588" height="368" rx="20" fill="#d8f2c8" stroke="#e6a23c" stroke-width="5"/>`);
+ else s+=g("membrane",`<path d="M140 230 C120 80 330 30 420 50 C600 30 720 120 690 250 C680 380 520 440 380 420 C220 430 150 360 140 230z" fill="#f7dfe8" stroke="#e6a23c" stroke-width="6"/>`);
+ s+=g("cyto",`<text x="${P?160:200}" y="${P?400:370}" fill="#6b5a3a" font-size="17" font-weight="800">cytoplasm</text><circle cx="${P?150:215}" cy="${P?370:340}" r="9" fill="#fff6" stroke="#6b5a3a" stroke-width="2"/>`);
+ s+=g("vacuole",P?`<rect x="380" y="110" width="250" height="230" rx="60" fill="#bfe6ff" stroke="#3f8fc4" stroke-width="4"/>`:`<circle cx="560" cy="300" r="26" fill="#bfe6ff" stroke="#3f8fc4" stroke-width="3"/>`);
+ s+=g("nucleus",`<circle cx="${P?240:380}" cy="${P?160:220}" r="62" fill="#8c6bd1" stroke="#4b2c8f" stroke-width="5"/><circle cx="${P?255:395}" cy="${P?150:210}" r="20" fill="#4b2c8f"/>`);
+ s+=g("mito",mito(P?200:250,P?310:300,20)+mito(P?330:520,P?370:150,-15)+(P?"":mito(470,360,30)));
+ if(P)s+=g("chloro",chl(170,240,-20)+chl(330,80,10)+chl(660,380,0)+chl(300,250,40));
+ s+=g("ribo",[[300,130],[310,140],[460,240],[470,252],[280,370],[600,200],[620,212],[200,200]].map(([x,y])=>`<circle cx="${P&&x>370&&x<640&&y>100&&y<345?x-250:x}" cy="${y}" r="5" fill="#2b2b6b"/>`).join(""));
+ return s+`</svg>`;}
+const JOB={nucleus:["Nucleus","Control center","No instructions! The cell can't make new proteins or divide."],mito:["Mitochondria","Powerhouse","No energy! The cell can't power any of its jobs."],membrane:["Cell membrane","Gatekeeper","Nothing controls what goes in or out. Food can't get in and waste can't get out."],ribo:["Ribosomes","Protein builders","No proteins! The cell can't build or repair its parts."],chloro:["Chloroplasts","Food makers","No sugar is made from sunlight, so the plant cell runs out of food."],vacuole:["Vacuole","Storage","No water storage. The plant cell droops and the plant wilts."],wall:["Cell wall","Support","No stiff support. The plant cell loses its box shape and can't stand up as well."]};
+return {
+code:"6.LS1.2",grade:6,dom:"life",unit:"g6-cells",short:"Cell parts",
+title:"Inside the Cell",
+std:"Develop and use a model to describe the function of a cell as a whole and ways parts of cells contribute to the function.",
+card:"Click every organelle in plant and animal cells, then switch parts off to see why each one matters.",
+lede:"A cell works like a tiny factory. Each part, or <b>organelle</b>, has a job, and the cell only stays alive when they all work together. Pick a cell and click its parts.",
+hero:{svg:m=>cell(m),modes:[["animal","Animal cell"],["plant","Plant cell"]],spots:{
+ membrane:{n:"Cell membrane",tag:"Gatekeeper",t:"A thin, flexible layer around every cell that <b>controls what goes in and out</b>: food and water in, wastes out.",dl:[["Found in","Plant and animal cells"]]},
+ nucleus:{n:"Nucleus",tag:"Control center",t:"The nucleus holds the cell's <b>DNA</b>, the instructions for everything the cell does.",dl:[["Found in","Plant and animal cells"]]},
+ cyto:{n:"Cytoplasm",tag:"Jelly filling",t:"The jelly-like fluid that fills the cell and holds the organelles in place. Many chemical reactions happen here.",dl:[["Found in","Plant and animal cells"]]},
+ mito:{n:"Mitochondria",tag:"Powerhouse",t:"Mitochondria break down sugar to <b>release energy</b> the cell can use. Busy cells, like muscle cells, have lots of them.",dl:[["Found in","Plant and animal cells"]]},
+ ribo:{n:"Ribosomes",tag:"Protein builders",t:"Tiny dots that <b>build proteins</b> by following instructions from the nucleus.",dl:[["Found in","Plant and animal cells"]]},
+ vacuole:{n:"Vacuole",tag:"Storage",t:"A sac that stores water, food, and wastes. Plant cells have one <b>huge</b> central vacuole that keeps them firm. Animal cells have small ones.",dl:[["Found in","Both (large in plants)"]]},
+ wall:{mode:"plant",n:"Cell wall",tag:"Plant cells only",t:"A stiff outer layer outside the membrane that <b>supports and protects</b> the plant cell and gives it a box shape.",note:"That's why plants can stand tall without bones."},
+ chloro:{mode:"plant",n:"Chloroplasts",tag:"Plant cells only",t:"Green organelles where <b>photosynthesis</b> happens: they use sunlight, water, and carbon dioxide to make sugar (food).",note:"Animals can't make their own food, so their cells don't need chloroplasts."}}},
+sims:[{t:"Switch off a part",nav:"Switch it off",
+ sub:"What happens to the whole cell when one part stops working? Pick an organelle to switch off and read what goes wrong.",
+ btns:Object.entries(JOB).map(([k,v])=>[k,v[0]]),
+ draw(v){const j=JOB[v.btn],plant=["chloro","vacuole","wall"].includes(v.btn),off={[v.btn]:1};
+  const ok=k=>k===v.btn?"❌ Off":"✅ Working";
+  return{svg:cell(plant?"plant":"animal",off).replace('viewBox="0 0 800 460"','viewBox="0 0 800 460"'),read:[["Switched off",j[0]],["Its job",j[1]],["Energy",v.btn==="mito"||v.btn==="chloro"?"❌ Low":"✅ OK"]],big:["Uh-oh: "+j[0]+" is off",j[2]+" Every part depends on the others, so the whole cell is in trouble."]};}}],
+sort:{t:"Plant, animal, or both?",nav:"Sort it",sub:"Which kind of cell has each part?",bins:["Plant cells only","Animal cells only","Both"],
+ help:"<p>Plant and animal cells share most parts.</p><p>Only <b>plant cells</b> have a cell wall and chloroplasts, and they have one large central vacuole.</p><p>Animal cells often have a rounder, flexible shape.</p>",
+ items:[["Cell wall",0,"Only plant cells have a stiff wall."],["Chloroplasts",0,"Only plant (and some algae) cells make food from sunlight."],["Nucleus",2,"Both have a control center."],["Mitochondria",2,"Both need to release energy from food."],["Cell membrane",2,"Every cell has a membrane."],["Ribosomes",2,"Both build proteins."],["Cytoplasm",2,"Both are filled with cytoplasm."],["One large central vacuole",0,"Plant cells have a big one; animal vacuoles are small."],["A round, flexible shape",1,"Without a wall, animal cells can be round or bendy."]]},
+order:{t:"From sunlight to energy",sub:"Put the steps in order to show how parts of a plant cell work together.",
+ steps:["Water and carbon dioxide enter through the cell membrane","Chloroplasts capture sunlight","Chloroplasts make sugar","Sugar moves through the cytoplasm","Mitochondria break down the sugar","The cell uses the released energy to grow"],
+ why:"The parts work as a team: the membrane lets materials in, chloroplasts make food, and mitochondria release its energy."},
+cer:{q:"Why does a plant cell need both chloroplasts AND mitochondria?",
+ claim:[["Chloroplasts make sugar, and mitochondria release the energy stored in that sugar.",1],["They do the same job, so one is a backup.",0],["Plant cells don't really need mitochondria.",0]],
+ ev:[["Chloroplasts use sunlight to make sugar during photosynthesis.",1],["Mitochondria break down sugar to release energy in both plant and animal cells.",1],["When chloroplasts were switched off, the cell had no food; when mitochondria were off, it had no energy.",1],["Chloroplasts are green.",0],["Mitochondria are shaped like beans.",0]],
+ re:[["Making food and using food are two different jobs, so the cell needs one organelle to make sugar and another to release its energy.",1],["More organelles always make a cell bigger.",0],["Green things don't need energy.",0]]},
+words:[["organelle","A tiny structure in a cell with a specific job."],["nucleus","Control center that holds DNA."],["cell membrane","Controls what enters and leaves the cell."],["cytoplasm","Jelly-like fluid that holds the organelles."],["mitochondria","Release energy from food."],["chloroplast","Makes food using sunlight (plants)."],["cell wall","Stiff layer that supports plant cells."],["vacuole","Stores water, food, and waste."]],
+quiz:[
+["Which organelle is the control center of the cell?",["Nucleus","Vacuole","Cell wall","Ribosome"],"It holds the DNA."],
+["Which organelle releases energy from food?",["Mitochondria","Chloroplast","Cell membrane","Cell wall"],"The powerhouse."],
+["What does the cell membrane do?",["Controls what enters and leaves","Makes food","Stores DNA","Builds bones"],"It's the gatekeeper."],
+["Which two parts are found ONLY in plant cells?",["Cell wall and chloroplasts","Nucleus and membrane","Mitochondria and ribosomes","Cytoplasm and vacuole"],"Plants make food and need support."],
+["Where does photosynthesis happen?",["Chloroplasts","Mitochondria","Nucleus","Ribosomes"],"Chloroplasts capture sunlight."],
+["Ribosomes make…",["Proteins","Sugar","DNA","Cell walls"],"They're protein builders."],
+["Why does a plant wilt when it doesn't get water?",["Its vacuoles shrink","Its nucleus disappears","Its mitochondria glow","Its cell wall melts"],"Full vacuoles keep cells firm."],
+["The jelly-like fluid inside a cell is…",["Cytoplasm","Nucleus","Membrane","Chlorophyll"],"Cytoplasm holds the organelles."],
+["If a cell's mitochondria stopped working, the cell would…",["Run out of usable energy","Make more food","Grow faster","Turn green"],"No energy, no work."],
+["Why are cell parts often compared to a factory?",["Each part has a job and they work together","Cells are made of metal","Cells sell products","Cells have workers' unions"],"Teamwork keeps the cell alive."],
+["Which part gives a plant cell its box shape?",["Cell wall","Cytoplasm","Ribosome","Nucleus"],"The stiff wall supports it."],
+["Muscle cells need lots of energy. They probably have many…",["Mitochondria","Chloroplasts","Cell walls","Vacuoles"],"More mitochondria = more energy."]],
+more:[["../../virtual-labs/cell-explorer/","🔬 Cell Explorer lab"],["../../tests/cell-labeling/","🏷️ Cell labeling test"],["../6-ls1-1/","🔭 Made of Cells"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

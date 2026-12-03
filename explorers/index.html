@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standard Explorers · Mr. Walker's Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="shared/explorer.css">
+<style>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}
+.xc{display:block;background:var(--card);border-radius:18px;padding:16px 18px;text-decoration:none;color:var(--ink);border-top:6px solid var(--k);transition:transform .15s}.xc:hover{transform:translateY(-3px)}
+.xc .std{font-size:14px}.xc h3{margin:8px 0 4px;font-size:22px}.xc p{margin:0;color:var(--muted);font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tabs a{color:#eef0ff;font-weight:800;text-decoration:none;padding:8px 16px;border-radius:999px;background:#ffffff1a}.tabs a.on{background:var(--sun);color:#141a3a}
+.soon{color:var(--muted)}</style></head>
+<body><header class="band top"><div class="wrap"><div class="crumb"><a href="../virtual-labs/">← Virtual Labs</a><a href="../tests/">Test Center</a></div>
+<h1>Standard Explorers</h1><p class="lede">One interactive page for each Oklahoma science standard. Click a model to explore it, run the simulation, sort, build a CER, and check yourself.</p>
+<nav class="tabs" id="tabs"><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a></nav></div></header>
+<main class="band"><div class="wrap" id="list"></div></main>
+<footer class="band"><div class="wrap">Mr. Walker · Science · Marble City Schools</div></footer>
+<script src="list.js"></script>
+<script>
+const K={phys:"#0b8a9c",life:"#2e9a4a",earth:"#3b4fa8"},esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const ord=c=>c.replace(/[0-9]+/g,n=>n.padStart(3,"0"));
+function show(){const g=/^#g[5-8]$/.test(location.hash)?+location.hash[2]:6;document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.hash==="#g"+g));
+ const L=EXPLORERS.filter(x=>x.grade===g).sort((a,b)=>ord(a.code)<ord(b.code)?-1:1);
+ document.getElementById("list").innerHTML="<h2>"+g+"th Grade</h2>"+(L.length?'<div class="grid">'+L.map(x=>'<a class="xc" style="--k:'+K[x.dom]+'" href="'+x.href+'"><span class="std">'+esc(x.code)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.card)+'</p></a>').join("")+"</div>":'<p class="soon">Coming soon!</p>');}
+addEventListener("hashchange",show);show();
+</script><script src="/shared/tracker.js"></script></body></html>

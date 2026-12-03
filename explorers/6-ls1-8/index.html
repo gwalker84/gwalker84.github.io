@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Message to the Brain · 6.LS1.8</title>
+<meta name="description" content="Follow a signal from your senses to your brain, then test your own reaction time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+function scene(){return `<svg viewBox="0 0 800 460" role="img" aria-label="A student near a stove, with sense organs, nerves and brain labeled"><rect width="800" height="460" fill="#141026"/>
+<rect x="520" y="300" width="240" height="140" rx="10" fill="#555c66"/><g data-s="stimulus"><ellipse cx="640" cy="300" rx="70" ry="12" fill="#ff6b4a"/><path d="M610 280 q10 -20 0 -40 M640 280 q10 -20 0 -40 M670 280 q10 -20 0 -40" stroke="#ffb3a1" stroke-width="4" fill="none"/><text x="640" y="400" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">Hot stove = stimulus</text></g>
+<path d="M260 60 a70 70 0 1 1 -0.1 0z" fill="#f3c9a8"/><rect x="200" y="200" width="120" height="200" rx="40" fill="#5b7bd5"/>
+<g data-s="brain"><path d="M215 95 q45 -60 100 -10 q20 30 -5 45 q-45 20 -95 0 q-25 -15 0 -35z" fill="#ff9bd2" stroke="#c2187a" stroke-width="3"/></g>
+<g data-s="eye"><circle cx="292" cy="130" r="10" fill="#fff"/><circle cx="296" cy="130" r="5" fill="#1b2038"/></g>
+<g data-s="ear"><ellipse cx="225" cy="140" rx="10" ry="16" fill="#e3a989" stroke="#a36a4a" stroke-width="2"/></g>
+<g data-s="nose"><path d="M318 140 l14 14 l-14 4z" fill="#e3a989"/></g>
+<g data-s="tongue"><path d="M300 170 q12 10 24 0" stroke="#d64b6b" stroke-width="6" fill="none"/></g>
+<g data-s="spinal"><path d="M260 190 V330" stroke="#ffd36b" stroke-width="6" stroke-dasharray="8 4"/></g>
+<g data-s="skin"><path d="M320 240 L470 290 L540 292" stroke="#f3c9a8" stroke-width="24" stroke-linecap="round" fill="none"/><circle cx="545" cy="292" r="18" fill="#f3c9a8"/></g>
+<g data-s="nerve"><path d="M540 292 L470 290 L320 240 L262 260" stroke="#ffd36b" stroke-width="3" fill="none"/><text x="420" y="250" fill="#ffe49b" font-size="15" font-weight="800">nerve</text></g>
+<g data-s="memory"><rect x="40" y="40" width="140" height="80" rx="16" fill="#2a2150" stroke="#9f8cff" stroke-width="2"/><text x="110" y="75" fill="#d9d1ff" font-size="16" font-weight="800" text-anchor="middle">Memory:</text><text x="110" y="98" fill="#d9d1ff" font-size="15" text-anchor="middle">“Stoves are hot!”</text></g>
+</svg>`;}
+return {
+code:"6.LS1.8",grade:6,dom:"life",unit:"g6-body",short:"Senses",
+title:"Message to the Brain",
+std:"Gather and synthesize information that sensory receptors respond to stimuli by sending messages to the brain for immediate behavior or storage as memories.",
+card:"Follow a signal from your senses to your brain, then test your own reaction time.",
+lede:"Your senses are always collecting information. <b>Sensory receptors</b> detect a <b>stimulus</b> and send a message along nerves to your brain, which decides what to do now and what to remember for later.",
+hero:{svg:scene,start:"stimulus",spots:{
+ stimulus:{n:"Stimulus",tag:"Something to sense",t:"A <b>stimulus</b> is any change your body can detect: heat, light, sound, a smell, a taste, or a touch.",note:"Here the heat from the stove is the stimulus."},
+ skin:{n:"Skin receptors",tag:"Touch, heat, pain",t:"Your skin has receptors for <b>pressure, temperature, and pain</b>. Fingertips have thousands of them."},
+ eye:{n:"Eyes",tag:"Light",t:"Receptor cells in the back of the eye (the retina) respond to <b>light and color</b> and send signals through the optic nerve."},
+ ear:{n:"Ears",tag:"Sound",t:"Tiny hair cells inside the ear bend when <b>sound waves</b> vibrate them, sending signals to the brain."},
+ nose:{n:"Nose",tag:"Smell",t:"Receptors in the nose detect <b>chemicals in the air</b>. Smell is closely linked to memory: a smell can bring back an old memory instantly."},
+ tongue:{n:"Tongue",tag:"Taste",t:"Taste buds detect sweet, salty, sour, bitter, and savory chemicals in food."},
+ nerve:{n:"Nerves",tag:"The wires",t:"Nerves are made of nerve cells (<b>neurons</b>) that carry messages as electrical signals, some faster than 100 meters per second!"},
+ spinal:{n:"Spinal cord",tag:"Reflex shortcut",t:"For danger, the spinal cord can send a message straight back to your muscles before the brain even knows. That's a <b>reflex</b>, like pulling your hand off a hot stove."},
+ brain:{n:"Brain",tag:"Decides",t:"The brain processes the message and decides how to respond <b>right now</b> (immediate behavior), or stores it as a <b>memory</b>."},
+ memory:{n:"Memory",tag:"Stored for later",t:"The brain can store information so you act differently next time. After one hot stove, you remember to be careful.",note:"Responding now = immediate behavior. Saving it = memory."}}},
+sims:[{t:"Test your reaction time",nav:"Reaction test",
+ sub:"Click the circle (or press the space bar) as soon as it turns green. Your eyes sense the light, nerves carry the message, your brain decides, and your muscles move.",
+ mount(svgEl,readEl,bigEl){let st="idle",t0=0,timer=null,times=[];
+  const draw=()=>{const c={idle:"#3a3f66",wait:"#c0392b",go:"#27ae60",early:"#e67e22"}[st],msg={idle:"Click to start",wait:"Wait for green…",go:"CLICK!",early:"Too soon! Click to retry"}[st];
+   svgEl.innerHTML=`<svg viewBox="0 0 640 380" style="cursor:pointer" tabindex="0" role="button" aria-label="${msg}"><rect width="640" height="380" fill="#141026"/><circle cx="320" cy="180" r="140" fill="${c}"/><text x="320" y="192" fill="#fff" font-size="34" font-weight="800" text-anchor="middle">${msg}</text></svg>`;
+   const best=times.length?Math.min(...times):null,avg=times.length?Math.round(times.reduce((a,b)=>a+b)/times.length):null;
+   readEl.innerHTML=[["Last try",times.length?times[times.length-1]+" ms":"–"],["Best",best?best+" ms":"–"],["Average",avg?avg+" ms":"–"]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join("");
+   bigEl.innerHTML=times.length?`<h3 class="msg ok">${times.length} tr${times.length===1?"y":"ies"} recorded</h3><p>Most people react in about 200–300 ms (a quarter of a second). The signal went: eye receptors → optic nerve → brain → spinal cord → nerves → finger muscles.</p>`:`<h3>Stimulus → response</h3><p>The green light is the stimulus. Your click is the response.</p>`;};
+  const hit=()=>{if(st==="idle"||st==="early"){st="wait";draw();timer=setTimeout(()=>{st="go";t0=performance.now();draw();},1200+Math.random()*2500);}
+   else if(st==="wait"){clearTimeout(timer);st="early";draw();}
+   else if(st==="go"){times.push(Math.round(performance.now()-t0));st="idle";draw();}};
+  svgEl.addEventListener("pointerdown",hit);svgEl.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();hit();}});draw();}}],
+sort:{t:"Right now or remember?",nav:"Sort it",sub:"Is each response an immediate behavior or a stored memory?",bins:["Immediate behavior","Stored as a memory"],
+ help:"<p><b>Immediate behavior:</b> the body responds right away, like flinching, blinking, or catching a ball.</p><p><b>Memory:</b> the brain saves information to use later, like learning a song or remembering a smell.</p>",
+ items:[["Jerking your hand off a hot pan",0,"A fast reflex."],["Knowing the smell of your grandma's kitchen years later",1,"Smells are stored as memories."],["Blinking when a ball flies at your face",0,"An instant protective response."],["Learning the words to a song",1,"Practice stores it in memory."],["Covering your ears at a loud siren",0,"Responding right away to sound."],["Recognizing your friend's voice on the phone",1,"You remember their voice."],["Squinting in bright sunlight",0,"Your eyes respond immediately."],["Avoiding a food that made you sick last time",1,"Memory changes later behavior."],["Catching a falling cup",0,"Eyes → brain → hands, fast!"]]},
+order:{t:"Hot stove signal path",sub:"Put the steps in order for what happens when you touch a hot stove.",
+ steps:["Your finger touches the hot stove","Heat receptors in your skin detect the stimulus","A signal travels along sensory nerves","The spinal cord sends a quick reflex signal to your arm muscles","You pull your hand away","Your brain stores the memory: stoves can be hot"],
+ why:"Receptor → nerve → spinal cord/brain → muscles, then memory."},
+cer:{q:"How does your body know to pull away from something hot?",
+ claim:[["Skin receptors sense the heat and send a message through nerves, and the nervous system tells the muscles to move.",1],["Your hand moves by itself without any message.",0],["Your eyes always decide when you touch something hot.",0]],
+ ev:[["Skin has receptors that respond to temperature and pain.",1],["Nerves carry electrical signals very quickly.",1],["The spinal cord can send a reflex signal back to muscles before the brain responds.",1],["Stoves are made of metal.",0],["Pulling away hurts.",0]],
+ re:[["Receptors detect the stimulus, nerves carry the message, and the nervous system sends a signal to the muscles, so you respond fast enough to avoid getting burned.",1],["Heat pushes your hand away.",0],["Muscles can sense heat without nerves.",0]]},
+words:[["stimulus","A change in the environment the body detects."],["response","What the body does because of a stimulus."],["sensory receptor","A cell that detects light, sound, touch, taste, or smell."],["neuron","A nerve cell that carries messages."],["nerve","A bundle of neurons carrying signals."],["brain","The control center that processes messages."],["reflex","A fast, automatic response."],["memory","Information the brain stores for later."]],
+quiz:[
+["A change that your body can detect is called a…",["Stimulus","Response","Reflex","Memory"],"Light, sound, heat, etc."],
+["What detects a stimulus?",["Sensory receptors","Bones","Blood","Hair"],"Receptors are special cells."],
+["Messages travel to the brain through…",["Nerves","Blood vessels","Muscles","Bones"],"Neurons carry electrical signals."],
+["Pulling your hand from a hot stove before you think about it is a…",["Reflex","Memory","Stimulus","Habit"],"Reflexes go through the spinal cord."],
+["Which sense organ detects light?",["Eye","Ear","Nose","Tongue"],"The retina has light receptors."],
+["Remembering how to ride a bike is an example of…",["Memory","Reflex","Stimulus","Receptor"],"The brain stored it."],
+["The tiny hair cells in your ear respond to…",["Sound vibrations","Light","Taste","Heat"],"They bend with sound waves."],
+["A nerve cell is called a…",["Neuron","Nucleus","Receptor organ","Tissue sac"],"Neurons carry signals."],
+["Why might you avoid a food that once made you sick?",["Your brain stored a memory of it","Your tongue forgot it","Your eyes are closed","It's a reflex"],"Memory guides later behavior."],
+["In a reaction-time test, the response is…",["Clicking the button","The green light","The screen","The time"],"The light is the stimulus."],
+["Which part of the nervous system makes decisions and stores memories?",["Brain","Skin","Tongue","Spinal reflex"],"The brain processes information."],
+["Which correctly shows a signal path?",["Receptor → nerve → brain → muscle","Muscle → brain → receptor","Brain → stimulus → nerve","Bone → nerve → brain"],"Sense, send, decide, act."]],
+more:[["../6-ls1-3/","🔭 Systems Working Together"],["../../body-systems-genetics/","🫀 Body Systems & Genetics"]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

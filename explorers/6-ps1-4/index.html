@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Particles on the Move · 6.PS1.4</title>
+<meta name="description" content="Heat ice into steam and watch the particles speed up, spread out, and change state.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+window.EX=(function(){
+/* particle helpers */
+const tri=(x,L)=>{x=((x%(2*L))+2*L)%(2*L);return x<L?x:2*L-x;};
+const R=(i,k)=>{let h=Math.sin(i*127.1+k*311.7)*43758.5453;return h-Math.floor(h);};
+function box(x,y,w,h,st,t,temp,n,col){let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#0b1240" stroke="#9fb0ff" stroke-width="3"/>`;
+  const cols=6,amp=st==="s"?1+Math.max(0,(temp+60))/30:0;
+  for(let i=0;i<n;i++){let px,py;
+    if(st==="s"){const c=i%cols,r=Math.floor(i/cols);px=x+w/2+(c-(cols-1)/2)*20+Math.sin(t*9+i)*amp;py=y+h-18-r*20+Math.cos(t*11+i*2)*amp;}
+    else if(st==="l"){const sp=0.5+temp/100;px=x+14+tri(R(i,1)*w+t*sp*22*(R(i,2)-.5),w-28);py=y+h-14-tri(R(i,3)*h*.42+t*sp*10*(R(i,4)-.5),h*.42);}
+    else{const sp=1.6+Math.max(0,temp-100)/25;px=x+12+tri(R(i,1)*w+t*sp*60*(R(i,2)+.3),w-24);py=y+12+tri(R(i,3)*h+t*sp*55*(R(i,4)+.3),h-24);}
+    s+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" fill="${col}"/>`;}
+  return s;}
+function heroSvg(){const t=0;
+  return `<svg viewBox="0 0 800 460" role="img" aria-label="Three containers of water particles: solid ice, liquid water, and water vapor, with a flame and a freezer">
+  <rect width="800" height="460" fill="#0a1030"/>
+  <g data-s="solid">${box(40,120,200,220,"s",t,-20,30,"#9be7ff")}<text x="140" y="370" fill="#e3e6ff" font-family="Baloo 2,sans-serif" font-size="24" font-weight="800" text-anchor="middle">Solid (ice)</text></g>
+  <g data-s="liquid">${box(300,120,200,220,"l",3,40,30,"#5fa8ff")}<text x="400" y="370" fill="#e3e6ff" font-family="Baloo 2,sans-serif" font-size="24" font-weight="800" text-anchor="middle">Liquid (water)</text></g>
+  <g data-s="gas">${box(560,120,200,220,"g",4,120,12,"#c9b8ff")}<text x="660" y="370" fill="#e3e6ff" font-family="Baloo 2,sans-serif" font-size="24" font-weight="800" text-anchor="middle">Gas (water vapor)</text></g>
+  <g data-s="add"><path d="M120 60 H640" stroke="#ff6b4a" stroke-width="10" marker-end="url(#ah)"/><text x="380" y="46" fill="#ffb3a1" font-family="Nunito,sans-serif" font-weight="800" font-size="20" text-anchor="middle">Add thermal energy →</text></g>
+  <g data-s="remove"><path d="M680 420 H160" stroke="#5fd0ff" stroke-width="10" marker-end="url(#ac)"/><text x="420" y="448" fill="#a9e6ff" font-family="Nunito,sans-serif" font-weight="800" font-size="20" text-anchor="middle">← Remove thermal energy</text></g>
+  <g data-s="particle"><circle cx="270" cy="230" r="20" fill="#5fa8ff" stroke="#fff" stroke-width="3"/><text x="270" y="275" fill="#c0c6ee" font-size="15" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">particle</text></g>
+  <g data-s="temp"><rect x="520" y="150" width="20" height="170" rx="10" fill="#fff"/><rect x="525" y="210" width="10" height="105" rx="5" fill="#ff6b4a"/><circle cx="530" cy="325" r="16" fill="#ff6b4a" stroke="#fff" stroke-width="4"/></g>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ff6b4a"/></marker><marker id="ac" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10z" fill="#5fd0ff"/></marker></defs></svg>`;}
+/* heating curve: energy 0..100 */
+function state(E){if(E<20)return{T:-40+E*2,s:"Solid",f:0};if(E<35)return{T:0,s:"Melting",f:(E-20)/15};if(E<60)return{T:(E-35)*4,s:"Liquid",f:0};if(E<85)return{T:100,s:"Boiling",f:(E-60)/25};return{T:100+(E-85)*(40/15),s:"Gas",f:0};}
+return {
+code:"6.PS1.4",grade:6,dom:"phys",unit:"g6-thermal",short:"Particle motion",
+title:"Particles on the Move",
+std:"Develop a model that predicts and describes changes in particle motion, temperature, and state of a pure substance when thermal energy is added or removed.",
+card:"Heat ice into steam and watch the particles speed up, spread out, and change state.",
+lede:"Everything is made of tiny particles that never stop moving. Add thermal energy and they move faster; take it away and they slow down. Click each part of the model to see what is happening.",
+hero:{svg:heroSvg,start:"solid",spots:{
+ solid:{n:"Solid",tag:"Least thermal energy",t:"In a solid, particles are packed tightly in a pattern. They can't slide past each other, so they only <b>vibrate in place</b>.",dl:[["Shape","Definite: keeps its own shape"],["Volume","Definite"],["Example","Ice below 0 °C (32 °F)"]],note:"Particles in a solid are still moving. They just vibrate instead of moving around."},
+ liquid:{n:"Liquid",tag:"Middle amount",t:"In a liquid, particles are still close together, but they have enough energy to <b>slide past each other</b>.",dl:[["Shape","Takes the shape of its container"],["Volume","Definite"],["Example","Water from 0 °C to 100 °C"]]},
+ gas:{n:"Gas",tag:"Most thermal energy",t:"In a gas, particles move <b>fast and far apart</b>, bouncing off each other and the walls.",dl:[["Shape","Fills its whole container"],["Volume","Not definite: it spreads out"],["Example","Water vapor (steam) above 100 °C"]]},
+ add:{n:"Adding thermal energy",tag:"Heating",t:"When thermal energy is added, particles move <b>faster</b>. The temperature goes up, and with enough energy the substance can change state: <b>melting</b> (solid → liquid) or <b>evaporation/boiling</b> (liquid → gas).",note:"During melting or boiling the temperature stays the same. The energy goes into pulling particles apart."},
+ remove:{n:"Removing thermal energy",tag:"Cooling",t:"When thermal energy is removed, particles move <b>slower</b> and get closer together. The temperature drops, and the substance can change state: <b>condensation</b> (gas → liquid) or <b>freezing</b> (liquid → solid)."},
+ particle:{n:"A particle",tag:"Tiny building block",t:"A particle is a tiny piece of matter, like an atom or molecule. In water, each particle is one water molecule (H₂O). The particles are the same in ice, water, and steam. Only their <b>motion and spacing</b> change.",note:"Changing state is a physical change. No new substance is made."},
+ temp:{n:"Temperature",tag:"Measures motion",t:"Temperature measures the <b>average kinetic energy</b> (energy of motion) of the particles. Faster particles mean a higher temperature.",dl:[["Water freezes/melts","0 °C (32 °F)"],["Water boils","100 °C (212 °F) at sea level"]]}}},
+sims:[{t:"Heat it up, cool it down",nav:"Heating curve",anim:true,
+ sub:"Slide to add or remove thermal energy from water. Watch the particles, the thermometer, and the heating curve. Notice what happens to the temperature while it melts and boils.",
+ ctl:[{k:"E",l:"Thermal energy added",min:0,max:100,v:10,f:v=>v+" units"}],
+ draw(v,t){const st=state(v.E),n=30;let s=`<svg viewBox="0 0 640 380"><rect width="640" height="380" fill="#0a1030"/>`;
+  // particles split by fraction
+  const inner=(kind,cnt,temp,off)=>{let o="";const tmp=box(30,40,330,300,kind,t+off,temp,cnt,kind==="s"?"#9be7ff":kind==="l"?"#5fa8ff":"#c9b8ff");return tmp.replace(/<rect[^>]*>/,"");};
+  s+=`<rect x="30" y="40" width="330" height="300" rx="14" fill="#0b1240" stroke="#9fb0ff" stroke-width="3"/>`;
+  if(st.s==="Solid")s+=inner("s",n,st.T,0);else if(st.s==="Liquid")s+=inner("l",n,st.T,0);else if(st.s==="Gas")s+=inner("g",14,st.T,0);
+  else if(st.s==="Melting"){const k=Math.round(n*st.f);s+=inner("s",n-k,0,0)+inner("l",k,0,1);}
+  else{const k=Math.round(14*st.f);s+=inner("l",n-Math.round(n*st.f),99,0)+inner("g",k,100,2);}
+  // curve
+  const X=e=>390+e*2.3,Y=T=>320-(T+40)*1.4;
+  s+=`<rect x="380" y="40" width="250" height="300" rx="14" fill="#11194a"/><polyline points="${[0,20,35,60,85,100].map(e=>X(e)+","+Y(state(e===100?100:e).T)).join(" ")}" fill="none" stroke="#ffc23d" stroke-width="4"/><circle cx="${X(v.E)}" cy="${Y(st.T)}" r="9" fill="#ff6b4a" stroke="#fff" stroke-width="3"/><line x1="388" x2="625" y1="${Y(0)}" y2="${Y(0)}" stroke="#ffffff30" stroke-dasharray="4 4"/><line x1="388" x2="625" y1="${Y(100)}" y2="${Y(100)}" stroke="#ffffff30" stroke-dasharray="4 4"/><text x="392" y="${Y(0)-6}" fill="#c0c6ee" font-size="13" font-family="Nunito">0 °C</text><text x="392" y="${Y(100)-6}" fill="#c0c6ee" font-size="13" font-family="Nunito">100 °C</text><text x="505" y="362" fill="#c0c6ee" font-size="14" text-anchor="middle" font-family="Nunito" font-weight="800">energy added →</text><text x="505" y="30" fill="#e3e6ff" font-size="16" text-anchor="middle" font-family="Nunito" font-weight="800">Heating curve</text></svg>`;
+  const motion={Solid:"Vibrating in place",Melting:"Breaking out of their pattern",Liquid:"Sliding past each other",Boiling:"Escaping into the air",Gas:"Moving fast and far apart"}[st.s];
+  const big={Solid:["Ice is warming up","Each bit of energy makes the particles vibrate faster, so the temperature rises."],Melting:["Temperature is stuck at 0 °C!","The added energy is breaking particles out of their solid pattern instead of speeding them up. The temperature won't rise until all the ice melts."],Liquid:["Water is warming up","The particles slide past each other faster and faster, so the temperature climbs toward 100 °C."],Boiling:["Temperature is stuck at 100 °C!","The energy is letting particles escape into the gas. The temperature stays flat until all the water boils."],Gas:["Steam is heating up","Gas particles move faster and spread out even more."]}[st.s];
+  return{svg:s,read:[["Temperature",Math.round(st.T)+" °C"],["State",st.s],["Particles are…",motion]],big};}}],
+sort:{t:"Added or removed?",nav:"Sort it",sub:"Each card describes a change. Decide whether thermal energy was added or removed.",bins:["Thermal energy added","Thermal energy removed"],
+ help:"<p><b>Added:</b> particles speed up and spread out. Look for melting, evaporating, boiling, or warming.</p><p><b>Removed:</b> particles slow down and move closer. Look for freezing, condensing, or cooling.</p>",
+ items:[["An ice cube melts on the counter",0,"Melting needs energy to break particles out of the solid pattern."],["Water drops form on a cold soda can",1,"Water vapor in the air loses energy to the cold can and condenses."],["A puddle dries up in the sun",0,"Evaporation happens when water particles gain enough energy to escape."],["Juice turns into a popsicle in the freezer",1,"Freezing happens when particles lose energy and lock into place."],["Soup steams on the stove",0,"The stove adds energy until water boils into vapor."],["Your breath makes fog on a cold window",1,"Warm water vapor cools on the glass and condenses."],["Butter softens in a warm pan",0,"Energy from the pan makes the particles move faster."],["Melted wax hardens after a candle is blown out",1,"Liquid wax loses energy to the air and becomes solid."],["Particles in a balloon move faster in the sun",0,"Faster particles mean thermal energy was added."],["Lava cools into solid rock",1,"Losing energy lets the particles settle into a solid."]]},
+order:{t:"From ice to steam",sub:"Put the steps in order as thermal energy is added to an ice cube.",
+ steps:["Ice particles vibrate in place at −20 °C","The ice warms up to 0 °C","The ice melts; the temperature stays at 0 °C","Liquid water warms from 0 °C to 100 °C","The water boils; the temperature stays at 100 °C","Water vapor particles move fast and spread out"],
+ why:"Temperature rises between the state changes and stays flat during melting and boiling."},
+cer:{q:"Why does the temperature of an ice-water mix stay at 0 °C while you heat it?",
+ claim:[["The added energy goes into melting the ice instead of raising the temperature.",1],["The thermometer is broken.",0],["Heat can't go into ice.",0]],
+ ev:[["On the heating curve, the line is flat at 0 °C while the ice melts.",1],["After all the ice melted, the temperature started rising again.",1],["The particles broke out of their solid pattern during the flat part.",1],["Ice is cold.",0],["Water is blue in the model.",0]],
+ re:[["Energy added during a state change is used to pull particles out of their pattern, not to make them move faster, so the temperature doesn't rise until the change is finished.",1],["Cold things always stay cold.",0],["Temperature only measures the size of particles.",0]]},
+words:[["particle","A tiny piece of matter, like an atom or molecule."],["thermal energy","The total energy of moving particles in a substance."],["temperature","A measure of the average kinetic energy of the particles."],["kinetic energy","Energy of motion."],["melting","Solid to liquid when energy is added."],["freezing","Liquid to solid when energy is removed."],["evaporation","Liquid to gas when energy is added."],["condensation","Gas to liquid when energy is removed."]],
+quiz:[
+["When thermal energy is added to a substance, its particles…",["Move faster","Move slower","Stop moving","Get bigger"],"More energy means faster particles."],
+["In which state do particles only vibrate in place?",["Solid","Liquid","Gas","All of them"],"Solid particles are locked in a pattern."],
+["What does temperature measure?",["The average kinetic energy of particles","The size of particles","How many particles there are","The color of a substance"],"Temperature tracks how fast particles move on average."],
+["What happens to the temperature of ice while it is melting?",["It stays the same","It rises quickly","It drops","It goes up and down"],"The energy is used to break the solid pattern."],
+["Water vapor turning into liquid water on a cold glass is called…",["Condensation","Evaporation","Melting","Boiling"],"Gas to liquid is condensation."],
+["Freezing happens when thermal energy is…",["Removed","Added","Doubled","Kept the same"],"Particles slow down and lock into place."],
+["Which state has particles that are far apart and move fast?",["Gas","Solid","Liquid","Ice"],"Gas particles spread out to fill their container."],
+["When ice melts, the water particles…",["Are the same particles, just moving differently","Turn into new particles","Disappear","Get heavier"],"State changes are physical changes."],
+["A liquid takes the shape of its container because its particles…",["Can slide past each other","Are locked in place","Are very far apart","Do not move"],"Liquid particles are close but can flow."],
+["At sea level, pure water boils at…",["100 °C","0 °C","50 °C","32 °C"],"100 °C is 212 °F."],
+["Which change needs thermal energy to be ADDED?",["Evaporation","Freezing","Condensation","Cooling"],"Particles need energy to escape into the gas."],
+["A student says particles in a solid don't move at all. What's wrong?",["Solid particles still vibrate in place","Solid particles move faster than gas","Solids have no particles","Nothing is wrong"],"All particles are always moving."]]
+};})();
+</script>
+<script src="../shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>
