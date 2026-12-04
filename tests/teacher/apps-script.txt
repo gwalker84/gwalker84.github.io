@@ -1,10 +1,11 @@
 /**
- * Mr. Walker's Test Center — results collector and teacher accounts (version 4).
+ * Mr. Walker's Test Center — results collector, teacher accounts, rosters and assignments (version 5).
  * Deploy as a Web app (Execute as: Me, Who has access: Anyone).
  * - Students' science work goes to the "Test Results" tab; social studies work goes to "SS Results".
  * - Lab visits (sid starting "lab-") update their own row as the student keeps working.
  * - Live monitor: pages send "live" updates (page, progress, tab leaves) to the "Live" tab; teachers watch them on the Live view.
  * - The master account adds teachers on the "Teachers" tab and chooses Science, Social Studies, or both.
+ * - Rosters ("Roster" tab) and assignments ("Assignments" tab); students see theirs on /assignments/.
  * The values in CAPITALS below are filled in when the script is installed. Keep this script private.
  */
 const MASTER_USERS = ["gwalker", "mrwalker"]; // master usernames (lowercase)
@@ -113,6 +114,85 @@ function liveRows_(area, hours) {
     started: r[13] instanceof Date ? r[13].getTime() : "" }));
 }
 
+/* ---------- class rosters and assignments (version 5) ---------- */
+const R_TAB = "Roster", R_HEAD = ["Student", "Grade", "Hour", "Added", "Added by"];
+const A_TAB = "Assignments", A_HEAD = ["ID", "Title", "Type", "Area", "Link", "Match ID", "Grade", "Hours", "Students", "Due", "Note", "Created", "By", "Open"];
+const HOUR_LIST = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
+function nmz_(v) { return String(v || "").toLowerCase().replace(/[^a-z' -]/g, " ").replace(/\s+/g, " ").trim(); }
+function sameName_(a, b) { a = nmz_(a); b = nmz_(b); if (!a || !b) return false; if (a === b) return true; const A = a.split(" "), B = b.split(" "); if (A.length < 2 || B.length < 2) return false; return A[0] === B[0] && A[A.length - 1] === B[B.length - 1]; }
+function iso_(v) { return v instanceof Date ? v.toISOString() : String(v || ""); }
+function cleanName_(v) { return text_(String(v || "").replace(/\s+/g, " ").trim()).slice(0, 60); }
+function gradeOf_(v) { const m = String(v || "").match(/[5-8]/); return m ? m[0] : ""; }
+function roster_() {
+  const v = tab_(R_TAB, R_HEAD).getDataRange().getValues();
+  return v.slice(1).map((r, i) => ({ row: i + 2, name: String(r[0]), grade: String(r[1]), hour: String(r[2]), added: iso_(r[3]) })).filter(x => x.name);
+}
+function seen_() {
+  const m = {};
+  const scan = (name, head) => { const sh = tab_(name, head), last = sh.getLastRow(); if (last < 2) return;
+    sh.getRange(2, 1, last - 1, 4).getValues().forEach(r => { const n = String(r[1] || "").trim(); if (!n) return; const h = String(r[2] || ""), k = nmz_(n) + "|" + h, t = r[0] instanceof Date ? r[0].getTime() : 0;
+      const o = m[k] || (m[k] = { name: n, hour: h, grade: "", last: 0, count: 0 }); o.count++; if (t >= o.last) { o.last = t; o.name = n; } const g = gradeOf_(r[3]); if (g) o.grade = g; }); };
+  scan(TABS.sci, HEAD); scan(TABS.ss, HEAD); scan(L_TAB, L_HEAD);
+  return Object.keys(m).map(k => m[k]).sort((a, b) => b.last - a.last);
+}
+function saveRoster_(d, o) {
+  const sh = tab_(R_TAB, R_HEAD), have = roster_(), add = [];
+  (Array.isArray(d.students) ? d.students : []).slice(0, 300).forEach(s => {
+    const n = cleanName_(s.name), h = HOUR_LIST.indexOf(s.hour) >= 0 ? s.hour : "", g = gradeOf_(s.grade);
+    if (n.length < 2 || !h) return;
+    if (have.concat(add.map(a => ({ name: a[0], hour: a[2] }))).some(x => x.hour === h && nmz_(x.name) === nmz_(n))) return;
+    add.push([n, g, h, new Date(), o.n]);
+  });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, R_HEAD.length).setValues(add);
+  return add.length;
+}
+function findRosterRow_(d) { const r = roster_(); return r.find(x => x.row === Number(d.row) && nmz_(x.name) === nmz_(d.old)) || r.find(x => nmz_(x.name) === nmz_(d.old) && x.hour === d.oldHour) || null; }
+function assignments_() {
+  const v = tab_(A_TAB, A_HEAD).getDataRange().getValues();
+  return v.slice(1).map((r, i) => ({ row: i + 2, id: String(r[0]), title: String(r[1]), type: String(r[2]), area: String(r[3]), link: String(r[4]), key: String(r[5]), grade: String(r[6]),
+    hours: String(r[7] || "").split(",").map(x => x.trim()).filter(Boolean), students: String(r[8] || "").split("\n").map(x => x.trim()).filter(Boolean),
+    due: r[9] instanceof Date ? Utilities.formatDate(r[9], Session.getScriptTimeZone(), "yyyy-MM-dd") : String(r[9] || ""), note: String(r[10] || ""), created: iso_(r[11]), by: String(r[12] || ""),
+    open: r[13] !== false && String(r[13]).toUpperCase() !== "FALSE" })).filter(x => x.id);
+}
+function asgRow_(a, o, id, created) {
+  const hours = (Array.isArray(a.hours) ? a.hours : []).filter(h => HOUR_LIST.indexOf(h) >= 0).join(", ");
+  const students = (Array.isArray(a.students) ? a.students : []).map(cleanName_).filter(Boolean).slice(0, 200).join("\n");
+  const due = /^\d{4}-\d\d-\d\d$/.test(String(a.due || "")) ? "'" + a.due : "";
+  const link = String(a.link || "").slice(0, 500), safeLink = /^(\/|https?:\/\/)/.test(link) ? link : "";
+  return [id, text_(String(a.title || "Assignment").slice(0, 200)), text_(a.type || "Link"), a.area === "ss" ? "ss" : "sci", safeLink, text_(String(a.key || "").slice(0, 300)), gradeOf_(a.grade),
+    hours, students, due, text_(String(a.note || "").slice(0, 300)), created || new Date(), o ? o.n : "", a.open === false ? false : true];
+}
+function myAssignments_(d) {
+  const name = cleanName_(d.name), hour = String(d.hour || "");
+  if (name.length < 2) return out_({ ok: false, error: "name" });
+  const mine = assignments_().filter(a => a.open && (a.students.length ? a.students.some(s => sameName_(s, name)) : a.hours.indexOf(hour) >= 0));
+  const keys = {}; mine.forEach(a => { if (a.key) keys[a.key] = 1; });
+  const done = {};
+  [TABS.sci, TABS.ss].forEach(t => { const sh = tab_(t, HEAD), last = sh.getLastRow(); if (last < 2) return;
+    sh.getRange(2, 1, last - 1, 14).getValues().forEach(r => { const k = String(r[13] || ""); if (!keys[k] || !sameName_(r[1], name)) return; const at = r[0] instanceof Date ? r[0].getTime() : 0; if (!done[k] || at > done[k]) done[k] = at; }); });
+  return out_({ ok: true, items: mine.map(a => ({ id: a.id, title: a.title, type: a.type, link: a.link, due: a.due, note: a.note, tracked: !!a.key, done: a.key && done[a.key] ? new Date(done[a.key]).toISOString() : "" })) });
+}
+function classApi_(d, o) {
+  if (d.action === "roster") return out_({ ok: true, roster: roster_(), seen: seen_().map(x => ({ name: x.name, hour: x.hour, grade: x.grade, last: x.last ? new Date(x.last).toISOString() : "", count: x.count })) });
+  if (d.action === "addStudents") return out_({ ok: true, added: saveRoster_(d, o) });
+  if (d.action === "editStudent") { const r = findRosterRow_(d); if (!r) return out_({ ok: false, error: "missing" }); const n = cleanName_(d.name), h = HOUR_LIST.indexOf(d.hour) >= 0 ? d.hour : r.hour;
+    if (n.length < 2) return out_({ ok: false, error: "name" }); tab_(R_TAB, R_HEAD).getRange(r.row, 1, 1, 3).setValues([[n, gradeOf_(d.grade), h]]); return out_({ ok: true }); }
+  if (d.action === "removeStudent") { const r = findRosterRow_(d); if (r) tab_(R_TAB, R_HEAD).deleteRow(r.row); return out_({ ok: true }); }
+  if (d.action === "assignments") return out_({ ok: true, items: assignments_().filter(a => canSee_(o, a.area)).map(a => { delete a.row; return a; }) });
+  if (d.action === "addAssignments") {
+    const items = (Array.isArray(d.items) ? d.items : []).slice(0, 100).filter(a => canSee_(o, a.area === "ss" ? "ss" : "sci"));
+    if (!items.length) return out_({ ok: false, error: "nothing" });
+    const sh = tab_(A_TAB, A_HEAD), rows = items.map(a => asgRow_(a, o, Utilities.getUuid().slice(0, 8)));
+    sh.getRange(sh.getLastRow() + 1, 1, rows.length, A_HEAD.length).setValues(rows);
+    return out_({ ok: true, added: rows.length });
+  }
+  if (d.action === "updateAssignment") { const a = assignments_().find(x => x.id === d.id); if (!a || !canSee_(o, a.area)) return out_({ ok: false, error: "missing" });
+    const n = Object.assign({}, a, d.changes || {}); n.area = a.area; n.key = a.key; n.link = a.link;
+    tab_(A_TAB, A_HEAD).getRange(a.row, 1, 1, A_HEAD.length).setValues([asgRow_(n, { n: a.by }, a.id, a.created ? new Date(a.created) : new Date())]); return out_({ ok: true }); }
+  if (d.action === "removeAssignment") { const a = assignments_().find(x => x.id === d.id); if (a && canSee_(o, a.area)) tab_(A_TAB, A_HEAD).deleteRow(a.row); return out_({ ok: true }); }
+  return null;
+}
+
 function api_(d) {
   const cache = CacheService.getScriptCache();
   if (d.action === "login") {
@@ -125,8 +205,10 @@ function api_(d) {
     cache.remove(key);
     return out_({ ok: true, token: makeToken_(o), name: o.n, access: o.a, admin: o.admin });
   }
+  if (d.action === "my") return myAssignments_(d);
   const o = readToken_(d.token);
   if (!o) return out_({ ok: false, error: "signin" });
+  { const c = classApi_(d, o); if (c) return c; }
   const area = d.area === "ss" ? "ss" : "sci";
   if (d.action === "results") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, rows: rows_(area) }); }
   if (d.action === "keys") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, pass: KEY_PASS[area] }); }

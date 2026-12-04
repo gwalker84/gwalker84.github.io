@@ -38,8 +38,8 @@ function render(){
   $("list").innerHTML=(K.cell&&(tab==="all"||tab==="6")?cellHtml(K.cell):"")+us.map(unitHtml).join("");
 }
 function show(json){K=JSON.parse(json);$("gate").hidden=true;$("app").hidden=false;render();view("res")}
-function view(v){$("vLive").classList.toggle("on",v==="live");$("live").hidden=v!=="live";if(v==="live")liveView();else liveStop();$("vRes").classList.toggle("on",v==="res");$("vKey").classList.toggle("on",v==="key");$("vAdm").classList.toggle("on",v==="adm");$("res").hidden=v!=="res";$("keys").hidden=v!=="key";$("adm").hidden=v!=="adm";if(v==="res")results();if(v==="adm")admin()}
-$("vRes").addEventListener("click",()=>view("res"));$("vLive").addEventListener("click",()=>view("live"));$("vKey").addEventListener("click",()=>view("key"));$("vAdm").addEventListener("click",()=>view("adm"));
+function view(v){["ros","asg"].forEach(k=>{$("v"+k[0].toUpperCase()+k.slice(1)).classList.toggle("on",v===k);$(k).hidden=v!==k});if(v==="ros")rosterView();if(v==="asg")asgView();$("vLive").classList.toggle("on",v==="live");$("live").hidden=v!=="live";if(v==="live")liveView();else liveStop();$("vRes").classList.toggle("on",v==="res");$("vKey").classList.toggle("on",v==="key");$("vAdm").classList.toggle("on",v==="adm");$("res").hidden=v!=="res";$("keys").hidden=v!=="key";$("adm").hidden=v!=="adm";if(v==="res")results();if(v==="adm")admin()}
+$("vRes").addEventListener("click",()=>view("res"));$("vLive").addEventListener("click",()=>view("live"));$("vKey").addEventListener("click",()=>view("key"));$("vAdm").addEventListener("click",()=>view("adm"));$("vRos").addEventListener("click",()=>view("ros"));$("vAsg").addEventListener("click",()=>view("asg"));
 const URL_=window.RESULTS_URL||"";
 const setupHtml=()=>`<section class="card"><h2>Score saving is not connected</h2><p>Ask Claude to connect this page to your Google Sheet.</p></section>`;
 function wireSetup(){}
@@ -53,13 +53,14 @@ async function results(){
   R.innerHTML=`<p class="sub">Loading results…</p>`;
   try{const j=await api({action:"results",area:AREA});
     if(!j.ok){if(j.error==="signin"){signOut("Your sign-in expired. Please sign in again.");return}R.innerHTML=`<section class="card"><h2>Could not open results</h2><p>${j.error==="access"?"Your account does not have access to these results.":esc(j.error)}</p></section>`;return}
-    ROWS=j.rows.slice().reverse();table();}
+    ROWS=j.rows.slice().reverse();table();loadRoster().then(()=>{if(VIEW==="miss"&&$("tw"))fill()}).catch(()=>{});}
   catch(e){R.innerHTML=`<section class="card"><h2>Could not reach your Google Sheet</h2><p>Check your internet connection, then try again.</p><button class="pri" id="retry">Try again</button></section>`;$("retry").addEventListener("click",results)}
 }
 function opts(vals,all){return `<option value="">${all}</option>`+[...new Set(vals)].filter(Boolean).sort().map(v=>`<option>${esc(v)}</option>`).join("")}
 const typeOf=x=>{const i=String(x.id||"");return i.startsWith("lab:")?"Lab":i.startsWith("esc:")?"Escape room":i.startsWith("sheet:")?"Vocab sheet":i.startsWith("ws:")?"Worksheet":"Test"};
 const num=v=>v===""||v==null||isNaN(Number(v))?null:Number(v);
 let VIEW="list";
+let RO={roster:[],seen:[],loaded:false},AS={items:[],loaded:false};
 function table(){
   const R=$("res");
   R.innerHTML=`<div class="filters">
@@ -107,14 +108,15 @@ function fill(){
 }
 /* ---- Turned in? : class rosters (saved on this computer) vs. who submitted an activity ---- */
 const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],RK="mwRosters";
-const getR=()=>{try{return JSON.parse(localStorage.getItem(RK)||"{}")||{}}catch(e){return{}}};
+const getLocalR=()=>{try{return JSON.parse(localStorage.getItem(RK)||"{}")||{}}catch(e){return{}}};
+const getR=()=>{if(RO.roster.length){const o={};RO.roster.forEach(x=>(o[x.hour]=o[x.hour]||[]).push(x.name));return o}return getLocalR()};
 const nmz=v=>String(v||"").toLowerCase().replace(/[^a-z' -]/g," ").replace(/\s+/g," ").trim();
 function sameName(a,b){a=nmz(a);b=nmz(b);if(!a||!b)return false;if(a===b)return true;
   const A=a.split(" "),B=b.split(" ");if(A.length<2||B.length<2)return false;
   return A[0]===B[0]&&A[A.length-1]===B[B.length-1];}
 function missView(){
   const R=getR(),t=$("ft").value,h=$("fh").value,hasR=HOURS.some(x=>(R[x]||[]).length);
-  const editor=`<details class="ros"${hasR?"":" open"}><summary><b>Class rosters</b> ${hasR?`<span class="mini">(${HOURS.filter(x=>(R[x]||[]).length).map(x=>x+": "+R[x].length).join(" · ")})</span>`:"— add your students to see who is missing"}</summary>
+  const editor=RO.roster.length?`<p class="mini" style="padding:10px 12px;margin:0">Using your class rosters from the <b>Roster</b> tab (${RO.roster.length} students). <button id="goRos" style="min-height:32px;padding:2px 10px">Open Roster</button></p>`:`<details class="ros"${hasR?"":" open"}><summary><b>Class rosters</b> ${hasR?`<span class="mini">(${HOURS.filter(x=>(R[x]||[]).length).map(x=>x+": "+R[x].length).join(" · ")})</span>`:"— add your students to see who is missing"}</summary>
     <p class="mini">Type or paste one student per line, first and last name, the same way students type their names. Rosters are saved in this browser on this computer.</p>
     <div class="rgrid">${HOURS.map(x=>`<label>${x} hour<textarea data-h="${x}" rows="6" placeholder="First Last">${esc((R[x]||[]).join("\n"))}</textarea></label>`).join("")}</div>
     <div class="row"><button class="pri" id="rsave">Save rosters</button><button id="rexp">Download roster file</button><label class="btnlike">Load roster file<input type="file" id="rimp" accept=".json,application/json" hidden></label><span class="mini" id="rmsg"></span></div></details>`;
@@ -133,6 +135,7 @@ function missView(){
       ${extra.length?`<p class="mini" style="padding:10px 12px">Turned in but not on a roster (check spelling or hour): ${extra.map(x=>esc(x.name)+" ("+esc(x.hour||"no hour")+")").join(", ")}</p>`:""}`;
   }
   $("tw").innerHTML=editor+body;
+  if($("goRos")){$("goRos").onclick=()=>view("ros");return;}
   $("rsave").onclick=()=>{const o={};$("tw").querySelectorAll("textarea[data-h]").forEach(a=>{const l=a.value.split(/\n/).map(v=>v.trim()).filter(Boolean);if(l.length)o[a.dataset.h]=l});
     try{localStorage.setItem(RK,JSON.stringify(o));missView();$("rmsg").textContent="✓ Saved."}catch(e){$("rmsg").textContent="Could not save in this browser."}};
   $("rexp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(getR(),null,1)],{type:"application/json"}));a.download="class-rosters.json";document.body.appendChild(a);a.click();a.remove();};
@@ -164,7 +167,7 @@ $("f").addEventListener("submit",async e=>{
   $("go").disabled=false;$("go").textContent="Sign in";
 });
 $("print").addEventListener("click",()=>window.print());
-function signOut(msg){try{sessionStorage.removeItem(TK);sessionStorage.removeItem(TK+"_me");sessionStorage.removeItem("mwKeys_sci");sessionStorage.removeItem("mwKeys_ss")}catch(x){}K=null;PW="";ME=null;ROWS=[];$("list").innerHTML="";$("res").innerHTML="";$("adm").innerHTML="";$("app").hidden=true;$("gate").hidden=false;$("err").textContent=msg||"";$("user").focus()}
+function signOut(msg){try{sessionStorage.removeItem(TK);sessionStorage.removeItem(TK+"_me");sessionStorage.removeItem("mwKeys_sci");sessionStorage.removeItem("mwKeys_ss")}catch(x){}K=null;PW="";ME=null;ROWS=[];RO={roster:[],seen:[],loaded:false};AS={items:[],loaded:false};$("list").innerHTML="";$("ros").innerHTML="";$("asg").innerHTML="";$("res").innerHTML="";$("adm").innerHTML="";$("app").hidden=true;$("gate").hidden=false;$("err").textContent=msg||"";$("user").focus()}
 $("lock").addEventListener("click",()=>signOut());
 /* ---- Teachers (master account only) ---- */
 async function admin(){
@@ -216,4 +219,142 @@ function liveDraw(){if(!$("lvTable"))return;const now=LV.now+(Date.now()-LV.got)
   $("lvTable").innerHTML=R.length?`<thead><tr><th>Student</th><th>Hour</th><th>Working on</th><th>Progress</th><th>Status</th><th>Left the page</th><th>Time away</th><th>Last update</th><th>Recent activity</th></tr></thead><tbody>${R.map(x=>{const s=st(x);return `<tr class="${s}"><td><b>${esc(x.name)}</b></td><td>${esc(x.hour)}</td><td><a href="${esc(x.path)}" target="_blank" rel="noopener">${esc(x.page)}</a></td><td>${esc(x.prog)}</td><td>${S[s]}</td><td class="${+x.leaves?"lv-bad":""}">${+x.leaves||0}×</td><td>${dur(x.away)}</td><td>${ago(now-x.at)}</td><td class="lv-ev">${esc(x.events)}</td></tr>`}).join("")}</tbody>`
    :`<tbody><tr><td>No signed-in students in this time window yet.</td></tr></tbody>`;
   $("lvStat").textContent="Updated "+ago(Date.now()-LV.got);}
+/* ---------- class rosters (shared, saved in the Google Sheet) ---------- */
+const HRS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+let RF={hour:"",q:"",edit:-1};
+async function loadRoster(){const j=await api({action:"roster"});if(!j.ok)throw new Error(j.error);RO={roster:j.roster,seen:j.seen,loaded:true};return RO}
+const onRoster=x=>RO.roster.some(r=>r.hour===x.hour&&sameName(r.name,x.name));
+const fmtDay=iso=>{if(!iso)return"—";const d=new Date(iso);return isNaN(d)?"—":d.toLocaleDateString(undefined,{month:"short",day:"numeric"})};
+const hourSel=(v,id,cls)=>`<select${id?` id="${id}"`:""}${cls?` class="${cls}"`:""}><option value="">Hour…</option>${HRS.map(h=>`<option${h===v?" selected":""}>${h}</option>`).join("")}</select>`;
+const gradeSel=(v,id,cls)=>`<select${id?` id="${id}"`:""}${cls?` class="${cls}"`:""}><option value="">Grade…</option>${["5","6","7","8"].map(g=>`<option value="${g}"${g===String(v)?" selected":""}>${g}th</option>`).join("")}</select>`;
+function lastSeen(name,hour){let t="";RO.seen.forEach(x=>{if(x.hour===hour&&sameName(x.name,name)&&x.last>t)t=x.last});return t}
+async function rosterView(force){
+  const R=$("ros");
+  if(!RO.loaded||force){R.innerHTML=`<p class="sub">Loading rosters…</p>`;
+    try{await loadRoster()}catch(e){R.innerHTML=`<section class="card"><h2>Could not load rosters</h2><p>${e.message==="signin"?"Your sign-in expired. Sign out and sign in again.":"Check your internet, then try again. ("+esc(e.message)+")"}</p><button class="pri" id="rRetry">Try again</button></section>`;$("rRetry").onclick=()=>rosterView(true);return}}
+  if(!AS.loaded)loadAsg().then(()=>{if(!$("ros").hidden)drawRoster()}).catch(()=>{});
+  drawRoster();
+}
+function drawRoster(){
+  const R=$("ros"),cnt=h=>RO.roster.filter(x=>x.hour===h).length;
+  const notOn=RO.seen.filter(x=>!onRoster(x));
+  const local=getLocalR(),localN=HRS.reduce((a,h)=>a+((local[h]||[]).length),0);
+  let list=RO.roster.filter(x=>(!RF.hour||x.hour===RF.hour)&&(!RF.q||nmz(x.name).includes(nmz(RF.q))));
+  list.sort((a,b)=>HRS.indexOf(a.hour)-HRS.indexOf(b.hour)||String(a.name).localeCompare(String(b.name)));
+  const asgFor=st=>AS.items.filter(a=>a.open&&a.area===AREA&&(a.students.length?a.students.some(n=>sameName(n,st.name)):a.hours.includes(st.hour))&&a.key);
+  const doneFor=(st,L)=>L.filter(a=>ROWS.some(x=>x.id===a.key&&sameName(x.name,st.name))).length;
+  R.innerHTML=`<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Class rosters</h2><button id="rRef">Refresh</button></div>
+  <p class="sub">Your class lists, saved in your Google Sheet so they work on any computer. Students on a roster are the ones who get assignments for their hour.</p>
+  <div class="views" style="margin:10px 0" role="tablist"><button data-h="" class="${RF.hour?"":"on"}">All (${RO.roster.length})</button>${HRS.map(h=>`<button data-h="${h}" class="${RF.hour===h?"on":""}">${h} (${cnt(h)})</button>`).join("")}</div>
+  <div class="row" style="margin-bottom:8px"><input id="rQ" type="search" placeholder="Find a student" value="${esc(RF.q)}" style="max-width:260px"><span class="mini">${list.length} student${list.length===1?"":"s"} shown</span></div>
+  <div class="tbl"><table><thead><tr><th>Student</th><th>Grade</th><th>Hour</th><th>Last active</th><th class="n">Assignments done</th><th></th></tr></thead><tbody>${list.length?list.map(x=>{const i=RO.roster.indexOf(x);
+    if(RF.edit===i)return `<tr data-i="${i}"><td><input class="eN" value="${esc(x.name)}"></td><td>${gradeSel(x.grade,"","eG")}</td><td>${hourSel(x.hour,"","eH")}</td><td colspan="2"></td><td class="row"><button class="pri eS">Save</button><button class="eC">Cancel</button></td></tr>`;
+    const L=asgFor(x),d=doneFor(x,L);
+    return `<tr data-i="${i}"><td>${esc(x.name)}</td><td>${x.grade?esc(x.grade)+"th":"—"}</td><td>${esc(x.hour)}</td><td>${fmtDay(lastSeen(x.name,x.hour))}</td><td class="n">${L.length?`<span class="${d===L.length?"yes":d?"":"no"}">${d} of ${L.length}</span>`:"—"}</td><td class="row"><button class="rE">Edit</button><button class="rD">Remove</button></td></tr>`}).join(""):`<tr><td colspan="6">${RO.roster.length?"No students match.":"No students on your rosters yet. Add them below, or add the students who have already signed in."}</td></tr>`}</tbody></table></div></section>
+
+  <section class="card"><h2>Signed in, not on a roster yet (${notOn.length})</h2>
+  <p class="sub">Every student who has typed their name on a lab, test, worksheet, or explorer so far. Check the ones to add. Fix a misspelled name or wrong hour before adding.</p>
+  ${notOn.length?`<div class="row" style="margin-bottom:8px"><button id="sAll">Check all</button><button class="pri" id="sAdd">Add checked to roster</button><span class="mini" id="sMsg" aria-live="polite"></span></div>
+  <div class="tbl"><table><thead><tr><th></th><th>Name they typed</th><th>Grade</th><th>Hour</th><th>Last seen</th><th class="n">Times</th></tr></thead><tbody>${notOn.map((x,i)=>`<tr data-s="${i}"><td><input type="checkbox" class="sC" aria-label="Add ${esc(x.name)}" style="width:22px;height:22px;min-height:0"></td><td><input class="sN" value="${esc(x.name)}"></td><td>${gradeSel(x.grade,"","sG")}</td><td>${hourSel(x.hour,"","sH")}</td><td>${fmtDay(x.last)}</td><td class="n">${x.count}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mini">${RO.seen.length?"Everyone who has signed in is on a roster. ✓":"No students have signed in yet."}</p>`}</section>
+
+  <section class="card"><h2>Add students</h2><p class="sub">Type or paste one student per line (first and last name). Students should sign in with the same name.</p>
+  <form id="aF" class="tf" style="grid-template-columns:2fr 1fr 1fr auto"><label>Names<textarea id="aN" rows="5" placeholder="Jordan Smith&#10;Avery Jones" style="display:block;margin:0;width:100%;font:15px Lexend,sans-serif;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></textarea></label><label>Grade${gradeSel("6","aG")}</label><label>Hour${hourSel(RF.hour,"aH")}</label><button class="pri">Add to roster</button></form><p class="mini" id="aMsg" aria-live="polite"></p>
+  ${localN&&!RO.roster.length?`<p class="mini">You have ${localN} student${localN===1?"":"s"} in the old rosters saved in this browser (Turned in? view). <button id="aImp">Copy them to the shared roster</button></p>`:""}</section>`;
+  R.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{RF.hour=b.dataset.h;RF.edit=-1;drawRoster()});
+  $("rQ").oninput=e=>{RF.q=e.target.value;const p=e.target.selectionStart;drawRoster();const q=$("rQ");q.focus();q.setSelectionRange(p,p)};
+  $("rRef").onclick=()=>rosterView(true);
+  R.querySelectorAll("tr[data-i]").forEach(tr=>{const x=RO.roster[+tr.dataset.i];const q=c=>tr.querySelector(c);
+    if(q(".rE"))q(".rE").onclick=()=>{RF.edit=+tr.dataset.i;drawRoster();const n=$("ros").querySelector(".eN");n&&n.focus()};
+    if(q(".rD"))q(".rD").onclick=async()=>{if(!confirm("Remove "+x.name+" ("+x.hour+" hour) from the roster? Their past work stays in your results."))return;q(".rD").disabled=true;const r=await api({action:"removeStudent",row:x.row,old:x.name,oldHour:x.hour});if(!r.ok)alert("Could not remove: "+r.error);rosterView(true)};
+    if(q(".eC"))q(".eC").onclick=()=>{RF.edit=-1;drawRoster()};
+    if(q(".eS"))q(".eS").onclick=async()=>{const n=q(".eN").value.trim();if(n.length<2||!q(".eH").value){alert("Type a name and choose an hour.");return}q(".eS").disabled=true;
+      const r=await api({action:"editStudent",row:x.row,old:x.name,oldHour:x.hour,name:n,grade:q(".eG").value,hour:q(".eH").value});if(!r.ok)alert("Could not save: "+r.error);RF.edit=-1;rosterView(true)};});
+  if($("sAll"))$("sAll").onclick=()=>{const c=[...R.querySelectorAll(".sC")],all=c.every(x=>x.checked);c.forEach(x=>x.checked=!all)};
+  if($("sAdd"))$("sAdd").onclick=async()=>{const st=[];let bad=0;R.querySelectorAll("tr[data-s]").forEach(tr=>{if(!tr.querySelector(".sC").checked)return;const n=tr.querySelector(".sN").value.trim(),h=tr.querySelector(".sH").value;if(n.length<2||!h){bad++;return}st.push({name:n,grade:tr.querySelector(".sG").value,hour:h})});
+    if(bad){$("sMsg").textContent=bad+" checked student"+(bad===1?" needs":"s need")+" a name and an hour.";return}if(!st.length){$("sMsg").textContent="Check at least one student.";return}
+    $("sAdd").disabled=true;$("sMsg").textContent="Adding…";const r=await api({action:"addStudents",students:st});if(!r.ok){$("sMsg").textContent="Could not add: "+r.error;$("sAdd").disabled=false;return}rosterView(true)};
+  $("aF").onsubmit=async e=>{e.preventDefault();const names=$("aN").value.split(/\n|,/).map(v=>v.trim()).filter(v=>v.length>1),h=$("aH").value;
+    if(!names.length||!h){$("aMsg").textContent="Type at least one name and choose an hour.";return}
+    $("aMsg").textContent="Adding…";const r=await api({action:"addStudents",students:names.map(n=>({name:n,grade:$("aG").value,hour:h}))});
+    if(!r.ok){$("aMsg").textContent="Could not add: "+r.error;return}const skip=names.length-r.added;RF.hour=h;await rosterView(true);$("aMsg").textContent=`✓ Added ${r.added} student${r.added===1?"":"s"} to ${h} hour.${skip?" "+skip+" already on the roster.":""}`};
+  if($("aImp"))$("aImp").onclick=async()=>{const st=[];HRS.forEach(h=>(local[h]||[]).forEach(n=>st.push({name:n,grade:"",hour:h})));$("aImp").disabled=true;const r=await api({action:"addStudents",students:st});if(!r.ok){alert("Could not copy: "+r.error);return}rosterView(true)};
+}
+
+/* ---------- assignments ---------- */
+const CAT=(window.MW_CAT||[]).filter(x=>x.a===AREA);
+const TYPES=[...new Set(CAT.map(x=>x.y))];
+let AF={g:"",y:"",q:"",sel:new Set(),hours:new Set(),who:"hours",stu:new Set(),show:"open",open:null};
+async function loadAsg(){const j=await api({action:"assignments"});if(!j.ok)throw new Error(j.error);AS={items:j.items.filter(a=>a.area===AREA),loaded:true};return AS}
+async function asgView(force){
+  const A=$("asg");
+  if(!AS.loaded||!RO.loaded||force){A.innerHTML=`<p class="sub">Loading assignments…</p>`;
+    try{await Promise.all([loadAsg(),RO.loaded&&!force?0:loadRoster(),ROWS.length&&!force?0:api({action:"results",area:AREA}).then(j=>{if(j.ok)ROWS=j.rows.slice().reverse()})])}
+    catch(e){A.innerHTML=`<section class="card"><h2>Could not load assignments</h2><p>${e.message==="signin"?"Your sign-in expired. Sign out and sign in again.":"Check your internet, then try again. ("+esc(e.message)+")"}</p><button class="pri" id="aRetry">Try again</button></section>`;$("aRetry").onclick=()=>asgView(true);return}}
+  drawAsg();
+}
+const gName=g=>g?g+"th":"";
+function targets(a){if(a.students.length)return a.students.map(n=>{const r=RO.roster.find(x=>sameName(x.name,n));return{name:r?r.name:n,hour:r?r.hour:"—"}});
+  return RO.roster.filter(x=>a.hours.includes(x.hour)).map(x=>({name:x.name,hour:x.hour}))}
+function doneRow(a,st){if(!a.key)return null;return ROWS.filter(x=>x.id===a.key&&sameName(x.name,st.name)).sort((p,q)=>new Date(q.at)-new Date(p.at))[0]||null}
+function dueTxt(d){if(!d)return"";const [y,m,dd]=d.split("-").map(Number),t=new Date(y,m-1,dd),now=new Date();now.setHours(0,0,0,0);const lbl=t.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});return t<now?`<span class="no">Due ${lbl}</span>`:`Due ${lbl}`}
+function drawAsg(){
+  const A=$("asg"),q=AF.q.toLowerCase().replace(/\s+/g," ").trim();
+  const pool=AF.y==="Custom link"?[]:CAT.filter(x=>(!AF.g||x.g==AF.g||(x.gs||[]).includes(+AF.g))&&(!AF.y||x.y===AF.y)&&(!q||(x.t+" "+x.s+" "+x.y).toLowerCase().includes(q)));
+  const shown=pool.slice(0,80),selItems=CAT.filter(x=>AF.sel.has(x.h));
+  const hrCount=h=>RO.roster.filter(x=>x.hour===h).length;
+  const rosterBy=HRS.map(h=>[h,RO.roster.filter(x=>x.hour===h).sort((a,b)=>a.name.localeCompare(b.name))]).filter(([,l])=>l.length);
+  let L=AS.items.slice().sort((a,b)=>(a.due||"9")<(b.due||"9")?-1:(a.due||"9")>(b.due||"9")?1:String(b.created).localeCompare(String(a.created)));
+  L=L.filter(a=>AF.show==="all"||(AF.show==="open"?a.open:!a.open));
+  A.innerHTML=`<section class="card"><h2>Assign work</h2>
+  <p class="sub">1. Pick what to assign. You can check several. &nbsp; 2. Pick the class hours (or certain students). &nbsp; 3. Add a due date if you want. Students see it on their <a href="/assignments/" target="_blank" rel="noopener">My Assignments</a> page and it checks off when they turn it in.</p>
+  <div class="filters" style="grid-template-columns:1fr 1.3fr 2fr"><label>Grade<select id="cG"><option value="">All grades</option>${["5","6","7","8"].map(g=>`<option value="${g}"${AF.g===g?" selected":""}>${g}th grade</option>`).join("")}</select></label>
+  <label>Type<select id="cY"><option value="">All types</option>${TYPES.map(t=>`<option${AF.y===t?" selected":""}>${t}</option>`).join("")}<option${AF.y==="Custom link"?" selected":""}>Custom link</option></select></label>
+  <label>Search<input id="cQ" type="search" placeholder="Title or standard, like 6.LS1.1" value="${esc(AF.q)}"></label></div>
+  ${AF.y==="Custom link"?`<div class="tf" style="margin-bottom:10px"><label>Title<input id="kT" placeholder="Bill Nye: Sound video" value="${esc(AF.kt||"")}"></label><label>Link (web address)<input id="kU" type="url" placeholder="https://…" value="${esc(AF.ku||"")}"></label></div><p class="mini">Links to pages on this site are checked off automatically when the student spends a minute on the page. Other websites can't be tracked.</p>`
+   :`<div class="tbl" style="max-height:320px;overflow:auto"><table><tbody>${shown.map(x=>`<tr><td style="width:36px"><input type="checkbox" class="cC" data-h="${esc(x.h)}" ${AF.sel.has(x.h)?"checked":""} aria-label="${esc(x.t)}" style="width:22px;height:22px;min-height:0"></td><td>${esc(x.t)}<br><span class="mini">${x.y}${x.g?" · "+gName(x.g):""}${x.s?" · "+esc(x.s):""}${x.k?"":" · not graded or tracked"}</span></td><td><a href="${esc(x.h)}" target="_blank" rel="noopener" class="mini">Preview</a></td></tr>`).join("")||`<tr><td>Nothing matches. Try another grade, type, or search.</td></tr>`}</tbody></table></div>
+   <p class="mini">${pool.length>80?`Showing the first 80 of ${pool.length}. Narrow it with the filters. `:""}${selItems.length?`<b>${selItems.length} selected:</b> ${selItems.slice(0,6).map(x=>esc(x.t)).join("; ")}${selItems.length>6?"…":""} <button id="cClr" style="min-height:30px;padding:2px 10px">Clear</button>`:"Nothing selected yet."}</p>`}
+  <h3 style="margin:14px 0 6px">Assign to</h3>
+  <div class="row"><label class="row" style="gap:6px"><input type="radio" name="who" value="hours" ${AF.who==="hours"?"checked":""} style="width:20px;height:20px;min-height:0"> Whole class hours</label><label class="row" style="gap:6px"><input type="radio" name="who" value="stu" ${AF.who==="stu"?"checked":""} style="width:20px;height:20px;min-height:0"> Certain students</label></div>
+  ${AF.who==="hours"?`<div class="row" style="margin:8px 0">${HRS.map(h=>`<label class="btnlike" style="gap:6px;display:inline-flex;align-items:center"><input type="checkbox" class="hC" value="${h}" ${AF.hours.has(h)?"checked":""} style="width:20px;height:20px;min-height:0"> ${h} <span class="mini">(${hrCount(h)})</span></label>`).join("")}</div>`
+   :rosterBy.length?`<div style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0">${rosterBy.map(([h,l])=>`<p style="margin:6px 0 2px"><b>${h} hour</b></p>${l.map(x=>`<label class="row" style="gap:6px;margin:2px 0"><input type="checkbox" class="uC" value="${esc(x.name)}" ${AF.stu.has(x.name)?"checked":""} style="width:20px;height:20px;min-height:0"> ${esc(x.name)}</label>`).join("")}`).join("")}</div>`:`<p class="mini">Add students on the Roster tab first.</p>`}
+  <div class="tf" style="grid-template-columns:200px 1fr auto"><label>Due date (optional)<input type="date" id="cD"></label><label>Note for students (optional)<input id="cN" maxlength="200" placeholder="Finish parts 1–3 in class."></label><button class="pri" id="cGo">Assign</button></div>
+  <p class="mini" id="cMsg" aria-live="polite"></p>
+  ${AF.who==="hours"&&RO.roster.length===0?`<p class="mini">Tip: your rosters are empty, so you'll see progress only after you add students on the Roster tab. Students in a chosen hour still see the assignment.</p>`:""}</section>
+
+  <section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Assigned work</h2><div class="row"><select id="sh"><option value="open"${AF.show==="open"?" selected":""}>Open</option><option value="closed"${AF.show==="closed"?" selected":""}>Closed</option><option value="all"${AF.show==="all"?" selected":""}>All</option></select><button id="aRef">Refresh</button></div></div>
+  ${L.length?L.map(a=>{const T=targets(a),D=T.filter(t=>doneRow(a,t)),pct=T.length?Math.round(100*D.length/T.length):0;
+    return `<div class="asg" data-id="${esc(a.id)}" style="border-top:1px solid var(--line);padding:12px 0">
+     <div class="row" style="justify-content:space-between;align-items:flex-start"><div><b><a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.title)}</a></b>${a.open?"":` <span class="mini">(closed)</span>`}<br>
+     <span class="mini">${esc(a.type)} · ${a.students.length?a.students.length+" student"+(a.students.length===1?"":"s"):"Hours: "+esc(a.hours.join(", ")||"none")}${a.due?" · ":""}</span>${a.due?`<span class="mini">${dueTxt(a.due)}</span>`:""}${a.note?`<br><span class="mini">Note: ${esc(a.note)}</span>`:""}</div>
+     <div class="row">${a.key?`<span><b>${D.length}</b> of ${T.length} done</span>`:`<span class="mini">Not tracked</span>`}<button class="xW">${AF.open===a.id?"Hide":"Who's done?"}</button><button class="xO">${a.open?"Close":"Reopen"}</button><button class="xR">Delete</button></div></div>
+     ${a.key&&T.length?`<div class="meter" aria-hidden="true" style="margin-top:8px"><i style="width:${pct}%"></i></div>`:""}
+     ${AF.open===a.id?`<div class="tbl" style="margin-top:10px"><table><thead><tr><th>Student</th><th>Hour</th><th>Status</th><th>Turned in</th><th class="n">Score</th></tr></thead><tbody>${T.map(t=>({t,r:doneRow(a,t)})).sort((p,q)=>(p.r?1:0)-(q.r?1:0)||p.t.name.localeCompare(q.t.name)).map(({t,r})=>`<tr><td>${esc(t.name)}</td><td>${esc(t.hour)}</td><td>${a.key?r?`<span class="yes">✓ Done</span>`:`<span class="no">✗ Not yet</span>`:"—"}</td><td>${r?fmt(r.at):""}</td><td class="n">${r?scoreCell(r):""}</td></tr>`).join("")||`<tr><td colspan="5">No roster students in ${esc(a.hours.join(", ")||"these hours")} yet. Add them on the Roster tab.</td></tr>`}</tbody></table></div>`:""}</div>`}).join(""):`<p class="mini">${AS.items.length?"Nothing here. Change Open to All.":"No assignments yet."}</p>`}</section>`;
+  const keep=(id)=>{const el=$(id),p=el.selectionStart;drawAsg();const n=$(id);n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
+  $("cG").onchange=e=>{AF.g=e.target.value;drawAsg()};$("cY").onchange=e=>{AF.y=e.target.value;drawAsg()};$("cQ").oninput=e=>{AF.q=e.target.value;keep("cQ")};
+  A.querySelectorAll(".cC").forEach(c=>c.onchange=()=>{c.checked?AF.sel.add(c.dataset.h):AF.sel.delete(c.dataset.h);const p=A.querySelector(".tbl").scrollTop;drawAsg();A.querySelector(".tbl").scrollTop=p});
+  if($("kT")){$("kT").oninput=e=>AF.kt=e.target.value;$("kU").oninput=e=>AF.ku=e.target.value;}
+  if($("cClr"))$("cClr").onclick=()=>{AF.sel.clear();drawAsg()};
+  A.querySelectorAll("input[name=who]").forEach(r=>r.onchange=()=>{AF.who=r.value;drawAsg()});
+  A.querySelectorAll(".hC").forEach(c=>c.onchange=()=>{c.checked?AF.hours.add(c.value):AF.hours.delete(c.value)});
+  A.querySelectorAll(".uC").forEach(c=>c.onchange=()=>{c.checked?AF.stu.add(c.value):AF.stu.delete(c.value)});
+  $("sh").onchange=e=>{AF.show=e.target.value;drawAsg()};$("aRef").onclick=()=>asgView(true);
+  $("cGo").onclick=async()=>{const msg=$("cMsg");let items;
+    if(AF.y==="Custom link"){const t=$("kT").value.trim(),u=$("kU").value.trim();if(!t||!/^https?:\/\//.test(u)){msg.textContent="Type a title and a full web address that starts with https://";return}
+      let key="",link=u;try{const x=new URL(u);if(x.hostname===location.hostname){link=x.pathname+x.search;key="lab:"+x.pathname}}catch(e){}
+      items=[{title:t,type:"Link",link,key,grade:AF.g}]}
+    else{items=selItems.map(x=>({title:x.t,type:x.y,link:x.h,key:x.k,grade:String(x.g||"")}));if(!items.length){msg.textContent="Check at least one thing to assign.";return}}
+    const who=AF.who==="hours"?{hours:[...AF.hours]}:{students:[...AF.stu]};
+    if(AF.who==="hours"&&!who.hours.length){msg.textContent="Choose at least one class hour.";return}
+    if(AF.who==="stu"&&!who.students.length){msg.textContent="Check at least one student.";return}
+    const due=$("cD").value,note=$("cN").value.trim();
+    $("cGo").disabled=true;msg.textContent="Assigning…";
+    const r=await api({action:"addAssignments",items:items.map(x=>Object.assign(x,who,{area:AREA,due,note}))});
+    if(!r.ok){msg.textContent="Could not assign: "+r.error;$("cGo").disabled=false;return}
+    AF.sel.clear();AF.stu.clear();AF.kt=AF.ku="";await asgView(true);$("cMsg").textContent=`✓ Assigned ${r.added} item${r.added===1?"":"s"}.`};
+  A.querySelectorAll(".asg").forEach(d=>{const a=AS.items.find(x=>x.id===d.dataset.id),q=c=>d.querySelector(c);
+    q(".xW").onclick=()=>{AF.open=AF.open===a.id?null:a.id;drawAsg()};
+    q(".xO").onclick=async()=>{q(".xO").disabled=true;const r=await api({action:"updateAssignment",id:a.id,changes:{open:!a.open}});if(!r.ok)alert("Could not save: "+r.error);asgView(true)};
+    q(".xR").onclick=async()=>{if(!confirm("Delete \""+a.title+"\"? Students will no longer see it. Their turned-in work stays in your results."))return;q(".xR").disabled=true;const r=await api({action:"removeAssignment",id:a.id});if(!r.ok)alert("Could not delete: "+r.error);asgView(true)};});
+}
+
 }

@@ -8,8 +8,8 @@
   if (window.__mwTracker) return; window.__mwTracker = true;
   var K = 'mwStudent';
   function getS() { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { return null; } }
-  function setS(v) { try { localStorage.setItem(K, JSON.stringify(v)); } catch (e) {} }
-  window.mwStudent = { get: getS, set: setS };
+  function setS(v) { try { localStorage.setItem(K, JSON.stringify(v)); } catch (e) {} try { dispatchEvent(new Event('mwstudent')); } catch (e) {} }
+  window.mwStudent = { get: getS, set: setS, signIn: function () { dialog(); } };
 
   var path = location.pathname, parts = path.split('/').filter(Boolean);
   var SITES = { 'virtual-labs': 'Science Lab', 'geography': 'Social Studies Lab', 'ela': 'ELA Lab', 'math': 'Math Lab', 'tests': 'Test Center' };
@@ -44,7 +44,7 @@
   function bar() {
     var b = document.getElementById('mw-bar'); if (!b) { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); b = document.createElement('div'); b.id = 'mw-bar'; b.className = 'mw-bar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Student sign in'); document.body.insertBefore(b, document.body.firstChild); }
     var s = getS();
-    b.innerHTML = s ? '<span>👤 <b>' + esc(s.name) + '</b> · ' + esc(s.grade) + 'th grade · ' + esc(s.hour) + ' hour. Your work is saved for Mr. Walker.</span><button class="mw-g" id="mw-chg">Not you?</button>'
+    b.innerHTML = s ? '<span>👤 <b>' + esc(s.name) + '</b> · ' + esc(s.grade) + 'th grade · ' + esc(s.hour) + ' hour. Your work is saved for Mr. Walker.</span>' + (parts[0] === 'assignments' ? '' : '<a href="/assignments/" style="font-weight:600;color:inherit">📋 My assignments</a>') + '<button class="mw-g" id="mw-chg">Not you?</button>'
       : '<span>Sign in so Mr. Walker can see your work.</span><button id="mw-in">Sign in</button>';
     var x = document.getElementById('mw-chg') || document.getElementById('mw-in'); x.onclick = dialog;
   }
@@ -62,7 +62,7 @@
       if (nm.length < 2 || !h) { document.getElementById('mw-e').textContent = 'Type your name and choose your hour.'; return; }
       setS({ name: nm.slice(0, 60), grade: document.getElementById('mw-gr').value, hour: h }); close(); bar(); queue(); };
     document.getElementById('mw-x').onclick = close;
-    var o = document.getElementById('mw-out'); if (o) o.onclick = function () { try { localStorage.removeItem(K); } catch (e) {} close(); bar(); };
+    var o = document.getElementById('mw-out'); if (o) o.onclick = function () { try { localStorage.removeItem(K); } catch (e) {} try { dispatchEvent(new Event('mwstudent')); } catch (e) {} close(); bar(); };
     ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   }
 
