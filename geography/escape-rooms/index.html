@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Social Studies Escape Rooms</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<style>.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.rm{display:block;padding:16px;border-radius:16px;background:var(--soft);color:inherit;text-decoration:none;border-top:6px solid var(--c)}.rm:hover,.rm:focus-visible{outline:3px solid var(--gold)}.rm h3{margin:4px 0;font-size:20px}.rm p{margin:0;color:var(--mut);font-size:15px}.rm small{font-weight:700;color:var(--c)}</style>
+</head><body class="geo">
+<header><div class="top"><a class="back" href="../">← Social Studies Lab home</a>
+<h1>Social Studies Escape Rooms</h1><p>One escape room for every unit. Solve five locks to escape. The questions change every game.</p>
+<nav id="tabs"><a href="#g5">5th U.S. History</a><a href="#g6">6th Geography</a><a href="#g7">7th Geography</a><a href="#g8">8th U.S. History</a></nav></div></header>
+<main><section id="list"></section></main>
+<footer><a href="../">Social Studies Lab home</a> · Mr. Walker's Social Studies Lab</footer>
+<script src="../../tests/data/geo6.js"></script><script src="../../tests/data/us5.js"></script><script src="../../tests/data/east7.js"></script><script src="../../tests/data/us8.js"></script>
+<script>
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+function show(){const g=/^#g[5-8]$/.test(location.hash)?location.hash[2]:"6";document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.hash==="#g"+g));
+ const L=(window.UNITS||[]).filter(u=>(u.subj==="geo"||u.subj==="ush")&&u.g===g);
+ document.getElementById("list").innerHTML=`<div class="rooms">${L.map(u=>`<a class="rm" style="--c:${u.subj==="ush"?"#8a2f3f":"#9a5418"}" href="room/?u=${encodeURIComponent(u.id)}"><small>🔐 ${esc(u.s)}</small><h3>${esc(u.t)}</h3><p>${esc(u.desc)}</p></a>`).join("")}</div>`;}
+addEventListener("hashchange",show);show();
+</script><script src="/shared/tracker.js"></script>
+</body></html>
