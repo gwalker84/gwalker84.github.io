@@ -38,8 +38,8 @@ function render(){
   $("list").innerHTML=(K.cell&&(tab==="all"||tab==="6")?cellHtml(K.cell):"")+us.map(unitHtml).join("");
 }
 function show(json){K=JSON.parse(json);$("gate").hidden=true;$("app").hidden=false;render();view("res")}
-function view(v){["ros","asg"].forEach(k=>{$("v"+k[0].toUpperCase()+k.slice(1)).classList.toggle("on",v===k);$(k).hidden=v!==k});if(v==="ros")rosterView();if(v==="asg")asgView();$("vLive").classList.toggle("on",v==="live");$("live").hidden=v!=="live";if(v==="live")liveView();else liveStop();$("vRes").classList.toggle("on",v==="res");$("vKey").classList.toggle("on",v==="key");$("vAdm").classList.toggle("on",v==="adm");$("res").hidden=v!=="res";$("keys").hidden=v!=="key";$("adm").hidden=v!=="adm";if(v==="res")results();if(v==="adm")admin()}
-$("vRes").addEventListener("click",()=>view("res"));$("vLive").addEventListener("click",()=>view("live"));$("vKey").addEventListener("click",()=>view("key"));$("vAdm").addEventListener("click",()=>view("adm"));$("vRos").addEventListener("click",()=>view("ros"));$("vAsg").addEventListener("click",()=>view("asg"));
+function view(v){["ros","asg","ben"].forEach(k=>{$("v"+k[0].toUpperCase()+k.slice(1)).classList.toggle("on",v===k);$(k).hidden=v!==k});if(v==="ros")rosterView();if(v==="asg")asgView();if(v==="ben")benchView();$("vLive").classList.toggle("on",v==="live");$("live").hidden=v!=="live";if(v==="live")liveView();else liveStop();$("vRes").classList.toggle("on",v==="res");$("vKey").classList.toggle("on",v==="key");$("vAdm").classList.toggle("on",v==="adm");$("res").hidden=v!=="res";$("keys").hidden=v!=="key";$("adm").hidden=v!=="adm";if(v==="res")results();if(v==="adm")admin()}
+$("vRes").addEventListener("click",()=>view("res"));$("vLive").addEventListener("click",()=>view("live"));$("vKey").addEventListener("click",()=>view("key"));$("vAdm").addEventListener("click",()=>view("adm"));$("vRos").addEventListener("click",()=>view("ros"));$("vAsg").addEventListener("click",()=>view("asg"));$("vBen").addEventListener("click",()=>view("ben"));
 const URL_=window.RESULTS_URL||"";
 const setupHtml=()=>`<section class="card"><h2>Score saving is not connected</h2><p>Ask Claude to connect this page to your Google Sheet.</p></section>`;
 function wireSetup(){}
@@ -167,7 +167,7 @@ $("f").addEventListener("submit",async e=>{
   $("go").disabled=false;$("go").textContent="Sign in";
 });
 $("print").addEventListener("click",()=>window.print());
-function signOut(msg){try{sessionStorage.removeItem(TK);sessionStorage.removeItem(TK+"_me");sessionStorage.removeItem("mwKeys_sci");sessionStorage.removeItem("mwKeys_ss")}catch(x){}K=null;PW="";ME=null;ROWS=[];RO={roster:[],seen:[],loaded:false};AS={items:[],loaded:false};$("list").innerHTML="";$("ros").innerHTML="";$("asg").innerHTML="";$("res").innerHTML="";$("adm").innerHTML="";$("app").hidden=true;$("gate").hidden=false;$("err").textContent=msg||"";$("user").focus()}
+function signOut(msg){try{sessionStorage.removeItem(TK);sessionStorage.removeItem(TK+"_me");sessionStorage.removeItem("mwKeys_sci");sessionStorage.removeItem("mwKeys_ss")}catch(x){}K=null;PW="";ME=null;ROWS=[];RO={roster:[],seen:[],loaded:false};AS={items:[],loaded:false};BN={items:[],loaded:false};$("list").innerHTML="";$("ros").innerHTML="";$("asg").innerHTML="";$("ben").innerHTML="";$("res").innerHTML="";$("adm").innerHTML="";$("app").hidden=true;$("gate").hidden=false;$("err").textContent=msg||"";$("user").focus()}
 $("lock").addEventListener("click",()=>signOut());
 /* ---- Teachers (master account only) ---- */
 async function admin(){
@@ -288,7 +288,7 @@ async function loadAsg(){const j=await api({action:"assignments"});if(!j.ok)thro
 async function asgView(force){
   const A=$("asg");
   if(!AS.loaded||!RO.loaded||force){A.innerHTML=`<p class="sub">Loading assignments…</p>`;
-    try{await Promise.all([loadAsg(),RO.loaded&&!force?0:loadRoster(),ROWS.length&&!force?0:api({action:"results",area:AREA}).then(j=>{if(j.ok)ROWS=j.rows.slice().reverse()})])}
+    try{await Promise.all([loadAsg(),BN.loaded&&!force?0:loadBench().catch(()=>{}),RO.loaded&&!force?0:loadRoster(),ROWS.length&&!force?0:api({action:"results",area:AREA}).then(j=>{if(j.ok)ROWS=j.rows.slice().reverse()})])}
     catch(e){A.innerHTML=`<section class="card"><h2>Could not load assignments</h2><p>${e.message==="signin"?"Your sign-in expired. Sign out and sign in again.":"Check your internet, then try again. ("+esc(e.message)+")"}</p><button class="pri" id="aRetry">Try again</button></section>`;$("aRetry").onclick=()=>asgView(true);return}}
   drawAsg();
 }
@@ -298,9 +298,10 @@ function targets(a){if(a.students.length)return a.students.map(n=>{const r=RO.ro
 function doneRow(a,st){if(!a.key)return null;return ROWS.filter(x=>x.id===a.key&&sameName(x.name,st.name)).sort((p,q)=>new Date(q.at)-new Date(p.at))[0]||null}
 function dueTxt(d){if(!d)return"";const [y,m,dd]=d.split("-").map(Number),t=new Date(y,m-1,dd),now=new Date();now.setHours(0,0,0,0);const lbl=t.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});return t<now?`<span class="no">Due ${lbl}</span>`:`Due ${lbl}`}
 function drawAsg(){
+  const BENCAT=(BN.items||[]).filter(b=>b.open).map(b=>({k:"bench:"+b.id,y:"9 Weeks / Semester",a:AREA,g:+b.grade,t:b.kind+": "+b.title,s:b.standards.join(", "),h:BENCH_PAGE+"?b="+encodeURIComponent(b.id)+"&m=test"})),ALLC=CAT.concat(BENCAT);
   const A=$("asg"),q=AF.q.toLowerCase().replace(/\s+/g," ").trim();
-  const pool=AF.y==="Custom link"?[]:CAT.filter(x=>(!AF.g||x.g==AF.g||(x.gs||[]).includes(+AF.g))&&(!AF.y||x.y===AF.y)&&(!q||(x.t+" "+x.s+" "+x.y).toLowerCase().includes(q)));
-  const shown=pool.slice(0,80),selItems=CAT.filter(x=>AF.sel.has(x.h));
+  const pool=AF.y==="Custom link"?[]:ALLC.filter(x=>(!AF.g||x.g==AF.g||(x.gs||[]).includes(+AF.g))&&(!AF.y||x.y===AF.y)&&(!q||(x.t+" "+x.s+" "+x.y).toLowerCase().includes(q)));
+  const shown=pool.slice(0,80),selItems=ALLC.filter(x=>AF.sel.has(x.h));
   const hrCount=h=>RO.roster.filter(x=>x.hour===h).length;
   const rosterBy=HRS.map(h=>[h,RO.roster.filter(x=>x.hour===h).sort((a,b)=>a.name.localeCompare(b.name))]).filter(([,l])=>l.length);
   let L=AS.items.slice().sort((a,b)=>(a.due||"9")<(b.due||"9")?-1:(a.due||"9")>(b.due||"9")?1:String(b.created).localeCompare(String(a.created)));
@@ -308,7 +309,7 @@ function drawAsg(){
   A.innerHTML=`<section class="card"><h2>Assign work</h2>
   <p class="sub">1. Pick what to assign. You can check several. &nbsp; 2. Pick the class hours (or certain students). &nbsp; 3. Add a due date if you want. Students see it on their <a href="/assignments/" target="_blank" rel="noopener">My Assignments</a> page and it checks off when they turn it in.</p>
   <div class="filters" style="grid-template-columns:1fr 1.3fr 2fr"><label>Grade<select id="cG"><option value="">All grades</option>${["5","6","7","8"].map(g=>`<option value="${g}"${AF.g===g?" selected":""}>${g}th grade</option>`).join("")}</select></label>
-  <label>Type<select id="cY"><option value="">All types</option>${TYPES.map(t=>`<option${AF.y===t?" selected":""}>${t}</option>`).join("")}<option${AF.y==="Custom link"?" selected":""}>Custom link</option></select></label>
+  <label>Type<select id="cY"><option value="">All types</option>${TYPES.concat(BENCAT.length?["9 Weeks / Semester"]:[]).map(t=>`<option${AF.y===t?" selected":""}>${t}</option>`).join("")}<option${AF.y==="Custom link"?" selected":""}>Custom link</option></select></label>
   <label>Search<input id="cQ" type="search" placeholder="Title or standard, like 6.LS1.1" value="${esc(AF.q)}"></label></div>
   ${AF.y==="Custom link"?`<div class="tf" style="margin-bottom:10px"><label>Title<input id="kT" placeholder="Bill Nye: Sound video" value="${esc(AF.kt||"")}"></label><label>Link (web address)<input id="kU" type="url" placeholder="https://…" value="${esc(AF.ku||"")}"></label></div><p class="mini">Links to pages on this site are checked off automatically when the student spends a minute on the page. Other websites can't be tracked.</p>`
    :`<div class="tbl" style="max-height:320px;overflow:auto"><table><tbody>${shown.map(x=>`<tr><td style="width:36px"><input type="checkbox" class="cC" data-h="${esc(x.h)}" ${AF.sel.has(x.h)?"checked":""} aria-label="${esc(x.t)}" style="width:22px;height:22px;min-height:0"></td><td>${esc(x.t)}<br><span class="mini">${x.y}${x.g?" · "+gName(x.g):""}${x.s?" · "+esc(x.s):""}${x.k?"":" · not graded or tracked"}</span></td><td><a href="${esc(x.h)}" target="_blank" rel="noopener" class="mini">Preview</a></td></tr>`).join("")||`<tr><td>Nothing matches. Try another grade, type, or search.</td></tr>`}</tbody></table></div>
@@ -355,6 +356,68 @@ function drawAsg(){
     q(".xW").onclick=()=>{AF.open=AF.open===a.id?null:a.id;drawAsg()};
     q(".xO").onclick=async()=>{q(".xO").disabled=true;const r=await api({action:"updateAssignment",id:a.id,changes:{open:!a.open}});if(!r.ok)alert("Could not save: "+r.error);asgView(true)};
     q(".xR").onclick=async()=>{if(!confirm("Delete \""+a.title+"\"? Students will no longer see it. Their turned-in work stays in your results."))return;q(".xR").disabled=true;const r=await api({action:"removeAssignment",id:a.id});if(!r.ok)alert("Could not delete: "+r.error);asgView(true)};});
+}
+
+/* ---------- 9 weeks and semester tests (teacher builder) ---------- */
+let BN={items:[],loaded:false},BF={grade:"",sel:new Set(),edit:null};
+const BENCH_PAGE="/tests/benchmark/";
+const SUBJN={sci:{5:"Science",6:"Science",7:"Science",8:"Science"},ss:{5:"U.S. History",6:"Geography",7:"Geography",8:"U.S. History"}};
+const stdInfo=()=>{const M={};CAT.forEach(x=>{if(x.y==="Worksheet"){const o=M[x.s]||(M[x.s]={std:x.s,g:String(x.g),ws:0,title:""});o.ws++}if(x.y==="Explorer"){const o=M[x.s]||(M[x.s]={std:x.s,g:String(x.g),ws:0,title:""});o.title=x.t.replace(/^.*?Explorer:\s*/,"")}});return M};
+const ordStd=s=>String(s).replace(/[0-9]+/g,n=>n.padStart(3,"0"));
+async function loadBench(){const j=await api({action:"benchList"});if(!j.ok)throw new Error(j.error);BN={items:j.items.filter(b=>b.area===AREA),loaded:true};return BN}
+async function benchView(force){
+  const E=$("ben");
+  if(!BN.loaded||force){E.innerHTML=`<p class="sub">Loading tests…</p>`;
+    try{await Promise.all([loadBench(),ROWS.length&&!force?0:api({action:"results",area:AREA}).then(j=>{if(j.ok)ROWS=j.rows.slice().reverse()})])}
+    catch(e){E.innerHTML=`<section class="card"><h2>Could not load</h2><p>${e.message==="signin"?"Your sign-in expired. Sign out and sign in again.":"Check your internet and try again. ("+esc(e.message)+")"}</p><button class="pri" id="bRetry">Try again</button></section>`;$("bRetry").onclick=()=>benchView(true);return}}
+  drawBench();
+}
+function drawBench(){
+  const E=$("ben"),M=stdInfo(),ed=BF.edit?BN.items.find(b=>b.id===BF.edit):null;
+  if(!BF.grade)BF.grade=ed?ed.grade:"6";
+  const F=BF.f||(ed?{t:ed.title,k:ed.kind,m:ed.mc,f:ed.fib}:{t:"",k:"9 Weeks",m:40,f:10});
+  const S=Object.values(M).filter(x=>x.g===BF.grade&&(x.ws||!/–/.test(x.std))).sort((a,b)=>ordStd(a.std)<ordStd(b.std)?-1:1);
+  const selS=S.filter(x=>BF.sel.has(x.std)),maxMc=selS.reduce((a,x)=>a+x.ws*10,0),maxFb=selS.reduce((a,x)=>a+x.ws*5,0);
+  const subj=g=>SUBJN[AREA][g];
+  const res=id=>ROWS.filter(x=>x.id==="bench:"+id);
+  E.innerHTML=`<section class="card"><h2>${ed?"Edit":"Make"} a 9 Weeks or Semester test</h2>
+  <p class="sub">Check the standards to combine. Questions come from the worksheets for each standard and are spread evenly across them. Every student gets the same test questions; the Review gives fresh practice questions each time. Students find it on the <a href="${BENCH_PAGE}?a=${AREA}" target="_blank" rel="noopener">9 Weeks &amp; Semester Tests</a> page.</p>
+  <div class="tf" style="grid-template-columns:2fr 1fr 1fr"><label>Title<input id="bT" maxlength="120" placeholder="Quarter 2 Review" value="${esc(F.t)}"></label>
+  <label>Kind<select id="bK"><option${F.k!=="Semester"?" selected":""}>9 Weeks</option><option${F.k==="Semester"?" selected":""}>Semester</option></select></label>
+  <label>Grade<select id="bG">${["5","6","7","8"].map(g=>`<option value="${g}"${BF.grade===g?" selected":""}>${g}th ${subj(g)}</option>`).join("")}</select></label></div>
+  <h3 style="margin:16px 0 6px">Standards <span class="mini">(${selS.length} checked)</span> <button id="bAll" style="min-height:30px;padding:2px 10px">Check all</button> <button id="bNone" style="min-height:30px;padding:2px 10px">Clear</button></h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px 14px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;max-height:340px;overflow:auto">${S.length?S.map(x=>`<label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" class="bS" value="${esc(x.std)}" ${BF.sel.has(x.std)?"checked":""} ${x.ws?"":"disabled"} style="width:20px;height:20px;min-height:0;margin-top:3px"><span><b>${esc(x.std)}</b> ${esc(x.title)}<br><span class="mini">${x.ws?x.ws*10+" multiple choice · "+x.ws*5+" blanks available":"No worksheets yet"}</span></span></label>`).join(""):`<p class="mini">No standards found for this grade.</p>`}</div>
+  <div class="tf" style="grid-template-columns:1fr 1fr 2fr;margin-top:12px"><label>Multiple choice questions<input type="number" id="bM" min="0" max="100" value="${esc(F.m)}"></label><label>Fill-in-the-blank questions<input type="number" id="bF" min="0" max="40" value="${esc(F.f)}"></label>
+  <p class="mini" style="margin:0;align-self:center">${selS.length?`Up to ${maxMc} multiple choice and ${maxFb} blanks available for these standards.`:"Check at least one standard."}</p></div>
+  <div class="row" style="margin-top:12px"><button class="pri" id="bSave">${ed?"Save changes":"Save test"}</button>${ed?`<label class="row" style="gap:6px"><input type="checkbox" id="bRe" style="width:20px;height:20px;min-height:0"> Pick new test questions</label><button id="bCancel">Cancel</button>`:""}<span class="mini" id="bMsg" aria-live="polite"></span></div></section>
+
+  <section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Your 9 Weeks &amp; Semester tests</h2><button id="bRef">Refresh</button></div>
+  ${BN.items.length?BN.items.slice().sort((a,b)=>a.grade.localeCompare(b.grade)||String(b.created).localeCompare(String(a.created))).map(b=>{const R=res(b.id),avg=R.length?Math.round(R.reduce((s,x)=>s+(Number(x.score)||0),0)/R.length):null;
+    return `<div class="bn" data-id="${esc(b.id)}" style="border-top:1px solid var(--line);padding:12px 0"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>${esc(b.title)}</b> <span class="mini">${esc(b.kind)} · ${b.grade}th ${subj(b.grade)}${b.open?"":" · closed (students can't see it)"}</span><br>
+    <span class="mini">Standards: ${esc(b.standards.join(", "))} · ${b.mc} multiple choice + ${b.fib} blanks</span><br>
+    <span class="mini">${R.length?`<b>${R.length}</b> taken · average <b>${avg}</b>/100`:"Not taken yet"} · <a href="${BENCH_PAGE}?b=${encodeURIComponent(b.id)}&m=review" target="_blank" rel="noopener">Open review</a> · <a href="${BENCH_PAGE}?b=${encodeURIComponent(b.id)}&m=test" target="_blank" rel="noopener">Open test</a></span></div>
+    <div class="row"><button class="bE">Edit</button><button class="bO">${b.open?"Close":"Open"}</button><button class="bD">Delete</button></div></div></div>`}).join(""):`<p class="mini">No tests yet. Make one above.</p>`}
+  <p class="mini">Scores show up on the Results tab as tests named "9 Weeks: …" or "Semester: …". To assign one, open the Assignments tab and pick the type "9 Weeks / Semester".</p></section>`;
+  const snap=()=>{BF.f={t:$("bT").value,k:$("bK").value,m:$("bM").value,f:$("bF").value}};
+  $("bG").onchange=e=>{snap();BF.grade=e.target.value;BF.sel.clear();drawBench()};
+  E.querySelectorAll(".bS").forEach(c=>c.onchange=()=>{snap();c.checked?BF.sel.add(c.value):BF.sel.delete(c.value);const y=E.querySelector("[style*=max-height]").scrollTop;drawBench();E.querySelector("[style*=max-height]").scrollTop=y});
+  $("bAll").onclick=()=>{snap();S.filter(x=>x.ws).forEach(x=>BF.sel.add(x.std));drawBench()};
+  $("bNone").onclick=()=>{snap();BF.sel.clear();drawBench()};
+  $("bRef").onclick=()=>benchView(true);
+  if($("bCancel"))$("bCancel").onclick=()=>{BF.edit=null;BF.f=null;BF.sel.clear();drawBench()};
+  $("bSave").onclick=async()=>{const msg=$("bMsg"),t=$("bT").value.trim(),m=+$("bM").value,f=+$("bF").value;
+    if(!t){msg.textContent="Give the test a title.";$("bT").focus();return}
+    if(!selS.length){msg.textContent="Check at least one standard.";return}
+    if(m+f<1){msg.textContent="Add at least one question.";return}
+    if(m>maxMc||f>maxFb){msg.textContent=`These standards have only ${maxMc} multiple choice and ${maxFb} blanks. Lower the numbers or add standards.`;return}
+    $("bSave").disabled=true;msg.textContent="Saving…";
+    const r=await api({action:"saveBench",bench:{id:ed?ed.id:"",title:t,kind:$("bK").value,area:AREA,grade:BF.grade,standards:selS.map(x=>x.std),mc:m,fib:f,open:ed?ed.open:true,reshuffle:ed&&$("bRe")&&$("bRe").checked}});
+    if(!r.ok){msg.textContent="Could not save: "+r.error;$("bSave").disabled=false;return}
+    BF.edit=null;BF.f=null;BF.sel.clear();AS.loaded=false;await benchView(true);$("bMsg").textContent="✓ Saved. Students can find it on the 9 Weeks & Semester Tests page."};
+  E.querySelectorAll(".bn").forEach(d=>{const b=BN.items.find(x=>x.id===d.dataset.id),q=c=>d.querySelector(c);
+    q(".bE").onclick=()=>{BF.edit=b.id;BF.f=null;BF.grade=b.grade;BF.sel=new Set(b.standards);drawBench();scrollTo(0,0)};
+    q(".bO").onclick=async()=>{q(".bO").disabled=true;const r=await api({action:"saveBench",bench:Object.assign({},b,{open:!b.open})});if(!r.ok)alert("Could not save: "+r.error);benchView(true)};
+    q(".bD").onclick=async()=>{if(!confirm("Delete \""+b.title+"\"? Students will no longer see it. Scores already turned in stay in your results."))return;q(".bD").disabled=true;const r=await api({action:"removeBench",id:b.id});if(!r.ok)alert("Could not delete: "+r.error);benchView(true)};});
 }
 
 }

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9 Weeks &amp; Semester Tests</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/tests.css">
+<style>
+.hd{background:#4a2a6a}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.bt{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#4a2a6a);border-radius:16px;padding:16px 18px;display:grid;gap:6px}
+.bt h3{font-size:20px}.bt .k{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.bt .s{font-size:14px;color:var(--mut)}.bt .row a{display:inline-grid;place-items:center;min-height:44px;padding:8px 16px;border-radius:12px;font-weight:600;text-decoration:none;border:2px solid var(--line);color:var(--ink)}
+.bt .row a.t{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#08191c)}
+.grade{margin:26px 0 10px;font-size:22px}
+.bfb select{min-height:40px;width:auto;min-width:150px;display:inline-block;margin:0 4px}
+.bfb p{margin:0 0 6px}
+.chk{font-size:14px;margin-top:6px;font-weight:600}.chk.ok{color:var(--ok)}.chk.no{color:var(--bad)}
+.tag{display:inline-block;font-size:12px;color:var(--mut);margin-left:6px;font-weight:500}
+.bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:5}
+.res-big{font:700 48px Fredoka,sans-serif;color:var(--acc)}
+.miss li{margin:6px 0}.miss b{color:var(--ok)}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" id="back" href="../">← Test Center</a>
+  <h1 id="title">9 Weeks &amp; Semester Tests</h1>
+  <p id="meta">Reviews and tests that cover several standards at once. Practice with the Review first, then take the Test.</p>
+  <nav class="modes" id="modes"></nav>
+</div></header>
+<main class="wrap" id="app"><p class="sub">Loading…</p></main>
+<div class="bar" id="bar" hidden><span id="count"></span><button class="pri" id="submit">Submit test</button></div>
+<script src="../shared/config.js"></script>
+<script src="../shared/results.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const P=new URLSearchParams(location.search),BID=P.get("b")||"",MODE=P.get("m")==="test"?"test":P.get("m")==="review"?"review":"";
+const SUBJ={sci:{5:"Science",6:"Science",7:"Science",8:"Science"},ss:{5:"U.S. History",6:"Geography",7:"Geography",8:"U.S. History"}};
+const COL={sci:"#1d6b72",ss:"#8a4b14"};
+window.MW_AREA=P.get("a")==="ss"?"ss":"sci";
+function rng(seed){let h=1779033703^seed.length;for(const c of seed){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
+const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+async function api(d){const r=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});return r.json()}
+function load(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+/* Build the question set for a test from the worksheet questions of its standards. Exported for the teacher page too. */
+window.buildBench=function(B,WS,seed){
+  const r=rng(seed),S=B.standards;
+  const pools=S.map(std=>{const ws=WS.filter(w=>w.std===std);
+    return {mc:shuf(ws.flatMap(w=>w.mc.map((q,i)=>({k:"mc",std,q:q[0],a:q[1],o:q.slice(1),src:w.id+"m"+i}))),r),
+            fb:shuf(ws.flatMap(w=>{const bank=w.fib.map(x=>x[1]).concat(w.bk||[]);return w.fib.map((q,i)=>({k:"fb",std,q:q[0],a:q[1],o:bank,src:w.id+"f"+i}))}),r)}});
+  const CTX=/\b(the class|the passage|the students?|in the model|3d model|the model|trial \d|table \d|evidence \d|situation \d|layer [a-e]\b|wave [ab]\b|the cup|the egg|study \d|example \d|choice \d|generation \d|the graph|the data|this passage|the reading)\b/i;
+  pools.forEach(p=>{["mc","fb"].forEach(k=>{p[k]=p[k].filter(q=>!CTX.test(q.q)).concat(p[k].filter(q=>CTX.test(q.q)))})});
+  const take=(key,n)=>{const out=[];let i=0,guard=0;while(out.length<n&&guard<n*S.length+S.length){const p=pools[i%S.length][key];if(p.length)out.push(p.shift());i++;guard++}return out};
+  const mc=shuf(take("mc",B.mc),r).map(q=>Object.assign(q,{o:shuf(q.o,r)}));
+  const fb=shuf(take("fb",B.fib),r).map(q=>Object.assign(q,{o:shuf(q.o,r)}));
+  return mc.concat(fb);
+};
+if(window.__benchLib){/* teacher page only needs buildBench */}
+else start();
+async function start(){
+  if(!window.RESULTS_URL){$("app").innerHTML=`<section class="card"><p>Tests are not connected yet.</p></section>`;return}
+  let L;try{const j=await api({action:"benchmarks"});if(!j.ok)throw new Error(j.error);L=j.items}catch(e){$("app").innerHTML=`<section class="card"><h2>Could not load tests</h2><p>Check your internet, then refresh the page.</p></section>`;return}
+  if(!BID)return listView(L);
+  const B=L.find(x=>x.id===BID);
+  if(!B){$("app").innerHTML=`<section class="card"><h2>Test not found</h2><p>This test may be closed. <a href="./">See all 9 Weeks and Semester tests</a>.</p></section>`;return}
+  window.MW_AREA=B.area;
+  const base=B.area==="ss"?"/geography/worksheets/data/g":"/virtual-labs/worksheets/data/g";
+  try{await load(base+B.grade+".js")}catch(e){$("app").innerHTML=`<section class="card"><p>Could not load the questions.</p></section>`;return}
+  testView(B,window.WS||[]);
+}
+function listView(L){
+  const A=P.get("a")==="ss"?"ss":"sci";
+  $("modes").innerHTML=`<a href="?a=sci" class="${A==="sci"?"on":""}">Science</a><a href="?a=ss" class="${A==="ss"?"on":""}">Social Studies</a>`;
+  if(A==="ss"){$("back").href="../../geography/test-center/";$("back").textContent="← Social Studies Test Center"}
+  const mine=L.filter(b=>b.area===A);
+  $("app").innerHTML=mine.length?["5","6","7","8"].map(g=>{const G=mine.filter(b=>b.grade===g);return G.length?`<h2 class="grade">${g}th Grade ${SUBJ[A][g]}</h2><div class="list">${G.map(b=>`<div class="bt" style="--c:${COL[A]}"><span class="k">${esc(b.kind)}</span><h3>${esc(b.title)}</h3><span class="s">Standards: ${esc(b.standards.join(", "))}</span><span class="s">${b.mc+b.fib} questions</span><div class="row"><a href="?b=${encodeURIComponent(b.id)}&m=review">📝 Review</a><a class="t" href="?b=${encodeURIComponent(b.id)}&m=test">✅ Test</a></div></div>`).join("")}</div>`:""}).join(""):`<section class="card"><h2>No tests yet</h2><p>Mr. Walker hasn't posted a 9 Weeks or Semester test for this subject yet.</p></section>`;
+}
+function qHtml(q,i,review){
+  const n=i+1,std=`<span class="tag">${esc(q.std)}</span>`;
+  if(q.k==="mc")return `<fieldset data-i="${i}"><legend><span class="q">${n}.</span><span>${esc(q.q)}${std}</span></legend><div class="opts">${q.o.map(o=>`<label class="opt"><input type="radio" name="q${i}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("")}</div>${review?`<div class="chk" id="c${i}" aria-live="polite"></div>`:""}</fieldset>`;
+  const parts=q.q.split("___");
+  return `<fieldset class="bfb" data-i="${i}"><legend><span class="q">${n}.</span><span>Fill in the blank.${std}</span></legend><p>${esc(parts[0])}<select id="q${i}" aria-label="Answer for question ${n}"><option value="">choose…</option>${q.o.map(o=>`<option>${esc(o)}</option>`).join("")}</select>${esc(parts[1]||"")}</p>${review?`<div class="chk" id="c${i}" aria-live="polite"></div>`:""}</fieldset>`;
+}
+function val(q,i){if(q.k==="mc"){const c=document.querySelector(`input[name=q${i}]:checked`);return c?c.value:""}return $("q"+i).value}
+function testView(B,WS){
+  const review=MODE!=="test",subj=SUBJ[B.area][B.grade];
+  document.title=`${B.title} ${review?"Review":"Test"}`;
+  $("title").textContent=`${B.title} · ${review?"Review":"Test"}`;
+  $("meta").textContent=`${B.grade}th Grade ${subj} · ${B.kind} · Standards ${B.standards.join(", ")}`;
+  $("modes").innerHTML=`<a href="?b=${encodeURIComponent(B.id)}&m=review" class="${review?"on":""}">Review</a><a href="?b=${encodeURIComponent(B.id)}&m=test" class="${review?"":"on"}">Test</a>`;
+  $("back").href="./?a="+B.area;$("back").textContent="← All 9 Weeks & Semester tests";
+  let seed=review?B.seed+"-r"+Math.floor(Math.random()*1e6):B.seed;
+  let Q=window.buildBench(B,WS,seed);
+  if(!Q.length){$("app").innerHTML=`<section class="card"><p>Questions for these standards aren't ready yet.</p></section>`;return}
+  let stu={};try{stu=JSON.parse(localStorage.getItem("mwStudent")||"{}")||{}}catch(e){}
+  const hrs=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+  function draw(){
+    $("app").innerHTML=(review?`<section class="card"><h2>Review</h2><p class="sub">Practice questions from every standard on the test. You'll see right away if you're correct. This is practice, so it is not graded. Want different questions? <button id="again">New questions</button></p></section>`
+      :`<section class="card"><h2>Before you start</h2><div class="who"><label>Your name<input id="name" autocomplete="name" value="${esc(stu.name||"")}"></label><label>Hour<select id="hour"><option value="">Choose…</option>${hrs.map(h=>`<option${h===stu.hour?" selected":""}>${h}</option>`).join("")}</select></label><label>Questions<input value="${Q.length}" disabled></label></div></section>`)
+      +`<section class="card">${Q.map((q,i)=>qHtml(q,i,review)).join("")}</section><section class="card" id="results" hidden></section>`;
+    if(review){$("again").onclick=()=>{seed=B.seed+"-r"+Math.floor(Math.random()*1e6);Q=window.buildBench(B,WS,seed);draw();scrollTo(0,0)};$("bar").hidden=true;return}
+    $("bar").hidden=false;count();
+  }
+  $("app").addEventListener("change",e=>{if(!review){count();return}const f=e.target.closest("fieldset[data-i]");if(!f)return;const i=+f.dataset.i,q=Q[i],v=val(q,i),c=$("c"+i);if(!v){c.textContent="";return}
+    const ok=v===q.a;c.className="chk "+(ok?"ok":"no");c.textContent=ok?"✓ Correct!":"✗ Not quite. The answer is: "+q.a});
+  function count(){const n=Q.filter((q,i)=>val(q,i)).length;$("count").textContent=`${n} of ${Q.length} answered`}
+  window.mwLiveProgress=()=>{const n=Q.filter((q,i)=>val(q,i)).length;return review?n+" of "+Q.length+" practiced":n+" of "+Q.length+" answered"};
+  let done=false;window.mwLiveDone=()=>done;
+  $("submit").onclick=async()=>{
+    const name=$("name").value.trim().replace(/\s+/g," "),hour=$("hour").value;
+    if(name.length<2||!hour){alert("Type your name and choose your hour first.");$("name").focus();return}
+    const blank=Q.filter((q,i)=>!val(q,i)).length;
+    if(!confirm(blank?`You have ${blank} unanswered question${blank===1?"":"s"}. Submit anyway?`:"Submit your test? You can't change answers after you submit."))return;
+    try{localStorage.setItem("mwStudent",JSON.stringify(Object.assign(stu,{name,hour,grade:B.grade})))}catch(e){}
+    let mc=0,fb=0;const miss=[];Q.forEach((q,i)=>{const ok=val(q,i)===q.a;if(ok){q.k==="mc"?mc++:fb++}else miss.push(i)});
+    const score=Math.round(100*(mc+fb)/Q.length);done=true;
+    document.querySelectorAll("#app input,#app select").forEach(x=>x.disabled=true);$("bar").hidden=true;
+    const R=$("results");R.hidden=false;R.innerHTML=`<h2>Your score</h2><div class="res-big">${score}/100</div><p>${mc+fb} of ${Q.length} correct (multiple choice ${mc}/${Q.filter(q=>q.k==="mc").length}, fill in the blank ${fb}/${Q.filter(q=>q.k==="fb").length}).</p><p id="smsg">Saving your score…</p>
+      ${miss.length?`<h3>Questions to review</h3><ol class="miss">${miss.map(i=>`<li value="${i+1}">${esc(Q[i].q)} <br>Answer: <b>${esc(Q[i].a)}</b></li>`).join("")}</ol>`:"<p>🎉 Perfect score!</p>"}`;
+    R.scrollIntoView({behavior:"smooth"});
+    const missedStd={};miss.forEach(i=>missedStd[Q[i].std]=(missedStd[Q[i].std]||0)+1);
+    const st=window.sendResult?await window.sendResult({id:"bench:"+B.id,area:B.area,grade:B.grade+(B.area==="ss"?" "+subj:""),test:`${B.kind}: ${B.title}`,standards:B.standards.join(", "),name,hour,mc,fib:fb,bonus:"",score,total:score,
+      missed:(miss.length?"#"+miss.map(i=>i+1).join(", #"):"none")+(miss.length?" · Missed by standard: "+Object.entries(missedStd).map(([k,v])=>k+" ("+v+")").join(", "):"")}):"off";
+    $("smsg").textContent=window.resultStatusText?window.resultStatusText(st):"";
+    if(window.mwLive)window.mwLive.send(false);
+  };
+  draw();
+}
+}
+</script>
+<script src="/shared/live.js"></script>
+</body>
+</html>

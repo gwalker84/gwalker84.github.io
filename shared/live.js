@@ -7,10 +7,11 @@
   var parts = location.pathname.split('/').filter(Boolean);
   var SKIP = ['teacher', 'test-center', 'admin', 'units', 'class-tools'];
   if (!parts.length || SKIP.indexOf(parts[1]) >= 0 || (parts.length < 2 && parts[0] !== 'tests')) return;
-  var isTest = parts[0] === 'tests' && parts[1] === 'take';
+  var isTest = parts[0] === 'tests' && (parts[1] === 'take' || parts[1] === 'benchmark');
   if (parts[0] === 'tests' && !isTest) return;
   var q = new URLSearchParams(location.search), unit = q.get('u') || '', mode = q.get('m') || '';
   var area = parts[0] === 'geography' || (isTest && /^(v-)?(us5|us8|geo6|east7)/.test(unit)) ? 'ss' : 'sci';
+  if (parts[1] === 'benchmark') area = window.MW_AREA === 'ss' ? 'ss' : 'sci';
   var sid = 'live-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   var t0 = Date.now(), leaves = 0, awayMs = 0, awayAt = 0, events = [], URL_ = '', lastSent = 0, sentDone = false;
 
@@ -47,6 +48,7 @@
   function send(beacon) {
     var s = who(); if (!URL_ || !s) return;
     var away = awayMs + (awayAt ? Date.now() - awayAt : 0);
+    if (parts[1] === 'benchmark') area = window.MW_AREA === 'ss' ? 'ss' : 'sci';
     var d = { live: 1, sid: sid, area: area, name: s.name, hour: s.hour || '', grade: s.grade || '', page: title(), path: location.pathname + location.search,
       prog: progress(), status: status(), leaves: leaves, away: Math.round(away / 1000), events: events.slice(-8).join(' · ') };
     var body = JSON.stringify(d); lastSent = Date.now();

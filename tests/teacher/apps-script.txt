@@ -1,5 +1,5 @@
 /**
- * Mr. Walker's Test Center — results collector, teacher accounts, rosters and assignments (version 5).
+ * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, and 9 weeks/semester tests (version 6).
  * Deploy as a Web app (Execute as: Me, Who has access: Anyone).
  * - Students' science work goes to the "Test Results" tab; social studies work goes to "SS Results".
  * - Lab visits (sid starting "lab-") update their own row as the student keeps working.
@@ -114,7 +114,7 @@ function liveRows_(area, hours) {
     started: r[13] instanceof Date ? r[13].getTime() : "" }));
 }
 
-/* ---------- class rosters and assignments (version 5) ---------- */
+/* ---------- class rosters, assignments, and 9 weeks/semester tests (version 6) ---------- */
 const R_TAB = "Roster", R_HEAD = ["Student", "Grade", "Hour", "Added", "Added by"];
 const A_TAB = "Assignments", A_HEAD = ["ID", "Title", "Type", "Area", "Link", "Match ID", "Grade", "Hours", "Students", "Due", "Note", "Created", "By", "Open"];
 const HOUR_LIST = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
@@ -193,6 +193,38 @@ function classApi_(d, o) {
   return null;
 }
 
+/* ---------- 9 weeks and semester tests (version 6) ---------- */
+const B_TAB = "Benchmarks", B_HEAD = ["ID", "Title", "Kind", "Area", "Grade", "Standards", "Multiple choice", "Fill in blank", "Seed", "Created", "By", "Open"];
+function benches_() {
+  const v = tab_(B_TAB, B_HEAD).getDataRange().getValues();
+  return v.slice(1).map((r, i) => ({ row: i + 2, id: String(r[0]), title: String(r[1]), kind: String(r[2]), area: String(r[3]), grade: String(r[4]),
+    standards: String(r[5] || "").split(",").map(x => x.trim()).filter(Boolean), mc: Number(r[6]) || 0, fib: Number(r[7]) || 0, seed: String(r[8] || ""),
+    created: iso_(r[9]), by: String(r[10] || ""), open: r[11] !== false && String(r[11]).toUpperCase() !== "FALSE" })).filter(x => x.id);
+}
+function benchRow_(b, o, id, seed, created) {
+  const stds = (Array.isArray(b.standards) ? b.standards : []).map(x => String(x).replace(/[^0-9A-Za-z.]/g, "")).filter(Boolean).slice(0, 40).join(", ");
+  const n = (v, d, max) => Math.max(0, Math.min(max, Math.round(Number(v)) || d));
+  return [id, text_(String(b.title || "Review").slice(0, 120)), b.kind === "Semester" ? "Semester" : "9 Weeks", b.area === "ss" ? "ss" : "sci", gradeOf_(b.grade),
+    "'" + stds, n(b.mc, 40, 100), n(b.fib, 10, 40), "'" + seed, created || new Date(), o ? o.n : "", b.open === false ? false : true];
+}
+function benchApi_(d, o) {
+  if (d.action === "benchList") return out_({ ok: true, items: benches_().filter(b => canSee_(o, b.area)).map(b => { delete b.row; return b; }) });
+  if (d.action === "saveBench") {
+    const b = d.bench || {}, area = b.area === "ss" ? "ss" : "sci";
+    if (!canSee_(o, area)) return out_({ ok: false, error: "access" });
+    if (!Array.isArray(b.standards) || !b.standards.length) return out_({ ok: false, error: "standards" });
+    const sh = tab_(B_TAB, B_HEAD);
+    if (b.id) { const x = benches_().find(y => y.id === b.id); if (!x || !canSee_(o, x.area)) return out_({ ok: false, error: "missing" });
+      sh.getRange(x.row, 1, 1, B_HEAD.length).setValues([benchRow_(Object.assign({}, b, { area: x.area }), { n: x.by }, x.id, b.reshuffle ? Utilities.getUuid().slice(0, 8) : x.seed, x.created ? new Date(x.created) : new Date())]);
+      return out_({ ok: true, id: x.id }); }
+    const id = "b" + Utilities.getUuid().slice(0, 7);
+    sh.appendRow(benchRow_(b, o, id, Utilities.getUuid().slice(0, 8)));
+    return out_({ ok: true, id: id });
+  }
+  if (d.action === "removeBench") { const x = benches_().find(y => y.id === d.id); if (x && canSee_(o, x.area)) tab_(B_TAB, B_HEAD).deleteRow(x.row); return out_({ ok: true }); }
+  return null;
+}
+
 function api_(d) {
   const cache = CacheService.getScriptCache();
   if (d.action === "login") {
@@ -206,9 +238,11 @@ function api_(d) {
     return out_({ ok: true, token: makeToken_(o), name: o.n, access: o.a, admin: o.admin });
   }
   if (d.action === "my") return myAssignments_(d);
+  if (d.action === "benchmarks") return out_({ ok: true, items: benches_().filter(b => b.open).map(b => ({ id: b.id, title: b.title, kind: b.kind, area: b.area, grade: b.grade, standards: b.standards, mc: b.mc, fib: b.fib, seed: b.seed })) });
   const o = readToken_(d.token);
   if (!o) return out_({ ok: false, error: "signin" });
   { const c = classApi_(d, o); if (c) return c; }
+  { const c = benchApi_(d, o); if (c) return c; }
   const area = d.area === "ss" ? "ss" : "sci";
   if (d.action === "results") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, rows: rows_(area) }); }
   if (d.action === "keys") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, pass: KEY_PASS[area] }); }
