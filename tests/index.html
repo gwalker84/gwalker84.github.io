@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Test Center</title>
-<meta name="description" content="Self-grading unit tests and review practice for 5th-8th grade science and 6th grade geography, aligned to the Oklahoma Academic Standards.">
+<meta name="description" content="Self-grading unit tests and review practice for 5th-8th grade science and social studies, aligned to the Oklahoma Academic Standards.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared/tests.css">
 <style>
@@ -38,19 +38,20 @@
 .how h3{font-size:19px;margin-bottom:6px}.how ul{margin:0;padding-left:20px}
 .empty{color:var(--mut)}
 @media(max-width:600px){.feat{grid-template-columns:minmax(0,1fr)}}
+#tabs .tsep{align-self:center;font-weight:700;color:#ffffffb0;margin-left:14px;font-size:14px;white-space:nowrap}.u.h{--c:#8a2f3f}
 </style>
 </head>
 <body>
 <header class="hd hub"><div class="top">
   <a class="back" href="../virtual-labs/">← Mr. Walker's Virtual Labs</a>
   <h1>Mr. Walker's Test Center</h1>
-  <p>Unit tests that grade themselves, plus Review practice with instant feedback. 5th–8th grade science (unit and vocab tests) and 6th grade geography, aligned to the Oklahoma Academic Standards.</p>
-  <nav id="tabs"><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a><a href="#geo6">6th Geography</a><a href="#vocab">Science Vocab</a></nav>
+  <p>Unit tests that grade themselves, plus Review practice with instant feedback. 5th–8th grade science and social studies (unit and vocab tests), aligned to the Oklahoma Academic Standards.</p>
+  <nav id="tabs"><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a><a href="#vocab">Science Vocab</a><span class="tsep">Social Studies:</span><a href="#us5">5th U.S. History</a><a href="#geo6">6th Geography</a><a href="#geo7">7th Geography</a><a href="#us8">8th U.S. History</a><a href="#ssvocab">SS Vocab</a></nav>
 </div></header>
 <main class="main">
   <div class="tools"><h2 id="gh">5th Grade Science</h2><input id="q" type="search" placeholder="Search a topic or standard, like 6.LS1.2" aria-label="Search units"></div>
   <div class="feat" id="feat" hidden><div><h3>Cell Labeling Test</h3><p>Label a plant cell and an animal cell from word banks, plus 10 multiple choice, 5 fill in the blank, and a bonus.</p></div><a href="cell-labeling/">Open test</a></div>
-  <div class="legend"><span><i style="background:#0f6b7a"></i>Physical science</span><span><i style="background:#22804f"></i>Life science</span><span><i style="background:#3b55a8"></i>Earth &amp; space science</span><span><i style="background:#9a5418"></i>Geography</span></div>
+  <div class="legend"><span><i style="background:#0f6b7a"></i>Physical science</span><span><i style="background:#22804f"></i>Life science</span><span><i style="background:#3b55a8"></i>Earth &amp; space science</span><span><i style="background:#9a5418"></i>Geography</span><span><i style="background:#8a2f3f"></i>U.S. History</span></div>
   <div class="units" id="units"></div>
   <section class="how">
     <h3>How it works</h3>
@@ -69,26 +70,32 @@
 <script src="data/g8.js"></script>
 <script src="data/geo6.js"></script>
 <script src="data/geo6-words.js"></script>
+<script src="data/us5.js"></script>
+<script src="data/east7.js"></script>
+<script src="data/us8.js"></script>
+<script src="data/ssvocab.js"></script>
 <script src="data/vocab.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const U=window.UNITS||[];
-const N={g5:"5th Grade Science",g6:"6th Grade Science",g7:"7th Grade Science",g8:"8th Grade Science",geo6:"6th Grade Geography: The Western Hemisphere",vocab:"Science Vocabulary Tests"};
+const N={g5:"5th Grade Science",g6:"6th Grade Science",g7:"7th Grade Science",g8:"8th Grade Science",geo6:"6th Grade Geography: The Western Hemisphere",vocab:"Science Vocabulary Tests",us5:"5th Grade U.S. History: Founding of the American Republic",geo7:"7th Grade Geography: The Eastern Hemisphere",us8:"8th Grade U.S. History & Civics, 1754–1877",ssvocab:"Social Studies Vocabulary Tests"};
+const SSF={geo6:u=>u.subj==="geo"&&u.g==="6",geo7:u=>u.subj==="geo"&&u.g==="7",us5:u=>u.subj==="ush"&&u.g==="5",us8:u=>u.subj==="ush"&&u.g==="8",ssvocab:u=>u.subj==="ssvocab",vocab:u=>u.subj==="vocab"};
 function card(u){
   const link=(m)=>`take/?u=${encodeURIComponent(u.id)}&m=${m}`;
-  return `<article class="u ${u.subj==="vocab"?"vocab":u.d}">${u.subj==="vocab"?`<span class="std"><span>${u.g}th Grade</span></span>`:""}<h3>${esc(u.t)}</h3><div class="std">${u.s.split(", ").map(s=>`<span>${esc(s)}</span>`).join("")}</div><p>${esc(u.desc)}</p>
+  return `<article class="u ${/vocab/.test(u.subj||"")?"vocab":u.d}">${/vocab/.test(u.subj||"")?`<span class="std"><span>${u.g}th Grade</span></span>`:""}<h3>${esc(u.t)}</h3><div class="std">${u.s.split(", ").map(s=>`<span>${esc(s)}</span>`).join("")}</div><p>${esc(u.desc)}</p>
   ${u.id==="g6-cells"?`<a class="extra" href="cell-labeling/">+ Cell Labeling Test (plant &amp; animal diagrams)</a>`:""}
   ${u.subj?"":`<a class="extra" href="../virtual-labs/escape-rooms/room/?u=${encodeURIComponent(u.id)}">🔐 Escape room for this unit</a> <a class="extra" href="take/?u=v-${encodeURIComponent(u.id)}&m=sheet">📝 Vocab sheet</a> <a class="extra" href="take/?u=v-${encodeURIComponent(u.id)}&m=test">📖 Vocab test</a>`}
+  ${u.subj==="geo"||u.subj==="ush"?`<a class="extra" href="../geography/escape-rooms/room/?u=${encodeURIComponent(u.id)}">🔐 Escape room for this unit</a> <a class="extra" href="take/?u=v-${encodeURIComponent(u.id)}&m=test">📖 Vocab test</a>`:""}
   ${u.words&&u.words.length?`<a class="extra" href="${link("sheet")}">📝 Vocabulary sheet (write the words)</a>`:""}
   <div class="go"><a href="${link("review")}">Review</a><a class="t" href="${link("test")}">Take test</a></div></article>`;
 }
 function render(){
-  const g=/^#(g[5-8]|geo6|vocab)$/.test(location.hash)?location.hash.slice(1):"g5";
+  const g=/^#(g[5-8]|geo6|geo7|us5|us8|vocab|ssvocab)$/.test(location.hash)?location.hash.slice(1):"g5";
   const q=$("q").value.trim().toLowerCase();
   document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+g&&!q));
-  let list=q?U.filter(u=>(u.t+" "+u.s+" "+u.desc+(u.subj==="geo"?" geography":"")).toLowerCase().includes(q)):U.filter(u=>g==="geo6"?u.subj==="geo":g==="vocab"?u.subj==="vocab":(!u.subj&&"g"+u.g===g));
+  let list=q?U.filter(u=>(u.t+" "+u.s+" "+u.desc+(u.subj==="geo"?" geography":u.subj==="ush"?" history":"")).toLowerCase().includes(q)):U.filter(u=>SSF[g]?SSF[g](u):(!u.subj&&"g"+u.g===g));
   $("gh").textContent=q?`Search results (${list.length})`:N[g];
   $("feat").hidden=!(q?"cell labeling cells 6.ls1.2".includes(q)||list.some(u=>u.id==="g6-cells"):g==="g6");
   $("units").innerHTML=list.length?list.map(card).join(""):`<p class="empty">No units match that search.</p>`;
