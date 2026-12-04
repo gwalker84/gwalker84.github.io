@@ -41,6 +41,14 @@
 .tbl th{background:var(--soft);position:sticky;top:0}
 .tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tbl td.miss{color:var(--mut);max-width:260px}
+.ros{padding:12px;border-bottom:1px solid var(--line)}.ros summary{cursor:pointer}
+.mini{font-size:13px;color:var(--mut)}
+.rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
+.rgrid label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.rgrid textarea{display:block;margin:0;font:14px/1.4 Lexend,sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.btnlike{display:inline-grid;place-items:center;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);font-weight:600;cursor:pointer}
+.yes{color:var(--ok);font-weight:600}.no{color:var(--bad);font-weight:600}
+@media(max-width:760px){.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .steps ol{padding-left:22px}.steps li{margin:8px 0}
 .steps code{background:var(--soft);padding:1px 6px;border-radius:6px}
 @media(max-width:1000px){.filters{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:760px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -161,12 +169,12 @@ function table(){
    <label>Hour<select id="fh">${opts(ROWS.map(r=>r.hour),"All hours")}</select></label>
    <label>Student<input id="fs" type="search" placeholder="Name"></label>
    <label>Sort<select id="fo"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Student A–Z</option><option value="hi">Score high–low</option><option value="lo">Score low–high</option></select></label></div>
-   <div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="row"><div class="views" style="border:0;margin:0" role="tablist"><button id="vl" class="${VIEW==="list"?"on":""}">Every result</button><button id="vs" class="${VIEW==="stu"?"on":""}">By student</button></div><div class="sum" id="sum" style="margin:0"></div></div><div class="row"><button id="rf">Refresh</button><button id="csv">Download CSV</button></div></div>
+   <div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="row"><div class="views" style="border:0;margin:0" role="tablist"><button id="vl" class="${VIEW==="list"?"on":""}">Every result</button><button id="vs" class="${VIEW==="stu"?"on":""}">By student</button><button id="vm" class="${VIEW==="miss"?"on":""}">Turned in?</button></div><div class="sum" id="sum" style="margin:0"></div></div><div class="row"><button id="rf">Refresh</button><button id="csv">Download CSV</button></div></div>
    <div class="tbl" id="tw"></div>
    <details style="margin-top:20px"><summary>Score saving setup help</summary>${setupHtml()}</details>`;
   ["fd","fy","fg","ft","fh","fs","fo"].forEach(i=>$(i).addEventListener("input",fill));
-  $("vl").onclick=()=>{VIEW="list";$("vl").classList.add("on");$("vs").classList.remove("on");fill()};
-  $("vs").onclick=()=>{VIEW="stu";$("vs").classList.add("on");$("vl").classList.remove("on");fill()};
+  const setV=v=>{VIEW=v;["vl","vs","vm"].forEach(i=>$(i).classList.toggle("on",i===({list:"vl",stu:"vs",miss:"vm"})[v]));fill()};
+  $("vl").onclick=()=>setV("list");$("vs").onclick=()=>setV("stu");$("vm").onclick=()=>setV("miss");
   $("rf").addEventListener("click",results);$("csv").addEventListener("click",csv);wireSetup();fill();
 }
 function cur(){
@@ -186,14 +194,48 @@ function fill(){
   const tAvg=tests.length?Math.round(tests.reduce((a,x)=>a+(num(x.score)||0),0)/tests.length):null;
   const chk=labs.reduce((a,x)=>[a[0]+(num(x.mc)||0),a[1]+(num(x.fib)||0)],[0,0]);
   $("sum").innerHTML=`<span><b>${r.length}</b> result${r.length===1?"":"s"}</span>${tests.length?`<span>Test average <b>${tAvg}</b>/100</span>`:""}${chk[1]?`<span>Lab checks <b>${Math.round(100*chk[0]/chk[1])}%</b> correct</span>`:""}${escs.length?`<span><b>${escs.length}</b> escape${escs.length===1?"":"s"}</span>`:""}${shts.length?`<span><b>${shts.length}</b> vocab sheet${shts.length===1?"":"s"}</span>`:""}`;
+  if(VIEW==="miss"){missView();return;}
   if(VIEW==="stu"){
     const G=new Map();r.forEach(x=>{const k=String(x.name).trim().toLowerCase()+"|"+x.hour;if(!G.has(k))G.set(k,{name:x.name,hour:x.hour,grade:x.grade,t:[],l:[],e:[],s:[],last:0});const g=G.get(k);g[typeOf(x)==="Test"?"t":typeOf(x)==="Lab"?"l":typeOf(x)==="Vocab sheet"?"s":"e"].push(x);g.last=Math.max(g.last,new Date(x.at).getTime()||0);});
     const L=[...G.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name)));
     $("tw").innerHTML=`<table><thead><tr><th>Student</th><th>Hour</th><th class="n">Tests</th><th class="n">Test avg</th><th class="n">Labs</th><th class="n">Lab checks</th><th class="n">Lab minutes</th><th class="n">Escapes</th><th class="n">Vocab sheets</th><th>Last active</th></tr></thead><tbody>${L.length?L.map((g,i)=>{const ta=g.t.length?Math.round(g.t.reduce((a,x)=>a+(num(x.score)||0),0)/g.t.length):null;const c=g.l.reduce((a,x)=>[a[0]+(num(x.mc)||0),a[1]+(num(x.fib)||0)],[0,0]);const mins=g.l.reduce((a,x)=>{const m=String(x.missed).match(/(\d+) min/);return a+(m?+m[1]:0)},0);
       return `<tr><td><button class="lnk" data-n="${esc(g.name)}" style="min-height:0;padding:0;border:0;background:none;color:var(--acc);text-decoration:underline;font:inherit">${esc(g.name)}</button></td><td>${esc(g.hour)}</td><td class="n">${g.t.length}</td><td class="n">${ta==null?"—":`<b>${ta}</b>`}</td><td class="n">${g.l.length}</td><td class="n">${c[1]?Math.round(100*c[0]/c[1])+"%":"—"}</td><td class="n">${mins}</td><td class="n">${g.e.length}</td><td class="n">${g.s.length}</td><td>${g.last?fmt(new Date(g.last).toISOString()):""}</td></tr>`}).join(""):`<tr><td colspan="10">No students match these filters.</td></tr>`}</tbody></table>`;
-    $("tw").querySelectorAll(".lnk").forEach(b=>b.onclick=()=>{$("fs").value=b.dataset.n;VIEW="list";$("vl").classList.add("on");$("vs").classList.remove("on");fill();});
+    $("tw").querySelectorAll(".lnk").forEach(b=>b.onclick=()=>{$("fs").value=b.dataset.n;VIEW="list";$("vl").classList.add("on");$("vs").classList.remove("on");$("vm").classList.remove("on");fill();});
     return;}
   $("tw").innerHTML=`<table><thead><tr><th>Submitted</th><th>Student</th><th>Hour</th><th>Type</th><th>Activity</th><th>Score</th><th>Bonus</th><th>Total</th><th>Details</th></tr></thead><tbody>${r.length?r.map(x=>{const t=typeOf(x);return `<tr><td>${fmt(x.at)}</td><td>${esc(x.name)}</td><td>${esc(x.hour)}</td><td>${t}</td><td>${esc(x.test)}${t!=="Test"&&x.standards?`<br><small style="color:var(--mut)">${esc(x.standards)}</small>`:""}</td><td class="n">${scoreCell(x)}</td><td class="n">${t==="Test"?esc(x.bonus):"—"}</td><td class="n"><b>${t==="Test"?esc(x.total):"—"}</b></td><td class="miss">${detail(x)}</td></tr>`}).join(""):`<tr><td colspan="9">${ROWS.length?"No results match these filters.":"No results yet. Work shows up here after students submit a test, turn in a vocab sheet, finish an escape room, or check answers in a lab."}</td></tr>`}</tbody></table>`;
+}
+/* ---- Turned in? : class rosters (saved on this computer) vs. who submitted an activity ---- */
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],RK="mwRosters";
+const getR=()=>{try{return JSON.parse(localStorage.getItem(RK)||"{}")||{}}catch(e){return{}}};
+const nmz=v=>String(v||"").toLowerCase().replace(/[^a-z' -]/g," ").replace(/\s+/g," ").trim();
+function sameName(a,b){a=nmz(a);b=nmz(b);if(!a||!b)return false;if(a===b)return true;
+  const A=a.split(" "),B=b.split(" ");if(A.length<2||B.length<2)return false;
+  return A[0]===B[0]&&A[A.length-1]===B[B.length-1];}
+function missView(){
+  const R=getR(),t=$("ft").value,h=$("fh").value,hasR=HOURS.some(x=>(R[x]||[]).length);
+  const editor=`<details class="ros"${hasR?"":" open"}><summary><b>Class rosters</b> ${hasR?`<span class="mini">(${HOURS.filter(x=>(R[x]||[]).length).map(x=>x+": "+R[x].length).join(" · ")})</span>`:"— add your students to see who is missing"}</summary>
+    <p class="mini">Type or paste one student per line, first and last name, the same way students type their names. Rosters are saved in this browser on this computer.</p>
+    <div class="rgrid">${HOURS.map(x=>`<label>${x} hour<textarea data-h="${x}" rows="6" placeholder="First Last">${esc((R[x]||[]).join("\n"))}</textarea></label>`).join("")}</div>
+    <div class="row"><button class="pri" id="rsave">Save rosters</button><button id="rexp">Download roster file</button><label class="btnlike">Load roster file<input type="file" id="rimp" accept=".json,application/json" hidden></label><span class="mini" id="rmsg"></span></div></details>`;
+  let body;
+  if(!hasR)body=`<p class="sub" style="padding:14px">Add your class rosters above, then pick an <b>Activity</b> in the filters to see who has turned it in.</p>`;
+  else if(!t)body=`<p class="sub" style="padding:14px">Pick an <b>Activity</b> in the filters above (for example a vocab sheet or a test). Pick an <b>Hour</b> to see one class.</p>`;
+  else{
+    const sub=ROWS.filter(x=>x.test===t&&(!h||x.hour===h));
+    const hrs=h?[h]:HOURS.filter(x=>(R[x]||[]).length);
+    let got=0,tot=0;const rows=[];
+    hrs.forEach(hr=>(R[hr]||[]).forEach(n=>{tot++;const m=sub.filter(x=>x.hour===hr&&sameName(x.name,n)).sort((a,b)=>new Date(b.at)-new Date(a.at));if(m.length)got++;
+      rows.push(`<tr><td>${esc(n)}</td><td>${esc(hr)}</td><td>${m.length?`<span class="yes">✓ Turned in</span>`:`<span class="no">✗ Not yet</span>`}</td><td>${m.length?fmt(m[0].at)+(m.length>1?` <span class="mini">(${m.length} times)</span>`:""):""}</td><td class="n">${m.length?scoreCell(m[0]):""}</td></tr>`)}));
+    const extra=sub.filter(x=>!(R[x.hour]||[]).some(n=>sameName(x.name,n)));
+    body=`<div class="sum" style="padding:10px 12px 0"><span><b>${got}</b> of ${tot} turned in</span><span><b>${tot-got}</b> missing</span></div>
+      <table><thead><tr><th>Student</th><th>Hour</th><th>Status</th><th>Turned in</th><th class="n">Score</th></tr></thead><tbody>${rows.sort((a,b)=>a.includes("✗")===b.includes("✗")?0:a.includes("✗")?-1:1).join("")||`<tr><td colspan="5">No students on the roster for this hour.</td></tr>`}</tbody></table>
+      ${extra.length?`<p class="mini" style="padding:10px 12px">Turned in but not on a roster (check spelling or hour): ${extra.map(x=>esc(x.name)+" ("+esc(x.hour||"no hour")+")").join(", ")}</p>`:""}`;
+  }
+  $("tw").innerHTML=editor+body;
+  $("rsave").onclick=()=>{const o={};$("tw").querySelectorAll("textarea[data-h]").forEach(a=>{const l=a.value.split(/\n/).map(v=>v.trim()).filter(Boolean);if(l.length)o[a.dataset.h]=l});
+    try{localStorage.setItem(RK,JSON.stringify(o));missView();$("rmsg").textContent="✓ Saved."}catch(e){$("rmsg").textContent="Could not save in this browser."}};
+  $("rexp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(getR(),null,1)],{type:"application/json"}));a.download="class-rosters.json";document.body.appendChild(a);a.click();a.remove();};
+  $("rimp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());const c={};HOURS.forEach(x=>{if(Array.isArray(o[x]))c[x]=o[x].map(String).filter(Boolean)});localStorage.setItem(RK,JSON.stringify(c));missView();$("rmsg").textContent="✓ Roster file loaded."}catch(x){$("rmsg").textContent="That file is not a roster file."}};
 }
 function csv(){
   const r=cur(),q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';

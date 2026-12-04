@@ -12,7 +12,7 @@ const GR={"5":"5th Grade","6":"6th Grade","7":"7th Grade","8":"8th Grade"};
 const subjName=u=>u.subj==="geo"?"Geography":u.subj==="vocab"?"Science Vocabulary":"Science";
 
 const P=new URLSearchParams(location.search);
-const id=P.get("u"),mm=P.get("m");
+const id=P.get("u"),mm=P.get("m"),FOCUS=(P.get("w")||"").split(",").filter(v=>/^\d+$/.test(v)).map(Number);
 const U=(window.UNITS||[]).find(x=>x.id===id);
 const app=$("app");
 if(!U){app.innerHTML=`<div class="card"><h2>Test not found</h2><p>Go back to the <a href="../">Test Center</a> and pick a unit.</p></div>`;}
@@ -98,7 +98,70 @@ function vsheetWire(){
   function confirmClear(){const b=$("vclear");if(b.dataset.sure){delete b.dataset.sure;b.textContent="Clear my writing";return true}b.dataset.sure="1";b.textContent="Tap again to clear";setTimeout(()=>{delete b.dataset.sure;b.textContent="Clear my writing"},3000);return false}
 }
 
-function sheet(){app.innerHTML=vsheetHtml();vsheetWire();}
+function sheet(){
+  const W=U.words,F=FOCUS.filter(i=>i<W.length);
+  app.innerHTML=(F.length?`<section class="card vfocus"><h2>🎯 Words to practice</h2><p class="sub">These are the ${F.length} word${F.length>1?"s":""} you missed on the test. Write them, then practice them with the flashcards and matching game below.</p><div class="row"><a class="btnlink" href="?u=${encodeURIComponent(id)}&m=sheet">Show all ${W.length} words</a></div></section>`:"")+vsheetHtml();
+  if(F.length)W.forEach((w,i)=>{if(!F.includes(i))$("vr"+i).hidden=true});
+  vsheetWire();
+  const P=F.length?F:W.map((w,i)=>i);
+  $("vsheet").insertAdjacentHTML("afterend",pracHtml(P));pracWire(P);
+}
+/* ---------------- FLASHCARDS + MATCHING GAME ---------------- */
+function pracHtml(P){
+  return `<section class="card vprac" id="vprac"><h2>🎴 Practice the words</h2><p class="sub">Flip through flashcards, or race the clock to match each word to its meaning.</p>
+  <div class="ptabs" role="tablist"><button type="button" role="tab" class="on" id="tFlash" aria-selected="true">Flashcards</button>${P.length>=2?`<button type="button" role="tab" id="tMatch" aria-selected="false">Matching game</button>`:""}</div>
+  <div id="pFlash"><div class="fcwrap"><button type="button" class="fcard" id="fcard" aria-live="polite"></button></div>
+    <div class="row fcnav"><button type="button" id="fPrev">← Back</button><span class="sub" id="fPos"></span><button type="button" class="pri" id="fNext">Next →</button></div>
+    <div class="row fcopt"><button type="button" id="fShuf">🔀 Shuffle</button><button type="button" id="fSide">Show meanings first</button>${"speechSynthesis" in window?`<button type="button" id="fSay">🔊 Read card</button>`:""}<span class="sub">Tip: tap the card or press the space bar to flip it. Use the arrow keys to move.</span></div></div>
+  <div id="pMatch" hidden><div class="row mhead"><span class="mstat" id="mTime">⏱ 0.0 s</span><span class="mstat" id="mMiss">Misses: 0</span><span class="mstat" id="mBest"></span><button type="button" id="mNew" style="margin-left:auto">New round</button></div>
+    <p class="sub">Tap a word, then tap the meaning that goes with it.</p><div class="mgrid"><div id="mL" class="mcol"></div><div id="mR" class="mcol"></div></div><p class="msg" id="mMsg" aria-live="polite"></p></div></section>`;
+}
+function pracWire(P){
+  const W=U.words;
+  // flashcards
+  let order=P.slice(),pos=0,flip=false,meanFirst=false;
+  const card=$("fcard");
+  const showCard=()=>{const w=W[order[pos]],front=meanFirst?w[1]:w[0],back=meanFirst?w[0]:w[1];
+    card.classList.toggle("back",flip);card.classList.toggle("term",flip?meanFirst:!meanFirst);
+    card.innerHTML=`<span class="fside">${flip?(meanFirst?"Word":"Meaning"):(meanFirst?"Meaning":"Word")}</span><span class="ftext">${esc(flip?back:front)}</span><span class="fhint">${flip?"Tap to flip back":"Tap to flip"}</span>`;
+    card.setAttribute("aria-label",(flip?"Back of card: ":"Front of card: ")+(flip?back:front));
+    $("fPos").textContent=`Card ${pos+1} of ${order.length}`;$("fPrev").disabled=pos===0;$("fNext").textContent=pos+1<order.length?"Next →":"Start over";};
+  const go=d=>{if(d>0&&pos+1>=order.length)pos=0;else pos=Math.max(0,Math.min(order.length-1,pos+d));flip=false;showCard()};
+  card.addEventListener("click",()=>{flip=!flip;showCard()});
+  $("fPrev").addEventListener("click",()=>go(-1));$("fNext").addEventListener("click",()=>go(1));
+  $("fShuf").addEventListener("click",()=>{order=shuffle(order);pos=0;flip=false;showCard()});
+  $("fSide").addEventListener("click",()=>{meanFirst=!meanFirst;$("fSide").textContent=meanFirst?"Show words first":"Show meanings first";flip=false;showCard()});
+  if($("fSay"))$("fSay").addEventListener("click",()=>{const w=W[order[pos]];const t=flip?(meanFirst?w[0]:w[1]):(meanFirst?w[1]:w[0]);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u)});
+  document.addEventListener("keydown",e=>{if($("pFlash").hidden||/input|select|textarea/i.test((e.target.tagName||"")))return;
+    if(e.key===" "&&e.target===card)return;
+    if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);else if(e.key===" "&&e.target===document.body){e.preventDefault();flip=!flip;showCard()}});
+  showCard();
+  // tabs
+  const tab=m=>{$("pFlash").hidden=m!=="f";$("pMatch").hidden=m!=="m";$("tFlash").classList.toggle("on",m==="f");$("tFlash").setAttribute("aria-selected",m==="f");
+    if($("tMatch")){$("tMatch").classList.toggle("on",m==="m");$("tMatch").setAttribute("aria-selected",m==="m")}if(m==="m"&&!started)round();};
+  $("tFlash").addEventListener("click",()=>tab("f"));if($("tMatch"))$("tMatch").addEventListener("click",()=>tab("m"));
+  // matching
+  let started=false,sel=null,left=0,miss=0,t0=0,timer=0,pool=[],bestKey="vMatchBest-"+id+(FOCUS.length?"-f":"");
+  const best=()=>{try{return +localStorage.getItem(bestKey)||0}catch(e){return 0}};
+  const showBest=()=>{const b=best();$("mBest").textContent=b?`Best: ${b.toFixed(1)} s`:""};
+  function round(){
+    started=true;clearInterval(timer);t0=0;miss=0;sel=null;$("mMsg").textContent="";$("mMsg").className="msg";
+    if(pool.length<2)pool=shuffle(P.slice());const pick=pool.splice(0,Math.min(6,pool.length));if(pick.length<2&&P.length>=2){pool=shuffle(P.filter(i=>!pick.includes(i)));while(pick.length<Math.min(6,P.length)&&pool.length)pick.push(pool.shift())}
+    left=pick.length;$("mTime").textContent="⏱ 0.0 s";$("mMiss").textContent="Misses: 0";showBest();
+    $("mL").innerHTML=shuffle(pick).map(i=>`<button type="button" class="mb" data-k="${i}" data-s="w">${esc(W[i][0])}</button>`).join("");
+    $("mR").innerHTML=shuffle(pick).map(i=>`<button type="button" class="mb mdef" data-k="${i}" data-s="m">${esc(W[i][1])}</button>`).join("");
+  }
+  $("pMatch").addEventListener("click",e=>{const b=e.target.closest(".mb");if(!b||b.disabled)return;
+    if(!t0){t0=performance.now();timer=setInterval(()=>{$("mTime").textContent=`⏱ ${((performance.now()-t0)/1000).toFixed(1)} s`},100)}
+    if(!sel||sel.dataset.s===b.dataset.s){if(sel)sel.classList.remove("sel");sel=b;b.classList.add("sel");return}
+    const a=sel;sel=null;a.classList.remove("sel");
+    if(a.dataset.k===b.dataset.k){[a,b].forEach(x=>{x.classList.add("done");x.disabled=true});left--;
+      if(!left){clearInterval(timer);const t=(performance.now()-t0)/1000,old=best();$("mTime").textContent=`⏱ ${t.toFixed(1)} s`;const _=0,nb=!old||t<old;if(nb)try{localStorage.setItem(bestKey,t.toFixed(1))}catch(e){}
+        showBest();$("mMsg").className="msg ok";$("mMsg").textContent=`🎉 All matched in ${t.toFixed(1)} seconds with ${miss} miss${miss===1?"":"es"}${nb&&old?". New best time!":"."} Press New round to play again.`;}}
+    else{miss++;$("mMiss").textContent="Misses: "+miss;[a,b].forEach(x=>{x.classList.add("bad");setTimeout(()=>x.classList.remove("bad"),500)})}
+  });
+  $("mNew").addEventListener("click",round);
+}
 
 /* ---------------- TEST MODE ---------------- */
 function test(){
@@ -154,6 +217,8 @@ function test(){
       <p>Green ✓ marks are correct and red ✗ marks are wrong. Copy your results and turn them in the way your teacher asked.</p>
       <div class="row"><button class="pri" id="copy">Copy my results</button><a href="?u=${encodeURIComponent(id)}&m=review">Practice this unit in Review</a></div>
       <p class="msg" id="smsg" style="font-size:16px;font-weight:600"></p><p class="msg" id="cmsg"></p><textarea id="ctext" rows="3" readonly>${esc(txt)}</textarea>`;
+    if(U.words&&U.words.length){const mw=missedWords();if(mw.length){const W=U.words;
+      r.insertAdjacentHTML("beforeend",`<div class="mwords"><h3>🎯 Words to practice</h3><p>You missed questions about these word${mw.length>1?"s":""}: ${mw.map(i=>`<b>${esc(W[i][0])}</b>`).join(", ")}.</p><a class="btnlink pri" href="?u=${encodeURIComponent(id)}&m=sheet&w=${mw.join(",")}">📝 Practice just these words</a></div>`);}}
     $("copy").addEventListener("click",()=>{navigator.clipboard.writeText(txt).then(()=>{$("cmsg").className="msg ok";$("cmsg").textContent="Copied! Paste it where your teacher asked."}).catch(()=>{$("ctext").style.display="block";$("ctext").select();$("cmsg").textContent="Copy did not work here. Select the text below and copy it."})});
     $("submit").disabled=true;$("submit").textContent="Submitted";
     try{localStorage.removeItem(KEY)}catch(e){}
@@ -162,6 +227,16 @@ function test(){
       window.sendResult({id:U.id,grade:U.subj==="geo"?U.g+" Geography":U.subj==="vocab"?U.g+" Vocab":U.g,test:U.t,standards:U.s,name:nm,hour:hr,mc,fib:fb,bonus:bo,score:base,total:tot,missed:(miss.length?"#"+miss.join(", #"):"none")+(bok?"":"; bonus")})
       .then(st=>{const e=$("smsg");e.textContent=window.resultStatusText(st);e.className="msg "+(st==="saved"?"ok":"")});}
     r.scrollIntoView({behavior:"smooth"});
+  }
+  function missedWords(){
+    const W=U.words,nw=W.map(w=>norm(w[0].replace(/\s*\(.*?\)\s*/g," "))),out=new Set();
+    const find=(ans,q)=>{const a=norm(ans);let k=nw.indexOf(a);if(k>=0)return k;
+      const inc=t=>{let b=-1;nw.forEach((w,i)=>{if(w&&(" "+t+" ").includes(" "+w+" ")&&(b<0||w.length>nw[b].length))b=i});return b};
+      k=inc(a);if(k>=0)return k;return inc(norm(q))};
+    MC.forEach((m,i)=>{if(radio("mc"+i)!=="0"){const k=find(m.o[0],m.q);if(k>=0)out.add(k)}});
+    FIB.forEach((f,i)=>{if(!fibOk($("fb"+i).value,f.a)){const k=find(f.a[0],f.s);if(k>=0)out.add(k)}});
+    if(radio("bonus")!=="0"){const k=find(BON.o[0],BON.q);if(k>=0)out.add(k)}
+    return [...out].sort((a,b)=>a-b);
   }
   const ov=$("over");
   $("submit").addEventListener("click",()=>{
