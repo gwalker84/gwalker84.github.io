@@ -3,6 +3,7 @@
  * Deploy as a Web app (Execute as: Me, Who has access: Anyone).
  * - Students' science work goes to the "Test Results" tab; social studies work goes to "SS Results".
  * - Lab visits (sid starting "lab-") update their own row as the student keeps working.
+ * - Live monitor: pages send "live" updates (page, progress, tab leaves) to the "Live" tab; teachers watch them on the Live view.
  * - The master account adds teachers on the "Teachers" tab and chooses Science, Social Studies, or both.
  * The values in CAPITALS below are filled in when the script is installed. Keep this script private.
  */
@@ -81,6 +82,36 @@ function rows_(area) {
   }));
 }
 
+/* ---------- live class monitor ---------- */
+const L_TAB = "Live";
+const L_HEAD = ["Updated", "Student", "Hour", "Grade", "Area", "Page", "Progress", "Status", "Tab leaves", "Seconds away", "Recent events", "Path", "Session", "Started"];
+function recordLive_(d) {
+  const sh = tab_(L_TAB, L_HEAD), cache = CacheService.getScriptCache(), sid = text_(d.sid), now = new Date();
+  const row = [now, text_(d.name), text_(d.hour), text_(d.grade), d.area === "ss" ? "ss" : "sci", text_(d.page), text_(d.prog), text_(d.status),
+    num_(d.leaves), num_(d.away), String(d.events || "").slice(0, 500), text_(d.path), sid];
+  if (!sid) return out_({ ok: false });
+  let r = Number(cache.get("lv_" + sid) || 0);
+  if (r && sh.getRange(r, 13).getValue() !== sid) r = 0;
+  if (!r) {
+    const last = sh.getLastRow();
+    if (last > 1) { const start = Math.max(2, last - 799), ids = sh.getRange(start, 13, last - start + 1, 1).getValues(), k = ids.findIndex(x => x[0] === sid); if (k >= 0) r = start + k; }
+  }
+  if (r) sh.getRange(r, 1, 1, row.length).setValues([row]);
+  else {
+    if (sh.getLastRow() > 4000) sh.deleteRows(2, 2000); // keep the Live tab small: drop the oldest sessions
+    sh.appendRow(row.concat([now])); r = sh.getLastRow();
+  }
+  cache.put("lv_" + sid, String(r), 21600);
+  return out_({ ok: true });
+}
+function liveRows_(area, hours) {
+  const sh = tab_(L_TAB, L_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  const start = Math.max(2, last - 1499), v = sh.getRange(start, 1, last - start + 1, L_HEAD.length).getValues(), cut = Date.now() - hours * 3600000;
+  return v.filter(r => r[4] === area && r[0] instanceof Date && r[0].getTime() >= cut).map(r => ({
+    at: r[0].getTime(), name: r[1], hour: String(r[2]), grade: String(r[3]), page: r[5], prog: r[6], status: r[7], leaves: r[8], away: r[9], events: r[10], path: r[11], sid: r[12],
+    started: r[13] instanceof Date ? r[13].getTime() : "" }));
+}
+
 function api_(d) {
   const cache = CacheService.getScriptCache();
   if (d.action === "login") {
@@ -98,6 +129,7 @@ function api_(d) {
   const area = d.area === "ss" ? "ss" : "sci";
   if (d.action === "results") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, rows: rows_(area) }); }
   if (d.action === "keys") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, pass: KEY_PASS[area] }); }
+  if (d.action === "live") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, now: Date.now(), rows: liveRows_(area, Math.min(24, Number(d.hours) || 4)) }); }
   if (d.action === "me") return out_({ ok: true, name: o.n, access: o.a, admin: !!o.admin });
   if (!o.admin) return out_({ ok: false, error: "admin" });
   if (d.action === "teachers") return out_({ ok: true, teachers: teachers_().map(t => ({ user: t.user, name: t.name, access: t.access, active: t.active, added: t.added instanceof Date ? t.added.toISOString() : String(t.added) })) });
@@ -126,6 +158,7 @@ function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: "bad request" }); }
   if (d.action) { try { return api_(d); } catch (err) { return out_({ ok: false, error: String(err) }); } }
+  if (d.live) { const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return out_({ ok: false, error: "busy" }); try { return recordLive_(d); } catch (err) { return out_({ ok: false, error: String(err) }); } finally { lk.releaseLock(); } }
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try { return recordResult_(d); }

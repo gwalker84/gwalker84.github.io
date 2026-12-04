@@ -14,6 +14,7 @@
   var path = location.pathname, parts = path.split('/').filter(Boolean);
   var SITES = { 'virtual-labs': 'Science Lab', 'geography': 'Social Studies Lab', 'ela': 'ELA Lab', 'math': 'Math Lab', 'tests': 'Test Center' };
   var site = SITES[parts[0]] || 'Science Lab';
+  (function () { var s = document.createElement('script'); s.src = '/shared/live.js'; s.async = true; (document.head || document.documentElement).appendChild(s); })(); /* live class monitor */
   if (parts[0] === 'tests') return; /* the Test Center saves its own scores */
   var SKIP = ['units', 'class-tools', 'shared', 'teacher', 'test-center', 'admin'];
   var isHub = parts.length < 2 || SKIP.indexOf(parts[1]) >= 0 || (parts[1] === 'escape-rooms' && parts.length === 2);

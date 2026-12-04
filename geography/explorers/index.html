@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Studies Standard Explorers · Mr. Walker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../explorers/shared/explorer.css">
+<style>:root{--night:#5a1e2c;--sun:#ffb36b}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}
+.xc{display:block;background:var(--card);border-radius:18px;padding:16px 18px;text-decoration:none;color:var(--ink);border-top:6px solid var(--k);transition:transform .15s}.xc:hover{transform:translateY(-3px)}
+.xc .std{font-size:14px}.xc h3{margin:8px 0 4px;font-size:22px}.xc p{margin:0;color:var(--muted);font-size:15px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tabs a{color:#fff3e8;font-weight:800;text-decoration:none;padding:8px 16px;border-radius:999px;background:#ffffff1a}.tabs a.on{background:var(--sun);color:#3a1420}</style></head>
+<body><header class="band top"><div class="wrap"><div class="crumb"><a href="../">← Social Studies Lab</a><a href="../test-center/">Social Studies Test Center</a></div>
+<h1>Social Studies Standard Explorers</h1><p class="lede">One interactive page for each Oklahoma social studies standard. Explore the picture, make decisions, build a timeline, sort, write a CER, and check yourself.</p>
+<nav class="tabs" id="tabs"><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a></nav></div></header>
+<main class="band"><div class="wrap" id="list"></div></main>
+<footer class="band"><div class="wrap">Mr. Walker · Social Studies · Marble City Schools</div></footer>
+<script src="list.js"></script>
+<script>
+const K={hist:"#8a2f3f",geo:"#1f6b75"},GN={"5":"5th Grade · U.S. History","6":"6th Grade · Western Hemisphere","7":"7th Grade · Eastern Hemisphere","8":"8th Grade · U.S. History"},esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const ord=c=>c.replace(/[0-9]+/g,n=>n.padStart(3,"0"));
+function show(){const g=/^#g[5-8]$/.test(location.hash)?+location.hash[2]:6;document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.hash==="#g"+g));
+ const L=SS_EXPLORERS.filter(x=>x.grade===g).sort((a,b)=>ord(a.code)<ord(b.code)?-1:1);
+ document.getElementById("list").innerHTML="<h2>"+GN[g]+"</h2>"+'<div class="grid">'+L.map(x=>'<a class="xc" style="--k:'+K[x.dom]+'" href="'+x.href+'"><span class="std">'+esc(x.code)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.card)+'</p></a>').join("")+"</div>";}
+addEventListener("hashchange",show);show();
+</script><script src="/shared/tracker.js"></script></body></html>

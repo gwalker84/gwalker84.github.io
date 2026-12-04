@@ -11,7 +11,7 @@ let html="";
 /* ---------- hero ---------- */
 const H=X.hero;
 html+=`<header class="band top" id="top"><div class="wrap">
-<div class="crumb"><a href="../">← Standard Explorers</a><a href="../../virtual-labs/#g${X.grade}">Virtual Labs</a><span class="std">${esc(X.code)}</span></div>
+<div class="crumb"><a href="../">← Standard Explorers</a>${X.ss?`<a href="../../#g${X.grade}">Social Studies Lab</a><a href="../../test-center/">Test Center</a>`:`<a href="../../virtual-labs/#g${X.grade}">Virtual Labs</a>`}<span class="std">${esc(X.code)}</span></div>
 <h1>${esc(X.title)}</h1><p class="lede">${X.lede}</p>
 ${H.modes?`<div class="seg" id="hMode">${H.modes.map(([k,l],i)=>`<button data-m="${k}" aria-pressed="${i===0}">${esc(l)}</button>`).join("")}</div>`:""}
 <div class="ex"><div><div class="frame" id="hSvg"></div><p class="tip">${H.tip||"Click any part of the picture, or use the buttons below."}</p><div class="chips" id="hChips"></div></div>
@@ -41,8 +41,8 @@ html+=`<section class="band ${alt(si++)}" id="cer"><div class="wrap"><h2>Build a
 nav.push(["check","Check yourself"]);
 html+=`<section class="band ${alt(si++)}" id="check"><div class="wrap"><h2>Check yourself</h2>
 <div class="duo"><div class="panel"><h3>Key words</h3><p class="sub" style="font-size:15px">Say what each word means, then click to flip it and check.</p><div class="words" id="words"></div></div><div class="panel" id="quiz" aria-live="polite"></div></div>
-<h3 style="margin-top:28px">Keep going</h3><div class="links">${X.unit?`<a href="../../tests/take/?u=${X.unit}&m=review">📝 Unit review</a><a href="../../tests/take/?u=${X.unit}&m=test">✅ Unit test</a><a href="../../tests/take/?u=v-${X.unit}&m=test">📖 Vocab test</a><a href="../../virtual-labs/escape-rooms/room/?u=${X.unit}">🔐 Escape room</a>`:""}${(X.more||[]).map(([h,t])=>`<a href="${h}">${esc(t)}</a>`).join("")}</div></div></section>
-<footer class="band"><div class="wrap">Mr. Walker's ${X.grade}th grade science · Standard Explorer · ${esc(X.code)}: ${esc(X.std)}</div></footer>`;
+<h3 style="margin-top:28px">Keep going</h3><div class="links">${X.unit?(()=>{const T=X.ss?"../../../tests/take/":"../../tests/take/",E=X.ss?"../../escape-rooms/room/":"../../virtual-labs/escape-rooms/room/";return `<a href="${T}?u=${X.unit}&m=review">📝 Unit review</a><a href="${T}?u=${X.unit}&m=test">✅ Unit test</a><a href="${T}?u=v-${X.unit}&m=test">📖 Vocab test</a><a href="${E}?u=${X.unit}">🔐 Escape room</a>`;})():""}${(X.more||[]).map(([h,t])=>`<a href="${h}">${esc(t)}</a>`).join("")}</div></div></section>
+<footer class="band"><div class="wrap">Mr. Walker's ${X.grade}th grade ${X.ss?"social studies":"science"} · Standard Explorer · ${esc(X.code)}: ${esc(X.std)}</div></footer>`;
 app.innerHTML=`<nav class="scroll" aria-label="Sections">${nav.map(([h,t])=>`<a href="#${h}">${esc(t)}</a>`).join("")}</nav>`+html;
 /* move nav after header */
 app.insertBefore(app.querySelector("nav"),app.querySelector("header").nextSibling);
