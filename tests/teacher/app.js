@@ -420,168 +420,248 @@ function drawBench(){
     q(".bD").onclick=async()=>{if(!confirm("Delete \""+b.title+"\"? Students will no longer see it. Scores already turned in stay in your results."))return;q(".bD").disabled=true;const r=await api({action:"removeBench",id:b.id});if(!r.ok)alert("Could not delete: "+r.error);benchView(true)};});
 }
 
-/* ---------- pacing guides ---------- */
-let PG={list:[],loaded:false,cur:null,dirty:false};
-const PG_TYPES=["Explorer","Worksheet","Lab","Review","Vocab sheet","Vocab test","Escape room","Unit test","9 Weeks / Semester"];
+/* ---------- pacing guides (school calendar, lesson plans, scheduling) ---------- */
+let PG={list:[],loaded:false,cur:null,dirty:false},LP=null;
 const PG_AUTO={"Worksheet":1,"Vocab sheet":1,"Vocab test":1,"Escape room":1,"Unit test":1,"9 Weeks / Semester":1,"Explorer":1};
 const ICON={"Worksheet":"📄","Explorer":"🔭","Lab":"🔬","Review":"🔁","Vocab sheet":"📝","Vocab test":"📖","Escape room":"🔐","Unit test":"✅","9 Weeks / Semester":"🗓️","Link":"🔗"};
+const DAYS=["M","T","W","Th","F"],DAYN=["Monday","Tuesday","Wednesday","Thursday","Friday"];
+const SITE="https://gwalker84.github.io";
 const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const parseD=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(y,(m||1)-1,d||1)};
 const addD=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return isoD(d)};
 const shortD=s=>parseD(s).toLocaleDateString(undefined,{month:"short",day:"numeric"});
 const mondayOf=s=>{const d=parseD(s),w=d.getDay();d.setDate(d.getDate()-((w+6)%7));return isoD(d)};
 const stdCodes=s=>{const out=[];String(s||"").split(/,\s*/).forEach(x=>{x=x.trim();const m=x.match(/^(\d)\.([A-Z]+)(\d)\.(\d+)[–-](?:\d\.[A-Z]+\d\.)?(\d+)$/);if(m){for(let i=+m[4];i<=+m[5];i++)out.push(`${m[1]}.${m[2]}${m[3]}.${i}`)}else if(x)out.push(x)});return out};
-const it=x=>({h:x.h,k:x.k||"",t:x.t,y:x.y,a:!!PG_AUTO[x.y]});
-/* Build a full-year guide from the site's content, in unit (pacing) order. */
-function generateGuide(grade,start,nWeeks,off,quarters){
-  const C=CAT.filter(x=>String(x.g)===String(grade));
-  const units=C.filter(x=>x.y==="Unit test"&&x.u&&x.ut);
+/* Mr. Walker's 2026–2027 school calendar, from his lesson plan sheet. Week 1 = Aug 10. Winter break is not numbered. */
+const CAL_2026={start:"2026-08-10",weeks:36,offWeeks:["2026-12-21","2026-12-28"],reviews:[10,19,28,36],
+  dOff:{"2026-08-31":[0,0,0,0,1],"2026-09-07":[1,0,0,0,0],"2026-09-14":[0,0,0,0,1],"2026-10-12":[0,0,0,0,1],"2026-10-19":[1,0,0,0,1],"2026-11-02":[0,1,1,0,0],"2026-11-23":[0,0,1,1,1]}};
+const CLASSES={"sci5":{cls:"5th Grade Science",hour:"6th"},"sci6":{cls:"6th Grade Science",hour:"1st"},"sci78":{cls:"7th and 8th Science",hour:"3rd"},"ss6":{cls:"6th Grade History",hour:"5th"}};
+const gradesOf=g=>g==="78"?["7","8"]:[String(g)];
+const pgName=g=>g==="78"?"7th & 8th":g+"th";
+const inGrade=(x,g)=>gradesOf(g).includes(String(x.g))||(x.gs||[]).some(v=>gradesOf(g).includes(String(v)));
+const OBJ=()=>window.MW_OBJ||{};
+const showStd=c=>(OBJ()[c]&&OBJ()[c].s)||c;
+/* his lesson-plan codes back to site codes (social studies) */
+const fromHis=c=>{c=String(c).replace(/^(\d)\.(\d)\.\d+$/,(m,g,s)=>g+"."+s);const M={"6.2":"6.2","6.3":"6.3"};const hit=Object.keys(OBJ()).find(k=>OBJ()[k].s&&OBJ()[k].s===c);return hit||c};
+const catByH=()=>{if(!catByH.m){catByH.m={};CAT.forEach(x=>{if(x.h)catByH.m[x.h]=x})}return catByH.m};
+const it=x=>({h:x.h,k:x.k||"",t:x.t,y:x.y,a:!!PG_AUTO[x.y],s:x.s||""});
+const lpN=s=>String(s||"").toLowerCase().replace(/\s+/g," ").trim();
+const pack=G=>JSON.stringify({nWeeks:G.nWeeks,quarters:G.quarters,reviews:G.reviews,off:G.off,dOff:G.dOff,begin:G.begin,beginSet:!!G.beginSet,opts:G.opts,start:G.start,
+  weeks:G.weeks.map(w=>({start:w.start,wk:w.wk,label:w.label,stds:w.stds,off:w.off?1:0,dOff:w.dOff,obj:w.obj,std:w.std,taught:w.taught?1:0,review:w.review?1:0,q:w.q,
+    items:w.items.map(x=>{const c=x.h&&catByH()[x.h];const o={h:x.h,a:x.a?1:0,d:x.d};if(!c||c.t!==x.t)o.t=x.t;if(!c||c.y!==x.y)o.y=x.y;if(!c||(c.k||"")!==(x.k||""))o.k=x.k;if(x.bench)o.bench=x.bench;return o})}))});
+const unpack=w=>Object.assign(w,{off:!!w.off,taught:!!w.taught,review:!!w.review,dOff:w.dOff||[0,0,0,0,0],items:(w.items||[]).map(o=>{const c=o.h&&catByH()[o.h]||{};return {h:o.h||"",t:o.t||c.t||"",y:o.y||c.y||"",k:o.k!=null?o.k:(c.k||""),s:c.s||"",a:!!o.a,d:o.d,bench:o.bench}})});
+function weekDayFree(w,d){const free=[0,1,2,3,4].filter(i=>!w.dOff[i]);if(!free.length)return d;if(free.includes(d))return d;const f=free.find(i=>i>d);return f!=null?f:free[free.length-1]}
+/* Give every item in a week a lesson day, following Mr. Walker's pattern: vocab + worksheet 1 Monday, one worksheet a day, review Thursday, tests Friday. */
+function planDays(w,force){
+  const fixed={"Explorer":0,"Vocab sheet":0,"Lab":2,"Review":3,"Vocab test":4,"Escape room":4,"Unit test":4,"9 Weeks / Semester":4};
+  const ws=w.items.filter(x=>x.y==="Worksheet"&&(force||x.d==null)),hasFri=w.items.some(x=>["Unit test","Vocab test","Escape room","9 Weeks / Semester"].includes(x.y));
+  const span=hasFri?4:5,mon=w.items.some(x=>x.y==="Explorer"||x.y==="Vocab sheet"),off0=mon&&ws.length&&ws.length<span?1:0;ws.forEach((x,i)=>{x.d=Math.min(span-1,off0+Math.floor(i*(span-off0)/Math.max(ws.length,1)))});
+  w.items.forEach(x=>{if(x.y in fixed&&(force||x.d==null))x.d=fixed[x.y];if(x.d==null)x.d=2;x.d=weekDayFree(w,x.d)});
+  if(w.review&&w.items.length===1){/* review week: practice Mon–Thu, test Friday */}
+}
+function weekObjective(w){const o=OBJ();if(w.review)return {obj:"Students will review and show mastery of the standards taught this quarter: "+[...new Set(w.stds.map(showStd))].join(", ")+".",std:[...new Set(w.stds.map(showStd))].join(" ")};const c=w.stds.filter(s=>o[s]);return {obj:[...new Set(c.slice(0,2).map(s=>o[s].o))].join(" / "),std:[...new Set(w.stds.map(showStd))].join(" ")}}
+function generateGuide(G,imported){
+  const grade=G.grade,C=CAT.filter(x=>inGrade(x,grade));
+  let units=C.filter(x=>x.y==="Unit test"&&x.u&&x.ut);
+  if(grade==="78"){const a=units.filter(u=>u.g===7),b=units.filter(u=>u.g===8);units=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])units.push(a[i]);if(b[i])units.push(b[i])}}
   const ws=C.filter(x=>x.y==="Worksheet"),ex=C.filter(x=>x.y==="Explorer");
-  const stds=[...new Set(ws.map(x=>x.s))].sort((a,b)=>ordStd(a)<ordStd(b)?-1:1);
-  const unitOf={};stds.forEach(s=>{const e=ex.find(x=>x.s===s&&x.u&&units.some(u=>u.u===x.u));if(e){unitOf[s]=e.u;return}const u=units.find(u=>stdCodes(u.s).includes(s));unitOf[s]=u?u.u:(units.length?units[units.length-1].u:"")});
-  const U=units.map(u=>{const ss=stds.filter(s=>unitOf[s]===u.u);const end=["Review","Vocab sheet","Vocab test","Escape room"].map(y=>C.find(x=>x.y===y&&x.u===u.u)).filter(Boolean).concat([u]);
+  const allStds=[...new Set(ws.map(x=>x.s))];
+  /* calendar */
+  const weeks=[];let wk=0,i=0;
+  while(wk<G.nWeeks&&i<60){const s=addD(G.start,7*i);const off=G.off.includes(s);const w={start:s,wk:off?null:++wk,label:"",stds:[],items:[],off,dOff:(G.dOff[s]||[0,0,0,0,0]).slice(),review:false,taught:false,obj:"",std:""};weeks.push(w);i++}
+  if(G.quarters)weeks.forEach(w=>{const q=G.reviews.indexOf(w.wk);if(!w.off&&q>=0){w.review=true;w.q=q+1}});
+  /* weeks already taught, from his lesson plan sheet */
+  const taughtStd=new Set();
+  if(imported)weeks.forEach(w=>{if(w.off||!(w.wk<G.begin))return;const r=imported[w.start];if(!r)return;
+    w.taught=true;r.days.forEach((t,k)=>{if(/no school/i.test(t))w.dOff[k]=1});const first=r.days.find(t=>t&&!/no school/i.test(t))||"";
+    w.label=first.split(/\s\/\s|\n|https?:/)[0].trim().slice(0,70);w.lp=r.days;w.obj=r.objective;w.std=r.standard;
+    (r.standard.match(/\d\.[A-Z]+\d\.\d+|\d\.\d\.\d+|\b\d\.\d\b/g)||[]).forEach(c=>{const sc=fromHis(c);if(allStds.includes(sc)){taughtStd.add(sc);if(!w.stds.includes(sc))w.stds.push(sc)}})});
+  const unitOf={};allStds.forEach(s=>{const e=ex.find(x=>x.s===s&&x.u&&units.some(u=>u.u===x.u));if(e){unitOf[s]=e.u;return}const u=units.find(u=>stdCodes(u.s).includes(s));unitOf[s]=u?u.u:(units.length?units[units.length-1].u:"")});
+  const skip=G.opts.skipTaught!==false;
+  const U=units.map(u=>{const ss=allStds.filter(s=>unitOf[s]===u.u&&!(skip&&taughtStd.has(s))).sort((a,b)=>ordStd(a)<ordStd(b)?-1:1);
+    const allMine=allStds.filter(s=>unitOf[s]===u.u);if(skip&&allMine.length&&!ss.length)return null;
+    const end=["Review","Vocab sheet","Vocab test","Escape room"].map(y=>C.find(x=>x.y===y&&x.u===u.u)).filter(Boolean).concat([u]);
     const flow=[];ss.forEach(s=>{const e=ex.find(x=>x.s===s);if(e)flow.push(e);ws.filter(x=>x.s===s).sort((a,b)=>a.t.localeCompare(b.t,undefined,{numeric:true})).forEach(x=>flow.push(x))});
-    ex.filter(x=>x.u===u.u&&!ss.includes(x.s)&&!ws.some(w=>w.s===x.s)).forEach(x=>flow.unshift(x));
+    const vs=end.find(x=>x.y==="Vocab sheet");if(vs){end.splice(end.indexOf(vs),1);flow.unshift(vs)}
     const labs=C.filter(x=>x.y==="Lab"&&(x.us||[]).includes(u.u));
-    return {id:u.u,title:u.ut,stds:ss.length?ss:stdCodes(u.s),flow,labs,end,w:1+ss.length}});
-  const weeks=[];for(let i=0;i<nWeeks;i++){const s=addD(start,7*i);weeks.push({n:i+1,start:s,label:"",stds:[],items:[],off:off.has(s),review:false})}
-  const teach=weeks.filter(w=>!w.off);
-  if(quarters&&teach.length>=8){[1,2,3,4].forEach(q=>{const w=teach[Math.min(teach.length-1,Math.round(teach.length*q/4)-1)];w.review=true;w.q=q})}
-  const slots=teach.filter(w=>!w.review),T=slots.length;if(!T||!U.length)return weeks;
-  const W=U.reduce((a,u)=>a+u.w,0);let acc=0;
-  U.forEach(u=>{const a=Math.floor(acc/W*T+1e-9);acc+=u.w;let b=Math.floor(acc/W*T+1e-9)-1;if(b<a)b=a;b=Math.min(b,T-1);u.ws=slots.slice(a,b+1)});
-  U.forEach(u=>{const k=u.ws.length;u.ws.forEach((w,i)=>{if(!w.label)w.label=u.title;else if(!w.label.includes(u.title))w.label+=" / "+u.title;
-      const part=u.flow.slice(Math.round(u.flow.length*i/k),Math.round(u.flow.length*(i+1)/k));part.forEach(x=>{w.items.push(it(x));if(x.s&&!w.stds.includes(x.s)&&/^\d\./.test(x.s))w.stds.push(x.s)});
-      if(i===Math.floor((k-1)/2))u.labs.forEach(x=>w.items.push(it(x)));
-      if(i===k-1)u.end.forEach(x=>w.items.push(it(x)))});
-    if(!u.ws.length)return;u.stds.forEach(s=>{if(!u.ws[0].stds.includes(s)&&!u.ws.some(w=>w.stds.includes(s)))u.ws[0].stds.push(s)})});
-  let prev=0,semStart=0;teach.forEach((w,i)=>{if(!w.review)return;const sem=w.q===2||w.q===4,from=sem?semStart:prev;const covered=[...new Set(teach.slice(from,i).filter(x=>!x.review).flatMap(x=>x.stds))].filter(s=>CAT.some(c=>c.y==="Worksheet"&&c.s===s&&String(c.g)===String(grade)));prev=i+1;if(sem)semStart=i+1;
-    w.label=w.q===2||w.q===4?`Quarter ${w.q} Review & Semester Test`:`Quarter ${w.q} Review & 9 Weeks Test`;w.stds=covered;w.items=covered.length?[{h:"",k:"",t:`${w.q===2||w.q===4?"Semester":"9 Weeks"} Test, Quarter ${w.q} (${covered.length} standards)`,y:"9 Weeks / Semester",a:true,bench:{kind:w.q===2||w.q===4?"Semester":"9 Weeks",title:w.q===2?"Semester 1 Exam":w.q===4?"Semester 2 Exam":`Quarter ${w.q} Review`,standards:covered}}]:[]});
+    return {id:u.u,title:u.ut,stds:ss.length?ss:stdCodes(u.s),flow,labs,end,w:1+ss.length}}).filter(Boolean);
+  const slots=weeks.filter(w=>!w.off&&!w.taught&&!w.review&&w.wk>=G.begin),T=slots.length;
+  if(T&&U.length){const W=U.reduce((a,u)=>a+u.w,0);let acc=0;
+    U.forEach(u=>{const a=Math.floor(acc/W*T+1e-9);acc+=u.w;let b=Math.floor(acc/W*T+1e-9)-1;if(b<a)b=a;b=Math.min(b,T-1);u.ws=slots.slice(a,b+1)});
+    U.forEach(u=>{const k=u.ws.length;u.ws.forEach((w,j)=>{if(!w.label)w.label=u.title;else if(!w.label.includes(u.title))w.label+=" / "+u.title;
+      const part=u.flow.slice(Math.round(u.flow.length*j/k),Math.round(u.flow.length*(j+1)/k));part.forEach(x=>{w.items.push(it(x));if(x.s&&!w.stds.includes(x.s)&&allStds.includes(x.s))w.stds.push(x.s)});
+      if(j===Math.floor((k-1)/2))u.labs.forEach(x=>w.items.push(it(x)));
+      if(j===k-1)u.end.forEach(x=>w.items.push(it(x)))});
+      if(u.ws.length)u.stds.forEach(s=>{if(!u.ws.some(w=>w.stds.includes(s))&&allStds.includes(s))u.ws[0].stds.push(s)})})}
+  /* quarter review weeks: 9 Weeks test, Semester exam at quarters 2 and 4 */
+  let qStart=0,sStart=0;weeks.forEach((w,idx)=>{if(!w.review)return;const sem=w.q===2||w.q===4,from=sem?sStart:qStart;
+    const covered=[...new Set(weeks.slice(from,idx).filter(x=>!x.review&&!x.off).flatMap(x=>x.stds))].filter(s=>allStds.includes(s));qStart=idx+1;if(sem)sStart=idx+1;
+    if(w.taught)return;w.label=sem?`Quarter ${w.q} Review & Semester Exam`:`Quarter ${w.q} Review & 9 Weeks Test`;w.stds=covered;
+    w.items=covered.length?[{h:"",k:"",t:`${sem?"Semester":"9 Weeks"} Test, Quarter ${w.q} (${covered.length} standards)`,y:"9 Weeks / Semester",a:true,d:4,
+      bench:{kind:sem?"Semester":"9 Weeks",title:w.q===2?"Semester 1 Exam":w.q===4?"Semester 2 Exam":`Quarter ${w.q} Review`,standards:covered}}]:[]});
+  weeks.forEach(w=>{if(w.off||w.taught)return;planDays(w,true);const o=weekObjective(w);w.obj=o.obj;w.std=o.std});
   return weeks;
 }
+/* Text for each day's cell in the lesson plan sheet */
+function dayCells(w){
+  return [0,1,2,3,4].map(i=>{if(w.dOff[i])return "No School";const L=w.items.filter(x=>x.d===i);
+    if(w.review&&i<4&&!L.length){const sem=w.items.some(x=>x.bench&&/semester/i.test(x.bench.kind||""));return i===3?(sem?"Semester":"9 Weeks")+" Test Review / Finish IXL's":"Review stations: "+(w.stds.slice(i*2,i*2+2).concat(i===2?w.stds.slice(6):[]).map(showStd).join(", ")||w.stds.slice(0,3).map(showStd).join(", ")||"quarter standards")}
+    return L.map(x=>{let t=x.t.replace(/^\d\.[A-Z0-9.]+ (?=Worksheet|Explorer)/,"").replace(/^\d\.\d+ (?=Worksheet|Explorer)/,"");return t+(x.h?"\n"+SITE+x.h:"")}).join("\n")})}
+async function loadLP(force){if(LP&&!force)return LP;try{const j=await api({action:"lpInfo"});LP=j.ok?j:{classes:[],error:j.error}}catch(e){LP={classes:[],error:String(e)}}return LP}
+const defaultClass=(g)=>{const c=CLASSES[(AREA==="ss"?"ss":"sci")+g];if(!c)return {cls:"",hour:""};const hit=(LP&&LP.classes||[]).find(x=>x.toLowerCase().replace(/\s+/g," ").startsWith(c.cls.toLowerCase()));return {cls:hit||"",hour:c.hour}};
 async function loadGuides(){const j=await api({action:"guideList"});if(!j.ok)throw new Error(j.error);PG.list=j.items.filter(g=>g.area===AREA);PG.loaded=true}
 async function pacingView(force){
   const P=$("pac");
   if(!PG.loaded||force){P.innerHTML=`<p class="sub">Loading pacing guides…</p>`;
-    try{await Promise.all([loadGuides(),RO.loaded?0:loadRoster().catch(()=>{}),AS.loaded&&!force?0:loadAsg().catch(()=>{})])}
+    try{await Promise.all([loadGuides(),loadLP(force),RO.loaded?0:loadRoster().catch(()=>{}),AS.loaded&&!force?0:loadAsg().catch(()=>{})])}
     catch(e){P.innerHTML=`<section class="card"><h2>Could not load</h2><p>${e.message==="signin"?"Your sign-in expired. Sign out and sign in again.":"Check your internet and try again. ("+esc(e.message)+")"}</p><button class="pri" id="pRetry">Try again</button></section>`;$("pRetry").onclick=()=>pacingView(true);return}}
   drawPacing();
 }
-function newGuide(){const now=new Date(),y=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1;
-  return {id:"",title:"",grade:"6",start:mondayOf(`${y}-08-18`),nWeeks:36,quarters:true,off:[],weeks:[],opts:{hours:[],day:0,due:"fri"}}}
+function curSchoolWeek(G){const t=isoD(new Date());let n=1,i=0,wk=0;while(i<60){const s=addD(G.start,7*i);if(!G.off.includes(s)){wk++;if(addD(s,4)>=t)return wk}i++}return 1}
+function newGuide(grade){const g=grade||(AREA==="ss"?"6":"6");const G={id:"",title:"",grade:g,start:CAL_2026.start,nWeeks:CAL_2026.weeks,quarters:true,reviews:CAL_2026.reviews.slice(),off:CAL_2026.offWeeks.slice(),dOff:JSON.parse(JSON.stringify(CAL_2026.dOff)),weeks:[],
+  opts:{hours:[],show:"day",due:"fri",fwd:true,skipTaught:true,lp:{cls:"",write:true,overwrite:false}},begin:1};
+  const d=defaultClass(g);G.opts.lp.cls=d.cls;if(d.hour)G.opts.hours=[d.hour];G.begin=curSchoolWeek(G);return G}
+function guideStats(G){const sw=G.weeks.filter(w=>!w.off);return {teach:sw.length,taught:sw.filter(w=>w.taught).length,items:G.weeks.reduce((a,w)=>a+w.items.length,0),auto:G.weeks.reduce((a,w)=>a+w.items.filter(x=>x.a).length,0)}}
 function drawPacing(){
   const P=$("pac"),G=PG.cur;
-  const subj=g=>SUBJN[AREA][g];
+  const subj=g=>g==="78"?"Science":SUBJN[AREA][g];
+  const lpOK=LP&&!LP.error&&LP.classes&&LP.classes.length;
   const listHtml=`<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Pacing guides</h2><div class="row"><button class="pri" id="pNew">New pacing guide</button><button id="pRef">Refresh</button></div></div>
-   <p class="sub" style="margin-top:6px">Build a year (or semester) plan from everything on the site, edit it week by week, then schedule it so each item shows up on students' My Assignments page on its date.</p>
-   ${PG.list.length?PG.list.map(g=>{const n=AS.items.filter(a=>a.guide===g.id).length;return `<div class="row pg-row" data-id="${esc(g.id)}" style="justify-content:space-between;border-top:1px solid var(--line);padding:10px 0"><div><b>${esc(g.title)}</b> <span class="mini">${g.grade}th ${subj(g.grade)} · starts ${g.start?shortD(g.start):"—"}${n?` · <b>${n}</b> assignments scheduled`:" · not scheduled"}</span></div><div class="row"><button class="pO">Open</button><button class="pD">Delete</button></div></div>`}).join(""):`<p class="mini">No pacing guides yet.</p>`}</section>`;
+   <p class="sub" style="margin-top:6px">Each guide follows your school calendar (Week 1 = Aug 10, 2026). It brings in the weeks you've already taught from your lesson plan sheet, plans the rest of the year from the site, and when you schedule it, assigns the work and writes your lesson plans.</p>
+   <p class="mini">Lesson plan sheet: ${lpOK?`<b>${esc(LP.name)}</b> · classes: ${LP.classes.map(esc).join(" · ")}`:`<span class="no">not connected${LP&&LP.error?" ("+esc(LP.error.slice(0,140))+")":""}</span>`} ${ME&&ME.admin?`<button id="pLPset" style="min-height:28px;padding:0 10px">Change sheet</button>`:""}</p>
+   ${PG.list.length?PG.list.map(g=>{const n=AS.items.filter(a=>a.guide===g.id).length;return `<div class="row pg-row" data-id="${esc(g.id)}" style="justify-content:space-between;border-top:1px solid var(--line);padding:10px 0"><div><b>${esc(g.title)}</b> <span class="mini">${(()=>{let gd=g.grade;try{gd=JSON.parse(g.data).grade||g.grade}catch(e){}return pgName(gd)+" "+subj(gd)})()} · starts ${g.start?shortD(g.start):"—"}${n?` · <b>${n}</b> assignments scheduled`:" · not scheduled"}</span></div><div class="row"><button class="pO">Open</button><button class="pD">Delete</button></div></div>`}).join(""):`<p class="mini">No pacing guides yet.</p>`}</section>`;
   if(!G){P.innerHTML=listHtml;wireList();return}
-  const wk=G.weeks,teachN=wk.filter(w=>!w.off).length,itemsN=wk.reduce((a,w)=>a+w.items.length,0),autoN=wk.reduce((a,w)=>a+w.items.filter(x=>x.a).length,0);
-  const weekDates=Array.from({length:G.nWeeks},(_,i)=>addD(G.start,7*i));
-  const offSet=new Set(G.off);
-  const opts=CAT.filter(x=>String(x.g)===String(G.grade)).concat(CAT.filter(x=>String(x.g)!==String(G.grade)&&x.y==="Lab"));
+  const wk=G.weeks,st=guideStats(G);
+  const cal=[];{let i=0,n=0;while(n<G.nWeeks&&i<60){const s=addD(G.start,7*i),off=G.off.includes(s);if(!off)n++;cal.push({s,off,n:off?null:n});i++}}
+  const opts=CAT.filter(x=>inGrade(x,G.grade)).concat(CAT.filter(x=>!inGrade(x,G.grade)&&x.y==="Lab"));
   const hrs=HRS.map(h=>`<label class="row" style="gap:4px"><input type="checkbox" class="pH" value="${h}" ${G.opts.hours.includes(h)?"checked":""} style="width:20px;height:20px;min-height:0"> ${h} <span class="mini">(${RO.roster.filter(x=>x.hour===h).length})</span></label>`).join("");
   const sched=AS.items.filter(a=>a.guide===G.id);
+  const gradeOpts=(AREA==="ss"?["5","6","7","8"]:["5","6","78","7","8"]).map(g=>`<option value="${g}"${G.grade===g?" selected":""}>${pgName(g)} ${subj(g)}</option>`).join("");
   P.innerHTML=listHtml+`<section class="card" id="pEd"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${G.id?"Edit":"New"} pacing guide</h2><button id="pClose">Close</button></div>
-  <h3 style="margin:14px 0 6px">1. Set up the year</h3>
-  <div class="tf" style="grid-template-columns:2fr 1fr 1fr 1fr"><label>Title<input id="pT" maxlength="120" value="${esc(G.title)}" placeholder="6th Grade ${subj(G.grade)} 2026–2027"></label>
-  <label>Grade<select id="pG">${["5","6","7","8"].map(g=>`<option value="${g}"${G.grade===g?" selected":""}>${g}th ${subj(g)}</option>`).join("")}</select></label>
-  <label>First week (Monday)<input type="date" id="pS" value="${G.start}"></label><label>Number of weeks<input type="number" id="pN" min="4" max="40" value="${G.nWeeks}"></label></div>
-  <p class="mini" style="margin:10px 0 4px"><b>No-school weeks</b> (breaks, testing weeks): click to mark. These weeks get no lessons.</p>
-  <div class="row" style="gap:6px">${weekDates.map((d,i)=>`<button class="pOff${offSet.has(d)?" on":""}" data-d="${d}" style="min-height:32px;padding:2px 8px;font-size:13px${offSet.has(d)?";background:var(--bad);color:#fff;border-color:var(--bad)":""}">W${i+1} ${shortD(d)}</button>`).join("")}</div>
-  <label class="row" style="gap:6px;margin-top:10px"><input type="checkbox" id="pQ" ${G.quarters?"checked":""} style="width:20px;height:20px;min-height:0"> Add a review &amp; 9 Weeks test week at the end of each quarter (Quarters 2 and 4 become Semester tests)</label>
-  <div class="row" style="margin-top:10px"><button class="pri" id="pGen">${wk.length?"Rebuild from site content":"Build pacing guide"}</button><span class="mini">${wk.length?"Rebuilding replaces your edits below.":"Units follow the order of your Test Center units; each standard's explorer and 4 worksheets are spread over its weeks, and every unit ends with its review, vocab sheet, vocab test, escape room, and unit test."}</span></div>
+  <h3 style="margin:14px 0 6px">1. Class and calendar</h3>
+  <div class="tf" style="grid-template-columns:2fr 1fr 1.4fr"><label>Title<input id="pT" maxlength="120" value="${esc(G.title)}" placeholder="${pgName(G.grade)} Grade ${subj(G.grade)} 2026–2027"></label>
+  <label>Class<select id="pG">${gradeOpts}</select></label>
+  <label>Lesson plan row<select id="pCls"><option value="">Don't write lesson plans</option>${(LP&&LP.classes||[]).map(c=>`<option value="${esc(c)}"${lpN(c)===lpN(G.opts.lp.cls)?" selected":""}>${esc(c)}</option>`).join("")}</select></label></div>
+  <div class="tf" style="grid-template-columns:1fr 1fr 1fr 1.4fr;margin-top:8px"><label>Week 1 (Monday)<input type="date" id="pS" value="${G.start}"></label><label>School weeks<input type="number" id="pN" min="4" max="40" value="${G.nWeeks}"></label>
+  <label>Plan from week<input type="number" id="pB" min="1" max="40" value="${G.begin}"></label><label>Review weeks (end of each quarter)<input id="pRv" value="${esc(G.reviews.join(", "))}" placeholder="10, 19, 28, 36"></label></div>
+  <p class="mini" style="margin:10px 0 4px"><b>Breaks</b> (click to mark a whole week with no school; break weeks aren't numbered):</p>
+  <div class="row" style="gap:5px">${cal.map(c=>`<button class="pOff" data-d="${c.s}" style="min-height:30px;padding:2px 7px;font-size:12px${c.off?";background:var(--bad);color:#fff;border-color:var(--bad)":""}">${c.off?"Break":"W"+c.n} ${shortD(c.s)}</button>`).join("")}</div>
+  <div class="row" style="gap:16px;margin-top:10px"><label class="row" style="gap:6px"><input type="checkbox" id="pQ" ${G.quarters?"checked":""} style="width:20px;height:20px;min-height:0"> Review &amp; test in the review weeks (9 Weeks tests; Semester exams at quarters 2 and 4)</label>
+  <label class="row" style="gap:6px"><input type="checkbox" id="pSk" ${G.opts.skipTaught!==false?"checked":""} style="width:20px;height:20px;min-height:0"> Skip standards I've already taught</label></div>
+  <div class="row" style="margin-top:10px"><button class="pri" id="pGen">${wk.length?"Rebuild guide":"Build pacing guide"}</button><span class="mini">${G.opts.lp.cls?`Weeks before Week ${G.begin} come from your lesson plan sheet (${esc(G.opts.lp.cls)}). `:""}${wk.length?"Rebuilding replaces your edits below.":"Planned weeks follow your Test Center unit order: vocab and worksheet 1 Monday, one worksheet a day, review Thursday, tests Friday."}</span></div>
 
   ${wk.length?`<h3 style="margin:20px 0 6px">2. Review and edit each week</h3>
-  <p class="mini">${teachN} teaching weeks · ${itemsN} items · ${autoN} checked to assign. Checked items (☑) are assigned automatically; unchecked items stay in the guide as optional. Use ↑ ↓ to move an item to the week before or after.</p>
+  <p class="mini">${st.teach} school weeks (${st.taught} already taught) · ${st.items} items · ${st.auto} checked to assign. Click a day letter to mark that day "No School". Change an item's day with its menu, ↑ ↓ moves it to another week.</p>
   <datalist id="pDL">${opts.map(x=>`<option value="${esc(x.t)}">${x.y}</option>`).join("")}</datalist>
-  <div id="pWeeks">${wk.map((w,i)=>`<div class="pw" data-i="${i}" style="border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;${w.off?"opacity:.55;":""}${w.review?"border-color:var(--acc);border-width:2px;":""}">
-    <div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><b>Week ${w.n}</b><span class="mini">${shortD(w.start)}–${shortD(addD(w.start,4))}</span>${w.off?`<span class="mini"><b>No school</b></span>`:`<input class="pL" value="${esc(w.label)}" placeholder="Topic" style="min-height:34px;padding:4px 8px;width:auto;min-width:260px">`}</div>
-    ${w.stds.length?`<span class="mini">${esc(w.stds.join(", "))}</span>`:""}</div>
-    ${w.off?"":`<ul style="list-style:none;padding:0;margin:6px 0">${w.items.map((x,j)=>`<li data-j="${j}" class="row" style="gap:6px;flex-wrap:nowrap;padding:3px 0;border-bottom:1px dashed var(--line)"><input type="checkbox" class="pA" ${x.a?"checked":""} title="Assign automatically" aria-label="Assign ${esc(x.t)}" style="width:20px;height:20px;min-height:0;flex:none"><span style="flex:1">${ICON[x.y]||"📌"} ${x.h?`<a href="${esc(x.h)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)} <span class="mini">${esc(x.y)}</span></span><button class="pUp" title="Move to the week before" style="min-height:28px;padding:0 8px">↑</button><button class="pDn" title="Move to the week after" style="min-height:28px;padding:0 8px">↓</button><button class="pX" title="Remove" style="min-height:28px;padding:0 8px">✕</button></li>`).join("")}</ul>
-    <div class="row" style="gap:6px"><input class="pAdd" list="pDL" placeholder="Add an item: start typing a title or standard" style="min-height:34px;padding:4px 8px;flex:1"><button class="pAddB" style="min-height:34px;padding:2px 12px">Add</button></div>`}</div>`).join("")}</div>
+  <div class="row" style="gap:8px;margin-bottom:6px"><button id="pShowT" style="min-height:30px;padding:2px 10px">${PG.showTaught?"Hide":"Show"} taught weeks</button></div>
+  <div id="pWeeks">${wk.map((w,i)=>{if(w.taught&&!PG.showTaught)return "";const D=w.dOff;
+    const head=`<div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><b>${w.off?"Break":"Week "+w.wk}</b><span class="mini">${shortD(w.start)}–${shortD(addD(w.start,4))}</span>${w.off?"":`<span class="row" style="gap:2px">${DAYS.map((l,k)=>`<button class="pDay" data-k="${k}" title="${DAYN[k]}${D[k]?" (no school)":""}" style="min-height:26px;padding:0 6px;font-size:12px${D[k]?";background:var(--bad);color:#fff;border-color:var(--bad);text-decoration:line-through":""}">${l}</button>`).join("")}</span>`}
+      ${w.off||w.taught?(w.taught?`<span class="mini"><b>Taught</b> · ${esc(w.label)}</span>`:""):`<input class="pL" value="${esc(w.label)}" placeholder="Topic" style="min-height:32px;padding:4px 8px;width:auto;min-width:240px">`}</div><span class="mini">${esc(w.taught?w.std:w.stds.join(", "))}</span></div>`;
+    if(w.off)return `<div class="pw" data-i="${i}" style="border:1px dashed var(--line);border-radius:14px;padding:8px 14px;margin:8px 0;opacity:.6">${head}</div>`;
+    if(w.taught)return `<div class="pw" data-i="${i}" style="border:1px solid var(--line);border-radius:14px;padding:8px 14px;margin:8px 0;opacity:.75">${head}<div class="mini" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px">${(w.lp||[]).map((t,k)=>`<div><b>${DAYS[k]}</b> ${esc(String(t).split(/https?:\/\/\S+/).join("").slice(0,90))}</div>`).join("")}</div></div>`;
+    return `<div class="pw" data-i="${i}" style="border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;${w.review?"border-color:var(--acc);border-width:2px;":""}">${head}
+    <ul style="list-style:none;padding:0;margin:6px 0">${w.items.map((x,j)=>`<li data-j="${j}" class="row" style="gap:6px;flex-wrap:nowrap;padding:3px 0;border-bottom:1px dashed var(--line)"><input type="checkbox" class="pA" ${x.a?"checked":""} title="Assign automatically" aria-label="Assign ${esc(x.t)}" style="width:20px;height:20px;min-height:0;flex:none"><select class="pDd" aria-label="Lesson day" style="min-height:28px;padding:0 4px;width:auto;flex:none">${DAYS.map((l,k)=>`<option value="${k}"${x.d===k?" selected":""}${D[k]?" disabled":""}>${l}</option>`).join("")}</select><span style="flex:1">${ICON[x.y]||"📌"} ${x.h?`<a href="${esc(x.h)}" target="_blank" rel="noopener">${esc(x.t)}</a>`:esc(x.t)} <span class="mini">${esc(x.y)}</span></span><button class="pUp" title="Move to the week before" style="min-height:28px;padding:0 8px">↑</button><button class="pDn" title="Move to the week after" style="min-height:28px;padding:0 8px">↓</button><button class="pX" title="Remove" style="min-height:28px;padding:0 8px">✕</button></li>`).join("")}</ul>
+    <div class="row" style="gap:6px"><input class="pAdd" list="pDL" placeholder="Add an item: start typing a title or standard" style="min-height:32px;padding:4px 8px;flex:1"><button class="pAddB" style="min-height:32px;padding:2px 12px">Add</button></div>
+    <details style="margin-top:6px"><summary class="mini">Lesson plan text: objective and standard</summary><div class="tf" style="grid-template-columns:3fr 1fr;margin-top:6px"><label>Learning objective<input class="pObj" value="${esc(w.obj)}"></label><label>Standard<input class="pStd" value="${esc(w.std)}"></label></div></details></div>`}).join("")}</div>
   <div class="row" style="margin-top:10px"><button class="pri" id="pSave">Save pacing guide</button><button id="pPrint">Print guide</button><button id="pCsv">Download spreadsheet (CSV)</button><span class="mini" id="pMsg" aria-live="polite">${PG.dirty?"Unsaved changes.":""}</span></div>
 
-  <h3 style="margin:20px 0 6px">3. Schedule assignments</h3>
-  <p class="mini">Each checked item is assigned to the hours you pick. It shows up on students' My Assignments page on its week's start day and is due that Friday. You can schedule again after editing; the guide's old assignments are replaced (students' finished work is kept).</p>
+  <h3 style="margin:20px 0 6px">3. Schedule assignments and write lesson plans</h3>
+  <p class="mini">Each checked item is assigned to the hours you pick and appears on students' My Assignments page on its lesson day, due Friday. ${G.opts.lp.cls?`Your lesson plans for <b>${esc(G.opts.lp.cls)}</b> are written into each week's tab (made from your Master Copy if it doesn't exist yet).`:"Pick a lesson plan row above to also write your lesson plans."} You can schedule again after editing; old assignments from this guide are replaced and students' finished work is kept.</p>
   <div class="row" style="gap:12px;margin:6px 0">${hrs}</div>
-  <div class="tf" style="grid-template-columns:1fr 1fr 1fr 1.4fr"><label>Show to students on<select id="pDay">${["Monday","Tuesday","Wednesday","Thursday","Friday"].map((d,i)=>`<option value="${i}"${G.opts.day==i?" selected":""}>${d} of its week</option>`).join("")}</select></label>
-  <label>Due<select id="pDue"><option value="fri"${G.opts.due==="fri"?" selected":""}>Friday of its week</option><option value="next"${G.opts.due==="next"?" selected":""}>Monday after</option><option value=""${!G.opts.due?" selected":""}>No due date</option></select></label>
-  <label class="row" style="gap:6px;align-self:end"><input type="checkbox" id="pFwd" ${G.opts.fwd===false?"":"checked"} style="width:20px;height:20px;min-height:0"> Skip weeks that have already ended</label><div class="row" style="align-self:end"><button class="pri" id="pSch" ${G.id?"":"disabled"}>Schedule ${autoN} assignments</button>${sched.length?`<button id="pUns">Remove scheduled assignments (${sched.length})</button>`:""}</div></div>
+  <div class="tf" style="grid-template-columns:1fr 1fr 1fr;align-items:end"><label>Show to students<select id="pDay"><option value="day"${G.opts.show==="day"?" selected":""}>On its lesson day</option><option value="0"${G.opts.show==="0"?" selected":""}>Monday of its week</option></select></label>
+  <label>Due<select id="pDue"><option value="fri"${G.opts.due==="fri"?" selected":""}>Last school day of its week</option><option value="next"${G.opts.due==="next"?" selected":""}>Monday after</option><option value=""${!G.opts.due?" selected":""}>No due date</option></select></label>
+  <label class="row" style="gap:6px"><input type="checkbox" id="pFwd" ${G.opts.fwd===false?"":"checked"} style="width:20px;height:20px;min-height:0"> Skip weeks that have already ended</label></div>
+  <div class="row" style="gap:16px;margin-top:8px"><label class="row" style="gap:6px"><input type="checkbox" id="pW" ${G.opts.lp.write!==false?"checked":""} ${G.opts.lp.cls?"":"disabled"} style="width:20px;height:20px;min-height:0"> Write my lesson plans</label>
+  <label class="row" style="gap:6px"><input type="checkbox" id="pOw" ${G.opts.lp.overwrite?"checked":""} ${G.opts.lp.cls?"":"disabled"} style="width:20px;height:20px;min-height:0"> Replace plans already in the sheet (otherwise only blank cells are filled)</label></div>
+  <div class="row" style="margin-top:10px"><button class="pri" id="pSch" ${G.id?"":"disabled"}>Schedule ${st.auto} assignments${G.opts.lp.cls&&G.opts.lp.write!==false?" + write lesson plans":""}</button><button id="pLPw" ${G.id&&G.opts.lp.cls?"":"disabled"}>Write lesson plans only</button>${sched.length?`<button id="pUns">Remove scheduled assignments (${sched.length})</button>`:""}</div>
   <p class="mini" id="pSMsg" aria-live="polite">${G.id?(sched.length?`${sched.length} assignments are scheduled from this guide; ${sched.filter(a=>a.start&&a.start>isoD(new Date())).length} haven't started yet.`:""):"Save the guide first, then schedule it."}</p>`:""}</section>`;
   wireList();wireEditor();
 }
 function wireList(){
   $("pNew").onclick=()=>{if(PG.dirty&&!confirm("Discard unsaved changes to this guide?"))return;PG.cur=newGuide();PG.dirty=false;drawPacing();setTimeout(()=>$("pEd").scrollIntoView(),0)};
   $("pRef").onclick=()=>pacingView(true);
+  if($("pLPset"))$("pLPset").onclick=async()=>{const u=prompt("Paste the link to your lesson plan Google Sheet:");if(!u)return;const j=await api({action:"lpSet",url:u});if(!j.ok){alert("Could not use that sheet: "+j.error);return}await loadLP(true);drawPacing()};
   $("pac").querySelectorAll(".pg-row").forEach(r=>{const g=PG.list.find(x=>x.id===r.dataset.id);
     r.querySelector(".pO").onclick=()=>{if(PG.dirty&&!confirm("Discard unsaved changes to this guide?"))return;let d={};try{d=JSON.parse(g.data||"{}")}catch(e){}
-      PG.cur=Object.assign(newGuide(),d,{id:g.id,title:g.title,grade:g.grade,start:g.start||d.start});PG.dirty=false;drawPacing();setTimeout(()=>$("pEd").scrollIntoView(),0)};
+      const G=Object.assign(newGuide(d.grade||g.grade),d,{id:g.id,title:g.title,grade:d.grade||g.grade,start:g.start||d.start});G.opts=Object.assign(newGuide(G.grade).opts,d.opts||{});G.opts.lp=Object.assign({cls:"",write:true,overwrite:false},(d.opts||{}).lp||{});
+      G.weeks=(d.weeks||[]).map(unpack);PG.cur=G;PG.dirty=false;drawPacing();setTimeout(()=>$("pEd").scrollIntoView(),0)};
     r.querySelector(".pD").onclick=async()=>{const n=AS.items.filter(a=>a.guide===g.id).length;
-      if(!confirm(`Delete the pacing guide "${g.title}"?`+(n?` Its ${n} scheduled assignments will also be removed (students' finished work is kept).`:"")))return;
+      if(!confirm(`Delete the pacing guide "${g.title}"?`+(n?` Its ${n} scheduled assignments will also be removed (students' finished work is kept). Your lesson plan sheet is not changed.`:"")))return;
       const j=await api({action:"removeGuide",id:g.id});if(!j.ok){alert("Could not delete: "+j.error);return}if(PG.cur&&PG.cur.id===g.id)PG.cur=null;AS.loaded=false;pacingView(true)}});
 }
-function snapSetup(){const G=PG.cur;G.title=$("pT").value;G.grade=$("pG").value;G.start=$("pS").value?mondayOf($("pS").value):G.start;G.nWeeks=Math.max(4,Math.min(40,+$("pN").value||36));G.quarters=$("pQ").checked;
-  if($("pDay")){G.opts.day=+$("pDay").value;G.opts.due=$("pDue").value;G.opts.hours=[...$("pac").querySelectorAll(".pH:checked")].map(x=>x.value);G.opts.fwd=$("pFwd").checked}
-  document.querySelectorAll("#pWeeks .pw").forEach(d=>{const w=G.weeks[+d.dataset.i],l=d.querySelector(".pL");if(w&&l)w.label=l.value})}
+function snapSetup(){const G=PG.cur;G.title=$("pT").value;G.start=$("pS").value?mondayOf($("pS").value):G.start;G.nWeeks=Math.max(4,Math.min(40,+$("pN").value||36));G.begin=Math.max(1,+$("pB").value||1);
+  G.reviews=$("pRv").value.split(/[^\d]+/).map(Number).filter(n=>n>0);G.quarters=$("pQ").checked;G.opts.skipTaught=$("pSk").checked;G.opts.lp.cls=$("pCls").value;
+  if($("pDay")){G.opts.show=$("pDay").value;G.opts.due=$("pDue").value;G.opts.hours=[...$("pac").querySelectorAll(".pH:checked")].map(x=>x.value);G.opts.fwd=$("pFwd").checked;G.opts.lp.write=$("pW").checked;G.opts.lp.overwrite=$("pOw").checked}
+  document.querySelectorAll("#pWeeks .pw").forEach(d=>{const w=G.weeks[+d.dataset.i];if(!w)return;const l=d.querySelector(".pL"),o=d.querySelector(".pObj"),s=d.querySelector(".pStd");if(l)w.label=l.value;if(o)w.obj=o.value;if(s)w.std=s.value})}
+function lpWeeks(G,fromToday){const t=isoD(new Date());return G.weeks.filter(w=>!w.off&&!w.taught&&(!fromToday||addD(w.start,4)>=t)).map(w=>({start:w.start,wk:w.wk,days:dayCells(w),off:w.dOff,objective:w.obj,standard:w.std}))}
 function wireEditor(){
   const G=PG.cur,P=$("pac"),mark=()=>{PG.dirty=true;const m=$("pMsg");if(m)m.textContent="Unsaved changes."};
   const redraw=()=>{const y=scrollY;drawPacing();scrollTo(0,y)};
   $("pClose").onclick=()=>{if(PG.dirty&&!confirm("Close without saving your changes?"))return;PG.cur=null;PG.dirty=false;drawPacing()};
-  ["pT","pS","pN","pQ"].forEach(id=>$(id).addEventListener("change",()=>{snapSetup();mark();if(id!=="pT")redraw()}));
-  $("pG").onchange=()=>{snapSetup();mark();redraw()};
-  P.querySelectorAll(".pOff").forEach(b=>b.onclick=()=>{snapSetup();const d=b.dataset.d,s=new Set(G.off);s.has(d)?s.delete(d):s.add(d);G.off=[...s];G.weeks.forEach(w=>{if(w.start===d)w.off=s.has(d)});mark();redraw()});
-  $("pGen").onclick=()=>{snapSetup();if(G.weeks.length&&!confirm("Rebuild the guide from site content? Your week-by-week edits will be replaced."))return;
-    G.weeks=generateGuide(G.grade,G.start,G.nWeeks,new Set(G.off),G.quarters);if(!G.title)G.title=`${G.grade}th Grade ${SUBJN[AREA][G.grade]} Pacing Guide`;mark();redraw()};
+  ["pT","pS","pN","pB","pRv","pQ","pSk"].forEach(id=>$(id).addEventListener("change",()=>{snapSetup();mark();if(id!=="pT")redraw()}));
+  $("pB").addEventListener("change",()=>{G.beginSet=true});$("pCls").onchange=()=>{snapSetup();mark();redraw()};
+  $("pG").onchange=()=>{snapSetup();G.grade=$("pG").value;const d=defaultClass(G.grade);G.opts.lp.cls=d.cls;G.opts.hours=d.hour?[d.hour]:[];mark();redraw()};
+  P.querySelectorAll(".pOff").forEach(b=>b.onclick=()=>{snapSetup();const d=b.dataset.d,s=new Set(G.off);s.has(d)?s.delete(d):s.add(d);G.off=[...s].sort();mark();redraw()});
+  $("pGen").onclick=async()=>{snapSetup();if(G.weeks.length&&!confirm("Rebuild the guide? Your week-by-week edits will be replaced."))return;
+    const b=$("pGen");b.disabled=true;let imported=null;
+    if(G.opts.lp.cls&&G.begin>1){b.textContent="Reading your lesson plans…";try{const j=await api({action:"lpRead",cls:G.opts.lp.cls});if(j.ok){imported={};j.weeks.forEach(x=>{if(x.days.some(t=>String(t).trim())||x.objective)imported[x.start]=x});if(!G.beginSet){let n=0,last=0;for(let i=0;i<60&&n<G.nWeeks;i++){const st=addD(G.start,7*i);if(G.off.includes(st))continue;n++;if(imported[st])last=n}G.begin=Math.max(curSchoolWeek(G),last+1)}}else alert("Could not read your lesson plan sheet: "+j.error)}catch(e){alert("Could not read your lesson plan sheet.")}}
+    G.weeks=generateGuide(G,imported);if(!G.title)G.title=`${pgName(G.grade)} Grade ${G.grade==="78"?"Science":SUBJN[AREA][G.grade]} 2026–2027`;mark();redraw()};
   if(!G.weeks.length)return;
-  P.querySelectorAll(".pL").forEach(x=>x.addEventListener("input",mark));
+  $("pShowT").onclick=()=>{snapSetup();PG.showTaught=!PG.showTaught;redraw()};
+  P.querySelectorAll(".pL,.pObj,.pStd").forEach(x=>x.addEventListener("input",mark));
   P.querySelectorAll(".pw").forEach(d=>{const i=+d.dataset.i,w=G.weeks[i];
+    d.querySelectorAll(".pDay").forEach(b=>b.onclick=()=>{snapSetup();const k=+b.dataset.k;w.dOff[k]=w.dOff[k]?0:1;w.items.forEach(x=>x.d=weekDayFree(w,x.d));mark();redraw()});
     d.querySelectorAll("li[data-j]").forEach(li=>{const j=+li.dataset.j,x=w.items[j];
       li.querySelector(".pA").onchange=e=>{x.a=e.target.checked;mark()};
-      const move=dir=>{snapSetup();let k=i+dir;while(k>=0&&k<G.weeks.length&&G.weeks[k].off)k+=dir;if(k<0||k>=G.weeks.length)return;w.items.splice(j,1);G.weeks[k].items.push(x);mark();redraw()};
+      li.querySelector(".pDd").onchange=e=>{x.d=+e.target.value;mark()};
+      const move=dir=>{snapSetup();let k=i+dir;while(k>=0&&k<G.weeks.length&&(G.weeks[k].off||G.weeks[k].taught))k+=dir;if(k<0||k>=G.weeks.length)return;w.items.splice(j,1);x.d=null;G.weeks[k].items.push(x);planDays(G.weeks[k]);mark();redraw()};
       li.querySelector(".pUp").onclick=()=>move(-1);li.querySelector(".pDn").onclick=()=>move(1);
       li.querySelector(".pX").onclick=()=>{snapSetup();w.items.splice(j,1);mark();redraw()}});
     const inp=d.querySelector(".pAdd"),btn=d.querySelector(".pAddB");
-    if(btn){const add=()=>{const v=inp.value.trim();if(!v)return;const c=CAT.find(x=>x.t===v)||CAT.find(x=>x.t.toLowerCase().includes(v.toLowerCase())&&String(x.g)===String(G.grade));
-      if(!c){inp.value="";inp.placeholder="Not found. Pick a title from the list.";return}snapSetup();w.items.push(it(c));w.items[w.items.length-1].a=true;if(c.s&&/^\d\./.test(c.s)&&!w.stds.includes(c.s))w.stds.push(c.s);mark();redraw()};
+    if(btn){const add=()=>{const v=inp.value.trim();if(!v)return;const c=CAT.find(x=>x.t===v)||CAT.find(x=>x.t.toLowerCase().includes(v.toLowerCase())&&inGrade(x,G.grade));
+      if(!c){inp.value="";inp.placeholder="Not found. Pick a title from the list.";return}snapSetup();const n=it(c);n.a=true;w.items.push(n);planDays(w);if(c.s&&/^\d\./.test(c.s)&&!w.stds.includes(c.s)){w.stds.push(c.s);const o=weekObjective(w);w.obj=o.obj;w.std=o.std}mark();redraw()};
       btn.onclick=add;inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();add()}})}});
+  const save=async()=>{const data=pack(G);if(data.length>48000)throw new Error("This guide is too large to save. Remove some items.");
+    const j=await api({action:"saveGuide",guide:{id:G.id,title:G.title.trim(),area:AREA,grade:G.grade==="78"?"7":G.grade,start:G.start,data:data.replace(/^\{/,'{"grade":"'+G.grade+'",')}});if(!j.ok)throw new Error(j.error);G.id=j.id;PG.dirty=false};
   $("pSave").onclick=async()=>{snapSetup();const msg=$("pMsg");if(!G.title.trim()){msg.textContent="Give the guide a title.";$("pT").focus();return}
-    const data=JSON.stringify({nWeeks:G.nWeeks,quarters:G.quarters,off:G.off,weeks:G.weeks,opts:G.opts,start:G.start});
-    if(data.length>48000){msg.textContent="This guide is too large to save. Remove some items.";return}
-    $("pSave").disabled=true;msg.textContent="Saving…";
-    const j=await api({action:"saveGuide",guide:{id:G.id,title:G.title.trim(),area:AREA,grade:G.grade,start:G.start,data}});$("pSave").disabled=false;
-    if(!j.ok){msg.textContent="Could not save: "+j.error;return}G.id=j.id;PG.dirty=false;await loadGuides();drawPacing();$("pMsg").textContent="✓ Saved."};
+    $("pSave").disabled=true;msg.textContent="Saving…";try{await save();await loadGuides();drawPacing();$("pMsg").textContent="✓ Saved."}catch(e){msg.textContent="Could not save: "+e.message;$("pSave").disabled=false}};
   $("pPrint").onclick=()=>{snapSetup();printGuide(G)};
   $("pCsv").onclick=()=>{snapSetup();const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
-    const lines=[["Week","Dates","Topic","Standards","Activity","Type","Auto-assign","Link"].map(q).join(",")];
-    G.weeks.forEach(w=>{const dts=shortD(w.start)+" – "+shortD(addD(w.start,4));if(w.off){lines.push([w.n,dts,"No school","","","","",""].map(q).join(","));return}
-      (w.items.length?w.items:[{t:"",y:""}]).forEach((x,k)=>lines.push([k?"":w.n,k?"":dts,k?"":w.label,k?"":w.stds.join(", "),x.t,x.y,x.a?"yes":"",x.h?location.origin+x.h:""].map(q).join(",")))});
+    const lines=[["Week","Dates","Topic","Standards","Monday","Tuesday","Wednesday","Thursday","Friday","Learning objective"].map(q).join(",")];
+    G.weeks.forEach(w=>{const dts=shortD(w.start)+" – "+shortD(addD(w.start,4));if(w.off){lines.push(["Break",dts,"No school"].map(q).join(","));return}
+      const cells=w.taught?(w.lp||["","","","",""]):dayCells(w);lines.push([w.wk,dts,w.label,w.taught?w.std:w.stds.join(", ")].concat(cells).concat([w.obj]).map(q).join(","))});
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download=(G.title||"pacing-guide").replace(/[^\w -]/g,"")+".csv";document.body.appendChild(a);a.click();a.remove()};
+  const writeLP=async(weeks,msg)=>{if(!G.opts.lp.cls||!weeks.length)return "";msg.textContent=`Writing lesson plans for ${weeks.length} weeks…`;
+    let created=0,cells=0,skipped=0;for(let i=0;i<weeks.length;i+=8){const j=await api({action:"lpWrite",cls:G.opts.lp.cls,overwrite:!!G.opts.lp.overwrite,weeks:weeks.slice(i,i+8)});
+      if(!j.ok)throw new Error("lesson plans: "+j.error);created+=j.created;cells+=j.cells;skipped+=j.skipped}
+    return ` Lesson plans: ${cells} cells written${created?`, ${created} new week tab${created===1?"":"s"}`:""}${skipped?`, ${skipped} cells kept because they already had plans`:""}.`};
   const sch=$("pSch");
   if(sch)sch.onclick=async()=>{snapSetup();const msg=$("pSMsg");
-    if(PG.dirty){msg.textContent="Save the guide first.";return}
     if(!G.opts.hours.length){msg.textContent="Choose at least one class hour.";return}
-    sch.disabled=true;msg.textContent="Creating 9 Weeks tests…";
-    const today0=isoD(new Date());for(const w of G.weeks){if(w.off||(G.opts.fwd!==false&&addD(w.start,4)<today0))continue;for(const x of w.items){if(!x.a||x.y!=="9 Weeks / Semester"||!x.bench||x.k)continue;
-      const r=await api({action:"saveBench",bench:{title:x.bench.title,kind:x.bench.kind,area:AREA,grade:G.grade,standards:x.bench.standards,mc:Math.min(40,x.bench.standards.length*10),fib:Math.min(10,x.bench.standards.length*5),open:true}});
-      if(!r.ok){msg.textContent="Could not create a 9 Weeks test: "+r.error;sch.disabled=false;return}
-      x.k="bench:"+r.id;x.h=BENCH_PAGE+"?b="+encodeURIComponent(r.id)+"&m=test";x.t=`${x.bench.kind}: ${x.bench.title}`}}
-    msg.textContent="Saving…";const data=JSON.stringify({nWeeks:G.nWeeks,quarters:G.quarters,off:G.off,weeks:G.weeks,opts:G.opts,start:G.start});
-    let j=await api({action:"saveGuide",guide:{id:G.id,title:G.title,area:AREA,grade:G.grade,start:G.start,data}});if(!j.ok){msg.textContent="Could not save: "+j.error;sch.disabled=false;return}
-    const items=[],todayS=isoD(new Date());G.weeks.forEach(w=>{if(w.off||(G.opts.fwd!==false&&addD(w.start,4)<todayS))return;const s=addD(w.start,G.opts.day),due=G.opts.due==="fri"?addD(w.start,4):G.opts.due==="next"?addD(w.start,7):"";
-      w.items.forEach(x=>{if(x.a&&x.h)items.push({title:x.t,type:x.y,link:x.h,key:x.k,grade:G.grade,hours:G.opts.hours,start:s<due||!due?s:due,due,note:w.label?"Week "+w.n+": "+w.label:""})})});
-    msg.textContent=`Scheduling ${items.length} assignments…`;
-    j=await api({action:"scheduleGuide",id:G.id,items});sch.disabled=false;
-    if(!j.ok){msg.textContent="Could not schedule: "+j.error;return}
-    AS.loaded=false;BN.loaded=false;await loadAsg().catch(()=>{});await loadGuides();drawPacing();$("pSMsg").textContent=`✓ Scheduled ${j.added} assignments for ${G.opts.hours.join(", ")} hour. Each one appears for students on its start date.`};
+    sch.disabled=true;const today0=isoD(new Date()),live=w=>!w.off&&!w.taught&&!(G.opts.fwd!==false&&addD(w.start,4)<today0);
+    try{msg.textContent="Creating 9 Weeks tests…";
+      for(const w of G.weeks){if(!live(w))continue;for(const x of w.items){if(!x.a||x.y!=="9 Weeks / Semester"||!x.bench||x.k)continue;
+        const r=await api({action:"saveBench",bench:{title:x.bench.title,kind:x.bench.kind,area:AREA,grade:G.grade==="78"?"7":G.grade,standards:x.bench.standards,mc:Math.min(40,x.bench.standards.length*10),fib:Math.min(10,x.bench.standards.length*5),open:true}});
+        if(!r.ok)throw new Error("9 Weeks test: "+r.error);x.k="bench:"+r.id;x.h=BENCH_PAGE+"?b="+encodeURIComponent(r.id)+"&m=test";x.t=`${x.bench.kind}: ${x.bench.title}`}}
+      msg.textContent="Saving…";await save();
+      const items=[];G.weeks.forEach(w=>{if(!live(w))return;const free=[0,1,2,3,4].filter(k=>!w.dOff[k]),last=free.length?free[free.length-1]:4;
+        const due=G.opts.due==="fri"?addD(w.start,last):G.opts.due==="next"?addD(w.start,7):"";
+        w.items.forEach(x=>{if(!x.a||!x.h)return;const s=addD(w.start,G.opts.show==="day"?weekDayFree(w,x.d||0):free[0]||0);items.push({title:x.t,type:x.y,link:x.h,key:x.k,grade:String(x.h&&catByH()[x.h]?catByH()[x.h].g:G.grade).replace("78","7"),hours:G.opts.hours,start:s,due:due&&s>due?s:due,note:"Week "+w.wk+(w.label?": "+w.label:"")})})});
+      msg.textContent=`Scheduling ${items.length} assignments…`;
+      const j=await api({action:"scheduleGuide",id:G.id,items});if(!j.ok)throw new Error(j.error);
+      let lpMsg="";if(G.opts.lp.cls&&G.opts.lp.write!==false)lpMsg=await writeLP(G.weeks.filter(live).map(w=>({start:w.start,wk:w.wk,days:dayCells(w),off:w.dOff,objective:w.obj,standard:w.std})),msg);
+      AS.loaded=false;BN.loaded=false;await loadAsg().catch(()=>{});await loadGuides();drawPacing();$("pSMsg").textContent=`✓ Scheduled ${j.added} assignments for ${G.opts.hours.join(", ")} hour. Each one appears for students on its start date.`+lpMsg}
+    catch(e){msg.textContent="Could not finish: "+e.message;sch.disabled=false}};
+  const lpb=$("pLPw");
+  if(lpb)lpb.onclick=async()=>{snapSetup();const msg=$("pSMsg");lpb.disabled=true;try{if(PG.dirty){msg.textContent="Saving…";await save()}const r=await writeLP(lpWeeks(G,G.opts.fwd!==false),msg);msg.textContent="✓"+(r||" Nothing to write.")}catch(e){msg.textContent="Could not write lesson plans: "+e.message}lpb.disabled=false};
   const uns=$("pUns");
-  if(uns)uns.onclick=async()=>{if(!confirm("Remove all assignments scheduled from this guide? Students' finished work stays in your results."))return;
+  if(uns)uns.onclick=async()=>{if(!confirm("Remove all assignments scheduled from this guide? Students' finished work stays in your results. Your lesson plan sheet is not changed."))return;
     const j=await api({action:"scheduleGuide",id:G.id,items:[]});if(!j.ok){alert("Could not remove: "+j.error);return}AS.loaded=false;await loadAsg().catch(()=>{});drawPacing();$("pSMsg").textContent=`✓ Removed ${j.removed} scheduled assignments.`};
 }
 function printGuide(G){
   const w=window.open("","_blank");if(!w){alert("Allow pop-ups to print the guide.");return}
-  const rows=G.weeks.map(x=>`<tr${x.off?' class="off"':""}><td><b>${x.n}</b></td><td>${shortD(x.start)}–${shortD(addD(x.start,4))}</td><td>${x.off?"<i>No school</i>":esc(x.label)}</td><td>${esc(x.stds.join(", "))}</td><td>${x.off?"":x.items.map(i=>esc(i.t)+` <small>(${esc(i.y)})</small>`).join("<br>")}</td></tr>`).join("");
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(G.title)}</title><style>body{font:12px/1.4 system-ui,sans-serif;margin:24px}h1{font-size:20px;margin:0 0 4px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px 7px;vertical-align:top;text-align:left}th{background:#eee}tr.off td{background:#f3f3f3;color:#666}small{color:#666}tr{break-inside:avoid}</style></head><body><h1>${esc(G.title)}</h1><p>${G.grade}th Grade ${SUBJN[AREA][G.grade]} · Mr. Walker · Week 1 begins ${shortD(G.start)}</p><table><thead><tr><th>Week</th><th>Dates</th><th>Topic</th><th>Standards</th><th>Activities</th></tr></thead><tbody>${rows}</tbody></table><script>print()<\/script></body></html>`);
+  const rows=G.weeks.map(x=>`<tr${x.off?' class="off"':""}><td><b>${x.off?"—":x.wk}</b></td><td>${shortD(x.start)}–${shortD(addD(x.start,4))}</td><td>${x.off?"<i>Break</i>":esc(x.label)}${x.taught?" <small>(taught)</small>":""}</td><td>${esc(x.taught?x.std:x.stds.join(", "))}</td><td>${x.off?"":(x.taught?(x.lp||[]):dayCells(x)).map((t,k)=>`<b>${DAYS[k]}</b> ${esc(String(t).replace(/https?:\/\/\S+/g,"").trim())}`).join("<br>")}</td></tr>`).join("");
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(G.title)}</title><style>body{font:11px/1.35 system-ui,sans-serif;margin:20px}h1{font-size:19px;margin:0 0 4px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 6px;vertical-align:top;text-align:left}th{background:#eee}tr.off td{background:#f3f3f3;color:#666}small{color:#666}tr{break-inside:avoid}</style></head><body><h1>${esc(G.title)}</h1><p>Mr. Walker · Week 1 begins ${shortD(G.start)} · ${G.nWeeks} school weeks</p><table><thead><tr><th>Week</th><th>Dates</th><th>Topic</th><th>Standards</th><th>Daily plan</th></tr></thead><tbody>${rows}</tbody></table><script>print()<\/script></body></html>`);
   w.document.close();
 }
 

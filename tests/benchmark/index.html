@@ -69,7 +69,8 @@ async function start(){
   if(!B){$("app").innerHTML=`<section class="card"><h2>Test not found</h2><p>This test may be closed. <a href="./">See all 9 Weeks and Semester tests</a>.</p></section>`;return}
   window.MW_AREA=B.area;
   const base=B.area==="ss"?"/geography/worksheets/data/g":"/virtual-labs/worksheets/data/g";
-  try{await load(base+B.grade+".js")}catch(e){$("app").innerHTML=`<section class="card"><p>Could not load the questions.</p></section>`;return}
+  const gs=[...new Set([B.grade].concat(B.standards.map(x=>String(x)[0])).filter(g=>/^[5-8]$/.test(g)))];
+  try{for(const g of gs)await load(base+g+".js")}catch(e){$("app").innerHTML=`<section class="card"><p>Could not load the questions.</p></section>`;return}
   testView(B,window.WS||[]);
 }
 function listView(L){

@@ -1,5 +1,5 @@
 /**
- * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, and pacing guides (version 7).
+ * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, pacing guides, and lesson plan writing (version 8).
  * Deploy as a Web app (Execute as: Me, Who has access: Anyone).
  * - Students' science work goes to the "Test Results" tab; social studies work goes to "SS Results".
  * - Lab visits (sid starting "lab-") update their own row as the student keeps working.
@@ -114,7 +114,7 @@ function liveRows_(area, hours) {
     started: r[13] instanceof Date ? r[13].getTime() : "" }));
 }
 
-/* ---------- class rosters, assignments, 9 weeks/semester tests, and pacing guides (version 7) ---------- */
+/* ---------- class rosters, assignments, 9 weeks/semester tests, pacing guides, and lesson plan writing (version 8) ---------- */
 const R_TAB = "Roster", R_HEAD = ["Student", "Grade", "Hour", "Added", "Added by"];
 const A_TAB = "Assignments", A_HEAD = ["ID", "Title", "Type", "Area", "Link", "Match ID", "Grade", "Hours", "Students", "Due", "Note", "Created", "By", "Open", "Starts", "Pacing guide"];
 function ymd_(v) { return v instanceof Date ? Utilities.formatDate(v, Session.getScriptTimeZone(), "yyyy-MM-dd") : String(v || ""); }
@@ -273,6 +273,60 @@ function guideApi_(d, o) {
   return null;
 }
 
+/* ---------- lesson plan sheet (version 8) ---------- */
+const S_TAB = "Settings", S_HEAD = ["Setting", "Value"];
+const LP_DEFAULT = "1D7w4oVjLNaDQxo5rDFVSQgk-Yyi6Hi-j9NSW2ohlSqk";
+function setting_(k, dflt) { const v = tab_(S_TAB, S_HEAD).getDataRange().getValues().slice(1).find(r => r[0] === k); return v && String(v[1]) ? String(v[1]) : dflt; }
+function setSetting_(k, val) { const sh = tab_(S_TAB, S_HEAD), v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (v[i][0] === k) { sh.getRange(i + 1, 2).setValue(val); return; } sh.appendRow([k, val]); }
+function lpBook_() { return SpreadsheetApp.openById(setting_("lessonPlanSheet", LP_DEFAULT)); }
+function lpNorm_(s) { return String(s || "").toLowerCase().replace(/\s+/g, " ").trim(); }
+function lpStart_(sh) { const m = String(sh.getRange(1, 1).getValue()).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + "-" + ("0" + m[1]).slice(-2) + "-" + ("0" + m[2]).slice(-2) : ""; }
+function lpTemplate_(ss) { const shs = ss.getSheets(); return shs.find(s => /^master copy/i.test(s.getName()) && /\d{4}/.test(s.getName())) || shs.find(s => /^master copy/i.test(s.getName())) || null; }
+function lpClassRow_(sh, cls) { const a = sh.getRange(1, 1, Math.min(sh.getLastRow(), 80), 1).getValues(), c = lpNorm_(cls); for (let i = 0; i < a.length; i++) if (lpNorm_(a[i][0]) === c) return i + 1; return 0; }
+function lpLabelRow_(sh, from, label) { const a = sh.getRange(from, 1, 6, 1).getValues(); for (let i = 0; i < a.length; i++) if (lpNorm_(a[i][0]) === lpNorm_(label)) return from + i; return 0; }
+function lpFmt_(ymd) { const p = ymd.split("-"); return p[1] + "/" + p[2] + "/" + p[0]; }
+function lpApi_(d, o) {
+  if (d.action === "lpInfo") {
+    let id = setting_("lessonPlanSheet", LP_DEFAULT), classes = [], name = "", err = "";
+    try { const ss = SpreadsheetApp.openById(id), t = lpTemplate_(ss); name = ss.getName();
+      if (t) { const a = t.getRange(1, 1, Math.min(t.getLastRow(), 80), 1).getValues(); for (let i = 0; i + 1 < a.length; i++) if (lpNorm_(a[i + 1][0]) === "homework" && String(a[i][0]).trim()) classes.push(String(a[i][0]).trim()); }
+    } catch (e) { err = String(e); }
+    return out_({ ok: true, id: id, name: name, classes: classes, error: err });
+  }
+  if (d.action === "lpSet") { if (!o.admin) return out_({ ok: false, error: "admin" }); const m = String(d.url || "").match(/[-\w]{25,}/); if (!m) return out_({ ok: false, error: "link" });
+    try { SpreadsheetApp.openById(m[0]).getName(); } catch (e) { return out_({ ok: false, error: "open: " + e }); } setSetting_("lessonPlanSheet", m[0]); return out_({ ok: true, id: m[0] }); }
+  if (d.action === "lpRead") {
+    const ss = lpBook_(), out = [];
+    ss.getSheets().forEach(sh => { const st = lpStart_(sh); if (!st) return; const r = lpClassRow_(sh, d.cls); if (!r) return;
+      const days = sh.getRange(r, 2, 1, 5).getDisplayValues()[0], lo = lpLabelRow_(sh, r + 1, "Learning Objective"), sr = lpLabelRow_(sh, r + 1, "Standard");
+      out.push({ start: st, tab: sh.getName(), days: days, objective: lo ? sh.getRange(lo, 2).getDisplayValue() : "", standard: sr ? sh.getRange(sr, 2, 1, 5).getDisplayValues()[0].filter(String).join(" ") : "" }); });
+    out.sort((a, b) => a.start < b.start ? -1 : 1);
+    return out_({ ok: true, weeks: out });
+  }
+  if (d.action === "lpWrite") {
+    const ss = lpBook_(), tpl = lpTemplate_(ss); let created = 0, cells = 0, skipped = 0; const missing = [];
+    const weeks = (Array.isArray(d.weeks) ? d.weeks : []).filter(w => /^\d{4}-\d\d-\d\d$/.test(String(w.start))).slice(0, 60);
+    weeks.forEach(w => {
+      let sh = ss.getSheets().find(x => lpStart_(x) === w.start);
+      if (!sh) { if (!tpl) { missing.push(w.start); return; }
+        const yr = w.start.slice(0, 4); let name = "Week " + (w.wk || "") + " " + yr, k = 2; while (ss.getSheetByName(name)) name = "Week " + (w.wk || "") + " " + yr + " (" + (k++) + ")";
+        sh = tpl.copyTo(ss).setName(name);
+        const end = Utilities.formatDate(new Date(Number(yr), Number(w.start.slice(5, 7)) - 1, Number(w.start.slice(8, 10)) + 4), Session.getScriptTimeZone(), "yyyy-MM-dd");
+        sh.getRange(1, 1).setValue("Mr. Walker Class Week of " + lpFmt_(w.start) + "-" + lpFmt_(end));
+        const before = ss.getSheets().filter(x => x.getSheetId() !== sh.getSheetId() && lpStart_(x) && lpStart_(x) < w.start).sort((a, b) => lpStart_(a) < lpStart_(b) ? 1 : -1)[0];
+        if (before) { ss.setActiveSheet(sh); ss.moveActiveSheet(before.getIndex() + 1); }
+        created++; }
+      const r = lpClassRow_(sh, d.cls); if (!r) { missing.push(sh.getName()); return; }
+      const put = (row, col, val) => { if (!row || val === "" || val == null) return; const c = sh.getRange(row, col); if (!d.overwrite && String(c.getDisplayValue()).trim()) { skipped++; return; } c.setValue(String(val).slice(0, 4000)); cells++; };
+      for (let i = 0; i < 5; i++) put(r, 2 + i, (w.off || [])[i] ? "No School" : (w.days || [])[i]);
+      put(lpLabelRow_(sh, r + 1, "Learning Objective"), 2, w.objective);
+      put(lpLabelRow_(sh, r + 1, "Standard"), 2, w.standard);
+    });
+    return out_({ ok: true, created: created, cells: cells, skipped: skipped, missing: missing });
+  }
+  return null;
+}
+
 function api_(d) {
   const cache = CacheService.getScriptCache();
   if (d.action === "login") {
@@ -292,6 +346,7 @@ function api_(d) {
   { const c = classApi_(d, o); if (c) return c; }
   { const c = benchApi_(d, o); if (c) return c; }
   { const c = guideApi_(d, o); if (c) return c; }
+  if (/^lp/.test(String(d.action))) { try { const c = lpApi_(d, o); if (c) return c; } catch (e) { return out_({ ok: false, error: "lesson plans: " + e }); } }
   const area = d.area === "ss" ? "ss" : "sci";
   if (d.action === "results") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, rows: rows_(area) }); }
   if (d.action === "keys") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, pass: KEY_PASS[area] }); }
