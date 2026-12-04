@@ -24,10 +24,12 @@
   function title() {
     var h = document.querySelector('header h1') || document.querySelector('h1');
     var t = ((h && h.textContent) || document.title || 'Page').trim().replace(/\s+/g, ' ');
+    if (/\/worksheets\/ws\//.test(location.pathname)) t = 'WORKSHEET: ' + t;
     if (isTest) t = (mode === 'test' ? 'TEST: ' : mode === 'review' ? 'Review: ' : mode === 'sheet' ? 'Vocab sheet: ' : '') + (document.title || t).replace(/\s*·.*$/, '');
     return t.slice(0, 90);
   }
   function progress() {
+    if (window.mwLiveProgress) { try { return String(window.mwLiveProgress()); } catch (e) {} }
     if (isTest) {
       var names = {}, done = 0, tot = 0;
       document.querySelectorAll('input[type=radio]').forEach(function (r) { names[r.name] = names[r.name] || r.checked; });
@@ -37,7 +39,7 @@
     }
     return Math.round((Date.now() - t0) / 60000) + ' min on page';
   }
-  function finished() { var r = document.getElementById('results'); return !!(isTest && r && !r.hidden); }
+  function finished() { if (window.mwLiveDone) { try { return !!window.mwLiveDone(); } catch (e) {} } var r = document.getElementById('results'); return !!(isTest && r && !r.hidden); }
   function status() { return finished() ? 'done' : document.visibilityState === 'hidden' || awayAt ? 'away' : 'active'; }
   function stamp() { var d = new Date(); return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }); }
   function cfg(cb) { if (window.RESULTS_URL !== undefined) { URL_ = window.RESULTS_URL || ''; return cb(); }

@@ -13,7 +13,7 @@ const SIGN_SECRET = "PUT_SIGN_SECRET_HERE";
 const KEY_PASS = { sci: "PUT_SCI_KEY_HERE", ss: "PUT_SS_KEY_HERE" };
 const TABS = { sci: "Test Results", ss: "SS Results" };
 const T_TAB = "Teachers";
-const HEAD = ["Submitted", "Student", "Hour", "Grade", "Test", "Standards", "Multiple choice", "Fill in blank", "Labeling", "Bonus", "Score (out of 100)", "Total with bonus", "Missed", "Test ID", "Submission ID"];
+const HEAD = ["Submitted", "Student", "Hour", "Grade", "Test", "Standards", "Multiple choice", "Fill in blank", "Labeling", "Bonus", "Score (out of 100)", "Total with bonus", "Missed", "Test ID", "Submission ID", "Written answers"];
 const T_HEAD = ["Username", "Name", "Salt", "Password hash", "Access", "Added", "Active"];
 const HOURS = 12;
 
@@ -33,6 +33,7 @@ function text_(v) {
   if (/^[=+\-@]/.test(s)) s = "'" + s; // keep typed text from running as a formula
   return s;
 }
+function longText_(v) { let s = String(v == null ? "" : v).slice(0, 4000); if (/^[=+\-@]/.test(s)) s = "'" + s; return s; }
 function num_(v) { if (v === "" || v == null) return ""; const n = Number(v); return isFinite(n) ? n : ""; }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function hex_(bytes) { return bytes.map(b => ("0" + (b & 255).toString(16)).slice(-2)).join(""); }
@@ -60,7 +61,7 @@ function recordResult_(d) {
   const sh = tab_(TABS[area], HEAD);
   const row = [new Date(), text_(d.name), text_(d.hour), text_(d.grade), text_(d.test), text_(d.standards),
     num_(d.mc), num_(d.fib), d.lab == null ? "" : num_(d.lab), num_(d.bonus), num_(d.score), num_(d.total),
-    text_(d.missed), text_(d.id), text_(d.sid)];
+    text_(d.missed), text_(d.id), text_(d.sid), longText_(d.written)];
   const last = sh.getLastRow();
   if (d.sid && last > 1) {
     const start = Math.max(2, last - 1999);
@@ -78,7 +79,7 @@ function rows_(area) {
   const v = tab_(TABS[area], HEAD).getDataRange().getValues();
   return v.slice(1).map(r => ({
     at: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), name: r[1], hour: r[2], grade: String(r[3]), test: r[4],
-    standards: r[5], mc: r[6], fib: r[7], lab: r[8], bonus: r[9], score: r[10], total: r[11], missed: r[12], id: r[13]
+    standards: r[5], mc: r[6], fib: r[7], lab: r[8], bonus: r[9], score: r[10], total: r[11], missed: r[12], id: r[13], written: r[15] || ""
   }));
 }
 
