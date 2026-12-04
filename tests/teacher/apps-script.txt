@@ -6,7 +6,7 @@
  * - The master account adds teachers on the "Teachers" tab and chooses Science, Social Studies, or both.
  * The values in CAPITALS below are filled in when the script is installed. Keep this script private.
  */
-const MASTER_USER = "PUT_MASTER_USER_HERE";
+const MASTER_USERS = ["gwalker", "mrwalker"]; // master usernames (lowercase)
 const MASTER_PW = "PUT_PASSWORD_HERE";
 const SIGN_SECRET = "PUT_SIGN_SECRET_HERE";
 const KEY_PASS = { sci: "PUT_SCI_KEY_HERE", ss: "PUT_SS_KEY_HERE" };
@@ -87,7 +87,7 @@ function api_(d) {
     const u = String(d.user || "").trim().toLowerCase(), key = "fail_" + u, fails = Number(cache.get(key) || 0);
     if (fails >= 8) return out_({ ok: false, error: "locked" });
     let o = null;
-    if (u === MASTER_USER.toLowerCase() && d.pw === MASTER_PW) o = { u: u, n: "Mr. Walker", a: "both", admin: true };
+    if (MASTER_USERS.indexOf(u) >= 0 && d.pw === MASTER_PW) o = { u: u, n: "Mr. Walker", a: "both", admin: true };
     else { const t = findTeacher_(u); if (t && t.active && t.hash === hash_(t.salt, String(d.pw || ""))) o = { u: t.user, n: t.name, a: t.access, admin: false }; }
     if (!o) { cache.put(key, String(fails + 1), 900); return out_({ ok: false, error: "login" }); }
     cache.remove(key);
@@ -103,7 +103,7 @@ function api_(d) {
   if (d.action === "teachers") return out_({ ok: true, teachers: teachers_().map(t => ({ user: t.user, name: t.name, access: t.access, active: t.active, added: t.added instanceof Date ? t.added.toISOString() : String(t.added) })) });
   if (d.action === "saveTeacher") {
     const u = String(d.user || "").trim().toLowerCase();
-    if (!/^[a-z0-9._-]{3,30}$/.test(u) || u === MASTER_USER.toLowerCase()) return out_({ ok: false, error: "username" });
+    if (!/^[a-z0-9._-]{3,30}$/.test(u) || MASTER_USERS.indexOf(u) >= 0) return out_({ ok: false, error: "username" });
     const access = ["sci", "ss", "both"].indexOf(d.access) >= 0 ? d.access : "sci";
     const sh = tab_(T_TAB, T_HEAD), t = findTeacher_(u);
     if (t) {
