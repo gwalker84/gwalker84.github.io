@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Social Studies Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../tests/shared/tests.css">
+<style>
+.hd{background:#6b2232}
+.hd .top{max-width:1100px}
+.gate{max-width:440px;margin:clamp(24px,6vw,64px) auto}
+.gate form{display:grid;gap:12px}
+.err{color:var(--bad);font-weight:600;min-height:1.4em;margin:0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.tools .tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.tools .tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.k{break-inside:avoid-page}
+.k h2{font-size:24px}
+.k .std{color:var(--mut);font-size:14px;margin:2px 0 12px}
+.k h3{font-size:17px;margin:14px 0 6px}
+.k ol{margin:0;padding-left:26px}
+.k li{margin:4px 0}
+.k li span{color:var(--mut)}
+.k li b{color:var(--ok)}
+.lab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.k .links{font-size:14px}
+@media(max-width:600px){.lab{grid-template-columns:minmax(0,1fr)}}
+.views{display:flex;gap:6px;margin-bottom:18px;border-bottom:2px solid var(--line)}
+.views button{border:0;border-radius:12px 12px 0 0;background:transparent;font-size:16px;padding:10px 20px}
+.views button.on{background:var(--acc);color:#fff}
+.filters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.filters label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.filters select,.filters input{min-height:40px;font-size:15px;padding:6px 8px}
+.sum{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);margin:4px 0 12px;font-size:15px}
+.sum b{color:var(--ink)}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{background:var(--soft);position:sticky;top:0}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl td.miss{color:var(--mut);max-width:260px}
+.ros{padding:12px;border-bottom:1px solid var(--line)}.ros summary{cursor:pointer}
+.mini{font-size:13px;color:var(--mut)}
+.rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
+.rgrid label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.rgrid textarea{display:block;margin:0;font:14px/1.4 Lexend,sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.btnlike{display:inline-grid;place-items:center;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);font-weight:600;cursor:pointer}
+.yes{color:var(--ok);font-weight:600}.no{color:var(--bad);font-weight:600}
+@media(max-width:760px){.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps ol{padding-left:22px}.steps li{margin:8px 0}
+.steps code{background:var(--soft);padding:1px 6px;border-radius:6px}
+@media(max-width:1000px){.filters{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:760px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.views{display:none}.hd,.tools,footer{display:none}body{background:#fff;color:#000}.card{border:0;padding:0 0 18px;margin:0}.k li b{color:#000}.wrap{padding:0}}
+.tf{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}.tf label{display:grid;gap:4px;font-weight:600}.tf input,.tf select{font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="../test-center/">← Social Studies Test Center</a>
+  <h1>Social Studies Teacher Page</h1>
+  <p>Student work from tests, labs, and escape rooms, plus answer keys for every unit test.</p>
+</div></header>
+<main class="wrap" style="max-width:1100px">
+  <section class="card gate" id="gate">
+    <h2>Teacher sign in</h2>
+    <p class="sub">Sign in with your teacher username and password.</p>
+    <form id="f">
+      <label for="user" style="font-weight:600">Username</label>
+      <input id="user" autocomplete="username" required autocapitalize="off" spellcheck="false">
+      <label for="pw" style="font-weight:600">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <button class="pri" type="submit" id="go">Sign in</button>
+      <p class="err" id="err" aria-live="polite"></p>
+    </form>
+  </section>
+  <div id="app" hidden>
+  <div class="views" role="tablist"><button id="vRes" class="on">Results</button><button id="vKey">Answer keys</button><button id="vAdm" hidden>Teachers</button><button id="lock" style="margin-left:auto">Sign out</button></div>
+  <p class="sub" id="who" style="margin:-6px 0 14px"></p>
+  <div id="res"></div>
+  <div id="adm" hidden></div>
+  <div id="keys" hidden>
+    <div class="tools">
+      <div class="tabs" id="tabs"></div>
+      <button id="print">Print</button>
+    </div>
+    <div id="list"></div>
+  </div>
+  </div>
+</main>
+<footer>Mr. Walker's Social Studies Test Center · Teacher page</footer>
+<script src="keys.js"></script>
+<script src="../../tests/shared/config.js"></script>
+<script>window.TP={area:"ss",tests:"../../tests/",other:"../../tests/teacher/",otherName:"Science"};</script>
+<script src="../../tests/teacher/app.js"></script>
+</body>
+</html>

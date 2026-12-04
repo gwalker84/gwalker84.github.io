@@ -1,66 +1,138 @@
 /**
- * Mr. Walker's Test Center — results collector.
- * Paste this into Extensions > Apps Script of a Google Sheet, then Deploy > New deployment > Web app
- * (Execute as: Me, Who has access: Anyone). Students' scores are added to the "Test Results" tab.
- * Lab visits (sid starting "lab-") update their own row as the student keeps working.
+ * Mr. Walker's Test Center — results collector and teacher accounts (version 4).
+ * Deploy as a Web app (Execute as: Me, Who has access: Anyone).
+ * - Students' science work goes to the "Test Results" tab; social studies work goes to "SS Results".
+ * - Lab visits (sid starting "lab-") update their own row as the student keeps working.
+ * - The master account adds teachers on the "Teachers" tab and chooses Science, Social Studies, or both.
+ * The values in CAPITALS below are filled in when the script is installed. Keep this script private.
  */
-const PASSWORD = "PUT_PASSWORD_HERE";
-const TAB = "Test Results";
+const MASTER_USER = "PUT_MASTER_USER_HERE";
+const MASTER_PW = "PUT_PASSWORD_HERE";
+const SIGN_SECRET = "PUT_SIGN_SECRET_HERE";
+const KEY_PASS = { sci: "PUT_SCI_KEY_HERE", ss: "PUT_SS_KEY_HERE" };
+const TABS = { sci: "Test Results", ss: "SS Results" };
+const T_TAB = "Teachers";
 const HEAD = ["Submitted", "Student", "Hour", "Grade", "Test", "Standards", "Multiple choice", "Fill in blank", "Labeling", "Bonus", "Score (out of 100)", "Total with bonus", "Missed", "Test ID", "Submission ID"];
+const T_HEAD = ["Username", "Name", "Salt", "Password hash", "Access", "Added", "Active"];
+const HOURS = 12;
 
-function getSheet_() {
+function tab_(name, head) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(TAB);
+  let sh = ss.getSheetByName(name);
   if (!sh) {
-    sh = ss.insertSheet(TAB);
-    sh.appendRow(HEAD);
+    sh = ss.insertSheet(name);
+    sh.appendRow(head);
     sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, HEAD.length).setFontWeight("bold");
+    sh.getRange(1, 1, 1, head.length).setFontWeight("bold");
   }
   return sh;
 }
 function text_(v) {
   let s = String(v == null ? "" : v).slice(0, 200);
-  if (/^[=+\-@]/.test(s)) s = "'" + s; // keep student text from running as a formula
+  if (/^[=+\-@]/.test(s)) s = "'" + s; // keep typed text from running as a formula
   return s;
 }
 function num_(v) { if (v === "" || v == null) return ""; const n = Number(v); return isFinite(n) ? n : ""; }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-  try {
-    const d = JSON.parse(e.postData.contents);
-    const sh = getSheet_();
-    const row = [new Date(), text_(d.name), text_(d.hour), text_(d.grade), text_(d.test), text_(d.standards),
-      num_(d.mc), num_(d.fib), d.lab == null ? "" : num_(d.lab), num_(d.bonus), num_(d.score), num_(d.total),
-      text_(d.missed), text_(d.id), text_(d.sid)];
-    const last = sh.getLastRow();
-    if (d.sid && last > 1) {
-      const start = Math.max(2, last - 1999);
-      const ids = sh.getRange(start, 15, last - start + 1, 1).getValues();
-      const k = ids.findIndex(r => r[0] === d.sid);
-      if (k >= 0) {
-        if (String(d.sid).indexOf("lab-") === 0) { sh.getRange(start + k, 1, 1, row.length).setValues([row]); return out_({ ok: true, updated: true }); }
-        return out_({ ok: true, duplicate: true });
-      }
-    }
-    sh.appendRow(row);
-    return out_({ ok: true });
-  } catch (err) {
-    return out_({ ok: false, error: String(err) });
-  } finally {
-    lock.releaseLock();
-  }
+function hex_(bytes) { return bytes.map(b => ("0" + (b & 255).toString(16)).slice(-2)).join(""); }
+function hash_(salt, pw) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + "|" + pw, Utilities.Charset.UTF_8)); }
+function sign_(s) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(s, SIGN_SECRET)); }
+function makeToken_(o) { o.exp = Date.now() + HOURS * 3600 * 1000; const b = Utilities.base64EncodeWebSafe(JSON.stringify(o), Utilities.Charset.UTF_8); return b + "." + sign_(b); }
+function readToken_(t) {
+  if (!t || String(t).indexOf(".") < 0) return null;
+  const p = String(t).split("."), b = p[0];
+  if (sign_(b) !== p[1]) return null;
+  const o = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(b)).getDataAsString());
+  if (!o.exp || o.exp < Date.now()) return null;
+  if (!o.admin) { const t = findTeacher_(o.u); if (!t || !t.active) return null; o.a = t.access; o.n = t.name; }
+  return o;
 }
+function canSee_(o, area) { return o && (o.admin || o.a === "both" || o.a === area); }
+function teachers_() {
+  const v = tab_(T_TAB, T_HEAD).getDataRange().getValues().slice(1);
+  return v.map((r, i) => ({ row: i + 2, user: String(r[0]).toLowerCase(), name: String(r[1]), salt: String(r[2]), hash: String(r[3]), access: String(r[4]), added: r[5], active: r[6] !== false && String(r[6]).toUpperCase() !== "FALSE" }));
+}
+function findTeacher_(u) { u = String(u || "").trim().toLowerCase(); return teachers_().find(t => t.user === u) || null; }
 
-function doGet(e) {
-  if (!e.parameter || e.parameter.pw !== PASSWORD) return out_({ ok: false, error: "password" });
-  const v = getSheet_().getDataRange().getValues();
-  const rows = v.slice(1).map(r => ({
+function recordResult_(d) {
+  const area = d.area === "ss" ? "ss" : "sci";
+  const sh = tab_(TABS[area], HEAD);
+  const row = [new Date(), text_(d.name), text_(d.hour), text_(d.grade), text_(d.test), text_(d.standards),
+    num_(d.mc), num_(d.fib), d.lab == null ? "" : num_(d.lab), num_(d.bonus), num_(d.score), num_(d.total),
+    text_(d.missed), text_(d.id), text_(d.sid)];
+  const last = sh.getLastRow();
+  if (d.sid && last > 1) {
+    const start = Math.max(2, last - 1999);
+    const ids = sh.getRange(start, 15, last - start + 1, 1).getValues();
+    const k = ids.findIndex(r => r[0] === d.sid);
+    if (k >= 0) {
+      if (String(d.sid).indexOf("lab-") === 0) { sh.getRange(start + k, 1, 1, row.length).setValues([row]); return out_({ ok: true, updated: true }); }
+      return out_({ ok: true, duplicate: true });
+    }
+  }
+  sh.appendRow(row);
+  return out_({ ok: true });
+}
+function rows_(area) {
+  const v = tab_(TABS[area], HEAD).getDataRange().getValues();
+  return v.slice(1).map(r => ({
     at: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), name: r[1], hour: r[2], grade: String(r[3]), test: r[4],
     standards: r[5], mc: r[6], fib: r[7], lab: r[8], bonus: r[9], score: r[10], total: r[11], missed: r[12], id: r[13]
   }));
-  return out_({ ok: true, rows: rows });
+}
+
+function api_(d) {
+  const cache = CacheService.getScriptCache();
+  if (d.action === "login") {
+    const u = String(d.user || "").trim().toLowerCase(), key = "fail_" + u, fails = Number(cache.get(key) || 0);
+    if (fails >= 8) return out_({ ok: false, error: "locked" });
+    let o = null;
+    if (u === MASTER_USER.toLowerCase() && d.pw === MASTER_PW) o = { u: u, n: "Mr. Walker", a: "both", admin: true };
+    else { const t = findTeacher_(u); if (t && t.active && t.hash === hash_(t.salt, String(d.pw || ""))) o = { u: t.user, n: t.name, a: t.access, admin: false }; }
+    if (!o) { cache.put(key, String(fails + 1), 900); return out_({ ok: false, error: "login" }); }
+    cache.remove(key);
+    return out_({ ok: true, token: makeToken_(o), name: o.n, access: o.a, admin: o.admin });
+  }
+  const o = readToken_(d.token);
+  if (!o) return out_({ ok: false, error: "signin" });
+  const area = d.area === "ss" ? "ss" : "sci";
+  if (d.action === "results") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, rows: rows_(area) }); }
+  if (d.action === "keys") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, pass: KEY_PASS[area] }); }
+  if (d.action === "me") return out_({ ok: true, name: o.n, access: o.a, admin: !!o.admin });
+  if (!o.admin) return out_({ ok: false, error: "admin" });
+  if (d.action === "teachers") return out_({ ok: true, teachers: teachers_().map(t => ({ user: t.user, name: t.name, access: t.access, active: t.active, added: t.added instanceof Date ? t.added.toISOString() : String(t.added) })) });
+  if (d.action === "saveTeacher") {
+    const u = String(d.user || "").trim().toLowerCase();
+    if (!/^[a-z0-9._-]{3,30}$/.test(u) || u === MASTER_USER.toLowerCase()) return out_({ ok: false, error: "username" });
+    const access = ["sci", "ss", "both"].indexOf(d.access) >= 0 ? d.access : "sci";
+    const sh = tab_(T_TAB, T_HEAD), t = findTeacher_(u);
+    if (t) {
+      sh.getRange(t.row, 2).setValue(text_(d.name || t.name));
+      sh.getRange(t.row, 5).setValue(access);
+      sh.getRange(t.row, 7).setValue(d.active === false ? false : true);
+      if (d.pw) { if (String(d.pw).length < 6) return out_({ ok: false, error: "password" }); const salt = Utilities.getUuid(); sh.getRange(t.row, 3, 1, 2).setValues([[salt, hash_(salt, String(d.pw))]]); }
+    } else {
+      if (!d.pw || String(d.pw).length < 6) return out_({ ok: false, error: "password" });
+      const salt = Utilities.getUuid();
+      sh.appendRow([u, text_(d.name || u), salt, hash_(salt, String(d.pw)), access, new Date(), true]);
+    }
+    return out_({ ok: true });
+  }
+  if (d.action === "removeTeacher") { const t = findTeacher_(d.user); if (t) tab_(T_TAB, T_HEAD).deleteRow(t.row); return out_({ ok: true }); }
+  return out_({ ok: false, error: "action" });
+}
+
+function doPost(e) {
+  let d;
+  try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: "bad request" }); }
+  if (d.action) { try { return api_(d); } catch (err) { return out_({ ok: false, error: String(err) }); } }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try { return recordResult_(d); }
+  catch (err) { return out_({ ok: false, error: String(err) }); }
+  finally { lock.releaseLock(); }
+}
+
+function doGet(e) {
+  return out_({ ok: false, error: "Sign in on the teacher page." });
 }

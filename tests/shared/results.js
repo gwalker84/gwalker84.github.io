@@ -11,6 +11,7 @@ async function post(d) {
 }
 window.sendResult = async function (d) {
   if (!url()) return "off";
+  d.area = d.area || (/Geography|U\.S\. History|SS Vocab/.test(String(d.grade || "")) ? "ss" : "sci");
   d.sid = d.sid || Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   try { await post(d); return "saved"; }
   catch (e) { const q = readQ(); q.push(d); writeQ(q); return "queued"; }

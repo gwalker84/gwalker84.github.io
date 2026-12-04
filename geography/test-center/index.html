@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Social Studies Test Center</title>
+<meta name="description" content="Self-grading unit tests and review practice for 5th-8th grade science and social studies, aligned to the Oklahoma Academic Standards.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../tests/shared/tests.css">
+<style>
+.hub{background:linear-gradient(110deg,#1f5a3a,#0b4f5c 50%,#2b3a67)}
+.hub h1{font-size:clamp(32px,5vw,50px)}
+.hub .top{max-width:1200px}
+.hub nav{display:flex;gap:4px;overflow-x:auto}
+.hub nav a{flex:none;color:#eef6f6;text-decoration:none;padding:10px 18px 12px;border-radius:14px 14px 0 0;font-weight:600}
+.hub nav a.on{background:var(--bg);color:var(--ink)}
+.main{max-width:1200px;margin:auto;padding:clamp(20px,3vw,36px) max(5vw,16px)}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:18px}
+.tools h2{font-size:clamp(26px,3.2vw,34px)}
+.tools input{max-width:340px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.u{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.u.p{--c:#0f6b7a}.u.l{--c:#22804f}.u.e{--c:#3b55a8}.u.g{--c:#9a5418}.u.vocab{--c:#8a3f8f}
+.u h3{font-size:22px}
+.u p{margin:0;color:var(--mut);font-size:15px;flex:1}
+.std{display:flex;flex-wrap:wrap;gap:4px}
+.std span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--mut);white-space:nowrap}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.go a{display:grid;place-items:center;min-height:44px;border-radius:12px;font-weight:600;text-decoration:none;border:2px solid var(--c);color:var(--ink)}
+.go a.t{background:var(--c);color:#fff}
+.extra{font-size:14px;font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:0 0 16px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:18px;padding:16px 20px;margin-bottom:22px}
+.feat[hidden]{display:none}.feat h3{font-size:22px}.feat p{margin:4px 0 0;color:var(--mut)}
+.feat a{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--gold);color:#231a00;font-weight:600;text-decoration:none}
+.how{background:var(--soft);border-radius:16px;padding:14px 20px;margin-top:26px;font-size:15px}
+.how h3{font-size:19px;margin-bottom:6px}.how ul{margin:0;padding-left:20px}
+.empty{color:var(--mut)}
+@media(max-width:600px){.feat{grid-template-columns:minmax(0,1fr)}}
+#tabs a.xlink{margin-left:auto;opacity:.9}#tabs .tsep{align-self:center;font-weight:700;color:#ffffffb0;margin-left:14px;font-size:14px;white-space:nowrap}.u.h{--c:#8a2f3f}
+</style>
+</head>
+<body>
+<header class="hd hub" style="background:linear-gradient(120deg,#6b2232,#7a4a1a)"><div class="top">
+  <a class="back" href="../">← Social Studies Lab</a>
+  <h1>Mr. Walker's Social Studies Test Center</h1>
+  <p>Unit tests that grade themselves, plus Review practice with instant feedback. 5th grade U.S. history, 6th and 7th grade geography, and 8th grade U.S. history (unit and vocab tests), aligned to the Oklahoma Academic Standards.</p>
+  <nav id="tabs"><a href="#us5">5th U.S. History</a><a href="#geo6">6th Geography</a><a href="#geo7">7th Geography</a><a href="#us8">8th U.S. History</a><a href="#ssvocab">Vocab Tests</a><a class="xlink" href="../../tests/">Science Test Center →</a></nav>
+</div></header>
+<main class="main">
+  <div class="tools"><h2 id="gh">5th Grade Science</h2><input id="q" type="search" placeholder="Search a topic or standard, like 8.4" aria-label="Search units"></div>
+  <div class="feat" id="feat" hidden style="display:none"><div><h3>Cell Labeling Test</h3><p>Label a plant cell and an animal cell from word banks, plus 10 multiple choice, 5 fill in the blank, and a bonus.</p></div><a href="cell-labeling/">Open test</a></div>
+  <div class="legend"><span><i style="background:#9a5418"></i>Geography</span><span><i style="background:#8a2f3f"></i>U.S. History</span></div>
+  <div class="units" id="units"></div>
+  <section class="how">
+    <h3>How it works</h3>
+    <ul>
+      <li><b>Review</b> asks one question at a time, shows the right answer with a short explanation, and lets students practice the ones they missed.</li>
+      <li><b>Take test</b> is 10 multiple choice (6 pts each) and 5 fill in the blank with a word bank (8 pts each) for 100 points, plus a 10-point bonus. It grades itself when the student submits.</li>
+      <li>Students click <b>Copy my results</b> and paste their score into Google Classroom or wherever you collect it.</li>
+      <li>Answer keys for every test are on the password-protected <a href="../teacher/">Teacher page</a>.</li>
+    </ul>
+  </section>
+</main>
+<footer>Mr. Walker's Test Center · Marble City Schools · <a href="../teacher/">Teacher</a> · <a href="../../tests/">Science Test Center</a></footer>
+<script src="../../tests/data/geo6.js"></script>
+<script src="../../tests/data/geo6-words.js"></script>
+<script src="../../tests/data/us5.js"></script>
+<script src="../../tests/data/east7.js"></script>
+<script src="../../tests/data/us8.js"></script>
+<script src="../../tests/data/ssvocab.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const U=window.UNITS||[];
+const N={g5:"5th Grade Science",g6:"6th Grade Science",g7:"7th Grade Science",g8:"8th Grade Science",geo6:"6th Grade Geography: The Western Hemisphere",vocab:"Science Vocabulary Tests",us5:"5th Grade U.S. History: Founding of the American Republic",geo7:"7th Grade Geography: The Eastern Hemisphere",us8:"8th Grade U.S. History & Civics, 1754–1877",ssvocab:"Social Studies Vocabulary Tests"};
+const SSF={geo6:u=>u.subj==="geo"&&u.g==="6",geo7:u=>u.subj==="geo"&&u.g==="7",us5:u=>u.subj==="ush"&&u.g==="5",us8:u=>u.subj==="ush"&&u.g==="8",ssvocab:u=>u.subj==="ssvocab",vocab:u=>u.subj==="vocab"};
+function card(u){
+  const link=(m)=>`../../tests/take/?u=${encodeURIComponent(u.id)}&m=${m}`;
+  return `<article class="u ${/vocab/.test(u.subj||"")?"vocab":u.d}">${/vocab/.test(u.subj||"")?`<span class="std"><span>${u.g}th Grade</span></span>`:""}<h3>${esc(u.t)}</h3><div class="std">${u.s.split(", ").map(s=>`<span>${esc(s)}</span>`).join("")}</div><p>${esc(u.desc)}</p>
+  ${u.id==="g6-cells"?`<a class="extra" href="cell-labeling/">+ Cell Labeling Test (plant &amp; animal diagrams)</a>`:""}
+  ${u.subj?"":`<a class="extra" href="../virtual-labs/escape-rooms/room/?u=${encodeURIComponent(u.id)}">🔐 Escape room for this unit</a> <a class="extra" href="take/?u=v-${encodeURIComponent(u.id)}&m=sheet">📝 Vocab sheet</a> <a class="extra" href="take/?u=v-${encodeURIComponent(u.id)}&m=test">📖 Vocab test</a>`}
+  ${u.subj==="geo"||u.subj==="ush"?`<a class="extra" href="../escape-rooms/room/?u=${encodeURIComponent(u.id)}">🔐 Escape room for this unit</a> <a class="extra" href="../../tests/take/?u=v-${encodeURIComponent(u.id)}&m=test">📖 Vocab test</a>`:""}
+  ${u.words&&u.words.length?`<a class="extra" href="${link("sheet")}">📝 Vocabulary sheet (write the words)</a>`:""}
+  <div class="go"><a href="${link("review")}">Review</a><a class="t" href="${link("test")}">Take test</a></div></article>`;
+}
+function render(){
+  const g=/^#(geo6|geo7|us5|us8|ssvocab)$/.test(location.hash)?location.hash.slice(1):"geo6";
+  const q=$("q").value.trim().toLowerCase();
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+g&&!q));
+  let list=q?U.filter(u=>(u.t+" "+u.s+" "+u.desc+(u.subj==="geo"?" geography":u.subj==="ush"?" history":"")).toLowerCase().includes(q)):U.filter(u=>SSF[g]?SSF[g](u):(!u.subj&&"g"+u.g===g));
+  $("gh").textContent=q?`Search results (${list.length})`:N[g];
+  $("feat").hidden=!(q?"cell labeling cells 6.ls1.2".includes(q)||list.some(u=>u.id==="g6-cells"):g==="g6");
+  $("units").innerHTML=list.length?list.map(card).join(""):`<p class="empty">No units match that search.</p>`;
+}
+window.addEventListener("hashchange",()=>{$("q").value="";render()});
+$("q").addEventListener("input",render);
+render();
+}
+</script>
+</body>
+</html>

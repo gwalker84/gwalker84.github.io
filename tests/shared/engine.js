@@ -24,6 +24,7 @@ document.body.className=U.d;
 document.title=`${U.t} ${mode==="review"?"Review":mode==="sheet"?"Vocab Sheet":"Test"}`;
 $("title").textContent=`${U.t} · ${mode==="review"?"Review":mode==="sheet"?"Vocab Sheet":/vocab/.test(U.subj||"")?"Vocab Test":"Unit Test"}`;
 $("meta").textContent=`${GR[U.g]} ${subjName(U)} · ${U.s}`;
+if(/^(geo|ush|ssvocab)$/.test(U.subj||"")){const bk=document.querySelector("a.back");if(bk){bk.href="../../geography/test-center/#"+(U.subj==="ssvocab"?"ssvocab":(U.subj==="ush"?"us":"geo")+U.g);bk.textContent="← Social Studies Test Center";}}
 $("mRev").href=`?u=${encodeURIComponent(id)}&m=review`;$("mTest").href=`?u=${encodeURIComponent(id)}&m=test`;
 if(hasSheet&&$("mSheet")){$("mSheet").hidden=false;$("mSheet").href=`?u=${encodeURIComponent(id)}&m=sheet`;}
 $(mode==="review"?"mRev":mode==="sheet"?"mSheet":"mTest").classList.add("on");

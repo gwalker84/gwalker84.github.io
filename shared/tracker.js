@@ -15,7 +15,7 @@
   var SITES = { 'virtual-labs': 'Science Lab', 'geography': 'Social Studies Lab', 'ela': 'ELA Lab', 'math': 'Math Lab', 'tests': 'Test Center' };
   var site = SITES[parts[0]] || 'Science Lab';
   if (parts[0] === 'tests') return; /* the Test Center saves its own scores */
-  var SKIP = ['units', 'class-tools', 'shared'];
+  var SKIP = ['units', 'class-tools', 'shared', 'teacher', 'test-center', 'admin'];
   var isHub = parts.length < 2 || SKIP.indexOf(parts[1]) >= 0 || (parts[1] === 'escape-rooms' && parts.length === 2);
   var isEscape = /escape/.test(path); /* escape rooms report escapes, not lab visits */
   var URL_ = '';
@@ -23,6 +23,7 @@
 
   function send(d, beacon) {
     if (!URL_) return;
+    d.area = parts[0] === 'geography' ? 'ss' : 'sci';
     var body = JSON.stringify(d);
     try { if (beacon && navigator.sendBeacon && navigator.sendBeacon(URL_, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return; } catch (e) {}
     try { fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, keepalive: true }).catch(function () {}); } catch (e) {}
