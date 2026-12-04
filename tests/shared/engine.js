@@ -35,11 +35,17 @@ if(mode==="test")test();else if(mode==="sheet")sheet();else review();
    Students write each word to memorize it before the test. Saved on this device; can be printed. */
 function vsheetHtml(){
   const W=U.words;
-  return `<section class="card vsheet" id="vsheet"><div class="vhead"><h2>📝 Vocabulary Sheet</h2><p class="sub">Write each word 3 times and tell what it means in your own words. This helps you memorize the words before the test.</p></div>
+  const tts="speechSynthesis" in window;
+  const say=(t,lbl)=>tts?`<button type="button" class="say" data-say="${esc(t)}" aria-label="${esc(lbl)}">🔊</button>`:"";
+  return `<section class="card vsheet" id="vsheet"><div class="vhead"><h2>📝 Vocabulary Sheet</h2><p class="sub">Write each word 3 times and tell what it means in your own words. This helps you memorize the words before the test.${tts?" Tap 🔊 to hear a word or its meaning read out loud.":""}</p></div>
+  <div class="who vwho"><label>Your name<input id="vname" type="text" autocomplete="name" placeholder="First and last name"></label>
+    <label>Class hour<select id="vhour"><option value="">Choose…</option>${["1st","2nd","3rd","4th","5th","6th","7th","8th"].map(h=>`<option>${h}</option>`).join("")}</select></label></div>
   <div class="vtools row"><span class="sub" id="vcount"></span><button type="button" id="vprint">🖨️ Print this sheet</button><button type="button" id="vclear">Clear my writing</button></div>
-  <ol class="vlist">${W.map((w,i)=>`<li class="vrow" id="vr${i}"><div class="vterm"><b>${esc(w[0])}</b><span>${esc(w[1])}</span></div>
+  <ol class="vlist">${W.map((w,i)=>`<li class="vrow" id="vr${i}"><div class="vterm"><div class="vw"><b>${esc(w[0])}</b>${say(w[0],"Hear the word "+w[0])}</div><div class="vm"><span>${esc(w[1])}</span>${say(w[1],"Hear what "+w[0]+" means")}</div></div>
     <div class="vwrite"><span class="vl">Write the word 3 times</span><div class="v3">${[0,1,2].map(k=>`<input type="text" id="vw${i}_${k}" data-i="${i}" autocomplete="off" spellcheck="false" aria-label="Write ${esc(w[0])}, try ${k+1}">`).join("")}</div>
     <label class="vl" for="vo${i}">What it means, in my own words</label><input type="text" id="vo${i}" class="vown" autocomplete="off"></div></li>`).join("")}</ol></section>
+  <section class="card vturn"><h2>Turn in my sheet</h2><p class="sub">When you finish, turn in your sheet so Mr. Walker can see your work.</p>
+    <div class="row"><button type="button" class="pri" id="vsend">📤 Turn in my sheet</button></div><p class="msg" id="vmsg" aria-live="polite"></p></section>
   <section class="card"><div class="row"><a class="btnlink pri" href="?u=${encodeURIComponent(id)}&m=review">Practice in Review →</a><a class="btnlink" href="?u=${encodeURIComponent(id)}&m=test">Take the test →</a></div></section>`;
 }
 function vsheetWire(){
@@ -50,10 +56,45 @@ function vsheetWire(){
   try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)for(const k in o){const e=$(k);if(e)e.value=o[k]}}catch(e){}
   W.forEach((w,i)=>paint(i));count();
   box.addEventListener("input",e=>{e.stopPropagation();const t=e.target;if(t.dataset.i!==undefined)paint(+t.dataset.i);count();
-    try{const o={};box.querySelectorAll("input").forEach(x=>{if(x.value)o[x.id]=x.value});localStorage.setItem(KEY,JSON.stringify(o))}catch(err){}});
-  $("vclear").addEventListener("click",()=>{if(!confirmClear())return;box.querySelectorAll("input").forEach(x=>x.value="");W.forEach((w,i)=>paint(i));count();try{localStorage.removeItem(KEY)}catch(e){}});
+    try{const o={};box.querySelectorAll(".vlist input").forEach(x=>{if(x.value)o[x.id]=x.value});localStorage.setItem(KEY,JSON.stringify(o))}catch(err){}});
+  $("vclear").addEventListener("click",()=>{if(!confirmClear())return;box.querySelectorAll(".vlist input").forEach(x=>x.value="");W.forEach((w,i)=>paint(i));count();try{localStorage.removeItem(KEY)}catch(e){}});
   $("vprint").addEventListener("click",()=>{document.body.classList.add("ps");window.print();});
   window.addEventListener("afterprint",()=>document.body.classList.remove("ps"));
+  // read aloud
+  if("speechSynthesis" in window){
+    let voice=null;const pick=()=>{const v=speechSynthesis.getVoices();voice=v.find(x=>/^en[-_]US/i.test(x.lang)&&/google|natural|samantha|aria|jenny/i.test(x.name))||v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null};
+    pick();speechSynthesis.addEventListener?.("voiceschanged",pick);
+    box.addEventListener("click",e=>{const b=e.target.closest(".say");if(!b)return;speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(b.dataset.say);if(voice)u.voice=voice;u.lang=voice?voice.lang:"en-US";u.rate=.9;
+      box.querySelectorAll(".say.on").forEach(x=>x.classList.remove("on"));b.classList.add("on");u.onend=u.onerror=()=>b.classList.remove("on");speechSynthesis.speak(u);});
+  }
+  // name and hour (shared with the tests)
+  try{const ms=JSON.parse(localStorage.getItem("mwStudent")||"null");if(ms){$("vname").value=ms.name||"";$("vhour").value=ms.hour||"";}}catch(e){}
+  const keepWho=()=>{try{const ms=JSON.parse(localStorage.getItem("mwStudent")||"{}")||{};ms.name=$("vname").value.trim();ms.hour=$("vhour").value;localStorage.setItem("mwStudent",JSON.stringify(ms))}catch(e){}};
+  $("vname").addEventListener("change",keepWho);$("vhour").addEventListener("change",keepWho);
+  // turn in
+  const own=()=>W.filter((w,i)=>$("vo"+i).value.trim().length>=3).length;
+  const ov=$("over"),msg=$("vmsg");
+  async function send(){
+    const nm=$("vname").value.trim(),hr=$("vhour").value,d=done(),o=own(),n=W.length;
+    $("vsend").disabled=true;msg.className="msg";msg.textContent=window.RESULTS_URL?"Turning in your sheet…":"";
+    const st=window.sendResult?await window.sendResult({id:"sheet:"+U.id,grade:U.subj==="geo"?U.g+" Geography":U.subj==="vocab"?U.g+" Vocab":U.g,test:U.t+" — Vocab Sheet",standards:U.s,name:nm,hour:hr,
+      mc:d,fib:n,score:Math.round(100*(d+o)/(2*n)),missed:`${d} of ${n} words written 3 times; ${o} of ${n} meanings in own words`}):"off";
+    msg.className="msg "+(st==="saved"?"ok":"");
+    msg.textContent=st==="saved"?`✓ Your sheet was turned in for Mr. Walker (${d} of ${n} words, ${o} of ${n} meanings).`:st==="queued"?"Your sheet could not be sent right now. It will try again the next time you open a test or sheet.":"Turning in is off right now. Show your sheet to Mr. Walker.";
+    $("vsend").disabled=false;$("vsend").textContent="📤 Turn in again";
+  }
+  $("vsend").addEventListener("click",()=>{
+    const nm=$("vname").value.trim(),hr=$("vhour").value,d=done(),o=own(),n=W.length;
+    $("yes").style.display="";$("no").textContent="Keep working";
+    if(!nm||!hr){$("ovT").textContent="Add your name and hour";$("ovMsg").textContent="Type your name and pick your class hour at the top of the sheet first.";$("yes").style.display="none";$("no").textContent="OK";ov.style.display="grid";return}
+    $("ovT").textContent="Turn in your sheet?";
+    $("ovMsg").textContent=(d<n||o<n?`You have written ${d} of ${n} words 3 times and ${o} of ${n} meanings. `:"You finished every word. ")+"You can keep working and turn it in again later.";
+    $("yes").textContent="Yes, turn it in";ov.style.display="grid";$("yes").focus();
+  });
+  $("no").addEventListener("click",()=>{ov.style.display="none";if(!$("vname").value.trim())$("vname").focus()});
+  $("yes").addEventListener("click",()=>{ov.style.display="none";send()});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")ov.style.display="none"});
   function confirmClear(){const b=$("vclear");if(b.dataset.sure){delete b.dataset.sure;b.textContent="Clear my writing";return true}b.dataset.sure="1";b.textContent="Tap again to clear";setTimeout(()=>{delete b.dataset.sure;b.textContent="Clear my writing"},3000);return false}
 }
 
