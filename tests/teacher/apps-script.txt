@@ -1,5 +1,5 @@
 /**
- * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, and 9 weeks/semester tests (version 6).
+ * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, and pacing guides (version 7).
  * Deploy as a Web app (Execute as: Me, Who has access: Anyone).
  * - Students' science work goes to the "Test Results" tab; social studies work goes to "SS Results".
  * - Lab visits (sid starting "lab-") update their own row as the student keeps working.
@@ -114,9 +114,11 @@ function liveRows_(area, hours) {
     started: r[13] instanceof Date ? r[13].getTime() : "" }));
 }
 
-/* ---------- class rosters, assignments, and 9 weeks/semester tests (version 6) ---------- */
+/* ---------- class rosters, assignments, 9 weeks/semester tests, and pacing guides (version 7) ---------- */
 const R_TAB = "Roster", R_HEAD = ["Student", "Grade", "Hour", "Added", "Added by"];
-const A_TAB = "Assignments", A_HEAD = ["ID", "Title", "Type", "Area", "Link", "Match ID", "Grade", "Hours", "Students", "Due", "Note", "Created", "By", "Open"];
+const A_TAB = "Assignments", A_HEAD = ["ID", "Title", "Type", "Area", "Link", "Match ID", "Grade", "Hours", "Students", "Due", "Note", "Created", "By", "Open", "Starts", "Pacing guide"];
+function ymd_(v) { return v instanceof Date ? Utilities.formatDate(v, Session.getScriptTimeZone(), "yyyy-MM-dd") : String(v || ""); }
+function asgSheet_() { const sh = tab_(A_TAB, A_HEAD); if (sh.getLastColumn() < A_HEAD.length) sh.getRange(1, 1, 1, A_HEAD.length).setValues([A_HEAD]).setFontWeight("bold"); return sh; }
 const HOUR_LIST = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
 function nmz_(v) { return String(v || "").toLowerCase().replace(/[^a-z' -]/g, " ").replace(/\s+/g, " ").trim(); }
 function sameName_(a, b) { a = nmz_(a); b = nmz_(b); if (!a || !b) return false; if (a === b) return true; const A = a.split(" "), B = b.split(" "); if (A.length < 2 || B.length < 2) return false; return A[0] === B[0] && A[A.length - 1] === B[B.length - 1]; }
@@ -148,11 +150,11 @@ function saveRoster_(d, o) {
 }
 function findRosterRow_(d) { const r = roster_(); return r.find(x => x.row === Number(d.row) && nmz_(x.name) === nmz_(d.old)) || r.find(x => nmz_(x.name) === nmz_(d.old) && x.hour === d.oldHour) || null; }
 function assignments_() {
-  const v = tab_(A_TAB, A_HEAD).getDataRange().getValues();
+  const v = asgSheet_().getDataRange().getValues();
   return v.slice(1).map((r, i) => ({ row: i + 2, id: String(r[0]), title: String(r[1]), type: String(r[2]), area: String(r[3]), link: String(r[4]), key: String(r[5]), grade: String(r[6]),
     hours: String(r[7] || "").split(",").map(x => x.trim()).filter(Boolean), students: String(r[8] || "").split("\n").map(x => x.trim()).filter(Boolean),
-    due: r[9] instanceof Date ? Utilities.formatDate(r[9], Session.getScriptTimeZone(), "yyyy-MM-dd") : String(r[9] || ""), note: String(r[10] || ""), created: iso_(r[11]), by: String(r[12] || ""),
-    open: r[13] !== false && String(r[13]).toUpperCase() !== "FALSE" })).filter(x => x.id);
+    due: ymd_(r[9]), note: String(r[10] || ""), created: iso_(r[11]), by: String(r[12] || ""),
+    open: r[13] !== false && String(r[13]).toUpperCase() !== "FALSE", start: ymd_(r[14]), guide: String(r[15] || "") })).filter(x => x.id);
 }
 function asgRow_(a, o, id, created) {
   const hours = (Array.isArray(a.hours) ? a.hours : []).filter(h => HOUR_LIST.indexOf(h) >= 0).join(", ");
@@ -160,12 +162,14 @@ function asgRow_(a, o, id, created) {
   const due = /^\d{4}-\d\d-\d\d$/.test(String(a.due || "")) ? "'" + a.due : "";
   const link = String(a.link || "").slice(0, 500), safeLink = /^(\/|https?:\/\/)/.test(link) ? link : "";
   return [id, text_(String(a.title || "Assignment").slice(0, 200)), text_(a.type || "Link"), a.area === "ss" ? "ss" : "sci", safeLink, text_(String(a.key || "").slice(0, 300)), gradeOf_(a.grade),
-    hours, students, due, text_(String(a.note || "").slice(0, 300)), created || new Date(), o ? o.n : "", a.open === false ? false : true];
+    hours, students, due, text_(String(a.note || "").slice(0, 300)), created || new Date(), o ? o.n : "", a.open === false ? false : true,
+    /^\d{4}-\d\d-\d\d$/.test(String(a.start || "")) ? "'" + a.start : "", text_(String(a.guide || "").slice(0, 40))];
 }
 function myAssignments_(d) {
   const name = cleanName_(d.name), hour = String(d.hour || "");
   if (name.length < 2) return out_({ ok: false, error: "name" });
-  const mine = assignments_().filter(a => a.open && (a.students.length ? a.students.some(s => sameName_(s, name)) : a.hours.indexOf(hour) >= 0));
+  const today = ymd_(new Date());
+  const mine = assignments_().filter(a => a.open && (!a.start || a.start <= today) && (a.students.length ? a.students.some(s => sameName_(s, name)) : a.hours.indexOf(hour) >= 0));
   const keys = {}; mine.forEach(a => { if (a.key) keys[a.key] = 1; });
   const done = {};
   [TABS.sci, TABS.ss].forEach(t => { const sh = tab_(t, HEAD), last = sh.getLastRow(); if (last < 2) return;
@@ -182,13 +186,13 @@ function classApi_(d, o) {
   if (d.action === "addAssignments") {
     const items = (Array.isArray(d.items) ? d.items : []).slice(0, 100).filter(a => canSee_(o, a.area === "ss" ? "ss" : "sci"));
     if (!items.length) return out_({ ok: false, error: "nothing" });
-    const sh = tab_(A_TAB, A_HEAD), rows = items.map(a => asgRow_(a, o, Utilities.getUuid().slice(0, 8)));
+    const sh = asgSheet_(), rows = items.map(a => asgRow_(a, o, Utilities.getUuid().slice(0, 8)));
     sh.getRange(sh.getLastRow() + 1, 1, rows.length, A_HEAD.length).setValues(rows);
     return out_({ ok: true, added: rows.length });
   }
   if (d.action === "updateAssignment") { const a = assignments_().find(x => x.id === d.id); if (!a || !canSee_(o, a.area)) return out_({ ok: false, error: "missing" });
-    const n = Object.assign({}, a, d.changes || {}); n.area = a.area; n.key = a.key; n.link = a.link;
-    tab_(A_TAB, A_HEAD).getRange(a.row, 1, 1, A_HEAD.length).setValues([asgRow_(n, { n: a.by }, a.id, a.created ? new Date(a.created) : new Date())]); return out_({ ok: true }); }
+    const n = Object.assign({}, a, d.changes || {}); n.area = a.area; n.key = a.key; n.link = a.link; n.guide = a.guide;
+    asgSheet_().getRange(a.row, 1, 1, A_HEAD.length).setValues([asgRow_(n, { n: a.by }, a.id, a.created ? new Date(a.created) : new Date())]); return out_({ ok: true }); }
   if (d.action === "removeAssignment") { const a = assignments_().find(x => x.id === d.id); if (a && canSee_(o, a.area)) tab_(A_TAB, A_HEAD).deleteRow(a.row); return out_({ ok: true }); }
   return null;
 }
@@ -225,6 +229,50 @@ function benchApi_(d, o) {
   return null;
 }
 
+/* ---------- pacing guides (version 7) ---------- */
+const P_TAB = "Pacing Guides", P_HEAD = ["ID", "Title", "Area", "Grade", "Start", "Data", "Created", "By", "Updated", "Scheduled"];
+function guides_() {
+  const v = tab_(P_TAB, P_HEAD).getDataRange().getValues();
+  return v.slice(1).map((r, i) => ({ row: i + 2, id: String(r[0]), title: String(r[1]), area: String(r[2]), grade: String(r[3]), start: ymd_(r[4]), data: String(r[5] || ""),
+    created: iso_(r[6]), by: String(r[7] || ""), updated: iso_(r[8]), scheduled: iso_(r[9]) })).filter(x => x.id);
+}
+function dropGuideAsg_(gid) {
+  const sh = asgSheet_(), last = sh.getLastRow(); if (last < 2) return 0;
+  const v = sh.getRange(2, 1, last - 1, A_HEAD.length).getValues(), keep = v.filter(r => String(r[15] || "") !== gid);
+  if (keep.length === v.length) return 0;
+  sh.getRange(2, 1, last - 1, A_HEAD.length).clearContent();
+  if (keep.length) sh.getRange(2, 1, keep.length, A_HEAD.length).setValues(keep.map(r => r.map((c, j) => (j === 9 || j === 14) && c ? "'" + ymd_(c) : c)));
+  return v.length - keep.length;
+}
+function guideApi_(d, o) {
+  if (d.action === "guideList") return out_({ ok: true, items: guides_().filter(g => canSee_(o, g.area)).map(g => { delete g.row; return g; }) });
+  if (d.action === "saveGuide") {
+    const g = d.guide || {}, area = g.area === "ss" ? "ss" : "sci";
+    if (!canSee_(o, area)) return out_({ ok: false, error: "access" });
+    const data = String(g.data || ""); if (data.length > 48000) return out_({ ok: false, error: "too big" });
+    const start = /^\d{4}-\d\d-\d\d$/.test(String(g.start || "")) ? "'" + g.start : "";
+    const sh = tab_(P_TAB, P_HEAD), x = g.id ? guides_().find(y => y.id === g.id) : null;
+    if (x) { if (!canSee_(o, x.area)) return out_({ ok: false, error: "access" });
+      sh.getRange(x.row, 2, 1, 4).setValues([[text_(String(g.title || "Pacing guide").slice(0, 120)), x.area, gradeOf_(g.grade), start]]);
+      sh.getRange(x.row, 6).setValue(data); sh.getRange(x.row, 9).setValue(new Date()); return out_({ ok: true, id: x.id }); }
+    const id = "p" + Utilities.getUuid().slice(0, 7);
+    sh.appendRow([id, text_(String(g.title || "Pacing guide").slice(0, 120)), area, gradeOf_(g.grade), start, data, new Date(), o.n, new Date(), ""]);
+    return out_({ ok: true, id: id });
+  }
+  if (d.action === "scheduleGuide") {
+    const x = guides_().find(y => y.id === d.id); if (!x || !canSee_(o, x.area)) return out_({ ok: false, error: "missing" });
+    const items = (Array.isArray(d.items) ? d.items : []).slice(0, 600);
+    const removed = dropGuideAsg_(x.id);
+    if (items.length) { const sh = asgSheet_(), rows = items.map(a => asgRow_(Object.assign({}, a, { area: x.area, guide: x.id }), o, Utilities.getUuid().slice(0, 8)));
+      sh.getRange(sh.getLastRow() + 1, 1, rows.length, A_HEAD.length).setValues(rows); }
+    tab_(P_TAB, P_HEAD).getRange(x.row, 10).setValue(items.length ? new Date() : "");
+    return out_({ ok: true, added: items.length, removed: removed });
+  }
+  if (d.action === "removeGuide") { const x = guides_().find(y => y.id === d.id); if (!x || !canSee_(o, x.area)) return out_({ ok: true });
+    const removed = d.keepAssignments ? 0 : dropGuideAsg_(x.id); tab_(P_TAB, P_HEAD).deleteRow(x.row); return out_({ ok: true, removed: removed }); }
+  return null;
+}
+
 function api_(d) {
   const cache = CacheService.getScriptCache();
   if (d.action === "login") {
@@ -243,6 +291,7 @@ function api_(d) {
   if (!o) return out_({ ok: false, error: "signin" });
   { const c = classApi_(d, o); if (c) return c; }
   { const c = benchApi_(d, o); if (c) return c; }
+  { const c = guideApi_(d, o); if (c) return c; }
   const area = d.area === "ss" ? "ss" : "sci";
   if (d.action === "results") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, rows: rows_(area) }); }
   if (d.action === "keys") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, pass: KEY_PASS[area] }); }
