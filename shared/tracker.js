@@ -44,8 +44,9 @@
   function bar() {
     var b = document.getElementById('mw-bar'); if (!b) { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); b = document.createElement('div'); b.id = 'mw-bar'; b.className = 'mw-bar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Student sign in'); document.body.insertBefore(b, document.body.firstChild); }
     var s = getS();
-    b.innerHTML = s ? '<span>👤 <b>' + esc(s.name) + '</b> · ' + esc(s.grade) + 'th grade · ' + esc(s.hour) + ' hour. Your work is saved for Mr. Walker.</span>' + (parts[0] === 'assignments' ? '' : '<a href="/assignments/" style="font-weight:600;color:inherit">📋 My assignments</a>') + '<button class="mw-g" id="mw-chg">Not you?</button>'
-      : '<span>Sign in so Mr. Walker can see your work.</span><button id="mw-in">Sign in</button>';
+    var home = parts[0] === 'labs' ? '' : '<a href="/labs/" style="font-weight:700;color:inherit">🧪 Walker Labs</a>';
+    b.innerHTML = home + (s ? '<span>👤 <b>' + esc(s.name) + '</b> · ' + esc(s.grade) + 'th grade · ' + esc(s.hour) + ' hour. Your work is saved for Mr. Walker.</span>' + (parts[0] === 'assignments' ? '' : '<a href="/assignments/" style="font-weight:600;color:inherit">📋 My assignments</a>') + '<button class="mw-g" id="mw-chg">Not you?</button>'
+      : '<span>Sign in so Mr. Walker can see your work.</span><button id="mw-in">Sign in</button>');
     var x = document.getElementById('mw-chg') || document.getElementById('mw-in'); x.onclick = dialog;
   }
   function dialog() {
