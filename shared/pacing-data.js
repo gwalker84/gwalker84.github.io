@@ -5,3 +5,5 @@ window.MW_PACE={"sci5":{"src":"Oklahoma 5th Grade Science 36 week pacing guide",
 window.MW_PACE_WEEKS=function(key){var P=window.MW_PACE||{};if(P[key])return P[key].weeks;if(key!=="sci78"||!P.sci7||!P.sci8)return null;
   return P.sci7.weeks.map(function(a,i){var b=P.sci8.weeks[i];var s=a.s.slice();b.s.forEach(function(x){if(s.indexOf(x)<0)s.push(x)});
     var o={n:a.n,u:a.u===b.u?a.u:a.u+" / "+b.u,t:a.t===b.t?a.t:a.t+" / "+b.t,s:s,d:a.d.map(function(x,k){return x===b.d[k]?x:"7th: "+x+" · 8th: "+b.d[k]})};if(a.r||b.r)o.r=1;return o})};
+/* State geography codes → the site's older 6th grade Geography worksheet codes (the site numbers 6.5 = government, 6.6 = economics, 6.7 = regions & trade). Used when a state code has no worksheets of its own. */
+window.MW_PACE_SITE={"6.3.2":"6.3","6.3.5":"6.5","6.3.6":"6.5","6.3.7":"6.3","6.3.8":"6.6","6.3.9":"6.6","6.3.10":"6.6","6.5.1":"6.7","6.5.2":"6.7","6.5.3":"6.7","6.5.4":"6.7","6.5.5":"6.7"};

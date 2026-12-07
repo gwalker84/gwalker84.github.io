@@ -458,7 +458,8 @@ const paceOf=G=>{const k=paceKey(G);return k&&window.MW_PACE_WEEKS?window.MW_PAC
 const following=G=>G.opts.follow!==false&&!!paceOf(G);
 const paceStds=G=>{const s=[];(paceOf(G)||[]).forEach(w=>w.s.forEach(x=>{if(!s.includes(x))s.push(x)}));return s};
 const parentCode=c=>String(c).replace(/^(\d\.\d+)\.\d+$/,"$1");
-const siteCode=c=>CAT.some(x=>x.s===c&&x.y==="Worksheet")?c:(CAT.some(x=>x.s===parentCode(c)&&x.y==="Worksheet")?parentCode(c):c);
+const oldCode=c=>(window.MW_PACE_SITE||{})[c]||parentCode(c);
+const siteCode=c=>CAT.some(x=>x.s===c&&x.y==="Worksheet")?c:(CAT.some(x=>x.s===oldCode(c)&&x.y==="Worksheet")?oldCode(c):c);
 const wsNum=x=>{const m=String(x.t||"").match(/Worksheet (\d+)/);return m?+m[1]:0};
 const focusOf=(G,w)=>{const p=w.pn&&(paceOf(G)||[]).find(x=>x.n===w.pn);return p?p.d:null};
 const sheetItem=(G,pn,i,f)=>({h:`/assignments/lesson/?p=${paceKey(G)}&w=${pn}&d=${i}`,k:`ls:${paceKey(G)}-${pn}-${i}`,t:"Lesson Sheet: "+String(f||"").split(" — ")[0].replace(/^(Introduce|Maps and data|Sources|Apply|Assessment): /,"").slice(0,90),y:"Lesson sheet",a:true,d:i,s:""});
@@ -497,7 +498,7 @@ function planDays(w,force){
   w.items.forEach(x=>{if(x.y in fixed&&(force||x.d==null))x.d=fixed[x.y];if(x.d==null)x.d=2;x.d=weekDayFree(w,x.d)});
   sortItems(w);
 }
-function weekObjective(w){const o0=OBJ(),o=new Proxy(o0,{get:(t,k)=>t[k]||t[parentCode(k)]});if(w.review)return {obj:"Students will review and show mastery of the standards taught this quarter: "+[...new Set(w.stds.map(showStd))].join(", ")+".",std:[...new Set(w.stds.map(showStd))].join(" ")};const c=w.stds.filter(s=>o[s]);return {obj:[...new Set(c.slice(0,2).map(s=>o[s].o))].join(" / "),std:[...new Set(w.stds.map(showStd))].join(" ")}}
+function weekObjective(w){const o0=OBJ(),o=new Proxy(o0,{get:(t,k)=>t[k]||t[oldCode(k)]||t[parentCode(k)]});if(w.review)return {obj:"Students will review and show mastery of the standards taught this quarter: "+[...new Set(w.stds.map(showStd))].join(", ")+".",std:[...new Set(w.stds.map(showStd))].join(" ")};const c=w.stds.filter(s=>o[s]);return {obj:[...new Set(c.slice(0,2).map(s=>o[s].o))].join(" / "),std:[...new Set(w.stds.map(showStd))].join(" ")}}
 /* The grade's units and standards, in the teacher's unit order */
 function gradeUnits(G){
   const grade=G.grade,C=CAT.filter(x=>inGrade(x,grade));
@@ -615,7 +616,7 @@ function stdPanelPace(G){const PW=paceOf(G),o=OBJ(),all=paceStds(G);
   const byU=[];PW.forEach(p=>{if(p.r)return;let u=byU.find(x=>x.u===p.u);if(!u)byU.push(u={u:p.u,s:[]});p.s.forEach(s=>{if(!u.s.includes(s)&&!byU.some(x=>x!==u&&x.s.includes(s)))u.s.push(s)})});
   const nX=all.filter(s=>stdCrossed(G,s)).length;
   const rows=byU.filter(u=>u.s.length).map(u=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0"><b>${esc(u.u)}</b>
-    ${u.s.map(s=>{const x=stdCrossed(G,s),tl=(G.taughtStd||[]).includes(s),wh=where[s]||[],ob=o[s]||o[parentCode(s)],txt=ob?ob.o.replace(/^Students (will|can) (be able to )?/i,""):"";
+    ${u.s.map(s=>{const x=stdCrossed(G,s),tl=(G.taughtStd||[]).includes(s),wh=where[s]||[],ob=o[s]||o[oldCode(s)]||o[parentCode(s)],txt=ob?ob.o.replace(/^Students (will|can) (be able to )?/i,""):"";
       const nWs=CAT.filter(c=>c.s===siteCode(s)&&c.y==="Worksheet").length,gws=gw[s]||[];
       return `<div class="row pSt" data-s="${esc(s)}" style="gap:8px;flex-wrap:nowrap;padding:4px 0;border-top:1px dashed var(--line)"><input type="checkbox" class="pSx" ${x?"checked":""} aria-label="Already taught ${esc(s)}" title="Check: already taught" style="width:20px;height:20px;min-height:0;flex:none">
       <span style="flex:1;${x?"text-decoration:line-through;opacity:.55":""}"><b>${esc(s)}</b> <span class="mini">${esc(txt.slice(0,110))}${txt.length>110?"…":""}</span> <span class="mini">· guide week${gws.length>1?"s":""} ${gws[0]}${gws.length>1?"–"+gws[gws.length-1]:""}</span>${tl?` <span class="mini" style="color:var(--acc)">· in your lesson plans</span>`:""}${!x&&wh.length?` <span class="mini">· planned Week ${wh[0]}${wh.length>1?"–"+wh[wh.length-1]:""}</span>`:""} <span class="mini" style="${nWs?"":"color:var(--bad)"}">· ${nWs?nWs+" site worksheets"+(siteCode(s)!==s?" ("+esc(siteCode(s))+")":""):"lesson sheets only"}</span></span></div>`}).join("")}</div>`).join("");
@@ -722,7 +723,7 @@ function wireEditor(){
     if(G.opts.lp.cls&&G.begin>1){b.textContent="Reading your lesson plans…";try{const j=await api({action:"lpRead",cls:G.opts.lp.cls});if(j.ok){imported={};j.weeks.forEach(x=>{if(x.days.some(t=>String(t).trim())||x.objective)imported[x.start]=x});if(!G.beginSet){let n=0,last=0;for(let i=0;i<60&&n<G.nWeeks;i++){const st=addD(G.start,7*i);if(G.off.includes(st))continue;n++;if(imported[st])last=n}G.begin=Math.max(curSchoolWeek(G),last+1)}}else alert("Could not read your lesson plan sheet: "+j.error)}catch(e){alert("Could not read your lesson plan sheet.")}}
     try{G.paceInfo=null;G.weeks=generateGuide(G,imported,G.weeks)}catch(e){b.disabled=false;b.textContent=G.weeks.length?"Rebuild guide":"Build pacing guide";alert("The guide could not be built: "+e.message);return}
     if(!G.title)G.title=`${pgName(G.grade)} Grade ${G.grade==="78"?"Science":SUBJN[AREA][G.grade]} 2026–2027`;mark();redraw();
-    const pm=$("pMsg"),pi=G.paceInfo;if(pm&&pi)pm.textContent=`Planned ${pi.planned} weeks from your state pacing guide.`+(pi.dropped?` ${pi.dropped} guide weeks didn't fit before the end of the year.`:"")+(pi.flex?` ${pi.flex} catch-up week${pi.flex===1?"":"s"} left open.`:"")};
+    const pm=$("pMsg"),pi=G.paceInfo;if(pm&&pi)pm.textContent=`Planned ${pi.planned} weeks from your state pacing guide.`+(pi.dropped?` ${pi.dropped} guide week${pi.dropped===1?"":"s"} didn't fit before the end of the year.`:"")+(pi.flex?` ${pi.flex} catch-up week${pi.flex===1?"":"s"} left open.`:"")};
   /* standards checklist */
   const sd=$("pStds");if(sd)sd.addEventListener("toggle",()=>{PG.stdOpen=sd.open});
   P.querySelectorAll(".pSt").forEach(r=>{const s=r.dataset.s;

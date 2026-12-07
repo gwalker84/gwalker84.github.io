@@ -233,3 +233,21 @@ window.MW_OBJ={
 "o": "Describe the regions of the Western Hemisphere and analyze how nations cooperate through trade agreements and international organizations."
 }
 };
+/* 6th grade Geography state sub-standards (from the state pacing guide), added for pacing-guide lesson plans. */
+Object.assign(window.MW_OBJ,{
+"6.3.6":{"o":"Students will compare how citizens select officials, make laws, and keep individual liberties under representative and authoritarian governments in the Western Hemisphere."},
+"6.3.8":{"o":"Students will describe primary, secondary, and tertiary economic activities and where they happen in the Western Hemisphere."},
+"6.3.9":{"o":"Students will compare traditional, command, market, and mixed economic systems in the Western Hemisphere."},
+"6.3.10":{"o":"Students will compare developed and developing countries using literacy, life expectancy, per-capita income, and infant mortality."},
+"6.4.1":{"o":"Students will explain how commercial agriculture and industrial regions affect human development in the Western Hemisphere."},
+"6.4.2":{"o":"Students will explain how people modify the environment through agriculture, industry, energy demand, and urbanization."},
+"6.4.3":{"o":"Students will describe how climate and natural disasters affect populations, including forced migration."},
+"6.4.4":{"o":"Students will describe regional environmental challenges in the Western Hemisphere and possible solutions."},
+"6.4.5":{"o":"Students will explain how ecotourism and conservation can protect natural areas and help local economies."},
+"6.4.6":{"o":"Students will describe environmental awareness and responsible stewardship of Earth's resources."},
+"6.5.1":{"o":"Students will identify formal, functional, and perceptual regions of the Western Hemisphere."},
+"6.5.2":{"o":"Students will explain voluntary and forced cultural diffusion in the Western Hemisphere."},
+"6.5.3":{"o":"Students will explain trade, supply and demand, balance of trade, and GDP and GNP as measures of interdependence."},
+"6.5.4":{"o":"Students will explain how technology, manufacturing, and outsourcing connect developing regions to the global economy."},
+"6.5.5":{"o":"Students will describe causes of conflict and ways groups, societies, nations, and regions cooperate."}
+});

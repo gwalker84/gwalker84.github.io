@@ -44,9 +44,10 @@ function show(){const g=/^#g[5-8]$/.test(location.hash)?+location.hash[2]:(()=>{
  try{localStorage.setItem("wsTab",g)}catch(e){}
  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.hash==="#g"+g));
  const S=(window.SS_EXPLORERS||[]).filter(x=>x.grade===g).sort((a,b)=>ord(a.code)<ord(b.code)?-1:1),W=window.WS_LIST||[];
+ W.filter(w=>w.g===g&&!S.some(s=>s.code===w.std)).forEach(w=>{if(!S.some(s=>s.code===w.std))S.push({code:w.std,title:w.title,grade:g})});S.sort((a,b)=>ord(a.code)<ord(b.code)?-1:1);
  const doneSet=new Set();try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("ws:"))doneSet.add(k.slice(3))}}catch(e){}
  document.getElementById("list").innerHTML=S.map(s=>{const ws=W.filter(w=>w.std===s.code).sort((a,b)=>a.n-b.n);
-  return `<section class="std" style="--c:${({5:"#26386b",6:"#8a4b14",7:"#1d5c63",8:"#7a1f2b"})[g]}"><div class="h"><span class="code">${s.code}</span><h2>${esc(s.title)}</h2><a href="../explorers/${s.href}">🔭 Standard Explorer</a></div>
+  return `<section class="std" style="--c:${({5:"#26386b",6:"#8a4b14",7:"#1d5c63",8:"#7a1f2b"})[g]}"><div class="h"><span class="code">${s.code}</span><h2>${esc(s.title)}</h2>${s.href?`<a href="../explorers/${s.href}">🔭 Standard Explorer</a>`:""}</div>
   ${ws.length?`<div class="wl">${ws.map(w=>`<a href="ws/?id=${w.id}"><b>Worksheet ${w.n}</b><span>${esc(w.t)}</span><small>${esc(w.topic||"")}</small>${doneSet.has(w.id)?'<span class="done">✎ Started on this device</span>':""}</a>`).join("")}</div>`:`<p class="soon">Worksheets coming soon.</p>`}</section>`;}).join("");}
 addEventListener("hashchange",show);show();
 }
