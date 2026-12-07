@@ -1,5 +1,5 @@
 /**
- * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, pacing guides, and lesson plan writing (version 8).
+ * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, pacing guides, lesson plan writing, and attendance (version 9).
  * Deploy as a Web app (Execute as: Me, Who has access: Anyone).
  * - Students' science work goes to the "Test Results" tab; social studies work goes to "SS Results".
  * - Lab visits (sid starting "lab-") update their own row as the student keeps working.
@@ -327,6 +327,91 @@ function lpApi_(d, o) {
   return null;
 }
 
+/* ---------- attendance sheet (version 9) ----------
+   When a signed-in student uses the site during one of the class times on the attendance sheet's
+   "Daily Attendance" tab, they are marked Present for today on that hour's tab (blank cells only). */
+const AT_DEFAULT = "16Y-hv-tKy_ZS7vCfaVZEGJJoOZ7MmC3YpeHPZ1OljBw";
+const AT_TAB = "Attendance", AT_HEAD = ["Time", "Student", "Hour", "Result"];
+const AT_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+function atBook_() { return SpreadsheetApp.openById(setting_("attendanceSheet", AT_DEFAULT)); }
+function atOn_() { return setting_("attendanceOn", "yes") !== "no"; }
+function atMin_(s) { const m = String(s || "").trim().match(/^(\d{1,2}):(\d\d)\s*([AP])M$/i); if (!m) return -1; let h = Number(m[1]) % 12; if (/p/i.test(m[3])) h += 12; return h * 60 + Number(m[2]); }
+function atName_(s) { s = String(s || "").trim(); const m = s.match(/^([^,]+),\s*(.+)$/); return m ? m[2] + " " + m[1] : s; }
+function atFind_(rows, label) { for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length - 1; c++) if (String(rows[r][c]).trim() === label) return { r: r + 1, c: c + 2, v: rows[r][c + 1] }; return null; }
+/* the hour tabs: name, class, start and end minutes */
+function atHours_(ss) {
+  const rows = ss.getSheetByName("Daily Attendance").getRange(1, 1, 30, 3).getDisplayValues(), out = [];
+  rows.forEach(r => { const h = String(r[0]).trim(); const t = String(r[2]).split(/\s*[-–]\s*/); if (/^\d(st|nd|rd|th) Hour$/i.test(h) && t.length === 2 && atMin_(t[0]) >= 0) out.push({ tab: h, hour: h.split(" ")[0], cls: String(r[1]), start: atMin_(t[0]), end: atMin_(t[1]) }); });
+  return out;
+}
+/* students and today's column on an hour tab */
+function atGrid_(sh, head) {
+  const v = sh.getRange(1, 1, Math.min(sh.getMaxRows(), 80), 7).getDisplayValues();
+  const hr = v.findIndex(r => String(r[0]).trim() === "#" && /student/i.test(r[1]));
+  if (hr < 0) return null;
+  const col = v[hr].findIndex(x => String(x).trim().toLowerCase() === head.toLowerCase());
+  const kids = []; for (let i = hr + 1; i < v.length; i++) if (String(v[i][1]).trim()) kids.push({ row: i + 1, name: String(v[i][1]).trim(), mark: col >= 0 ? String(v[i][col]).trim() : "" });
+  return { col: col + 1, kids: kids, marks: v.slice(hr + 1).some(r => r.slice(2, 7).some(x => String(x).trim())) };
+}
+function atLog_(name, hour, result) { const sh = tab_(AT_TAB, AT_HEAD); sh.appendRow([new Date(), name, hour, result]); if (sh.getLastRow() > 3000) sh.deleteRows(2, 500); }
+/* d: a student request with name (and hour). Never throws. */
+function attend_(d) {
+  try {
+    const name = cleanName_(d && d.name); if (name.length < 3 || !atOn_()) return;
+    const tz = Session.getScriptTimeZone(), now = new Date(), dow = Number(Utilities.formatDate(now, tz, "u"));
+    if (dow > 5) return;
+    const mins = Number(Utilities.formatDate(now, tz, "H")) * 60 + Number(Utilities.formatDate(now, tz, "m"));
+    const cache = CacheService.getScriptCache(), day = Utilities.formatDate(now, tz, "yyyy-MM-dd");
+    let hours = JSON.parse(cache.get("at_hours") || "null");
+    let ss = null;
+    if (!hours) { ss = atBook_(); hours = atHours_(ss); cache.put("at_hours", JSON.stringify(hours), 3600); }
+    const h = hours.find(x => mins >= x.start - 5 && mins <= x.end); if (!h) return;
+    const key = "at_" + day + "_" + h.hour + "_" + nmz_(name).replace(/\W/g, "").slice(0, 60);
+    if (cache.get(key)) return;
+    if (cache.get("at_blank_" + day + "_" + h.hour)) { cache.put(key, "1", 21600); return; }
+    const lk = LockService.getScriptLock(); if (!lk.tryLock(8000)) return;
+    try {
+      if (cache.get(key)) return;
+      ss = ss || atBook_();
+      const sh = ss.getSheetByName(h.tab); if (!sh) return;
+      const head = AT_DAYS[dow - 1] + " " + Utilities.formatDate(now, tz, "M/d");
+      let g = atGrid_(sh, head);
+      if (!g) return;
+      if (!g.kids.length) { cache.put("at_blank_" + day + "_" + h.hour, "1", 21600); cache.put(key, "1", 21600); return; }
+      if (g.col < 1) {
+        /* the sheet is on another week: move it to this week only when no hour tab has any marks yet */
+        const anyMarks = hours.some(x => { const t = ss.getSheetByName(x.tab); const gg = t && atGrid_(t, head); return gg && gg.marks; });
+        const inp = atFind_(ss.getSheetByName("Daily Attendance").getRange(1, 1, 10, 6).getValues(), "Any Date This Week:");
+        if (anyMarks || !inp) { if (!cache.get("at_wk_" + day)) { atLog_(name, h.hour, "Not marked: the attendance sheet is on another week and still has marks. Log the week, clear the marks, and set this week's date."); cache.put("at_wk_" + day, "1", 1800); } return; }
+        ss.getSheetByName("Daily Attendance").getRange(inp.r, inp.c).setValue(new Date(Utilities.formatDate(now, tz, "yyyy/MM/dd")));
+        SpreadsheetApp.flush(); g = atGrid_(sh, head);
+        atLog_("", "", "Moved the attendance sheet to the week of " + Utilities.formatDate(new Date(now.getTime() - (dow - 1) * 864e5), tz, "M/d/yyyy") + ".");
+        if (!g || g.col < 1) return;
+      }
+      const kid = g.kids.find(k => sameName_(atName_(k.name), name) || sameName_(k.name, name));
+      if (!kid) { atLog_(name, h.hour, "Not on the " + h.tab + " list"); cache.put(key, "1", 21600); return; }
+      if (kid.mark) { cache.put(key, "1", 21600); return; }
+      sh.getRange(kid.row, g.col).setValue("Present");
+      atLog_(name, h.hour, "Marked Present on " + h.tab);
+      cache.put(key, "1", 21600);
+    } finally { lk.releaseLock(); }
+  } catch (e) { try { atLog_(String(d && d.name || ""), "", "Error: " + String(e).slice(0, 200)); } catch (x) {} }
+}
+function atApi_(d, o) {
+  if (d.action === "atInfo") {
+    let name = "", hours = [], err = "";
+    try { const ss = atBook_(); name = ss.getName(); hours = atHours_(ss); } catch (e) { err = String(e); }
+    const sh = tab_(AT_TAB, AT_HEAD), last = sh.getLastRow();
+    const log = last < 2 ? [] : sh.getRange(Math.max(2, last - 39), 1, Math.min(40, last - 1), 4).getValues().reverse().map(r => ({ t: iso_(r[0]), name: String(r[1]), hour: String(r[2]), result: String(r[3]) }));
+    return out_({ ok: true, id: setting_("attendanceSheet", AT_DEFAULT), on: atOn_(), name: name, hours: hours, log: log, error: err });
+  }
+  if (d.action === "atSet") { if (!o.admin) return out_({ ok: false, error: "admin" });
+    if (d.url) { const m = String(d.url).match(/[-\w]{25,}/); if (!m) return out_({ ok: false, error: "link" }); setSetting_("attendanceSheet", m[0]); CacheService.getScriptCache().remove("at_hours"); }
+    if (d.on !== undefined) setSetting_("attendanceOn", d.on ? "yes" : "no");
+    return out_({ ok: true }); }
+  return null;
+}
+
 function api_(d) {
   const cache = CacheService.getScriptCache();
   if (d.action === "login") {
@@ -339,13 +424,14 @@ function api_(d) {
     cache.remove(key);
     return out_({ ok: true, token: makeToken_(o), name: o.n, access: o.a, admin: o.admin });
   }
-  if (d.action === "my") return myAssignments_(d);
+  if (d.action === "my") { attend_(d); return myAssignments_(d); }
   if (d.action === "benchmarks") return out_({ ok: true, items: benches_().filter(b => b.open).map(b => ({ id: b.id, title: b.title, kind: b.kind, area: b.area, grade: b.grade, standards: b.standards, mc: b.mc, fib: b.fib, seed: b.seed })) });
   const o = readToken_(d.token);
   if (!o) return out_({ ok: false, error: "signin" });
   { const c = classApi_(d, o); if (c) return c; }
   { const c = benchApi_(d, o); if (c) return c; }
   { const c = guideApi_(d, o); if (c) return c; }
+  if (/^at[A-Z]/.test(String(d.action))) { const c = atApi_(d, o); if (c) return c; }
   if (/^lp/.test(String(d.action))) { try { const c = lpApi_(d, o); if (c) return c; } catch (e) { return out_({ ok: false, error: "lesson plans: " + e }); } }
   const area = d.area === "ss" ? "ss" : "sci";
   if (d.action === "results") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, rows: rows_(area) }); }
@@ -379,12 +465,14 @@ function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: "bad request" }); }
   if (d.action) { try { return api_(d); } catch (err) { return out_({ ok: false, error: String(err) }); } }
-  if (d.live) { const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return out_({ ok: false, error: "busy" }); try { return recordLive_(d); } catch (err) { return out_({ ok: false, error: String(err) }); } finally { lk.releaseLock(); } }
+  if (d.live) { const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return out_({ ok: false, error: "busy" }); let res; try { res = recordLive_(d); } catch (err) { res = out_({ ok: false, error: String(err) }); } finally { lk.releaseLock(); } attend_(d); return res; }
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
-  try { return recordResult_(d); }
-  catch (err) { return out_({ ok: false, error: String(err) }); }
+  let res;
+  try { res = recordResult_(d); }
+  catch (err) { res = out_({ ok: false, error: String(err) }); }
   finally { lock.releaseLock(); }
+  attend_(d); return res;
 }
 
 function doGet(e) {

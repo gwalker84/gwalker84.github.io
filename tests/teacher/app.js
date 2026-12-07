@@ -38,8 +38,8 @@ function render(){
   $("list").innerHTML=(K.cell&&(tab==="all"||tab==="6")?cellHtml(K.cell):"")+us.map(unitHtml).join("");
 }
 function show(json){K=JSON.parse(json);$("gate").hidden=true;$("app").hidden=false;render();view("res")}
-function view(v){["ros","asg","ben","pac"].forEach(k=>{$("v"+k[0].toUpperCase()+k.slice(1)).classList.toggle("on",v===k);$(k).hidden=v!==k});if(v==="ros")rosterView();if(v==="asg")asgView();if(v==="ben")benchView();if(v==="pac")pacingView();$("vLive").classList.toggle("on",v==="live");$("live").hidden=v!=="live";if(v==="live")liveView();else liveStop();$("vRes").classList.toggle("on",v==="res");$("vKey").classList.toggle("on",v==="key");$("vAdm").classList.toggle("on",v==="adm");$("res").hidden=v!=="res";$("keys").hidden=v!=="key";$("adm").hidden=v!=="adm";if(v==="res")results();if(v==="adm")admin()}
-$("vRes").addEventListener("click",()=>view("res"));$("vLive").addEventListener("click",()=>view("live"));$("vKey").addEventListener("click",()=>view("key"));$("vAdm").addEventListener("click",()=>view("adm"));$("vRos").addEventListener("click",()=>view("ros"));$("vAsg").addEventListener("click",()=>view("asg"));$("vBen").addEventListener("click",()=>view("ben"));$("vPac").addEventListener("click",()=>view("pac"));
+function view(v){["ros","asg","ben","pac","att"].forEach(k=>{$("v"+k[0].toUpperCase()+k.slice(1)).classList.toggle("on",v===k);$(k).hidden=v!==k});if(v==="ros")rosterView();if(v==="asg")asgView();if(v==="ben")benchView();if(v==="pac")pacingView();if(v==="att")attView();$("vLive").classList.toggle("on",v==="live");$("live").hidden=v!=="live";if(v==="live")liveView();else liveStop();$("vRes").classList.toggle("on",v==="res");$("vKey").classList.toggle("on",v==="key");$("vAdm").classList.toggle("on",v==="adm");$("res").hidden=v!=="res";$("keys").hidden=v!=="key";$("adm").hidden=v!=="adm";if(v==="res")results();if(v==="adm")admin()}
+$("vRes").addEventListener("click",()=>view("res"));$("vLive").addEventListener("click",()=>view("live"));$("vKey").addEventListener("click",()=>view("key"));$("vAdm").addEventListener("click",()=>view("adm"));$("vRos").addEventListener("click",()=>view("ros"));$("vAsg").addEventListener("click",()=>view("asg"));$("vBen").addEventListener("click",()=>view("ben"));$("vAtt").addEventListener("click",()=>view("att"));$("vPac").addEventListener("click",()=>view("pac"));
 const URL_=window.RESULTS_URL||"";
 const setupHtml=()=>`<section class="card"><h2>Score saving is not connected</h2><p>Ask Claude to connect this page to your Google Sheet.</p></section>`;
 function wireSetup(){}
@@ -663,6 +663,26 @@ function printGuide(G){
   const rows=G.weeks.map(x=>`<tr${x.off?' class="off"':""}><td><b>${x.off?"—":x.wk}</b></td><td>${shortD(x.start)}–${shortD(addD(x.start,4))}</td><td>${x.off?"<i>Break</i>":esc(x.label)}${x.taught?" <small>(taught)</small>":""}</td><td>${esc(x.taught?x.std:x.stds.join(", "))}</td><td>${x.off?"":(x.taught?(x.lp||[]):dayCells(x)).map((t,k)=>`<b>${DAYS[k]}</b> ${esc(String(t).replace(/https?:\/\/\S+/g,"").trim())}`).join("<br>")}</td></tr>`).join("");
   w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(G.title)}</title><style>body{font:11px/1.35 system-ui,sans-serif;margin:20px}h1{font-size:19px;margin:0 0 4px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 6px;vertical-align:top;text-align:left}th{background:#eee}tr.off td{background:#f3f3f3;color:#666}small{color:#666}tr{break-inside:avoid}</style></head><body><h1>${esc(G.title)}</h1><p>Mr. Walker · Week 1 begins ${shortD(G.start)} · ${G.nWeeks} school weeks</p><table><thead><tr><th>Week</th><th>Dates</th><th>Topic</th><th>Standards</th><th>Daily plan</th></tr></thead><tbody>${rows}</tbody></table><script>print()<\/script></body></html>`);
   w.document.close();
+}
+
+/* ---------- attendance (server version 9) ---------- */
+async function attView(){
+  const el=$("att");el.innerHTML=`<section class="card"><h2>Attendance</h2><p>Loading…</p></section>`;
+  let j;try{j=await api({action:"atInfo"})}catch(e){j={ok:false,error:e.message}}
+  if(!j.ok){el.innerHTML=`<section class="card"><h2>Attendance</h2><p>Could not load attendance${j.error==="action"?": the results server needs its version 9 update":": "+esc(String(j.error||""))}.</p></section>`;return}
+  const tm=m=>{const h=Math.floor(m/60),mm=String(m%60).padStart(2,"0");return (h%12||12)+":"+mm+(h<12?" AM":" PM")};
+  el.innerHTML=`<section class="card"><h2>Attendance</h2>
+  <p>When a signed-in student uses the site during one of your class times, they're marked <b>Present</b> for today on that hour's tab of your attendance sheet. It only fills empty cells, so anything you mark yourself (Absent, Tardy, Excused) stays.</p>
+  <p><b>Sheet:</b> ${j.name?`<a href="https://docs.google.com/spreadsheets/d/${esc(j.id)}/edit" target="_blank" rel="noopener">${esc(j.name)}</a>`:"not connected"+(j.error?" ("+esc(j.error.slice(0,140))+")":"")}
+  ${ME&&ME.admin?` <button type="button" class="ghost" id="atChg">Change sheet</button>`:""}</p>
+  <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="atOn"${j.on?" checked":""}${ME&&ME.admin?"":" disabled"}> Mark students present automatically</label>
+  ${j.hours.length?`<table><thead><tr><th>Hour</th><th>Class</th><th>Counts from</th><th>Until</th></tr></thead><tbody>${j.hours.map(h=>`<tr><td>${esc(h.hour)}</td><td>${esc(h.cls)}</td><td>${tm(Math.max(0,h.start-5))}</td><td>${tm(h.end)}</td></tr>`).join("")}</tbody></table><p class="sub" style="font-size:14px">Times come from the Daily Attendance tab. Signing in up to 5 minutes before class counts. Each week, set the date on the Daily Attendance tab once your old marks are cleared, or leave the marks cleared and the sheet moves to the new week on its own.</p>`:""}
+  <h3>Recent activity</h3>
+  ${j.log.length?`<table><thead><tr><th>When</th><th>Student</th><th>Hour</th><th>Result</th></tr></thead><tbody>${j.log.map(r=>`<tr><td>${esc(r.t?new Date(r.t).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"}):"")}</td><td>${esc(r.name)}</td><td>${esc(r.hour)}</td><td>${esc(r.result)}</td></tr>`).join("")}</tbody></table>`:"<p>Nothing yet. Students show up here as they use the site during class.</p>"}
+  <p><button type="button" class="ghost" id="atRef">Refresh</button></p></section>`;
+  $("atRef").onclick=attView;
+  if($("atOn")&&ME&&ME.admin)$("atOn").onchange=async e=>{const j2=await api({action:"atSet",on:e.target.checked});if(!j2.ok)alert("Could not change that: "+j2.error)};
+  if($("atChg"))$("atChg").onclick=async()=>{const u=prompt("Paste the link to your attendance Google Sheet:");if(!u)return;const j2=await api({action:"atSet",url:u});if(!j2.ok){alert("Could not use that sheet: "+j2.error);return}attView()};
 }
 
 }
