@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson Sheet · Mr. Walker</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--soft:light-dark(#e9f3f1,#132a2e);--k:#0b6e7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,var(--k),#22354f);color:#fff;padding:22px max(5vw,16px) 26px}
+.w{max-width:900px;margin:auto}
+h1,h2{font-family:Fredoka,Lexend,sans-serif;line-height:1.15;margin:0}
+header h1{font-size:clamp(26px,4.4vw,40px);margin-top:6px}header p{margin:6px 0 0;color:#ffffffd6}
+.chip{display:inline-block;background:#ffffff26;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:600}
+main{max-width:900px;margin:auto;padding:20px max(5vw,16px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);margin-bottom:18px}
+.card>h2{font-size:23px;margin-bottom:4px;color:var(--k)}.card>.sub{margin:0 0 12px;color:var(--mut);font-size:15px}
+.who{display:flex;gap:10px;flex-wrap:wrap}.who label{display:flex;flex-direction:column;font-weight:600;font-size:14px;flex:1 1 200px}
+input[type=text],select,textarea{font:16px Lexend,sans-serif;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px}
+textarea{width:100%;min-height:96px;resize:vertical;line-height:1.5}
+textarea.big{min-height:220px}
+label.q{display:block;font-weight:600;margin:12px 0 6px}
+button{font:600 15px Lexend,sans-serif;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+button.pri{background:#f2b632;border-color:#f2b632;color:#231a00}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.focus{font-size:20px;font-weight:600;margin:0}
+.res{background:var(--card);border:2px solid var(--k);border-radius:16px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.err{color:#c92a2a;font-weight:600}.mut{color:var(--mut)}
+@media print{header .chip,.res,#mw-bar{display:none}header{background:none;color:#000;padding:0 0 10px}header p{color:#000}.card{border:1px solid #999;break-inside:avoid}body{background:#fff;color:#000}textarea{border:1px solid #999}}
+</style></head><body>
+<header><div class="w"><span class="chip" id="chip">Lesson Sheet</span><h1 id="title">Loading…</h1><p id="std"></p></div></header>
+<main id="main"><p>Loading…</p></main>
+<script src="/tests/shared/config.js"></script>
+<script src="/tests/shared/results.js"></script>
+<script src="/shared/pacing-data.js"></script>
+<script src="/shared/objectives.js"></script>
+<script>
+{
+/* A lesson sheet built from one day of Mr. Walker's state pacing guide: ?p=sci6&w=19&d=0 (d: 0 = Monday … 4 = Friday). */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const P=new URLSearchParams(location.search),key=P.get("p")||"",wn=+P.get("w")||0,d=Math.max(0,Math.min(4,+P.get("d")||0));
+const DAYN=["Monday","Tuesday","Wednesday","Thursday","Friday"];
+const weeks=window.MW_PACE_WEEKS?window.MW_PACE_WEEKS(key):null,W=weeks&&weeks.find(x=>x.n===wn);
+if(!W){$("title").textContent="Lesson sheet not found";$("main").innerHTML="<p>This link is missing its week. Ask Mr. Walker for the right link.</p>";}
+else{
+ const area=key.startsWith("ss")?"ss":"sci",grade=key.replace(/\D/g,"").slice(0,1)||"";
+ const raw=W.d[d]||"",parts=raw.split(" — "),focus=parts[0].replace(/^(Introduce|Maps and data|Sources|Apply|Assessment): /,""),act=parts.slice(1).join(" — ");
+ const O=window.MW_OBJ||{},objOf=c=>O[c]||O[c.replace(/^(\d\.\d)\.\d+$/,"$1")]||null;
+ const objs=[...new Set(W.s.map(c=>{const o=objOf(c);return o?o.o:""}).filter(Boolean))];
+ const subj=area==="ss"?"Geography":"Science";
+ document.title=`${W.t} · ${DAYN[d]} · Lesson Sheet`;
+ $("chip").textContent=`${subj} · Pacing guide week ${W.n} · ${DAYN[d]}`;
+ $("title").textContent=W.t;
+ $("std").textContent=(W.s.length?"Standard"+(W.s.length>1?"s":"")+": "+W.s.join(", ")+" · ":"")+W.u;
+ const KEY=`ls:${key}-${W.n}-${d}`;let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+ let stu={};try{stu=JSON.parse(localStorage.getItem("mwStudent")||"{}")}catch(e){}
+ const T=s=>s.replace(/[.?!]$/,""),low=s=>/^\d|^7th:/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
+ const Q=[
+  ["warm","Warm-up","Before the lesson",`What do you already know about ${low(T(focus))}? Write at least two ideas, or a question you have.`],
+  ["notes","Notes","During the lesson","Write the three most important ideas from today's lesson, in your own words."],
+  ["obs","Activity",act?act:"Today's activity",act?`Describe what you did in today's activity (${act}). What did you observe or find out?`:"Describe what you did in today's activity. What did you observe or find out?"],
+  ["model","Model","Draw or describe",`Make a model of ${low(T(focus))}. Label the parts, or describe your drawing in words. (On paper, draw it in this box.)`,1],
+  ["claim","Claim","Answer the question",`What is your answer to today's question: ${T(focus)}?`],
+  ["ev","Evidence","Support your claim","What evidence from the lesson, activity, or reading supports your claim?"],
+  ["why","Reasoning","Connect it","Explain how your evidence supports your claim. Use a science or geography idea from today."],
+  ["exit","Exit ticket","Before you go","In one or two sentences, what is the most important thing you learned today?"]];
+ const H=[];
+ H.push(`<section class="card"><h2>Your name</h2><p class="sub">Your answers save on this device as you work. Turn in when you're finished.</p><div class="who"><label>First and last name<input type="text" id="nm" autocomplete="name" value="${esc(saved.nm||stu.name||"")}"></label><label>Class hour<select id="hr"><option value="">Choose…</option>${["1st","2nd","3rd","4th","5th","6th","7th","8th"].map(h=>`<option ${((saved.hr||stu.hour)===h)?"selected":""}>${h}</option>`).join("")}</select></label></div></section>`);
+ H.push(`<section class="card"><h2>Today's focus</h2><p class="focus">${esc(focus)}</p>${act?`<p class="mut" style="margin:4px 0 0">Activity: ${esc(act)}</p>`:""}${objs.length?`<p style="margin:12px 0 0"><b>Learning objective:</b> ${esc(objs.join(" / "))}</p>`:""}</section>`);
+ let sec="";
+ Q.forEach(([id,h,sub,q,big],i)=>{const head=i===4?`<section class="card"><h2>Claim · Evidence · Reasoning</h2><p class="sub">Answer the question with a claim, back it up, and explain why.</p>`:"";
+  if(i>=4&&i<=6){if(i===4)H.push(head);H.push(`<label class="q" for="${id}">${h}: ${esc(q)}</label><textarea id="${id}">${esc(saved[id]||"")}</textarea>`);if(i===6)H.push(`</section>`);return}
+  H.push(`<section class="card"><h2>${h}</h2><p class="sub">${esc(sub)}</p><label class="q" for="${id}">${esc(q)}</label><textarea id="${id}"${big?' class="big"':""}>${esc(saved[id]||"")}</textarea></section>`)});
+ H.push(`<div class="res" id="res"><div><b id="cnt"></b><div id="msg" class="mut">Fill in every box, then press Turn in.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="print">🖨 Print</button><button class="pri" id="turn">📤 Turn in</button></div></div>`);
+ $("main").innerHTML=H.join("");
+ const collect=()=>{const o={nm:$("nm").value,hr:$("hr").value};Q.forEach(q=>o[q[0]]=$(q[0]).value);return o};
+ const count=()=>{const o=collect();return Q.filter(q=>(o[q[0]]||"").trim().length>2).length};
+ const upd=()=>{$("cnt").textContent=`${count()} of ${Q.length} answered`;try{localStorage.setItem(KEY,JSON.stringify(collect()))}catch(e){}};
+ document.querySelectorAll("textarea,input,select").forEach(x=>x.addEventListener("input",upd));upd();
+ $("print").onclick=()=>print();
+ $("turn").onclick=async()=>{const o=collect(),name=o.nm.trim();
+  if(!name||!o.hr){$("msg").innerHTML='<span class="err">Type your name and choose your class hour at the top first.</span>';$("nm").scrollIntoView({block:"center"});return}
+  const n=count();if(n<Q.length&&!confirm(`You have ${Q.length-n} box${Q.length-n===1?"":"es"} left blank. Turn in anyway?`))return;
+  try{localStorage.setItem("mwStudent",JSON.stringify(Object.assign(stu,{name,hour:o.hr,grade})))}catch(e){}
+  const pct=Math.round(100*n/Q.length);$("turn").disabled=true;$("msg").textContent="Sending to Mr. Walker…";
+  const written=Q.map((q,k)=>`${k+1}. ${q[1]}: ${q[3]}\n→ ${(o[q[0]]||"").trim()||"(blank)"}`).join("\n\n");
+  const st=window.sendResult?await window.sendResult({area,name,hour:o.hr,grade,test:`Lesson Sheet: Week ${W.n} ${DAYN[d]} – ${focus}`.slice(0,140),standards:W.s.join(", "),mc:"",fib:"",lab:"",bonus:"",score:pct,total:pct,missed:`Completed ${n} of ${Q.length} boxes (completion score; Mr. Walker reads the answers)`,id:KEY,written}):"off";
+  $("msg").innerHTML=st==="saved"?"✓ Turned in! Mr. Walker can read your answers.":st==="queued"?"Your work couldn't be sent right now. It will try again the next time you open a worksheet or test.":"Saved on this device only.";
+  $("turn").disabled=false;$("turn").textContent="📤 Turn in again"};
+}
+}
+</script>
+<script src="/shared/live.js"></script>
+</body></html>
