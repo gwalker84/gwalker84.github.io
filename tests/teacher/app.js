@@ -601,6 +601,7 @@ async function pacingView(force){
   if(!PG.loaded||force){P.innerHTML=`<p class="sub">Loading pacing guides…</p>`;
     try{await Promise.all([loadGuides(),loadLP(force),RO.loaded?0:loadRoster().catch(()=>{}),AS.loaded&&!force?0:loadAsg().catch(()=>{})])}
     catch(e){P.innerHTML=`<section class="card"><h2>Could not load</h2><p>${e.message==="signin"?"Your sign-in expired. Sign out and sign in again.":"Check your internet and try again. ("+esc(e.message)+")"}</p><button class="pri" id="pRetry">Try again</button></section>`;$("pRetry").onclick=()=>pacingView(true);return}}
+  if(!PG.cur){let last="";try{last=sessionStorage.getItem("mwPGlast_"+AREA)||""}catch(e){}const g=PG.list.find(x=>x.id===last);if(g){openGuide(g);return}}
   drawPacing();
 }
 function curSchoolWeek(G){const t=isoD(new Date());let n=1,i=0,wk=0;while(i<60){const s=addD(G.start,7*i);if(!G.off.includes(s)){wk++;if(addD(s,4)>=t)return wk}i++}return 1}
@@ -633,14 +634,18 @@ function stdPanel(G){if(following(G))return stdPanelPace(G);const {units,allStds
       <label class="mini row" style="gap:4px;flex:none">Weeks<input type="number" class="pSw" min="0" max="12" step="1" value="${sw[s]>0?sw[s]:""}" placeholder="auto" ${x?"disabled":""} style="width:64px;min-height:28px;padding:2px 6px"></label></div>`}).join("")}</div>`}).join("");
   return `<details id="pStds" ${PG.stdOpen!==false?"open":""} style="margin-top:12px"><summary><b>Standards</b> <span class="mini">${allStds.length-nX} to teach · ${nX} crossed out</span></summary>
   <p class="mini" style="margin:6px 0">Check a standard to cross it out: it won't be planned, and its worksheets come out of weeks you haven't taught. Standards in your lesson plans are crossed out for you (uncheck one to teach it again). Set <b>Weeks</b> to choose how long to spend on a standard, or leave it on auto. Use ↑ ↓ to change the unit order. Changes to order and weeks apply when you rebuild.</p>${rows}</details>`}
+/* open a saved guide in the editor */
+function openGuide(g){if(!g)return;if(PG.dirty&&!confirm("Discard unsaved changes to this guide?"))return false;let d={};try{d=JSON.parse(g.data||"{}")}catch(e){}
+  const G=Object.assign(newGuide(d.grade||g.grade),d,{id:g.id,title:g.title,grade:d.grade||g.grade,start:g.start||d.start});G.opts=Object.assign(newGuide(G.grade).opts,d.opts||{});G.opts.lp=Object.assign({cls:"",write:true,overwrite:false},(d.opts||{}).lp||{});
+  G.weeks=(d.weeks||[]).map(unpack);G.weeks.forEach(w=>{if(w.pn)w.focus=focusOf(G,w)});PG.cur=G;PG.dirty=false;try{sessionStorage.setItem("mwPGlast_"+AREA,g.id)}catch(e){}drawPacing();setTimeout(()=>$("pEd").scrollIntoView(),0);return true}
 function drawPacing(){
   const P=$("pac"),G=PG.cur;
   const subj=g=>g==="78"?"Science":SUBJN[AREA][g];
   const lpOK=LP&&!LP.error&&LP.classes&&LP.classes.length;
-  const listHtml=`<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Pacing guides</h2><div class="row"><button class="pri" id="pNew">New pacing guide</button><button id="pRef">Refresh</button></div></div>
+  const listHtml=`<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Pacing guides</h2><div class="row">${PG.list.length?`<select id="pPick" aria-label="Open a saved pacing guide" style="min-height:40px;width:auto"><option value="">Open a saved guide…</option>${PG.list.map(x=>`<option value="${esc(x.id)}"${PG.cur&&PG.cur.id===x.id?" selected":""}>${esc(x.title)}</option>`).join("")}</select>`:""}<button class="pri" id="pNew">New pacing guide</button><button id="pRef">Refresh</button></div></div>
    <p class="sub" style="margin-top:6px">Each guide follows your school calendar (Week 1 = Aug 10, 2026). It brings in the weeks you've already taught from your lesson plan sheet, plans the rest of the year from the site, and when you schedule it, assigns the work and writes your lesson plans.</p>
    <p class="mini">Lesson plan sheet: ${lpOK?`<b>${esc(LP.name)}</b> · classes: ${LP.classes.map(esc).join(" · ")}`:`<span class="no">not connected${LP&&LP.error?" ("+(LP.error==="action"?"the results server needs its version 8 update":esc(LP.error.slice(0,140)))+")":""}</span>`} ${ME&&ME.admin?`<button id="pLPset" style="min-height:28px;padding:0 10px">Change sheet</button>`:""}</p>
-   ${PG.list.length?PG.list.map(g=>{const n=AS.items.filter(a=>a.guide===g.id).length;return `<div class="row pg-row" data-id="${esc(g.id)}" style="justify-content:space-between;border-top:1px solid var(--line);padding:10px 0"><div><b>${esc(g.title)}</b> <span class="mini">${(()=>{let gd=g.grade;try{gd=JSON.parse(g.data).grade||g.grade}catch(e){}return pgName(gd)+" "+subj(gd)})()} · starts ${g.start?shortD(g.start):"—"}${n?` · <b>${n}</b> assignments scheduled`:" · not scheduled"}</span></div><div class="row"><button class="pO">Open</button><button class="pD">Delete</button></div></div>`}).join(""):`<p class="mini">No pacing guides yet.</p>`}</section>`;
+   ${PG.list.length?PG.list.map(g=>{const n=AS.items.filter(a=>a.guide===g.id).length;return `<div class="row pg-row" data-id="${esc(g.id)}" style="justify-content:space-between;border-top:1px solid var(--line);padding:10px 0"><div><b>${esc(g.title)}</b> <span class="mini">${(()=>{let gd=g.grade;try{gd=JSON.parse(g.data).grade||g.grade}catch(e){}return pgName(gd)+" "+subj(gd)})()} · starts ${g.start?shortD(g.start):"—"}${n?` · <b>${n}</b> assignments scheduled`:" · not scheduled"}</span></div><div class="row">${PG.cur&&PG.cur.id===g.id?`<span class="mini"><b>Open now</b></span>`:`<button class="pO">Open</button>`}<button class="pD">Delete</button></div></div>`}).join(""):`<p class="mini">No pacing guides yet.</p>`}</section>`;
   if(!G){P.innerHTML=listHtml;wireList();return}
   const wk=G.weeks,st=guideStats(G);
   const cal=[];{let i=0,n=0;while(n<G.nWeeks&&i<60){const s=addD(G.start,7*i),off=G.off.includes(s);if(!off)n++;cal.push({s,off,n:off?null:n});i++}}
@@ -650,7 +655,7 @@ function drawPacing(){
   const gradeOpts=(AREA==="ss"?["5","6","7","8"]:["5","6","78","7","8"]).map(g=>`<option value="${g}"${G.grade===g?" selected":""}>${pgName(g)} ${subj(g)}</option>`).join("");
   const GU=gradeUnits(G),stdOpts=GU.allStds.filter(x=>!stdCrossed(G,x)).sort((a,b)=>ordStd(a)<ordStd(b)?-1:1).map(x=>`<option value="${esc(x)}">${esc(showStd(x))}</option>`).join("");
   const mvOpts=wk.map((w,k)=>w.off||w.taught?"":`<option value="${k}">Week ${w.wk}</option>`).join("");
-  P.innerHTML=listHtml+`<section class="card" id="pEd"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${G.id?"Edit":"New"} pacing guide</h2><button id="pClose">Close</button></div>
+  P.innerHTML=listHtml+`<section class="card" id="pEd"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${G.id?"Edit":"New"} pacing guide</h2><div class="row" style="gap:8px">${PG.list.length?`<label class="row" style="gap:6px;font-weight:600">Switch to<select id="pSwitch" style="min-height:36px;width:auto"><option value="">${G.id?esc(G.title):"(new guide)"}</option>${PG.list.filter(x=>x.id!==G.id).map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join("")}</select></label>`:""}<button id="pClose">Close</button></div></div>
   <h3 style="margin:14px 0 6px">1. Class and calendar</h3>
   <div class="tf" style="grid-template-columns:2fr 1fr 1.4fr"><label>Title<input id="pT" maxlength="120" value="${esc(G.title)}" placeholder="${pgName(G.grade)} Grade ${subj(G.grade)} 2026–2027"></label>
   <label>Class<select id="pG">${gradeOpts}</select></label>
@@ -694,13 +699,12 @@ function drawPacing(){
   wireList();wireEditor();
 }
 function wireList(){
+  if($("pPick"))$("pPick").onchange=e=>{const g=PG.list.find(x=>x.id===e.target.value);if(!g)return;if(openGuide(g)===false)e.target.value=PG.cur&&PG.cur.id||""};
   $("pNew").onclick=()=>{if(PG.dirty&&!confirm("Discard unsaved changes to this guide?"))return;PG.cur=newGuide();PG.dirty=false;drawPacing();setTimeout(()=>$("pEd").scrollIntoView(),0)};
   $("pRef").onclick=()=>pacingView(true);
   if($("pLPset"))$("pLPset").onclick=async()=>{const u=prompt("Paste the link to your lesson plan Google Sheet:");if(!u)return;const j=await api({action:"lpSet",url:u});if(!j.ok){alert("Could not use that sheet: "+j.error);return}await loadLP(true);drawPacing()};
   $("pac").querySelectorAll(".pg-row").forEach(r=>{const g=PG.list.find(x=>x.id===r.dataset.id);
-    r.querySelector(".pO").onclick=()=>{if(PG.dirty&&!confirm("Discard unsaved changes to this guide?"))return;let d={};try{d=JSON.parse(g.data||"{}")}catch(e){}
-      const G=Object.assign(newGuide(d.grade||g.grade),d,{id:g.id,title:g.title,grade:d.grade||g.grade,start:g.start||d.start});G.opts=Object.assign(newGuide(G.grade).opts,d.opts||{});G.opts.lp=Object.assign({cls:"",write:true,overwrite:false},(d.opts||{}).lp||{});
-      G.weeks=(d.weeks||[]).map(unpack);G.weeks.forEach(w=>{if(w.pn)w.focus=focusOf(G,w)});PG.cur=G;PG.dirty=false;drawPacing();setTimeout(()=>$("pEd").scrollIntoView(),0)};
+    const ob=r.querySelector(".pO");if(ob)ob.onclick=()=>openGuide(g);
     r.querySelector(".pD").onclick=async()=>{const n=AS.items.filter(a=>a.guide===g.id).length;
       if(!confirm(`Delete the pacing guide "${g.title}"?`+(n?` Its ${n} scheduled assignments will also be removed (students' finished work is kept). Your lesson plan sheet is not changed.`:"")))return;
       const j=await api({action:"removeGuide",id:g.id});if(!j.ok){alert("Could not delete: "+j.error);return}if(PG.cur&&PG.cur.id===g.id)PG.cur=null;AS.loaded=false;pacingView(true)}});
@@ -713,6 +717,7 @@ function lpWeeks(G,fromToday){const t=isoD(new Date());return G.weeks.filter(w=>
 function wireEditor(){
   const G=PG.cur,P=$("pac"),mark=()=>{PG.dirty=true;const m=$("pMsg");if(m)m.textContent="Unsaved changes."};
   const redraw=()=>{const y=scrollY;drawPacing();scrollTo(0,y)};
+  if($("pSwitch"))$("pSwitch").onchange=e=>{const g=PG.list.find(x=>x.id===e.target.value);if(!g)return;if(openGuide(g)===false)e.target.value=""};
   $("pClose").onclick=()=>{if(PG.dirty&&!confirm("Close without saving your changes?"))return;PG.cur=null;PG.dirty=false;drawPacing()};
   ["pT","pS","pN","pB","pRv","pQ","pSk","pFol","pLs"].forEach(id=>$(id)&&$(id).addEventListener("change",()=>{snapSetup();mark();if(id!=="pT")redraw()}));
   $("pB").addEventListener("change",()=>{G.beginSet=true});$("pCls").onchange=()=>{snapSetup();mark();redraw()};
