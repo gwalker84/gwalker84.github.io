@@ -372,6 +372,35 @@ async function benchView(force){
     catch(e){E.innerHTML=`<section class="card"><h2>Could not load</h2><p>${e.message==="signin"?"Your sign-in expired. Sign out and sign in again.":"Check your internet and try again. ("+esc(e.message)+")"}</p><button class="pri" id="bRetry">Try again</button></section>`;$("bRetry").onclick=()=>benchView(true);return}}
   drawBench();
 }
+/* Answer key: rebuild the exact test students get (same worksheets, same seed) and open it as a printable page */
+async function benchQuestions(b){const base=b.area==="ss"?"/geography/worksheets/data/g":"/virtual-labs/worksheets/data/g";
+  const gs=[...new Set([b.grade].concat(b.standards.map(x=>String(x)[0])).filter(g=>/^[5-8]$/.test(g)))],box={};
+  for(const g of gs){const r=await fetch(base+g+".js",{cache:"no-cache"});if(!r.ok)throw new Error("worksheets for grade "+g);new Function("window",await r.text())(box)}
+  return window.buildBench(b,box.WS||[],b.seed)}
+async function openKey(b,student){const w=window.open("","_blank");if(!w){alert("Your browser blocked the new tab. Allow pop-ups for this site and try again.");return}
+  w.document.write("<p style='font:16px system-ui;padding:20px'>Building…</p>");
+  let Q;try{Q=await benchQuestions(b)}catch(e){w.document.body.innerHTML="<p style='font:16px system-ui;padding:20px'>Could not load the questions ("+esc(e.message)+").</p>";return}
+  const L="ABCDEFGHIJ",subj=SUBJN[b.area][b.grade]||"",mcN=Q.filter(q=>q.k==="mc").length;
+  const ans=(q,i)=>q.k==="mc"?L[q.o.indexOf(q.a)]+". "+q.a:q.a;
+  const items=Q.map((q,i)=>{const n=i+1;
+    if(q.k==="mc")return `<li class="q"><div><b>${n}.</b> ${esc(q.q)} <span class="t">${esc(q.std)}</span></div><ol class="o">${q.o.map((o,k)=>`<li class="${!student&&o===q.a?"ok":""}"><b>${L[k]}.</b> ${esc(o)}${!student&&o===q.a?" ✔":""}</li>`).join("")}</ol></li>`;
+    const p=q.q.split("___");return `<li class="q"><div><b>${n}.</b> ${esc(p[0])}<span class="bl">${student?"":esc(q.a)}</span>${esc(p[1]||"")} <span class="t">${esc(q.std)}</span></div></li>`}).join("");
+  const bank=[...new Set(Q.filter(q=>q.k==="fb").flatMap(q=>q.o))].sort((x,y)=>x.localeCompare(y));
+  const quick=student?"":`<section class="quick"><h2>Quick key</h2><div class="grid">${Q.map((q,i)=>`<span><b>${i+1}.</b> ${esc(q.k==="mc"?L[q.o.indexOf(q.a)]:q.a)}</span>`).join("")}</div></section>`;
+  w.document.open();w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(b.title)} ${student?"Test":"Answer Key"}</title><style>
+  body{font:15px/1.45 Lexend,system-ui,sans-serif;color:#111;max-width:860px;margin:auto;padding:24px}h1{font-size:24px;margin:0}h2{font-size:18px;margin:18px 0 8px}
+  .meta{color:#555;margin:4px 0 14px}.bar{display:flex;gap:8px;margin:10px 0}.bar button{font:600 14px system-ui;padding:8px 14px;border-radius:10px;border:2px solid #0b6e7a;background:#fff;cursor:pointer}.bar button.p{background:#0b6e7a;color:#fff}
+  ol.qs{padding-left:0;list-style:none}li.q{margin:0 0 12px;break-inside:avoid}ol.o{list-style:none;padding-left:22px;margin:4px 0}ol.o li.ok{font-weight:700;background:#dff3e4}
+  .t{font-size:11px;color:#666;border:1px solid #ccc;border-radius:6px;padding:0 5px;margin-left:4px}.bl{display:inline-block;min-width:130px;border-bottom:1.5px solid #111;margin:0 4px;font-weight:700;color:#0a6b2f;text-align:center}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 12px;font-size:14px}.quick{border:2px solid #0b6e7a;border-radius:12px;padding:6px 14px 12px}
+  .bank{border:1.5px solid #111;border-radius:10px;padding:8px 12px;columns:3;font-size:14px}.nm{display:flex;gap:30px;margin:10px 0}.nm span{flex:1;border-bottom:1px solid #111}
+  @media print{.bar{display:none}body{padding:0}}</style></head><body>
+  <div class="bar"><button class="p" onclick="print()">🖨 Print</button></div>
+  <h1>${esc(b.title)} — ${student?"Test":"Answer Key"}</h1><div class="meta">${esc(b.kind)} · ${b.grade}th Grade ${esc(subj)} · Standards ${esc(b.standards.join(", "))} · ${Q.length} questions (${mcN} multiple choice, ${Q.length-mcN} fill in the blank)</div>
+  ${student?`<div class="nm">Name <span></span> Hour <span style="flex:.3"></span> Date <span style="flex:.5"></span></div>`:`<div class="meta"><b>These are the same questions, in the same order, that students see when they take this test online.</b> If you choose "Pick new test questions" when editing the test, open a new key.</div>`}
+  ${quick}<h2>${mcN?"Questions":""}</h2><ol class="qs">${items}</ol>
+  ${student&&bank.length?`<h2>Word bank for fill-in-the-blank</h2><div class="bank">${bank.map(esc).join("<br>")}</div>`:""}
+  </body></html>`);w.document.close()}
 function drawBench(){
   const E=$("ben"),M=stdInfo(),ed=BF.edit?BN.items.find(b=>b.id===BF.edit):null;
   if(!BF.grade)BF.grade=ed?ed.grade:"6";
@@ -396,7 +425,7 @@ function drawBench(){
     return `<div class="bn" data-id="${esc(b.id)}" style="border-top:1px solid var(--line);padding:12px 0"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>${esc(b.title)}</b> <span class="mini">${esc(b.kind)} · ${b.grade}th ${subj(b.grade)}${b.open?"":" · closed (students can't see it)"}</span><br>
     <span class="mini">Standards: ${esc(b.standards.join(", "))} · ${b.mc} multiple choice + ${b.fib} blanks</span><br>
     <span class="mini">${R.length?`<b>${R.length}</b> taken · average <b>${avg}</b>/100`:"Not taken yet"} · <a href="${BENCH_PAGE}?b=${encodeURIComponent(b.id)}&m=review" target="_blank" rel="noopener">Open review</a> · <a href="${BENCH_PAGE}?b=${encodeURIComponent(b.id)}&m=test" target="_blank" rel="noopener">Open test</a></span></div>
-    <div class="row"><button class="bE">Edit</button><button class="bO">${b.open?"Close":"Open"}</button><button class="bD">Delete</button></div></div></div>`}).join(""):`<p class="mini">No tests yet. Make one above.</p>`}
+    <div class="row"><button class="bK" title="Answer key for the exact test students take">🔑 Answer key</button><button class="bP" title="Printable paper copy of the test">🖨 Paper copy</button><button class="bE">Edit</button><button class="bO">${b.open?"Close":"Open"}</button><button class="bD">Delete</button></div></div></div>`}).join(""):`<p class="mini">No tests yet. Make one above.</p>`}
   <p class="mini">Scores show up on the Results tab as tests named "9 Weeks: …" or "Semester: …". To assign one, open the Assignments tab and pick the type "9 Weeks / Semester".</p></section>`;
   const snap=()=>{BF.f={t:$("bT").value,k:$("bK").value,m:$("bM").value,f:$("bF").value}};
   $("bG").onchange=e=>{snap();BF.grade=e.target.value;BF.sel.clear();drawBench()};
@@ -415,6 +444,7 @@ function drawBench(){
     if(!r.ok){msg.textContent="Could not save: "+r.error;$("bSave").disabled=false;return}
     BF.edit=null;BF.f=null;BF.sel.clear();AS.loaded=false;await benchView(true);$("bMsg").textContent="✓ Saved. Students can find it on the 9 Weeks & Semester Tests page."};
   E.querySelectorAll(".bn").forEach(d=>{const b=BN.items.find(x=>x.id===d.dataset.id),q=c=>d.querySelector(c);
+    q(".bK").onclick=()=>openKey(b,false);q(".bP").onclick=()=>openKey(b,true);
     q(".bE").onclick=()=>{BF.edit=b.id;BF.f=null;BF.grade=b.grade;BF.sel=new Set(b.standards);drawBench();scrollTo(0,0)};
     q(".bO").onclick=async()=>{q(".bO").disabled=true;const r=await api({action:"saveBench",bench:Object.assign({},b,{open:!b.open})});if(!r.ok)alert("Could not save: "+r.error);benchView(true)};
     q(".bD").onclick=async()=>{if(!confirm("Delete \""+b.title+"\"? Students will no longer see it. Scores already turned in stay in your results."))return;q(".bD").disabled=true;const r=await api({action:"removeBench",id:b.id});if(!r.ok)alert("Could not delete: "+r.error);benchView(true)};});
