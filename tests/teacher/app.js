@@ -521,7 +521,7 @@ function drawBench(){
 /* ---------- pacing guides (school calendar, lesson plans, scheduling) ---------- */
 let PG={list:[],loaded:false,cur:null,dirty:false},LP=null;
 Object.defineProperty(window,"mwPG",{get:()=>PG,configurable:true});
-const PG_AUTO={"Lesson sheet":1,"Worksheet":1,"Vocab sheet":1,"Vocab test":1,"Escape room":1,"Unit test":1,"9 Weeks / Semester":1,"Explorer":1};
+const PG_AUTO={"Slides":1,"Lesson sheet":1,"Worksheet":1,"Vocab sheet":1,"Vocab test":1,"Escape room":1,"Unit test":1,"9 Weeks / Semester":1,"Explorer":1};
 const ICON={"Slides":"🖼️","Lesson sheet":"🗒️","Worksheet":"📄","Explorer":"🔭","Lab":"🔬","Review":"🔁","Vocab sheet":"📝","Vocab test":"📖","Escape room":"🔐","Unit test":"✅","9 Weeks / Semester":"🗓️","Link":"🔗"};
 const DAYS=["M","T","W","Th","F"],DAYN=["Monday","Tuesday","Wednesday","Thursday","Friday"];
 const SITE="https://gwalker84.github.io";
@@ -580,7 +580,7 @@ function followPlan(G,weeks,C,placedH,placedStd){
   const units=C.filter(x=>x.y==="Unit test"&&x.u&&x.ut);
   groups.forEach(g=>{g.codes=new Set();
     g.ws.forEach(w=>{w.stds.forEach(s=>{const sc=siteCode(s);g.codes.add(sc);if(placedStd.has(sc))return;placedStd.add(sc);
-      CAT.filter(x=>x.s===sc&&x.y==="Explorer"&&!placedH.has(x.h)).forEach(x=>{placedH.add(x.h);w.items.push(it(x))});
+      CAT.filter(x=>x.s===sc&&(x.y==="Slides"||x.y==="Explorer")&&!placedH.has(x.h)).sort((a,b)=>(a.y==="Slides"?0:1)-(b.y==="Slides"?0:1)).forEach(x=>{placedH.add(x.h);w.items.push(it(x))});
       CAT.filter(x=>x.s===sc&&x.y==="Worksheet"&&!placedH.has(x.h)).sort((a,b)=>wsNum(a)-wsNum(b)).forEach(x=>{placedH.add(x.h);w.items.push(it(x))})})})});
   /* a site unit's vocab sheet opens its first guide unit; its review and tests close the last guide unit that teaches its standards */
   C.filter(x=>x.y==="Unit test"&&x.u&&x.ut).forEach(u=>{const cs=stdCodes(u.s),hit=groups.filter(g=>cs.some(c=>g.codes.has(c)));if(!hit.length)return;
@@ -591,9 +591,9 @@ function followPlan(G,weeks,C,placedH,placedStd){
 }
 /* Give every item in a week a lesson day, following Mr. Walker's pattern: vocab + worksheet 1 Monday, one worksheet a day, review Thursday, tests Friday. */
 function planDays(w,force){
-  const fixed={"Explorer":0,"Vocab sheet":0,"Lab":2,"Review":3,"Vocab test":4,"Escape room":4,"Unit test":4,"9 Weeks / Semester":4};
+  const fixed={"Slides":0,"Explorer":0,"Vocab sheet":0,"Lab":2,"Review":3,"Vocab test":4,"Escape room":4,"Unit test":4,"9 Weeks / Semester":4};
   const ws=w.items.filter(x=>x.y==="Worksheet"&&(force||x.d==null)),hasFri=w.items.some(x=>["Unit test","Vocab test","Escape room","9 Weeks / Semester"].includes(x.y));
-  const span=hasFri?4:5,mon=w.items.some(x=>x.y==="Explorer"||x.y==="Vocab sheet"),off0=mon&&ws.length&&ws.length<span?1:0;ws.forEach((x,i)=>{x.d=Math.min(span-1,off0+Math.floor(i*(span-off0)/Math.max(ws.length,1)))});
+  const span=hasFri?4:5,mon=w.items.some(x=>x.y==="Slides"||x.y==="Explorer"||x.y==="Vocab sheet"),off0=mon&&ws.length&&ws.length<span?1:0;ws.forEach((x,i)=>{x.d=Math.min(span-1,off0+Math.floor(i*(span-off0)/Math.max(ws.length,1)))});
   w.items.forEach(x=>{if(x.y in fixed&&(force||x.d==null))x.d=fixed[x.y];if(x.d==null)x.d=2;x.d=weekDayFree(w,x.d)});
   sortItems(w);
 }
@@ -641,7 +641,7 @@ function generateGuide(G,imported,prev){
     const ss=mine.filter(s=>!stdCrossed(G,s)&&!placedStd.has(s)).sort((a,b)=>ordStd(a)<ordStd(b)?-1:1);
     if(mine.length&&!ss.length)return null;
     const end=["Review","Vocab sheet","Vocab test","Escape room"].map(y=>C.find(x=>x.y===y&&x.u===u.u)).filter(Boolean).concat([u]).filter(x=>!placedH.has(x.h));
-    const flow=[];ss.forEach(s=>{const e=ex.find(x=>x.s===s);if(e&&!placedH.has(e.h))flow.push(e);ws.filter(x=>x.s===s&&!placedH.has(x.h)).sort((a,b)=>a.t.localeCompare(b.t,undefined,{numeric:true})).forEach(x=>flow.push(x))});
+    const flow=[];ss.forEach(s=>{const sl=C.find(x=>x.y==="Slides"&&x.s===s);if(sl&&!placedH.has(sl.h))flow.push(sl);const e=ex.find(x=>x.s===s);if(e&&!placedH.has(e.h))flow.push(e);ws.filter(x=>x.s===s&&!placedH.has(x.h)).sort((a,b)=>a.t.localeCompare(b.t,undefined,{numeric:true})).forEach(x=>flow.push(x))});
     const vs=end.find(x=>x.y==="Vocab sheet");if(vs){end.splice(end.indexOf(vs),1);flow.unshift(vs)}
     const labs=C.filter(x=>x.y==="Lab"&&(x.us||[]).includes(u.u)&&!placedH.has(x.h));
     const sw=G.stdWeeks||{},fixed=ss.reduce((a,s)=>a+(sw[s]>0?Number(sw[s]):0),0),autoN=ss.filter(s=>!(sw[s]>0)).length;
@@ -684,7 +684,7 @@ function dropStd(G,s){if(following(G)){const sc=siteCode(s),gone=paceStds(G).fil
     n+=before-w.items.length;const had=w.stds.includes(s);w.stds=w.stds.filter(v=>v!==s);if(had&&!w.lock){const o=weekObjective(w);w.obj=o.obj;w.std=o.std}});
   return n}
 /* put a whole standard (explorer + worksheets) into a week */
-function addStdToWeek(G,w,s){const {ex,ws}=gradeUnits(G);const have=new Set(G.weeks.flatMap(x=>x.items.map(y=>y.h)));const add=ex.filter(x=>x.s===s).concat(ws.filter(x=>x.s===s).sort((a,b)=>a.t.localeCompare(b.t,undefined,{numeric:true})));
+function addStdToWeek(G,w,s){const {ex,ws}=gradeUnits(G);const have=new Set(G.weeks.flatMap(x=>x.items.map(y=>y.h)));const add=CAT.filter(x=>x.y==="Slides"&&x.s===s).concat(ex.filter(x=>x.s===s)).concat(ws.filter(x=>x.s===s).sort((a,b)=>a.t.localeCompare(b.t,undefined,{numeric:true})));
   let n=0;add.forEach(x=>{if(have.has(x.h))return;const o=it(x);o.a=true;w.items.push(o);n++});if(!n)return 0;if(!w.stds.includes(s))w.stds.push(s);planDays(w);const o=weekObjective(w);w.obj=o.obj;w.std=o.std;return n}
 /* Text for each day's cell in the lesson plan sheet */
 function dayCells(w){
