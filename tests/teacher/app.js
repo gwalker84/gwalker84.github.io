@@ -38,8 +38,8 @@ function render(){
   $("list").innerHTML=(K.cell&&(tab==="all"||tab==="6")?cellHtml(K.cell):"")+us.map(unitHtml).join("");
 }
 function show(json){K=JSON.parse(json);$("gate").hidden=true;$("app").hidden=false;render();view("res")}
-function view(v){["ros","asg","ben","pac","att","qotd"].forEach(k=>{const b=$("v"+k[0].toUpperCase()+k.slice(1));if(b)b.classList.toggle("on",v===k);if($(k))$(k).hidden=v!==k});if(v==="ros")rosterView();if(v==="asg")asgView();if(v==="ben")benchView();if(v==="pac")pacingView();if(v==="att")attView();if(v==="qotd")qotdView();$("vLive").classList.toggle("on",v==="live");$("live").hidden=v!=="live";if(v==="live")liveView();else liveStop();$("vRes").classList.toggle("on",v==="res");$("vKey").classList.toggle("on",v==="key");$("vAdm").classList.toggle("on",v==="adm");$("res").hidden=v!=="res";$("keys").hidden=v!=="key";$("adm").hidden=v!=="adm";if(v==="res")results();if(v==="adm")admin()}
-$("vRes").addEventListener("click",()=>view("res"));$("vLive").addEventListener("click",()=>view("live"));$("vKey").addEventListener("click",()=>view("key"));$("vAdm").addEventListener("click",()=>view("adm"));$("vRos").addEventListener("click",()=>view("ros"));$("vAsg").addEventListener("click",()=>view("asg"));$("vBen").addEventListener("click",()=>view("ben"));$("vAtt").addEventListener("click",()=>view("att"));if($("vQotd"))$("vQotd").addEventListener("click",()=>view("qotd"));$("vPac").addEventListener("click",()=>view("pac"));
+function view(v){["ros","asg","allv","ben","pac","att","qotd"].forEach(k=>{const b=$("v"+k[0].toUpperCase()+k.slice(1));if(b)b.classList.toggle("on",v===k);if($(k))$(k).hidden=v!==k});if(v==="ros")rosterView();if(v==="asg")asgView();if(v==="allv")allView(true);if(v==="ben")benchView();if(v==="pac")pacingView();if(v==="att")attView();if(v==="qotd")qotdView();$("vLive").classList.toggle("on",v==="live");$("live").hidden=v!=="live";if(v==="live")liveView();else liveStop();$("vRes").classList.toggle("on",v==="res");$("vKey").classList.toggle("on",v==="key");$("vAdm").classList.toggle("on",v==="adm");$("res").hidden=v!=="res";$("keys").hidden=v!=="key";$("adm").hidden=v!=="adm";if(v==="res")results();if(v==="adm")admin()}
+$("vRes").addEventListener("click",()=>view("res"));$("vLive").addEventListener("click",()=>view("live"));$("vKey").addEventListener("click",()=>view("key"));$("vAdm").addEventListener("click",()=>view("adm"));$("vRos").addEventListener("click",()=>view("ros"));$("vAsg").addEventListener("click",()=>view("asg"));if($("vAllv"))$("vAllv").addEventListener("click",()=>view("allv"));$("vBen").addEventListener("click",()=>view("ben"));$("vAtt").addEventListener("click",()=>view("att"));if($("vQotd"))$("vQotd").addEventListener("click",()=>view("qotd"));$("vPac").addEventListener("click",()=>view("pac"));
 const URL_=window.RESULTS_URL||"";
 const setupHtml=()=>`<section class="card"><h2>Score saving is not connected</h2><p>Ask Claude to connect this page to your Google Sheet.</p></section>`;
 function wireSetup(){}
@@ -285,6 +285,48 @@ const CAT=(window.MW_CAT||[]).filter(x=>x.a===AREA);
 const TYPES=[...new Set(CAT.map(x=>x.y))];
 let AF={g:"",y:"",q:"",sel:new Set(),hours:new Set(),who:"hours",stu:new Set(),show:"open",open:null};
 async function loadAsg(){const j=await api({action:"assignments"});if(!j.ok)throw new Error(j.error);AS={items:j.items.filter(a=>a.area===AREA),loaded:true};return AS}
+/* Everything assigned: one list of all assignments, by week */
+let AV={f:{sub:"this",st:"cur",hr:"",ty:"",q:""},items:null,rows:{},open:""};
+async function allView(force){const E=$("allv");
+  if(!AV.items||force){E.innerHTML=`<p class="sub">Loading everything assigned…</p>`;
+    try{const [j]=await Promise.all([api({action:"assignments"}),RO.loaded&&!force?0:loadRoster()]);if(!j.ok)throw new Error(j.error);AV.items=j.items;
+      const areas=[...new Set(j.items.map(a=>a.area))];AV.rows={};
+      await Promise.all(areas.map(a=>a===AREA&&ROWS.length&&!force?(AV.rows[a]=ROWS):api({action:"results",area:a}).then(r=>{AV.rows[a]=r.ok?r.rows:[]}).catch(()=>{AV.rows[a]=[]})))}
+    catch(e){E.innerHTML=`<section class="card"><h2>Could not load</h2><p>${e.message==="signin"?"Your sign-in expired. Sign out and sign in again.":"Check your internet, then try again. ("+esc(e.message)+")"}</p><button class="pri" id="avRetry">Try again</button></section>`;$("avRetry").onclick=()=>allView(true);return}}
+  drawAll()}
+function drawAll(){const E=$("allv"),F=AV.f,today=isoD(new Date()),SUB={sci:"Science",ss:"Social Studies"};
+  const st=a=>!a.open?"closed":a.start&&a.start>today?"sched":"open";
+  const done=(a,t)=>a.key?(AV.rows[a.area]||[]).some(x=>x.id===a.key&&sameName(x.name,t.name)):false;
+  let L=AV.items.filter(a=>(F.sub==="both"||a.area===AREA)&&(F.st==="all"||(F.st==="cur"?st(a)!=="closed":st(a)===F.st))&&(!F.hr||a.hours.includes(F.hr)||(a.students.length&&targets(a).some(t=>t.hour===F.hr)))&&(!F.ty||a.type===F.ty)&&(!F.q||(a.title+" "+a.note).toLowerCase().includes(F.q.toLowerCase())));
+  const when=a=>a.start||(a.created||"").slice(0,10)||today,mon=d=>{const x=parseD(d),k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return isoD(x)};
+  L.sort((a,b)=>when(a)<when(b)?-1:when(a)>when(b)?1:a.title.localeCompare(b.title));
+  const weeks=[...new Set(L.map(a=>mon(when(a))))],thisMon=mon(today);
+  const types=[...new Set(AV.items.map(a=>a.type))].sort(),hours=[...new Set(AV.items.flatMap(a=>a.hours).concat(RO.roster.map(r=>r.hour)))].filter(Boolean).sort();
+  const nOpen=AV.items.filter(a=>(F.sub==="both"||a.area===AREA)&&st(a)==="open").length,nSch=AV.items.filter(a=>(F.sub==="both"||a.area===AREA)&&st(a)==="sched").length;
+  const dueWk=AV.items.filter(a=>(F.sub==="both"||a.area===AREA)&&a.open&&a.due&&mon(a.due)===thisMon).length;
+  const dl=d=>parseD(d).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+  E.innerHTML=`<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">📋 Everything assigned</h2><button id="avRef">↻ Refresh</button></div>
+  <p class="mini" style="margin:6px 0 10px"><b>${nOpen}</b> open now · <b>${nSch}</b> scheduled to start later · <b>${dueWk}</b> due this week. To add, edit, or close an assignment, use the Assignments tab.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap">
+   <select id="avSub" aria-label="Subject"><option value="this"${F.sub==="this"?" selected":""}>${SUB[AREA]} only</option><option value="both"${F.sub==="both"?" selected":""}>Science and Social Studies</option></select>
+   <select id="avSt" aria-label="Status"><option value="cur"${F.st==="cur"?" selected":""}>Open + scheduled</option><option value="open"${F.st==="open"?" selected":""}>Open now</option><option value="sched"${F.st==="sched"?" selected":""}>Scheduled (not started)</option><option value="closed"${F.st==="closed"?" selected":""}>Closed</option><option value="all"${F.st==="all"?" selected":""}>All</option></select>
+   <select id="avHr" aria-label="Hour"><option value="">All hours</option>${hours.map(h=>`<option${F.hr===h?" selected":""}>${esc(h)}</option>`).join("")}</select>
+   <select id="avTy" aria-label="Type"><option value="">All types</option>${types.map(t=>`<option${F.ty===t?" selected":""}>${esc(t)}</option>`).join("")}</select>
+   <input id="avQ" type="search" placeholder="Search titles…" value="${esc(F.q)}" style="flex:1 1 180px"></div>
+  ${L.length?weeks.map(w=>{const W=L.filter(a=>mon(when(a))===w);return `<h3 style="margin:18px 0 4px">${w===thisMon?"This week · ":""}Week of ${dl(w)} <span class="mini">(${W.length})</span></h3>
+   <div class="tbl"><table><thead><tr><th>Starts</th><th>Assignment</th><th>For</th><th>Due</th><th>Done</th><th></th></tr></thead><tbody>${W.map(a=>{const T=targets(a),D=T.filter(t=>done(a,t)),s=st(a),pct=T.length?Math.round(100*D.length/T.length):0;
+    return `<tr${s==="closed"?' style="opacity:.6"':""}><td style="white-space:nowrap">${a.start?dl(a.start):"<span class='mini'>Now</span>"}${s==="sched"?"<br><span class='mini'>scheduled</span>":s==="closed"?"<br><span class='mini'>closed</span>":""}</td>
+     <td>${ICON[a.type]||"🔗"} <a href="${esc(a.link)}" target="_blank" rel="noopener"><b>${esc(a.title)}</b></a><br><span class="mini">${esc(a.type)}${F.sub==="both"?" · "+SUB[a.area]:""}${a.guide?" · pacing guide":""}${a.note?" · "+esc(a.note):""}</span></td>
+     <td class="mini">${a.students.length?a.students.length+" student"+(a.students.length===1?"":"s"):esc(a.hours.join(", ")||"—")}</td><td class="mini" style="white-space:nowrap">${a.due?dueTxt(a.due):"—"}</td>
+     <td style="min-width:110px">${a.key?`<b>${D.length}</b>/${T.length}<div class="meter" aria-hidden="true" style="margin-top:4px"><i style="width:${pct}%"></i></div>`:`<span class="mini">not tracked</span>`}</td>
+     <td>${a.key&&T.length?`<button class="avW" data-id="${esc(a.id)}" style="min-height:32px">${AV.open===a.id?"Hide":"Who?"}</button>`:""}</td></tr>
+     ${AV.open===a.id?`<tr><td colspan="6"><div class="row" style="gap:16px;flex-wrap:wrap"><div><b>✓ Done (${D.length})</b><br><span class="mini">${D.map(t=>esc(t.name)).join(", ")||"No one yet"}</span></div><div><b>✗ Not yet (${T.length-D.length})</b><br><span class="mini">${T.filter(t=>!done(a,t)).map(t=>esc(t.name)+" ("+esc(t.hour)+")").join(", ")||"Everyone is done"}</span></div></div></td></tr>`:""}`}).join("")}</tbody></table></div>`}).join(""):`<p style="margin-top:14px">Nothing matches these filters.</p>`}</section>`;
+  const re=()=>{const y=scrollY;drawAll();scrollTo(0,y)};
+  $("avSub").onchange=e=>{F.sub=e.target.value;re()};$("avSt").onchange=e=>{F.st=e.target.value;re()};$("avHr").onchange=e=>{F.hr=e.target.value;re()};$("avTy").onchange=e=>{F.ty=e.target.value;re()};
+  $("avQ").oninput=e=>{F.q=e.target.value;const p=e.target.selectionStart;re();const n=$("avQ");n.focus();try{n.setSelectionRange(p,p)}catch(x){}};
+  $("avRef").onclick=()=>allView(true);
+  E.querySelectorAll(".avW").forEach(b=>b.onclick=()=>{AV.open=AV.open===b.dataset.id?"":b.dataset.id;re()});
+}
 async function asgView(force){
   const A=$("asg");
   if(!AS.loaded||!RO.loaded||force){A.innerHTML=`<p class="sub">Loading assignments…</p>`;
