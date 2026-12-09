@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Career Interest Inventory · Mr. Walker's Careers Lab</title><meta name="description" content="Check the activities you enjoy to discover which career clusters fit you.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--k:#5b3a8c;--bg:light-dark(#f6f3fa,#120f18);--card:light-dark(#fff,#1d1826);--ink:light-dark(#1d1626,#ece6f5);--mut:light-dark(#5d5269,#b3a8c2);--line:light-dark(#ddd4ea,#352c44);--soft:light-dark(#ece4f7,#271f35)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#5b3a8c,#2a1745);color:#fff;padding:clamp(20px,4vw,40px) max(5vw,16px)}header a{color:#fff;font-weight:600}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;line-height:1.15;margin:0}header h1{font-size:clamp(28px,5vw,44px);margin-top:8px}header p{color:#ffffffd6;max-width:65ch;margin:8px 0 0}
+main{max-width:1100px;margin:auto;padding:20px max(5vw,16px) 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);margin-bottom:16px}
+button,input,select{font:600 15px Lexend,sans-serif}button{min-height:42px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+button.pri{background:#f2b632;border-color:#f2b632;color:#231a00}input,select{min-height:42px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:inherit;padding:4px 10px;font-weight:400}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.mut{color:var(--mut)}.big{font:700 30px Fredoka,sans-serif;color:var(--k)}table{border-collapse:collapse;width:100%}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.bar{height:14px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--k)}
+</style></head><body>
+<header><a href="../">← Careers Lab</a><h1>Career Interest Inventory</h1><p>Check the activities you enjoy to discover which career clusters fit you.</p></header>
+<main><section class="card"><h2>Check every activity you would enjoy</h2><p class="mut">There are no wrong answers. Check as many as you like, then press See my results.</p><div id="items" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:12px"></div>
+<p style="margin-top:14px"><button class="pri" id="go">See my results</button> <button id="clr">Start over</button></p></section>
+<section class="card" id="res" hidden></section></main>
+<script>
+const G=[{k:"A",n:"Builders & Doers (Realistic)",c:"Agriculture, Construction, Manufacturing, Transportation",j:"farmer, electrician, welder, diesel mechanic, truck driver, carpenter",a:["Fixing things","Building with tools","Working outdoors","Driving or running machines","Taking engines apart","Raising animals or crops"]},
+{k:"B",n:"Helpers & Healers (Social / Health)",c:"Health Science, Human Services",j:"nurse, EMT, vet tech, physical therapist, caregiver, dental hygienist",a:["Helping people feel better","Caring for animals","Learning about the human body","Staying calm in an emergency","Listening to friends' problems","First aid"]},
+{k:"C",n:"Creators (Artistic)",c:"Arts, Communications, Hospitality",j:"graphic designer, chef, photographer, musician, video editor, interior designer",a:["Drawing or designing","Taking photos or making videos","Cooking or decorating","Making music","Writing stories","Acting or performing"]},
+{k:"D",n:"Organizers & Sellers (Enterprising / Conventional)",c:"Business, Finance, Marketing, Retail",j:"accountant, bank teller, store manager, salesperson, real estate agent, business owner",a:["Working with money","Organizing and keeping records","Talking to customers","Selling or running a store","Making plans and schedules","Leading a group"]},
+{k:"E",n:"Thinkers & Techies (Investigative)",c:"Information Technology, Science, Engineering, Math (STEM)",j:"computer technician, programmer, engineer, lab technician, drone pilot, cybersecurity analyst",a:["Working with computers","Solving puzzles","Doing science experiments","Figuring out how things work","Coding or building apps","Math challenges"]},
+{k:"F",n:"Teachers & Protectors (Social / Public Service)",c:"Education, Government, Public Safety, Law",j:"teacher, firefighter, police officer, coach, social worker, game warden",a:["Teaching or helping kids","Working on a team","Helping people in my community","Planning events","Standing up for what is fair","Coaching a sport"]}];
+const $=id=>document.getElementById(id);let all=[];G.forEach(g=>g.a.forEach(a=>all.push({g:g.k,a})));
+let r=1;for(let i=all.length-1;i>0;i--){r=(r*9301+49297)%233280;const j=Math.floor(r/233280*(i+1));[all[i],all[j]]=[all[j],all[i]]}
+let saved={};try{saved=JSON.parse(localStorage.getItem("crInv")||"{}")}catch(e){}
+$("items").innerHTML=all.map((x,i)=>`<label style="display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer"><input type="checkbox" data-g="${x.g}" data-i="${i}" ${saved[x.a]?"checked":""} style="width:22px;height:22px;min-height:0"> ${x.a}</label>`).join("");
+const save=()=>{const s={};document.querySelectorAll("#items input").forEach(c=>{if(c.checked)s[all[+c.dataset.i].a]=1});try{localStorage.setItem("crInv",JSON.stringify(s))}catch(e){}};
+$("items").onchange=save;$("clr").onclick=()=>{document.querySelectorAll("#items input").forEach(c=>c.checked=false);save();$("res").hidden=true};
+$("go").onclick=()=>{const n={};G.forEach(g=>n[g.k]=0);document.querySelectorAll("#items input:checked").forEach(c=>n[c.dataset.g]++);const tot=Object.values(n).reduce((a,b)=>a+b,0);
+ if(!tot){alert("Check at least one activity first.");return}const S=G.slice().sort((a,b)=>n[b.k]-n[a.k]);
+ $("res").hidden=false;$("res").innerHTML=`<h2>My results</h2><p class="mut">Your top groups point to career clusters to explore. Write these in your Careers notebook.</p>`+S.map((g,i)=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between"><b>${i<2?"⭐ ":""}${g.n}</b><span>${n[g.k]} of 6</span></div><div class="bar"><i style="width:${n[g.k]/6*100}%"></i></div>${i<2?`<p style="margin:6px 0 0"><b>Clusters:</b> ${g.c}<br><b>Jobs to explore:</b> ${g.j}</p>`:""}</div>`).join("")+`<p><b>Next:</b> pick one job from your top group and research it in Unit 2, Lesson 2 (Researching a Career).</p>`;
+ $("res").scrollIntoView({behavior:"smooth"});window.mwLiveProgress=()=>"finished inventory";};
+window.mwLiveProgress=()=>document.querySelectorAll("#items input:checked").length+" activities checked";
+</script>
+<script src="/shared/tracker.js"></script></body></html>

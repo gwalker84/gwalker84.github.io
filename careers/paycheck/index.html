@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paycheck Calculator · Mr. Walker's Careers Lab</title><meta name="description" content="See how gross pay becomes net pay after taxes, then practice figuring a paycheck yourself.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--k:#5b3a8c;--bg:light-dark(#f6f3fa,#120f18);--card:light-dark(#fff,#1d1826);--ink:light-dark(#1d1626,#ece6f5);--mut:light-dark(#5d5269,#b3a8c2);--line:light-dark(#ddd4ea,#352c44);--soft:light-dark(#ece4f7,#271f35)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#5b3a8c,#2a1745);color:#fff;padding:clamp(20px,4vw,40px) max(5vw,16px)}header a{color:#fff;font-weight:600}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;line-height:1.15;margin:0}header h1{font-size:clamp(28px,5vw,44px);margin-top:8px}header p{color:#ffffffd6;max-width:65ch;margin:8px 0 0}
+main{max-width:1100px;margin:auto;padding:20px max(5vw,16px) 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);margin-bottom:16px}
+button,input,select{font:600 15px Lexend,sans-serif}button{min-height:42px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+button.pri{background:#f2b632;border-color:#f2b632;color:#231a00}input,select{min-height:42px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:inherit;padding:4px 10px;font-weight:400}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.mut{color:var(--mut)}.big{font:700 30px Fredoka,sans-serif;color:var(--k)}table{border-collapse:collapse;width:100%}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.bar{height:14px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--k)}
+</style></head><body>
+<header><a href="../">← Careers Lab</a><h1>Paycheck Calculator</h1><p>See how gross pay becomes net pay after taxes, then practice figuring a paycheck yourself.</p></header>
+<main><section class="card"><h2>Build a paycheck</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:10px">
+<label>Hourly wage ($)<br><input id="w" type="number" step="0.25" min="0" value="12.00"></label>
+<label>Hours this pay period<br><input id="h" type="number" min="0" value="80"></label>
+<label>Overtime hours (over 40/week)<br><input id="o" type="number" min="0" value="0"></label>
+<label>Federal income tax rate (%)<br><input id="f" type="number" step="0.5" min="0" value="6"></label>
+<label>Oklahoma income tax rate (%)<br><input id="s" type="number" step="0.25" min="0" value="3"></label></div>
+<p class="mut" style="margin-top:8px">Real withholding depends on your W-4 and the tax tables. These rates are simple estimates for practice. Social Security (6.2%) and Medicare (1.45%) are the real FICA rates.</p></section>
+<section class="card"><h2>Pay stub</h2><table id="stub"></table></section>
+<section class="card"><h2>Practice problems</h2><div id="pp"></div><p><button id="new">New problem</button></p></section></main>
+<script>
+const $=id=>document.getElementById(id),m=n=>"$"+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");
+function calc(){const w=+$("w").value||0,h=+$("h").value||0,o=+$("o").value||0,reg=w*h,ot=w*1.5*o,g=reg+ot;
+ const fed=g*(+$("f").value||0)/100,st=g*(+$("s").value||0)/100,ss=g*.062,mc=g*.0145,d=fed+st+ss+mc;
+ $("stub").innerHTML=[["Regular pay ("+h+" hrs × "+m(w)+")",reg],...(o?[["Overtime pay ("+o+" hrs × "+m(w*1.5)+")",ot]]:[]),["<b>Gross pay</b>",g],["Federal income tax",-fed],["Oklahoma income tax",-st],["Social Security (6.2%)",-ss],["Medicare (1.45%)",-mc],["<b>Total deductions</b>",-d],["<b>Net pay (take-home)</b>",g-d]].map(r=>`<tr><td>${r[0]}</td><td style="text-align:right;font-weight:${/<b>/.test(r[0])?700:400}">${r[1]<0?"−"+m(-r[1]):m(r[1])}</td></tr>`).join("")+`<tr><td colspan="2" class="mut">You keep ${g?Math.round((g-d)/g*100):0}% of what you earn this paycheck.</td></tr>`}
+["w","h","o","f","s"].forEach(id=>$(id).oninput=calc);calc();
+let P;function prob(){const w=[9,10,11,12,13.5,15,16.25][Math.floor(Math.random()*7)],h=[20,25,30,40,60,80][Math.floor(Math.random()*6)],fed=[10,15,20,25,30][Math.floor(Math.random()*5)],g=w*h;
+ P={g,ss:+(g*.062).toFixed(2),mc:+(g*.0145).toFixed(2),fed};P.net=+(g-P.ss-P.mc-fed).toFixed(2);
+ $("pp").innerHTML=`<p>You earn <b>${m(w)}</b> an hour and work <b>${h}</b> hours. $${fed}.00 of federal income tax is withheld. (No state tax in this problem.)</p>`+[["g","Gross pay"],["ss","Social Security (6.2%)"],["mc","Medicare (1.45%)"],["net","Net pay"]].map(([k,l])=>`<p><label>${l}: $<input data-k="${k}" type="number" step="0.01" style="width:140px"></label> <span data-r="${k}"></span></p>`).join("")+`<button class="pri" id="chk">Check</button>`;
+ $("chk").onclick=()=>{document.querySelectorAll("#pp input").forEach(i=>{const ok=Math.abs((+i.value)-P[i.dataset.k])<0.015;document.querySelector(`[data-r="${i.dataset.k}"]`).textContent=ok?"✓":"✗ "+m(P[i.dataset.k])})}}
+$("new").onclick=prob;prob();
+</script>
+<script src="/shared/tracker.js"></script></body></html>

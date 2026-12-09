@@ -4,8 +4,8 @@
 (function () {
   const S = window.SLIDE || {}, $ = id => document.getElementById(id);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const SUBJ = { sci: { 5: "Science", 6: "Science", 7: "Science", 8: "Science" }, ss: { 5: "U.S. History", 6: "Geography", 7: "Geography", 8: "U.S. History" } };
-  const COL = S.area === "ss" ? ["#8a4b14", "#f5e6d6", "#3b2208"] : ["#0b6e7a", "#dff1f2", "#08353a"];
+  const SUBJ = { cr: { 7: "Careers", 8: "Careers" }, sci: { 5: "Science", 6: "Science", 7: "Science", 8: "Science" }, ss: { 5: "U.S. History", 6: "Geography", 7: "Geography", 8: "U.S. History" } };
+  const COL = S.area === "cr" ? ["#5b3a8c", "#ece4f7", "#2a1745"] : S.area === "ss" ? ["#8a4b14", "#f5e6d6", "#3b2208"] : ["#0b6e7a", "#dff1f2", "#08353a"];
   const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   function rng(seed) { let h = 1779033703 ^ seed.length; for (const c of seed) { h = Math.imul(h ^ c.charCodeAt(0), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
   const shuf = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -63,17 +63,17 @@
    <div class="grid" id="grid" hidden></div><div class="links" id="links"></div></main>
    <div class="pctl"><button id="pp" aria-label="Previous">◀</button><button id="pr">👁</button><button id="pn" aria-label="Next">▶</button><button id="px" aria-label="Exit full screen">✖</button></div>`);
 
-  const DATA = (S.area === "ss" ? "/geography/worksheets/data/g" : "/virtual-labs/worksheets/data/g") + S.g + ".js";
+  const DATA = S.area === "cr" ? "/careers/lessons/data/all.js" : (S.area === "ss" ? "/geography/worksheets/data/g" : "/virtual-labs/worksheets/data/g") + S.g + ".js";
   Promise.all([load(DATA), load("/shared/objectives.js").catch(() => 0), load("/shared/std-titles.js").catch(() => 0)]).then(build).catch(() => { $("stage").innerHTML = `<div class="sl"><h2>Could not load these slides</h2><p>Check your internet and refresh the page.</p></div>`; });
 
   function build() {
     const W = (window.WS || []).filter(w => w.std === S.std).sort((a, b) => a.n - b.n), r = rng(S.std);
-    const theme = (window.MW_STDT || {})[S.std] || (W[0] && W[0].t) || S.std, ob = (window.MW_OBJ || {})[S.std], subj = SUBJ[S.area][S.g];
+    const theme = (window.MW_STDT || {})[S.std] || (W[0] && (W[0].title || W[0].t)) || S.std, ob = (window.MW_OBJ || {})[S.std], subj = SUBJ[S.area][S.g];
     document.title = `${S.std} ${theme} · Slides`; $("ttl").textContent = `${S.std} ${theme}`;
     const terms = []; W.forEach(w => (w.v || []).forEach(v => { if (!terms.some(t => t[0].toLowerCase() === v[0].toLowerCase())) terms.push(v); }));
     const bold = (txt, vs) => { let h = esc(txt); vs.slice().sort((a, b) => b[0].length - a[0].length).forEach(v => { const re = new RegExp("(?<![\\w>])(" + v[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")\\b", "i"); h = h.replace(re, "<b>$1</b>"); }); return h; };
     const D = [];
-    D.push({ cls: "title", h: `<span class="tag">${esc(S.std)}</span><h2>${esc(theme)}</h2><h3>${S.g}th Grade ${esc(subj)} · Mr. Walker</h3>` });
+    D.push({ cls: "title", h: `<span class="tag">${esc(S.std)}</span><h2>${esc(theme)}</h2><h3>${S.area === "cr" ? "7th & 8th Grade Careers" : S.g + "th Grade " + esc(subj)} · Mr. Walker</h3>` });
     D.push({ h: `<span class="tag">Learning goal</span><h2>What we're learning</h2><p class="goal">${esc(ob ? ob.o : "Students will learn about " + theme + ".")}</p>${W.length ? `<h3>Today's topics</h3><ol>${W.map(w => `<li><b>${esc(w.t)}</b>: ${esc(w.topic || "")}</li>`).join("")}</ol>` : ""}` });
     for (let i = 0; i < terms.length; i += 6) { const part = terms.slice(i, i + 6);
       D.push({ rv: 1, h: `<span class="tag">Vocabulary${terms.length > 6 ? ` ${i / 6 + 1} of ${Math.ceil(terms.length / 6)}` : ""}</span><h2>Key words</h2><div class="voc">${part.map(v => `<button class="vc" type="button"><b>${esc(v[0])}</b><span class="hid r">${esc(v[1])}</span></button>`).join("")}</div><h3>Think: what does each word mean? Tap a card or press 👁 Reveal.</h3>` }); }
@@ -127,7 +127,7 @@
     let tx = null; stage.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
     stage.addEventListener("touchend", e => { if (tx == null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) go(cur + (d < 0 ? 1 : -1)); tx = null; });
     stage.addEventListener("click", e => { if (e.target.closest(".vc,button,a")) return; if (document.body.classList.contains("present")) fwd(); });
-    const wsBase = S.area === "ss" ? "/geography/worksheets/" : "/virtual-labs/worksheets/";
+    const wsBase = S.area === "cr" ? "/careers/lessons/" : S.area === "ss" ? "/geography/worksheets/" : "/virtual-labs/worksheets/";
     $("links").innerHTML = W.length ? `<span>Practice:</span>${W.map(w => `<a href="${wsBase}ws/?id=${encodeURIComponent(w.id)}">📄 ${esc(w.t)}</a>`).join("")}` : "";
     window.mwLiveProgress = () => `slide ${cur + 1} of ${D.length}`;
     draw();

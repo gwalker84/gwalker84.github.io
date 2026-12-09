@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Budget Challenge · Mr. Walker's Careers Lab</title><meta name="description" content="Pick a career, see your take-home pay, and build a monthly budget with the 50/30/20 rule.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--k:#5b3a8c;--bg:light-dark(#f6f3fa,#120f18);--card:light-dark(#fff,#1d1826);--ink:light-dark(#1d1626,#ece6f5);--mut:light-dark(#5d5269,#b3a8c2);--line:light-dark(#ddd4ea,#352c44);--soft:light-dark(#ece4f7,#271f35)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#5b3a8c,#2a1745);color:#fff;padding:clamp(20px,4vw,40px) max(5vw,16px)}header a{color:#fff;font-weight:600}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;line-height:1.15;margin:0}header h1{font-size:clamp(28px,5vw,44px);margin-top:8px}header p{color:#ffffffd6;max-width:65ch;margin:8px 0 0}
+main{max-width:1100px;margin:auto;padding:20px max(5vw,16px) 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);margin-bottom:16px}
+button,input,select{font:600 15px Lexend,sans-serif}button{min-height:42px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+button.pri{background:#f2b632;border-color:#f2b632;color:#231a00}input,select{min-height:42px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:inherit;padding:4px 10px;font-weight:400}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.mut{color:var(--mut)}.big{font:700 30px Fredoka,sans-serif;color:var(--k)}table{border-collapse:collapse;width:100%}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.bar{height:14px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--k)}
+</style></head><body>
+<header><a href="../">← Careers Lab</a><h1>Budget Challenge</h1><p>Pick a career, see your take-home pay, and build a monthly budget with the 50/30/20 rule.</p></header>
+<main><section class="card"><h2>1. Pick a career</h2><p class="mut">Salaries are rounded, typical yearly pay to use for practice. Check bls.gov/ooh for current numbers.</p><select id="job" style="width:min(460px,100%)"></select>
+<p id="pay" style="margin:10px 0 0"></p></section>
+<section class="card"><h2>2. Make your monthly budget</h2><p class="mut">Choose an option for each need, then plan your wants and savings. Try to stay within your take-home pay and save at least 10%.</p><div id="rows"></div></section>
+<section class="card"><h2>3. How did you do?</h2><div id="sum"></div></section></main>
+<script>
+const $=id=>document.getElementById(id),m=n=>(n<0?"−$":"$")+Math.abs(Math.round(n)).toLocaleString();
+const J=[["Cashier",24000],["Certified nursing assistant",34000],["Welder",48000],["Electrician (journeyman)",58000],["Diesel mechanic",55000],["Truck driver",52000],["Firefighter",50000],["Teacher",46000],["Registered nurse",78000],["Dental hygienist",80000],["Accountant",72000],["Software developer",105000],["Engineer",90000],["Graphic designer",52000],["Chef",50000],["Police officer",56000]];
+const C=[["Housing",[["Share an apartment with a roommate",650],["One-bedroom apartment",950],["Two-bedroom apartment",1250],["Small house rental",1500]]],["Transportation",[["Bike and rides",60],["Used car (paid off) + gas + insurance",350],["Car payment + gas + insurance",650],["New truck payment + gas + insurance",950]]],["Food",[["Cook most meals",300],["Mix of cooking and eating out",450],["Eat out most days",750]]],["Utilities & phone",[["Basic phone + utilities",200],["Unlimited phone + utilities + internet",300]]],["Health insurance",[["Employer plan share",150],["Buy your own plan",450]]]];
+const W=[["Streaming & subscriptions",30],["Clothes",80],["Entertainment & hobbies",100],["Eating out extra",80]];
+$("job").innerHTML=J.map((j,i)=>`<option value="${i}">${j[0]} · about $${j[1].toLocaleString()}/year</option>`).join("");
+$("rows").innerHTML=C.map((c,i)=>`<p><label><b>${c[0]}</b><br><select data-c="${i}" style="width:min(460px,100%)">${c[1].map((o,k)=>`<option value="${o[1]}">${o[0]} ($${o[1]}/mo)</option>`).join("")}</select></label></p>`).join("")+W.map((w,i)=>`<p><label><b>${w[0]}</b> (want) $<input data-w="${i}" type="number" min="0" step="10" value="${w[1]}" style="width:110px"> /month</label></p>`).join("")+`<p><label><b>Savings</b> $<input id="sav" type="number" min="0" step="10" value="200" style="width:110px"> /month</label></p>`;
+function run(){const y=J[+$("job").value][1],mo=y/12,tax=mo*.22,net=mo-tax;$("pay").innerHTML=`Gross pay about <b>${m(mo)}</b>/month. After taxes (about 22% for income tax, Social Security, and Medicare), take-home pay is about <b class="big">${m(net)}</b>/month.`;
+ const needs=[...document.querySelectorAll("[data-c]")].reduce((a,s)=>a+ +s.value,0),wants=[...document.querySelectorAll("[data-w]")].reduce((a,s)=>a+(+s.value||0),0),sav=+$("sav").value||0,left=net-needs-wants-sav;
+ const p=x=>net?Math.round(x/net*100):0;
+ $("sum").innerHTML=`<table><tr><td>Needs</td><td>${m(needs)}</td><td>${p(needs)}% <span class="mut">(goal about 50%)</span></td></tr><tr><td>Wants</td><td>${m(wants)}</td><td>${p(wants)}% <span class="mut">(goal about 30%)</span></td></tr><tr><td>Savings</td><td>${m(sav)}</td><td>${p(sav)}% <span class="mut">(goal 20%, at least 10%)</span></td></tr><tr><td><b>Left over</b></td><td><b>${m(left)}</b></td><td></td></tr></table>
+ <p style="font-weight:700;margin-top:10px">${left<0?"❌ Over budget! Choose cheaper options or cut wants.":p(sav)<10?"⚠️ You balanced it, but try to save at least 10%.":"✅ Balanced budget with healthy savings. Nice work!"}</p>`;window.mwLiveProgress=()=>J[+$("job").value][0]+": "+(left<0?"over budget":"balanced")}
+document.querySelector("main").addEventListener("input",run);document.querySelector("main").addEventListener("change",run);run();
+</script>
+<script src="/shared/tracker.js"></script></body></html>
