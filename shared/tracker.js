@@ -17,7 +17,7 @@
   (function () { var s = document.createElement('script'); s.src = '/shared/live.js'; s.async = true; (document.head || document.documentElement).appendChild(s); })(); /* live class monitor */
   if (parts[0] === 'tests') return; /* the Test Center saves its own scores */
   var SKIP = ['units', 'class-tools', 'shared', 'teacher', 'test-center', 'admin'];
-  var isHub = parts.length < 2 || SKIP.indexOf(parts[1]) >= 0 || (parts[1] === 'escape-rooms' && parts.length === 2);
+  var isHub = parts.length < 2 || SKIP.indexOf(parts[1]) >= 0 || (parts[1] === 'escape-rooms' && parts.length === 2) || (parts[1] === 'slides' && parts.length === 2);
   var isEscape = /escape/.test(path); /* escape rooms report escapes, not lab visits */
   var URL_ = '';
   function loadCfg(cb) { if (window.RESULTS_URL !== undefined) { URL_ = window.RESULTS_URL || ''; return cb && cb(); } var s = document.createElement('script'); s.src = '/tests/shared/config.js'; s.onload = function () { URL_ = window.RESULTS_URL || ''; cb && cb(); }; document.head.appendChild(s); }
