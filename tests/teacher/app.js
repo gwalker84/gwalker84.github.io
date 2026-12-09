@@ -923,7 +923,7 @@ async function qotdView(){
   const blocks=hrs.map(h=>{const rows=j.rows.filter(r=>r.hour===h).sort((a,b)=>a.name.localeCompare(b.name));const miss=j.roster.filter(s=>s.hour===h&&!j.rows.some(r=>same(r.name,s.name)));
     if(!rows.length&&!miss.length)return"";
     return `<h3 style="margin-top:16px">${esc(h)} hour <span class="mini">${rows.length} turned in${miss.length?` · ${miss.length} not yet`:""}</span></h3>
-    ${rows.length?`<table><thead><tr><th>Student</th><th>Turned in</th><th>Answer</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.name)}</b>${r.grade?` <span class="mini">${esc(r.grade)}th</span>`:""}</td><td class="mini" style="white-space:nowrap">${esc(tm(r.t))}</td><td style="white-space:pre-wrap">${esc(r.answer)}</td></tr>`).join("")}</tbody></table>`:""}
+    ${rows.length?`<table><thead><tr><th>Student</th><th>Turned in</th><th>Answer</th><th>Feedback</th></tr></thead><tbody>${rows.map(r=>`<tr class="qRow" data-n="${esc(r.name)}"><td><b>${esc(r.name)}</b>${r.grade?` <span class="mini">${esc(r.grade)}th</span>`:""}</td><td class="mini" style="white-space:nowrap">${esc(tm(r.t))}</td><td style="white-space:pre-wrap">${esc(r.answer)}</td><td style="min-width:230px"><div class="row" style="gap:4px;flex-wrap:nowrap">${[["ok","✓","Great answer (100)"],["almost","◐","Almost (50)"],["no","✗","Not quite (0)"]].map(([m,i,t])=>`<button class="qMk" data-m="${m}" title="${t}" aria-pressed="${r.mark===m}" style="min-height:32px;padding:0 10px${r.mark===m?";background:"+(m==="ok"?"#2e7d4f":m==="almost"?"#d4a017":"#c92a2a")+";color:#fff;border-color:transparent":""}">${i}</button>`).join("")}</div><input class="qCm" placeholder="Comment (optional)" value="${esc(r.comment||"")}" style="margin-top:4px;width:100%;min-height:32px"></td></tr>`).join("")}</tbody></table>`:""}
     ${miss.length?`<p class="mini" style="margin-top:6px"><b>Not turned in:</b> ${miss.map(s=>esc(s.name)).join(", ")}</p>`:""}`}).join("");
   const other=j.rows.filter(r=>!r.hour||!hours.includes(r.hour));
   const days=Object.keys(j.counts).map(Number).sort((a,b)=>b-a).slice(0,12);
@@ -940,12 +940,16 @@ async function qotdView(){
   </div>
   ${blocks||`<p style="margin-top:14px">No one has turned in an answer for Day ${d} yet.</p>`}
   ${other.length?`<h3 style="margin-top:16px">No hour given</h3><table><tbody>${other.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="mini">${esc(tm(r.t))}</td><td style="white-space:pre-wrap">${esc(r.answer)}</td></tr>`).join("")}</tbody></table>`:""}
-  <p class="mini" style="margin-top:14px">Students turn in from the Question of the Day page while signed in. Turning in again replaces their earlier answer. This page checks for new answers every 30 seconds while it's open.</p></section>`;
+  <p class="mini" style="margin-top:14px">✓ / ◐ / ✗ give a grade of 100 / 50 / 0 that shows on the Results tab as "Question of the Day #N", and students see your mark and comment under their answer. Click a mark again to clear it. The weekly quiz (Fridays) covers the questions you made "today's question" Monday through Thursday. Students turn in from the Question of the Day page while signed in. Turning in again replaces their earlier answer and clears your mark. This page checks for new answers every 30 seconds while it's open.</p></section>`;
   const goD=n=>{QD.day=Math.max(1,Math.min(180,n|0||1));qotdView()};
   $("qP").onclick=()=>goD(d-1);$("qN").onclick=()=>goD(d+1);$("qD").onchange=e=>goD(+e.target.value);$("qR").onclick=()=>qotdView();
   $("qH").onchange=e=>{QD.hour=e.target.value;qotdView()};
   el.querySelectorAll(".qJ").forEach(b=>b.onclick=()=>goD(+b.dataset.d));
   if($("qToday"))$("qToday").onclick=async()=>{const r=await api({action:"qotdSet",today:d});if(!r.ok)alert("Could not set today's question: "+r.error);qotdView()};
+  el.querySelectorAll(".qRow").forEach(tr=>{const name=tr.dataset.n,r=j.rows.find(x=>x.name===name&&x.day===d);
+    const send=async(mark)=>{const c=tr.querySelector(".qCm").value;const res=await api({action:"qotdMark",day:d,name,mark,comment:c});if(!res.ok){alert("Could not save feedback: "+res.error);return}r.mark=mark;r.comment=c;qotdView()};
+    tr.querySelectorAll(".qMk").forEach(b=>b.onclick=()=>send(r&&r.mark===b.dataset.m?"":b.dataset.m));
+    tr.querySelector(".qCm").onchange=()=>send(r?r.mark:"")});
   $("qLock").onclick=async()=>{const r=await api(open?{action:"qotdSet",lock:d}:{action:"qotdSet",unlock:d});if(!r.ok)alert("Could not change that: "+r.error);qotdView()};
   clearInterval(QD.timer);QD.timer=setInterval(()=>{if($("qotd").hidden||document.hidden){if($("qotd").hidden)clearInterval(QD.timer);return}const f=document.activeElement;if(f&&$("qotd").contains(f)&&f.tagName!=="BUTTON")return;qotdView()},30000);
 }

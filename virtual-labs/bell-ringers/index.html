@@ -50,6 +50,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 dialog{border:0;border-radius:18px;padding:22px;width:min(380px,92vw);background:var(--card);color:var(--ink)}dialog::backdrop{background:#0008}
 dialog form{display:grid;gap:10px}dialog label{display:grid;gap:4px;font-weight:600;font-size:14px}dialog input{font:16px Lexend,sans-serif;min-height:42px;border-radius:10px;border:2px solid var(--line);padding:4px 10px;background:var(--bg);color:inherit}
 body.present .tbar,.tbar[hidden]{display:none}
+.starters{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.starters button{min-height:34px;padding:2px 12px;font-size:14px;border-radius:99px}
+.fbk{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--soft);font-weight:600}.fbk.ok{border-left:6px solid #2e7d4f}.fbk.almost{border-left:6px solid #d4a017}.fbk.no{border-left:6px solid #c92a2a}
+.quizban{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px;padding:12px 16px;border-radius:16px;background:#f2b632;color:#231a00;font-weight:700}
+.quizban[hidden],.quiz[hidden],.wall[hidden]{display:none}
+.quiz{background:var(--card);border:1px solid var(--line);border-top:8px solid #f2b632;border-radius:20px;padding:clamp(16px,3vw,30px);margin-bottom:16px}
+.quiz h2{font-size:28px}.quiz h3{margin:18px 0 8px}.qi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}.qi p{margin:0 0 8px;font-weight:600}
+.qi select{width:100%;min-height:42px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:inherit;padding:4px 8px;font:15px Lexend,sans-serif}
+.qi label{display:inline-flex;gap:6px;align-items:center;margin:4px 14px 4px 0;font-weight:400}.qi.right{border-color:#2e7d4f;background:#2e7d4f14}.qi.wrong{border-color:#c92a2a;background:#c92a2a12}
+.alist{display:grid;gap:6px;margin:8px 0 4px;padding:0;list-style:none}.alist li{background:var(--soft);border-radius:10px;padding:8px 12px}
+.wall{position:fixed;inset:0;z-index:50;background:#0b1f24;color:#fff;overflow:auto;padding:3vw}
+.wall h2{font-size:clamp(26px,3vw,44px);margin:0 0 4px}.wall .wq{color:#ffffffcc;font-size:clamp(16px,1.6vw,22px);margin:0 0 18px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.wc{background:#ffffff12;border:2px solid #ffffff30;border-radius:16px;padding:14px 16px;font-size:clamp(17px,1.5vw,22px);line-height:1.4;cursor:pointer;text-align:left;color:#fff;font-weight:400;min-height:0}
+.wc.big{grid-column:1/-1;font-size:clamp(24px,2.6vw,38px);border-color:#f2b632;background:#f2b63222}
+.wtools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.wtools button,.wtools select{background:#ffffff1a;color:#fff;border-color:#ffffff55}.wtools select{min-height:42px;border-radius:12px;padding:0 8px;font:600 15px Lexend,sans-serif}.wtools option{color:#000}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
 /* present mode */
 body.present header,body.present .browse,body.present footer,body.present .mine,body.present #mw-bar{display:none}
@@ -63,15 +78,18 @@ body.present .ans p{font-size:clamp(20px,2.3vw,32px)}
 <header><div class="w"><div class="crumb"><a href="../">← Virtual Labs</a><a href="../../tests/">Test Center</a><a href="#" id="tSign">🔑 Teacher sign in</a></div>
 <h1>Science Question of the Day</h1><p>180 bell ringers, one for every day of the school year: Earth, life, physical, and space science. Think, write your answer, and turn it in. Mr. Walker unlocks the answer and a fun fact when it's time to go over it.</p></div></header>
 <main>
+<div class="quizban" id="qban" hidden><span id="qbanT">📝 Weekly quiz is open!</span><button id="qbanB">Take the weekly quiz</button></div>
+<section class="quiz" id="quiz" hidden></section>
 <section class="today" id="today" aria-live="polite">
  <div class="bar"><div class="day"><button id="prev" aria-label="Previous question">◀</button><label for="dn" class="num">Day</label><input id="dn" type="number" min="1" max="180" inputmode="numeric"><span class="num">of 180</span><button id="next" aria-label="Next question">▶</button><button id="rand">🎲 Random</button></div>
  <span class="chip" id="cat"></span></div>
- <div class="tbar" id="tbar" hidden><b>Teacher:</b><button id="tToday">⭐ Make this today's question</button><button id="tLock">🔓 Unlock the answer for students</button><a href="../../tests/teacher/" target="_blank" rel="noopener">📋 See who turned it in ↗</a><span id="tMsg" aria-live="polite"></span><a href="#" id="tOut" style="margin-left:auto;font-weight:400">Sign out</a></div>
+ <div class="tbar" id="tbar" hidden><b>Teacher:</b><button id="tToday">⭐ Make this today's question</button><button id="tLock">🔓 Unlock the answer for students</button><button id="tWall">🧱 Show class answers</button><button id="tQuiz">📝 Open the weekly quiz now</button><a href="../../tests/teacher/" target="_blank" rel="noopener">📋 Answers &amp; feedback ↗</a><span id="tMsg" aria-live="polite"></span><a href="#" id="tOut" style="margin-left:auto;font-weight:400">Sign out</a></div>
  <h2 class="q" id="q"></h2>
  <p class="vline" id="vl"></p>
- <div class="acts"><button class="pri" id="show">Show the answer</button><button id="tbtn">⏱ 2-minute think time</button><span class="timer" id="timer" hidden>2:00</span><button id="pres">📽 Present full screen</button><button id="print">🖨 Print</button></div>
+ <div class="acts"><button class="pri" id="show">Show the answer</button><button id="say">🔊 Read aloud</button><button id="tbtn">⏱ 2-minute think time</button><span class="timer" id="timer" hidden>2:00</span><button id="pres">📽 Present full screen</button><button id="print">🖨 Print</button></div>
  <div class="mine"><label for="my">My answer</label><textarea id="my" placeholder="Write what you think and why…"></textarea>
-  <div class="turnin"><button class="pri" id="turn">📨 Turn in my answer</button><span id="sent" class="sent" aria-live="polite"></span></div></div>
+  <div class="starters" aria-label="Sentence starters"><span class="num" style="align-self:center;font-size:14px">Sentence starters:</span><button type="button">I think ___ because ___.</button><button type="button">This happens when ___.</button><button type="button">One example is ___.</button><button type="button">This is important because ___.</button></div>
+  <div class="turnin"><button class="pri" id="turn">📨 Turn in my answer</button><span id="sent" class="sent" aria-live="polite"></span></div><div class="fbk" id="fbk" hidden></div></div>
  <p class="lockmsg" id="lock" hidden></p>
  <div class="ans" id="ans" hidden>
   <div><h3>Answer</h3><p id="a"></p></div>
@@ -84,6 +102,8 @@ body.present .ans p{font-size:clamp(20px,2.3vw,32px)}
  <div class="grid" id="grid"></div>
 </section>
 </main>
+<div class="wall" id="wall" hidden role="dialog" aria-label="Class answers"><div class="wtools"><button id="wClose">✖ Close</button><select id="wHour" aria-label="Hour"><option value="">All hours</option><option>1st</option><option>2nd</option><option>3rd</option><option>4th</option><option>5th</option><option>6th</option><option>7th</option><option>8th</option></select><button id="wRe">↻ Refresh</button><button id="wAns">👁 Show the answer</button></div>
+<h2 id="wT">Class answers</h2><p class="wq" id="wQ"></p><p class="wq" id="wA" hidden></p><div class="wgrid" id="wG"></div><p class="wq" style="margin-top:16px">Names are hidden. Click an answer to make it big for discussion.</p></div>
 <dialog id="tDlg"><form id="tForm"><h2 style="margin:0">Teacher sign in</h2><p style="margin:0;font-size:14px">Sign in to pick today's question and unlock answers from this page.</p>
 <label>Username<input id="tU" autocomplete="username" required></label><label>Password<input id="tP" type="password" autocomplete="current-password" required></label>
 <p id="tErr" style="margin:0;color:#c92a2a;font-weight:600" aria-live="polite"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="tCancel">Cancel</button><button class="pri" type="submit">Sign in</button></div></form></dialog>
@@ -107,11 +127,12 @@ function go(n,push){cur=Math.min(180,Math.max(1,n|0||1));const x=B[cur-1],c=catO
  $("ans").hidden=true;$("lock").hidden=true;$("my").value=store.get("bellMy"+cur,"");
  const st=store.get("bellSent"+cur,null);$("sent").textContent=st?"✓ Turned in "+new Date(st).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}):"";
  $("turn").textContent=st?"📨 Turn in again":"📨 Turn in my answer";
- lockBtn();store.set("bellDay",cur);stopT();grid();
+ lockBtn();showFb();store.set("bellDay",cur);stopT();grid();
  if(push)history.replaceState(null,"","?d="+cur);document.title="#"+cur+" "+x[1].replace(/<[^>]+>/g,"")+" · Science Question of the Day";}
 function tbar(){const on=!!TT();$("tbar").hidden=!on;$("tSign").hidden=on;if(!on)return;
  const isT=cur===ST.today,open=ST.unlocked.includes(cur);$("tToday").textContent=isT?"⭐ This is today's question":"⭐ Make this today's question";$("tToday").disabled=isT;
- $("tLock").textContent=open?"🔒 Lock the answer again":"🔓 Unlock the answer for students";}
+ $("tLock").textContent=open?"🔒 Lock the answer again":"🔓 Unlock the answer for students";
+ const dow=new Date().getDay();$("tQuiz").hidden=dow===5||dow===6||dow===0;$("tQuiz").textContent=ST.quizForced?"📝 Close the weekly quiz":"📝 Open the weekly quiz now";}
 function lockBtn(){tbar();if($("ans").hidden)$("show").textContent=isOpen(cur)?"🔓 Show the answer":"🔒 Answer locked";}
 function grid(){const q=$("s").value.trim().toLowerCase();
  $("grid").innerHTML=B.filter(x=>(filt==="all"||catOf(x[0])===+filt)&&(!q||(x[1]+" "+x[2]).toLowerCase().includes(q)))
@@ -144,7 +165,56 @@ const tCall=async(o,ok)=>{$("tMsg").textContent="Saving…";try{const j=await ca
  ST.today=j.today;ST.unlocked=j.unlocked;$("tMsg").textContent=ok;go(cur,false)}catch(x){$("tMsg").textContent="Couldn't reach the server."}};
 $("tToday").onclick=()=>tCall({action:"qotdSet",today:cur},"✓ Students now start on #"+cur+".");
 $("tLock").onclick=()=>{const open=ST.unlocked.includes(cur);tCall(open?{action:"qotdSet",lock:cur}:{action:"qotdSet",unlock:cur},open?"✓ Answer hidden again.":"✓ Students can see the answer now.")};
-async function poll(){try{const j=await call({action:"qotdState"});if(j.ok){const first=!ST.loaded,old=ST.today;ST={today:j.today,unlocked:j.unlocked,loaded:1};if(first&&!urlDay&&j.today)go(j.today,false);else if(old!==ST.today&&$("ans").hidden)go(cur,false);else lockBtn()}}catch(e){}}
+/* read aloud + sentence starters */
+$("say").onclick=()=>{try{const u=new SpeechSynthesisUtterance(B[cur-1][1].replace(/<[^>]+>/g,""));u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){alert("Read aloud isn't available in this browser.")}};
+document.querySelectorAll(".starters button").forEach(b=>b.onclick=()=>{const t=$("my"),v=b.textContent;t.value=(t.value.trim()?t.value.trimEnd()+" ":"")+v;t.focus();const i=t.value.indexOf("___",t.value.length-v.length);if(i>=0)t.setSelectionRange(i,i+3);store.set("bellMy"+cur,t.value)});
+/* Mr. Walker's feedback on my answers */
+let MINE=null;
+async function loadMine(){const S=window.mwStudent&&mwStudent.get();if(!S||!S.name)return;try{const j=await call({action:"qotdMine",name:S.name});if(j.ok){MINE={};j.items.forEach(x=>MINE[x.day]=x);showFb()}}catch(e){}}
+function showFb(){const f=$("fbk"),x=MINE&&MINE[cur];if(!x||(!x.mark&&!x.comment)){f.hidden=true;return}
+ const L={ok:"✓ Great answer!",almost:"◐ Almost there.",no:"✗ Not quite. Look at the answer when it unlocks."};f.className="fbk "+(x.mark||"");f.hidden=false;f.textContent="Mr. Walker: "+(L[x.mark]||"")+(x.comment?" "+x.comment:"")}
+addEventListener("mwstudent",()=>{MINE=null;loadMine()});
+/* class answer wall (teacher) */
+let WA=null;
+async function wall(){$("wall").hidden=false;$("wT").textContent="Class answers · #"+cur;$("wQ").textContent=B[cur-1][1].replace(/<[^>]+>/g,"");$("wA").hidden=true;$("wG").innerHTML="<p>Loading…</p>";
+ try{const j=await call({action:"qotdWall",token:TT(),day:cur,hour:$("wHour").value});if(!j.ok){$("wG").innerHTML="<p>Couldn't load answers ("+j.error+").</p>";return}
+  $("wG").innerHTML=j.answers.length?j.answers.map(a=>`<button class="wc">${a.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</button>`).join(""):"<p>No answers turned in yet.</p>";
+  $("wG").querySelectorAll(".wc").forEach(b=>b.onclick=()=>{const on=!b.classList.contains("big");$("wG").querySelectorAll(".wc").forEach(x=>x.classList.remove("big"));if(on){b.classList.add("big");$("wG").prepend(b)}})}catch(e){$("wG").innerHTML="<p>Couldn't reach the server.</p>"}}
+$("tWall").onclick=wall;$("wRe").onclick=wall;$("wHour").onchange=wall;$("wClose").onclick=()=>{$("wall").hidden=true};
+$("wAns").onclick=async()=>{if(!$("wA").hidden){$("wA").hidden=true;return}try{const j=ANS[cur]||await call({action:"qotdAnswer",day:cur,token:TT()});if(j.ok){ANS[cur]=j;$("wA").innerHTML="<b>Answer:</b> "+j.a;$("wA").hidden=false}}catch(e){}};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("wall").hidden)$("wall").hidden=true});
+$("tQuiz").onclick=()=>tCall({action:"qotdQuizSet",open:!ST.quizForced},ST.quizForced?"✓ Weekly quiz closed.":"✓ Weekly quiz is open for students.").then(poll);
+/* weekly quiz: Monday–Thursday questions, open on Fridays */
+function qBanner(){const on=ST.quizOpen&&ST.week&&ST.week.length;$("qban").hidden=!on||!$("quiz").hidden;if(on)$("qbanT").textContent=`📝 Weekly quiz: this week's Questions of the Day (#${ST.week.join(", #")})`}
+$("qbanB").onclick=openQuiz;
+async function openQuiz(){const Q=$("quiz");Q.hidden=false;$("qban").hidden=true;Q.innerHTML="<p>Loading the quiz…</p>";Q.scrollIntoView();
+ let j;try{j=await call({action:"qotdQuiz"})}catch(e){Q.innerHTML="<p>Couldn't reach the server. Try again.</p>";return}
+ if(!j.ok||!j.days||!j.days.length){Q.innerHTML="<h2>Weekly quiz</h2><p>There's no quiz this week yet.</p><button id='qX'>Close</button>";$("qX").onclick=closeQuiz;return}
+ if(!j.open){Q.innerHTML="<h2>Weekly quiz</h2><p>The weekly quiz opens on Friday.</p><button id='qX'>Close</button>";$("qX").onclick=closeQuiz;return}
+ const S=window.mwStudent&&mwStudent.get(),L="ABCDEFGH",qt=d=>B[d-1]?B[d-1][1].replace(/<[^>]+>/g,""):"#"+d,done=store.get("bellQuiz"+j.week,null);
+ Q.innerHTML=`<div class="bar"><h2>📝 Weekly Quiz</h2><button id="qX">✖ Close</button></div><p>Questions of the Day #${j.days.join(", #")}. ${j.days.length*2} questions.${done?` <b>You already turned this in (${done}/100). Turning it in again replaces your score.</b>`:""}</p>
+  <h3>Part 1: Match each question to its answer</h3><ol class="alist">${j.answers.map((a,k)=>`<li><b>${L[k]}.</b> ${a.t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</li>`).join("")}</ol>
+  ${j.days.map(d=>`<div class="qi" id="m${d}"><p>#${d} ${qt(d)}</p><select data-d="${d}" class="qm" aria-label="Answer for question ${d}"><option value="">Choose the answer…</option>${j.answers.map((a,k)=>`<option value="${k}">${L[k]}</option>`).join("")}</select></div>`).join("")}
+  <h3>Part 2: Key vocabulary</h3>${j.vocab.map(v=>`<div class="qi" id="v${v.day}"><p>Which word is a key vocabulary word for #${v.day} ${qt(v.day)}</p>${v.opts.map(o=>`<label><input type="radio" name="v${v.day}" value="${o}"> ${o}</label>`).join("")}</div>`).join("")}
+  <p class="turnin"><button class="pri" id="qS">Turn in my quiz</button><span id="qM" class="sent" aria-live="polite"></span></p>`;
+ $("qX").onclick=closeQuiz;
+ $("qS").onclick=async()=>{const S2=window.mwStudent&&mwStudent.get();if(!S2||!S2.name){$("qM").textContent="Sign in with your name first.";if(window.mwStudent)mwStudent.signIn();return}
+  const match={},vocab={};let blank=0;Q.querySelectorAll(".qm").forEach(s=>{if(s.value==="")blank++;else match[s.dataset.d]=+s.value});
+  j.vocab.forEach(v=>{const c=Q.querySelector(`input[name=v${v.day}]:checked`);if(c)vocab[v.day]=c.value;else blank++});
+  if(blank&&!confirm(`You left ${blank} question${blank===1?"":"s"} blank. Turn it in anyway?`))return;
+  $("qS").disabled=true;$("qM").textContent="Checking…";
+  try{const r=await call({action:"qotdQuizSubmit",week:j.week,match,vocab,name:S2.name,grade:S2.grade||"",hour:S2.hour||""});
+   if(!r.ok){$("qM").textContent=r.error==="closed"?"The quiz is closed right now.":"Couldn't turn it in ("+r.error+").";$("qS").disabled=false;return}
+   store.set("bellQuiz"+j.week,r.score);
+   j.days.forEach(d=>{const k=r.key[d];const m=$("m"+d),v=$("v"+d);m.classList.add(match[d]===k.match?"right":"wrong");v.classList.add(vocab[d]===k.vocab?"right":"wrong");
+    if(match[d]!==k.match)m.insertAdjacentHTML("beforeend",`<p style="margin:6px 0 0;font-weight:400">Answer: <b>${L[k.match]}</b></p>`);if(vocab[d]!==k.vocab)v.insertAdjacentHTML("beforeend",`<p style="margin:6px 0 0;font-weight:400">Answer: <b>${k.vocab}</b></p>`)});
+   Q.querySelectorAll("select,input").forEach(x=>x.disabled=true);$("qM").textContent=`✓ Turned in! Score: ${r.score}/100 (${r.right} of ${r.total} correct).`}
+  catch(e){$("qM").textContent="Couldn't reach the server. Try again.";$("qS").disabled=false}};
+}
+function closeQuiz(){$("quiz").hidden=true;qBanner()}
+if(document.readyState==="complete")loadMine();else addEventListener("load",loadMine);
+
+async function poll(){try{const j=await call({action:"qotdState"});if(j.ok){const first=!ST.loaded,old=ST.today;ST={today:j.today,unlocked:j.unlocked,quizOpen:j.quizOpen,quizForced:j.quizForced,week:j.week||[],loaded:1};qBanner();if(first&&!urlDay&&j.today)go(j.today,false);else if(old!==ST.today&&$("ans").hidden)go(cur,false);else lockBtn()}}catch(e){}}
 (function cfg(){if(window.RESULTS_URL!==undefined){poll();setInterval(()=>{if(!document.hidden)poll()},30000);return}const sc=document.createElement("script");sc.src="/tests/shared/config.js";sc.onload=cfg;sc.onerror=()=>{window.RESULTS_URL=""};document.head.appendChild(sc)})();
 $("prev").onclick=()=>go(cur-1,1);$("next").onclick=()=>go(cur+1,1);$("dn").onchange=()=>go(+$("dn").value,1);
 $("rand").onclick=()=>go(1+Math.floor(Math.random()*180),1);
