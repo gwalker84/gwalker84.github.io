@@ -38,8 +38,8 @@ function render(){
   $("list").innerHTML=(K.cell&&(tab==="all"||tab==="6")?cellHtml(K.cell):"")+us.map(unitHtml).join("");
 }
 function show(json){K=JSON.parse(json);$("gate").hidden=true;$("app").hidden=false;render();view("res")}
-function view(v){["ros","asg","ben","pac","att"].forEach(k=>{$("v"+k[0].toUpperCase()+k.slice(1)).classList.toggle("on",v===k);$(k).hidden=v!==k});if(v==="ros")rosterView();if(v==="asg")asgView();if(v==="ben")benchView();if(v==="pac")pacingView();if(v==="att")attView();$("vLive").classList.toggle("on",v==="live");$("live").hidden=v!=="live";if(v==="live")liveView();else liveStop();$("vRes").classList.toggle("on",v==="res");$("vKey").classList.toggle("on",v==="key");$("vAdm").classList.toggle("on",v==="adm");$("res").hidden=v!=="res";$("keys").hidden=v!=="key";$("adm").hidden=v!=="adm";if(v==="res")results();if(v==="adm")admin()}
-$("vRes").addEventListener("click",()=>view("res"));$("vLive").addEventListener("click",()=>view("live"));$("vKey").addEventListener("click",()=>view("key"));$("vAdm").addEventListener("click",()=>view("adm"));$("vRos").addEventListener("click",()=>view("ros"));$("vAsg").addEventListener("click",()=>view("asg"));$("vBen").addEventListener("click",()=>view("ben"));$("vAtt").addEventListener("click",()=>view("att"));$("vPac").addEventListener("click",()=>view("pac"));
+function view(v){["ros","asg","ben","pac","att","qotd"].forEach(k=>{$("v"+k[0].toUpperCase()+k.slice(1)).classList.toggle("on",v===k);$(k).hidden=v!==k});if(v==="ros")rosterView();if(v==="asg")asgView();if(v==="ben")benchView();if(v==="pac")pacingView();if(v==="att")attView();if(v==="qotd")qotdView();$("vLive").classList.toggle("on",v==="live");$("live").hidden=v!=="live";if(v==="live")liveView();else liveStop();$("vRes").classList.toggle("on",v==="res");$("vKey").classList.toggle("on",v==="key");$("vAdm").classList.toggle("on",v==="adm");$("res").hidden=v!=="res";$("keys").hidden=v!=="key";$("adm").hidden=v!=="adm";if(v==="res")results();if(v==="adm")admin()}
+$("vRes").addEventListener("click",()=>view("res"));$("vLive").addEventListener("click",()=>view("live"));$("vKey").addEventListener("click",()=>view("key"));$("vAdm").addEventListener("click",()=>view("adm"));$("vRos").addEventListener("click",()=>view("ros"));$("vAsg").addEventListener("click",()=>view("asg"));$("vBen").addEventListener("click",()=>view("ben"));$("vAtt").addEventListener("click",()=>view("att"));if($("vQotd"))$("vQotd").addEventListener("click",()=>view("qotd"));$("vPac").addEventListener("click",()=>view("pac"));
 const URL_=window.RESULTS_URL||"";
 const setupHtml=()=>`<section class="card"><h2>Score saving is not connected</h2><p>Ask Claude to connect this page to your Google Sheet.</p></section>`;
 function wireSetup(){}
@@ -834,6 +834,51 @@ function printGuide(G){
 }
 
 /* ---------- attendance (server version 9) ---------- */
+/* ---------- Question of the Day: turned-in answers and unlocking (server version 11) ---------- */
+let QD={day:0,hour:"",timer:null};
+function loadBell(){return window.BELL?Promise.resolve():new Promise(r=>{const s=document.createElement("script");s.src="/virtual-labs/bell-ringers/questions.js";s.onload=r;s.onerror=r;document.head.appendChild(s)})}
+async function qotdView(){
+  const el=$("qotd");if(!QD.day)el.innerHTML=`<section class="card"><h2>Question of the Day</h2><p>Loading…</p></section>`;
+  await loadBell();
+  let j;try{j=await api({action:"qotdList",day:QD.day||0})}catch(e){j={ok:false,error:e.message}}
+  if(!j.ok){el.innerHTML=`<section class="card"><h2>Question of the Day</h2><p>Could not load it${j.error==="action"||j.error==="signin"&&false?"":""}: ${esc(j.error==="action"?"the results server needs its version 11 update":String(j.error||""))}.</p></section>`;return}
+  if(!QD.day){QD.day=j.today||+Object.keys(j.counts).sort((a,b)=>b-a)[0]||1;return qotdView()}
+  const d=QD.day,B=window.BELL||[],q=B[d-1],open=j.unlocked.includes(d),ans=j.answer;
+  const byName=new Map();j.rows.forEach(r=>byName.set(r.name.toLowerCase(),r));
+  const same=(a,b)=>{const A=String(a).toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(Boolean),C=String(b).toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(Boolean);return A.join(" ")===C.join(" ")||(A.length>1&&C.length>1&&A[0]===C[0]&&A[A.length-1]===C[C.length-1])};
+  const hours=[...new Set(j.roster.map(r=>r.hour).concat(j.rows.map(r=>r.hour)).filter(Boolean))].sort();
+  const hrs=QD.hour?[QD.hour]:hours;
+  const tm=t=>t?new Date(t).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}):"";
+  const blocks=hrs.map(h=>{const rows=j.rows.filter(r=>r.hour===h).sort((a,b)=>a.name.localeCompare(b.name));const miss=j.roster.filter(s=>s.hour===h&&!j.rows.some(r=>same(r.name,s.name)));
+    if(!rows.length&&!miss.length)return"";
+    return `<h3 style="margin-top:16px">${esc(h)} hour <span class="mini">${rows.length} turned in${miss.length?` · ${miss.length} not yet`:""}</span></h3>
+    ${rows.length?`<table><thead><tr><th>Student</th><th>Turned in</th><th>Answer</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.name)}</b>${r.grade?` <span class="mini">${esc(r.grade)}th</span>`:""}</td><td class="mini" style="white-space:nowrap">${esc(tm(r.t))}</td><td style="white-space:pre-wrap">${esc(r.answer)}</td></tr>`).join("")}</tbody></table>`:""}
+    ${miss.length?`<p class="mini" style="margin-top:6px"><b>Not turned in:</b> ${miss.map(s=>esc(s.name)).join(", ")}</p>`:""}`}).join("");
+  const other=j.rows.filter(r=>!r.hour||!hours.includes(r.hour));
+  const days=Object.keys(j.counts).map(Number).sort((a,b)=>b-a).slice(0,12);
+  el.innerHTML=`<section class="card"><h2>Question of the Day</h2>
+  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button id="qP" aria-label="Previous day">◀</button><label class="mini">Day <input id="qD" type="number" min="1" max="180" value="${d}" style="width:80px"></label><button id="qN" aria-label="Next day">▶</button>
+   ${d===j.today?`<span class="pill" style="background:#f2b632;color:#231a00;padding:4px 12px;border-radius:99px;font-weight:700">⭐ Today's question</span>`:`<button id="qToday">⭐ Make this today's question</button>`}
+   <select id="qH" aria-label="Hour"><option value="">All hours</option>${hours.map(h=>`<option${h===QD.hour?" selected":""}>${esc(h)}</option>`).join("")}</select>
+   <button id="qR">↻ Refresh</button><a href="/virtual-labs/bell-ringers/?d=${d}" target="_blank" rel="noopener">Open student page ↗</a></div>
+  ${days.length?`<p class="mini" style="margin:8px 0 0">Days with answers: ${days.map(n=>`<button class="qJ" data-d="${n}" style="min-height:26px;padding:0 8px;margin:2px">${n} <span class="mini">(${j.counts[n]})</span></button>`).join("")}</p>`:""}
+  <div style="margin-top:12px;padding:14px 16px;border-radius:14px;border:2px solid ${open?"#2e7d4f":"var(--line)"}">
+   <p style="font:700 20px/1.3 Fredoka,Lexend,sans-serif;margin:0 0 8px">#${d} ${q?q[1]:""}</p>
+   <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><b>${open?"🔓 Students can see the answer":"🔒 The answer is hidden from students"}</b><button class="${open?"":"pri"}" id="qLock">${open?"Lock it again":"Unlock the answer for students"}</button></div>
+   ${ans?`<details style="margin-top:8px"${open?" open":""}><summary>Answer key (only you see this until you unlock it)</summary><p style="margin:6px 0"><b>Answer:</b> ${ans.a}</p><p class="mini" style="margin:0"><b>Fun fact:</b> ${ans.f}</p></details>`:""}
+  </div>
+  ${blocks||`<p style="margin-top:14px">No one has turned in an answer for Day ${d} yet.</p>`}
+  ${other.length?`<h3 style="margin-top:16px">No hour given</h3><table><tbody>${other.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="mini">${esc(tm(r.t))}</td><td style="white-space:pre-wrap">${esc(r.answer)}</td></tr>`).join("")}</tbody></table>`:""}
+  <p class="mini" style="margin-top:14px">Students turn in from the Question of the Day page while signed in. Turning in again replaces their earlier answer. This page checks for new answers every 30 seconds while it's open.</p></section>`;
+  const goD=n=>{QD.day=Math.max(1,Math.min(180,n|0||1));qotdView()};
+  $("qP").onclick=()=>goD(d-1);$("qN").onclick=()=>goD(d+1);$("qD").onchange=e=>goD(+e.target.value);$("qR").onclick=()=>qotdView();
+  $("qH").onchange=e=>{QD.hour=e.target.value;qotdView()};
+  el.querySelectorAll(".qJ").forEach(b=>b.onclick=()=>goD(+b.dataset.d));
+  if($("qToday"))$("qToday").onclick=async()=>{const r=await api({action:"qotdSet",today:d});if(!r.ok)alert("Could not set today's question: "+r.error);qotdView()};
+  $("qLock").onclick=async()=>{const r=await api(open?{action:"qotdSet",lock:d}:{action:"qotdSet",unlock:d});if(!r.ok)alert("Could not change that: "+r.error);qotdView()};
+  clearInterval(QD.timer);QD.timer=setInterval(()=>{if($("qotd").hidden||document.hidden){if($("qotd").hidden)clearInterval(QD.timer);return}const f=document.activeElement;if(f&&$("qotd").contains(f)&&f.tagName!=="BUTTON")return;qotdView()},30000);
+}
+
 async function attView(){
   const el=$("att");el.innerHTML=`<section class="card"><h2>Attendance</h2><p>Loading…</p></section>`;
   let j;try{j=await api({action:"atInfo"})}catch(e){j={ok:false,error:e.message}}

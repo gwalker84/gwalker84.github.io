@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Science Question of the Day · Mr. Walker's Virtual Labs</title>
-<meta name="description" content="180 science bell ringers with answers, key vocabulary, and fun facts: Earth, life, physical, and space science.">
+<meta name="description" content="180 science bell ringers: Earth, life, physical, and space science. Write your answer, turn it in, and see the answer when Mr. Walker unlocks it.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--soft:light-dark(#e6f2f0,#132a2e);--k:#0b6e7a}
@@ -40,6 +40,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .it{display:flex;gap:10px;text-align:left;align-items:flex-start;width:100%;min-height:58px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);border-left:6px solid var(--c);font-weight:400;background:var(--card)}
 .it b{font:700 16px Fredoka,sans-serif;color:var(--c);min-width:30px}.it.seen{opacity:.65}.it.cur{outline:3px solid #f2b632}
+.vline{margin:0 0 6px;color:var(--mut);font-size:15px}.vline span{display:inline-block;background:var(--soft);border-radius:99px;padding:2px 12px;margin:3px 4px 0 0;font-weight:600;color:var(--ink)}
+.tday{display:inline-block;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;background:#f2b632;color:#231a00;margin-left:6px;vertical-align:middle}
+.lockmsg{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--soft);font-weight:600}
+.sent{font-weight:600;color:#2e7d4f;margin-left:6px}
+.turnin{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
 /* present mode */
 body.present header,body.present .browse,body.present footer,body.present .mine,body.present #mw-bar{display:none}
@@ -51,17 +56,19 @@ body.present .ans p{font-size:clamp(20px,2.3vw,32px)}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style></head><body>
 <header><div class="w"><div class="crumb"><a href="../">← Virtual Labs</a><a href="../../tests/">Test Center</a></div>
-<h1>Science Question of the Day</h1><p>180 bell ringers, one for every day of the school year: Earth, life, physical, and space science. Think, write your answer, then check it with the answer, key vocabulary, and a fun fact.</p></div></header>
+<h1>Science Question of the Day</h1><p>180 bell ringers, one for every day of the school year: Earth, life, physical, and space science. Think, write your answer, and turn it in. Mr. Walker unlocks the answer and a fun fact when it's time to go over it.</p></div></header>
 <main>
 <section class="today" id="today" aria-live="polite">
  <div class="bar"><div class="day"><button id="prev" aria-label="Previous question">◀</button><label for="dn" class="num">Day</label><input id="dn" type="number" min="1" max="180" inputmode="numeric"><span class="num">of 180</span><button id="next" aria-label="Next question">▶</button><button id="rand">🎲 Random</button></div>
  <span class="chip" id="cat"></span></div>
  <h2 class="q" id="q"></h2>
+ <p class="vline" id="vl"></p>
  <div class="acts"><button class="pri" id="show">Show the answer</button><button id="tbtn">⏱ 2-minute think time</button><span class="timer" id="timer" hidden>2:00</span><button id="pres">📽 Present full screen</button><button id="print">🖨 Print</button></div>
- <div class="mine"><label for="my">My answer (saved on this device)</label><textarea id="my" placeholder="Write what you think and why…"></textarea></div>
+ <div class="mine"><label for="my">My answer</label><textarea id="my" placeholder="Write what you think and why…"></textarea>
+  <div class="turnin"><button class="pri" id="turn">📨 Turn in my answer</button><span id="sent" class="sent" aria-live="polite"></span></div></div>
+ <p class="lockmsg" id="lock" hidden></p>
  <div class="ans" id="ans" hidden>
   <div><h3>Answer</h3><p id="a"></p></div>
-  <div><h3>Key vocabulary</h3><p class="vocab" id="v"></p></div>
   <div><h3>⭐ Fun fact</h3><p id="f"></p></div>
  </div>
 </section>
@@ -79,18 +86,42 @@ const $=id=>document.getElementById(id),B=window.BELL;
 const CATS=[["Earth Science","#8a5a12"],["Life Science","#2e7d4f"],["Physical Science","#0b6e7a"],["Space Science","#3b3f9a"]];
 const catOf=n=>Math.min(3,Math.floor((n-1)/45));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let cur=+new URLSearchParams(location.search).get("d")||store.get("bellDay",1),seen=new Set(store.get("bellSeen",[])),filt="all",tm=null;
+const urlDay=+new URLSearchParams(location.search).get("d");
+let cur=urlDay||store.get("bellDay",1),seen=new Set(store.get("bellSeen",[])),filt="all",tm=null,ST={today:0,unlocked:[]},ANS={};
+const TT=()=>{try{return sessionStorage.getItem("mwTeacherToken")||""}catch(e){return ""}};
+async function call(o){if(!window.RESULTS_URL)throw new Error("offline");const r=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});return r.json()}
+const isOpen=n=>ST.unlocked.includes(n)||!!TT();
 function go(n,push){cur=Math.min(180,Math.max(1,n|0||1));const x=B[cur-1],c=catOf(cur);
  document.documentElement.style.setProperty("--k",CATS[c][1]);
- $("dn").value=cur;$("cat").textContent=CATS[c][0];$("q").innerHTML=`<span class="num">#${cur}</span> ${x[1]}`;
- $("a").innerHTML=x[2];$("v").innerHTML=x[3].split(/,\s*/).map(w=>`<span>${w}</span>`).join("");$("f").innerHTML=x[4];
- $("ans").hidden=true;$("show").textContent="Show the answer";$("my").value=store.get("bellMy"+cur,"");
- store.set("bellDay",cur);stopT();grid();
+ $("dn").value=cur;$("cat").textContent=CATS[c][0];$("q").innerHTML=`<span class="num">#${cur}</span> ${x[1]}${cur===ST.today?' <span class="tday">Today\'s question</span>':""}`;
+ $("vl").innerHTML="Key vocabulary: "+x[2].split(/,\s*/).map(w=>`<span>${w}</span>`).join("");
+ $("ans").hidden=true;$("lock").hidden=true;$("my").value=store.get("bellMy"+cur,"");
+ const st=store.get("bellSent"+cur,null);$("sent").textContent=st?"✓ Turned in "+new Date(st).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}):"";
+ $("turn").textContent=st?"📨 Turn in again":"📨 Turn in my answer";
+ lockBtn();store.set("bellDay",cur);stopT();grid();
  if(push)history.replaceState(null,"","?d="+cur);document.title="#"+cur+" "+x[1].replace(/<[^>]+>/g,"")+" · Science Question of the Day";}
+function lockBtn(){if($("ans").hidden)$("show").textContent=isOpen(cur)?"🔓 Show the answer":"🔒 Answer locked";}
 function grid(){const q=$("s").value.trim().toLowerCase();
- $("grid").innerHTML=B.filter(x=>(filt==="all"||catOf(x[0])===+filt)&&(!q||(x[1]+" "+x[3]).toLowerCase().includes(q)))
-  .map(x=>`<button class="it${seen.has(x[0])?" seen":""}${x[0]===cur?" cur":""}" data-n="${x[0]}" style="--c:${CATS[catOf(x[0])][1]}"><b>${x[0]}</b><span>${x[1]}</span></button>`).join("")||`<p>No questions match “${q.replace(/</g,"&lt;")}”.</p>`;}
-$("show").onclick=()=>{const h=!$("ans").hidden;$("ans").hidden=h;$("show").textContent=h?"Show the answer":"Hide the answer";if(!h){seen.add(cur);store.set("bellSeen",[...seen]);grid();}};
+ $("grid").innerHTML=B.filter(x=>(filt==="all"||catOf(x[0])===+filt)&&(!q||(x[1]+" "+x[2]).toLowerCase().includes(q)))
+  .map(x=>`<button class="it${seen.has(x[0])?" seen":""}${x[0]===cur?" cur":""}" data-n="${x[0]}" style="--c:${CATS[catOf(x[0])][1]}"><b>${x[0]}</b><span>${x[1]}${x[0]===ST.today?" ⭐":""}</span></button>`).join("")||`<p>No questions match “${q.replace(/</g,"&lt;")}”.</p>`;}
+
+$("show").onclick=async()=>{
+ if(!$("ans").hidden){$("ans").hidden=true;lockBtn();return}
+ const n=cur;let a=ANS[n];
+ if(!a){$("show").textContent="Checking…";try{const j=await call({action:"qotdAnswer",day:n,token:TT()});if(j.ok)a=ANS[n]=j;else if(j.error==="locked"){ST.unlocked=ST.unlocked.filter(x=>x!==n)}}catch(e){}}
+ if(n!==cur)return;
+ if(!a){$("lock").hidden=false;$("lock").textContent="🔒 Mr. Walker hasn't unlocked this answer yet. Turn in your answer, and you'll see it here once he unlocks it.";lockBtn();return}
+ $("lock").hidden=true;$("a").innerHTML=a.a;$("f").innerHTML=a.f;$("ans").hidden=false;$("show").textContent="Hide the answer";seen.add(n);store.set("bellSeen",[...seen]);grid();};
+$("turn").onclick=async()=>{const txt=$("my").value.trim();if(!txt){$("sent").textContent="Write your answer first.";$("my").focus();return}
+ const S=window.mwStudent&&mwStudent.get();if(!S||!S.name){$("sent").textContent="Sign in with your name first, then turn it in.";if(window.mwStudent)mwStudent.signIn();return}
+ const n=cur;$("turn").disabled=true;$("sent").textContent="Sending…";
+ try{const j=await call({action:"qotdSubmit",day:n,q:B[n-1][1].replace(/<[^>]+>/g,""),answer:txt,name:S.name,grade:S.grade||"",hour:S.hour||""});
+  if(j.ok){const t=Date.now();store.set("bellSent"+n,t);if(n===cur){$("sent").textContent="✓ Turned in "+new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("turn").textContent="📨 Turn in again"}if(j.unlocked&&!ST.unlocked.includes(n)){ST.unlocked.push(n);lockBtn()}}
+  else $("sent").textContent="Couldn't turn it in ("+j.error+"). Try again.";}
+ catch(e){$("sent").textContent="Couldn't reach the server. Check your internet and try again."}
+ $("turn").disabled=false;};
+async function poll(){try{const j=await call({action:"qotdState"});if(j.ok){const first=!ST.loaded,old=ST.today;ST={today:j.today,unlocked:j.unlocked,loaded:1};if(first&&!urlDay&&j.today)go(j.today,false);else if(old!==ST.today&&$("ans").hidden)go(cur,false);else lockBtn()}}catch(e){}}
+(function cfg(){if(window.RESULTS_URL!==undefined){poll();setInterval(()=>{if(!document.hidden)poll()},30000);return}const sc=document.createElement("script");sc.src="/tests/shared/config.js";sc.onload=cfg;sc.onerror=()=>{window.RESULTS_URL=""};document.head.appendChild(sc)})();
 $("prev").onclick=()=>go(cur-1,1);$("next").onclick=()=>go(cur+1,1);$("dn").onchange=()=>go(+$("dn").value,1);
 $("rand").onclick=()=>go(1+Math.floor(Math.random()*180),1);
 $("my").oninput=()=>store.set("bellMy"+cur,$("my").value);

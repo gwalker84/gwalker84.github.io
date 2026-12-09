@@ -1,5 +1,5 @@
 /**
- * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, pacing guides, lesson plan writing, and attendance (version 10).
+ * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, pacing guides, lesson plan writing, attendance, and Question of the Day (version 11).
  * Deploy as a Web app (Execute as: Me, Who has access: Anyone).
  * - Students' science work goes to the "Test Results" tab; social studies work goes to "SS Results".
  * - Lab visits (sid starting "lab-") update their own row as the student keeps working.
@@ -423,6 +423,58 @@ function atApi_(d, o) {
   return null;
 }
 
+/* ---------- Question of the Day (version 11) ----------
+   Answers live only in the private "QOTD Answers" tab (Day, Answer, Key vocabulary, Fun fact).
+   Students see an answer only after the teacher unlocks that day. Turned-in answers go to the "QOTD" tab. */
+const Q_TAB = "QOTD", Q_HEAD = ["Turned in", "Student", "Grade", "Hour", "Day", "Question", "Answer"];
+const QA_TAB = "QOTD Answers", QA_HEAD = ["Day", "Answer", "Key vocabulary", "Fun fact"];
+function qState_() { let u = []; try { u = JSON.parse(setting_("qotdUnlocked", "[]")); } catch (e) {} return { today: Number(setting_("qotdToday", "0")) || 0, unlocked: u.map(Number).filter(n => n > 0) }; }
+function qAnswer_(day) {
+  const c = CacheService.getScriptCache(), k = "qa_" + day, hit = c.get(k); if (hit) return JSON.parse(hit);
+  const v = tab_(QA_TAB, QA_HEAD).getDataRange().getValues().slice(1).find(r => Number(r[0]) === day);
+  const a = v ? { a: String(v[1]), v: String(v[2]), f: String(v[3]) } : null; if (a) c.put(k, JSON.stringify(a), 21600); return a;
+}
+function qotdPublic_(d) {
+  if (d.action === "qotdState") return out_({ ok: true, ...qState_() });
+  if (d.action === "qotdAnswer") {
+    const day = Number(d.day) | 0, st = qState_(), o = d.token ? readToken_(d.token) : null;
+    if (!(o && canSee_(o, "sci")) && st.unlocked.indexOf(day) < 0) return out_({ ok: false, error: "locked" });
+    const a = qAnswer_(day); return a ? out_({ ok: true, day: day, ...a }) : out_({ ok: false, error: "missing" });
+  }
+  if (d.action === "qotdSubmit") {
+    const name = cleanName_(d.name), day = Number(d.day) | 0, ans = text_(String(d.answer || "").trim()).slice(0, 2000);
+    if (name.length < 2) return out_({ ok: false, error: "name" });
+    if (day < 1 || day > 180 || !ans) return out_({ ok: false, error: "empty" });
+    const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return out_({ ok: false, error: "busy" });
+    try {
+      const sh = tab_(Q_TAB, Q_HEAD), last = sh.getLastRow(), row = [new Date(), name, String(d.grade || ""), String(d.hour || ""), day, text_(String(d.q || "")).slice(0, 300), ans];
+      let at = 0; if (last > 1) { const v = sh.getRange(2, 1, last - 1, 5).getValues(); for (let i = v.length - 1; i >= 0; i--) if (Number(v[i][4]) === day && sameName_(v[i][1], name)) { at = i + 2; break; } }
+      if (at) sh.getRange(at, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+    } finally { lk.releaseLock(); }
+    attend_(d);
+    return out_({ ok: true, unlocked: qState_().unlocked.indexOf(day) >= 0 });
+  }
+  return null;
+}
+function qotdApi_(d, o) {
+  if (!/^qotd/.test(String(d.action))) return null;
+  if (!canSee_(o, "sci")) return out_({ ok: false, error: "access" });
+  if (d.action === "qotdList") {
+    const sh = tab_(Q_TAB, Q_HEAD), last = sh.getLastRow(), day = Number(d.day) | 0;
+    const rows = last < 2 ? [] : sh.getRange(2, 1, last - 1, 7).getValues().filter(r => !day || Number(r[4]) === day).map(r => ({ t: iso_(r[0]), name: String(r[1]), grade: String(r[2]), hour: String(r[3]), day: Number(r[4]), q: String(r[5]), answer: String(r[6]) }));
+    const days = {}; if (last > 1) sh.getRange(2, 5, last - 1, 1).getValues().forEach(r => { const n = Number(r[0]); if (n) days[n] = (days[n] || 0) + 1; });
+    return out_({ ok: true, ...qState_(), rows: rows, counts: days, roster: roster_().map(r => ({ name: r.name, grade: r.grade, hour: r.hour })), answer: day ? qAnswer_(day) : null });
+  }
+  if (d.action === "qotdSet") {
+    const st = qState_();
+    if (d.today !== undefined) setSetting_("qotdToday", String(Math.max(0, Math.min(180, Number(d.today) | 0))));
+    if (d.unlock) { const n = Number(d.unlock) | 0; if (st.unlocked.indexOf(n) < 0) st.unlocked.push(n); setSetting_("qotdUnlocked", JSON.stringify(st.unlocked)); }
+    if (d.lock) { const n = Number(d.lock) | 0; setSetting_("qotdUnlocked", JSON.stringify(st.unlocked.filter(x => x !== n))); }
+    return out_({ ok: true, ...qState_() });
+  }
+  return null;
+}
+
 function api_(d) {
   const cache = CacheService.getScriptCache();
   if (d.action === "login") {
@@ -436,12 +488,14 @@ function api_(d) {
     return out_({ ok: true, token: makeToken_(o), name: o.n, access: o.a, admin: o.admin });
   }
   if (d.action === "my") { attend_(d); return myAssignments_(d); }
+  if (/^qotd(State|Answer|Submit)$/.test(String(d.action))) return qotdPublic_(d);
   if (d.action === "benchmarks") return out_({ ok: true, items: benches_().filter(b => b.open).map(b => ({ id: b.id, title: b.title, kind: b.kind, area: b.area, grade: b.grade, standards: b.standards, mc: b.mc, fib: b.fib, seed: b.seed })) });
   const o = readToken_(d.token);
   if (!o) return out_({ ok: false, error: "signin" });
   { const c = classApi_(d, o); if (c) return c; }
   { const c = benchApi_(d, o); if (c) return c; }
   { const c = guideApi_(d, o); if (c) return c; }
+  { const c = qotdApi_(d, o); if (c) return c; }
   if (/^at[A-Z]/.test(String(d.action))) { const c = atApi_(d, o); if (c) return c; }
   if (/^lp/.test(String(d.action))) { try { const c = lpApi_(d, o); if (c) return c; } catch (e) { return out_({ ok: false, error: "lesson plans: " + e }); } }
   const area = d.area === "ss" ? "ss" : "sci";
