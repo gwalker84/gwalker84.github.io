@@ -362,7 +362,7 @@ function drawAsg(){
 let BN={items:[],loaded:false},BF={grade:"",sel:new Set(),edit:null};
 const BENCH_PAGE="/tests/benchmark/";
 const SUBJN={sci:{5:"Science",6:"Science",7:"Science",8:"Science"},ss:{5:"U.S. History",6:"Geography",7:"Geography",8:"U.S. History"}};
-const stdInfo=()=>{const M={};CAT.forEach(x=>{if(x.y==="Worksheet"){const o=M[x.s]||(M[x.s]={std:x.s,g:String(x.g),ws:0,title:""});o.ws++}if(x.y==="Explorer"){const o=M[x.s]||(M[x.s]={std:x.s,g:String(x.g),ws:0,title:""});o.title=x.t.replace(/^.*?Explorer:\s*/,"")}});return M};
+const stdInfo=()=>{const M={};CAT.forEach(x=>{if(x.y==="Worksheet"){const o=M[x.s]||(M[x.s]={std:x.s,g:String(x.g),ws:0,title:""});o.ws++}if(x.y==="Explorer"){const o=M[x.s]||(M[x.s]={std:x.s,g:String(x.g),ws:0,title:""});o.title=x.t.replace(/^.*?Explorer:\s*/,"")}});const T=window.MW_STDT||{};Object.values(M).forEach(o=>{if(T[o.std])o.title=T[o.std]});return M};
 const ordStd=s=>String(s).replace(/[0-9]+/g,n=>n.padStart(3,"0"));
 async function loadBench(){const j=await api({action:"benchList"});if(!j.ok)throw new Error(j.error);BN={items:j.items.filter(b=>b.area===AREA),loaded:true};return BN}
 async function benchView(force){
@@ -373,7 +373,7 @@ async function benchView(force){
   drawBench();
 }
 /* Answer key: rebuild the exact test students get (same worksheets, same seed) and open it as a printable page */
-async function benchQuestions(b){const base=b.area==="ss"?"/geography/worksheets/data/g":"/virtual-labs/worksheets/data/g";
+async function benchQuestions(b,auto){if(b.custom&&!auto){const j=await api({action:"benchQGet",id:b.id});if(j.ok&&Array.isArray(j.qs)&&j.qs.length)return j.qs}const base=b.area==="ss"?"/geography/worksheets/data/g":"/virtual-labs/worksheets/data/g";
   const gs=[...new Set([b.grade].concat(b.standards.map(x=>String(x)[0])).filter(g=>/^[5-8]$/.test(g)))],box={};
   for(const g of gs){const r=await fetch(base+g+".js",{cache:"no-cache"});if(!r.ok)throw new Error("worksheets for grade "+g);new Function("window",await r.text())(box)}
   return window.buildBench(b,box.WS||[],b.seed)}
@@ -401,6 +401,74 @@ async function openKey(b,student){const w=window.open("","_blank");if(!w){alert(
   ${quick}<h2>${mcN?"Questions":""}</h2><ol class="qs">${items}</ol>
   ${student&&bank.length?`<h2>Word bank for fill-in-the-blank</h2><div class="bank">${bank.map(esc).join("<br>")}</div>`:""}
   </body></html>`);w.document.close()}
+/* Pick and edit the questions on a 9 Weeks / Semester test (server version 12) */
+let QE=null;
+async function loadBenchWS(b){const base=b.area==="ss"?"/geography/worksheets/data/g":"/virtual-labs/worksheets/data/g";
+  const gs=[...new Set([b.grade].concat(b.standards.map(x=>String(x)[0])).filter(g=>/^[5-8]$/.test(g)))],box={};
+  for(const g of gs){const r=await fetch(base+g+".js",{cache:"no-cache"});if(!r.ok)throw new Error("worksheets for grade "+g);new Function("window",await r.text())(box)}return box.WS||[]}
+function benchPool(b,WS){const out=[];b.standards.forEach(std=>WS.filter(w=>w.std===std).forEach(w=>{
+  (w.mc||[]).forEach((q,i)=>out.push({k:"mc",std,q:q[0],a:q[1],o:q.slice(1),src:w.id+"m"+i}));
+  const bank=(w.fib||[]).map(x=>x[1]).concat(w.bk||[]);(w.fib||[]).forEach((q,i)=>out.push({k:"fb",std,q:q[0],a:q[1],o:bank.slice(),src:w.id+"f"+i}))}));return out}
+async function openQEdit(b){const E=$("ben");E.innerHTML=`<section class="card"><p>Loading the questions…</p></section>`;scrollTo(0,0);
+  try{const WS=await loadBenchWS(b),Q=(await benchQuestions(b)).map(q=>Object.assign({},q,{o:q.o.slice()}));QE={b,WS,Q,pool:benchPool(b,WS),ed:new Set(),dirty:false,addS:b.standards[0],addK:"mc",browse:false};drawQEdit()}
+  catch(e){E.innerHTML=`<section class="card"><p>Could not load the questions (${esc(e.message)}).</p><button id="qeBack">← Back to tests</button></section>`;$("qeBack").onclick=()=>drawBench()}}
+function drawQEdit(){const {b,Q}=QE,E=$("ben"),L="ABCDEFGH",used=new Set(Q.map(q=>q.src).filter(Boolean));
+  const mcN=Q.filter(q=>q.k==="mc").length,avail=QE.pool.filter(p=>!used.has(p.src));
+  const per=b.standards.map(s=>`${esc(stdT(s)?s+" "+stdT(s):s)}: <b>${Q.filter(q=>q.std===s).length}</b>`).join(" · ");
+  const card=(q,i)=>{const ed=QE.ed.has(i);
+    const head=`<div class="row" style="justify-content:space-between;gap:6px"><span><b>${i+1}.</b> <span class="pill">${esc(q.std)}</span> <span class="mini">${q.k==="mc"?"Multiple choice":"Fill in the blank"}${q.src?"":" · written by you"}</span></span>
+      <span class="row" style="gap:4px"><button class="qU" title="Move up" ${i?"":"disabled"}>↑</button><button class="qD" title="Move down" ${i<Q.length-1?"":"disabled"}>↓</button><button class="qS" title="Swap for a different question on the same standard">🔄 Swap</button><button class="qE">${ed?"✓ Done":"✎ Edit"}</button><button class="qX" title="Remove this question">✕</button></span></div>`;
+    if(!ed)return `<div class="qe" data-i="${i}" style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0">${head}<p style="margin:6px 0">${esc(q.q)}</p>
+      ${q.k==="mc"?`<ol style="list-style:none;padding-left:10px;margin:0">${q.o.map((o,k)=>`<li${o===q.a?' style="font-weight:700;color:#2e7d4f"':""}>${L[k]}. ${esc(o)}${o===q.a?" ✔":""}</li>`).join("")}</ol>`:`<p class="mini" style="margin:0">Answer: <b style="color:#2e7d4f">${esc(q.a)}</b></p>`}</div>`;
+    return `<div class="qe" data-i="${i}" style="border:2px solid var(--acc);border-radius:12px;padding:10px 12px;margin:8px 0">${head}
+      <label class="mini" style="display:block;margin-top:6px">Question${q.k==="fb"?' (put ___ where the blank goes)':""}<textarea class="qQ" rows="2" style="width:100%;display:block">${esc(q.q)}</textarea></label>
+      ${q.k==="mc"?q.o.map((o,k)=>`<div class="row" style="gap:6px;margin:4px 0;flex-wrap:nowrap"><input type="radio" name="qa${i}" class="qR" data-k="${k}" ${o===q.a?"checked":""} title="Correct answer" style="width:20px;height:20px;min-height:0;flex:none"><b>${L[k]}.</b><input class="qO" data-k="${k}" value="${esc(o)}" style="flex:1"><button class="qOx" data-k="${k}" title="Remove choice" ${q.o.length>2?"":"disabled"}>✕</button></div>`).join("")+`<button class="qOa" ${q.o.length<6?"":"disabled"}>+ Add a choice</button> <span class="mini">The checked circle is the correct answer.</span>`
+       :`<label class="mini" style="display:block">Correct answer<input class="qA" value="${esc(q.a)}" style="display:block;width:100%"></label><label class="mini" style="display:block">Word bank choices (comma separated)<input class="qB" value="${esc(q.o.join(", "))}" style="display:block;width:100%"></label>`}</div>`};
+  const browse=QE.browse?avail.filter(p=>p.std===QE.addS&&p.k===QE.addK).slice(0,40):[];
+  E.innerHTML=`<section class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">Questions: ${esc(b.title)}</h2>
+   <p class="mini" style="margin:4px 0">${Q.length} questions (${mcN} multiple choice, ${Q.length-mcN} fill in the blank) · ${per}</p></div>
+   <div class="row" style="gap:6px"><button class="pri" id="qeSave">💾 Save these questions</button><button id="qeBack">← Back to tests</button></div></div>
+  <p class="mini">Students taking this test get exactly these questions, in this order, and the answer key and paper copy match. 🔄 Swap trades a question for another one on the same standard. ✎ Edit lets you rewrite a question or its answers.${b.custom?` <button id="qeAuto" style="min-height:28px">Go back to automatic questions</button>`:""}</p>
+  <p class="mini" id="qeMsg" aria-live="polite">${QE.dirty?"You have unsaved changes.":""}</p>
+  ${Q.map(card).join("")}
+  <div style="border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:12px"><b>Add a question</b>
+   <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><select id="qeS">${b.standards.map(s=>`<option value="${esc(s)}"${s===QE.addS?" selected":""}>${esc(s)}${stdT(s)?" "+esc(stdT(s)):""} (${avail.filter(p=>p.std===s).length} unused)</option>`).join("")}</select>
+   <select id="qeK"><option value="mc"${QE.addK==="mc"?" selected":""}>Multiple choice</option><option value="fb"${QE.addK==="fb"?" selected":""}>Fill in the blank</option></select>
+   <button id="qeR">🎲 Add a random one</button><button id="qeBr">${QE.browse?"Hide list":"📋 Pick from the list"}</button><button id="qeW">✍ Write my own</button></div>
+   ${QE.browse?(browse.length?browse.map(p=>`<div class="row" style="gap:8px;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><button class="qeP" data-src="${esc(p.src)}" style="flex:none">+ Add</button><span>${esc(p.q)} <span class="mini">Answer: ${esc(p.a)}</span></span></div>`).join(""):`<p class="mini">No unused questions of that kind for ${esc(QE.addS)}.</p>`):""}</div></section>`;
+  const mark=()=>{QE.dirty=true;const m=$("qeMsg");if(m)m.textContent="You have unsaved changes."};
+  const rd=()=>{snapQE();drawQEdit()};
+  E.querySelectorAll(".qe").forEach(c=>{const i=+c.dataset.i,q=Q[i],g=s=>c.querySelector(s);
+    g(".qU").onclick=()=>{snapQE();[Q[i-1],Q[i]]=[Q[i],Q[i-1]];QE.ed=new Set();mark();drawQEdit()};
+    g(".qD").onclick=()=>{snapQE();[Q[i+1],Q[i]]=[Q[i],Q[i+1]];QE.ed=new Set();mark();drawQEdit()};
+    g(".qX").onclick=()=>{snapQE();Q.splice(i,1);QE.ed=new Set();mark();drawQEdit()};
+    g(".qE").onclick=()=>{snapQE();QE.ed.has(i)?QE.ed.delete(i):QE.ed.add(i);drawQEdit()};
+    g(".qS").onclick=()=>{snapQE();const c2=QE.pool.filter(p=>p.std===q.std&&p.k===q.k&&!Q.some(x=>x.src===p.src));if(!c2.length){alert(`There are no more unused ${q.k==="mc"?"multiple choice":"fill-in-the-blank"} questions for ${q.std}. You can ✎ Edit this one instead.`);return}
+      const p=c2[Math.floor(Math.random()*c2.length)];Q[i]=Object.assign({},p,{o:p.k==="mc"?shufA(p.o):p.o.slice()});QE.ed.delete(i);mark();drawQEdit()};
+    if(QE.ed.has(i)){c.querySelectorAll("input,textarea").forEach(x=>x.addEventListener("input",mark));
+      c.querySelectorAll(".qOx").forEach(x=>x.onclick=()=>{snapQE();const k=+x.dataset.k;const o=q.o[k];q.o.splice(k,1);if(q.a===o)q.a=q.o[0]||"";mark();drawQEdit()});
+      const oa=g(".qOa");if(oa)oa.onclick=()=>{snapQE();q.o.push("");mark();drawQEdit()}}});
+  $("qeS").onchange=e=>{snapQE();QE.addS=e.target.value;drawQEdit()};$("qeK").onchange=e=>{snapQE();QE.addK=e.target.value;drawQEdit()};
+  const addP=p=>{Q.push(Object.assign({},p,{o:p.k==="mc"?shufA(p.o):p.o.slice()}));mark()};
+  $("qeR").onclick=()=>{snapQE();const c2=avail.filter(p=>p.std===QE.addS&&p.k===QE.addK);if(!c2.length){alert("No unused questions of that kind for "+QE.addS+".");return}addP(c2[Math.floor(Math.random()*c2.length)]);drawQEdit()};
+  $("qeBr").onclick=()=>{snapQE();QE.browse=!QE.browse;drawQEdit()};
+  E.querySelectorAll(".qeP").forEach(x=>x.onclick=()=>{snapQE();const p=QE.pool.find(y=>y.src===x.dataset.src);if(p){addP(p);drawQEdit()}});
+  $("qeW").onclick=()=>{snapQE();Q.push(QE.addK==="mc"?{k:"mc",std:QE.addS,q:"",a:"",o:["","","",""],src:""}:{k:"fb",std:QE.addS,q:"___",a:"",o:[],src:""});QE.ed.add(Q.length-1);mark();drawQEdit()};
+  $("qeBack").onclick=()=>{snapQE();if(QE.dirty&&!confirm("Leave without saving your question changes?"))return;QE=null;drawBench()};
+  if($("qeAuto"))$("qeAuto").onclick=async()=>{if(!confirm("Throw away your hand-picked questions and go back to the automatic set?"))return;const r=await api({action:"benchQClear",id:b.id});if(!r.ok){alert("Could not change that: "+r.error);return}QE=null;await benchView(true)};
+  $("qeSave").onclick=async()=>{snapQE();const m=$("qeMsg");
+    const bad=Q.findIndex(q=>!q.q.trim()||!q.a.trim()||(q.k==="mc"?q.o.filter(o=>o.trim()).length<2||!q.o.includes(q.a):!q.q.includes("___")));
+    if(bad>=0){m.textContent=`Question ${bad+1} isn't finished: it needs question text, ${Q[bad].k==="mc"?"at least 2 choices, and a correct answer checked":"a ___ blank and a correct answer"}.`;QE.ed.add(bad);drawQEdit();return}
+    if(!Q.length){m.textContent="Add at least one question.";return}
+    $("qeSave").disabled=true;m.textContent="Saving…";
+    const qs=Q.map(q=>({k:q.k,std:q.std,q:q.q.trim(),a:q.a.trim(),o:(q.k==="mc"?q.o.map(o=>o.trim()).filter(Boolean):[...new Set(q.o.map(o=>o.trim()).filter(Boolean).concat(q.a.trim()))]),src:q.src||""}));
+    const r=await api({action:"benchQSave",id:b.id,qs});if(!r.ok){m.textContent="Could not save: "+r.error;$("qeSave").disabled=false;return}
+    b.custom=true;QE.dirty=false;QE.ed=new Set();drawQEdit();$("qeMsg").textContent=`✓ Saved ${r.n} questions. Students taking the test now get exactly these.`};
+}
+function snapQE(){if(!QE)return;document.querySelectorAll("#ben .qe").forEach(c=>{const i=+c.dataset.i,q=QE.Q[i];if(!q||!QE.ed.has(i))return;const g=s=>c.querySelector(s);
+  q.q=g(".qQ").value;if(q.k==="mc"){c.querySelectorAll(".qO").forEach(x=>{q.o[+x.dataset.k]=x.value});const r=c.querySelector(".qR:checked");q.a=r?q.o[+r.dataset.k]:""}
+  else{q.a=g(".qA").value;q.o=g(".qB").value.split(",").map(x=>x.trim()).filter(Boolean)}})}
+const shufA=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function drawBench(){
   const E=$("ben"),M=stdInfo(),ed=BF.edit?BN.items.find(b=>b.id===BF.edit):null;
   if(!BF.grade)BF.grade=ed?ed.grade:"6";
@@ -423,9 +491,9 @@ function drawBench(){
   <section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Your 9 Weeks &amp; Semester tests</h2><button id="bRef">Refresh</button></div>
   ${BN.items.length?BN.items.slice().sort((a,b)=>a.grade.localeCompare(b.grade)||String(b.created).localeCompare(String(a.created))).map(b=>{const R=res(b.id),avg=R.length?Math.round(R.reduce((s,x)=>s+(Number(x.score)||0),0)/R.length):null;
     return `<div class="bn" data-id="${esc(b.id)}" style="border-top:1px solid var(--line);padding:12px 0"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>${esc(b.title)}</b> <span class="mini">${esc(b.kind)} · ${b.grade}th ${subj(b.grade)}${b.open?"":" · closed (students can't see it)"}</span><br>
-    <span class="mini">Standards: ${esc(b.standards.join(", "))} · ${b.mc} multiple choice + ${b.fib} blanks</span><br>
+    <span class="mini">Standards: ${esc(b.standards.join(", "))} · ${b.custom?"<b>✏️ hand-picked questions</b>":`${b.mc} multiple choice + ${b.fib} blanks`}</span><br>
     <span class="mini">${R.length?`<b>${R.length}</b> taken · average <b>${avg}</b>/100`:"Not taken yet"} · <a href="${BENCH_PAGE}?b=${encodeURIComponent(b.id)}&m=review" target="_blank" rel="noopener">Open review</a> · <a href="${BENCH_PAGE}?b=${encodeURIComponent(b.id)}&m=test" target="_blank" rel="noopener">Open test</a></span></div>
-    <div class="row"><button class="bK" title="Answer key for the exact test students take">🔑 Answer key</button><button class="bP" title="Printable paper copy of the test">🖨 Paper copy</button><button class="bE">Edit</button><button class="bO">${b.open?"Close":"Open"}</button><button class="bD">Delete</button></div></div></div>`}).join(""):`<p class="mini">No tests yet. Make one above.</p>`}
+    <div class="row"><button class="bK" title="Answer key for the exact test students take">🔑 Answer key</button><button class="bP" title="Printable paper copy of the test">🖨 Paper copy</button><button class="bQ" title="Choose, swap, or rewrite the questions on this test">✏️ Questions</button><button class="bE">Edit</button><button class="bO">${b.open?"Close":"Open"}</button><button class="bD">Delete</button></div></div></div>`}).join(""):`<p class="mini">No tests yet. Make one above.</p>`}
   <p class="mini">Scores show up on the Results tab as tests named "9 Weeks: …" or "Semester: …". To assign one, open the Assignments tab and pick the type "9 Weeks / Semester".</p></section>`;
   const snap=()=>{BF.f={t:$("bT").value,k:$("bK").value,m:$("bM").value,f:$("bF").value}};
   $("bG").onchange=e=>{snap();BF.grade=e.target.value;BF.sel.clear();drawBench()};
@@ -444,7 +512,7 @@ function drawBench(){
     if(!r.ok){msg.textContent="Could not save: "+r.error;$("bSave").disabled=false;return}
     BF.edit=null;BF.f=null;BF.sel.clear();AS.loaded=false;await benchView(true);$("bMsg").textContent="✓ Saved. Students can find it on the 9 Weeks & Semester Tests page."};
   E.querySelectorAll(".bn").forEach(d=>{const b=BN.items.find(x=>x.id===d.dataset.id),q=c=>d.querySelector(c);
-    q(".bK").onclick=()=>openKey(b,false);q(".bP").onclick=()=>openKey(b,true);
+    q(".bK").onclick=()=>openKey(b,false);q(".bQ").onclick=()=>openQEdit(b);q(".bP").onclick=()=>openKey(b,true);
     q(".bE").onclick=()=>{BF.edit=b.id;BF.f=null;BF.grade=b.grade;BF.sel=new Set(b.standards);drawBench();scrollTo(0,0)};
     q(".bO").onclick=async()=>{q(".bO").disabled=true;const r=await api({action:"saveBench",bench:Object.assign({},b,{open:!b.open})});if(!r.ok)alert("Could not save: "+r.error);benchView(true)};
     q(".bD").onclick=async()=>{if(!confirm("Delete \""+b.title+"\"? Students will no longer see it. Scores already turned in stay in your results."))return;q(".bD").disabled=true;const r=await api({action:"removeBench",id:b.id});if(!r.ok)alert("Could not delete: "+r.error);benchView(true)};});
@@ -472,6 +540,7 @@ const pgName=g=>g==="78"?"7th & 8th":g+"th";
 const inGrade=(x,g)=>gradesOf(g).includes(String(x.g))||(x.gs||[]).some(v=>gradesOf(g).includes(String(v)));
 const OBJ=()=>window.MW_OBJ||{};
 const showStd=c=>(OBJ()[c]&&OBJ()[c].s)||c;
+const stdT=c=>{const T=window.MW_STDT||{};return T[c]||T[showStd(c)]||""};
 /* his lesson-plan codes back to site codes (social studies) */
 const fromHis=c=>{c=String(c).replace(/^(\d)\.(\d)\.\d+$/,(m,g,s)=>g+"."+s);const M={"6.2":"6.2","6.3":"6.3"};const hit=Object.keys(OBJ()).find(k=>OBJ()[k].s&&OBJ()[k].s===c);return hit||c};
 const catByH=()=>{if(!catByH.m){catByH.m={};CAT.forEach(x=>{if(x.h)catByH.m[x.h]=x})}return catByH.m};
@@ -660,7 +729,7 @@ function stdPanel(G){if(following(G))return stdPanelPace(G);const {units,allStds
     return `<div class="pU" data-u="${esc(u.u)}" style="border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0"><div class="row" style="justify-content:space-between"><b>${esc(u.ut)}</b><span class="row" style="gap:4px"><button class="pUu" title="Teach this unit earlier" style="min-height:26px;padding:0 8px"${ui?"":" disabled"}>↑</button><button class="pUd" title="Teach this unit later" style="min-height:26px;padding:0 8px"${ui<units.length-1?"":" disabled"}>↓</button></span></div>
     ${mine.map(s=>{const x=stdCrossed(G,s),tl=(G.taughtStd||[]).includes(s),wh=(where[s]||[]).filter(n=>n);const txt=o[s]?o[s].o.replace(/^Students (will|can) (be able to )?/i,""):"";
       return `<div class="row pSt" data-s="${esc(s)}" style="gap:8px;flex-wrap:nowrap;padding:4px 0;border-top:1px dashed var(--line)"><input type="checkbox" class="pSx" ${x?"checked":""} aria-label="Already covered ${esc(s)}" title="Cross out: already covered" style="width:20px;height:20px;min-height:0;flex:none">
-      <span style="flex:1;${x?"text-decoration:line-through;opacity:.55":""}"><b>${esc(showStd(s))}</b> <span class="mini">${esc(txt.slice(0,110))}${txt.length>110?"…":""}</span>${tl?` <span class="mini" style="color:var(--acc)">· in your lesson plans</span>`:""}${!x&&wh.length?` <span class="mini">· Week ${wh[0]}${wh.length>1?"–"+wh[wh.length-1]:""}</span>`:""}</span>
+      <span style="flex:1;${x?"text-decoration:line-through;opacity:.55":""}"><b>${esc(showStd(s))}</b>${stdT(s)?` <b style="color:var(--acc)">${esc(stdT(s))}</b>`:""} <span class="mini">${esc(txt.slice(0,110))}${txt.length>110?"…":""}</span>${tl?` <span class="mini" style="color:var(--acc)">· in your lesson plans</span>`:""}${!x&&wh.length?` <span class="mini">· Week ${wh[0]}${wh.length>1?"–"+wh[wh.length-1]:""}</span>`:""}</span>
       <label class="mini row" style="gap:4px;flex:none">Weeks<input type="number" class="pSw" min="0" max="12" step="1" value="${sw[s]>0?sw[s]:""}" placeholder="auto" ${x?"disabled":""} style="width:64px;min-height:28px;padding:2px 6px"></label></div>`}).join("")}</div>`}).join("");
   return `<details id="pStds" ${PG.stdOpen!==false?"open":""} style="margin-top:12px"><summary><b>Standards</b> <span class="mini">${allStds.length-nX} to teach · ${nX} crossed out</span></summary>
   <p class="mini" style="margin:6px 0">Check a standard to cross it out: it won't be planned, and its worksheets come out of weeks you haven't taught. Standards in your lesson plans are crossed out for you (uncheck one to teach it again). Set <b>Weeks</b> to choose how long to spend on a standard, or leave it on auto. Use ↑ ↓ to change the unit order. Changes to order and weeks apply when you rebuild.</p>${rows}</details>`}
@@ -724,7 +793,7 @@ function drawPacing(){
   <label class="row" style="gap:6px"><input type="checkbox" id="pFwd" ${G.opts.fwd===false?"":"checked"} style="width:20px;height:20px;min-height:0"> Skip weeks that have already ended</label></div>
   <div class="row" style="gap:16px;margin-top:8px"><label class="row" style="gap:6px"><input type="checkbox" id="pW" ${G.opts.lp.write!==false?"checked":""} ${G.opts.lp.cls?"":"disabled"} style="width:20px;height:20px;min-height:0"> Write my lesson plans</label>
   <label class="row" style="gap:6px"><input type="checkbox" id="pOw" ${G.opts.lp.overwrite?"checked":""} ${G.opts.lp.cls?"":"disabled"} style="width:20px;height:20px;min-height:0"> Replace plans already in the sheet (otherwise only blank cells are filled)</label></div>
-  <div class="row" style="margin-top:10px"><button class="pri" id="pSch" ${G.id?"":"disabled"}>Schedule ${st.auto} assignments${G.opts.lp.cls&&G.opts.lp.write!==false?" + write lesson plans":""}</button><button id="pLPw" ${G.id&&G.opts.lp.cls?"":"disabled"}>Write lesson plans only</button>${sched.length?`<button id="pUns">Remove scheduled assignments (${sched.length})</button>`:""}</div>
+  <div class="row" style="margin-top:10px"><button class="pri" id="pSch" ${G.id?"":"disabled"}>Schedule ${st.auto} assignments${G.opts.lp.cls&&G.opts.lp.write!==false?" + write lesson plans":""}</button><button id="pSchA" ${G.id?"":"disabled"} title="Schedules every assignment in this guide without touching your lesson plan sheet">📅 Schedule assignments only</button><button id="pLPw" ${G.id&&G.opts.lp.cls?"":"disabled"}>Write lesson plans only</button>${sched.length?`<button id="pUns">Remove scheduled assignments (${sched.length})</button>`:""}</div>
   <p class="mini" id="pSMsg" aria-live="polite">${G.id?(sched.length?`${sched.length} assignments are scheduled from this guide; ${sched.filter(a=>a.start&&a.start>isoD(new Date())).length} haven't started yet.`:""):"Save the guide first, then schedule it."}</p>`:""}</section>`;
   wireList();wireEditor();
 }
@@ -804,7 +873,7 @@ function wireEditor(){
       if(!j.ok)throw new Error("lesson plans: "+j.error);created+=j.created;cells+=j.cells;skipped+=j.skipped}
     return ` Lesson plans: ${cells} cells written${created?`, ${created} new week tab${created===1?"":"s"}`:""}${skipped?`, ${skipped} cells kept because they already had plans`:""}.`};
   const sch=$("pSch");
-  if(sch)sch.onclick=async()=>{snapSetup();const msg=$("pSMsg");
+  const runSch=async(sch,withLP)=>{snapSetup();const msg=$("pSMsg");
     if(!G.opts.hours.length){msg.textContent="Choose at least one class hour.";return}
     sch.disabled=true;const today0=isoD(new Date()),live=w=>!w.off&&!w.taught&&!(G.opts.fwd!==false&&addD(w.start,4)<today0);
     try{msg.textContent="Creating 9 Weeks tests…";
@@ -817,9 +886,11 @@ function wireEditor(){
         w.items.forEach(x=>{if(!x.a||!x.h)return;const s=addD(w.start,G.opts.show==="day"?weekDayFree(w,x.d||0):free[0]||0);items.push({title:x.t,type:x.y,link:x.h,key:x.k,grade:String(x.h&&catByH()[x.h]?catByH()[x.h].g:G.grade).replace("78","7"),hours:G.opts.hours,start:s,due:due&&s>due?s:due,note:"Week "+w.wk+(w.label?": "+w.label:"")})})});
       msg.textContent=`Scheduling ${items.length} assignments…`;
       const j=await api({action:"scheduleGuide",id:G.id,items});if(!j.ok)throw new Error(j.error);
-      let lpMsg="";if(G.opts.lp.cls&&G.opts.lp.write!==false)lpMsg=await writeLP(G.weeks.filter(live).map(w=>({start:w.start,wk:w.wk,days:dayCells(w),off:w.dOff,objective:w.obj,standard:w.std})),msg);
+      let lpMsg="";if(withLP&&G.opts.lp.cls&&G.opts.lp.write!==false)lpMsg=await writeLP(G.weeks.filter(live).map(w=>({start:w.start,wk:w.wk,days:dayCells(w),off:w.dOff,objective:w.obj,standard:w.std})),msg);
       AS.loaded=false;BN.loaded=false;await loadAsg().catch(()=>{});await loadGuides();drawPacing();$("pSMsg").textContent=`✓ Scheduled ${j.added} assignments for ${G.opts.hours.join(", ")} hour. Each one appears for students on its start date.`+lpMsg}
     catch(e){msg.textContent="Could not finish: "+e.message;sch.disabled=false}};
+  if(sch)sch.onclick=()=>runSch(sch,true);
+  const scha=$("pSchA");if(scha)scha.onclick=()=>runSch(scha,false);
   const lpb=$("pLPw");
   if(lpb)lpb.onclick=async()=>{snapSetup();const msg=$("pSMsg");lpb.disabled=true;try{if(PG.dirty){msg.textContent="Saving…";await save()}const r=await writeLP(lpWeeks(G,G.opts.fwd!==false),msg);msg.textContent="✓"+(r||" Nothing to write.")}catch(e){msg.textContent="Could not write lesson plans: "+e.message}lpb.disabled=false};
   const uns=$("pUns");

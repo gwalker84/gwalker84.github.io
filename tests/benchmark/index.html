@@ -57,7 +57,8 @@ async function start(){
   const base=B.area==="ss"?"/geography/worksheets/data/g":"/virtual-labs/worksheets/data/g";
   const gs=[...new Set([B.grade].concat(B.standards.map(x=>String(x)[0])).filter(g=>/^[5-8]$/.test(g)))];
   try{for(const g of gs)await load(base+g+".js")}catch(e){$("app").innerHTML=`<section class="card"><p>Could not load the questions.</p></section>`;return}
-  testView(B,window.WS||[]);
+  let CQ=null;if(MODE==="test"){try{const j=await api({action:"benchTest",id:B.id});if(j.ok&&Array.isArray(j.qs)&&j.qs.length)CQ=j.qs}catch(e){}}
+  testView(B,window.WS||[],CQ);
 }
 function listView(L){
   const A=P.get("a")==="ss"?"ss":"sci";
@@ -73,7 +74,7 @@ function qHtml(q,i,review){
   return `<fieldset class="bfb" data-i="${i}"><legend><span class="q">${n}.</span><span>Fill in the blank.${std}</span></legend><p>${esc(parts[0])}<select id="q${i}" aria-label="Answer for question ${n}"><option value="">choose…</option>${q.o.map(o=>`<option>${esc(o)}</option>`).join("")}</select>${esc(parts[1]||"")}</p>${review?`<div class="chk" id="c${i}" aria-live="polite"></div>`:""}</fieldset>`;
 }
 function val(q,i){if(q.k==="mc"){const c=document.querySelector(`input[name=q${i}]:checked`);return c?c.value:""}return $("q"+i).value}
-function testView(B,WS){
+function testView(B,WS,CQ){
   const review=MODE!=="test",subj=SUBJ[B.area][B.grade];
   document.title=`${B.title} ${review?"Review":"Test"}`;
   $("title").textContent=`${B.title} · ${review?"Review":"Test"}`;
@@ -81,7 +82,7 @@ function testView(B,WS){
   $("modes").innerHTML=`<a href="?b=${encodeURIComponent(B.id)}&m=review" class="${review?"on":""}">Review</a><a href="?b=${encodeURIComponent(B.id)}&m=test" class="${review?"":"on"}">Test</a>`;
   $("back").href="./?a="+B.area;$("back").textContent="← All 9 Weeks & Semester tests";
   let seed=review?B.seed+"-r"+Math.floor(Math.random()*1e6):B.seed;
-  let Q=window.buildBench(B,WS,seed);
+  let Q=!review&&CQ?CQ.map(q=>Object.assign({},q)):window.buildBench(B,WS,seed);
   if(!Q.length){$("app").innerHTML=`<section class="card"><p>Questions for these standards aren't ready yet.</p></section>`;return}
   let stu={};try{stu=JSON.parse(localStorage.getItem("mwStudent")||"{}")||{}}catch(e){}
   const hrs=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
