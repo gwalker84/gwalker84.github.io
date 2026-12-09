@@ -45,6 +45,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .lockmsg{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--soft);font-weight:600}
 .sent{font-weight:600;color:#2e7d4f;margin-left:6px}
 .turnin{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;padding:10px 12px;border-radius:14px;background:#f2b63226;border:2px dashed #f2b632}
+.tbar b{margin-right:4px}.tbar a{font-weight:600;color:inherit}
+dialog{border:0;border-radius:18px;padding:22px;width:min(380px,92vw);background:var(--card);color:var(--ink)}dialog::backdrop{background:#0008}
+dialog form{display:grid;gap:10px}dialog label{display:grid;gap:4px;font-weight:600;font-size:14px}dialog input{font:16px Lexend,sans-serif;min-height:42px;border-radius:10px;border:2px solid var(--line);padding:4px 10px;background:var(--bg);color:inherit}
+body.present .tbar,.tbar[hidden]{display:none}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
 /* present mode */
 body.present header,body.present .browse,body.present footer,body.present .mine,body.present #mw-bar{display:none}
@@ -55,12 +60,13 @@ body.present .ans p{font-size:clamp(20px,2.3vw,32px)}
 @media print{header,.browse,.acts,.day,.mine,footer,#mw-bar{display:none}.today{border:0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style></head><body>
-<header><div class="w"><div class="crumb"><a href="../">← Virtual Labs</a><a href="../../tests/">Test Center</a></div>
+<header><div class="w"><div class="crumb"><a href="../">← Virtual Labs</a><a href="../../tests/">Test Center</a><a href="#" id="tSign">🔑 Teacher sign in</a></div>
 <h1>Science Question of the Day</h1><p>180 bell ringers, one for every day of the school year: Earth, life, physical, and space science. Think, write your answer, and turn it in. Mr. Walker unlocks the answer and a fun fact when it's time to go over it.</p></div></header>
 <main>
 <section class="today" id="today" aria-live="polite">
  <div class="bar"><div class="day"><button id="prev" aria-label="Previous question">◀</button><label for="dn" class="num">Day</label><input id="dn" type="number" min="1" max="180" inputmode="numeric"><span class="num">of 180</span><button id="next" aria-label="Next question">▶</button><button id="rand">🎲 Random</button></div>
  <span class="chip" id="cat"></span></div>
+ <div class="tbar" id="tbar" hidden><b>Teacher:</b><button id="tToday">⭐ Make this today's question</button><button id="tLock">🔓 Unlock the answer for students</button><a href="../../tests/teacher/" target="_blank" rel="noopener">📋 See who turned it in ↗</a><span id="tMsg" aria-live="polite"></span><a href="#" id="tOut" style="margin-left:auto;font-weight:400">Sign out</a></div>
  <h2 class="q" id="q"></h2>
  <p class="vline" id="vl"></p>
  <div class="acts"><button class="pri" id="show">Show the answer</button><button id="tbtn">⏱ 2-minute think time</button><span class="timer" id="timer" hidden>2:00</span><button id="pres">📽 Present full screen</button><button id="print">🖨 Print</button></div>
@@ -78,6 +84,9 @@ body.present .ans p{font-size:clamp(20px,2.3vw,32px)}
  <div class="grid" id="grid"></div>
 </section>
 </main>
+<dialog id="tDlg"><form id="tForm"><h2 style="margin:0">Teacher sign in</h2><p style="margin:0;font-size:14px">Sign in to pick today's question and unlock answers from this page.</p>
+<label>Username<input id="tU" autocomplete="username" required></label><label>Password<input id="tP" type="password" autocomplete="current-password" required></label>
+<p id="tErr" style="margin:0;color:#c92a2a;font-weight:600" aria-live="polite"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="tCancel">Cancel</button><button class="pri" type="submit">Sign in</button></div></form></dialog>
 <footer>Mr. Walker · Science · Marble City Schools</footer>
 <script src="questions.js"></script>
 <script>
@@ -100,7 +109,10 @@ function go(n,push){cur=Math.min(180,Math.max(1,n|0||1));const x=B[cur-1],c=catO
  $("turn").textContent=st?"📨 Turn in again":"📨 Turn in my answer";
  lockBtn();store.set("bellDay",cur);stopT();grid();
  if(push)history.replaceState(null,"","?d="+cur);document.title="#"+cur+" "+x[1].replace(/<[^>]+>/g,"")+" · Science Question of the Day";}
-function lockBtn(){if($("ans").hidden)$("show").textContent=isOpen(cur)?"🔓 Show the answer":"🔒 Answer locked";}
+function tbar(){const on=!!TT();$("tbar").hidden=!on;$("tSign").hidden=on;if(!on)return;
+ const isT=cur===ST.today,open=ST.unlocked.includes(cur);$("tToday").textContent=isT?"⭐ This is today's question":"⭐ Make this today's question";$("tToday").disabled=isT;
+ $("tLock").textContent=open?"🔒 Lock the answer again":"🔓 Unlock the answer for students";}
+function lockBtn(){tbar();if($("ans").hidden)$("show").textContent=isOpen(cur)?"🔓 Show the answer":"🔒 Answer locked";}
 function grid(){const q=$("s").value.trim().toLowerCase();
  $("grid").innerHTML=B.filter(x=>(filt==="all"||catOf(x[0])===+filt)&&(!q||(x[1]+" "+x[2]).toLowerCase().includes(q)))
   .map(x=>`<button class="it${seen.has(x[0])?" seen":""}${x[0]===cur?" cur":""}" data-n="${x[0]}" style="--c:${CATS[catOf(x[0])][1]}"><b>${x[0]}</b><span>${x[1]}${x[0]===ST.today?" ⭐":""}</span></button>`).join("")||`<p>No questions match “${q.replace(/</g,"&lt;")}”.</p>`;}
@@ -120,6 +132,18 @@ $("turn").onclick=async()=>{const txt=$("my").value.trim();if(!txt){$("sent").te
   else $("sent").textContent="Couldn't turn it in ("+j.error+"). Try again.";}
  catch(e){$("sent").textContent="Couldn't reach the server. Check your internet and try again."}
  $("turn").disabled=false;};
+$("tSign").onclick=e=>{e.preventDefault();$("tErr").textContent="";$("tDlg").showModal();$("tU").focus()};
+$("tCancel").onclick=()=>$("tDlg").close();
+$("tForm").onsubmit=async e=>{e.preventDefault();$("tErr").textContent="Signing in…";
+ try{const j=await call({action:"login",user:$("tU").value.trim(),pw:$("tP").value});
+  if(!j.ok){$("tErr").textContent=j.error==="locked"?"Too many tries. Wait 15 minutes and try again.":"That username or password didn't work.";return}
+  try{sessionStorage.setItem("mwTeacherToken",j.token)}catch(x){}$("tP").value="";$("tDlg").close();ANS={};lockBtn();}
+ catch(x){$("tErr").textContent="Couldn't reach the server. Check your internet."}};
+$("tOut").onclick=e=>{e.preventDefault();try{sessionStorage.removeItem("mwTeacherToken")}catch(x){}ANS={};$("ans").hidden=true;lockBtn()};
+const tCall=async(o,ok)=>{$("tMsg").textContent="Saving…";try{const j=await call(Object.assign({token:TT()},o));if(!j.ok){$("tMsg").textContent=j.error==="signin"?"Your sign-in expired. Sign in again.":"Couldn't save ("+j.error+").";if(j.error==="signin"){try{sessionStorage.removeItem("mwTeacherToken")}catch(x){}lockBtn()}return}
+ ST.today=j.today;ST.unlocked=j.unlocked;$("tMsg").textContent=ok;go(cur,false)}catch(x){$("tMsg").textContent="Couldn't reach the server."}};
+$("tToday").onclick=()=>tCall({action:"qotdSet",today:cur},"✓ Students now start on #"+cur+".");
+$("tLock").onclick=()=>{const open=ST.unlocked.includes(cur);tCall(open?{action:"qotdSet",lock:cur}:{action:"qotdSet",unlock:cur},open?"✓ Answer hidden again.":"✓ Students can see the answer now.")};
 async function poll(){try{const j=await call({action:"qotdState"});if(j.ok){const first=!ST.loaded,old=ST.today;ST={today:j.today,unlocked:j.unlocked,loaded:1};if(first&&!urlDay&&j.today)go(j.today,false);else if(old!==ST.today&&$("ans").hidden)go(cur,false);else lockBtn()}}catch(e){}}
 (function cfg(){if(window.RESULTS_URL!==undefined){poll();setInterval(()=>{if(!document.hidden)poll()},30000);return}const sc=document.createElement("script");sc.src="/tests/shared/config.js";sc.onload=cfg;sc.onerror=()=>{window.RESULTS_URL=""};document.head.appendChild(sc)})();
 $("prev").onclick=()=>go(cur-1,1);$("next").onclick=()=>go(cur+1,1);$("dn").onchange=()=>go(+$("dn").value,1);
