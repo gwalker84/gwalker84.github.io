@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Quiz · Walker Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#1d1537;color:#fff;font:18px/1.5 Lexend,system-ui,sans-serif;display:flex;flex-direction:column}
+h1,h2{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.1}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 16px;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:#0003;font-size:15px}
+.top a{color:#fff}
+input{font:700 40px Fredoka,sans-serif;text-align:center;letter-spacing:.15em;width:min(280px,90vw);min-height:70px;border-radius:16px;border:0;padding:6px}
+button{font:700 20px Fredoka,sans-serif;min-height:56px;padding:10px 28px;border-radius:14px;border:0;background:#f2b632;color:#231a00;cursor:pointer}
+button:disabled{opacity:.5}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.big{font:700 clamp(28px,6vw,48px) Fredoka,sans-serif}
+.mut{color:#ffffffb0}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(900px,100%);flex:1;max-height:520px}
+.ch button{color:#fff;font:600 clamp(16px,2.6vw,24px)/1.25 Lexend,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;border-radius:18px;padding:12px}
+.ch button i{font-style:normal;font-size:1.8em;line-height:1}
+.c0{background:#e21b3c}.c1{background:#1368ce}.c2{background:#d89e00}.c3{background:#26890c}
+.q{font:600 clamp(19px,3vw,28px)/1.3 Fredoka,sans-serif;max-width:900px}
+.res{border-radius:22px;padding:24px 34px;font:700 clamp(30px,7vw,54px) Fredoka,sans-serif}
+.ok{background:#26890c}.no{background:#e21b3c}.wait{background:#ffffff1a}
+.timer{font:700 40px Fredoka,sans-serif}
+.np-wrap{font-size:clamp(20px,4vw,30px)}
+a.btn{display:inline-block;background:#ffffff22;color:#fff;text-decoration:none;border-radius:12px;padding:10px 18px;font-weight:600}
+.board{min-width:min(460px,92vw);text-align:left}.board>div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:6px 12px;border-radius:10px;margin:6px 0;background:#ffffff14;font-weight:600}
+.mw-bar{color:#3d2e00}
+body.ingame .mw-bar{display:none}
+</style>
+</head>
+<body>
+<div class="top"><a href="/labs/">🧪 Walker Labs</a><span id="me"></span></div>
+<main id="m" aria-live="polite"></main>
+<script src="/shared/nameplates.js"></script>
+<script src="/tests/shared/config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const SHAPE=["▲","◆","●","■"];
+const who=()=>{try{return JSON.parse(localStorage.getItem("mwStudent")||"null")}catch(e){return null}};
+const post=d=>fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(r=>r.json());
+let J=null,ST=null,OFF=0,POLL=null,TICK=null,SENT={},MYEQ=null,KEY="";
+try{J=JSON.parse(sessionStorage.getItem("mwPlay")||"null")}catch(e){}
+const now=()=>Date.now()+OFF;
+const plate=(n,eq)=>window.MW_NP?MW_NP.html(n,eq):esc(n);
+function header(){const s=who();document.body.classList.toggle("ingame",!!(J&&s&&J.name===s.name));$("me").innerHTML=s?plate(s.name,MYEQ):"";}
+function start(){
+  const s=who(),M=$("m");header();
+  if(!s){M.innerHTML=`<h1 class="big">🎮 Live Quiz</h1><p>Sign in first with your first and last name and your class hour.</p><button id="sin">Sign in</button>`;$("sin").onclick=()=>window.mwStudent&&window.mwStudent.signIn();return}
+  if(J&&J.name===s.name){poll();return}
+  const code=(new URLSearchParams(location.search).get("code")||"").replace(/\D/g,"");
+  M.innerHTML=`<h1 class="big">🎮 Live Quiz</h1><label for="cd" class="mut">Type the game code on the board</label><input id="cd" inputmode="numeric" autocomplete="off" maxlength="6" value="${esc(code)}" aria-label="Game code">
+   <button id="jn">Join</button><p id="er" class="mut" role="alert"></p><a class="btn" href="/labs/progress/?tab=shop">🎨 Customize my nameplate</a>`;
+  const go=async()=>{const c=$("cd").value.replace(/\D/g,"");if(c.length<4){$("er").textContent="The code has 4 numbers.";return}
+    $("jn").disabled=true;$("er").textContent="Joining…";
+    try{const r=await post({action:"lqJoin",code:c,name:s.name,hour:s.hour,grade:s.grade});
+      if(!r.ok){$("jn").disabled=false;$("er").textContent=r.error==="nogame"?"No game with that code. Check the board.":r.error==="full"?"This game is full.":"Could not join ("+r.error+").";return}
+      OFF=r.now-Date.now();J={code:c,slot:r.slot,name:s.name};sessionStorage.setItem("mwPlay",JSON.stringify(J));header();show(r.state);poll()}
+    catch(e){$("jn").disabled=false;$("er").textContent="Could not reach the game. Check your internet."}};
+  $("jn").onclick=go;$("cd").onkeydown=e=>{if(e.key==="Enter")go()};$("cd").focus();
+}
+function leave(){document.body.classList.remove("ingame");clearInterval(POLL);clearInterval(TICK);J=null;ST=null;KEY="";sessionStorage.removeItem("mwPlay");start()}
+async function poll(){
+  clearInterval(POLL);
+  const tick=async()=>{if(!J)return;try{const r=await post({action:"lqState",code:J.code,slot:J.slot});
+    if(!r.ok){if(r.error==="nogame"){$("m").innerHTML=`<p class="big">This game has ended.</p><button id="lv">Join another game</button>`;$("lv").onclick=leave;clearInterval(POLL)}return}
+    OFF=r.now-Date.now();if(r.answered&&r.state.phase==="q")SENT[r.state.n]=SENT[r.state.n]||-1;show(r.state)}catch(e){}};
+  tick();POLL=setInterval(tick,1300);
+}
+function show(st){
+  ST=st;const M=$("m"),s=who(),mine=st.res&&st.res[J.slot];
+  const k=st.phase+"|"+st.n+"|"+(SENT[st.n]!=null?"a":"")+(st.phase==="q"&&now()<st.opens?"w":"");
+  if(k===KEY&&st.phase!=="q")return;
+  if(st.phase==="lobby"){if(KEY===k)return;KEY=k;M.innerHTML=`<p class="mut">Game ${esc(J.code)} · ${esc(st.title||"")}</p><p class="big">You're in!</p><div class="np-wrap">${plate(s.name,MYEQ)}</div><p>Watch the board. The quiz starts soon.</p><a class="btn" href="/labs/progress/?tab=shop" target="_blank" rel="noopener">🎨 Customize my nameplate</a>`;return}
+  if(st.phase==="q"){
+    if(SENT[st.n]!=null){if(KEY===k)return;KEY=k;clearInterval(TICK);M.innerHTML=`<div class="res wait">✓ Answer locked in</div>${SENT[st.n]>=0?`<p class="big" style="font-size:28px"><i style="font-style:normal">${SHAPE[SENT[st.n]]}</i> ${esc(st.q.choices[SENT[st.n]])}</p>`:""}<p class="mut">Waiting for everyone…</p>`;return}
+    if(now()<st.opens){if(KEY===k)return;KEY=k;M.innerHTML=`<p class="mut">Question ${st.n+1} of ${st.total}</p><div class="q">${esc(st.q.text)}</div><p class="big">Get ready…</p>`;clearInterval(TICK);TICK=setInterval(()=>{if(now()>=st.opens){clearInterval(TICK);show(ST)}},200);return}
+    if(now()>st.opens+st.limit*1000+800){if(KEY===k+"late")return;KEY=k+"late";M.innerHTML=`<div class="res no">⏰ Time's up</div><p class="mut">Watch the board for the answer.</p>`;return}
+    if(KEY===k)return;KEY=k;
+    M.innerHTML=`<p class="mut" style="margin:0">Question ${st.n+1} of ${st.total} · <span class="timer" id="tm" style="font-size:22px"></span></p><div class="q">${esc(st.q.text)}</div>
+     <div class="ch">${st.q.choices.map((c,i)=>`<button class="c${i}" data-c="${i}"><i aria-hidden="true">${SHAPE[i]}</i>${esc(c)}</button>`).join("")}</div>`;
+    clearInterval(TICK);TICK=setInterval(()=>{const t=$("tm");const left=Math.ceil((st.opens+st.limit*1000-now())/1000);if(t)t.textContent="⏱ "+Math.max(0,left)+"s";if(left<-1){clearInterval(TICK);KEY="";show(ST)}},250);
+    M.querySelectorAll(".ch button").forEach(b=>b.onclick=async()=>{const c=Number(b.dataset.c);SENT[st.n]=c;KEY="";show(st);
+      try{const r=await post({action:"lqAnswer",code:J.code,slot:J.slot,n:st.n,c});if(!r.ok&&r.error==="late"){M.innerHTML=`<div class="res no">⏰ Too late</div>`}}catch(e){}});
+    return}
+  clearInterval(TICK);
+  if(st.phase==="r"){KEY=k;
+    const ok=mine&&mine[0],pts=mine?mine[1]:0,ans=mine&&mine[2];
+    M.innerHTML=`<div class="res ${ok?"ok":"no"}">${ok?"✔ Correct!":ans?"✘ Not quite":"⏰ No answer"}</div>
+     ${ok?`<p class="big">+${pts.toLocaleString()}</p>`:`<p>The answer was <b>${SHAPE[st.correct]} ${esc(st.q.choices[st.correct])}</b></p>`}
+     ${mine?`<p>Score <b>${mine[3].toLocaleString()}</b> · you're in <b>${ord(mine[4])} place</b> of ${mine[5]}</p>`:""}
+     ${st.why?`<p class="mut" style="max-width:700px">💡 ${esc(st.why)}</p>`:""}`;return}
+  if(st.phase==="end"){KEY=k;
+    M.innerHTML=`<p class="big">🎉 Game over!</p>${mine?`<div class="res ${mine[3]<=3?"ok":"wait"}">${["🥇","🥈","🥉"][mine[3]-1]||"🎮"} ${ord(mine[3])} place</div><p>${mine[0]} of ${mine[1]} correct · ${mine[2].toLocaleString()} points</p>`:""}
+     <div class="board">${(st.top||[]).map((p,i)=>`<div>${["🥇","🥈","🥉","4","5"][i]} ${plate(p.n,p.eq)}<span>${Number(p.s).toLocaleString()}</span></div>`).join("")}</div>
+     <p class="mut">Your score is saved and you earned XP${mine&&mine[3]<=3&&mine[4]>=3?" plus bonus Lab Coins":" and Lab Coins"}.</p>
+     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn" href="/labs/progress/?tab=shop">🎨 Spend my Lab Coins</a><button id="lv">Join another game</button></div>`;
+    $("lv").onclick=leave;clearInterval(POLL);}
+}
+const ord=n=>n+(["th","st","nd","rd"][(n%100-20)%10]||["th","st","nd","rd"][n%100]||"th");
+async function loadEq(){const s=who();if(!s||!window.RESULTS_URL)return;try{const r=await post({action:"npGet",name:s.name,hour:s.hour});if(r.ok){MYEQ=r.eq;header();if(ST&&ST.phase==="lobby"){KEY="";show(ST)}}}catch(e){}}
+addEventListener("mwstudent",()=>{J=null;sessionStorage.removeItem("mwPlay");loadEq();start()});
+start();loadEq();
+}
+</script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

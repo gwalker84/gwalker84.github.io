@@ -1,5 +1,5 @@
 /**
- * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, pacing guides, lesson plan writing, attendance, Question of the Day (feedback and weekly quiz), and hand-picked test questions (version 13).
+ * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, pacing guides, lesson plan writing, attendance, Question of the Day (feedback and weekly quiz), hand-picked test questions, My Progress (mastery, XP, badges), I Was Absent, Live Class Quiz, and the Gradebook (version 14).
  * Deploy as a Web app (Execute as: Me, Who has access: Anyone).
  * - Students' science work goes to the "Test Results" tab; social studies work goes to "SS Results".
  * - Lab visits (sid starting "lab-") update their own row as the student keeps working.
@@ -585,7 +585,281 @@ function qotdExtraApi_(d, o) {
   return null;
 }
 
+/* ---------- version 14: My Progress (mastery, XP, badges), I Was Absent, Live Class Quiz, One-Click Sub Day, Gradebook ---------- */
+const GB_COLS = ["Teacher score", "Teacher note"];
+function gbEnsure_(sh) {
+  if (sh.getMaxColumns() < 18) sh.insertColumnsAfter(sh.getMaxColumns(), 18 - sh.getMaxColumns());
+  if (String(sh.getRange(1, 17).getValue()) !== GB_COLS[0]) sh.getRange(1, 17, 1, 2).setValues([GB_COLS]).setFontWeight("bold");
+}
+/* every result row in one area, without the long written answers; adj = the teacher's score when one was entered */
+function liteRows_(area) {
+  const sh = tab_(TABS[area], HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  gbEnsure_(sh);
+  const a = sh.getRange(2, 1, last - 1, 15).getValues(), b = sh.getRange(2, 17, last - 1, 2).getValues();
+  return a.map((r, i) => ({ row: i + 2, area: area, at: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), name: String(r[1]), hour: String(r[2]), grade: String(r[3]), test: String(r[4]),
+    standards: String(r[5]), mc: r[6], fib: r[7], score: r[10], total: r[11], missed: String(r[12]), id: String(r[13]), sid: String(r[14]),
+    adj: b[i][0] === "" || b[i][0] == null ? "" : b[i][0], note: String(b[i][1] || "") })).filter(x => x.name);
+}
+function cache14_() { return CacheService.getScriptCache(); }
+
+/* ---------- XP (same rules as /shared/xp.js) ---------- */
+function xpScore_(r) { const a = r.adj; if (a === "EX" || a === "ex") return null; const n = Number(a !== "" && a != null ? a : (r.score !== "" ? r.score : r.total)); return isFinite(n) ? Math.max(0, Math.min(110, n)) : 0; }
+function xpItem_(id, sc, r) {
+  id = String(id || "");
+  if (id.indexOf("lab:") === 0) return 10 + Math.min(20, 2 * (Number(r.mc) || 0));
+  if (id.indexOf("esc:") === 0) return 50;
+  if (id.indexOf("ws:") === 0) return 15 + Math.round(sc * 0.25);
+  if (id.indexOf("sheet:") === 0) return 20;
+  if (id.indexOf("qotdq:") === 0) return 10 + Math.round(sc * 0.3);
+  if (id.indexOf("qotd:") === 0) return 15;
+  if (id.indexOf("lq:") === 0) return 10 + Math.round(sc * 0.4);
+  if (id.indexOf("bench:") === 0) return 30 + Math.round(sc * 0.7);
+  if (id.indexOf("ls:") === 0) return 15 + Math.round(sc * 0.15);
+  if (id.indexOf("gb:") === 0) return 10 + Math.round(sc * 0.3);
+  return 20 + Math.round(sc * 0.6);
+}
+function xpOf_(rows) { /* best try per item, unless the teacher entered a score (then that one counts) */
+  const g = {};
+  rows.forEach(r => { const k = r.id || r.test; (g[k] = g[k] || []).push(r); });
+  return Object.keys(g).reduce((s, k) => {
+    const rs = g[k].sort((a, b) => String(a.at).localeCompare(String(b.at))), t = rs.filter(r => r.adj !== "" && r.adj != null).pop();
+    if (t) { const sc = xpScore_(t); return s + (sc === null ? 0 : xpItem_(t.id, sc, t)); }
+    let best = 0; rs.forEach(r => { const sc = xpScore_(r); if (sc === null) return; best = Math.max(best, xpItem_(r.id, sc, r)); });
+    return s + best;
+  }, 0);
+}
+function xpLevel_(xp) { let L = 1; while (50 * (L + 1) * L <= xp) L++; return L; }
+function xpMap_() {
+  const c = cache14_(), hit = c.get("xp_map"); if (hit) return JSON.parse(hit);
+  const g = {};
+  ["sci", "ss"].forEach(area => liteRows_(area).forEach(r => { const k = nmz_(r.name) + "|" + r.hour; (g[k] = g[k] || { name: r.name, hour: r.hour, grade: gradeOf_(r.grade), rows: [] }).rows.push(r); }));
+  const out = Object.keys(g).map(k => { const x = g[k]; const xp = xpOf_(x.rows); return { k: k, n: shortName_(x.name), hour: x.hour, grade: x.grade, xp: xp, lv: xpLevel_(xp) }; });
+  try { c.put("xp_map", JSON.stringify(out), 300); } catch (e) {}
+  return out;
+}
+function shortName_(n) { const p = String(n || "").trim().split(/\s+/); return p.length > 1 ? p[0] + " " + p[p.length - 1].charAt(0).toUpperCase() + "." : p[0]; }
+
+/* ---------- I Was Absent: what the class did on a day ---------- */
+function lpClasses_(ss) { const t = lpTemplate_(ss), out = []; if (!t) return out; const a = t.getRange(1, 1, Math.min(t.getLastRow(), 80), 1).getValues();
+  for (let i = 0; i + 1 < a.length; i++) if (lpNorm_(a[i + 1][0]) === "homework" && String(a[i][0]).trim()) out.push(String(a[i][0]).trim()); return out; }
+function classFits_(cls, grade) { const nums = String(cls).match(/[5-8]/g) || []; return nums.indexOf(String(grade)) >= 0; }
+function absentPlan_(date, grade) {
+  const key = "ab_" + date + "_" + grade, c = cache14_(), hit = c.get(key); if (hit) return JSON.parse(hit);
+  const out = []; let err = "";
+  try {
+    const dt = new Date(date + "T12:00:00"), dow = dt.getDay(); if (dow < 1 || dow > 5) return [];
+    const mon = Utilities.formatDate(new Date(dt.getTime() - (dow - 1) * 864e5), Session.getScriptTimeZone(), "yyyy-MM-dd");
+    const ss = lpBook_(), sh = ss.getSheets().find(x => lpStart_(x) === mon);
+    if (sh) lpClasses_(ss).filter(cl => classFits_(cl, grade)).forEach(cl => { const r = lpClassRow_(sh, cl); if (!r) return;
+      const txt = String(sh.getRange(r, 1 + dow).getDisplayValue() || "").trim(), lo = lpLabelRow_(sh, r + 1, "Learning Objective");
+      if (txt) out.push({ cls: cl, text: txt.slice(0, 1500), objective: lo ? String(sh.getRange(lo, 2).getDisplayValue()).slice(0, 400) : "" }); });
+  } catch (e) { err = String(e); }
+  if (!err) try { c.put(key, JSON.stringify(out), 600); } catch (e) {}
+  return out;
+}
+function absentDay_(d) {
+  const name = cleanName_(d.name), hour = String(d.hour || ""), date = String(d.date || "");
+  if (name.length < 2) return out_({ ok: false, error: "name" });
+  if (!/^\d{4}-\d\d-\d\d$/.test(date)) return out_({ ok: false, error: "date" });
+  const grade = gradeOf_(d.grade);
+  const items = assignments_().filter(a => (a.students.length ? a.students.some(s => sameName_(s, name)) : a.hours.indexOf(hour) >= 0) &&
+      (a.start === date || a.due === date || (!a.start && ymd_(a.created ? new Date(a.created) : "") === date)))
+    .map(a => ({ title: a.title, type: a.type, link: a.link, due: a.due, start: a.start, note: a.note, key: a.key }));
+  const keys = {}; items.forEach(a => { if (a.key) keys[a.key] = 0; });
+  if (items.length) ["sci", "ss"].forEach(area => { const sh = tab_(TABS[area], HEAD), last = sh.getLastRow(); if (last < 2) return;
+    sh.getRange(2, 1, last - 1, 14).getValues().forEach(r => { const k = String(r[13] || ""); if (k in keys && sameName_(r[1], name)) keys[k] = 1; }); });
+  items.forEach(a => { a.done = !!(a.key && keys[a.key]); delete a.key; });
+  return out_({ ok: true, date: date, items: items, plans: grade ? absentPlan_(date, grade) : [] });
+}
+
+/* ---------- Live Class Quiz (game state lives in the script cache, not the sheet) ---------- */
+const LQ_TTL = 21600;
+function lqGet_(k) { const v = cache14_().get(k); return v ? JSON.parse(v) : null; }
+function lqPut_(k, v) { cache14_().put(k, JSON.stringify(v), LQ_TTL); }
+function lqCode_(d) { return String(d.code || "").replace(/\D/g, "").slice(0, 6); }
+function lqPublic_(d) {
+  const code = lqCode_(d), st = lqGet_("lq_" + code);
+  if (!st) return out_({ ok: false, error: "nogame" });
+  const now = Date.now();
+  if (d.action === "lqJoin") {
+    const name = cleanName_(d.name); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const lk = LockService.getScriptLock(); if (!lk.tryLock(8000)) return out_({ ok: false, error: "busy" });
+    try {
+      const ps = lqGet_("lq_" + code + "_p") || [];
+      let slot = ps.findIndex(p => nmz_(p.name) === nmz_(name) && p.hour === String(d.hour || ""));
+      const np = npOf_(name, d.hour), eq = np ? np.eq : null;
+      if (slot < 0) { if (ps.length >= 80) return out_({ ok: false, error: "full" }); ps.push({ name: name, hour: String(d.hour || ""), grade: gradeOf_(d.grade), eq: eq }); slot = ps.length - 1; }
+      else ps[slot].eq = eq;
+      lqPut_("lq_" + code + "_p", ps);
+      return out_({ ok: true, slot: slot, state: st, now: now });
+    } finally { lk.releaseLock(); }
+  }
+  const slot = Number(d.slot);
+  if (d.action === "lqState") {
+    let mine = null; if (st.phase === "q" && slot >= 0) mine = lqGet_("lq_" + code + "_a" + st.n + "_" + slot);
+    return out_({ ok: true, state: st, now: now, answered: !!mine });
+  }
+  if (d.action === "lqAnswer") {
+    if (st.phase !== "q" || Number(d.n) !== st.n || !(slot >= 0)) return out_({ ok: false, error: "closed" });
+    const t = now - st.opens; if (t < -500) return out_({ ok: false, error: "early" });
+    if (t > st.limit * 1000 + 1500) return out_({ ok: false, error: "late" });
+    const k = "lq_" + code + "_a" + st.n + "_" + slot; if (lqGet_(k)) return out_({ ok: true, again: true });
+    lqPut_(k, { c: Number(d.c), t: Math.max(0, t) });
+    return out_({ ok: true });
+  }
+  return null;
+}
+function lqTeacher_(d, o) {
+  if (d.action === "lqHost") {
+    let code = lqCode_(d);
+    if (!code) { do { code = String(1000 + Math.floor(Math.random() * 9000)); } while (lqGet_("lq_" + code)); lqPut_("lq_" + code + "_p", []); }
+    const st = d.state || {}; st.code = code;
+    if (d.stamp) st.opens = Date.now() + (Number(d.wait) || 0);
+    lqPut_("lq_" + code, st);
+    return out_({ ok: true, code: code, opens: st.opens || 0, now: Date.now() });
+  }
+  if (d.action === "lqPoll") {
+    const code = lqCode_(d), ps = lqGet_("lq_" + code + "_p") || [], n = Number(d.n), ans = {};
+    if (n >= 0 && ps.length) { const keys = ps.map((p, i) => "lq_" + code + "_a" + n + "_" + i), got = cache14_().getAll(keys);
+      keys.forEach((k, i) => { if (got[k]) ans[i] = JSON.parse(got[k]); }); }
+    return out_({ ok: true, players: ps, answers: ans, now: Date.now() });
+  }
+  if (d.action === "lqSave") {
+    const area = d.area === "ss" ? "ss" : "sci"; if (!canSee_(o, area)) return out_({ ok: false, error: "access" });
+    const code = lqCode_(d), day = ymd_(new Date()), sh = tab_(TABS[area], HEAD), rows = [];
+    (Array.isArray(d.results) ? d.results : []).slice(0, 80).forEach(p => {
+      const nm = cleanName_(p.name); if (nm.length < 2) return; const pct = Math.round(100 * (Number(p.correct) || 0) / Math.max(1, Number(p.total) || 1));
+      rows.push([new Date(), nm, text_(p.hour), text_(p.grade), text_("Live Quiz: " + String(d.title || "").slice(0, 120)), text_(d.standards || ""), Number(p.correct) || 0, "", "", "", pct, pct,
+        text_("Place " + p.rank + " of " + p.of + " · " + p.points + " points · " + p.correct + "/" + p.total + " correct"), "lq:" + day + "-" + code, "lq-" + code + "-" + nmz_(nm).replace(/\W/g, ""), ""]);
+    });
+    if (rows.length) { const lk = LockService.getScriptLock(); lk.waitLock(15000); try { sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD.length).setValues(rows); } finally { lk.releaseLock(); } }
+    /* bonus Lab Coins: everyone who played +5; with 3 or more players, 1st +30, 2nd +20, 3rd +10 */
+    if (rows.length && !cache14_().get("lqpaid_" + code)) { const lk2 = LockService.getScriptLock(); lk2.waitLock(15000);
+      try { (Array.isArray(d.results) ? d.results : []).slice(0, 80).forEach(p => { const nm = cleanName_(p.name); if (nm.length < 2) return;
+        const of = Number(p.of) || 0, r = Number(p.rank) || 99, add = 5 + (of >= 3 ? ({ 1: 30, 2: 20, 3: 10 })[r] || 0 : 0); npSave_(nm, text_(p.hour), { addBonus: add }); });
+        cache14_().put("lqpaid_" + code, "1", 21600); } finally { lk2.releaseLock(); } }
+    cache14_().remove("xp_map");
+    return out_({ ok: true, saved: rows.length });
+  }
+  return null;
+}
+
+/* ---------- Gradebook ---------- */
+function gbTeacher_(d, o) {
+  const area = d.area === "ss" ? "ss" : "sci";
+  if (/^gb/.test(String(d.action)) && !canSee_(o, area)) return out_({ ok: false, error: "access" });
+  if (d.action === "gb") { let cols = []; try { cols = JSON.parse(setting_("gbCols_" + area, "[]")); } catch (e) {}
+    return out_({ ok: true, rows: liteRows_(area), cols: cols, xpBoard: setting_("xpBoard", "on") }); }
+  if (d.action === "gbSet") {
+    const sh = tab_(TABS[area], HEAD); gbEnsure_(sh);
+    let row = Number(d.row) || 0;
+    if (!row || String(sh.getRange(row, 15).getValue()) !== String(d.sid || "") || !sameName_(sh.getRange(row, 2).getValue(), d.name)) {
+      row = 0; const last = sh.getLastRow(); if (last > 1 && d.sid) { const ids = sh.getRange(2, 15, last - 1, 1).getValues(); for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === String(d.sid)) { row = i + 2; break; } } }
+    if (!row) return out_({ ok: false, error: "missing" });
+    const v = String(d.score == null ? "" : d.score).trim().toUpperCase();
+    const val = v === "" ? "" : v === "EX" ? "EX" : isFinite(Number(v)) ? Math.max(0, Math.min(200, Number(v))) : null;
+    if (val === null) return out_({ ok: false, error: "score" });
+    sh.getRange(row, 17, 1, 2).setValues([[val, text_(String(d.note || "").slice(0, 200))]]);
+    cache14_().remove("xp_map");
+    return out_({ ok: true, row: row });
+  }
+  if (d.action === "gbAdd") {
+    const nm = cleanName_(d.name), v = String(d.score == null ? "" : d.score).trim().toUpperCase();
+    const val = v === "EX" ? "EX" : isFinite(Number(v)) && v !== "" ? Math.max(0, Math.min(200, Number(v))) : null;
+    if (nm.length < 2 || val === null) return out_({ ok: false, error: "score" });
+    const sh = tab_(TABS[area], HEAD); gbEnsure_(sh);
+    const sid = "gb-" + Utilities.getUuid().slice(0, 10), key = String(d.key || "").slice(0, 120) || ("gb:" + Utilities.getUuid().slice(0, 6));
+    const row = [new Date(), nm, text_(d.hour), text_(d.grade), text_(String(d.title || "Grade").slice(0, 150)), text_(d.standards || ""), "", "", "", "", val === "EX" ? "" : val, val === "EX" ? "" : val,
+      "Entered by teacher", key, sid, "", val, text_(String(d.note || "").slice(0, 200))];
+    sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
+    cache14_().remove("xp_map");
+    return out_({ ok: true, row: sh.getLastRow(), sid: sid, key: key });
+  }
+  if (d.action === "gbCols") { const cols = (Array.isArray(d.cols) ? d.cols : []).slice(0, 200).map(c => ({ key: String(c.key || "").slice(0, 120), title: String(c.title || "").slice(0, 150), grade: gradeOf_(c.grade), standards: String(c.standards || "").slice(0, 120), at: String(c.at || "").slice(0, 30) })).filter(c => c.key);
+    setSetting_("gbCols_" + area, JSON.stringify(cols)); return out_({ ok: true }); }
+  if (d.action === "xpSet") { setSetting_("xpBoard", d.on ? "on" : "off"); return out_({ ok: true }); }
+  return null;
+}
+
+/* ---------- Nameplates and Lab Coins (prices match /shared/nameplates.js) ---------- */
+const NP_PRICES = {"a-chick":0,"a-dog":50,"a-cat":50,"a-frog":75,"a-turtle":75,"a-bee":100,"a-fox":100,"a-panda":100,"a-koala":100,"a-penguin":100,"a-owl":150,"a-octo":150,"a-butterfly":150,"a-hedgehog":150,"a-sloth":150,"a-shark":200,"a-lion":200,"a-tiger":200,"a-dolphin":200,"a-wolf":200,"a-eagle":250,"a-gorilla":250,"a-croc":250,"a-whale":250,"a-unicorn":350,"a-peacock":350,"a-trex":450,"a-dino":450,"a-mammoth":500,"a-dragon":800,"b-plain":0,"b-sky":60,"b-mint":60,"b-ocean":100,"b-forest":100,"b-sunset":120,"b-candy":120,"b-desert":120,"b-arctic":150,"b-lava":200,"b-lab":200,"b-storm":250,"b-galaxy":300,"b-aurora":350,"b-rainbow":500,"b-gold":800,"r-none":0,"r-silver":100,"r-gold":200,"r-neon":300,"r-fire":350,"r-cosmic":500};
+const NP_TAB = "Nameplates", NP_HEAD = ["Student", "Hour", "Owned", "Animal", "Background", "Border", "Coins spent", "Bonus coins", "Updated"];
+const NP_DEF = { animal: "a-chick", bg: "b-plain", border: "r-none" };
+function npKind_(id) { return /^a-/.test(id) ? "animal" : /^b-/.test(id) ? "bg" : /^r-/.test(id) ? "border" : ""; }
+function npAll_() {
+  const c = cache14_(), hit = c.get("np_all"); if (hit) return JSON.parse(hit);
+  const v = tab_(NP_TAB, NP_HEAD).getDataRange().getValues(), out = {};
+  v.slice(1).forEach((r, i) => { if (!r[0]) return; out[nmz_(r[0]) + "|" + String(r[1])] = { row: i + 2, name: String(r[0]), hour: String(r[1]), owned: String(r[2] || "").split(",").filter(Boolean),
+    eq: { animal: String(r[3] || NP_DEF.animal), bg: String(r[4] || NP_DEF.bg), border: String(r[5] || NP_DEF.border) }, spent: Number(r[6]) || 0, bonus: Number(r[7]) || 0 }; });
+  try { c.put("np_all", JSON.stringify(out), 300); } catch (e) {}
+  return out;
+}
+function npOf_(name, hour) { return npAll_()[nmz_(name) + "|" + String(hour || "")] || null; }
+function npSave_(name, hour, ch) { /* ch: {owned, eq, spent, addBonus} ; call inside the script lock */
+  const sh = tab_(NP_TAB, NP_HEAD), cur = npOf_(name, hour);
+  const o = cur || { name: cleanName_(name), hour: String(hour || ""), owned: [], eq: Object.assign({}, NP_DEF), spent: 0, bonus: 0 };
+  if (ch.owned) o.owned = ch.owned; if (ch.eq) o.eq = ch.eq; if (ch.spent != null) o.spent = ch.spent; if (ch.addBonus) o.bonus += ch.addBonus;
+  const row = [o.name, o.hour, o.owned.join(","), o.eq.animal, o.eq.bg, o.eq.border, o.spent, o.bonus, new Date()];
+  if (cur && String(sh.getRange(cur.row, 1).getValue()) === cur.name) sh.getRange(cur.row, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+  cache14_().remove("np_all");
+  return o;
+}
+function npXp_(name, hour) { const m = xpMap_().find(x => x.k === nmz_(name) + "|" + String(hour || "")); return m ? m.xp : 0; }
+function npInfo_(name, hour) { const o = npOf_(name, hour), xp = npXp_(name, hour), spent = o ? o.spent : 0, bonus = o ? o.bonus : 0;
+  return { coins: Math.max(0, xp + bonus - spent), xp: xp, bonus: bonus, spent: spent, owned: o ? o.owned : [], eq: o ? o.eq : NP_DEF }; }
+function npApi_(d) {
+  const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+  if (d.action === "npGet") return out_(Object.assign({ ok: true }, npInfo_(name, hour)));
+  const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return out_({ ok: false, error: "busy" });
+  try {
+    cache14_().remove("np_all");
+    const info = npInfo_(name, hour);
+    if (d.action === "npBuy") {
+      const id = String(d.item || ""), price = NP_PRICES[id]; if (price == null) return out_({ ok: false, error: "item" });
+      if (price === 0 || info.owned.indexOf(id) >= 0) return out_({ ok: false, error: "owned" });
+      if (info.coins < price) return out_({ ok: false, error: "coins" });
+      const eq = Object.assign({}, info.eq); eq[npKind_(id)] = id;
+      npSave_(name, hour, { owned: info.owned.concat([id]), eq: eq, spent: info.spent + price });
+      return out_(Object.assign({ ok: true }, npInfo_(name, hour)));
+    }
+    if (d.action === "npEquip") {
+      const eq = Object.assign({}, info.eq);
+      ["animal", "bg", "border"].forEach(k => { const id = String((d.eq || {})[k] || ""); if (!id || npKind_(id) !== k || NP_PRICES[id] == null) return; if (NP_PRICES[id] === 0 || info.owned.indexOf(id) >= 0) eq[k] = id; });
+      npSave_(name, hour, { eq: eq });
+      return out_(Object.assign({ ok: true }, npInfo_(name, hour)));
+    }
+  } finally { lk.releaseLock(); }
+  return null;
+}
+
+/* ---------- router for everything in version 14 ---------- */
+function v14Api_(d) {
+  const a = String(d.action || "");
+  if (a === "mine") {
+    const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const rows = [];
+    ["sci", "ss"].forEach(area => liteRows_(area).forEach(r => { if (sameName_(r.name, name) && (!r.hour || !hour || r.hour === hour)) { delete r.row; delete r.sid; rows.push(r); } }));
+    return out_({ ok: true, rows: rows, xpBoard: setting_("xpBoard", "on") });
+  }
+  if (a === "xpBoard") {
+    const map = xpMap_(), k = nmz_(d.name) + "|" + String(d.hour || ""), me = map.find(x => x.k === k) || null;
+    if (setting_("xpBoard", "on") === "off") return out_({ ok: true, off: true, me: me ? { xp: me.xp, lv: me.lv } : null });
+    const hr = map.filter(x => x.hour === String(d.hour || "")).sort((x, y) => y.xp - x.xp);
+    const rank = me ? hr.findIndex(x => x.k === k) + 1 : 0;
+    return out_({ ok: true, top: hr.slice(0, 10).map(x => { const np = npAll_()[x.k]; return { n: x.n, xp: x.xp, lv: x.lv, me: x.k === k, eq: np ? np.eq : null }; }), me: me ? { xp: me.xp, lv: me.lv, rank: rank, of: hr.length } : null });
+  }
+  if (a === "absentDay") return absentDay_(d);
+  if (/^np(Get|Buy|Equip)$/.test(a)) return npApi_(d);
+  if (/^lq(Join|State|Answer)$/.test(a)) return lqPublic_(d);
+  if (/^(lqHost|lqPoll|lqSave|gb|gbSet|gbAdd|gbCols|xpSet)$/.test(a)) {
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    return /^lq/.test(a) ? lqTeacher_(d, o) : gbTeacher_(d, o);
+  }
+  return null;
+}
+
 function api_(d) {
+  { const c14 = v14Api_(d); if (c14) return c14; }
   const cache = CacheService.getScriptCache();
   if (d.action === "login") {
     const u = String(d.user || "").trim().toLowerCase(), key = "fail_" + u, fails = Number(cache.get(key) || 0);

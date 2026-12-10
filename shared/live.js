@@ -5,7 +5,7 @@
 (function () {
   if (window.__mwLive) return; window.__mwLive = true;
   var parts = location.pathname.split('/').filter(Boolean);
-  var SKIP = ['teacher', 'test-center', 'admin', 'units', 'class-tools'];
+  var SKIP = ['teacher', 'test-center', 'admin', 'units', 'class-tools', 'progress'];
   if (!parts.length || SKIP.indexOf(parts[1]) >= 0 || (parts.length < 2 && parts[0] !== 'tests')) return;
   var isTest = parts[0] === 'tests' && (parts[1] === 'take' || parts[1] === 'benchmark');
   if (parts[0] === 'tests' && !isTest) return;

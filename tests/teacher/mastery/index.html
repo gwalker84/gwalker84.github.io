@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mastery &amp; XP · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top{max-width:1400px}.wrap{max-width:1400px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;margin-bottom:12px}
+.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl select{min-height:40px;font-size:15px;padding:6px 8px}
+.views{display:flex;gap:6px;margin-bottom:16px;border-bottom:2px solid var(--line)}.views button{border:0;border-radius:12px 12px 0 0;background:transparent;padding:10px 20px}.views button.on{background:var(--acc);color:#fff}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:6px 0 12px}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--c);margin-right:6px;vertical-align:-2px}
+.hw{overflow:auto;max-height:75vh;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table.hm{border-collapse:separate;border-spacing:0;font-size:13px}
+.hm th,.hm td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:center;padding:0}
+.hm thead th{position:sticky;top:0;background:var(--soft);z-index:2;vertical-align:bottom;padding:4px 2px;height:150px;width:52px;min-width:52px}
+.hm thead th span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;max-height:142px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.hm .nm{position:sticky;left:0;background:var(--card);z-index:1;text-align:left;padding:6px 10px;min-width:190px;white-space:nowrap}
+.hm thead .nm{z-index:3;background:var(--soft);height:auto;width:auto}
+.hm td{height:32px;font-weight:600;font-variant-numeric:tabular-nums;color:#111}
+.hm tfoot td{position:sticky;bottom:0;background:var(--soft);color:var(--ink)}
+table.xp{border-collapse:collapse;width:100%}.xp td,.xp th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}.xp td.n{text-align:right}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600}.sw input{width:22px;height:22px;min-height:0}
+.need{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.need div{border:1px solid var(--line);border-left:8px solid var(--c);border-radius:12px;padding:10px 12px}
+@media print{.hd,.ctl,.views,footer,#tt-who{display:none}.hw{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="../">← Teacher Page</a>
+  <h1>🎯 Mastery &amp; XP</h1>
+  <p>How each student is doing on every standard (their best scores, with tests counting double), plus XP and levels.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="ctl">
+      <label>Subject<select id="fA"></select></label>
+      <label>Grade<select id="fG"><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
+      <label>Hour<select id="fH"><option value="">All hours</option></select></label>
+    </div>
+    <div class="views"><button id="vM" class="on">Standards heat map</button><button id="vN">Who needs help</button><button id="vX">XP &amp; levels</button></div>
+    <div id="out"><p class="sub">Loading…</p></div>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Mastery &amp; XP</footer>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/catalog-careers.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="/shared/pacing-data.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+const gOf=v=>(String(v||"").match(/[5-8]/)||[""])[0];
+let DATA={},ROSTER=[],XPON="on",V="m";
+TT.start(async()=>{
+  const ar=TT.areas();$("fA").innerHTML=ar.map(a=>`<option value="${a}">${a==="ss"?"Social Studies":"Science"}</option>`).join("")+(ar.length>1?`<option value="both">Both</option>`:"");
+  $("fH").innerHTML=`<option value="">All hours</option>`+HOURS.map(h=>`<option>${h}</option>`).join("");
+  ["fA","fG","fH"].forEach(id=>$(id).onchange=draw);
+  [["vM","m"],["vN","n"],["vX","x"]].forEach(([b,v])=>$(b).onclick=()=>{V=v;["vM","vN","vX"].forEach(x=>$(x).classList.toggle("on",x===b));draw()});
+  $("out").innerHTML=`<p class="sub">Loading scores…</p>`;
+  try{const ps=ar.map(a=>TT.api({action:"gb",area:a}));ps.push(TT.api({action:"roster"}));const res=await Promise.all(ps);
+    ar.forEach((a,i)=>{if(!res[i].ok)throw new Error(res[i].error);DATA[a]=res[i].rows;XPON=res[i].xpBoard||"on"});ROSTER=res[res.length-1].ok?res[res.length-1].roster:[];draw()}
+  catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Could not load scores</h2><p>${esc(e.message||e)}</p></section>`}
+});
+function students(areas){
+  const g=$("fG").value,h=$("fH").value,S={};
+  const add=(name,hour)=>{const k=nk(name)+"|"+hour;return S[k]||(S[k]={name,hour,rows:[],all:[]})};
+  ROSTER.filter(s=>gOf(s.grade)===g&&(!h||s.hour===h)).forEach(s=>add(s.name,s.hour));
+  Object.keys(DATA).forEach(a=>DATA[a].forEach(r=>{if(h&&r.hour!==h)return;const k=nk(r.name)+"|"+r.hour;
+    if(gOf(r.grade)===g){const s=add(r.name,r.hour);if(areas.includes(a))s.rows.push(r)}}));
+  /* all = every row in both subjects, for XP */
+  Object.keys(DATA).forEach(a=>DATA[a].forEach(r=>{const s=S[nk(r.name)+"|"+r.hour];if(s)s.all.push(r)}));
+  return Object.values(S).sort((a,b)=>HOURS.indexOf(a.hour)-HOURS.indexOf(b.hour)||a.name.split(" ").pop().localeCompare(b.name.split(" ").pop()));
+}
+function draw(){
+  if(!Object.keys(DATA).length)return;
+  const fa=$("fA").value,areas=fa==="both"?Object.keys(DATA):[fa],g=$("fG").value,showH=!$("fH").value,O=$("out");
+  const st=students(areas);st.forEach(s=>{s.its=X.items(s.rows);s.mm=X.mastery(s.its)});
+  const stds=[];areas.forEach(a=>X.gradeStandards(g,a).forEach(x=>{if(!stds.includes(x))stds.push(x)}));
+  const bands=[["Mastered 85+","#1a9850"],["Proficient 70–84","#66bd63"],["Developing 50–69","#f2b632"],["Beginning <50","#e8603c"],["No work yet","transparent"]];
+  if(V==="m"){
+    if(!st.length){O.innerHTML=`<section class="card"><p>No students in this grade and hour yet.</p></section>`;return}
+    O.innerHTML=`<div class="key">${bands.map(b=>`<span style="--c:${b[1]}">${b[0]}</span>`).join("")}</div><div class="hw"><table class="hm"><thead><tr><th class="nm">Student</th>${stds.map(s=>`<th title="${esc(s+" "+X.stdTitle(s))}"><span>${esc(s)} · ${esc(X.stdTitle(s))}</span></th>`).join("")}</tr></thead><tbody>
+     ${st.map(s=>`<tr><th class="nm" scope="row">${esc(s.name)}${showH?` <span class="sub" style="font-weight:400">· ${esc(s.hour)}</span>`:""}</th>${stds.map(c=>{const m=s.mm[c];return m?`<td style="background:${X.band(m.pct).c}" title="${esc(s.name)} · ${esc(c)}: ${m.pct}% from ${m.n} item(s)">${m.pct}</td>`:`<td></td>`}).join("")}</tr>`).join("")}</tbody>
+     <tfoot><tr><td class="nm">Class average</td>${stds.map(c=>{const v=st.map(s=>s.mm[c]).filter(Boolean).map(m=>m.pct);return `<td>${v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):""}</td>`}).join("")}</tr></tfoot></table></div>
+     <p class="sub" style="margin-top:10px">Hover a cell to see how many items it comes from. Students see their own version of this on <a href="/labs/progress/">My Progress</a>.</p>`;
+  }
+  if(V==="n"){
+    const cards=stds.map(c=>{const low=st.filter(s=>s.mm[c]&&s.mm[c].pct<70).sort((a,b)=>a.mm[c].pct-b.mm[c].pct),none=st.filter(s=>!s.mm[c]).length,v=st.map(s=>s.mm[c]).filter(Boolean).map(m=>m.pct),avg=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;
+      return {c,low,none,avg}}).filter(x=>x.avg!=null).sort((a,b)=>a.avg-b.avg);
+    O.innerHTML=cards.length?`<p class="sub">Standards with the lowest class average first. Under each: students below 70%.</p><div class="need">${cards.map(x=>`<div style="--c:${X.band(x.avg).c}"><b>${esc(x.c)}</b> · ${esc(X.stdTitle(x.c))}<br><span class="sub">Class average ${x.avg}% · ${x.none} with no work yet</span>
+      <p style="margin:6px 0 0;font-size:14px">${x.low.length?x.low.map(s=>`${esc(s.name)} <b>${s.mm[x.c].pct}</b>`).join(" · "):"✓ Everyone with work is at 70% or higher."}</p></div>`).join("")}</div>`:`<section class="card"><p>No scored work on these standards yet.</p></section>`;
+  }
+  if(V==="x"){
+    const xs=st.map(s=>{const its=X.items(s.all),xp=X.totalXP(its);return {s,xp,L:X.level(xp),b:X.badges(its,s.all).filter(b=>b.got)}}).sort((a,b)=>b.xp-a.xp);
+    O.innerHTML=`<section class="card"><label class="sw"><input type="checkbox" id="xpOn" ${XPON!=="off"?"checked":""}> Show class leaderboards to students (each student sees the top 10 in their hour, first name and last initial)</label><p class="msg sub" id="xpM" style="margin:6px 0 0"></p></section>
+     <div class="hw" style="max-height:none"><table class="xp"><thead><tr><th>#</th><th>Student</th>${showH?"<th>Hour</th>":""}<th>Level</th><th style="text-align:right">XP</th><th>Badges</th></tr></thead><tbody>
+     ${xs.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.s.name)}</td>${showH?`<td>${esc(x.s.hour)}</td>`:""}<td>${x.L} · ${esc(X.title(x.L))}</td><td class="n">${x.xp.toLocaleString()}</td><td title="${esc(x.b.map(b=>b.name).join(", "))}">${x.b.map(b=>b.icon).join(" ")||"–"}</td></tr>`).join("")}</tbody></table></div>
+     <p class="sub" style="margin-top:10px">XP counts work in every subject. Each assignment counts once (best try, or your Gradebook score).</p>`;
+    $("xpOn").onchange=async e=>{$("xpM").textContent="Saving…";const j=await TT.api({action:"xpSet",on:e.target.checked}).catch(x=>({ok:false,error:x.message}));if(j.ok){XPON=e.target.checked?"on":"off";$("xpM").textContent=e.target.checked?"✓ Leaderboards are on.":"✓ Leaderboards are off. Students still see their own XP and badges."}else $("xpM").textContent="Could not save: "+j.error};
+  }
+}
+}
+</script>
+</body>
+</html>

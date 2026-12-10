@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Progress · Walker Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--acc:light-dark(#0f6b7a,#4cc1cf);--soft:light-dark(#e6f2f0,#132a2e);--gold:#f2b632}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;line-height:1.1;margin:0}
+header{background:linear-gradient(110deg,#0b6e7a,#22354f);color:#fff;padding:24px max(5vw,16px) 0}header .in{max-width:1000px;margin:auto}
+header h1{font-size:clamp(30px,5vw,44px)}header p{margin:6px 0 0;color:#ffffffd8}
+.lvl{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:18px 0 0;padding-bottom:18px}
+.badge-lv{width:84px;height:84px;border-radius:50%;background:var(--gold);color:#231a00;display:grid;place-items:center;text-align:center;font:700 13px/1 Fredoka,sans-serif;box-shadow:0 0 0 5px #ffffff40}
+.badge-lv b{font-size:34px;display:block}
+.lvinfo{flex:1;min-width:220px}.lvinfo .t{font:600 24px Fredoka,sans-serif}.bar{height:16px;border-radius:9px;background:#ffffff33;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .6s}
+.lvinfo small{color:#ffffffd0}
+.rank{background:#ffffff22;border-radius:14px;padding:10px 16px;text-align:center}.rank b{font:700 28px Fredoka,sans-serif;display:block}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button{border:0;background:transparent;color:#eef6f6;font:600 16px Lexend,sans-serif;padding:10px 18px 12px;border-radius:14px 14px 0 0;cursor:pointer;min-height:44px}
+nav button.on{background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:auto;padding:22px max(5vw,16px) 50px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:18px}
+.card h2{font-size:24px;margin-bottom:6px}.mut{color:var(--mut)}
+button{font:600 15px Lexend,sans-serif;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#08191c)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:6px 0 14px}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--c);margin-right:6px;vertical-align:-2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid var(--line);border-left:10px solid var(--c);border-radius:14px;padding:10px 12px;background:var(--card);display:grid;gap:2px}
+.tile:hover{box-shadow:0 6px 16px #0002}.tile:focus-visible{outline:3px solid var(--gold)}
+.tile .c{font-weight:700}.tile .n{font-size:14px;color:var(--mut)}.tile .p{font:700 20px Fredoka,sans-serif}
+.det{margin-top:14px;border-top:2px solid var(--line);padding-top:12px}
+.det ul{margin:6px 0 0;padding-left:20px}.det li{margin:3px 0}
+.prac{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.prac a{display:inline-block;padding:6px 12px;border-radius:10px;background:var(--soft);color:inherit;text-decoration:none;font-size:14px;font-weight:600}
+.bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.bg{border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center;background:var(--card)}
+.bg .i{font-size:40px;line-height:1.2}.bg b{display:block;font:600 18px Fredoka,sans-serif}.bg small{color:var(--mut)}
+.bg.no{opacity:.55;filter:grayscale(1)}.bg.yes{border-color:var(--gold);background:light-dark(#fff8e6,#2a2410)}
+table{border-collapse:collapse;width:100%}td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
+.sec{margin:18px 0 8px;font:600 20px Fredoka,sans-serif}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <p><a href="/labs/" style="color:#fff">🧪 Walker Labs</a></p>
+  <h1>⭐ My Progress</h1>
+  <p>Your level, badges, and how you're doing on every standard.</p>
+  <div class="lvl" id="lvl"></div>
+  <nav id="tabs" role="tablist" hidden><button data-v="std" class="on">🎯 Standards</button><button data-v="bdg">🏅 Badges</button><button data-v="shop">🎨 Nameplate shop</button><button data-v="lb">🏆 Leaderboard</button><button data-v="his">🕘 My work</button></nav>
+</div></header>
+<main><div id="out" aria-live="polite"></div></main>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/catalog-careers.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="/shared/pacing-data.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="/shared/nameplates.js"></script>
+<script src="/tests/shared/config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), X=window.MW_XP;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const me=()=>{try{return JSON.parse(localStorage.getItem("mwStudent")||"null")}catch(e){return null}};
+const post=d=>fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(r=>r.json());
+let D=null,V=new URLSearchParams(location.search).get("tab")||"std",OPEN="",NPB=false;
+const NPI=x=>MW_NP.item(x);
+document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===V));
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{V=b.dataset.v;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));draw()});
+function header(){
+  const xp=D.xp,L=X.level(xp),a=X.need(L),b=X.need(L+1),pct=Math.round(100*(xp-a)/(b-a)),bd=D.board;
+  $("lvl").innerHTML=`<div class="badge-lv" aria-label="Level ${L}"><div><b>${L}</b>LEVEL</div></div>
+   <div class="lvinfo">${D.np?`<div style="margin-bottom:6px">${MW_NP.html(D.s.name,D.np.eq)}</div>`:""}<div class="t">${esc(X.title(L))}</div><div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to level ${L+1}"><i style="width:${pct}%"></i></div>
+   <small><b>${xp.toLocaleString()} XP</b> · ${(b-xp).toLocaleString()} XP to level ${L+1} (${esc(X.title(L+1))})</small></div>
+   ${bd&&bd.me&&!bd.off?`<div class="rank"><b>#${bd.me.rank}</b>of ${bd.me.of} in ${esc(D.s.hour)} hour</div>`:""}
+   <div class="rank"><b>${D.badges.filter(x=>x.got).length}</b>of ${D.badges.length} badges</div>${D.np?`<div class="rank"><b>🪙 ${D.np.coins.toLocaleString()}</b>Lab Coins</div>`:""}`;
+  try{localStorage.setItem("mwXP",JSON.stringify({n:D.s.name,h:D.s.hour,xp:xp,lv:L,at:Date.now()}))}catch(e){}
+}
+function stdSection(area,label){
+  const g=D.s.grade,list=X.gradeStandards(g,area);if(!list.length)return"";
+  return `<h3 class="sec">${label}</h3><div class="tiles">${list.map(s=>{const m=D.mm[s],bd=X.band(m?m.pct:null);
+    return `<button class="tile" style="--c:${bd.c}" data-s="${esc(s)}" aria-expanded="${OPEN===s}"><span class="c">${esc(s)}</span><span class="n">${esc(X.stdTitle(s))}</span><span class="p">${m?m.pct+"%":"—"} <small style="font:600 13px Lexend">${bd.t}</small></span></button>`}).join("")}</div>${list.includes(OPEN)?detail(OPEN):""}`;
+}
+function detail(s){
+  const m=D.mm[s],pr=X.practice(s,D.s.grade);
+  return `<div class="det" id="det"><h3>${esc(s)} · ${esc(X.stdTitle(s))}</h3>
+   ${m?`<p class="mut" style="margin:4px 0">${X.band(m.pct).t} · ${m.pct}% from ${m.n} item${m.n===1?"":"s"} (tests count double):</p><ul>${m.items.map(i=>`<li>${esc(i.title)} — <b>${Math.round(i.best)}%</b> <span class="mut">(${esc(i.type)})</span></li>`).join("")}</ul>`:`<p class="mut">You have not turned in anything for this standard yet.</p>`}
+   ${pr.length?`<p style="margin:12px 0 0;font-weight:600">${m&&m.pct>=85?"Keep it sharp:":"Practice to raise it:"}</p><div class="prac">${pr.slice(0,8).map(c=>`<a href="${esc(c.h)}">${({"Worksheet":"📄","Explorer":"🔭","Lab":"🔬","Review":"🔁","Escape room":"🔐"})[c.y]||"🔗"} ${esc(c.t.replace(/^[\w.]+ (?=Worksheet)/,""))}</a>`).join("")}</div>`:""}</div>`;
+}
+function draw(){
+  const O=$("out");
+  if(V==="std"){
+    const bands=[["Mastered","#1a9850","85%+"],["Proficient","#66bd63","70–84%"],["Developing","#f2b632","50–69%"],["Beginning","#e8603c","below 50%"],["Not started","#94a3b8",""]];
+    O.innerHTML=`<section class="card"><h2>My standards</h2><p class="mut" style="margin:0">Your best score on each test, worksheet, and lab that covers a standard. Tap a standard to see what counts and how to practice.</p>
+     <div class="key">${bands.map(b=>`<span style="--c:${b[1]}">${b[0]}${b[2]?" ("+b[2]+")":""}</span>`).join("")}</div>
+     ${stdSection("sci","🔬 Science")}${stdSection("ss","🌎 Social Studies")}</section>`;
+    O.querySelectorAll(".tile").forEach(t=>t.onclick=()=>{OPEN=OPEN===t.dataset.s?"":t.dataset.s;draw();const d=$("det");if(d)d.scrollIntoView({block:"nearest",behavior:"smooth"})});
+  }
+  if(V==="bdg"){const got=D.badges.filter(b=>b.got),not=D.badges.filter(b=>!b.got);
+    O.innerHTML=`<section class="card"><h2>My badges</h2><p class="mut">You've earned ${got.length} of ${D.badges.length}. Gray badges show how to earn them.</p>
+     <div class="bgs">${got.concat(not).map(b=>`<div class="bg ${b.got?"yes":"no"}"><div class="i" aria-hidden="true">${b.icon}</div><b>${esc(b.name)}</b><small>${b.got?"✓ Earned · ":"🔒 "}${esc(b.how)}</small></div>`).join("")}</div></section>
+     <section class="card"><h2>How to earn XP</h2><ul>
+     <li>✅ Unit and vocab tests: 20 XP plus up to 60 more for your score</li><li>📝 9 Weeks and semester tests: 30 XP plus up to 70 more</li>
+     <li>🔐 Escape rooms: 50 XP for each room you escape</li><li>📄 Worksheets: 15 XP plus up to 25 more</li>
+     <li>🔬 Labs and explorers: 10 XP plus 2 for each check you get right (up to 30)</li><li>📖 Vocab sheets: 20 XP · ❓ Question of the Day: 15 XP</li>
+     <li>🎮 Live class quiz: 10 XP plus up to 40 more</li></ul>
+     <p class="mut" style="margin:0">Each assignment counts once, using your best try. Retakes help when you beat your old score.</p></section>`;}
+  if(V==="shop"){
+    if(!D.np){O.innerHTML=`<section class="card"><h2>🎨 Nameplate shop</h2><p class="mut">The shop could not load. Try again in a minute.</p></section>`;return}
+    const N=D.np,own=id=>NPI(id).price===0||N.owned.includes(id),on=id=>N.eq[NPI(id).kind]===id;
+    const card=it=>{const eq=Object.assign({},N.eq,{[it.kind]:it.id});
+      return `<div class="bg ${on(it.id)?"yes":""}" style="filter:none;opacity:1"><div style="margin:4px 0 10px;font-size:15px">${MW_NP.html(D.s.name.split(" ")[0],eq)}</div><b>${it.kind==="animal"?it.icon+" ":""}${esc(it.name)}</b>
+       ${on(it.id)?`<small>✓ Wearing it</small>`:own(it.id)?`<button data-eq="${it.id}" style="margin-top:6px">Wear it</button>`:`<button class="pri" data-buy="${it.id}" style="margin-top:6px" ${N.coins<it.price?"disabled":""}>🪙 ${it.price}</button>`}</div>`};
+    O.innerHTML=`<section class="card"><h2>🎨 Nameplate shop</h2><p style="margin:0 0 10px">Your nameplate shows in live class quizzes and on the leaderboard.</p>
+      <div style="font-size:26px;margin:8px 0">${MW_NP.html(D.s.name,N.eq)}</div>
+      <p><b>🪙 ${N.coins.toLocaleString()} Lab Coins</b> <span class="mut">· You earn 1 coin for every XP, plus bonus coins for placing in a live quiz (1st +30, 2nd +20, 3rd +10, everyone who plays +5).</span></p>
+      <p class="mut" id="shm" aria-live="polite" style="font-weight:600;min-height:1.3em;margin:0"></p></section>
+      <section class="card"><h2>Animals</h2><div class="bgs">${MW_NP.animals.map(card).join("")}</div></section>
+      <section class="card"><h2>Backgrounds</h2><div class="bgs">${MW_NP.bgs.map(card).join("")}</div></section>
+      <section class="card"><h2>Borders</h2><div class="bgs">${MW_NP.borders.map(card).join("")}</div></section>`;
+    const act=async(d,msg)=>{if(NPB)return;NPB=true;$("shm").textContent=msg;
+      try{const r=await post(Object.assign({name:D.s.name,hour:D.s.hour},d));NPB=false;
+        if(!r.ok){$("shm").textContent=r.error==="coins"?"Not enough Lab Coins yet.":r.error==="busy"?"The shop is busy. Try again.":"Could not do that ("+r.error+").";return}
+        D.np=r;header();const y=scrollY;draw();scrollTo(0,y);$("shm").textContent="✓ Saved!"}catch(e){NPB=false;$("shm").textContent="Could not reach the shop. Check your internet."}};
+    O.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{const it=NPI(b.dataset.buy);if(confirm(`Buy ${it.name} for ${it.price} Lab Coins?`))act({action:"npBuy",item:it.id},"Buying…")});
+    O.querySelectorAll("[data-eq]").forEach(b=>b.onclick=()=>{const it=NPI(b.dataset.eq);act({action:"npEquip",eq:Object.assign({},N.eq,{[it.kind]:it.id})},"Saving…")});
+  }
+  if(V==="lb"){const bd=D.board;
+    O.innerHTML=`<section class="card"><h2>🏆 ${esc(D.s.hour)} hour leaderboard</h2>${!bd?`<p class="mut">Could not load the leaderboard.</p>`:bd.off?`<p class="mut">Mr. Walker has the leaderboard turned off right now.</p>`:
+     `<table><thead><tr><th>#</th><th>Student</th><th>Level</th><th style="text-align:right">XP</th></tr></thead><tbody>${bd.top.map((p,i)=>`<tr class="${p.me?"me":""}"><td>${["🥇","🥈","🥉"][i]||i+1}</td><td>${MW_NP.html(p.n,p.eq)}${p.me?" (you)":""}</td><td>${p.lv} · ${esc(X.title(p.lv))}</td><td class="n">${p.xp.toLocaleString()}</td></tr>`).join("")}</tbody></table>
+     ${bd.me&&bd.me.rank>10?`<p style="margin:12px 0 0">You are <b>#${bd.me.rank}</b> of ${bd.me.of}. Keep going!</p>`:""}<p class="mut" style="font-size:14px;margin:10px 0 0">Updates every few minutes.</p>`}</section>`;}
+  if(V==="his"){const arr=Object.values(D.its).sort((a,b)=>String(b.last).localeCompare(String(a.last)));
+    O.innerHTML=`<section class="card"><h2>🕘 My work</h2>${arr.length?`<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Assignment</th><th>Type</th><th style="text-align:right">Best</th><th style="text-align:right">XP</th></tr></thead><tbody>
+     ${arr.map(i=>`<tr><td>${new Date(i.last).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</td><td>${esc(i.title)}${i.tries>1?` <span class="mut">(${i.tries} tries)</span>`:""}</td><td>${esc(i.type)}</td><td class="n">${i.excused&&i.best===null?"Excused":i.best===null?"—":Math.round(i.best)+"%"}</td><td class="n">+${i.xp}</td></tr>`).join("")}</tbody></table></div>`:`<p>Nothing turned in yet. Every lab, worksheet, and test you finish shows up here.</p>`}</section>`;}
+}
+async function load(){
+  const s=me(),O=$("out");
+  if(!s){$("lvl").innerHTML="";$("tabs").hidden=true;O.innerHTML=`<section class="card"><h2>Sign in first</h2><p>Sign in with your first and last name and your class hour, the same way you do on labs and tests.</p><button class="pri" id="sin">Sign in</button></section>`;
+    $("sin").onclick=()=>window.mwStudent&&window.mwStudent.signIn();return}
+  if(!window.RESULTS_URL){O.innerHTML=`<section class="card"><p>Progress is not connected yet.</p></section>`;return}
+  O.innerHTML=`<p class="mut">Loading your progress…</p>`;
+  try{
+    const [r,bd,np]=await Promise.all([post({action:"mine",name:s.name,hour:s.hour}),post({action:"xpBoard",name:s.name,hour:s.hour}).catch(()=>null),post({action:"npGet",name:s.name,hour:s.hour}).catch(()=>null)]);
+    if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the version 14 update":r.error);
+    const its=X.items(r.rows);
+    D={s,its,xp:X.totalXP(its),mm:X.mastery(its),badges:X.badges(its,r.rows),board:bd&&bd.ok?bd:null,np:np&&np.ok?np:null};
+    $("tabs").hidden=false;header();draw();
+  }catch(e){O.innerHTML=`<section class="card"><h2>Could not load your progress</h2><p>${esc(e.message||e)}</p><button class="pri" id="rt">Try again</button></section>`;$("rt").onclick=load}
+}
+addEventListener("mwstudent",load);load();
+}
+</script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

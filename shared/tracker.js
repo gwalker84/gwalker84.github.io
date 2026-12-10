@@ -16,7 +16,7 @@
   var site = SITES[parts[0]] || 'Science Lab';
   (function () { var s = document.createElement('script'); s.src = '/shared/live.js'; s.async = true; (document.head || document.documentElement).appendChild(s); })(); /* live class monitor */
   if (parts[0] === 'tests') return; /* the Test Center saves its own scores */
-  var SKIP = ['units', 'class-tools', 'shared', 'teacher', 'test-center', 'admin'];
+  var SKIP = ['units', 'class-tools', 'shared', 'teacher', 'test-center', 'admin', 'progress'];
   var isHub = parts.length < 2 || SKIP.indexOf(parts[1]) >= 0 || (parts[1] === 'escape-rooms' && parts.length === 2) || (parts[1] === 'slides' && parts.length === 2);
   var isEscape = /escape/.test(path); /* escape rooms report escapes, not lab visits */
   var URL_ = '';
@@ -47,7 +47,22 @@
     var home = parts[0] === 'labs' ? '' : '<a href="/labs/" style="font-weight:700;color:inherit">🧪 Walker Labs</a>';
     b.innerHTML = home + (s ? '<span>👤 <b>' + esc(s.name) + '</b> · ' + esc(s.grade) + 'th grade · ' + esc(s.hour) + ' hour. Your work is saved for Mr. Walker.</span>' + (parts[0] === 'assignments' ? '' : '<a href="/assignments/" style="font-weight:600;color:inherit">📋 My assignments</a>') + '<button class="mw-g" id="mw-chg">Not you?</button>'
       : '<span>Sign in so Mr. Walker can see your work.</span><button id="mw-in">Sign in</button>');
+    if (s) b.innerHTML += xpChip(s);
     var x = document.getElementById('mw-chg') || document.getElementById('mw-in'); x.onclick = dialog;
+    if (s) xpRefresh(s);
+  }
+  /* ---------- XP chip (level and XP, links to My Progress) ---------- */
+  function xpGet(s) { try { var x = JSON.parse(localStorage.getItem('mwXP') || 'null'); return x && x.n === s.name && x.h === s.hour ? x : null; } catch (e) { return null; } }
+  function xpChip(s) { var x = xpGet(s); return '<a id="mw-xp" href="/labs/progress/" style="font-weight:700;color:inherit;text-decoration:none;background:#f2b632;color:#231a00;border-radius:999px;padding:2px 12px">⭐ ' + (x ? 'Level ' + x.lv + ' · ' + Number(x.xp).toLocaleString() + ' XP' : 'My Progress') + '</a>'; }
+  var xpBusy = false;
+  function xpRefresh(s) {
+    var x = xpGet(s); if (xpBusy || (x && Date.now() - x.at < 20 * 60000) || parts[1] === 'progress') return; xpBusy = true;
+    loadCfg(function () { if (!URL_) return;
+      fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'xpBoard', name: s.name, hour: s.hour }) })
+        .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) return; var m = j.me || { xp: 0, lv: 1 };
+          try { localStorage.setItem('mwXP', JSON.stringify({ n: s.name, h: s.hour, xp: m.xp, lv: m.lv, at: Date.now() })); } catch (e) {}
+          var c = document.getElementById('mw-xp'); if (c) c.outerHTML = xpChip(s); }).catch(function () {});
+    });
   }
   function dialog() {
     var s = getS() || {}, ov = document.createElement('div'); ov.className = 'mw-ov';

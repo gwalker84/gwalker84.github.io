@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gradebook · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top{max-width:1400px}.wrap{max-width:1400px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-bottom:12px}
+.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl select,.ctl input{min-height:40px;font-size:15px;padding:6px 8px}
+.ck{display:flex!important;align-items:center;gap:8px;font-size:14px}.ck input{width:20px;height:20px;min-height:0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.gbw{overflow:auto;max-height:75vh;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table.gb{border-collapse:separate;border-spacing:0;font-size:14px}
+.gb th,.gb td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;text-align:center;white-space:nowrap}
+.gb thead th{position:sticky;top:0;background:var(--soft);z-index:2;vertical-align:bottom}
+.gb th.it{width:64px;min-width:64px;max-width:64px;height:150px;padding:4px 2px}
+.gb th.it button{all:unset;cursor:pointer;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600;font-size:12.5px;line-height:1.2;max-height:142px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gb th.it button:focus-visible{outline:3px solid var(--gold)}
+.gb th.it small{display:block;font-weight:400;color:var(--mut)}
+.gb .nm{position:sticky;left:0;background:var(--card);z-index:1;text-align:left;padding:6px 10px;min-width:190px;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.gb thead .nm{z-index:3;background:var(--soft)}
+.gb td.c button{all:unset;box-sizing:border-box;display:block;width:100%;min-height:34px;line-height:34px;cursor:pointer;font-variant-numeric:tabular-nums}
+.gb td.c button:hover{outline:2px solid var(--acc);outline-offset:-2px}.gb td.c button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.gb td.c.m button{background:#1a985022}.gb td.c.p button{background:#66bd6322}.gb td.c.d button{background:#f2b63233}.gb td.c.b button{background:#e8603c2e}
+.gb td.c.adj button{font-weight:800;text-decoration:underline dotted}.gb td.c.miss button{color:var(--mut)}
+.gb td.avg,.gb th.avg{position:sticky;right:0;background:var(--soft);font-weight:700;min-width:70px;padding:4px 8px}
+.gb tfoot td{background:var(--soft);font-weight:600;position:sticky;bottom:0}
+.gb tfoot .nm{background:var(--soft)}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:8px 0}
+dialog{border:0;border-radius:18px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h2{font-size:22px}.att{font-size:14px;border-collapse:collapse;width:100%}.att td,.att th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+.dr{display:flex;gap:8px;flex-wrap:wrap}
+.msg{min-height:1.3em;margin:0;font-weight:600}
+@media print{.hd,.ctl,.bar,footer,#tt-who{display:none}.gbw{max-height:none;overflow:visible;border:0}.gb th.it{height:120px}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="../">← Teacher Page</a>
+  <h1>📒 Gradebook</h1>
+  <p>Every score students turned in, one row per student. Click any score to change it, excuse it, or enter a grade for paper work. The student's original score stays in your Google Sheet.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="ctl">
+      <label>Subject<select id="fA"></select></label>
+      <label>Grade<select id="fG"><option value="">All grades</option><option>5</option><option>6</option><option>7</option><option>8</option><option value="78">7th &amp; 8th</option></select></label>
+      <label>Hour<select id="fH"><option value="">All hours</option></select></label>
+      <label>Show<select id="fT"><option value="graded">Graded work</option><option value="tests">Tests only</option><option value="all">Everything (labs too)</option></select></label>
+      <label>From<select id="fD"><option value="">All year</option><option value="9w">Last 9 weeks</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select></label>
+      <label>Find student<input id="fS" type="search" placeholder="Name"></label>
+      <label class="ck"><input type="checkbox" id="fZ"> Missing counts as 0</label>
+    </div>
+    <div class="bar"><button class="pri" id="addCol">＋ Add grade column</button><button id="csv">⬇ Download CSV</button><button id="prt">🖨 Print</button><button id="rl">↻ Reload</button><span class="sub" id="cnt" style="margin:0"></span></div>
+    <div class="leg"><span><b style="text-decoration:underline dotted">85</b> = your score (changed in the Gradebook)</span><span>EX = excused (does not count)</span><span>– = not turned in</span><span>Averages use what you see on screen.</span></div>
+    <div id="out"><p class="sub">Loading…</p></div>
+  </div>
+</main>
+<dialog id="dlg"><form method="dialog" id="dF"></form></dialog>
+<footer>Mr. Walker's Test Center · Gradebook</footer>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/catalog-careers.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+const gOf=v=>(String(v||"").match(/[5-8]/)||[""])[0];
+const ICON={"Test":"✅","Vocab test":"📖","9 Weeks test":"📝","Worksheet":"📄","Vocab sheet":"🗒️","Live quiz":"🎮","Grade":"✏️","Lesson sheet":"🗒️","Lab":"🔬","Explorer":"🔭","Escape room":"🔐","Question of the Day":"❓","QOTD quiz":"❓"};
+const GRADED=["Test","Vocab test","9 Weeks test","Worksheet","Vocab sheet","Live quiz","Grade","Lesson sheet","QOTD quiz"],TESTS=["Test","Vocab test","9 Weeks test","Live quiz"];
+let AREA="sci",ROWS=[],COLS=[],ROSTER=[],VIEW=null,PREF={};
+try{PREF=JSON.parse(localStorage.getItem("mwGB")||"{}")||{}}catch(e){}
+const savePref=()=>{try{localStorage.setItem("mwGB",JSON.stringify({a:$("fA").value,g:$("fG").value,h:$("fH").value,t:$("fT").value,d:$("fD").value,z:$("fZ").checked}))}catch(e){}};
+TT.start(async()=>{
+  const ar=TT.areas();$("fA").innerHTML=ar.map(a=>`<option value="${a}">${a==="ss"?"Social Studies":"Science"}</option>`).join("");
+  $("fH").innerHTML=`<option value="">All hours</option>`+HOURS.map(h=>`<option>${h}</option>`).join("");
+  if(PREF.a&&ar.includes(PREF.a))$("fA").value=PREF.a;["g","h","t","d"].forEach(k=>{if(PREF[k]!=null)$("f"+k.toUpperCase()).value=PREF[k]});$("fZ").checked=!!PREF.z;
+  ["fG","fH","fT","fD","fZ"].forEach(id=>$(id).onchange=()=>{savePref();draw()});$("fS").oninput=draw;
+  $("fA").onchange=()=>{savePref();load()};$("rl").onclick=load;$("csv").onclick=csv;$("prt").onclick=()=>print();$("addCol").onclick=addCol;
+  load();
+});
+async function load(){
+  AREA=$("fA").value||"sci";$("out").innerHTML=`<p class="sub">Loading ${AREA==="ss"?"social studies":"science"} scores…</p>`;
+  try{const [g,r]=await Promise.all([TT.api({action:"gb",area:AREA}),TT.api({action:"roster"})]);
+    if(!g.ok)throw new Error(g.error);ROWS=g.rows;COLS=g.cols||[];ROSTER=r.ok?r.roster:[];draw();}
+  catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Could not load the gradebook</h2><p>${esc(e.message||e)}</p></section>`}
+}
+function since(){const v=$("fD").value;if(!v)return"";const d=new Date();d.setDate(d.getDate()-(v==="9w"?63:Number(v)));return d.toISOString()}
+function gradeOk(g){const f=$("fG").value;return !f||(f==="78"?g==="7"||g==="8":g===f)}
+function build(){
+  const fh=$("fH").value,ft=$("fT").value,from=since(),q=$("fS").value.trim().toLowerCase();
+  const rows=ROWS.filter(r=>gradeOk(gOf(r.grade))&&(!fh||r.hour===fh));
+  /* students: roster + anyone with work */
+  const S={};const addS=(name,hour,grade)=>{const k=nk(name)+"|"+hour;if(!S[k])S[k]={k,name,hour,grade:gOf(grade),rows:[]};else if(!S[k].grade)S[k].grade=gOf(grade);return S[k]};
+  ROSTER.filter(s=>(!fh||s.hour===fh)&&gradeOk(gOf(s.grade))).forEach(s=>addS(s.name,s.hour,s.grade));
+  rows.forEach(r=>addS(r.name,r.hour,r.grade).rows.push(r));
+  let studs=Object.values(S).filter(s=>!q||s.name.toLowerCase().includes(q)).sort((a,b)=>(fh?0:HOURS.indexOf(a.hour)-HOURS.indexOf(b.hour))||a.name.split(" ").pop().localeCompare(b.name.split(" ").pop())||a.name.localeCompare(b.name));
+  /* columns */
+  const C={};
+  rows.forEach(r=>{const k=r.id||r.test,ty=X.typeOf(r.id);if(ft==="graded"&&!GRADED.includes(ty))return;if(ft==="tests"&&!TESTS.includes(ty))return;
+    const c=C[k]||(C[k]={key:k,title:r.test,type:ty,first:r.at,std:r.standards,grade:gOf(r.grade)});if(String(r.at)<String(c.first))c.first=r.at});
+  COLS.forEach(c=>{if(!gradeOk(c.grade))return;if(ft==="tests")return;if(!C[c.key])C[c.key]={key:c.key,title:c.title,type:"Grade",first:c.at||"",std:c.standards,grade:c.grade,manual:true};else C[c.key].manual=true});
+  let cols=Object.values(C).filter(c=>!from||String(c.first)>=from).sort((a,b)=>String(a.first).localeCompare(String(b.first)));
+  studs.forEach(s=>{s.its=X.items(s.rows)});
+  return {studs,cols};
+}
+const fmt=v=>v==null?"–":v==="EX"?"EX":String(Math.round(v));
+function cellOf(s,c){const it=s.its[c.key];if(!it)return{v:null,it:null};if(it.excused)return{v:"EX",it};return{v:it.best,it}}
+function avgOf(s,cols){const z=$("fZ").checked;let t=0,n=0;cols.forEach(c=>{const {v}=cellOf(s,c);if(v==="EX")return;if(v==null){if(z){n++}return}t+=v;n++});return n?Math.round(t/n):null}
+function draw(){
+  if(!ROWS)return;VIEW=build();const {studs,cols}=VIEW,showH=!$("fH").value;
+  $("cnt").textContent=`${studs.length} student${studs.length===1?"":"s"} · ${cols.length} assignment${cols.length===1?"":"s"}`;
+  if(!cols.length&&!studs.length){$("out").innerHTML=`<section class="card"><p>No scores match these filters yet.</p></section>`;return}
+  const head=`<tr><th class="nm">Student${showH?" · hour":""}</th>${cols.map((c,i)=>`<th class="it"><button data-col="${i}" title="${esc(c.title)}">${ICON[c.type]||"📌"} ${esc(c.title.replace(/ — Vocab Sheet$/," (sheet)"))}<small>${c.first?new Date(c.first).toLocaleDateString(undefined,{month:"short",day:"numeric"}):""}</small></button></th>`).join("")}<th class="avg">Avg</th></tr>`;
+  const body=studs.map((s,si)=>`<tr><th class="nm" scope="row" title="${esc(s.name)}">${esc(s.name)}${showH?` <span class="sub" style="font-weight:400">· ${esc(s.hour)}</span>`:""}</th>${cols.map((c,ci)=>{const {v,it}=cellOf(s,c),b=typeof v==="number"?X.band(v).k:"";
+    return `<td class="c ${v==null?"miss":b}${it&&it.adj!==""?" adj":""}"><button data-s="${si}" data-c="${ci}" aria-label="${esc(s.name)}, ${esc(c.title)}: ${v==null?"not turned in":fmt(v)}">${fmt(v)}</button></td>`}).join("")}<td class="avg">${fmt(avgOf(s,cols))}</td></tr>`).join("");
+  const foot=`<tr><td class="nm">Class average</td>${cols.map(c=>{const vs=studs.map(s=>cellOf(s,c).v).filter(v=>typeof v==="number");return `<td>${vs.length?Math.round(vs.reduce((a,b)=>a+b,0)/vs.length):"–"}</td>`}).join("")}<td class="avg">${(()=>{const a=studs.map(s=>avgOf(s,cols)).filter(v=>v!=null);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):"–"})()}</td></tr>`;
+  $("out").innerHTML=`<div class="gbw"><table class="gb"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
+  $("out").querySelectorAll("td.c button").forEach(b=>b.onclick=()=>edit(VIEW.studs[b.dataset.s],VIEW.cols[b.dataset.c]));
+  $("out").querySelectorAll("th.it button").forEach(b=>b.onclick=()=>colInfo(VIEW.cols[b.dataset.col]));
+}
+function dlg(html){$("dF").innerHTML=html;$("dlg").showModal();const f=$("dF").querySelector("input,button");if(f)f.focus()}
+function edit(s,c){
+  const rs=s.rows.filter(r=>(r.id||r.test)===c.key).sort((a,b)=>String(a.at).localeCompare(String(b.at))),it=s.its[c.key];
+  dlg(`<h2>${esc(s.name)}</h2><p class="sub" style="margin:0">${ICON[c.type]||""} ${esc(c.title)} · ${esc(c.type)}</p>
+   ${rs.length?`<table class="att"><thead><tr><th>Turned in</th><th>Score</th><th>Details</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${new Date(r.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</td><td>${r.score===""?"–":Math.round(r.score)}%${r.adj!==""?` → <b>${esc(r.adj)}</b>`:""}</td><td style="white-space:normal">${esc(String(r.missed||"").slice(0,140))}</td></tr>`).join("")}</tbody></table>`:`<p>${esc(s.name.split(" ")[0])} has not turned this in. You can enter a grade (for paper work, a makeup, or a zero).</p>`}
+   <label style="font-weight:600">Score that counts (0–100, or EX to excuse)<input id="eS" inputmode="decimal" value="${it&&it.adj!==""?esc(it.adj):""}" placeholder="${it&&it.best!=null&&it.adj===""?Math.round(it.best)+" (best try)":"e.g. 85"}"></label>
+   <label style="font-weight:600">Note (optional, only you see it)<input id="eN" value="${esc(it&&it.note||"")}" maxlength="200"></label>
+   <p class="msg" id="eM" aria-live="polite"></p>
+   <div class="dr"><button class="pri" id="eOk" type="button">Save</button><button id="eEx" type="button">Excuse (EX)</button>${it&&it.adj!==""?`<button id="eCl" type="button">Go back to the student's score</button>`:""}<button value="x">Cancel</button></div>`);
+  const save=async v=>{
+    const val=String(v).trim().toUpperCase();if(val!==""&&val!=="EX"&&!(isFinite(Number(val))&&Number(val)>=0&&Number(val)<=200)){$("eM").textContent="Type a number from 0 to 100, or EX.";return}
+    $("eM").textContent="Saving…";const note=$("eN").value.trim();
+    try{
+      if(rs.length){const last=rs[rs.length-1];
+        for(const r of rs.filter(r=>r.adj!==""&&r!==last)){const j=await TT.api({action:"gbSet",area:AREA,row:r.row,sid:r.sid,name:r.name,score:"",note:""});if(!j.ok)throw new Error(j.error);r.adj="";r.note=""}
+        if(val===""&&last.adj===""){$("dlg").close();draw();return}
+        const j=await TT.api({action:"gbSet",area:AREA,row:last.row,sid:last.sid,name:last.name,score:val,note:val===""?"":note});if(!j.ok)throw new Error(j.error==="missing"?"That row moved in the sheet. Click Reload and try again.":j.error);
+        last.row=j.row;last.adj=val===""?"":val==="EX"?"EX":Number(val);last.note=val===""?"":note;
+      }else{if(val===""){$("dlg").close();return}
+        const j=await TT.api({action:"gbAdd",area:AREA,name:s.name,hour:s.hour,grade:s.grade||c.grade,key:c.key,title:c.title,standards:c.std||"",score:val,note});if(!j.ok)throw new Error(j.error);
+        ROWS.push({row:j.row,area:AREA,at:new Date().toISOString(),name:s.name,hour:s.hour,grade:s.grade||c.grade,test:c.title,standards:c.std||"",mc:"",fib:"",score:val==="EX"?"":Number(val),total:val==="EX"?"":Number(val),missed:"Entered by teacher",id:c.key,sid:j.sid,adj:val==="EX"?"EX":Number(val),note});}
+      $("dlg").close();draw();
+    }catch(e){if(e.message!=="signin")$("eM").textContent="Could not save: "+e.message}};
+  $("eOk").onclick=()=>save($("eS").value);$("eEx").onclick=()=>save("EX");if($("eCl"))$("eCl").onclick=()=>save("");
+  $("eS").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();save($("eS").value)}};
+}
+function colInfo(c){
+  const sc=VIEW.studs.map(s=>cellOf(s,c).v),nums=sc.filter(v=>typeof v==="number"),miss=sc.filter(v=>v==null).length;
+  dlg(`<h2>${ICON[c.type]||""} ${esc(c.title)}</h2><p class="sub" style="margin:0">${esc(c.type)}${c.std?" · "+esc(c.std):""}</p>
+   <p>Turned in: <b>${nums.length}</b> · Missing: <b>${miss}</b>${nums.length?` · Average: <b>${Math.round(nums.reduce((a,b)=>a+b,0)/nums.length)}</b> · High ${Math.round(Math.max(...nums))} · Low ${Math.round(Math.min(...nums))}`:""}</p>
+   <label style="font-weight:600">Give every student without a score the same grade<input id="cS" placeholder="e.g. 0 or EX"></label><p class="msg" id="cM" aria-live="polite"></p>
+   <div class="dr"><button class="pri" type="button" id="cFill">Fill ${miss} missing</button>${c.manual?`<button type="button" id="cDel">Remove column</button>`:""}<button value="x">Close</button></div>`);
+  $("cFill").onclick=async()=>{const v=$("cS").value.trim().toUpperCase();if(v!=="EX"&&!(v!==""&&isFinite(Number(v)))){$("cM").textContent="Type a number or EX.";return}
+    const todo=VIEW.studs.filter(s=>cellOf(s,c).v==null);let n=0;
+    for(const s of todo){$("cM").textContent=`Saving ${++n} of ${todo.length}…`;
+      try{const j=await TT.api({action:"gbAdd",area:AREA,name:s.name,hour:s.hour,grade:s.grade||c.grade,key:c.key,title:c.title,standards:c.std||"",score:v,note:"Filled in"});if(!j.ok)throw new Error(j.error);
+        ROWS.push({row:j.row,area:AREA,at:new Date().toISOString(),name:s.name,hour:s.hour,grade:s.grade||c.grade,test:c.title,standards:c.std||"",score:v==="EX"?"":Number(v),total:"",missed:"Entered by teacher",id:c.key,sid:j.sid,adj:v==="EX"?"EX":Number(v),note:"Filled in"})}
+      catch(e){$("cM").textContent="Stopped: "+e.message;draw();return}}
+    $("dlg").close();draw()};
+  if($("cDel"))$("cDel").onclick=async()=>{COLS=COLS.filter(x=>x.key!==c.key);const j=await TT.api({action:"gbCols",area:AREA,cols:COLS});$("dlg").close();draw();if(!j.ok)alert("Could not save: "+j.error)};
+}
+function addCol(){
+  const g=$("fG").value;
+  dlg(`<h2>Add a grade column</h2><p class="sub" style="margin:0">For paper work, projects, participation, or anything not on the site.</p>
+   <label style="font-weight:600">Name<input id="nT" required maxlength="140" placeholder="e.g. Rock Cycle Poster"></label>
+   <label style="font-weight:600">Grade<select id="nG">${["5","6","7","8"].map(x=>`<option${x===g||(g==="78"&&x==="7")?" selected":""}>${x}</option>`).join("")}</select></label>
+   <label style="font-weight:600">Standards (optional, counts toward mastery)<input id="nS" placeholder="e.g. 6.ESS2.1"></label>
+   <label style="font-weight:600">Date<input id="nD" type="date" value="${new Date().toISOString().slice(0,10)}"></label>
+   <p class="msg" id="nM" aria-live="polite"></p><div class="dr"><button class="pri" type="button" id="nOk">Add column</button><button value="x">Cancel</button></div>`);
+  $("nOk").onclick=async()=>{const t=$("nT").value.trim();if(!t){$("nM").textContent="Give it a name.";return}
+    const c={key:"gb:"+Math.random().toString(36).slice(2,9),title:t,grade:$("nG").value,standards:$("nS").value.trim(),at:($("nD").value||new Date().toISOString().slice(0,10))+"T08:00:00"};
+    COLS.push(c);$("nM").textContent="Saving…";const j=await TT.api({action:"gbCols",area:AREA,cols:COLS}).catch(e=>({ok:false,error:e.message}));
+    if(!j.ok){COLS.pop();$("nM").textContent="Could not save: "+j.error;return}$("dlg").close();
+    if($("fT").value==="tests")$("fT").value="graded";if(!gradeOk(c.grade))$("fG").value=c.grade;draw()};
+}
+function csv(){
+  if(!VIEW)return;const {studs,cols}=VIEW,q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+  const lines=[["Student","Hour","Grade",...cols.map(c=>c.title),"Average"].map(q).join(",")];
+  studs.forEach(s=>lines.push([s.name,s.hour,s.grade,...cols.map(c=>{const v=cellOf(s,c).v;return v==null?"":v==="EX"?"EX":Math.round(v)}),avgOf(s,cols)].map(q).join(",")));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/csv"}));a.download=`Gradebook ${AREA==="ss"?"Social Studies":"Science"} ${$("fH").value||"all hours"} ${new Date().toISOString().slice(0,10)}.csv`;a.click();
+}
+}
+</script>
+</body>
+</html>

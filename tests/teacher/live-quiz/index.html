@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Live Class Quiz · Host</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.setup label{display:grid;gap:4px;font-weight:600;font-size:14px}
+#units{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}
+#units label{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}#units input{width:20px;height:20px;min-height:0;flex:none;margin-top:2px}
+#units h4{grid-column:1/-1;margin:8px 0 0;font:600 15px Fredoka,sans-serif;color:var(--mut)}
+/* game screen: big, for the projector */
+#stage{position:fixed;inset:0;background:#1d1537;color:#fff;z-index:50;display:flex;flex-direction:column;font-size:clamp(16px,2vw,24px)}
+#stage[hidden]{display:none}
+.st-top{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;gap:12px;background:#0003}
+.st-top b{font-family:Fredoka,sans-serif}
+.st-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 4vw;gap:20px;overflow:auto;text-align:center}
+.st-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.st-btns button{font-size:clamp(16px,1.6vw,22px);min-height:54px;padding:10px 26px;border:0}
+.code{font:700 clamp(60px,12vw,170px)/1 Fredoka,sans-serif;letter-spacing:.08em;color:#f2b632}
+.join{font:600 clamp(22px,3vw,40px) Fredoka,sans-serif}
+.players{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1200px}
+.players>span{animation:pop .3s;font-size:1.1em}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.q{font:600 clamp(26px,3.6vw,52px)/1.2 Fredoka,sans-serif;max-width:1300px}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(1300px,100%)}
+.ch div{border-radius:16px;padding:18px 22px;font-weight:600;font-size:clamp(18px,2.2vw,30px);text-align:left;display:flex;gap:14px;align-items:center;min-height:90px;color:#fff;position:relative}
+.ch div i{font-style:normal;font-size:1.3em}.ch .dim{opacity:.35}.ch .right{outline:6px solid #fff}
+.ch .cnt{margin-left:auto;font:700 1.2em Fredoka,sans-serif}
+.c0{background:#e21b3c}.c1{background:#1368ce}.c2{background:#d89e00}.c3{background:#26890c}
+.timer{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font:700 52px Fredoka,sans-serif;background:#ffffff1f}
+.row2{display:flex;gap:30px;align-items:center;justify-content:center;flex-wrap:wrap}
+.why{background:#ffffff1a;border-radius:14px;padding:12px 20px;max-width:1100px}
+.board{min-width:min(560px,90vw);text-align:left}.board>div{display:flex;justify-content:space-between;gap:20px;padding:8px 16px;border-radius:10px;margin:6px 0;background:#ffffff14;font-weight:600}
+.podium{display:flex;gap:16px;align-items:flex-end;justify-content:center}
+.podium>div{width:clamp(120px,16vw,220px);border-radius:14px 14px 0 0;background:#ffffff26;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:14px 8px;font-weight:700}
+.podium .p1{height:260px;background:#f2b632;color:#231a00}.podium .p2{height:200px;background:#c0c7d1;color:#1b1b1b}.podium .p3{height:160px;background:#cd8a4b;color:#1b1b1b}
+.podium b{font:700 46px Fredoka,sans-serif}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="../">← Teacher Page</a>
+  <h1>🎮 Live Class Quiz</h1>
+  <p>Put this on the projector. Students join on their devices at <b>gwalker84.github.io/play</b> with the game code, then race to answer. Scores save to your results and the Gradebook when the game ends, and the top 3 win bonus Lab Coins for their nameplates.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card" id="resume" hidden></section>
+    <section class="card">
+      <h2>1. Pick the questions</h2>
+      <p class="sub">Questions come from your Test Center unit tests and vocab tests. Pick one unit or mix several.</p>
+      <div class="row"><label style="font-weight:600">Show <select id="fg" style="width:auto"><option value="">All grades</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+        <label style="font-weight:600"><select id="fs" style="width:auto"><option value="">All subjects</option><option value="sci">Science units</option><option value="vocab">Science vocab</option><option value="ss">Social studies</option></select></label></div>
+      <div id="units"></div>
+      <h2 style="margin-top:14px">2. Game settings</h2>
+      <div class="setup">
+        <label>Questions<select id="nq"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+        <label>Seconds per question<select id="sec"><option>10</option><option selected>20</option><option>30</option><option>45</option></select></label>
+        <label>Game name (shows in results)<input id="gname" placeholder="Uses the unit name"></label>
+      </div>
+      <p class="msg" id="sm" style="font-weight:600;min-height:1.3em" aria-live="polite"></p>
+      <button class="pri" id="open" style="font-size:18px">Open the game</button>
+    </section>
+  </div>
+</main>
+<div id="stage" hidden role="region" aria-label="Live quiz game screen">
+  <div class="st-top"><div id="st-l"></div><div id="st-r"></div></div>
+  <div class="st-body" id="st"></div>
+</div>
+<footer>Mr. Walker's Test Center · Live Class Quiz</footer>
+<script src="../../data/g5.js"></script><script src="../../data/g6.js"></script><script src="../../data/g7.js"></script><script src="../../data/g8.js"></script>
+<script src="../../data/vocab.js"></script><script src="../../data/geo6.js"></script><script src="../../data/east7.js"></script><script src="../../data/us5.js"></script><script src="../../data/us8.js"></script><script src="../../data/ssvocab.js"></script>
+<script src="/shared/nameplates.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const SHAPE=["▲","◆","●","■"],SUBJ={geo:"Geography",ush:"U.S. History",vocab:"Science Vocab",ssvocab:"Social Studies Vocab"};
+const U=(window.UNITS||[]).filter(u=>u.mc&&u.mc.length);
+const isSS=u=>/^(geo|ush|ssvocab)$/.test(u.subj||"");
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let G=null,OFF=0,TIMER=null,POLL=null,BUSY=false;
+const save=()=>{try{sessionStorage.setItem("mwLQ",JSON.stringify(G))}catch(e){}};
+const snow=()=>Date.now()+OFF;
+const NP=p=>window.MW_NP?MW_NP.html(p.name,p.eq):esc(p.name);
+TT.start(()=>{
+  $("fg").onchange=$("fs").onchange=units;units();
+  $("open").onclick=openGame;
+  try{const g=JSON.parse(sessionStorage.getItem("mwLQ")||"null");if(g&&g.code&&g.phase!=="end"){$("resume").hidden=false;$("resume").innerHTML=`<h2>Game ${esc(g.code)} is still open</h2><p>${esc(g.title)} · question ${g.n+1} of ${g.qs.length} · ${g.players.length} players</p><div class="row"><button class="pri" id="rs">Go back to it</button><button id="rx">End it</button></div>`;
+    $("rs").onclick=()=>{G=g;show();G.phase==="lobby"?lobby():G.phase==="q"?reveal():board()};$("rx").onclick=()=>{sessionStorage.removeItem("mwLQ");$("resume").hidden=true}}}catch(e){}
+});
+function units(){
+  const g=$("fg").value,s=$("fs").value;
+  const list=U.filter(u=>(!g||u.g===g)&&(!s||(s==="ss"?isSS(u):s==="vocab"?u.subj==="vocab":!u.subj)));
+  const groups={};list.forEach(u=>{const k=`${u.g}th Grade ${SUBJ[u.subj]||"Science"}`;(groups[k]=groups[k]||[]).push(u)});
+  $("units").innerHTML=Object.keys(groups).sort().map(k=>`<h4>${esc(k)}</h4>`+groups[k].map(u=>`<label><input type="checkbox" value="${esc(u.id)}"> <span>${esc(u.t)} <span class="sub">(${u.mc.length+1} Qs)</span></span></label>`).join("")).join("")||`<p>No units match.</p>`;
+}
+async function openGame(){
+  const ids=[...document.querySelectorAll("#units input:checked")].map(i=>i.value),us=U.filter(u=>ids.includes(u.id));
+  if(!us.length){$("sm").textContent="Pick at least one unit.";return}
+  let pool=[];us.forEach(u=>u.mc.concat(u.bonus?[u.bonus]:[]).forEach(m=>{if(m&&m.length>=5)pool.push(m)}));
+  const n=Math.min(Number($("nq").value),pool.length);
+  const qs=shuf(pool).slice(0,n).map(m=>{const ch=shuf([0,1,2,3]);return{text:m[0],choices:ch.map(i=>m[1+i]),correct:ch.indexOf(0),why:m[5]||""}});
+  const title=$("gname").value.trim()||(us.length===1?us[0].t:us.map(u=>u.t).slice(0,3).join(" + ")+(us.length>3?" + more":""));
+  $("sm").textContent="Opening…";
+  try{const j=await TT.api({action:"lqHost",state:{phase:"lobby",title}});if(!j.ok)throw new Error(j.error);
+    OFF=j.now-Date.now();
+    G={code:j.code,title,qs,limit:Number($("sec").value),n:-1,phase:"lobby",players:[],score:{},right:{},area:us.some(isSS)&&!us.every(isSS)?"sci":us.every(isSS)?"ss":"sci",
+      standards:[...new Set(us.flatMap(u=>String(u.s||"").split(/,\s*/)).filter(Boolean))].join(", ").slice(0,120)};
+    save();$("sm").textContent="";show();lobby();}
+  catch(e){if(e.message!=="signin")$("sm").textContent="Could not open the game: "+e.message}
+}
+function show(){$("stage").hidden=false;document.body.style.overflow="hidden";
+  $("st-l").innerHTML=`<b>🎮 ${esc(G.title)}</b>`;$("st-r").innerHTML=`Join at <b>gwalker84.github.io/play</b> · code <b style="color:#f2b632">${esc(G.code)}</b> <button id="xq" style="margin-left:12px;background:#ffffff22;color:#fff;border:0;min-height:36px">✕ Close</button>`;
+  $("xq").onclick=()=>{if(G.phase!=="end"&&!confirm("Leave this game? You can come back to it from this page."))return;stop();$("stage").hidden=true;document.body.style.overflow=""}}
+function stop(){clearInterval(TIMER);clearInterval(POLL);TIMER=POLL=null}
+async function host(state,stamp,wait){const j=await TT.api({action:"lqHost",code:G.code,state,stamp:!!stamp,wait:wait||0});if(!j.ok)throw new Error(j.error);OFF=j.now-Date.now();return j}
+async function poll(n){const j=await TT.api({action:"lqPoll",code:G.code,n});if(j.ok){OFF=j.now-Date.now();G.players=j.players;save()}return j}
+/* ---------- lobby ---------- */
+function lobby(){
+  stop();G.phase="lobby";save();
+  const draw=()=>{$("st").innerHTML=`<div class="join">Go to <u>gwalker84.github.io/play</u> and enter</div><div class="code" aria-label="Game code ${G.code.split("").join(" ")}">${esc(G.code)}</div>
+    <div class="join" style="font-size:clamp(18px,2vw,28px)">${G.players.length} player${G.players.length===1?"":"s"} in</div>
+    <div class="players">${G.players.map(p=>NP(p)).join("")}</div>
+    <div class="st-btns"><button class="pri" id="go" ${G.players.length?"":"disabled"} style="background:#f2b632;color:#231a00">Start the quiz ▶</button></div>`;
+    $("go").onclick=()=>ask(0)};
+  draw();let last=-1;
+  POLL=setInterval(async()=>{if(BUSY)return;BUSY=true;try{await poll(-1);if(G.players.length!==last){last=G.players.length;draw()}}catch(e){}BUSY=false},2000);
+}
+/* ---------- a question ---------- */
+async function ask(n){
+  stop();G.n=n;G.phase="q";G.ans={};save();const q=G.qs[n];
+  $("st").innerHTML=`<p class="join">Question ${n+1} of ${G.qs.length}</p><div class="q">${esc(q.text)}</div><p>Get ready…</p>`;
+  let j;try{j=await host({phase:"q",title:G.title,n,total:G.qs.length,limit:G.limit,q:{text:q.text,choices:q.choices}},true,3000)}catch(e){$("st").innerHTML+=`<p>Could not send the question: ${esc(e.message)}</p><div class="st-btns"><button id="rt">Try again</button></div>`;$("rt").onclick=()=>ask(n);return}
+  G.opens=j.opens;save();
+  $("st").innerHTML=`<p class="join" style="margin:0">Question ${n+1} of ${G.qs.length}</p><div class="q">${esc(q.text)}</div>
+   <div class="row2"><div class="timer" id="tm" role="timer" aria-live="off">${G.limit}</div><div class="join" id="ac">0 of ${G.players.length} answered</div></div>
+   <div class="ch">${q.choices.map((c,i)=>`<div class="c${i}"><i aria-hidden="true">${SHAPE[i]}</i>${esc(c)}</div>`).join("")}</div>
+   <div class="st-btns"><button id="skip" style="background:#ffffff22;color:#fff">Stop timer and show answer</button></div>`;
+  $("skip").onclick=reveal;
+  TIMER=setInterval(()=>{const left=Math.ceil((G.opens+G.limit*1000-snow())/1000),el=$("tm");if(!el)return;
+    el.textContent=left>G.limit?"…":Math.max(0,left);if(left<=-1)reveal()},250);
+  POLL=setInterval(async()=>{if(BUSY)return;BUSY=true;try{const p=await poll(n);if(p.ok){G.ans=p.answers;const k=Object.keys(G.ans).length,el=$("ac");if(el)el.textContent=`${k} of ${G.players.length} answered`;
+    if(k>=G.players.length&&G.players.length&&snow()>G.opens)reveal()}}catch(e){}BUSY=false},1000);
+}
+/* ---------- score and show the answer ---------- */
+async function reveal(){
+  if(G.phase!=="q")return;stop();G.phase="r";
+  try{const p=await poll(G.n);if(p.ok)G.ans=p.answers}catch(e){}
+  const q=G.qs[G.n],counts=[0,0,0,0],lim=G.limit*1000,res={};
+  G.players.forEach((pl,i)=>{const a=G.ans[i];let pts=0,ok=0;
+    if(a&&a.c>=0&&a.c<4){counts[a.c]++;if(a.c===q.correct){ok=1;pts=Math.round(1000*(1-Math.min(a.t,lim)/lim/2))}}
+    G.score[i]=(G.score[i]||0)+pts;G.right[i]=(G.right[i]||0)+ok;res[i]=[ok,pts,a?1:0]});
+  const order=G.players.map((p,i)=>i).sort((a,b)=>(G.score[b]||0)-(G.score[a]||0)),rank={};order.forEach((i,k)=>rank[i]=k+1);
+  Object.keys(res).forEach(i=>{res[i].push(G.score[i]||0,rank[i],G.players.length)});
+  G.last={counts,res};save();
+  const top=order.slice(0,5).map(i=>({n:G.players[i].name,s:G.score[i]||0,eq:G.players[i].eq||null}));
+  host({phase:"r",title:G.title,n:G.n,total:G.qs.length,q:{text:q.text,choices:q.choices},correct:q.correct,why:q.why,res,top}).catch(()=>{});
+  const max=Math.max(1,...counts);
+  $("st").innerHTML=`<div class="q" style="font-size:clamp(22px,2.6vw,38px)">${esc(q.text)}</div>
+   <div class="ch">${q.choices.map((c,i)=>`<div class="c${i} ${i===q.correct?"right":"dim"}"><i aria-hidden="true">${i===q.correct?"✔":SHAPE[i]}</i>${esc(c)}<span class="cnt">${counts[i]}</span></div>`).join("")}</div>
+   ${q.why?`<div class="why">💡 ${esc(q.why)}</div>`:""}
+   <div class="st-btns"><button class="pri" id="nx" style="background:#f2b632;color:#231a00">${G.n+1<G.qs.length?"Leaderboard ▶":"Final results 🏆"}</button></div>`;
+  $("nx").onclick=()=>G.n+1<G.qs.length?board():finish();$("nx").focus();
+}
+function board(){
+  stop();G.phase="b";save();
+  const order=G.players.map((p,i)=>i).sort((a,b)=>(G.score[b]||0)-(G.score[a]||0));
+  $("st").innerHTML=`<div class="join">🏆 Top 5 after question ${G.n+1}</div><div class="board">${order.slice(0,5).map((i,k)=>`<div><span>${["🥇","🥈","🥉","4","5"][k]} ${NP(G.players[i])}</span><span>${(G.score[i]||0).toLocaleString()}</span></div>`).join("")}</div>
+   <div class="st-btns"><button class="pri" id="nx" style="background:#f2b632;color:#231a00">Next question ▶</button></div>`;
+  $("nx").onclick=()=>ask(G.n+1);$("nx").focus();
+}
+async function finish(){
+  stop();G.phase="end";save();
+  const order=G.players.map((p,i)=>i).sort((a,b)=>(G.score[b]||0)-(G.score[a]||0)),res={};
+  order.forEach((i,k)=>res[i]=[G.right[i]||0,G.qs.length,G.score[i]||0,k+1,G.players.length]);
+  host({phase:"end",title:G.title,total:G.qs.length,res,top:order.slice(0,5).map(i=>({n:G.players[i].name,s:G.score[i]||0,eq:G.players[i].eq||null}))}).catch(()=>{});
+  const p=k=>order[k]!=null?G.players[order[k]]:null,pod=(k,c)=>p(k)?`<div class="${c}"><b>${k+1}</b>${NP(p(k))}<span style="font-weight:600">${(G.score[order[k]]||0).toLocaleString()}</span></div>`:"";
+  $("st").innerHTML=`<div class="join">🎉 Final results</div><div class="podium">${pod(1,"p2")}${pod(0,"p1")}${pod(2,"p3")}</div>
+   <div class="board">${order.slice(3,10).map((i,k)=>`<div><span>${k+4}. ${NP(G.players[i])}</span><span>${(G.score[i]||0).toLocaleString()}</span></div>`).join("")}</div>
+   <p id="sv">Saving scores…</p><div class="st-btns"><button id="again" style="background:#ffffff22;color:#fff">New game</button></div>`;
+  $("again").onclick=()=>{sessionStorage.removeItem("mwLQ");$("stage").hidden=true;document.body.style.overflow=""};
+  if(G.saved){$("sv").textContent="✓ Scores saved.";return}
+  try{const j=await TT.api({action:"lqSave",code:G.code,title:G.title,standards:G.standards,area:G.area,
+      results:order.map((i,k)=>({name:G.players[i].name,hour:G.players[i].hour,grade:G.players[i].grade,correct:G.right[i]||0,total:G.qs.length,points:G.score[i]||0,rank:k+1,of:G.players.length}))});
+    if(!j.ok)throw new Error(j.error);G.saved=true;save();$("sv").textContent=`✓ Saved ${j.saved} scores to your results and the Gradebook (percent correct). Students earned XP.`}
+  catch(e){$("sv").innerHTML=`Could not save scores: ${esc(e.message)} <button id="rsv">Try again</button>`;$("rsv").onclick=finish}
+}
+}
+</script>
+</body>
+</html>

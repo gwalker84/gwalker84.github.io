@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>One-Click Sub Day · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}
+.hrs{width:100%;border-collapse:collapse}.hrs td,.hrs th{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.hrs select,.hrs input{min-height:40px;font-size:15px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.f2 label{display:grid;gap:4px;font-weight:600;font-size:14px}
+textarea{font:15px/1.45 Lexend,sans-serif;width:100%;min-height:110px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.ck{display:flex;gap:10px;align-items:center;font-weight:600}.ck input{width:22px;height:22px;min-height:0}
+#log{font-size:14px;color:var(--mut);white-space:pre-line}
+/* the printable plan */
+#plan{background:#fff;color:#111;border-radius:14px;padding:28px;font:15px/1.5 Lexend,sans-serif}
+#plan h1{font:700 30px Fredoka,sans-serif;margin:0 0 4px;color:#111}#plan h2{font:600 22px Fredoka,sans-serif;margin:0 0 6px;color:#111}#plan h3{font:600 17px Fredoka,sans-serif;margin:14px 0 4px;color:#111}
+#plan table{border-collapse:collapse;width:100%;margin:6px 0}#plan td,#plan th{border:1px solid #999;padding:5px 8px;text-align:left;vertical-align:top}
+#plan .pg{break-before:page;padding-top:10px;border-top:3px dashed #ccc;margin-top:26px}
+#plan .box{border:2px solid #111;border-radius:10px;padding:10px 14px;margin:10px 0}
+#plan .lines div{border-bottom:1px solid #999;height:28px}
+#plan a{color:#111}
+@media print{body{background:#fff}.hd,#tt-app>*:not(#planWrap),footer,#tt-gate,.noprint{display:none!important}#planWrap{display:block!important}#plan{padding:0;border-radius:0}#plan .pg{border-top:0;margin-top:0}.wrap{padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="../">← Teacher Page</a>
+  <h1>🧑‍🏫 One-Click Sub Day</h1>
+  <p>Pick the day you'll be out. This page reads your lesson plans and assignments for that day, assigns online work to any class that has none, and makes a printable sub plan with rosters.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card">
+      <h2>🗓️ Day I'll be out</h2>
+      <div class="f2"><label>Date<input type="date" id="dt"></label></div>
+      <p style="margin:12px 0 6px"><label class="ck"><input type="checkbox" id="auto" checked> Assign an online worksheet to any class with nothing assigned that day</label></p>
+      <p class="sub" style="margin:0 0 12px">It picks the next worksheet (1–4) for the standard in that week's lesson plan, due that day, for just that hour.</p>
+      <button class="pri" id="go" style="font-size:18px">🪄 Build my sub day</button>
+      <p id="log" aria-live="polite"></p>
+    </section>
+    <details class="card" id="setupBox">
+      <summary style="cursor:pointer;font:600 22px Fredoka,sans-serif">⚙️ My schedule and sub notes (set up once)</summary>
+      <p class="sub">Saved in this browser. Classes come from your lesson plan sheet.</p>
+      <table class="hrs"><thead><tr><th>Hour</th><th>Class</th><th>Time</th></tr></thead><tbody id="hrs"></tbody></table>
+      <div class="f2" style="margin-top:12px">
+        <label>Contact for the sub<input id="contact" placeholder="Office ext. or a teacher next door"></label>
+        <label>Helpful students (by hour)<input id="helpers" placeholder="e.g. 2nd: Ava M., 5th: Jace R."></label>
+      </div>
+      <label style="font-weight:600;display:block;margin-top:12px">General notes (seating charts, passes, lunch, duties, fire drill)<textarea id="notes"></textarea></label>
+      <label style="font-weight:600;display:block;margin-top:12px">If the internet is down, students should…<textarea id="backup" style="min-height:70px" placeholder="e.g. Do the paper packet in the gray sub tub by the door."></textarea></label>
+      <div class="row" style="margin-top:10px"><button id="sv">Save</button><span id="svm" class="sub" style="margin:0"></span></div>
+    </details>
+    <div id="planWrap" hidden>
+      <div class="row noprint" style="margin:0 0 12px"><button class="pri" id="pr">🖨 Print sub plan</button><span class="sub" style="margin:0">Tip: print, then leave it on your desk. You can watch students working from the Live monitor on your Teacher Page.</span></div>
+      <div id="plan"></div>
+    </div>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Sub Day</footer>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const gOf=v=>(String(v||"").match(/[5-8]/)||[""])[0];
+let SET={hours:{},contact:"",helpers:"",notes:"",backup:""},CLASSES=[],ROSTER=[];
+try{SET=Object.assign(SET,JSON.parse(localStorage.getItem("mwSubSetup")||"{}"))}catch(e){}
+const log=t=>{$("log").textContent+=t+"\n"};
+const isSS=c=>/geo|social|history|civics/i.test(c||"");
+const gradesOf=c=>(String(c||"").match(/[5-8]/g)||[]);
+TT.start(async()=>{
+  const d=new Date();d.setDate(d.getDate()+1);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);$("dt").value=ymd(d);
+  ["contact","helpers","notes","backup"].forEach(k=>$(k).value=SET[k]||"");
+  $("sv").onclick=()=>{readSetup();$("svm").textContent="✓ Saved."};$("go").onclick=build;$("pr").onclick=()=>print();
+  try{const [lp,ro]=await Promise.all([TT.api({action:"lpInfo"}),TT.api({action:"roster"})]);CLASSES=lp.ok?lp.classes:[];ROSTER=ro.ok?ro.roster:[]}catch(e){}
+  drawHours();if(!Object.keys(SET.hours).length)$("setupBox").open=true;
+});
+function guess(h){const gs=ROSTER.filter(s=>s.hour===h).map(s=>gOf(s.grade)).filter(Boolean);if(!gs.length)return"";
+  const top=Object.entries(gs.reduce((m,g)=>(m[g]=(m[g]||0)+1,m),{})).sort((a,b)=>b[1]-a[1])[0][0];return CLASSES.find(c=>gradesOf(c).includes(top))||""}
+function drawHours(){
+  $("hrs").innerHTML=HOURS.map(h=>{const v=SET.hours[h]||{cls:guess(h),time:""};
+    return `<tr><th scope="row">${h}</th><td><select data-h="${h}" class="hc"><option value="">Planning / no class</option>${CLASSES.map(c=>`<option${c===v.cls?" selected":""}>${esc(c)}</option>`).join("")}${v.cls&&!CLASSES.includes(v.cls)?`<option selected>${esc(v.cls)}</option>`:""}</select></td>
+     <td><input data-h="${h}" class="ht" value="${esc(v.time||"")}" placeholder="8:05–8:55"></td></tr>`}).join("");
+  if(!CLASSES.length)$("hrs").insertAdjacentHTML("afterend",`<p class="sub">Your lesson plan sheet isn't connected, so there are no classes to pick. Connect it on the Teacher Page (Pacing Guide tab).</p>`);
+}
+function readSetup(){SET.hours={};document.querySelectorAll(".hc").forEach(s=>{SET.hours[s.dataset.h]={cls:s.value,time:document.querySelector(`.ht[data-h="${s.dataset.h}"]`).value.trim()}});
+  ["contact","helpers","notes","backup"].forEach(k=>SET[k]=$(k).value.trim());try{localStorage.setItem("mwSubSetup",JSON.stringify(SET))}catch(e){}}
+async function build(){
+  readSetup();$("log").textContent="";const date=$("dt").value;if(!date){log("Pick a date.");return}
+  const dow=new Date(date+"T12:00").getDay();if(dow===0||dow===6){log("That's a weekend.");return}
+  const hrs=HOURS.filter(h=>SET.hours[h]&&SET.hours[h].cls);if(!hrs.length){log("Set up your schedule first: pick a class for each hour you teach.");$("setupBox").open=true;return}
+  $("go").disabled=true;
+  try{
+    log("Reading your lesson plans, assignments, and rosters…");
+    const classes=[...new Set(hrs.map(h=>SET.hours[h].cls))];
+    const [as,ro,...lps]=await Promise.all([TT.api({action:"assignments"}),TT.api({action:"roster"})].concat(classes.map(c=>TT.api({action:"lpRead",cls:c}))));
+    if(!as.ok)throw new Error(as.error);ROSTER=ro.ok?ro.roster:ROSTER;
+    const mon=(()=>{const d=new Date(date+"T12:00");d.setDate(d.getDate()-(dow-1));return ymd(d)})();
+    const LP={};classes.forEach((c,i)=>{const w=lps[i]&&lps[i].ok?lps[i].weeks.find(x=>x.start===mon):null;LP[c]=w?{text:String(w.days[dow-1]||"").trim(),objective:w.objective,standard:w.standard}:null});
+    let items=as.items.filter(a=>a.open!==false);
+    const forHour=h=>items.filter(a=>(a.start===date||a.due===date)&&(a.hours||[]).includes(h)&&!(a.students||[]).length);
+    /* auto-assign */
+    const plan={};hrs.forEach(h=>{plan[h]={cls:SET.hours[h].cls,time:SET.hours[h].time,lp:LP[SET.hours[h].cls],asg:forHour(h),added:null}});
+    if($("auto").checked){
+      const adds={};
+      for(const h of hrs){const p=plan[h];if(p.asg.length)continue;
+        const area=isSS(p.cls)?"ss":"sci",grades=gradesOf(p.cls);
+        let stds=X.codes(p.lp&&p.lp.standard||"");
+        if(!stds.length)stds=X.codes(items.filter(a=>(a.hours||[]).includes(h)&&a.area===area).sort((a,b)=>String(b.start||b.created).localeCompare(String(a.start||a.created))).map(a=>{const c=X.catMap()[a.key];return c?c.s:""}).find(Boolean)||"");
+        const given=new Set(items.filter(a=>(a.hours||[]).includes(h)).map(a=>a.link));
+        let pick=null;
+        for(const s of stds){const ws=(window.MW_CAT||[]).filter(c=>c.y==="Worksheet"&&c.a===area&&X.codes(c.s).includes(s)&&(!grades.length||grades.includes(String(c.g)))).sort((a,b)=>String(a.t).localeCompare(String(b.t),undefined,{numeric:true}));
+          pick=ws.find(c=>!given.has(c.h));if(pick)break}
+        if(!pick){log(`${h} hour: no standard found in your lesson plan for that week, so nothing was assigned. Add a standard to the lesson plan or assign work yourself.`);continue}
+        const k=pick.k;(adds[k]=adds[k]||{c:pick,hours:[],area}).hours.push(h);p.added=pick}
+      const list=Object.values(adds);
+      if(list.length){log(`Assigning ${list.length} worksheet${list.length===1?"":"s"}…`);
+        const j=await TT.api({action:"addAssignments",items:list.map(x=>({title:x.c.t,type:"Worksheet",area:x.area,link:x.c.h,key:x.c.k,grade:String(x.c.g),hours:x.hours,students:[],due:date,start:date,note:"Sub day: work on your own and turn it in before the end of class."}))});
+        if(!j.ok)throw new Error("assigning: "+j.error);log(`✓ Assigned ${j.added}. Students will see it in My Assignments on ${new Date(date+"T12:00").toLocaleDateString(undefined,{weekday:"long"})}.`);
+        hrs.forEach(h=>{if(plan[h].added)plan[h].asg=[{title:plan[h].added.t,type:"Worksheet",link:plan[h].added.h,auto:true}]})}
+    }
+    draw(date,hrs,plan);log("✓ Sub plan is ready below. Print it.");$("planWrap").hidden=false;$("planWrap").scrollIntoView({behavior:"smooth"});
+  }catch(e){if(e.message!=="signin")log("Could not finish: "+e.message)}
+  $("go").disabled=false;
+}
+function draw(date,hrs,plan){
+  const day=new Date(date+"T12:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  const site="gwalker84.github.io/labs";
+  const extra=p=>{const area=isSS(p.cls)?"ss":"sci",s=X.codes(p.lp&&p.lp.standard||"")[0]||(p.added?X.codes(p.added.s)[0]:"");if(!s)return"";
+    const e=(window.MW_CAT||[]).filter(c=>X.codes(c.s).includes(s)&&c.a===area&&/Escape room|Review|Explorer/.test(c.y)).slice(0,3);return e.map(c=>esc(c.t)).join("; ")};
+  const nm=n=>{const p=n.trim().split(/\s+/);return p.length>1?p.slice(-1)[0]+", "+p.slice(0,-1).join(" "):n};
+  $("plan").innerHTML=`<h1>Sub Plans · Mr. Walker</h1><p style="margin:0 0 10px"><b>${esc(day)}</b> · Marble City Schools · Room: _______</p>
+   <div class="box"><b>Thank you for being here!</b> ${SET.contact?`If you need help: <b>${esc(SET.contact)}</b>.`:""} ${SET.helpers?`<br>Helpful students: ${esc(SET.helpers)}`:""}</div>
+   <h3>Schedule</h3><table><thead><tr><th>Hour</th><th>Time</th><th>Class</th><th>What students do</th></tr></thead><tbody>
+   ${HOURS.map(h=>{const p=plan[h];return `<tr><td>${h}</td><td>${esc(p?p.time:(SET.hours[h]||{}).time||"")}</td><td>${p?esc(p.cls):"Planning"}</td><td>${p?(p.asg.length?p.asg.map(a=>esc(a.title)).join("<br>"):p.lp&&p.lp.text?esc(p.lp.text.slice(0,120)):"See notes"):"—"}</td></tr>`}).join("")}</tbody></table>
+   <h3>How students get to their work</h3><ol><li>Open a browser and go to <b>${site}</b></li><li>Tap <b>Sign in</b> (yellow bar at the top). Type <b>first and last name</b>, grade, and class hour.</li><li>Tap <b>📋 My Assignments</b>. Today's work is at the top. Tap <b>Start</b>.</li><li>When they finish, they tap <b>Turn in</b>. It checks off on their list and Mr. Walker sees it.</li></ol>
+   <p style="margin:0">Mr. Walker can see who is working (and who leaves the page) from home, so students should stay on the assignment.</p>
+   ${SET.notes?`<h3>Notes</h3><p style="white-space:pre-wrap;margin:0">${esc(SET.notes)}</p>`:""}
+   ${SET.backup?`<h3>If the internet is down</h3><p style="white-space:pre-wrap;margin:0">${esc(SET.backup)}</p>`:""}
+   ${hrs.map(h=>{const p=plan[h],kids=ROSTER.filter(s=>s.hour===h).sort((a,b)=>nm(a.name).localeCompare(nm(b.name))),ex=extra(p);
+     return `<div class="pg"><h2>${h} hour · ${esc(p.cls)}${p.time?` · ${esc(p.time)}`:""}</h2>
+      ${p.lp&&p.lp.text?`<h3>Today's lesson plan</h3><p style="white-space:pre-wrap;margin:0">${esc(p.lp.text)}</p>`:""}
+      ${p.lp&&p.lp.objective?`<p style="margin:6px 0 0"><b>Goal:</b> ${esc(p.lp.objective)}</p>`:""}
+      <h3>Online work (in My Assignments)</h3>${p.asg.length?`<ul>${p.asg.map(a=>`<li><b>${esc(a.title)}</b>${a.type?` (${esc(a.type)})`:""}${a.auto?" — assigned for today":""}</li>`).join("")}</ul>`:`<p>Nothing online today. Follow the lesson plan above.</p>`}
+      <p style="margin:0"><b>Finished early?</b> ${ex?`Go to ${site} and try: ${ex}.`:`Go to ${site} and play Science Dash or an escape room.`}</p>
+      <h3>Attendance and notes (${kids.length} students)</h3>
+      <table><thead><tr><th style="width:40%">Student</th><th>Here</th><th>Absent</th><th style="width:40%">Notes</th></tr></thead><tbody>
+      ${(kids.length?kids:Array.from({length:20},()=>({name:""}))).map(s=>`<tr><td>${esc(s.name?nm(s.name):"")}&nbsp;</td><td>☐</td><td>☐</td><td></td></tr>`).join("")}</tbody></table>
+      <h3>How did it go?</h3><div class="lines"><div></div><div></div><div></div></div></div>`}).join("")}`;
+}
+}
+</script>
+</body>
+</html>
