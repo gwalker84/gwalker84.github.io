@@ -7,6 +7,10 @@
  * Your existing file is not changed. Because this file comes after Code.gs, its doPost below is the one that runs.
  * Then: Deploy > Manage deployments > pencil (Edit) > Version: New version > Deploy. The web app address stays the same.
  */
+/* ELA and Math areas (version 18): these helpers are also in Code.gs; repeating them here is safe. */
+var AREAS_ = ["sci", "ss", "ela", "math"];
+function area_(a) { return AREAS_.indexOf(a) >= 0 ? a : "sci"; }
+function tabOf_(a) { return ({ sci: "Test Results", ss: "SS Results", ela: "ELA Results", math: "Math Results" })[a] || "Test Results"; }
 /* ---------- version 17: My Progress (mastery, XP, badges), nameplates, I Was Absent, Live Class Quiz, One-Click Sub Day, Gradebook, class points ---------- */
 const GB_COLS = ["Teacher score", "Teacher note"];
 function gbEnsure_(sh) {
@@ -15,7 +19,7 @@ function gbEnsure_(sh) {
 }
 /* every result row in one area, without the long written answers; adj = the teacher's score when one was entered */
 function liteRows_(area) {
-  const sh = tab_(TABS[area], HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  const sh = tab_(tabOf_(area), HEAD), last = sh.getLastRow(); if (last < 2) return [];
   gbEnsure_(sh);
   const a = sh.getRange(2, 1, last - 1, 15).getValues(), b = sh.getRange(2, 17, last - 1, 2).getValues();
   return a.map((r, i) => ({ row: i + 2, area: area, at: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), name: String(r[1]), hour: String(r[2]), grade: String(r[3]), test: String(r[4]),
@@ -89,7 +93,7 @@ function absentDay_(d) {
       (a.start === date || a.due === date || (!a.start && ymd_(a.created ? new Date(a.created) : "") === date)))
     .map(a => ({ title: a.title, type: a.type, link: a.link, due: a.due, start: a.start, note: a.note, key: a.key }));
   const keys = {}; items.forEach(a => { if (a.key) keys[a.key] = 0; });
-  if (items.length) AREAS_.forEach(area => { const sh = tab_(TABS[area], HEAD), last = sh.getLastRow(); if (last < 2) return;
+  if (items.length) AREAS_.forEach(area => { const sh = tab_(tabOf_(area), HEAD), last = sh.getLastRow(); if (last < 2) return;
     sh.getRange(2, 1, last - 1, 14).getValues().forEach(r => { const k = String(r[13] || ""); if (k in keys && sameName_(r[1], name)) keys[k] = 1; }); });
   items.forEach(a => { a.done = !!(a.key && keys[a.key]); delete a.key; });
   return out_({ ok: true, date: date, items: items, plans: grade ? absentPlan_(date, grade) : [] });
@@ -149,7 +153,7 @@ function lqTeacher_(d, o) {
   }
   if (d.action === "lqSave") {
     const area = area_(d.area); if (!canSee_(o, area)) return out_({ ok: false, error: "access" });
-    const code = lqCode_(d), day = ymd_(new Date()), sh = tab_(TABS[area], HEAD), rows = [];
+    const code = lqCode_(d), day = ymd_(new Date()), sh = tab_(tabOf_(area), HEAD), rows = [];
     (Array.isArray(d.results) ? d.results : []).slice(0, 80).forEach(p => {
       const nm = cleanName_(p.name); if (nm.length < 2) return; const pct = Math.round(100 * (Number(p.correct) || 0) / Math.max(1, Number(p.total) || 1));
       rows.push([new Date(), nm, text_(p.hour), text_(p.grade), text_("Live Quiz: " + String(d.title || "").slice(0, 120)), text_(d.standards || ""), Number(p.correct) || 0, "", "", "", pct, pct,
@@ -174,7 +178,7 @@ function gbTeacher_(d, o) {
   if (d.action === "gb") { let cols = []; try { cols = JSON.parse(setting_("gbCols_" + area, "[]")); } catch (e) {}
     return out_({ ok: true, rows: liteRows_(area), cols: cols, xpBoard: setting_("xpBoard", "on") }); }
   if (d.action === "gbSet") {
-    const sh = tab_(TABS[area], HEAD); gbEnsure_(sh);
+    const sh = tab_(tabOf_(area), HEAD); gbEnsure_(sh);
     let row = Number(d.row) || 0;
     if (!row || String(sh.getRange(row, 15).getValue()) !== String(d.sid || "") || !sameName_(sh.getRange(row, 2).getValue(), d.name)) {
       row = 0; const last = sh.getLastRow(); if (last > 1 && d.sid) { const ids = sh.getRange(2, 15, last - 1, 1).getValues(); for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === String(d.sid)) { row = i + 2; break; } } }
@@ -190,7 +194,7 @@ function gbTeacher_(d, o) {
     const nm = cleanName_(d.name), v = String(d.score == null ? "" : d.score).trim().toUpperCase();
     const val = v === "EX" ? "EX" : isFinite(Number(v)) && v !== "" ? Math.max(0, Math.min(200, Number(v))) : null;
     if (nm.length < 2 || val === null) return out_({ ok: false, error: "score" });
-    const sh = tab_(TABS[area], HEAD); gbEnsure_(sh);
+    const sh = tab_(tabOf_(area), HEAD); gbEnsure_(sh);
     const sid = "gb-" + Utilities.getUuid().slice(0, 10), key = String(d.key || "").slice(0, 120) || ("gb:" + Utilities.getUuid().slice(0, 6));
     const row = [new Date(), nm, text_(d.hour), text_(d.grade), text_(String(d.title || "Grade").slice(0, 150)), text_(d.standards || ""), "", "", "", "", val === "EX" ? "" : val, val === "EX" ? "" : val,
       "Entered by teacher", key, sid, "", val, text_(String(d.note || "").slice(0, 200))];
