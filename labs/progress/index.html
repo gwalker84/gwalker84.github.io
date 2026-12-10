@@ -74,7 +74,7 @@ function header(){
    <div class="lvinfo">${D.np?`<div style="margin-bottom:6px">${MW_NP.html(D.s.name,D.np.eq)}</div>`:""}<div class="t">${esc(X.title(L))}</div><div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to level ${L+1}"><i style="width:${pct}%"></i></div>
    <small><b>${xp.toLocaleString()} XP</b> · ${(b-xp).toLocaleString()} XP to level ${L+1} (${esc(X.title(L+1))})</small></div>
    ${bd&&bd.me&&!bd.off?`<div class="rank"><b>#${bd.me.rank}</b>of ${bd.me.of} in ${esc(D.s.hour)} hour</div>`:""}
-   <div class="rank"><b>${D.badges.filter(x=>x.got).length}</b>of ${D.badges.length} badges</div>${D.np?`<div class="rank"><b>🪙 ${D.np.coins.toLocaleString()}</b>Lab Coins</div>`:""}`;
+   <div class="rank"><b>${D.badges.filter(x=>x.got).length}</b>of ${D.badges.length} badges</div>${D.pm?`<div class="rank"><b>🙌 ${D.pm.total}</b>class points</div>`:""}${D.np?`<div class="rank"><b>🪙 ${D.np.coins.toLocaleString()}</b>Lab Coins</div>`:""}`;
   try{localStorage.setItem("mwXP",JSON.stringify({n:D.s.name,h:D.s.hour,xp:xp,lv:L,at:Date.now()}))}catch(e){}
 }
 function stdSection(area,label){
@@ -104,7 +104,7 @@ function draw(){
      <li>✅ Unit and vocab tests: 20 XP plus up to 60 more for your score</li><li>📝 9 Weeks and semester tests: 30 XP plus up to 70 more</li>
      <li>🔐 Escape rooms: 50 XP for each room you escape</li><li>📄 Worksheets: 15 XP plus up to 25 more</li>
      <li>🔬 Labs and explorers: 10 XP plus 2 for each check you get right (up to 30)</li><li>📖 Vocab sheets: 20 XP · ❓ Question of the Day: 15 XP</li>
-     <li>🎮 Live class quiz: 10 XP plus up to 40 more</li></ul>
+     <li>🎮 Live class quiz: 10 XP plus up to 40 more</li><li>🙌 Class points from Mr. Walker for participation and behavior: 10 Lab Coins each</li></ul>
      <p class="mut" style="margin:0">Each assignment counts once, using your best try. Retakes help when you beat your old score.</p></section>`;}
   if(V==="shop"){
     if(!D.np){O.innerHTML=`<section class="card"><h2>🎨 Nameplate shop</h2><p class="mut">The shop could not load. Try again in a minute.</p></section>`;return}
@@ -114,7 +114,7 @@ function draw(){
        ${on(it.id)?`<small>✓ Wearing it</small>`:own(it.id)?`<button data-eq="${it.id}" style="margin-top:6px">Wear it</button>`:`<button class="pri" data-buy="${it.id}" style="margin-top:6px" ${N.coins<it.price?"disabled":""}>🪙 ${it.price}</button>`}</div>`};
     O.innerHTML=`<section class="card"><h2>🎨 Nameplate shop</h2><p style="margin:0 0 10px">Your nameplate shows in live class quizzes and on the leaderboard.</p>
       <div style="font-size:26px;margin:8px 0">${MW_NP.html(D.s.name,N.eq)}</div>
-      <p><b>🪙 ${N.coins.toLocaleString()} Lab Coins</b> <span class="mut">· You earn 1 coin for every XP, plus bonus coins for placing in a live quiz (1st +30, 2nd +20, 3rd +10, everyone who plays +5).</span></p>
+      <p><b>🪙 ${N.coins.toLocaleString()} Lab Coins</b> <span class="mut">· You earn 1 coin for every XP, ${N.ptCoins||10} coins for every class point from Mr. Walker, and bonus coins for placing in a live quiz (1st +30, 2nd +20, 3rd +10, everyone who plays +5).</span></p>
       <p class="mut" id="shm" aria-live="polite" style="font-weight:600;min-height:1.3em;margin:0"></p></section>
       <section class="card"><h2>Animals</h2><div class="bgs">${MW_NP.animals.map(card).join("")}</div></section>
       <section class="card"><h2>Backgrounds</h2><div class="bgs">${MW_NP.bgs.map(card).join("")}</div></section>
@@ -130,8 +130,8 @@ function draw(){
     O.innerHTML=`<section class="card"><h2>🏆 ${esc(D.s.hour)} hour leaderboard</h2>${!bd?`<p class="mut">Could not load the leaderboard.</p>`:bd.off?`<p class="mut">Mr. Walker has the leaderboard turned off right now.</p>`:
      `<table><thead><tr><th>#</th><th>Student</th><th>Level</th><th style="text-align:right">XP</th></tr></thead><tbody>${bd.top.map((p,i)=>`<tr class="${p.me?"me":""}"><td>${["🥇","🥈","🥉"][i]||i+1}</td><td>${MW_NP.html(p.n,p.eq)}${p.me?" (you)":""}</td><td>${p.lv} · ${esc(X.title(p.lv))}</td><td class="n">${p.xp.toLocaleString()}</td></tr>`).join("")}</tbody></table>
      ${bd.me&&bd.me.rank>10?`<p style="margin:12px 0 0">You are <b>#${bd.me.rank}</b> of ${bd.me.of}. Keep going!</p>`:""}<p class="mut" style="font-size:14px;margin:10px 0 0">Updates every few minutes.</p>`}</section>`;}
-  if(V==="his"){const arr=Object.values(D.its).sort((a,b)=>String(b.last).localeCompare(String(a.last)));
-    O.innerHTML=`<section class="card"><h2>🕘 My work</h2>${arr.length?`<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Assignment</th><th>Type</th><th style="text-align:right">Best</th><th style="text-align:right">XP</th></tr></thead><tbody>
+  if(V==="his"){const pts=D.pm&&D.pm.recent.length?`<section class="card"><h2>🙌 Class points (${D.pm.total})</h2><table><tbody>${D.pm.recent.map(p=>`<tr><td>${new Date(p.at).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</td><td>${esc(p.reason)}</td><td class="n" style="font-weight:700;color:${p.pts>0?"#1a9850":"#c0392b"}">${p.pts>0?"+":""}${p.pts}</td></tr>`).join("")}</tbody></table></section>`:"";const arr=Object.values(D.its).sort((a,b)=>String(b.last).localeCompare(String(a.last)));
+    O.innerHTML=pts+`<section class="card"><h2>🕘 My work</h2>${arr.length?`<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Assignment</th><th>Type</th><th style="text-align:right">Best</th><th style="text-align:right">XP</th></tr></thead><tbody>
      ${arr.map(i=>`<tr><td>${new Date(i.last).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</td><td>${esc(i.title)}${i.tries>1?` <span class="mut">(${i.tries} tries)</span>`:""}</td><td>${esc(i.type)}</td><td class="n">${i.excused&&i.best===null?"Excused":i.best===null?"—":Math.round(i.best)+"%"}</td><td class="n">+${i.xp}</td></tr>`).join("")}</tbody></table></div>`:`<p>Nothing turned in yet. Every lab, worksheet, and test you finish shows up here.</p>`}</section>`;}
 }
 async function load(){
@@ -141,10 +141,10 @@ async function load(){
   if(!window.RESULTS_URL){O.innerHTML=`<section class="card"><p>Progress is not connected yet.</p></section>`;return}
   O.innerHTML=`<p class="mut">Loading your progress…</p>`;
   try{
-    const [r,bd,np]=await Promise.all([post({action:"mine",name:s.name,hour:s.hour}),post({action:"xpBoard",name:s.name,hour:s.hour}).catch(()=>null),post({action:"npGet",name:s.name,hour:s.hour}).catch(()=>null)]);
-    if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the version 14 update":r.error);
+    const [r,bd,np,pm]=await Promise.all([post({action:"mine",name:s.name,hour:s.hour}),post({action:"xpBoard",name:s.name,hour:s.hour}).catch(()=>null),post({action:"npGet",name:s.name,hour:s.hour}).catch(()=>null),post({action:"ptMine",name:s.name,hour:s.hour}).catch(()=>null)]);
+    if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error);
     const its=X.items(r.rows);
-    D={s,its,xp:X.totalXP(its),mm:X.mastery(its),badges:X.badges(its,r.rows),board:bd&&bd.ok?bd:null,np:np&&np.ok?np:null};
+    D={s,its,xp:X.totalXP(its),mm:X.mastery(its),badges:X.badges(its,r.rows,pm&&pm.ok?pm.total:0),pm:pm&&pm.ok?pm:null,board:bd&&bd.ok?bd:null,np:np&&np.ok?np:null};
     $("tabs").hidden=false;header();draw();
   }catch(e){O.innerHTML=`<section class="card"><h2>Could not load your progress</h2><p>${esc(e.message||e)}</p><button class="pri" id="rt">Try again</button></section>`;$("rt").onclick=load}
 }

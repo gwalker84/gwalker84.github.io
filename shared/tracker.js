@@ -47,9 +47,9 @@
     var home = parts[0] === 'labs' ? '' : '<a href="/labs/" style="font-weight:700;color:inherit">🧪 Walker Labs</a>';
     b.innerHTML = home + (s ? '<span>👤 <b>' + esc(s.name) + '</b> · ' + esc(s.grade) + 'th grade · ' + esc(s.hour) + ' hour. Your work is saved for Mr. Walker.</span>' + (parts[0] === 'assignments' ? '' : '<a href="/assignments/" style="font-weight:600;color:inherit">📋 My assignments</a>') + '<button class="mw-g" id="mw-chg">Not you?</button>'
       : '<span>Sign in so Mr. Walker can see your work.</span><button id="mw-in">Sign in</button>');
-    if (s) b.innerHTML += xpChip(s);
+    if (s) b.innerHTML += xpChip(s) + missChip(s);
     var x = document.getElementById('mw-chg') || document.getElementById('mw-in'); x.onclick = dialog;
-    if (s) xpRefresh(s);
+    if (s) { xpRefresh(s); missRefresh(s); }
   }
   /* ---------- XP chip (level and XP, links to My Progress) ---------- */
   function xpGet(s) { try { var x = JSON.parse(localStorage.getItem('mwXP') || 'null'); return x && x.n === s.name && x.h === s.hour ? x : null; } catch (e) { return null; } }
@@ -64,6 +64,21 @@
           var c = document.getElementById('mw-xp'); if (c) c.outerHTML = xpChip(s); }).catch(function () {});
     });
   }
+  /* ---------- missing-work reminder (assignments past due and not turned in) ---------- */
+  function missGet(s) { try { var x = JSON.parse(localStorage.getItem('mwMiss') || 'null'); return x && x.n === s.name && x.h === s.hour ? x : null; } catch (e) { return null; } }
+  function missChip(s) { var x = missGet(s); return x && x.c > 0 ? '<a id="mw-miss" href="/assignments/" style="font-weight:700;text-decoration:none;background:#c92a2a;color:#fff;border-radius:999px;padding:2px 12px">📌 ' + x.c + ' missing</a>' : '<span id="mw-miss"></span>'; }
+  var missBusy = false;
+  function missRefresh(s) {
+    var x = missGet(s); if (missBusy || (x && Date.now() - x.at < 30 * 60000)) return; missBusy = true;
+    loadCfg(function () { if (!URL_) return;
+      fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'my', name: s.name, hour: s.hour, grade: s.grade }) })
+        .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) return; var t = new Date(); t.setHours(0, 0, 0, 0);
+          var c = j.items.filter(function (a) { if (!a.tracked || a.done || !a.due) return false; var p = a.due.split('-'); return new Date(+p[0], p[1] - 1, +p[2]) < t; }).length;
+          try { localStorage.setItem('mwMiss', JSON.stringify({ n: s.name, h: s.hour, c: c, at: Date.now() })); } catch (e) {}
+          var el = document.getElementById('mw-miss'); if (el) el.outerHTML = missChip(s); }).catch(function () {});
+    });
+  }
+  window.mwMissRefresh = function () { try { localStorage.removeItem('mwMiss'); } catch (e) {} var s = getS(); if (s) missRefresh(s); };
   function dialog() {
     var s = getS() || {}, ov = document.createElement('div'); ov.className = 'mw-ov';
     var hrs = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];

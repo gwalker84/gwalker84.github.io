@@ -56,6 +56,7 @@ async function load(){
   try{const r=await (await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"my",name:s.name,hour:s.hour,grade:s.grade})})).json();
     if(!r.ok)throw new Error(r.error);
     const key=a=>{const d=dueInfo(a.due);return d?d.t:9e15};
+    try{const t0=new Date();t0.setHours(0,0,0,0);const c=r.items.filter(a=>a.tracked&&!a.done&&a.due&&new Date(a.due+"T00:00")<t0).length;localStorage.setItem("mwMiss",JSON.stringify({n:s.name,h:s.hour,c,at:Date.now()}));const el=document.getElementById("mw-miss");if(el)el.outerHTML=c?`<a id="mw-miss" href="/assignments/" style="font-weight:700;text-decoration:none;background:#c92a2a;color:#fff;border-radius:999px;padding:2px 12px">📌 ${c} missing</a>`:`<span id="mw-miss"></span>`}catch(e){}
     const todo=r.items.filter(a=>!a.done).sort((a,b)=>key(a)-key(b)),done=r.items.filter(a=>a.done).sort((a,b)=>String(b.done).localeCompare(String(a.done)));
     $("out").innerHTML=`<section class="card"><h2>To do (${todo.length})</h2>${todo.length?todo.map(item).join(""):`<p>🎉 You're all caught up!</p>`}</section>
       ${done.length?`<section class="card"><h2>Turned in (${done.length})</h2>${done.map(item).join("")}</section>`:""}

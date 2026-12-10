@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Class Points · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top{max-width:1300px}.wrap{max-width:1300px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar select{width:auto;min-height:44px}
+.rs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.rs button{border-radius:999px}.rs button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#08191c)}
+.amt button{min-width:56px}.amt button.on{background:#f2b632;border-color:#f2b632;color:#231a00}
+.amt button.neg.on{background:#e8603c;border-color:#e8603c;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.cardS{all:unset;position:relative;box-sizing:border-box;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:6px;justify-items:center;text-align:center;min-height:130px;align-content:center;user-select:none}
+.cardS:hover{border-color:var(--acc)}.cardS:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cardS .np{font-size:16px}
+.cardS .t{font:700 30px Fredoka,sans-serif;line-height:1}.cardS small{color:var(--mut)}
+.cardS.sel{border-color:var(--gold);background:light-dark(#fff8e6,#2a2410)}
+.cardS.sel::after{content:"✓";position:absolute;top:6px;right:10px;font-weight:800;color:#b07b00}
+.pop{position:absolute;top:30%;left:50%;transform:translateX(-50%);font:700 34px Fredoka,sans-serif;color:#1a9850;pointer-events:none;animation:up 1s forwards}
+.pop.neg{color:#e8603c}
+@keyframes up{to{transform:translate(-50%,-60px);opacity:0}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#122326;color:#fff;border-radius:14px;padding:10px 12px 10px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px #0005;z-index:60;font-weight:600}
+#toast[hidden]{display:none}#toast button{min-height:36px;background:#f2b632;border:0;color:#231a00}
+.log{font-size:14px}.log div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.log button{min-height:30px;padding:0 10px;font-size:13px}
+body.big .cardS{min-height:170px}body.big .cardS .np{font-size:22px}body.big .cardS .t{font-size:40px}body.big .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+body.big .hd,body.big footer,body.big #tt-who,body.big .hideBig{display:none}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="../">← Teacher Page</a>
+  <h1>🙌 Class Points</h1>
+  <p>Tap a student to give a point for participation or behavior. Each point is worth <b id="cpn">10</b> Lab Coins for their nameplate. Students see their points on My Progress.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="bar">
+      <label style="font-weight:600">Hour <select id="fH"></select></label>
+      <span class="amt" role="group" aria-label="Points per tap"><button data-a="1" class="on">+1</button> <button data-a="2">+2</button> <button data-a="5">+5</button> <button data-a="-1" class="neg">−1</button></span>
+      <button id="selM">☑ Select several</button>
+      <button id="all">🎉 Whole class</button>
+      <button id="big">📺 Projector view</button>
+    </div>
+    <div class="rs" id="rs" role="group" aria-label="Reason"></div>
+    <div id="selBar" hidden class="bar"><b id="selN">0 selected</b><button class="pri" id="selGo">Give points to selected</button><button id="selClr">Clear</button></div>
+    <div id="out"><p class="sub">Loading…</p></div>
+    <section class="card hideBig" style="margin-top:20px"><h2>Today in this hour</h2><div class="log" id="log"></div></section>
+  </div>
+</main>
+<div id="toast" hidden role="status" aria-live="polite"><span id="tt"></span><button id="undo">Undo</button></div>
+<footer>Mr. Walker's Test Center · Class Points</footer>
+<script src="/shared/nameplates.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+const REASONS=[["✋","Participation"],["💡","Great answer"],["🤝","Helping others"],["🎯","On task"],["💛","Kindness"],["⭐","Leadership"],["🧹","Clean-up"],["📚","Prepared for class"],["⚠️","Off task"],["🗣️","Disrupting class"]];
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+let ROSTER=[],PTS=[],EQ={},AMT=1,REASON="Participation",SEL=null,LAST=null,TT_T=null;
+const todayStr=new Date().toDateString();
+TT.start(async()=>{
+  $("fH").innerHTML=HOURS.map(h=>`<option>${h}</option>`).join("");
+  try{const h=localStorage.getItem("mwPtH");if(h)$("fH").value=h}catch(e){}
+  $("fH").onchange=()=>{try{localStorage.setItem("mwPtH",$("fH").value)}catch(e){}SEL=SEL?new Set():null;draw()};
+  document.querySelectorAll(".amt button").forEach(b=>b.onclick=()=>{AMT=Number(b.dataset.a);document.querySelectorAll(".amt button").forEach(x=>x.classList.toggle("on",x===b));
+    if(AMT<0&&!/Off task|Disrupting/.test(REASON))setReason("Off task");if(AMT>0&&/Off task|Disrupting/.test(REASON))setReason("Participation")});
+  $("rs").innerHTML=REASONS.map(([i,r])=>`<button data-r="${esc(r)}">${i} ${esc(r)}</button>`).join("")+`<button data-r="?">✏️ Other…</button>`;
+  $("rs").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.r==="?"){const t=prompt("Reason for the points:");if(t&&t.trim())setReason(t.trim().slice(0,60))}else setReason(b.dataset.r)});setReason(REASON);
+  $("selM").onclick=()=>{SEL=SEL?null:new Set();$("selM").classList.toggle("pri",!!SEL);draw()};
+  $("selClr").onclick=()=>{SEL=new Set();draw()};$("selGo").onclick=()=>{const list=students().filter(s=>SEL.has(s.k));if(list.length)give(list);SEL=new Set();draw()};
+  $("all").onclick=()=>{const list=students();if(list.length&&confirm(`Give ${AMT>0?"+":""}${AMT} (${REASON}) to all ${list.length} students in ${$("fH").value} hour?`))give(list)};
+  $("big").onclick=()=>{document.body.classList.toggle("big");try{if(document.body.classList.contains("big"))document.documentElement.requestFullscreen();else if(document.fullscreenElement)document.exitFullscreen()}catch(e){}};
+  document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("big")});
+  $("undo").onclick=undo;
+  try{const [r,p]=await Promise.all([TT.api({action:"roster"}),TT.api({action:"ptList"})]);if(!p.ok)throw new Error(p.error);
+    ROSTER=r.ok?r.roster:[];PTS=p.rows;$("cpn").textContent=p.coinsPer;
+    Object.keys(p.eq||{}).forEach(k=>{const i=k.lastIndexOf("|");EQ[nk(k.slice(0,i))+"|"+k.slice(i+1)]=p.eq[k]});draw()}
+  catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Could not load</h2><p>${esc(e.message)}</p></section>`}
+});
+function setReason(r){REASON=r;let hit=false;$("rs").querySelectorAll("button").forEach(b=>{const on=b.dataset.r===r;hit=hit||on;b.classList.toggle("on",on)});
+  const o=$("rs").querySelector('[data-r="?"]');o.classList.toggle("on",!hit);o.textContent=hit?"✏️ Other…":"✏️ "+r}
+function students(){const h=$("fH").value,S={};
+  ROSTER.filter(s=>s.hour===h).forEach(s=>{const k=nk(s.name)+"|"+h;S[k]={k,name:s.name,hour:h}});
+  PTS.filter(p=>p.hour===h).forEach(p=>{const k=nk(p.name)+"|"+h;S[k]=S[k]||{k,name:p.name,hour:h}});
+  const last=n=>n.trim().split(/\s+/).pop();
+  return Object.values(S).sort((a,b)=>a.name.split(" ")[0].localeCompare(b.name.split(" ")[0])||last(a.name).localeCompare(last(b.name)))}
+function tally(k){let t=0,d=0;PTS.forEach(p=>{if(nk(p.name)+"|"+p.hour===k){t+=p.pts;if(new Date(p.at).toDateString()===todayStr)d+=p.pts}});return{t,d}}
+function draw(){
+  const list=students(),O=$("out");$("selBar").hidden=!SEL;if(SEL)$("selN").textContent=`${SEL.size} selected`;
+  O.innerHTML=list.length?`<div class="grid">${list.map((s,i)=>{const t=tally(s.k);return `<button class="cardS${SEL&&SEL.has(s.k)?" sel":""}" data-i="${i}" aria-label="${esc(s.name)}: ${t.d} today, ${t.t} total">${MW_NP.html(s.name,EQ[s.k])}<span class="t">${t.d>0?"+":""}${t.d}</span><small>today · ${t.t} total</small></button>`}).join("")}</div>`
+    :`<section class="card"><p>No students in ${esc($("fH").value)} hour yet. Add them on the Teacher Page's Roster tab.</p></section>`;
+  O.querySelectorAll(".cardS").forEach(b=>b.onclick=()=>{const s=list[b.dataset.i];if(SEL){SEL.has(s.k)?SEL.delete(s.k):SEL.add(s.k);draw();return}give([s],b)});
+  const h=$("fH").value,today=PTS.filter(p=>p.hour===h&&new Date(p.at).toDateString()===todayStr).slice().reverse();
+  $("log").innerHTML=today.length?today.map(p=>`<div><span>${new Date(p.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})} · <b>${esc(p.name)}</b> ${p.pts>0?"+":""}${p.pts} · ${esc(p.reason)}</span>${p.id?`<button data-id="${esc(p.id)}">Undo</button>`:""}</div>`).join(""):`<p class="sub">No points yet today.</p>`;
+  $("log").querySelectorAll("button").forEach(b=>b.onclick=()=>undo([b.dataset.id]));
+}
+async function give(list,card){
+  LAST=null;const pts=AMT,reason=REASON,at=new Date().toISOString(),tmp=list.map(s=>({at,name:s.name,hour:s.hour,pts,reason,id:""}));
+  PTS.push(...tmp);draw();
+  if(card){const c=document.querySelector(`.cardS[data-i="${card.dataset.i}"]`);if(c){const e=document.createElement("span");e.className="pop"+(pts<0?" neg":"");e.textContent=(pts>0?"+":"")+pts;c.appendChild(e)}}
+  toast(`${pts>0?"+":""}${pts} ${list.length===1?list[0].name.split(" ")[0]:list.length+" students"} · ${reason}`);
+  try{const j=await TT.api({action:"ptAdd",items:list.map(s=>({name:s.name,hour:s.hour,pts,reason}))});if(!j.ok)throw new Error(j.error);
+    tmp.forEach((t,i)=>t.id=j.ids[i]);LAST=j.ids;draw()}
+  catch(e){PTS=PTS.filter(p=>!tmp.includes(p));draw();if(e.message!=="signin")toast("Could not save: "+e.message,true)}
+}
+async function undo(ids){
+  ids=Array.isArray(ids)?ids:LAST;if(!ids||!ids.length)return;$("toast").hidden=true;
+  const gone=PTS.filter(p=>ids.includes(p.id));PTS=PTS.filter(p=>!ids.includes(p.id));draw();if(ids===LAST)LAST=null;
+  try{const j=await TT.api({action:"ptUndo",ids});if(!j.ok)throw new Error(j.error)}catch(e){PTS.push(...gone);draw();if(e.message!=="signin")toast("Could not undo: "+e.message,true)}
+}
+function toast(t,noUndo){$("tt").textContent=t;$("undo").hidden=!!noUndo;$("toast").hidden=false;clearTimeout(TT_T);TT_T=setTimeout(()=>$("toast").hidden=true,5000)}
+}
+</script>
+</body>
+</html>

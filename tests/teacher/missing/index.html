@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Missing Work · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top{max-width:1200px}.wrap{max-width:1200px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-bottom:12px}
+.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl select{min-height:40px;font-size:15px;padding:6px 8px}
+.views{display:flex;gap:6px;margin-bottom:16px;border-bottom:2px solid var(--line);flex-wrap:wrap}.views button{border:0;border-radius:12px 12px 0 0;background:transparent;padding:10px 20px}.views button.on{background:var(--acc);color:#fff}
+.st{display:grid;grid-template-columns:minmax(180px,240px) 60px 1fr;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.st:first-child{border-top:0}.st .n{font:700 26px Fredoka,sans-serif;text-align:center;color:var(--bad)}.st .n.z{color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 12px;font-size:14px;background:var(--soft)}
+.chip small{color:var(--mut)}.chip button{min-height:28px;padding:0 10px;font-size:12.5px;border-radius:999px}
+.as{padding:12px 0;border-top:1px solid var(--line)}.as:first-child{border-top:0}.as h3{font-size:18px}
+.sum{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px}.sum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:600}.sum b{display:block;font:700 26px Fredoka,sans-serif}
+/* projector board */
+#board{position:fixed;inset:0;background:#1d1537;color:#fff;z-index:50;display:flex;flex-direction:column;padding:24px 3vw;overflow:auto}
+#board[hidden]{display:none}
+#board h2{font:700 clamp(28px,4vw,52px) Fredoka,sans-serif;text-align:center;margin:0}
+#board .tip{text-align:center;font-size:clamp(16px,2vw,26px);margin:6px 0 20px;color:#ffffffd0}
+#board .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+#board .g>div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ffffff14;border-radius:16px;padding:10px 14px;font-size:clamp(16px,1.6vw,22px)}
+#board .g b{background:#e21b3c;border-radius:999px;min-width:44px;text-align:center;font:700 24px Fredoka,sans-serif;padding:2px 10px}
+#board .x{position:fixed;top:12px;right:16px;background:#ffffff22;color:#fff;border:0}
+@media print{.hd,.ctl,.views,footer,#tt-who,.noprint,.chip button{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="../">← Teacher Page</a>
+  <h1>📌 Missing Work</h1>
+  <p>Assignments that were due before today and haven't been turned in. Only assignments that check off on their own count (worksheets, tests, labs, escape rooms). Excused work counts as done.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="ctl">
+      <label>Hour<select id="fH"><option value="">All hours</option></select></label>
+      <label>Subject<select id="fA"><option value="">Both</option><option value="sci">Science</option><option value="ss">Social Studies</option></select></label>
+      <label>Due within<select id="fD"><option value="">All year</option><option value="14">Last 2 weeks</option><option value="30" selected>Last 30 days</option><option value="63">Last 9 weeks</option></select></label>
+    </div>
+    <div class="views noprint"><button id="vS" class="on">By student</button><button id="vA">By assignment</button><button id="vB">📺 Show on projector</button><button id="vC">📋 Copy list</button><button id="vP">🖨 Print</button></div>
+    <div id="out"><p class="sub">Loading…</p></div>
+  </div>
+</main>
+<div id="board" hidden role="region" aria-label="Missing work board"></div>
+<footer>Mr. Walker's Test Center · Missing Work</footer>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="/shared/nameplates.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../tt.js"></script>
+<script src="../class-data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+let V="s",LIST=[];
+const ICON={"Worksheet":"📄","Unit test":"✅","Vocab test":"📖","Vocab sheet":"📝","Escape room":"🔐","Lab":"🔬","Explorer":"🔭","Review":"🔁","Link":"🔗"};
+const short=n=>{const p=n.trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1][0]+".":n};
+const dd=d=>new Date(d+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
+TT.start(async()=>{
+  $("fH").innerHTML=`<option value="">All hours</option>`+CD.HOURS.map(h=>`<option>${h}</option>`).join("");
+  try{const h=localStorage.getItem("mwMissH");if(h!=null)$("fH").value=h}catch(e){}
+  ["fH","fA","fD"].forEach(id=>$(id).onchange=()=>{try{localStorage.setItem("mwMissH",$("fH").value)}catch(e){}draw()});
+  [["vS","s"],["vA","a"]].forEach(([b,v])=>$(b).onclick=()=>{V=v;["vS","vA"].forEach(x=>$(x).classList.toggle("on",x===b));draw()});
+  $("vB").onclick=board;$("vC").onclick=copy;$("vP").onclick=()=>print();
+  try{await CD.load();draw()}catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Could not load</h2><p>${esc(e.message)}</p></section>`}
+});
+function compute(){
+  const h=$("fH").value,a=$("fA").value,days=Number($("fD").value),from=days?(()=>{const d=new Date();d.setDate(d.getDate()-days);return d.toISOString().slice(0,10)})():"";
+  const D=CD.data();
+  return CD.students(h,"").map(s=>({s,miss:CD.missing(s).filter(x=>(!a||x.area===a)&&(!from||x.due>=from)).sort((x,y)=>x.due.localeCompare(y.due))}));
+}
+function draw(){
+  LIST=compute();const O=$("out"),with_=LIST.filter(x=>x.miss.length),tot=with_.reduce((t,x)=>t+x.miss.length,0);
+  const sum=`<div class="sum"><div><b>${with_.length}</b>students missing work</div><div><b>${tot}</b>missing assignments</div><div><b>${LIST.length-with_.length}</b>all caught up 🎉</div></div>`;
+  if(V==="s"){
+    const rows=LIST.slice().sort((x,y)=>y.miss.length-x.miss.length);
+    O.innerHTML=sum+`<section class="card">${rows.length?rows.map((x,i)=>`<div class="st"><div>${MW_NP.html(x.s.name,CD.eq(x.s))}<div class="sub" style="margin:2px 0 0">${esc(x.s.hour)} hour</div></div>
+      <div class="n ${x.miss.length?"":"z"}">${x.miss.length||"✓"}</div><div class="chips">${x.miss.map((m,j)=>`<span class="chip">${ICON[m.type]||"📌"} ${esc(m.title)} <small>due ${dd(m.due)}</small><button data-i="${i}" data-j="${j}" data-v="EX" title="Excuse it">EX</button><button data-i="${i}" data-j="${j}" data-v="0" title="Give a zero">0</button></span>`).join("")||`<span class="sub">All caught up</span>`}</div></div>`).join(""):`<p>No students in this hour yet.</p>`}</section>`;
+    O.querySelectorAll(".chip button").forEach(b=>b.onclick=()=>grade(rows[b.dataset.i],rows[b.dataset.i].miss[b.dataset.j],b.dataset.v,b));
+  }
+  if(V==="a"){
+    const A={};LIST.forEach(x=>x.miss.forEach(m=>{(A[m.id]=A[m.id]||{m,who:[]}).who.push(x.s)}));
+    const arr=Object.values(A).sort((x,y)=>y.who.length-x.who.length);
+    O.innerHTML=sum+`<section class="card">${arr.length?arr.map(x=>`<div class="as"><h3>${ICON[x.m.type]||"📌"} ${esc(x.m.title)}</h3><p class="sub" style="margin:2px 0 6px">${esc(x.m.type)} · due ${dd(x.m.due)} · <b style="color:var(--bad)">${x.who.length} missing</b></p>
+      <div class="chips">${x.who.map(s=>`<span class="chip" style="padding-right:12px">${esc(s.name)} <small>${esc(s.hour)}</small></span>`).join("")}</div></div>`).join(""):`<p>🎉 Nothing missing.</p>`}</section>`;
+  }
+}
+async function grade(x,m,v,btn){
+  btn.disabled=true;btn.textContent="…";
+  try{const j=await TT.api({action:"gbAdd",area:m.area==="ss"?"ss":"sci",name:x.s.name,hour:x.s.hour,grade:x.s.grade||m.grade,key:m.key,title:m.title,score:v,note:v==="EX"?"Excused from Missing Work":"Zero from Missing Work"});
+    if(!j.ok)throw new Error(j.error);
+    CD.data().rows.push({area:m.area,at:new Date().toISOString(),name:x.s.name,hour:x.s.hour,grade:x.s.grade,test:m.title,id:m.key,sid:j.sid,row:j.row,score:v==="EX"?"":0,total:"",adj:v==="EX"?"EX":0,note:"",missed:""});
+    const k=x.s.k;(CD.data().byStu[k]=CD.data().byStu[k]||[]).push(CD.data().rows[CD.data().rows.length-1]);draw()}
+  catch(e){btn.disabled=false;btn.textContent=v;if(e.message!=="signin")alert("Could not save: "+e.message)}
+}
+function board(){
+  const h=$("fH").value,with_=LIST.filter(x=>x.miss.length).sort((a,b)=>b.miss.length-a.miss.length);
+  const B=$("board");B.hidden=false;document.body.style.overflow="hidden";
+  B.innerHTML=`<button class="x" id="bx">✕ Close</button><h2>📌 Missing work${h?` · ${esc(h)} hour`:""}</h2>
+   <p class="tip">${with_.length?`Go to <b>gwalker84.github.io/labs</b> → <b>📋 My Assignments</b> to catch up.`:""}</p>
+   ${with_.length?`<div class="g">${with_.map(x=>`<div>${MW_NP.html(short(x.s.name),CD.eq(x.s))}<b>${x.miss.length}</b></div>`).join("")}</div>`:`<h2 style="margin-top:12vh;font-size:clamp(40px,7vw,90px)">🎉 Everyone is caught up!</h2>`}`;
+  $("bx").onclick=()=>{B.hidden=true;document.body.style.overflow=""};$("bx").focus();
+}
+async function copy(){
+  const t=LIST.filter(x=>x.miss.length).map(x=>`${x.s.name} (${x.s.hour}): `+x.miss.map(m=>`${m.title} (due ${dd(m.due)})`).join("; ")).join("\n")||"Nothing missing.";
+  try{await navigator.clipboard.writeText(t);$("vC").textContent="✓ Copied"}catch(e){prompt("Copy this:",t)}setTimeout(()=>$("vC").textContent="📋 Copy list",2000);
+}
+}
+</script>
+</body>
+</html>

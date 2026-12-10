@@ -1,11 +1,13 @@
 /**
- * Walker Labs — version 14 add-on. Paste this into a NEW script file in the same Apps Script project
- * (click + next to Files > Script, name it "Version 14"), below your existing Code.gs.
- * It adds: My Progress (mastery, XP, badges), I Was Absent, Live Class Quiz, One-Click Sub Day and the Gradebook.
+ * Walker Labs add-on (version 15). Paste this into a NEW script file in the same Apps Script project
+ * (click + next to Files > Script, name it "Walker Labs add-on"), below your existing Code.gs.
+ * If you already added the version 14 file, replace everything in that file with this instead.
+ * It adds: My Progress (mastery, XP, badges, nameplates), I Was Absent, Live Class Quiz, One-Click Sub Day, the Gradebook,
+ * class points, the missing-work board, and progress reports.
  * Your existing file is not changed. Because this file comes after Code.gs, its doPost below is the one that runs.
  * Then: Deploy > Manage deployments > pencil (Edit) > Version: New version > Deploy. The web app address stays the same.
  */
-/* ---------- version 14: My Progress (mastery, XP, badges), I Was Absent, Live Class Quiz, One-Click Sub Day, Gradebook ---------- */
+/* ---------- version 15: My Progress (mastery, XP, badges), nameplates, I Was Absent, Live Class Quiz, One-Click Sub Day, Gradebook, class points ---------- */
 const GB_COLS = ["Teacher score", "Teacher note"];
 function gbEnsure_(sh) {
   if (sh.getMaxColumns() < 18) sh.insertColumnsAfter(sh.getMaxColumns(), 18 - sh.getMaxColumns());
@@ -225,8 +227,8 @@ function npSave_(name, hour, ch) { /* ch: {owned, eq, spent, addBonus} ; call in
   return o;
 }
 function npXp_(name, hour) { const m = xpMap_().find(x => x.k === nmz_(name) + "|" + String(hour || "")); return m ? m.xp : 0; }
-function npInfo_(name, hour) { const o = npOf_(name, hour), xp = npXp_(name, hour), spent = o ? o.spent : 0, bonus = o ? o.bonus : 0;
-  return { coins: Math.max(0, xp + bonus - spent), xp: xp, bonus: bonus, spent: spent, owned: o ? o.owned : [], eq: o ? o.eq : NP_DEF }; }
+function npInfo_(name, hour) { const o = npOf_(name, hour), xp = npXp_(name, hour), spent = o ? o.spent : 0, bonus = o ? o.bonus : 0, pts = ptTotal_(name, hour);
+  return { coins: Math.max(0, xp + bonus + pts * PT_COINS - spent), xp: xp, bonus: bonus, pts: pts, ptCoins: PT_COINS, spent: spent, owned: o ? o.owned : [], eq: o ? o.eq : NP_DEF }; }
 function npApi_(d) {
   const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
   if (d.action === "npGet") return out_(Object.assign({ ok: true }, npInfo_(name, hour)));
@@ -252,7 +254,42 @@ function npApi_(d) {
   return null;
 }
 
-/* ---------- router for everything in version 14 ---------- */
+/* ---------- Class points (behavior and participation): each point is worth PT_COINS Lab Coins ---------- */
+const PT_TAB = "Points", PT_HEAD = ["Time", "Student", "Hour", "Points", "Reason", "By", "ID"], PT_COINS = 10;
+function ptRows_() {
+  const c = cache14_(), hit = c.get("pt_rows"); if (hit) return JSON.parse(hit);
+  const sh = tab_(PT_TAB, PT_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  const out = sh.getRange(2, 1, last - 1, 7).getValues().filter(r => r[1]).map(r => ({ at: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), name: String(r[1]), hour: String(r[2]), pts: Number(r[3]) || 0, reason: String(r[4] || ""), id: String(r[6] || "") }));
+  try { c.put("pt_rows", JSON.stringify(out), 120); } catch (e) {}
+  return out;
+}
+function ptTotal_(name, hour) { const k = nmz_(name) + "|" + String(hour || ""); return ptRows_().reduce((s, r) => s + (nmz_(r.name) + "|" + r.hour === k ? r.pts : 0), 0); }
+function ptTeacher_(d, o) {
+  if (d.action === "ptAdd") {
+    const rows = [], ids = [];
+    (Array.isArray(d.items) ? d.items : []).slice(0, 80).forEach(it => { const nm = cleanName_(it.name), p = Math.round(Number(it.pts) || 0);
+      if (nm.length < 2 || !p || Math.abs(p) > 10) return; const id = "pt" + Utilities.getUuid().slice(0, 8); ids.push(id);
+      rows.push([new Date(), nm, text_(it.hour), p, text_(String(it.reason || "").slice(0, 60)), o.n, id]); });
+    if (!rows.length) return out_({ ok: false, error: "nothing" });
+    const sh = tab_(PT_TAB, PT_HEAD), lk = LockService.getScriptLock(); lk.waitLock(15000);
+    try { sh.getRange(sh.getLastRow() + 1, 1, rows.length, PT_HEAD.length).setValues(rows); } finally { lk.releaseLock(); }
+    cache14_().remove("pt_rows");
+    return out_({ ok: true, ids: ids });
+  }
+  if (d.action === "ptUndo") {
+    const want = (Array.isArray(d.ids) ? d.ids : [d.id]).map(String).filter(Boolean); if (!want.length) return out_({ ok: false, error: "id" });
+    const sh = tab_(PT_TAB, PT_HEAD), last = sh.getLastRow(); let n = 0;
+    if (last > 1) { const start = Math.max(2, last - 2999), v = sh.getRange(start, 7, last - start + 1, 1).getValues();
+      for (let i = v.length - 1; i >= 0; i--) if (want.indexOf(String(v[i][0])) >= 0) { sh.deleteRow(start + i); n++; } }
+    cache14_().remove("pt_rows");
+    return out_({ ok: true, removed: n });
+  }
+  if (d.action === "ptList") { const np = npAll_(), eq = {}; Object.keys(np).forEach(k => { eq[k] = np[k].eq; });
+    return out_({ ok: true, rows: ptRows_(), eq: eq, coinsPer: PT_COINS }); }
+  return null;
+}
+
+/* ---------- router for everything in versions 14 and 15 ---------- */
 function v14Api_(d) {
   const a = String(d.action || "");
   if (a === "mine") {
@@ -270,10 +307,12 @@ function v14Api_(d) {
   }
   if (a === "absentDay") return absentDay_(d);
   if (/^np(Get|Buy|Equip)$/.test(a)) return npApi_(d);
+  if (a === "ptMine") { const name = cleanName_(d.name), k = nmz_(name) + "|" + String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const mine = ptRows_().filter(r => nmz_(r.name) + "|" + r.hour === k); return out_({ ok: true, total: mine.reduce((s, r) => s + r.pts, 0), coinsPer: PT_COINS, recent: mine.slice(-30).reverse().map(r => ({ at: r.at, pts: r.pts, reason: r.reason })) }); }
   if (/^lq(Join|State|Answer)$/.test(a)) return lqPublic_(d);
-  if (/^(lqHost|lqPoll|lqSave|gb|gbSet|gbAdd|gbCols|xpSet)$/.test(a)) {
+  if (/^(lqHost|lqPoll|lqSave|gb|gbSet|gbAdd|gbCols|xpSet|ptAdd|ptUndo|ptList)$/.test(a)) {
     const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
-    return /^lq/.test(a) ? lqTeacher_(d, o) : gbTeacher_(d, o);
+    return /^lq/.test(a) ? lqTeacher_(d, o) : /^pt/.test(a) ? ptTeacher_(d, o) : gbTeacher_(d, o);
   }
   return null;
 }

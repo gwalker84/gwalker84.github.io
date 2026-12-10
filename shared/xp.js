@@ -114,7 +114,7 @@
     ts.forEach(function (t) { var d = new Date(prev), gap = prev ? Math.round((t - prev) / 864e5) : 0; var next = prev ? (d.getDay() === 5 ? 3 : 1) : 0; run = prev && gap === next ? run + 1 : 1; if (run > best) best = run; prev = t; });
     return best;
   }
-  function badges(its, rows) {
+  function badges(its, rows, classPts) {
     var list = [], arr = Object.keys(its).map(function (k) { return its[k]; });
     var cnt = function (f) { return arr.filter(f).length; };
     var tests = cnt(function (i) { return /^(Test|Vocab test|9 Weeks test)$/.test(i.type) && i.best !== null; });
@@ -147,7 +147,9 @@
       ["🔥", "On a Roll", "Turn in work 5 school days in a row.", streak >= 5],
       ["📈", "Comeback Kid", "Retake something and raise your score by 20 points.", comeback],
       ["🥉", "Podium", "Finish top 3 in a live class quiz (4 or more players).", lqTop3],
-      ["🏆", "Quiz Champion", "Win a live class quiz.", lqWin]
+      ["🏆", "Quiz Champion", "Win a live class quiz.", lqWin],
+      ["🙌", "Team Player", "Earn 10 class points from Mr. Walker.", (classPts || 0) >= 10],
+      ["🌟", "Class Hero", "Earn 50 class points from Mr. Walker.", (classPts || 0) >= 50]
     ];
     B.forEach(function (b) { list.push({ icon: b[0], name: b[1], how: b[2], got: !!b[3] }); });
     return list;

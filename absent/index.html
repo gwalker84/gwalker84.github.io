@@ -68,7 +68,7 @@ async function load(){
   O.innerHTML=`<p class="mut">Looking up ${esc(nice(DAY))}…</p>`;
   try{
     const r=await (await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"absentDay",name:s.name,hour:s.hour,grade:s.grade,date:DAY})})).json();
-    if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the version 14 update":r.error);
+    if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error);
     const todo=r.items.filter(a=>!a.done),done=r.items.filter(a=>a.done);
     O.innerHTML=`<section class="card"><h2>📅 ${esc(nice(DAY))}</h2>
       <h3>What we did in class</h3>${r.plans.length?r.plans.map(p=>`<div class="plan">${r.plans.length>1?`<b>${esc(p.cls)}</b>\n`:""}${esc(p.text)}${p.objective?`\n<span class="mut">Goal this week: ${esc(p.objective)}</span>`:""}</div>`).join(""):`<p class="mut">Mr. Walker hasn't posted the plan for this day. Check the work below, or ask him when you get to class.</p>`}</section>
