@@ -11,7 +11,7 @@
   async function api(d) {
     var j = await raw(Object.assign({ token: ME && ME.token || "" }, d));
     if (!j.ok && j.error === "signin") { signOut("Your sign-in expired. Please sign in again."); throw new Error("signin"); }
-    if (!j.ok && j.error === "action") j.error = "the results server needs its version 15 update (see the Teacher Page)";
+    if (!j.ok && j.error === "action") j.error = "the results server needs its version 16 update (see the Teacher Page)";
     return j;
   }
   function gate(msg, ready) {

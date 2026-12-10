@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Server update (version 15) · Teacher Page</title>
+<title>Server update (version 16) · Teacher Page</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../shared/tests.css">
 <style>.hd{background:#3a2f5c}ol li{margin:10px 0}code{background:var(--soft);padding:1px 6px;border-radius:6px}.st{font-weight:700;font-size:18px}</style>
@@ -12,8 +12,8 @@
 <body>
 <header class="hd"><div class="top">
   <a class="back" href="../">← Teacher Page</a>
-  <h1>⬆️ Server update: version 15</h1>
-  <p>Do this once so the Gradebook, Mastery &amp; XP, nameplates and Lab Coins, class points, the missing-work board, progress reports, Live Class Quiz, I Was Absent, and My Progress can talk to your Google Sheet. It takes about 2 minutes.</p>
+  <h1>⬆️ Server update: version 16</h1>
+  <p>Do this once so the Gradebook, Mastery &amp; XP, nameplates and Lab Coins, class points, the missing-work board, progress reports, practice quizzes, seasonal shop items, Live Class Quiz, I Was Absent, and My Progress can talk to your Google Sheet. It takes about 2 minutes.</p>
 </div></header>
 <main class="wrap">
   <section class="card">
@@ -24,9 +24,9 @@
   <section class="card">
     <h2>Steps</h2>
     <ol>
-      <li><button class="pri" id="cp">📋 Copy the version 15 code</button> <span id="cpm" class="sub"></span></li>
+      <li><button class="pri" id="cp">📋 Copy the version 16 code</button> <span id="cpm" class="sub"></span></li>
       <li>Open your <b>Science Test Results</b> Google Sheet, then click <b>Extensions → Apps Script</b>.</li>
-      <li>On the left, next to <b>Files</b>, click <b>＋ → Script</b>. Name it <code>Walker Labs add-on</code>. It should be listed <b>below</b> your first file (Code.gs). <b>Already added a "Version 14" file?</b> Open that file instead and replace everything in it.</li>
+      <li>On the left, next to <b>Files</b>, click <b>＋ → Script</b>. Name it <code>Walker Labs add-on</code>. It should be listed <b>below</b> your first file (Code.gs). <b>Already added an add-on file before (version 14 or 15)?</b> Open that file instead and replace everything in it.</li>
       <li>Delete the few lines already in the new file, paste (Ctrl+V), and click 💾 <b>Save</b>.</li>
       <li>Click <b>Deploy → Manage deployments</b>. Click the ✏️ pencil, set <b>Version</b> to <b>New version</b>, and click <b>Deploy</b>. (Don't make a new deployment. Editing the one you have keeps the same web address.)</li>
       <li>Come back here and click <b>Check again</b>.</li>
@@ -41,10 +41,10 @@
 const $=id=>document.getElementById(id);
 async function check(){$("st").textContent="Checking…";
   const ask=d=>fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(r=>r.json());
-  try{const r=await ask({action:"ptMine",name:"Update Check",hour:"1st"});
-    if(r.ok){$("st").textContent="✅ Version 15 is installed. Everything is ready.";return}
-    const o=await ask({action:"npGet",name:"Update Check",hour:"1st"});
-    $("st").textContent=o.ok?"⏳ You have version 14. Copy the version 15 code and replace what's in your add-on file, then deploy a new version.":r.error==="action"||r.error==="signin"?"⏳ Not yet. Follow the steps below.":"⚠️ The server answered with an error: "+r.error;}
+  try{const v=await ask({action:"ver"});
+    if(v.ok&&v.v>=16){$("st").textContent="✅ Version 16 is installed. Everything is ready.";return}
+    const r=await ask({action:"ptMine",name:"Update Check",hour:"1st"}),o=r.ok?r:await ask({action:"npGet",name:"Update Check",hour:"1st"});
+    $("st").textContent=o.ok?`⏳ You have an older add-on (version ${r.ok?15:14}). Copy the version 16 code and replace everything in your add-on file, then deploy a new version.`:"⏳ Not yet. Follow the steps below.";}
   catch(e){$("st").textContent="⚠️ Could not reach your Google Sheet. Check the internet."}}
 $("chk").onclick=check;check();
 $("cp").onclick=async()=>{try{const t=await (await fetch("../apps-script-addon.txt",{cache:"no-store"})).text();await navigator.clipboard.writeText(t);$("cpm").textContent=`✓ Copied (${t.split("\n").length} lines). Now go to step 2.`}

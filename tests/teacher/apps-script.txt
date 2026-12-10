@@ -1,5 +1,5 @@
 /**
- * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, pacing guides, lesson plan writing, attendance, Question of the Day (feedback and weekly quiz), hand-picked test questions, My Progress (mastery, XP, badges), I Was Absent, Live Class Quiz, the Gradebook, and class points (version 15).
+ * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, pacing guides, lesson plan writing, attendance, Question of the Day (feedback and weekly quiz), hand-picked test questions, My Progress (mastery, XP, badges), I Was Absent, Live Class Quiz, the Gradebook, class points, practice, and seasonal items (version 16).
  * Deploy as a Web app (Execute as: Me, Who has access: Anyone).
  * - Students' science work goes to the "Test Results" tab; social studies work goes to "SS Results".
  * - Lab visits (sid starting "lab-") update their own row as the student keeps working.
@@ -585,7 +585,7 @@ function qotdExtraApi_(d, o) {
   return null;
 }
 
-/* ---------- version 15: My Progress (mastery, XP, badges), nameplates, I Was Absent, Live Class Quiz, One-Click Sub Day, Gradebook, class points ---------- */
+/* ---------- version 16: My Progress (mastery, XP, badges), nameplates, I Was Absent, Live Class Quiz, One-Click Sub Day, Gradebook, class points ---------- */
 const GB_COLS = ["Teacher score", "Teacher note"];
 function gbEnsure_(sh) {
   if (sh.getMaxColumns() < 18) sh.insertColumnsAfter(sh.getMaxColumns(), 18 - sh.getMaxColumns());
@@ -616,6 +616,7 @@ function xpItem_(id, sc, r) {
   if (id.indexOf("bench:") === 0) return 30 + Math.round(sc * 0.7);
   if (id.indexOf("ls:") === 0) return 15 + Math.round(sc * 0.15);
   if (id.indexOf("gb:") === 0) return 10 + Math.round(sc * 0.3);
+  if (id.indexOf("pr:") === 0) return 5 + Math.round(sc * 0.15);
   return 20 + Math.round(sc * 0.6);
 }
 function xpOf_(rows) { /* best try per item, unless the teacher entered a score (then that one counts) */
@@ -782,7 +783,8 @@ function gbTeacher_(d, o) {
 }
 
 /* ---------- Nameplates and Lab Coins (prices match /shared/nameplates.js) ---------- */
-const NP_PRICES = {"a-chick":0,"a-dog":50,"a-cat":50,"a-frog":75,"a-turtle":75,"a-bee":100,"a-fox":100,"a-panda":100,"a-koala":100,"a-penguin":100,"a-owl":150,"a-octo":150,"a-butterfly":150,"a-hedgehog":150,"a-sloth":150,"a-shark":200,"a-lion":200,"a-tiger":200,"a-dolphin":200,"a-wolf":200,"a-eagle":250,"a-gorilla":250,"a-croc":250,"a-whale":250,"a-unicorn":350,"a-peacock":350,"a-trex":450,"a-dino":450,"a-mammoth":500,"a-dragon":800,"b-plain":0,"b-sky":60,"b-mint":60,"b-ocean":100,"b-forest":100,"b-sunset":120,"b-candy":120,"b-desert":120,"b-arctic":150,"b-lava":200,"b-lab":200,"b-storm":250,"b-galaxy":300,"b-aurora":350,"b-rainbow":500,"b-gold":800,"r-none":0,"r-silver":100,"r-gold":200,"r-neon":300,"r-fire":350,"r-cosmic":500};
+const NP_PRICES = {"a-chick":0,"a-dog":50,"a-cat":50,"a-frog":75,"a-turtle":75,"a-bee":100,"a-fox":100,"a-panda":100,"a-koala":100,"a-penguin":100,"a-owl":150,"a-octo":150,"a-butterfly":150,"a-hedgehog":150,"a-sloth":150,"a-shark":200,"a-lion":200,"a-tiger":200,"a-dolphin":200,"a-wolf":200,"a-eagle":250,"a-gorilla":250,"a-croc":250,"a-whale":250,"a-unicorn":350,"a-peacock":350,"a-trex":450,"a-dino":450,"a-mammoth":500,"a-dragon":800,"b-plain":0,"b-sky":60,"b-mint":60,"b-ocean":100,"b-forest":100,"b-sunset":120,"b-candy":120,"b-desert":120,"b-arctic":150,"b-lava":200,"b-lab":200,"b-storm":250,"b-galaxy":300,"b-aurora":350,"b-rainbow":500,"b-gold":800,"r-none":0,"r-silver":100,"r-gold":200,"r-neon":300,"r-fire":350,"r-cosmic":500,"a-reindeer":150,"a-snowman":200,"a-santa":300,"a-tree":250,"b-sweater":200,"b-snowfall":200,"b-candycane":250,"r-lights":250,"a-polarbear":200,"b-frost":150,"a-lovebird":150,"b-hearts":200,"a-clover":150,"b-lucky":200,"a-bunny":150,"a-ladybug":150,"b-garden":200,"a-crab":150,"b-beach":200,"a-squirrel":150,"b-chalk":150,"a-leaf":120,"b-leaves":180,"a-bat":150,"a-ghost":200,"a-pumpkin":200,"a-spider":150,"b-haunted":250,"r-spooky":250,"a-turkey":150,"b-harvest":180,"a-trophy":100,"a-brain":100,"a-key":100,"b-perfect":100,"b-labcoat":100,"r-hero":150,"r-streak":100};
+const NP_WINDOWS = {"a-reindeer":["12-01","01-05"],"a-snowman":["12-01","01-05"],"a-santa":["12-01","01-05"],"a-tree":["12-01","01-05"],"b-sweater":["12-01","01-05"],"b-snowfall":["12-01","01-05"],"b-candycane":["12-01","01-05"],"r-lights":["12-01","01-05"],"a-polarbear":["01-06","02-28"],"b-frost":["01-06","02-28"],"a-lovebird":["02-01","02-15"],"b-hearts":["02-01","02-15"],"a-clover":["03-10","03-18"],"b-lucky":["03-10","03-18"],"a-bunny":["03-19","04-30"],"a-ladybug":["03-19","04-30"],"b-garden":["03-19","04-30"],"a-crab":["05-01","05-31"],"b-beach":["05-01","05-31"],"a-squirrel":["08-01","09-15"],"b-chalk":["08-01","09-15"],"a-leaf":["09-16","09-30"],"b-leaves":["09-16","09-30"],"a-bat":["10-01","10-31"],"a-ghost":["10-01","10-31"],"a-pumpkin":["10-01","10-31"],"a-spider":["10-01","10-31"],"b-haunted":["10-01","10-31"],"r-spooky":["10-01","10-31"],"a-turkey":["11-01","11-30"],"b-harvest":["11-01","11-30"]}; /* limited-time items: [start MM-DD, end MM-DD] */
 const NP_TAB = "Nameplates", NP_HEAD = ["Student", "Hour", "Owned", "Animal", "Background", "Border", "Coins spent", "Bonus coins", "Updated"];
 const NP_DEF = { animal: "a-chick", bg: "b-plain", border: "r-none" };
 function npKind_(id) { return /^a-/.test(id) ? "animal" : /^b-/.test(id) ? "bg" : /^r-/.test(id) ? "border" : ""; }
@@ -817,6 +819,7 @@ function npApi_(d) {
     if (d.action === "npBuy") {
       const id = String(d.item || ""), price = NP_PRICES[id]; if (price == null) return out_({ ok: false, error: "item" });
       if (price === 0 || info.owned.indexOf(id) >= 0) return out_({ ok: false, error: "owned" });
+      const win = NP_WINDOWS[id]; if (win) { const t = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "MM-dd"); if (!(win[0] <= win[1] ? t >= win[0] && t <= win[1] : t >= win[0] || t <= win[1])) return out_({ ok: false, error: "season" }); }
       if (info.coins < price) return out_({ ok: false, error: "coins" });
       const eq = Object.assign({}, info.eq); eq[npKind_(id)] = id;
       npSave_(name, hour, { owned: info.owned.concat([id]), eq: eq, spent: info.spent + price });
@@ -867,9 +870,10 @@ function ptTeacher_(d, o) {
   return null;
 }
 
-/* ---------- router for everything in versions 14 and 15 ---------- */
+/* ---------- router for everything in versions 14 to 16 ---------- */
 function v14Api_(d) {
   const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 16 });
   if (a === "mine") {
     const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
     const rows = [];

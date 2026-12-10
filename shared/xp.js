@@ -14,7 +14,7 @@
   function typeOf(id) {
     id = String(id || "");
     if (id.indexOf("lab:/explorers/") === 0) return "Explorer";
-    var P = [["lab:", "Lab"], ["esc:", "Escape room"], ["ws:", "Worksheet"], ["sheet:", "Vocab sheet"], ["qotdq:", "QOTD quiz"], ["qotd:", "Question of the Day"], ["lq:", "Live quiz"], ["bench:", "9 Weeks test"], ["ls:", "Lesson sheet"], ["gb:", "Grade"]];
+    var P = [["lab:", "Lab"], ["esc:", "Escape room"], ["ws:", "Worksheet"], ["sheet:", "Vocab sheet"], ["qotdq:", "QOTD quiz"], ["qotd:", "Question of the Day"], ["lq:", "Live quiz"], ["bench:", "9 Weeks test"], ["ls:", "Lesson sheet"], ["gb:", "Grade"], ["pr:", "Practice"]];
     for (var i = 0; i < P.length; i++) if (id.indexOf(P[i][0]) === 0) return P[i][1];
     return /vocab/i.test(id) ? "Vocab test" : "Test";
   }
@@ -30,6 +30,7 @@
     if (id.indexOf("bench:") === 0) return 30 + Math.round(sc * 0.7);
     if (id.indexOf("ls:") === 0) return 15 + Math.round(sc * 0.15);
     if (id.indexOf("gb:") === 0) return 10 + Math.round(sc * 0.3);
+    if (id.indexOf("pr:") === 0) return 5 + Math.round(sc * 0.15);
     return 20 + Math.round(sc * 0.6);
   }
   /* one entry per item: { key: {id, title, type, best, xp, tries, first, last, scores[], std[], adj } }
@@ -61,7 +62,7 @@
   /* ---------- mastery ---------- */
   /* Each item tagged with a standard counts once (its best score). Tests and 9 Weeks tests count double.
      Labs and explorers count only when they have checks; completion-only sheets do not count. */
-  var WEIGHT = { "Test": 2, "Vocab test": 1, "9 Weeks test": 2, "Worksheet": 1, "Live quiz": 1, "Lab": 0.5, "Explorer": 0.5, "Grade": 1, "QOTD quiz": 0.5 };
+  var WEIGHT = { "Test": 2, "Vocab test": 1, "9 Weeks test": 2, "Worksheet": 1, "Live quiz": 1, "Lab": 0.5, "Explorer": 0.5, "Grade": 1, "QOTD quiz": 0.5, "Practice": 0.5 };
   function mastery(its) {
     var m = {};
     for (var k in its) {
