@@ -1,5 +1,5 @@
 /**
- * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, pacing guides, lesson plan writing, attendance, Question of the Day (feedback and weekly quiz), hand-picked test questions, My Progress (mastery, XP, badges), I Was Absent, Live Class Quiz, the Gradebook, class points, practice, and seasonal items (version 16).
+ * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, pacing guides, lesson plan writing, attendance, Question of the Day (feedback and weekly quiz), hand-picked test questions, My Progress (mastery, XP, badges), I Was Absent, Live Class Quiz, the Gradebook, class points, practice, seasonal items, and goals (version 17).
  * Deploy as a Web app (Execute as: Me, Who has access: Anyone).
  * - Students' science work goes to the "Test Results" tab; social studies work goes to "SS Results".
  * - Lab visits (sid starting "lab-") update their own row as the student keeps working.
@@ -585,7 +585,7 @@ function qotdExtraApi_(d, o) {
   return null;
 }
 
-/* ---------- version 16: My Progress (mastery, XP, badges), nameplates, I Was Absent, Live Class Quiz, One-Click Sub Day, Gradebook, class points ---------- */
+/* ---------- version 17: My Progress (mastery, XP, badges), nameplates, I Was Absent, Live Class Quiz, One-Click Sub Day, Gradebook, class points ---------- */
 const GB_COLS = ["Teacher score", "Teacher note"];
 function gbEnsure_(sh) {
   if (sh.getMaxColumns() < 18) sh.insertColumnsAfter(sh.getMaxColumns(), 18 - sh.getMaxColumns());
@@ -870,10 +870,49 @@ function ptTeacher_(d, o) {
   return null;
 }
 
-/* ---------- router for everything in versions 14 to 16 ---------- */
+/* ---------- Student goals: up to 3 open goals; finishing one earns GOAL_COINS bonus Lab Coins (at most 2 a day) ---------- */
+const G_TAB = "Goals", G_HEAD = ["ID", "Student", "Hour", "Type", "Target", "Goal", "Created", "Done", "Coins"], GOAL_COINS = 25;
+function goals_() {
+  const c = cache14_(), hit = c.get("goal_rows"); if (hit) return JSON.parse(hit);
+  const sh = tab_(G_TAB, G_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  const out = sh.getRange(2, 1, last - 1, 9).getValues().filter(r => r[0]).map((r, i) => ({ row: i + 2, id: String(r[0]), name: String(r[1]), hour: String(r[2]), type: String(r[3]), target: String(r[4]), label: String(r[5]),
+    created: r[6] instanceof Date ? r[6].toISOString() : String(r[6]), done: r[7] instanceof Date ? r[7].toISOString() : String(r[7] || ""), coins: Number(r[8]) || 0 }));
+  try { c.put("goal_rows", JSON.stringify(out), 120); } catch (e) {}
+  return out;
+}
+function goalApi_(d) {
+  const name = cleanName_(d.name), hour = String(d.hour || ""), k = nmz_(name) + "|" + hour; if (name.length < 2) return out_({ ok: false, error: "name" });
+  const mine = () => goals_().filter(g => nmz_(g.name) + "|" + g.hour === k);
+  const list = () => out_({ ok: true, goals: mine().map(g => { const o = Object.assign({}, g); delete o.row; return o; }), coins: GOAL_COINS });
+  if (d.action === "goalList") return list();
+  const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return out_({ ok: false, error: "busy" });
+  try {
+    cache14_().remove("goal_rows");
+    const sh = tab_(G_TAB, G_HEAD);
+    if (d.action === "goalAdd") {
+      if (mine().filter(g => !g.done).length >= 3) return out_({ ok: false, error: "max" });
+      const type = String(d.type || "").slice(0, 20), target = String(d.target || "").slice(0, 40); if (!type) return out_({ ok: false, error: "type" });
+      if (mine().some(g => !g.done && g.type === type && g.target === target)) return out_({ ok: false, error: "same" });
+      sh.appendRow(["g" + Utilities.getUuid().slice(0, 8), name, hour, text_(type), text_(target), text_(String(d.label || "").slice(0, 120)), new Date(), "", ""]);
+    }
+    if (d.action === "goalDone") {
+      const g = mine().find(x => x.id === String(d.id)); if (!g || g.done) return out_({ ok: false, error: "missing" });
+      if (Date.now() - new Date(g.created).getTime() < 5 * 60000) return out_({ ok: false, error: "soon" });
+      const today = ymd_(new Date()), n = mine().filter(x => x.done && ymd_(new Date(x.done)) === today && x.coins > 0).length, pay = n < 2 ? GOAL_COINS : 0;
+      sh.getRange(g.row, 8, 1, 2).setValues([[new Date(), pay]]);
+      if (pay) npSave_(name, hour, { addBonus: pay });
+    }
+    if (d.action === "goalDel") { const g = mine().find(x => x.id === String(d.id)); if (g && !g.done) sh.deleteRow(g.row); }
+    cache14_().remove("goal_rows");
+  } finally { lk.releaseLock(); }
+  return list();
+}
+
+/* ---------- router for everything in versions 14 to 17 ---------- */
 function v14Api_(d) {
   const a = String(d.action || "");
-  if (a === "ver") return out_({ ok: true, v: 16 });
+  if (a === "ver") return out_({ ok: true, v: 17 });
+  if (/^goal(List|Add|Done|Del)$/.test(a)) return goalApi_(d);
   if (a === "mine") {
     const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
     const rows = [];
@@ -892,8 +931,9 @@ function v14Api_(d) {
   if (a === "ptMine") { const name = cleanName_(d.name), k = nmz_(name) + "|" + String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
     const mine = ptRows_().filter(r => nmz_(r.name) + "|" + r.hour === k); return out_({ ok: true, total: mine.reduce((s, r) => s + r.pts, 0), coinsPer: PT_COINS, recent: mine.slice(-30).reverse().map(r => ({ at: r.at, pts: r.pts, reason: r.reason })) }); }
   if (/^lq(Join|State|Answer)$/.test(a)) return lqPublic_(d);
-  if (/^(lqHost|lqPoll|lqSave|gb|gbSet|gbAdd|gbCols|xpSet|ptAdd|ptUndo|ptList)$/.test(a)) {
+  if (/^(lqHost|lqPoll|lqSave|gb|gbSet|gbAdd|gbCols|xpSet|ptAdd|ptUndo|ptList|goalAll)$/.test(a)) {
     const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    if (a === "goalAll") return out_({ ok: true, goals: goals_() });
     return /^lq/.test(a) ? lqTeacher_(d, o) : /^pt/.test(a) ? ptTeacher_(d, o) : gbTeacher_(d, o);
   }
   return null;

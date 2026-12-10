@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Today · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top{max-width:1300px}.wrap{max-width:1300px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.tiles a{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:12px 14px;text-decoration:none;color:inherit;display:grid;gap:2px}
+.tiles a:hover{box-shadow:0 6px 16px #0002}.tiles b{font:700 32px Fredoka,sans-serif;line-height:1.1}.tiles small{color:var(--mut);font-size:13.5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.cols>div>.card{margin-bottom:18px}
+.card h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.card h2 a{font:600 14px Lexend,sans-serif}
+.it{padding:9px 0;border-top:1px solid var(--line)}.it:first-of-type{border-top:0}.it .m{color:var(--mut);font-size:14px}
+.plan{white-space:pre-wrap;border-left:5px solid var(--acc);padding:2px 0 2px 12px;margin:8px 0}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;background:var(--soft);margin:2px 4px 2px 0}
+.pill.bad{background:#e8603c33}.pill.ok{background:#1a985033}
+.meter{height:10px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:4px}.meter i{display:block;height:100%;background:var(--acc)}
+details summary{cursor:pointer;font-weight:600}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="../">← Teacher Page</a>
+  <h1>📅 Today</h1>
+  <p id="sub">Everything you need this morning in one place.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div id="out"><p class="sub">Getting your day ready…</p></div>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Today</footer>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/catalog-careers.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="/shared/pacing-data.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="/shared/nameplates.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../tt.js"></script>
+<script src="../class-data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
+const ICON={"Worksheet":"📄","Unit test":"✅","Vocab test":"📖","Vocab sheet":"📝","Escape room":"🔐","Lab":"🔬","Explorer":"🔭","Review":"🔁","Link":"🔗"};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dd=s=>new Date(s+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+TT.start(async()=>{
+  const now=new Date();$("sub").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  try{
+    const extra=Promise.all([TT.api({action:"lpInfo"}).catch(()=>({ok:false})),Promise.all(TT.areas().map(a=>TT.api({action:"live",area:a,hours:14}).catch(()=>({ok:false})))),TT.api({action:"goalAll"}).catch(()=>({ok:false}))]);
+    await CD.load();const [lp,lives,gl]=await extra;
+    let plans=[];
+    if(lp.ok&&lp.classes.length){const dow=now.getDay();
+      if(dow>0&&dow<6){const mon=new Date(now);mon.setDate(now.getDate()-(dow-1));const mk=ymd(mon);
+        const rs=await Promise.all(lp.classes.map(c=>TT.api({action:"lpRead",cls:c}).catch(()=>({ok:false}))));
+        plans=lp.classes.map((c,i)=>{const w=rs[i].ok&&rs[i].weeks.find(x=>x.start===mk);return{cls:c,text:w?String(w.days[dow-1]||"").trim():"",standard:w?w.standard:""}})}}
+    const live=[];lives.forEach(l=>{if(l.ok)live.push(...l.rows)});
+    draw(plans,live,gl.ok?gl.goals:null,lp.ok);
+  }catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Could not load</h2><p>${esc(e.message)}</p></section>`}
+});
+function draw(plans,live,goals,lpOk){
+  const D=CD.data(),today=CD.today(),now=new Date(),d24=new Date(Date.now()-864e5).toISOString();
+  const all=CD.students("",""),stuIn=h=>all.filter(s=>s.hour===h);
+  /* missing */
+  const miss=all.map(s=>({s,m:CD.missing(s)})).filter(x=>x.m.length).sort((a,b)=>b.m.length-a.m.length),missTot=miss.reduce((t,x)=>t+x.m.length,0),miss3=miss.filter(x=>x.m.length>=3).length;
+  /* due soon */
+  const soon=[];for(let i=0,d=new Date(now);soon.length<3&&i<10;i++,d.setDate(d.getDate()+1))if(d.getDay()>0&&d.getDay()<6)soon.push(ymd(d));
+  const due=D.asg.filter(a=>a.open!==false&&a.due&&soon.includes(a.due)).sort((a,b)=>a.due.localeCompare(b.due)||a.title.localeCompare(b.title));
+  const dueToday=due.filter(a=>a.due===today);
+  const turned=a=>{const who=a.students&&a.students.length?all.filter(s=>a.students.some(n=>CD.nk(n)===CD.nk(s.name))):all.filter(s=>(a.hours||[]).includes(s.hour));
+    const done=who.filter(s=>a.key&&X.items(CD.rowsOf(s))[a.key]);return{n:done.length,of:who.length}};
+  /* signed in today */
+  const seen=new Set();live.forEach(r=>{if(new Date(r.at).toDateString()===now.toDateString())seen.add(CD.nk(r.name)+"|"+r.hour)});
+  D.rows.forEach(r=>{if(new Date(r.at).toDateString()===now.toDateString())seen.add(CD.nk(r.name)+"|"+r.hour)});
+  const rosterK=D.roster.map(s=>({k:CD.nk(s.name)+"|"+s.hour,s})),inToday=rosterK.filter(x=>seen.has(x.k)).length;
+  /* recent results */
+  const recent=D.rows.filter(r=>String(r.at)>=d24&&!/^(lab:|qotd:|pr:)/.test(r.id)),byT={};
+  recent.forEach(r=>{const k=r.id||r.test,o=byT[k]||(byT[k]={t:r.test,ty:X.typeOf(r.id),sc:[],low:[]}),v=X.scoreOf(r);if(v==null)return;o.sc.push(v);if(v<60)o.low.push(r.name+" ("+Math.round(v)+")")});
+  const rec=Object.values(byT).filter(o=>o.sc.length).sort((a,b)=>b.sc.length-a.sc.length);
+  /* reteach */
+  const byG={};all.forEach(s=>{const g=s.grade;if(!g)return;const mm=X.mastery(X.items(CD.rowsOf(s)));Object.keys(mm).forEach(c=>{const o=(byG[g]=byG[g]||{})[c]||(byG[g][c]={v:[]});o.v.push(mm[c].pct)})});
+  const ret=[];Object.keys(byG).sort().forEach(g=>Object.entries(byG[g]).forEach(([c,o])=>{if(o.v.length>=2){const avg=Math.round(o.v.reduce((a,b)=>a+b,0)/o.v.length);if(avg<70)ret.push({g,c,avg,n:o.v.length,low:o.v.filter(v=>v<70).length})}}));
+  ret.sort((a,b)=>a.avg-b.avg);
+  /* points */
+  const ptT=D.pts.filter(p=>new Date(p.at).toDateString()===now.toDateString()),ptSum=ptT.reduce((t,p)=>t+p.pts,0);
+  const ptBy={};ptT.forEach(p=>{const k=p.name+"|"+p.hour;ptBy[k]=(ptBy[k]||0)+p.pts});const ptTop=Object.entries(ptBy).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  /* goals */
+  const wk=(()=>{const m=new Date(now);m.setDate(m.getDate()-((m.getDay()+6)%7));m.setHours(0,0,0,0);return m.toISOString()})();
+  const gDone=goals?goals.filter(g=>g.done&&g.done>=wk).sort((a,b)=>b.done.localeCompare(a.done)):[],gOpen=goals?goals.filter(g=>!g.done).length:0;
+  const tile=(n,l,c,href)=>`<a href="${href}" style="--c:${c}"><b>${n}</b><small>${l}</small></a>`;
+  const card=(t,link,body)=>`<section class="card"><h2><span>${t}</span>${link||""}</h2>${body}</section>`;
+  $("out").innerHTML=`<div class="tiles">
+    ${tile(dueToday.length,"due today","#2b6cb0","../")}
+    ${tile(missTot,"missing assignments","#c92a2a","../missing/")}
+    ${tile(miss3,"students missing 3+","#e8603c","../missing/")}
+    ${tile(D.roster.length?`${inToday}<span style="font-size:18px;color:var(--mut)">/${D.roster.length}</span>`:"–","signed in today","#0b6e7a","../")}
+    ${D.ptOn?tile((ptSum>0?"+":"")+ptSum,"class points today","#f2b632","../points/"):""}
+    ${goals?tile(gDone.length,"goals finished this week","#1a9850","#goals"):""}</div>
+  <div class="cols"><div>
+   ${card("📚 Today's lesson plans",'<a href="../sub-day/">Out today? Sub Day →</a>',!lpOk?`<p class="sub">Your lesson plan sheet isn't connected. Connect it on the Teacher Page's Pacing Guide tab.</p>`:plans.length?plans.map(p=>`<div><b>${esc(p.cls)}</b>${p.standard?` <span class="pill">${esc(p.standard)}</span>`:""}<div class="plan">${p.text?esc(p.text):`<span class="sub">Nothing planned for today.</span>`}</div></div>`).join(""):`<p class="sub">No school today.</p>`)}
+   ${card("🗓️ Due soon",'<a href="../">All assignments →</a>',due.length?due.map(a=>{const t=turned(a);return `<div class="it"><div>${ICON[a.type]||"📌"} <b>${esc(a.title)}</b></div><div class="m">${a.due===today?"<b>Due today</b>":"Due "+dd(a.due)} · ${esc((a.hours||[]).join(", ")||"chosen students")}${a.key?` · turned in ${t.n} of ${t.of}`:" · you check this one"}</div>${a.key&&t.of?`<div class="meter"><i style="width:${Math.round(100*t.n/t.of)}%"></i></div>`:""}</div>`}).join(""):`<p class="sub">Nothing due in the next 3 school days.</p>`)}
+   ${card("📈 Turned in since yesterday",'<a href="../gradebook/">Gradebook →</a>',rec.length?rec.slice(0,8).map(o=>{const avg=Math.round(o.sc.reduce((a,b)=>a+b,0)/o.sc.length);return `<div class="it"><div><b>${esc(o.t)}</b> <span class="pill ${avg<70?"bad":"ok"}">avg ${avg}%</span></div><div class="m">${esc(o.ty)} · ${o.sc.length} turned in${o.low.length?` · <b style="color:var(--bad)">below 60:</b> ${esc(o.low.slice(0,6).join(", "))}${o.low.length>6?"…":""}`:""}</div></div>`}).join(""):`<p class="sub">No tests or worksheets turned in since this time yesterday.</p>`)}
+  </div><div>
+   ${card("🎯 Reteach these standards",'<a href="../mastery/">Mastery →</a>',ret.length?ret.slice(0,6).map(x=>`<div class="it"><div><span class="pill bad">${x.avg}%</span> <b>${esc(x.c)}</b> · ${esc(X.stdTitle(x.c))}</div><div class="m">${x.g}th grade · ${x.low} of ${x.n} students below 70% · try a <a href="../live-quiz/">live quiz</a> or assign practice</div></div>`).join(""):`<p class="sub">No standard has a class average below 70%. 🎉</p>`)}
+   ${card("📌 Most missing work",'<a href="../missing/">Missing Work →</a>',miss.length?miss.slice(0,8).map(x=>`<div class="it" style="display:flex;justify-content:space-between;gap:10px"><span>${MW_NP.html(x.s.name,CD.eq(x.s))} <span class="m">${esc(x.s.hour)}</span></span><b style="color:var(--bad)">${x.m.length}</b></div>`).join(""):`<p class="sub">🎉 Nobody is missing work.</p>`)}
+   ${card("👋 Not on the site yet today",'',D.roster.length?CD.HOURS.filter(h=>D.roster.some(s=>s.hour===h)).map(h=>{const not=rosterK.filter(x=>x.s.hour===h&&!seen.has(x.k));return `<details><summary>${h} hour · ${not.length?`${not.length} not signed in`:"✓ everyone"}</summary><p style="margin:4px 0 10px">${not.map(x=>esc(x.s.name)).join(" · ")||"—"}</p></details>`}).join("")+`<p class="sub" style="margin:8px 0 0;font-size:13px">Counts students who opened a page or turned something in today. Hours that haven't met yet will show everyone.</p>`:`<p class="sub">Add your class rosters to see this.</p>`)}
+   ${D.ptOn?card("🙌 Class points today",'<a href="../points/">Give points →</a>',ptTop.length?ptTop.map(([k,n])=>{const [nm,h]=k.split("|");return `<div class="it" style="display:flex;justify-content:space-between"><span>${esc(nm)} <span class="m">${esc(h)}</span></span><b>${n>0?"+":""}${n}</b></div>`}).join(""):`<p class="sub">No points given yet today.</p>`):""}
+   ${goals?`<div id="goals">${card("🏁 Student goals",'',`<p class="sub" style="margin:0 0 6px">${gOpen} goals in progress.</p>${gDone.length?gDone.slice(0,8).map(g=>`<div class="it">🏁 <b>${esc(g.name)}</b> <span class="m">${esc(g.hour)}</span><div class="m">${esc(g.label)} · ${new Date(g.done).toLocaleDateString(undefined,{weekday:"short"})}</div></div>`).join(""):`<p class="sub">No goals finished yet this week.</p>`}`)}</div>`:""}
+  </div></div>`;
+}
+}
+</script>
+</body>
+</html>

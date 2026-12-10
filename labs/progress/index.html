@@ -48,7 +48,7 @@ tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
   <h1>⭐ My Progress</h1>
   <p>Your level, badges, and how you're doing on every standard.</p>
   <div class="lvl" id="lvl"></div>
-  <nav id="tabs" role="tablist" hidden><button data-v="std" class="on">🎯 Standards</button><button data-v="bdg">🏅 Badges</button><button data-v="prac">🎯 Practice</button><button data-v="shop">🎨 Nameplate shop</button><button data-v="lb">🏆 Leaderboard</button><button data-v="his">🕘 My work</button></nav>
+  <nav id="tabs" role="tablist" hidden><button data-v="std" class="on">🎯 Standards</button><button data-v="bdg">🏅 Badges</button><button data-v="goal">🏁 Goals</button><button data-v="prac">🎯 Practice</button><button data-v="shop">🎨 Nameplate shop</button><button data-v="lb">🏆 Leaderboard</button><button data-v="his">🕘 My work</button></nav>
 </div></header>
 <main><div id="out" aria-live="polite"></div></main>
 <script src="/shared/catalog.js"></script>
@@ -108,6 +108,7 @@ function draw(){
      <li>🎮 Live class quiz: 10 XP plus up to 40 more</li><li>🙌 Class points from Mr. Walker for participation and behavior: 10 Lab Coins each</li></ul>
      <p class="mut" style="margin:0">Each assignment counts once, using your best try. Retakes help when you beat your old score.</p></section>`;}
   if(V==="prac"){practice();return}
+  if(V==="goal"){goalsView();return}
   if(V==="shop"){
     if(!D.np){O.innerHTML=`<section class="card"><h2>🎨 Nameplate shop</h2><p class="mut">The shop could not load. Try again in a minute.</p></section>`;return}
     const N=D.np,own=id=>NPI(id).price===0||N.owned.includes(id),on=id=>N.eq[NPI(id).kind]===id;
@@ -142,6 +143,71 @@ function draw(){
   if(V==="his"){const pts=D.pm&&D.pm.recent.length?`<section class="card"><h2>🙌 Class points (${D.pm.total})</h2><table><tbody>${D.pm.recent.map(p=>`<tr><td>${new Date(p.at).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</td><td>${esc(p.reason)}</td><td class="n" style="font-weight:700;color:${p.pts>0?"#1a9850":"#c0392b"}">${p.pts>0?"+":""}${p.pts}</td></tr>`).join("")}</tbody></table></section>`:"";const arr=Object.values(D.its).sort((a,b)=>String(b.last).localeCompare(String(a.last)));
     O.innerHTML=pts+`<section class="card"><h2>🕘 My work</h2>${arr.length?`<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Assignment</th><th>Type</th><th style="text-align:right">Best</th><th style="text-align:right">XP</th></tr></thead><tbody>
      ${arr.map(i=>`<tr><td>${new Date(i.last).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</td><td>${esc(i.title)}${i.tries>1?` <span class="mut">(${i.tries} tries)</span>`:""}</td><td>${esc(i.type)}</td><td class="n">${i.excused&&i.best===null?"Excused":i.best===null?"—":Math.round(i.best)+"%"}</td><td class="n">+${i.xp}</td></tr>`).join("")}</tbody></table></div>`:`<p>Nothing turned in yet. Every lab, worksheet, and test you finish shows up here.</p>`}</section>`;}
+}
+/* ---------- Goals ---------- */
+let MISS=null,GBUSY=false;
+const monday=()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return lday0(d)};
+const lday0=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+async function missCount(){if(MISS!=null)return MISS;try{const r=await post({action:"my",name:D.s.name,hour:D.s.hour,grade:D.s.grade});if(r.ok){const t=new Date();t.setHours(0,0,0,0);MISS=r.items.filter(a=>a.tracked&&!a.done&&a.due&&new Date(a.due+"T00:00")<t).length}}catch(e){}return MISS}
+/* returns {now, goal, met, txt} */
+function prog(g){
+  const t=g.target;
+  if(g.type==="std"){const thr=t.split("@")[1]==="p"?70:85,c=t.split("@")[0],m=D.mm[c];const v=m?m.pct:0;return{now:v,goal:thr,met:v>=thr,txt:m?`${v}% now`:"No score yet"}}
+  if(g.type==="level"){const L=Number(t),need=X.need(L);return{now:Math.min(D.xp,need),goal:need,met:X.level(D.xp)>=L,txt:`${D.xp.toLocaleString()} of ${need.toLocaleString()} XP`}}
+  if(g.type==="badge"){const b=D.badges.find(x=>x.name===t);return{now:b&&b.got?1:0,goal:1,met:!!(b&&b.got),txt:b?b.how:""}}
+  if(g.type==="points"){const n=Number(t),v=D.pm?D.pm.total:0;return{now:Math.min(v,n),goal:n,met:v>=n,txt:`${v} of ${n} class points`}}
+  if(g.type==="missing"){const v=MISS;return{now:v==null?0:Math.max(0,1-v),goal:1,met:v===0,txt:v==null?"Checking…":v?`${v} still missing`:"All caught up"}}
+  if(g.type==="practice"){const [n,wk]=t.split("@"),c=Object.values(D.its).filter(i=>/^pr:/.test(i.id)&&String(i.id).split(":")[2]>=wk).length;return{now:Math.min(c,+n),goal:+n,met:c>=+n,txt:`${c} of ${n} practice sets this week`,expired:monday()>wk}}
+  return{now:0,goal:1,met:false,txt:""}
+}
+async function checkGoals(){
+  if(!D.gl||GBUSY)return;const open=D.gl.goals.filter(g=>!g.done);if(!open.length)return;
+  if(open.some(g=>g.type==="missing"))await missCount();
+  const met=open.filter(g=>prog(g).met&&!prog(g).expired);if(!met.length)return;GBUSY=true;
+  for(const g of met){try{const r=await post({action:"goalDone",name:D.s.name,hour:D.s.hour,id:g.id});if(r.ok){const was=D.gl.goals.find(x=>x.id===g.id);D.gl=r;const now=r.goals.find(x=>x.id===g.id);celebrate(now||was)}}catch(e){}}
+  GBUSY=false;try{const np=await post({action:"npGet",name:D.s.name,hour:D.s.hour});if(np.ok)D.np=np}catch(e){}
+  D.badges=X.badges(D.its,[],D.pm?D.pm.total:0,D.gl.goals.filter(g=>g.done).length).map((b,i)=>Object.assign(b,{got:b.got||D.badges[i]&&D.badges[i].got}));header();if(V==="goal")goalsView();
+}
+function celebrate(g){const el=document.createElement("div");el.setAttribute("role","status");
+  el.style.cssText="position:fixed;left:50%;top:20%;transform:translateX(-50%);background:#f2b632;color:#231a00;padding:20px 30px;border-radius:20px;font:700 24px Fredoka,sans-serif;box-shadow:0 20px 60px #0005;z-index:999;text-align:center";
+  el.innerHTML=`🎉 Goal complete!<br><span style="font:600 17px Lexend">${esc(g.label)}</span>${g.coins?`<br>+${g.coins} Lab Coins 🪙`:""}`;document.body.appendChild(el);setTimeout(()=>el.remove(),4000)}
+function goalsView(){
+  const O=$("out");if(!D.gl){O.innerHTML=`<section class="card"><h2>🏁 My goals</h2><p class="mut">Goals aren't turned on yet. Mr. Walker needs to finish the server update.</p></section>`;return}
+  const G=D.gl.goals,open=G.filter(g=>!g.done),done=G.filter(g=>g.done).reverse();
+  const card=g=>{const p=prog(g),pc=Math.round(100*p.now/Math.max(1,p.goal));return `<div style="border:2px solid var(--line);border-radius:16px;padding:14px;margin:10px 0">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><b style="font:600 19px Fredoka,sans-serif">${esc(g.label)}</b><button data-del="${esc(g.id)}" style="min-height:32px;padding:0 10px;font-size:13px">Remove</button></div>
+    <div class="bar" style="height:14px;background:var(--soft);border-radius:9px;margin:10px 0 4px"><i style="display:block;height:100%;width:${Math.min(100,pc)}%;background:${p.met?"#1a9850":"var(--gold)"};border-radius:9px"></i></div>
+    <small class="mut">${esc(p.txt)}${p.expired?" · This week is over. Remove it and try again.":p.met?" · ✓ Done! Collecting your coins…":""}</small></div>`};
+  O.innerHTML=`<section class="card"><h2>🏁 My goals</h2><p class="mut" style="margin:0">Set up to 3 goals. When you reach one, you get <b>+${D.gl.coins} Lab Coins</b> (up to 2 goals a day) and it counts toward the Goal Getter and Unstoppable badges.</p>
+    ${open.length?open.map(card).join(""):`<p style="margin:14px 0 0">You don't have any goals yet. Pick one below!</p>`}</section>
+   ${open.length<3?`<section class="card"><h2>➕ New goal</h2><div style="display:grid;gap:10px;max-width:560px">
+     <label style="font-weight:600">What kind of goal?<select id="gT" style="display:block;width:100%;min-height:44px;font:inherit;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px">
+      <option value="std">Raise a standard</option><option value="level">Reach a level</option><option value="badge">Earn a badge</option><option value="practice">Practice this week</option><option value="points">Earn class points</option><option value="missing">Catch up on missing work</option></select></label>
+     <div id="gO"></div><p id="gM" style="margin:0;font-weight:600;min-height:1.3em" aria-live="polite"></p><div><button class="pri" id="gAdd">Set this goal</button></div></div></section>`:""}
+   ${done.length?`<section class="card"><h2>✅ Goals I finished (${done.length})</h2>${done.slice(0,12).map(g=>`<p style="margin:6px 0">🏁 ${esc(g.label)} <span class="mut">· ${new Date(g.done).toLocaleDateString(undefined,{month:"short",day:"numeric"})}${g.coins?` · +${g.coins} 🪙`:""}</span></p>`).join("")}</section>`:""}`;
+  O.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post({action:"goalDel",name:D.s.name,hour:D.s.hour,id:b.dataset.del}).catch(()=>null);if(r&&r.ok)D.gl=r;goalsView()});
+  if(!$("gT"))return;
+  const opts=()=>{const t=$("gT").value,O2=$("gO"),sel=(id,list)=>`<select id="${id}" style="display:block;width:100%;min-height:44px;font:inherit;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px">${list}</select>`;
+    if(t==="std"){const list=[];["sci","ss"].forEach(a=>X.gradeStandards(D.s.grade,a).forEach(c=>{if(!list.includes(c))list.push(c)}));
+      const notM=list.filter(c=>!(D.mm[c]&&D.mm[c].pct>=85)).sort((a,b)=>(D.mm[a]?D.mm[a].pct:999)-(D.mm[b]?D.mm[b].pct:999));
+      O2.innerHTML=`<label style="font-weight:600">Standard${sel("gA",notM.map(c=>`<option value="${esc(c)}">${esc(c)} · ${esc(X.stdTitle(c))} (${D.mm[c]?D.mm[c].pct+"%":"not started"})</option>`).join(""))}</label><label style="font-weight:600">Get it to${sel("gB",`<option value="m">Mastered (85%)</option><option value="p">Proficient (70%)</option>`)}</label><p class="mut" style="margin:0;font-size:14px">Tip: use the 🎯 Practice tab to raise it.</p>`}
+    if(t==="level"){const L=X.level(D.xp);O2.innerHTML=`<label style="font-weight:600">Level${sel("gA",[1,2,3].map(i=>`<option value="${L+i}">Level ${L+i} · ${esc(X.title(L+i))} (${(X.need(L+i)-D.xp).toLocaleString()} XP to go)</option>`).join(""))}</label>`}
+    if(t==="badge"){const nb=D.badges.filter(b=>!b.got);O2.innerHTML=`<label style="font-weight:600">Badge${sel("gA",nb.map(b=>`<option value="${esc(b.name)}">${b.icon} ${esc(b.name)} · ${esc(b.how)}</option>`).join(""))}</label>`}
+    if(t==="practice")O2.innerHTML=`<label style="font-weight:600">How many practice sets this week?${sel("gA",[2,3,5].map(n=>`<option value="${n}">${n} practice sets</option>`).join(""))}</label>`;
+    if(t==="points"){const v=D.pm?D.pm.total:0;O2.innerHTML=`<label style="font-weight:600">How many more?${sel("gA",[3,5,10].map(n=>`<option value="${v+n}">${n} more (reach ${v+n})</option>`).join(""))}</label>`}
+    if(t==="missing"){O2.innerHTML=`<p class="mut" style="margin:0">Checking your missing work…</p>`;missCount().then(n=>{if($("gT").value!=="missing")return;O2.innerHTML=n?`<p style="margin:0">You have <b>${n}</b> missing assignment${n===1?"":"s"}. Turn ${n===1?"it":"them all"} in to finish this goal.</p>`:`<p style="margin:0">🎉 You don't have any missing work right now, so pick another kind of goal.</p>`})}};
+  $("gT").onchange=opts;opts();
+  $("gAdd").onclick=async()=>{const t=$("gT").value,a=$("gA")?$("gA").value:"",b=$("gB")?$("gB").value:"";let target=a,label="";
+    if(t==="std"){if(!a){$("gM").textContent="Pick a standard.";return}target=a+"@"+b;label=`Get ${a} to ${b==="p"?"Proficient (70%)":"Mastered (85%)"}`}
+    if(t==="level")label=`Reach level ${a} (${X.title(+a)})`;
+    if(t==="badge"){if(!a){$("gM").textContent="You have every badge! 🏆";return}label=`Earn the ${a} badge`}
+    if(t==="practice"){target=a+"@"+monday();label=`Do ${a} practice sets this week`}
+    if(t==="points")label=`Reach ${a} class points`;
+    if(t==="missing"){if(!MISS){$("gM").textContent="No missing work to catch up on.";return}target=monday();label="Turn in all my missing work"}
+    if(prog({type:t,target}).met){$("gM").textContent="You've already done that! Pick something a little harder.";return}
+    $("gM").textContent="Saving…";const r=await post({action:"goalAdd",name:D.s.name,hour:D.s.hour,type:t,target,label}).catch(()=>null);
+    if(!r||!r.ok){$("gM").textContent=r&&r.error==="max"?"You can have 3 goals at a time.":r&&r.error==="same"?"You already have that goal.":"Could not save. Try again.";return}
+    D.gl=r;goalsView()};
 }
 /* ---------- Practice what you missed ---------- */
 let PQ=null;
@@ -197,11 +263,11 @@ async function load(quiet){
   if(!window.RESULTS_URL){O.innerHTML=`<section class="card"><p>Progress is not connected yet.</p></section>`;return}
   if(!quiet)O.innerHTML=`<p class="mut">Loading your progress…</p>`;
   try{
-    const [r,bd,np,pm]=await Promise.all([post({action:"mine",name:s.name,hour:s.hour}),post({action:"xpBoard",name:s.name,hour:s.hour}).catch(()=>null),post({action:"npGet",name:s.name,hour:s.hour}).catch(()=>null),post({action:"ptMine",name:s.name,hour:s.hour}).catch(()=>null)]);
+    const [r,bd,np,pm,gl]=await Promise.all([post({action:"mine",name:s.name,hour:s.hour}),post({action:"xpBoard",name:s.name,hour:s.hour}).catch(()=>null),post({action:"npGet",name:s.name,hour:s.hour}).catch(()=>null),post({action:"ptMine",name:s.name,hour:s.hour}).catch(()=>null),post({action:"goalList",name:s.name,hour:s.hour}).catch(()=>null)]);
     if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error);
     const its=X.items(r.rows);
-    D={s,its,xp:X.totalXP(its),mm:X.mastery(its),badges:X.badges(its,r.rows,pm&&pm.ok?pm.total:0),pm:pm&&pm.ok?pm:null,board:bd&&bd.ok?bd:null,np:np&&np.ok?np:null};
-    $("tabs").hidden=false;header();if(!quiet)draw();
+    D={s,its,xp:X.totalXP(its),mm:X.mastery(its),badges:X.badges(its,r.rows,pm&&pm.ok?pm.total:0,gl&&gl.ok?gl.goals.filter(g=>g.done).length:0),gl:gl&&gl.ok?gl:null,pm:pm&&pm.ok?pm:null,board:bd&&bd.ok?bd:null,np:np&&np.ok?np:null};
+    $("tabs").hidden=false;header();if(!quiet)draw();checkGoals();
   }catch(e){if(quiet)return;O.innerHTML=`<section class="card"><h2>Could not load your progress</h2><p>${esc(e.message||e)}</p><button class="pri" id="rt">Try again</button></section>`;$("rt").onclick=()=>load()}
 }
 addEventListener("mwstudent",()=>load());load();
