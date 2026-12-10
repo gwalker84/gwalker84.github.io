@@ -55,7 +55,7 @@ function xpLevel_(xp) { let L = 1; while (50 * (L + 1) * L <= xp) L++; return L;
 function xpMap_() {
   const c = cache14_(), hit = c.get("xp_map"); if (hit) return JSON.parse(hit);
   const g = {};
-  ["sci", "ss"].forEach(area => liteRows_(area).forEach(r => { const k = nmz_(r.name) + "|" + r.hour; (g[k] = g[k] || { name: r.name, hour: r.hour, grade: gradeOf_(r.grade), rows: [] }).rows.push(r); }));
+  AREAS_.forEach(area => liteRows_(area).forEach(r => { const k = nmz_(r.name) + "|" + r.hour; (g[k] = g[k] || { name: r.name, hour: r.hour, grade: gradeOf_(r.grade), rows: [] }).rows.push(r); }));
   const out = Object.keys(g).map(k => { const x = g[k]; const xp = xpOf_(x.rows); return { k: k, n: shortName_(x.name), hour: x.hour, grade: x.grade, xp: xp, lv: xpLevel_(xp) }; });
   try { c.put("xp_map", JSON.stringify(out), 300); } catch (e) {}
   return out;
@@ -89,7 +89,7 @@ function absentDay_(d) {
       (a.start === date || a.due === date || (!a.start && ymd_(a.created ? new Date(a.created) : "") === date)))
     .map(a => ({ title: a.title, type: a.type, link: a.link, due: a.due, start: a.start, note: a.note, key: a.key }));
   const keys = {}; items.forEach(a => { if (a.key) keys[a.key] = 0; });
-  if (items.length) ["sci", "ss"].forEach(area => { const sh = tab_(TABS[area], HEAD), last = sh.getLastRow(); if (last < 2) return;
+  if (items.length) AREAS_.forEach(area => { const sh = tab_(TABS[area], HEAD), last = sh.getLastRow(); if (last < 2) return;
     sh.getRange(2, 1, last - 1, 14).getValues().forEach(r => { const k = String(r[13] || ""); if (k in keys && sameName_(r[1], name)) keys[k] = 1; }); });
   items.forEach(a => { a.done = !!(a.key && keys[a.key]); delete a.key; });
   return out_({ ok: true, date: date, items: items, plans: grade ? absentPlan_(date, grade) : [] });
@@ -148,7 +148,7 @@ function lqTeacher_(d, o) {
     return out_({ ok: true, players: ps, answers: ans, now: Date.now() });
   }
   if (d.action === "lqSave") {
-    const area = d.area === "ss" ? "ss" : "sci"; if (!canSee_(o, area)) return out_({ ok: false, error: "access" });
+    const area = area_(d.area); if (!canSee_(o, area)) return out_({ ok: false, error: "access" });
     const code = lqCode_(d), day = ymd_(new Date()), sh = tab_(TABS[area], HEAD), rows = [];
     (Array.isArray(d.results) ? d.results : []).slice(0, 80).forEach(p => {
       const nm = cleanName_(p.name); if (nm.length < 2) return; const pct = Math.round(100 * (Number(p.correct) || 0) / Math.max(1, Number(p.total) || 1));
@@ -169,7 +169,7 @@ function lqTeacher_(d, o) {
 
 /* ---------- Gradebook ---------- */
 function gbTeacher_(d, o) {
-  const area = d.area === "ss" ? "ss" : "sci";
+  const area = area_(d.area);
   if (/^gb/.test(String(d.action)) && !canSee_(o, area)) return out_({ ok: false, error: "access" });
   if (d.action === "gb") { let cols = []; try { cols = JSON.parse(setting_("gbCols_" + area, "[]")); } catch (e) {}
     return out_({ ok: true, rows: liteRows_(area), cols: cols, xpBoard: setting_("xpBoard", "on") }); }
@@ -338,7 +338,7 @@ function v14Api_(d) {
   if (a === "mine") {
     const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
     const rows = [];
-    ["sci", "ss"].forEach(area => liteRows_(area).forEach(r => { if (sameName_(r.name, name) && (!r.hour || !hour || r.hour === hour)) { delete r.row; delete r.sid; rows.push(r); } }));
+    AREAS_.forEach(area => liteRows_(area).forEach(r => { if (sameName_(r.name, name) && (!r.hour || !hour || r.hour === hour)) { delete r.row; delete r.sid; rows.push(r); } }));
     return out_({ ok: true, rows: rows, xpBoard: setting_("xpBoard", "on") });
   }
   if (a === "xpBoard") {

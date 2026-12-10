@@ -40,9 +40,9 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const P=new URLSearchParams(location.search),BID=P.get("b")||"",MODE=P.get("m")==="test"?"test":P.get("m")==="review"?"review":"";
-const SUBJ={sci:{5:"Science",6:"Science",7:"Science",8:"Science"},ss:{5:"U.S. History",6:"Geography",7:"Geography",8:"U.S. History"}};
-const COL={sci:"#1d6b72",ss:"#8a4b14"};
-window.MW_AREA=P.get("a")==="ss"?"ss":"sci";
+const SUBJ={sci:{5:"Science",6:"Science",7:"Science",8:"Science"},ss:{5:"U.S. History",6:"Geography",7:"Geography",8:"U.S. History"},ela:{5:"ELA",6:"ELA",7:"ELA",8:"ELA"},math:{5:"Math",6:"Math",7:"Math",8:"Math"}};
+const COL={sci:"#1d6b72",ss:"#8a4b14",ela:"#7b2d8e",math:"#1f6f3a"};
+const AREAS=["sci","ss","ela","math"],AOK=a=>AREAS.includes(a)?a:"sci";window.MW_AREA=AOK(P.get("a"));
 async function api(d){const r=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});return r.json()}
 function load(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 if(window.__benchLib){/* teacher page only needs buildBench */}
@@ -54,16 +54,16 @@ async function start(){
   const B=L.find(x=>x.id===BID);
   if(!B){$("app").innerHTML=`<section class="card"><h2>Test not found</h2><p>This test may be closed. <a href="./">See all 9 Weeks and Semester tests</a>.</p></section>`;return}
   window.MW_AREA=B.area;
-  const base=B.area==="ss"?"/geography/worksheets/data/g":"/virtual-labs/worksheets/data/g";
+  const base={ss:"/geography/worksheets/data/g",ela:"/ela/worksheets/data/g",math:"/math/worksheets/data/g"}[B.area]||"/virtual-labs/worksheets/data/g";
   const gs=[...new Set([B.grade].concat(B.standards.map(x=>String(x)[0])).filter(g=>/^[5-8]$/.test(g)))];
   try{for(const g of gs)await load(base+g+".js")}catch(e){$("app").innerHTML=`<section class="card"><p>Could not load the questions.</p></section>`;return}
   let CQ=null;if(MODE==="test"){try{const j=await api({action:"benchTest",id:B.id});if(j.ok&&Array.isArray(j.qs)&&j.qs.length)CQ=j.qs}catch(e){}}
   testView(B,window.WS||[],CQ);
 }
 function listView(L){
-  const A=P.get("a")==="ss"?"ss":"sci";
-  $("modes").innerHTML=`<a href="?a=sci" class="${A==="sci"?"on":""}">Science</a><a href="?a=ss" class="${A==="ss"?"on":""}">Social Studies</a>`;
-  if(A==="ss"){$("back").href="../../geography/test-center/";$("back").textContent="← Social Studies Test Center"}
+  const A=AOK(P.get("a"));
+  $("modes").innerHTML=`<a href="?a=sci" class="${A==="sci"?"on":""}">Science</a><a href="?a=ss" class="${A==="ss"?"on":""}">Social Studies</a><a href="?a=ela" class="${A==="ela"?"on":""}">ELA</a><a href="?a=math" class="${A==="math"?"on":""}">Math</a>`;
+  if(A==="ss"){$("back").href="../../geography/test-center/";$("back").textContent="← Social Studies Test Center"}if(A==="ela"||A==="math"){$("back").href="../../"+A+"/test-center/";$("back").textContent="← "+(A==="ela"?"ELA":"Math")+" Test Center"}
   const mine=L.filter(b=>b.area===A);
   $("app").innerHTML=mine.length?["5","6","7","8"].map(g=>{const G=mine.filter(b=>b.grade===g);return G.length?`<h2 class="grade">${g}th Grade ${SUBJ[A][g]}</h2><div class="list">${G.map(b=>`<div class="bt" style="--c:${COL[A]}"><span class="k">${esc(b.kind)}</span><h3>${esc(b.title)}</h3><span class="s">Standards: ${esc(b.standards.join(", "))}</span><span class="s">${b.mc+b.fib} questions</span><div class="row"><a href="?b=${encodeURIComponent(b.id)}&m=review">📝 Review</a><a class="t" href="?b=${encodeURIComponent(b.id)}&m=test">✅ Test</a></div></div>`).join("")}</div>`:""}).join(""):`<section class="card"><h2>No tests yet</h2><p>Mr. Walker hasn't posted a 9 Weeks or Semester test for this subject yet.</p></section>`;
 }
@@ -111,7 +111,7 @@ function testView(B,WS,CQ){
       ${miss.length?`<h3>Questions to review</h3><ol class="miss">${miss.map(i=>`<li value="${i+1}">${esc(Q[i].q)} <br>Answer: <b>${esc(Q[i].a)}</b></li>`).join("")}</ol>`:"<p>🎉 Perfect score!</p>"}`;
     R.scrollIntoView({behavior:"smooth"});
     const missedStd={};miss.forEach(i=>missedStd[Q[i].std]=(missedStd[Q[i].std]||0)+1);
-    const st=window.sendResult?await window.sendResult({id:"bench:"+B.id,area:B.area,grade:B.grade+(B.area==="ss"?" "+subj:""),test:`${B.kind}: ${B.title}`,standards:B.standards.join(", "),name,hour,mc,fib:fb,bonus:"",score,total:score,
+    const st=window.sendResult?await window.sendResult({id:"bench:"+B.id,area:B.area,grade:B.grade+(B.area!=="sci"?" "+subj:""),test:`${B.kind}: ${B.title}`,standards:B.standards.join(", "),name,hour,mc,fib:fb,bonus:"",score,total:score,
       missed:(miss.length?"#"+miss.map(i=>i+1).join(", #"):"none")+(miss.length?" · Missed by standard: "+Object.entries(missedStd).map(([k,v])=>k+" ("+v+")").join(", "):"")}):"off";
     $("smsg").textContent=window.resultStatusText?window.resultStatusText(st):"";
     if(window.mwLive)window.mwLive.send(false);

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Worksheet · Mr. Walker</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--soft:light-dark(#e9f3f1,#132a2e);--k:#1f6f3a;--ok:light-dark(#d8f3e1,#123a22);--no:light-dark(#fde2e2,#4a1616);--hl:light-dark(#fff1b8,#5a4a10)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,var(--k),#123d4a);color:#fff;padding:22px max(5vw,16px) 26px}
+.w{max-width:900px;margin:auto}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;line-height:1.15;margin:0}
+header h1{font-size:clamp(26px,4.4vw,40px);margin-top:6px}header p{margin:6px 0 0;color:#ffffffd6}
+.crumb{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}.crumb a{color:#fff;font-weight:600}
+.chip{display:inline-block;background:#ffffff26;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:600;margin-top:8px}
+main{max-width:900px;margin:auto;padding:20px max(5vw,16px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);margin-bottom:18px}
+.card>h2{font-size:24px;margin-bottom:4px;color:var(--k)}.card>.sub{margin:0 0 12px;color:var(--mut);font-size:15px}
+.who{display:flex;gap:10px;flex-wrap:wrap}.who label{display:flex;flex-direction:column;font-weight:600;font-size:14px;flex:1 1 200px}
+input[type=text],select,textarea{font:16px Lexend,sans-serif;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px}
+textarea{width:100%;min-height:110px;resize:vertical;line-height:1.5}
+button{font:600 15px Lexend,sans-serif;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+button.pri{background:#f2b632;border-color:#f2b632;color:#231a00}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.ra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.ra label{font-size:14px;font-weight:600;display:flex;gap:6px;align-items:center}
+.passage p{margin:0 0 12px;font-size:clamp(17px,1.9vw,19px)}
+.passage .s.on{background:var(--hl);border-radius:4px}
+.q{border-top:1px solid var(--line);padding:14px 0}.q:first-of-type{border-top:0}
+.q .qt{font-weight:600;margin-bottom:8px;display:flex;gap:8px}.q .qt b{color:var(--k);min-width:26px}
+.opts{display:grid;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.opt input{margin-top:5px;width:18px;height:18px;flex:none}
+.opt:has(input:checked){border-color:var(--k);background:var(--soft)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:2px dashed var(--line);border-radius:14px;margin-bottom:10px}
+.bank span{background:var(--soft);border-radius:99px;padding:3px 14px;font-weight:600}
+.fib{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.fib select{min-height:40px;padding:4px 8px}
+.vm{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;gap:8px 12px;align-items:center}
+.ok{background:var(--ok)!important}.no{background:var(--no)!important}
+.fb{font-size:14px;margin-top:6px;color:var(--mut)}
+.res{background:var(--card);border:2px solid var(--k);border-radius:16px;padding:14px 18px;margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 6px 20px #0002}
+.score{font:700 28px Fredoka,sans-serif;color:var(--k)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:18px}.nav a{font-weight:600;color:var(--k)}
+.err{color:#c92a2a;font-weight:600}
+@media print{header,.ra,.res,.nav,#mw-bar{display:none}.card{border:0;padding:0}body{background:#fff;color:#000}}
+</style></head><body>
+<header><div class="w"><div class="crumb"><a href="../">← All worksheets</a><a href="../../">Math Lab</a></div>
+<span class="chip" id="chip"></span><h1 id="title">Loading…</h1><p id="std"></p></div></header>
+<main id="main"><p>Loading worksheet…</p></main>
+<script src="../../../tests/shared/config.js"></script>
+<script src="../../../tests/shared/results.js"></script>
+<script>
+{
+const P=new URLSearchParams(location.search),ID=P.get("id")||"",G=(ID.match(/^(?:ela-|ma-)(\d)/)||[])[1];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const $=id=>document.getElementById(id);
+function seeded(seed){let s=0;for(const c of seed)s=(s*31+c.charCodeAt(0))>>>0;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296;}
+function shuf(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+if(!G){$("main").innerHTML="<p>Worksheet not found. <a href='../'>See all worksheets</a>.</p>";}
+else{const s=document.createElement("script");s.src="../data/g"+G+".js";s.onload=start;s.onerror=()=>$("main").innerHTML="<p>Could not load the worksheet.</p>";document.head.appendChild(s);}
+function start(){
+ const ALL=window.WS||[],W=ALL.find(w=>w.id===ID);
+ if(!W){$("main").innerHTML="<p>Worksheet not found. <a href='../'>See all worksheets</a>.</p>";return;}
+ const sib=ALL.filter(w=>w.std===W.std).sort((a,b)=>a.n-b.n),r=seeded(W.id);
+ document.title=W.t+" · "+W.std+" Worksheet "+W.n;
+ $("chip").textContent=`${W.g}th Grade ${W.g==8?"Pre-Algebra":"Math"} · ${W.std} · Worksheet ${W.n} of ${sib.length}`;$("title").textContent=W.t;$("std").textContent=W.topic||"";
+ const KEY="ws:"+W.id,saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}})();
+ let stu={};try{stu=JSON.parse(localStorage.getItem("mwStudent")||"{}")}catch(e){}
+ const mc=W.mc.map((q,i)=>({q:q[0],right:q[1],opts:shuf(q.slice(1,5),r),i}));
+ const bank=shuf(W.fib.map(f=>f[1]).concat(W.bk||[]),r);
+ const vdefs=shuf(W.v.map(v=>v[1]),r);
+ const sentences=W.p.map(par=>par.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g)||[par]);
+ let si=0;
+ const H=[];
+ H.push(`<section class="card"><h2>Your name</h2><p class="sub">Your answers save on this device as you work. Turn in when you're finished.</p><div class="who"><label>First and last name<input type="text" id="nm" autocomplete="name" value="${esc(saved.nm||stu.name||"")}"></label><label>Class hour<select id="hr"><option value="">Choose…</option>${["1st","2nd","3rd","4th","5th","6th","7th","8th"].map(h=>`<option ${((saved.hr||stu.hour)===h)?"selected":""}>${h}</option>`).join("")}</select></label></div></section>`);
+ H.push(`<section class="card"><h2>Part 1 · Read along</h2><p class="sub">Read the passage. Press <b>Read to me</b> to hear it while each sentence lights up.</p>
+ <div class="ra"><button class="pri" id="play">🔊 Read to me</button><button id="stop" hidden>⏹ Stop</button><label>Speed <select id="rate"><option value=".75">Slow</option><option value=".9" selected>Normal</option><option value="1.1">Fast</option></select></label></div>
+ <div class="passage" id="pass">${sentences.map(ss=>`<p>${ss.map(x=>`<span class="s" data-i="${si++}">${x}</span>`).join("")}</p>`).join("")}</div></section>`);
+ H.push(`<section class="card"><h2>Part 2 · Multiple choice</h2><p class="sub">Choose the best answer. Use the passage to help you.</p>${mc.map((m,k)=>`<div class="q" id="mc${k}"><div class="qt"><b>${k+1}.</b><span>${m.q}</span></div><div class="opts">${m.opts.map(o=>`<label class="opt"><input type="radio" name="m${k}" value="${esc(o)}" ${saved["m"+k]===o?"checked":""}><span>${o}</span></label>`).join("")}</div><div class="fb" id="mf${k}"></div></div>`).join("")}</section>`);
+ H.push(`<section class="card"><h2>Part 3 · Fill in the blank</h2><p class="sub">Use the word bank. Some words will not be used.</p><div class="bank">${bank.map(b=>`<span>${b}</span>`).join("")}</div>${W.fib.map((f,k)=>{const parts=f[0].split("___");return `<div class="q" id="fb${k}"><div class="fib"><b style="color:var(--k)">${k+1}.</b> ${parts[0]}<select id="f${k}" aria-label="Blank ${k+1}"><option value="">______</option>${bank.map(b=>`<option ${saved["f"+k]===b?"selected":""}>${b}</option>`).join("")}</select>${parts[1]||""}</div><div class="fb" id="ff${k}"></div></div>`}).join("")}</section>`);
+ H.push(`<section class="card"><h2>Part 4 · Vocabulary match</h2><p class="sub">Match each word to its meaning.</p><div class="vm">${W.v.map((v,k)=>`<b>${v[0]}</b><div><select id="v${k}" aria-label="Meaning of ${esc(v[0])}" style="width:100%"><option value="">Choose the meaning…</option>${vdefs.map(d=>`<option ${saved["v"+k]===d?"selected":""}>${d}</option>`).join("")}</select><div class="fb" id="vf${k}"></div></div>`).join("")}</div></section>`);
+ H.push(`<section class="card"><h2>Part 5 · Think and write</h2><p class="sub">Answer in complete sentences. Use evidence from the passage. Mr. Walker will read these.</p>${W.w.map((q,k)=>`<div class="q"><div class="qt"><b>${k+1}.</b><span>${q}</span></div><textarea id="w${k}" aria-label="Written answer ${k+1}">${esc(saved["w"+k]||"")}</textarea></div>`).join("")}</section>`);
+ H.push(`<div class="res" id="res"><div><div class="score" id="score">Ready to turn in?</div><div id="msg" class="fb">Answer every question, then press Turn in.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="print">🖨 Print</button><button class="pri" id="turn">📤 Turn in</button></div></div>`);
+ const i=sib.findIndex(w=>w.id===W.id);
+ H.push(`<div class="nav">${i>0?`<a href="?id=${sib[i-1].id}">← Worksheet ${sib[i-1].n}: ${esc(sib[i-1].t)}</a>`:"<span></span>"}${i<sib.length-1?`<a href="?id=${sib[i+1].id}">Worksheet ${sib[i+1].n}: ${esc(sib[i+1].t)} →</a>`:`<a href="../#g${W.g}">All ${W.g}th grade worksheets →</a>`}</div>`);
+ $("main").innerHTML=H.join("");
+ /* autosave */
+ function collect(){const o={nm:$("nm").value,hr:$("hr").value};mc.forEach((m,k)=>{const c=document.querySelector(`input[name=m${k}]:checked`);if(c)o["m"+k]=c.value;});W.fib.forEach((f,k)=>o["f"+k]=$("f"+k).value);W.v.forEach((v,k)=>o["v"+k]=$("v"+k).value);W.w.forEach((q,k)=>o["w"+k]=$("w"+k).value);return o;}
+ $("main").addEventListener("input",()=>{try{localStorage.setItem(KEY,JSON.stringify(collect()))}catch(e){}});
+ $("main").addEventListener("change",()=>{try{localStorage.setItem(KEY,JSON.stringify(collect()))}catch(e){}});
+ const total=mc.length+W.fib.length+W.v.length+W.w.length;
+ function answered(){const o=collect();let n=0;mc.forEach((m,k)=>{if(o["m"+k])n++});W.fib.forEach((f,k)=>{if(o["f"+k])n++});W.v.forEach((v,k)=>{if(o["v"+k])n++});W.w.forEach((q,k)=>{if((o["w"+k]||"").trim().length>2)n++});return n;}
+ let done=false;window.mwLiveProgress=()=>answered()+" of "+total+" answered";window.mwLiveDone=()=>done;
+ /* read along */
+ const synth=window.speechSynthesis;let reading=false;
+ function clearHl(){document.querySelectorAll(".s.on").forEach(e=>e.classList.remove("on"));}
+ function speak(k){const spans=document.querySelectorAll("#pass .s");if(!reading||k>=spans.length){reading=false;clearHl();$("play").textContent="🔊 Read to me";$("stop").hidden=true;return;}
+  clearHl();spans[k].classList.add("on");spans[k].scrollIntoView({block:"nearest"});
+  const u=new SpeechSynthesisUtterance(spans[k].textContent.replace(/<[^>]+>/g,""));u.rate=+$("rate").value;u.lang="en-US";u.onend=()=>speak(k+1);u.onerror=()=>{reading=false;clearHl();};synth.speak(u);}
+ if(!synth){$("play").disabled=true;$("play").textContent="Read-aloud isn't available in this browser";}
+ $("play").onclick=()=>{if(reading){if(synth.paused){synth.resume();$("play").textContent="⏸ Pause";}else{synth.pause();$("play").textContent="▶ Resume";}return;}
+  synth.cancel();reading=true;$("play").textContent="⏸ Pause";$("stop").hidden=false;speak(0);};
+ $("stop").onclick=()=>{reading=false;synth.cancel();clearHl();$("play").textContent="🔊 Read to me";$("stop").hidden=true;};
+ document.querySelectorAll("#pass .s").forEach(sp=>sp.addEventListener("click",()=>{if(!synth)return;synth.cancel();reading=true;$("play").textContent="⏸ Pause";$("stop").hidden=false;speak(+sp.dataset.i);}));
+ addEventListener("pagehide",()=>synth&&synth.cancel());
+ $("print").onclick=()=>print();
+ /* turn in */
+ $("turn").onclick=async()=>{
+  const o=collect(),name=o.nm.trim();
+  if(!name||!o.hr){$("msg").innerHTML='<span class="err">Type your name and choose your class hour at the top first.</span>';$("nm").scrollIntoView({block:"center"});(name?$("hr"):$("nm")).focus();return;}
+  const left=total-answered();
+  if(left>0&&!done&&!confirm(`You have ${left} question${left===1?"":"s"} left blank. Turn in anyway?`))return;
+  try{localStorage.setItem("mwStudent",JSON.stringify(Object.assign(stu,{name,hour:o.hr,grade:String(W.g)})))}catch(e){}
+  let mOk=0,fOk=0,vOk=0;const miss={mc:[],fib:[],v:[]};
+  mc.forEach((m,k)=>{const ok=o["m"+k]===m.right;if(ok)mOk++;else miss.mc.push(k+1);$("mc"+k).querySelectorAll(".opt").forEach(l=>{const v=l.querySelector("input").value;l.classList.toggle("ok",v===m.right);l.classList.toggle("no",!ok&&v===o["m"+k]);});$("mf"+k).innerHTML=ok?"✓ Correct":"✗ The answer is: <b>"+m.right+"</b>";});
+  W.fib.forEach((f,k)=>{const ok=o["f"+k]===f[1];if(ok)fOk++;else miss.fib.push(k+1);$("f"+k).classList.toggle("ok",ok);$("f"+k).classList.toggle("no",!ok);$("ff"+k).innerHTML=ok?"✓ Correct":"✗ The answer is: <b>"+f[1]+"</b>";});
+  W.v.forEach((v,k)=>{const ok=o["v"+k]===v[1];if(ok)vOk++;else miss.v.push(v[0]);$("v"+k).classList.toggle("ok",ok);$("v"+k).classList.toggle("no",!ok);$("vf"+k).innerHTML=ok?"✓ Correct":"✗ "+esc(v[0])+" means: <b>"+v[1]+"</b>";});
+  const pts=mOk+fOk+vOk,max=mc.length+W.fib.length+W.v.length,pct=Math.round(100*pts/max);
+  done=true;
+  $("score").textContent=`${pts} / ${max} · ${pct}%`;$("msg").textContent="Sending to Mr. Walker…";$("turn").disabled=true;
+  const missed=[miss.mc.length?"MC "+miss.mc.join(","):"",miss.fib.length?"Blanks "+miss.fib.join(","):"",miss.v.length?"Vocab: "+miss.v.join(", "):""].filter(Boolean).join(" · ")||"none";
+  const written=W.w.map((q,k)=>`${k+1}. ${q.replace(/<[^>]+>/g,"")}\n→ ${(o["w"+k]||"").trim()||"(blank)"}`).join("\n\n");
+  const st=window.sendResult?await window.sendResult({area:"math",name,hour:o.hr,grade:String(W.g),test:`Worksheet ${W.n}: ${W.t}`,standards:W.std,mc:mOk,fib:fOk,lab:vOk,bonus:"",score:pct,total:pct,missed:"Multiple choice "+mOk+"/"+mc.length+" · Blanks "+fOk+"/"+W.fib.length+" · Vocab "+vOk+"/"+W.v.length+" · Missed: "+missed,id:"ws:"+W.id,written}):"off";
+  $("msg").innerHTML=st==="saved"?"✓ Turned in! Mr. Walker can see your work. Check the answers in green and red above.":st==="queued"?"Your work couldn't be sent right now. It will try again the next time you open a worksheet or test.":"Scored on this device only.";
+  $("turn").disabled=false;$("turn").textContent="📤 Turn in again";
+  $("res").scrollIntoView({block:"nearest"});
+ };
+}
+}
+</script>
+<script src="/shared/live.js"></script>
+</body></html>

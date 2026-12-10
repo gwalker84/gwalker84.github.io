@@ -24,7 +24,7 @@
 
   function send(d, beacon) {
     if (!URL_) return;
-    d.area = parts[0] === 'geography' ? 'ss' : 'sci';
+    d.area = parts[0] === 'geography' ? 'ss' : parts[0] === 'ela' ? 'ela' : parts[0] === 'math' ? 'math' : 'sci';
     var body = JSON.stringify(d);
     try { if (beacon && navigator.sendBeacon && navigator.sendBeacon(URL_, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return; } catch (e) {}
     try { fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, keepalive: true }).catch(function () {}); } catch (e) {}

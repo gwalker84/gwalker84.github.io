@@ -9,7 +9,7 @@ function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j
 function fibOk(v,acc){const n=norm(v);if(!n)return false;return acc.some(x=>{const a=norm(x);if(n===a)return true;const k=lev(n,a);return a.length>=9?k<=2:a.length>=5?k<=1:false})}
 const blankHtml=s=>esc(s).replace(/_{3,}/,'<span class="blank"></span>');
 const GR={"5":"5th Grade","6":"6th Grade","7":"7th Grade","8":"8th Grade"};
-const SUBJ=u=>({geo:"Geography",ush:"U.S. History",vocab:"Science Vocabulary",ssvocab:"Social Studies Vocabulary"}[u.subj]||"Science");
+const SUBJ=u=>({geo:"Geography",ush:"U.S. History",vocab:"Science Vocabulary",ssvocab:"Social Studies Vocabulary",ela:"ELA",elavocab:"ELA Vocabulary",math:+u.g===8?"Pre-Algebra":"Math",mathvocab:"Math Vocabulary"}[u.subj]||"Science");
 const subjName=SUBJ;
 
 const P=new URLSearchParams(location.search);
@@ -24,6 +24,7 @@ document.body.className=U.d;
 document.title=`${U.t} ${mode==="review"?"Review":mode==="sheet"?"Vocab Sheet":"Test"}`;
 $("title").textContent=`${U.t} · ${mode==="review"?"Review":mode==="sheet"?"Vocab Sheet":/vocab/.test(U.subj||"")?"Vocab Test":"Unit Test"}`;
 $("meta").textContent=`${GR[U.g]} ${subjName(U)} · ${U.s}`;
+if(/^(ela|elavocab|math|mathvocab)$/.test(U.subj||"")){const bk=document.querySelector("a.back"),A=/^ela/.test(U.subj)?"ela":"math";if(bk){bk.href="../../"+A+"/test-center/#"+(/vocab/.test(U.subj)?"vocab":"g"+U.g);bk.textContent="← "+(A==="ela"?"ELA":"Math")+" Test Center";}}
 if(/^(geo|ush|ssvocab)$/.test(U.subj||"")){const bk=document.querySelector("a.back");if(bk){bk.href="../../geography/test-center/#"+(U.subj==="ssvocab"?"ssvocab":(U.subj==="ush"?"us":"geo")+U.g);bk.textContent="← Social Studies Test Center";}}
 $("mRev").href=`?u=${encodeURIComponent(id)}&m=review`;$("mTest").href=`?u=${encodeURIComponent(id)}&m=test`;
 if(hasSheet&&$("mSheet")){$("mSheet").hidden=false;$("mSheet").href=`?u=${encodeURIComponent(id)}&m=sheet`;}
@@ -80,7 +81,7 @@ function vsheetWire(){
   async function send(){
     const nm=$("vname").value.trim(),hr=$("vhour").value,d=done(),o=own(),n=W.length;
     $("vsend").disabled=true;msg.className="msg";msg.textContent=window.RESULTS_URL?"Turning in your sheet…":"";
-    const st=window.sendResult?await window.sendResult({id:"sheet:"+U.id,grade:U.g+({geo:" Geography",ush:" U.S. History",vocab:" Vocab",ssvocab:" SS Vocab"}[U.subj]||""),test:U.t+" — Vocab Sheet",standards:U.s,name:nm,hour:hr,
+    const st=window.sendResult?await window.sendResult({id:"sheet:"+U.id,grade:U.g+({geo:" Geography",ush:" U.S. History",vocab:" Vocab",ssvocab:" SS Vocab",ela:" ELA",elavocab:" ELA Vocab",math:" Math",mathvocab:" Math Vocab"}[U.subj]||""),test:U.t+" — Vocab Sheet",standards:U.s,name:nm,hour:hr,
       mc:d,fib:n,score:Math.round(100*(d+o)/(2*n)),missed:`${d} of ${n} words written 3 times; ${o} of ${n} meanings in own words`}):"off";
     msg.className="msg "+(st==="saved"?"ok":"");
     msg.textContent=st==="saved"?`✓ Your sheet was turned in for Mr. Walker (${d} of ${n} words, ${o} of ${n} meanings).`:st==="queued"?"Your sheet could not be sent right now. It will try again the next time you open a test or sheet.":"Turning in is off right now. Show your sheet to Mr. Walker.";
@@ -226,7 +227,7 @@ function test(){
     try{localStorage.removeItem(KEY)}catch(e){}
     const miss=[];MC.forEach((m,i)=>{if(radio("mc"+i)!=="0")miss.push(i+1)});FIB.forEach((f,i)=>{if(!fibOk($("fb"+i).value,f.a))miss.push(i+11)});
     if(window.sendResult){$("smsg").textContent=window.RESULTS_URL?"Saving your score…":"";
-      window.sendResult({id:U.id,grade:U.g+({geo:" Geography",ush:" U.S. History",vocab:" Vocab",ssvocab:" SS Vocab"}[U.subj]||""),test:U.t,standards:U.s,name:nm,hour:hr,mc,fib:fb,bonus:bo,score:base,total:tot,missed:(miss.length?"#"+miss.join(", #"):"none")+(bok?"":"; bonus")})
+      window.sendResult({id:U.id,grade:U.g+({geo:" Geography",ush:" U.S. History",vocab:" Vocab",ssvocab:" SS Vocab",ela:" ELA",elavocab:" ELA Vocab",math:" Math",mathvocab:" Math Vocab"}[U.subj]||""),test:U.t,standards:U.s,name:nm,hour:hr,mc,fib:fb,bonus:bo,score:base,total:tot,missed:(miss.length?"#"+miss.join(", #"):"none")+(bok?"":"; bonus")})
       .then(st=>{const e=$("smsg");e.textContent=window.resultStatusText(st);e.className="msg "+(st==="saved"?"ok":"")});}
     r.scrollIntoView({behavior:"smooth"});
   }

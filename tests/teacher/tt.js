@@ -42,6 +42,6 @@
     gate("", ready);
   }
   /* area helper: teachers with both can switch */
-  function areas() { return !ME ? [] : ME.admin || ME.access === "both" ? ["sci", "ss"] : [ME.access === "ss" ? "ss" : "sci"]; }
+  function areas() { return !ME ? [] : ME.admin || ME.access === "both" ? ["sci", "ss", "ela", "math"] : [["ss", "ela", "math"].indexOf(ME.access) >= 0 ? ME.access : "sci"]; }
   window.TT = { start: start, api: api, esc: esc, me: function () { return ME; }, areas: areas };
 })();

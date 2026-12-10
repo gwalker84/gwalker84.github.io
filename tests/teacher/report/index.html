@@ -98,23 +98,23 @@ function report(s){
   const inRange=all.filter(r=>String(r.at)>=from&&String(r.at)<=toEnd),its=X.items(inRange);
   const until=to<CD.today()?(()=>{const d=new Date(to+"T12:00");d.setDate(d.getDate()+1);return ymd(d)})():CD.today();
   const miss=CD.missing(s,until).filter(a=>a.due>=from);
-  const subj={sci:{n:"Science",items:[]},ss:{n:"Social Studies",items:[]}};
-  Object.values(its).forEach(i=>{if(CD.GRADED.includes(i.type)&&(i.best!==null||i.excused))(subj[i.area==="ss"?"ss":"sci"].items).push(i)});
-  const avg=a=>{const sc=subj[a].items.filter(i=>!i.excused||i.best!==null).map(i=>i.best).filter(v=>v!=null),m=z?miss.filter(x=>(x.area==="ss"?"ss":"sci")===a).length:0;const n=sc.length+m;return n?Math.round(sc.reduce((t,v)=>t+v,0)/n):null};
+  const subj={sci:{n:"Science",items:[]},ss:{n:"Social Studies",items:[]},ela:{n:"ELA",items:[]},math:{n:"Math",items:[]}},AR=["sci","ss","ela","math"],ar=x=>AR.includes(x)?x:"sci";
+  Object.values(its).forEach(i=>{if(CD.GRADED.includes(i.type)&&(i.best!==null||i.excused))(subj[ar(i.area)].items).push(i)});
+  const avg=a=>{const sc=subj[a].items.filter(i=>!i.excused||i.best!==null).map(i=>i.best).filter(v=>v!=null),m=z?miss.filter(x=>ar(x.area)===a).length:0;const n=sc.length+m;return n?Math.round(sc.reduce((t,v)=>t+v,0)/n):null};
   const pt=CD.points(s),ptR=pt.list.filter(p=>String(p.at)>=from&&String(p.at)<=toEnd);
   const grade=s.grade||CD.gOf((all[0]||{}).grade),mm=X.mastery(allIts);
-  const stds=[];["sci","ss"].forEach(a=>{if(D.areas.includes(a))X.gradeStandards(grade,a).forEach(c=>{if(mm[c]&&!stds.includes(c))stds.push(c)})});
+  const stds=[];AR.forEach(a=>{if(D.areas.includes(a))X.gradeStandards(grade,a).forEach(c=>{if(mm[c]&&!stds.includes(c))stds.push(c)})});
   const badges=X.badges(allIts,all,pt.total).filter(b=>b.got);
   const letter=v=>v==null?"":v>=90?"A":v>=80?"B":v>=70?"C":v>=60?"D":"F";
   const tile=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`;
   const tbl=a=>{const it=subj[a].items.sort((x,y)=>String(x.last).localeCompare(String(y.last)));if(!it.length)return"";
     return `<h2>${subj[a].n} grades</h2><table><thead><tr><th>Assignment</th><th>Date</th><th>Type</th><th style="text-align:right">Score</th></tr></thead><tbody>${it.map(i=>`<tr><td>${esc(i.title)}</td><td>${dd(i.last)}</td><td>${esc(i.type)}</td><td class="n">${i.excused&&i.best===null?"Excused":Math.round(i.best)+"%"}</td></tr>`).join("")}</tbody></table>`};
-  const sci=avg("sci"),ss=avg("ss");
+  const AV=Object.fromEntries(AR.map(a=>[a,avg(a)]));
   return `<article class="rp"><div class="top"><div><h1>Walker Labs Progress Report</h1><div style="margin-top:6px">${MW_NP.html(s.name,CD.eq(s))}</div><div style="margin-top:4px">${grade?esc(grade)+"th grade · ":""}${esc(s.hour)} hour</div></div>
     <div class="meta">${dd(from)} – ${dd(to)}<br>Printed ${dd(CD.today())}<br><span class="contact">${esc($("fC").value)}</span></div></div>
-   <div class="tiles">${subj.sci.items.length||sci!=null?tile(sci==null?"–":sci+"% "+letter(sci),"Science average"):""}${subj.ss.items.length||ss!=null?tile(ss==null?"–":ss+"% "+letter(ss),"Social Studies average"):""}
+   <div class="tiles">${AR.map(a=>subj[a].items.length||AV[a]!=null?tile(AV[a]==null?"–":AV[a]+"% "+letter(AV[a]),subj[a].n+" average"):"").join("")}
     ${tile(miss.length,"Missing assignments")}${tile("Level "+L,xp.toLocaleString()+" XP · "+X.title(L))}${D.ptOn?tile((ptR.reduce((t,p)=>t+p.pts,0)>0?"+":"")+ptR.reduce((t,p)=>t+p.pts,0),"Class points this period"):""}</div>
-   <div class="cols"><div>${tbl("sci")}${tbl("ss")}${!subj.sci.items.length&&!subj.ss.items.length?`<h2>Grades</h2><p>No graded work turned in during these dates.</p>`:""}</div>
+   <div class="cols"><div>${AR.map(tbl).join("")}${!AR.some(a=>subj[a].items.length)?`<h2>Grades</h2><p>No graded work turned in during these dates.</p>`:""}</div>
     <div>${miss.length?`<h2>Missing work</h2><ul class="miss" style="margin:0;padding-left:18px">${miss.map(m=>`<li>${esc(m.title)} <span style="color:#555">(due ${dd(m.due)})</span></li>`).join("")}</ul>`:`<h2>Missing work</h2><p style="margin:0">✓ Nothing missing.</p>`}
      <h2>Standards</h2>${stds.length?`<div class="stds">${stds.map(c=>{const b=X.band(mm[c].pct);return `<span style="background:${b.c}55" title="${esc(X.stdTitle(c))}">${esc(c)} · ${mm[c].pct}% ${b.t}</span>`}).join("")}</div><p style="margin:4px 0 0;font-size:11.5px;color:#555">Mastered 85%+ · Proficient 70–84% · Developing 50–69% · Beginning below 50%</p>`:`<p style="margin:0">No standards scored yet.</p>`}
      <h2>Badges earned (${badges.length})</h2><p style="margin:0">${badges.length?badges.map(b=>`${b.icon} ${esc(b.name)}`).join(" · "):"None yet."}</p>

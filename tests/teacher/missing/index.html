@@ -42,7 +42,7 @@
     <p class="sub" id="tt-who"></p>
     <div class="ctl">
       <label>Hour<select id="fH"><option value="">All hours</option></select></label>
-      <label>Subject<select id="fA"><option value="">Both</option><option value="sci">Science</option><option value="ss">Social Studies</option></select></label>
+      <label>Subject<select id="fA"><option value="">All subjects</option><option value="sci">Science</option><option value="ss">Social Studies</option><option value="ela">ELA</option><option value="math">Math</option></select></label>
       <label>Due within<select id="fD"><option value="">All year</option><option value="14">Last 2 weeks</option><option value="30" selected>Last 30 days</option><option value="63">Last 9 weeks</option></select></label>
     </div>
     <div class="views noprint"><button id="vS" class="on">By student</button><button id="vA">By assignment</button><button id="vB">📺 Show on projector</button><button id="vC">📋 Copy list</button><button id="vP">🖨 Print</button></div>
@@ -95,7 +95,7 @@ function draw(){
 }
 async function grade(x,m,v,btn){
   btn.disabled=true;btn.textContent="…";
-  try{const j=await TT.api({action:"gbAdd",area:m.area==="ss"?"ss":"sci",name:x.s.name,hour:x.s.hour,grade:x.s.grade||m.grade,key:m.key,title:m.title,score:v,note:v==="EX"?"Excused from Missing Work":"Zero from Missing Work"});
+  try{const j=await TT.api({action:"gbAdd",area:["ss","ela","math"].includes(m.area)?m.area:"sci",name:x.s.name,hour:x.s.hour,grade:x.s.grade||m.grade,key:m.key,title:m.title,score:v,note:v==="EX"?"Excused from Missing Work":"Zero from Missing Work"});
     if(!j.ok)throw new Error(j.error);
     CD.data().rows.push({area:m.area,at:new Date().toISOString(),name:x.s.name,hour:x.s.hour,grade:x.s.grade,test:m.title,id:m.key,sid:j.sid,row:j.row,score:v==="EX"?"":0,total:"",adj:v==="EX"?"EX":0,note:"",missed:""});
     const k=x.s.k;(CD.data().byStu[k]=CD.data().byStu[k]||[]).push(CD.data().rows[CD.data().rows.length-1]);draw()}

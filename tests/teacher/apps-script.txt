@@ -12,7 +12,9 @@ const MASTER_USERS = ["gwalker", "mrwalker"]; // master usernames (lowercase)
 const MASTER_PW = "PUT_PASSWORD_HERE";
 const SIGN_SECRET = "PUT_SIGN_SECRET_HERE";
 const KEY_PASS = { sci: "PUT_SCI_KEY_HERE", ss: "PUT_SS_KEY_HERE" };
-const TABS = { sci: "Test Results", ss: "SS Results" };
+const TABS = { sci: "Test Results", ss: "SS Results", ela: "ELA Results", math: "Math Results" };
+const AREAS_ = ["sci", "ss", "ela", "math"];
+function area_(a) { return AREAS_.indexOf(a) >= 0 ? a : "sci"; }
 const T_TAB = "Teachers";
 const HEAD = ["Submitted", "Student", "Hour", "Grade", "Test", "Standards", "Multiple choice", "Fill in blank", "Labeling", "Bonus", "Score (out of 100)", "Total with bonus", "Missed", "Test ID", "Submission ID", "Written answers"];
 const T_HEAD = ["Username", "Name", "Salt", "Password hash", "Access", "Added", "Active"];
@@ -58,7 +60,7 @@ function teachers_() {
 function findTeacher_(u) { u = String(u || "").trim().toLowerCase(); return teachers_().find(t => t.user === u) || null; }
 
 function recordResult_(d) {
-  const area = d.area === "ss" ? "ss" : "sci";
+  const area = area_(d.area);
   const sh = tab_(TABS[area], HEAD);
   const row = [new Date(), text_(d.name), text_(d.hour), text_(d.grade), text_(d.test), text_(d.standards),
     num_(d.mc), num_(d.fib), d.lab == null ? "" : num_(d.lab), num_(d.bonus), num_(d.score), num_(d.total),
@@ -89,7 +91,7 @@ const L_TAB = "Live";
 const L_HEAD = ["Updated", "Student", "Hour", "Grade", "Area", "Page", "Progress", "Status", "Tab leaves", "Seconds away", "Recent events", "Path", "Session", "Started"];
 function recordLive_(d) {
   const sh = tab_(L_TAB, L_HEAD), cache = CacheService.getScriptCache(), sid = text_(d.sid), now = new Date();
-  const row = [now, text_(d.name), text_(d.hour), text_(d.grade), d.area === "ss" ? "ss" : "sci", text_(d.page), text_(d.prog), text_(d.status),
+  const row = [now, text_(d.name), text_(d.hour), text_(d.grade), area_(d.area), text_(d.page), text_(d.prog), text_(d.status),
     num_(d.leaves), num_(d.away), String(d.events || "").slice(0, 500), text_(d.path), sid];
   if (!sid) return out_({ ok: false });
   let r = Number(cache.get("lv_" + sid) || 0);
@@ -134,7 +136,7 @@ function seen_() {
   const scan = (name, head) => { const sh = tab_(name, head), last = sh.getLastRow(); if (last < 2) return;
     sh.getRange(2, 1, last - 1, 4).getValues().forEach(r => { const n = String(r[1] || "").trim(); if (!n) return; const h = String(r[2] || ""), k = nmz_(n) + "|" + h, t = r[0] instanceof Date ? r[0].getTime() : 0;
       const o = m[k] || (m[k] = { name: n, hour: h, grade: "", last: 0, count: 0 }); o.count++; if (t >= o.last) { o.last = t; o.name = n; } const g = gradeOf_(r[3]); if (g) o.grade = g; }); };
-  scan(TABS.sci, HEAD); scan(TABS.ss, HEAD); scan(L_TAB, L_HEAD);
+  AREAS_.forEach(a => scan(TABS[a], HEAD)); scan(L_TAB, L_HEAD);
   return Object.keys(m).map(k => m[k]).sort((a, b) => b.last - a.last);
 }
 function saveRoster_(d, o) {
@@ -161,7 +163,7 @@ function asgRow_(a, o, id, created) {
   const students = (Array.isArray(a.students) ? a.students : []).map(cleanName_).filter(Boolean).slice(0, 200).join("\n");
   const due = /^\d{4}-\d\d-\d\d$/.test(String(a.due || "")) ? "'" + a.due : "";
   const link = String(a.link || "").slice(0, 500), safeLink = /^(\/|https?:\/\/)/.test(link) ? link : "";
-  return [id, text_(String(a.title || "Assignment").slice(0, 200)), text_(a.type || "Link"), a.area === "ss" ? "ss" : "sci", safeLink, text_(String(a.key || "").slice(0, 300)), gradeOf_(a.grade),
+  return [id, text_(String(a.title || "Assignment").slice(0, 200)), text_(a.type || "Link"), area_(a.area), safeLink, text_(String(a.key || "").slice(0, 300)), gradeOf_(a.grade),
     hours, students, due, text_(String(a.note || "").slice(0, 300)), created || new Date(), o ? o.n : "", a.open === false ? false : true,
     /^\d{4}-\d\d-\d\d$/.test(String(a.start || "")) ? "'" + a.start : "", text_(String(a.guide || "").slice(0, 40))];
 }
@@ -172,7 +174,7 @@ function myAssignments_(d) {
   const mine = assignments_().filter(a => a.open && (!a.start || a.start <= today) && (a.students.length ? a.students.some(s => sameName_(s, name)) : a.hours.indexOf(hour) >= 0));
   const keys = {}; mine.forEach(a => { if (a.key) keys[a.key] = 1; });
   const done = {};
-  [TABS.sci, TABS.ss].forEach(t => { const sh = tab_(t, HEAD), last = sh.getLastRow(); if (last < 2) return;
+  AREAS_.map(a => TABS[a]).forEach(t => { const sh = tab_(t, HEAD), last = sh.getLastRow(); if (last < 2) return;
     sh.getRange(2, 1, last - 1, 14).getValues().forEach(r => { const k = String(r[13] || ""); if (!keys[k] || !sameName_(r[1], name)) return; const at = r[0] instanceof Date ? r[0].getTime() : 0; if (!done[k] || at > done[k]) done[k] = at; }); });
   return out_({ ok: true, items: mine.map(a => ({ id: a.id, title: a.title, type: a.type, link: a.link, due: a.due, note: a.note, tracked: !!a.key, done: a.key && done[a.key] ? new Date(done[a.key]).toISOString() : "" })) });
 }
@@ -184,7 +186,7 @@ function classApi_(d, o) {
   if (d.action === "removeStudent") { const r = findRosterRow_(d); if (r) tab_(R_TAB, R_HEAD).deleteRow(r.row); return out_({ ok: true }); }
   if (d.action === "assignments") return out_({ ok: true, items: assignments_().filter(a => canSee_(o, a.area)).map(a => { delete a.row; return a; }) });
   if (d.action === "addAssignments") {
-    const items = (Array.isArray(d.items) ? d.items : []).slice(0, 100).filter(a => canSee_(o, a.area === "ss" ? "ss" : "sci"));
+    const items = (Array.isArray(d.items) ? d.items : []).slice(0, 100).filter(a => canSee_(o, area_(a.area)));
     if (!items.length) return out_({ ok: false, error: "nothing" });
     const sh = asgSheet_(), rows = items.map(a => asgRow_(a, o, Utilities.getUuid().slice(0, 8)));
     sh.getRange(sh.getLastRow() + 1, 1, rows.length, A_HEAD.length).setValues(rows);
@@ -208,7 +210,7 @@ function benches_() {
 function benchRow_(b, o, id, seed, created) {
   const stds = (Array.isArray(b.standards) ? b.standards : []).map(x => String(x).replace(/[^0-9A-Za-z.]/g, "")).filter(Boolean).slice(0, 40).join(", ");
   const n = (v, d, max) => Math.max(0, Math.min(max, Math.round(Number(v)) || d));
-  return [id, text_(String(b.title || "Review").slice(0, 120)), b.kind === "Semester" ? "Semester" : "9 Weeks", b.area === "ss" ? "ss" : "sci", gradeOf_(b.grade),
+  return [id, text_(String(b.title || "Review").slice(0, 120)), b.kind === "Semester" ? "Semester" : "9 Weeks", area_(b.area), gradeOf_(b.grade),
     "'" + stds, n(b.mc, 40, 100), n(b.fib, 10, 40), "'" + seed, created || new Date(), o ? o.n : "", b.open === false ? false : true];
 }
 /* Hand-picked test questions (version 12): a teacher's edited question list for a 9 Weeks / Semester test.
@@ -251,7 +253,7 @@ function benchApi_(d, o) {
   if (d.action === "benchList") { const sh = tab_(BQ_TAB, BQ_HEAD), last = sh.getLastRow(), cq = {}; if (last > 1) sh.getRange(2, 1, last - 1, 1).getValues().forEach(r => { cq[String(r[0])] = 1; });
     return out_({ ok: true, items: benches_().filter(b => canSee_(o, b.area)).map(b => { delete b.row; b.custom = !!cq[b.id]; return b; }) }); }
   if (d.action === "saveBench") {
-    const b = d.bench || {}, area = b.area === "ss" ? "ss" : "sci";
+    const b = d.bench || {}, area = area_(b.area);
     if (!canSee_(o, area)) return out_({ ok: false, error: "access" });
     if (!Array.isArray(b.standards) || !b.standards.length) return out_({ ok: false, error: "standards" });
     const sh = tab_(B_TAB, B_HEAD);
@@ -284,7 +286,7 @@ function dropGuideAsg_(gid) {
 function guideApi_(d, o) {
   if (d.action === "guideList") return out_({ ok: true, items: guides_().filter(g => canSee_(o, g.area)).map(g => { delete g.row; return g; }) });
   if (d.action === "saveGuide") {
-    const g = d.guide || {}, area = g.area === "ss" ? "ss" : "sci";
+    const g = d.guide || {}, area = area_(g.area);
     if (!canSee_(o, area)) return out_({ ok: false, error: "access" });
     const data = String(g.data || ""); if (data.length > 48000) return out_({ ok: false, error: "too big" });
     const start = /^\d{4}-\d\d-\d\d$/.test(String(g.start || "")) ? "'" + g.start : "";
@@ -633,7 +635,7 @@ function xpLevel_(xp) { let L = 1; while (50 * (L + 1) * L <= xp) L++; return L;
 function xpMap_() {
   const c = cache14_(), hit = c.get("xp_map"); if (hit) return JSON.parse(hit);
   const g = {};
-  ["sci", "ss"].forEach(area => liteRows_(area).forEach(r => { const k = nmz_(r.name) + "|" + r.hour; (g[k] = g[k] || { name: r.name, hour: r.hour, grade: gradeOf_(r.grade), rows: [] }).rows.push(r); }));
+  AREAS_.forEach(area => liteRows_(area).forEach(r => { const k = nmz_(r.name) + "|" + r.hour; (g[k] = g[k] || { name: r.name, hour: r.hour, grade: gradeOf_(r.grade), rows: [] }).rows.push(r); }));
   const out = Object.keys(g).map(k => { const x = g[k]; const xp = xpOf_(x.rows); return { k: k, n: shortName_(x.name), hour: x.hour, grade: x.grade, xp: xp, lv: xpLevel_(xp) }; });
   try { c.put("xp_map", JSON.stringify(out), 300); } catch (e) {}
   return out;
@@ -667,7 +669,7 @@ function absentDay_(d) {
       (a.start === date || a.due === date || (!a.start && ymd_(a.created ? new Date(a.created) : "") === date)))
     .map(a => ({ title: a.title, type: a.type, link: a.link, due: a.due, start: a.start, note: a.note, key: a.key }));
   const keys = {}; items.forEach(a => { if (a.key) keys[a.key] = 0; });
-  if (items.length) ["sci", "ss"].forEach(area => { const sh = tab_(TABS[area], HEAD), last = sh.getLastRow(); if (last < 2) return;
+  if (items.length) AREAS_.forEach(area => { const sh = tab_(TABS[area], HEAD), last = sh.getLastRow(); if (last < 2) return;
     sh.getRange(2, 1, last - 1, 14).getValues().forEach(r => { const k = String(r[13] || ""); if (k in keys && sameName_(r[1], name)) keys[k] = 1; }); });
   items.forEach(a => { a.done = !!(a.key && keys[a.key]); delete a.key; });
   return out_({ ok: true, date: date, items: items, plans: grade ? absentPlan_(date, grade) : [] });
@@ -726,7 +728,7 @@ function lqTeacher_(d, o) {
     return out_({ ok: true, players: ps, answers: ans, now: Date.now() });
   }
   if (d.action === "lqSave") {
-    const area = d.area === "ss" ? "ss" : "sci"; if (!canSee_(o, area)) return out_({ ok: false, error: "access" });
+    const area = area_(d.area); if (!canSee_(o, area)) return out_({ ok: false, error: "access" });
     const code = lqCode_(d), day = ymd_(new Date()), sh = tab_(TABS[area], HEAD), rows = [];
     (Array.isArray(d.results) ? d.results : []).slice(0, 80).forEach(p => {
       const nm = cleanName_(p.name); if (nm.length < 2) return; const pct = Math.round(100 * (Number(p.correct) || 0) / Math.max(1, Number(p.total) || 1));
@@ -747,7 +749,7 @@ function lqTeacher_(d, o) {
 
 /* ---------- Gradebook ---------- */
 function gbTeacher_(d, o) {
-  const area = d.area === "ss" ? "ss" : "sci";
+  const area = area_(d.area);
   if (/^gb/.test(String(d.action)) && !canSee_(o, area)) return out_({ ok: false, error: "access" });
   if (d.action === "gb") { let cols = []; try { cols = JSON.parse(setting_("gbCols_" + area, "[]")); } catch (e) {}
     return out_({ ok: true, rows: liteRows_(area), cols: cols, xpBoard: setting_("xpBoard", "on") }); }
@@ -916,7 +918,7 @@ function v14Api_(d) {
   if (a === "mine") {
     const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
     const rows = [];
-    ["sci", "ss"].forEach(area => liteRows_(area).forEach(r => { if (sameName_(r.name, name) && (!r.hour || !hour || r.hour === hour)) { delete r.row; delete r.sid; rows.push(r); } }));
+    AREAS_.forEach(area => liteRows_(area).forEach(r => { if (sameName_(r.name, name) && (!r.hour || !hour || r.hour === hour)) { delete r.row; delete r.sid; rows.push(r); } }));
     return out_({ ok: true, rows: rows, xpBoard: setting_("xpBoard", "on") });
   }
   if (a === "xpBoard") {
@@ -966,9 +968,9 @@ function api_(d) {
   { const c = qotdApi_(d, o); if (c) return c; }
   if (/^at[A-Z]/.test(String(d.action))) { const c = atApi_(d, o); if (c) return c; }
   if (/^lp/.test(String(d.action))) { try { const c = lpApi_(d, o); if (c) return c; } catch (e) { return out_({ ok: false, error: "lesson plans: " + e }); } }
-  const area = d.area === "ss" ? "ss" : "sci";
+  const area = area_(d.area);
   if (d.action === "results") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, rows: rows_(area) }); }
-  if (d.action === "keys") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, pass: KEY_PASS[area] }); }
+  if (d.action === "keys") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, pass: KEY_PASS[area] || "" }); }
   if (d.action === "live") { if (!canSee_(o, area)) return out_({ ok: false, error: "access" }); return out_({ ok: true, now: Date.now(), rows: liveRows_(area, Math.min(24, Number(d.hours) || 4)) }); }
   if (d.action === "me") return out_({ ok: true, name: o.n, access: o.a, admin: !!o.admin });
   if (!o.admin) return out_({ ok: false, error: "admin" });

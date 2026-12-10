@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Worksheets · Mr. Walker's Math Lab</title>
+<meta name="description" content="Four online worksheets for every Oklahoma math standard, grades 5–8: read-along passage, multiple choice, word-bank fill-in-the-blank, vocabulary, and written response. Turn in online.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--soft:light-dark(#e9f3f1,#132a2e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#1f6f3a,#123d4a);color:#fff;padding:clamp(22px,4vw,40px) max(5vw,16px) 0}
+.w{max-width:1150px;margin:auto}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;line-height:1.15;margin:0}
+header h1{font-size:clamp(30px,5vw,46px)}header p{color:#ffffffd6;max-width:66ch;margin:6px 0 0}
+.crumb{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}.crumb a{color:#fff;font-weight:600;font-size:15px}
+nav{display:flex;gap:4px;margin-top:20px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:10px 18px 12px;border-radius:14px 14px 0 0}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{max-width:1150px;margin:auto;padding:24px max(5vw,16px) 50px}
+.how{color:var(--mut);margin:0 0 18px}
+.std{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:16px;padding:14px 18px;margin-bottom:14px}
+.std .h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:10px}.std .h h2{font-size:22px}.code{font-weight:600;color:var(--c);font-size:14px}
+.std .h a{font-size:14px;font-weight:600;color:var(--c)}
+.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.wl a{display:block;text-decoration:none;color:inherit;background:var(--soft);border-radius:12px;padding:10px 14px;border:2px solid transparent}
+.wl a:hover,.wl a:focus-visible{border-color:var(--c);outline:none}
+.wl b{display:block;font:700 13px Lexend,sans-serif;color:var(--c);text-transform:uppercase;letter-spacing:.03em}
+.wl span{font-weight:600}.wl small{display:block;color:var(--mut);font-size:13px;line-height:1.4;margin-top:2px}
+.wl a .done{color:#2e7d4f;font-size:13px;font-weight:600}
+.soon{color:var(--mut);font-style:italic}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
+</style></head><body>
+<header><div class="w"><div class="crumb"><a href="../">← Math Lab</a><a href="../test-center/">Test Center</a><a href="../../assignments/">My Assignments</a></div>
+<h1>Math Worksheets</h1><p>Four worksheets for every math standard. Each one has a read-along passage, 10 multiple-choice questions, 5 word-bank blanks, a vocabulary match, and two written questions. Turn it in right on the page.</p>
+<nav id="tabs"><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a></nav></div></header>
+<main><p class="how">Pick a standard, then a worksheet. Your answers save as you go. Press <b>Turn in</b> at the bottom when you finish.</p><div id="list"></div></main>
+<footer>Mr. Walker · Math · Marble City Schools</footer>
+<script src="list.js"></script>
+<script>
+{
+const K={phys:"#1f6f3a",life:"#2e7d4f",earth:"#3b4fa0"},esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const ord=c=>c.replace(/[0-9]+/g,n=>n.padStart(3,"0"));
+function show(){const g=/^#g[5-8]$/.test(location.hash)?+location.hash[2]:(()=>{try{return +localStorage.getItem("wsTab")||6}catch(e){return 6}})();
+ try{localStorage.setItem("wsTab",g)}catch(e){}
+ document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.hash==="#g"+g));
+ const S=(window.SS_EXPLORERS||[]).filter(x=>x.grade===g).sort((a,b)=>ord(a.code)<ord(b.code)?-1:1),W=window.WS_LIST||[];
+ W.filter(w=>w.g===g&&!S.some(s=>s.code===w.std)).forEach(w=>{if(!S.some(s=>s.code===w.std))S.push({code:w.std,title:w.title,grade:g})});S.sort((a,b)=>ord(a.code)<ord(b.code)?-1:1);
+ const doneSet=new Set();try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("ws:"))doneSet.add(k.slice(3))}}catch(e){}
+ document.getElementById("list").innerHTML=S.map(s=>{const ws=W.filter(w=>w.std===s.code).sort((a,b)=>a.n-b.n);
+  return `<section class="std" style="--c:${'#1f6f3a'}"><div class="h"><span class="code">${s.code}</span><h2>${esc(s.title)}</h2>${s.href?`<a href="../explorers/${s.href}">🔭 Standard Explorer</a>`:""}</div>
+  ${ws.length?`<div class="wl">${ws.map(w=>`<a href="ws/?id=${w.id}"><b>Worksheet ${w.n}</b><span>${esc(w.t)}</span><small>${esc(w.topic||"")}</small>${doneSet.has(w.id)?'<span class="done">✎ Started on this device</span>':""}</a>`).join("")}</div>`:`<p class="soon">Worksheets coming soon.</p>`}</section>`;}).join("");}
+addEventListener("hashchange",show);show();
+}
+</script>
+<script src="/shared/tracker.js"></script>
+</body></html>

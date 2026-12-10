@@ -4,8 +4,8 @@
 (function () {
   const S = window.SLIDE || {}, $ = id => document.getElementById(id);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const SUBJ = { cr: { 7: "Careers", 8: "Careers" }, sci: { 5: "Science", 6: "Science", 7: "Science", 8: "Science" }, ss: { 5: "U.S. History", 6: "Geography", 7: "Geography", 8: "U.S. History" } };
-  const COL = S.area === "cr" ? ["#5b3a8c", "#ece4f7", "#2a1745"] : S.area === "ss" ? ["#8a4b14", "#f5e6d6", "#3b2208"] : ["#0b6e7a", "#dff1f2", "#08353a"];
+  const SUBJ = { cr: { 7: "Careers", 8: "Careers" }, ela: { 5: "ELA", 6: "ELA", 7: "ELA", 8: "ELA" }, math: { 5: "Math", 6: "Math", 7: "Math", 8: "Pre-Algebra" }, sci: { 5: "Science", 6: "Science", 7: "Science", 8: "Science" }, ss: { 5: "U.S. History", 6: "Geography", 7: "Geography", 8: "U.S. History" } };
+  const COL = S.area === "ela" ? ["#7b2d8e", "#f1e4f6", "#3a1d5c"] : S.area === "math" ? ["#1f6f3a", "#e0f2e6", "#0f3a20"] : S.area === "cr" ? ["#5b3a8c", "#ece4f7", "#2a1745"] : S.area === "ss" ? ["#8a4b14", "#f5e6d6", "#3b2208"] : ["#0b6e7a", "#dff1f2", "#08353a"];
   const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   function rng(seed) { let h = 1779033703 ^ seed.length; for (const c of seed) { h = Math.imul(h ^ c.charCodeAt(0), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
   const shuf = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -63,7 +63,7 @@
    <div class="grid" id="grid" hidden></div><div class="links" id="links"></div></main>
    <div class="pctl"><button id="pp" aria-label="Previous">◀</button><button id="pr">👁</button><button id="pn" aria-label="Next">▶</button><button id="px" aria-label="Exit full screen">✖</button></div>`);
 
-  const DATA = S.area === "cr" ? "/careers/lessons/data/all.js" : (S.area === "ss" ? "/geography/worksheets/data/g" : "/virtual-labs/worksheets/data/g") + S.g + ".js";
+  const DATA = S.area === "cr" ? "/careers/lessons/data/all.js" : (S.area === "ela" || S.area === "math") ? "/" + S.area + "/worksheets/data/g" + S.g + ".js" : (S.area === "ss" ? "/geography/worksheets/data/g" : "/virtual-labs/worksheets/data/g") + S.g + ".js";
   Promise.all([load(DATA), load("/shared/objectives.js").catch(() => 0), load("/shared/std-titles.js").catch(() => 0)]).then(build).catch(() => { $("stage").innerHTML = `<div class="sl"><h2>Could not load these slides</h2><p>Check your internet and refresh the page.</p></div>`; });
 
   function build() {
@@ -127,7 +127,7 @@
     let tx = null; stage.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
     stage.addEventListener("touchend", e => { if (tx == null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) go(cur + (d < 0 ? 1 : -1)); tx = null; });
     stage.addEventListener("click", e => { if (e.target.closest(".vc,button,a")) return; if (document.body.classList.contains("present")) fwd(); });
-    const wsBase = S.area === "cr" ? "/careers/lessons/" : S.area === "ss" ? "/geography/worksheets/" : "/virtual-labs/worksheets/";
+    const wsBase = S.area === "cr" ? "/careers/lessons/" : (S.area === "ela" || S.area === "math") ? "/" + S.area + "/worksheets/" : S.area === "ss" ? "/geography/worksheets/" : "/virtual-labs/worksheets/";
     $("links").innerHTML = W.length ? `<span>Practice:</span>${W.map(w => `<a href="${wsBase}ws/?id=${encodeURIComponent(w.id)}">📄 ${esc(w.t)}</a>`).join("")}` : "";
     window.mwLiveProgress = () => `slide ${cur + 1} of ${D.length}`;
     draw();

@@ -17,7 +17,7 @@ async function unlock(pw){
 const qList=(items,start=1)=>`<ol start="${start}">${items.map(([q,a])=>`<li><span>${esc(q)}</span><br><b>${esc(a)}</b></li>`).join("")}</ol>`;
 function unitHtml(u){
   const link=`${TP.tests}take/?u=${encodeURIComponent(u.id)}&m=test`;
-  return `<section class="card k"><h2>${esc(u.t)}</h2><p class="std">${u.g}th Grade ${({geo:"Geography",ush:"U.S. History",vocab:"Science Vocabulary",ssvocab:"Social Studies Vocabulary"})[u.subj]||"Science"} · ${esc(u.s)} · <a class="links" href="${link}">Open test</a></p>
+  return `<section class="card k"><h2>${esc(u.t)}</h2><p class="std">${u.g}th Grade ${({geo:"Geography",ush:"U.S. History",vocab:"Science Vocabulary",ssvocab:"Social Studies Vocabulary",ela:"ELA",elavocab:"ELA Vocabulary",math:"Math",mathvocab:"Math Vocabulary"})[u.subj]||"Science"} · ${esc(u.s)} · <a class="links" href="${link}">Open test</a></p>
   <h3>Multiple choice (6 pts each)</h3>${qList(u.mc)}
   <h3>Fill in the blank (8 pts each)</h3>${qList(u.fib,11)}
   <h3>Bonus (+10)</h3>${qList([u.bonus])}</section>`;
@@ -31,10 +31,10 @@ function cellHtml(c){
   <h3>Bonus (+10)</h3>${qList([c.bonus])}</section>`;
 }
 function render(){
-  const T=AREA==="ss"?[["all","All"],["us5","5th U.S. History"],["geo6","6th Geography"],["geo7","7th Geography"],["us8","8th U.S. History"],["ssvocab","Vocab"]]:[["all","All"],["5","5th"],["6","6th"],["7","7th"],["8","8th"],["vocab","Vocab"]];
+  const T=AREA==="ela"||AREA==="math"?[["all","All"],["5","5th"],["6","6th"],["7","7th"],["8","8th"]].concat(AREA==="ela"?[["vocab","Vocab"]]:[]):AREA==="ss"?[["all","All"],["us5","5th U.S. History"],["geo6","6th Geography"],["geo7","7th Geography"],["us8","8th U.S. History"],["ssvocab","Vocab"]]:[["all","All"],["5","5th"],["6","6th"],["7","7th"],["8","8th"],["vocab","Vocab"]];
   $("tabs").innerHTML=T.map(([v,n])=>`<button data-t="${v}" class="${tab===v?"on":""}">${n}${/^[5-8]$/.test(v)?" Grade":""}${v==="all"?"s":""}</button>`).join("");
-  const SF={geo6:u=>u.subj==="geo"&&u.g==="6",geo7:u=>u.subj==="geo"&&u.g==="7",us5:u=>u.subj==="ush"&&u.g==="5",us8:u=>u.subj==="ush"&&u.g==="8",vocab:u=>u.subj==="vocab",ssvocab:u=>u.subj==="ssvocab"};
-  const us=K.units.filter(u=>tab==="all"||(SF[tab]?SF[tab](u):(!u.subj&&u.g===tab)));
+  const SF={geo6:u=>u.subj==="geo"&&u.g==="6",geo7:u=>u.subj==="geo"&&u.g==="7",us5:u=>u.subj==="ush"&&u.g==="5",us8:u=>u.subj==="ush"&&u.g==="8",vocab:u=>u.subj==="vocab"||u.subj===AREA+"vocab",ssvocab:u=>u.subj==="ssvocab"};
+  const us=K.units.filter(u=>tab==="all"||(SF[tab]?SF[tab](u):((!u.subj||u.subj===AREA)&&u.g===tab)));
   $("list").innerHTML=(K.cell&&(tab==="all"||tab==="6")?cellHtml(K.cell):"")+us.map(unitHtml).join("");
 }
 function show(json){K=JSON.parse(json);$("gate").hidden=true;$("app").hidden=false;render();view("res")}
@@ -149,14 +149,17 @@ function csv(){
 }
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;render()});
 async function api(d){const t=ME&&ME.token||sessionStorage.getItem(TK)||"";const r=await fetch(URL_,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({token:t},d))});return r.json()}
-const AN={sci:"Science",ss:"Social Studies",both:"Science and Social Studies"};
+const AN={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math",both:"All subjects"};
 async function openArea(){
+  if(TP.plainKeys){const k=await api({action:"keys",area:AREA});if(!k.ok&&k.error==="access"){$("gate").hidden=false;$("app").hidden=true;$("err").innerHTML=`Your account has access to ${AN[ME.access]} only.`;return false}
+    const j=JSON.stringify({units:(window.UNITS||[]).filter(u=>u.subj===AREA||u.subj===AREA+"vocab")});PW="ok";try{sessionStorage.setItem(SK,j)}catch(x){}show(j);who();return true}
   const k=await api({action:"keys",area:AREA});
   if(!k.ok){if(k.error==="access"){$("gate").hidden=false;$("app").hidden=true;$("err").innerHTML=`Your account has access to ${AN[ME.access]} only. <a href="${TP.other}">Open the ${esc(TP.otherName)} teacher page</a>.`;return false}throw new Error(k.error)}
   const j=await unlock(k.pass);PW="ok";try{sessionStorage.setItem(SK,j)}catch(x){}
   show(j);who();return true;
 }
-function who(){$("who").innerHTML=`Signed in as <b>${esc(ME.name)}</b> · ${AN[ME.access]}${ME.access==="both"||ME.admin?` · <a href="${TP.other}">${esc(TP.otherName)} teacher page →</a>`:""}`;$("vAdm").hidden=!ME.admin}
+const TPAGES={sci:["/tests/teacher/","Science"],ss:["/geography/teacher/","Social Studies"],ela:["/ela/teacher/","ELA"],math:["/math/teacher/","Math"]};
+function who(){$("who").innerHTML=`Signed in as <b>${esc(ME.name)}</b> · ${AN[ME.access]}${ME.access==="both"||ME.admin?" · Teacher pages: "+Object.keys(TPAGES).filter(k=>k!==AREA).map(k=>`<a href="${TPAGES[k][0]}">${TPAGES[k][1]}</a>`).join(" · "):""}`;$("vAdm").hidden=!ME.admin}
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();$("err").textContent="";$("go").disabled=true;$("go").textContent="Signing in…";
   try{if(!URL_)throw new Error("nourl");
@@ -167,7 +170,7 @@ $("f").addEventListener("submit",async e=>{
   $("go").disabled=false;$("go").textContent="Sign in";
 });
 $("print").addEventListener("click",()=>window.print());
-function signOut(msg){try{sessionStorage.removeItem(TK);sessionStorage.removeItem(TK+"_me");sessionStorage.removeItem("mwKeys_sci");sessionStorage.removeItem("mwKeys_ss")}catch(x){}K=null;PW="";ME=null;ROWS=[];RO={roster:[],seen:[],loaded:false};AS={items:[],loaded:false};BN={items:[],loaded:false};PG={list:[],loaded:false,cur:null,dirty:false};$("list").innerHTML="";$("ros").innerHTML="";$("asg").innerHTML="";$("ben").innerHTML="";$("pac").innerHTML="";$("res").innerHTML="";$("adm").innerHTML="";$("app").hidden=true;$("gate").hidden=false;$("err").textContent=msg||"";$("user").focus()}
+function signOut(msg){try{sessionStorage.removeItem(TK);sessionStorage.removeItem(TK+"_me");sessionStorage.removeItem("mwKeys_sci");sessionStorage.removeItem("mwKeys_ss");sessionStorage.removeItem("mwKeys_ela");sessionStorage.removeItem("mwKeys_math")}catch(x){}K=null;PW="";ME=null;ROWS=[];RO={roster:[],seen:[],loaded:false};AS={items:[],loaded:false};BN={items:[],loaded:false};PG={list:[],loaded:false,cur:null,dirty:false};$("list").innerHTML="";$("ros").innerHTML="";$("asg").innerHTML="";$("ben").innerHTML="";$("pac").innerHTML="";$("res").innerHTML="";$("adm").innerHTML="";$("app").hidden=true;$("gate").hidden=false;$("err").textContent=msg||"";$("user").focus()}
 $("lock").addEventListener("click",()=>signOut());
 /* ---- Teachers (master account only) ---- */
 async function admin(){
@@ -294,7 +297,7 @@ async function allView(force){const E=$("allv");
       await Promise.all(areas.map(a=>a===AREA&&ROWS.length&&!force?(AV.rows[a]=ROWS):api({action:"results",area:a}).then(r=>{AV.rows[a]=r.ok?r.rows:[]}).catch(()=>{AV.rows[a]=[]})))}
     catch(e){E.innerHTML=`<section class="card"><h2>Could not load</h2><p>${e.message==="signin"?"Your sign-in expired. Sign out and sign in again.":"Check your internet, then try again. ("+esc(e.message)+")"}</p><button class="pri" id="avRetry">Try again</button></section>`;$("avRetry").onclick=()=>allView(true);return}}
   drawAll()}
-function drawAll(){const E=$("allv"),F=AV.f,today=isoD(new Date()),SUB={sci:"Science",ss:"Social Studies"};
+function drawAll(){const E=$("allv"),F=AV.f,today=isoD(new Date()),SUB={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};
   const st=a=>!a.open?"closed":a.start&&a.start>today?"sched":"open";
   const done=(a,t)=>a.key?(AV.rows[a.area]||[]).some(x=>x.id===a.key&&sameName(x.name,t.name)):false;
   let L=AV.items.filter(a=>(F.sub==="both"||a.area===AREA)&&(F.st==="all"||(F.st==="cur"?st(a)!=="closed":st(a)===F.st))&&(!F.hr||a.hours.includes(F.hr)||(a.students.length&&targets(a).some(t=>t.hour===F.hr)))&&(!F.ty||a.type===F.ty)&&(!F.q||(a.title+" "+a.note).toLowerCase().includes(F.q.toLowerCase())));
@@ -308,7 +311,7 @@ function drawAll(){const E=$("allv"),F=AV.f,today=isoD(new Date()),SUB={sci:"Sci
   E.innerHTML=`<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">📋 Everything assigned</h2><button id="avRef">↻ Refresh</button></div>
   <p class="mini" style="margin:6px 0 10px"><b>${nOpen}</b> open now · <b>${nSch}</b> scheduled to start later · <b>${dueWk}</b> due this week. To add, edit, or close an assignment, use the Assignments tab.</p>
   <div class="row" style="gap:8px;flex-wrap:wrap">
-   <select id="avSub" aria-label="Subject"><option value="this"${F.sub==="this"?" selected":""}>${SUB[AREA]} only</option><option value="both"${F.sub==="both"?" selected":""}>Science and Social Studies</option></select>
+   <select id="avSub" aria-label="Subject"><option value="this"${F.sub==="this"?" selected":""}>${SUB[AREA]} only</option><option value="both"${F.sub==="both"?" selected":""}>All subjects</option></select>
    <select id="avSt" aria-label="Status"><option value="cur"${F.st==="cur"?" selected":""}>Open + scheduled</option><option value="open"${F.st==="open"?" selected":""}>Open now</option><option value="sched"${F.st==="sched"?" selected":""}>Scheduled (not started)</option><option value="closed"${F.st==="closed"?" selected":""}>Closed</option><option value="all"${F.st==="all"?" selected":""}>All</option></select>
    <select id="avHr" aria-label="Hour"><option value="">All hours</option>${hours.map(h=>`<option${F.hr===h?" selected":""}>${esc(h)}</option>`).join("")}</select>
    <select id="avTy" aria-label="Type"><option value="">All types</option>${types.map(t=>`<option${F.ty===t?" selected":""}>${esc(t)}</option>`).join("")}</select>
@@ -406,7 +409,8 @@ function drawAsg(){
 /* ---------- 9 weeks and semester tests (teacher builder) ---------- */
 let BN={items:[],loaded:false},BF={grade:"",sel:new Set(),edit:null};
 const BENCH_PAGE="/tests/benchmark/";
-const SUBJN={sci:{5:"Science",6:"Science",7:"Science",8:"Science"},ss:{5:"U.S. History",6:"Geography",7:"Geography",8:"U.S. History"}};
+const SUBJN={sci:{5:"Science",6:"Science",7:"Science",8:"Science"},ss:{5:"U.S. History",6:"Geography",7:"Geography",8:"U.S. History"},ela:{5:"ELA",6:"ELA",7:"ELA",8:"ELA"},math:{5:"Math",6:"Math",7:"Math",8:"Pre-Algebra"}};
+const WSBASE=a=>({ss:"/geography/worksheets/data/g",ela:"/ela/worksheets/data/g",math:"/math/worksheets/data/g"})[a]||"/virtual-labs/worksheets/data/g";
 const stdInfo=()=>{const M={};CAT.forEach(x=>{if(x.y==="Worksheet"){const o=M[x.s]||(M[x.s]={std:x.s,g:String(x.g),ws:0,title:""});o.ws++}if(x.y==="Explorer"){const o=M[x.s]||(M[x.s]={std:x.s,g:String(x.g),ws:0,title:""});o.title=x.t.replace(/^.*?Explorer:\s*/,"")}});const T=window.MW_STDT||{};Object.values(M).forEach(o=>{if(T[o.std])o.title=T[o.std]});return M};
 const ordStd=s=>String(s).replace(/[0-9]+/g,n=>n.padStart(3,"0"));
 async function loadBench(){const j=await api({action:"benchList"});if(!j.ok)throw new Error(j.error);BN={items:j.items.filter(b=>b.area===AREA),loaded:true};return BN}
@@ -418,7 +422,7 @@ async function benchView(force){
   drawBench();
 }
 /* Answer key: rebuild the exact test students get (same worksheets, same seed) and open it as a printable page */
-async function benchQuestions(b,auto){if(b.custom&&!auto){const j=await api({action:"benchQGet",id:b.id});if(j.ok&&Array.isArray(j.qs)&&j.qs.length)return j.qs}const base=b.area==="ss"?"/geography/worksheets/data/g":"/virtual-labs/worksheets/data/g";
+async function benchQuestions(b,auto){if(b.custom&&!auto){const j=await api({action:"benchQGet",id:b.id});if(j.ok&&Array.isArray(j.qs)&&j.qs.length)return j.qs}const base=WSBASE(b.area);
   const gs=[...new Set([b.grade].concat(b.standards.map(x=>String(x)[0])).filter(g=>/^[5-8]$/.test(g)))],box={};
   for(const g of gs){const r=await fetch(base+g+".js",{cache:"no-cache"});if(!r.ok)throw new Error("worksheets for grade "+g);new Function("window",await r.text())(box)}
   return window.buildBench(b,box.WS||[],b.seed)}
@@ -448,7 +452,7 @@ async function openKey(b,student){const w=window.open("","_blank");if(!w){alert(
   </body></html>`);w.document.close()}
 /* Pick and edit the questions on a 9 Weeks / Semester test (server version 12) */
 let QE=null;
-async function loadBenchWS(b){const base=b.area==="ss"?"/geography/worksheets/data/g":"/virtual-labs/worksheets/data/g";
+async function loadBenchWS(b){const base=WSBASE(b.area);
   const gs=[...new Set([b.grade].concat(b.standards.map(x=>String(x)[0])).filter(g=>/^[5-8]$/.test(g)))],box={};
   for(const g of gs){const r=await fetch(base+g+".js",{cache:"no-cache"});if(!r.ok)throw new Error("worksheets for grade "+g);new Function("window",await r.text())(box)}return box.WS||[]}
 function benchPool(b,WS){const out=[];b.standards.forEach(std=>WS.filter(w=>w.std===std).forEach(w=>{
@@ -598,7 +602,7 @@ const pack=G=>JSON.stringify({nWeeks:G.nWeeks,quarters:G.quarters,reviews:G.revi
 const unpack=w=>Object.assign(w,{off:!!w.off,taught:!!w.taught,review:!!w.review,lock:!!w.lock,dOff:w.dOff||[0,0,0,0,0],items:(w.items||[]).map(o=>{const c=o.h&&catByH()[o.h]||{};return {h:o.h||"",t:o.t||c.t||"",y:o.y||c.y||"",k:o.k!=null?o.k:(c.k||""),s:c.s||"",a:!!o.a,d:o.d,due:o.du||"",bench:o.bench}})});
 function weekDayFree(w,d){const free=[0,1,2,3,4].filter(i=>!w.dOff[i]);if(!free.length)return d;if(free.includes(d))return d;const f=free.find(i=>i>d);return f!=null?f:free[free.length-1]}
 /* ---- state pacing guides (shared/pacing-data.js) ---- */
-const paceKey=G=>AREA==="ss"?(G.grade==="6"?"ss6":""):"sci"+G.grade;
+const paceKey=G=>AREA==="ss"?(G.grade==="6"?"ss6":""):AREA==="sci"?"sci"+G.grade:"";
 const paceOf=G=>{const k=paceKey(G);return k&&window.MW_PACE_WEEKS?window.MW_PACE_WEEKS(k):null};
 const following=G=>G.opts.follow!==false&&!!paceOf(G);
 const paceStds=G=>{const s=[];(paceOf(G)||[]).forEach(w=>w.s.forEach(x=>{if(!s.includes(x))s.push(x)}));return s};
@@ -739,7 +743,7 @@ function dayCells(w){
     const F=w.focus||null,head=F&&F[i]?[F[i]]:[];
     return head.concat(L.map(x=>{let t=x.y==="Lesson sheet"?"Lesson Sheet":x.t.replace(/^\d\.[A-Z0-9.]+ (?=Worksheet|Explorer)/,"").replace(/^\d\.\d+ (?=Worksheet|Explorer)/,"");return t+(x.h?"\n"+SITE+x.h:"")})).join("\n")})}
 async function loadLP(force){if(LP&&!force)return LP;try{const j=await api({action:"lpInfo"});LP=j.ok?j:{classes:[],error:j.error}}catch(e){LP={classes:[],error:String(e)}}return LP}
-const defaultClass=(g)=>{const c=CLASSES[(AREA==="ss"?"ss":"sci")+g];if(!c)return {cls:"",hour:""};const hit=(LP&&LP.classes||[]).find(x=>x.toLowerCase().replace(/\s+/g," ").startsWith(c.cls.toLowerCase()));return {cls:hit||"",hour:c.hour}};
+const defaultClass=(g)=>{const c=CLASSES[AREA+g];if(!c)return {cls:"",hour:""};const hit=(LP&&LP.classes||[]).find(x=>x.toLowerCase().replace(/\s+/g," ").startsWith(c.cls.toLowerCase()));return {cls:hit||"",hour:c.hour}};
 async function loadGuides(){const j=await api({action:"guideList"});if(!j.ok)throw new Error(j.error);PG.list=j.items.filter(g=>g.area===AREA);PG.loaded=true}
 async function pacingView(force){
   const P=$("pac");
@@ -797,7 +801,7 @@ function drawPacing(){
   const opts=CAT.filter(x=>inGrade(x,G.grade)).concat(CAT.filter(x=>!inGrade(x,G.grade)&&x.y==="Lab"));
   const hrs=HRS.map(h=>`<label class="row" style="gap:4px"><input type="checkbox" class="pH" value="${h}" ${G.opts.hours.includes(h)?"checked":""} style="width:20px;height:20px;min-height:0"> ${h} <span class="mini">(${RO.roster.filter(x=>x.hour===h).length})</span></label>`).join("");
   const sched=AS.items.filter(a=>a.guide===G.id);
-  const gradeOpts=(AREA==="ss"?["5","6","7","8"]:["5","6","78","7","8"]).map(g=>`<option value="${g}"${G.grade===g?" selected":""}>${pgName(g)} ${subj(g)}</option>`).join("");
+  const gradeOpts=(AREA!=="sci"?["5","6","7","8"]:["5","6","78","7","8"]).map(g=>`<option value="${g}"${G.grade===g?" selected":""}>${pgName(g)} ${subj(g)}</option>`).join("");
   const GU=gradeUnits(G),stdOpts=GU.allStds.filter(x=>!stdCrossed(G,x)).sort((a,b)=>ordStd(a)<ordStd(b)?-1:1).map(x=>`<option value="${esc(x)}">${esc(showStd(x))}</option>`).join("");
   const mvOpts=wk.map((w,k)=>w.off||w.taught?"":`<option value="${k}">Week ${w.wk}</option>`).join("");
   P.innerHTML=listHtml+`<section class="card" id="pEd"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${G.id?"Edit":"New"} pacing guide</h2><div class="row" style="gap:8px">${PG.list.length?`<label class="row" style="gap:6px;font-weight:600">Switch to<select id="pSwitch" style="min-height:36px;width:auto"><option value="">${G.id?esc(G.title):"(new guide)"}</option>${PG.list.filter(x=>x.id!==G.id).map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join("")}</select></label>`:""}<button id="pClose">Close</button></div></div>

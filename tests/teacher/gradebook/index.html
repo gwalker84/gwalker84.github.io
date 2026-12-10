@@ -83,7 +83,7 @@ let AREA="sci",ROWS=[],COLS=[],ROSTER=[],VIEW=null,PREF={};
 try{PREF=JSON.parse(localStorage.getItem("mwGB")||"{}")||{}}catch(e){}
 const savePref=()=>{try{localStorage.setItem("mwGB",JSON.stringify({a:$("fA").value,g:$("fG").value,h:$("fH").value,t:$("fT").value,d:$("fD").value,z:$("fZ").checked}))}catch(e){}};
 TT.start(async()=>{
-  const ar=TT.areas();$("fA").innerHTML=ar.map(a=>`<option value="${a}">${a==="ss"?"Social Studies":"Science"}</option>`).join("");
+  const ar=TT.areas();$("fA").innerHTML=ar.map(a=>`<option value="${a}">${({ss:"Social Studies",ela:"ELA",math:"Math"})[a]||"Science"}</option>`).join("");
   $("fH").innerHTML=`<option value="">All hours</option>`+HOURS.map(h=>`<option>${h}</option>`).join("");
   if(PREF.a&&ar.includes(PREF.a))$("fA").value=PREF.a;["g","h","t","d"].forEach(k=>{if(PREF[k]!=null)$("f"+k.toUpperCase()).value=PREF[k]});$("fZ").checked=!!PREF.z;
   ["fG","fH","fT","fD","fZ"].forEach(id=>$(id).onchange=()=>{savePref();draw()});$("fS").oninput=draw;

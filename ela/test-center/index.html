@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ELA Test Center</title>
+<meta name="description" content="Self-grading unit tests and review practice for 5th-8th grade ELA, aligned to the Oklahoma Academic Standards.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../tests/shared/tests.css">
+<style>
+.hub{background:linear-gradient(110deg,#1f5a3a,#0b4f5c 50%,#2b3a67)}
+.hub h1{font-size:clamp(32px,5vw,50px)}
+.hub .top{max-width:1200px}
+.hub nav{display:flex;gap:4px;overflow-x:auto}
+.hub nav a{flex:none;color:#eef6f6;text-decoration:none;padding:10px 18px 12px;border-radius:14px 14px 0 0;font-weight:600}
+.hub nav a.on{background:var(--bg);color:var(--ink)}
+.main{max-width:1200px;margin:auto;padding:clamp(20px,3vw,36px) max(5vw,16px)}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:18px}
+.tools h2{font-size:clamp(26px,3.2vw,34px)}
+.tools input{max-width:340px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.u{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.u.p{--c:#0f6b7a}.u.l{--c:#22804f}.u.e{--c:#3b55a8}.u.g{--c:#9a5418}.u.vocab{--c:#8a3f8f}.u.e,.u.m{--c:#7b2d8e}
+.u h3{font-size:22px}
+.u p{margin:0;color:var(--mut);font-size:15px;flex:1}
+.std{display:flex;flex-wrap:wrap;gap:4px}
+.std span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--mut);white-space:nowrap}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.go a{display:grid;place-items:center;min-height:44px;border-radius:12px;font-weight:600;text-decoration:none;border:2px solid var(--c);color:var(--ink)}
+.go a.t{background:var(--c);color:#fff}
+.extra{font-size:14px;font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:0 0 16px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:18px;padding:16px 20px;margin-bottom:22px}
+.feat[hidden]{display:none}.feat h3{font-size:22px}.feat p{margin:4px 0 0;color:var(--mut)}
+.feat a{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--gold);color:#231a00;font-weight:600;text-decoration:none}
+.how{background:var(--soft);border-radius:16px;padding:14px 20px;margin-top:26px;font-size:15px}
+.how h3{font-size:19px;margin-bottom:6px}.how ul{margin:0;padding-left:20px}
+.empty{color:var(--mut)}
+@media(max-width:600px){.feat{grid-template-columns:minmax(0,1fr)}}
+#tabs a.xlink{margin-left:auto;opacity:.9}#tabs .tsep{align-self:center;font-weight:700;color:#ffffffb0;margin-left:14px;font-size:14px;white-space:nowrap}.u.h{--c:#8a2f3f}
+</style>
+</head>
+<body>
+<header class="hd hub" style="background:linear-gradient(120deg,#4a1d5c,#7b2d8e)"><div class="top">
+  <a class="back" href="../">← ELA Lab</a>
+  <h1>Mr. Walker's ELA Test Center</h1>
+  <p>Self-grading tests and Review practice for every 5th–8th grade ELA standard, built from the ELA worksheets and aligned to the Oklahoma Academic Standards.</p>
+  <nav id="tabs"><a href="../../tests/benchmark/?a=ela">🗓️ 9 Weeks &amp; Semester</a><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a><a href="#vocab">Vocab Tests</a><a class="xlink" href="../worksheets/">ELA Worksheets →</a></nav>
+</div></header>
+<main class="main">
+  <div class="tools"><h2 id="gh"></h2><input id="q" type="search" placeholder="Search a topic or standard" aria-label="Search units"></div>
+  <div class="units" id="units"></div>
+  <section class="how">
+    <h3>How it works</h3>
+    <ul>
+      <li><b>Review</b> asks one question at a time and shows the right answer right away.</li>
+      <li><b>Take test</b> is 10 multiple choice (6 pts each) and 5 fill in the blank with a word bank (8 pts each) for 100 points, plus a 10-point bonus. It grades itself and sends the score to Mr. Walker.</li>
+      <li>Every standard also has four online <a href="../worksheets/">worksheets</a> and a <a href="../slides/">slide deck</a>.</li>
+    </ul>
+  </section>
+</main>
+<footer>Mr. Walker's ELA Test Center · Marble City Schools · <a href="../teacher/">Teacher</a></footer>
+<script src="../../tests/data/ela.js"></script>
+<script src="../../tests/data/elavocab.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const U=(window.UNITS||[]).filter(u=>u.subj==="ela"||u.subj==="elavocab");
+const N={g5:"5th Grade ELA",g6:"6th Grade ELA",g7:"7th Grade ELA",g8:"8th Grade ELA",vocab:"ELA Vocabulary Tests"};
+const hasV=id=>U.some(v=>v.id==="v-"+id);
+function card(u){
+  const link=(m,id)=>`../../tests/take/?u=${encodeURIComponent(id||u.id)}&m=${m}`,V=/vocab/.test(u.subj);
+  return `<article class="u ${V?"vocab":u.d}"><span class="std"><span>${u.g}th Grade</span></span><h3>${esc(u.t)}</h3><div class="std"><span>${esc(u.s)}</span></div><p>${esc(u.desc)}</p>
+  ${!V&&hasV(u.id)?`<a class="extra" href="${link("sheet","v-"+u.id)}">📝 Vocab sheet</a> <a class="extra" href="${link("test","v-"+u.id)}">📖 Vocab test</a>`:""}
+  ${u.words&&u.words.length?`<a class="extra" href="${link("sheet")}">📝 Vocabulary sheet</a>`:""}
+  <div class="go"><a href="${link("review")}">Review</a><a class="t" href="${link("test")}">Take test</a></div></article>`;
+}
+function render(){
+  const g=/^#(g[5-8]|vocab)$/.test(location.hash)?location.hash.slice(1):"g6";
+  const q=$("q").value.trim().toLowerCase();
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+g&&!q));
+  const list=q?U.filter(u=>(u.t+" "+u.s+" "+u.desc).toLowerCase().includes(q)):U.filter(u=>g==="vocab"?/vocab/.test(u.subj):!/vocab/.test(u.subj)&&"g"+u.g===g);
+  $("gh").textContent=q?`Search results (${list.length})`:N[g];
+  $("units").innerHTML=list.length?list.map(card).join(""):`<p class="empty">No tests match that search.</p>`;
+}
+window.addEventListener("hashchange",()=>{$("q").value="";render()});
+$("q").addEventListener("input",render);render();
+}
+</script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>
