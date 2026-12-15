@@ -9,8 +9,15 @@
   :root{--bg:#0b0e1f;--panel:#151a36;--panel2:#0f1430;--line:#2a3170;--ink:#eef1ff;--muted:#9aa3d6;--accent:#39f0c6;--hot:#ff4f8b;--gold:#ffd54a;}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+  body{display:flex;flex-direction:column}
+  #mw-bar{flex:none}
   #wrap{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
   #stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;max-height:100vh}
+  @supports (container-type:size){
+   #wrap{flex:1;min-height:0;width:100%;height:auto;container-type:size}
+   #stage{width:min(100cqw,calc(100cqh*16/9));max-height:100cqh}}
+  .labsave{text-align:center;margin-top:8px}
+  .labsave .btn{margin-left:8px;vertical-align:middle}
   #c{width:100%;height:100%;display:block;border-radius:6px;cursor:pointer}
   .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,8,20,.74);backdrop-filter:blur(3px);padding:1.5%}
   .hidden{display:none!important}
@@ -167,6 +174,7 @@
       </div>
     </div>
     <div class="note" id="storageNote" style="margin-top:10px;text-align:center"></div>
+    <div class="note labsave" id="labSave2"></div>
     <div class="row" style="margin-top:8px"><button class="btn alt small" id="teacherBtn">🔒 Teacher</button></div>
   </div></div>
 
@@ -185,6 +193,7 @@
         <button class="btn alt" id="switchBtn">👥 Switch</button>
       </div>
     </div>
+    <div class="note labsave" id="labSave" style="margin-bottom:8px"></div>
     <div class="hubgrid">
       <div class="box">
         <h3 style="margin-top:0">GRADE</h3>
@@ -262,14 +271,16 @@
     <div class="row" style="margin-top:12px"><button class="btn" id="repDone">Done ✔</button></div>
   </div></div>
 
-  <!-- TEACHER PIN -->
+  <!-- TEACHER SIGN-IN (Walker Labs teacher account) -->
   <div class="overlay hidden" id="pinScreen"><div class="card" style="width:min(92%,420px);text-align:center">
     <h2 id="pinTitle">🔒 Teacher Settings</h2>
     <div class="note" id="pinNote" style="margin-bottom:10px"></div>
-    <input type="password" id="pinIn" inputmode="numeric" maxlength="8" autocomplete="off">
-    <input type="password" id="pinIn2" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Type it again" style="margin-top:8px;font-size:16px;letter-spacing:2px">
+    <div id="tLogin">
+      <input type="text" id="tUser" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Teacher username">
+      <input type="password" id="pinIn" autocomplete="current-password" placeholder="Password" style="margin-top:8px;font-size:18px;letter-spacing:1px">
+    </div>
     <div class="err" id="pinErr"></div>
-    <div class="row"><button class="btn" id="pinGo">Enter</button><button class="btn alt" id="pinCancel">Cancel</button></div>
+    <div class="row"><button class="btn" id="pinGo">Sign in</button><button class="btn alt" id="pinCancel">Cancel</button></div>
   </div></div>
 
   <!-- TEACHER PANEL -->
@@ -298,7 +309,7 @@
     <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn small" id="tCopy">📋 Copy for Google Sheets</button><span class="note" id="tMsg"></span></div>
     <textarea id="tExport" readonly class="hidden" style="height:70px;margin-top:6px"></textarea>
     <div class="row" style="margin-top:14px;justify-content:space-between">
-      <div class="row"><button class="btn alt small" id="tPinChange">Change PIN</button><button class="btn blue small" id="tSessions">📅 Session Report</button></div>
+      <div class="row"><button class="btn blue small" id="tSessions">📅 Session Report</button></div>
       <button class="btn" id="tDone">Done ✔</button>
     </div>
   </div></div>
@@ -2484,8 +2495,24 @@ function cleanProfile(o){
  if(Array.isArray(o.sessions))p.sessions=o.sessions.filter(s=>s&&s.s>1e12&&s.s<9e12).slice(-40).map(s=>({s:s.s,e:Math.max(s.s,+s.e||s.s),n:num(s.n),c:Math.min(num(s.c),num(s.n)),r:num(s.r)}));
  return p;
 }
-function makeCode(p){const o={name:p.name,grade:p.grade,ostpOnly:!!p.ostpOnly,autoRead:!!p.autoRead,focus:p.focus,correct:p.correct,answered:p.answered,levels:p.levels,endless:p.endless,skin:p.skin,stats:p.stats,ach:p.ach,miss:p.miss,pups:p.pups,fixed:p.fixed,ostpRight:p.ostpRight,daily:p.daily,sessions:p.sessions.filter(s=>s.n).slice(-40)};return "SD2-"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));}
-function readCode(s){try{s=s.trim();if(!s.startsWith("SD2-"))return null;return cleanProfile(JSON.parse(decodeURIComponent(escape(atob(s.slice(4))))));}catch(e){return null}}
+function makeCode(p){const o={name:p.name,grade:p.grade,ostpOnly:!!p.ostpOnly,autoRead:!!p.autoRead,focus:p.focus,correct:p.correct,answered:p.answered,levels:p.levels,endless:p.endless,skin:p.skin,stats:p.stats,ach:p.ach,miss:p.miss,pups:p.pups,fixed:p.fixed,ostpRight:p.ostpRight,daily:p.daily,sessions:p.sessions.filter(s=>s.n).slice(-40)};const b=btoa(unescape(encodeURIComponent(JSON.stringify(o))));return "SD3-"+b+"."+codeCheck(b);}
+function readCode(s){try{s=String(s).replace(/\s+/g,"");let b;
+ if(s.startsWith("SD3-")){const i=s.lastIndexOf(".");if(i<5)return null;b=s.slice(4,i);if(codeCheck(b)!==s.slice(i+1))return null;}
+ else if(s.startsWith("SD2-"))b=s.slice(4);else return null;
+ const p=cleanProfile(JSON.parse(decodeURIComponent(escape(atob(b)))));return p&&profileOK(p)?p:null;}catch(e){return null}}
+function codeCheck(b){const x="sd3|walker-labs|science-dash|"+b;let h1=0xdeadbeef^x.length,h2=0x41c6ce57^x.length;
+ for(let i=0;i<x.length;i++){const c=x.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+ return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);}
+/* a real profile's numbers always add up: totals match the per-standard counts, and each badge matches what earns it */
+function profileOK(p){let r=0,t=0;for(const k in p.stats){r+=p.stats[k][0];t+=p.stats[k][1];}
+ if(r!==p.correct||t!==p.answered||p.ostpRight>p.correct||p.fixed>p.correct)return false;
+ for(const k in p.levels)if(!p.levels[k].done)p.levels[k].stars=0;
+ const lv=Object.values(p.levels),stars=lv.reduce((a,l)=>a+(l.stars||0),0),done=n=>!!(p.levels[n]&&p.levels[n].done);
+ const earned={first:p.correct>=1,streak5:p.correct>=5,streak10:p.correct>=10,lvl1:done(1),lvl3:done(3),lvl6:done(6),boss6:done(6),boss:p.correct>=3,expert:p.correct>=1,
+  perfect:lv.some(l=>l.stars>=3),allstars:stars>=18,pups:p.pups>=25,review10:p.fixed>=10,daily:p.daily.days.length>=1,daily5:p.daily.days.length>=5,century:p.correct>=100,ostp:p.ostpRight>=20};
+ for(const k in p.ach)if(earned[k]===false)delete p.ach[k];
+ return true;}
 loadDB();
 
 // ---- sessions: a new one starts after 30 minutes without activity ----
@@ -2509,6 +2536,7 @@ const cv=document.getElementById("c"),ctx=cv.getContext("2d");
 const W=960,H=540,GROUND=440,PS=40;
 function fitCanvas(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);}
 window.addEventListener("resize",fitCanvas);
+try{new ResizeObserver(()=>fitCanvas()).observe(cv);}catch(e){}
 function colorOf(id,t){if(id==="galaxy")return "hsl("+(235+Math.sin(t*1.5)*35)+",85%,65%)";const c=COLORS.find(x=>x.id===id)||COLORS[0];return c.hex||("hsl("+((t*120)%360)+",90%,62%)");}
 const ICON_DRAW={
  classic(c,r){c.fillRect(-r*.62,-r*.62,r*1.24,r*1.24);},
@@ -2643,6 +2671,7 @@ function renderProfiles(){
   b.onclick=()=>{initAudio();DB.current=p.id;curSession(p);saveDB();renderHub();};pl.appendChild(b);});
  renderGradeSeg($("newGrade"),newGrade,pickNewGrade);
  $("nickErr").textContent="";$("codeErr").textContent="";
+ renderLabSave();
  $("storageNote").textContent=storageOK?"Progress saves automatically in this browser. Use your save code to move to another computer.":"⚠ This browser is blocking saved data, so progress will reset when the page closes. Use a save code to keep it.";
 }
 function pickNewGrade(id){newGrade=id;renderGradeSeg($("newGrade"),newGrade,pickNewGrade);}
@@ -2672,6 +2701,7 @@ function missCount(){const p=P(),g=effGrade();return Q.filter(q=>p.miss[q.q]&&(!
 function todayStr(){return new Date().toLocaleDateString("en-CA");}
 let delArmed=false;
 function renderHub(){
+ renderLabSave();
  const p=P();if(!p){renderProfiles();return;}
  state="menu";show("hubScreen");$("pauseBtn").classList.add("hidden");G=null;
  const t=T(),g=effGrade();
@@ -2793,21 +2823,65 @@ function renderReport(){
 }
 $("reportBtn").onclick=renderReport;$("repDone").onclick=renderHub;$("repCopy").onclick=()=>copyText($("repCode"),$("repMsg"));
 
-// ---- Teacher PIN + panel ----
-let pinMode="enter";
-function openPin(mode){pinMode=mode||(T().pin?"enter":"create");show("pinScreen");$("pinErr").textContent="";$("pinIn").value="";$("pinIn2").value="";
- const create=pinMode!=="enter";$("pinIn2").classList.toggle("hidden",!create);
- $("pinTitle").textContent=create?"🔒 Create a Teacher PIN":"🔒 Teacher Settings";
- $("pinNote").textContent=create?"Choose a 4–8 digit PIN. Students will need it to change settings. Write it down: if you forget it, clearing this site's data in the browser resets everything.":"Enter your teacher PIN.";
- setTimeout(()=>$("pinIn").focus(),50);}
-$("teacherBtn").onclick=()=>openPin();
-$("pinCancel").onclick=()=>{pinMode==="change"?renderTeacher():renderProfiles();};
-$("pinGo").onclick=()=>{const a=$("pinIn").value.trim();
- if(pinMode==="enter"){if(a===T().pin)renderTeacher();else{$("pinErr").textContent="That PIN isn't right.";$("pinIn").value="";}return;}
- if(!/^\d{4,8}$/.test(a)){$("pinErr").textContent="Use 4 to 8 numbers.";return;}
- if(a!==$("pinIn2").value.trim()){$("pinErr").textContent="The two PINs don't match.";return;}
- T().pin=a;saveDB();renderTeacher();};
-["pinIn","pinIn2"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("pinGo").click();}));
+// ---- Walker Labs results sheet: one row per visit, updated as they play ----
+window.MW_NO_LAB_ROW=true;   /* the site tracker's generic lab row is replaced by this one */
+const LAB={pid:undefined,sid:"",t0:0,n:0,c:0,std:{},runs:[],dirty:false};
+function labStudent(){try{const s=window.mwStudent&&window.mwStudent.get();return s&&s.name?s:null;}catch(e){return null}}
+function labReset(){LAB.pid=DB.current;LAB.sid="lab-sd-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);LAB.t0=Date.now();LAB.n=0;LAB.c=0;LAB.std={};LAB.runs=[];LAB.dirty=false;}
+function labCheck(){if(LAB.pid!==DB.current){if(LAB.dirty)labSend(false);labReset();}}
+function labAnswer(code,ok){labCheck();LAB.n++;if(ok)LAB.c++;const v=LAB.std[code]||(LAB.std[code]=[0,0]);v[1]++;if(ok)v[0]++;LAB.dirty=true;}
+function labRun(txt){labCheck();LAB.runs.push(txt);LAB.dirty=true;labSend(false);}
+function labRow(){const s=labStudent();if(!s||!LAB.n)return null;
+ const m=Math.max(1,Math.round((Date.now()-LAB.t0)/60000)),pct=Math.round(100*LAB.c/LAB.n);
+ const weak=Object.entries(LAB.std).filter(([c,v])=>v[1]>=2&&v[0]/v[1]<.7).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,3).map(([c,v])=>c+" ("+v[0]+"/"+v[1]+")");
+ const runs=LAB.runs.length?LAB.runs.length>2?LAB.runs.length+" runs, last: "+LAB.runs[LAB.runs.length-1]:LAB.runs.join(", "):"";
+ const missed=LAB.c+" of "+LAB.n+" questions right"+(runs?" · "+runs:"")+" · "+m+" min"+(weak.length?" · Practice: "+weak.join(", "):"");
+ const p=P();
+ const written=["Science Dash · player "+(p?p.name:"?")+" · grade "+(p?effGrade():"?")+" · "+m+" min","Runs: "+(LAB.runs.join("; ")||"none finished yet"),"By standard:"]
+  .concat(Object.keys(LAB.std).sort().map(c=>c+" "+(STD[c]||"")+": "+LAB.std[c][0]+" of "+LAB.std[c][1]+" right")).join("\n");
+ return {id:"lab:"+location.pathname.replace(/index\.html$/,""),sid:LAB.sid,name:s.name,hour:s.hour,grade:s.grade,test:"Science Dash",standards:"Science Lab",
+  mc:LAB.c,fib:LAB.n,score:pct,total:pct,bonus:"",missed:missed.slice(0,200),written:written.slice(0,3900),area:"sci"};}
+function labSend(beacon){const u=window.RESULTS_URL,r=labRow();if(!u||!r)return;LAB.dirty=false;const body=JSON.stringify(r);
+ try{if(beacon&&navigator.sendBeacon&&navigator.sendBeacon(u,new Blob([body],{type:"text/plain;charset=utf-8"})))return;}catch(e){}
+ try{fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body,keepalive:true}).catch(()=>{});}catch(e){}}
+addEventListener("pagehide",()=>{if(LAB.dirty)labSend(true);});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&LAB.dirty)labSend(true);});
+setInterval(()=>{if(LAB.dirty)labSend(false);},120000);
+function renderLabSave(){const s=labStudent();["labSave","labSave2"].forEach(id=>{const d=$(id);if(!d)return;d.innerHTML="";
+ if(s)d.textContent="✅ Your Science Dash scores are saved for Mr. Walker as "+s.name+".";
+ else{d.append("⚠ Sign in with your name so Mr. Walker can see your Science Dash scores.");const b=el("button","btn small gold","Sign in");b.onclick=()=>{if(window.mwStudent)window.mwStudent.signIn();};d.append(b);}});}
+addEventListener("mwstudent",()=>{renderLabSave();if(LAB.n)labSend(false);});
+window.mwLiveProgress=()=>{const p=P();if(!p)return "Picking a player";const where=state==="play"||state==="question"?(G&&G.L?(G.L.endless?"Endless":G.L.daily?"Daily Challenge":"Level "+G.L.n):"Review"):"Menu";
+ return where+" · "+LAB.c+" of "+LAB.n+" right this visit";};
+
+// ---- Teacher sign-in: Walker Labs teacher account (science or both) ----
+const TKEY="mwTeacherToken";
+function tokenOK(t){try{const b=String(t).split(".")[0].replace(/-/g,"+").replace(/_/g,"/");const p=JSON.parse(atob(b));
+ return !!p&&(p.admin||p.a==="both"||p.a==="sci")&&(!p.exp||p.exp>Date.now());}catch(e){return false}}
+async function tCall(o){const u=window.RESULTS_URL;if(!u)throw new Error("nourl");
+ const r=await fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});return r.json();}
+function savedToken(){let t="";try{t=sessionStorage.getItem(TKEY)||"";
+ if(!t){const r=JSON.parse(localStorage.getItem("mwTeacherRemember")||"null");if(r&&r.token&&r.exp>Date.now()+60000)t=r.token;}}catch(e){}return t;}
+function loginForm(msg){$("tLogin").classList.remove("hidden");$("pinGo").classList.remove("hidden");
+ $("pinNote").textContent=msg||"Sign in with your Walker Labs teacher account, the same one you use on the Teacher Page.";
+ setTimeout(()=>$("tUser").focus(),50);}
+async function openTeacher(){
+ show("pinScreen");$("pinErr").textContent="";$("pinIn").value="";
+ const t=savedToken();
+ if(t&&tokenOK(t)){$("tLogin").classList.add("hidden");$("pinGo").classList.add("hidden");$("pinNote").textContent="Checking your teacher sign-in…";
+  try{const j=await tCall({action:"renew",token:t,remember:false});if(j.ok&&j.token&&tokenOK(j.token)){renderTeacher();return;}}catch(e){}}
+ loginForm();}
+$("teacherBtn").onclick=openTeacher;
+$("pinCancel").onclick=()=>{$("pinIn").value="";renderProfiles();};
+$("pinGo").onclick=async()=>{const u=$("tUser").value.trim(),pw=$("pinIn").value;
+ if(!u||!pw){$("pinErr").textContent="Type your username and password.";return;}
+ $("pinErr").textContent="Signing in…";$("pinGo").disabled=true;
+ try{const j=await tCall({action:"login",user:u,pw});
+  if(j.ok&&j.token&&tokenOK(j.token)){$("pinErr").textContent="";$("pinIn").value="";$("pinGo").disabled=false;renderTeacher();return;}
+  $("pinErr").textContent=j.ok?"That account can't change science settings.":j.error==="locked"?"Too many tries. Wait 15 minutes and try again.":"That username or password isn't right.";}
+ catch(e){$("pinErr").textContent="Couldn't reach the sign-in server. Check the internet and try again.";}
+ $("pinIn").value="";$("pinGo").disabled=false;};
+["tUser","pinIn"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("pinGo").click();}));
 function renderTeacher(){
  const t=T();state="menu";show("teacherScreen");
  const segVal=t.lockGrade===null?"off":t.lockGrade;const box=$("tGrade");box.innerHTML="";
@@ -2838,7 +2912,6 @@ function classTSV(){const t=T();const codes=t.lockGrade?stdOf(t.lockGrade):Objec
   lines.push([p.name,gradeLabel(g),p.correct,p.answered,p.answered?Math.round(p.correct/p.answered*100):0,Object.values(p.levels).reduce((a,l)=>a+(l.stars||0),0),Object.keys(p.ach).length,weak,...codes.map(c=>p.stats[c]?p.stats[c][0]+"/"+p.stats[c][1]:"")].join("\t"));});
  return lines.join("\n");}
 $("tCopy").onclick=()=>{$("tExport").value=classTSV();copyText($("tExport"),$("tMsg")).then(()=>{if($("tMsg").textContent==="Copied!")$("tMsg").textContent="Copied! Paste into cell A1 of a Google Sheet.";});};
-$("tPinChange").onclick=()=>openPin("change");
 $("tSessions").onclick=()=>renderSessions();
 function sessionRows(){const who=$("sesWho").value,range=$("sesRange").value,now=Date.now();
  const cut=range==="today"?new Date(new Date().toDateString()).getTime():range==="week"?now-7*864e5:0;
@@ -3040,7 +3113,9 @@ function askQuestion(mode){
  $("qImg").innerHTML=curQ.img||"";
  $("qText").textContent=curQ.q;
  const box=$("qChoices");box.innerHTML="";
- shuffle(curQ.c.map((t,i)=>({t,ok:i===0}))).forEach((o,i)=>{const b=el("button","choice");b.append(el("span","k",String(i+1)),el("span","",o.t));b.dataset.ok=o.ok?"1":"";b.onclick=()=>answer(b);box.appendChild(b);});
+ let opts=shuffle(curQ.c.map((t,i)=>({t,ok:i===0})));
+ const nc=window.MWACC&&window.MWACC.s&&+window.MWACC.s.choices;if(nc>=2&&nc<opts.length){let w=0;opts=opts.filter(o=>o.ok||w++<nc-1);}
+ opts.forEach((o,i)=>{const b=el("button","choice");b.append(el("span","k",String(i+1)),el("span","",o.t));b.dataset.ok=o.ok?"1":"";b.onclick=()=>answer(b);box.appendChild(b);});
  $("qFeedback").innerHTML="";$("qFeedback").className="";$("qContinue").classList.add("hidden");
  const hb=$("hintBtn");const hints=G?G.hints:0;hb.classList.toggle("hidden",!(hints>0));hb.textContent="💡 Use Hint ("+hints+" left) · H";
  $("qScreen").classList.toggle("bossq",mode==="boss");
@@ -3057,7 +3132,7 @@ function answer(btn){
  [...$("qChoices").children].forEach(b=>{b.disabled=true;if(b.dataset.ok)b.classList.add("right");});
  if(!ok)btn.classList.add("wrong");
  // lifetime stats
-const ss=curSession(p);ss.n++;if(ok)ss.c++;ss.e=Date.now();
+const ss=curSession(p);ss.n++;if(ok)ss.c++;ss.e=Date.now();labAnswer(curQ.s,ok);
  p.answered++;const st=p.stats[curQ.s]||(p.stats[curQ.s]=[0,0]);st[1]++;
  let msg,unlocked=[],extra="";
  if(ok){const before=p.correct;p.correct++;st[0]++;if(curQ.o)p.ostpRight++;
@@ -3095,7 +3170,7 @@ const ss=curSession(p);ss.n++;if(ok)ss.c++;ss.e=Date.now();
 $("qContinue").onclick=()=>{
  stopSpeak();
  if(curMode==="review"){R.i++;if(R.i<R.list.length){askQuestion("review");return;}
-  const f=R.fixed,n=R.list.length;R=null;renderHub();const ri=$("reviewInfo");ri.textContent="🎉 Review done: you fixed "+f+" of "+n+". "+ri.textContent;return;}
+  const f=R.fixed,n=R.list.length;R=null;labRun("Review (fixed "+f+" of "+n+")");renderHub();const ri=$("reviewInfo");ri.textContent="🎉 Review done: you fixed "+f+" of "+n+". "+ri.textContent;return;}
  if(curMode==="boss"){if(G.boss.hp<=0){G.bossDone=true;award("boss");if(G.L.n===6)award("boss6");finishLevel(true);return;}if(G.lives<=0){finishLevel(false);return;}askQuestion("boss");return;}
  if(curMode==="rescue"){if(G.lives<=0){finishLevel(false);return;}clearNear();G.invuln=1.6;}
  show(null);state="play";G.countdown=.9;holding=false;last=performance.now();
@@ -3105,6 +3180,7 @@ $("qContinue").onclick=()=>{
 let lastLevel=LEVELS[0];
 function finishLevel(won){
  state="over";$("pauseBtn").classList.add("hidden");
+ labRun(G.L.endless?"Endless run":G.L.daily?(won?"Daily Challenge done":"Daily Challenge not finished"):"Level "+G.L.n+(won?" beaten":" not finished"));
  const p=P(),L=G.L,sc=Math.round(G.score),tot=G.right+G.wrong,acc=tot?G.right/tot:0;lastLevel=L;
  $("sScore").textContent=sc;$("sRight").textContent=G.right+" / "+tot;$("sAcc").textContent=tot?Math.round(acc*100)+"%":"—";
  let msg="";
@@ -3244,5 +3320,6 @@ function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;if(state==="
 syncAudioBtns();fitCanvas();renderProfiles();requestAnimationFrame(loop);
 
 </script>
+<script src="/shared/tracker.js"></script>
 </body>
 </html>

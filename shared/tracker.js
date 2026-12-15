@@ -131,7 +131,7 @@
       mc: right, fib: tot, score: tot ? Math.round(100 * right / tot) : '', total: tot ? Math.round(100 * right / tot) : '', bonus: '',
       missed: (tot ? right + ' of ' + tot + ' checks correct · ' : 'No checks answered · ') + mins() + ' min on page' };
   }
-  function flush(beacon) { if (isHub || isEscape) return; var r = labRow(); if (!r) return; if (!(r.fib > 0 || mins() >= 1)) return; sentOnce = true; send(r, beacon); }
+  function flush(beacon) { if (isHub || isEscape || window.MW_NO_LAB_ROW) return; /* a page that sends its own row sets MW_NO_LAB_ROW */ var r = labRow(); if (!r) return; if (!(r.fib > 0 || mins() >= 1)) return; sentOnce = true; send(r, beacon); }
   function queue() { clearTimeout(timer); timer = setTimeout(function () { flush(false); }, 4000); }
   document.addEventListener('click', function () { lastAct = Date.now(); }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter') lastAct = Date.now(); }, true);
