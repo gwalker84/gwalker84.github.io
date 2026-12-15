@@ -21,7 +21,7 @@
     <p class="st" id="st">Checking…</p>
     <button id="chk">Check again</button>
   </section>
-  <section class="card">
+  <section class="card" id="steps">
     <h2>Steps</h2>
     <ol>
       <li><button class="pri" id="cp">📋 Copy the version 18 code</button> <span id="cpm" class="sub"></span></li>
@@ -42,7 +42,7 @@ const $=id=>document.getElementById(id);
 async function check(){$("st").textContent="Checking…";
   const ask=d=>fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(r=>r.json());
   try{const v=await ask({action:"ver"});
-    if(v.ok&&v.v>=18){$("st").textContent="✅ Version 18 is installed. Everything is ready.";return}
+    if(v.ok&&v.v>=18){$("st").textContent="✅ Version 18 is installed. Everything is ready. No steps needed.";$("steps").hidden=true;return}
     if(v.ok&&v.v===17){$("st").textContent="⏳ You have version 17. Follow the steps below to add version 18.";return}
     const r=await ask({action:"ptMine",name:"Update Check",hour:"1st"}),o=r.ok?r:await ask({action:"npGet",name:"Update Check",hour:"1st"});
     $("st").textContent=o.ok?`⏳ You have an older add-on (version ${v.ok?v.v:r.ok?15:14}). Follow the steps below to add the version 18 file, then deploy a new version.`:"⏳ Not yet. Follow the steps below.";}
