@@ -1,0 +1,64 @@
+/**
+ * Walker Labs add-on — VERSION 25 (teacher Daily Dive report and the weekly Class Leaderboard).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v25"), listed at the VERY BOTTOM, below every other file
+ * (below "Walker Labs v24" if you have it). Do not change the other files. It needs version 23 (the Daily Dive).
+ */
+/* ---------- version 25: Daily Dive report and Class Leaderboard ---------- */
+/* diveList (teacher): every Daily Dive row from one day to another, for Teacher Page → Daily Dive report and → Class Leaderboard.
+   The "Questions" column shows each question's standard and whether it was right or missed. */
+function v25Api_(d) {
+  const a = String(d.action || "");
+  if (a === "ver") { /* the version 23 answer, plus lb: true (version 24, if you have it, still adds its own part) */
+    const r = v23Api_(d);
+    try { const o = JSON.parse(r.getContent()); o.lb = true; return out_(o); } catch (e) { return r; }
+  }
+  if (a === "diveList") {
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    const ok = s => /^\d{4}-\d\d-\d\d$/.test(String(s || "")), today = diveToday_();
+    const to = ok(d.to) ? String(d.to) : today, from = ok(d.from) ? String(d.from) : to;
+    const sh = tab_(DIVE_TAB, DIVE_HEAD), last = sh.getLastRow(); if (last < 2) return out_({ ok: true, today: today, rows: [] });
+    const rows = sh.getRange(2, 1, last - 1, 11).getValues().filter(r => r[1]).map(r => ({ at: iso_(r[0]), date: ymd_(r[0]), name: String(r[1]), hour: String(r[2]), grade: String(r[3]),
+      right: Number(r[5]) || 0, total: Number(r[6]) || 0, coins: Number(r[7]) || 0, fish: String(r[8] || ""), prize: String(r[9] || ""), qs: String(r[10] || "") }))
+      .filter(r => r.date >= from && r.date <= to);
+    return out_({ ok: true, today: today, from: from, to: to, rows: rows });
+  }
+  return null;
+}
+
+/* the router again (same as version 23), with version 25 first */
+function v14Api_(d) {
+  { const c25 = v25Api_(d); if (c25) return c25; }
+  { const c23 = v23Api_(d); if (c23) return c23; }
+  { const c22 = v22Api_(d); if (c22) return c22; }
+  { const c21 = v21Api_(d); if (c21) return c21; }
+  { const c20 = v20Api_(d); if (c20) return c20; }
+  { const c19 = v19Api_(d); if (c19) return c19; }
+  { const c18 = v18Api_(d); if (c18) return c18; }
+  const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 18 });
+  if (/^goal(List|Add|Done|Del)$/.test(a)) return goalApi_(d);
+  if (a === "mine") {
+    const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const rows = [];
+    AREAS_.forEach(area => liteRows_(area).forEach(r => { if (sameName_(r.name, name) && (!r.hour || !hour || r.hour === hour)) { delete r.row; delete r.sid; rows.push(r); } }));
+    return out_({ ok: true, rows: rows, xpBoard: setting_("xpBoard", "on") });
+  }
+  if (a === "xpBoard") {
+    const map = xpMap_(), k = nmz_(d.name) + "|" + String(d.hour || ""), me = map.find(x => x.k === k) || null;
+    if (setting_("xpBoard", "on") === "off") return out_({ ok: true, off: true, me: me ? { xp: me.xp, lv: me.lv } : null });
+    const hr = map.filter(x => x.hour === String(d.hour || "")).sort((x, y) => y.xp - x.xp);
+    const rank = me ? hr.findIndex(x => x.k === k) + 1 : 0;
+    return out_({ ok: true, top: hr.slice(0, 10).map(x => { const np = npAll_()[x.k]; return { n: x.n, xp: x.xp, lv: x.lv, me: x.k === k, eq: np ? np.eq : null }; }), me: me ? { xp: me.xp, lv: me.lv, rank: rank, of: hr.length } : null });
+  }
+  if (a === "absentDay") return absentDay_(d);
+  if (/^np(Get|Buy|Equip)$/.test(a)) return npApi_(d);
+  if (a === "ptMine") { const name = cleanName_(d.name), k = nmz_(name) + "|" + String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const mine = ptRows_().filter(r => nmz_(r.name) + "|" + r.hour === k); return out_({ ok: true, total: mine.reduce((s, r) => s + r.pts, 0), coinsPer: PT_COINS, recent: mine.slice(-30).reverse().map(r => ({ at: r.at, pts: r.pts, reason: r.reason })) }); }
+  if (/^lq(Join|State|Answer)$/.test(a)) return lqPublic_(d);
+  if (/^(lqHost|lqPoll|lqSave|gb|gbSet|gbAdd|gbCols|xpSet|ptAdd|ptUndo|ptList|goalAll)$/.test(a)) {
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    if (a === "goalAll") return out_({ ok: true, goals: goals_() });
+    return /^lq/.test(a) ? lqTeacher_(d, o) : /^pt/.test(a) ? ptTeacher_(d, o) : gbTeacher_(d, o);
+  }
+  return null;
+}

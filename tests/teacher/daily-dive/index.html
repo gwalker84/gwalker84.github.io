@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Daily Dive report · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#0d4d7a}.hd .top,.wrap{max-width:1200px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}.bar label{display:grid;gap:4px;font-weight:600;font-size:14px}.bar select,.bar input{min-height:44px;width:auto}
+.vw{display:flex;gap:6px}.vw button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.sumg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:0 0 14px}.sumg div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--mut)}.sumg b{display:block;font:700 28px Fredoka,sans-serif;color:var(--ink)}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{background:var(--soft);position:sticky;top:0}.tbl td.n{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.not td{color:var(--mut)}.tbl tr.hr td{background:var(--soft);font:600 16px Fredoka,sans-serif}
+.sc{display:inline-block;min-width:44px;text-align:center;font-weight:700;border-radius:8px;padding:2px 6px;color:#fff}
+.miss{margin:0;padding-left:18px;font-size:13px}.miss li{margin:2px 0}.miss .s{font-weight:700;color:var(--acc)}
+.ok{color:var(--ok);font-weight:600}.no{color:var(--mut)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
+.stdbar{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px;margin:6px 0}.stdbar .t{height:14px;background:var(--soft);border-radius:8px;overflow:hidden}.stdbar .t i{display:block;height:100%;background:#e8603c}
+@media print{.hd,.bar,footer,#tt-who{display:none}body{background:#fff}.tbl th{position:static}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="../">← Teacher Page</a>
+  <h1>🤿 Daily Dive report</h1>
+  <p>Who did the Daily Dive each day, how they scored, and which questions they missed.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="bar">
+      <div class="vw" role="tablist"><button id="vD" class="on">One day</button><button id="vW">Week</button></div>
+      <label>Day <input type="date" id="fD"></label>
+      <label>Hour <select id="fH"><option value="">All hours</option></select></label>
+      <label>Grade <select id="fG"><option value="">All grades</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <button id="prev" title="Day or week before">◀</button><button id="next" title="Day or week after">▶</button>
+      <button id="rel">↻ Refresh</button><button id="prn">🖨️ Print</button>
+    </div>
+    <div id="out"><p class="sub">Loading…</p></div>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Daily Dive report</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/fish.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,F=window.MW_FISH||{info:()=>null,deco:()=>null};
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],DAYS=["Mon","Tue","Wed","Thu","Fri"];
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+const gOf=v=>(String(v||"").match(/[5-8]/)||[""])[0];
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d,12)};
+const monOf=s=>{const d=parse(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const nice=s=>parse(s).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+const col=(r,t)=>{const p=t?r/t:0;return p>=1?"#1a9850":p>=.8?"#66bd63":p>=.6?"#c9a227":"#e8603c"};
+const STDT=window.MW_STDT||{};
+let V="d",ROSTER=[],ROWS=[],RANGE="";
+HOURS.forEach(h=>$("fH").insertAdjacentHTML("beforeend",`<option>${h}</option>`));
+$("fD").value=ymd(new Date());
+/* each question is saved as "6.LS1.1 missed: question text" and the questions are joined with " | " */
+function qsOf(r){return String(r.qs||"").split(" | ").map(x=>{const m=x.match(/^(\S+)\s+(right|missed):\s*(.*)$/);return m?{std:m[1],ok:m[2]==="right",t:m[3]}:null}).filter(Boolean)}
+function prizeTxt(r){const fi=r.fish?F.info(r.fish):null,p=r.prize?F.deco(r.prize):null;return [fi?`🐟 ${esc(fi.name)} <span class="sub">(${esc(fi.qn)})</span>`:"",p?`${p.look} ${esc(p.name)}`:""].filter(Boolean).join("<br>")||"–"}
+TT.start(async()=>{
+  ["fH","fG"].forEach(id=>$(id).onchange=draw);
+  $("fD").onchange=load;$("rel").onclick=load;$("prn").onclick=()=>print();
+  $("vD").onclick=()=>{V="d";$("vD").classList.add("on");$("vW").classList.remove("on");load()};
+  $("vW").onclick=()=>{V="w";$("vW").classList.add("on");$("vD").classList.remove("on");load()};
+  $("prev").onclick=()=>{$("fD").value=addD($("fD").value||ymd(new Date()),V==="w"?-7:-1);load()};
+  $("next").onclick=()=>{$("fD").value=addD($("fD").value||ymd(new Date()),V==="w"?7:1);load()};
+  try{const r=await TT.api({action:"roster"});ROSTER=r.ok?r.roster||[]:[]}catch(e){if(e.message==="signin")return}
+  load();
+});
+async function load(){
+  const day=$("fD").value||ymd(new Date()),from=V==="w"?ymd(monOf(day)):day,to=V==="w"?addD(from,4):day;
+  $("out").innerHTML=`<p class="sub">Loading dives…</p>`;
+  try{const j=await TT.api({action:"diveList",from,to});
+    if(!j.ok){$("out").innerHTML=/version|action/.test(String(j.error))?needUpdate():`<section class="card"><h2>Could not load dives</h2><p>${esc(j.error)}</p></section>`;return}
+    ROWS=j.rows||[];RANGE=from+"|"+to;draw()}
+  catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Could not load dives</h2><p>${esc(e.message||e)}</p></section>`}
+}
+function needUpdate(){return `<section class="card"><h2>One server update first</h2><p>The Daily Dive report needs server <b>version 25</b> (one small file). Open <a href="../update/">⬆️ Server update</a> and add <code>Walker Labs v25</code>, then come back.</p></section>`}
+/* students to show: roster students in the chosen hour and grade, plus anyone who did a dive */
+function people(rows){
+  const h=$("fH").value,g=$("fG").value,S={};
+  const add=(name,hour,grade)=>{const k=nk(name)+"|"+hour;return S[k]||(S[k]={name,hour,grade:gOf(grade),dives:[]})};
+  ROSTER.filter(s=>(!h||s.hour===h)&&(!g||gOf(s.grade)===g)).forEach(s=>add(s.name,s.hour,s.grade));
+  rows.forEach(r=>{if(h&&r.hour!==h)return;if(g&&gOf(r.grade)!==g)return;add(r.name,r.hour,r.grade).dives.push(r)});
+  return Object.values(S).sort((a,b)=>HOURS.indexOf(a.hour)-HOURS.indexOf(b.hour)||a.name.split(" ").pop().localeCompare(b.name.split(" ").pop())||a.name.localeCompare(b.name));
+}
+function missedBlock(rows){
+  const st={},qs={};
+  rows.forEach(r=>qsOf(r).forEach(q=>{const s=st[q.std]||(st[q.std]={n:0,miss:0});s.n++;if(!q.ok){s.miss++;const k=q.std+"|"+q.t,x=qs[k]||(qs[k]={std:q.std,t:q.t,n:0,who:[]});x.n++;x.who.push(r.name)}}));
+  const ss=Object.keys(st).map(k=>Object.assign({k},st[k])).filter(s=>s.miss).sort((a,b)=>b.miss/b.n-a.miss/a.n||b.miss-a.miss).slice(0,10);
+  const qq=Object.values(qs).sort((a,b)=>b.n-a.n).slice(0,10);
+  if(!ss.length)return rows.length?`<section class="card"><h2>🎯 Most missed</h2><p style="margin:0">Nobody missed a question. 🎉</p></section>`:"";
+  return `<div class="cols"><section class="card"><h2>🎯 Standards missed most</h2>${ss.map(s=>`<div class="stdbar" title="${esc(STDT[s.k]||"")}"><b>${esc(s.k)}</b><span class="t"><i style="width:${Math.round(100*s.miss/s.n)}%"></i></span><span>${s.miss} of ${s.n}</span></div>`).join("")}<p class="sub" style="margin:8px 0 0">Questions missed out of questions asked on that standard.</p></section>
+  <section class="card"><h2>❓ Questions missed most</h2><ol class="miss" style="font-size:14px">${qq.map(q=>`<li><span class="s">${esc(q.std)}</span> ${esc(q.t)}${q.t.length>=60?"…":""} <span class="sub">· missed by ${q.n}: ${esc(q.who.map(n=>n.split(" ")[0]).join(", "))}</span></li>`).join("")}</ol></section></div>`;
+}
+function draw(){
+  const [from,to]=RANGE.split("|");if(!from)return;
+  const h=$("fH").value,g=$("fG").value,rows=ROWS.filter(r=>(!h||r.hour===h)&&(!g||gOf(r.grade)===g)),ps=people(rows),O=$("out"),showH=!h;
+  if(V==="d"){
+    const did=ps.filter(p=>p.dives.length),onR=ps.filter(p=>ROSTER.some(s=>nk(s.name)===nk(p.name)&&s.hour===p.hour)),avg=rows.length?(rows.reduce((s,r)=>s+r.right,0)/rows.length).toFixed(1):"–";
+    const wk=parse(from).getDay();
+    O.innerHTML=`<h2 style="margin:0 0 10px">${esc(nice(from))}</h2>${wk===0||wk===6?`<p class="sub">This is a weekend day.</p>`:""}
+    <div class="sumg"><div><b>${did.length}${onR.length?` of ${onR.length}`:""}</b>did the dive${onR.length?" (roster)":""}</div><div><b>${avg}</b>average right (of 5)</div><div><b>${rows.filter(r=>r.total&&r.right===r.total).length}</b>got 5 of 5</div><div><b>🪙 ${rows.reduce((s,r)=>s+r.coins,0)}</b>Lab Coins earned</div><div><b>${rows.filter(r=>r.fish).length}</b>fish caught</div></div>
+    ${missedBlock(rows)}
+    <section class="card" style="padding:0"><div class="tbl"><table><thead><tr><th>Student</th>${showH?"<th>Hour</th>":""}<th class="n">Score</th><th>Missed questions</th><th>Won</th><th>Time</th></tr></thead><tbody>
+    ${ps.length?ps.map(p=>{const r=p.dives[p.dives.length-1];if(!r)return `<tr class="not"><td>${esc(p.name)}</td>${showH?`<td>${esc(p.hour)}</td>`:""}<td class="n">–</td><td class="no">Didn't dive</td><td></td><td></td></tr>`;
+      const m=qsOf(r).filter(q=>!q.ok);
+      return `<tr><td>${esc(p.name)}</td>${showH?`<td>${esc(p.hour)}</td>`:""}<td class="n"><span class="sc" style="background:${col(r.right,r.total)}">${r.right}/${r.total}</span></td>
+      <td>${m.length?`<ul class="miss">${m.map(q=>`<li><span class="s" title="${esc(STDT[q.std]||"")}">${esc(q.std)}</span> ${esc(q.t)}${q.t.length>=60?"…":""}</li>`).join("")}</ul>`:qsOf(r).length?`<span class="ok">✓ None missed</span>`:`<span class="no">Not recorded</span>`}</td>
+      <td style="font-size:13px">🪙 ${r.coins}<br>${prizeTxt(r)}</td><td class="n" style="font-size:13px">${esc(new Date(r.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}))}</td></tr>`}).join(""):`<tr><td colspan="6">No students for this hour and grade yet.</td></tr>`}
+    </tbody></table></div></section>
+    <p class="sub" style="margin-top:10px">Each student gets 5 questions from their grade's science worksheets and unit tests. Questions are cut short after 60 letters. Students not on your roster show up only if they did a dive.</p>`;
+  } else {
+    const days=DAYS.map((d,i)=>addD(from,i));
+    const cnt=days.map(d=>rows.filter(r=>r.date===d).length);
+    O.innerHTML=`<h2 style="margin:0 0 10px">Week of ${esc(nice(from))}</h2>
+    <div class="sumg"><div><b>${rows.length}</b>dives this week</div><div><b>${ps.filter(p=>p.dives.length).length}</b>students dove at least once</div><div><b>${ps.filter(p=>p.dives.length>=5).length}</b>dove all 5 days</div><div><b>${rows.length?(rows.reduce((s,r)=>s+r.right,0)/rows.length).toFixed(1):"–"}</b>average right (of 5)</div></div>
+    ${missedBlock(rows)}
+    <section class="card" style="padding:0"><div class="tbl"><table><thead><tr><th>Student</th>${showH?"<th>Hour</th>":""}${days.map((d,i)=>`<th class="n">${DAYS[i]} ${parse(d).getDate()}<br><span class="sub" style="font-weight:400">${cnt[i]} dove</span></th>`).join("")}<th class="n">Dives</th><th class="n">Right</th><th>Missed most</th></tr></thead><tbody>
+    ${ps.length?ps.map(p=>{const by={};p.dives.forEach(r=>by[r.date]=r);const right=p.dives.reduce((s,r)=>s+r.right,0),tot=p.dives.reduce((s,r)=>s+r.total,0);
+      const ms={};p.dives.forEach(r=>qsOf(r).forEach(q=>{if(!q.ok)ms[q.std]=(ms[q.std]||0)+1}));const top=Object.keys(ms).sort((a,b)=>ms[b]-ms[a]).slice(0,3);
+      return `<tr class="${p.dives.length?"":"not"}"><td>${esc(p.name)}</td>${showH?`<td>${esc(p.hour)}</td>`:""}${days.map(d=>{const r=by[d];return `<td class="n">${r?`<span class="sc" style="background:${col(r.right,r.total)}" title="${esc(qsOf(r).filter(q=>!q.ok).map(q=>q.std+" "+q.t).join("\n")||"None missed")}">${r.right}/${r.total}</span>`:"·"}</td>`}).join("")}
+      <td class="n">${p.dives.length}</td><td class="n">${tot?`${right}/${tot}`:"–"}</td><td style="font-size:13px">${top.map(s=>`${esc(s)} ×${ms[s]}`).join(", ")||(p.dives.length?"✓ none":"")}</td></tr>`}).join(""):`<tr><td colspan="10">No students for this hour and grade yet.</td></tr>`}
+    </tbody></table></div></section>
+    <p class="sub" style="margin-top:10px">Hover a score to see the questions that student missed that day.</p>`;
+  }
+}
+}
+</script>
+</body>
+</html>

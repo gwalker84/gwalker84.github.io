@@ -65,11 +65,13 @@ const GROUPS=[
   ["📌","Missing Work","Who's missing what, projector board, EX or 0",T+"missing/","late overdue","#c92a2a"],
   ["🎟️","Exit Tickets","1–3 quick questions, live results, to the gradebook",T+"exit-ticket/","exit ticket check for understanding quiz end of class","#e21b3c"],
   ["🧰","Classroom Tools","Name picker, group maker, timer",T+"tools/","name picker random groups timer spinner","#f2b632"],
-  ["🪑","Seating Chart","Arrange seats, tap for points or absent, print for subs",T+"seating/","seats seating chart absent attendance","#f2b632"]]],
+  ["🪑","Seating Chart","Arrange seats, tap for points or absent, print for subs",T+"seating/","seats seating chart absent attendance","#f2b632"],
+  ["🏆","Class Leaderboard","Weekly leaders for each hour in 14 categories, Hour Cup, projector view",T+"leaderboard/","leaderboard top students week projector hour cup xp coins","#7a4b0d"]]],
  ["📊 Grades",[
   ["📒","Gradebook","See and change every score, add paper grades",T+"gradebook/","grades scores edit excuse csv","#5b2a86"],
   ["🎯","Mastery & XP","Standards heat map, who needs help, XP",T+"mastery/","standards heat map levels","#5b2a86"],
   ["📄","Progress Reports","One printable page per student",T+"report/","report card conference parents","#5b2a86"],
+  ["🤿","Daily Dive Report","Who did the Daily Dive each day and which questions they missed",T+"daily-dive/","daily dive aquarium missed questions report","#5b2a86"],
   ["📈","Results & Live Monitor","Every turned-in score as it comes in",T,"results live monitor tab switch","#5b2a86"]]],
  ["🗓️ Assign & plan",[
   ["📋","Assignments & Pacing Guide","Assign work, rosters, pacing guide, lesson plans",T,"assign roster pacing lesson plans attendance","#0b6e7a"],
@@ -92,7 +94,7 @@ const GROUPS=[
   ["⬆️","Server update","Keep the Google Sheet connection up to date",T+"update/","server apps script update version","#555"],
   ["❓","Help","How every tool works","/teacher/help/","help how to guide","#555"]]]
 ];
-const NEW=[["Dec 15","Exit tickets, Classroom Tools (name picker, groups, timer), Seating Chart, Assignment Calendar"],["Dec 15","Teacher Home, Remember me, Copy Last Week, Print Center, Assign buttons, student preview, morning email, Help"],["Dec 15","Edit Worksheets & Tests, daily streaks"],["Dec 10","Today dashboard, student goals, practice, seasonal shop"],["Dec 10","Gradebook, Mastery, Missing Work, Progress Reports, Class Points, Live Quiz, Sub Day"]];
+const NEW=[["Dec 15","Daily Dive report, Class Leaderboard (weekly, by hour, 14 categories and the Hour Cup)"],["Dec 15","Exit tickets, Classroom Tools (name picker, groups, timer), Seating Chart, Assignment Calendar"],["Dec 15","Teacher Home, Remember me, Copy Last Week, Print Center, Assign buttons, student preview, morning email, Help"],["Dec 15","Edit Worksheets & Tests, daily streaks"],["Dec 10","Today dashboard, student goals, practice, seasonal shop"],["Dec 10","Gradebook, Mastery, Missing Work, Progress Reports, Class Points, Live Quiz, Sub Day"]];
 TT.start(async me=>{
   $("groups").innerHTML=GROUPS.map(([g,ts])=>`<section class="grp"><h2>${g}</h2><div class="tiles">${ts.map(t=>{const act=t[3][0]==="#";return `<${act?"button type=\"button\"":"a"} class="tile" ${act?`data-act="${t[3].slice(1)}"`:`href="${t[3]}"`} style="--c:${t[5]}" data-q="${esc((t[1]+" "+t[2]+" "+t[4]).toLowerCase())}"><span class="i" aria-hidden="true">${t[0]}</span><b>${esc(t[1])}</b><small>${esc(t[2])}</small></${act?"button":"a"}>`}).join("")}</div></section>`).join("");
   $("new").innerHTML=NEW.map(n=>`<li><b>${n[0]}:</b> ${esc(n[1])}</li>`).join("");

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Class Leaderboard · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#7a4b0d}.hd .top,.wrap{max-width:1300px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.bar label{display:grid;gap:4px;font-weight:600;font-size:14px}.bar select,.bar input[type=date]{min-height:44px;width:auto}
+.bar .ck{display:flex;align-items:center;gap:6px;font-weight:600;min-height:44px}.bar .ck input{width:20px;height:20px;min-height:0;margin:0}
+details.cats{margin:0 0 14px}details.cats summary{cursor:pointer;font-weight:600}.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;margin-top:8px}
+.cgrid label{display:flex;gap:8px;align-items:flex-start;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}.cgrid input{width:18px;height:18px;min-height:0;margin:2px 0 0;flex:none}
+.boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.bd{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.bd h3{font:600 19px Fredoka,sans-serif;margin:0}.bd .d{font-size:12px;color:var(--mut);margin:2px 0 8px}
+.bd ol{list-style:none;margin:0;padding:0}.bd li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}
+.bd li:first-child{border-top:0}.bd .rk{font:700 18px Fredoka,sans-serif;text-align:center}.bd .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.bd .v small{font-weight:400;color:var(--mut)}
+.bd .hr{font-size:12px;color:var(--mut);margin-left:6px}.bd.mvp{border:3px solid #f2b632}.bd .none{color:var(--mut);font-size:14px;margin:6px 0}
+.cup{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:14px}.cup h3{font:600 20px Fredoka,sans-serif;margin:0 0 6px}
+.cuprow{display:grid;grid-template-columns:60px minmax(0,1fr) 190px;gap:10px;align-items:center;margin:6px 0;font-size:14px}.cuprow .t{height:22px;background:var(--soft);border-radius:11px;overflow:hidden}.cuprow .t i{display:block;height:100%;background:linear-gradient(90deg,#f2b632,#e8603c)}
+.cuprow b{font:700 18px Fredoka,sans-serif}
+.need{font-size:13px;color:var(--mut);font-style:italic}
+/* projector */
+#stage{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 0,#3a2a10,#0e0a04 70%);color:#fff;display:flex;flex-direction:column;padding:2.5vh 2.5vw;gap:2vh;overflow:auto}
+#stage[hidden]{display:none}
+#stage h1{font:700 clamp(30px,4.4vw,64px) Fredoka,sans-serif;margin:0;text-align:center;color:#ffd257}
+#stage .sub2{text-align:center;font-size:clamp(16px,1.6vw,24px);opacity:.85;margin:-1vh 0 0}
+#stage .boards{grid-template-columns:repeat(auto-fit,minmax(min(100%,clamp(260px,23vw,420px)),1fr));gap:1.6vw}
+#stage .bd{background:#ffffff12;border-color:#ffffff30;color:#fff}#stage .bd h3{font-size:clamp(20px,1.8vw,30px)}#stage .bd .d{color:#fffb;font-size:clamp(12px,1vw,16px)}
+#stage .bd li{border-color:#ffffff25;font-size:clamp(16px,1.4vw,24px);grid-template-columns:2.2em minmax(0,1fr) auto}#stage .bd .rk{font-size:1.2em}#stage .bd .v small{color:#fffc}
+#stage .cup{background:#ffffff12;border-color:#ffffff30;max-width:1100px;width:100%;margin:0 auto}#stage .cup h3{font-size:clamp(24px,2.4vw,40px);text-align:center}
+#stage .cuprow{font-size:clamp(16px,1.5vw,24px);grid-template-columns:4em minmax(0,1fr) 11em}#stage .cuprow .t{height:1.4em;background:#ffffff20}
+#stage .ctl{position:fixed;top:10px;right:14px;display:flex;gap:8px;z-index:51}#stage .ctl button{background:#ffffff22;color:#fff;border-color:#ffffff55;min-height:38px;padding:4px 12px}
+#stage .bd .none{color:#fffa}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="../">← Teacher Page</a>
+  <h1>🏆 Class Leaderboard</h1>
+  <p>Weekly leaders for each class hour in many categories, plus the Hour Cup. Show it on the projector with first names and last initials.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="bar">
+      <label>Week <select id="fW"><option value="0">This week</option><option value="-1">Last week</option><option value="pick">Pick a day…</option></select></label>
+      <label id="pickL" hidden>Any day in the week <input type="date" id="fD"></label>
+      <label>Hour <select id="fH"><option value="">All hours</option></select></label>
+      <label>Show <select id="fN"><option value="3">Top 3</option><option value="5">Top 5</option><option value="10">Top 10</option></select></label>
+      <label class="ck"><input type="checkbox" id="fR"> Only students on my roster</label>
+      <label class="ck"><input type="checkbox" id="fF"> Full names</label>
+      <button id="rel">↻ Refresh</button>
+      <button class="pri" id="proj">📽️ Show on the projector</button>
+    </div>
+    <details class="cats"><summary>Choose categories</summary><div class="cgrid" id="cats"></div></details>
+    <div id="out"><p class="sub">Loading…</p></div>
+  </div>
+</main>
+<div id="stage" hidden aria-live="polite"></div>
+<footer>Mr. Walker's Test Center · Class Leaderboard</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="/shared/nameplates.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,X=window.MW_XP,NP=window.MW_NP;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+const clean=n=>String(n||"").replace(/\s*\(no PIN\)\s*$/i,"").trim();
+const nk=n=>{const p=clean(n).toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+const nmz=v=>String(v||"").toLowerCase().replace(/[^a-z' -]/g," ").replace(/\s+/g," ").trim();
+const short=n=>{const p=clean(n).split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1].charAt(0).toUpperCase()+".":p[0]};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const T=a=>{const t=new Date(a).getTime();return isNaN(t)?0:t};
+/* the categories; "need" = data that comes from a server version */
+const CATS=[
+  {id:"mvp",i:"🏆",n:"Student of the Week",d:"Most top-3 finishes on the other boards (3 points for 1st, 2 for 2nd, 1 for 3rd)",u:"points|point"},
+  {id:"xp",i:"⭐",n:"XP earned",d:"XP gained this week from every kind of work",u:"XP"},
+  {id:"coins",i:"🪙",n:"Lab Coins earned",d:"XP + class points × 10 + Daily Dive coins + goal coins this week",u:"coins"},
+  {id:"work",i:"📝",n:"Work turned in",d:"Different worksheets, tests, vocab sheets, labs, escape rooms and exit tickets turned in this week",u:"items|item"},
+  {id:"perfect",i:"💯",n:"Perfect scores",d:"Worksheets, tests and quizzes with 100% this week",u:"perfect"},
+  {id:"improved",i:"📈",n:"Most improved",d:"Points gained by trying work again this week (best score this week minus their earlier best)",u:"points gained|point gained"},
+  {id:"dive",i:"🤿",n:"Daily Dive",d:"Right answers in the Daily Dive this week",u:"right",need:"dive"},
+  {id:"streak",i:"🔥",n:"Daily streak",d:"School days in a row on Walker Labs, as of today",u:"days|day"},
+  {id:"points",i:"🙌",n:"Class points",d:"Participation and behavior points you gave this week",u:"points|point"},
+  {id:"fish",i:"🐟",n:"Fish caught",d:"Fish from the Question of the Day, Daily Dive and bonuses this week",u:"fish"},
+  {id:"dash",i:"🏃",n:"Science Dash",d:"Science Dash questions answered right this week",u:"right"},
+  {id:"qotd",i:"☀️",n:"Question of the Day",d:"Days they answered the Question of the Day this week",u:"days|day"},
+  {id:"goals",i:"🏁",n:"Goals reached",d:"Goals finished on My Progress this week",u:"goals|goal"},
+  {id:"quiz",i:"🎮",n:"Live Quiz",d:"Live Class Quiz scores this week (best score in each game, added up)",u:"points|point"}
+];
+const SCORED=["Worksheet","Test","Vocab test","9 Weeks test","QOTD quiz","Exit ticket","Practice","Lesson sheet"];
+let PREF={};try{PREF=JSON.parse(localStorage.getItem("mwLB")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("mwLB",JSON.stringify(PREF))}catch(e){}};
+const on=id=>!(PREF.off||[]).includes(id);
+let D=null,RES=null;
+HOURS.forEach(h=>$("fH").insertAdjacentHTML("beforeend",`<option>${h}</option>`));
+$("fN").value=PREF.n||"5";$("fF").checked=!!PREF.full;$("fD").value=ymd(new Date());
+$("cats").innerHTML=CATS.map(c=>`<label><input type="checkbox" data-c="${c.id}" ${on(c.id)?"checked":""}><span><b>${c.i} ${esc(c.n)}</b><br><span class="sub">${esc(c.d)}</span></span></label>`).join("");
+$("cats").querySelectorAll("input").forEach(b=>b.onchange=()=>{PREF.off=[...$("cats").querySelectorAll("input")].filter(x=>!x.checked).map(x=>x.dataset.c);save();draw()});
+
+function week(){
+  let d=new Date();const w=$("fW").value;
+  if(w==="pick"){const p=($("fD").value||ymd(d)).split("-").map(Number);d=new Date(p[0],p[1]-1,p[2])}else d.setDate(d.getDate()+7*Number(w));
+  const s=new Date(d.getFullYear(),d.getMonth(),d.getDate());s.setDate(s.getDate()-((s.getDay()+6)%7));const e=new Date(s);e.setDate(e.getDate()+7);
+  const fri=new Date(s);fri.setDate(fri.getDate()+4);
+  return {s:s.getTime(),e:e.getTime(),from:ymd(s),to:ymd(new Date(e.getTime()-864e5)),label:"Week of "+s.toLocaleDateString(undefined,{month:"long",day:"numeric"})+" – "+fri.toLocaleDateString(undefined,{month:"long",day:"numeric"})};
+}
+TT.start(async()=>{
+  ["fH","fN","fR","fF"].forEach(id=>$(id).onchange=()=>{PREF.n=$("fN").value;PREF.full=$("fF").checked;PREF.roster=$("fR").checked;save();draw()});
+  $("fW").onchange=()=>{$("pickL").hidden=$("fW").value!=="pick";load()};$("fD").onchange=load;$("rel").onclick=()=>{D=null;load()};
+  $("proj").onclick=project;
+  load();
+});
+async function load(){
+  const W=week();$("out").innerHTML=`<p class="sub">Loading this week's work…</p>`;
+  try{
+    if(!D){
+      const ar=TT.areas(),calls=ar.map(a=>TT.api({action:"gb",area:a})).concat(["roster","ptList","fishAll","goalAll","streakAll"].map(a=>TT.api({action:a})));
+      const r=await Promise.all(calls.map(p=>p.catch(e=>{if(e.message==="signin")throw e;return {ok:false,error:String(e.message||e)}})));
+      const rows=[];ar.forEach((a,i)=>{if(r[i].ok)r[i].rows.forEach(x=>{x.area=x.area||a;rows.push(x)})});
+      if(!ar.some((a,i)=>r[i].ok))throw new Error(r[0].error||"Could not load scores");
+      const [ro,pt,fi,go,st]=r.slice(ar.length);
+      D={rows,roster:ro.ok?ro.roster||[]:[],pts:pt.ok?pt.rows:[],eq:pt.ok?pt.eq||{}:{},coinsPer:pt.ok&&pt.coinsPer||10,fish:fi.ok?fi.items:[],goals:go.ok?go.goals:[],streak:st.ok?st.items:[],dives:{}};
+      if(PREF.roster==null)PREF.roster=D.roster.length>0;$("fR").checked=!!PREF.roster;
+    }
+    const key=W.from;
+    if(!D.dives[key]){const j=await TT.api({action:"diveList",from:W.from,to:W.to}).catch(e=>{if(e.message==="signin")throw e;return {ok:false}});D.dives[key]=j.ok?j.rows:null}
+    draw();
+  }catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Could not load the leaderboard</h2><p>${esc(e.message||e)}</p></section>`}
+}
+/* every student's numbers for the week */
+function compute(){
+  const W=week(),inW=a=>{const t=T(a);return t>=W.s&&t<W.e},S={},useR=$("fR").checked&&D.roster.length;
+  const RK={};D.roster.forEach(s=>RK[nk(s.name)+"|"+s.hour]=s);
+  const get=(name,hour)=>{if(!name||!hour)return null;const k=nk(name)+"|"+hour;if(useR&&!RK[k])return null;
+    return S[k]||(S[k]={k,name:RK[k]?RK[k].name:clean(name),hour,rows:[],v:{},x:{},eqk:nmz(RK[k]?RK[k].name:clean(name))+"|"+hour})};
+  D.roster.forEach(s=>get(s.name,s.hour));
+  D.rows.forEach(r=>{const s=get(r.name,r.hour);if(s)s.rows.push(r)});
+  Object.values(S).forEach(s=>{
+    const before=s.rows.filter(r=>T(r.at)<W.s),upto=s.rows.filter(r=>T(r.at)<W.e),wk=s.rows.filter(r=>inW(r.at));
+    s.v.xp=Math.max(0,X.totalXP(X.items(upto))-X.totalXP(X.items(before)));
+    const ids={};wk.forEach(r=>{const id=String(r.id||r.test);if(/^(qotd|qotdq|lq|gb|pr):/.test(id)||r.test==="Science Dash")return;ids[id]=1});s.v.work=Object.keys(ids).length;
+    const pf={};wk.forEach(r=>{if(!SCORED.includes(X.typeOf(r.id)))return;const sc=X.scoreOf(r);if(sc!=null&&sc>=100)pf[r.id||r.test]=1});s.v.perfect=Object.keys(pf).length;
+    const g={};s.rows.forEach(r=>{if(!SCORED.includes(X.typeOf(r.id)))return;(g[r.id||r.test]=g[r.id||r.test]||[]).push(r)});
+    let imp=0;Object.values(g).forEach(rs=>{if(rs.length<2)return;rs.sort((a,b)=>T(a.at)-T(b.at));const sc=r=>X.scoreOf(r),w=rs.filter(r=>inW(r.at)&&sc(r)!=null);if(!w.length)return;
+      const pre=rs.filter(r=>T(r.at)<W.s&&sc(r)!=null),base=pre.length?Math.max(...pre.map(sc)):sc(w[0]),best=Math.max(...w.map(sc));
+      if(!pre.length&&w.length<2)return;imp+=Math.max(0,Math.round(best-base))});s.v.improved=imp;
+    const sd={};wk.filter(r=>r.test==="Science Dash").sort((a,b)=>T(a.at)-T(b.at)).forEach(r=>sd[r.sid||r.at]=Number(r.mc)||0);s.v.dash=Object.values(sd).reduce((a,b)=>a+b,0);
+    const qd={};wk.forEach(r=>{const id=String(r.id||"");if(/^qotd:/.test(id))qd[id]=1});s.v.qotd=Object.keys(qd).length;
+    const lq={};wk.forEach(r=>{const id=String(r.id||"");if(!/^lq:/.test(id))return;const sc=X.scoreOf(r)||0;lq[id]=Math.max(lq[id]||0,sc)});s.v.quiz=Math.round(Object.values(lq).reduce((a,b)=>a+b,0));
+    s.v.points=0;s.v.fish=0;s.v.goals=0;s.v.dive=0;s.v.streak=0;s.x.dives=0;s.x.diveCoins=0;s.x.goalCoins=0;
+  });
+  D.pts.forEach(p=>{if(!inW(p.at))return;const s=get(p.name,p.hour);if(s)s.v.points+=Number(p.pts)||0});
+  D.fish.forEach(f=>{if(!inW(f.at))return;const s=get(f.name,f.hour);if(s)s.v.fish++});
+  D.goals.forEach(g=>{if(!g.done||!inW(g.done))return;const s=get(g.name,g.hour);if(s){s.v.goals++;s.x.goalCoins+=Number(g.coins)||0}});
+  const dv=D.dives[W.from];if(dv)dv.forEach(r=>{const s=get(r.name,r.hour);if(s){s.v.dive+=Number(r.right)||0;s.x.dives++;s.x.diveCoins+=Number(r.coins)||0}});
+  const recent=ymd(new Date(Date.now()-4*864e5));
+  D.streak.forEach(x=>{if(!x.last||x.last<recent)return;const s=get(x.name,x.hour);if(s)s.v.streak=Math.max(s.v.streak,Number(x.streak)||0)});
+  Object.values(S).forEach(s=>{s.v.points=Math.max(0,s.v.points);s.v.coins=s.v.xp+s.v.points*D.coinsPer+s.x.diveCoins+s.x.goalCoins});
+  return {W,list:Object.values(S),diveOk:!!dv};
+}
+/* ranked board for one category: [{s, val, rank}] with ties sharing a rank */
+function board(list,id){
+  const a=list.filter(s=>s.v[id]>0).sort((x,y)=>y.v[id]-x.v[id]||x.name.localeCompare(y.name));let rank=0,prev=null;
+  return a.map((s,i)=>{if(s.v[id]!==prev){rank=i+1;prev=s.v[id]}return {s,val:s.v[id],rank}});
+}
+function scope(list,h){
+  const L=list.filter(s=>!h||s.hour===h),cats=CATS.filter(c=>on(c.id)),B={};
+  cats.filter(c=>c.id!=="mvp").forEach(c=>B[c.id]=board(L,c.id));
+  if(on("mvp")){L.forEach(s=>s.v.mvp=0);Object.keys(B).filter(k=>k!=="coins").forEach(k=>B[k].forEach(e=>{if(e.rank<=3)e.s.v.mvp+=4-e.rank}));B.mvp=board(L,"mvp")}
+  return {L,B,cats};
+}
+const MED=["🥇","🥈","🥉"];
+const unit=(c,v)=>{const p=c.u.split("|");return v===1&&p[1]?p[1]:p[0]};
+function nameOf(s,proj){const n=proj||!$("fF").checked?short(s.name):s.name;return NP?NP.html(n,D.eq[s.eqk]):esc(n)}
+function boardHtml(c,B,n,showH,proj,diveOk){
+  const rows=(B[c.id]||[]).filter(e=>e.rank<=n).slice(0,Math.max(n,n+3));
+  const extra=e=>c.id==="dive"?` <small>· ${e.s.x.dives} dive${e.s.x.dives===1?"":"s"}</small>`:"";
+  return `<div class="bd ${c.id==="mvp"?"mvp":""}"><h3>${c.i} ${esc(c.n)}</h3><p class="d">${esc(c.d)}</p>${c.need==="dive"&&!diveOk?`<p class="need">Needs server version 25 (Teacher Page → ⬆️ Server update).</p>`:
+    rows.length?`<ol>${rows.map(e=>`<li><span class="rk">${MED[e.rank-1]||e.rank}</span><span>${nameOf(e.s,proj)}${showH?`<span class="hr">${esc(e.s.hour)}</span>`:""}</span><span class="v">${e.val.toLocaleString()} <small>${esc(unit(c,e.val))}</small>${extra(e)}</span></li>`).join("")}</ol>`:`<p class="none">Nobody yet this week.</p>`}</div>`;
+}
+/* Hour Cup: average XP earned per student in each hour, and how many students did something this week */
+function cup(list){
+  const hs=HOURS.map(h=>{const L=list.filter(s=>s.hour===h);if(!L.length)return null;const act=L.filter(s=>s.v.xp||s.v.work||s.v.dive||s.v.points||s.v.qotd||s.v.dash||s.v.fish).length;
+    return {h,n:L.length,act,avg:Math.round(L.reduce((a,s)=>a+s.v.xp,0)/L.length)}}).filter(Boolean).sort((a,b)=>b.avg-a.avg||b.act/b.n-a.act/a.n);
+  const top=Math.max(1,...hs.map(x=>x.avg));
+  return hs.length?`<div class="cup"><h3>🏅 Hour Cup: average XP earned per student</h3>${hs.map((x,i)=>`<div class="cuprow"><b>${MED[i]||""} ${esc(x.h)}</b><span class="t"><i style="width:${Math.round(100*x.avg/top)}%"></i></span><span><b>${x.avg}</b> XP · ${Math.round(100*x.act/x.n)}% took part</span></div>`).join("")}</div>`:"";
+}
+function draw(){
+  if(!D)return;const {W,list,diveOk}=compute(),h=$("fH").value,n=Number($("fN").value)||5,sc=scope(list,h);RES={W,list,diveOk};
+  $("out").innerHTML=`<h2 style="margin:0 0 4px">${esc(W.label)}${h?` · ${esc(h)} hour`:" · all hours"}</h2><p class="sub" style="margin:0 0 12px">${sc.L.length} students${$("fR").checked&&D.roster.length?" on your roster":""}. Ties share a place.</p>
+  ${!h?cup(list):""}<div class="boards">${sc.cats.map(c=>boardHtml(c,sc.B,n,!h,false,diveOk)).join("")}</div>
+  <p class="sub" style="margin-top:12px">XP and scores follow the Gradebook (your score counts when you entered one). Streak bonus coins aren't in Lab Coins earned because the sheet doesn't record which day they were paid.</p>`;
+}
+/* projector: one hour at a time (or the Hour Cup), first names and last initials */
+let SLIDE=0,TIMER=null;
+function slides(){if(!RES)return [];const h=$("fH").value;if(h)return [h];const hs=HOURS.filter(x=>RES.list.some(s=>s.hour===x));return ["cup"].concat(hs)}
+function project(){if(!RES)return;SLIDE=0;$("stage").hidden=false;show();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}}
+function show(){
+  const sl=slides(),cur=sl[SLIDE%sl.length],n=Math.min(Number($("fN").value)||5,5),st=$("stage");
+  const ctl=`<div class="ctl">${sl.length>1?`<button id="sP">◀</button><button id="sA">${TIMER?"⏸ Stop rotating":"▶ Rotate hours"}</button><button id="sN">▶</button>`:""}<button id="sX">✕ Close</button></div>`;
+  if(cur==="cup")st.innerHTML=ctl+`<h1>🏅 Hour Cup</h1><p class="sub2">${esc(RES.W.label)}</p>${cup(RES.list)||`<p class="sub2">No work yet this week.</p>`}`;
+  else{const sc=scope(RES.list,cur);const cs=sc.cats.filter(c=>(sc.B[c.id]||[]).length);st.innerHTML=ctl+`<h1>🏆 ${esc(cur)} Hour Leaderboard</h1><p class="sub2">${esc(RES.W.label)}</p>${cs.length?`<div class="boards">${cs.map(c=>boardHtml(c,sc.B,n,false,true,RES.diveOk)).join("")}</div>`:`<p class="sub2">No work yet this week. Be the first on the board!</p>`}`}
+  $("sX").onclick=closeStage;
+  if($("sP")){$("sP").onclick=()=>{SLIDE=(SLIDE-1+sl.length)%sl.length;show()};$("sN").onclick=()=>{SLIDE=(SLIDE+1)%sl.length;show()};
+    $("sA").onclick=()=>{if(TIMER){clearInterval(TIMER);TIMER=null}else TIMER=setInterval(()=>{SLIDE=(SLIDE+1)%slides().length;show()},20000);show()}}
+}
+function closeStage(){$("stage").hidden=true;if(TIMER){clearInterval(TIMER);TIMER=null}try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+document.addEventListener("keydown",e=>{if($("stage").hidden)return;if(e.key==="Escape")closeStage();const sl=slides();if(e.key==="ArrowRight"){SLIDE=(SLIDE+1)%sl.length;show()}if(e.key==="ArrowLeft"){SLIDE=(SLIDE-1+sl.length)%sl.length;show()}});
+}
+</script>
+</body>
+</html>
