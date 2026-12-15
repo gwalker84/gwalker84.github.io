@@ -51,6 +51,7 @@ body.big .hd,body.big footer,body.big #tt-who,body.big .hideBig{display:none}
     <div class="rs" id="rs" role="group" aria-label="Reason"></div>
     <div id="selBar" hidden class="bar"><b id="selN">0 selected</b><button class="pri" id="selGo">Give points to selected</button><button id="selClr">Clear</button></div>
     <div id="out"><p class="sub">Loading…</p></div>
+    <section class="card hideBig" style="margin-top:20px" id="candyCard"><h2>🍬 Candy trades</h2><div id="candy"><p class="sub">Loading…</p></div></section>
     <section class="card hideBig" style="margin-top:20px"><h2>Today in this hour</h2><div class="log" id="log"></div></section>
   </div>
 </main>
@@ -83,7 +84,7 @@ TT.start(async()=>{
   $("undo").onclick=undo;
   try{const [r,p]=await Promise.all([TT.api({action:"roster"}),TT.api({action:"ptList"})]);if(!p.ok)throw new Error(p.error);
     ROSTER=r.ok?r.roster:[];PTS=p.rows;$("cpn").textContent=p.coinsPer;
-    Object.keys(p.eq||{}).forEach(k=>{const i=k.lastIndexOf("|");EQ[nk(k.slice(0,i))+"|"+k.slice(i+1)]=p.eq[k]});draw()}
+    Object.keys(p.eq||{}).forEach(k=>{const i=k.lastIndexOf("|");EQ[nk(k.slice(0,i))+"|"+k.slice(i+1)]=p.eq[k]});draw();candyLoad()}
   catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Could not load</h2><p>${esc(e.message)}</p></section>`}
 });
 function setReason(r){REASON=r;let hit=false;$("rs").querySelectorAll("button").forEach(b=>{const on=b.dataset.r===r;hit=hit||on;b.classList.toggle("on",on)});
@@ -103,6 +104,18 @@ function draw(){
   $("log").innerHTML=today.length?today.map(p=>`<div><span>${new Date(p.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})} · <b>${esc(p.name)}</b> ${p.pts>0?"+":""}${p.pts} · ${esc(p.reason)}</span>${p.id?`<button data-id="${esc(p.id)}">Undo</button>`:""}</div>`).join(""):`<p class="sub">No points yet today.</p>`;
   $("log").querySelectorAll("button").forEach(b=>b.onclick=()=>undo([b.dataset.id]));
 }
+
+/* 🍬 students trade class points for candy from My Progress; approve here */
+async function candyLoad(){const C=$("candy");try{const j=await TT.api({action:"candyList"});if(!j.ok)throw new Error(j.error==="action"?"Run the server update first":j.error);
+  const ask=j.items.filter(i=>i.status==="asked"),done=j.items.filter(i=>i.status!=="asked").slice(0,15);
+  C.innerHTML=`<p class="sub" style="margin:0 0 8px">Students ask from ⭐ My Progress → 🍬 Candy. <b>Give</b> takes the points off; <b>Decline</b> keeps them.</p>
+   <div class="bar"><label>Cost per candy <input id="cCost" type="number" min="1" max="500" value="${j.cost}" style="width:70px"> points</label><label><input type="checkbox" id="cOn" ${j.on?"checked":""}> Students can ask</label><button id="cSave">Save</button></div>
+   ${ask.length?`<table style="width:100%;margin-top:8px"><tbody>${ask.map(i=>`<tr><td><b>${esc(i.name)}</b> · ${esc(i.hour)}</td><td>${i.pts} pts (has ${i.have})</td><td style="text-align:right"><button class="pri" data-g="${esc(i.id)}">🍬 Give</button> <button data-d="${esc(i.id)}">Decline</button></td></tr>`).join("")}</tbody></table>`:`<p>No candy requests waiting.</p>`}
+   ${done.length?`<details style="margin-top:8px"><summary>Recent trades</summary><ul>${done.map(i=>`<li>${new Date(i.at).toLocaleDateString()} · ${esc(i.name)} (${esc(i.hour)}) · ${i.pts} pts · ${esc(i.status)}${i.by?" by "+esc(i.by):""}</li>`).join("")}</ul></details>`:""}`;
+  $("cSave").onclick=async()=>{await TT.api({action:"candySet",cost:Number($("cCost").value),on:$("cOn").checked});toast("Candy settings saved",true)};
+  C.querySelectorAll("[data-g],[data-d]").forEach(b=>b.onclick=async()=>{b.disabled=true;const give=!!b.dataset.g;const r=await TT.api({action:"candyDo",id:b.dataset.g||b.dataset.d,give});
+    if(!r.ok)toast(r.error==="points"?"They don't have enough points anymore":"Couldn't update: "+r.error,true);else{toast(give?"Candy given. Points taken off.":"Declined",true);if(give){const p=await TT.api({action:"ptList"});if(p.ok){PTS=p.rows;draw()}}}candyLoad()});
+ }catch(e){if(e.message!=="signin")C.innerHTML=`<p>${esc(e.message)}</p>`}}
 async function give(list,card){
   LAST=null;const pts=AMT,reason=REASON,at=new Date().toISOString(),tmp=list.map(s=>({at,name:s.name,hour:s.hour,pts,reason,id:""}));
   PTS.push(...tmp);draw();

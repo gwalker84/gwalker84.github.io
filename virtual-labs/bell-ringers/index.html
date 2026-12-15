@@ -44,6 +44,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .tday{display:inline-block;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;background:#f2b632;color:#231a00;margin-left:6px;vertical-align:middle}
 .lockmsg{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--soft);font-weight:600}
 .sent{font-weight:600;color:#2e7d4f;margin-left:6px}
+.chk{margin-top:14px;border:2px solid #f2b632;border-radius:16px;padding:14px 16px;background:#fffbea}.chk h3{margin:0 0 4px}.chk .cq{margin:12px 0 6px;font-weight:700}
+.chk label.co{display:flex;gap:8px;align-items:flex-start;border:1.5px solid #e5dcc0;border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff;cursor:pointer;font-size:15px}.chk label.co.ok{border-color:#2e7d4f;background:#e6f4ea}.chk label.co.no{border-color:#c0392b;background:#fdecea}
+.catch{margin-top:14px;text-align:center}.catch .fishCard{display:inline-flex;text-align:left;animation:fishIn .9s cubic-bezier(.2,1.4,.4,1)}@keyframes fishIn{from{transform:translateY(40px) scale(.5);opacity:0}}
+.catch .cast{font-size:40px;display:inline-block;animation:cast 1s ease-in-out}@keyframes cast{0%{transform:rotate(-40deg)}60%{transform:rotate(25deg)}100%{transform:rotate(0)}}
 .turnin{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;padding:10px 12px;border-radius:14px;background:#f2b63226;border:2px dashed #f2b632}
 .tbar b{margin-right:4px}.tbar a{font-weight:600;color:inherit}
@@ -89,7 +93,7 @@ body.present .ans p{font-size:clamp(20px,2.3vw,32px)}
  <div class="acts"><button class="pri" id="show">Show the answer</button><button id="say">🔊 Read aloud</button><button id="tbtn">⏱ 2-minute think time</button><span class="timer" id="timer" hidden>2:00</span><button id="pres">📽 Present full screen</button><button id="print">🖨 Print</button></div>
  <div class="mine"><label for="my">My answer</label><textarea id="my" placeholder="Write what you think and why…"></textarea>
   <div class="starters" aria-label="Sentence starters"><span class="num" style="align-self:center;font-size:14px">Sentence starters:</span><button type="button">I think ___ because ___.</button><button type="button">This happens when ___.</button><button type="button">One example is ___.</button><button type="button">This is important because ___.</button></div>
-  <div class="turnin"><button class="pri" id="turn">📨 Turn in my answer</button><span id="sent" class="sent" aria-live="polite"></span></div><div class="fbk" id="fbk" hidden></div></div>
+  <div class="turnin"><button class="pri" id="turn">📨 Turn in my answer</button><span id="sent" class="sent" aria-live="polite"></span></div><div class="fbk" id="fbk" hidden></div><div class="chk" id="chk" hidden></div></div>
  <p class="lockmsg" id="lock" hidden></p>
  <div class="ans" id="ans" hidden>
   <div><h3>Answer</h3><p id="a"></p></div>
@@ -109,6 +113,7 @@ body.present .ans p{font-size:clamp(20px,2.3vw,32px)}
 <p id="tErr" style="margin:0;color:#c92a2a;font-weight:600" aria-live="polite"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="tCancel">Cancel</button><button class="pri" type="submit">Sign in</button></div></form></dialog>
 <footer>Mr. Walker · Science · Marble City Schools</footer>
 <script src="questions.js"></script>
+<script src="/shared/fish.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),B=window.BELL;
@@ -149,7 +154,7 @@ $("turn").onclick=async()=>{const txt=$("my").value.trim();if(!txt){$("sent").te
  const S=window.mwStudent&&mwStudent.get();if(!S||!S.name){$("sent").textContent="Sign in with your name first, then turn it in.";if(window.mwStudent)mwStudent.signIn();return}
  const n=cur;$("turn").disabled=true;$("sent").textContent="Sending…";
  try{const j=await call({action:"qotdSubmit",day:n,q:B[n-1][1].replace(/<[^>]+>/g,""),answer:txt,name:S.name,grade:S.grade||"",hour:S.hour||""});
-  if(j.ok){const t=Date.now();store.set("bellSent"+n,t);if(n===cur){$("sent").textContent="✓ Turned in "+new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("turn").textContent="📨 Turn in again"}if(j.unlocked&&!ST.unlocked.includes(n)){ST.unlocked.push(n);lockBtn()}}
+  if(j.ok){const t=Date.now();store.set("bellSent"+n,t);if(n===cur){$("sent").textContent="✓ Turned in "+new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("turn").textContent="📨 Turn in again"}if(j.unlocked&&!ST.unlocked.includes(n)){ST.unlocked.push(n);lockBtn()}runCheck(n,S)}
   else $("sent").textContent="Couldn't turn it in ("+j.error+"). Try again.";}
  catch(e){$("sent").textContent="Couldn't reach the server. Check your internet and try again."}
  $("turn").disabled=false;};
@@ -170,6 +175,25 @@ $("say").onclick=()=>{try{const u=new SpeechSynthesisUtterance(B[cur-1][1].repla
 document.querySelectorAll(".starters button").forEach(b=>b.onclick=()=>{const t=$("my"),v=b.textContent;t.value=(t.value.trim()?t.value.trimEnd()+" ":"")+v;t.focus();const i=t.value.indexOf("___",t.value.length-v.length);if(i>=0)t.setSelectionRange(i,i+3);store.set("bellMy"+cur,t.value)});
 /* Mr. Walker's feedback on my answers */
 let MINE=null;
+
+/* Quick check (auto graded) + Catch of the Day, shown after a student turns in their answer */
+async function runCheck(n,S){const box=$("chk");const E=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ box.hidden=false;box.innerHTML=`<h3>✅ Quick check</h3><p style="margin:0">Loading…</p>`;
+ let j;try{j=await call({action:"qotdCheck",day:n})}catch(e){box.hidden=true;return}
+ if(!j.ok){box.hidden=true;return}
+ box.innerHTML=`<h3>✅ Quick check · graded automatically</h3><p style="margin:0">Answer ${j.qs.length===1?"this question":"these "+j.qs.length+" questions"} about today's bell ringer. Then cast your line for the 🎣 Catch of the Day. Right answers improve your odds of a rare fish!</p>`+
+  j.qs.map((x,i)=>`<div class="cq">${i+1}. ${E(x.q)}</div>`+x.opts.map(o=>`<label class="co"><input type="radio" name="cq${i}" value="${E(o)}"><span>${E(o)}</span></label>`).join("")).join("")+
+  `<div class="turnin"><button class="pri" id="cGo">🎣 Check my answers and fish</button><span class="sent" id="cMsg"></span></div><div id="cOut"></div>`;
+ $("cGo").onclick=async()=>{const picks=j.qs.map((x,i)=>{const c=box.querySelector(`input[name=cq${i}]:checked`);return c?c.value:""});
+  if(picks.some(p=>!p)){$("cMsg").textContent="Answer every question first.";return}
+  $("cGo").disabled=true;$("cMsg").textContent="Checking…";
+  try{const r=await call({action:"qotdCheckSubmit",day:n,picks,name:S.name,hour:S.hour||"",grade:S.grade||""});
+   if(!r.ok){$("cMsg").textContent="Couldn't check ("+r.error+").";$("cGo").disabled=false;return}
+   j.qs.forEach((x,i)=>box.querySelectorAll(`input[name=cq${i}]`).forEach(inp=>{const l=inp.closest("label");l.classList.toggle("ok",inp.value===r.key[i]);l.classList.toggle("no",inp.checked&&inp.value!==r.key[i]);inp.disabled=true}));
+   $("cMsg").textContent=`${r.right} of ${r.total} right · ${r.score}% · saved for Mr. Walker`;$("cGo").hidden=true;
+   if(r.fish&&window.MW_FISH){const fi=MW_FISH.info(r.fish.fish);$("cOut").innerHTML=`<div class="catch"><div class="cast">🎣</div><h3 style="margin:6px 0 10px">${r.fish.again?"You already caught today's fish:":"Catch of the Day!"}</h3>${MW_FISH.card(r.fish.fish,{fact:true,size:84})}<p><a href="/labs/progress/?tab=aq"><b>🐠 Put it in my aquarium →</b></a></p></div>`;try{localStorage.setItem("mwNewFish",r.fish.id)}catch(e){}}
+  }catch(e){$("cMsg").textContent="Couldn't reach the server. Try again.";$("cGo").disabled=false}};
+}
 async function loadMine(){const S=window.mwStudent&&mwStudent.get();if(!S||!S.name)return;try{const j=await call({action:"qotdMine",name:S.name});if(j.ok){MINE={};j.items.forEach(x=>MINE[x.day]=x);showFb()}}catch(e){}}
 function showFb(){const f=$("fbk"),x=MINE&&MINE[cur];if(!x||(!x.mark&&!x.comment)){f.hidden=true;return}
  const L={ok:"✓ Great answer!",almost:"◐ Almost there.",no:"✗ Not quite. Look at the answer when it unlocks."};f.className="fbk "+(x.mark||"");f.hidden=false;f.textContent="Mr. Walker: "+(L[x.mark]||"")+(x.comment?" "+x.comment:"")}

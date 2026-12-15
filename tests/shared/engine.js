@@ -29,7 +29,7 @@ if(/^(geo|ush|ssvocab)$/.test(U.subj||"")){const bk=document.querySelector("a.ba
 $("mRev").href=`?u=${encodeURIComponent(id)}&m=review`;$("mTest").href=`?u=${encodeURIComponent(id)}&m=test`;
 if(hasSheet&&$("mSheet")){$("mSheet").hidden=false;$("mSheet").href=`?u=${encodeURIComponent(id)}&m=sheet`;}
 $(mode==="review"?"mRev":mode==="sheet"?"mSheet":"mTest").classList.add("on");
-const MC=U.mc.map(m=>({q:m[0],o:m.slice(1,5),ex:m[5]||""}));
+const MC=U.mc.map(m=>({q:m[0],o:m.slice(1,5),ex:m[5]||""}));const ACN=window.MWACC&&MWACC.s.choices;if(ACN)MC.forEach(m=>{const k=[m.o[0],...m.o.slice(1).sort(()=>Math.random()-.5).slice(0,ACN-1)];m.o=k});
 const FIB=U.fib.map(f=>({s:f[0],a:f[1].split("|")}));
 const BON={q:U.bonus[0],o:U.bonus.slice(1,5),ex:U.bonus[5]||""};
 if(mode==="test")test();else if(mode==="sheet")sheet();else review();

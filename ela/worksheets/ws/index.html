@@ -45,6 +45,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <header><div class="w"><div class="crumb"><a href="../">← All worksheets</a><a href="../../">ELA Lab</a></div>
 <span class="chip" id="chip"></span><h1 id="title">Loading…</h1><p id="std"></p></div></header>
 <main id="main"><p>Loading worksheet…</p></main>
+<script src="/shared/accom.js"></script>
 <script src="../../../tests/shared/config.js"></script>
 <script src="../../../tests/shared/results.js"></script>
 <script>
@@ -55,7 +56,7 @@ const $=id=>document.getElementById(id);
 function seeded(seed){let s=0;for(const c of seed)s=(s*31+c.charCodeAt(0))>>>0;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296;}
 function shuf(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 if(!G){$("main").innerHTML="<p>Worksheet not found. <a href='../'>See all worksheets</a>.</p>";}
-else{const s=document.createElement("script");s.src="../data/g"+G+".js";s.onload=start;s.onerror=()=>$("main").innerHTML="<p>Could not load the worksheet.</p>";document.head.appendChild(s);}
+else{const s=document.createElement("script");s.src="../data/g"+G+".js";s.onload=()=>(window.MWACC?Promise.race([MWACC.ready,new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(start);s.onerror=()=>$("main").innerHTML="<p>Could not load the worksheet.</p>";document.head.appendChild(s);}
 function start(){
  const ALL=window.WS||[],W=ALL.find(w=>w.id===ID);
  if(!W){$("main").innerHTML="<p>Worksheet not found. <a href='../'>See all worksheets</a>.</p>";return;}
@@ -64,7 +65,7 @@ function start(){
  $("chip").textContent=`${W.g}th Grade ELA · ${W.std} · Worksheet ${W.n} of ${sib.length}`;$("title").textContent=W.t;$("std").textContent=W.topic||"";
  const KEY="ws:"+W.id,saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}})();
  let stu={};try{stu=JSON.parse(localStorage.getItem("mwStudent")||"{}")}catch(e){}
- const mc=W.mc.map((q,i)=>({q:q[0],right:q[1],opts:shuf(q.slice(1,5),r),i}));
+ const mc=W.mc.map((q,i)=>({q:q[0],right:q[1],opts:shuf(q.slice(1,5),r),i}));if(window.MWACC)MWACC.trim(mc);
  const bank=shuf(W.fib.map(f=>f[1]).concat(W.bk||[]),r);
  const vdefs=shuf(W.v.map(v=>v[1]),r);
  const sentences=W.p.map(par=>par.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g)||[par]);
@@ -102,10 +103,29 @@ function start(){
  document.querySelectorAll("#pass .s").forEach(sp=>sp.addEventListener("click",()=>{if(!synth)return;synth.cancel();reading=true;$("play").textContent="⏸ Pause";$("stop").hidden=false;speak(+sp.dataset.i);}));
  addEventListener("pagehide",()=>synth&&synth.cancel());
  $("print").onclick=()=>print();
+ /* complete-sentence check (ELA) */
+ const shortW=()=>!!(window.MWACC&&MWACC.s.short);
+ function sentWhy(t){t=(t||"").trim();if(!t)return "Write your answer as a complete sentence.";
+  const words=t.split(/\s+/).filter(w=>/[a-z0-9]/i.test(w));
+  if(words.length<4)return "Too short. A complete sentence needs a subject and a verb, like: “The author shows that…”";
+  if(!/^["“'(]?[A-Z0-9]/.test(t))return "Start your sentence with a capital letter.";
+  if(!/[.!?]["”')]?$/.test(t))return "End your sentence with a period, question mark, or exclamation point.";
+  if(/^(because|and|but|so|like|idk|yes|no)\b/i.test(t)&&words.length<7)return "Answer in a complete sentence, not just a phrase. Restate the question in your answer.";
+  return "";}
+ function sentBad(o){const out=[];W.w.forEach((q,k)=>{if(shortW()&&k>0&&!(o["w"+k]||"").trim())return;const why=sentWhy(o["w"+k]);if(why)out.push({k,why})});return out;}
+ W.w.forEach((q,k)=>{const ta=$("w"+k);if(!ta)return;const fb=document.createElement("div");fb.className="fb";fb.id="wc"+k;fb.setAttribute("aria-live","polite");ta.after(fb);
+  if(shortW()&&k>0){const t=ta.parentNode.querySelector(".qt span");if(t)t.insertAdjacentHTML("beforeend",' <i class="sub">(optional)</i>')}
+  ta.addEventListener("blur",()=>{const v=ta.value.trim();if(!v)return;const why=sentWhy(v);ta.classList.toggle("no",!!why);ta.classList.toggle("ok",!why);fb.innerHTML=why?"✗ "+why:"✓ Complete sentence"});
+  ta.addEventListener("input",()=>{if(ta.classList.contains("no")&&!sentWhy(ta.value)){ta.classList.remove("no");ta.classList.add("ok");fb.innerHTML="✓ Complete sentence"}});});
  /* turn in */
  $("turn").onclick=async()=>{
   const o=collect(),name=o.nm.trim();
   if(!name||!o.hr){$("msg").innerHTML='<span class="err">Type your name and choose your class hour at the top first.</span>';$("nm").scrollIntoView({block:"center"});(name?$("hr"):$("nm")).focus();return;}
+  /* ELA: every written answer must be at least one complete sentence */
+  const bad=sentBad(o);
+  if(bad.length){bad.forEach(b=>{$("w"+b.k).classList.add("no");$("wc"+b.k).innerHTML="✗ "+b.why});
+   $("msg").innerHTML='<span class="err">Write a complete sentence for '+(bad.length===1?"question "+(bad[0].k+1):"questions "+bad.map(b=>b.k+1).join(" and "))+' in Part 5 before you turn in.</span>';
+   $("w"+bad[0].k).scrollIntoView({block:"center"});$("w"+bad[0].k).focus();return;}
   const left=total-answered();
   if(left>0&&!done&&!confirm(`You have ${left} question${left===1?"":"s"} left blank. Turn in anyway?`))return;
   try{localStorage.setItem("mwStudent",JSON.stringify(Object.assign(stu,{name,hour:o.hr,grade:String(W.g)})))}catch(e){}

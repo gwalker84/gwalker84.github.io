@@ -6,6 +6,7 @@
    Results go to the same Apps Script web app as the Test Center (tests/shared/config.js). */
 (function () {
   if (window.__mwTracker) return; window.__mwTracker = true;
+  try { if (!window.MWACC && !/\/tests\/teacher\//.test(location.pathname)) { var _a = document.createElement('script'); _a.src = '/shared/accom.js'; document.head.appendChild(_a); } } catch (e) {}
   var K = 'mwStudent';
   function getS() { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { return null; } }
   function setS(v) { try { localStorage.setItem(K, JSON.stringify(v)); } catch (e) {} try { dispatchEvent(new Event('mwstudent')); } catch (e) {} }

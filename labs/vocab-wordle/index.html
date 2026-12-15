@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocab Wordle · Walker Labs</title>
+<meta name="description" content="Guess the vocabulary word in 6 tries, with the definition as your clue. Science, social studies, ELA, and math words for grades 5–8.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);
+ --g:#3a9b4f;--y:#c9a227;--x:light-dark(#7b8a8c,#3d4b4e)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#2e7d4f,#22354f);color:#fff;padding:14px max(4vw,14px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header a{color:#fff}header h1{font:700 clamp(24px,4vw,34px) Fredoka,sans-serif;margin:0;flex:1}
+main{max-width:620px;margin:auto;padding:14px 12px 40px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+select,button{font:inherit;font-size:15px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:inherit;padding:0 10px;cursor:pointer}
+button.pri{background:#2e7d4f;border-color:#2e7d4f;color:#fff}
+button:focus-visible,select:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.clue{background:var(--card);border:1px solid var(--line);border-left:6px solid #2e7d4f;border-radius:14px;padding:10px 14px;margin:6px 0 12px}
+.clue small{color:var(--mut);display:block}
+.board{display:grid;gap:6px;justify-content:center;margin:0 auto 14px}
+.row{display:grid;gap:6px}
+.t{width:var(--sz);height:var(--sz);border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font:700 calc(var(--sz)*.5) Fredoka,sans-serif;text-transform:uppercase;background:var(--card)}
+.t.f{border-color:var(--mut);animation:pop .1s}
+.t.g,.t.y,.t.x{color:#fff;border-color:transparent;animation:flip .45s both}
+.t.g{background:var(--g)}.t.y{background:var(--y)}.t.x{background:var(--x)}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.row.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.kb{display:grid;gap:6px;user-select:none}
+.kb div{display:flex;gap:5px;justify-content:center}
+.kb button{flex:1;max-width:44px;min-height:54px;padding:0;font-weight:700;text-transform:uppercase}
+.kb button.w{max-width:70px;font-size:13px}
+.kb button.g{background:var(--g);color:#fff;border-color:var(--g)}.kb button.y{background:var(--y);color:#fff;border-color:var(--y)}.kb button.x{background:var(--x);color:#fff;border-color:var(--x)}
+#msg{min-height:28px;text-align:center;font-weight:600}
+.done{background:var(--card);border:2px solid #2e7d4f;border-radius:16px;padding:14px;text-align:center;margin:10px 0}
+.done b{font:700 26px Fredoka,sans-serif;display:block}
+.stats{display:flex;gap:16px;justify-content:center;color:var(--mut);font-size:14px}
+.stats b{display:block;font:700 22px Fredoka,sans-serif;color:var(--ink)}
+.help{font-size:14px;color:var(--mut);text-align:center}
+.help span{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-3px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🟩 Vocab Wordle</h1></header>
+<main>
+  <div class="opts">
+    <label>Subject <select id="subj"><option value="vocab">🔬 Science</option><option value="ssvocab">🌎 Social Studies</option><option value="elavocab">📚 ELA</option><option value="mathvocab">➗ Math</option><option value="all">All subjects</option></select></label>
+    <label>Grade <select id="gr"><option value="">All</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+    <label>Mode <select id="mode"><option value="day">Word of the Day</option><option value="free">Practice (new word)</option></select></label>
+  </div>
+  <div class="clue" id="clue" aria-live="polite"></div>
+  <div class="board" id="board" aria-label="Guesses"></div>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div id="end"></div>
+  <div class="kb" id="kb" aria-label="Keyboard"></div>
+  <p class="help"><span style="background:var(--g)"></span> right letter, right spot · <span style="background:var(--y)"></span> in the word, wrong spot · <span style="background:var(--x)"></span> not in the word. Any guess of the right length counts.</p>
+  <div class="stats" id="stats"></div>
+</main>
+<script src="/tests/data/vocab.js"></script>
+<script src="/tests/data/ssvocab.js"></script>
+<script src="/tests/data/elavocab.js"></script>
+<script src="/tests/data/mathvocab.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SUBN={vocab:"Science",ssvocab:"Social Studies",elavocab:"ELA",mathvocab:"Math"};
+/* single words, 4–8 letters; the definition can't give the word away */
+const ALL=[];const seen=new Set();
+(window.UNITS||[]).forEach(u=>{if(!SUBN[u.subj]||!u.words)return;u.words.forEach(w=>{const word=String(w[0]).trim().toLowerCase();
+  if(!/^[a-z]{4,8}$/.test(word)||seen.has(u.subj+word))return;const def=String(w[1]||"");if(new RegExp("\\b"+word.slice(0,Math.max(4,word.length-2)),"i").test(def))return;
+  seen.add(u.subj+word);ALL.push({w:word,d:def,g:String(u.g),s:u.subj,t:u.t.replace(/ Vocabulary$/,""),std:u.s})})});
+let pref={};try{pref=JSON.parse(localStorage.getItem("mwWordle")||"{}")}catch(e){}
+try{const st=JSON.parse(localStorage.getItem("mwStudent")||"{}");if(!pref.gr&&st.grade)pref.gr=String(st.grade)}catch(e){}
+if(pref.subj)$("subj").value=pref.subj;if(pref.gr!=null)$("gr").value=pref.gr;if(pref.mode)$("mode").value=pref.mode;
+const STATS=(()=>{try{return JSON.parse(localStorage.getItem("mwWordleStats")||"{}")}catch(e){return{}}})();
+STATS.p=STATS.p||0;STATS.w=STATS.w||0;STATS.st=STATS.st||0;STATS.best=STATS.best||0;
+function saveStats(){try{localStorage.setItem("mwWordleStats",JSON.stringify(STATS))}catch(e){}}
+function drawStats(){$("stats").innerHTML=`<div><b>${STATS.p}</b>played</div><div><b>${STATS.p?Math.round(100*STATS.w/STATS.p):0}%</b>won</div><div><b>${STATS.st}</b>streak</div><div><b>${STATS.best}</b>best streak</div>`}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+let W=null,G=[],cur="",over=false,key="";
+function pool(){const s=$("subj").value,g=$("gr").value;let p=ALL.filter(x=>(s==="all"||x.s===s)&&(!g||x.g===g));if(!p.length)p=ALL.filter(x=>s==="all"||x.s===s);if(!p.length)p=ALL;return p}
+function newGame(){
+  const p=pool(),mode=$("mode").value;try{localStorage.setItem("mwWordle",JSON.stringify({subj:$("subj").value,gr:$("gr").value,mode}))}catch(e){}
+  if(!p.length){$("clue").textContent="No vocabulary words found.";return}
+  key=mode==="day"?"d|"+today()+"|"+$("subj").value+"|"+$("gr").value:"";
+  W=mode==="day"?p[hash(key)%p.length]:p[Math.floor(Math.random()*p.length)];
+  G=[];cur="";over=false;
+  if(key){try{const sv=JSON.parse(localStorage.getItem("mwWordleDay")||"{}");if(sv.k===key&&sv.w===W.w){G=sv.g||[];over=!!sv.over}}catch(e){}}
+  $("clue").innerHTML=`<small>${esc(SUBN[W.s])} · Grade ${esc(W.g)} · ${esc(W.t)} · ${W.w.length} letters</small><b>Clue:</b> ${esc(W.d)}`;
+  $("end").innerHTML="";$("msg").textContent="";
+  document.documentElement.style.setProperty("--sz",Math.min(58,Math.floor((Math.min(innerWidth,600)-30)/W.w.length)-6)+"px");
+  drawBoard();drawKb();if(over)finish(G[G.length-1]===W.w,true);
+}
+function score(gs){const a=W.w.split(""),r=Array(a.length).fill("x"),left={};
+  a.forEach((c,i)=>{if(gs[i]===c)r[i]="g";else left[c]=(left[c]||0)+1});
+  gs.split("").forEach((c,i)=>{if(r[i]!=="g"&&left[c]){r[i]="y";left[c]--}});return r}
+function drawBoard(){const n=W.w.length;let h="";
+  for(let r=0;r<6;r++){const gs=G[r],sc=gs?score(gs):null,txt=gs||(r===G.length?cur:"");
+    h+=`<div class="row" id="r${r}" style="grid-template-columns:repeat(${n},var(--sz))">`;
+    for(let i=0;i<n;i++){const c=txt[i]||"";h+=`<div class="t ${sc?sc[i]:c?"f":""}" style="${sc?`animation-delay:${i*0.12}s`:""}" aria-label="${c?c+(sc?" "+({g:"right spot",y:"wrong spot",x:"not in word"})[sc[i]]:""):"empty"}">${esc(c)}</div>`}
+    h+="</div>"}
+  $("board").innerHTML=h}
+const ROWS=["qwertyuiop","asdfghjkl","⏎zxcvbnm⌫"];
+function drawKb(){const st={};G.forEach(gs=>score(gs).forEach((s,i)=>{const c=gs[i];if(st[c]!=="g"&&(s==="g"||st[c]!=="y"))st[c]=s==="x"&&st[c]?st[c]:s}));
+  $("kb").innerHTML=ROWS.map(r=>`<div>${r.split("").map(c=>c==="⏎"?`<button class="w" data-k="Enter">Enter</button>`:c==="⌫"?`<button class="w" data-k="Backspace" aria-label="Delete">⌫</button>`:`<button data-k="${c}" class="${st[c]||""}">${c}</button>`).join("")}</div>`).join("")}
+function press(k){if(over||!W)return;
+  if(k==="Enter"){if(cur.length<W.w.length){$("msg").textContent="Not enough letters";const r=$("r"+G.length);r.classList.remove("shake");void r.offsetWidth;r.classList.add("shake");return}
+    G.push(cur);cur="";drawBoard();drawKb();save();
+    if(G[G.length-1]===W.w)finish(true);else if(G.length>=6)finish(false);else $("msg").textContent=`${6-G.length} tries left`;return}
+  if(k==="Backspace"){cur=cur.slice(0,-1)}else if(/^[a-z]$/i.test(k)&&cur.length<W.w.length)cur+=k.toLowerCase();else return;
+  $("msg").textContent="";drawBoard()}
+function save(){if(!key)return;try{localStorage.setItem("mwWordleDay",JSON.stringify({k:key,w:W.w,g:G,over:G[G.length-1]===W.w||G.length>=6}))}catch(e){}}
+function finish(win,restored){over=true;
+  if(!restored){STATS.p++;if(win){STATS.w++;STATS.st++;STATS.best=Math.max(STATS.best,STATS.st)}else STATS.st=0;saveStats();drawStats()}
+  const praise=["Genius!","Amazing!","Great job!","Nice!","Good work!","Phew!"][G.length-1]||"";
+  $("msg").textContent="";
+  $("end").innerHTML=`<div class="done"><b>${win?"🎉 "+praise:"The word was"} ${win?"":esc(W.w.toUpperCase())}</b>${win?`You got <b style="display:inline;font-size:inherit">${esc(W.w.toUpperCase())}</b> in ${G.length} ${G.length===1?"try":"tries"}.`:""}<p style="margin:6px 0">${esc(W.w[0].toUpperCase()+W.w.slice(1))}: ${esc(W.d)}<br><small style="color:var(--mut)">${esc(W.std||"")}</small></p><button class="pri" id="again">${$("mode").value==="day"?"Practice with a new word":"Next word"}</button></div>`;
+  $("again").onclick=()=>{$("mode").value="free";newGame()};
+  try{if(!restored&&window.mwTrack)window.mwTrack({checks:1,right:win?1:0})}catch(e){}
+}
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||/SELECT|INPUT/.test(e.target.tagName))return;if(e.key==="Enter"||e.key==="Backspace"||/^[a-z]$/i.test(e.key)){e.preventDefault();press(e.key)}});
+$("kb").addEventListener("click",e=>{const b=e.target.closest("button");if(b){press(b.dataset.k);b.blur()}});
+["subj","gr","mode"].forEach(id=>$(id).addEventListener("change",newGame));
+addEventListener("resize",()=>W&&document.documentElement.style.setProperty("--sz",Math.min(58,Math.floor((Math.min(innerWidth,600)-30)/W.w.length)-6)+"px"));
+drawStats();newGame();
+}
+</script>
+<script src="/shared/tracker.js"></script>
+</body></html>

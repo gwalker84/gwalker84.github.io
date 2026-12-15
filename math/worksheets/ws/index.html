@@ -45,6 +45,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <header><div class="w"><div class="crumb"><a href="../">← All worksheets</a><a href="../../">Math Lab</a></div>
 <span class="chip" id="chip"></span><h1 id="title">Loading…</h1><p id="std"></p></div></header>
 <main id="main"><p>Loading worksheet…</p></main>
+<script src="/shared/accom.js"></script>
 <script src="../../../tests/shared/config.js"></script>
 <script src="../../../tests/shared/results.js"></script>
 <script>
@@ -55,7 +56,7 @@ const $=id=>document.getElementById(id);
 function seeded(seed){let s=0;for(const c of seed)s=(s*31+c.charCodeAt(0))>>>0;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296;}
 function shuf(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 if(!G){$("main").innerHTML="<p>Worksheet not found. <a href='../'>See all worksheets</a>.</p>";}
-else{const s=document.createElement("script");s.src="../data/g"+G+".js";s.onload=start;s.onerror=()=>$("main").innerHTML="<p>Could not load the worksheet.</p>";document.head.appendChild(s);}
+else{const s=document.createElement("script");s.src="../data/g"+G+".js";s.onload=()=>(window.MWACC?Promise.race([MWACC.ready,new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(start);s.onerror=()=>$("main").innerHTML="<p>Could not load the worksheet.</p>";document.head.appendChild(s);}
 function start(){
  const ALL=window.WS||[],W=ALL.find(w=>w.id===ID);
  if(!W){$("main").innerHTML="<p>Worksheet not found. <a href='../'>See all worksheets</a>.</p>";return;}
@@ -64,7 +65,7 @@ function start(){
  $("chip").textContent=`${W.g}th Grade ${W.g==8?"Pre-Algebra":"Math"} · ${W.std} · Worksheet ${W.n} of ${sib.length}`;$("title").textContent=W.t;$("std").textContent=W.topic||"";
  const KEY="ws:"+W.id,saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}})();
  let stu={};try{stu=JSON.parse(localStorage.getItem("mwStudent")||"{}")}catch(e){}
- const mc=W.mc.map((q,i)=>({q:q[0],right:q[1],opts:shuf(q.slice(1,5),r),i}));
+ const mc=W.mc.map((q,i)=>({q:q[0],right:q[1],opts:shuf(q.slice(1,5),r),i}));if(window.MWACC)MWACC.trim(mc);
  const bank=shuf(W.fib.map(f=>f[1]).concat(W.bk||[]),r);
  const vdefs=shuf(W.v.map(v=>v[1]),r);
  const sentences=W.p.map(par=>par.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g)||[par]);

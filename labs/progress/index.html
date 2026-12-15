@@ -20,6 +20,18 @@ header h1{font-size:clamp(30px,5vw,44px)}header p{margin:6px 0 0;color:#ffffffd8
 nav{display:flex;gap:4px;flex-wrap:wrap}nav button{border:0;background:transparent;color:#eef6f6;font:600 16px Lexend,sans-serif;padding:10px 18px 12px;border-radius:14px 14px 0 0;cursor:pointer;min-height:44px}
 nav button.on{background:var(--bg);color:var(--ink)}
 main{max-width:1000px;margin:auto;padding:22px max(5vw,16px) 50px}
+.tank{position:relative;height:340px;border-radius:18px;overflow:hidden;border:6px solid #3b2f22;box-shadow:inset 0 0 40px #0006}
+.tank.reef{background:linear-gradient(#7fd3f7,#1f7fbf 70%,#0d4d7a)}.tank.lake{background:linear-gradient(#b9e3c6,#3f8f6b 70%,#1f4d3a)}.tank.deep{background:linear-gradient(#24407a,#0b1633 70%,#02040c)}.tank.night{background:linear-gradient(#3b2a6b,#151036 70%,#05030f)}
+.tank .sand{position:absolute;left:0;right:0;bottom:0;height:38px;background:radial-gradient(circle at 20% 0,#f3dfa8,transparent 60%),linear-gradient(#e7cf8e,#c8a45d)}
+.tank.deep .sand,.tank.night .sand{background:linear-gradient(#4b4660,#2a2638)}
+.tank .plant{position:absolute;bottom:20px;font-size:46px;transform-origin:bottom center;animation:sway 4s ease-in-out infinite}@keyframes sway{50%{transform:rotate(6deg)}}
+.tank .bub{position:absolute;bottom:20px;width:10px;height:10px;border-radius:50%;border:2px solid #fff9;animation:bub 6s linear infinite}@keyframes bub{to{transform:translateY(-330px);opacity:0}}
+.swim{position:absolute;left:0;animation:swimX var(--d) linear infinite alternate;animation-delay:var(--dl)}.swim>div{animation:flip calc(var(--d) * 2) steps(1) infinite;animation-delay:var(--dl)}.swim>div>div{animation:bob 3s ease-in-out infinite}
+@keyframes swimX{from{transform:translateX(10px)}to{transform:translateX(calc(var(--w) - 90px))}}@keyframes flip{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}@keyframes bob{50%{transform:translateY(-8px)}}
+.swim .fishEmoji{display:inline-block;transform:scaleX(-1)}
+.aqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.aqgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border:2px solid var(--qc);border-radius:12px;background:var(--card);font-size:13px}
+.aqgrid button.in{background:color-mix(in srgb,var(--qc) 18%,var(--card));box-shadow:0 0 0 3px var(--qc)}.aqgrid button b{font-size:14px}.aqgrid .qn{color:var(--qc);font-weight:800;font-size:11px;text-transform:uppercase}
+.aqgrid button.new{outline:3px dashed #f2b632;outline-offset:2px}.dex{display:flex;flex-wrap:wrap;gap:6px}.dex span{font-size:12px;padding:3px 8px;border-radius:99px;border:1.5px solid var(--qc);color:var(--qc);font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:18px}
 .card h2{font-size:24px;margin-bottom:6px}.mut{color:var(--mut)}
 button{font:600 15px Lexend,sans-serif;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -48,7 +60,7 @@ tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
   <h1>⭐ My Progress</h1>
   <p>Your level, badges, and how you're doing on every standard.</p>
   <div class="lvl" id="lvl"></div>
-  <nav id="tabs" role="tablist" hidden><button data-v="std" class="on">🎯 Standards</button><button data-v="bdg">🏅 Badges</button><button data-v="goal">🏁 Goals</button><button data-v="prac">🎯 Practice</button><button data-v="shop">🎨 Nameplate shop</button><button data-v="lb">🏆 Leaderboard</button><button data-v="his">🕘 My work</button></nav>
+  <nav id="tabs" role="tablist" hidden><button data-v="std" class="on">🎯 Standards</button><button data-v="bdg">🏅 Badges</button><button data-v="goal">🏁 Goals</button><button data-v="prac">🎯 Practice</button><button data-v="aq">🐠 Aquarium</button><button data-v="shop">🎨 Customize (nameplate shop)</button><button data-v="candy">🍬 Candy</button><button data-v="lb">🏆 Leaderboard</button><button data-v="his">🕘 My work</button></nav>
 </div></header>
 <main><div id="out" aria-live="polite"></div></main>
 <script src="/shared/catalog.js"></script>
@@ -57,6 +69,7 @@ tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
 <script src="/shared/pacing-data.js"></script>
 <script src="/shared/xp.js"></script>
 <script src="/shared/nameplates.js"></script>
+<script src="/shared/fish.js"></script>
 <script src="/tests/shared/config.js"></script>
 <script src="/tests/shared/results.js"></script>
 <script>
@@ -91,6 +104,8 @@ function detail(s){
 }
 function draw(){
   const O=$("out");
+  if(V==="aq"){aquarium();return}
+  if(V==="candy"){candy();return}
   if(V==="std"){
     const bands=[["Mastered","#1a9850","85%+"],["Proficient","#66bd63","70–84%"],["Developing","#f2b632","50–69%"],["Beginning","#e8603c","below 50%"],["Not started","#94a3b8",""]];
     O.innerHTML=`<section class="card"><h2>My standards</h2><p class="mut" style="margin:0">Your best score on each test, worksheet, and lab that covers a standard. Tap a standard to see what counts and how to practice.</p>
@@ -255,6 +270,43 @@ async function finish(){
   const st=window.sendResult?await window.sendResult({area:done.area,id:"pr:"+c+":"+day,name:D.s.name,hour:D.s.hour,grade:String(D.s.grade),test:"Practice: "+c+" "+X.stdTitle(c),standards:c,mc:done.right,fib:"",bonus:"",score:pct,total:pct,missed:done.missed.length?"Missed #"+done.missed.join(", #"):"none"}):"off";
   $("sv").textContent=st==="saved"?"✓ Saved. Your mastery and XP are updated.":st==="queued"?"Couldn't save right now. It will try again later.":"";
   if(st==="saved"){try{localStorage.removeItem("mwXP")}catch(e){}const keep=V;await load(true);V=keep}
+}
+
+/* ---------- 🐠 Aquarium (Catch of the Day fish) ---------- */
+let AQ=null;
+async function aquarium(){const O=$("out"),F=window.MW_FISH;
+  if(!AQ){O.innerHTML=`<p class="mut">Loading your aquarium…</p>`;try{const r=await post({action:"fishGet",name:D.s.name,hour:D.s.hour});if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error);AQ=r}catch(e){O.innerHTML=`<section class="card"><h2>Could not load your aquarium</h2><p>${esc(e.message||e)}</p></section>`;return}}
+  let newId="";try{newId=localStorage.getItem("mwNewFish")||""}catch(e){}
+  const cs=AQ.catches.slice().sort((a,b)=>F.ORDER.indexOf(a.q)-F.ORDER.indexOf(b.q)||String(b.at).localeCompare(String(a.at)));
+  const inT=new Set(AQ.tank),kinds=new Set(cs.map(c=>c.fish)),total=Object.values(F.F).reduce((t,a)=>t+a.length,0);
+  const tankFish=AQ.tank.map(id=>cs.find(c=>c.id===id)).filter(Boolean);
+  const tankHtml=`<div class="tank ${esc(AQ.theme||"reef")}" id="tk"><span class="plant" style="left:6%">🌿</span><span class="plant" style="left:78%;animation-delay:1s">🌱</span><span class="plant" style="left:46%;font-size:34px;animation-delay:2s">🪸</span>
+    ${[12,40,66,88].map((x,i)=>`<span class="bub" style="left:${x}%;animation-delay:${i*1.4}s"></span>`).join("")}
+    ${tankFish.map((c,i)=>{const fi=F.info(c.fish),top=18+((i*53)%220),d=9+(i*7)%9;return fi?`<div class="swim" style="top:${top}px;--d:${d}s;--dl:-${(i*2.3)%d}s" title="${esc(fi.name)} (${fi.qn})"><div><div>${F.svg(fi,fi.q==="legendary"||fi.q==="artifact"?86:66)}</div></div></div>`:""}).join("")}
+    ${tankFish.length?"":`<p style="position:absolute;inset:40% 0 auto;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 3px #000">Your tank is empty. Pick fish below to put them in.</p>`}<div class="sand"></div></div>`;
+  O.innerHTML=`<section class="card"><h2>🐠 My aquarium</h2><p class="mut" style="margin:0 0 10px">Answer the Question of the Day and the quick check to catch a fish. Right answers improve your odds of a rare one. Up to 15 fish can swim in your tank.</p>${tankHtml}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px"><label>Tank style <select id="aqTh">${[["reef","Coral reef"],["lake","Oklahoma lake"],["deep","Deep sea"],["night","Midnight"]].map(([v,n])=>`<option value="${v}" ${AQ.theme===v?"selected":""}>${n}</option>`).join("")}</select></label>
+    <button class="pri" id="aqSave">💾 Save my tank</button><span class="mut" id="aqMsg">${AQ.tank.length}/15 in the tank</span></div></section>
+    <section class="card"><h2>🎣 My catches (${cs.length})</h2><p class="mut" style="margin:0 0 6px">Kinds found: <b>${kinds.size} of ${total}</b>. Tap a fish to put it in or take it out of your tank.</p>
+    <div class="dex" style="margin-bottom:12px">${F.ORDER.map(q=>`<span style="--qc:${F.Q[q].c}">${F.Q[q].n} ${cs.filter(c=>c.q===q).length} · ${F.Q[q].odds}</span>`).join("")}</div>
+    ${cs.length?`<div class="aqgrid">${cs.map(c=>{const fi=F.info(c.fish);return fi?`<button data-id="${esc(c.id)}" class="${inT.has(c.id)?"in":""} ${c.id===newId?"new":""}" style="--qc:${fi.qc}" title="${esc(fi.fact)}">${F.svg(fi,56)}<b>${esc(fi.name)}</b><span class="qn">${fi.qn}</span><span class="mut">Day ${c.day}${inT.has(c.id)?" · in tank":""}</span></button>`:""}).join("")}</div>`:`<p>No fish yet. Go to the <a href="/virtual-labs/bell-ringers/">Question of the Day</a>, turn in your answer, and take the quick check.</p>`}</section>`;
+  const w=()=>{const t=$("tk");if(t)t.style.setProperty("--w",t.clientWidth+"px")};w();addEventListener("resize",w);
+  O.querySelectorAll(".aqgrid button").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(AQ.tank.includes(id))AQ.tank=AQ.tank.filter(x=>x!==id);else{if(AQ.tank.length>=15){$("aqMsg").textContent="Your tank is full (15). Take one out first.";return}AQ.tank.push(id)}aquarium()});
+  $("aqTh").onchange=()=>{AQ.theme=$("aqTh").value;aquarium()};
+  $("aqSave").onclick=async()=>{$("aqMsg").textContent="Saving…";try{const r=await post({action:"fishTank",name:D.s.name,hour:D.s.hour,tank:AQ.tank,theme:AQ.theme});$("aqMsg").textContent=r.ok?"✓ Saved":"Couldn't save ("+r.error+")";try{localStorage.removeItem("mwNewFish")}catch(e){}}catch(e){$("aqMsg").textContent="Couldn't reach the server."}};
+}
+/* ---------- 🍬 Trade class points for candy ---------- */
+async function candy(){const O=$("out");O.innerHTML=`<p class="mut">Loading…</p>`;
+  let r;try{r=await post({action:"candyMine",name:D.s.name,hour:D.s.hour});if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error)}catch(e){O.innerHTML=`<section class="card"><h2>Could not load</h2><p>${esc(e.message||e)}</p></section>`;return}
+  const wait=r.items.find(i=>i.status==="asked"),can=r.on&&!wait&&r.points>=r.cost,ST={asked:"⏳ Waiting for Mr. Walker",given:"✅ Given",declined:"✖ Declined",canceled:"Canceled"};
+  O.innerHTML=`<section class="card"><h2>🍬 Trade class points for candy</h2>
+    ${r.on?`<p>You have <b>${r.points}</b> class point${r.points===1?"":"s"}. One piece of candy costs <b>${r.cost}</b> points.</p>
+    ${wait?`<p>⏳ You asked for candy. Mr. Walker will hand it to you and take the points off. <button id="cCan">Cancel my request</button></p>`:can?`<button class="pri" id="cAsk">🍬 Trade ${r.cost} points for candy</button>`:`<p class="mut">You need ${r.cost-r.points} more point${r.cost-r.points===1?"":"s"}. Earn class points by working hard and helping out.</p>`}
+    <p class="mut" style="margin-top:10px">Trading takes the points off your class points (and the Lab Coins they give). Mr. Walker approves each trade.</p>`:`<p>Candy trades are turned off right now.</p>`}
+    <span id="cMsg" class="mut"></span></section>
+    ${r.items.length?`<section class="card"><h2>My trades</h2><table><tbody>${r.items.map(i=>`<tr><td>${new Date(i.at).toLocaleDateString()}</td><td>${i.pts} points</td><td>${ST[i.status]||esc(i.status)}</td></tr>`).join("")}</tbody></table></section>`:""}`;
+  if($("cAsk"))$("cAsk").onclick=async()=>{$("cAsk").disabled=true;try{const x=await post({action:"candyAsk",name:D.s.name,hour:D.s.hour});if(!x.ok){$("cMsg").textContent=x.error==="points"?"Not enough points.":x.error==="waiting"?"You already have a request waiting.":"Couldn't send ("+x.error+")";$("cAsk").disabled=false;return}candy()}catch(e){$("cMsg").textContent="Couldn't reach the server.";$("cAsk").disabled=false}};
+  if($("cCan"))$("cCan").onclick=async()=>{try{await post({action:"candyCancel",name:D.s.name,hour:D.s.hour,id:wait.id})}catch(e){}candy()};
 }
 async function load(quiet){
   const s=me(),O=$("out");

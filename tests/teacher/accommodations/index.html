@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Student Accommodations · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#2f4f5c}.hd .top,.wrap{max-width:1300px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar select,.bar input{width:auto;min-height:44px}
+.keyL{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;margin:6px 0 14px}.keyL span{white-space:nowrap}
+table.acc{width:100%;border-collapse:collapse;font-size:14px}
+table.acc th,table.acc td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center;vertical-align:middle}
+table.acc th{font-size:12px;position:sticky;top:0;background:var(--card);z-index:1}
+table.acc td:first-child,table.acc th:first-child{text-align:left}
+table.acc input[type=checkbox]{width:22px;height:22px}
+table.acc select{min-height:34px;width:auto;padding:0 6px}
+table.acc input.note{width:100%;min-height:34px;font-size:13px}
+tr.has td:first-child b::after{content:" ✱";color:#c77b00}
+tr.dirty{background:light-dark(#fff8e6,#2a2410)}
+.scroll{overflow:auto;max-height:70vh}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#122326;color:#fff;border-radius:14px;padding:10px 18px;box-shadow:0 6px 24px #0005}
+#toast[hidden]{display:none}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="../">← Teacher Page</a>
+  <h1>🧩 Student Accommodations</h1>
+  <p>Set IEP / 504 accommodations for each student. They turn on automatically on every worksheet, test, and lab when that student is signed in. Students never see the words “IEP” or “accommodation.”</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="bar">
+      <label style="font-weight:600">Hour <select id="fH"><option value="">All hours</option></select></label>
+      <label><input id="fOnly" type="checkbox"> Only students with accommodations</label>
+      <input id="fQ" type="search" placeholder="Find a student…">
+      <button class="pri" id="save" disabled>💾 Save changes</button>
+      <button id="print">🖨 Print list</button>
+    </div>
+    <div class="keyL" id="keyL"></div>
+    <section class="card"><div class="scroll" id="out"><p class="sub">Loading…</p></div></section>
+    <section class="card" style="margin-top:16px"><h2>Add a student who isn't on the roster yet</h2>
+      <div class="bar"><input id="nN" placeholder="Student name"><select id="nH"></select><button id="nAdd">Add</button></div></section>
+  </div>
+</main>
+<div id="toast" hidden role="status" aria-live="polite"></div>
+<footer>Mr. Walker's Test Center · Student Accommodations</footer>
+<script src="../../shared/config.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+const COLS=[["read","🔊","Read aloud","A speaker button on every question and passage"],
+ ["choices","✂️","Fewer choices","Multiple choice shows 3 or 2 answers instead of 4"],
+ ["big","🔠","Larger text",""],["space","↔️","Extra spacing","Wider line and letter spacing"],
+ ["starters","✍️","Sentence starters","Tap-to-add starters above every writing box"],
+ ["short","📝","Shorter writing","Only the first written response is required"],
+ ["time","⏱","Extended time","Shows “Take all the time you need”; no timed modes"],
+ ["calc","🧮","Calculator","On-screen calculator on math pages and tests"]];
+const nk=n=>String(n||"").trim().toLowerCase().replace(/\s+/g," ");
+let ROWS=[],DIRTY=new Set();
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+$("keyL").innerHTML=COLS.map(c=>`<span title="${esc(c[3])}">${c[1]} <b>${c[2]}</b>${c[3]?" — "+esc(c[3]):""}</span>`).join("");
+HOURS.forEach(h=>{$("fH").insertAdjacentHTML("beforeend",`<option>${h}</option>`);$("nH").insertAdjacentHTML("beforeend",`<option>${h}</option>`)});
+function draw(){
+  const h=$("fH").value,q=nk($("fQ").value),only=$("fOnly").checked;
+  const list=ROWS.filter(r=>(!h||r.hour===h)&&(!q||nk(r.name).includes(q))&&(!only||Object.keys(r.s).length||r.note));
+  $("out").innerHTML=list.length?`<table class="acc"><thead><tr><th>Student</th>${COLS.map(c=>`<th title="${esc(c[3])}">${c[1]}<br>${c[2]}</th>`).join("")}<th style="min-width:180px">Teacher note (only you see this)</th></tr></thead><tbody>${
+    list.map(r=>{const i=ROWS.indexOf(r);return `<tr data-i="${i}" class="${Object.keys(r.s).length?"has":""} ${DIRTY.has(i)?"dirty":""}"><td><b>${esc(r.name)}</b> <span class="sub">${esc(r.hour)}</span></td>${
+      COLS.map(c=>c[0]==="choices"?`<td><select data-k="choices" aria-label="Fewer choices for ${esc(r.name)}"><option value="">4</option><option value="3" ${r.s.choices==3?"selected":""}>3</option><option value="2" ${r.s.choices==2?"selected":""}>2</option></select></td>`
+        :`<td><input type="checkbox" data-k="${c[0]}" ${r.s[c[0]]?"checked":""} aria-label="${esc(c[2])} for ${esc(r.name)}"></td>`).join("")
+    }<td><input class="note" data-k="note" value="${esc(r.note||"")}" maxlength="300" placeholder="e.g. IEP review in March"></td></tr>`}).join("")}</tbody></table>`:`<p class="sub">No students match.</p>`;
+  $("save").disabled=!DIRTY.size;$("save").textContent=DIRTY.size?`💾 Save changes (${DIRTY.size})`:"💾 Saved";
+}
+$("out").addEventListener("input",e=>{const el=e.target,tr=el.closest("tr");if(!tr||!el.dataset.k)return;const r=ROWS[+tr.dataset.i],k=el.dataset.k;
+  if(k==="note")r.note=el.value;else if(k==="choices"){if(el.value)r.s.choices=+el.value;else delete r.s.choices}else{if(el.checked)r.s[k]=true;else delete r.s[k]}
+  DIRTY.add(+tr.dataset.i);tr.classList.add("dirty");tr.classList.toggle("has",!!Object.keys(r.s).length);$("save").disabled=false;$("save").textContent=`💾 Save changes (${DIRTY.size})`});
+["fH","fQ","fOnly"].forEach(id=>$(id).addEventListener("input",draw));
+$("save").onclick=async()=>{const b=$("save");b.disabled=true;b.textContent="Saving…";let bad=0;
+  for(const i of [...DIRTY]){const r=ROWS[i];try{const j=await TT.api({action:"accSet",name:r.name,hour:r.hour,s:r.s,note:r.note||""});if(j.ok){DIRTY.delete(i);r.s=j.s||r.s}else bad++}catch(e){bad++}}
+  draw();toast(bad?`${bad} could not be saved. Try again.`:"Saved. Students get them the next time they open a page.")};
+$("nAdd").onclick=()=>{const n=$("nN").value.trim(),h=$("nH").value;if(n.length<2)return;if(!ROWS.some(r=>nk(r.name)===nk(n)&&r.hour===h))ROWS.unshift({name:n,hour:h,s:{},note:""});$("nN").value="";$("fH").value=h;$("fQ").value=n;draw()};
+$("print").onclick=()=>{$("fOnly").checked=true;draw();setTimeout(()=>print(),100)};
+addEventListener("beforeunload",e=>{if(DIRTY.size){e.preventDefault();e.returnValue=""}});
+TT.start(async()=>{
+  try{const [r,a]=await Promise.all([TT.api({action:"roster"}),TT.api({action:"accList"})]);
+    if(!a.ok)throw new Error(a.error==="action"?"Run the server update (version 18) first: Teacher Page → ⬆️ Server update.":a.error);
+    const map={};(a.items||[]).forEach(x=>map[nk(x.name)+"|"+x.hour]={name:x.name,hour:x.hour,s:x.s||{},note:x.note||""});
+    (r.ok?r.roster:[]).forEach(s=>{const k=nk(s.name)+"|"+s.hour;if(!map[k])map[k]={name:s.name,hour:s.hour,s:{},note:""}});
+    ROWS=Object.values(map).sort((x,y)=>HOURS.indexOf(x.hour)-HOURS.indexOf(y.hour)||x.name.localeCompare(y.name));draw()}
+  catch(e){if(e.message!=="signin")$("out").innerHTML=`<p>${esc(e.message)}</p>`}
+});
+}
+</script>
+</body>
+</html>

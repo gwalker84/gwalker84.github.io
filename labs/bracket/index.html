@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bracket Maker · Walker Labs</title>
+<meta name="description" content="Make a tournament bracket for students, teams, or topics. Random seeding, byes, click to pick winners, projector view, and print.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#c9d6d4,#2a3e43);--acc:#c77b00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#a4580b,#3a2f5c);color:#fff;padding:14px max(4vw,14px);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header a{color:#fff}header h1{font:700 clamp(24px,4vw,34px) Fredoka,sans-serif;margin:0;flex:1}
+main{padding:14px max(3vw,12px) 40px}
+.setup{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:16px;align-items:start}
+@media(max-width:760px){.setup{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h2{font:700 20px Fredoka,sans-serif;margin:0 0 8px}
+textarea,input,select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{min-height:230px;resize:vertical}
+button{font:inherit;font-size:15px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:inherit;padding:0 12px;cursor:pointer}
+button.pri{background:#a4580b;border-color:#a4580b;color:#fff}
+button:focus-visible,.m button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sub{color:var(--mut);font-size:14px}
+.title{font:700 clamp(26px,4vw,40px) Fredoka,sans-serif;text-align:center;margin:6px 0 12px}
+.bwrap{overflow:auto;padding-bottom:10px}
+.br{display:flex;gap:28px;min-width:max-content;align-items:stretch}
+.rd{display:flex;flex-direction:column;justify-content:space-around;min-width:var(--w,180px)}
+.rd h3{font:600 14px Lexend,sans-serif;color:var(--mut);text-align:center;margin:0 0 6px}
+.rd .ms{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:10px}
+.m{position:relative;display:flex;flex-direction:column;border:2px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.m button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:6px;padding:6px 10px;min-height:var(--h,26px);align-items:center;font-size:var(--fs,15px)}
+.m button+button{border-top:1px solid var(--line)}
+.m button:hover:not(:disabled){background:light-dark(#fff3dc,#2a2410)}
+.m button.win{background:#f2b632;color:#231a00;font-weight:700}
+.m button.lose{opacity:.45;text-decoration:line-through}
+.m button:disabled{cursor:default}
+.m .sd{font-size:11px;color:var(--mut);min-width:18px}
+.m button.win .sd{color:#5a4300}
+.champ{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:200px;text-align:center}
+.champ .cup{font-size:64px}.champ b{font:700 26px Fredoka,sans-serif}
+body.big header,body.big .setup,body.big .tools{display:none}
+body.big{--w:240px;--fs:20px;--h:36px}body.big .title{font-size:52px}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-20px;width:10px;height:14px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media print{header,.setup,.tools{display:none}body{background:#fff;color:#000}.m{border-color:#999}}
+</style></head><body>
+<header><a href="/tests/teacher/">← Teacher Page</a><h1>🏆 Bracket Maker</h1></header>
+<main>
+ <div class="setup" id="setup">
+  <section class="card">
+   <h2>1. Who's in it?</h2>
+   <label>Bracket title <input id="ttl" placeholder="e.g. Element Showdown, 3rd Hour Spelling Bee"></label>
+   <p class="sub" style="margin:8px 0 4px">One name per line (students, teams, or topics). 2 to 64.</p>
+   <textarea id="names" placeholder="Hydrogen&#10;Oxygen&#10;Carbon&#10;Gold"></textarea>
+   <div class="row"><label style="display:flex;gap:6px;align-items:center;width:auto"><input type="checkbox" id="shuf" checked style="width:auto"> Random seeding</label></div>
+   <div class="row"><button class="pri" id="make">Make bracket</button><button id="ideas">Topic ideas</button></div>
+   <p class="sub" id="cnt"></p>
+  </section>
+  <section class="card">
+   <h2>2. Pick winners</h2>
+   <p class="sub">Click a name to move it to the next round. Click again to undo. Byes move ahead on their own. The bracket saves on this device.</p>
+   <div class="row tools"><button id="big">📺 Projector view</button><button id="print">🖨 Print</button><button id="reset">↺ Clear winners</button><button id="saved">📂 Saved brackets</button></div>
+   <div id="list"></div>
+  </section>
+ </div>
+ <div class="title" id="title"></div>
+ <div class="bwrap"><div class="br" id="br"></div></div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const IDEAS={"Element Showdown":"Hydrogen\nHelium\nCarbon\nNitrogen\nOxygen\nSodium\nIron\nGold","Best Planet":"Mercury\nVenus\nEarth\nMars\nJupiter\nSaturn\nUranus\nNeptune","Greatest Invention":"Wheel\nPrinting press\nLight bulb\nTelephone\nAirplane\nVaccines\nComputer\nInternet","Wonders of the World":"Great Wall of China\nPetra\nColosseum\nChichén Itzá\nMachu Picchu\nTaj Mahal\nChrist the Redeemer\nGreat Pyramid of Giza","Coolest Animal Adaptation":"Chameleon camouflage\nOwl night vision\nCamel hump\nPorcupine quills\nElectric eel\nArctic fox fur\nGecko feet\nBat echolocation"};
+let B=null;const KEY="mwBrackets";
+function all(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
+function store(){if(!B)return;const a=all().filter(x=>x.id!==B.id);a.unshift(B);try{localStorage.setItem(KEY,JSON.stringify(a.slice(0,20)))}catch(e){}}
+function make(){
+  let n=$("names").value.split(/\n/).map(s=>s.trim()).filter(Boolean);n=[...new Set(n)].slice(0,64);
+  if(n.length<2){$("cnt").textContent="Add at least 2 names.";return}
+  if($("shuf").checked)for(let i=n.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[n[i],n[j]]=[n[j],n[i]]}
+  let size=2;while(size<n.length)size*=2;
+  /* standard seeding order so byes go to the top seeds */
+  let order=[1];while(order.length<size){const m=order.length*2+1;order=order.flatMap(s=>[s,m-s])}
+  const slots=order.map(s=>s<=n.length?{n:n[s-1],s}:null);
+  B={id:Date.now(),t:$("ttl").value.trim()||"Class Bracket",size,r0:slots,w:{}};store();draw();
+}
+/* w["r-m"] = 0 or 1 (which side won) */
+function entrants(r,m){if(r===0)return[B.r0[2*m],B.r0[2*m+1]];return[winner(r-1,2*m),winner(r-1,2*m+1)]}
+function winner(r,m){const [a,b]=entrants(r,m);if(a&&!b)return a;if(b&&!a)return b;if(!a&&!b)return null;const k=B.w[r+"-"+m];return k==null?null:k?b:a}
+function rounds(){return Math.log2(B.size)}
+function rname(r,R){const left=R-r;return left===1?"Final":left===2?"Semifinals":left===3?"Quarterfinals":"Round "+(r+1)}
+function draw(){
+  if(!B){$("br").innerHTML="";$("title").textContent="";return}
+  $("title").textContent=B.t;$("ttl").value=B.t;
+  const R=rounds();let h="";
+  for(let r=0;r<R;r++){const n=B.size/2**(r+1);h+=`<div class="rd"><h3>${rname(r,R)}</h3><div class="ms">`;
+    for(let m=0;m<n;m++){const [a,b]=entrants(r,m),k=B.w[r+"-"+m],bye=(a&&!b)||(b&&!a);
+      if(r===0&&!a&&!b){h+=`<div class="m" style="visibility:hidden"><button>-</button><button>-</button></div>`;continue}
+      const cell=(e,side)=>{const won=bye?!!e:k===side,lost=!bye&&k!=null&&k!==side;
+        return `<button data-r="${r}" data-m="${m}" data-s="${side}" ${!e||bye||!a||!b?"disabled":""} class="${e&&won&&(bye||k!=null)?"win":""} ${lost?"lose":""}"><span>${e?esc(e.n):bye?"<i class=sub>bye</i>":"&nbsp;"}</span>${e?`<span class="sd">${e.s}</span>`:""}</button>`};
+      h+=`<div class="m">${cell(a,0)}${cell(b,1)}</div>`}
+    h+="</div></div>"}
+  const ch=winner(R-1,0);
+  h+=`<div class="champ"><div class="cup">🏆</div>${ch?`<b>${esc(ch.n)}</b><span class="sub">Champion!</span>`:`<span class="sub">Champion</span>`}</div>`;
+  $("br").innerHTML=h;list();
+}
+function clearAfter(r,m){const R=rounds();for(let rr=r+1,mm=m>>1;rr<R;rr++,mm>>=1)delete B.w[rr+"-"+mm]}
+$("br").addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(!b||b.disabled)return;const r=+b.dataset.r,m=+b.dataset.m,s=+b.dataset.s,k=r+"-"+m;
+  if(B.w[k]===s)delete B.w[k];else B.w[k]=s;clearAfter(r,m);store();draw();
+  if(r===rounds()-1&&B.w[k]!=null)confetti()});
+function confetti(){const c=document.createElement("div");c.className="conf";const col=["#f2b632","#e8603c","#3a9b4f","#0070dd","#a335ee"];
+  for(let i=0;i<90;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"vw";p.style.background=col[i%5];p.style.animationDuration=1.6+Math.random()*1.6+"s";p.style.animationDelay=Math.random()*.6+"s";c.appendChild(p)}
+  document.body.appendChild(c);setTimeout(()=>c.remove(),4000)}
+function list(){const a=all();$("list").innerHTML=a.length?`<p class="sub" style="margin:8px 0 4px">Saved on this device:</p>${a.map(x=>`<div class="row" style="margin:4px 0"><button data-open="${x.id}" style="flex:1;text-align:left">${x.id===(B&&B.id)?"▶ ":""}${esc(x.t)} <span class="sub">(${x.r0.filter(Boolean).length})</span></button><button data-del="${x.id}" aria-label="Delete ${esc(x.t)}">🗑</button></div>`).join("")}`:""}
+$("list").addEventListener("click",e=>{const o=e.target.closest("[data-open]"),d=e.target.closest("[data-del]");
+  if(o){B=all().find(x=>x.id==o.dataset.open);$("names").value=B.r0.filter(Boolean).sort((a,b)=>a.s-b.s).map(x=>x.n).join("\n");draw()}
+  if(d){try{localStorage.setItem(KEY,JSON.stringify(all().filter(x=>x.id!=d.dataset.del)))}catch(e){}if(B&&B.id==d.dataset.del)B=null;draw();list()}});
+$("make").onclick=make;
+$("names").addEventListener("input",()=>{const n=$("names").value.split(/\n/).filter(s=>s.trim()).length;$("cnt").textContent=n?n+" names":""});
+$("ideas").onclick=()=>{const k=Object.keys(IDEAS),pick=k[Math.floor(Math.random()*k.length)];$("ttl").value=pick;$("names").value=IDEAS[pick];$("names").dispatchEvent(new Event("input"))};
+$("big").onclick=()=>{document.body.classList.add("big");try{document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("big")});
+addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("big")});
+$("print").onclick=()=>print();
+$("reset").onclick=()=>{if(B){B.w={};store();draw()}};
+$("saved").onclick=()=>$("list").scrollIntoView({block:"center"});
+$("ttl").addEventListener("change",()=>{if(B){B.t=$("ttl").value.trim()||B.t;store();draw()}});
+B=all()[0]||null;if(B)$("names").value=B.r0.filter(Boolean).sort((a,b)=>a.s-b.s).map(x=>x.n).join("\n");draw();list();
+}
+</script>
+</body></html>
