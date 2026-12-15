@@ -284,7 +284,7 @@ function grade(){
   const bok=radio("bonus")==="0";if(bok)bo=10;$("bonf").classList.add(bok?"ok":"no");
   document.querySelectorAll("input,select").forEach(e=>e.disabled=true);
   const base=lab+mc+fb,tot=base+bo,nm=$("name").value.trim(),hr=$("hour").value;
-  try{localStorage.setItem("mwStudent",JSON.stringify({name:nm,hour:hr,grade:"6"}))}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem("mwStudent")||"null"),keep=o&&o.stok&&window.MWSignIn&&MWSignIn.same(o.name,nm)&&o.hour===hr;localStorage.setItem("mwStudent",JSON.stringify(keep?o:{name:nm,hour:hr,grade:"6"}))}catch(e){}
   const when=new Date().toLocaleString(undefined,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
   const txt=`Cell Labeling Test | ${nm} | ${hr} hour | Score: ${base}/100 + bonus ${bo} = ${tot} | Labeling ${lab}/40, Multiple choice ${mc}/40, Fill in the blank ${fb}/20, Bonus ${bo}/10 | Submitted ${when}`;
   const r=$("results");r.style.display="block";

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Student PINs · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top{max-width:1100px}.wrap{max-width:1100px}
+.ctl{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl select{min-height:40px;font-size:15px;padding:6px 8px}
+.mode{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.mode .big{font:700 22px Fredoka,sans-serif}
+.on{color:var(--ok)}.off{color:var(--mut)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--line)}th{font-size:13px;color:var(--mut)}
+td.pin{font:700 22px Lexend,sans-serif;letter-spacing:.2em}td button{min-height:32px;padding:2px 12px;font-size:13px}
+.hide-pins td.pin span{filter:blur(7px)}
+#cards{display:none}
+@media print{
+  .hd,.ctl,footer,#tt-who,.noprint,#tt-gate,#list{display:none!important}body{background:#fff}
+  #cards{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+  .card2{border:1px dashed #999;padding:14px 12px;break-inside:avoid;font:14px Lexend,sans-serif;color:#000}
+  .card2 b{display:block;font:700 18px Lexend,sans-serif}.card2 .p{font:700 28px Lexend,sans-serif;letter-spacing:.25em;margin:4px 0}
+}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🔑 Student PINs</h1>
+  <p>Each student on your roster has a 4-number PIN. With PINs required, students sign in to Walker Labs with their name, hour and PIN, so nobody can use a classmate's name to see their grades, spend their Lab Coins or turn in work for them.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div id="out"><p class="sub">Loading…</p></div>
+  </div>
+</main>
+<div id="cards"></div>
+<footer>Mr. Walker's Test Center · Student PINs</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+let D=null,H=localStorage.getItem("mwPinHour")||"";
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+function list(){return (D.roster||[]).filter(r=>!H||r.hour===H).sort((a,b)=>HOURS.indexOf(a.hour)-HOURS.indexOf(b.hour)||a.name.localeCompare(b.name))}
+function draw(){
+  const L=list(),have=[...new Set((D.roster||[]).map(r=>r.hour))].sort((a,b)=>HOURS.indexOf(a)-HOURS.indexOf(b));
+  $("out").innerHTML=`<section class="card noprint"><div class="mode"><span class="big">${D.on?'<span class="on">✅ Student PINs are on</span>':'<span class="off">Student PINs are off</span>'}</span>
+    <button id="mode" class="${D.on?"":"pri"}">${D.on?"Turn PINs off":"Turn PINs on"}</button></div>
+    <p class="sub" style="margin-top:8px">${D.on?"Students who sign in with the wrong PIN or no PIN can't see progress, Lab Coins, candy, goals or the live quiz. Work they turn in without a PIN still saves, with “(no PIN)” after the name.":"Students sign in the usual way, with their name and hour. To use PINs, print the cards below and hand them out, then turn PINs on."}</p></section>
+  <section class="card" id="list"><div class="ctl noprint"><label>Hour<select id="fH"><option value="">All hours</option>${have.map(h=>`<option${h===H?" selected":""}>${h}</option>`).join("")}</select></label>
+    <button id="pr" class="pri">🖨 Print PIN cards (${L.length})</button><button id="hide">${document.body.classList.contains("hide-pins")?"👁 Show PINs":"🙈 Hide PINs (projector)"}</button></div>
+    ${L.length?`<table><thead><tr><th>Student</th><th>Hour</th><th>Grade</th><th>PIN</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.hour)}</td><td>${esc(r.grade)}</td><td class="pin"><span>${esc(r.pin)}</span></td><td><button data-r="${r.row}" data-n="${esc(r.name)}">New PIN</button></td></tr>`).join("")}</tbody></table>`
+      :`<p>No students on your roster${H?" for "+esc(H)+" hour":""} yet. Add them on the <a href="/tests/teacher/">Teacher Page</a> → Assignments &amp; Pacing Guide → Roster, then come back. Each new student gets a PIN on its own.</p>`}
+    <p class="sub" style="margin-top:10px">A student who forgets their PIN can look at their card, or you can read it from here. “New PIN” makes a new one and signs that student out on every device.</p></section>`;
+  $("cards").innerHTML=L.map(r=>`<div class="card2"><b>${esc(r.name)}</b>${esc(r.hour)} hour<div class="p">${esc(r.pin)}</div>Sign in at <b style="display:inline;font-size:14px">gwalker84.github.io/labs</b><br>Keep your PIN secret.</div>`).join("");
+  $("fH").onchange=e=>{H=e.target.value;localStorage.setItem("mwPinHour",H);draw()};
+  $("pr").onclick=()=>print();
+  $("hide").onclick=()=>{document.body.classList.toggle("hide-pins");draw()};
+  $("mode").onclick=async()=>{if(!D.on&&!confirm("Turn student PINs on? Students will need their PIN to sign in on every device."))return;
+    const j=await TT.api({action:"pinMode",on:!D.on});if(!j.ok)return alert("Couldn't change it: "+j.error);D=j;try{sessionStorage.removeItem("mwPinState")}catch(e){}draw()};
+  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=async()=>{if(!confirm(`Make a new PIN for ${b.dataset.n}? Their old PIN stops working.`))return;b.disabled=true;
+    const j=await TT.api({action:"pinReset",row:Number(b.dataset.r),name:b.dataset.n});if(!j.ok){b.disabled=false;return alert(j.error==="missing"?"The roster changed. Reload the page.":"Couldn't make a new PIN: "+j.error)}D=j;draw()});
+}
+TT.start(async()=>{
+  try{
+    const v=await TT.api({action:"ver"});
+    if(!v.ok||!v.pins){$("out").innerHTML=`<section class="card"><h2>One server update first</h2><p>Student PINs need version 24 of your results server. It's one small file and takes about 2 minutes: <a href="../update/">Server update</a>. Then come back here.</p></section>`;return}
+    D=await TT.api({action:"pinList"});if(!D.ok)throw new Error(D.error);draw();
+  }catch(e){if(e.message!=="signin")$("out").innerHTML=`<p>Couldn't load the roster: ${esc(e.message)}</p>`}
+});
+}
+</script>
+</body>
+</html>

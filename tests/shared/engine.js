@@ -210,7 +210,7 @@ function test(){
     const bok=radio("bonus")==="0";if(bok)bo=10;$("bonf").classList.add(bok?"ok":"no");
     app.querySelectorAll("input,select").forEach(e=>e.disabled=true);
     const base=mc+fb,tot=base+bo,nm=$("name").value.trim(),hr=$("hour").value;
-    try{localStorage.setItem("mwStudent",JSON.stringify({name:nm,hour:hr,grade:U.g}))}catch(e){}
+    try{const o=JSON.parse(localStorage.getItem("mwStudent")||"null"),keep=o&&o.stok&&window.MWSignIn&&MWSignIn.same(o.name,nm)&&o.hour===hr;localStorage.setItem("mwStudent",JSON.stringify(keep?o:{name:nm,hour:hr,grade:U.g}))}catch(e){}
     const when=new Date().toLocaleString(undefined,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
     const txt=`${GR[U.g]} ${subjName(U)}: ${U.t} Test (${U.s}) | ${nm} | ${hr} hour | Score: ${base}/100 + bonus ${bo} = ${tot} | Multiple choice ${mc}/60, Fill in the blank ${fb}/40, Bonus ${bo}/10 | Submitted ${when}`;
     const r=$("results");r.hidden=false;

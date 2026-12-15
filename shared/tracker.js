@@ -6,6 +6,7 @@
    Results go to the same Apps Script web app as the Test Center (tests/shared/config.js). */
 (function () {
   if (window.__mwTracker) return; window.__mwTracker = true;
+  try { if (!window.MWSignIn && !document.querySelector('script[src="/shared/signin.js"]')) { var _si = document.createElement('script'); _si.src = '/shared/signin.js'; document.head.appendChild(_si); } } catch (e) {} /* PIN sign-in box */
   try { if (!window.MWACC && !/\/tests\/teacher\//.test(location.pathname)) { var _a = document.createElement('script'); _a.src = '/shared/accom.js'; document.head.appendChild(_a); } } catch (e) {}
   var K = 'mwStudent';
   function getS() { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { return null; } }
@@ -44,7 +45,9 @@
     '.mw-bar button:focus-visible,.mw-box :focus-visible{outline:3px solid #f2b632;outline-offset:2px}';
   function bar() {
     var b = document.getElementById('mw-bar'); if (!b) { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); b = document.createElement('div'); b.id = 'mw-bar'; b.className = 'mw-bar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Student sign in'); document.body.insertBefore(b, document.body.firstChild); }
-    var s = getS();
+    var s = getS(), needPin = !!(s && window.MWSignIn && !MWSignIn.pinned(s) && b.dataset.pin === 'on');
+    if (s && window.MWSignIn && !MWSignIn.pinned(s) && !b.dataset.pin) { b.dataset.pin = 'checking'; MWSignIn.state(function (c) { b.dataset.pin = c.on ? 'on' : 'off'; if (c.on) bar(); }); }
+    if (needPin) { b.innerHTML = (parts[0] === 'labs' ? '' : '<a href="/labs/" style="font-weight:700;color:inherit">🧪 Walker Labs</a>') + '<span>👤 <b>' + esc(s.name) + '</b>, sign in again with your PIN so Mr. Walker gets your work.</span><button id="mw-in">Sign in with PIN</button>'; document.getElementById('mw-in').onclick = dialog; return; }
     var home = parts[0] === 'labs' ? '' : '<a href="/labs/" style="font-weight:700;color:inherit">🧪 Walker Labs</a>';
     b.innerHTML = home + (s ? '<span>👤 <b>' + esc(s.name) + '</b> · ' + esc(s.grade) + 'th grade · ' + esc(s.hour) + ' hour. Your work is saved for Mr. Walker.</span>' + (parts[0] === 'assignments' ? '' : '<a href="/assignments/" style="font-weight:600;color:inherit">📋 My assignments</a>') + '<button class="mw-g" id="mw-chg">Not you?</button>'
       : '<span>Sign in so Mr. Walker can see your work.</span><button id="mw-in">Sign in</button>');
@@ -103,6 +106,7 @@
   }
   window.mwMissRefresh = function () { try { localStorage.removeItem('mwMiss'); } catch (e) {} var s = getS(); if (s) missRefresh(s); };
   function dialog() {
+    if (window.MWSignIn) return MWSignIn.open(function () { var b = document.getElementById('mw-bar'); if (b) delete b.dataset.pin; bar(); queue(); });
     var s = getS() || {}, ov = document.createElement('div'); ov.className = 'mw-ov';
     var hrs = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
     ov.innerHTML = '<form class="mw-box" role="dialog" aria-modal="true" aria-labelledby="mw-t"><h2 id="mw-t">Sign in</h2><p style="margin:0;font-size:14px">Use your first and last name so your work is saved for Mr. Walker.</p>' +

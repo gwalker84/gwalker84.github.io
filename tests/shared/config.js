@@ -32,3 +32,31 @@ window.RESULTS_URL = "https://script.google.com/macros/s/AKfycbw6iV9Dlg_DQlH2wE8
   }
   if (document.body) banner(); else document.addEventListener("DOMContentLoaded", banner);
 })();
+
+/* Student PINs (results server version 24): adds the student's sign-in key ("stok") to what a page sends about
+   the signed-in student, so the server knows it's really them. Pages send beacons through fetch instead while a key
+   is saved (a beacon can't carry it). In student preview, the teacher's sign-in goes along instead. Also loads the
+   PIN sign-in box (/shared/signin.js) on student pages. */
+(function () {
+  if (window.__mwStok) return; window.__mwStok = 1;
+  function me() { try { return JSON.parse(localStorage.getItem("mwStudent") || "null"); } catch (e) { return null; } }
+  function nm(v) { return String(v || "").toLowerCase().replace(/[^a-z' -]/g, " ").replace(/\s+/g, " ").trim(); }
+  function same(a, b) { a = nm(a); b = nm(b); if (!a || !b) return false; if (a === b) return true; var A = a.split(" "), B = b.split(" "); return A.length > 1 && B.length > 1 && A[0] === B[0] && A[A.length - 1] === B[B.length - 1]; }
+  function teacher() { try { return sessionStorage.getItem("mwTeacherToken") || (JSON.parse(localStorage.getItem("mwTeacherRemember") || "null") || {}).token || ""; } catch (e) { return ""; } }
+  function add(body) {
+    var d; try { d = JSON.parse(body); } catch (e) { return body; }
+    if (!d || typeof d !== "object" || Array.isArray(d) || d.stok || d.token) return body;
+    if (window.MW_PREVIEW) { var t = teacher(); if (!t) return body; d.token = t; return JSON.stringify(d); }
+    var s = me(); if (!s || !s.stok || typeof d.name !== "string" || !same(d.name, s.name) || (d.hour && String(d.hour) !== String(s.hour))) return body;
+    d.stok = s.stok; return JSON.stringify(d);
+  }
+  var f = window.fetch && window.fetch.bind(window);
+  if (f) window.fetch = function (u, o) {
+    if (o && o.method === "POST" && typeof o.body === "string" && /script\.google\.com/.test(String(u))) o = Object.assign({}, o, { body: add(o.body) });
+    return f(u, o);
+  };
+  if (navigator.sendBeacon) { var sb = navigator.sendBeacon.bind(navigator); navigator.sendBeacon = function (u, x) { var s = me(); if (s && s.stok && /script\.google\.com/.test(String(u))) return false; return sb(u, x); }; }
+  if (!/\/teacher(\/|$)/.test(location.pathname) && !window.MWSignIn && !document.querySelector('script[src="/shared/signin.js"]')) {
+    var sc = document.createElement("script"); sc.src = "/shared/signin.js"; sc.async = true; (document.head || document.documentElement).appendChild(sc);
+  }
+})();
