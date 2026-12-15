@@ -46,6 +46,7 @@ details summary{cursor:pointer;font-weight:600}
 <script src="../../shared/config.js"></script>
 <script src="../remember.js"></script>
 <script src="../tt.js"></script>
+<script src="../acc-note.js"></script>
 <script src="../class-data.js"></script>
 <script src="../assign.js"></script>
 <script>
@@ -99,7 +100,7 @@ function draw(plans,live,goals,lpOk){
   const gDone=goals?goals.filter(g=>g.done&&g.done>=wk).sort((a,b)=>b.done.localeCompare(a.done)):[],gOpen=goals?goals.filter(g=>!g.done).length:0;
   const tile=(n,l,c,href)=>`<a href="${href}" style="--c:${c}"><b>${n}</b><small>${l}</small></a>`;
   const card=(t,link,body)=>`<section class="card"><h2><span>${t}</span>${link||""}</h2>${body}</section>`;
-  $("out").innerHTML=`<div class="tiles">
+  $("out").innerHTML=`<div id="accN" style="margin-bottom:14px"></div><div class="tiles">
     ${tile(dueToday.length,"due today","#2b6cb0","../")}
     ${tile(missTot,"missing assignments","#c92a2a","../missing/")}
     ${tile(miss3,"students missing 3+","#e8603c","../missing/")}
@@ -120,6 +121,7 @@ function draw(plans,live,goals,lpOk){
      return card("🔥 Longest streaks",'',live.length?live.slice(0,6).map(x=>`<div class="it" style="display:flex;justify-content:space-between"><span>${esc(x.name)} <span class="m">${esc(x.hour)}${x.last===t?"":" · not in yet today"}</span></span><b>🔥 ${x.streak}</b></div>`).join("")+`<p class="sub" style="margin:8px 0 0;font-size:13px">${it.filter(x=>x.last===t).length} students checked in today.</p>`:`<p class="sub">No streaks yet. Students start one by opening Walker Labs on a school day.</p>`)})()}
    ${goals?`<div id="goals">${card("🏁 Student goals",'',`<p class="sub" style="margin:0 0 6px">${gOpen} goals in progress.</p>${gDone.length?gDone.slice(0,8).map(g=>`<div class="it">🏁 <b>${esc(g.name)}</b> <span class="m">${esc(g.hour)}</span><div class="m">${esc(g.label)} · ${new Date(g.done).toLocaleDateString(undefined,{weekday:"short"})}</div></div>`).join(""):`<p class="sub">No goals finished yet this week.</p>`}`)}</div>`:""}
   </div></div>`;
+  try{ACCN.render(document.getElementById("accN"),{quiet:true})}catch(e){}
   document.querySelectorAll("button.rt").forEach(b=>b.onclick=()=>{const g=b.dataset.g,hrs=[...new Set(D.roster.filter(s=>CD.gOf(s.grade)===g).map(s=>s.hour))];
     TA.open({choices:TA.forStandard(b.dataset.c,null,g),hours:hrs,heading:"Reteach "+b.dataset.c,note:"Practice to get stronger on "+b.dataset.c+"."})});
 }

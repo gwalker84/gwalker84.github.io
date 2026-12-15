@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tank of the Week · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#0d4d7a}.hd .top,.wrap{max-width:1300px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar select{width:auto;min-height:44px}
+.tank{position:relative;height:var(--th,340px);border-radius:18px;overflow:hidden;border:6px solid #3b2f22;box-shadow:inset 0 0 40px #0006}
+.tank.reef{background:linear-gradient(#7fd3f7,#1f7fbf 70%,#0d4d7a)}.tank.lake{background:linear-gradient(#b9e3c6,#3f8f6b 70%,#1f4d3a)}.tank.deep{background:linear-gradient(#24407a,#0b1633 70%,#02040c)}.tank.night{background:linear-gradient(#3b2a6b,#151036 70%,#05030f)}
+.tank .sand{position:absolute;left:0;right:0;bottom:0;height:38px;background:linear-gradient(#e7cf8e,#c8a45d)}
+.tank.deep .sand,.tank.night .sand{background:linear-gradient(#4b4660,#2a2638)}
+.tank .plant{position:absolute;bottom:20px;font-size:46px;transform-origin:bottom center;animation:sway 4s ease-in-out infinite}@keyframes sway{50%{transform:rotate(6deg)}}
+.tank .bub{position:absolute;bottom:20px;width:10px;height:10px;border-radius:50%;border:2px solid #fff9;animation:bub 6s linear infinite}@keyframes bub{to{transform:translateY(calc(var(--th,340px) * -1));opacity:0}}
+.swim{position:absolute;left:0;animation:swimX var(--d) linear infinite alternate;animation-delay:var(--dl)}.swim>div{animation:flip calc(var(--d) * 2) steps(1) infinite;animation-delay:var(--dl)}.swim>div>div{animation:bob 3s ease-in-out infinite}
+@keyframes swimX{from{transform:translateX(10px)}to{transform:translateX(calc(var(--w) - 110px))}}@keyframes flip{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}@keyframes bob{50%{transform:translateY(-8px)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+.tc h3{font:600 20px Fredoka,sans-serif;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
+.tc .m{font-size:14px;color:var(--mut);margin:6px 0 0}
+.q{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff;margin:2px}
+/* projector view */
+#stage{position:fixed;inset:0;z-index:50;background:#06131f;color:#fff;display:flex;flex-direction:column;padding:2vh 3vw;gap:2vh}
+#stage[hidden]{display:none}
+#stage h1{font:700 clamp(34px,5vw,64px) Fredoka,sans-serif;margin:0;text-align:center}
+#stage .owner{font:700 clamp(28px,4vw,52px) Fredoka,sans-serif;text-align:center;color:#ffd257}
+#stage .tank{--th:60vh;flex:none}
+#stage .foot{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font-size:18px}
+#stage .ctl{position:absolute;top:12px;right:16px;display:flex;gap:8px}
+#stage .ctl button{background:#ffffff22;color:#fff;border-color:#ffffff55}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="../">← Teacher Page</a>
+  <h1>🐠 Tank of the Week</h1>
+  <p>Show off students' aquariums on the projector. Pick a winner or let the page choose the best tank.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="bar">
+      <label style="font-weight:600">Hour <select id="fH"><option value="">All hours</option></select></label>
+      <label style="font-weight:600">Sort <select id="fS"><option value="score">Best tank (rarest fish)</option><option value="new">Newest fish this week</option><option value="name">Name</option></select></label>
+      <button class="pri" id="best">🏆 Show the Tank of the Week</button>
+      <button id="rand">🎲 Random tank</button>
+    </div>
+    <p class="sub">Tank score: common 1 · uncommon 2 · rare 4 · epic 8 · legendary 15 · artifact 25 points for each fish in the tank. Only tanks students saved show here.</p>
+    <div id="out"><p class="sub">Loading…</p></div>
+  </div>
+</main>
+<div id="stage" hidden aria-live="polite"></div>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/fish.js"></script>
+<script src="/shared/nameplates.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,F=window.MW_FISH;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],PTS={common:1,uncommon:2,rare:4,epic:8,legendary:15,artifact:25};
+let ALL=[],SHOWN=[];
+HOURS.forEach(h=>$("fH").insertAdjacentHTML("beforeend",`<option>${h}</option>`));
+const score=t=>t.fish.reduce((s,f)=>s+(PTS[f.q]||1),0);
+const mon=(()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d})();
+const fresh=t=>t.fish.filter(f=>new Date(f.at)>=mon).length;
+function tank(t,big){
+  const fishes=t.fish.map((c,i)=>{const fi=F.info(c.fish),top=(big?30:18)+((i*53)%(big?Math.max(160,innerHeight*0.6-140):220)),d=9+(i*7)%9;
+    return fi?`<div class="swim" style="top:${top}px;--d:${d}s;--dl:-${(i*2.3)%d}s" title="${esc(fi.name)} (${fi.qn})"><div><div>${F.svg(fi,(fi.q==="legendary"||fi.q==="artifact"?86:66)*(big?1.5:1))}</div></div></div>`:""}).join("");
+  return `<div class="tank ${esc(t.theme||"reef")}"><span class="plant" style="left:6%">🌿</span><span class="plant" style="left:78%;animation-delay:1s">🌱</span><span class="plant" style="left:46%;font-size:34px;animation-delay:2s">🪸</span>${[12,40,66,88].map((x,i)=>`<span class="bub" style="left:${x}%;animation-delay:${i*1.4}s"></span>`).join("")}${fishes}<div class="sand"></div></div>`;
+}
+const qTags=t=>F.ORDER.map(q=>{const n=t.fish.filter(f=>f.q===q).length;return n?`<span class="q" style="background:${F.Q[q].c}">${n} ${F.Q[q].n}</span>`:""}).join("");
+function width(){document.querySelectorAll(".tank").forEach(t=>t.style.setProperty("--w",t.clientWidth+"px"))}
+function draw(){
+  const h=$("fH").value,s=$("fS").value;
+  SHOWN=ALL.filter(t=>!h||t.hour===h).sort(s==="name"?(a,b)=>a.name.localeCompare(b.name):s==="new"?(a,b)=>fresh(b)-fresh(a)||score(b)-score(a):(a,b)=>score(b)-score(a)||b.fish.length-a.fish.length);
+  $("out").innerHTML=SHOWN.length?`<div class="grid">${SHOWN.map((t,i)=>`<section class="card tc"><h3><span>${i<3&&s==="score"?["🥇","🥈","🥉"][i]+" ":""}${esc(t.name)} <span class="sub">${esc(t.hour)}</span></span><span>${score(t)} pts</span></h3>${tank(t)}
+     <p class="m">${qTags(t)} · ${t.caught} caught in all${fresh(t)?` · ${fresh(t)} new this week`:""}</p><button data-i="${i}" style="margin-top:8px">📺 Show on projector</button></section>`).join("")}</div>`
+    :`<section class="card"><p>No saved tanks${h?" in "+esc(h)+" hour":""} yet. Students catch fish from the Question of the Day and save their tank on ⭐ My Progress → 🐠 Aquarium.</p></section>`;
+  $("out").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>stage(SHOWN[+b.dataset.i],"🐠 Tank of the Week"));
+  width();
+}
+function stage(t,title){
+  if(!t)return;const S=$("stage");S.hidden=false;
+  S.innerHTML=`<div class="ctl"><button id="sPrev" aria-label="Previous tank">◀</button><button id="sNext" aria-label="Next tank">▶</button><button id="sX">✕ Close</button></div>
+    <h1>${esc(title)}</h1><div class="owner">${esc(t.name)} · ${esc(t.hour)} hour</div>${tank(t,true)}<div class="foot">${qTags(t)} <span>${score(t)} tank points</span></div>`;
+  const i=SHOWN.indexOf(t);
+  $("sX").onclick=close;$("sPrev").onclick=()=>stage(SHOWN[(i-1+SHOWN.length)%SHOWN.length],"🐠 Aquarium showcase");$("sNext").onclick=()=>stage(SHOWN[(i+1)%SHOWN.length],"🐠 Aquarium showcase");
+  width();try{if(!document.fullscreenElement)document.documentElement.requestFullscreen()}catch(e){}
+}
+function close(){$("stage").hidden=true;try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+addEventListener("keydown",e=>{if($("stage").hidden)return;if(e.key==="Escape")close();if(e.key==="ArrowRight")$("sNext").click();if(e.key==="ArrowLeft")$("sPrev").click()});
+addEventListener("resize",width);
+$("fH").onchange=$("fS").onchange=draw;
+$("best").onclick=()=>{const h=$("fH").value,top=ALL.filter(t=>!h||t.hour===h).sort((a,b)=>score(b)-score(a))[0];if(!top)return;$("fS").value="score";draw();stage(top,"🏆 Tank of the Week")};
+$("rand").onclick=()=>{if(!SHOWN.length)return;stage(SHOWN[Math.floor(Math.random()*SHOWN.length)],"🎲 Mystery tank")};
+TT.start(async()=>{
+  try{const j=await TT.api({action:"fishShow"});if(!j.ok)throw new Error(j.error==="action"?"Run the server update first (Teacher Page → ⬆️ Server update).":j.error);ALL=j.items||[];draw()}
+  catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><p>${esc(e.message)}</p></section>`}
+});
+}
+</script>
+</body>
+</html>

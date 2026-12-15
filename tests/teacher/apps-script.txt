@@ -1,5 +1,5 @@
 /**
- * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, pacing guides, lesson plan writing, attendance, Question of the Day (feedback and weekly quiz), hand-picked test questions, My Progress (mastery, XP, badges), I Was Absent, Live Class Quiz, the Gradebook, class points, practice, seasonal items, and goals (version 18).
+ * Mr. Walker's Test Center — results collector, teacher accounts, rosters, assignments, 9 weeks/semester tests, pacing guides, lesson plan writing, attendance, Question of the Day (feedback and weekly quiz), hand-picked test questions, My Progress (mastery, XP, badges), I Was Absent, Live Class Quiz, the Gradebook, class points, practice, seasonal items, and goals (version 22).
  * Deploy as a Web app (Execute as: Me, Who has access: Anyone).
  * - Students' science work goes to the "Test Results" tab; social studies work goes to "SS Results".
  * - Lab visits (sid starting "lab-") update their own row as the student keeps working.
@@ -77,7 +77,9 @@ function recordResult_(d) {
     }
   }
   sh.appendRow(row);
-  return out_({ ok: true });
+  /* bonus fish for a perfect worksheet (once per worksheet) */
+  const bonus = /^ws:/.test(String(d.id || "")) && Number(d.score) >= 100 ? fishBonus_(d.name, d.hour, String(d.id).slice(0, 80), 0.6, true) : null;
+  return out_(bonus ? { ok: true, fish: bonus } : { ok: true });
 }
 function rows_(area) {
   const v = tab_(tabOf_(area), HEAD).getDataRange().getValues();
@@ -742,7 +744,9 @@ function lqTeacher_(d, o) {
     if (rows.length && !cache14_().get("lqpaid_" + code)) { const lk2 = LockService.getScriptLock(); lk2.waitLock(15000);
       try { (Array.isArray(d.results) ? d.results : []).slice(0, 80).forEach(p => { const nm = cleanName_(p.name); if (nm.length < 2) return;
         const of = Number(p.of) || 0, r = Number(p.rank) || 99, add = 5 + (of >= 3 ? ({ 1: 30, 2: 20, 3: 10 })[r] || 0 : 0); npSave_(nm, text_(p.hour), { addBonus: add }); });
-        cache14_().put("lqpaid_" + code, "1", 21600); } finally { lk2.releaseLock(); } }
+        cache14_().put("lqpaid_" + code, "1", 21600); } finally { lk2.releaseLock(); }
+      /* bonus fish for 1st place when 3 or more played */
+      (Array.isArray(d.results) ? d.results : []).slice(0, 80).forEach(p => { if (Number(p.rank) === 1 && Number(p.of) >= 3) fishBonus_(p.name, text_(p.hour), "lq:" + code, 0.7); }); }
     cache14_().remove("xp_map");
     return out_({ ok: true, saved: rows.length });
   }
@@ -972,7 +976,8 @@ function v18Api_(d) {
       else { const p = fishPick_(right / qs.length), id = "f" + Utilities.getUuid().slice(0, 8); tab_(FISH_TAB, FISH_HEAD).appendRow([new Date(), name, hour, day, p.fish, p.q, id]); fish = { fish: p.fish, q: p.q, id: id }; }
     } finally { lk.releaseLock(); } }
     attend_(d);
-    return out_({ ok: true, right: right, total: qs.length, score: score, key: qs.map(x => x.right), fish: fish });
+    const week = fish && !fish.again ? fishWeek_(name, hour) : null;
+    return out_({ ok: true, right: right, total: qs.length, score: score, key: qs.map(x => x.right), fish: fish, week: week });
   }
   if (a === "fishGet") { const name = cleanName_(d.name); if (name.length < 2) return out_({ ok: false, error: "name" });
     let tank = []; try { tank = JSON.parse(setting_("tank|" + v18Key_(name, d.hour), "[]")); } catch (e) {}
@@ -1205,7 +1210,88 @@ function v21Api_(d) {
   return null;
 }
 
+/* ---------- version 22: bonus fish, Tank of the Week, sub page ---------- */
+/* Bonus fish: 100% on a worksheet, the Question of the Day 4 days in one week, or 1st place in a Live Quiz (3+ players).
+   "why" is stored in the Day column and makes each bonus happen only once. Pass locked=true when the script lock is already held. */
+function fishBonus_(name, hour, why, luck, locked) {
+  name = cleanName_(name); if (name.length < 2 || !why) return null;
+  let lk = null; if (!locked) { lk = LockService.getScriptLock(); if (!lk.tryLock(8000)) return null; }
+  try {
+    const sh = tab_(FISH_TAB, FISH_HEAD), last = sh.getLastRow(), k = v18Key_(name, hour);
+    if (last >= 2) { const v = sh.getRange(2, 2, last - 1, 3).getValues(); for (let i = 0; i < v.length; i++) if (String(v[i][2]) === why && v18Key_(v[i][0], v[i][1]) === k) return null; }
+    const p = fishPick_(luck == null ? 0.5 : luck), id = "f" + Utilities.getUuid().slice(0, 8);
+    sh.appendRow([new Date(), name, String(hour || ""), why, p.fish, p.q, id]);
+    return { fish: p.fish, q: p.q, id: id, why: why };
+  } catch (e) { return null; } finally { if (lk) lk.releaseLock(); }
+}
+function weekStart_(dt) { const d = new Date(dt || new Date()), dow = Number(Utilities.formatDate(d, Session.getScriptTimeZone(), "u")); d.setDate(d.getDate() - (dow - 1)); return ymd_(d); }
+function fishWeek_(name, hour) { /* Question of the Day fish caught on 4 different days this week → one bonus fish */
+  const mon = weekStart_(), days = {};
+  fishRows_(cleanName_(name), hour).forEach(f => { if (f.day >= 1) { const dd = ymd_(new Date(f.at)); if (dd >= mon) days[dd] = 1; } });
+  return Object.keys(days).length >= 4 ? fishBonus_(name, hour, "wk:" + mon, 0.8) : null;
+}
+const SUB_TAB = "Sub Notes", SUB_HEAD = ["Time", "Date", "Hour", "Absent", "Note", "Code"];
+function v22Api_(d) {
+  const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 22, mail: typeof mailApi_ === "function" });
+  if (a === "subGet") { /* the sub's page: today's plan and class lists, no sign-in, only with the code */
+    const code = String(d.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); if (code.length < 5) return out_({ ok: false, error: "code" });
+    let p = null; try { p = JSON.parse(setting_("sub|" + code, "null")); } catch (e) {}
+    if (!p) return out_({ ok: false, error: "code" });
+    if (p.until && ymd_(new Date()) > p.until) return out_({ ok: false, error: "expired" });
+    const hrs = (p.hours || []).map(h => h.hour), names = {};
+    roster_().forEach(s => { if (hrs.indexOf(s.hour) >= 0) (names[s.hour] = names[s.hour] || []).push(s.name); });
+    Object.keys(names).forEach(h => names[h].sort((x, y) => x.split(" ").slice(-1)[0].localeCompare(y.split(" ").slice(-1)[0])));
+    const sh = tab_(SUB_TAB, SUB_HEAD), last = sh.getLastRow(), sent = {};
+    if (last >= 2) sh.getRange(2, 1, last - 1, 6).getValues().forEach(r => { if (String(r[5]) === code) sent[String(r[2])] = { at: iso_(r[0]), absent: String(r[3]), note: String(r[4]) }; });
+    return out_({ ok: true, plan: p, roster: names, sent: sent });
+  }
+  if (a === "subNote") {
+    const code = String(d.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+    let p = null; try { p = JSON.parse(setting_("sub|" + code, "null")); } catch (e) {}
+    if (!p || (p.until && ymd_(new Date()) > p.until)) return out_({ ok: false, error: "code" });
+    const hour = String(d.hour || ""); if (!(p.hours || []).some(h => h.hour === hour)) return out_({ ok: false, error: "hour" });
+    const absent = (Array.isArray(d.absent) ? d.absent : []).slice(0, 40).map(cleanName_).filter(Boolean).join(", ");
+    const lk = LockService.getScriptLock(); lk.waitLock(10000);
+    try { const sh = tab_(SUB_TAB, SUB_HEAD), last = sh.getLastRow(); let row = 0;
+      if (last >= 2) { const v = sh.getRange(2, 1, last - 1, 6).getValues(); for (let i = 0; i < v.length; i++) if (String(v[i][5]) === code && String(v[i][2]) === hour) row = i + 2; }
+      const vals = [new Date(), p.date || "", hour, absent, longText_(String(d.note || "").slice(0, 2000)), code];
+      if (row) sh.getRange(row, 1, 1, 6).setValues([vals]); else sh.appendRow(vals);
+    } finally { lk.releaseLock(); }
+    return out_({ ok: true });
+  }
+  if (/^(subSave|subNotes|fishShow)$/.test(a)) {
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    if (a === "subSave") {
+      const p = d.plan || {}, date = String(p.date || "").slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return out_({ ok: false, error: "date" });
+      const clean = { date: date, until: date, day: text_(p.day || "").slice(0, 60), contact: text_(p.contact || "").slice(0, 300), helpers: text_(p.helpers || "").slice(0, 400),
+        notes: longText_(String(p.notes || "").slice(0, 3000)), backup: longText_(String(p.backup || "").slice(0, 1500)),
+        hours: (Array.isArray(p.hours) ? p.hours : []).slice(0, 8).map(h => ({ hour: text_(h.hour), time: text_(h.time || "").slice(0, 30), cls: text_(h.cls || "").slice(0, 80),
+          plan: text_(h.plan || "").slice(0, 600), tasks: (Array.isArray(h.tasks) ? h.tasks : []).slice(0, 6).map(t => ({ title: text_(t.title || "").slice(0, 140), link: String(t.link || "").slice(0, 300) })) })) };
+      let code = String(d.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!code || setting_("sub|" + code, "") === "") { const ab = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; code = ""; for (let i = 0; i < 6; i++) code += ab[Math.floor(Math.random() * ab.length)]; }
+      setSetting_("sub|" + code, JSON.stringify(clean));
+      return out_({ ok: true, code: code, until: date });
+    }
+    if (a === "subNotes") { const sh = tab_(SUB_TAB, SUB_HEAD), last = sh.getLastRow();
+      const rows = last < 2 ? [] : sh.getRange(Math.max(2, last - 199), 1, Math.min(200, last - 1), 6).getValues();
+      return out_({ ok: true, items: rows.filter(r => r[0]).reverse().map(r => ({ at: iso_(r[0]), date: ymd_(r[1]), hour: String(r[2]), absent: String(r[3]), note: String(r[4]), code: String(r[5]) })) }); }
+    if (a === "fishShow") { /* every saved tank, with the fish in it, for Tank of the Week */
+      const sh = tab_(FISH_TAB, FISH_HEAD), last = sh.getLastRow(), byId = {}, who = {};
+      if (last >= 2) sh.getRange(2, 1, last - 1, 7).getValues().forEach(r => { if (!r[1]) return; const k = v18Key_(r[1], r[2]); byId[String(r[6])] = { fish: String(r[4]), q: String(r[5]), at: iso_(r[0]), k: k }; if (!who[k]) who[k] = { name: String(r[1]), hour: String(r[2]), n: 0 }; who[k].n++; });
+      const set = tab_(S_TAB, S_HEAD).getDataRange().getValues().slice(1), themes = {}, out = [];
+      set.forEach(r => { const key = String(r[0]); if (key.indexOf("tankTheme|") === 0) themes[key.slice(10)] = String(r[1]); });
+      set.forEach(r => { const key = String(r[0]); if (key.indexOf("tank|") !== 0) return; const k = key.slice(5); let ids = []; try { ids = JSON.parse(String(r[1]) || "[]"); } catch (e) {}
+        const fish = ids.map(id => byId[id]).filter(f => f && f.k === k).map(f => ({ fish: f.fish, q: f.q, at: f.at }));
+        if (fish.length && who[k]) out.push({ name: who[k].name, hour: who[k].hour, theme: themes[k] || "reef", fish: fish, caught: who[k].n }); });
+      return out_({ ok: true, items: out });
+    }
+  }
+  return null;
+}
+
 function v14Api_(d) {
+  { const c22 = v22Api_(d); if (c22) return c22; }
   { const c21 = v21Api_(d); if (c21) return c21; }
   { const c20 = v20Api_(d); if (c20) return c20; }
   { const c19 = v19Api_(d); if (c19) return c19; }

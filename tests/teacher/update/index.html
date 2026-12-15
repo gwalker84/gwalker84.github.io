@@ -58,6 +58,7 @@ async function check(){$("st").textContent="Checking…";
   try{const v=await ask({action:"ver"});const have=n=>v.ok&&v.v>=n;
     [18,19,20,21].forEach(n=>{const li=$("s"+n);if(!li)return;li.querySelector(".have").textContent=have(n)?"✓ you have this":"";li.style.opacity=have(n)?".5":"1"});
     $("mst").textContent=!have(20)?"Needs version 20 first.":v.mail?"✅ The email add-on is installed. Set it up on Teacher Home → Morning email.":"⏳ Not installed yet (it's optional).";
+    if(have(22)){$("st").textContent=`✅ Version ${v.v} is installed. Everything is ready. Everything through v22 is already in Code.gs, so don't add the v18–v21 files.`;$("steps").hidden=true;return}
     if(have(21)){$("st").textContent="✅ Version 21 is installed. Everything is ready.";return}
     if(v.ok&&v.v>=17){$("st").textContent=`⏳ You have version ${v.v}. Add the files below that don't say “you have this.”`;return}
     const r=await ask({action:"ptMine",name:"Update Check",hour:"1st"}),o=r.ok?r:await ask({action:"npGet",name:"Update Check",hour:"1st"});

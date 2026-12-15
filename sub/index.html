@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sub Page · Mr. Walker</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tests/shared/tests.css">
+<style>
+.hd{background:#3a2f5c}
+.code{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.code input{width:200px;font:700 26px Fredoka,sans-serif;letter-spacing:.15em;text-transform:uppercase;text-align:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.tabs button{min-height:48px;font-size:17px}.tabs button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#08191c)}
+.tabs button .ok{color:var(--ok)}
+.task{padding:8px 0;border-bottom:1px solid var(--line)}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.names label{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;min-height:48px}
+.names input{width:24px;height:24px;min-height:0;flex:none}
+.names label:has(input:checked){border-color:var(--bad);background:var(--bads)}
+textarea{display:block;width:100%;min-height:110px;font:16px/1.5 Lexend,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.steps li{margin:6px 0}
+.box{background:var(--gold2);border-radius:14px;padding:12px 16px}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <h1>🧑‍🏫 Sub Page</h1>
+  <p id="meta">Thank you for covering Mr. Walker's classes! Type the code from the sub plan.</p>
+</div></header>
+<main class="wrap" id="app">
+  <section class="card"><h2>Enter the code</h2><p class="sub">The code is printed on the sub plan on Mr. Walker's desk.</p>
+    <form class="code" id="cf"><input id="code" maxlength="8" autocomplete="off" aria-label="Sub code" placeholder="ABC123"><button class="pri">Open</button></form><p id="cmsg" class="err" role="alert"></p></section>
+</main>
+<script src="/tests/shared/config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+async function api(d){const r=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});return r.json()}
+let D=null,CODE="",H="";
+const q=new URLSearchParams(location.search).get("c");
+$("cf").onsubmit=e=>{e.preventDefault();open($("code").value)};
+if(q){$("code").value=q;open(q)}
+async function open(c){
+  CODE=String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(CODE.length<5){$("cmsg").textContent="Type the 6-letter code.";return}
+  $("cmsg").textContent="Opening…";
+  try{const j=await api({action:"subGet",code:CODE});if(!j.ok){$("cmsg").textContent=j.error==="expired"?"This code was for an earlier day. Ask the office for help or check the printed plan.":j.error==="action"?"This page isn't turned on yet.":"That code didn't work. Check it and try again.";return}
+    D=j;history.replaceState(null,"","?c="+CODE);
+    const now=new Date(),mins=now.getHours()*60+now.getMinutes();
+    H=(D.plan.hours.find(h=>{const m=String(h.time||"").match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/);if(!m)return false;const f=x=>{let hh=+x;if(hh<7)hh+=12;return hh};const a=f(m[1])*60+ +m[2],b=f(m[3])*60+ +m[4];return mins>=a&&mins<=b})||D.plan.hours[0]||{}).hour||"";
+    draw()}
+  catch(e){$("cmsg").textContent="Couldn't reach the school site. Check the internet and try again."}
+}
+function draw(){
+  const P=D.plan,h=P.hours.find(x=>x.hour===H)||P.hours[0],sent=D.sent[H];
+  $("meta").textContent=`${P.day||P.date} · Thank you for covering Mr. Walker's classes!`;
+  $("app").innerHTML=`<div class="tabs" role="tablist">${P.hours.map(x=>`<button role="tab" aria-selected="${x.hour===H}" data-h="${esc(x.hour)}" class="${x.hour===H?"on":""}">${esc(x.hour)} ${D.sent[x.hour]?'<span class="ok">✓</span>':""}<br><span style="font-size:12px;font-weight:400">${esc(x.time||"")}</span></button>`).join("")}<button data-h="info" class="${H==="info"?"on":""}">ℹ️ Info</button></div>`+
+   (H==="info"?info(P):`<section class="card"><h2>${esc(h.hour)} hour · ${esc(h.cls)}</h2>${h.time?`<p class="sub">${esc(h.time)}</p>`:""}
+     <h3>Today's work</h3>${h.tasks.length?h.tasks.map(t=>`<div class="task">📄 <b>${esc(t.title)}</b></div>`).join(""):`<p>${h.plan?esc(h.plan):"See the printed plan."}</p>`}
+     ${h.tasks.length&&h.plan?`<p class="sub" style="margin-top:8px">${esc(h.plan)}</p>`:""}
+     <div class="box" style="margin-top:12px"><b>How students start:</b><ol class="steps" style="margin:6px 0 0"><li>Go to <b>gwalker84.github.io/labs</b></li><li>Tap <b>Sign in</b> and type first and last name, grade, and hour.</li><li>Tap <b>📋 My Assignments</b>, then <b>Start</b>. When done, tap <b>Turn in</b>.</li></ol></div></section>
+    <section class="card"><h2>Who is absent?</h2><p class="sub">Tap each student who is <b>not here</b>. Then tap Send.</p>
+     <div class="names">${(D.roster[h.hour]||[]).map((n,i)=>`<label><input type="checkbox" value="${esc(n)}" ${sent&&sent.absent.split(", ").includes(n)?"checked":""}><span>${esc(n)}</span></label>`).join("")||"<p>No class list for this hour.</p>"}</div>
+     <h3 style="margin-top:16px">Notes for Mr. Walker</h3><textarea id="note" placeholder="How did class go? Anyone helpful, or anything Mr. Walker should know?">${esc(sent?sent.note:"")}</textarea>
+     <p><button class="pri" id="send" style="font-size:18px">📨 Send to Mr. Walker</button> <span id="smsg" class="sub" role="status">${sent?"✓ Sent. You can change it and send again.":""}</span></p></section>`);
+  $("app").querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{H=b.dataset.h;draw()});
+  if(H==="info")return;
+  $("send").onclick=async()=>{const b=$("send");b.disabled=true;$("smsg").textContent="Sending…";
+    const absent=[...document.querySelectorAll(".names input:checked")].map(i=>i.value),note=$("note").value.trim();
+    try{const j=await api({action:"subNote",code:CODE,hour:h.hour,absent,note});if(j.ok){D.sent[h.hour]={absent:absent.join(", "),note};$("smsg").textContent="✓ Sent. Thank you!";draw()}else $("smsg").textContent="Couldn't send ("+j.error+").";}
+    catch(e){$("smsg").textContent="Couldn't send. Check the internet and try again."}b.disabled=false};
+}
+function info(P){return `<section class="card"><h2>Info</h2>${P.contact?`<p><b>If you need help:</b> ${esc(P.contact)}</p>`:""}${P.helpers?`<p><b>Helpful students:</b> ${esc(P.helpers)}</p>`:""}
+  ${P.notes?`<h3>Notes</h3><p style="white-space:pre-wrap">${esc(P.notes)}</p>`:""}${P.backup?`<h3>If the internet is down</h3><p style="white-space:pre-wrap">${esc(P.backup)}</p>`:""}
+  <h3>Schedule</h3><ul>${P.hours.map(x=>`<li><b>${esc(x.hour)}</b> ${esc(x.time||"")} · ${esc(x.cls)}</li>`).join("")}</ul></section>`}
+}
+</script>
+</body>
+</html>

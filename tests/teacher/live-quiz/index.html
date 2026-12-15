@@ -59,6 +59,7 @@
   <div id="tt-gate"></div>
   <div id="tt-app" hidden>
     <p class="sub" id="tt-who"></p>
+    <div id="accN" style="margin-bottom:16px"></div>
     <section class="card" id="resume" hidden></section>
     <section class="card">
       <h2>1. Pick the questions</h2>
@@ -89,6 +90,7 @@
 <script src="../../shared/config.js"></script>
 <script src="../remember.js"></script>
 <script src="../tt.js"></script>
+<script src="../acc-note.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=TT.esc;
@@ -102,6 +104,7 @@ const save=()=>{try{sessionStorage.setItem("mwLQ",JSON.stringify(G))}catch(e){}}
 const snow=()=>Date.now()+OFF;
 const NP=p=>window.MW_NP?MW_NP.html(p.name,p.eq):esc(p.name);
 TT.start(()=>{
+  try{ACCN.render(document.getElementById("accN"),{quiet:true})}catch(e){}
   $("fg").onchange=$("fs").onchange=units;units();
   $("open").onclick=openGame;
   try{const g=JSON.parse(sessionStorage.getItem("mwLQ")||"null");if(g&&g.code&&g.phase!=="end"){$("resume").hidden=false;$("resume").innerHTML=`<h2>Game ${esc(g.code)} is still open</h2><p>${esc(g.title)} · question ${g.n+1} of ${g.qs.length} · ${g.players.length} players</p><div class="row"><button class="pri" id="rs">Go back to it</button><button id="rx">End it</button></div>`;

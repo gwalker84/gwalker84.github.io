@@ -58,9 +58,11 @@ textarea{font:15px/1.45 Lexend,sans-serif;width:100%;min-height:110px;padding:10
     </details>
     <div id="planWrap" hidden>
       <div class="row noprint" style="margin:0 0 12px"><button class="pri" id="pr">🖨 Print sub plan</button><span class="sub" style="margin:0">Tip: print, then leave it on your desk. You can watch students working from the Live monitor on your Teacher Page.</span></div>
+      <p class="noprint" id="subLink" style="margin:0 0 10px"></p>
       <div id="plan"></div>
     </div>
   </div>
+  <section class="card noprint" id="notesBox" hidden><h2>📝 Notes from your sub</h2><div id="subNotes"></div></section>
 </main>
 <footer>Mr. Walker's Test Center · Sub Day</footer>
 <script src="/shared/catalog.js"></script>
@@ -80,7 +82,11 @@ try{SET=Object.assign(SET,JSON.parse(localStorage.getItem("mwSubSetup")||"{}"))}
 const log=t=>{$("log").textContent+=t+"\n"};
 const isSS=c=>/geo|social|history|civics/i.test(c||"");
 const gradesOf=c=>(String(c||"").match(/[5-8]/g)||[]);
+async function subNotes(){try{const j=await TT.api({action:"subNotes"});if(!j.ok||!j.items.length)return;$("notesBox").hidden=false;
+  const by={};j.items.forEach(n=>{(by[n.date]=by[n.date]||[]).push(n)});
+  $("subNotes").innerHTML=Object.keys(by).sort().reverse().slice(0,5).map(d=>`<h3 style="margin:10px 0 4px">${esc(new Date(d+"T12:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}))}</h3>${by[d].sort((a,b)=>a.hour.localeCompare(b.hour)).map(n=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(n.hour)} hour</b> · Absent: ${n.absent?esc(n.absent):"none"}${n.note?`<div style="white-space:pre-wrap">${esc(n.note)}</div>`:""}</div>`).join("")}`).join("")}catch(e){}}
 TT.start(async()=>{
+  subNotes();
   const d=new Date();d.setDate(d.getDate()+1);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);$("dt").value=ymd(d);
   ["contact","helpers","notes","backup"].forEach(k=>$(k).value=SET[k]||"");
   $("sv").onclick=()=>{readSetup();$("svm").textContent="✓ Saved."};$("go").onclick=build;$("pr").onclick=()=>print();
@@ -131,7 +137,18 @@ async function build(){
         if(!j.ok)throw new Error("assigning: "+j.error);log(`✓ Assigned ${j.added}. Students will see it in My Assignments on ${new Date(date+"T12:00").toLocaleDateString(undefined,{weekday:"long"})}.`);
         hrs.forEach(h=>{if(plan[h].added)plan[h].asg=[{title:plan[h].added.t,type:"Worksheet",link:plan[h].added.h,auto:true}]})}
     }
-    draw(date,hrs,plan);log("✓ Sub plan is ready below. Print it.");$("planWrap").hidden=false;$("planWrap").scrollIntoView({behavior:"smooth"});
+    draw(date,hrs,plan);
+    /* a sub page (no sign-in) with the same plan, the class lists, and a place to leave notes */
+    try{const day=new Date(date+"T12:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+      let old="";try{const k=JSON.parse(localStorage.getItem("mwSubCode")||"null");if(k&&k.date===date)old=k.code}catch(e){}
+      const j=await TT.api({action:"subSave",code:old,plan:{date,day,contact:SET.contact,helpers:SET.helpers,notes:SET.notes,backup:SET.backup,
+        hours:hrs.map(h=>{const p=plan[h];return {hour:h,time:p.time,cls:p.cls,plan:p.lp&&p.lp.text?p.lp.text.slice(0,500):"",tasks:p.asg.map(a=>({title:a.title,link:a.link||""}))}})}});
+      if(j.ok){try{localStorage.setItem("mwSubCode",JSON.stringify({date,code:j.code}))}catch(e){}
+        const url="gwalker84.github.io/sub/?c="+j.code;
+        $("plan").insertAdjacentHTML("afterbegin",`<div class="box" style="border-color:#3a2f5c;background:#f4f0fb"><b>📱 Sub page:</b> go to <b>gwalker84.github.io/sub</b> and type the code <b style="font-size:22px;letter-spacing:.12em">${esc(j.code)}</b>. It has today's plan, class lists to mark who is absent, and a box to leave Mr. Walker a note for each hour. No sign-in needed. It works only on ${esc(day)}.</div>`);
+        log("✓ Sub page made. Code "+j.code+" (on the printed plan).");$("subLink").innerHTML=`📱 Sub page: <a href="/sub/?c=${esc(j.code)}" target="_blank" rel="noopener">${esc(url)}</a> · code <b>${esc(j.code)}</b>`}
+      else if(j.error==="action")log("The sub page needs the server update (Teacher Page → ⬆️ Server update).");}catch(e){}
+    log("✓ Sub plan is ready below. Print it.");$("planWrap").hidden=false;$("planWrap").scrollIntoView({behavior:"smooth"});
   }catch(e){if(e.message!=="signin")log("Could not finish: "+e.message)}
   $("go").disabled=false;
 }

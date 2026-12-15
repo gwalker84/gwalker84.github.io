@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice State Test · Science</title>
+<meta name="description" content="Practice for the Oklahoma 5th and 8th grade science state test: reading-based question sets on every standard, a score report by standard, and a practice performance level.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/tests.css">
+<style>
+.hd{background:#3d2a6b}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.bt{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#3d2a6b);border-radius:16px;padding:16px 18px;display:grid;gap:8px}
+.bt h3{font-size:21px;margin:0}.bt p{margin:0;color:var(--mut);font-size:15px}
+.bt a{display:inline-grid;place-items:center;min-height:44px;padding:8px 16px;border-radius:12px;font-weight:600;text-decoration:none;background:var(--acc);color:light-dark(#fff,#08191c);justify-self:start}
+.parts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.parts button{min-height:44px}.parts button.on{background:var(--acc);color:light-dark(#fff,#08191c);border-color:var(--acc)}
+.cl{border-left:6px solid var(--acc)}
+.cl .k{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.read{background:var(--soft);border-radius:14px;padding:12px 16px;margin:8px 0 16px}
+.read summary{cursor:pointer;font-weight:700;min-height:32px}
+.read p{margin:8px 0;line-height:1.7}
+.bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:5;flex-wrap:wrap}
+.prog{flex:1;min-width:160px;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);width:0}
+.big{font:700 54px Fredoka,sans-serif;color:var(--acc);line-height:1}
+.lvl{display:inline-block;padding:6px 14px;border-radius:99px;font-weight:700;color:#fff}
+.L4{background:#1a7f4b}.L3{background:#2b6cb0}.L2{background:#c77b00}.L1{background:#b42318}
+table.rep{width:100%;border-collapse:collapse;font-size:15px}table.rep td,table.rep th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;min-width:80px}.meter i{display:block;height:100%}
+.miss li{margin:10px 0}.miss .a{color:var(--ok);font-weight:600}.miss .y{color:var(--bad)}
+.note{font-size:14px;color:var(--mut)}
+@media print{.bar,.parts,.hd nav,#again{display:none!important}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" id="back" href="../">← Test Center</a>
+  <h1 id="title">Practice State Tests</h1>
+  <p id="meta">Get ready for the Oklahoma science state test. Read each passage, then answer the questions about it, just like the real test.</p>
+</div></header>
+<main class="wrap" id="app"><p class="sub">Loading…</p></main>
+<div class="bar" id="bar" hidden><span id="count"></span><div class="prog" aria-hidden="true"><i id="pg"></i></div><button id="nextPart">Next part →</button><button class="pri" id="submit">Turn in test</button></div>
+<script src="../shared/config.js"></script>
+<script src="../shared/results.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="/shared/accom.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const P=new URLSearchParams(location.search),G=P.get("g"),F=(P.get("f")||"A").toUpperCase()==="B"?"B":"A";
+const DOM={PS:"Physical Science",LS:"Life Science",ESS:"Earth & Space Science"};
+const domOf=s=>(String(s).match(/\.(PS|LS|ESS)\d/)||[])[1]||"PS";
+const LEVELS=[[85,"Advanced","L4"],[65,"Proficient","L3"],[45,"Basic","L2"],[0,"Below Basic","L1"]];
+const level=p=>LEVELS.find(l=>p>=l[0]);
+const TARGET={5:42,8:48};
+function rng(seed){let h=1779033703^seed.length;for(const c of seed){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
+const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function load(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+
+if(!/^[58]$/.test(G||"")){list()}else start();
+
+function list(){
+  $("app").innerHTML=`<section class="card"><h2>How it works</h2><p>The real Oklahoma science test is given in <b>5th grade</b> and <b>8th grade</b>. It covers every science standard for that grade. Most questions come in sets: you read about a science situation, then answer questions about it.</p>
+   <p>These practice tests work the same way. There are two forms (A and B) with different passages and questions. When you turn it in, you see your score for each standard and a <b>practice</b> performance level. Your progress saves on this device, so you can finish in two sittings.</p></section>
+   ${[5,8].map(g=>`<h2 style="margin:24px 0 10px">${g}th Grade Science</h2><div class="list">${["A","B"].map(f=>`<div class="bt" style="--c:${g===5?"#1f7a5a":"#5b3fa0"}"><h3>Form ${f}</h3><p>${TARGET[g]} questions · ${g===5?"14":"19"} standards · 2 parts · about 60–80 minutes</p><a href="?g=${g}&f=${f}">Start Form ${f}</a></div>`).join("")}</div>`).join("")}`;
+}
+async function start(){
+  try{await load("/virtual-labs/worksheets/data/g"+G+".js")}catch(e){$("app").innerHTML=`<section class="card"><p>Could not load the test. Check your internet and try again.</p></section>`;return}
+  const WS=(window.WS||[]).filter(w=>String(w.g)===G||String(w.std).startsWith(G+"."));
+  const T=build(WS);
+  test(T);
+}
+/* one reading set per standard: a passage from one of that standard's lessons and 2–3 of its questions.
+   Form A and Form B use different lessons. Always the same questions for a given form. */
+function build(WS){
+  const r=rng("state-"+G+"-"+F),stds=[];WS.forEach(w=>{if(!stds.includes(w.std))stds.push(w.std)});
+  const n=TARGET[G],per=Math.floor(n/stds.length),extra=n-per*stds.length,three=new Set(shuf(stds,r).slice(0,extra));
+  const sets=stds.map(std=>{
+    const L=WS.filter(w=>w.std===std).sort((a,b)=>a.n-b.n);
+    const pick=L.filter((w,i)=>i%2===(F==="A"?0:1));const w=(pick.length?pick:L)[Math.floor(r()*(pick.length||L.length))];
+    const k=per+(three.has(std)?1:0);
+    const qs=shuf(w.mc.map((q,i)=>({q:q[0],a:q[1],o:shuf(q.slice(1,5),r),i})),r).slice(0,k);
+    return {std,dom:domOf(std),w,qs};
+  });
+  /* the real test mixes the domains; keep each domain together in a part like a session */
+  const order=["PS","LS","ESS"],mixed=shuf(sets,r).sort((a,b)=>order.indexOf(a.dom)-order.indexOf(b.dom));
+  let k=0;mixed.forEach(s=>s.qs.forEach(q=>q.n=++k));
+  const half=Math.ceil(k/2);let cut=mixed.findIndex(s=>s.qs[s.qs.length-1].n>=half)+1;
+  return {sets:mixed,parts:[mixed.slice(0,cut),mixed.slice(cut)],total:k};
+}
+function test(T){
+  const key="mwState"+G+F;let S={};try{S=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch(e){}
+  S.a=S.a||{};S.part=S.part||0;
+  const save=()=>{try{localStorage.setItem(key,JSON.stringify(S))}catch(e){}};
+  let stu={};try{stu=JSON.parse(localStorage.getItem("mwStudent")||"{}")||{}}catch(e){}
+  S.name=S.name||stu.name||"";S.hour=S.hour||stu.hour||"";
+  document.title=`Practice State Test · Grade ${G} Science · Form ${F}`;
+  $("title").textContent=`Practice State Test · Grade ${G} Science`;
+  $("meta").textContent=`Form ${F} · ${T.total} questions · Every grade ${G} standard · Read each passage, then answer the questions about it.`;
+  $("back").href="./";$("back").textContent="← Practice State Tests";
+  const hrs=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+  const trim=q=>window.MWACC&&MWACC.s.choices?MWACC.trimOpts(q.o,q.a):q.o;
+  function draw(){
+    const part=T.parts[S.part];
+    $("app").innerHTML=`<section class="card"><div class="who"><label>Your name<input id="name" autocomplete="name" value="${esc(S.name||stu.name||"")}"></label><label>Hour<select id="hour"><option value="">Choose…</option>${hrs.map(h=>`<option ${h===(S.hour||stu.hour)?"selected":""}>${h}</option>`).join("")}</select></label><label>Form<input value="${F}" disabled></label></div>
+      <p class="note" style="margin:10px 0 0">Take your time. There's no timer. Your answers save on this device as you go.</p></section>
+     <div class="parts">${T.parts.map((p,i)=>`<button data-p="${i}" class="${i===S.part?"on":""}">Part ${i+1}: questions ${p[0].qs[0].n}–${p[p.length-1].qs[p[p.length-1].qs.length-1].n}</button>`).join("")}</div>
+     ${part.map(s=>`<section class="card cl"><div class="k">${esc(DOM[s.dom])} · ${esc(s.std)}${window.MW_STDT&&MW_STDT[s.std]?" · "+esc(MW_STDT[s.std]):""}</div>
+       <p style="margin:6px 0 0">Use the passage to answer questions ${s.qs[0].n}${s.qs.length>1?"–"+s.qs[s.qs.length-1].n:""}.</p>
+       <details class="read" open><summary>📖 ${esc(s.w.t)}</summary>${s.w.p.map(p=>`<p>${esc(p)}</p>`).join("")}</details>
+       ${s.qs.map(q=>`<fieldset data-n="${q.n}"><legend><span class="q">${q.n}.</span><span>${esc(q.q)}</span></legend><div class="opts">${trim(q).map(o=>`<label class="opt"><input type="radio" name="q${q.n}" value="${esc(o)}" ${S.a[q.n]===o?"checked":""}><span>${esc(o)}</span></label>`).join("")}</div></fieldset>`).join("")}
+     </section>`).join("")}`;
+    $("app").querySelectorAll(".parts button").forEach(b=>b.onclick=()=>{S.part=+b.dataset.p;save();draw();scrollTo(0,0)});
+    $("bar").hidden=false;$("nextPart").textContent=S.part===0?"Go to Part 2 →":"← Back to Part 1";count();
+  }
+  function count(){const n=Object.keys(S.a).length;$("count").textContent=`${n} of ${T.total} answered`;$("pg").style.width=(100*n/T.total)+"%"}
+  $("app").addEventListener("change",e=>{const t=e.target;if(t.type==="radio"){S.a[t.name.slice(1)]=t.value;save();count()}else if(t.id==="name"||t.id==="hour"){S[t.id]=t.value.trim();save()}});
+  $("app").addEventListener("input",e=>{if(e.target.id==="name"){S.name=e.target.value.trim();save()}});
+  $("nextPart").onclick=()=>{S.part=S.part?0:1;save();draw();scrollTo(0,0)};
+  $("submit").onclick=async()=>{
+    const name=(S.name||"").trim(),hour=S.hour||"";
+    if(name.length<2||!hour){S.part=S.part;draw();scrollTo(0,0);setTimeout(()=>{(name.length<2?$("name"):$("hour")).focus()},50);alertBox("Type your name and choose your hour first.");return}
+    const left=T.total-Object.keys(S.a).length;
+    if(left&&!confirm(`You have ${left} question${left===1?"":"s"} left blank. Turn in anyway?`))return;
+    const all=T.sets.flatMap(s=>s.qs.map(q=>({s,q}))),right=all.filter(x=>S.a[x.q.n]===x.q.a).length,pct=Math.round(100*right/T.total);
+    const byStd={},byDom={};all.forEach(({s,q})=>{const ok=S.a[q.n]===q.a?1:0;(byStd[s.std]=byStd[s.std]||[0,0,s.dom]);byStd[s.std][0]+=ok;byStd[s.std][1]++;(byDom[s.dom]=byDom[s.dom]||[0,0]);byDom[s.dom][0]+=ok;byDom[s.dom][1]++});
+    const L=level(pct),stdsSorted=Object.keys(byStd);
+    const weak=stdsSorted.filter(k=>byStd[k][0]/byStd[k][1]<0.6);
+    $("bar").hidden=true;
+    $("app").innerHTML=`<section class="card"><h2>Your results</h2><div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap"><div><div class="big">${pct}%</div><div>${right} of ${T.total} correct</div></div>
+       <div><div class="note">Practice performance level</div><span class="lvl ${L[2]}">${L[1]}</span></div></div>
+       <p class="note">This is a practice estimate based on the percent correct. The real state test is scored differently, so use it to see which standards to review.</p>
+       <p id="saved" class="note">Saving your score…</p></section>
+     <section class="card"><h2>By domain</h2><table class="rep"><tbody>${Object.keys(DOM).filter(d=>byDom[d]).map(d=>{const [a,b]=byDom[d],p=Math.round(100*a/b),l=level(p);return `<tr><td><b>${DOM[d]}</b></td><td>${a}/${b}</td><td style="width:40%"><div class="meter"><i class="${l[2]}" style="width:${p}%"></i></div></td><td><span class="lvl ${l[2]}" style="font-size:13px;padding:3px 10px">${l[1]}</span></td></tr>`}).join("")}</tbody></table></section>
+     <section class="card"><h2>By standard</h2><table class="rep"><thead><tr><th>Standard</th><th>Score</th><th></th></tr></thead><tbody>${stdsSorted.sort().map(k=>{const [a,b]=byStd[k],p=Math.round(100*a/b);return `<tr><td><b>${esc(k)}</b> ${window.MW_STDT&&MW_STDT[k]?`<span class="note">${esc(MW_STDT[k])}</span>`:""}</td><td>${a}/${b}</td><td style="width:30%"><div class="meter"><i class="${level(p)[2]}" style="width:${p}%"></i></div></td></tr>`}).join("")}</tbody></table>
+       ${weak.length?`<p><b>Review these first:</b> ${weak.map(esc).join(", ")}. Your worksheets and unit tests for these standards are good practice.</p>`:`<p><b>Great work!</b> You scored 60% or better on every standard.</p>`}</section>
+     <section class="card"><h2>Questions to look at again</h2>${all.filter(x=>S.a[x.q.n]!==x.q.a).length?`<ol class="miss">${all.filter(x=>S.a[x.q.n]!==x.q.a).map(({s,q})=>`<li value="${q.n}">${esc(q.q)} <span class="note">(${esc(s.std)})</span><br><span class="y">Your answer: ${esc(S.a[q.n]||"(blank)")}</span><br><span class="a">Correct answer: ${esc(q.a)}</span></li>`).join("")}</ol>`:"<p>You got every question right! 🎉</p>"}
+       <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="again">Start this form over</button><a href="./" class="btnlike" style="display:inline-grid;place-items:center;min-height:44px;padding:0 14px">Practice State Tests</a></div></section>`;
+    scrollTo(0,0);
+    $("again").onclick=()=>{if(!confirm("Clear your answers and start over?"))return;S={name:S.name,hour:S.hour,a:{},part:0};save();draw();scrollTo(0,0)};
+    const missed=stdsSorted.map(k=>`${k} ${byStd[k][0]}/${byStd[k][1]}`).join(" · ");
+    const st=window.sendResult?await window.sendResult({area:"sci",name,hour,grade:G,test:`Practice State Test: Grade ${G} Science (Form ${F})`,standards:stdsSorted.join(", "),mc:right,fib:"",lab:null,bonus:"",score:pct,total:pct,missed:`${L[1]} (practice) · `+missed,id:"state:"+G+F}):"off";
+    $("saved").textContent=window.resultStatusText?window.resultStatusText(st)||"":"";
+  };
+  function alertBox(t){let m=$("amsg");if(!m){m=document.createElement("p");m.id="amsg";m.className="err";m.setAttribute("role","alert");$("app").prepend(m)}m.textContent=t}
+  draw();
+}
+}
+</script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

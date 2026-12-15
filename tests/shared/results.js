@@ -8,12 +8,25 @@ async function post(d) {
   const r = await fetch(url(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d) });
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || "not saved");
+  return j;
+}
+/* a perfect worksheet earns a bonus fish for the student's aquarium */
+function fishToast(f) {
+  try { localStorage.setItem("mwNewFish", f.id); } catch (e) {}
+  const show = () => {
+    const F = window.MW_FISH, fi = F && F.info(f.fish), el = document.createElement("div");
+    el.setAttribute("role", "status");
+    el.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99;background:#0d2a44;color:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 8px 30px #0006;display:flex;gap:12px;align-items:center;max-width:92vw;font:600 16px Lexend,system-ui,sans-serif";
+    el.innerHTML = (fi ? F.svg(fi, 56) : "🐟") + '<div>Perfect score! Bonus fish: <b style="color:' + (fi ? fi.qc : "#fff") + '">' + (fi ? fi.name + " (" + fi.qn + ")" : "a new fish") + '</b><br><a href="/labs/progress/?tab=aq" style="color:#9fd8ff">See it in your aquarium →</a></div><button aria-label="Close" style="all:unset;cursor:pointer;font-size:22px;padding:0 6px">×</button>';
+    el.querySelector("button").onclick = () => el.remove(); document.body.appendChild(el); setTimeout(() => el.remove(), 15000);
+  };
+  if (window.MW_FISH) show(); else { const s = document.createElement("script"); s.src = "/shared/fish.js"; s.onload = show; s.onerror = show; document.head.appendChild(s); }
 }
 window.sendResult = async function (d) {
   if (!url()) return "off";
   d.area = d.area || (/ELA/.test(String(d.grade || "")) ? "ela" : / Math/.test(String(d.grade || "")) ? "math" : /Geography|U\.S\. History|SS Vocab/.test(String(d.grade || "")) ? "ss" : "sci");
   d.sid = d.sid || Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  try { await post(d); return "saved"; }
+  try { const j = await post(d); window.MW_LAST_RESULT = j; if (j && j.fish) fishToast(j.fish); return "saved"; }
   catch (e) { const q = readQ(); q.push(d); writeQ(q); return "queued"; }
 };
 async function flush() {
