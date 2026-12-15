@@ -104,6 +104,36 @@
     ".fishCard b{font-size:16px}.fishQ{color:var(--qc);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em}.fishFact{font-size:13px;color:#555;margin-top:3px}" +
     ".fishPic{width:76px;height:76px;display:grid;place-items:center;flex:none}.q-legendary .fishPic,.q-artifact .fishPic{animation:fishGlow 2s ease-in-out infinite}" +
     "@keyframes fishGlow{50%{filter:drop-shadow(0 0 10px var(--qc))}}";
+  /* Daily Dive prizes: tank decorations (d-) and tank styles (t-). [name, look, rarity]. Keep the ids in sync with DIVE_PRIZES in the server script. */
+  var R = { c: { n: "Common", c: "#8f8f8f" }, u: { n: "Uncommon", c: "#1aa31a" }, r: { n: "Rare", c: "#0070dd" }, e: { n: "Epic", c: "#a335ee" } };
+  var DECO = {
+    "d-shell": ["Seashell", "🐚", "c"], "d-rock": ["Rock pile", "🪨", "c"], "d-kelp": ["Kelp", "🌿", "c"], "d-sprout": ["Sea sprout", "🌱", "c"],
+    "d-coral": ["Pink coral", "🪸", "c"], "d-wood": ["Driftwood", "🪵", "c"], "d-grass": ["Sea grass", "🌾", "c"], "d-flower": ["Sea flower", "🌸", "c"],
+    "d-anchor": ["Anchor", "⚓", "u"], "d-vase": ["Old vase", "🏺", "u"], "d-mush": ["Mushroom rock", "🍄", "u"], "d-lotus": ["Lotus", "🪷", "u"],
+    "d-bone": ["Fossil bone", "🦴", "u"], "d-snail": ["Pond snail", "🐌", "u"],
+    "d-castle": ["Castle", "🏰", "r"], "d-ship": ["Shipwreck", "🚢", "r"], "d-gem": ["Crystal", "💎", "r"], "d-statue": ["Stone head", "🗿", "r"],
+    "d-bag": ["Treasure bag", "💰", "r"], "d-mask": ["Diving mask", "🤿", "r"], "d-volcano": ["Mini volcano", "🌋", "r"],
+    "d-ufo": ["Sunken UFO", "🛸", "e"], "d-atom": ["Atom model", "⚛️", "e"], "d-micro": ["Microscope", "🔬", "e"], "d-dna": ["DNA model", "🧬", "e"], "d-orb": ["Crystal ball", "🔮", "e"],
+    "t-kelp": ["Kelp forest tank", "🌿", "r"], "t-lagoon": ["Sunset lagoon tank", "🌅", "r"], "t-arctic": ["Arctic ice tank", "🧊", "r"],
+    "t-lava": ["Lava vent tank", "🌋", "e"], "t-galaxy": ["Space tank", "🌌", "e"]
+  };
+  /* tank styles everyone has, then the ones won in the Daily Dive */
+  var THEMES = [["reef", "Coral reef"], ["lake", "Oklahoma lake"], ["deep", "Deep sea"], ["night", "Midnight"]];
+  function deco(id) { var d = DECO[id]; return d ? { id: id, name: d[0], look: d[1], r: d[2], rn: R[d[2]].n, rc: R[d[2]].c, style: id.indexOf("t-") === 0 } : null; }
+  function themes(owned) { return THEMES.concat((owned || []).filter(function (id) { return id.indexOf("t-") === 0 && DECO[id]; }).map(function (id) { return [id.slice(2), DECO[id][0].replace(/ tank$/, "")]; })); }
+  /* decorations sitting on the sand, spread across the tank */
+  function decoHtml(placed, big) {
+    var ds = (placed || []).map(deco).filter(function (d) { return d && !d.style; }).slice(0, 10), n = ds.length;
+    return ds.map(function (d, i) { var left = n === 1 ? 30 : 3 + i * (88 / Math.max(1, n - 1)), sz = ({ c: 30, u: 34, r: 40, e: 44 })[d.r] * (big ? 1.5 : 1);
+      return '<span class="deco" style="left:' + left.toFixed(1) + '%;font-size:' + sz + 'px" title="' + d.name + '">' + d.look + "</span>"; }).join("");
+  }
+  CSS += ".tank .deco{position:absolute;bottom:14px;line-height:1;z-index:1;filter:drop-shadow(0 2px 2px #0005);transform:translateX(-50%)}.tank .swim{z-index:2}" +
+    ".tank.kelp{background:linear-gradient(#9fe3b8,#2f8f5b 65%,#0f3f2a)}.tank.lagoon{background:linear-gradient(#ffb36b,#ff8a8a 30%,#2f7fbf 72%,#0d4d7a)}" +
+    ".tank.arctic{background:linear-gradient(#eef9ff,#8fcbea 60%,#3d7fa8)}.tank.arctic .sand{background:linear-gradient(#ffffff,#d6ecf6)}" +
+    ".tank.lava{background:linear-gradient(#2a0f0c,#6e1d12 60%,#c2410c)}.tank.lava .sand{background:linear-gradient(#3a2622,#1c1210);box-shadow:0 -6px 18px #ff5a1f88}" +
+    ".tank.galaxy{background:radial-gradient(circle at 20% 25%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 15%,#fff 0 1px,transparent 2px),radial-gradient(circle at 85% 55%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 40% 60%,#fff9 0 1px,transparent 2px),linear-gradient(#1b0f3a,#3b1d6e 60%,#0a0620)}" +
+    ".tank.galaxy .sand{background:linear-gradient(#4b3f6b,#241c3a)}";
   try { var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); } catch (e) {}
-  window.MW_FISH = { Q: Q, F: F, info: info, svg: svg, card: card, ORDER: ["artifact", "legendary", "epic", "rare", "uncommon", "common"] };
+  window.MW_FISH = { Q: Q, F: F, info: info, svg: svg, card: card, ORDER: ["artifact", "legendary", "epic", "rare", "uncommon", "common"],
+    R: R, DECO: DECO, THEMES: THEMES, deco: deco, themes: themes, decoHtml: decoHtml };
 })();

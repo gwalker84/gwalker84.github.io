@@ -63,7 +63,8 @@
 {
 const $=id=>document.getElementById(id),esc=TT.esc,F=window.MW_FISH;
 const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],PTS={common:1,uncommon:2,rare:4,epic:8,legendary:15,artifact:25};
-let ALL=[],SHOWN=[];
+let ALL=[],SHOWN=[],DECO={};
+const nmz=v=>String(v||"").toLowerCase().replace(/[^a-z' -]/g," ").replace(/\s+/g," ").trim(),decosOf=t=>DECO[nmz(t.name)+"|"+t.hour]||[];
 HOURS.forEach(h=>$("fH").insertAdjacentHTML("beforeend",`<option>${h}</option>`));
 const score=t=>t.fish.reduce((s,f)=>s+(PTS[f.q]||1),0);
 const mon=(()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d})();
@@ -71,7 +72,7 @@ const fresh=t=>t.fish.filter(f=>new Date(f.at)>=mon).length;
 function tank(t,big){
   const fishes=t.fish.map((c,i)=>{const fi=F.info(c.fish),top=(big?30:18)+((i*53)%(big?Math.max(160,innerHeight*0.6-140):220)),d=9+(i*7)%9;
     return fi?`<div class="swim" style="top:${top}px;--d:${d}s;--dl:-${(i*2.3)%d}s" title="${esc(fi.name)} (${fi.qn})"><div><div>${F.svg(fi,(fi.q==="legendary"||fi.q==="artifact"?86:66)*(big?1.5:1))}</div></div></div>`:""}).join("");
-  return `<div class="tank ${esc(t.theme||"reef")}"><span class="plant" style="left:6%">🌿</span><span class="plant" style="left:78%;animation-delay:1s">🌱</span><span class="plant" style="left:46%;font-size:34px;animation-delay:2s">🪸</span>${[12,40,66,88].map((x,i)=>`<span class="bub" style="left:${x}%;animation-delay:${i*1.4}s"></span>`).join("")}${fishes}<div class="sand"></div></div>`;
+  return `<div class="tank ${esc(t.theme||"reef")}"><span class="plant" style="left:6%">🌿</span><span class="plant" style="left:78%;animation-delay:1s">🌱</span><span class="plant" style="left:46%;font-size:34px;animation-delay:2s">🪸</span>${[12,40,66,88].map((x,i)=>`<span class="bub" style="left:${x}%;animation-delay:${i*1.4}s"></span>`).join("")}${F.decoHtml?F.decoHtml(decosOf(t),big):""}${fishes}<div class="sand"></div></div>`;
 }
 const qTags=t=>F.ORDER.map(q=>{const n=t.fish.filter(f=>f.q===q).length;return n?`<span class="q" style="background:${F.Q[q].c}">${n} ${F.Q[q].n}</span>`:""}).join("");
 function width(){document.querySelectorAll(".tank").forEach(t=>t.style.setProperty("--w",t.clientWidth+"px"))}
@@ -99,7 +100,7 @@ $("fH").onchange=$("fS").onchange=draw;
 $("best").onclick=()=>{const h=$("fH").value,top=ALL.filter(t=>!h||t.hour===h).sort((a,b)=>score(b)-score(a))[0];if(!top)return;$("fS").value="score";draw();stage(top,"🏆 Tank of the Week")};
 $("rand").onclick=()=>{if(!SHOWN.length)return;stage(SHOWN[Math.floor(Math.random()*SHOWN.length)],"🎲 Mystery tank")};
 TT.start(async()=>{
-  try{const j=await TT.api({action:"fishShow"});if(!j.ok)throw new Error(j.error==="action"?"Run the server update first (Teacher Page → ⬆️ Server update).":j.error);ALL=j.items||[];draw()}
+  try{const [j,dv]=await Promise.all([TT.api({action:"fishShow"}),TT.api({action:"diveAll"}).catch(()=>null)]);if(dv&&dv.ok)DECO=dv.decos||{};if(!j.ok)throw new Error(j.error==="action"?"Run the server update first (Teacher Page → ⬆️ Server update).":j.error);ALL=j.items||[];draw()}
   catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><p>${esc(e.message)}</p></section>`}
 });
 }

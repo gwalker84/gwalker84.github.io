@@ -1,0 +1,112 @@
+/**
+ * Walker Labs add-on — VERSION 23 (Daily Dive: daily science questions in the aquarium for fish, Lab Coins and tank decorations).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v23"), listed BELOW Code.gs
+ * (and below "Walker Labs email" if you have it). Do not change the other files. It needs version 22.
+ */
+/* ---------- version 23: Daily Dive ---------- */
+/* Once a day each student answers DIVE_N science questions from the site's worksheets and unit tests (My Progress → 🐠 Aquarium).
+   Rewards: DIVE_COIN Lab Coins for each right answer (+DIVE_PERFECT for all right), a fish at DIVE_FISH_AT right,
+   and a random tank decoration or tank style they don't own yet at DIVE_PRIZE_AT right. Every dive is a row on the "Daily Dive" tab. */
+const DIVE_TAB = "Daily Dive", DIVE_HEAD = ["Time", "Student", "Hour", "Grade", "Date", "Right", "Out of", "Lab Coins", "Fish", "Prize", "Questions"];
+const DIVE_N = 5, DIVE_COIN = 2, DIVE_PERFECT = 5, DIVE_FISH_AT = 3, DIVE_PRIZE_AT = 4, DIVE_DECO_MAX = 10;
+/* prize id → rarity weight; the names and pictures are in /shared/fish.js (DECO) */
+const DIVE_PRIZES = { "d-shell": 10, "d-rock": 10, "d-kelp": 10, "d-sprout": 10, "d-coral": 10, "d-wood": 10, "d-grass": 10, "d-flower": 10,
+  "d-anchor": 6, "d-vase": 6, "d-mush": 6, "d-lotus": 6, "d-bone": 6, "d-snail": 6,
+  "d-castle": 3, "d-ship": 3, "d-gem": 3, "d-statue": 3, "d-bag": 3, "d-mask": 3, "d-volcano": 3,
+  "d-ufo": 1, "d-atom": 1, "d-micro": 1, "d-dna": 1, "d-orb": 1,
+  "t-kelp": 3, "t-lagoon": 3, "t-arctic": 3, "t-lava": 1, "t-galaxy": 1 };
+function diveToday_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"); }
+function diveRows_(name, hour) {
+  const sh = tab_(DIVE_TAB, DIVE_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  const k = v18Key_(name, hour);
+  return sh.getRange(2, 1, last - 1, 10).getValues().filter(r => r[1] && v18Key_(r[1], r[2]) === k)
+    .map(r => ({ at: iso_(r[0]), date: ymd_(r[0]), right: Number(r[5]) || 0, total: Number(r[6]) || 0, coins: Number(r[7]) || 0, fish: String(r[8] || ""), prize: String(r[9] || "") }));
+}
+function divePrize_(owned) {
+  const left = Object.keys(DIVE_PRIZES).filter(id => owned.indexOf(id) < 0); if (!left.length) return "";
+  const tot = left.reduce((s, id) => s + DIVE_PRIZES[id], 0); let r = Math.random() * tot;
+  for (const id of left) { if (r < DIVE_PRIZES[id]) return id; r -= DIVE_PRIZES[id]; }
+  return left[left.length - 1];
+}
+function diveDecos_(name, hour) { let p = []; try { p = JSON.parse(setting_("tankDeco|" + v18Key_(name, hour), "[]")); } catch (e) {} return Array.isArray(p) ? p : []; }
+function v23Api_(d) {
+  const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 23, mail: typeof mailApi_ === "function" });
+  if (/^dive(Get|Submit|Deco)$/.test(a)) {
+    const name = cleanName_(d.name), hour = text_(String(d.hour || "")); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const rules = { n: DIVE_N, coin: DIVE_COIN, perfect: DIVE_PERFECT, fishAt: DIVE_FISH_AT, prizeAt: DIVE_PRIZE_AT, decoMax: DIVE_DECO_MAX };
+    if (a === "diveGet") {
+      const rows = diveRows_(name, hour), today = diveToday_(), done = rows.filter(r => r.date === today).pop() || null;
+      return out_({ ok: true, today: today, done: done, owned: rows.map(r => r.prize).filter(Boolean), placed: diveDecos_(name, hour), dives: rows.length, rules: rules });
+    }
+    if (a === "diveDeco") {
+      const owned = diveRows_(name, hour).map(r => r.prize), placed = (Array.isArray(d.placed) ? d.placed : []).map(String).filter((id, i, arr) => /^d-/.test(id) && owned.indexOf(id) >= 0 && arr.indexOf(id) === i).slice(0, DIVE_DECO_MAX);
+      setSetting_("tankDeco|" + v18Key_(name, hour), JSON.stringify(placed));
+      return out_({ ok: true, placed: placed });
+    }
+    /* diveSubmit: the page checks the answers (like worksheets); the server allows one dive a day and pays the rewards */
+    const right = Math.max(0, Math.min(DIVE_N, Math.floor(Number(d.right) || 0)));
+    if (Number(d.total) !== DIVE_N) return out_({ ok: false, error: "total" });
+    const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return out_({ ok: false, error: "busy" });
+    try {
+      const today = diveToday_(), rows = diveRows_(name, hour), had = rows.filter(r => r.date === today).pop();
+      if (had) return out_({ ok: true, again: true, done: had, owned: rows.map(r => r.prize).filter(Boolean) });
+      const coins = right * DIVE_COIN + (right === DIVE_N ? DIVE_PERFECT : 0);
+      const fish = right >= DIVE_FISH_AT ? fishBonus_(name, hour, "dd:" + today, right === DIVE_N ? 0.7 : right === DIVE_N - 1 ? 0.45 : 0.2, true) : null;
+      const owned = rows.map(r => r.prize).filter(Boolean), prize = right >= DIVE_PRIZE_AT ? divePrize_(owned) : "";
+      const qs = (Array.isArray(d.qs) ? d.qs : []).slice(0, DIVE_N).map(q => text_(String(q || "")).slice(0, 90)).join(" | ");
+      tab_(DIVE_TAB, DIVE_HEAD).appendRow([new Date(), name, hour, text_(String(d.grade || "")), today, right, DIVE_N, coins, fish ? fish.fish : "", prize, qs]);
+      if (coins) { cache14_().remove("np_all"); npSave_(name, hour, { addBonus: coins }); }
+      const done = { at: new Date().toISOString(), date: today, right: right, total: DIVE_N, coins: coins, fish: fish ? fish.fish : "", prize: prize };
+      return out_({ ok: true, done: done, fish: fish, prize: prize, owned: prize ? owned.concat([prize]) : owned, rules: rules });
+    } finally { lk.releaseLock(); }
+  }
+  if (a === "diveAll") { /* Tank of the Week: every student's placed decorations, by name|hour key */
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    const out = {}; tab_(S_TAB, S_HEAD).getDataRange().getValues().slice(1).forEach(r => { const key = String(r[0]); if (key.indexOf("tankDeco|") !== 0) return; try { out[key.slice(9)] = JSON.parse(String(r[1]) || "[]"); } catch (e) {} });
+    return out_({ ok: true, decos: out });
+  }
+  return null;
+}
+/* fishRows_ with where each fish came from (src): a Question of the Day number, or "dd:" Daily Dive, "ws:" perfect worksheet, "wk:" perfect week, "lq:" Live Quiz */
+function fishRows_(name, hour) {
+  const sh = tab_(FISH_TAB, FISH_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  const k = v18Key_(name, hour);
+  return sh.getRange(2, 1, last - 1, 7).getValues().filter(r => r[1] && v18Key_(r[1], r[2]) === k).map(r => ({ at: iso_(r[0]), day: Number(r[3]) || 0, src: String(r[3] || "").slice(0, 3), fish: String(r[4]), q: String(r[5]), id: String(r[6]) }));
+}
+
+function v14Api_(d) {
+  { const c23 = v23Api_(d); if (c23) return c23; }
+  { const c22 = v22Api_(d); if (c22) return c22; }
+  { const c21 = v21Api_(d); if (c21) return c21; }
+  { const c20 = v20Api_(d); if (c20) return c20; }
+  { const c19 = v19Api_(d); if (c19) return c19; }
+  { const c18 = v18Api_(d); if (c18) return c18; }
+  const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 18 });
+  if (/^goal(List|Add|Done|Del)$/.test(a)) return goalApi_(d);
+  if (a === "mine") {
+    const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const rows = [];
+    AREAS_.forEach(area => liteRows_(area).forEach(r => { if (sameName_(r.name, name) && (!r.hour || !hour || r.hour === hour)) { delete r.row; delete r.sid; rows.push(r); } }));
+    return out_({ ok: true, rows: rows, xpBoard: setting_("xpBoard", "on") });
+  }
+  if (a === "xpBoard") {
+    const map = xpMap_(), k = nmz_(d.name) + "|" + String(d.hour || ""), me = map.find(x => x.k === k) || null;
+    if (setting_("xpBoard", "on") === "off") return out_({ ok: true, off: true, me: me ? { xp: me.xp, lv: me.lv } : null });
+    const hr = map.filter(x => x.hour === String(d.hour || "")).sort((x, y) => y.xp - x.xp);
+    const rank = me ? hr.findIndex(x => x.k === k) + 1 : 0;
+    return out_({ ok: true, top: hr.slice(0, 10).map(x => { const np = npAll_()[x.k]; return { n: x.n, xp: x.xp, lv: x.lv, me: x.k === k, eq: np ? np.eq : null }; }), me: me ? { xp: me.xp, lv: me.lv, rank: rank, of: hr.length } : null });
+  }
+  if (a === "absentDay") return absentDay_(d);
+  if (/^np(Get|Buy|Equip)$/.test(a)) return npApi_(d);
+  if (a === "ptMine") { const name = cleanName_(d.name), k = nmz_(name) + "|" + String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const mine = ptRows_().filter(r => nmz_(r.name) + "|" + r.hour === k); return out_({ ok: true, total: mine.reduce((s, r) => s + r.pts, 0), coinsPer: PT_COINS, recent: mine.slice(-30).reverse().map(r => ({ at: r.at, pts: r.pts, reason: r.reason })) }); }
+  if (/^lq(Join|State|Answer)$/.test(a)) return lqPublic_(d);
+  if (/^(lqHost|lqPoll|lqSave|gb|gbSet|gbAdd|gbCols|xpSet|ptAdd|ptUndo|ptList|goalAll)$/.test(a)) {
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    if (a === "goalAll") return out_({ ok: true, goals: goals_() });
+    return /^lq/.test(a) ? lqTeacher_(d, o) : /^pt/.test(a) ? ptTeacher_(d, o) : gbTeacher_(d, o);
+  }
+  return null;
+}

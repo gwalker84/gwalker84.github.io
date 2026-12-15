@@ -52,6 +52,7 @@ button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#
 table{border-collapse:collapse;width:100%}td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
 .sec{margin:18px 0 8px;font:600 20px Fredoka,sans-serif}
+.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);color:var(--acc);font-weight:600;text-decoration:none;background:var(--card)}
 </style>
 </head>
 <body>
@@ -60,7 +61,7 @@ tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
   <h1>⭐ My Progress</h1>
   <p>Your level, badges, and how you're doing on every standard.</p>
   <div class="lvl" id="lvl"></div>
-  <nav id="tabs" role="tablist" hidden><button data-v="std" class="on">🎯 Standards</button><button data-v="bdg">🏅 Badges</button><button data-v="goal">🏁 Goals</button><button data-v="prac">🎯 Practice</button><button data-v="aq">🐠 Aquarium</button><button data-v="shop">🎨 Customize (nameplate shop)</button><button data-v="candy">🍬 Candy</button><button data-v="lb">🏆 Leaderboard</button><button data-v="his">🕘 My work</button></nav>
+  <nav id="tabs" role="tablist" hidden><button data-v="std" class="on">🎯 Standards</button><button data-v="bdg">🏅 Badges</button><button data-v="goal">🏁 Goals</button><button data-v="prac">🎯 Practice</button><button data-v="aq">🐠 Aquarium &amp; Daily Dive</button><button data-v="shop">🎨 Customize (nameplate shop)</button><button data-v="candy">🍬 Candy</button><button data-v="lb">🏆 Leaderboard</button><button data-v="his">🕘 My work</button></nav>
 </div></header>
 <main><div id="out" aria-live="polite"></div></main>
 <script src="/shared/catalog.js"></script>
@@ -120,7 +121,7 @@ function draw(){
      <li>✅ Unit and vocab tests: 20 XP plus up to 60 more for your score</li><li>📝 9 Weeks and semester tests: 30 XP plus up to 70 more</li>
      <li>🔐 Escape rooms: 50 XP for each room you escape</li><li>📄 Worksheets: 15 XP plus up to 25 more</li>
      <li>🔬 Labs and explorers: 10 XP plus 2 for each check you get right (up to 30)</li><li>📖 Vocab sheets: 20 XP · ❓ Question of the Day: 15 XP</li>
-     <li>🎮 Live class quiz: 10 XP plus up to 40 more</li><li>🙌 Class points from Mr. Walker for participation and behavior: 10 Lab Coins each</li><li>🔥 Daily streak: use Walker Labs each school day for +5 Lab Coins a day, plus bonuses at 5, 10, 20, 30, and 50 days. Weekends and school breaks don't break your streak.</li></ul>
+     <li>🎮 Live class quiz: 10 XP plus up to 40 more</li><li>🤿 Daily Dive (🐠 Aquarium tab): one dive a day, 2 Lab Coins for each right answer and 5 more for 5 of 5, plus a fish and a tank decoration for a good score</li><li>🙌 Class points from Mr. Walker for participation and behavior: 10 Lab Coins each</li><li>🔥 Daily streak: use Walker Labs each school day for +5 Lab Coins a day, plus bonuses at 5, 10, 20, 30, and 50 days. Weekends and school breaks don't break your streak.</li></ul>
      <p class="mut" style="margin:0">Each assignment counts once, using your best try. Retakes help when you beat your old score.</p></section>`;}
   if(V==="prac"){practice();return}
   if(V==="goal"){goalsView();return}
@@ -272,28 +273,109 @@ async function finish(){
   if(st==="saved"){try{localStorage.removeItem("mwXP")}catch(e){}const keep=V;await load(true);V=keep}
 }
 
-/* ---------- 🐠 Aquarium (Catch of the Day fish) ---------- */
-let AQ=null;
+/* ---------- 🐠 Aquarium (Catch of the Day fish) and 🤿 Daily Dive ---------- */
+let AQ=null,DV=null,DQ=null,DV_AUTO=new URLSearchParams(location.search).has("dive");
+const FROM={"dd:":"🤿 Daily Dive","ws:":"⭐ Perfect worksheet","wk:":"🌟 Perfect week","lq:":"🏆 Live Quiz win"};
+const fishFrom=c=>c.day>=1?"Question #"+c.day:FROM[c.src]||"Bonus fish";
+const prizeCard=id=>{const p=MW_FISH.deco(id);return p?`<div class="fishCard" style="--qc:${p.rc};text-align:left"><div class="fishPic" style="font-size:50px;line-height:1">${p.look}</div><div><b>${esc(p.name)}</b><div class="fishQ">${p.rn} ${p.style?"tank style":"decoration"}</div><div class="fishFact">${p.style?"Pick it under Tank style, then save your tank.":"Tap it under My decorations to put it in your tank."}</div></div></div>`:""};
+function diveCard(){
+  if(!DV||DV.off)return `<section class="card"><h2>🤿 Daily Dive</h2><p class="mut" style="margin:0">Coming soon: answer 5 science questions a day for fish, Lab Coins and tank decorations. Mr. Walker needs to finish a quick server update first.</p><p style="margin:10px 0 0"><a class="btnlink" href="/virtual-labs/bell-ringers/">🎣 Go fishing: Question of the Day</a></p></section>`;
+  const R=DV.rules,d=DV.done;
+  if(d){const fi=d.fish&&MW_FISH.info(d.fish),p=d.prize&&MW_FISH.deco(d.prize);
+    return `<section class="card" style="border:3px solid var(--acc)"><h2>🤿 Today's Daily Dive is done!</h2><p style="margin:0">You got <b>${d.right} of ${d.total}</b> right and earned <b>🪙 ${d.coins} Lab Coins</b>${fi?`, a <b>${esc(fi.name)}</b>`:""}${p?` and the <b>${esc(p.name)}</b>`:""}. Come back tomorrow for a new dive.</p><p style="margin:10px 0 0"><a class="btnlink" href="/virtual-labs/bell-ringers/">🎣 Go fishing: Question of the Day</a></p></section>`}
+  const saved=dvLoad();
+  return `<section class="card" style="border:3px solid var(--acc)"><h2>🤿 Daily Dive</h2><p style="margin:0 0 6px">Answer ${R.n} science questions from your worksheets and unit tests. You get one dive a day.</p>
+    <ul style="margin:0 0 12px;padding-left:22px"><li>🪙 <b>${R.coin} Lab Coins</b> for each right answer, plus ${R.perfect} more for all ${R.n} right</li><li>🐟 <b>${R.fishAt} or more right:</b> catch a fish</li><li>🎁 <b>${R.prizeAt} or more right:</b> win a tank decoration or a new tank style</li></ul>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="pri" id="dvGo" style="font-size:18px;padding:12px 24px">${saved?"▶ Finish today's dive":"🤿 Start today's dive"}</button><a class="btnlink" href="/virtual-labs/bell-ringers/">🎣 Go fishing: Question of the Day</a></div><span class="mut" id="dvMsg" aria-live="polite"></span></section>`;
+}
 async function aquarium(){const O=$("out"),F=window.MW_FISH;
-  if(!AQ){O.innerHTML=`<p class="mut">Loading your aquarium…</p>`;try{const r=await post({action:"fishGet",name:D.s.name,hour:D.s.hour});if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error);AQ=r}catch(e){O.innerHTML=`<section class="card"><h2>Could not load your aquarium</h2><p>${esc(e.message||e)}</p></section>`;return}}
+  if(DQ){dive();return}
+  if(!AQ){O.innerHTML=`<p class="mut">Loading your aquarium…</p>`;try{const who={name:D.s.name,hour:D.s.hour};const [r,v]=await Promise.all([post(Object.assign({action:"fishGet"},who)),post(Object.assign({action:"diveGet"},who)).catch(()=>null)]);if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error);AQ=r;DV=v&&v.ok?v:{off:true,owned:[],placed:[]};AQ.deco=(DV.placed||[]).slice()}catch(e){O.innerHTML=`<section class="card"><h2>Could not load your aquarium</h2><p>${esc(e.message||e)}</p></section>`;return}}
   let newId="";try{newId=localStorage.getItem("mwNewFish")||""}catch(e){}
   const cs=AQ.catches.slice().sort((a,b)=>F.ORDER.indexOf(a.q)-F.ORDER.indexOf(b.q)||String(b.at).localeCompare(String(a.at)));
   const inT=new Set(AQ.tank),kinds=new Set(cs.map(c=>c.fish)),total=Object.values(F.F).reduce((t,a)=>t+a.length,0);
-  const tankFish=AQ.tank.map(id=>cs.find(c=>c.id===id)).filter(Boolean);
+  const tankFish=AQ.tank.map(id=>cs.find(c=>c.id===id)).filter(Boolean),own=(DV.owned||[]).filter(id=>F.deco(id)),max=DV.rules?DV.rules.decoMax:10;
   const tankHtml=`<div class="tank ${esc(AQ.theme||"reef")}" id="tk"><span class="plant" style="left:6%">🌿</span><span class="plant" style="left:78%;animation-delay:1s">🌱</span><span class="plant" style="left:46%;font-size:34px;animation-delay:2s">🪸</span>
-    ${[12,40,66,88].map((x,i)=>`<span class="bub" style="left:${x}%;animation-delay:${i*1.4}s"></span>`).join("")}
+    ${[12,40,66,88].map((x,i)=>`<span class="bub" style="left:${x}%;animation-delay:${i*1.4}s"></span>`).join("")}${F.decoHtml(AQ.deco)}
     ${tankFish.map((c,i)=>{const fi=F.info(c.fish),top=18+((i*53)%220),d=9+(i*7)%9;return fi?`<div class="swim" style="top:${top}px;--d:${d}s;--dl:-${(i*2.3)%d}s" title="${esc(fi.name)} (${fi.qn})"><div><div>${F.svg(fi,fi.q==="legendary"||fi.q==="artifact"?86:66)}</div></div></div>`:""}).join("")}
     ${tankFish.length?"":`<p style="position:absolute;inset:40% 0 auto;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 3px #000">Your tank is empty. Pick fish below to put them in.</p>`}<div class="sand"></div></div>`;
-  O.innerHTML=`<section class="card"><h2>🐠 My aquarium</h2><p class="mut" style="margin:0 0 10px">Answer the Question of the Day and the quick check to catch a fish. Right answers improve your odds of a rare one. <b>Bonus fish:</b> 100% on a worksheet, the Question of the Day 4 days in one week, or 1st place in a Live Quiz. Up to 15 fish can swim in your tank.</p>${tankHtml}
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px"><label>Tank style <select id="aqTh">${[["reef","Coral reef"],["lake","Oklahoma lake"],["deep","Deep sea"],["night","Midnight"]].map(([v,n])=>`<option value="${v}" ${AQ.theme===v?"selected":""}>${n}</option>`).join("")}</select></label>
-    <button class="pri" id="aqSave">💾 Save my tank</button><span class="mut" id="aqMsg">${AQ.tank.length}/15 in the tank</span></div></section>
+  O.innerHTML=diveCard()+`<section class="card"><h2>🐠 My aquarium</h2><p class="mut" style="margin:0 0 10px">Catch a fish with the Question of the Day and its quick check, or with the Daily Dive. Right answers improve your odds of a rare one. <b>Bonus fish:</b> 100% on a worksheet, the Question of the Day 4 days in one week, or 1st place in a Live Quiz. Up to 15 fish can swim in your tank.</p>${tankHtml}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px"><label>Tank style <select id="aqTh">${F.themes(own).map(([v,n])=>`<option value="${v}" ${AQ.theme===v?"selected":""}>${esc(n)}</option>`).join("")}</select></label>
+    <button class="pri" id="aqSave">💾 Save my tank</button><span class="mut" id="aqMsg">${AQ.tank.length}/15 fish${DV.off?"":` · ${AQ.deco.length}/${max} decorations`} in the tank</span></div></section>
+    ${DV.off?"":`<section class="card"><h2>🪸 My decorations (${own.length} of ${Object.keys(F.DECO).length})</h2><p class="mut" style="margin:0 0 10px">Win these in the Daily Dive. Tap a decoration to put it in your tank or take it out (up to ${max}). Tap a tank style to use it. Then click Save my tank.</p>
+    ${own.length?`<div class="aqgrid">${own.map(id=>{const p=F.deco(id),on=p.style?AQ.theme===id.slice(2):AQ.deco.includes(id);return `<button data-dc="${esc(id)}" class="${on?"in":""}" style="--qc:${p.rc}"><span style="font-size:40px;line-height:1.1">${p.look}</span><b>${esc(p.name)}</b><span class="qn">${p.rn}</span><span class="mut">${p.style?"Tank style":"Decoration"}${on?" · in use":""}</span></button>`}).join("")}</div>`:`<p style="margin:0">No decorations yet. Get ${DV.rules?DV.rules.prizeAt:4} or more right in the Daily Dive to win one.</p>`}</section>`}
     <section class="card"><h2>🎣 My catches (${cs.length})</h2><p class="mut" style="margin:0 0 6px">Kinds found: <b>${kinds.size} of ${total}</b>. Tap a fish to put it in or take it out of your tank.</p>
     <div class="dex" style="margin-bottom:12px">${F.ORDER.map(q=>`<span style="--qc:${F.Q[q].c}">${F.Q[q].n} ${cs.filter(c=>c.q===q).length} · ${F.Q[q].odds}</span>`).join("")}</div>
-    ${cs.length?`<div class="aqgrid">${cs.map(c=>{const fi=F.info(c.fish);return fi?`<button data-id="${esc(c.id)}" class="${inT.has(c.id)?"in":""} ${c.id===newId?"new":""}" style="--qc:${fi.qc}" title="${esc(fi.fact)}">${F.svg(fi,56)}<b>${esc(fi.name)}</b><span class="qn">${fi.qn}</span><span class="mut">Day ${c.day}${inT.has(c.id)?" · in tank":""}</span></button>`:""}).join("")}</div>`:`<p>No fish yet. Go to the <a href="/virtual-labs/bell-ringers/">Question of the Day</a>, turn in your answer, and take the quick check.</p>`}</section>`;
+    ${cs.length?`<div class="aqgrid">${cs.map(c=>{const fi=F.info(c.fish);return fi?`<button data-id="${esc(c.id)}" class="${inT.has(c.id)?"in":""} ${c.id===newId?"new":""}" style="--qc:${fi.qc}" title="${esc(fi.fact)}">${F.svg(fi,56)}<b>${esc(fi.name)}</b><span class="qn">${fi.qn}</span><span class="mut">${esc(fishFrom(c))}${inT.has(c.id)?" · in tank":""}</span></button>`:""}).join("")}</div>`:`<p>No fish yet. Try the Daily Dive above, or go to the <a href="/virtual-labs/bell-ringers/">Question of the Day</a>, turn in your answer, and take the quick check.</p>`}</section>`;
   const w=()=>{const t=$("tk");if(t)t.style.setProperty("--w",t.clientWidth+"px")};w();addEventListener("resize",w);
-  O.querySelectorAll(".aqgrid button").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(AQ.tank.includes(id))AQ.tank=AQ.tank.filter(x=>x!==id);else{if(AQ.tank.length>=15){$("aqMsg").textContent="Your tank is full (15). Take one out first.";return}AQ.tank.push(id)}aquarium()});
+  O.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(AQ.tank.includes(id))AQ.tank=AQ.tank.filter(x=>x!==id);else{if(AQ.tank.length>=15){$("aqMsg").textContent="Your tank is full (15). Take one out first.";return}AQ.tank.push(id)}aquarium()});
+  O.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{const id=b.dataset.dc;if(id.indexOf("t-")===0){AQ.theme=AQ.theme===id.slice(2)?"reef":id.slice(2);aquarium();return}
+    if(AQ.deco.includes(id))AQ.deco=AQ.deco.filter(x=>x!==id);else{if(AQ.deco.length>=max){$("aqMsg").textContent=`You can have ${max} decorations in the tank. Take one out first.`;return}AQ.deco.push(id)}aquarium()});
   $("aqTh").onchange=()=>{AQ.theme=$("aqTh").value;aquarium()};
-  $("aqSave").onclick=async()=>{$("aqMsg").textContent="Saving…";try{const r=await post({action:"fishTank",name:D.s.name,hour:D.s.hour,tank:AQ.tank,theme:AQ.theme});$("aqMsg").textContent=r.ok?"✓ Saved":"Couldn't save ("+r.error+")";try{localStorage.removeItem("mwNewFish")}catch(e){}}catch(e){$("aqMsg").textContent="Couldn't reach the server."}};
+  $("aqSave").onclick=async()=>{$("aqMsg").textContent="Saving…";try{const who={name:D.s.name,hour:D.s.hour},[r,x]=await Promise.all([post(Object.assign({action:"fishTank",tank:AQ.tank,theme:AQ.theme},who)),DV.off?Promise.resolve({ok:true}):post(Object.assign({action:"diveDeco",placed:AQ.deco},who))]);
+    $("aqMsg").textContent=r.ok&&x.ok?"✓ Saved":"Couldn't save ("+(r.error||x.error)+")";if(x.ok&&x.placed){AQ.deco=x.placed;DV.placed=x.placed.slice()}try{localStorage.removeItem("mwNewFish")}catch(e){}}catch(e){$("aqMsg").textContent="Couldn't reach the server."}};
+  if($("dvGo")){$("dvGo").onclick=diveStart;if(DV_AUTO){DV_AUTO=false;diveStart()}}
+}
+/* Daily Dive questions: multiple choice from this grade's science worksheets and unit tests. Each student gets their own 5 for the day. */
+const DV_Q=/\b(passage|the reading|this reading|the text|the article|the explanation|the graph|the table|the chart|the picture|the image|shown|the pond diagram|according to)\b/i,DV_C=/\b(all of (these|the above)|none of (these|the above)|both of these|[a-d] and [a-d])\b/i;
+const dvKey=()=>"mwDive|"+D.s.name.toLowerCase()+"|"+D.s.hour;
+function dvLoad(){try{const x=JSON.parse(localStorage.getItem(dvKey())||"null");return x&&DV&&x.date===DV.today&&Array.isArray(x.qs)&&x.qs.length?x:null}catch(e){return null}}
+function dvSave(){try{localStorage.setItem(dvKey(),JSON.stringify(DQ))}catch(e){}}
+function wsData(g){return new Promise(r=>{if(window["__mwWS"+g])return r();const x=document.createElement("script");x.src="/virtual-labs/worksheets/data/g"+g+".js";x.onload=x.onerror=()=>{window["__mwWS"+g]=1;r()};document.head.appendChild(x)})}
+function seeded(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return()=>{h=(h+0x6D2B79F5)|0;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const sshuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+async function divePool(g){
+  await Promise.all([bank(),wsData(g)]);
+  const sci=c=>new RegExp("^"+g+"\\.(PS|LS|ESS|ETS)\\d").test(c),good=m=>Array.isArray(m)&&m.length>=5&&m.slice(0,5).every(x=>typeof x==="string"&&x.trim())&&!DV_Q.test(m[0])&&!m.slice(1,5).some(c=>DV_C.test(c)),out=[];
+  (window.WS||[]).forEach(w=>{if(String(w.g)!==g||!sci(w.std))return;(w.mc||[]).forEach((m,i)=>{if(good(m))out.push({id:"w:"+w.id+":"+i,std:[w.std],m,from:w.t+" (worksheet)"})})});
+  (window.UNITS||[]).forEach(u=>{const cs=X.codes(u.s||"");if(!cs.length||!cs.every(sci))return;(u.mc||[]).forEach((m,i)=>{if(good(m))out.push({id:"t:"+u.id+":"+i,std:cs,m,from:String(u.t||"Unit")+" (unit test)"})})});
+  return out;
+}
+async function diveStart(){
+  const saved=dvLoad();if(saved){DQ=saved;dive();return}
+  const g=String(D.s.grade||"");if(!/^[5-8]$/.test(g)){$("dvMsg").textContent="Sign in again with your grade (Not you? at the top) to start the dive.";return}
+  $("dvGo").disabled=true;$("dvMsg").textContent="Getting your questions…";
+  const pool=await divePool(g),R=DV.rules||{n:5};
+  if(pool.length<R.n){$("dvMsg").textContent="Couldn't load the questions. Try again in a minute.";$("dvGo").disabled=false;return}
+  /* standards you've already done work on come first, so the questions are on things you've learned */
+  const done=new Set(Object.keys(D.mm||{}).filter(c=>pool.some(q=>q.std.includes(c))));let use=pool;
+  if(done.size>=2){const w=pool.filter(q=>q.std.some(c=>done.has(c)));if(w.length>=15)use=w}
+  const r=seeded(DV.today+"|"+D.s.name.toLowerCase()+"|"+D.s.hour),mix=sshuf(use,r),pick=[],seen=new Set();
+  mix.forEach(q=>{if(pick.length<R.n&&!q.std.some(c=>seen.has(c))){pick.push(q);q.std.forEach(c=>seen.add(c))}});
+  mix.forEach(q=>{if(pick.length<R.n&&!pick.includes(q))pick.push(q)});
+  DQ={date:DV.today,i:0,picks:[],qs:pick.map(q=>{const o=sshuf([0,1,2,3],r);return{id:q.id,std:q.std.join(", "),t:q.m[0],ch:o.map(i=>q.m[1+i]),ok:o.indexOf(0),why:q.m[5]||"",from:q.from}})};
+  dvSave();dive();
+}
+function dive(){
+  const O=$("out"),q=DQ.qs[DQ.i];if(!q){diveEnd();return}
+  const p=DQ.picks[DQ.i],right=DQ.qs.filter((x,i)=>DQ.picks[i]!=null&&DQ.picks[i]===x.ok).length,n=DQ.qs.length;
+  O.innerHTML=`<section class="card"><p class="mut" style="margin:0">🤿 Daily Dive · Question ${DQ.i+1} of ${n} · ${right} right · <span title="Where this question comes from">${esc(q.std)}</span></p>
+   <div class="bar" style="height:10px;background:var(--soft);border-radius:9px;margin:8px 0 16px"><i style="display:block;height:100%;width:${100*DQ.i/n}%;background:var(--acc);border-radius:9px"></i></div>
+   <h2 style="font-size:24px;line-height:1.3">${esc(q.t)}</h2>
+   <div style="display:grid;gap:10px;margin-top:14px">${q.ch.map((c,i)=>`<button data-c="${i}" style="text-align:left;justify-content:flex-start;${p==null?"":i===q.ok?"background:#1a985022;border-color:#1a9850;":i===p?"background:#e8603c22;border-color:#e8603c;":"opacity:.6;"}" ${p==null?"":"disabled"}>${p!=null&&i===q.ok?"✔ ":p===i?"✘ ":""}${esc(c)}</button>`).join("")}</div>
+   ${p!=null?`<p style="margin:14px 0 0;font-weight:600;color:${p===q.ok?"#1a9850":"#c0392b"}">${p===q.ok?"Correct! +"+((DV.rules&&DV.rules.coin)||2)+" Lab Coins":"Not quite. The answer is: "+esc(q.ch[q.ok])}</p>${q.why?`<p style="margin:4px 0 0">💡 ${esc(q.why)}</p>`:""}<p class="mut" style="margin:6px 0 0;font-size:14px">From: ${esc(q.from)}</p><div style="margin-top:14px"><button class="pri" id="nx">${DQ.i+1<n?"Next question ▶":"🎁 See my rewards"}</button></div>`
+   :`<div style="margin-top:14px"><button id="qx">Back to my aquarium</button> <span class="mut">Your answers are saved. You can finish later today.</span></div>`}</section>`;
+  O.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(DQ.picks[DQ.i]!=null)return;DQ.picks[DQ.i]=Number(b.dataset.c);dvSave();dive();const x=$("nx");if(x)x.focus()});
+  if($("nx"))$("nx").onclick=()=>{DQ.i++;dvSave();dive();scrollTo(0,$("out").offsetTop-10)};
+  if($("qx"))$("qx").onclick=()=>{DQ=null;aquarium()};
+}
+async function diveEnd(){
+  const O=$("out"),F=window.MW_FISH,n=DQ.qs.length,right=DQ.qs.filter((q,i)=>DQ.picks[i]===q.ok).length;
+  O.innerHTML=`<section class="card" style="text-align:center"><h2 style="font-size:34px">🤿 ${right} of ${n} right</h2><p class="mut" id="dvS">Saving your rewards…</p></section>`;
+  let r=null;try{r=await post({action:"diveSubmit",name:D.s.name,hour:D.s.hour,grade:String(D.s.grade||""),right:right,total:n,qs:DQ.qs.map((q,i)=>q.std+" "+(DQ.picks[i]===q.ok?"right":"missed")+": "+q.t.slice(0,60))})}catch(e){}
+  if(!r||!r.ok){$("dvS").innerHTML=`${r&&r.error==="action"?"Mr. Walker needs to finish the server update first.":"Couldn't reach the server."} Your answers are saved. <button class="pri" id="dvR">Try again</button>`;$("dvR").onclick=diveEnd;return}
+  try{localStorage.removeItem(dvKey())}catch(e){}DQ=null;
+  DV.done=r.done;if(r.owned)DV.owned=r.owned;
+  if(!r.again&&D.np&&r.done.coins){D.np.coins+=r.done.coins;header()}
+  if(r.fish&&!r.again)try{localStorage.setItem("mwNewFish",r.fish.id)}catch(e){}
+  const d=r.done;
+  O.innerHTML=`<section class="card" style="text-align:center"><h2 style="font-size:34px">${d.right===d.total?"🌟":d.right>=3?"🐠":"💪"} ${d.right} of ${d.total} right</h2>
+   ${r.again?`<p>You already finished today's dive. Here's what you earned:</p>`:""}
+   <p style="font-size:20px;margin:8px 0"><b>🪙 +${d.coins} Lab Coins</b>${d.right===d.total&&d.coins?` (includes the all-right bonus)`:""}</p>
+   <div style="display:grid;gap:12px;justify-content:center;margin:12px 0">${d.fish?`<div><h3 style="margin:0 0 8px">🎣 You caught a fish!</h3>${F.card(d.fish,{fact:true,size:84})}</div>`:`<p class="mut" style="margin:0">Get ${(DV.rules&&DV.rules.fishAt)||3} or more right to catch a fish.</p>`}
+   ${d.prize?`<div><h3 style="margin:0 0 8px">🎁 You won a prize!</h3>${prizeCard(d.prize)}</div>`:d.right>=((DV.rules&&DV.rules.prizeAt)||4)?`<p class="mut" style="margin:0">You've won every decoration and tank style. Amazing!</p>`:`<p class="mut" style="margin:0">Get ${(DV.rules&&DV.rules.prizeAt)||4} or more right to win a decoration.</p>`}</div>
+   <p class="mut">Come back tomorrow for a new dive.</p><button class="pri" id="dvB">🐠 Back to my aquarium</button></section>`;
+  $("dvB").onclick=()=>{AQ=null;aquarium()};
 }
 /* ---------- 🍬 Trade class points for candy ---------- */
 async function candy(){const O=$("out");O.innerHTML=`<p class="mut">Loading…</p>`;
