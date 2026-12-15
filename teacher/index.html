@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Teacher Home · Walker Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tests/shared/tests.css">
+<style>
+.hd{background:linear-gradient(110deg,#3a2f5c,#0b6e7a)}.hd .top{max-width:1200px}.wrap{max-width:1200px}
+#q{font-size:18px;min-height:52px;border-radius:14px;padding:8px 16px;width:100%;margin:0 0 16px}
+.grp{margin:0 0 20px}.grp h2{font-size:22px;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tile{display:grid;gap:3px;align-content:start;background:var(--card);border:1px solid var(--line);border-left:7px solid var(--c,#0b6e7a);border-radius:16px;padding:12px 14px;text-decoration:none;color:inherit;min-height:88px;cursor:pointer;font:inherit;text-align:left}
+.tile:hover{box-shadow:0 6px 18px #0002;transform:translateY(-1px)}.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tile b{font:600 18px Fredoka,sans-serif}.tile small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.tile .i{font-size:26px;line-height:1}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-bottom:18px}
+.ck li{list-style:none;margin:6px 0;display:flex;gap:10px;align-items:flex-start}.ck{padding:0;margin:0}
+.ck .s{flex:none;width:26px;text-align:center;font-size:18px}
+.new li{margin:6px 0}
+dialog{border:0;border-radius:18px;padding:0;max-width:min(520px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}dialog form{padding:20px;display:grid;gap:12px}
+dialog label{display:grid;gap:4px;font-weight:600}
+.none{display:none!important}
+@media(max-width:800px){.two{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.tile{min-height:0;padding:10px 12px}.tile small{display:none}}
+@media(max-width:380px){.tiles{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/labs/">🧪 Walker Labs (student site)</a>
+  <h1>🏠 Teacher Home</h1>
+  <p>Every teacher tool in one place. Type to find one fast.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <input id="q" type="search" placeholder="🔎 Find a tool: gradebook, sub, print, points…" aria-label="Find a tool" autocomplete="off">
+    <div class="two" id="top">
+      <section class="card" id="setup"><h2>✅ Setup checklist</h2><ul class="ck" id="ck"><li><span class="s">⏳</span>Checking…</li></ul></section>
+      <section class="card"><h2>✨ What's new</h2><ul class="new" id="new"></ul><p style="margin:8px 0 0"><a href="/teacher/help/">❓ Help for every tool →</a></p></section>
+    </div>
+    <div id="groups"></div>
+    <p id="nores" class="sub none">No tool matches that. Try another word, or check <a href="/teacher/help/">Help</a>.</p>
+  </div>
+</main>
+<dialog id="dlg"><form method="dialog" id="dF"></form></dialog>
+<footer>Walker Labs · Teacher Home</footer>
+<script src="/tests/shared/config.js"></script>
+<script src="/tests/teacher/remember.js"></script>
+<script src="/tests/teacher/tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const T="/tests/teacher/";
+/* [icon, name, what it does, link or action, search words, color] */
+const GROUPS=[
+ ["☀️ Today",[
+  ["📅","Today","Lesson plans, what's due, missing work, who needs help",T+"today/","dashboard morning daily","#f2b632"],
+  ["🙌","Class Points","Tap to give participation and behavior points",T+"points/","behavior participation reward coins","#f2b632"],
+  ["🎮","Live Class Quiz","Game on the projector, students join on devices",T+"live-quiz/","kahoot game projector","#e21b3c"],
+  ["📌","Missing Work","Who's missing what, projector board, EX or 0",T+"missing/","late overdue","#c92a2a"]]],
+ ["📊 Grades",[
+  ["📒","Gradebook","See and change every score, add paper grades",T+"gradebook/","grades scores edit excuse csv","#5b2a86"],
+  ["🎯","Mastery & XP","Standards heat map, who needs help, XP",T+"mastery/","standards heat map levels","#5b2a86"],
+  ["📄","Progress Reports","One printable page per student",T+"report/","report card conference parents","#5b2a86"],
+  ["📈","Results & Live Monitor","Every turned-in score as it comes in",T,"results live monitor tab switch","#5b2a86"]]],
+ ["🗓️ Assign & plan",[
+  ["📋","Assignments & Pacing Guide","Assign work, rosters, pacing guide, lesson plans",T,"assign roster pacing lesson plans attendance","#0b6e7a"],
+  ["🔁","Copy Last Week","Reuse a week of assignments with new dates",T+"copy-week/","copy repeat reuse week hours","#0b6e7a"],
+  ["🧑‍🏫","One-Click Sub Day","Sub plan with rosters, work assigned for you",T+"sub-day/","substitute absent out","#0b6e7a"],
+  ["🖨️","Print Center","Paper worksheets and tests with answer keys",T+"print/","print paper answer key copies","#0b6e7a"]]],
+ ["✏️ Content",[
+  ["✏️","Edit Worksheets & Tests","Change questions, readings, answers",T+"edit/","edit change fix worksheet test question","#1a7a3d"],
+  ["🔬","Science Teacher Page","Science tests, keys, 9 Weeks tests",T,"science keys benchmark","#1a7a3d"],
+  ["🌎","Social Studies Teacher Page","Geography and history tests and keys","/geography/teacher/","geography history social studies","#1a7a3d"],
+  ["📖","ELA Teacher Page","ELA tests and keys","/ela/teacher/","reading english ela","#1a7a3d"],
+  ["➗","Math Teacher Page","Math tests and keys","/math/teacher/","math","#1a7a3d"]]],
+ ["👩‍🎓 Students",[
+  ["👀","See it as a student","Try the site as a student, nothing is saved","#preview","preview student view test try","#2b6cb0"],
+  ["🧪","Student site","Walker Labs home that students use","/labs/","students labs home","#2b6cb0"]]],
+ ["⚙️ Setup & help",[
+  ["☀️","Morning email","Your day emailed to you each school morning","#mail","email morning daily summary","#555"],
+  ["⬆️","Server update","Keep the Google Sheet connection up to date",T+"update/","server apps script update version","#555"],
+  ["❓","Help","How every tool works","/teacher/help/","help how to guide","#555"]]]
+];
+const NEW=[["Dec 15","Teacher Home, Remember me, Copy Last Week, Print Center, Assign buttons, student preview, morning email, Help"],["Dec 15","Edit Worksheets & Tests, daily streaks"],["Dec 10","Today dashboard, student goals, practice, seasonal shop"],["Dec 10","Gradebook, Mastery, Missing Work, Progress Reports, Class Points, Live Quiz, Sub Day"]];
+TT.start(async me=>{
+  $("groups").innerHTML=GROUPS.map(([g,ts])=>`<section class="grp"><h2>${g}</h2><div class="tiles">${ts.map(t=>{const act=t[3][0]==="#";return `<${act?"button type=\"button\"":"a"} class="tile" ${act?`data-act="${t[3].slice(1)}"`:`href="${t[3]}"`} style="--c:${t[5]}" data-q="${esc((t[1]+" "+t[2]+" "+t[4]).toLowerCase())}"><span class="i" aria-hidden="true">${t[0]}</span><b>${esc(t[1])}</b><small>${esc(t[2])}</small></${act?"button":"a"}>`}).join("")}</div></section>`).join("");
+  $("new").innerHTML=NEW.map(n=>`<li><b>${n[0]}:</b> ${esc(n[1])}</li>`).join("");
+  $("q").oninput=()=>{const q=$("q").value.trim().toLowerCase();let any=0;
+    document.querySelectorAll(".tile").forEach(t=>{const on=!q||q.split(/\s+/).every(w=>t.dataset.q.includes(w));t.classList.toggle("none",!on);any+=on});
+    document.querySelectorAll(".grp").forEach(g=>g.classList.toggle("none",![...g.querySelectorAll(".tile")].some(t=>!t.classList.contains("none"))));
+    $("top").classList.toggle("none",!!q);$("nores").classList.toggle("none",!!any)};
+  $("q").onkeydown=e=>{if(e.key==="Enter"){const t=[...document.querySelectorAll(".tile")].find(x=>!x.classList.contains("none"));if(t)t.click()}};
+  document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>b.dataset.act==="mail"?mail():preview());
+  if(location.hash==="#mail")mail();
+  checklist();
+});
+async function checklist(){
+  const items=[],add=(ok,txt,link)=>items.push(`<li><span class="s">${ok===null?"➖":ok?"✅":"⬜"}</span><span>${txt}${!ok&&link?` <a href="${link}">Fix it →</a>`:""}</span></li>`);
+  const [v,ro,lp,as,ml]=await Promise.all([TT.api({action:"ver"}).catch(()=>({})),TT.api({action:"roster"}).catch(()=>({})),TT.api({action:"lpInfo"}).catch(()=>({})),TT.api({action:"assignments"}).catch(()=>({})),TT.api({action:"mailGet"}).catch(()=>({}))]);
+  add(v.ok&&v.v>=20,v.ok?`Server is up to date (version ${v.v}${v.v>=20?"":", newest is 20"})`:"Server needs its update","/tests/teacher/update/");
+  add(ro.ok&&ro.roster.length>0,ro.ok&&ro.roster.length?`Class rosters added (${ro.roster.length} students)`:"Add your class rosters","/tests/teacher/");
+  add(lp.ok&&lp.classes&&lp.classes.length>0,lp.ok&&lp.classes&&lp.classes.length?`Lesson plan sheet connected (${lp.classes.length} classes)`:"Connect your lesson plan sheet (Pacing Guide tab)","/tests/teacher/");
+  add(as.ok&&as.items.length>0,as.ok&&as.items.length?`Assignments made (${as.items.length})`:"Assign your first work","/tests/teacher/");
+  add(!!(window.MWREM&&MWREM.get()),window.MWREM&&MWREM.get()?"Remember me is on for this computer":"Stay signed in on this computer (sign out, then check “Remember me”)",null);
+  add(ml.ok?!!(ml.settings&&ml.settings.on):null,ml.ok?(ml.settings&&ml.settings.on?`Morning email on at ${hr(ml.settings.hour)}`:`Morning email is off <a href="#mail" onclick="return false" id="ckMail">Turn it on →</a>`):"Morning email (optional) isn't installed yet. See Server update.",null);
+  $("ck").innerHTML=items.join("");const m=$("ckMail");if(m)m.onclick=e=>{e.preventDefault();mail()};
+}
+const hr=h=>`${h>12?h-12:h}:00 ${h>=12?"PM":"AM"}`;
+function dlg(html){$("dF").innerHTML=html;$("dlg").showModal()}
+async function mail(){
+  dlg(`<h2>☀️ Morning email</h2><p class="sub" style="margin:0">Loading…</p>`);
+  const j=await TT.api({action:"mailGet"}).catch(e=>({ok:false,error:e.message}));
+  if(!j.ok){dlg(`<h2>☀️ Morning email</h2><p>${j.error==="nomail"||j.error==="action"?"The email add-on isn't installed yet. It's an optional extra file in your Apps Script. Open <a href=\"/tests/teacher/update/#email\">Server update</a> and follow the “Morning email” steps.":"Could not load: "+esc(j.error)}</p><div><button value="x">Close</button></div>`);return}
+  const s=j.settings||{};
+  dlg(`<h2>☀️ Morning email</h2><p class="sub" style="margin:0">Each school morning (Monday–Friday): today's lesson plans, what's due, missing work, and scores since yesterday. Turn it off during breaks.</p>
+   <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="mOn" ${s.on?"checked":""} style="width:22px;height:22px;min-height:0"> Send me the morning email</label>
+   <label>Send to<input id="mTo" type="email" value="${esc(s.to||"gwalker@mcps.k12.ok.us")}"></label>
+   <label>Time<select id="mH">${[5,6,7,8,9].map(h=>`<option value="${h}" ${Number(s.hour||7)===h?"selected":""}>${hr(h)}</option>`).join("")}</select></label>
+   <p class="sub" id="mM" style="margin:0;font-weight:600;min-height:1.3em" aria-live="polite"></p>
+   <div class="row"><button class="pri" type="button" id="mSv">Save</button><button type="button" id="mT">Send a test now</button><button value="x">Close</button></div>`);
+  $("mSv").onclick=async()=>{$("mM").textContent="Saving…";const r=await TT.api({action:"mailSet",on:$("mOn").checked,to:$("mTo").value,hour:$("mH").value}).catch(e=>({ok:false,error:e.message}));
+    $("mM").textContent=r.ok?(r.settings.on?`✓ Saved. Your email comes on school days around ${hr(r.settings.hour)}.`:"✓ Saved. The morning email is off."):r.error==="email"?"Type a real email address.":"Could not save: "+r.error;if(r.ok)checklist()};
+  $("mT").onclick=async()=>{$("mM").textContent="Sending…";const r=await TT.api({action:"mailTest",to:$("mTo").value}).catch(e=>({ok:false,error:e.message}));$("mM").textContent=r.ok?"✓ Sent. Check your inbox in a minute.":"Could not send: "+r.error};
+}
+function preview(){
+  dlg(`<h2>👀 See it as a student</h2><p class="sub" style="margin:0">Opens Walker Labs as a pretend student, “Preview Student.” You can open any lab, worksheet, test, or game. <b>Nothing is saved</b>: no scores, points, coins, or attendance. A purple bar at the bottom lets you exit.</p>
+   <label>Grade<select id="pG"><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
+   <label>Hour<select id="pH">${["1st","2nd","3rd","4th","5th","6th","7th","8th"].map(h=>`<option>${h}</option>`).join("")}</select></label>
+   <div class="row"><button class="pri" type="button" id="pGo">Start preview</button><button value="x">Cancel</button></div>`);
+  $("pGo").onclick=()=>{const g=$("pG").value,h=$("pH").value;
+    try{const prev=localStorage.getItem("mwStudent");const cur=JSON.parse(localStorage.getItem("mwPreview")||"null");
+      localStorage.setItem("mwPreview",JSON.stringify({grade:g,hour:h,prev:cur?cur.prev:prev}));localStorage.setItem("mwStudent",JSON.stringify({name:"Preview Student",grade:g,hour:h}));
+      ["mwXP","mwMiss","mwStreak"].forEach(k=>localStorage.removeItem(k))}catch(e){}
+    location.href="/labs/"};
+}
+}
+</script>
+</body>
+</html>

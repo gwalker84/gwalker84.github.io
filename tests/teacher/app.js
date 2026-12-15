@@ -170,7 +170,7 @@ $("f").addEventListener("submit",async e=>{
   $("go").disabled=false;$("go").textContent="Sign in";
 });
 $("print").addEventListener("click",()=>window.print());
-function signOut(msg){try{sessionStorage.removeItem(TK);sessionStorage.removeItem(TK+"_me");sessionStorage.removeItem("mwKeys_sci");sessionStorage.removeItem("mwKeys_ss");sessionStorage.removeItem("mwKeys_ela");sessionStorage.removeItem("mwKeys_math")}catch(x){}K=null;PW="";ME=null;ROWS=[];RO={roster:[],seen:[],loaded:false};AS={items:[],loaded:false};BN={items:[],loaded:false};PG={list:[],loaded:false,cur:null,dirty:false};$("list").innerHTML="";$("ros").innerHTML="";$("asg").innerHTML="";$("ben").innerHTML="";$("pac").innerHTML="";$("res").innerHTML="";$("adm").innerHTML="";$("app").hidden=true;$("gate").hidden=false;$("err").textContent=msg||"";$("user").focus()}
+function signOut(msg){try{if(window.MWREM)MWREM.forget();sessionStorage.removeItem(TK);sessionStorage.removeItem(TK+"_me");sessionStorage.removeItem("mwKeys_sci");sessionStorage.removeItem("mwKeys_ss");sessionStorage.removeItem("mwKeys_ela");sessionStorage.removeItem("mwKeys_math")}catch(x){}K=null;PW="";ME=null;ROWS=[];RO={roster:[],seen:[],loaded:false};AS={items:[],loaded:false};BN={items:[],loaded:false};PG={list:[],loaded:false,cur:null,dirty:false};$("list").innerHTML="";$("ros").innerHTML="";$("asg").innerHTML="";$("ben").innerHTML="";$("pac").innerHTML="";$("res").innerHTML="";$("adm").innerHTML="";$("app").hidden=true;$("gate").hidden=false;$("err").textContent=msg||"";$("user").focus()}
 $("lock").addEventListener("click",()=>signOut());
 /* ---- Teachers (master account only) ---- */
 async function admin(){

@@ -1,0 +1,64 @@
+/**
+ * Walker Labs — OPTIONAL morning email. Put this in its OWN script file (＋ → Script, name it "Walker Labs email"), below the v20 file.
+ * After you paste it and click Save: pick "authorizeWalkerLabsEmail" in the function list at the top, click ▶ Run, and click Allow
+ * (Google asks once for permission to send email from your account and to run on a timer). Then deploy a new version.
+ * Turn the email on, set the time, and send a test from Teacher Home → Morning email.
+ */
+function authorizeWalkerLabsEmail() { MailApp.getRemainingDailyQuota(); ScriptApp.getProjectTriggers(); return "Email is allowed. You can close this."; }
+function mailKey_(o) { return "mail_" + String(o.admin ? "admin" : o.u || o.n || "").toLowerCase(); }
+function mailApi_(d, o) {
+  const key = mailKey_(o);
+  let cur = {}; try { cur = JSON.parse(setting_(key, "{}")); } catch (e) {}
+  if (d.action === "mailGet") return out_({ ok: true, settings: cur, quota: MailApp.getRemainingDailyQuota() });
+  if (d.action === "mailSet") {
+    const to = String(d.to || "").trim().slice(0, 120); if (d.on && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return out_({ ok: false, error: "email" });
+    const hour = Math.max(4, Math.min(11, Number(d.hour) || 7));
+    const s = { on: !!d.on, to: to, hour: hour, name: o.n || "Mr. Walker", a: o.admin ? "all" : o.a, last: cur.last || "" };
+    setSetting_(key, JSON.stringify(s));
+    if (s.on && !ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === "walkerMorningTick")) ScriptApp.newTrigger("walkerMorningTick").timeBased().everyHours(1).create();
+    return out_({ ok: true, settings: s });
+  }
+  if (d.action === "mailTest") { const s = Object.assign({}, cur, { to: String(d.to || cur.to || "") }); if (!/@/.test(s.to)) return out_({ ok: false, error: "email" }); mailSend_(s, true); return out_({ ok: true }); }
+  return out_({ ok: false, error: "action" });
+}
+/* runs every hour on Google's servers; sends each teacher's email once, on weekdays, at their chosen hour */
+function walkerMorningTick() {
+  const tz = Session.getScriptTimeZone(), now = new Date(), hour = Number(Utilities.formatDate(now, tz, "H")), dow = Number(Utilities.formatDate(now, tz, "u")), today = Utilities.formatDate(now, tz, "yyyy-MM-dd");
+  if (dow > 5) return;
+  tab_(S_TAB, S_HEAD).getDataRange().getValues().slice(1).forEach(r => {
+    if (!/^mail_/.test(String(r[0]))) return; let s; try { s = JSON.parse(r[1]); } catch (e) { return; }
+    if (!s.on || s.last === today || hour < s.hour) return;
+    try { mailSend_(s, false); s.last = today; setSetting_(String(r[0]), JSON.stringify(s)); } catch (e) {}
+  });
+}
+function mailSend_(s, test) {
+  const tz = Session.getScriptTimeZone(), now = new Date(), today = Utilities.formatDate(now, tz, "yyyy-MM-dd"), dow = Number(Utilities.formatDate(now, tz, "u"));
+  const esc = x => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const areas = s.a === "all" || s.a === "both" ? Object.keys(TABS) : [s.a || "sci"];
+  const H = [], sec = (t, body) => H.push(`<h3 style="font:600 17px Arial;margin:18px 0 6px;color:#3a2f5c">${t}</h3>${body}`);
+  /* lesson plans */
+  try { if (dow <= 5) { const ss = lpBook_(), mon = Utilities.formatDate(new Date(now.getTime() - (dow - 1) * 864e5), tz, "yyyy-MM-dd"), sh = ss.getSheets().find(x => lpStart_(x) === mon);
+    if (sh) { const rows = lpClasses_(ss).map(cl => { const r = lpClassRow_(sh, cl); const t = r ? String(sh.getRange(r, 1 + dow).getDisplayValue() || "").trim() : ""; return t ? `<p style="margin:4px 0"><b>${esc(cl)}:</b> ${esc(t).replace(/\n/g, "<br>")}</p>` : ""; }).join("");
+      if (rows) sec("📚 Today's lesson plans", rows); } } } catch (e) {}
+  /* due today and missing */
+  const asg = assignments_(), ro = roster_(), rows = []; areas.forEach(a => { try { liteRows_(a).forEach(r => rows.push(r)); } catch (e) {} });
+  const done = {}; rows.forEach(r => { done[nmz_(r.name) + "|" + r.hour + "|" + r.id] = 1; });
+  const mine = asg.filter(a => areas.indexOf(a.area) >= 0 || !a.area);
+  const dueT = mine.filter(a => a.due === today);
+  if (dueT.length) sec("🗓️ Due today", dueT.map(a => { const who = ro.filter(st => a.students.length ? a.students.some(n => sameName_(n, st.name)) : a.hours.indexOf(st.hour) >= 0), n = a.key ? who.filter(st => done[nmz_(st.name) + "|" + st.hour + "|" + a.key]).length : null;
+    return `<p style="margin:4px 0">${esc(a.title)} <span style="color:#666">· ${esc(a.hours.join(", ") || "chosen students")}${n == null ? "" : ` · ${n} of ${who.length} turned in`}</span></p>`; }).join(""));
+  const from = Utilities.formatDate(new Date(now.getTime() - 30 * 864e5), tz, "yyyy-MM-dd"), miss = {};
+  mine.filter(a => a.key && a.due && a.due < today && a.due >= from).forEach(a => ro.forEach(st => { const mineA = a.students.length ? a.students.some(n => sameName_(n, st.name)) : a.hours.indexOf(st.hour) >= 0;
+    if (mineA && !done[nmz_(st.name) + "|" + st.hour + "|" + a.key]) { const k = st.name + " (" + st.hour + ")"; miss[k] = (miss[k] || 0) + 1; } }));
+  const mk = Object.keys(miss).sort((x, y) => miss[y] - miss[x]), tot = mk.reduce((t, k) => t + miss[k], 0);
+  sec("📌 Missing work", tot ? `<p style="margin:4px 0">${tot} missing assignment${tot === 1 ? "" : "s"} from ${mk.length} student${mk.length === 1 ? "" : "s"} (last 30 days).</p><p style="margin:4px 0">${mk.slice(0, 10).map(k => `${esc(k)}: <b>${miss[k]}</b>`).join(" · ")}</p>` : `<p style="margin:4px 0">🎉 Nobody is missing work.</p>`);
+  /* turned in since yesterday */
+  const since = new Date(now.getTime() - 864e5).toISOString(), by = {};
+  rows.filter(r => r.at >= since && !/^(lab:|qotd:|pr:)/.test(r.id) && r.score !== "").forEach(r => { const o = by[r.id || r.test] || (by[r.id || r.test] = { t: r.test, sc: [], low: [] }); const v = Number(r.adj !== "" && r.adj !== "EX" ? r.adj : r.score); if (!isFinite(v)) return; o.sc.push(v); if (v < 60) o.low.push(r.name); });
+  const bt = Object.keys(by).map(k => by[k]).filter(o => o.sc.length).sort((x, y) => y.sc.length - x.sc.length).slice(0, 8);
+  if (bt.length) sec("📈 Turned in since yesterday", bt.map(o => { const avg = Math.round(o.sc.reduce((x, y) => x + y, 0) / o.sc.length); return `<p style="margin:4px 0">${esc(o.t)}: <b>${o.sc.length}</b> turned in, average <b>${avg}%</b>${o.low.length ? ` · below 60: ${esc(o.low.slice(0, 6).join(", "))}` : ""}</p>`; }).join(""));
+  const html = `<div style="font:15px/1.5 Arial;color:#122326;max-width:640px"><h2 style="font:700 22px Arial;margin:0 0 4px">Good morning, ${esc(s.name || "Mr. Walker")}!</h2><p style="margin:0;color:#555">${Utilities.formatDate(now, tz, "EEEE, MMMM d")}${test ? " · test email" : ""}</p>${H.join("")}
+    <p style="margin:22px 0 0"><a href="https://gwalker84.github.io/tests/teacher/today/" style="background:#3a2f5c;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:bold">Open Today →</a></p>
+    <p style="color:#888;font-size:12px;margin-top:18px">Walker Labs morning email. Turn it off or change the time on Teacher Home → Morning email.</p></div>`;
+  MailApp.sendEmail({ to: s.to, subject: "☀️ Walker Labs: your day (" + Utilities.formatDate(now, tz, "EEE M/d") + ")", htmlBody: html, name: "Walker Labs" });
+}

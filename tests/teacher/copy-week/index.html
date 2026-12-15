@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Copy Last Week · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top{max-width:1100px}.wrap{max-width:1100px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}.f label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.f input,.f select{min-height:42px}
+.hrs{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0}.hrs label,.ckl{display:inline-flex;gap:6px;align-items:center;font-weight:600}
+.hrs input,.it input{width:20px;height:20px;min-height:0;margin:0}
+.it{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.it:first-child{border-top:0}
+.it .m{color:var(--mut);font-size:14px}.it .nd{font-size:14px;text-align:right;white-space:nowrap}
+.it.off{opacity:.45}
+@media(max-width:600px){.it{grid-template-columns:auto 1fr}.it .nd{grid-column:2;text-align:left}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🔁 Copy Last Week</h1>
+  <p>Pick a week you already assigned, then copy its work to a new week with new dates. You can also send it to different hours.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card">
+      <h2>1. Copy from</h2>
+      <div class="f"><label>Week of (any day that week)<input type="date" id="src"></label><label>Hour<select id="srcH"><option value="">All hours</option></select></label></div>
+    </section>
+    <section class="card">
+      <h2>2. Copy to</h2>
+      <div class="f"><label>New week of<input type="date" id="dst"></label></div>
+      <p style="margin:12px 0 4px;font-weight:600">Hours</p>
+      <label class="ckl"><input type="radio" name="hm" value="same" checked style="width:20px;height:20px;min-height:0;margin:0"> Same hours as before</label>
+      <label class="ckl" style="margin-left:18px"><input type="radio" name="hm" value="pick" style="width:20px;height:20px;min-height:0;margin:0"> Send to these hours instead:</label>
+      <div class="hrs" id="hrs"></div>
+    </section>
+    <section class="card">
+      <h2 id="lh">3. Pick what to copy</h2>
+      <div class="row" style="margin-bottom:6px"><button id="all">Check all</button><button id="none">Uncheck all</button></div>
+      <div id="list"><p class="sub">Loading…</p></div>
+      <p id="msg" style="font-weight:600;min-height:1.3em" aria-live="polite"></p>
+      <button class="pri" id="go" style="font-size:18px">Copy</button>
+    </section>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Copy Last Week</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+const ICON={"Worksheet":"📄","Unit test":"✅","Vocab test":"📖","Vocab sheet":"📝","Escape room":"🔐","Lab":"🔬","Explorer":"🔭","Review":"🔁","Link":"🔗","Lesson sheet":"🗒️"};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const mon=s=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
+const add=(s,n)=>{if(!s)return"";const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return ymd(d)};
+const nice=s=>s?new Date(s+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}):"no date";
+let A=[],SEL=new Set();
+TT.start(async()=>{
+  const b=new Date();if(b.getDay()===6)b.setDate(b.getDate()+2);if(b.getDay()===0)b.setDate(b.getDate()+1);const tgt=mon(ymd(b));$("dst").value=ymd(tgt);const sw=new Date(tgt);sw.setDate(sw.getDate()-7);$("src").value=ymd(sw);
+  $("srcH").innerHTML=`<option value="">All hours</option>`+HOURS.map(h=>`<option>${h}</option>`).join("");
+  $("hrs").innerHTML=HOURS.map(h=>`<label><input type="checkbox" data-h="${h}"> ${h}</label>`).join("");
+  ["src","srcH","dst"].forEach(id=>$(id).onchange=draw);document.querySelectorAll('[name="hm"],[data-h]').forEach(x=>x.onchange=()=>{if(x.dataset.h)document.querySelector('[name="hm"][value="pick"]').checked=true;draw()});
+  $("all").onclick=()=>{rows().forEach(a=>SEL.add(a.id));draw()};$("none").onclick=()=>{SEL.clear();draw()};$("go").onclick=go;
+  try{const j=await TT.api({action:"assignments"});if(!j.ok)throw new Error(j.error);A=j.items;rows().forEach(a=>SEL.add(a.id));draw()}
+  catch(e){if(e.message!=="signin")$("list").innerHTML=`<p>Could not load assignments: ${esc(e.message)}</p>`}
+});
+function rows(){const m=mon($("src").value||ymd(new Date())),a=ymd(m),b=add(a,6),h=$("srcH").value;
+  return A.filter(x=>{const d=x.start||x.due||String(x.created||"").slice(0,10);return d>=a&&d<=b&&(!h||(x.hours||[]).includes(h))}).sort((x,y)=>String(x.start||x.due).localeCompare(String(y.start||y.due))||x.title.localeCompare(y.title))}
+function shift(){return Math.round((mon($("dst").value||ymd(new Date()))-mon($("src").value||ymd(new Date())))/864e5)}
+function pick(){return document.querySelector('[name="hm"]:checked').value==="pick"?[...document.querySelectorAll("[data-h]:checked")].map(x=>x.dataset.h):null}
+function draw(){
+  const r=rows(),n=shift(),ph=pick();
+  $("lh").textContent=`3. Pick what to copy (${r.length} from the week of ${mon($("src").value).toLocaleDateString(undefined,{month:"short",day:"numeric"})})`;
+  $("list").innerHTML=r.length?r.map(a=>`<div class="it ${SEL.has(a.id)?"":"off"}"><input type="checkbox" data-id="${esc(a.id)}" ${SEL.has(a.id)?"checked":""} aria-label="Copy ${esc(a.title)}">
+    <div><b>${ICON[a.type]||"📌"} ${esc(a.title)}</b><div class="m">${esc((a.students||[]).length?a.students.length+" chosen students":(a.hours||[]).join(", "))} · shows ${nice(a.start)} · due ${nice(a.due)}</div></div>
+    <div class="nd">→ ${esc(ph?ph.join(", ")||"pick hours":(a.students||[]).length?"same students":(a.hours||[]).join(", "))}<br>shows ${nice(add(a.start,n))} · due ${nice(add(a.due,n))}</div></div>`).join(""):`<p class="sub">No assignments that week${$("srcH").value?" for "+$("srcH").value+" hour":""}. Pick another week.</p>`;
+  $("list").querySelectorAll("[data-id]").forEach(c=>c.onchange=()=>{c.checked?SEL.add(c.dataset.id):SEL.delete(c.dataset.id);c.closest(".it").classList.toggle("off",!c.checked);count()});
+  count();
+}
+function count(){const k=rows().filter(a=>SEL.has(a.id)).length;$("go").textContent=`Copy ${k} assignment${k===1?"":"s"}`;$("go").disabled=!k}
+async function go(){
+  const r=rows().filter(a=>SEL.has(a.id)),n=shift(),ph=pick();
+  if(ph&&!ph.length){$("msg").textContent="Pick at least one hour, or choose “Same hours as before.”";return}
+  if(n===0&&!ph&&!confirm("That's the same week. Copy anyway? Students will see each assignment twice."))return;
+  $("go").disabled=true;$("msg").textContent="Copying…";
+  const items=r.map(a=>({title:a.title,type:a.type,area:a.area,link:a.link,key:a.key,grade:a.grade,hours:ph||a.hours,students:ph?[]:a.students||[],start:add(a.start,n),due:add(a.due,n),note:a.note||""}));
+  try{const j=await TT.api({action:"addAssignments",items});if(!j.ok)throw new Error(j.error);
+    $("msg").textContent=`✓ Copied ${j.added||items.length}. They show up for students on their new dates.`;const k=await TT.api({action:"assignments"});if(k.ok)A=k.items}
+  catch(e){if(e.message!=="signin")$("msg").textContent="Could not copy: "+e.message}
+  $("go").disabled=false;
+}
+}
+</script>
+</body>
+</html>

@@ -39,7 +39,7 @@
 </head>
 <body>
 <header class="hd"><div class="top">
-  <a class="back" href="../">← Teacher Page</a>
+  <a class="back" href="/teacher/">← Teacher Home</a>
   <h1>✏️ Edit Worksheets &amp; Tests</h1>
   <p>Change any worksheet or test on the site: the reading, questions, answers, word bank, vocabulary, and writing prompts. Students see your version as soon as you save. You can always go back to the original.</p>
 </div></header>
@@ -63,7 +63,10 @@
 </main>
 <footer>Mr. Walker's Test Center · Edit Worksheets &amp; Tests</footer>
 <script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
 <script src="../tt.js"></script>
+<script src="/shared/catalog.js"></script>
+<script src="../assign.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=TT.esc;
@@ -84,8 +87,10 @@ function view(v){if(DIRTY&&!confirm("You have changes that aren't saved. Leave w
   [["vW","w"],["vT","t"],["vE","e"]].forEach(([b,x])=>$(b).classList.toggle("on",x===v));
   const s=$("fS");s.innerHTML=v==="t"?`<option value="">All subjects</option>`+Object.entries(TSUB).map(([k,n])=>`<option value="${k}">${n}</option>`).join(""):v==="w"?Object.entries(WSUB).map(([k,n])=>`<option value="${k}">${n[0]}</option>`).join(""):`<option value="">All</option>`;
   s.disabled=v==="e";$("fG").disabled=v==="e";$("fQ").value="";list()}
-async function wsOf(a){if(WS[a])return WS[a];const keep=window.WS;window.WS=[];for(const g of [5,6,7,8])await load(`/${WSUB[a][1]}/worksheets/data/g${g}.js`);WS[a]=window.WS;window.WS=keep;return WS[a]}
-async function unitsAll(){if(UNITS)return UNITS;window.UNITS=[];for(const f of TFILES)await load(`../../data/${f}.js`);UNITS=window.UNITS;return UNITS}
+let WSQ=Promise.resolve();
+function wsOf(a){if(WS[a])return Promise.resolve(WS[a]);WSQ=WSQ.then(async()=>{if(WS[a])return;const keep=window.WS;window.WS=[];for(const g of [5,6,7,8])await load(`/${WSUB[a][1]}/worksheets/data/g${g}.js`);WS[a]=window.WS;window.WS=keep});return WSQ.then(()=>WS[a])}
+let UP=null;
+function unitsAll(){if(!UP)UP=(async()=>{window.UNITS=[];for(const f of TFILES)await load(`../../data/${f}.js`);UNITS=window.UNITS;return UNITS})();return UP}
 let SEQ=0;
 async function list(){
   const my=++SEQ,L=$("list"),g=$("fG").value,q=$("fQ").value.trim().toLowerCase();L.innerHTML=`<p class="sub" style="padding:10px">Loading…</p>`;
@@ -99,7 +104,7 @@ async function list(){
       else{const u=(await unitsAll()).find(x=>x.id===p[1]);if(u)items.push({key:k,kind:"unit",o:u,label:u.t,sub:`${TSUB[u.subj||"sci"]} test`})}}
     if(V!=="e")return}
   if(my!==SEQ)return;
-  if(q)items=items.filter(x=>(x.label+" "+x.sub).toLowerCase().includes(q));
+  if(q)items=items.filter(x=>{const t=(x.label+" "+x.sub).toLowerCase();return q.split(/\s+/).every(w=>t.includes(w))});
   window.__items=items;
   L.innerHTML=items.length?items.slice(0,400).map((x,i)=>`<button role="option" data-i="${i}" class="${CUR&&CUR.key===x.key?"on":""}">${esc(x.label)}${EDITS[x.key]?`<span class="ed">edited</span>`:""}<small>${esc(x.sub)}</small></button>`).join(""):`<p class="sub" style="padding:10px">Nothing matches.</p>`;
   L.querySelectorAll("button").forEach(b=>b.onclick=()=>open(items[b.dataset.i]));
@@ -136,7 +141,8 @@ async function open(x){
      +sec("✏️ Fill in the blank","fib",(o.fib||[]).map(r=>rowFIB(r,true)).join(""),"Sentence")
      +`<div class="sec" data-list="bonus"><h3>⭐ Bonus question</h3><div class="rows">${rowMC(o.bonus||[],true).replace(mini(),"<span></span>")}</div></div>`;
   }
-  H+=`</form><div class="bar"><button class="pri" id="sv">💾 Save my version</button>${EDITS[x.key]?`<button id="rs">↩ Go back to the original</button>`:""}<span id="st" aria-live="polite"></span></div></section>`;
+  const catItem=TA.byKey(x.kind==="ws"?"ws:"+x.o.id:x.o.id);
+  H+=`</form><div class="bar"><button class="pri" id="sv">💾 Save my version</button>${catItem?`<button id="asg">📋 Assign this</button>`:""}${EDITS[x.key]?`<button id="rs">↩ Go back to the original</button>`:""}<span id="st" aria-live="polite"></span></div></section>`;
   R.innerHTML=H;
   const F=$("form");
   F.addEventListener("input",()=>{DIRTY=true;$("st").textContent="Not saved yet"});
@@ -146,6 +152,7 @@ async function open(x){
     if(b.dataset.act==="del"){b.closest("[data-row]").remove();DIRTY=true}
     if(b.dataset.act==="up"){const r=b.closest("[data-row]"),p=r.previousElementSibling;if(p)r.parentNode.insertBefore(r,p);DIRTY=true}});
   $("sv").onclick=save;if($("rs"))$("rs").onclick=reset;
+  if($("asg"))$("asg").onclick=()=>{if(DIRTY&&!confirm("Save first? Students get whatever version is saved. Assign anyway?"))return;TA.open({choices:[catItem],heading:"Assign"})};
 }
 function gather(){
   const F=$("form"),x=CUR,err=[],val=k=>(F.querySelector(`[data-k="${k}"]`)||{}).value||"";

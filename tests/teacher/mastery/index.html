@@ -30,7 +30,7 @@ table.xp{border-collapse:collapse;width:100%}.xp td,.xp th{padding:8px 10px;bord
 </head>
 <body>
 <header class="hd"><div class="top">
-  <a class="back" href="../">← Teacher Page</a>
+  <a class="back" href="/teacher/">← Teacher Home</a>
   <h1>🎯 Mastery &amp; XP</h1>
   <p>How each student is doing on every standard (their best scores, with tests counting double), plus XP and levels.</p>
 </div></header>
@@ -54,7 +54,9 @@ table.xp{border-collapse:collapse;width:100%}.xp td,.xp th{padding:8px 10px;bord
 <script src="/shared/pacing-data.js"></script>
 <script src="/shared/xp.js"></script>
 <script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
 <script src="../tt.js"></script>
+<script src="../assign.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
@@ -99,7 +101,8 @@ function draw(){
     const cards=stds.map(c=>{const low=st.filter(s=>s.mm[c]&&s.mm[c].pct<70).sort((a,b)=>a.mm[c].pct-b.mm[c].pct),none=st.filter(s=>!s.mm[c]).length,v=st.map(s=>s.mm[c]).filter(Boolean).map(m=>m.pct),avg=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;
       return {c,low,none,avg}}).filter(x=>x.avg!=null).sort((a,b)=>a.avg-b.avg);
     O.innerHTML=cards.length?`<p class="sub">Standards with the lowest class average first. Under each: students below 70%.</p><div class="need">${cards.map(x=>`<div style="--c:${X.band(x.avg).c}"><b>${esc(x.c)}</b> · ${esc(X.stdTitle(x.c))}<br><span class="sub">Class average ${x.avg}% · ${x.none} with no work yet</span>
-      <p style="margin:6px 0 0;font-size:14px">${x.low.length?x.low.map(s=>`${esc(s.name)} <b>${s.mm[x.c].pct}</b>`).join(" · "):"✓ Everyone with work is at 70% or higher."}</p></div>`).join("")}</div>`:`<section class="card"><p>No scored work on these standards yet.</p></section>`;
+      <p style="margin:6px 0 0;font-size:14px">${x.low.length?x.low.map(s=>`${esc(s.name)} <b>${s.mm[x.c].pct}</b>`).join(" · "):"✓ Everyone with work is at 70% or higher."}</p>${x.low.length?`<button class="nh" data-c="${esc(x.c)}" style="margin-top:8px;min-height:34px;padding:2px 12px;font-size:14px">📋 Assign to these ${x.low.length}</button>`:""}</div>`).join("")}</div>`:`<section class="card"><p>No scored work on these standards yet.</p></section>`;
+    O.querySelectorAll("button.nh").forEach(b=>b.onclick=()=>{const x=cards.find(c=>c.c===b.dataset.c);TA.open({choices:TA.forStandard(x.c,fa==="both"?null:fa,g),students:x.low.map(s=>({name:s.name,hour:s.hour})),heading:"Help on "+x.c,note:"Extra practice on "+x.c+"."})});
   }
   if(V==="x"){
     const xs=st.map(s=>{const its=X.items(s.all),xp=X.totalXP(its);return {s,xp,L:X.level(xp),b:X.badges(its,s.all).filter(b=>b.got)}}).sort((a,b)=>b.xp-a.xp);

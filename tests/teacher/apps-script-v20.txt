@@ -1,0 +1,53 @@
+/**
+ * Walker Labs add-on — VERSION 20 ("Remember me" sign-in, and support for the optional morning email).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v20"), listed BELOW the "Walker Labs v19" file. Do not change the other files.
+ * It needs the v18 and v19 files. It replaces v14Api_ (the request router) with the version-20 one.
+ */
+/* ---------- version 20: "remember me" sign-in, and a hook for the optional morning email file ---------- */
+const REMEMBER_DAYS = 7;
+function v20Api_(d) {
+  const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 20, mail: typeof mailApi_ === "function" });
+  if (a === "renew") { /* a longer sign-in for "Remember me on this computer" */
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    const b = String(d.token).split(".")[0], p = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(b)).getDataAsString());
+    p.exp = Date.now() + (d.remember ? REMEMBER_DAYS * 24 : HOURS) * 3600 * 1000;
+    const nb = Utilities.base64EncodeWebSafe(JSON.stringify(p), Utilities.Charset.UTF_8);
+    return out_({ ok: true, token: nb + "." + sign_(nb), exp: p.exp });
+  }
+  if (/^mail/.test(a)) { if (typeof mailApi_ !== "function") return out_({ ok: false, error: "nomail" }); const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" }); return mailApi_(d, o); }
+  return null;
+}
+
+function v14Api_(d) {
+  { const c20 = v20Api_(d); if (c20) return c20; }
+  { const c19 = v19Api_(d); if (c19) return c19; }
+  { const c18 = v18Api_(d); if (c18) return c18; }
+  const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 18 });
+  if (/^goal(List|Add|Done|Del)$/.test(a)) return goalApi_(d);
+  if (a === "mine") {
+    const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const rows = [];
+    AREAS_.forEach(area => liteRows_(area).forEach(r => { if (sameName_(r.name, name) && (!r.hour || !hour || r.hour === hour)) { delete r.row; delete r.sid; rows.push(r); } }));
+    return out_({ ok: true, rows: rows, xpBoard: setting_("xpBoard", "on") });
+  }
+  if (a === "xpBoard") {
+    const map = xpMap_(), k = nmz_(d.name) + "|" + String(d.hour || ""), me = map.find(x => x.k === k) || null;
+    if (setting_("xpBoard", "on") === "off") return out_({ ok: true, off: true, me: me ? { xp: me.xp, lv: me.lv } : null });
+    const hr = map.filter(x => x.hour === String(d.hour || "")).sort((x, y) => y.xp - x.xp);
+    const rank = me ? hr.findIndex(x => x.k === k) + 1 : 0;
+    return out_({ ok: true, top: hr.slice(0, 10).map(x => { const np = npAll_()[x.k]; return { n: x.n, xp: x.xp, lv: x.lv, me: x.k === k, eq: np ? np.eq : null }; }), me: me ? { xp: me.xp, lv: me.lv, rank: rank, of: hr.length } : null });
+  }
+  if (a === "absentDay") return absentDay_(d);
+  if (/^np(Get|Buy|Equip)$/.test(a)) return npApi_(d);
+  if (a === "ptMine") { const name = cleanName_(d.name), k = nmz_(name) + "|" + String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const mine = ptRows_().filter(r => nmz_(r.name) + "|" + r.hour === k); return out_({ ok: true, total: mine.reduce((s, r) => s + r.pts, 0), coinsPer: PT_COINS, recent: mine.slice(-30).reverse().map(r => ({ at: r.at, pts: r.pts, reason: r.reason })) }); }
+  if (/^lq(Join|State|Answer)$/.test(a)) return lqPublic_(d);
+  if (/^(lqHost|lqPoll|lqSave|gb|gbSet|gbAdd|gbCols|xpSet|ptAdd|ptUndo|ptList|goalAll)$/.test(a)) {
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    if (a === "goalAll") return out_({ ok: true, goals: goals_() });
+    return /^lq/.test(a) ? lqTeacher_(d, o) : /^pt/.test(a) ? ptTeacher_(d, o) : gbTeacher_(d, o);
+  }
+  return null;
+}

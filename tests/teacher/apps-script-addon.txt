@@ -522,7 +522,24 @@ function v19Api_(d) {
   return null;
 }
 
+/* ---------- version 20: "remember me" sign-in, and a hook for the optional morning email file ---------- */
+const REMEMBER_DAYS = 7;
+function v20Api_(d) {
+  const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 20, mail: typeof mailApi_ === "function" });
+  if (a === "renew") { /* a longer sign-in for "Remember me on this computer" */
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    const b = String(d.token).split(".")[0], p = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(b)).getDataAsString());
+    p.exp = Date.now() + (d.remember ? REMEMBER_DAYS * 24 : HOURS) * 3600 * 1000;
+    const nb = Utilities.base64EncodeWebSafe(JSON.stringify(p), Utilities.Charset.UTF_8);
+    return out_({ ok: true, token: nb + "." + sign_(nb), exp: p.exp });
+  }
+  if (/^mail/.test(a)) { if (typeof mailApi_ !== "function") return out_({ ok: false, error: "nomail" }); const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" }); return mailApi_(d, o); }
+  return null;
+}
+
 function v14Api_(d) {
+  { const c20 = v20Api_(d); if (c20) return c20; }
   { const c19 = v19Api_(d); if (c19) return c19; }
   { const c18 = v18Api_(d); if (c18) return c18; }
   const a = String(d.action || "");

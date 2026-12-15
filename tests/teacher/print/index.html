@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Print Center · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top{max-width:1300px}.wrap{max-width:1300px}
+.views{display:flex;gap:6px;margin-bottom:14px;border-bottom:2px solid var(--line)}.views button{border:0;border-radius:12px 12px 0 0;background:transparent;padding:10px 20px}.views button.on{background:var(--acc);color:#fff}
+.lay{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:18px;align-items:start}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl .full{grid-column:1/-1}
+.ctl select,.ctl input{min-height:40px;font-size:15px;padding:6px 8px}
+#list{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+#list label{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14.5px;align-items:start}
+#list input{width:20px;height:20px;min-height:0;margin:2px 0 0}#list small{display:block;color:var(--mut);font-size:12.5px}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}.opts label{display:inline-flex;gap:6px;align-items:center;font-weight:600}.opts input{width:20px;height:20px;min-height:0;margin:0}
+/* paper */
+#paper{background:#e9eef0;border-radius:14px;padding:16px;max-height:80vh;overflow:auto}
+.pg{background:#fff;color:#111;width:100%;max-width:8.5in;margin:0 auto 16px;padding:.6in .7in;box-shadow:0 2px 10px #0003;font:12.5pt/1.45 Lexend,Arial,sans-serif}
+.pg h1{font:700 19pt Fredoka,Arial,sans-serif;margin:0 0 2px;color:#111}.pg h2{font:600 13.5pt Fredoka,Arial,sans-serif;margin:16px 0 6px;color:#111;border-bottom:1.5px solid #111;padding-bottom:2px}
+.pg .nm{display:flex;gap:18px;justify-content:space-between;font-size:11.5pt;margin-bottom:12px}.pg .nm span{flex:1;border-bottom:1px solid #111;padding-top:14px}.pg .nm span:first-child{flex:2.4}
+.pg .sub{color:#333;font-size:11pt;margin:0 0 8px}
+.pg p{margin:0 0 8px}.pg ol{margin:0;padding-left:22px}.pg li{margin:0 0 10px;break-inside:avoid}
+.pg .ch{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin-top:3px}
+.pg .bank{border:1.5px solid #111;border-radius:6px;padding:6px 10px;margin:0 0 10px;font-weight:600;display:flex;flex-wrap:wrap;gap:4px 18px}
+.pg .ln{border-bottom:1px solid #999;height:26px}
+.pg .vm{display:grid;grid-template-columns:1fr 1.6fr;gap:6px 18px}
+.pg .key td,.pg .key th{border:1px solid #999;padding:3px 8px;text-align:left}.pg .key{border-collapse:collapse;margin:4px 0 10px}
+.pg .tag{display:inline-block;border:1.5px solid #c92a2a;color:#c92a2a;border-radius:6px;padding:0 8px;font-weight:700;font-size:10.5pt;margin-left:8px;vertical-align:middle}
+@media print{body{background:#fff}.hd,.views,.lay>div:first-child,footer,#tt-who,.noprint{display:none!important}.lay{display:block}#paper{background:none;padding:0;max-height:none;overflow:visible}
+  .pg{box-shadow:none;margin:0;padding:0;max-width:none;break-after:page}.pg:last-child{break-after:auto}.wrap{padding:0;max-width:none}@page{margin:.6in}}
+@media(max-width:900px){.lay{grid-template-columns:1fr}#list{max-height:300px}.pg{padding:.35in}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🖨️ Print Center</h1>
+  <p>Print paper copies of any worksheet or test, with an answer key. Your edits are included. Check the ones you want, then click Print.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="views"><button id="vW" class="on">📄 Worksheets</button><button id="vT">✅ Tests</button></div>
+    <div class="lay">
+      <div>
+        <div class="ctl">
+          <label>Subject<select id="fS"></select></label>
+          <label>Grade<select id="fG"><option value="">All</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
+          <label class="full">Search<input id="fQ" type="search" placeholder="Title or standard, e.g. 6.PS1.4"></label>
+        </div>
+        <div class="row" style="margin:0 0 8px"><button id="ck4" title="Check every match in the list">Check all shown</button><button id="clr">Clear</button></div>
+        <div id="list"><p class="sub" style="padding:10px">Loading…</p></div>
+      </div>
+      <div>
+        <div class="opts"><label><input type="checkbox" id="oS" checked> Student copy</label><label><input type="checkbox" id="oK" checked> Answer key</label><label><input type="checkbox" id="oP" checked> Reading passage</label><label><input type="checkbox" id="oW" checked> Writing lines</label></div>
+        <div class="row noprint" style="margin:0 0 10px"><button class="pri" id="pr" disabled>🖨️ Print</button><span class="sub" id="cnt" style="margin:0"></span></div>
+        <div id="paper"><p class="sub" style="margin:0">Check worksheets or tests on the left to see them here.</p></div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Print Center</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/edits.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const WSUB={sci:["Science","virtual-labs"],ss:["Social Studies","geography"],ela:["ELA","ela"],math:["Math","math"]};
+const TSUB={sci:"Science",vocab:"Science vocab",geo:"Geography",ush:"U.S. History",ssvocab:"Social studies vocab",ela:"ELA",elavocab:"ELA vocab",math:"Math",mathvocab:"Math vocab"};
+const TFILES=["g5","g6","g7","g8","vocab","geo6","geo6-words","east7","us5","us8","ssvocab","ela","elavocab","math","mathvocab"];
+let V="w",WS={},UNITS=null,PICK=new Map(),SHOWN=[],EDC={};
+const load=src=>new Promise(r=>{const s=document.createElement("script");s.src=src;s.onload=s.onerror=r;document.head.appendChild(s)});
+/* same shuffle every time for the same question, so the key always matches */
+function seeded(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%100000)/100000}}
+function shuf(a,seed){const r=seeded(seed),b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+TT.start(()=>{
+  $("vW").onclick=()=>view("w");$("vT").onclick=()=>view("t");$("fS").onchange=$("fG").onchange=list;$("fQ").oninput=list;
+  $("ck4").onclick=()=>{SHOWN.forEach(x=>PICK.set(x.key,x));list();render()};$("clr").onclick=()=>{PICK.clear();list();render()};
+  ["oS","oK","oP","oW"].forEach(id=>$(id).onchange=render);$("pr").onclick=()=>print();view("w");
+});
+function view(v){V=v;$("vW").classList.toggle("on",v==="w");$("vT").classList.toggle("on",v==="t");
+  $("fS").innerHTML=v==="w"?Object.entries(WSUB).map(([k,n])=>`<option value="${k}">${n[0]}</option>`).join(""):`<option value="">All subjects</option>`+Object.entries(TSUB).map(([k,n])=>`<option value="${k}">${n}</option>`).join("");$("fQ").value="";list()}
+let WSQ=Promise.resolve();
+function wsOf(a){if(WS[a])return Promise.resolve(WS[a]);WSQ=WSQ.then(async()=>{if(WS[a])return;const keep=window.WS;window.WS=[];for(const g of [5,6,7,8])await load(`/${WSUB[a][1]}/worksheets/data/g${g}.js`);WS[a]=window.WS;window.WS=keep});return WSQ.then(()=>WS[a])}
+let UP=null;
+function unitsAll(){if(!UP)UP=(async()=>{window.UNITS=[];for(const f of TFILES)await load(`../../data/${f}.js`);UNITS=window.UNITS;return UNITS})();return UP}
+let SEQ=0;
+async function list(){const my=++SEQ,L=$("list"),g=$("fG").value,q=$("fQ").value.trim().toLowerCase();let items=[];
+  if(V==="w"){const a=$("fS").value||"sci",ws=await wsOf(a);items=ws.filter(w=>!g||String(w.g)===g).map(w=>({key:`ws:${a}:${w.id}`,kind:"ws",area:a,o:w,label:`${w.std} · Worksheet ${w.n}: ${w.t}`,sub:`${w.g}th grade ${WSUB[a][0]}`}))}
+  else{const s=$("fS").value,us=await unitsAll();items=us.filter(u=>(!g||String(u.g)===g)&&(!s||(u.subj||"sci")===s)).map(u=>({key:`unit:${u.id}`,kind:"unit",o:u,label:u.t,sub:`${u.g}th grade ${TSUB[u.subj||"sci"]} test · ${u.s||""}`}))}
+  if(my!==SEQ)return;if(q)items=items.filter(x=>{const t=(x.label+" "+x.sub).toLowerCase();return q.split(/\s+/).every(w=>t.includes(w))});SHOWN=items.slice(0,300);
+  L.innerHTML=SHOWN.length?SHOWN.map((x,i)=>`<label><input type="checkbox" data-i="${i}" ${PICK.has(x.key)?"checked":""}><span>${esc(x.label)}<small>${esc(x.sub)}</small></span></label>`).join(""):`<p class="sub" style="padding:10px">Nothing matches.</p>`;
+  L.querySelectorAll("input").forEach(c=>c.onchange=()=>{const x=SHOWN[c.dataset.i];c.checked?PICK.set(x.key,x):PICK.delete(x.key);render()})}
+async function withEdit(x){if(!(x.key in EDC)){EDC[x.key]=await MWEDIT.get(x.key)}const d=EDC[x.key];return d?Object.assign({},x.o,d,{_edited:true}):x.o}
+const L4="ABCD";
+function head(o,x,key){return `<h1>${esc(o.t)}${key?`<span class="tag">ANSWER KEY</span>`:""}</h1><p class="sub">${esc(x.kind==="ws"?`${o.std} · Worksheet ${o.n}${o.topic?" · "+o.topic:""}`:`${x.sub}`)}</p>${key?"":`<div class="nm"><span>Name</span><span>Date</span><span>Hour</span></div>`}`}
+function mcItems(o,x){return(o.mc||[]).map((m,i)=>{const ch=shuf([0,1,2,3],x.key+"|"+i),ans=ch.indexOf(0);return{q:m[0],opts:ch.map(k=>m[1+k]),ans:L4[ans],why:m[5]||""}})}
+function fibItems(o){return(o.fib||[]).map(f=>({s:f[0],a:String(f[1]).split("|")[0].trim()}))}
+function student(o,x){
+  const mc=mcItems(o,x),fib=fibItems(o),P=[],part=n=>`Part ${n}`;let n=1;
+  let h=`<div class="pg">${head(o,x)}`;
+  if(x.kind==="ws"&&$("oP").checked&&(o.p||[]).length)h+=`<h2>📖 Read</h2>${o.p.map(t=>`<p>${esc(t)}</p>`).join("")}`;
+  if(mc.length)h+=`<h2>${part(n++)}: Multiple choice. Circle the best answer.</h2><ol>${mc.map(m=>`<li>${esc(m.q)}<div class="ch">${m.opts.map((t,i)=>`<span>${L4[i]}. ${esc(t)}</span>`).join("")}</div></li>`).join("")}</ol>`;
+  if(fib.length){const bank=shuf(fib.map(f=>f.a).concat(o.bk||[]),x.key+"|bank");h+=`<h2>${part(n++)}: Fill in the blank. Use the word bank.</h2><div class="bank">${bank.map(esc).join("<span>·</span>")}</div><ol start="${mc.length+1}">${fib.map(f=>`<li>${esc(f.s).replace(/_{2,}/,"______________")}</li>`).join("")}</ol>`}
+  if(x.kind==="ws"&&(o.v||[]).length){const defs=shuf(o.v.map((v,i)=>i),x.key+"|v");h+=`<h2>${part(n++)}: Vocabulary. Write the letter of the meaning.</h2><div class="vm"><div>${o.v.map((v,i)=>`<p>_____ ${i+1}. <b>${esc(v[0])}</b></p>`).join("")}</div><div>${defs.map((k,j)=>`<p>${"ABCDEFGHIJKLMNOP"[j]}. ${esc(o.v[k][1])}</p>`).join("")}</div></div>`}
+  if(x.kind==="ws"&&(o.w||[]).length)h+=`<h2>${part(n++)}: Write about it.</h2>${o.w.map((w,i)=>`<p><b>${i+1}.</b> ${esc(w)}</p>${$("oW").checked?'<div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div>':""}`).join("")}`;
+  if(x.kind==="unit"&&o.bonus&&o.bonus.length>=5){const b=mcItems({mc:[o.bonus]},{key:x.key+"|bonus"})[0];h+=`<h2>⭐ Bonus</h2><p>${esc(b.q)}</p><div class="ch">${b.opts.map((t,i)=>`<span>${L4[i]}. ${esc(t)}</span>`).join("")}</div>`}
+  return h+`</div>`;
+}
+function key(o,x){
+  const mc=mcItems(o,x),fib=fibItems(o);let h=`<div class="pg">${head(o,x,true)}`;
+  if(mc.length)h+=`<h2>Multiple choice</h2><table class="key"><tr>${mc.map((m,i)=>`<th>${i+1}</th>`).join("")}</tr><tr>${mc.map(m=>`<td><b>${m.ans}</b></td>`).join("")}</tr></table>${mc.some(m=>m.why)?`<ol>${mc.map(m=>`<li style="margin:0 0 4px"><b>${m.ans}</b>${m.why?" · "+esc(m.why):""}</li>`).join("")}</ol>`:""}`;
+  if(fib.length)h+=`<h2>Fill in the blank</h2><ol start="${mc.length+1}">${fib.map(f=>`<li style="margin:0 0 4px"><b>${esc(f.a)}</b></li>`).join("")}</ol>`;
+  if(x.kind==="ws"&&(o.v||[]).length){const defs=shuf(o.v.map((v,i)=>i),x.key+"|v");h+=`<h2>Vocabulary</h2><p>${o.v.map((v,i)=>`${i+1}. <b>${"ABCDEFGHIJKLMNOP"[defs.indexOf(i)]}</b> (${esc(v[0])})`).join(" · ")}</p>`}
+  if(x.kind==="ws"&&(o.w||[]).length)h+=`<h2>Writing</h2><p>Answers will vary. Look for complete sentences that use the reading and the vocabulary words.</p>`;
+  if(x.kind==="unit"&&o.bonus&&o.bonus.length>=5){const b=mcItems({mc:[o.bonus]},{key:x.key+"|bonus"})[0];h+=`<h2>Bonus</h2><p><b>${b.ans}</b>${b.why?" · "+esc(b.why):""}</p>`}
+  return h+`</div>`;
+}
+let RSEQ=0;
+async function render(){const my=++RSEQ,xs=[...PICK.values()],P=$("paper");
+  $("cnt").textContent=xs.length?`${xs.length} picked`:"";$("pr").disabled=!xs.length||(!$("oS").checked&&!$("oK").checked);
+  if(!xs.length){P.innerHTML=`<p class="sub" style="margin:0">Check worksheets or tests on the left to see them here.</p>`;return}
+  P.innerHTML=`<p class="sub" style="margin:0">Getting pages ready…</p>`;
+  const docs=[];for(const x of xs)docs.push([x,await withEdit(x)]);if(my!==RSEQ)return;
+  let h="";if($("oS").checked)h+=docs.map(([x,o])=>student(o,x)).join("");if($("oK").checked)h+=docs.map(([x,o])=>key(o,x)).join("");
+  P.innerHTML=h||`<p class="sub" style="margin:0">Check “Student copy” or “Answer key.”</p>`}
+}
+</script>
+</body>
+</html>
