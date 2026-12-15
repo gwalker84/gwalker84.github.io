@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Check My Progress (temporary)</title>
+<style>body{font:16px system-ui,sans-serif;margin:20px}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left;vertical-align:top}pre{white-space:pre-wrap;max-width:900px;font-size:12px}</style></head>
+<body><h1>Check My Progress (temporary)</h1>
+<p>Runs only the read requests My Progress makes, for the name and hour below. Nothing is saved.</p>
+<form id="f"><input id="n" placeholder="Name" value="Test Student"> <input id="h" placeholder="Hour" value="1st"> <label><input type="checkbox" id="par" checked> all at once (like My Progress)</label> <button>Run</button></form>
+<table id="t"><thead><tr><th>Action</th><th>Status</th><th>Seconds</th><th>Answer (first 400 characters)</th></tr></thead><tbody></tbody></table>
+<script src="../../shared/config.js"></script>
+<script>
+const acts=["ver","mine","xpBoard","npGet","ptMine","goalList","fishGet","candyMine"];
+async function one(a,name,hour,tr){const t0=performance.now();
+  try{const r=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:a,name,hour,grade:"6"})});
+    const txt=await r.text();let st="HTTP "+r.status;try{const j=JSON.parse(txt);st+=j.ok?" ok":" NOT ok: "+(j.error||"");if(a==="mine"&&j.rows)st+=" ("+j.rows.length+" rows)";}catch(e){st+=" not JSON"}
+    tr.children[1].textContent=st;tr.children[3].innerHTML="<pre></pre>";tr.children[3].firstChild.textContent=txt.slice(0,400);}
+  catch(e){tr.children[1].textContent="FAILED: "+e;}
+  tr.children[2].textContent=((performance.now()-t0)/1000).toFixed(1);}
+document.getElementById("f").onsubmit=async e=>{e.preventDefault();const n=document.getElementById("n").value,h=document.getElementById("h").value,tb=document.querySelector("tbody");tb.innerHTML="";
+  const rows=acts.map(a=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${a}</td><td>…</td><td></td><td></td>`;tb.appendChild(tr);return tr});
+  if(document.getElementById("par").checked)await Promise.all(acts.map((a,i)=>one(a,n,h,rows[i])));else for(let i=0;i<acts.length;i++)await one(acts[i],n,h,rows[i]);
+  document.title="Done";};
+</script></body></html>
