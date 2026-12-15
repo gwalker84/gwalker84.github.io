@@ -19,7 +19,8 @@
 #stage[hidden]{display:none}
 .st-top{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;gap:12px;background:#0003}
 .st-top b{font-family:Fredoka,sans-serif}
-.st-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 4vw;gap:20px;overflow:auto;text-align:center}
+.st-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:20px 4vw;gap:clamp(10px,2vh,20px);overflow:auto;text-align:center}
+.st-body>*:first-child{margin-top:auto}.st-body>*:last-child{margin-bottom:auto}
 .st-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .st-btns button{font-size:clamp(16px,1.6vw,22px);min-height:54px;padding:10px 26px;border:0}
 .code{font:700 clamp(60px,12vw,170px)/1 Fredoka,sans-serif;letter-spacing:.08em;color:#f2b632}
@@ -37,10 +38,15 @@
 .row2{display:flex;gap:30px;align-items:center;justify-content:center;flex-wrap:wrap}
 .why{background:#ffffff1a;border-radius:14px;padding:12px 20px;max-width:1100px}
 .board{min-width:min(560px,90vw);text-align:left}.board>div{display:flex;justify-content:space-between;gap:20px;padding:8px 16px;border-radius:10px;margin:6px 0;background:#ffffff14;font-weight:600}
-.podium{display:flex;gap:16px;align-items:flex-end;justify-content:center}
-.podium>div{width:clamp(120px,16vw,220px);border-radius:14px 14px 0 0;background:#ffffff26;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:14px 8px;font-weight:700}
-.podium .p1{height:260px;background:#f2b632;color:#231a00}.podium .p2{height:200px;background:#c0c7d1;color:#1b1b1b}.podium .p3{height:160px;background:#cd8a4b;color:#1b1b1b}
-.podium b{font:700 46px Fredoka,sans-serif}
+.podium{display:flex;gap:clamp(8px,1.5vw,18px);align-items:flex-end;justify-content:center;flex-wrap:nowrap;max-width:100%}
+.podium>div{width:clamp(150px,22vw,300px);border-radius:16px 16px 0 0;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:8px;padding:12px 10px 16px;font-weight:700}
+.podium .p1{min-height:clamp(170px,30vh,280px);background:#f2b632;color:#231a00}.podium .p2{min-height:clamp(130px,23vh,220px);background:#d7dde5;color:#1b1b1b}.podium .p3{min-height:clamp(110px,18vh,180px);background:#e0a26a;color:#1b1b1b}
+.podium b{font:700 clamp(30px,4vw,48px)/1 Fredoka,sans-serif}
+.podium .medal{font-size:clamp(34px,5vw,60px);line-height:1}
+.podium .pn{background:#1d1537;color:#fff;border-radius:12px;padding:6px 10px;max-width:100%;overflow-wrap:anywhere;font-size:clamp(16px,1.8vw,24px)}
+.podium .ps{font:700 clamp(18px,2vw,28px) Fredoka,sans-serif}
+.podium .np .np-n,.board .np .np-n{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.board>div>span:last-child{white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
@@ -56,9 +62,9 @@
     <section class="card" id="resume" hidden></section>
     <section class="card">
       <h2>1. Pick the questions</h2>
-      <p class="sub">Questions come from your Test Center unit tests and vocab tests. Pick one unit or mix several.</p>
+      <p class="sub">Questions come from your Test Center unit tests and vocab tests: science, social studies, ELA, and math (every standard). Pick one unit or mix several, or tap a group name to pick the whole group.</p>
       <div class="row"><label style="font-weight:600">Show <select id="fg" style="width:auto"><option value="">All grades</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-        <label style="font-weight:600"><select id="fs" style="width:auto"><option value="">All subjects</option><option value="sci">Science units</option><option value="vocab">Science vocab</option><option value="ss">Social studies</option></select></label></div>
+        <label style="font-weight:600"><select id="fs" style="width:auto"><option value="">All subjects</option><option value="sci">Science units</option><option value="vocab">Science vocab</option><option value="ss">Social studies</option><option value="ela">ELA (all standards)</option><option value="elavocab">ELA vocab</option><option value="math">Math (all standards)</option></select></label></div>
       <div id="units"></div>
       <h2 style="margin-top:14px">2. Game settings</h2>
       <div class="setup">
@@ -78,13 +84,15 @@
 <footer>Mr. Walker's Test Center · Live Class Quiz</footer>
 <script src="../../data/g5.js"></script><script src="../../data/g6.js"></script><script src="../../data/g7.js"></script><script src="../../data/g8.js"></script>
 <script src="../../data/vocab.js"></script><script src="../../data/geo6.js"></script><script src="../../data/east7.js"></script><script src="../../data/us5.js"></script><script src="../../data/us8.js"></script><script src="../../data/ssvocab.js"></script>
+<script src="../../data/ela.js"></script><script src="../../data/elavocab.js"></script><script src="../../data/math.js"></script><script src="../../data/mathvocab.js"></script>
 <script src="/shared/nameplates.js"></script>
 <script src="../../shared/config.js"></script>
 <script src="../tt.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=TT.esc;
-const SHAPE=["▲","◆","●","■"],SUBJ={geo:"Geography",ush:"U.S. History",vocab:"Science Vocab",ssvocab:"Social Studies Vocab"};
+const SHAPE=["▲","◆","●","■"],SUBJ={geo:"Geography",ush:"U.S. History",vocab:"Science Vocab",ssvocab:"Social Studies Vocab",ela:"ELA",elavocab:"ELA Vocab",math:"Math",mathvocab:"Math Vocab"};
+const areaOf=u=>/^(geo|ush|ssvocab)$/.test(u.subj||"")?"ss":/^ela/.test(u.subj||"")?"ela":/^math/.test(u.subj||"")?"math":"sci";
 const U=(window.UNITS||[]).filter(u=>u.mc&&u.mc.length);
 const isSS=u=>/^(geo|ush|ssvocab)$/.test(u.subj||"");
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -100,9 +108,10 @@ TT.start(()=>{
 });
 function units(){
   const g=$("fg").value,s=$("fs").value;
-  const list=U.filter(u=>(!g||u.g===g)&&(!s||(s==="ss"?isSS(u):s==="vocab"?u.subj==="vocab":!u.subj)));
+  const list=U.filter(u=>(!g||u.g===g)&&(!s||(s==="ss"?isSS(u):s==="sci"?!u.subj:u.subj===s)));
   const groups={};list.forEach(u=>{const k=`${u.g}th Grade ${SUBJ[u.subj]||"Science"}`;(groups[k]=groups[k]||[]).push(u)});
-  $("units").innerHTML=Object.keys(groups).sort().map(k=>`<h4>${esc(k)}</h4>`+groups[k].map(u=>`<label><input type="checkbox" value="${esc(u.id)}"> <span>${esc(u.t)} <span class="sub">(${u.mc.length+1} Qs)</span></span></label>`).join("")).join("")||`<p>No units match.</p>`;
+  $("units").innerHTML=Object.keys(groups).sort().map(k=>`<h4><button type="button" class="grp" style="all:unset;cursor:pointer;text-decoration:underline dotted" title="Pick or clear this whole group">${esc(k)}</button></h4>`+groups[k].map(u=>`<label><input type="checkbox" value="${esc(u.id)}"> <span>${esc(u.t)} <span class="sub">${esc(u.s||"")} · ${u.mc.length+1} Qs</span></span></label>`).join("")).join("")||`<p>No units match.</p>`;
+  $("units").querySelectorAll(".grp").forEach(b=>b.onclick=()=>{const box=[];let el=b.parentNode.nextElementSibling;while(el&&el.tagName==="LABEL"){box.push(el.querySelector("input"));el=el.nextElementSibling}const on=!box.every(i=>i.checked);box.forEach(i=>i.checked=on)});
 }
 async function openGame(){
   const ids=[...document.querySelectorAll("#units input:checked")].map(i=>i.value),us=U.filter(u=>ids.includes(u.id));
@@ -114,7 +123,7 @@ async function openGame(){
   $("sm").textContent="Opening…";
   try{const j=await TT.api({action:"lqHost",state:{phase:"lobby",title}});if(!j.ok)throw new Error(j.error);
     OFF=j.now-Date.now();
-    G={code:j.code,title,qs,limit:Number($("sec").value),n:-1,phase:"lobby",players:[],score:{},right:{},area:us.some(isSS)&&!us.every(isSS)?"sci":us.every(isSS)?"ss":"sci",
+    G={code:j.code,title,qs,limit:Number($("sec").value),n:-1,phase:"lobby",players:[],score:{},right:{},area:(()=>{const a=[...new Set(us.map(areaOf))];return a.length===1?a[0]:"sci"})(),
       standards:[...new Set(us.flatMap(u=>String(u.s||"").split(/,\s*/)).filter(Boolean))].join(", ").slice(0,120)};
     save();$("sm").textContent="";show();lobby();}
   catch(e){if(e.message!=="signin")$("sm").textContent="Could not open the game: "+e.message}
@@ -184,9 +193,9 @@ async function finish(){
   const order=G.players.map((p,i)=>i).sort((a,b)=>(G.score[b]||0)-(G.score[a]||0)),res={};
   order.forEach((i,k)=>res[i]=[G.right[i]||0,G.qs.length,G.score[i]||0,k+1,G.players.length]);
   host({phase:"end",title:G.title,total:G.qs.length,res,top:order.slice(0,5).map(i=>({n:G.players[i].name,s:G.score[i]||0,eq:G.players[i].eq||null}))}).catch(()=>{});
-  const p=k=>order[k]!=null?G.players[order[k]]:null,pod=(k,c)=>p(k)?`<div class="${c}"><b>${k+1}</b>${NP(p(k))}<span style="font-weight:600">${(G.score[order[k]]||0).toLocaleString()}</span></div>`:"";
+  const p=k=>order[k]!=null?G.players[order[k]]:null,pod=(k,c)=>p(k)?`<div class="${c}"><span class="medal" aria-hidden="true">${["🥇","🥈","🥉"][k]}</span><b>${k+1}${["st","nd","rd"][k]}</b><span class="pn">${NP(p(k))}</span><span class="ps">${(G.score[order[k]]||0).toLocaleString()} pts · ${G.right[order[k]]||0}/${G.qs.length}</span></div>`:"";
   $("st").innerHTML=`<div class="join">🎉 Final results</div><div class="podium">${pod(1,"p2")}${pod(0,"p1")}${pod(2,"p3")}</div>
-   <div class="board">${order.slice(3,10).map((i,k)=>`<div><span>${k+4}. ${NP(G.players[i])}</span><span>${(G.score[i]||0).toLocaleString()}</span></div>`).join("")}</div>
+   ${order.length>3?`<div class="board">${order.slice(3).map((i,k)=>`<div><span>${k+4}. ${NP(G.players[i])}</span><span>${(G.score[i]||0).toLocaleString()} · ${G.right[i]||0}/${G.qs.length}</span></div>`).join("")}</div>`:""}
    <p id="sv">Saving scores…</p><div class="st-btns"><button id="again" style="background:#ffffff22;color:#fff">New game</button></div>`;
   $("again").onclick=()=>{sessionStorage.removeItem("mwLQ");$("stage").hidden=true;document.body.style.overflow=""};
   if(G.saved){$("sv").textContent="✓ Scores saved.";return}
