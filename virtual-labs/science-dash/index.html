@@ -104,6 +104,19 @@
   .ib{background:rgba(20,25,60,.8);color:var(--ink);border:1px solid #39418a;border-radius:8px;font-size:clamp(12px,1.4vw,15px);padding:5px 10px;cursor:pointer;font-family:'Nunito';font-weight:800}
   .note{font-size:12.5px;color:var(--muted);line-height:1.4}
   @media (max-width:700px){.levels{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}.choices{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+  #rotHint{display:none}
+  .wlLink{color:var(--accent);font-weight:800;text-decoration:none}
+  @media (orientation:portrait) and (max-width:900px){
+   #wrap{container-type:normal}
+   #stage{position:static;width:100%;max-height:none}
+   .overlay{padding:8px}
+   .card{width:100%;max-height:100%}
+   .choices{grid-template-columns:1fr}
+   .topbtns{top:6px;right:6px}
+   #qScreen.bossq{justify-content:center;align-items:flex-end}
+   #qScreen.bossq .card{width:100%;margin-left:0;max-height:55%}
+   #rotHint{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--muted);font-size:14px;font-weight:800;padding:0 12px;pointer-events:none}
+   #wrap:has(#pauseBtn:not(.hidden)) #rotHint{display:block}}
   #qScreen.bossq{justify-content:flex-start;background:rgba(6,8,20,.35);backdrop-filter:none}
   #qScreen.bossq .card{width:min(60%,600px);margin-left:2%}
   @media (max-width:700px){#qScreen.bossq .card{width:96%}}
@@ -194,6 +207,7 @@
       </div>
     </div>
     <div class="note labsave" id="labSave" style="margin-bottom:8px"></div>
+    <div class="note" style="text-align:right;margin:-4px 0 8px"><a class="wlLink" href="/labs/">🧪 Back to Walker Labs</a></div>
     <div class="hubgrid">
       <div class="box">
         <h3 style="margin-top:0">GRADE</h3>
@@ -237,6 +251,7 @@
         <div class="note">Answer questions correctly to unlock icons, colors, hats, and trails. Items marked 🏅 are earned with badges. Your total so far:</div>
         <div style="font-family:'Russo One';font-size:22px;margin-top:4px" id="lockCount"></div>
         <div class="note" id="lockNext"></div>
+        <div class="note" style="margin-top:4px">Your Lab Coins also buy nameplates in the <a class="wlLink" href="/labs/progress/?tab=shop">Walker Labs shop</a>.</div>
         <div class="bar"><i id="lockBar"></i></div>
       </div>
     </div>
@@ -337,7 +352,7 @@
     <div class="qtext" id="qText"></div>
     <div class="choices" id="qChoices"></div>
     <div id="qFeedback"></div>
-    <div class="row"><button class="btn alt hidden" id="hintBtn" style="margin-top:12px;background:#24400f;color:#d8ffb0"></button><button class="btn hidden" id="qContinue" style="margin-top:12px">Continue ▶ <small style="font-family:Nunito;font-size:12px">(Space)</small></button></div>
+    <div class="row"><button class="btn alt hidden" id="hintBtn" style="margin-top:12px;background:#24400f;color:#d8ffb0"></button><button class="btn alt hidden" id="qStop" style="margin-top:12px">⏹ Stop review</button><button class="btn hidden" id="qContinue" style="margin-top:12px">Continue ▶ <small style="font-family:Nunito;font-size:12px">(Space)</small></button></div>
   </div></div>
 
   <!-- PAUSE -->
@@ -361,7 +376,7 @@
     <div id="missedWrap"><h3>REVIEW WHAT YOU MISSED</h3><div class="missed" id="missed"></div></div>
     <div class="row" style="margin-top:12px"><button class="btn" id="nextBtn">Next Level ▶</button><button class="btn" id="againBtn">Try Again</button><button class="btn alt" id="toHubBtn">Level Map</button></div>
   </div></div>
-</div></div>
+</div><div id="rotHint">📱 Tap anywhere to jump. Turn your phone sideways for a bigger screen.</div></div>
 
 <script>
 // ================= QUESTION BANK (c[0] is correct; shuffled on display) =================
@@ -2414,10 +2429,14 @@ const COLORS=[
  {id:"coral",name:"Coral",hex:"#ff7a5c",need:8},{id:"pink",name:"Pink",hex:"#ff4f8b",need:15},{id:"lime",name:"Lime",hex:"#a6ff3d",need:25},
  {id:"violet",name:"Violet",hex:"#b57bff",need:35},{id:"orange",name:"Orange",hex:"#ff9a1f",need:50},{id:"ice",name:"Ice",hex:"#e8f6ff",need:70},
  {id:"rainbow",name:"Rainbow",hex:null,need:120},
+ {id:"teal",name:"Teal",hex:"#1fd1b0",need:150},{id:"ruby",name:"Ruby",hex:"#e0115f",need:175},{id:"emerald",name:"Emerald",hex:"#2ecc71",need:200},
+ {id:"sapphire",name:"Sapphire",hex:"#2f6bff",need:250},{id:"silver",name:"Silver",hex:"#c9d3dd",need:300},{id:"aurora",name:"Aurora",hex:null,need:350},
+ {id:"bronze",name:"Bronze",hex:"#cd7f32",need:400},{id:"midnight",name:"Midnight",hex:"#5a5fd6",need:450},{id:"diamond",name:"Diamond",hex:null,need:500},
  {id:"lava",name:"Lava",hex:"#ff4a1c",badge:"streak10"},{id:"gold",name:"Gold",hex:"#ffcc33",badge:"perfect"},{id:"galaxy",name:"Galaxy",hex:null,badge:"allstars"}];
 const TRAILS=[
  {id:"none",name:"None",need:0},{id:"squares",name:"Squares",need:0},{id:"sparkle",name:"Sparkles",need:12},
  {id:"bubbles",name:"Bubbles",need:28},{id:"fire",name:"Fire",need:55},{id:"rainbow",name:"Rainbow",need:90},
+ {id:"comet",name:"Comet",need:160},{id:"confetti",name:"Confetti",need:225},{id:"dna",name:"DNA Helix",need:325},{id:"atoms",name:"Atoms",need:425},
  {id:"stars",name:"Shooting Stars",badge:"boss6"}];
 const HATS=[
  {id:"none",name:"No Hat",need:0},{id:"cap",name:"Ball Cap",need:0},{id:"party",name:"Party Hat",need:4},
@@ -2537,7 +2556,7 @@ const W=960,H=540,GROUND=440,PS=40;
 function fitCanvas(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);}
 window.addEventListener("resize",fitCanvas);
 try{new ResizeObserver(()=>fitCanvas()).observe(cv);}catch(e){}
-function colorOf(id,t){if(id==="galaxy")return "hsl("+(235+Math.sin(t*1.5)*35)+",85%,65%)";const c=COLORS.find(x=>x.id===id)||COLORS[0];return c.hex||("hsl("+((t*120)%360)+",90%,62%)");}
+function colorOf(id,t){if(id==="aurora")return "hsl("+(140+Math.sin(t*1.2)*60)+",85%,60%)";if(id==="diamond")return "hsl("+(190+Math.sin(t*4)*15)+",90%,"+(80+Math.sin(t*6)*12)+"%)";if(id==="galaxy")return "hsl("+(235+Math.sin(t*1.5)*35)+",85%,65%)";const c=COLORS.find(x=>x.id===id)||COLORS[0];return c.hex||("hsl("+((t*120)%360)+",90%,62%)");}
 const ICON_DRAW={
  classic(c,r){c.fillRect(-r*.62,-r*.62,r*1.24,r*1.24);},
  atom(c,r){[0,1.05,-1.05].forEach(a=>{c.beginPath();c.ellipse(0,0,r,r*.36,a,0,Math.PI*2);c.stroke();});c.beginPath();c.arc(0,0,r*.2,0,7);c.fill();},
@@ -2612,6 +2631,10 @@ function trailSwatch(canvas,tr){const c=canvas.getContext("2d"),w=canvas.width,h
   else if(tr==="fire"){c.fillStyle="hsl("+(20+i*7)+",100%,55%)";c.beginPath();c.arc(x+5,y,3+i*1.3,0,7);c.fill();}
   else if(tr==="rainbow"){c.fillStyle="hsl("+(i*55)+",90%,60%)";c.fillRect(x,y-9,w*.13,18);}
   else if(tr==="stars"){starShape(c,x+6,y-6+(i%2)*12,3+i*1.2,"#ffe066");}
+  else if(tr==="comet"){c.fillStyle="#39f0c6";c.beginPath();c.arc(x+5,y,2+i*1.4,0,7);c.fill();}
+  else if(tr==="confetti"){c.fillStyle="hsl("+(i*60)+",90%,60%)";c.fillRect(x,y-10+(i*11)%20,6,6);}
+  else if(tr==="dna"){const yy=Math.sin(i*1.1)*8;c.fillStyle="#7aa8ff";c.beginPath();c.arc(x+5,y+yy,3.5,0,7);c.fill();c.fillStyle="#ff4f8b";c.beginPath();c.arc(x+5,y-yy,3.5,0,7);c.fill();}
+  else if(tr==="atoms"){c.strokeStyle="#39f0c6";c.lineWidth=1.5;c.beginPath();c.ellipse(x+5,y,7,3,i,0,7);c.stroke();c.fillStyle="#ffd54a";c.beginPath();c.arc(x+5,y,2,0,7);c.fill();}
  }c.globalAlpha=1;if(tr==="none"){c.strokeStyle="#9aa3d6";c.lineWidth=3;c.beginPath();c.arc(w/2,h/2,w*.25,0,7);c.moveTo(w*.33,h*.67);c.lineTo(w*.67,h*.33);c.stroke();}}
 function starShape(c,x,y,r,col){c.fillStyle=col;c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}c.closePath();c.fill();}
 
@@ -2755,7 +2778,7 @@ function renderLocker(){
  $("lockCount").textContent="✔ "+p.correct+" correct answers";
  const pend=ALL_UNLOCKS.filter(u=>!u.badge&&u.need>p.correct).sort((a,b)=>a.need-b.need);const next=pend[0];
  if(next&&!T().unlockAll){const prev=Math.max(0,...ALL_UNLOCKS.filter(u=>!u.badge&&u.need<=p.correct).map(u=>u.need));$("lockNext").textContent="Next unlock: "+next.name+" "+next.kind+" at "+next.need+" correct ("+(next.need-p.correct)+" to go)";$("lockBar").style.width=Math.round((p.correct-prev)/(next.need-prev)*100)+"%";}
- else{$("lockNext").textContent=T().unlockAll?"🎉 Reward day! Everything is unlocked today.":"You unlocked every question-based skin! Earn badges for the rest. 🏆";$("lockBar").style.width="100%";}
+ else{$("lockNext").textContent=T().unlockAll?"🎉 Reward day! Everything is unlocked today.":"You unlocked every question-based skin! Earn badges for the rest 🏆";$("lockBar").style.width="100%";}
  const build=(box,items,kind)=>{box.innerHTML="";items.forEach(it=>{const b=el("button","item");const locked=!isUnlocked(it,p);
   if(locked)b.classList.add("locked");if(p.skin[kind]===it.id)b.classList.add("sel");
   const cnv=document.createElement("canvas");cnv.width=92;cnv.height=92;
@@ -2846,6 +2869,8 @@ function labSend(beacon){const u=window.RESULTS_URL,r=labRow();if(!u||!r)return;
  try{fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body,keepalive:true}).catch(()=>{});}catch(e){}}
 addEventListener("pagehide",()=>{if(LAB.dirty)labSend(true);});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&LAB.dirty)labSend(true);});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&state==="play"&&typeof togglePause==="function")togglePause();});
+window.addEventListener("blur",()=>{if(state==="play"&&typeof togglePause==="function")togglePause();});
 setInterval(()=>{if(LAB.dirty)labSend(false);},120000);
 function renderLabSave(){const s=labStudent();["labSave","labSave2"].forEach(id=>{const d=$(id);if(!d)return;d.innerHTML="";
  if(s)d.textContent="✅ Your Science Dash scores are saved for Mr. Walker as "+s.name+".";
@@ -2987,6 +3012,7 @@ document.addEventListener("keyup",e=>{if([" ","ArrowUp","w","W"].includes(e.key)
 cv.addEventListener("mousedown",()=>{initAudio();press()});
 window.addEventListener("mouseup",release);
 cv.addEventListener("touchstart",e=>{e.preventDefault();initAudio();press()},{passive:false});
+$("wrap").addEventListener("touchstart",e=>{if(state!=="play")return;if(e.target.id!=="wrap"&&e.target.id!=="stage"&&e.target.id!=="rotHint")return;e.preventDefault();initAudio();press()},{passive:false});
 window.addEventListener("touchend",release);
 function togglePause(){if(state==="play"){state="paused";show("pauseScreen");}else if(state==="paused"){state="play";show(null);last=performance.now();}}
 $("hintBtn").onclick=()=>useHint();
@@ -3119,6 +3145,7 @@ function askQuestion(mode){
  $("qFeedback").innerHTML="";$("qFeedback").className="";$("qContinue").classList.add("hidden");
  const hb=$("hintBtn");const hints=G?G.hints:0;hb.classList.toggle("hidden",!(hints>0));hb.textContent="💡 Use Hint ("+hints+" left) · H";
  $("qScreen").classList.toggle("bossq",mode==="boss");
+ $("qStop").classList.toggle("hidden",mode!=="review");
  show("qScreen");
  if(P().autoRead)setTimeout(readQuestion,250);
 }
@@ -3167,6 +3194,10 @@ const ss=curSession(p);ss.n++;if(ok)ss.c++;ss.e=Date.now();labAnswer(curQ.s,ok);
  $("qContinue").classList.remove("hidden");$("qContinue").focus();
  if(p.autoRead)speak(ok?"Correct!":"Not quite. The answer is: "+sayable(curQ.c[0]));
 }
+$("qStop").onclick=()=>{
+ if(curMode!=="review"||!R)return;stopSpeak();
+ const f=R.fixed,n=R.i+(answered?1:0);R=null;if(n)labRun("Review stopped (fixed "+f+" of "+n+")");renderHub();
+ if(n){const ri=$("reviewInfo");ri.textContent="You fixed "+f+" of "+n+" before stopping. "+ri.textContent;}};
 $("qContinue").onclick=()=>{
  stopSpeak();
  if(curMode==="review"){R.i++;if(R.i<R.list.length){askQuestion("review");return;}
@@ -3276,7 +3307,11 @@ function draw(){
    case "bubbles":if(i%3)break;ctx.strokeStyle="#9fe8ff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(t.x+20+t.ox*.6,t.y+20+t.oy*.6,3+(1-t.a)*7,0,7);ctx.stroke();break;
    case "fire":ctx.fillStyle="hsl("+(15+t.a*40)+",100%,55%)";ctx.beginPath();ctx.arc(t.x+10,t.y+22+t.oy*.4,11*t.a+1,0,7);ctx.fill();break;
    case "rainbow":ctx.globalAlpha=t.a*.8;ctx.fillStyle="hsl("+((t.h+i*6)%360)+",90%,60%)";ctx.fillRect(t.x+6,t.y+10,14,20);break;
-   case "stars":if(i%3)break;starShape(ctx,t.x+16+t.ox,t.y+20+t.oy,3+t.a*6,t.r>.5?"#ffe066":"#ffffff");break;}});ctx.globalAlpha=1;
+   case "stars":if(i%3)break;starShape(ctx,t.x+16+t.ox,t.y+20+t.oy,3+t.a*6,t.r>.5?"#ffe066":"#ffffff");break;
+   case "comet":ctx.globalAlpha=t.a*.6;ctx.fillStyle=pc;ctx.beginPath();ctx.arc(t.x+18,t.y+20,4+t.a*9,0,7);ctx.fill();break;
+   case "confetti":if(i%2)break;ctx.fillStyle="hsl("+Math.floor(t.r*360)+",90%,60%)";ctx.fillRect(t.x+18+t.ox,t.y+18+t.oy,5,5);break;
+   case "dna":{if(i%2)break;const yy=Math.sin(t.x*.08)*10;ctx.fillStyle="#7aa8ff";ctx.beginPath();ctx.arc(t.x+18,t.y+20+yy,3.5,0,7);ctx.fill();ctx.fillStyle="#ff4f8b";ctx.beginPath();ctx.arc(t.x+18,t.y+20-yy,3.5,0,7);ctx.fill();break;}
+   case "atoms":if(i%4)break;ctx.strokeStyle="#39f0c6";ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(t.x+18+t.ox*.5,t.y+20+t.oy*.5,7,3,t.r*3,0,7);ctx.stroke();ctx.fillStyle="#ffd54a";ctx.beginPath();ctx.arc(t.x+18+t.ox*.5,t.y+20+t.oy*.5,2,0,7);ctx.fill();break;}});ctx.globalAlpha=1;
  const p=G.pl;if(!(G.invuln>0&&Math.floor(G.t*14)%2)){
   if(G.ghostT>0){ctx.save();ctx.globalAlpha=.45+Math.sin(G.t*12)*.15;drawCube(ctx,p.x+PS/2,p.y+PS/2,PS,p.rot,skin,G.t,true);ctx.restore();
    ctx.save();ctx.strokeStyle="#c99bff";ctx.globalAlpha=.6;ctx.setLineDash([4,5]);ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x+PS/2,p.y+PS/2,30,0,7);ctx.stroke();ctx.restore();}
