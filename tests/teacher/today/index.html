@@ -55,8 +55,8 @@ const dd=s=>new Date(s+"T12:00").toLocaleDateString(undefined,{weekday:"short",m
 TT.start(async()=>{
   const now=new Date();$("sub").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
   try{
-    const extra=Promise.all([TT.api({action:"lpInfo"}).catch(()=>({ok:false})),Promise.all(TT.areas().map(a=>TT.api({action:"live",area:a,hours:14}).catch(()=>({ok:false})))),TT.api({action:"goalAll"}).catch(()=>({ok:false}))]);
-    await CD.load();const [lp,lives,gl]=await extra;
+    const extra=Promise.all([TT.api({action:"lpInfo"}).catch(()=>({ok:false})),Promise.all(TT.areas().map(a=>TT.api({action:"live",area:a,hours:14}).catch(()=>({ok:false})))),TT.api({action:"goalAll"}).catch(()=>({ok:false})),TT.api({action:"streakAll"}).catch(()=>({ok:false}))]);
+    await CD.load();const [lp,lives,gl,sk]=await extra;window.__stk=sk&&sk.ok?sk.items:null;
     let plans=[];
     if(lp.ok&&lp.classes.length){const dow=now.getDay();
       if(dow>0&&dow<6){const mon=new Date(now);mon.setDate(now.getDate()-(dow-1));const mk=ymd(mon);
@@ -113,6 +113,9 @@ function draw(plans,live,goals,lpOk){
    ${card("📌 Most missing work",'<a href="../missing/">Missing Work →</a>',miss.length?miss.slice(0,8).map(x=>`<div class="it" style="display:flex;justify-content:space-between;gap:10px"><span>${MW_NP.html(x.s.name,CD.eq(x.s))} <span class="m">${esc(x.s.hour)}</span></span><b style="color:var(--bad)">${x.m.length}</b></div>`).join(""):`<p class="sub">🎉 Nobody is missing work.</p>`)}
    ${card("👋 Not on the site yet today",'',D.roster.length?CD.HOURS.filter(h=>D.roster.some(s=>s.hour===h)).map(h=>{const not=rosterK.filter(x=>x.s.hour===h&&!seen.has(x.k));return `<details><summary>${h} hour · ${not.length?`${not.length} not signed in`:"✓ everyone"}</summary><p style="margin:4px 0 10px">${not.map(x=>esc(x.s.name)).join(" · ")||"—"}</p></details>`}).join("")+`<p class="sub" style="margin:8px 0 0;font-size:13px">Counts students who opened a page or turned something in today. Hours that haven't met yet will show everyone.</p>`:`<p class="sub">Add your class rosters to see this.</p>`)}
    ${D.ptOn?card("🙌 Class points today",'<a href="../points/">Give points →</a>',ptTop.length?ptTop.map(([k,n])=>{const [nm,h]=k.split("|");return `<div class="it" style="display:flex;justify-content:space-between"><span>${esc(nm)} <span class="m">${esc(h)}</span></span><b>${n>0?"+":""}${n}</b></div>`}).join(""):`<p class="sub">No points given yet today.</p>`):""}
+   ${(()=>{const it=window.__stk;if(!it)return"";const t=CD.today(),y=it.filter(x=>x.streak>0).sort((a,b)=>b.streak-a.streak);
+     const live=y.filter(x=>x.last>=(()=>{const d=new Date();d.setDate(d.getDate()-4);return ymd(d)})());
+     return card("🔥 Longest streaks",'',live.length?live.slice(0,6).map(x=>`<div class="it" style="display:flex;justify-content:space-between"><span>${esc(x.name)} <span class="m">${esc(x.hour)}${x.last===t?"":" · not in yet today"}</span></span><b>🔥 ${x.streak}</b></div>`).join("")+`<p class="sub" style="margin:8px 0 0;font-size:13px">${it.filter(x=>x.last===t).length} students checked in today.</p>`:`<p class="sub">No streaks yet. Students start one by opening Walker Labs on a school day.</p>`)})()}
    ${goals?`<div id="goals">${card("🏁 Student goals",'',`<p class="sub" style="margin:0 0 6px">${gOpen} goals in progress.</p>${gDone.length?gDone.slice(0,8).map(g=>`<div class="it">🏁 <b>${esc(g.name)}</b> <span class="m">${esc(g.hour)}</span><div class="m">${esc(g.label)} · ${new Date(g.done).toLocaleDateString(undefined,{weekday:"short"})}</div></div>`).join(""):`<p class="sub">No goals finished yet this week.</p>`}`)}</div>`:""}
   </div></div>`;
 }

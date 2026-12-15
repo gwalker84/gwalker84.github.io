@@ -115,7 +115,7 @@
     ts.forEach(function (t) { var d = new Date(prev), gap = prev ? Math.round((t - prev) / 864e5) : 0; var next = prev ? (d.getDay() === 5 ? 3 : 1) : 0; run = prev && gap === next ? run + 1 : 1; if (run > best) best = run; prev = t; });
     return best;
   }
-  function badges(its, rows, classPts, goalsDone) {
+  function badges(its, rows, classPts, goalsDone, bestStreak) {
     var list = [], arr = Object.keys(its).map(function (k) { return its[k]; });
     var cnt = function (f) { return arr.filter(f).length; };
     var tests = cnt(function (i) { return /^(Test|Vocab test|9 Weeks test)$/.test(i.type) && i.best !== null; });
@@ -152,7 +152,9 @@
       ["🙌", "Team Player", "Earn 10 class points from Mr. Walker.", (classPts || 0) >= 10],
       ["🌟", "Class Hero", "Earn 50 class points from Mr. Walker.", (classPts || 0) >= 50],
       ["🏁", "Goal Getter", "Finish a goal you set on My Progress.", (goalsDone || 0) >= 1],
-      ["🚀", "Unstoppable", "Finish 5 goals.", (goalsDone || 0) >= 5]
+      ["🚀", "Unstoppable", "Finish 5 goals.", (goalsDone || 0) >= 5],
+      ["🔥", "Streak Master", "Use Walker Labs 10 school days in a row.", (bestStreak || 0) >= 10],
+      ["☄️", "Unbreakable", "Use Walker Labs 20 school days in a row.", (bestStreak || 0) >= 20]
     ];
     B.forEach(function (b) { list.push({ icon: b[0], name: b[1], how: b[2], got: !!b[3] }); });
     return list;

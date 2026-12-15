@@ -88,7 +88,7 @@ function header(){
    <div class="lvinfo">${D.np?`<div style="margin-bottom:6px">${MW_NP.html(D.s.name,D.np.eq)}</div>`:""}<div class="t">${esc(X.title(L))}</div><div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to level ${L+1}"><i style="width:${pct}%"></i></div>
    <small><b>${xp.toLocaleString()} XP</b> · ${(b-xp).toLocaleString()} XP to level ${L+1} (${esc(X.title(L+1))})</small></div>
    ${bd&&bd.me&&!bd.off?`<div class="rank"><b>#${bd.me.rank}</b>of ${bd.me.of} in ${esc(D.s.hour)} hour</div>`:""}
-   <div class="rank"><b>${D.badges.filter(x=>x.got).length}</b>of ${D.badges.length} badges</div>${D.pm?`<div class="rank"><b>🙌 ${D.pm.total}</b>class points</div>`:""}${D.np?`<div class="rank"><b>🪙 ${D.np.coins.toLocaleString()}</b>Lab Coins</div>`:""}`;
+   <div class="rank"><b>${D.badges.filter(x=>x.got).length}</b>of ${D.badges.length} badges</div>${(()=>{const x=window.mwStreakGet&&window.mwStreakGet();return x&&x.streak?`<div class="rank"><b>🔥 ${x.streak}</b>day streak${x.best>x.streak?` (best ${x.best})`:""}</div>`:""})()}${D.pm?`<div class="rank"><b>🙌 ${D.pm.total}</b>class points</div>`:""}${D.np?`<div class="rank"><b>🪙 ${D.np.coins.toLocaleString()}</b>Lab Coins</div>`:""}`;
   try{localStorage.setItem("mwXP",JSON.stringify({n:D.s.name,h:D.s.hour,xp:xp,lv:L,at:Date.now()}))}catch(e){}
 }
 function stdSection(area,label){
@@ -120,7 +120,7 @@ function draw(){
      <li>✅ Unit and vocab tests: 20 XP plus up to 60 more for your score</li><li>📝 9 Weeks and semester tests: 30 XP plus up to 70 more</li>
      <li>🔐 Escape rooms: 50 XP for each room you escape</li><li>📄 Worksheets: 15 XP plus up to 25 more</li>
      <li>🔬 Labs and explorers: 10 XP plus 2 for each check you get right (up to 30)</li><li>📖 Vocab sheets: 20 XP · ❓ Question of the Day: 15 XP</li>
-     <li>🎮 Live class quiz: 10 XP plus up to 40 more</li><li>🙌 Class points from Mr. Walker for participation and behavior: 10 Lab Coins each</li></ul>
+     <li>🎮 Live class quiz: 10 XP plus up to 40 more</li><li>🙌 Class points from Mr. Walker for participation and behavior: 10 Lab Coins each</li><li>🔥 Daily streak: use Walker Labs each school day for +5 Lab Coins a day, plus bonuses at 5, 10, 20, 30, and 50 days. Weekends and school breaks don't break your streak.</li></ul>
      <p class="mut" style="margin:0">Each assignment counts once, using your best try. Retakes help when you beat your old score.</p></section>`;}
   if(V==="prac"){practice();return}
   if(V==="goal"){goalsView();return}
@@ -181,7 +181,7 @@ async function checkGoals(){
   const met=open.filter(g=>prog(g).met&&!prog(g).expired);if(!met.length)return;GBUSY=true;
   for(const g of met){try{const r=await post({action:"goalDone",name:D.s.name,hour:D.s.hour,id:g.id});if(r.ok){const was=D.gl.goals.find(x=>x.id===g.id);D.gl=r;const now=r.goals.find(x=>x.id===g.id);celebrate(now||was)}}catch(e){}}
   GBUSY=false;try{const np=await post({action:"npGet",name:D.s.name,hour:D.s.hour});if(np.ok)D.np=np}catch(e){}
-  D.badges=X.badges(D.its,[],D.pm?D.pm.total:0,D.gl.goals.filter(g=>g.done).length).map((b,i)=>Object.assign(b,{got:b.got||D.badges[i]&&D.badges[i].got}));header();if(V==="goal")goalsView();
+  D.badges=X.badges(D.its,[],D.pm?D.pm.total:0,D.gl.goals.filter(g=>g.done).length,stkBest()).map((b,i)=>Object.assign(b,{got:b.got||D.badges[i]&&D.badges[i].got}));header();if(V==="goal")goalsView();
 }
 function celebrate(g){const el=document.createElement("div");el.setAttribute("role","status");
   el.style.cssText="position:fixed;left:50%;top:20%;transform:translateX(-50%);background:#f2b632;color:#231a00;padding:20px 30px;border-radius:20px;font:700 24px Fredoka,sans-serif;box-shadow:0 20px 60px #0005;z-index:999;text-align:center";
@@ -308,6 +308,7 @@ async function candy(){const O=$("out");O.innerHTML=`<p class="mut">Loading…</
   if($("cAsk"))$("cAsk").onclick=async()=>{$("cAsk").disabled=true;try{const x=await post({action:"candyAsk",name:D.s.name,hour:D.s.hour});if(!x.ok){$("cMsg").textContent=x.error==="points"?"Not enough points.":x.error==="waiting"?"You already have a request waiting.":"Couldn't send ("+x.error+")";$("cAsk").disabled=false;return}candy()}catch(e){$("cMsg").textContent="Couldn't reach the server.";$("cAsk").disabled=false}};
   if($("cCan"))$("cCan").onclick=async()=>{try{await post({action:"candyCancel",name:D.s.name,hour:D.s.hour,id:wait.id})}catch(e){}candy()};
 }
+const stkBest=()=>{const x=window.mwStreakGet&&window.mwStreakGet();return x?x.best:0};
 async function load(quiet){
   const s=me(),O=$("out");
   if(!s){$("lvl").innerHTML="";$("tabs").hidden=true;O.innerHTML=`<section class="card"><h2>Sign in first</h2><p>Sign in with your first and last name and your class hour, the same way you do on labs and tests.</p><button class="pri" id="sin">Sign in</button></section>`;
@@ -318,11 +319,11 @@ async function load(quiet){
     const [r,bd,np,pm,gl]=await Promise.all([post({action:"mine",name:s.name,hour:s.hour}),post({action:"xpBoard",name:s.name,hour:s.hour}).catch(()=>null),post({action:"npGet",name:s.name,hour:s.hour}).catch(()=>null),post({action:"ptMine",name:s.name,hour:s.hour}).catch(()=>null),post({action:"goalList",name:s.name,hour:s.hour}).catch(()=>null)]);
     if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error);
     const its=X.items(r.rows);
-    D={s,its,xp:X.totalXP(its),mm:X.mastery(its),badges:X.badges(its,r.rows,pm&&pm.ok?pm.total:0,gl&&gl.ok?gl.goals.filter(g=>g.done).length:0),gl:gl&&gl.ok?gl:null,pm:pm&&pm.ok?pm:null,board:bd&&bd.ok?bd:null,np:np&&np.ok?np:null};
+    D={s,its,xp:X.totalXP(its),mm:X.mastery(its),badges:X.badges(its,r.rows,pm&&pm.ok?pm.total:0,gl&&gl.ok?gl.goals.filter(g=>g.done).length:0,stkBest()),gl:gl&&gl.ok?gl:null,pm:pm&&pm.ok?pm:null,board:bd&&bd.ok?bd:null,np:np&&np.ok?np:null};
     $("tabs").hidden=false;header();if(!quiet)draw();checkGoals();
   }catch(e){if(quiet)return;O.innerHTML=`<section class="card"><h2>Could not load your progress</h2><p>${esc(e.message||e)}</p><button class="pri" id="rt">Try again</button></section>`;$("rt").onclick=()=>load()}
 }
-addEventListener("mwstudent",()=>load());load();
+addEventListener("mwstudent",()=>load());addEventListener("mwstreak",()=>{if(D)header()});load();
 }
 </script>
 <script src="/shared/tracker.js"></script>

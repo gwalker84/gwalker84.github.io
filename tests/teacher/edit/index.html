@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Edit Worksheets &amp; Tests · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top{max-width:1400px}.wrap{max-width:1400px}
+.views{display:flex;gap:6px;margin-bottom:14px;border-bottom:2px solid var(--line)}.views button{border:0;border-radius:12px 12px 0 0;background:transparent;padding:10px 20px}.views button.on{background:var(--acc);color:#fff}
+.lay{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:18px;align-items:start}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl .full{grid-column:1/-1}
+.ctl select,.ctl input{min-height:40px;font-size:15px;padding:6px 8px}
+#list{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+#list button{all:unset;box-sizing:border-box;display:block;width:100%;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14.5px}
+#list button:hover{background:var(--soft)}#list button.on{background:var(--acc);color:#fff}#list button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+#list small{display:block;color:var(--mut);font-size:12.5px}#list button.on small{color:#ffffffcc}
+.ed{background:light-dark(#fff3cd,#3a2f12);color:light-dark(#7a5300,#f2d36b);border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;margin-left:6px}
+#form .sec{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px;background:var(--card)}
+#form h3{font-size:18px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#form label.f{display:grid;gap:4px;font-size:13px;font-weight:600;margin-bottom:8px}
+#form input,#form textarea{font:15px/1.45 Lexend,sans-serif;width:100%;padding:7px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#form textarea{display:block;margin:0;min-height:90px;resize:vertical}
+#form .row5 textarea{min-height:0}
+.row5{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr 1fr auto;gap:6px;align-items:start;padding:8px 0;border-top:1px dashed var(--line)}
+.row5.u{grid-template-columns:2fr 1.2fr 1fr 1fr 1fr auto}.row5 .why{grid-column:1/-2}
+.row2{display:grid;grid-template-columns:2fr 1fr auto;gap:6px;align-items:start;padding:6px 0;border-top:1px dashed var(--line)}
+.row1{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:start;padding:6px 0;border-top:1px dashed var(--line)}
+.row5:first-of-type,.row2:first-of-type,.row1:first-of-type{border-top:0}
+.mini{display:flex;flex-direction:column;gap:4px}.mini button{min-height:30px;padding:0 8px;font-size:13px}
+.ok-in{border-color:#1a9850!important}
+.hdr{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr 1fr auto;gap:6px;font-size:12px;font-weight:700;color:var(--mut)}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:2px solid var(--line);z-index:3}
+#st{font-weight:600}
+@media(max-width:900px){.lay{grid-template-columns:1fr}#list{max-height:300px}.row5,.row5.u,.hdr{grid-template-columns:1fr}.hdr{display:none}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="../">← Teacher Page</a>
+  <h1>✏️ Edit Worksheets &amp; Tests</h1>
+  <p>Change any worksheet or test on the site: the reading, questions, answers, word bank, vocabulary, and writing prompts. Students see your version as soon as you save. You can always go back to the original.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="views"><button id="vW" class="on">📄 Worksheets</button><button id="vT">✅ Tests</button><button id="vE">✏️ My edits</button></div>
+    <div class="lay">
+      <div>
+        <div class="ctl">
+          <label>Subject<select id="fS"></select></label>
+          <label>Grade<select id="fG"><option value="">All</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+          <label class="full">Search<input id="fQ" type="search" placeholder="Title or standard, e.g. 6.PS1.4"></label>
+        </div>
+        <div id="list" role="listbox" aria-label="Documents"><p class="sub" style="padding:10px">Loading…</p></div>
+      </div>
+      <div id="right"><section class="card"><h2>Pick something to edit</h2><p class="sub" style="margin:0">Choose a worksheet or test on the left.</p></section></div>
+    </div>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Edit Worksheets &amp; Tests</footer>
+<script src="../../shared/config.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const WSUB={sci:["Science","virtual-labs"],ss:["Social Studies","geography"],ela:["ELA","ela"],math:["Math","math"]};
+const TSUB={sci:"Science",vocab:"Science vocab",geo:"Geography",ush:"U.S. History",ssvocab:"Social studies vocab",ela:"ELA",elavocab:"ELA vocab",math:"Math",mathvocab:"Math vocab"};
+const TFILES=["g5","g6","g7","g8","vocab","geo6","geo6-words","east7","us5","us8","ssvocab","ela","elavocab","math","mathvocab"];
+let V="w",WS={},UNITS=null,EDITS={},CUR=null,DIRTY=false;
+const load=src=>new Promise(r=>{const s=document.createElement("script");s.src=src;s.onload=s.onerror=r;document.head.appendChild(s)});
+TT.start(async()=>{
+  $("vW").onclick=()=>view("w");$("vT").onclick=()=>view("t");$("vE").onclick=()=>view("e");
+  $("fS").onchange=$("fG").onchange=()=>list();$("fQ").oninput=()=>list();
+  addEventListener("beforeunload",e=>{if(DIRTY){e.preventDefault();e.returnValue=""}});
+  try{const j=await TT.api({action:"docList"});if(!j.ok)throw new Error(j.error);j.items.forEach(x=>EDITS[x.key]=x)}
+  catch(e){if(e.message!=="signin")$("right").innerHTML=`<section class="card"><h2>Editing isn't turned on yet</h2><p>${esc(e.message)}</p><p>Do the <a href="../update/">server update</a> first, then come back.</p></section>`}
+  view("w");
+});
+function view(v){if(DIRTY&&!confirm("You have changes that aren't saved. Leave without saving?"))return;DIRTY=false;V=v;
+  [["vW","w"],["vT","t"],["vE","e"]].forEach(([b,x])=>$(b).classList.toggle("on",x===v));
+  const s=$("fS");s.innerHTML=v==="t"?`<option value="">All subjects</option>`+Object.entries(TSUB).map(([k,n])=>`<option value="${k}">${n}</option>`).join(""):v==="w"?Object.entries(WSUB).map(([k,n])=>`<option value="${k}">${n[0]}</option>`).join(""):`<option value="">All</option>`;
+  s.disabled=v==="e";$("fG").disabled=v==="e";$("fQ").value="";list()}
+async function wsOf(a){if(WS[a])return WS[a];const keep=window.WS;window.WS=[];for(const g of [5,6,7,8])await load(`/${WSUB[a][1]}/worksheets/data/g${g}.js`);WS[a]=window.WS;window.WS=keep;return WS[a]}
+async function unitsAll(){if(UNITS)return UNITS;window.UNITS=[];for(const f of TFILES)await load(`../../data/${f}.js`);UNITS=window.UNITS;return UNITS}
+let SEQ=0;
+async function list(){
+  const my=++SEQ,L=$("list"),g=$("fG").value,q=$("fQ").value.trim().toLowerCase();L.innerHTML=`<p class="sub" style="padding:10px">Loading…</p>`;
+  let items=[];
+  if(V==="w"){const a=$("fS").value||"sci",ws=await wsOf(a);if(V!=="w"||($("fS").value||"sci")!==a)return;
+    items=ws.filter(w=>(!g||String(w.g)===g)).map(w=>({key:`ws:${a}:${w.id}`,kind:"ws",area:a,o:w,label:`${w.std} · Worksheet ${w.n}: ${w.t}`,sub:`${w.g}th grade ${WSUB[a][0]}`}))}
+  else if(V==="t"){const s=$("fS").value,us=await unitsAll();if(V!=="t")return;
+    items=us.filter(u=>(!g||String(u.g)===g)&&(!s||(u.subj||"sci")===s)).map(u=>({key:`unit:${u.id}`,kind:"unit",o:u,label:u.t,sub:`${u.g}th grade ${TSUB[u.subj||"sci"]} · ${u.s||""}`}))}
+  else{const keys=Object.keys(EDITS);if(!keys.length){L.innerHTML=`<p class="sub" style="padding:10px">You haven't edited anything yet.</p>`;return}
+    for(const k of keys){const p=k.split(":");if(p[0]==="ws"){const w=(await wsOf(p[1])).find(x=>x.id===p[2]);if(w)items.push({key:k,kind:"ws",area:p[1],o:w,label:`${w.std} · Worksheet ${w.n}: ${w.t}`,sub:`${WSUB[p[1]][0]} worksheet`})}
+      else{const u=(await unitsAll()).find(x=>x.id===p[1]);if(u)items.push({key:k,kind:"unit",o:u,label:u.t,sub:`${TSUB[u.subj||"sci"]} test`})}}
+    if(V!=="e")return}
+  if(my!==SEQ)return;
+  if(q)items=items.filter(x=>(x.label+" "+x.sub).toLowerCase().includes(q));
+  window.__items=items;
+  L.innerHTML=items.length?items.slice(0,400).map((x,i)=>`<button role="option" data-i="${i}" class="${CUR&&CUR.key===x.key?"on":""}">${esc(x.label)}${EDITS[x.key]?`<span class="ed">edited</span>`:""}<small>${esc(x.sub)}</small></button>`).join(""):`<p class="sub" style="padding:10px">Nothing matches.</p>`;
+  L.querySelectorAll("button").forEach(b=>b.onclick=()=>open(items[b.dataset.i]));
+}
+/* ---------- the form ---------- */
+const T=(lab,id,v,ph)=>`<label class="f">${lab}<input data-k="${id}" value="${esc(v||"")}" placeholder="${esc(ph||"")}"></label>`;
+const rowMC=(r,unit)=>`<div class="row5${unit?" u":""}" data-row="mc"><textarea data-c="0" rows="2" placeholder="Question">${esc(r[0]||"")}</textarea><textarea data-c="1" rows="2" class="ok-in" placeholder="✔ Right answer">${esc(r[1]||"")}</textarea><textarea data-c="2" rows="2" placeholder="Wrong answer">${esc(r[2]||"")}</textarea><textarea data-c="3" rows="2" placeholder="Wrong answer">${esc(r[3]||"")}</textarea><textarea data-c="4" rows="2" placeholder="Wrong answer">${esc(r[4]||"")}</textarea>${mini()}${unit?`<input class="why" data-c="5" value="${esc(r[5]||"")}" placeholder="Explanation students see after (optional)">`:""}</div>`;
+const rowFIB=(r,unit)=>`<div class="row2" data-row="fib"><input data-c="0" value="${esc(r[0]||"")}" placeholder="Sentence with ___ for the blank"><input data-c="1" class="ok-in" value="${esc(r[1]||"")}" placeholder="${unit?"Answer (more than one? use | between)":"Answer"}">${mini()}</div>`;
+const rowV=r=>`<div class="row2" data-row="v"><input data-c="0" value="${esc(r[0]||"")}" placeholder="Word"><input data-c="1" value="${esc(r[1]||"")}" placeholder="Meaning">${mini()}</div>`;
+const rowP=(t,ph)=>`<div class="row1" data-row="p"><textarea data-c="0" placeholder="${esc(ph)}">${esc(t||"")}</textarea>${mini()}</div>`;
+function mini(){return `<div class="mini"><button type="button" data-act="up" title="Move up" aria-label="Move up">↑</button><button type="button" data-act="del" title="Remove" aria-label="Remove">✕</button></div>`}
+const sec=(title,id,rows,addLabel,hdr)=>`<div class="sec" data-list="${id}"><h3><span>${title}</span><button type="button" data-add="${id}">＋ ${addLabel}</button></h3>${hdr||""}<div class="rows">${rows}</div></div>`;
+async function open(x){
+  if(DIRTY&&!confirm("You have changes that aren't saved. Leave without saving?"))return;
+  CUR=x;DIRTY=false;document.querySelectorAll("#list button").forEach(b=>b.classList.toggle("on",window.__items[b.dataset.i]&&window.__items[b.dataset.i].key===x.key));
+  const R=$("right");R.innerHTML=`<p class="sub">Opening…</p>`;
+  let doc=null;if(EDITS[x.key]){try{const j=await TT.api({action:"docGet",key:x.key});doc=j.doc}catch(e){}}
+  const o=Object.assign({},x.o,doc||{});CUR.base=x.o;
+  const hdrMC=`<div class="hdr"><span>Question</span><span>✔ Right answer</span><span>Wrong</span><span>Wrong</span><span>Wrong</span><span></span></div>`;
+  const page=x.kind==="ws"?`/${WSUB[x.area][1]}/worksheets/ws/?id=${encodeURIComponent(x.o.id)}`:`/tests/take/?u=${encodeURIComponent(x.o.id)}&m=review`;
+  let H=`<section class="card" style="padding-bottom:0"><h2>${esc(x.kind==="ws"?`Worksheet ${x.o.n}`:"Test")}: ${esc(x.o.t)}</h2><p class="sub" style="margin:4px 0 12px">${esc(x.sub)} · ${EDITS[x.key]?`✏️ Your version (saved ${new Date(EDITS[x.key].at).toLocaleDateString(undefined,{month:"short",day:"numeric"})} by ${esc(EDITS[x.key].by)})`:"Original version"} · <a href="${page}" target="_blank" rel="noopener">Open the student page ↗</a></p>
+   <form id="form" onsubmit="return false">`;
+  if(x.kind==="ws"){
+    H+=`<div class="sec"><h3>Title and topic</h3>${T("Title","t",o.t)}${T("Topic line (under the title)","topic",o.topic)}</div>`
+     +sec("📖 Reading passage","p",(o.p||[]).map(t=>rowP(t,"Paragraph")).join(""),"Paragraph")
+     +sec("🔘 Multiple choice","mc",(o.mc||[]).map(r=>rowMC(r)).join(""),"Question",hdrMC)
+     +sec("✏️ Fill in the blank","fib",(o.fib||[]).map(r=>rowFIB(r)).join(""),"Sentence")
+     +`<div class="sec"><h3>🧺 Extra word bank words</h3><label class="f">Wrong words mixed into the fill-in-the-blank word bank, separated by commas<input data-k="bk" value="${esc((o.bk||[]).join(", "))}"></label></div>`
+     +sec("📚 Vocabulary matching","v",(o.v||[]).map(rowV).join(""),"Word")
+     +sec("📝 Writing prompts","w",(o.w||[]).map(t=>rowP(t,"Writing prompt")).join(""),"Prompt");
+  }else{
+    H+=`<div class="sec"><h3>Title and description</h3>${T("Title","t",o.t)}${T("Description","desc",o.desc)}</div>`
+     +sec("🔘 Multiple choice","mc",(o.mc||[]).map(r=>rowMC(r,true)).join(""),"Question",hdrMC)
+     +sec("✏️ Fill in the blank","fib",(o.fib||[]).map(r=>rowFIB(r,true)).join(""),"Sentence")
+     +`<div class="sec" data-list="bonus"><h3>⭐ Bonus question</h3><div class="rows">${rowMC(o.bonus||[],true).replace(mini(),"<span></span>")}</div></div>`;
+  }
+  H+=`</form><div class="bar"><button class="pri" id="sv">💾 Save my version</button>${EDITS[x.key]?`<button id="rs">↩ Go back to the original</button>`:""}<span id="st" aria-live="polite"></span></div></section>`;
+  R.innerHTML=H;
+  const F=$("form");
+  F.addEventListener("input",()=>{DIRTY=true;$("st").textContent="Not saved yet"});
+  F.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.add){const k=b.dataset.add,box=F.querySelector(`[data-list="${k}"] .rows`),unit=x.kind==="unit";
+      box.insertAdjacentHTML("beforeend",k==="mc"?rowMC([],unit):k==="fib"?rowFIB([],unit):k==="v"?rowV([]):rowP("",k==="w"?"Writing prompt":"Paragraph"));box.lastElementChild.querySelector("textarea,input").focus();DIRTY=true}
+    if(b.dataset.act==="del"){b.closest("[data-row]").remove();DIRTY=true}
+    if(b.dataset.act==="up"){const r=b.closest("[data-row]"),p=r.previousElementSibling;if(p)r.parentNode.insertBefore(r,p);DIRTY=true}});
+  $("sv").onclick=save;if($("rs"))$("rs").onclick=reset;
+}
+function gather(){
+  const F=$("form"),x=CUR,err=[],val=k=>(F.querySelector(`[data-k="${k}"]`)||{}).value||"";
+  const rows=(k,n)=>[...F.querySelectorAll(`[data-list="${k}"] [data-row]`)].map(r=>{const a=[];for(let i=0;i<n;i++){const e=r.querySelector(`[data-c="${i}"]`);a.push(e?e.value.trim():"")}return a});
+  const doc={t:val("t").trim()};if(!doc.t)err.push("Give it a title.");
+  let mc=rows("mc",x.kind==="unit"?6:5).filter(r=>r.some(Boolean));
+  mc.forEach((r,i)=>{if(!r[0]||!r[1]||!r[2]||!r[3]||!r[4])err.push(`Multiple choice #${i+1} needs the question, the right answer, and 3 wrong answers.`)});
+  if(x.kind==="unit")mc=mc.map(r=>r[5]?r:r.slice(0,5));
+  const fib=rows("fib",2).filter(r=>r.some(Boolean));fib.forEach((r,i)=>{if(!/_{2,}/.test(r[0])||!r[1])err.push(`Fill in the blank #${i+1} needs ___ in the sentence and an answer.`)});
+  doc.mc=mc;doc.fib=fib;
+  if(x.kind==="ws"){doc.topic=val("topic").trim();doc.p=rows("p",1).map(r=>r[0]).filter(Boolean);doc.v=rows("v",2).filter(r=>r[0]||r[1]);doc.w=rows("w",1).map(r=>r[0]).filter(Boolean);
+    doc.bk=val("bk").split(",").map(s=>s.trim()).filter(Boolean);
+    doc.v.forEach((r,i)=>{if(!r[0]||!r[1])err.push(`Vocabulary #${i+1} needs a word and a meaning.`)});
+    if(!doc.mc.length)err.push("Keep at least one multiple choice question.")}
+  else{doc.desc=val("desc").trim();const b=rows("bonus",6)[0]||[];if(b.some(Boolean)){if(!b[0]||!b[1]||!b[2]||!b[3]||!b[4])err.push("The bonus question needs the question, the right answer, and 3 wrong answers.");doc.bonus=b[5]?b:b.slice(0,5)}else doc.bonus=null;
+    if(doc.mc.length<3)err.push("A test needs at least 3 multiple choice questions.")}
+  return{doc,err};
+}
+async function save(){
+  const {doc,err}=gather();if(err.length){$("st").innerHTML=`<span style="color:var(--bad)">${esc(err[0])}</span>`;return}
+  if(doc.bonus===null)delete doc.bonus;
+  $("sv").disabled=true;$("st").textContent="Saving…";
+  try{const j=await TT.api({action:"docSave",key:CUR.key,title:CUR.label,doc});if(!j.ok)throw new Error(j.error==="big"?"That's too long to save. Shorten the reading or remove some questions.":j.error);
+    EDITS[CUR.key]={key:CUR.key,title:CUR.label,at:new Date().toISOString(),by:TT.me().name};DIRTY=false;const keep=CUR;CUR=null;await open(keep);list();$("st").textContent="✓ Saved. Students see your version now."}
+  catch(e){if(e.message!=="signin")$("st").innerHTML=`<span style="color:var(--bad)">Could not save: ${esc(e.message)}</span>`;$("sv").disabled=false}
+}
+async function reset(){
+  if(!confirm("Go back to the original? Your changes to this one will be deleted."))return;
+  $("st").textContent="Resetting…";
+  try{const j=await TT.api({action:"docDel",key:CUR.key});if(!j.ok)throw new Error(j.error);delete EDITS[CUR.key];DIRTY=false;const keep=CUR;CUR=null;await open(keep);list();$("st").textContent="✓ Back to the original."}
+  catch(e){if(e.message!=="signin")$("st").textContent="Could not reset: "+e.message}
+}
+}
+</script>
+</body>
+</html>

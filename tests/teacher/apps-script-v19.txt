@@ -1,0 +1,112 @@
+/**
+ * Walker Labs add-on — VERSION 19 (daily streaks, and editing worksheets and tests from the Teacher Page).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v19"), listed BELOW the "Walker Labs v18" file. Do not change the other files.
+ * It needs the version 18 file. It adds the new features and replaces v14Api_ (the request router) with the version-19 one.
+ */
+/* ---------- version 19: daily streaks, and teacher edits to worksheets and tests ---------- */
+/* Daily streak: one check-in per school day. A "school day" is a weekday when any student used the site,
+   so weekends, holidays, snow days and breaks never break a streak. */
+const STK_TAB = "Streaks", STK_HEAD = ["Student", "Hour", "Last day", "Streak", "Best", "Coins earned", "Updated"];
+const STK_DAILY = 5, STK_MILES = { 5: 25, 10: 50, 20: 100, 30: 150, 50: 250 };
+function stkRows_() {
+  const sh = tab_(STK_TAB, STK_HEAD), last = sh.getLastRow(), out = {};
+  if (last > 1) sh.getRange(2, 1, last - 1, 6).getValues().forEach((r, i) => { if (!r[0]) return; out[nmz_(r[0]) + "|" + String(r[1])] = { row: i + 2, name: String(r[0]), hour: String(r[1]), last: r[2] instanceof Date ? ymd_(r[2]) : String(r[2] || ""), streak: Number(r[3]) || 0, best: Number(r[4]) || 0, coins: Number(r[5]) || 0 }; });
+  return out;
+}
+function stkPing_(d) {
+  const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+  const tz = Session.getScriptTimeZone(), now = new Date(), today = Utilities.formatDate(now, tz, "yyyy-MM-dd"), dow = Number(Utilities.formatDate(now, tz, "u"));
+  const k = nmz_(name) + "|" + hour;
+  const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return out_({ ok: false, error: "busy" });
+  try {
+    const all = stkRows_(), cur = all[k] || { name: name, hour: hour, last: "", streak: 0, best: 0, coins: 0 };
+    const view = (gained, mile) => out_({ ok: true, streak: cur.streak, best: cur.best, last: cur.last, today: today, gained: gained || 0, milestone: mile || 0, daily: STK_DAILY, miles: STK_MILES });
+    if (dow > 5) return view(0, 0); /* weekends: show the streak, change nothing */
+    let days = []; try { days = JSON.parse(setting_("streakDays", "[]")); } catch (e) {}
+    if (days.indexOf(today) < 0) { days.push(today); days = days.sort().slice(-60); setSetting_("streakDays", JSON.stringify(days)); }
+    if (cur.last === today) return view(0, 0);
+    const prev = days.filter(x => x < today).pop() || "";
+    cur.streak = cur.last && cur.last === prev ? cur.streak + 1 : 1;
+    cur.best = Math.max(cur.best, cur.streak); cur.last = today;
+    const mile = STK_MILES[cur.streak] || 0, gained = (cur.streak >= 2 ? STK_DAILY : 0) + mile;
+    cur.coins += gained;
+    const sh = tab_(STK_TAB, STK_HEAD), row = [cur.name, cur.hour, today, cur.streak, cur.best, cur.coins, now];
+    if (cur.row && String(sh.getRange(cur.row, 1).getValue()) === cur.name) sh.getRange(cur.row, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+    if (gained) npSave_(name, hour, { addBonus: gained });
+    return view(gained, mile);
+  } finally { lk.releaseLock(); }
+}
+
+/* Teacher edits: a changed copy of a worksheet or test, stored by key ("ws:sci:6-ps1-4-1", "unit:g6-thermal").
+   Student pages ask for the edit and use it in place of the original. */
+const ED_TAB = "Edits", ED_HEAD = ["Key", "Content", "Title", "Updated", "By"];
+function edFind_(key) { const sh = tab_(ED_TAB, ED_HEAD), last = sh.getLastRow(); if (last < 2) return 0; const v = sh.getRange(2, 1, last - 1, 1).getValues(); for (let i = 0; i < v.length; i++) if (String(v[i][0]) === key) return i + 2; return 0; }
+function edKey_(k) { k = String(k || ""); return /^(ws:(sci|ss|ela|math)|unit):[A-Za-z0-9._-]{1,60}$/.test(k) ? k : ""; }
+function edGet_(key) {
+  const c = cache14_(), hit = c.get("ed_" + key); if (hit) return hit === "-" ? null : JSON.parse(hit);
+  const row = edFind_(key); let doc = null;
+  if (row) { try { doc = JSON.parse(tab_(ED_TAB, ED_HEAD).getRange(row, 2).getValue()); } catch (e) {} }
+  try { c.put("ed_" + key, doc ? JSON.stringify(doc) : "-", 600); } catch (e) {}
+  return doc;
+}
+function edTeacher_(d, o) {
+  if (d.action === "docList") { const sh = tab_(ED_TAB, ED_HEAD), last = sh.getLastRow();
+    return out_({ ok: true, items: last < 2 ? [] : sh.getRange(2, 1, last - 1, 5).getValues().filter(r => r[0]).map(r => ({ key: String(r[0]), title: String(r[2]), at: iso_(r[3]), by: String(r[4]) })) }); }
+  const key = edKey_(d.key); if (!key) return out_({ ok: false, error: "key" });
+  const sh = tab_(ED_TAB, ED_HEAD), lk = LockService.getScriptLock(); lk.waitLock(15000);
+  try {
+    const row = edFind_(key);
+    if (d.action === "docSave") {
+      const txt = JSON.stringify(d.doc || {}); if (txt.length > 45000) return out_({ ok: false, error: "big" });
+      const vals = [key, txt, text_(String(d.title || "").slice(0, 150)), new Date(), o.n];
+      if (row) sh.getRange(row, 1, 1, 5).setValues([vals]); else sh.appendRow(vals);
+    }
+    if (d.action === "docDel" && row) sh.deleteRow(row);
+    cache14_().remove("ed_" + key);
+  } finally { lk.releaseLock(); }
+  return out_({ ok: true });
+}
+function v19Api_(d) {
+  const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 19 });
+  if (a === "streakPing") return stkPing_(d);
+  if (a === "docGet") { const key = edKey_(d.key); return out_({ ok: true, doc: key ? edGet_(key) : null }); }
+  if (/^(docList|docSave|docDel|streakAll)$/.test(a)) {
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    if (a === "streakAll") { const all = stkRows_(); return out_({ ok: true, items: Object.keys(all).map(k => { const x = all[k]; delete x.row; return x; }) }); }
+    return edTeacher_(d, o);
+  }
+  return null;
+}
+
+function v14Api_(d) {
+  { const c19 = v19Api_(d); if (c19) return c19; }
+  { const c18 = v18Api_(d); if (c18) return c18; }
+  const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 18 });
+  if (/^goal(List|Add|Done|Del)$/.test(a)) return goalApi_(d);
+  if (a === "mine") {
+    const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const rows = [];
+    AREAS_.forEach(area => liteRows_(area).forEach(r => { if (sameName_(r.name, name) && (!r.hour || !hour || r.hour === hour)) { delete r.row; delete r.sid; rows.push(r); } }));
+    return out_({ ok: true, rows: rows, xpBoard: setting_("xpBoard", "on") });
+  }
+  if (a === "xpBoard") {
+    const map = xpMap_(), k = nmz_(d.name) + "|" + String(d.hour || ""), me = map.find(x => x.k === k) || null;
+    if (setting_("xpBoard", "on") === "off") return out_({ ok: true, off: true, me: me ? { xp: me.xp, lv: me.lv } : null });
+    const hr = map.filter(x => x.hour === String(d.hour || "")).sort((x, y) => y.xp - x.xp);
+    const rank = me ? hr.findIndex(x => x.k === k) + 1 : 0;
+    return out_({ ok: true, top: hr.slice(0, 10).map(x => { const np = npAll_()[x.k]; return { n: x.n, xp: x.xp, lv: x.lv, me: x.k === k, eq: np ? np.eq : null }; }), me: me ? { xp: me.xp, lv: me.lv, rank: rank, of: hr.length } : null });
+  }
+  if (a === "absentDay") return absentDay_(d);
+  if (/^np(Get|Buy|Equip)$/.test(a)) return npApi_(d);
+  if (a === "ptMine") { const name = cleanName_(d.name), k = nmz_(name) + "|" + String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const mine = ptRows_().filter(r => nmz_(r.name) + "|" + r.hour === k); return out_({ ok: true, total: mine.reduce((s, r) => s + r.pts, 0), coinsPer: PT_COINS, recent: mine.slice(-30).reverse().map(r => ({ at: r.at, pts: r.pts, reason: r.reason })) }); }
+  if (/^lq(Join|State|Answer)$/.test(a)) return lqPublic_(d);
+  if (/^(lqHost|lqPoll|lqSave|gb|gbSet|gbAdd|gbCols|xpSet|ptAdd|ptUndo|ptList|goalAll)$/.test(a)) {
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    if (a === "goalAll") return out_({ ok: true, goals: goals_() });
+    return /^lq/.test(a) ? lqTeacher_(d, o) : /^pt/.test(a) ? ptTeacher_(d, o) : gbTeacher_(d, o);
+  }
+  return null;
+}

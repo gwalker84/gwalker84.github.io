@@ -48,9 +48,9 @@
     var home = parts[0] === 'labs' ? '' : '<a href="/labs/" style="font-weight:700;color:inherit">🧪 Walker Labs</a>';
     b.innerHTML = home + (s ? '<span>👤 <b>' + esc(s.name) + '</b> · ' + esc(s.grade) + 'th grade · ' + esc(s.hour) + ' hour. Your work is saved for Mr. Walker.</span>' + (parts[0] === 'assignments' ? '' : '<a href="/assignments/" style="font-weight:600;color:inherit">📋 My assignments</a>') + '<button class="mw-g" id="mw-chg">Not you?</button>'
       : '<span>Sign in so Mr. Walker can see your work.</span><button id="mw-in">Sign in</button>');
-    if (s) b.innerHTML += xpChip(s) + missChip(s);
+    if (s) b.innerHTML += stkChip(s) + xpChip(s) + missChip(s);
     var x = document.getElementById('mw-chg') || document.getElementById('mw-in'); x.onclick = dialog;
-    if (s) { xpRefresh(s); missRefresh(s); }
+    if (s) { stkPing(s); xpRefresh(s); missRefresh(s); }
   }
   /* ---------- XP chip (level and XP, links to My Progress) ---------- */
   function xpGet(s) { try { var x = JSON.parse(localStorage.getItem('mwXP') || 'null'); return x && x.n === s.name && x.h === s.hour ? x : null; } catch (e) { return null; } }
@@ -65,6 +65,28 @@
           var c = document.getElementById('mw-xp'); if (c) c.outerHTML = xpChip(s); }).catch(function () {});
     });
   }
+  /* ---------- daily streak: one check-in per school day, bonus Lab Coins ---------- */
+  function lday() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function stkGet(s) { try { var x = JSON.parse(localStorage.getItem('mwStreak') || 'null'); return x && x.n === s.name && x.h === s.hour ? x : null; } catch (e) { return null; } }
+  function stkChip(s) { var x = stkGet(s); return x && x.streak > 0 ? '<a id="mw-stk" href="/labs/progress/?tab=bdg" title="Daily streak: ' + x.streak + ' school day' + (x.streak === 1 ? '' : 's') + ' in a row" style="font-weight:700;text-decoration:none;background:#ff7b00;color:#fff;border-radius:999px;padding:2px 12px">🔥 ' + x.streak + '</a>' : '<span id="mw-stk"></span>'; }
+  var stkBusy = false;
+  function stkPing(s) {
+    var x = stkGet(s), t = lday(); if (stkBusy || (x && x.day === t)) return; stkBusy = true;
+    loadCfg(function () { if (!URL_) return;
+      fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'streakPing', name: s.name, hour: s.hour }) })
+        .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) return;
+          try { localStorage.setItem('mwStreak', JSON.stringify({ n: s.name, h: s.hour, day: t, streak: j.streak, best: j.best })); } catch (e) {}
+          var el = document.getElementById('mw-stk'); if (el) el.outerHTML = stkChip(s);
+          if (j.gained) stkToast(j); try { window.dispatchEvent(new Event('mwstreak')); } catch (e) {} }).catch(function () {});
+    });
+  }
+  function stkToast(j) {
+    var el = document.createElement('div'); el.setAttribute('role', 'status');
+    el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#ff7b00;color:#fff;padding:14px 24px;border-radius:18px;font:700 20px Fredoka,Lexend,system-ui,sans-serif;box-shadow:0 14px 40px #0005;z-index:99999;text-align:center;max-width:92vw';
+    el.innerHTML = '🔥 ' + j.streak + '-day streak!' + (j.milestone ? ' 🎉 Milestone bonus!' : '') + '<br><span style="font-size:16px;font-weight:600">+' + j.gained + ' Lab Coins 🪙</span>';
+    document.body.appendChild(el); setTimeout(function () { el.remove(); }, 4500);
+  }
+  window.mwStreakGet = function () { var s = getS(); return s ? stkGet(s) : null; };
   /* ---------- missing-work reminder (assignments past due and not turned in) ---------- */
   function missGet(s) { try { var x = JSON.parse(localStorage.getItem('mwMiss') || 'null'); return x && x.n === s.name && x.h === s.hour ? x : null; } catch (e) { return null; } }
   function missChip(s) { var x = missGet(s); return x && x.c > 0 ? '<a id="mw-miss" href="/assignments/" style="font-weight:700;text-decoration:none;background:#c92a2a;color:#fff;border-radius:999px;padding:2px 12px">📌 ' + x.c + ' missing</a>' : '<span id="mw-miss"></span>'; }

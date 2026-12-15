@@ -41,7 +41,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:18px}.nav a{font-weight:600;color:var(--k)}
 .err{color:#c92a2a;font-weight:600}
 @media print{header,.ra,.res,.nav,#mw-bar{display:none}.card{border:0;padding:0}body{background:#fff;color:#000}}
-</style></head><body>
+</style><script src="/shared/edits.js"></script>
+</head><body>
 <header><div class="w"><div class="crumb"><a href="../">← All worksheets</a><a href="../../">Math Lab</a></div>
 <span class="chip" id="chip"></span><h1 id="title">Loading…</h1><p id="std"></p></div></header>
 <main id="main"><p>Loading worksheet…</p></main>
@@ -56,7 +57,7 @@ const $=id=>document.getElementById(id);
 function seeded(seed){let s=0;for(const c of seed)s=(s*31+c.charCodeAt(0))>>>0;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296;}
 function shuf(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 if(!G){$("main").innerHTML="<p>Worksheet not found. <a href='../'>See all worksheets</a>.</p>";}
-else{const s=document.createElement("script");s.src="../data/g"+G+".js";s.onload=()=>(window.MWACC?Promise.race([MWACC.ready,new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(start);s.onerror=()=>$("main").innerHTML="<p>Could not load the worksheet.</p>";document.head.appendChild(s);}
+else{const s=document.createElement("script");s.src="../data/g"+G+".js";s.onload=()=>Promise.all([window.MWACC?Promise.race([MWACC.ready,new Promise(r=>setTimeout(r,2500))]):Promise.resolve(),window.MWEDIT?MWEDIT.ws("math",ID):Promise.resolve()]).then(start);s.onerror=()=>$("main").innerHTML="<p>Could not load the worksheet.</p>";document.head.appendChild(s);}
 function start(){
  const ALL=window.WS||[],W=ALL.find(w=>w.id===ID);
  if(!W){$("main").innerHTML="<p>Worksheet not found. <a href='../'>See all worksheets</a>.</p>";return;}
