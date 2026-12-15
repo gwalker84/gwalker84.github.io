@@ -24,26 +24,34 @@ button:focus-visible,.m button:focus-visible{outline:3px solid #f2b632;outline-o
 .title{font:700 clamp(26px,4vw,40px) Fredoka,sans-serif;text-align:center;margin:6px 0 12px}
 .bwrap{overflow:auto;padding-bottom:10px}
 .br{display:flex;gap:28px;min-width:max-content;align-items:stretch}
-.rd{display:flex;flex-direction:column;justify-content:space-around;min-width:var(--w,180px)}
+.rd{display:flex;flex-direction:column;justify-content:space-around;min-width:var(--w,215px)}
 .rd h3{font:600 14px Lexend,sans-serif;color:var(--mut);text-align:center;margin:0 0 6px}
 .rd .ms{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:10px}
 .m{position:relative;display:flex;flex-direction:column;border:2px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
-.m button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:6px;padding:6px 10px;min-height:var(--h,26px);align-items:center;font-size:var(--fs,15px)}
-.m button+button{border-top:1px solid var(--line)}
+.m .e{display:flex;align-items:stretch}
+.m .e+.e{border-top:1px solid var(--line)}
+.m button{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;justify-content:space-between;gap:6px;padding:6px 10px;min-height:var(--h,26px);align-items:center;font-size:var(--fs,15px)}
 .m button:hover:not(:disabled){background:light-dark(#fff3dc,#2a2410)}
-.m button.win{background:#f2b632;color:#231a00;font-weight:700}
-.m button.lose{opacity:.45;text-decoration:line-through}
+.m .e.win{background:#f2b632;color:#231a00;font-weight:700}
+.m .e.lose button{opacity:.45;text-decoration:line-through}
 .m button:disabled{cursor:default}
 .m .sd{font-size:11px;color:var(--mut);min-width:18px}
-.m button.win .sd{color:#5a4300}
+.m .e.win .sd{color:#5a4300}
+.m input.sc{width:var(--sw,52px);flex:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:2px 4px;text-align:center;font-size:var(--fs,15px);font-weight:700;background:light-dark(#f6faf9,#0f1c1f);-moz-appearance:textfield}
+.m input.sc::-webkit-outer-spin-button,.m input.sc::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.m input.sc:focus{outline:3px solid #f2b632;outline-offset:-3px}
+.m input.sc:disabled{opacity:.35}
+.m .e.win input.sc{background:#ffe08a;color:#231a00}
+.m.tie{border-color:#e8603c}
+.m .tn{font-size:12px;color:#e8603c;text-align:center;padding:2px 4px;border-top:1px solid var(--line)}
 .champ{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:200px;text-align:center}
 .champ .cup{font-size:64px}.champ b{font:700 26px Fredoka,sans-serif}
 body.big header,body.big .setup,body.big .tools{display:none}
-body.big{--w:240px;--fs:20px;--h:36px}body.big .title{font-size:52px}
+body.big{--w:290px;--fs:20px;--h:36px;--sw:64px}body.big .title{font-size:52px}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .conf i{position:absolute;top:-20px;width:10px;height:14px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-@media print{header,.setup,.tools{display:none}body{background:#fff;color:#000}.m{border-color:#999}}
+@media print{header,.setup,.tools{display:none}body{background:#fff;color:#000}.m{border-color:#999}.m input.sc{background:#fff;color:#000;border-left-color:#999}.m input.sc:disabled{opacity:1}}
 </style></head><body>
 <header><a href="/tests/teacher/">← Teacher Page</a><h1>🏆 Bracket Maker</h1></header>
 <main>
@@ -59,8 +67,9 @@ body.big{--w:240px;--fs:20px;--h:36px}body.big .title{font-size:52px}
   </section>
   <section class="card">
    <h2>2. Pick winners</h2>
-   <p class="sub">Click a name to move it to the next round. Click again to undo. Byes move ahead on their own. The bracket saves on this device.</p>
-   <div class="row tools"><button id="big">📺 Projector view</button><button id="print">🖨 Print</button><button id="reset">↺ Clear winners</button><button id="saved">📂 Saved brackets</button></div>
+   <p class="sub">Type each score in the box beside the name. When both scores are in, the higher score moves on by itself. On a tie, click the name of the winner. You can also click a name to move it on without scores, and click again to undo. Byes move ahead on their own. The bracket and its scores save on this device.</p>
+   <div class="row tools"><label style="display:flex;gap:6px;align-items:center;width:auto"><input type="checkbox" id="low" style="width:auto"> Lowest score wins (for times or golf-style games)</label></div>
+   <div class="row tools"><button id="big">📺 Projector view</button><button id="print">🖨 Print</button><button id="reset">↺ Clear winners &amp; scores</button><button id="saved">📂 Saved brackets</button></div>
    <div id="list"></div>
   </section>
  </div>
@@ -82,11 +91,17 @@ function make(){
   /* standard seeding order so byes go to the top seeds */
   let order=[1];while(order.length<size){const m=order.length*2+1;order=order.flatMap(s=>[s,m-s])}
   const slots=order.map(s=>s<=n.length?{n:n[s-1],s}:null);
-  B={id:Date.now(),t:$("ttl").value.trim()||"Class Bracket",size,r0:slots,w:{}};store();draw();
+  B={id:Date.now(),t:$("ttl").value.trim()||"Class Bracket",size,r0:slots,w:{},sc:{},low:$("low").checked};store();draw();
 }
-/* w["r-m"] = 0 or 1 (which side won) */
+/* w["r-m"] = 0 or 1 (which side won); sc["r-m"] = [score of top, score of bottom] as typed */
+function fix(){if(B){B.w=B.w||{};B.sc=B.sc||{};B.low=!!B.low}}
+function sc(k,side){const v=(B.sc[k]||[])[side];return v==null?"":v}
+function num(v){v=String(v).trim();if(v==="")return null;const x=Number(v);return isFinite(x)?x:null}
+/* decide a match from its scores: 0/1 = that side wins, "tie", or null if a score is missing */
+function byScore(k){const a=num(sc(k,0)),b=num(sc(k,1));if(a==null||b==null)return null;if(a===b)return"tie";return (B.low?a<b:a>b)?0:1}
 function entrants(r,m){if(r===0)return[B.r0[2*m],B.r0[2*m+1]];return[winner(r-1,2*m),winner(r-1,2*m+1)]}
-function winner(r,m){const [a,b]=entrants(r,m);if(a&&!b)return a;if(b&&!a)return b;if(!a&&!b)return null;const k=B.w[r+"-"+m];return k==null?null:k?b:a}
+/* a bye only happens in round 1; later, an empty side means that match is still waiting */
+function winner(r,m){const [a,b]=entrants(r,m);if(r>0&&(!a||!b))return null;if(a&&!b)return a;if(b&&!a)return b;if(!a&&!b)return null;const k=B.w[r+"-"+m];return k==null?null:k?b:a}
 function rounds(){return Math.log2(B.size)}
 function rname(r,R){const left=R-r;return left===1?"Final":left===2?"Semifinals":left===3?"Quarterfinals":"Round "+(r+1)}
 function draw(){
@@ -94,17 +109,33 @@ function draw(){
   $("title").textContent=B.t;$("ttl").value=B.t;
   const R=rounds();let h="";
   for(let r=0;r<R;r++){const n=B.size/2**(r+1);h+=`<div class="rd"><h3>${rname(r,R)}</h3><div class="ms">`;
-    for(let m=0;m<n;m++){const [a,b]=entrants(r,m),k=B.w[r+"-"+m],bye=(a&&!b)||(b&&!a);
-      if(r===0&&!a&&!b){h+=`<div class="m" style="visibility:hidden"><button>-</button><button>-</button></div>`;continue}
-      const cell=(e,side)=>{const won=bye?!!e:k===side,lost=!bye&&k!=null&&k!==side;
-        return `<button data-r="${r}" data-m="${m}" data-s="${side}" ${!e||bye||!a||!b?"disabled":""} class="${e&&won&&(bye||k!=null)?"win":""} ${lost?"lose":""}"><span>${e?esc(e.n):bye?"<i class=sub>bye</i>":"&nbsp;"}</span>${e?`<span class="sd">${e.s}</span>`:""}</button>`};
-      h+=`<div class="m">${cell(a,0)}${cell(b,1)}</div>`}
+    for(let m=0;m<n;m++){const [a,b]=entrants(r,m),k=B.w[r+"-"+m],bye=r===0&&!!((a&&!b)||(b&&!a));
+      if(r===0&&!a&&!b){h+=`<div class="m" style="visibility:hidden"><div class="e"><button>-</button></div><div class="e"><button>-</button></div></div>`;continue}
+      const key=r+"-"+m,live=!!(a&&b),tie=live&&byScore(key)==="tie";
+      const cell=(e,side)=>{const won=bye?!!e:k===side,lost=!bye&&k!=null&&k!==side,nm=e?e.n:"";
+        return `<div class="e ${e&&won&&(bye||k!=null)?"win":""} ${lost?"lose":""}"><button data-r="${r}" data-m="${m}" data-s="${side}" ${!e||bye||!live?"disabled":""}><span>${e?esc(e.n):bye?"<i class=sub>bye</i>":"&nbsp;"}</span>${e?`<span class="sd">${e.s}</span>`:""}</button>`+
+          (bye?"":`<input class="sc" type="text" inputmode="decimal" maxlength="7" data-k="${key}" data-s="${side}" value="${esc(sc(key,side))}" ${live?"":"disabled"} aria-label="${live?"Score for "+esc(nm):"Score (waiting for players)"}" placeholder="${live?"–":""}">`)+`</div>`};
+      h+=`<div class="m${tie&&k==null?" tie":""}">${cell(a,0)}${cell(b,1)}${tie&&k==null?`<div class="tn">Tie! Click the winner's name.</div>`:""}</div>`}
     h+="</div></div>"}
   const ch=winner(R-1,0);
   h+=`<div class="champ"><div class="cup">🏆</div>${ch?`<b>${esc(ch.n)}</b><span class="sub">Champion!</span>`:`<span class="sub">Champion</span>`}</div>`;
   $("br").innerHTML=h;list();
 }
-function clearAfter(r,m){const R=rounds();for(let rr=r+1,mm=m>>1;rr<R;rr++,mm>>=1)delete B.w[rr+"-"+mm]}
+function clearAfter(r,m){const R=rounds();for(let rr=r+1,mm=m>>1;rr<R;rr++,mm>>=1){delete B.w[rr+"-"+mm];delete B.sc[rr+"-"+mm]}}
+/* after a score changes: set the winner from the scores, and clear later rounds only if the winner changed */
+function scoreChanged(k){const [r,m]=k.split("-").map(Number),d=byScore(k),old=B.w[k];
+  if(d===0||d===1)B.w[k]=d;else if(d==="tie")delete B.w[k];
+  if(B.w[k]!==old){clearAfter(r,m);if(r===rounds()-1&&B.w[k]!=null)confetti()}
+  store();draw()}
+$("br").addEventListener("input",e=>{const t=e.target.closest("input.sc");if(!t)return;const k=t.dataset.k,s=+t.dataset.s;
+  const v=t.value.replace(/[^0-9.\-]/g,"");if(v!==t.value)t.value=v;
+  (B.sc[k]=B.sc[k]||["",""])[s]=v;store()});
+$("br").addEventListener("change",e=>{const t=e.target.closest("input.sc");if(t)scoreChanged(t.dataset.k)});
+/* Enter or Tab saves the score and goes to the next score box (Shift+Tab goes back), even though the bracket redraws */
+$("br").addEventListener("keydown",e=>{const t=e.target.closest("input.sc");if(!t||!(e.key==="Enter"||e.key==="Tab"))return;
+  e.preventDefault();const k=t.dataset.k,s=t.dataset.s,back=e.key==="Tab"&&e.shiftKey;t.blur();
+  const boxes=[...$("br").querySelectorAll("input.sc")].filter(x=>!x.disabled),i=boxes.findIndex(x=>x.dataset.k===k&&x.dataset.s===s);
+  const go=i<0?null:boxes[i+(back?-1:1)];if(go){go.focus();go.select()}});
 $("br").addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(!b||b.disabled)return;const r=+b.dataset.r,m=+b.dataset.m,s=+b.dataset.s,k=r+"-"+m;
   if(B.w[k]===s)delete B.w[k];else B.w[k]=s;clearAfter(r,m);store();draw();
   if(r===rounds()-1&&B.w[k]!=null)confetti()});
@@ -113,7 +144,7 @@ function confetti(){const c=document.createElement("div");c.className="conf";con
   document.body.appendChild(c);setTimeout(()=>c.remove(),4000)}
 function list(){const a=all();$("list").innerHTML=a.length?`<p class="sub" style="margin:8px 0 4px">Saved on this device:</p>${a.map(x=>`<div class="row" style="margin:4px 0"><button data-open="${x.id}" style="flex:1;text-align:left">${x.id===(B&&B.id)?"▶ ":""}${esc(x.t)} <span class="sub">(${x.r0.filter(Boolean).length})</span></button><button data-del="${x.id}" aria-label="Delete ${esc(x.t)}">🗑</button></div>`).join("")}`:""}
 $("list").addEventListener("click",e=>{const o=e.target.closest("[data-open]"),d=e.target.closest("[data-del]");
-  if(o){B=all().find(x=>x.id==o.dataset.open);$("names").value=B.r0.filter(Boolean).sort((a,b)=>a.s-b.s).map(x=>x.n).join("\n");draw()}
+  if(o){B=all().find(x=>x.id==o.dataset.open);fix();$("low").checked=B.low;$("names").value=B.r0.filter(Boolean).sort((a,b)=>a.s-b.s).map(x=>x.n).join("\n");draw()}
   if(d){try{localStorage.setItem(KEY,JSON.stringify(all().filter(x=>x.id!=d.dataset.del)))}catch(e){}if(B&&B.id==d.dataset.del)B=null;draw();list()}});
 $("make").onclick=make;
 $("names").addEventListener("input",()=>{const n=$("names").value.split(/\n/).filter(s=>s.trim()).length;$("cnt").textContent=n?n+" names":""});
@@ -122,10 +153,15 @@ $("big").onclick=()=>{document.body.classList.add("big");try{document.documentEl
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("big")});
 addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("big")});
 $("print").onclick=()=>print();
-$("reset").onclick=()=>{if(B){B.w={};store();draw()}};
+$("reset").onclick=()=>{if(B&&confirm("Clear all winners and scores in this bracket?")){B.w={};B.sc={};store();draw()}};
+$("low").addEventListener("change",()=>{if(!B)return;B.low=$("low").checked;
+  /* re-decide every match that has both scores, round by round */
+  const R=rounds();for(let r=0;r<R;r++)for(let m=0;m<B.size/2**(r+1);m++){const k=r+"-"+m,d=byScore(k);if(d==null)continue;const old=B.w[k];
+    if(d==="tie")delete B.w[k];else B.w[k]=d;if(B.w[k]!==old)clearAfter(r,m)}
+  store();draw()});
 $("saved").onclick=()=>$("list").scrollIntoView({block:"center"});
 $("ttl").addEventListener("change",()=>{if(B){B.t=$("ttl").value.trim()||B.t;store();draw()}});
-B=all()[0]||null;if(B)$("names").value=B.r0.filter(Boolean).sort((a,b)=>a.s-b.s).map(x=>x.n).join("\n");draw();list();
+B=all()[0]||null;fix();if(B)$("low").checked=B.low;if(B)$("names").value=B.r0.filter(Boolean).sort((a,b)=>a.s-b.s).map(x=>x.n).join("\n");draw();list();
 }
 </script>
 </body></html>
