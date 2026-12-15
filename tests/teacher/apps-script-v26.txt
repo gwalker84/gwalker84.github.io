@@ -1,0 +1,174 @@
+/**
+ * Walker Labs add-on — VERSION 26 (Loot boxes: students spend Lab Coins on a box that holds a random fish, tank decoration, nameplate item or Lab Coins).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v26"), listed at the VERY BOTTOM,
+ * below "Walker Labs v25". Do not change the other files. It needs versions 23 and 25.
+ *
+ * How it works
+ * - Three boxes (prices and odds below). The odds show on each box in My Progress → 🐠 Aquarium.
+ * - The server checks the coins, picks the prize, and saves it. Nothing about the prize is decided in the browser.
+ * - No repeat decorations or nameplate items: a box only gives ones the student doesn't have yet.
+ *   If they already have everything in that box's list, they get half the box price back.
+ *   A fish of a kind they already have is kept, and they also get 10% of the box price back.
+ * - Students can open LOOT_DAY_MAX boxes a day (Teacher Page → 🎁 Loot boxes can change it or turn boxes off).
+ * - Every box opened is a row on the "Loot Boxes" tab.
+ */
+/* ---------- version 26: loot boxes ---------- */
+const LOOT_TAB = "Loot Boxes", LOOT_HEAD = ["Time", "Student", "Hour", "Box", "Price", "Prize type", "Prize", "Rarity", "Coins back", "ID"];
+const LOOT_DAY_MAX = 3;
+/* odds are percents and add up to 100 in each list */
+const LOOT_BOXES = {
+  tide: { name: "Tide Pool Box", icon: "🪣", price: 60,
+    kinds: { fish: 50, deco: 30, np: 10, coins: 10 },
+    fish: { common: 50, uncommon: 30, rare: 13, epic: 5, legendary: 1.5, artifact: 0.5 },
+    deco: { c: 60, u: 30, r: 9, e: 1 },
+    np: [50, 150], coins: [40, 100] },
+  reef: { name: "Reef Chest", icon: "🧰", price: 150,
+    kinds: { fish: 35, deco: 35, np: 15, coins: 15 },
+    fish: { common: 25, uncommon: 33, rare: 24, epic: 12, legendary: 4.5, artifact: 1.5 },
+    deco: { c: 25, u: 40, r: 27, e: 8 },
+    np: [100, 300], coins: [100, 250] },
+  abyss: { name: "Abyss Vault", icon: "🔱", price: 300,
+    kinds: { fish: 30, deco: 35, np: 20, coins: 15 },
+    fish: { uncommon: 20, rare: 35, epic: 28, legendary: 12, artifact: 5 },
+    deco: { r: 65, e: 35 },
+    np: [200, 800], coins: [200, 500] }
+};
+/* rarity of each Daily Dive prize (same ids as DIVE_PRIZES in v23 and DECO in /shared/fish.js) */
+const LOOT_DECO_R = { "d-shell": "c", "d-rock": "c", "d-kelp": "c", "d-sprout": "c", "d-coral": "c", "d-wood": "c", "d-grass": "c", "d-flower": "c",
+  "d-anchor": "u", "d-vase": "u", "d-mush": "u", "d-lotus": "u", "d-bone": "u", "d-snail": "u",
+  "d-castle": "r", "d-ship": "r", "d-gem": "r", "d-statue": "r", "d-bag": "r", "d-mask": "r", "d-volcano": "r",
+  "d-ufo": "e", "d-atom": "e", "d-micro": "e", "d-dna": "e", "d-orb": "e",
+  "t-kelp": "r", "t-lagoon": "r", "t-arctic": "r", "t-lava": "e", "t-galaxy": "e" };
+const LOOT_NP_SKIP = ["a-trophy", "a-brain", "a-key", "b-perfect", "b-labcoat", "r-hero", "r-streak"]; /* badge rewards stay badge rewards */
+const LOOT_DUP_FISH = 0.1, LOOT_DUP_ALL = 0.5;
+
+function lootOn_() { return setting_("lootOn", "on") !== "off"; }
+function lootDayMax_() { const n = Number(setting_("lootDayMax", String(LOOT_DAY_MAX))); return isFinite(n) ? Math.max(0, Math.min(20, Math.floor(n))) : LOOT_DAY_MAX; }
+function lootAllRows_() {
+  const sh = tab_(LOOT_TAB, LOOT_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, LOOT_HEAD.length).getValues().filter(r => r[1]).map(r => ({ at: iso_(r[0]), date: ymd_(r[0]), name: String(r[1]), hour: String(r[2]),
+    box: String(r[3]), price: Number(r[4]) || 0, type: String(r[5]), prize: String(r[6]), rarity: String(r[7]), back: Number(r[8]) || 0, id: String(r[9]) }));
+}
+function lootRows_(name, hour) { const k = v18Key_(name, hour); return lootAllRows_().filter(r => v18Key_(r.name, r.hour) === k); }
+function lootRoll_(w) { const ks = Object.keys(w), tot = ks.reduce((s, k) => s + w[k], 0); let r = Math.random() * tot; for (const k of ks) { if (r < w[k]) return k; r -= w[k]; } return ks[ks.length - 1]; }
+function lootBetween_(lo, hi) { return lo + 5 * Math.floor(Math.random() * (Math.floor((hi - lo) / 5) + 1)); }
+function lootNpPool_(B, owned) {
+  return Object.keys(NP_PRICES).filter(id => { const p = NP_PRICES[id]; return p >= B.np[0] && p <= B.np[1] && !NP_WINDOWS[id] && LOOT_NP_SKIP.indexOf(id) < 0 && owned.indexOf(id) < 0; });
+}
+/* a decoration or tank style they don't have, from the rolled rarity, or the nearest rarity this box gives that still has one */
+function lootDeco_(B, owned) {
+  const left = r => Object.keys(LOOT_DECO_R).filter(id => LOOT_DECO_R[id] === r && owned.indexOf(id) < 0);
+  const r0 = lootRoll_(B.deco), order = ["c", "u", "r", "e"], i0 = order.indexOf(r0);
+  const tries = [r0].concat(order.filter(r => r !== r0 && B.deco[r]).sort((a, b) => Math.abs(order.indexOf(a) - i0) - Math.abs(order.indexOf(b) - i0) || order.indexOf(b) - order.indexOf(a)));
+  for (const r of tries) { const l = left(r); if (l.length) return { id: l[Math.floor(Math.random() * l.length)], r: r }; }
+  return null;
+}
+function lootPublic_() {
+  const out = {}; Object.keys(LOOT_BOXES).forEach(k => { const B = LOOT_BOXES[k]; out[k] = { name: B.name, icon: B.icon, price: B.price, kinds: B.kinds, fish: B.fish, deco: B.deco, np: B.np, coins: B.coins }; });
+  return { boxes: out, order: ["tide", "reef", "abyss"], dupFish: LOOT_DUP_FISH, dupAll: LOOT_DUP_ALL };
+}
+
+/* Daily Dive rows plus the decorations and tank styles won in loot boxes (date "", so they never count as today's dive) */
+function diveRows_(name, hour) {
+  const sh = tab_(DIVE_TAB, DIVE_HEAD), last = sh.getLastRow(), k = v18Key_(name, hour);
+  const rows = last < 2 ? [] : sh.getRange(2, 1, last - 1, 10).getValues().filter(r => r[1] && v18Key_(r[1], r[2]) === k)
+    .map(r => ({ at: iso_(r[0]), date: ymd_(r[0]), right: Number(r[5]) || 0, total: Number(r[6]) || 0, coins: Number(r[7]) || 0, fish: String(r[8] || ""), prize: String(r[9] || "") }));
+  try { lootRows_(name, hour).forEach(r => { if (r.type === "deco" && r.prize) rows.push({ at: r.at, date: "", right: 0, total: 0, coins: 0, fish: "", prize: r.prize, loot: true }); }); } catch (e) {}
+  return rows;
+}
+
+function v26Api_(d) {
+  const a = String(d.action || "");
+  if (a === "ver") { const r = v25Api_(d); /* the version 25 answer (lb: true), plus loot: true */ try { const o = JSON.parse(r.getContent()); o.loot = true; return out_(o); } catch (e) { return r; } }
+  if (a === "diveGet") { /* count only real dives */
+    const r = v23Api_(d); try { const o = JSON.parse(r.getContent()); if (o.ok) o.dives = diveRows_(cleanName_(d.name), text_(String(d.hour || ""))).filter(x => !x.loot).length; return out_(o); } catch (e) { return r; }
+  }
+  if (a === "lootGet" || a === "lootOpen") {
+    const name = cleanName_(d.name), hour = text_(String(d.hour || "")); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const pub = Object.assign({ on: lootOn_(), dayMax: lootDayMax_() }, lootPublic_());
+    if (a === "lootGet") {
+      cache14_().remove("np_all");
+      const mine = lootRows_(name, hour), today = diveToday_();
+      return out_(Object.assign({ ok: true, today: mine.filter(r => r.date === today).length, coins: npInfo_(name, hour).coins, opened: mine.length,
+        recent: mine.slice(-8).reverse().map(r => ({ at: r.at, box: r.box, type: r.type, prize: r.prize, rarity: r.rarity, back: r.back })) }, pub));
+    }
+    const key = String(d.box || ""), B = LOOT_BOXES[key]; if (!B) return out_({ ok: false, error: "box" });
+    if (!pub.on) return out_({ ok: false, error: "off" });
+    const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return out_({ ok: false, error: "busy" });
+    try {
+      cache14_().remove("np_all");
+      const today = diveToday_(), mine = lootRows_(name, hour), n = mine.filter(r => r.date === today).length;
+      if (n >= pub.dayMax) return out_({ ok: false, error: "day", dayMax: pub.dayMax });
+      const info = npInfo_(name, hour); if (info.coins < B.price) return out_({ ok: false, error: "coins", coins: info.coins, price: B.price });
+      let kind = lootRoll_(B.kinds), prize = "", rarity = "", back = 0, fish = null, dup = false;
+      const id = "lb" + Utilities.getUuid().slice(0, 8), ch = { spent: info.spent + B.price };
+      if (kind === "deco") {
+        const owned = diveRows_(name, hour).map(r => r.prize).filter(Boolean), p = lootDeco_(B, owned);
+        if (p) { prize = p.id; rarity = p.r; } else { kind = "coins"; dup = true; back = Math.round(B.price * LOOT_DUP_ALL); }
+      } else if (kind === "np") {
+        const pool = lootNpPool_(B, info.owned);
+        if (pool.length) { prize = pool[Math.floor(Math.random() * pool.length)]; rarity = String(NP_PRICES[prize]); ch.owned = info.owned.concat([prize]); }
+        else { kind = "coins"; dup = true; back = Math.round(B.price * LOOT_DUP_ALL); }
+      } else if (kind === "fish") {
+        const q = lootRoll_(B.fish), f = q + "-" + (1 + Math.floor(Math.random() * FISH_N[q])), fid = "f" + Utilities.getUuid().slice(0, 8);
+        if (fishRows_(name, hour).some(x => x.fish === f)) { dup = true; back = Math.round(B.price * LOOT_DUP_FISH); }
+        tab_(FISH_TAB, FISH_HEAD).appendRow([new Date(), name, hour, "lb:" + id, f, q, fid]);
+        prize = f; rarity = q; fish = { fish: f, q: q, id: fid };
+      }
+      if (kind === "coins" && !dup) { back = lootBetween_(B.coins[0], B.coins[1]); }
+      if (back) ch.addBonus = back;
+      npSave_(name, hour, ch);
+      tab_(LOOT_TAB, LOOT_HEAD).appendRow([new Date(), name, hour, key, B.price, kind, prize, rarity, back, id]);
+      cache14_().remove("np_all");
+      return out_(Object.assign({ ok: true, box: key, type: kind, prize: prize, rarity: rarity, back: back, dup: dup, fish: fish, today: n + 1, np: npInfo_(name, hour) }, pub));
+    } finally { lk.releaseLock(); }
+  }
+  if (a === "lootAll" || a === "lootSet") { /* Teacher Page → 🎁 Loot boxes */
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    if (a === "lootSet") {
+      if (d.on != null) setSetting_("lootOn", d.on ? "on" : "off");
+      if (d.dayMax != null) { const m = Math.max(0, Math.min(20, Math.floor(Number(d.dayMax) || 0))); setSetting_("lootDayMax", String(m)); }
+    }
+    return out_(Object.assign({ ok: true, rows: lootAllRows_().slice(-400).reverse() }, lootPublic_(), { on: lootOn_(), dayMax: lootDayMax_() }));
+  }
+  return null;
+}
+
+/* the router again (same as version 25), with version 26 first */
+function v14Api_(d) {
+  { const c26 = v26Api_(d); if (c26) return c26; }
+  { const c25 = v25Api_(d); if (c25) return c25; }
+  { const c23 = v23Api_(d); if (c23) return c23; }
+  { const c22 = v22Api_(d); if (c22) return c22; }
+  { const c21 = v21Api_(d); if (c21) return c21; }
+  { const c20 = v20Api_(d); if (c20) return c20; }
+  { const c19 = v19Api_(d); if (c19) return c19; }
+  { const c18 = v18Api_(d); if (c18) return c18; }
+  const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 18 });
+  if (/^goal(List|Add|Done|Del)$/.test(a)) return goalApi_(d);
+  if (a === "mine") {
+    const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const rows = [];
+    AREAS_.forEach(area => liteRows_(area).forEach(r => { if (sameName_(r.name, name) && (!r.hour || !hour || r.hour === hour)) { delete r.row; delete r.sid; rows.push(r); } }));
+    return out_({ ok: true, rows: rows, xpBoard: setting_("xpBoard", "on") });
+  }
+  if (a === "xpBoard") {
+    const map = xpMap_(), k = nmz_(d.name) + "|" + String(d.hour || ""), me = map.find(x => x.k === k) || null;
+    if (setting_("xpBoard", "on") === "off") return out_({ ok: true, off: true, me: me ? { xp: me.xp, lv: me.lv } : null });
+    const hr = map.filter(x => x.hour === String(d.hour || "")).sort((x, y) => y.xp - x.xp);
+    const rank = me ? hr.findIndex(x => x.k === k) + 1 : 0;
+    return out_({ ok: true, top: hr.slice(0, 10).map(x => { const np = npAll_()[x.k]; return { n: x.n, xp: x.xp, lv: x.lv, me: x.k === k, eq: np ? np.eq : null }; }), me: me ? { xp: me.xp, lv: me.lv, rank: rank, of: hr.length } : null });
+  }
+  if (a === "absentDay") return absentDay_(d);
+  if (/^np(Get|Buy|Equip)$/.test(a)) return npApi_(d);
+  if (a === "ptMine") { const name = cleanName_(d.name), k = nmz_(name) + "|" + String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const mine = ptRows_().filter(r => nmz_(r.name) + "|" + r.hour === k); return out_({ ok: true, total: mine.reduce((s, r) => s + r.pts, 0), coinsPer: PT_COINS, recent: mine.slice(-30).reverse().map(r => ({ at: r.at, pts: r.pts, reason: r.reason })) }); }
+  if (/^lq(Join|State|Answer)$/.test(a)) return lqPublic_(d);
+  if (/^(lqHost|lqPoll|lqSave|gb|gbSet|gbAdd|gbCols|xpSet|ptAdd|ptUndo|ptList|goalAll)$/.test(a)) {
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    if (a === "goalAll") return out_({ ok: true, goals: goals_() });
+    return /^lq/.test(a) ? lqTeacher_(d, o) : /^pt/.test(a) ? ptTeacher_(d, o) : gbTeacher_(d, o);
+  }
+  return null;
+}

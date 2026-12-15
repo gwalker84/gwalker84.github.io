@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Server update (version 25) · Teacher Page</title>
+<title>Server update (version 26) · Teacher Page</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../shared/tests.css">
 <style>.hd{background:#3a2f5c}ol li{margin:10px 0}code{background:var(--soft);padding:1px 6px;border-radius:6px}.st{font-weight:700;font-size:18px}</style>
@@ -12,8 +12,8 @@
 <body>
 <header class="hd"><div class="top">
   <a class="back" href="/teacher/">← Teacher Home</a>
-  <h1>⬆️ Server update: version 25</h1>
-  <p>Do this once so the Gradebook, Mastery &amp; XP, nameplates and Lab Coins, class points, the missing-work board, progress reports, practice quizzes, seasonal shop items, goals, the Today dashboard, Live Class Quiz, I Was Absent, My Progress, the aquarium's Daily Dive, student PINs, the Daily Dive report and the Class Leaderboard can talk to your Google Sheet. It takes about 2 minutes.</p>
+  <h1>⬆️ Server update: version 26</h1>
+  <p>Do this once so the Gradebook, Mastery &amp; XP, nameplates and Lab Coins, class points, the missing-work board, progress reports, practice quizzes, seasonal shop items, goals, the Today dashboard, Live Class Quiz, I Was Absent, My Progress, the aquarium's Daily Dive, student PINs, the Daily Dive report, the Class Leaderboard and loot boxes can talk to your Google Sheet. It takes about 2 minutes.</p>
 </div></header>
 <main class="wrap">
   <section class="card">
@@ -33,11 +33,12 @@
       <li id="s23" hidden>Add <code>Walker Labs v23</code> (the Daily Dive in the aquarium). Put it <b>below Code.gs</b> (and below <code>Walker Labs email</code> if you have it). <span class="have"></span><br><button class="pri" id="cp23">📋 Copy the version 23 code</button> <span id="cpm23" class="sub"></span></li>
       <li id="s24" hidden>Add <code>Walker Labs v24</code> (student PINs). Put it at the <b>very bottom</b>, below every other file. <span class="have"></span><br><button class="pri" id="cp24">📋 Copy the version 24 code</button> <span id="cpm24" class="sub"></span></li>
       <li id="s25" hidden>Add <code>Walker Labs v25</code> (Daily Dive report and Class Leaderboard). Put it at the <b>very bottom</b>, below <code>Walker Labs v24</code>. <span class="have"></span><br><button class="pri" id="cp25">📋 Copy the version 25 code</button> <span id="cpm25" class="sub"></span></li>
+      <li id="s26" hidden>Add <code>Walker Labs v26</code> (loot boxes). Put it at the <b>very bottom</b>, below <code>Walker Labs v25</code>. <span class="have"></span><br><button class="pri" id="cp26">📋 Copy the version 26 code</button> <span id="cpm26" class="sub"></span></li>
       <li>To add a file: next to <b>Files</b>, click <b>＋ → Script</b>, type its name, delete what's in it, paste (Ctrl+V), and click 💾 <b>Save</b>.</li>
       <li>Click <b>Deploy → Manage deployments</b>. Click the ✏️ pencil, set <b>Version</b> to <b>New version</b>, and click <b>Deploy</b>. (Don't make a new deployment. Editing the one you have keeps the same web address.)</li>
       <li>Come back here and click <b>Check again</b>.</li>
     </ol>
-    <p class="sub">v18: Catch of the Day, Question of the Day quick check, candy trades, accommodations. v19: daily streaks, editing worksheets and tests. v20: “Remember me” sign-in and support for the morning email. v21: exit tickets and seating charts. v23: the Daily Dive (daily science questions in the aquarium for fish, Lab Coins and tank decorations). v24: student PINs (students sign in with a PIN from your roster; see Teacher Home → Student PINs). v25: the Daily Dive report and the Daily Dive boards on the Class Leaderboard. Your passwords and settings in Code.gs are not changed.</p>
+    <p class="sub">v18: Catch of the Day, Question of the Day quick check, candy trades, accommodations. v19: daily streaks, editing worksheets and tests. v20: “Remember me” sign-in and support for the morning email. v21: exit tickets and seating charts. v23: the Daily Dive (daily science questions in the aquarium for fish, Lab Coins and tank decorations). v24: student PINs (students sign in with a PIN from your roster; see Teacher Home → Student PINs). v25: the Daily Dive report and the Daily Dive boards on the Class Leaderboard. v26: loot boxes (students spend Lab Coins on a box in the aquarium; see Teacher Home → Loot Boxes). Your passwords and settings in Code.gs are not changed.</p>
   </section>
   <section class="card" id="email">
     <h2>☀️ Morning email (optional)</h2>
@@ -62,11 +63,11 @@ async function check(){$("st").textContent="Checking…";
     [18,19,20,21].forEach(n=>{const li=$("s"+n);if(!li)return;li.querySelector(".have").textContent=have(n)?"✓ you have this":"";li.style.opacity=have(n)?".5":"1"});
     $("mst").textContent=!have(20)?"Needs version 20 first.":v.mail?"✅ The email add-on is installed. Set it up on Teacher Home → Morning email.":"⏳ Not installed yet (it's optional).";
     const mark=(n,ok)=>{const li=$("s"+n);li.hidden=false;li.querySelector(".have").textContent=ok?"✓ you have this":"";li.style.opacity=ok?".5":"1"};
-    if(have(23)&&v.pins&&v.lb){$("st").textContent="✅ Version 25 is installed. Everything is ready, including the Daily Dive, student PINs, the Daily Dive report and the Class Leaderboard.";$("steps").hidden=true;return}
+    if(have(23)&&v.pins&&v.lb&&v.loot){$("st").textContent="✅ Version 26 is installed. Everything is ready, including the Daily Dive, student PINs, the Daily Dive report, the Class Leaderboard and loot boxes.";$("steps").hidden=true;return}
     if(have(22)){[18,19,20,21].forEach(n=>{const li=$("s"+n);if(li)li.hidden=true});
-      const h23=have(23),h24=!!v.pins,h25=!!v.lb;mark(23,h23);mark(24,h24);mark(25,h25);
-      const need=[h23?"":"Walker Labs v23 (Daily Dive)",h24?"":"Walker Labs v24 (student PINs)",h25?"":"Walker Labs v25 (Daily Dive report and Class Leaderboard)"].filter(Boolean);
-      $("st").textContent=`⏳ You have version ${!have(23)?22:!h24?23:!h25?24:25}. Add ${need.length===1?"one small file":need.length+" small files, in this order"}: ${need.join(", then ")}.${have(23)?"":" Everything through v22 is already in Code.gs, so skip the v18–v21 files."}`;return}
+      const h23=have(23),h24=!!v.pins,h25=!!v.lb,h26=!!v.loot;mark(23,h23);mark(24,h24);mark(25,h25);mark(26,h26);
+      const need=[h23?"":"Walker Labs v23 (Daily Dive)",h24?"":"Walker Labs v24 (student PINs)",h25?"":"Walker Labs v25 (Daily Dive report and Class Leaderboard)",h26?"":"Walker Labs v26 (loot boxes)"].filter(Boolean);
+      $("st").textContent=`⏳ You have version ${!have(23)?22:!h24?23:!h25?24:!h26?25:26}. Add ${need.length===1?"one small file":need.length+" small files, in this order"}: ${need.join(", then ")}.${have(23)?"":" Everything through v22 is already in Code.gs, so skip the v18–v21 files."}`;return}
     if(have(21)){$("st").textContent="✅ Version 21 is installed. Everything is ready.";return}
     if(v.ok&&v.v>=17){$("st").textContent=`⏳ You have version ${v.v}. Add the files below that don't say “you have this.”`;return}
     const r=await ask({action:"ptMine",name:"Update Check",hour:"1st"}),o=r.ok?r:await ask({action:"npGet",name:"Update Check",hour:"1st"});
@@ -75,7 +76,7 @@ async function check(){$("st").textContent="Checking…";
 $("chk").onclick=check;check();
 const cp=(file,btn,msg)=>$(btn).onclick=async()=>{try{const t=await (await fetch("../"+file,{cache:"no-store"})).text();await navigator.clipboard.writeText(t);$(msg).textContent=`✓ Copied (${t.split("\n").length} lines). Now paste it in Apps Script.`}
   catch(e){$(msg).innerHTML=`Couldn't copy automatically. <a href="../${file}" target="_blank" rel="noopener">Open the code</a>, press Ctrl+A, then Ctrl+C.`}};
-cp("apps-script-v18.txt","cp18","cpm18");cp("apps-script-v19.txt","cp19","cpm19");cp("apps-script-v20.txt","cp20","cpm20");cp("apps-script-v21.txt","cp21","cpm21");cp("apps-script-v23.txt","cp23","cpm23");cp("apps-script-v24.txt","cp24","cpm24");cp("apps-script-v25.txt","cp25","cpm25");cp("apps-script-email.txt","cpE","cpmE");
+cp("apps-script-v18.txt","cp18","cpm18");cp("apps-script-v19.txt","cp19","cpm19");cp("apps-script-v20.txt","cp20","cpm20");cp("apps-script-v21.txt","cp21","cpm21");cp("apps-script-v23.txt","cp23","cpm23");cp("apps-script-v24.txt","cp24","cpm24");cp("apps-script-v25.txt","cp25","cpm25");cp("apps-script-v26.txt","cp26","cpm26");cp("apps-script-email.txt","cpE","cpmE");
 }
 </script>
 </body>

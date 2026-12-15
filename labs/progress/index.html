@@ -53,6 +53,12 @@ table{border-collapse:collapse;width:100%}td,th{padding:9px 10px;border-bottom:1
 tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
 .sec{margin:18px 0 8px;font:600 20px Fredoka,sans-serif}
 .btnlink{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);color:var(--acc);font-weight:600;text-decoration:none;background:var(--card)}
+.lboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.lbox{border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--soft)}
+.lbi{font-size:52px;line-height:1;text-align:center}.lbox>b{font:600 20px Fredoka,sans-serif;text-align:center}.lbp{text-align:center;font-weight:700;font-size:18px}
+.lbk{list-style:none;margin:0;padding:0;font-size:14px}.lbk li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:2px 0}.lbox details{font-size:14px}.lbox details p{margin:8px 0 2px}.lbox button{margin-top:auto}
+.lbov{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:16px}.lbpop{background:var(--card);border-radius:18px;padding:22px;max-width:440px;width:100%;text-align:center;box-shadow:0 10px 40px #0008}
+.lbshake{font-size:110px;line-height:1.1;cursor:pointer;animation:lbs .25s ease-in-out infinite alternate}@keyframes lbs{from{transform:rotate(-9deg) scale(1)}to{transform:rotate(9deg) scale(1.08)}}
+.lbwin{animation:lbw .4s ease-out}@keyframes lbw{from{transform:scale(.6);opacity:0}}@media (prefers-reduced-motion:reduce){.lbshake,.lbwin{animation:none}}
 </style>
 </head>
 <body>
@@ -141,6 +147,7 @@ function draw(){
     O.innerHTML=`<section class="card"><h2>🎨 Nameplate shop</h2><p style="margin:0 0 10px">Your nameplate shows in live class quizzes and on the leaderboard.</p>
       <div style="font-size:26px;margin:8px 0">${MW_NP.html(D.s.name,N.eq)}</div>
       <p><b>🪙 ${N.coins.toLocaleString()} Lab Coins</b> <span class="mut">· You earn 1 coin for every XP, ${N.ptCoins||10} coins for every class point from Mr. Walker, and bonus coins for placing in a live quiz (1st +30, 2nd +20, 3rd +10, everyone who plays +5).</span></p>
+      <p style="margin:0 0 8px"><a class="btnlink" href="?tab=aq">🎁 Try a loot box (Aquarium tab)</a></p>
       <p class="mut" id="shm" aria-live="polite" style="font-weight:600;min-height:1.3em;margin:0"></p></section>
       ${extra}<section class="card"><h2>Animals</h2><div class="bgs">${MW_NP.animals.map(card).join("")}</div></section>
       <section class="card"><h2>Backgrounds</h2><div class="bgs">${MW_NP.bgs.map(card).join("")}</div></section>
@@ -274,8 +281,8 @@ async function finish(){
 }
 
 /* ---------- 🐠 Aquarium (Catch of the Day fish) and 🤿 Daily Dive ---------- */
-let AQ=null,DV=null,DQ=null,DV_AUTO=new URLSearchParams(location.search).has("dive");
-const FROM={"dd:":"🤿 Daily Dive","ws:":"⭐ Perfect worksheet","wk:":"🌟 Perfect week","lq:":"🏆 Live Quiz win"};
+let AQ=null,DV=null,DQ=null,LB=null,LBB=false,DV_AUTO=new URLSearchParams(location.search).has("dive");
+const FROM={"lb:":"🎁 Loot box","dd:":"🤿 Daily Dive","ws:":"⭐ Perfect worksheet","wk:":"🌟 Perfect week","lq:":"🏆 Live Quiz win"};
 const fishFrom=c=>c.day>=1?"Question #"+c.day:FROM[c.src]||"Bonus fish";
 const prizeCard=id=>{const p=MW_FISH.deco(id);return p?`<div class="fishCard" style="--qc:${p.rc};text-align:left"><div class="fishPic" style="font-size:50px;line-height:1">${p.look}</div><div><b>${esc(p.name)}</b><div class="fishQ">${p.rn} ${p.style?"tank style":"decoration"}</div><div class="fishFact">${p.style?"Pick it under Tank style, then save your tank.":"Tap it under My decorations to put it in your tank."}</div></div></div>`:""};
 function diveCard(){
@@ -288,9 +295,60 @@ function diveCard(){
     <ul style="margin:0 0 12px;padding-left:22px"><li>🪙 <b>${R.coin} Lab Coins</b> for each right answer, plus ${R.perfect} more for all ${R.n} right</li><li>🐟 <b>${R.fishAt} or more right:</b> catch a fish</li><li>🎁 <b>${R.prizeAt} or more right:</b> win a tank decoration or a new tank style</li></ul>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="pri" id="dvGo" style="font-size:18px;padding:12px 24px">${saved?"▶ Finish today's dive":"🤿 Start today's dive"}</button><a class="btnlink" href="/virtual-labs/bell-ringers/">🎣 Go fishing: Question of the Day</a></div><span class="mut" id="dvMsg" aria-live="polite"></span></section>`;
 }
+/* 🎁 Loot boxes: spend Lab Coins on a box. The server checks the coins, picks the prize and saves it (version 26). */
+const LB_K={fish:"🐟 A fish",deco:"🪸 A decoration or tank style",np:"🎨 A nameplate item",coins:"🪙 Lab Coins"},LB_R={c:"Common",u:"Uncommon",r:"Rare",e:"Epic"},pc=n=>(Math.round(n*10)/10)+"%";
+const sWho=()=>{const o={name:D.s.name,hour:D.s.hour};if(D.s.stok)o.stok=D.s.stok;return o};
+function lootCard(){
+  if(!LB||LB.off)return `<section class="card"><h2>🎁 Loot boxes</h2><p class="mut" style="margin:0">Coming soon: spend Lab Coins on a box with a random fish, tank decoration, nameplate item or Lab Coins. Mr. Walker needs to finish a quick server update first.</p></section>`;
+  if(!LB.on)return `<section class="card"><h2>🎁 Loot boxes</h2><p class="mut" style="margin:0">Mr. Walker has loot boxes turned off right now.</p></section>`;
+  const left=Math.max(0,LB.dayMax-LB.today),F=window.MW_FISH;
+  const box=k=>{const B=LB.boxes[k],can=LB.coins>=B.price&&left>0;
+    return `<div class="lbox"><div class="lbi" aria-hidden="true">${B.icon}</div><b>${esc(B.name)}</b><div class="lbp">🪙 ${B.price}</div>
+      <ul class="lbk">${Object.keys(B.kinds).map(x=>`<li><span>${LB_K[x]}</span><b>${B.kinds[x]}%</b></li>`).join("")}</ul>
+      <details><summary>See all the odds</summary>
+        <p><b>If it's a fish:</b></p><ul class="lbk">${F.ORDER.slice().reverse().filter(q=>B.fish[q]).map(q=>`<li><span style="color:${F.Q[q].c};font-weight:700">${F.Q[q].n}</span><b>${pc(B.fish[q])}</b></li>`).join("")}</ul>
+        <p><b>If it's a decoration or tank style:</b></p><ul class="lbk">${["c","u","r","e"].filter(r=>B.deco[r]).map(r=>`<li><span style="color:${F.R[r].c};font-weight:700">${LB_R[r]}</span><b>${pc(B.deco[r])}</b></li>`).join("")}</ul>
+        <p><b>Nameplate item:</b> one worth 🪙 ${B.np[0]}–${B.np[1]} in the shop<br><b>Lab Coins:</b> 🪙 ${B.coins[0]}–${B.coins[1]}</p></details>
+      <button class="pri" data-lb="${k}" ${can?"":"disabled"}>${left<=0?"Come back tomorrow":LB.coins<B.price?`Need 🪙 ${B.price-LB.coins} more`:`Open for 🪙 ${B.price}`}</button></div>`};
+  const rec=(LB.recent||[]).map(r=>`<li>${new Date(r.at).toLocaleDateString(undefined,{month:"short",day:"numeric"})} · ${esc((LB.boxes[r.box]||{}).name||r.box)}: ${esc(lootName(r))}</li>`).join("");
+  return `<section class="card" id="lbCard"><h2>🎁 Loot boxes</h2><p style="margin:0 0 4px">Spend your Lab Coins on a box. Each box holds one prize. The odds are on each box, so you know your chances before you open it.</p>
+    <p class="mut" style="margin:0 0 12px">You never get a decoration or nameplate item you already have. If you already have every one in that box, you get half the price back. A fish you already have is still yours, plus 🪙 ${Math.round(LB.dupFish*100)}% of the price back. You can open <b>${LB.dayMax}</b> box${LB.dayMax===1?"":"es"} a day (<b>${left}</b> left today).</p>
+    <p style="margin:0 0 10px"><b>🪙 ${Number(LB.coins).toLocaleString()} Lab Coins</b></p>
+    <div class="lboxes">${(LB.order||Object.keys(LB.boxes)).map(box).join("")}</div><span class="mut" id="lbMsg" aria-live="polite"></span>
+    ${rec?`<details style="margin-top:10px"><summary>My last boxes</summary><ul style="margin:6px 0 0">${rec}</ul></details>`:""}</section>`;
+}
+function lootName(r){const F=window.MW_FISH;
+  if(r.type==="fish"){const fi=F.info(r.prize);return fi?fi.name+" ("+fi.qn+")"+(r.back?" + 🪙 "+r.back:""):"a fish"}
+  if(r.type==="deco"){const p=F.deco(r.prize);return p?p.name+" ("+p.rn+")":"a decoration"}
+  if(r.type==="np"){const it=NPI(r.prize);return it?it.name+" (nameplate)":"a nameplate item"}
+  return "🪙 "+r.back+" Lab Coins";
+}
+async function lootOpen(k){
+  if(LBB)return;const B=LB.boxes[k];if(!confirm(`Open the ${B.name} for ${B.price} Lab Coins?`))return;
+  LBB=true;$("lbMsg").textContent="Opening…";let r=null;
+  try{r=await post(Object.assign({action:"lootOpen",box:k},sWho()))}catch(e){}
+  LBB=false;
+  if(!r||!r.ok){$("lbMsg").textContent=!r?"Couldn't reach the server. Your coins were not spent.":r.error==="coins"?"Not enough Lab Coins yet.":r.error==="day"?"That's all the boxes for today. Come back tomorrow.":r.error==="off"?"Mr. Walker has loot boxes turned off right now.":r.error==="busy"?"Busy. Try again in a moment.":r.error==="pin"?"Sign in with your PIN first (Not you? at the top).":"Couldn't open it ("+esc(r.error)+").";return}
+  if(r.np){D.np=r.np;header()}LB.coins=r.np?r.np.coins:LB.coins-B.price+r.back;LB.today=r.today;LB.recent=[{at:new Date().toISOString(),box:k,type:r.type,prize:r.prize,rarity:r.rarity,back:r.back}].concat(LB.recent||[]).slice(0,8);
+  lootReveal(B,r);
+}
+function lootReveal(B,r){
+  const F=window.MW_FISH,ov=document.createElement("div");ov.className="lbov";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Loot box prize");
+  let prize="",note="";
+  if(r.type==="fish"){prize=F.card(r.prize,{fact:true});note=r.dup?`You already had this kind of fish. It's yours, and you also got 🪙 ${r.back} back.`:"It's in My catches. Tap it there to put it in your tank."}
+  else if(r.type==="deco"){prize=prizeCard(r.prize)}
+  else if(r.type==="np"){const it=NPI(r.prize),eq=Object.assign({},D.np?D.np.eq:{}, it?{[it.kind]:it.id}:{});prize=`<div style="font-size:24px;margin:6px 0">${MW_NP.html(D.s.name.split(" ")[0],eq)}</div><p style="margin:0"><b>${esc(it?it.name:r.prize)}</b> for your nameplate (worth 🪙 ${it?it.price:""} in the shop)</p>`;note="Wear it in the 🎨 Customize tab."}
+  else{prize=`<div style="font-size:64px;line-height:1">🪙</div><p style="font:700 28px Fredoka,sans-serif;margin:4px 0">${r.back} Lab Coins</p>`;if(r.dup)note="You already have every prize of that kind in this box, so you got half the price back."}
+  ov.innerHTML=`<div class="lbpop"><div class="lbshake" aria-hidden="true">${B.icon}</div><div class="lbwin" hidden><h2 style="margin:0 0 10px">🎉 You got…</h2><div style="display:flex;justify-content:center">${prize}</div>${note?`<p class="mut" style="margin:10px 0 0">${note}</p>`:""}<button class="pri" id="lbOk" style="margin-top:14px">Awesome!</button></div></div>`;
+  document.body.appendChild(ov);
+  const show=()=>{ov.querySelector(".lbshake").hidden=true;ov.querySelector(".lbwin").hidden=false;$("lbOk").focus()};
+  const t=setTimeout(show,matchMedia("(prefers-reduced-motion: reduce)").matches?0:1300);ov.querySelector(".lbshake").onclick=()=>{clearTimeout(t);show()};
+  const done=()=>{ov.remove();if(r.type==="fish")try{localStorage.setItem("mwNewFish",r.fish?r.fish.id:"")}catch(e){};AQ=null;aquarium().then(()=>{const c=$("lbCard");if(c)c.scrollIntoView({block:"start"})})};
+  ov.addEventListener("click",e=>{if(e.target.id==="lbOk")done()});ov.addEventListener("keydown",e=>{if(e.key==="Escape"&&!ov.querySelector(".lbwin").hidden)done()});
+}
 async function aquarium(){const O=$("out"),F=window.MW_FISH;
   if(DQ){dive();return}
-  if(!AQ){O.innerHTML=`<p class="mut">Loading your aquarium…</p>`;try{const who={name:D.s.name,hour:D.s.hour};const [r,v]=await Promise.all([post(Object.assign({action:"fishGet"},who)),post(Object.assign({action:"diveGet"},who)).catch(()=>null)]);if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error);AQ=r;DV=v&&v.ok?v:{off:true,owned:[],placed:[]};AQ.deco=(DV.placed||[]).slice()}catch(e){O.innerHTML=`<section class="card"><h2>Could not load your aquarium</h2><p>${esc(e.message||e)}</p></section>`;return}}
+  if(!AQ){O.innerHTML=`<p class="mut">Loading your aquarium…</p>`;try{const who={name:D.s.name,hour:D.s.hour};const [r,v,lb]=await Promise.all([post(Object.assign({action:"fishGet"},who)),post(Object.assign({action:"diveGet"},who)).catch(()=>null),post(Object.assign({action:"lootGet"},sWho())).catch(()=>null)]);LB=lb&&lb.ok&&lb.boxes?lb:{off:true};if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error);AQ=r;DV=v&&v.ok?v:{off:true,owned:[],placed:[]};AQ.deco=(DV.placed||[]).slice()}catch(e){O.innerHTML=`<section class="card"><h2>Could not load your aquarium</h2><p>${esc(e.message||e)}</p></section>`;return}}
   let newId="";try{newId=localStorage.getItem("mwNewFish")||""}catch(e){}
   const cs=AQ.catches.slice().sort((a,b)=>F.ORDER.indexOf(a.q)-F.ORDER.indexOf(b.q)||String(b.at).localeCompare(String(a.at)));
   const inT=new Set(AQ.tank),kinds=new Set(cs.map(c=>c.fish)),total=Object.values(F.F).reduce((t,a)=>t+a.length,0);
@@ -299,10 +357,10 @@ async function aquarium(){const O=$("out"),F=window.MW_FISH;
     ${[12,40,66,88].map((x,i)=>`<span class="bub" style="left:${x}%;animation-delay:${i*1.4}s"></span>`).join("")}${F.decoHtml(AQ.deco)}
     ${tankFish.map((c,i)=>{const fi=F.info(c.fish),top=18+((i*53)%220),d=9+(i*7)%9;return fi?`<div class="swim" style="top:${top}px;--d:${d}s;--dl:-${(i*2.3)%d}s" title="${esc(fi.name)} (${fi.qn})"><div><div>${F.svg(fi,fi.q==="legendary"||fi.q==="artifact"?86:66)}</div></div></div>`:""}).join("")}
     ${tankFish.length?"":`<p style="position:absolute;inset:40% 0 auto;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 3px #000">Your tank is empty. Pick fish below to put them in.</p>`}<div class="sand"></div></div>`;
-  O.innerHTML=diveCard()+`<section class="card"><h2>🐠 My aquarium</h2><p class="mut" style="margin:0 0 10px">Catch a fish with the Question of the Day and its quick check, or with the Daily Dive. Right answers improve your odds of a rare one. <b>Bonus fish:</b> 100% on a worksheet, the Question of the Day 4 days in one week, or 1st place in a Live Quiz. Up to 15 fish can swim in your tank.</p>${tankHtml}
+  O.innerHTML=diveCard()+lootCard()+`<section class="card"><h2>🐠 My aquarium</h2><p class="mut" style="margin:0 0 10px">Catch a fish with the Question of the Day and its quick check, the Daily Dive, or a loot box. Right answers improve your odds of a rare one. <b>Bonus fish:</b> 100% on a worksheet, the Question of the Day 4 days in one week, or 1st place in a Live Quiz. Up to 15 fish can swim in your tank.</p>${tankHtml}
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px"><label>Tank style <select id="aqTh">${F.themes(own).map(([v,n])=>`<option value="${v}" ${AQ.theme===v?"selected":""}>${esc(n)}</option>`).join("")}</select></label>
     <button class="pri" id="aqSave">💾 Save my tank</button><span class="mut" id="aqMsg">${AQ.tank.length}/15 fish${DV.off?"":` · ${AQ.deco.length}/${max} decorations`} in the tank</span></div></section>
-    ${DV.off?"":`<section class="card"><h2>🪸 My decorations (${own.length} of ${Object.keys(F.DECO).length})</h2><p class="mut" style="margin:0 0 10px">Win these in the Daily Dive. Tap a decoration to put it in your tank or take it out (up to ${max}). Tap a tank style to use it. Then click Save my tank.</p>
+    ${DV.off?"":`<section class="card"><h2>🪸 My decorations (${own.length} of ${Object.keys(F.DECO).length})</h2><p class="mut" style="margin:0 0 10px">Win these in the Daily Dive or a loot box. Tap a decoration to put it in your tank or take it out (up to ${max}). Tap a tank style to use it. Then click Save my tank.</p>
     ${own.length?`<div class="aqgrid">${own.map(id=>{const p=F.deco(id),on=p.style?AQ.theme===id.slice(2):AQ.deco.includes(id);return `<button data-dc="${esc(id)}" class="${on?"in":""}" style="--qc:${p.rc}"><span style="font-size:40px;line-height:1.1">${p.look}</span><b>${esc(p.name)}</b><span class="qn">${p.rn}</span><span class="mut">${p.style?"Tank style":"Decoration"}${on?" · in use":""}</span></button>`}).join("")}</div>`:`<p style="margin:0">No decorations yet. Get ${DV.rules?DV.rules.prizeAt:4} or more right in the Daily Dive to win one.</p>`}</section>`}
     <section class="card"><h2>🎣 My catches (${cs.length})</h2><p class="mut" style="margin:0 0 6px">Kinds found: <b>${kinds.size} of ${total}</b>. Tap a fish to put it in or take it out of your tank.</p>
     <div class="dex" style="margin-bottom:12px">${F.ORDER.map(q=>`<span style="--qc:${F.Q[q].c}">${F.Q[q].n} ${cs.filter(c=>c.q===q).length} · ${F.Q[q].odds}</span>`).join("")}</div>
@@ -314,6 +372,7 @@ async function aquarium(){const O=$("out"),F=window.MW_FISH;
   $("aqTh").onchange=()=>{AQ.theme=$("aqTh").value;aquarium()};
   $("aqSave").onclick=async()=>{$("aqMsg").textContent="Saving…";try{const who={name:D.s.name,hour:D.s.hour},[r,x]=await Promise.all([post(Object.assign({action:"fishTank",tank:AQ.tank,theme:AQ.theme},who)),DV.off?Promise.resolve({ok:true}):post(Object.assign({action:"diveDeco",placed:AQ.deco},who))]);
     $("aqMsg").textContent=r.ok&&x.ok?"✓ Saved":"Couldn't save ("+(r.error||x.error)+")";if(x.ok&&x.placed){AQ.deco=x.placed;DV.placed=x.placed.slice()}try{localStorage.removeItem("mwNewFish")}catch(e){}}catch(e){$("aqMsg").textContent="Couldn't reach the server."}};
+  O.querySelectorAll("[data-lb]").forEach(b=>b.onclick=()=>lootOpen(b.dataset.lb));
   if($("dvGo")){$("dvGo").onclick=diveStart;if(DV_AUTO){DV_AUTO=false;diveStart()}}
 }
 /* Daily Dive questions: standalone multiple choice for this grade (no worksheet needed), from Science Dash and the unit tests. Each student gets their own 5 for the day. */

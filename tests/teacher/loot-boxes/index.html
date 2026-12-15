@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Loot boxes · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#7a3e9d}.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.bar select,.bar input{width:auto;min-height:44px}
+.boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.boxes>div{border:2px solid var(--line);border-radius:14px;padding:12px}
+.boxes h3{margin:0 0 6px;font:600 20px Fredoka,sans-serif}.boxes ul{margin:4px 0;padding-left:20px;font-size:14px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.stat{display:flex;gap:10px;flex-wrap:wrap}.stat div{background:var(--soft);border-radius:12px;padding:8px 14px}.stat b{display:block;font:700 24px Fredoka,sans-serif}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🎁 Loot boxes</h1>
+  <p>Students spend Lab Coins on a box in My Progress → 🐠 Aquarium. Turn boxes on or off, set how many a student can open each day, and see every box opened.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card"><h2>Settings</h2>
+      <div class="bar"><label style="font-weight:600"><input type="checkbox" id="on"> Loot boxes are on</label>
+        <label style="font-weight:600">Boxes per student each day <select id="day"></select></label>
+        <span class="sub" id="msg" aria-live="polite"></span></div>
+      <p class="sub" style="margin:10px 0 0">Lab Coins aren't real money. The server checks coins and picks every prize, so students can't change them in the browser. Students never get a decoration or nameplate item they already have; if they own all of them in a box, they get half the price back. A repeat fish kind gives 10% of the price back.</p>
+    </section>
+    <section class="card"><h2>Boxes and odds</h2><div class="boxes" id="boxes"></div></section>
+    <section class="card"><h2>Boxes opened</h2>
+      <div class="bar" style="margin-bottom:10px"><label style="font-weight:600">Hour <select id="fH"><option value="">All hours</option></select></label>
+        <label style="font-weight:600">Show <select id="fD"><option value="7">Last 7 days</option><option value="1">Today</option><option value="30">Last 30 days</option><option value="0">Everything</option></select></label></div>
+      <div class="stat" id="stat"></div>
+      <div id="out" style="overflow-x:auto;margin-top:10px"><p class="sub">Loading…</p></div>
+    </section>
+  </div>
+</main>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/fish.js"></script>
+<script src="/shared/nameplates.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,F=window.MW_FISH;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],K={fish:"Fish",deco:"Decoration or tank style",np:"Nameplate item",coins:"Lab Coins"},RN={c:"Common",u:"Uncommon",r:"Rare",e:"Epic"};
+let S=null;
+HOURS.forEach(h=>$("fH").insertAdjacentHTML("beforeend",`<option>${h}</option>`));
+for(let i=0;i<=10;i++)$("day").insertAdjacentHTML("beforeend",`<option value="${i}">${i===0?"0 (none)":i}</option>`);
+function prize(r){
+  if(r.type==="fish"){const fi=F.info(r.prize);return fi?`${esc(fi.name)} <span style="color:${fi.qc};font-weight:700">${fi.qn}</span>${r.back?` + 🪙 ${r.back}`:""}`:esc(r.prize)}
+  if(r.type==="deco"){const p=F.deco(r.prize);return p?`${p.look} ${esc(p.name)} <span style="color:${p.rc};font-weight:700">${p.rn}</span>`:esc(r.prize)}
+  if(r.type==="np"){const it=MW_NP.item(r.prize);return it?`🎨 ${esc(it.name)} (🪙 ${it.price})`:esc(r.prize)}
+  return `🪙 ${r.back} Lab Coins`;
+}
+function draw(){
+  if(!S)return;
+  $("on").checked=!!S.on;$("day").value=String(S.dayMax);
+  $("boxes").innerHTML=S.order.map(k=>{const B=S.boxes[k];return `<div><h3>${B.icon} ${esc(B.name)} · 🪙 ${B.price}</h3><ul>${Object.keys(B.kinds).map(x=>`<li>${K[x]}: <b>${B.kinds[x]}%</b></li>`).join("")}</ul>
+    <p class="sub" style="margin:4px 0 0">Fish: ${F.ORDER.slice().reverse().filter(q=>B.fish[q]).map(q=>`${F.Q[q].n} ${B.fish[q]}%`).join(", ")}<br>Decorations: ${["c","u","r","e"].filter(r=>B.deco[r]).map(r=>`${RN[r]} ${B.deco[r]}%`).join(", ")}<br>Nameplate item worth 🪙 ${B.np[0]}–${B.np[1]} · Lab Coins 🪙 ${B.coins[0]}–${B.coins[1]}</p></div>`}).join("");
+  const h=$("fH").value,days=Number($("fD").value),since=days?new Date(Date.now()-(days-1)*864e5):null;if(since)since.setHours(0,0,0,0);
+  const rows=S.rows.filter(r=>(!h||r.hour===h)&&(!since||new Date(r.at)>=since));
+  const spent=rows.reduce((t,r)=>t+r.price,0),back=rows.reduce((t,r)=>t+r.back,0),kids=new Set(rows.map(r=>r.name.toLowerCase()+"|"+r.hour)).size;
+  $("stat").innerHTML=`<div><b>${rows.length}</b>boxes opened</div><div><b>${kids}</b>students</div><div><b>🪙 ${spent.toLocaleString()}</b>coins spent</div><div><b>🪙 ${back.toLocaleString()}</b>coins won back</div>`;
+  $("out").innerHTML=rows.length?`<table><thead><tr><th>When</th><th>Student</th><th>Hour</th><th>Box</th><th>Prize</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${new Date(r.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</td><td>${esc(r.name)}</td><td>${esc(r.hour)}</td><td>${esc((S.boxes[r.box]||{}).name||r.box)}</td><td>${prize(r)}</td></tr>`).join("")}</tbody></table>`:`<p class="sub">No boxes opened${h?" in "+esc(h)+" hour":""} in this time.</p>`;
+}
+async function save(d){$("msg").textContent="Saving…";try{const j=await TT.api(Object.assign({action:"lootSet"},d));if(!j.ok)throw new Error(j.error);S=j;draw();$("msg").textContent="✓ Saved"}catch(e){if(e.message!=="signin")$("msg").textContent="Couldn't save ("+e.message+")"}}
+$("on").onchange=()=>save({on:$("on").checked});$("day").onchange=()=>save({dayMax:Number($("day").value)});
+$("fH").onchange=$("fD").onchange=draw;
+TT.start(async()=>{
+  try{const j=await TT.api({action:"lootAll"});if(!j.ok)throw new Error(/action|server needs/.test(j.error)?"Run the server update first (Teacher Home → ⬆️ Server update, version 26).":j.error);S=j;draw()}
+  catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><p>${esc(e.message)}</p></section>`}
+});
+}
+</script>
+</body>
+</html>
