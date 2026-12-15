@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exit Ticket · Walker Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f6,#0e1a1d);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#536b6e,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--acc:light-dark(#3a2f5c,#b9a6ff);--ok:light-dark(#1b7a3d,#6fdc94);--bad:light-dark(#b42318,#ff8a80)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#3a2f5c,#0b6e7a);color:#fff;padding:22px 18px}header .in{max-width:760px;margin:auto}header a{color:#fff}
+h1{font:700 clamp(28px,5vw,40px)/1.1 Fredoka,sans-serif;margin:4px 0}h2{font:600 22px/1.25 Fredoka,sans-serif;margin:0 0 10px}
+main{max-width:760px;margin:auto;padding:20px 16px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+button{font:600 18px Lexend,sans-serif;min-height:52px;padding:10px 22px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#14102a)}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+#code{font:700 40px Fredoka,sans-serif;text-align:center;letter-spacing:.15em;width:min(260px,90vw);min-height:68px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;font-weight:500}.opt.on{border-color:var(--acc);background:light-dark(#efeafd,#2a2347);font-weight:700}
+.opt.ok{border-color:var(--ok);background:light-dark(#e3f6ea,#12301f)}.opt.no{border-color:var(--bad)}
+textarea{display:block;width:100%;min-height:110px;font:17px/1.45 Lexend,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.rate button{font-size:15px;min-height:70px;padding:6px}.rate button.on{border-color:var(--acc);background:light-dark(#efeafd,#2a2347)}
+.mut{color:var(--mut)}.big{font:700 34px Fredoka,sans-serif;margin:0}
+@media(max-width:520px){.rate{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="/labs/">🧪 Walker Labs</a><h1>🎟️ Exit Ticket</h1><p style="margin:0;opacity:.9">Answer before you leave class.</p></div></header>
+<main id="m" aria-live="polite"></main>
+<script src="/tests/shared/config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const RATE=["1 · I'm lost","2 · Kind of","3 · I get it","4 · I could teach it"],L4="ABCDE";
+const who=()=>{try{return JSON.parse(localStorage.getItem("mwStudent")||"null")}catch(e){return null}};
+const post=d=>fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(r=>r.json());
+let T=null,A=[],CODE="";
+function start(){
+  const s=who(),M=$("m");
+  if(!s){M.innerHTML=`<section class="card"><h2>Sign in first</h2><p>Sign in with your first and last name and your class hour.</p><button class="pri" id="sin">Sign in</button></section>`;$("sin").onclick=()=>window.mwStudent&&window.mwStudent.signIn();return}
+  const c=(new URLSearchParams(location.search).get("code")||"").replace(/\D/g,"");
+  M.innerHTML=`<section class="card" style="text-align:center"><h2>Type the code on the board</h2><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" value="${esc(c)}" aria-label="Exit ticket code"><p><button class="pri" id="go">Start</button></p><p class="mut" id="er" role="alert" style="margin:0"></p><p class="mut" style="font-size:15px;margin:10px 0 0">👤 ${esc(s.name)} · ${esc(s.hour)} hour</p></section>`;
+  const go=async()=>{CODE=$("code").value.replace(/\D/g,"");if(CODE.length<4){$("er").textContent="The code has 4 numbers.";return}$("go").disabled=true;$("er").textContent="Opening…";
+    try{const r=await post({action:"etGet",code:CODE});if(!r.ok){$("go").disabled=false;$("er").textContent=r.error==="nocode"?"No open exit ticket with that code. Check the board.":"Something went wrong ("+r.error+").";return}
+      T=r.ticket;A=T.qs.map(()=>null);draw()}catch(e){$("go").disabled=false;$("er").textContent="Could not reach the site. Check your internet."}};
+  $("go").onclick=go;$("code").onkeydown=e=>{if(e.key==="Enter")go()};if(c.length>=4)go();else $("code").focus();
+}
+function draw(){
+  const M=$("m");
+  M.innerHTML=`<section class="card"><h2>${esc(T.title)}</h2><p class="mut" style="margin:0">${T.qs.length} question${T.qs.length===1?"":"s"}</p></section>`+T.qs.map((q,i)=>`<section class="card"><h2>${i+1}. ${esc(q.q)}</h2>${
+    q.type==="mc"?q.choices.map((c,k)=>`<button class="opt ${A[i]===k?"on":""}" data-q="${i}" data-k="${k}" aria-pressed="${A[i]===k}">${L4[k]}. ${esc(c)}</button>`).join("")
+    :q.type==="rate"?`<div class="rate">${RATE.map((r,k)=>`<button class="${A[i]===k+1?"on":""}" data-q="${i}" data-r="${k+1}" aria-pressed="${A[i]===k+1}">${esc(r)}</button>`).join("")}</div>`
+    :`<textarea data-q="${i}" maxlength="600" aria-label="Your answer to question ${i+1}" placeholder="Type your answer">${esc(A[i]||"")}</textarea>`}</section>`).join("")+
+   `<p class="mut" id="er" role="alert"></p><button class="pri" id="sub" style="width:100%">Turn in my exit ticket</button>`;
+  M.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{A[b.dataset.q]=Number(b.dataset.k);keep()});
+  M.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{A[b.dataset.q]=Number(b.dataset.r);keep()});
+  M.querySelectorAll("textarea").forEach(t=>t.oninput=()=>{A[t.dataset.q]=t.value});
+  $("sub").onclick=submit;
+}
+function keep(){const y=scrollY;draw();scrollTo(0,y)}
+async function submit(){
+  const miss=T.qs.findIndex((q,i)=>A[i]==null||(q.type!=="mc"&&q.type!=="rate"&&!String(A[i]).trim()));
+  if(miss>=0){$("er").textContent=`Answer question ${miss+1} first.`;return}
+  const s=who();$("sub").disabled=true;$("er").textContent="Turning in…";
+  try{const r=await post({action:"etSubmit",code:CODE,name:s.name,hour:s.hour,grade:s.grade,answers:A});
+    if(!r.ok){$("sub").disabled=false;$("er").textContent=r.error==="done"?"You already turned in this exit ticket. 👍":r.error==="nocode"?"This exit ticket just closed. Tell Mr. Walker.":"Could not turn in ("+r.error+").";return}
+    if(r.preview){$("m").innerHTML=`<section class="card"><p class="big">👀 Preview</p><p>Nothing was saved.</p></section>`;return}
+    const fb=r.feedback||[];
+    $("m").innerHTML=`<section class="card" style="text-align:center"><p class="big">${r.mc?(r.score>=80?"🌟":"👍"):"✅"} Turned in!</p>${r.mc?`<p style="font-size:22px;margin:6px 0">${r.right} of ${r.mc} right (${r.score}%)</p>`:""}<p class="mut" style="margin:0">See you next class.</p></section>`+
+      T.qs.map((q,i)=>q.type==="mc"?`<section class="card"><h2>${i+1}. ${esc(q.q)}</h2>${q.choices.map((c,k)=>`<div class="opt ${fb[i]&&c===fb[i].ans?"ok":A[i]===k?"no":""}" style="border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0">${fb[i]&&c===fb[i].ans?"✔ ":A[i]===k?"✘ ":""}${L4[k]}. ${esc(c)}</div>`).join("")}</section>`:"").join("");
+    try{localStorage.removeItem("mwMiss")}catch(e){}
+  }catch(e){$("sub").disabled=false;$("er").textContent="Could not reach the site. Check your internet and try again."}
+}
+addEventListener("mwstudent",start);start();
+}
+</script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

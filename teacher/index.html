@@ -62,7 +62,10 @@ const GROUPS=[
   ["📅","Today","Lesson plans, what's due, missing work, who needs help",T+"today/","dashboard morning daily","#f2b632"],
   ["🙌","Class Points","Tap to give participation and behavior points",T+"points/","behavior participation reward coins","#f2b632"],
   ["🎮","Live Class Quiz","Game on the projector, students join on devices",T+"live-quiz/","kahoot game projector","#e21b3c"],
-  ["📌","Missing Work","Who's missing what, projector board, EX or 0",T+"missing/","late overdue","#c92a2a"]]],
+  ["📌","Missing Work","Who's missing what, projector board, EX or 0",T+"missing/","late overdue","#c92a2a"],
+  ["🎟️","Exit Tickets","1–3 quick questions, live results, to the gradebook",T+"exit-ticket/","exit ticket check for understanding quiz end of class","#e21b3c"],
+  ["🧰","Classroom Tools","Name picker, group maker, timer",T+"tools/","name picker random groups timer spinner","#f2b632"],
+  ["🪑","Seating Chart","Arrange seats, tap for points or absent, print for subs",T+"seating/","seats seating chart absent attendance","#f2b632"]]],
  ["📊 Grades",[
   ["📒","Gradebook","See and change every score, add paper grades",T+"gradebook/","grades scores edit excuse csv","#5b2a86"],
   ["🎯","Mastery & XP","Standards heat map, who needs help, XP",T+"mastery/","standards heat map levels","#5b2a86"],
@@ -70,6 +73,7 @@ const GROUPS=[
   ["📈","Results & Live Monitor","Every turned-in score as it comes in",T,"results live monitor tab switch","#5b2a86"]]],
  ["🗓️ Assign & plan",[
   ["📋","Assignments & Pacing Guide","Assign work, rosters, pacing guide, lesson plans",T,"assign roster pacing lesson plans attendance","#0b6e7a"],
+  ["🗓️","Assignment Calendar","Month view of everything assigned, drag to move",T+"calendar/","calendar month due dates schedule move","#0b6e7a"],
   ["🔁","Copy Last Week","Reuse a week of assignments with new dates",T+"copy-week/","copy repeat reuse week hours","#0b6e7a"],
   ["🧑‍🏫","One-Click Sub Day","Sub plan with rosters, work assigned for you",T+"sub-day/","substitute absent out","#0b6e7a"],
   ["🖨️","Print Center","Paper worksheets and tests with answer keys",T+"print/","print paper answer key copies","#0b6e7a"]]],
@@ -87,7 +91,7 @@ const GROUPS=[
   ["⬆️","Server update","Keep the Google Sheet connection up to date",T+"update/","server apps script update version","#555"],
   ["❓","Help","How every tool works","/teacher/help/","help how to guide","#555"]]]
 ];
-const NEW=[["Dec 15","Teacher Home, Remember me, Copy Last Week, Print Center, Assign buttons, student preview, morning email, Help"],["Dec 15","Edit Worksheets & Tests, daily streaks"],["Dec 10","Today dashboard, student goals, practice, seasonal shop"],["Dec 10","Gradebook, Mastery, Missing Work, Progress Reports, Class Points, Live Quiz, Sub Day"]];
+const NEW=[["Dec 15","Exit tickets, Classroom Tools (name picker, groups, timer), Seating Chart, Assignment Calendar"],["Dec 15","Teacher Home, Remember me, Copy Last Week, Print Center, Assign buttons, student preview, morning email, Help"],["Dec 15","Edit Worksheets & Tests, daily streaks"],["Dec 10","Today dashboard, student goals, practice, seasonal shop"],["Dec 10","Gradebook, Mastery, Missing Work, Progress Reports, Class Points, Live Quiz, Sub Day"]];
 TT.start(async me=>{
   $("groups").innerHTML=GROUPS.map(([g,ts])=>`<section class="grp"><h2>${g}</h2><div class="tiles">${ts.map(t=>{const act=t[3][0]==="#";return `<${act?"button type=\"button\"":"a"} class="tile" ${act?`data-act="${t[3].slice(1)}"`:`href="${t[3]}"`} style="--c:${t[5]}" data-q="${esc((t[1]+" "+t[2]+" "+t[4]).toLowerCase())}"><span class="i" aria-hidden="true">${t[0]}</span><b>${esc(t[1])}</b><small>${esc(t[2])}</small></${act?"button":"a"}>`}).join("")}</div></section>`).join("");
   $("new").innerHTML=NEW.map(n=>`<li><b>${n[0]}:</b> ${esc(n[1])}</li>`).join("");
@@ -103,7 +107,7 @@ TT.start(async me=>{
 async function checklist(){
   const items=[],add=(ok,txt,link)=>items.push(`<li><span class="s">${ok===null?"➖":ok?"✅":"⬜"}</span><span>${txt}${!ok&&link?` <a href="${link}">Fix it →</a>`:""}</span></li>`);
   const [v,ro,lp,as,ml]=await Promise.all([TT.api({action:"ver"}).catch(()=>({})),TT.api({action:"roster"}).catch(()=>({})),TT.api({action:"lpInfo"}).catch(()=>({})),TT.api({action:"assignments"}).catch(()=>({})),TT.api({action:"mailGet"}).catch(()=>({}))]);
-  add(v.ok&&v.v>=20,v.ok?`Server is up to date (version ${v.v}${v.v>=20?"":", newest is 20"})`:"Server needs its update","/tests/teacher/update/");
+  add(v.ok&&v.v>=21,v.ok?`Server is up to date (version ${v.v}${v.v>=21?"":", newest is 21"})`:"Server needs its update","/tests/teacher/update/");
   add(ro.ok&&ro.roster.length>0,ro.ok&&ro.roster.length?`Class rosters added (${ro.roster.length} students)`:"Add your class rosters","/tests/teacher/");
   add(lp.ok&&lp.classes&&lp.classes.length>0,lp.ok&&lp.classes&&lp.classes.length?`Lesson plan sheet connected (${lp.classes.length} classes)`:"Connect your lesson plan sheet (Pacing Guide tab)","/tests/teacher/");
   add(as.ok&&as.items.length>0,as.ok&&as.items.length?`Assignments made (${as.items.length})`:"Assign your first work","/tests/teacher/");

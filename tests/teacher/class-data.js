@@ -5,7 +5,7 @@
 (function () {
   var X = window.MW_XP;
   var HOURS = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
-  var GRADED = ["Test", "Vocab test", "9 Weeks test", "Worksheet", "Vocab sheet", "Live quiz", "Grade", "Lesson sheet", "QOTD quiz"];
+  var GRADED = ["Test", "Vocab test", "9 Weeks test", "Worksheet", "Vocab sheet", "Live quiz", "Grade", "Lesson sheet", "QOTD quiz", "Exit ticket"];
   function nk(n) { var p = String(n || "").toLowerCase().replace(/[^a-z' -]/g, " ").trim().split(/\s+/); return p.length > 1 ? p[0] + " " + p[p.length - 1] : p[0] || ""; }
   function gOf(v) { return (String(v || "").match(/[5-8]/) || [""])[0]; }
   function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }

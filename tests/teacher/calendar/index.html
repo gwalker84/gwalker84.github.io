@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Assignment Calendar · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top,.wrap{max-width:1400px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar select{width:auto;min-height:42px}.bar label{font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.bar input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0}
+#mon{font:600 26px Fredoka,sans-serif;margin:0 8px;min-width:220px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.45fr));gap:4px}
+.dow{font-weight:700;font-size:13px;color:var(--mut);text-align:center;padding:4px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:120px;padding:4px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.day.out{opacity:.45}.day.we{background:var(--soft)}.day.today{border:2px solid var(--gold)}.day.over{outline:3px dashed var(--acc);outline-offset:-3px}
+.day .n{font:600 13px Lexend;color:var(--mut);display:flex;justify-content:space-between}
+.chipA{display:block;width:100%;text-align:left;border:0;border-left:5px solid var(--c);border-radius:6px;background:var(--soft);padding:3px 6px;font:600 12.5px/1.3 Lexend,sans-serif;color:inherit;cursor:grab;min-height:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chipA small{display:block;font-weight:400;color:var(--mut);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
+.chipA.st{opacity:.7;border-left-style:dashed}
+.chipA:focus-visible{outline:3px solid var(--gold)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:8px 0}.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
+dialog{border:0;border-radius:18px;padding:0;max-width:min(520px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0008}
+dialog form{padding:20px;display:grid;gap:10px}dialog label{display:grid;gap:4px;font-weight:600}
+.hrs{display:flex;flex-wrap:wrap;gap:6px 14px}.hrs label{display:inline-flex;gap:6px;align-items:center}.hrs input{width:18px;height:18px;min-height:0;margin:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#122326;color:#fff;border-radius:14px;padding:10px 12px 10px 18px;font-weight:600;z-index:60;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px #0005}
+#toast[hidden]{display:none}#toast button{min-height:34px;background:#f2b632;border:0;color:#231a00}
+/* agenda for phones */
+.ag .d{font:600 16px Fredoka,sans-serif;margin:14px 0 6px}.ag .chipA{white-space:normal;font-size:14px;padding:6px 8px;margin:0 0 6px}
+@media(max-width:760px){.cal{display:none}}@media(min-width:761px){.ag{display:none}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🗓️ Assignment Calendar</h1>
+  <p>Everything you've assigned, on the day it's due. Drag an assignment to a new day to change its due date. Click one to edit it.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="bar"><button id="pv" aria-label="Previous month">◀</button><span id="mon" aria-live="polite"></span><button id="nx" aria-label="Next month">▶</button><button id="td">Today</button>
+      <label>Hour <select id="fh"><option value="">All hours</option></select></label>
+      <label>Subject <select id="fa"><option value="">All</option></select></label>
+      <label><input type="checkbox" id="fs"> Also show start days</label></div>
+    <div class="leg" id="leg"></div>
+    <div class="cal" id="cal"></div><div class="ag" id="ag"></div>
+  </div>
+</main>
+<dialog id="dlg"><form method="dialog" id="dF"></form></dialog>
+<div id="toast" hidden role="status"><span id="tt"></span><button id="und">Undo</button></div>
+<footer>Mr. Walker's Test Center · Assignment Calendar</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],AREA={sci:["Science","#0b6e7a"],ss:["Social Studies","#7a3fa0"],ela:["ELA","#c45a00"],math:["Math","#2b6cb0"]};
+const ICON={"Worksheet":"📄","Unit test":"✅","Vocab test":"📖","Vocab sheet":"📝","Escape room":"🔐","Lab":"🔬","Explorer":"🔭","Review":"🔁","Link":"🔗","Lesson sheet":"🗒️"};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const add=(s,n)=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return ymd(d)};
+const diff=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+let A=[],M=new Date(),UNDO=null;M.setDate(1);
+TT.start(async()=>{
+  $("fh").innerHTML=`<option value="">All hours</option>`+HOURS.map(h=>`<option>${h}</option>`).join("");
+  $("fa").innerHTML=`<option value="">All</option>`+Object.entries(AREA).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
+  $("leg").innerHTML=Object.values(AREA).map(v=>`<span style="--c:${v[1]}">${v[0]}</span>`).join("")+`<span style="--c:transparent">Dashed = start day</span>`;
+  try{const s=JSON.parse(localStorage.getItem("mwCal")||"{}");if(s.h!=null)$("fh").value=s.h;if(s.a!=null)$("fa").value=s.a;$("fs").checked=!!s.s}catch(e){}
+  ["fh","fa","fs"].forEach(id=>$(id).onchange=()=>{try{localStorage.setItem("mwCal",JSON.stringify({h:$("fh").value,a:$("fa").value,s:$("fs").checked}))}catch(e){}draw()});
+  $("pv").onclick=()=>{M.setMonth(M.getMonth()-1);draw()};$("nx").onclick=()=>{M.setMonth(M.getMonth()+1);draw()};$("td").onclick=()=>{M=new Date();M.setDate(1);draw()};
+  $("und").onclick=undo;await load();
+});
+async function load(){try{const j=await TT.api({action:"assignments"});if(!j.ok)throw new Error(j.error);A=j.items;draw()}catch(e){if(e.message!=="signin")$("cal").innerHTML=`<p>Could not load: ${esc(e.message)}</p>`}}
+function shown(){const h=$("fh").value,a=$("fa").value;return A.filter(x=>(!h||(x.hours||[]).includes(h))&&(!a||x.area===a))}
+function chip(x,kind){const c=(AREA[x.area]||["","#888"])[1];return `<button class="chipA ${kind==="st"?"st":""}" style="--c:${c}" draggable="true" data-id="${esc(x.id)}" data-kind="${kind}" title="${esc(x.title)}">${kind==="st"?"▶ ":""}${ICON[x.type]||"📌"} ${esc(x.title)}<small>${esc((x.students||[]).length?(x.students.length+" students"):(x.hours||[]).join(", "))}${x.open===false?" · closed":""}</small></button>`}
+function byDay(){const m={},add2=(d,x,k)=>{if(!d)return;(m[d]=m[d]||[]).push([x,k])};
+  shown().forEach(x=>{if(x.due)add2(x.due,x,"due");else add2(x.start||String(x.created||"").slice(0,10),x,"nodue");if($("fs").checked&&x.start&&x.due&&x.start!==x.due)add2(x.start,x,"st")});return m}
+function draw(){
+  $("mon").textContent=M.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  const m=byDay(),first=new Date(M),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));const t=ymd(new Date());
+  let h=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="dow">${d}</div>`).join("");
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d),items=(m[k]||[]);if(i>=35&&d.getMonth()!==M.getMonth())break;
+    h+=`<div class="day ${d.getMonth()!==M.getMonth()?"out":""} ${d.getDay()%6===0?"we":""} ${k===t?"today":""}" data-d="${k}"><div class="n"><span>${d.getDate()}</span>${items.length>3?`<span>${items.length}</span>`:""}</div>${items.map(([x,kd])=>chip(x,kd)).join("")}</div>`}
+  $("cal").innerHTML=h;
+  /* agenda: this month's days that have something */
+  const days=Object.keys(m).filter(k=>k.slice(0,7)===ymd(M).slice(0,7)).sort();
+  $("ag").innerHTML=days.length?days.map(k=>`<div class="d">${new Date(k+"T12:00").toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}${k===t?" · today":""}</div>${m[k].map(([x,kd])=>chip(x,kd)).join("")}`).join(""):`<p class="sub">Nothing this month.</p>`;
+  wire();
+}
+function wire(){
+  document.querySelectorAll(".chipA").forEach(b=>{b.onclick=()=>edit(A.find(x=>x.id===b.dataset.id));b.ondragstart=e=>e.dataTransfer.setData("text/plain",JSON.stringify({id:b.dataset.id,kind:b.dataset.kind}))});
+  document.querySelectorAll(".day").forEach(d=>{d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");
+    d.ondrop=e=>{e.preventDefault();d.classList.remove("over");try{const x=JSON.parse(e.dataTransfer.getData("text/plain"));move(x.id,x.kind,d.dataset.d)}catch(err){}}});
+}
+async function update(a,changes,msg,undoChanges){
+  const keep={};Object.keys(changes).forEach(k=>keep[k]=a[k]);Object.assign(a,changes);draw();
+  try{const j=await TT.api({action:"updateAssignment",id:a.id,changes});if(!j.ok)throw new Error(j.error);if(msg)toast(msg,()=>update(a,undoChanges||keep,"Undone."))}
+  catch(e){Object.assign(a,keep);draw();if(e.message!=="signin")toast("Could not save: "+e.message)}
+}
+function move(id,kind,day){
+  const a=A.find(x=>x.id===id);if(!a)return;const nice=new Date(day+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+  if(kind==="st"){if(a.due&&day>a.due){toast("The start day can't be after the due date.");return}if(day===a.start)return;update(a,{start:day},`Now shows up ${nice}.`);return}
+  if(kind==="nodue"){update(a,{due:day},`Due ${nice}.`);return}
+  if(day===a.due)return;const n=diff(a.due,day),ch={due:day};if(a.start&&a.start>day)ch.start=day;update(a,ch,`Moved to ${nice}${n?` (${n>0?"+":""}${n} day${Math.abs(n)===1?"":"s"})`:""}.`);
+}
+function edit(a){
+  if(!a)return;$("dF").innerHTML=`<h2>${ICON[a.type]||"📌"} ${esc(a.title)}</h2><p class="sub" style="margin:0">${esc((AREA[a.area]||["Other"])[0])} · ${esc(a.type)}${a.link?` · <a href="${esc(a.link)}" target="_blank" rel="noopener">Open ↗</a>`:""}</p>
+   ${(a.students||[]).length?`<p style="margin:0"><b>Students:</b> ${esc(a.students.join(", "))}</p>`:`<div><b>Hours</b><div class="hrs">${HOURS.map(h=>`<label><input type="checkbox" data-h="${h}" ${(a.hours||[]).includes(h)?"checked":""}> ${h}</label>`).join("")}</div></div>`}
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>Shows up on<input type="date" id="eS" value="${esc(a.start||"")}"></label><label>Due<input type="date" id="eD" value="${esc(a.due||"")}"></label></div>
+   <label>Note for students<input id="eN" value="${esc(a.note||"")}" maxlength="200"></label>
+   <p id="eM" style="margin:0;font-weight:600;min-height:1.2em" aria-live="polite"></p>
+   <div class="row"><button class="pri" type="button" id="eOk">Save</button><button type="button" id="eX">Remove</button><button value="x">Cancel</button></div>`;
+  $("dlg").showModal();
+  $("eOk").onclick=()=>{const ch={start:$("eS").value,due:$("eD").value,note:$("eN").value.trim()};if(ch.start&&ch.due&&ch.start>ch.due){$("eM").textContent="The start day is after the due date.";return}
+    if(!(a.students||[]).length){ch.hours=[...document.querySelectorAll("#dF [data-h]:checked")].map(x=>x.dataset.h);if(!ch.hours.length){$("eM").textContent="Pick at least one hour.";return}}
+    $("dlg").close();update(a,ch,"Saved.")};
+  $("eX").onclick=async()=>{if(!confirm(`Remove “${a.title}”? Students won't see it anymore. Scores already turned in stay.`))return;$("dlg").close();
+    const j=await TT.api({action:"removeAssignment",id:a.id}).catch(e=>({ok:false,error:e.message}));if(j.ok){A=A.filter(x=>x!==a);draw();toast("Removed.")}else toast("Could not remove: "+j.error)};
+}
+let TT_T=null;function toast(t,u){$("tt").textContent=t;UNDO=u||null;$("und").hidden=!u;$("toast").hidden=false;clearTimeout(TT_T);TT_T=setTimeout(()=>$("toast").hidden=true,5000)}
+function undo(){const u=UNDO;UNDO=null;$("toast").hidden=true;if(u)u()}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Classroom Tools · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top,.wrap{max-width:1200px}
+.views{display:flex;gap:6px;margin-bottom:14px;border-bottom:2px solid var(--line);flex-wrap:wrap}.views button{border:0;border-radius:12px 12px 0 0;background:transparent;padding:10px 18px}.views button.on{background:var(--acc);color:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar select{width:auto;min-height:44px}.bar label{font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.bar input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0}
+.stage{background:#1d1537;color:#fff;border-radius:22px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.stage .np{font-size:clamp(28px,5vw,64px)}
+.stage .hint{font:600 22px Fredoka,sans-serif;opacity:.8}
+.stage button{font-size:20px;min-height:56px;padding:10px 26px;border:0}
+.spin{background:#f2b632;color:#231a00}.ghost{background:#ffffff26;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.chips button{min-height:34px;padding:2px 10px;font-size:14px;border-radius:999px}
+.chips button.out{opacity:.45;text-decoration:line-through}.chips button.done{background:var(--soft)}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.grp{background:var(--card);border:1px solid var(--line);border-top:8px solid var(--c);border-radius:16px;padding:12px 14px}
+.grp h3{font-size:20px;margin:0 0 8px}.grp div{margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lv{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;color:#111}
+#tm{font:700 clamp(90px,22vw,300px)/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.tbar{width:min(900px,90%);height:18px;border-radius:9px;background:#ffffff26;overflow:hidden}.tbar i{display:block;height:100%;background:#f2b632;transition:width .25s linear}
+.presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.presets button{min-height:44px;font-size:17px;background:#ffffff1f;color:#fff;border:0}
+#tmLbl{font:600 clamp(22px,3vw,40px) Fredoka,sans-serif;background:transparent;border:0;border-bottom:2px dashed #ffffff55;color:#fff;text-align:center;width:min(700px,90%)}
+.stage.end{animation:flash .5s 6}@keyframes flash{50%{background:#c92a2a}}
+body.big .hd,body.big footer,body.big #tt-who,body.big .views,body.big .bar,body.big .noproj{display:none!important}
+body.big .wrap{max-width:none;padding:10px}body.big .stage{min-height:92vh;border-radius:0}body.big .groups{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}body.big .grp{font-size:20px}
+body.big .lv{display:none}
+@media print{.hd,.views,.bar,footer,#tt-who,.noprint{display:none!important}.grp{break-inside:avoid}.lv{display:none}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🧰 Classroom Tools</h1>
+  <p>Pick a name, make groups, or run a timer. Use 📺 Projector view to put it on the board.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="views" role="tablist"><button data-v="pick" class="on">🎯 Name picker</button><button data-v="grp">👥 Group maker</button><button data-v="tmr">⏱️ Timer</button></div>
+    <div id="out"><p class="sub">Loading your classes…</p></div>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Classroom Tools</footer>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="/shared/nameplates.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="../class-data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],COLORS=["#e21b3c","#1368ce","#d89e00","#26890c","#7a3fa0","#0b6e7a","#c45a00","#2b6cb0","#a01b5a","#4a7a00"];
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* absent today: shared with the seating chart */
+const absent=h=>new Set((LS.get("mwAbsent:"+today(),{})[h])||[]);
+const setAbsent=(h,set)=>{const all=LS.get("mwAbsent:"+today(),{});all[h]=[...set];LS.set("mwAbsent:"+today(),all)};
+let V="pick",H=LS.get("mwToolsH","2nd"),READY=false;
+TT.start(async()=>{
+  document.querySelectorAll(".views button").forEach(b=>b.onclick=()=>{V=b.dataset.v;document.querySelectorAll(".views button").forEach(x=>x.classList.toggle("on",x===b));stopTimerUI();draw()});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("big"))big(false)});
+  document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("big")});
+  draw();try{await CD.load();READY=true}catch(e){if(e.message!=="signin")$("out").insertAdjacentHTML("afterbegin",`<p class="sub">Couldn't load scores (${esc(e.message)}). The timer still works.</p>`)}draw();
+});
+function big(on){document.body.classList.toggle("big",on);try{if(on)document.documentElement.requestFullscreen();else if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+function hourSel(){return `<label>Hour <select id="hr">${HOURS.map(h=>`<option ${h===H?"selected":""}>${h}</option>`).join("")}</select></label>`}
+function wireHour(){const s=$("hr");if(s)s.onchange=()=>{H=s.value;LS.set("mwToolsH",H);draw()}}
+function kids(){if(!READY)return[];return CD.students(H,"")}
+function draw(){if(V==="pick")picker();if(V==="grp")groups();if(V==="tmr")timer()}
+/* ---------- name picker ---------- */
+let PICKED=null;
+function picked(){return new Set(LS.get("mwPicked:"+today()+":"+H,[]))}
+function picker(){
+  const all=kids(),ab=absent(H),pk=picked(),noRep=LS.get("mwNoRepeat",true),pool=all.filter(s=>!ab.has(s.name)&&(!noRep||!pk.has(s.name)));
+  $("out").innerHTML=`<div class="bar">${hourSel()}<label><input type="checkbox" id="nr" ${noRep?"checked":""}> Don't pick the same student twice today</label><button id="rs">Reset picks</button><button id="pv">📺 Projector view</button></div>
+   <div class="stage" id="stg">${PICKED?MW_NP.html(PICKED.name,CD.eq(PICKED)):`<div class="hint">${READY?(all.length?`${pool.length} student${pool.length===1?"":"s"} ready`:"No students in this hour yet. Add them on the Teacher Page's Roster."):"Loading…"}</div>`}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="spin" id="sp" ${pool.length?"":"disabled"}>🎯 ${PICKED?"Pick again":"Pick a name"}</button>${PICKED&&CD.data().ptOn?`<button class="ghost" id="pt">🙌 +1 point</button>`:""}${PICKED?`<button class="ghost" id="ab">Absent? Skip</button>`:""}</div><p class="hint" id="ptm" style="font-size:18px;margin:0;min-height:1.2em"></p></div>
+   <div class="noproj"><p class="sub" style="margin:14px 0 0">Tap a name to mark them absent today (shared with the seating chart). Gray = already picked.</p><div class="chips">${all.map(s=>`<button data-n="${esc(s.name)}" class="${ab.has(s.name)?"out":pk.has(s.name)?"done":""}">${esc(s.name)}</button>`).join("")}</div></div>`;
+  wireHour();$("nr").onchange=e=>{LS.set("mwNoRepeat",e.target.checked);picker()};$("rs").onclick=()=>{LS.set("mwPicked:"+today()+":"+H,[]);PICKED=null;picker()};$("pv").onclick=()=>big(true);
+  $("out").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const a=absent(H);a.has(b.dataset.n)?a.delete(b.dataset.n):a.add(b.dataset.n);setAbsent(H,a);picker()});
+  $("sp").onclick=()=>spin(pool);
+  if($("pt"))$("pt").onclick=async()=>{$("pt").disabled=true;$("ptm").textContent="Saving…";const j=await TT.api({action:"ptAdd",items:[{name:PICKED.name,hour:PICKED.hour,pts:1,reason:"Great answer"}]}).catch(e=>({ok:false,error:e.message}));$("ptm").textContent=j.ok?`+1 point for ${PICKED.name.split(" ")[0]} 🎉`:"Could not save: "+j.error};
+  if($("ab"))$("ab").onclick=()=>{const a=absent(H);a.add(PICKED.name);setAbsent(H,a);const p=picked();p.delete(PICKED.name);LS.set("mwPicked:"+today()+":"+H,[...p]);PICKED=null;spin(kids().filter(s=>!absent(H).has(s.name)&&(!LS.get("mwNoRepeat",true)||!picked().has(s.name))))};
+}
+function spin(pool){
+  if(!pool.length)return;const stg=$("stg"),btns=stg.querySelectorAll("button");btns.forEach(b=>b.disabled=true);
+  const win=pool[Math.floor(Math.random()*pool.length)];let n=0,steps=22+Math.floor(Math.random()*6);
+  const show=s=>{const el=stg.querySelector(".np,.hint");const html=MW_NP.html(s.name,CD.eq(s));if(el)el.outerHTML=html;else stg.insertAdjacentHTML("afterbegin",html)};
+  const step=()=>{n++;show(n>=steps?win:pool[Math.floor(Math.random()*pool.length)]);if(n<steps)setTimeout(step,40+Math.pow(n/steps,3)*360);else{PICKED=win;const p=picked();p.add(win.name);LS.set("mwPicked:"+today()+":"+H,[...p]);beep(880,.12);setTimeout(()=>{const keepBig=document.body.classList.contains("big");picker();if(keepBig)document.body.classList.add("big")},700)}};
+  step();
+}
+/* ---------- group maker ---------- */
+let GR=null;
+const gopt=()=>Object.assign({mode:"mixed",by:"size",n:4,area:""},LS.get("mwGrpOpt",{}));
+function scoreOf(s,area){const rows=CD.rowsOf(s).filter(r=>!area||r.area===area),its=X.items(rows),mm=X.mastery(its),v=Object.values(mm).map(m=>m.pct);
+  if(v.length)return v.reduce((a,b)=>a+b,0)/v.length;const g=Object.values(its).filter(i=>i.best!=null).map(i=>i.best);return g.length?g.reduce((a,b)=>a+b,0)/g.length:null}
+function groups(){
+  const o=gopt();
+  $("out").innerHTML=`<div class="bar">${hourSel()}<label>Make<select id="gm"><option value="mixed">Mixed levels</option><option value="same">Same-level groups</option><option value="random">Random groups</option></select></label>
+   <label><select id="gb"><option value="size">Groups of</option><option value="count">This many groups:</option></select><select id="gn">${[2,3,4,5,6,7,8].map(n=>`<option ${n===o.n?"selected":""}>${n}</option>`).join("")}</select></label>
+   <label>Levels from<select id="ga"><option value="">All subjects</option>${CD.data()?CD.data().areas.map(a=>`<option value="${a}">${({sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"})[a]}</option>`).join(""):""}</select></label>
+   <button class="pri" id="mk">👥 Make groups</button><button id="pv">📺 Projector view</button><button id="pr">🖨 Print</button></div>
+   <p class="sub noproj" style="margin:0 0 10px">Students marked absent today (on the name picker or seating chart) are left out. Levels use each student's standards mastery. Students never see the level dots.</p>
+   <div id="gout"></div>`;
+  $("gm").value=o.mode;$("gb").value=o.by;$("ga").value=o.area;wireHour();
+  const save=()=>LS.set("mwGrpOpt",{mode:$("gm").value,by:$("gb").value,n:Number($("gn").value),area:$("ga").value});
+  ["gm","gb","gn","ga"].forEach(id=>$(id).onchange=save);
+  $("mk").onclick=()=>{save();make()};$("pv").onclick=()=>big(true);$("pr").onclick=()=>print();
+  if(GR&&GR.hour===H)showGroups();else if(READY)make();
+}
+function make(){
+  const o=gopt(),ab=absent(H),list=kids().filter(s=>!ab.has(s.name));
+  if(!list.length){$("gout").innerHTML=`<p class="sub">${READY?"No students here today.":"Loading…"}</p>`;return}
+  const k=Math.max(1,o.by==="count"?Math.min(o.n,list.length):Math.ceil(list.length/o.n));
+  const sc=list.map(s=>({s,v:scoreOf(s,o.area)})),known=sc.filter(x=>x.v!=null).map(x=>x.v).sort((a,b)=>a-b),med=known.length?known[Math.floor(known.length/2)]:50;
+  sc.forEach(x=>{x.lv=x.v==null?med:x.v;x.r=Math.random()});
+  const G=Array.from({length:k},()=>[]);
+  if(o.mode==="random"){sc.sort((a,b)=>a.r-b.r).forEach((x,i)=>G[i%k].push(x))}
+  else if(o.mode==="mixed"){sc.sort((a,b)=>b.lv-a.lv||a.r-b.r);sc.forEach((x,i)=>{const row=Math.floor(i/k),j=i%k;G[row%2?k-1-j:j].push(x)})}
+  else{sc.sort((a,b)=>b.lv-a.lv||a.r-b.r);const size=Math.ceil(sc.length/k);sc.forEach((x,i)=>G[Math.min(k-1,Math.floor(i/size))].push(x))}
+  GR={hour:H,G};showGroups();
+}
+function showGroups(){
+  const band=v=>X.band(v);
+  $("gout").innerHTML=`<div class="groups">${GR.G.map((g,i)=>`<div class="grp" style="--c:${COLORS[i%COLORS.length]}"><h3>Group ${i+1}</h3>${g.map(x=>`<div>${MW_NP.html(x.s.name,CD.eq(x.s))}<span class="lv" style="background:${x.v==null?"#ccc":band(x.lv).c}" title="${x.v==null?"No scores yet":Math.round(x.lv)+"% mastery"}">${x.v==null?"?":Math.round(x.lv)}</span></div>`).join("")}</div>`).join("")}</div>`;
+}
+/* ---------- timer ---------- */
+let TM={total:300,left:300,run:false,end:0,t:null,label:""};
+function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function timer(){
+  const P=[[30,"0:30"],[60,"1 min"],[120,"2 min"],[180,"3 min"],[300,"5 min"],[600,"10 min"],[900,"15 min"],[1200,"20 min"]];
+  $("out").innerHTML=`<div class="stage" id="stg"><input id="tmLbl" value="${esc(TM.label)}" placeholder="What's it for? (optional)" aria-label="Timer label">
+   <div id="tm" role="timer" aria-live="off">${fmt(TM.left)}</div><div class="tbar"><i id="tb" style="width:${100*TM.left/TM.total}%"></i></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="spin" id="ss">${TM.run?"⏸ Pause":"▶ Start"}</button><button class="ghost" id="r0">↺ Reset</button><button class="ghost" id="p1">+1 min</button><button class="ghost" id="pv">📺 Projector view</button></div>
+   <div class="presets noproj">${P.map(([s,l])=>`<button data-s="${s}">${l}</button>`).join("")}<button data-s="?">Custom…</button></div></div>`;
+  $("tmLbl").oninput=e=>TM.label=e.target.value;
+  $("ss").onclick=()=>{if(TM.run){TM.left=(TM.end-Date.now())/1000;TM.run=false;clearInterval(TM.t)}else{if(TM.left<=0)TM.left=TM.total;TM.end=Date.now()+TM.left*1000;TM.run=true;$("stg").classList.remove("end");TM.t=setInterval(tick,200)}timer()};
+  $("r0").onclick=()=>{clearInterval(TM.t);TM.run=false;TM.left=TM.total;timer()};
+  $("p1").onclick=()=>{if(TM.run)TM.end+=60000;else TM.left+=60;TM.total+=60;tick()};
+  $("pv").onclick=()=>big(true);
+  $("out").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{let s=b.dataset.s;if(s==="?"){const v=prompt("How long? Type minutes (like 4) or minutes:seconds (like 2:30)","5");if(!v)return;const m=String(v).trim().match(/^(\d+)(?::(\d{1,2}))?$/);if(!m)return;s=Number(m[1])*60+Number(m[2]||0);if(!s)return}
+    clearInterval(TM.t);TM.run=false;TM.total=TM.left=Number(s);timer()});
+}
+function tick(){const left=TM.run?(TM.end-Date.now())/1000:TM.left,el=$("tm"),bar=$("tb");if(el)el.textContent=fmt(left);if(bar)bar.style.width=Math.max(0,100*left/TM.total)+"%";
+  if(TM.run&&left<=0){clearInterval(TM.t);TM.run=false;TM.left=0;const s=$("stg");if(s)s.classList.add("end");[0,350,700].forEach(d=>setTimeout(()=>beep(740,.25),d));const b=$("ss");if(b)b.textContent="▶ Start"}}
+function stopTimerUI(){/* the timer keeps running in the background when you switch tabs */}
+let AC=null;function beep(f,dur){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);o.start();o.stop(AC.currentTime+dur)}catch(e){}}
+}
+</script>
+</body>
+</html>

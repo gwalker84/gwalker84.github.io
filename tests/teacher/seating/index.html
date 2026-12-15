@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Seating Chart · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top,.wrap{max-width:1300px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.bar select,.bar input{width:auto;min-height:42px}.bar label{font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.modes{display:inline-flex;border:2px solid var(--line);border-radius:14px;overflow:hidden}.modes button{border:0;border-radius:0;min-height:42px}.modes button.on{background:var(--acc);color:#fff}
+.lay{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start}
+#pool{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:8px;min-height:120px;max-height:70vh;overflow:auto}
+#pool h3{font-size:15px;margin:2px 4px 8px}
+.chip{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:0 0 6px;background:var(--bg);cursor:grab;font:600 14.5px Lexend,sans-serif;min-height:0;touch-action:none}
+.chip.sel{outline:3px solid var(--gold)}
+.front{text-align:center;font:700 15px Fredoka,sans-serif;letter-spacing:.2em;background:var(--soft);border-radius:10px;padding:6px;margin-bottom:10px}
+#room{display:grid;gap:10px}
+.desk{position:relative;min-height:74px;border-radius:12px;border:2px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;padding:6px;text-align:center;cursor:pointer;font:inherit;color:inherit;user-select:none}
+.desk.empty{border-style:dashed;color:var(--mut);font-size:13px}.desk.aisle{border:0;background:transparent;cursor:default;color:transparent}
+body.arr .desk.aisle{border:2px dotted var(--line);color:var(--mut)}
+.desk.sel{outline:3px solid var(--gold)}.desk.over{background:var(--soft)}
+.desk .np{font-size:13.5px;max-width:100%}.desk .np .np-a{font-size:1.2em}
+.desk.abs{opacity:.45}.desk.abs::after{content:"ABSENT";position:absolute;bottom:3px;left:0;right:0;font:700 10px Lexend;letter-spacing:.1em;color:var(--bad)}
+.desk .pts{position:absolute;top:3px;right:6px;font:700 13px Fredoka,sans-serif;color:#1a9850}
+.pop{position:absolute;top:10%;left:50%;transform:translateX(-50%);font:700 28px Fredoka,sans-serif;color:#1a9850;pointer-events:none;animation:up 1s forwards}@keyframes up{to{transform:translate(-50%,-40px);opacity:0}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#122326;color:#fff;border-radius:14px;padding:10px 18px;font-weight:600;z-index:60;box-shadow:0 10px 30px #0005;max-width:92vw}
+#toast[hidden]{display:none}
+body.big .hd,body.big footer,body.big #tt-who,body.big .hideBig{display:none!important}body.big .lay{grid-template-columns:1fr}body.big #pool{display:none}body.big .wrap{max-width:none}body.big .desk{min-height:100px}body.big .desk .np{font-size:17px}
+@media print{.hd,.bar,footer,#tt-who,#pool,.hideBig,#toast{display:none!important}.lay{grid-template-columns:1fr}.desk{border:1.5px solid #111!important;min-height:60px;break-inside:avoid}.desk.empty{color:transparent}.desk .pts{display:none}.desk.abs{opacity:1}.desk.abs::after{content:""}
+  #ptitle{display:block!important}body{background:#fff}.desk .np{background:none!important;box-shadow:none!important;color:#111!important}.desk .np-a{display:none}}
+@media(max-width:800px){.lay{grid-template-columns:1fr}#pool{max-height:180px}.desk{min-height:60px}.desk .np{font-size:12px}}
+</style>
+</head>
+<body class="arr">
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🪑 Seating Chart</h1>
+  <p>Drag students into seats (or tap a name, then tap a seat). Switch to <b>Points</b> to tap a seat for a point, or <b>Absent</b> to mark who's out. Print it for a sub.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="bar">
+      <label>Hour <select id="hr"></select></label>
+      <span class="modes" role="group" aria-label="Mode"><button data-m="arr" class="on">✋ Arrange</button><button data-m="pts">🙌 Points</button><button data-m="abs">🚫 Absent</button></span>
+      <span id="ptOpt" hidden><select id="rsn"><option>Participation</option><option>Great answer</option><option>Helping others</option><option>On task</option><option>Kindness</option><option value="-1|Off task">−1 Off task</option></select></span>
+    </div>
+    <div class="bar hideBig" id="arrOpt">
+      <label>Rows <input type="number" id="rows" min="1" max="10" style="width:70px"></label>
+      <label>Desks per row <input type="number" id="cols" min="1" max="12" style="width:70px"></label>
+      <button id="auto">Fill empty seats</button><button id="shuf">Shuffle everyone</button><button id="clear">Clear seats</button>
+      <span class="sub" style="margin:0">Tip: click an empty desk to make it an aisle (no desk).</span>
+    </div>
+    <div class="bar hideBig"><button id="pv">📺 Projector view</button><button id="pr">🖨 Print for a sub</button><span id="sv" class="sub" style="margin:0" aria-live="polite"></span></div>
+    <div class="lay">
+      <div id="pool" aria-label="Students without a seat"></div>
+      <div><h2 id="ptitle" style="display:none;margin:0 0 8px"></h2><div class="front">FRONT OF ROOM · BOARD</div><div id="room"></div></div>
+    </div>
+  </div>
+</main>
+<div id="toast" hidden role="status"></div>
+<footer>Mr. Walker's Test Center · Seating Chart</footer>
+<script src="/shared/nameplates.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const absent=h=>new Set((LS.get("mwAbsent:"+today(),{})[h])||[]);
+const setAbsent=(h,set)=>{const all=LS.get("mwAbsent:"+today(),{});all[h]=[...set];LS.set("mwAbsent:"+today(),all)};
+let H=LS.get("mwSeatH","2nd"),MODE="arr",ROSTER=[],EQ={},PTS=[],L=null,SEL=null,SAVE_T=null;
+TT.start(async()=>{
+  $("hr").innerHTML=HOURS.map(h=>`<option ${h===H?"selected":""}>${h}</option>`).join("");$("hr").onchange=()=>{H=$("hr").value;LS.set("mwSeatH",H);load()};
+  document.querySelectorAll(".modes button").forEach(b=>b.onclick=()=>{MODE=b.dataset.m;document.querySelectorAll(".modes button").forEach(x=>x.classList.toggle("on",x===b));document.body.classList.toggle("arr",MODE==="arr");$("arrOpt").hidden=MODE!=="arr";$("ptOpt").hidden=MODE!=="pts";SEL=null;draw()});
+  $("rows").onchange=$("cols").onchange=()=>{L.rows=Math.max(1,Math.min(10,Number($("rows").value)||5));L.cols=Math.max(1,Math.min(12,Number($("cols").value)||6));
+    Object.keys(L.seats).forEach(k=>{const [r,c]=k.split("-").map(Number);if(r>=L.rows||c>=L.cols)delete L.seats[k]});save();draw()};
+  $("auto").onclick=()=>fill(false);$("shuf").onclick=()=>{if(confirm("Move everyone to new random seats?"))fill(true)};$("clear").onclick=()=>{if(confirm("Take everyone out of their seats?")){L.seats={};save();draw()}};
+  $("pv").onclick=()=>{document.body.classList.add("big");try{document.documentElement.requestFullscreen()}catch(e){}};
+  document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("big")});
+  $("pr").onclick=()=>{$("ptitle").textContent=`Seating chart · ${H} hour · ${new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}`;print()};
+  try{const [r,p]=await Promise.all([TT.api({action:"roster"}),TT.api({action:"ptList"}).catch(()=>({ok:false}))]);ROSTER=r.ok?r.roster:[];
+    if(p.ok){PTS=p.rows;Object.keys(p.eq||{}).forEach(k=>{const i=k.lastIndexOf("|");EQ[nk(k.slice(0,i))+"|"+k.slice(i+1)]=p.eq[k]})}}catch(e){}
+  load();
+});
+async function load(){
+  $("room").innerHTML=`<p class="sub">Loading…</p>`;$("pool").innerHTML="";
+  let lay=null;try{const j=await TT.api({action:"seatGet",hour:H});if(j.ok)lay=j.layout;else if(j.error)$("sv").textContent="Seating needs the version 21 server update. Saving is off for now."}catch(e){}
+  L=lay&&lay.seats?lay:{rows:5,cols:6,seats:{},aisle:[]};L.aisle=L.aisle||[];$("rows").value=L.rows;$("cols").value=L.cols;draw();
+}
+function save(){clearTimeout(SAVE_T);$("sv").textContent="Saving…";SAVE_T=setTimeout(async()=>{const j=await TT.api({action:"seatSave",hour:H,layout:L}).catch(e=>({ok:false,error:e.message}));$("sv").textContent=j.ok?"✓ Saved":"Not saved: "+j.error},700)}
+function kids(){return ROSTER.filter(s=>s.hour===H).sort((a,b)=>a.name.localeCompare(b.name))}
+function seated(){return new Set(Object.values(L.seats))}
+function ptsToday(name){const k=nk(name)+"|"+H,t=new Date().toDateString();return PTS.filter(p=>nk(p.name)+"|"+p.hour===k&&new Date(p.at).toDateString()===t).reduce((s,p)=>s+p.pts,0)}
+function draw(){
+  const ks=kids(),inSeat=seated(),pool=ks.filter(s=>!inSeat.has(s.name)),ab=absent(H);
+  /* drop seats for students no longer on the roster */
+  const names=new Set(ks.map(s=>s.name));Object.keys(L.seats).forEach(k=>{if(!names.has(L.seats[k]))delete L.seats[k]});
+  $("pool").innerHTML=`<h3>No seat yet (${pool.length})</h3>${pool.map(s=>`<button class="chip ${SEL&&SEL.name===s.name&&SEL.from==="pool"?"sel":""}" draggable="true" data-n="${esc(s.name)}">${esc(s.name)}</button>`).join("")||`<p class="sub" style="margin:4px;font-size:13px">${ks.length?"Everyone has a seat. 🎉":"No students in this hour. Add them on the Teacher Page's Roster."}</p>`}`;
+  $("room").style.gridTemplateColumns=`repeat(${L.cols},minmax(0,1fr))`;
+  let h="";for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++){const k=r+"-"+c,n=L.seats[k],ai=L.aisle.includes(k);
+    if(n){const p=ptsToday(n);h+=`<button class="desk ${ab.has(n)?"abs":""} ${SEL&&SEL.key===k?"sel":""}" data-k="${k}" draggable="${MODE==="arr"}" aria-label="${esc(n)}${ab.has(n)?", absent":""}">${MW_NP.html(n,EQ[nk(n)+"|"+H])}${p?`<span class="pts">${p>0?"+":""}${p}</span>`:""}</button>`}
+    else h+=`<button class="desk ${ai?"aisle":"empty"}" data-k="${k}" aria-label="${ai?"Aisle":"Empty desk"}">${ai?"aisle":"empty"}</button>`}
+  $("room").innerHTML=h;wire();
+}
+function place(name,k){const old=Object.keys(L.seats).find(x=>L.seats[x]===name);const there=L.seats[k];if(old)delete L.seats[old];if(there&&old)L.seats[old]=there;L.seats[k]=name;L.aisle=L.aisle.filter(x=>x!==k);save()}
+function wire(){
+  document.querySelectorAll("#pool .chip").forEach(b=>{b.onclick=()=>{SEL=SEL&&SEL.name===b.dataset.n?null:{name:b.dataset.n,from:"pool"};draw()};b.ondragstart=e=>{e.dataTransfer.setData("text/plain",JSON.stringify({name:b.dataset.n}))}});
+  $("pool").ondragover=e=>{if(MODE==="arr")e.preventDefault()};$("pool").ondrop=e=>{e.preventDefault();try{const d=JSON.parse(e.dataTransfer.getData("text/plain"));const k=Object.keys(L.seats).find(x=>L.seats[x]===d.name);if(k){delete L.seats[k];save();draw()}}catch(x){}};
+  $("pool").onclick=e=>{if(e.target===$("pool")&&SEL&&SEL.from==="seat"){delete L.seats[SEL.key];SEL=null;save();draw()}};
+  document.querySelectorAll(".desk").forEach(d=>{const k=d.dataset.k,n=L.seats[k];
+    d.ondragstart=e=>{if(n)e.dataTransfer.setData("text/plain",JSON.stringify({name:n}))};
+    d.ondragover=e=>{if(MODE==="arr"){e.preventDefault();d.classList.add("over")}};d.ondragleave=()=>d.classList.remove("over");
+    d.ondrop=e=>{e.preventDefault();d.classList.remove("over");try{const x=JSON.parse(e.dataTransfer.getData("text/plain"));if(x.name){place(x.name,k);SEL=null;draw()}}catch(err){}};
+    d.onclick=()=>click(k,n,d)});
+}
+function click(k,n,el){
+  if(MODE==="arr"){
+    if(SEL){if(SEL.key===k){SEL=null;draw();return}place(SEL.name,k);SEL=null;draw();return}
+    if(n){SEL={name:n,from:"seat",key:k};draw();toast("Now tap another seat to move or swap. Tap the “No seat yet” box to take them out.");return}
+    L.aisle.includes(k)?L.aisle=L.aisle.filter(x=>x!==k):L.aisle.push(k);save();draw();return}
+  if(!n)return;
+  if(MODE==="pts")return point(n,el);
+  if(MODE==="abs")return mark(n);
+}
+async function point(n,el){
+  const v=$("rsn").value,[pts,reason]=v.includes("|")?[Number(v.split("|")[0]),v.split("|")[1]]:[1,v];
+  const e=document.createElement("span");e.className="pop";e.style.color=pts<0?"var(--bad)":"";e.textContent=(pts>0?"+":"")+pts;el.appendChild(e);
+  const rec={at:new Date().toISOString(),name:n,hour:H,pts,reason};PTS.push(rec);
+  const j=await TT.api({action:"ptAdd",items:[{name:n,hour:H,pts,reason}]}).catch(x=>({ok:false,error:x.message}));
+  if(!j.ok){PTS.splice(PTS.indexOf(rec),1);toast("Could not save the point: "+j.error)}
+  setTimeout(draw,600);
+}
+async function mark(n){
+  const a=absent(H),on=!a.has(n);on?a.add(n):a.delete(n);setAbsent(H,a);draw();
+  const j=await TT.api({action:"seatAbsent",hour:H,name:n,absent:on}).catch(x=>({ok:false,error:x.message}));
+  const first=n.split(" ")[0];
+  if(j.ok)toast(on?`${first} marked Absent on your attendance sheet.`:`Absent cleared for ${first}.`);
+  else toast((on?`${first} is marked absent here (name picker and groups skip them)`:`Cleared here`)+({week:", but your attendance sheet is on another week.",notlisted:`, but ${first} isn't on that hour's attendance list.`,nohour:", but that hour isn't on your attendance sheet.",weekend:"."}[j.error]||". The attendance sheet wasn't changed."))
+}
+function fill(all){const ks=kids().map(s=>s.name),open=[];
+  if(all)L.seats={};const inSeat=seated(),pool=ks.filter(n=>!inSeat.has(n));
+  for(let r=0;r<L.rows;r++)for(let c=0;c<L.cols;c++){const k=r+"-"+c;if(!L.seats[k]&&!L.aisle.includes(k))open.push(k)}
+  const list=all?pool.sort(()=>Math.random()-.5):pool;list.forEach((n,i)=>{if(open[i])L.seats[open[i]]=n});
+  if(list.length>open.length)toast(`${list.length-open.length} students still need a seat. Add rows or desks.`);save();draw()}
+let TT_T=null;function toast(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(TT_T);TT_T=setTimeout(()=>$("toast").hidden=true,4500)}
+}
+</script>
+</body>
+</html>

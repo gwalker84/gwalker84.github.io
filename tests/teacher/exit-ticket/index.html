@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Exit Tickets · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top,.wrap{max-width:1100px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}.f label{display:grid;gap:4px;font-weight:600;font-size:14px}.f .w2{grid-column:span 2}
+.f input,.f select{min-height:42px}
+.hrs{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0 0}.hrs label{display:inline-flex;gap:6px;align-items:center;font-weight:600}.hrs input{width:20px;height:20px;min-height:0;margin:0}
+.q{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.q .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.q .top b{font:600 18px Fredoka,sans-serif}
+.q textarea{display:block;width:100%;min-height:60px;margin:0;font:15px/1.4 Lexend,sans-serif;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.ch{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:8px}.ch input[type=radio]{width:20px;height:20px;min-height:0;margin:0}
+.tpl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}.tpl button{border-radius:999px;font-size:14px;min-height:36px}
+/* live screen */
+#live{position:fixed;inset:0;background:#1d1537;color:#fff;z-index:50;overflow:auto;padding:20px 3vw}
+#live[hidden]{display:none}
+#live .lbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#live .lbar button{background:#ffffff22;color:#fff;border:0}
+.code{font:700 clamp(54px,9vw,130px)/1 Fredoka,sans-serif;color:#f2b632;letter-spacing:.08em}
+.big{font:600 clamp(20px,2.4vw,34px) Fredoka,sans-serif}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:18px}
+.rgrid .card{background:#ffffff12;border:0;color:#fff}.res .card h3{font-size:19px;margin:0 0 8px}
+.bars div{display:grid;grid-template-columns:minmax(80px,1.4fr) 3fr auto;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.bars i{display:block;height:22px;border-radius:6px;background:#ffffff40;min-width:2px}.bars .ok i{background:#26890c}
+.shorts p{margin:6px 0;background:#ffffff14;border-radius:10px;padding:6px 10px;font-size:15px}
+.wk{display:block}.wk span{display:inline-block;background:#ffffff1a;border-radius:999px;padding:3px 10px;margin:3px;font-size:14px}
+.rec{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rec:first-child{border-top:0}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🎟️ Exit Tickets</h1>
+  <p>Type 1–3 quick questions at the end of class. Students go to <b>gwalker84.github.io/exit</b>, type the code, and answer. Results show up live, and scores go to the Gradebook.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card">
+      <h2>New exit ticket</h2>
+      <div class="f">
+        <label class="w2">Title<input id="ti" maxlength="120"></label>
+        <label>Subject<select id="ar"></select></label>
+        <label>Grade<select id="gr"><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
+        <label class="w2">Standard (optional, counts toward mastery)<input id="st" list="stds" placeholder="e.g. 6.LS1.1"><datalist id="stds"></datalist></label>
+      </div>
+      <p style="margin:12px 0 0;font-weight:600">Hours</p><div class="hrs" id="hrs"></div>
+      <div id="qs"></div>
+      <div class="tpl"><span class="sub" style="margin:0;align-self:center">Quick add:</span><button data-t="mc">🔘 Multiple choice</button><button data-t="short">✍️ Short answer</button><button data-t="rate">✋ How well do you understand? (1–4)</button><button data-t="learned">💡 One thing I learned</button><button data-t="wonder">❓ A question I still have</button></div>
+      <p id="msg" style="font-weight:600;min-height:1.3em" aria-live="polite"></p>
+      <button class="pri" id="go" style="font-size:18px">Show the code 🎟️</button>
+    </section>
+    <section class="card"><h2>Recent exit tickets</h2><div id="recent"><p class="sub">Loading…</p></div></section>
+  </div>
+</main>
+<div id="live" hidden role="region" aria-label="Exit ticket results"></div>
+<footer>Mr. Walker's Test Center · Exit Tickets</footer>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/nameplates.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],L4="ABCD",RATE=["1 · I'm lost","2 · Kind of","3 · I get it","4 · I could teach it"];
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+let Q=[],ROSTER=[],LIVE=null,POLL=null;
+TT.start(async()=>{
+  const d=new Date();$("ti").value="Exit Ticket · "+d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  const nm={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};$("ar").innerHTML=(TT.me().admin?["sci","ss","ela","math"]:TT.areas()).map(a=>`<option value="${a}">${nm[a]}</option>`).join("");
+  $("hrs").innerHTML=HOURS.map(h=>`<label><input type="checkbox" data-h="${h}"> ${h}</label>`).join("");
+  const stdList=()=>{const g=$("gr").value,a=$("ar").value,set=new Set();(window.MW_CAT||[]).forEach(c=>{if(String(c.g)===g&&(c.a||"sci")===a)String(c.s||"").split(/,\s*/).forEach(x=>x&&x[0]===g&&set.add(x))});$("stds").innerHTML=[...set].map(x=>`<option value="${esc(x)}">`).join("")};
+  $("gr").onchange=$("ar").onchange=stdList;stdList();
+  try{const r=await TT.api({action:"roster"});ROSTER=r.ok?r.roster:[]}catch(e){}
+  /* guess the hour of the class happening now from the roster's grade is not possible, so remember the last choice */
+  try{(JSON.parse(localStorage.getItem("mwEtHours")||"[]")).forEach(h=>{const c=document.querySelector(`[data-h="${h}"]`);if(c)c.checked=true})}catch(e){}
+  document.querySelectorAll(".tpl button").forEach(b=>b.onclick=()=>add(b.dataset.t));
+  add("mc");$("go").onclick=create;recent();
+});
+function add(t){
+  if(document.querySelector("#qs .q"))readQ();
+  if(Q.length>=3){$("msg").textContent="Exit tickets have up to 3 questions.";return}$("msg").textContent="";
+  const q=t==="learned"?{type:"short",q:"Write one thing you learned today."}:t==="wonder"?{type:"short",q:"What is one question you still have?"}:t==="rate"?{type:"rate",q:"How well do you understand today's lesson?"}:t==="short"?{type:"short",q:""}:{type:"mc",q:"",choices:["","","",""],ans:0};
+  Q.push(q);drawQ();const ta=document.querySelectorAll("#qs textarea");if(ta.length&&!q.q)ta[ta.length-1].focus();
+}
+function readQ(){document.querySelectorAll("#qs .q").forEach((el,i)=>{const q=Q[i];q.q=el.querySelector("textarea").value;
+  if(q.type==="mc"){q.choices=[...el.querySelectorAll("[data-c]")].map(x=>x.value);const r=el.querySelector("input[type=radio]:checked");q.ans=r?Number(r.value):0}})}
+function drawQ(){
+  $("qs").innerHTML=Q.map((q,i)=>`<div class="q"><div class="top"><b>Question ${i+1}</b><span class="sub" style="margin:0">${q.type==="mc"?"Multiple choice (graded)":q.type==="rate"?"Students pick 1–4 (not graded)":"Short answer (you read these)"}</span><button data-del="${i}" style="margin-left:auto;min-height:34px;padding:0 12px">Remove</button></div>
+   <textarea aria-label="Question ${i+1}" placeholder="Type the question">${esc(q.q)}</textarea>
+   ${q.type==="mc"?`<div class="ch">${q.choices.map((c,j)=>`<input type="radio" name="a${i}" value="${j}" ${q.ans===j?"checked":""} aria-label="Choice ${L4[j]} is right"><input data-c="${j}" value="${esc(c)}" placeholder="Choice ${L4[j]}${j===0?" (mark the right one with the circle)":""}${j>1?" (optional)":""}">`).join("")}</div>`:q.type==="rate"?`<p class="sub" style="margin:6px 0 0">Choices: ${RATE.map(esc).join(" · ")}</p>`:""}</div>`).join("")||`<p class="sub">Add a question below.</p>`;
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{readQ();Q.splice(Number(b.dataset.del),1);drawQ()});
+}
+async function create(){
+  readQ();const hours=[...document.querySelectorAll("[data-h]:checked")].map(x=>x.dataset.h),M=$("msg");
+  const qs=Q.map(q=>q.type==="mc"?(()=>{const keep=q.choices.map((c,j)=>[c.trim(),j]).filter(x=>x[0]);const ans=keep.findIndex(x=>x[1]===q.ans);return{type:"mc",q:q.q.trim(),choices:keep.map(x=>x[0]),ans}})():{type:q.type,q:q.q.trim()});
+  if(!qs.length){M.textContent="Add at least one question.";return}
+  for(let i=0;i<qs.length;i++){const q=qs[i];if(!q.q){M.textContent=`Type question ${i+1}.`;return}if(q.type==="mc"){if(q.choices.length<2){M.textContent=`Question ${i+1} needs at least 2 choices.`;return}if(q.ans<0){M.textContent=`Question ${i+1}: mark the right answer with the circle next to a choice that has text.`;return}}}
+  if(!hours.length){M.textContent="Pick the hour (or hours) taking it.";return}
+  try{localStorage.setItem("mwEtHours",JSON.stringify(hours))}catch(e){}
+  M.textContent="Making the code…";$("go").disabled=true;
+  try{const j=await TT.api({action:"etCreate",title:$("ti").value.trim()||"Exit Ticket",area:$("ar").value,grade:$("gr").value,hours,standards:$("st").value.trim(),qs});if(!j.ok)throw new Error(j.error);
+    M.textContent="";Q=[];$("qs").innerHTML="";add("mc");show(j.id,j.code);recent()}
+  catch(e){if(e.message!=="signin")M.textContent="Could not make it: "+e.message}
+  $("go").disabled=false;
+}
+async function recent(){
+  try{const j=await TT.api({action:"etList"});if(!j.ok)throw new Error(j.error);
+    $("recent").innerHTML=j.items.length?j.items.slice(0,15).map(t=>`<div class="rec"><div><b>${esc(t.title)}</b> ${t.open?`<span class="sub" style="margin:0">· code <b>${esc(t.code)}</b> · open</span>`:`<span class="sub" style="margin:0">· closed</span>`}<div class="sub" style="margin:0">${new Date(t.created).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})} · ${esc(t.hours.join(", "))} · ${t.qs.length} question${t.qs.length===1?"":"s"}</div></div><button data-id="${esc(t.id)}" data-code="${esc(t.code)}">See results</button></div>`).join(""):`<p class="sub">None yet.</p>`;
+    $("recent").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>show(b.dataset.id,b.dataset.code))}
+  catch(e){if(e.message!=="signin")$("recent").innerHTML=`<p class="sub">${/action|signin/.test(e.message)?"Exit tickets need the version 21 server update.":esc(e.message)}</p>`}
+}
+let HIDE=false;
+async function show(id,code){
+  LIVE={id,code};const L=$("live");L.hidden=false;document.body.style.overflow="hidden";L.innerHTML=`<p class="big">Loading…</p>`;
+  const tick=async()=>{try{const j=await TT.api({action:"etResults",id});if(j.ok&&LIVE&&LIVE.id===id)draw(j)}catch(e){}};
+  await tick();clearInterval(POLL);POLL=setInterval(tick,3000);
+}
+function close(){clearInterval(POLL);LIVE=null;$("live").hidden=true;document.body.style.overflow="";recent()}
+function draw(j){
+  const t=j.ticket,S=j.subs,L=$("live"),hrs=t.hours,kids=ROSTER.filter(s=>hrs.includes(s.hour)),done=new Set(S.map(s=>nk(s.name)+"|"+s.hour));
+  const not=kids.filter(s=>!done.has(nk(s.name)+"|"+s.hour));
+  const avg=S.filter(s=>s.score!==""&&s.score!=null).map(s=>Number(s.score));
+  const card=(q,i)=>{const ans=S.map(s=>s.answers[i]);
+    if(q.type==="mc"){const n=q.choices.map((c,k)=>ans.filter(a=>Number(a)===k).length),m=Math.max(1,...n),r=ans.filter(a=>Number(a)===q.ans).length;
+      return `<section class="card"><h3>${i+1}. ${esc(q.q)}</h3><p style="margin:0 0 6px">${S.length?`<b>${Math.round(100*r/S.length)}%</b> got it right`:"No answers yet"}</p><div class="bars">${q.choices.map((c,k)=>`<div class="${k===q.ans?"ok":""}"><span>${L4[k]}. ${esc(c)}${k===q.ans?" ✔":""}</span><i style="width:${Math.round(100*n[k]/m)}%"></i><b>${n[k]}</b></div>`).join("")}</div></section>`}
+    if(q.type==="rate"){const n=[1,2,3,4].map(v=>ans.filter(a=>Number(a)===v).length),m=Math.max(1,...n);
+      return `<section class="card"><h3>${i+1}. ${esc(q.q)}</h3><div class="bars">${RATE.map((c,k)=>`<div class="${k>=2?"ok":""}"><span>${esc(c)}</span><i style="width:${Math.round(100*n[k]/m)}%"></i><b>${n[k]}</b></div>`).join("")}</div>${n[0]+n[1]?`<p style="margin:8px 0 0;font-size:15px">Check in with: ${S.filter(s=>Number(s.answers[i])<=2).map(s=>esc(s.name)).join(", ")}</p>`:""}</section>`}
+    return `<section class="card"><h3>${i+1}. ${esc(q.q)}</h3><div class="shorts">${S.filter(s=>String(s.answers[i]||"").trim()).map(s=>`<p>${HIDE?"":`<b>${esc(s.name.split(" ")[0])}:</b> `}${esc(s.answers[i])}</p>`).join("")||`<p>No answers yet.</p>`}</div></section>`};
+  L.innerHTML=`<div class="lbar"><span class="big">🎟️ ${esc(t.title)}</span><span><button id="hn">${HIDE?"Show names":"Hide names"}</button> <button id="tg">${t.open?"Close ticket":"Reopen"}</button> <a href="../gradebook/" style="color:#fff">Gradebook</a> <button id="lx">✕ Close</button></span></div>
+   <div style="display:flex;gap:30px;align-items:center;flex-wrap:wrap;margin:16px 0">${t.open?`<div><div class="big">Go to <u>gwalker84.github.io/exit</u></div><div class="code">${esc(t.code)}</div></div>`:`<div class="big">This ticket is closed.</div>`}
+    <div class="big">✅ ${S.length}${kids.length?` of ${kids.length}`:""} answered${avg.length?`<br>Average ${Math.round(avg.reduce((a,b)=>a+b,0)/avg.length)}%`:""}</div></div>
+   ${not.length&&!HIDE?`<div class="wk"><b>Still working:</b> ${not.map(s=>`<span>${esc(s.name.split(" ")[0])} ${esc(s.name.split(" ").slice(-1)[0][0]||"")}.</span>`).join("")}</div>`:""}
+   <div class="rgrid">${t.qs.map(card).join("")}</div>`;
+  $("lx").onclick=close;$("hn").onclick=()=>{HIDE=!HIDE;draw(j)};
+  $("tg").onclick=async()=>{await TT.api({action:"etClose",id:t.id,open:!t.open});t.open=!t.open;draw(j)};
+}
+}
+</script>
+</body>
+</html>

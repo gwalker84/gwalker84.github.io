@@ -7,7 +7,7 @@ window.RESULTS_URL = "https://script.google.com/macros/s/AKfycbw6iV9Dlg_DQlH2wE8
   var P = null; try { P = JSON.parse(localStorage.getItem("mwPreview") || "null"); } catch (e) {}
   if (!P || window.__mwPreviewGuard || /\/teacher(\/|$)/.test(location.pathname)) return;
   window.__mwPreviewGuard = 1; window.MW_PREVIEW = P;
-  var READ = /^(my|mine|absentDay|docGet|npGet|xpBoard|ptMine|goalList|lqState|ver|accGet|lpInfo|lpRead|qotdState|qotdWall|qotdMine|qotdQuiz|qotdCheck|qotdList)$/;
+  var READ = /^(my|mine|absentDay|docGet|npGet|xpBoard|ptMine|goalList|lqState|ver|accGet|lpInfo|lpRead|qotdState|qotdWall|qotdMine|qotdQuiz|qotdCheck|qotdList|etGet)$/;
   function isWrite(u, body) {
     if (!/script\.google\.com/.test(String(u))) return false;
     try { var d = JSON.parse(typeof body === "string" ? body : ""); return !READ.test(d.action || ""); } catch (e) { return true; }

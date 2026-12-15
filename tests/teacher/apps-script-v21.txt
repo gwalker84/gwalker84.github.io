@@ -1,0 +1,145 @@
+/**
+ * Walker Labs add-on — VERSION 21 (exit tickets and seating charts).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v21"), listed BELOW the "Walker Labs v20" file
+ * (and below "Walker Labs email" if you added it). Do not change the other files. It needs v18, v19 and v20.
+ */
+/* ---------- version 21: exit tickets, seating charts (layouts and marking absent) ---------- */
+const ET_TAB = "Exit Tickets", ET_HEAD = ["ID", "Code", "Title", "Area", "Grade", "Hours", "Standards", "Questions", "Created", "By", "Open"];
+const ETA_TAB = "Exit Answers", ETA_HEAD = ["Ticket", "Student", "Hour", "Answers", "Score", "Submitted"];
+function etAll_() { const sh = tab_(ET_TAB, ET_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, 11).getValues().filter(r => r[0]).map((r, i) => ({ row: i + 2, id: String(r[0]), code: String(r[1]), title: String(r[2]), area: String(r[3]), grade: String(r[4]),
+    hours: String(r[5] || "").split(",").filter(Boolean), standards: String(r[6]), qs: (() => { try { return JSON.parse(r[7]); } catch (e) { return []; } })(), created: iso_(r[8]), by: String(r[9]), open: r[10] === true || r[10] === "TRUE" || r[10] === "yes" })); }
+function etByCode_(code) {
+  const c = cache14_(), hit = c.get("et_code_" + code); if (hit) return JSON.parse(hit);
+  const t = etAll_().filter(x => x.code === code && x.open).pop() || null;
+  if (t) try { c.put("et_code_" + code, JSON.stringify(t), 3600); } catch (e) {}
+  return t;
+}
+function etPublic_(d) {
+  const code = String(d.code || "").replace(/\D/g, "").slice(0, 6), t = code ? etByCode_(code) : null;
+  if (!t) return out_({ ok: false, error: "nocode" });
+  const pub = { id: t.id, title: t.title, qs: t.qs.map(q => q.type === "mc" ? { type: "mc", q: q.q, choices: q.choices } : { type: q.type, q: q.q }) };
+  if (d.action === "etGet") return out_({ ok: true, ticket: pub });
+  /* etSubmit */
+  const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+  const k = "et_sub_" + t.id + "_" + nmz_(name).replace(/\W/g, "") + "_" + hour, c = cache14_();
+  if (c.get(k)) return out_({ ok: false, error: "done" });
+  const ans = Array.isArray(d.answers) ? d.answers.slice(0, t.qs.length) : [];
+  let mc = 0, right = 0; const fb = [], written = [];
+  t.qs.forEach((q, i) => { const a = ans[i];
+    if (q.type === "mc") { mc++; const ok = Number(a) === Number(q.ans); if (ok) right++; fb.push({ ok: ok, ans: q.choices[q.ans] }); }
+    else { const txt = String(a == null ? "" : a).slice(0, 600); written.push("Q" + (i + 1) + ": " + txt); fb.push({ ok: null }); } });
+  const score = mc ? Math.round(100 * right / mc) : "";
+  const area = TABS[t.area] ? t.area : "sci", sh = tab_(TABS[area], HEAD), lk = LockService.getScriptLock(); lk.waitLock(15000);
+  try {
+    sh.appendRow([new Date(), name, text_(hour), text_(d.grade || t.grade), text_("Exit Ticket: " + t.title), text_(t.standards), mc ? right : "", "", "", "", score, score,
+      text_(mc ? right + " of " + mc + " multiple choice right" + (written.length ? " · " + written.length + " written to check" : "") : "Written answers to check"), "et:" + t.id, "et-" + t.id + "-" + nmz_(name).replace(/\W/g, "").slice(0, 40), text_(written.join(" | "))]);
+    tab_(ETA_TAB, ETA_HEAD).appendRow([t.id, name, text_(hour), JSON.stringify(ans), score, new Date()]);
+  } finally { lk.releaseLock(); }
+  c.put(k, "1", 21600); c.remove("et_ans_" + t.id); c.remove("xp_map");
+  return out_({ ok: true, score: score, right: right, mc: mc, feedback: fb });
+}
+function etTeacher_(d, o) {
+  const sh = tab_(ET_TAB, ET_HEAD);
+  if (d.action === "etCreate") {
+    const area = TABS[d.area] ? d.area : "sci"; if (!canSee_(o, area)) return out_({ ok: false, error: "access" });
+    const qs = (Array.isArray(d.qs) ? d.qs : []).slice(0, 3).map(q => q.type === "mc" ? { type: "mc", q: String(q.q || "").slice(0, 400), choices: (q.choices || []).slice(0, 5).map(x => String(x).slice(0, 200)), ans: Number(q.ans) || 0 }
+      : { type: q.type === "rate" ? "rate" : "short", q: String(q.q || "").slice(0, 400) }).filter(q => q.q && (q.type !== "mc" || q.choices.length >= 2));
+    if (!qs.length) return out_({ ok: false, error: "questions" });
+    const open = etAll_().filter(x => x.open).map(x => x.code); let code; do { code = String(1000 + Math.floor(Math.random() * 9000)); } while (open.indexOf(code) >= 0);
+    const id = "x" + Utilities.getUuid().slice(0, 8);
+    sh.appendRow([id, code, text_(String(d.title || "Exit Ticket").slice(0, 120)), area, text_(d.grade || ""), (d.hours || []).join(","), text_(String(d.standards || "").slice(0, 120)), JSON.stringify(qs), new Date(), o.n, true]);
+    return out_({ ok: true, id: id, code: code });
+  }
+  if (d.action === "etList") return out_({ ok: true, items: etAll_().slice(-40).reverse().map(x => { delete x.row; return x; }) });
+  const t = etAll_().find(x => x.id === String(d.id)); if (!t) return out_({ ok: false, error: "missing" });
+  if (d.action === "etResults") {
+    const a = tab_(ETA_TAB, ETA_HEAD), last = a.getLastRow();
+    const subs = last < 2 ? [] : a.getRange(2, 1, last - 1, 6).getValues().filter(r => String(r[0]) === t.id).map(r => ({ name: String(r[1]), hour: String(r[2]), answers: (() => { try { return JSON.parse(r[3]); } catch (e) { return []; } })(), score: r[4], at: iso_(r[5]) }));
+    const tt = Object.assign({}, t); delete tt.row; return out_({ ok: true, ticket: tt, subs: subs });
+  }
+  if (d.action === "etClose") { sh.getRange(t.row, 11).setValue(!!d.open); cache14_().remove("et_code_" + t.code); return out_({ ok: true }); }
+  return null;
+}
+/* seating charts: one layout per hour, kept in Settings */
+function seatTeacher_(d, o) {
+  const hour = String(d.hour || "").slice(0, 10); if (!hour) return out_({ ok: false, error: "hour" });
+  if (d.action === "seatGet") { let l = null; try { l = JSON.parse(setting_("seat_" + hour, "null")); } catch (e) {} return out_({ ok: true, layout: l }); }
+  if (d.action === "seatSave") { const t = JSON.stringify(d.layout || {}); if (t.length > 40000) return out_({ ok: false, error: "big" }); setSetting_("seat_" + hour, t); return out_({ ok: true }); }
+  if (d.action === "seatAbsent") { /* write Absent (or clear it) in today's column of the attendance workbook */
+    const name = cleanName_(d.name); if (name.length < 2) return out_({ ok: false, error: "name" });
+    try {
+      const tz = Session.getScriptTimeZone(), now = new Date(), dow = Number(Utilities.formatDate(now, tz, "u")); if (dow > 5) return out_({ ok: false, error: "weekend" });
+      const ss = atBook_(), h = atHours_(ss).find(x => x.hour === hour); if (!h) return out_({ ok: false, error: "nohour" });
+      const sh = ss.getSheetByName(h.tab), g = sh && atGrid_(sh, AT_DAYS[dow - 1] + " " + Utilities.formatDate(now, tz, "M/d"));
+      if (!g || g.col < 1) return out_({ ok: false, error: "week" });
+      const kid = atMatch_(g.kids, name); if (!kid) return out_({ ok: false, error: "notlisted" });
+      if (d.absent) { sh.getRange(kid.row, g.col).setValue("Absent"); atLog_(name, hour, "Marked Absent from the seating chart"); }
+      else if (/absent/i.test(String(kid.mark || ""))) { sh.getRange(kid.row, g.col).setValue(""); atLog_(name, hour, "Absent cleared from the seating chart"); }
+      return out_({ ok: true });
+    } catch (e) { return out_({ ok: false, error: String(e).slice(0, 120) }); }
+  }
+  return null;
+}
+function v21Api_(d) {
+  const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 21, mail: typeof mailApi_ === "function" });
+  if (a === "etGet" || a === "etSubmit") return etPublic_(d);
+  if (/^(etCreate|etList|etResults|etClose|seatGet|seatSave|seatAbsent)$/.test(a)) {
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    return /^et/.test(a) ? etTeacher_(d, o) : seatTeacher_(d, o);
+  }
+  return null;
+}
+
+/* XP rules, now with exit tickets (same as /shared/xp.js) */
+function xpItem_(id, sc, r) {
+  id = String(id || "");
+  if (id.indexOf("lab:") === 0) return 10 + Math.min(20, 2 * (Number(r.mc) || 0));
+  if (id.indexOf("esc:") === 0) return 50;
+  if (id.indexOf("ws:") === 0) return 15 + Math.round(sc * 0.25);
+  if (id.indexOf("sheet:") === 0) return 20;
+  if (id.indexOf("qotdq:") === 0) return 10 + Math.round(sc * 0.3);
+  if (id.indexOf("qotd:") === 0) return 15;
+  if (id.indexOf("lq:") === 0) return 10 + Math.round(sc * 0.4);
+  if (id.indexOf("bench:") === 0) return 30 + Math.round(sc * 0.7);
+  if (id.indexOf("ls:") === 0) return 15 + Math.round(sc * 0.15);
+  if (id.indexOf("gb:") === 0) return 10 + Math.round(sc * 0.3);
+  if (id.indexOf("pr:") === 0) return 5 + Math.round(sc * 0.15);
+  if (id.indexOf("et:") === 0) return 10 + Math.round(sc * 0.15);
+  return 20 + Math.round(sc * 0.6);
+}
+
+function v14Api_(d) {
+  { const c21 = v21Api_(d); if (c21) return c21; }
+  { const c20 = v20Api_(d); if (c20) return c20; }
+  { const c19 = v19Api_(d); if (c19) return c19; }
+  { const c18 = v18Api_(d); if (c18) return c18; }
+  const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 18 });
+  if (/^goal(List|Add|Done|Del)$/.test(a)) return goalApi_(d);
+  if (a === "mine") {
+    const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const rows = [];
+    AREAS_.forEach(area => liteRows_(area).forEach(r => { if (sameName_(r.name, name) && (!r.hour || !hour || r.hour === hour)) { delete r.row; delete r.sid; rows.push(r); } }));
+    return out_({ ok: true, rows: rows, xpBoard: setting_("xpBoard", "on") });
+  }
+  if (a === "xpBoard") {
+    const map = xpMap_(), k = nmz_(d.name) + "|" + String(d.hour || ""), me = map.find(x => x.k === k) || null;
+    if (setting_("xpBoard", "on") === "off") return out_({ ok: true, off: true, me: me ? { xp: me.xp, lv: me.lv } : null });
+    const hr = map.filter(x => x.hour === String(d.hour || "")).sort((x, y) => y.xp - x.xp);
+    const rank = me ? hr.findIndex(x => x.k === k) + 1 : 0;
+    return out_({ ok: true, top: hr.slice(0, 10).map(x => { const np = npAll_()[x.k]; return { n: x.n, xp: x.xp, lv: x.lv, me: x.k === k, eq: np ? np.eq : null }; }), me: me ? { xp: me.xp, lv: me.lv, rank: rank, of: hr.length } : null });
+  }
+  if (a === "absentDay") return absentDay_(d);
+  if (/^np(Get|Buy|Equip)$/.test(a)) return npApi_(d);
+  if (a === "ptMine") { const name = cleanName_(d.name), k = nmz_(name) + "|" + String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const mine = ptRows_().filter(r => nmz_(r.name) + "|" + r.hour === k); return out_({ ok: true, total: mine.reduce((s, r) => s + r.pts, 0), coinsPer: PT_COINS, recent: mine.slice(-30).reverse().map(r => ({ at: r.at, pts: r.pts, reason: r.reason })) }); }
+  if (/^lq(Join|State|Answer)$/.test(a)) return lqPublic_(d);
+  if (/^(lqHost|lqPoll|lqSave|gb|gbSet|gbAdd|gbCols|xpSet|ptAdd|ptUndo|ptList|goalAll)$/.test(a)) {
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    if (a === "goalAll") return out_({ ok: true, goals: goals_() });
+    return /^lq/.test(a) ? lqTeacher_(d, o) : /^pt/.test(a) ? ptTeacher_(d, o) : gbTeacher_(d, o);
+  }
+  return null;
+}
