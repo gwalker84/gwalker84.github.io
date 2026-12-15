@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Server update (version 17) · Teacher Page</title>
+<title>Server update (version 18) · Teacher Page</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../shared/tests.css">
 <style>.hd{background:#3a2f5c}ol li{margin:10px 0}code{background:var(--soft);padding:1px 6px;border-radius:6px}.st{font-weight:700;font-size:18px}</style>
@@ -12,7 +12,7 @@
 <body>
 <header class="hd"><div class="top">
   <a class="back" href="../">← Teacher Page</a>
-  <h1>⬆️ Server update: version 17</h1>
+  <h1>⬆️ Server update: version 18</h1>
   <p>Do this once so the Gradebook, Mastery &amp; XP, nameplates and Lab Coins, class points, the missing-work board, progress reports, practice quizzes, seasonal shop items, goals, the Today dashboard, Live Class Quiz, I Was Absent, and My Progress can talk to your Google Sheet. It takes about 2 minutes.</p>
 </div></header>
 <main class="wrap">
@@ -24,14 +24,14 @@
   <section class="card">
     <h2>Steps</h2>
     <ol>
-      <li><button class="pri" id="cp">📋 Copy the version 17 code</button> <span id="cpm" class="sub"></span></li>
+      <li><button class="pri" id="cp">📋 Copy the version 18 code</button> <span id="cpm" class="sub"></span></li>
       <li>Open your <b>Science Test Results</b> Google Sheet, then click <b>Extensions → Apps Script</b>.</li>
-      <li>On the left, next to <b>Files</b>, click <b>＋ → Script</b>. Name it <code>Walker Labs add-on</code>. It should be listed <b>below</b> your first file (Code.gs). <b>Already added an add-on file before (version 14, 15, or 16)?</b> Open that file instead and replace everything in it.</li>
+      <li>On the left, next to <b>Files</b>, click <b>＋ → Script</b>. Name it <code>Walker Labs v18</code>. It must be listed <b>below</b> Code.gs. <b>Don't change Code.gs.</b></li>
       <li>Delete the few lines already in the new file, paste (Ctrl+V), and click 💾 <b>Save</b>.</li>
       <li>Click <b>Deploy → Manage deployments</b>. Click the ✏️ pencil, set <b>Version</b> to <b>New version</b>, and click <b>Deploy</b>. (Don't make a new deployment. Editing the one you have keeps the same web address.)</li>
       <li>Come back here and click <b>Check again</b>.</li>
     </ol>
-    <p class="sub">Your existing script file, passwords, and settings are not changed. The new file adds the new features on top. If Google asks you to authorize again, click through with your school account.</p>
+    <p class="sub">Version 18 adds the Catch of the Day and aquarium, the Question of the Day quick check, candy trades, and student accommodations. Your passwords and settings in Code.gs are not changed. If Google asks you to authorize again, click through with your school account.</p>
   </section>
 </main>
 <footer>Mr. Walker's Test Center · Server update</footer>
@@ -42,13 +42,14 @@ const $=id=>document.getElementById(id);
 async function check(){$("st").textContent="Checking…";
   const ask=d=>fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(r=>r.json());
   try{const v=await ask({action:"ver"});
-    if(v.ok&&v.v>=17){$("st").textContent="✅ Version 17 is installed. Everything is ready.";return}
+    if(v.ok&&v.v>=18){$("st").textContent="✅ Version 18 is installed. Everything is ready.";return}
+    if(v.ok&&v.v===17){$("st").textContent="⏳ You have version 17. Follow the steps below to add version 18.";return}
     const r=await ask({action:"ptMine",name:"Update Check",hour:"1st"}),o=r.ok?r:await ask({action:"npGet",name:"Update Check",hour:"1st"});
-    $("st").textContent=o.ok?`⏳ You have an older add-on (version ${v.ok?v.v:r.ok?15:14}). Copy the version 17 code and replace everything in your add-on file, then deploy a new version.`:"⏳ Not yet. Follow the steps below.";}
+    $("st").textContent=o.ok?`⏳ You have an older add-on (version ${v.ok?v.v:r.ok?15:14}). Follow the steps below to add the version 18 file, then deploy a new version.`:"⏳ Not yet. Follow the steps below.";}
   catch(e){$("st").textContent="⚠️ Could not reach your Google Sheet. Check the internet."}}
 $("chk").onclick=check;check();
-$("cp").onclick=async()=>{try{const t=await (await fetch("../apps-script-addon.txt",{cache:"no-store"})).text();await navigator.clipboard.writeText(t);$("cpm").textContent=`✓ Copied (${t.split("\n").length} lines). Now go to step 2.`}
-  catch(e){$("cpm").innerHTML=`Couldn't copy automatically. <a href="../apps-script-addon.txt" target="_blank" rel="noopener">Open the code</a>, press Ctrl+A, then Ctrl+C.`}};
+$("cp").onclick=async()=>{try{const t=await (await fetch("../apps-script-v18.txt",{cache:"no-store"})).text();await navigator.clipboard.writeText(t);$("cpm").textContent=`✓ Copied (${t.split("\n").length} lines). Now go to step 2.`}
+  catch(e){$("cpm").innerHTML=`Couldn't copy automatically. <a href="../apps-script-v18.txt" target="_blank" rel="noopener">Open the code</a>, press Ctrl+A, then Ctrl+C.`}};
 }
 </script>
 </body>

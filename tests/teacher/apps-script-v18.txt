@@ -1,0 +1,147 @@
+/**
+ * Walker Labs add-on — VERSION 18 (Catch of the Day, Question of the Day quick check, candy trades, student accommodations).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v18"), listed BELOW Code.gs. Do not change Code.gs.
+ * It adds the new features and replaces v14Api_ (the request router) with the version-18 one.
+ */
+/* ---------- version 18: Catch of the Day (fish + aquarium), Question of the Day check, candy trades, IEP accommodations ---------- */
+const FISH_TAB = "Aquarium", FISH_HEAD = ["Time", "Student", "Hour", "Day", "Fish", "Quality", "ID"];
+const FISH_N = { common: 12, uncommon: 10, rare: 8, epic: 6, legendary: 5, artifact: 4 };
+const FISH_ODDS = [["common", 46], ["uncommon", 26], ["rare", 14], ["epic", 8], ["legendary", 4.5], ["artifact", 1.5]];
+const CANDY_TAB = "Candy", CANDY_HEAD = ["Time", "Student", "Hour", "Points", "Status", "By", "ID"];
+const ACC_TAB = "Accommodations", ACC_HEAD = ["Student", "Hour", "Settings", "Teacher note", "Updated"];
+function v18Key_(name, hour) { return nmz_(name) + "|" + String(hour || ""); }
+function fishRows_(name, hour) {
+  const sh = tab_(FISH_TAB, FISH_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  const k = v18Key_(name, hour);
+  return sh.getRange(2, 1, last - 1, 7).getValues().filter(r => r[1] && v18Key_(r[1], r[2]) === k).map(r => ({ at: iso_(r[0]), day: Number(r[3]) || 0, fish: String(r[4]), q: String(r[5]), id: String(r[6]) }));
+}
+function fishPick_(luck) { /* luck 0..1 moves odds toward rarer fish */
+  const w = FISH_ODDS.map(([q, p], i) => [q, i === 0 ? p * (1 - 0.5 * luck) : p * (1 + 0.6 * luck)]), tot = w.reduce((s, x) => s + x[1], 0);
+  let r = Math.random() * tot, q = "common"; for (const [k, p] of w) { if (r < p) { q = k; break; } r -= p; }
+  return { q: q, fish: q + "-" + (1 + Math.floor(Math.random() * FISH_N[q])) };
+}
+function qCheck_(day) { /* two auto-graded questions about one Question of the Day; the same for everyone */
+  const a = qAnswer_(day); if (!a) return null;
+  const r = qRng_("check" + day), others = [];
+  for (let k = 1; k <= 180 && others.length < 12; k++) { const dd = ((day + k * 7 - 1) % 180) + 1; if (dd === day) continue; const x = qAnswer_(dd); if (x) others.push(x); }
+  const right1 = qFirst_(a.a), w1 = qShuf_(others.map(x => qFirst_(x.a)).filter(t => t && t !== right1), r).slice(0, 3);
+  const mine = String(a.v || "").split(/,\s*/).filter(Boolean), right2 = mine[Math.floor(r() * mine.length)] || "";
+  const pool = []; others.forEach(x => String(x.v || "").split(/,\s*/).forEach(w => { if (w && mine.indexOf(w) < 0 && pool.indexOf(w) < 0) pool.push(w); }));
+  const qs = [{ q: "Which statement best answers today's question?", right: right1, opts: qShuf_([right1].concat(w1), r) }];
+  if (right2 && pool.length >= 3) qs.push({ q: "Which vocabulary word goes with today's question?", right: right2, opts: qShuf_([right2].concat(qShuf_(pool, r).slice(0, 3)), r) });
+  return qs;
+}
+function accAll_() {
+  const c = cache14_(), hit = c.get("acc_all"); if (hit) return JSON.parse(hit);
+  const sh = tab_(ACC_TAB, ACC_HEAD), last = sh.getLastRow(), out = {};
+  if (last > 1) sh.getRange(2, 1, last - 1, 4).getValues().forEach(r => { if (!r[0]) return; let s = {}; try { s = JSON.parse(r[2] || "{}"); } catch (e) {} out[v18Key_(r[0], r[1])] = { name: String(r[0]), hour: String(r[1]), s: s, note: String(r[3] || "") }; });
+  try { c.put("acc_all", JSON.stringify(out), 300); } catch (e) {}
+  return out;
+}
+const ACC_KEYS = ["read", "choices", "big", "space", "starters", "short", "time", "calc"];
+function accClean_(s) { const o = {}; ACC_KEYS.forEach(k => { if (s && s[k] !== undefined && s[k] !== false && s[k] !== "" && s[k] !== 0) o[k] = k === "choices" ? (Number(s[k]) === 2 ? 2 : 3) : true; }); return o; }
+function candyRows_() {
+  const sh = tab_(CANDY_TAB, CANDY_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, 7).getValues().map((r, i) => ({ row: i + 2, at: iso_(r[0]), name: String(r[1]), hour: String(r[2]), pts: Number(r[3]) || 0, status: String(r[4] || "asked"), by: String(r[5] || ""), id: String(r[6] || "") })).filter(x => x.name);
+}
+function v18Api_(d) {
+  const a = String(d.action || "");
+  /* ---- students (name + hour, like My Progress) ---- */
+  if (a === "qotdCheck") { const day = Number(d.day) | 0, qs = qCheck_(day); if (!qs) return out_({ ok: false, error: "missing" });
+    return out_({ ok: true, day: day, qs: qs.map(x => ({ q: x.q, opts: x.opts })) }); }
+  if (a === "qotdCheckSubmit") {
+    const name = cleanName_(d.name), hour = text_(String(d.hour || "")), day = Number(d.day) | 0; if (name.length < 2) return out_({ ok: false, error: "name" });
+    const qs = qCheck_(day); if (!qs) return out_({ ok: false, error: "missing" });
+    const picks = Array.isArray(d.picks) ? d.picks : []; let right = 0; qs.forEach((x, i) => { if (String(picks[i] || "") === x.right) right++; });
+    const score = Math.round(100 * right / qs.length), sid = "qotdc-" + day + "-" + nmz_(name).replace(/\W/g, "");
+    qResult_(sid, [new Date(), name, hour, text_(String(d.grade || "")), "Question of the Day #" + day + " check", "Question #" + day, right, "", "", "", score, score, qs.map((x, i) => String(picks[i] || "") === x.right ? "" : "#" + (i + 1)).filter(Boolean).join(", "), "qotdc:" + day, sid, ""]);
+    /* Catch of the Day: one fish per student per question; correct answers improve the odds */
+    let fish = null; const lk = LockService.getScriptLock(); if (lk.tryLock(10000)) { try {
+      const have = fishRows_(name, hour).find(f => f.day === day);
+      if (have) fish = { fish: have.fish, q: have.q, id: have.id, again: true };
+      else { const p = fishPick_(right / qs.length), id = "f" + Utilities.getUuid().slice(0, 8); tab_(FISH_TAB, FISH_HEAD).appendRow([new Date(), name, hour, day, p.fish, p.q, id]); fish = { fish: p.fish, q: p.q, id: id }; }
+    } finally { lk.releaseLock(); } }
+    attend_(d);
+    return out_({ ok: true, right: right, total: qs.length, score: score, key: qs.map(x => x.right), fish: fish });
+  }
+  if (a === "fishGet") { const name = cleanName_(d.name); if (name.length < 2) return out_({ ok: false, error: "name" });
+    let tank = []; try { tank = JSON.parse(setting_("tank|" + v18Key_(name, d.hour), "[]")); } catch (e) {}
+    return out_({ ok: true, catches: fishRows_(name, d.hour), tank: tank, theme: setting_("tankTheme|" + v18Key_(name, d.hour), "reef") }); }
+  if (a === "fishTank") { const name = cleanName_(d.name); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const mine = fishRows_(name, d.hour).map(f => f.id), tank = (Array.isArray(d.tank) ? d.tank : []).map(String).filter(id => mine.indexOf(id) >= 0).slice(0, 15);
+    setSetting_("tank|" + v18Key_(name, d.hour), JSON.stringify(tank)); if (d.theme) setSetting_("tankTheme|" + v18Key_(name, d.hour), text_(String(d.theme)).slice(0, 20));
+    return out_({ ok: true, tank: tank }); }
+  if (a === "candyMine") { const name = cleanName_(d.name); if (name.length < 2) return out_({ ok: false, error: "name" }); const k = v18Key_(name, d.hour);
+    const mine = candyRows_().filter(c => v18Key_(c.name, c.hour) === k);
+    return out_({ ok: true, cost: Number(setting_("candyCost", "10")) || 10, on: setting_("candyOn", "on") !== "off", points: ptTotal_(name, d.hour), items: mine.slice(-10).reverse().map(c => ({ at: c.at, pts: c.pts, status: c.status, id: c.id })) }); }
+  if (a === "candyAsk") { const name = cleanName_(d.name), hour = text_(String(d.hour || "")); if (name.length < 2) return out_({ ok: false, error: "name" });
+    if (setting_("candyOn", "on") === "off") return out_({ ok: false, error: "off" });
+    const cost = Number(setting_("candyCost", "10")) || 10, k = v18Key_(name, hour), mine = candyRows_().filter(c => v18Key_(c.name, c.hour) === k);
+    if (mine.some(c => c.status === "asked")) return out_({ ok: false, error: "waiting" });
+    if (ptTotal_(name, hour) < cost) return out_({ ok: false, error: "points", need: cost });
+    const id = "c" + Utilities.getUuid().slice(0, 8); tab_(CANDY_TAB, CANDY_HEAD).appendRow([new Date(), name, hour, cost, "asked", "", id]);
+    return out_({ ok: true, id: id, cost: cost }); }
+  if (a === "candyCancel") { const name = cleanName_(d.name), k = v18Key_(name, d.hour), c = candyRows_().find(x => x.id === String(d.id || "") && v18Key_(x.name, x.hour) === k && x.status === "asked");
+    if (!c) return out_({ ok: false, error: "missing" }); tab_(CANDY_TAB, CANDY_HEAD).getRange(c.row, 5).setValue("canceled"); return out_({ ok: true }); }
+  if (a === "accGet") { const x = accAll_()[v18Key_(cleanName_(d.name), d.hour)]; return out_({ ok: true, s: x ? x.s : {} }); }
+  /* ---- teachers ---- */
+  if (/^(candyList|candyDo|candySet|accList|accSet|fishAll)$/.test(a)) {
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    if (a === "candyList") return out_({ ok: true, cost: Number(setting_("candyCost", "10")) || 10, on: setting_("candyOn", "on") !== "off", items: candyRows_().slice(-200).reverse().map(c => ({ at: c.at, name: c.name, hour: c.hour, pts: c.pts, status: c.status, by: c.by, id: c.id, have: c.status === "asked" ? ptTotal_(c.name, c.hour) : null })) });
+    if (a === "candySet") { if (d.cost !== undefined) setSetting_("candyCost", String(Math.max(1, Math.min(500, Math.round(Number(d.cost) || 10))))); if (d.on !== undefined) setSetting_("candyOn", d.on ? "on" : "off"); return out_({ ok: true }); }
+    if (a === "candyDo") {
+      const lk = LockService.getScriptLock(); lk.waitLock(15000);
+      try { const c = candyRows_().find(x => x.id === String(d.id || "")); if (!c || c.status !== "asked") return out_({ ok: false, error: "missing" });
+        const sh = tab_(CANDY_TAB, CANDY_HEAD);
+        if (d.give) { if (ptTotal_(c.name, c.hour) < c.pts) return out_({ ok: false, error: "points" });
+          tab_(PT_TAB, PT_HEAD).appendRow([new Date(), c.name, c.hour, -c.pts, "Traded for candy 🍬", o.n, "pt" + c.id]); cache14_().remove("pt_rows");
+          sh.getRange(c.row, 5, 1, 2).setValues([["given", o.n]]); }
+        else sh.getRange(c.row, 5, 1, 2).setValues([["declined", o.n]]);
+      } finally { lk.releaseLock(); }
+      return out_({ ok: true });
+    }
+    if (a === "accList") return out_({ ok: true, items: Object.values(accAll_()), keys: ACC_KEYS });
+    if (a === "accSet") {
+      const name = cleanName_(d.name), hour = text_(String(d.hour || "")); if (name.length < 2) return out_({ ok: false, error: "name" });
+      const s = accClean_(d.s || {}), note = text_(String(d.note || "")).slice(0, 300), sh = tab_(ACC_TAB, ACC_HEAD), last = sh.getLastRow(), k = v18Key_(name, hour);
+      let at = 0; if (last > 1) { const v = sh.getRange(2, 1, last - 1, 2).getValues(); for (let i = 0; i < v.length; i++) if (v18Key_(v[i][0], v[i][1]) === k) { at = i + 2; break; } }
+      const empty = !Object.keys(s).length && !note;
+      if (empty && at) sh.deleteRow(at); else if (!empty) { const row = [name, hour, JSON.stringify(s), note, new Date()]; if (at) sh.getRange(at, 1, 1, 5).setValues([row]); else sh.appendRow(row); }
+      cache14_().remove("acc_all"); return out_({ ok: true, s: s });
+    }
+    if (a === "fishAll") { const sh = tab_(FISH_TAB, FISH_HEAD), last = sh.getLastRow(); const rows = last < 2 ? [] : sh.getRange(Math.max(2, last - 1999), 1, Math.min(2000, last - 1), 7).getValues();
+      return out_({ ok: true, items: rows.filter(r => r[1]).map(r => ({ at: iso_(r[0]), name: String(r[1]), hour: String(r[2]), day: Number(r[3]), fish: String(r[4]), q: String(r[5]) })) }); }
+  }
+  return null;
+}
+
+function v14Api_(d) {
+  { const c18 = v18Api_(d); if (c18) return c18; }
+  const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 18 });
+  if (/^goal(List|Add|Done|Del)$/.test(a)) return goalApi_(d);
+  if (a === "mine") {
+    const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const rows = [];
+    AREAS_.forEach(area => liteRows_(area).forEach(r => { if (sameName_(r.name, name) && (!r.hour || !hour || r.hour === hour)) { delete r.row; delete r.sid; rows.push(r); } }));
+    return out_({ ok: true, rows: rows, xpBoard: setting_("xpBoard", "on") });
+  }
+  if (a === "xpBoard") {
+    const map = xpMap_(), k = nmz_(d.name) + "|" + String(d.hour || ""), me = map.find(x => x.k === k) || null;
+    if (setting_("xpBoard", "on") === "off") return out_({ ok: true, off: true, me: me ? { xp: me.xp, lv: me.lv } : null });
+    const hr = map.filter(x => x.hour === String(d.hour || "")).sort((x, y) => y.xp - x.xp);
+    const rank = me ? hr.findIndex(x => x.k === k) + 1 : 0;
+    return out_({ ok: true, top: hr.slice(0, 10).map(x => { const np = npAll_()[x.k]; return { n: x.n, xp: x.xp, lv: x.lv, me: x.k === k, eq: np ? np.eq : null }; }), me: me ? { xp: me.xp, lv: me.lv, rank: rank, of: hr.length } : null });
+  }
+  if (a === "absentDay") return absentDay_(d);
+  if (/^np(Get|Buy|Equip)$/.test(a)) return npApi_(d);
+  if (a === "ptMine") { const name = cleanName_(d.name), k = nmz_(name) + "|" + String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const mine = ptRows_().filter(r => nmz_(r.name) + "|" + r.hour === k); return out_({ ok: true, total: mine.reduce((s, r) => s + r.pts, 0), coinsPer: PT_COINS, recent: mine.slice(-30).reverse().map(r => ({ at: r.at, pts: r.pts, reason: r.reason })) }); }
+  if (/^lq(Join|State|Answer)$/.test(a)) return lqPublic_(d);
+  if (/^(lqHost|lqPoll|lqSave|gb|gbSet|gbAdd|gbCols|xpSet|ptAdd|ptUndo|ptList|goalAll)$/.test(a)) {
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    if (a === "goalAll") return out_({ ok: true, goals: goals_() });
+    return /^lq/.test(a) ? lqTeacher_(d, o) : /^pt/.test(a) ? ptTeacher_(d, o) : gbTeacher_(d, o);
+  }
+  return null;
+}
