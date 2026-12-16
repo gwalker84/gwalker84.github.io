@@ -293,14 +293,14 @@ const place=(el,x,y)=>{el.style.left=x+"px";el.style.top=y+"px"};
 const opts=()=>document.documentElement.classList.toggle("big",!!S.big);opts();
 function stats(c){const a=KEYS.filter(k=>on(k)&&(c<0||cat[k]===c));return[a.filter(k=>found.includes(k)).length,a.length]}
 function render(){const T=$("#tabs");T.innerHTML="";["🔎 All",...C].forEach((n,i)=>{const[f,t]=stats(i-1),b=document.createElement("button");b.className="tab"+(tab===i-1?" on":"");b.textContent=n+" "+f+"/"+t+(f===t&&t&&i?" 🏅":"");b.onclick=()=>{tab=i-1;render()};T.appendChild(b)});
-bar.innerHTML="";found.filter(k=>on(k)&&(tab<0||cat[k]===tab)&&I[k][1].toLowerCase().includes(q)).forEach(k=>{const d=mk(k);if(done(k))d.classList.add("done");d.addEventListener("pointerdown",e=>spawn(e,k));bar.appendChild(d)});
+bar.innerHTML="";found.filter(k=>on(k)&&(tab<0||cat[k]===tab)&&I[k][1].toLowerCase().includes(q)).forEach(k=>{const d=mk(k);if(done(k))d.classList.add("done");d.addEventListener("pointerdown",e=>{if(e.button>0)return;spawn(e,k)});bar.appendChild(d)});
 const[f,t]=stats(-1);$("#cnt").textContent=f+" / "+t}
 $("#q").oninput=e=>{q=e.target.value.toLowerCase();render()};
 function snap(){hist.push([...ws.querySelectorAll(".it")].map(n=>[n.dataset.k,n.offsetLeft,n.offsetTop]));if(hist.length>30)hist.shift()}
 function fill(s){ws.querySelectorAll(".it").forEach(n=>n.remove());s.forEach(([k,x,y])=>{const c=mk(k);wire(c);ws.appendChild(c);place(c,x,y)});sel=null}
 function undo(){const s=hist.pop();s?fill(s):toast("Nothing to undo")}
 function tidy(){const n=Math.max(2,Math.floor(ws.clientWidth/150));ws.querySelectorAll(".it").forEach((e,i)=>place(e,16+(i%n)*148,16+Math.floor(i/n)*60))}
-function wire(el){el.addEventListener("pointerdown",e=>startDrag(e,el,0,0));el.addEventListener("dblclick",()=>{snap();const c=mk(el.dataset.k);wire(c);ws.appendChild(c);place(c,el.offsetLeft+20,el.offsetTop+20)})}
+function wire(el){el.addEventListener("pointerdown",e=>{if(e.button>0)return;startDrag(e,el,0,0)});el.addEventListener("dblclick",()=>{snap();const c=mk(el.dataset.k);wire(c);ws.appendChild(c);place(c,el.offsetLeft+20,el.offsetTop+20)})}
 function spawn(e,k){snap();const c=mk(k);wire(c);ws.appendChild(c);hint.style.display="none";startDrag(e,c,c.offsetWidth/2,c.offsetHeight/2,true)}
 function tap(el){say(I[el.dataset.k][1]);if(sel===el){el.classList.remove("sel");sel=null;return}
 if(sel&&ws.contains(sel)){const s=sel;s.classList.remove("sel");sel=null;snap();combine(s,el)}else{ws.querySelectorAll(".sel").forEach(n=>n.classList.remove("sel"));sel=el;el.classList.add("sel");hs=null}}
