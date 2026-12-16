@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Science Alchemy · Walker Labs</title>
+<meta name="description" content="Science Alchemy: combine Earth, Water, Fire, and Air to discover 300+ science and geography ideas for grades 5–8.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f6;--panel:#fff;--tx:#122326;--mut:#4f6467;--bd:#d3dfdd;--ac:#6b4bd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1719;--panel:#15252a;--tx:#e6f0ef;--mut:#9fb4b6;--bd:#2a3e43;--ac:#9b82f0}}
+:root[data-theme="dark"]{--bg:#0d1719;--panel:#15252a;--tx:#e6f0ef;--mut:#9fb4b6;--bd:#2a3e43;--ac:#9b82f0}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(110deg,#6b4bd6,#22354f);color:#fff;flex-wrap:wrap}
+header .home{color:#fff;font-size:14px;text-decoration:none;white-space:nowrap}header .home:hover{text-decoration:underline}
+h1{font:700 clamp(20px,3vw,26px) Fredoka,Lexend,sans-serif;margin:0;flex:1}
+.cnt{font-size:14px;color:#ffffffd9}
+button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);cursor:pointer}
+header button{background:#ffffff22;border-color:#ffffff55;color:#fff}header button:hover{background:#ffffff3a}
+button:focus-visible,header .home:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+#ws{flex:1;position:relative;overflow:hidden;touch-action:none}
+#hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut);padding:30px;pointer-events:none}
+.it{position:absolute;display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--panel);border:1.5px solid var(--bd);border-radius:12px;font-size:15px;cursor:grab;user-select:none;touch-action:none;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.it .e{font-size:24px}.it.drag{cursor:grabbing;z-index:50;border-color:var(--ac)}
+.it.pop{animation:pop .35s}@keyframes pop{50%{transform:scale(1.25)}}
+#bar{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--panel);border-top:1px solid var(--bd);touch-action:pan-x;min-height:64px}
+#bar .it{position:static;flex:none}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ac);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
+#toast.on{opacity:1}#toast{max-width:92vw;text-align:center;border-radius:14px}.bk div{break-inside:avoid;margin-bottom:6px}.bk small,#pk small{color:var(--mut);display:block}
+#ctl{display:flex;gap:8px;align-items:center;padding:6px 12px;background:var(--panel);border-top:1px solid var(--bd)}
+#q{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);width:130px;flex:none}
+#tabs{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x}.tab{white-space:nowrap;flex:none}.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.it.sel{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac)}.done{opacity:.45}.done::after{content:"✓";font-size:12px}
+#mod{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:100;padding:12px}
+#mod>div{background:var(--panel);color:var(--tx);border-radius:12px;padding:16px;max-width:520px;width:100%;max-height:85vh;overflow:auto}
+#mod h2,#mod h3{margin:10px 0 4px;font-family:Fredoka,Lexend,sans-serif}.bk{font-size:14px;line-height:1.7;columns:2 200px}#pk,#cert{display:none}
+#mod input,#mod textarea{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+.big .it{font-size:19px}.big .it .e{font-size:30px}
+@media print{html,body{height:auto;overflow:visible}body>*{display:none!important}body.pb #pk{display:block!important;columns:2;font-size:12px}body.pc #cert{display:flex!important;flex-direction:column;align-items:center;text-align:center;padding:60px;border:6px double #333}}
+</style></head><body>
+<header><a class="home" href="/labs/">← Walker Labs</a><h1>⚗️ Science Alchemy</h1><span class="cnt" id="cnt"></span><button id="hintBtn" title="Hint (select an item first to hint just for it)">💡 Hint</button><button onclick="undo()" title="Undo" aria-label="Undo">↩️</button><button onclick="tidy()" title="Tidy table" aria-label="Tidy table">🧹</button><button onclick="book()">📖 Book</button><button onclick="menu()">⚙️ Menu</button></header>
+<div id="ws"><div id="hint">Drag items from the bar onto the table and drop one on another — or just tap two items!</div></div>
+<div id="ctl"><input id="q" placeholder="🔍 Search" aria-label="Search items"><div id="tabs"></div></div>
+<div id="bar"></div><div id="toast" role="status" aria-live="polite"></div><div id="mod"><div></div></div><div id="pk"></div><div id="cert"></div>
+<script>
+const I={earth:["🌍","Earth"],water:["💧","Water"],fire:["🔥","Fire"],air:["💨","Air"],
+lava:["🌋","Lava"],mud:["🟤","Mud"],steam:["♨️","Steam"],wind:["🌬️","Wind"],puddle:["🫧","Puddle"],pond:["🦆","Pond"],lake:["🏞️","Lake"],ocean:["🌊","Ocean"],
+land:["🟩","Land"],hill:["⛰️","Hill"],mountain:["🏔️","Mountain"],continent:["🗺️","Continent"],volcano:["🌋","Volcano"],river:["🏞️","River"],canyon:["🏜️","Canyon"],
+stone:["🪨","Stone"],sand:["⏳","Sand"],glass:["🔍","Glass"],beach:["🏖️","Beach"],desert:["🐪","Desert"],island:["🏝️","Island"],
+cloud:["☁️","Cloud"],sky:["🌌","Sky"],rain:["🌧️","Rain"],storm:["⛈️","Storm"],sun:["☀️","Sun"],moon:["🌙","Moon"],rainbow:["🌈","Rainbow"],eclipse:["🌘","Eclipse"],
+ice:["🧊","Ice"],snow:["❄️","Snow"],lightning:["⚡","Lightning"],
+plant:["🌱","Plant"],tree:["🌳","Tree"],forest:["🌲","Forest"],flower:["🌸","Flower"],cactus:["🌵","Cactus"],fruit:["🍎","Fruit"],
+life:["🧬","Life"],animal:["🐾","Animal"],fish:["🐟","Fish"],bird:["🐦","Bird"],egg:["🥚","Egg"],dino:["🦖","Dinosaur"],fossil:["🦴","Fossil"],bee:["🐝","Bee"],
+metal:["🔩","Metal"],tool:["🔧","Tool"],house:["🏠","House"],boat:["⛵","Boat"],plane:["✈️","Airplane"],
+paper:["📄","Paper"],book:["📖","Book"],school:["🏫","School"],
+electricity:["🔌","Electricity"],bulb:["💡","Light Bulb"],telescope:["🔭","Telescope"],microscope:["🔬","Microscope"],
+planet:["🪐","Planet"],star:["⭐","Star"],solar:["☄️","Solar System"],galaxy:["🌠","Galaxy"],
+cell:["🟢","Cell"],organism:["🦠","Organism"],bacteria:["🧫","Bacteria"],dna:["🧵","DNA"],leaf:["🍃","Leaf"],oxygen:["🫁","Oxygen"],photo:["🌿","Photosynthesis"],
+whale:["🐋","Whale"],coral:["🪸","Coral"],frog:["🐸","Frog"],camel:["🐫","Camel"],penguin:["🐧","Penguin"],bear:["🐻‍❄️","Polar Bear"],chicken:["🐔","Chicken"],honey:["🍯","Honey"],
+map:["📍","Map"],globe:["🌐","Globe"],compass:["🧭","Compass"],magnet:["🧲","Magnet"],delta:["🔱","Delta"],waterfall:["🏞️","Waterfall"],glacier:["🧊","Glacier"],iceberg:["🚢","Iceberg"],tundra:["🥶","Tundra"],rainforest:["🦜","Rainforest"],savanna:["🦒","Savanna"],swamp:["🐊","Swamp"],
+earthquake:["📉","Earthquake"],tsunami:["🌊","Tsunami"],tornado:["🌪️","Tornado"],hurricane:["🌀","Hurricane"],flood:["🚧","Flood"],
+wave:["〰️","Wave"],sound:["🔊","Sound"],light:["🔆","Light"],mirror:["🪞","Mirror"],prism:["🔺","Prism"],echo:["📣","Echo"],shadow:["👤","Shadow"],music:["🎵","Music"],radio:["📻","Radio"],
+gravity:["🍏","Gravity"],friction:["🛑","Friction"],heat:["🌡️","Heat"],energy:["🔋","Energy"],battery:["🪫","Battery"],engine:["⚙️","Engine"],wheel:["🛞","Wheel"],car:["🚗","Car"],train:["🚂","Train"],rocket:["🚀","Rocket"],satellite:["🛰️","Satellite"],
+gas:["🎈","Gas"],salt:["🧂","Salt"],coal:["⚫","Coal"],diamond:["💎","Diamond"]};
+const raw=`fire+earth=lava,water+earth=mud,fire+water=steam,air+air=wind,water+water=puddle,puddle+puddle=pond,pond+pond=lake,lake+lake=ocean,
+earth+earth=land,land+land=continent,land+earth=hill,hill+hill=mountain,mountain+lava=volcano,mountain+water=river,river+stone=canyon,
+lava+air=stone,stone+wind=sand,sand+fire=glass,sand+ocean=beach,sand+sun=desert,land+ocean=island,
+steam+air=cloud,cloud+cloud=sky,cloud+water=rain,cloud+wind=storm,star+planet=sun,planet+stone=moon,light+rain=rainbow,sun+moon=eclipse,
+water+coldair=ice,cloud+ice=snow,storm+sky=lightning,
+rain+earth=plant,plant+earth=tree,tree+tree=forest,plant+sun=flower,desert+plant=cactus,tree+sun=fruit,
+lightning+mud=life,life+earth=animal,animal+water=fish,animal+air=bird,bird+bird=egg,animal+stone=dino,dino+earth=fossil,animal+flower=bee,
+fire+stone=metal,metal+tree=tool,tool+stone=house,tool+water=boat,metal+bird=plane,
+tree+tool=paper,paper+paper=book,house+book=school,
+lightning+metal=electricity,electricity+glass=bulb,glass+sky=telescope,glass+life=microscope,
+earth+sky=planet,gravity+nebula=star,planet+sun=solar,star+star=galaxy,
+life+life=cell,cell+cell=organism,cell+mud=bacteria,cell+life=dna,tree+wind=leaf,leaf+air=oxygen,leaf+light=photo,
+fish+ocean=whale,animal+ocean=coral,pond+animal=frog,desert+animal=camel,snow+bird=penguin,snow+animal=bear,bird+egg=chicken,bee+flower=honey,
+paper+land=map,map+planet=globe,metal+earth=magnet,magnet+tool=compass,river+ocean=delta,river+hill=waterfall,ice+mountain=glacier,ice+ocean=iceberg,snow+land=tundra,forest+rain=rainforest,land+sun=savanna,mud+forest=swamp,
+tectonicplate+tectonicplate=earthquake,ocean+earthquake=tsunami,wind+storm=tornado,ocean+storm=hurricane,river+rain=flood,
+ocean+wind=wave,air+wave=sound,air+sun=light,glass+metal=mirror,glass+light=prism,sound+mountain=echo,light+stone=shadow,sound+tool=music,electricity+sound=radio,
+mass+planet=gravity,stone+stone=friction,fire+air=heat,heat+light=energy,energy+metal=battery,heat+metal=engine,metal+tool=wheel,engine+wheel=car,engine+land=train,engine+sky=rocket,moon+rocket=satellite,
+heat+steam=gas,evaporation+ocean=salt,earth+forest=coal,coal+core=diamond`;
+const R={};raw.replace(/\s/g,"").split(",").forEach(s=>{const[a,r]=s.split("=");const[x,y]=a.split("+");R[[x,y].sort().join("+")]=r});
+const X=`Fog|🌫️|cloud+puddle
+Dew|💧|condensation+leaf
+Frost|🥶|dew+ice
+Hail|🌨️|storm+ice
+Sleet|🌨️|rain+ice
+Blizzard|❄️|snow+storm
+Thunder|🥁|air+lightning
+Drought|☀️|desert+rain
+Monsoon|🌧️|rain+ocean
+Weather|⛅|cloud+sun
+Climate|🌡️|weather+globe
+Atmosphere|🌐|air+planet
+Season|🍂|orbit+sun
+Autumn|🍁|season+tree
+Spring|🌷|season+flower
+Summer|🏖️|season+sun
+Winter|⛄|season+snow
+Evaporation|☁️|heat+water
+Condensation|💧|ice+steam
+Precipitation|🌧️|cloud+condensation
+Water Cycle|♻️|evaporation+precipitation
+Erosion|⏳|wind+canyon
+Sediment|🟫|river+sand
+Soil|🌾|mud+plant
+Magma|🔴|lava+earth
+Igneous Rock|🪨|lava+water
+Sedimentary Rock|🧱|sediment+stone
+Metamorphic Rock|♨️|stone+heat
+Crust|🥧|planet+land
+Mantle|🟠|crust+magma
+Core|🔴|mantle+metal
+Tectonic Plate|🧩|crust+mantle
+Geyser|⛲|volcano+water
+Cave|🕳️|hill+shadow
+Bat|🦇|animal+cave
+Cliff|🏔️|ocean+mountain
+Valley|🏞️|hill+lake
+Plain|🌾|land+wind
+Plateau|⛰️|mountain+land
+Peninsula|🗺️|land+river
+Archipelago|🏝️|island+island
+Reef|🐠|coral+coral
+Lagoon|🌴|island+reef
+Bay|⛵|ocean+peninsula
+Gulf|🌊|ocean+continent
+Strait|↔️|ocean+island
+Current|🌀|ocean+energy
+Tide|🌗|ocean+moon
+Equator|🟰|globe+sun
+Hemisphere|🌗|globe+globe
+Arctic|🧊|globe+ice
+Latitude|↕️|equator+map
+Longitude|↔️|latitude+compass
+Africa|🌍|continent+sun
+Asia|🌏|continent+mountain
+Europe|🏰|continent+river
+North America|🌎|continent+compass
+South America|🌎|continent+rainforest
+Australia|🦘|continent+island
+Antarctica|🧊|continent+ice
+Pacific Ocean|🌊|ocean+asia
+Atlantic Ocean|🌊|ocean+europe
+Indian Ocean|🌊|ocean+africa
+United States|🗽|northamerica+continent
+Oklahoma|🤠|unitedstates+plain
+Mexico|🌮|northamerica+desert
+Canada|🍁|northamerica+snow
+Brazil|🌴|southamerica+forest
+Peru|🦙|southamerica+mountain
+Egypt|🏺|africa+river
+Kenya|🦒|africa+savanna
+China|🏯|asia+river
+Japan|🗾|asia+island
+India|🐘|asia+monsoon
+France|🥖|europe+plain
+Italy|🍕|europe+volcano
+Greece|🏛️|europe+island
+Spain|💃|europe+sun
+Norway|🏔️|europe+glacier
+Kangaroo|🦘|animal+australia
+Koala|🐨|australia+tree
+Lion|🦁|animal+savanna
+Elephant|🐘|animal+africa
+Giraffe|🦒|savanna+tree
+Monkey|🐒|animal+rainforest
+Parrot|🦜|bird+rainforest
+Eagle|🦅|bird+mountain
+Owl|🦉|bird+shadow
+Duck|🦆|bird+pond
+Seal|🦭|animal+iceberg
+Octopus|🐙|fish+coral
+Crab|🦀|animal+beach
+Turtle|🐢|animal+island
+Snake|🐍|animal+sand
+Lizard|🦎|animal+cactus
+Spider|🕷️|animal+leaf
+Butterfly|🦋|animal+rainbow
+Ant|🐜|animal+soil
+Worm|🪱|animal+mud
+Deer|🦌|animal+forest
+Wolf|🐺|animal+tundra
+Rabbit|🐇|animal+spring
+Horse|🐴|animal+land
+Zebra|🦓|horse+shadow
+Cow|🐄|animal+plant
+Sheep|🐑|animal+hill
+Dog|🐶|animal+house
+Cat|🐱|animal+paper
+Mammoth|🦣|animal+glacier
+Dolphin|🐬|whale+wave
+Seed|🌰|fruit+earth
+Grass|🌱|plant+land
+Moss|🟩|plant+stone
+Mushroom|🍄|plant+shadow
+Fern|🌿|plant+forest
+Pine|🌲|tree+snow
+Palm|🌴|tree+beach
+Oak|🌳|tree+hill
+Maple|🍁|tree+autumn
+Orange|🍊|fruit+sun
+Banana|🍌|fruit+rainforest
+Corn|🌽|seed+plain
+Wheat|🌾|seed+land
+Rice|🍚|seed+flood
+Potato|🥔|seed+soil
+Carrot|🥕|seed+water
+Farm|🌾|soil+tool
+Tractor|🚜|farm+engine
+Bread|🍞|wheat+fire
+Sugar|🍬|photo+plant
+Organ|🫀|organism+organism
+Heart|❤️|organ+energy
+Lung|🫁|organ+air
+Brain|🧠|organ+electricity
+Stomach|🫃|organ+fruit
+Bone|🦴|organ+stone
+Skeleton|🦴|bone+bone
+Muscle|💪|bone+energy
+Blood|🩸|heart+water
+Skin|🖐️|organ+sun
+Eye|👁️|organ+light
+Ear|👂|organ+sound
+Human|🧑|animal+brain
+Baby|👶|human+egg
+Teacher|🍎|human+school
+Student|🎒|human+book
+Scientist|🥼|human+microscope
+Farmer|👨‍🌾|human+farm
+Explorer|🧭|human+compass
+Thermometer|🌡️|glass+heat
+Ruler|📏|tool+paper
+Scale|⚖️|metal+gravity
+Beaker|🧪|glass+water
+Lab|🥼|house+microscope
+Experiment|🧫|lab+life
+Question|❓|book+brain
+Hypothesis|💭|question+brain
+Data|📊|paper+experiment
+Graph|📈|data+paper
+Conclusion|✅|graph+hypothesis
+Scientific Method|🔬|experiment+conclusion
+Mercury|⚫|planet+heat
+Venus|🟡|planet+gas
+Mars|🔴|planet+desert
+Jupiter|🟠|planet+storm
+Saturn|🪐|planet+ice
+Uranus|🔵|planet+iceberg
+Neptune|🔵|planet+ocean
+Asteroid|☄️|stone+solar
+Comet|☄️|ice+solar
+Meteor|🌠|asteroid+air
+Crater|🕳️|meteor+land
+Orbit|🔄|planet+gravity
+Moon Phases|🌓|moon+orbit
+Black Hole|⚫|star+gravity
+Nebula|🌌|gas+gas
+Constellation|✨|star+map
+Day|🌞|planet+light
+Cold Air|🥶|sky+wind
+Mass|📦|earth+stone
+Weight|🏋️|gravity+mass
+Melting|🫠|heat+ice
+Rust|🟧|metal+water
+Combustion|🔥|fire+oxygen
+Kinetic Energy|🏃|energy+wheel
+Potential Energy|🎢|energy+hill`;X.split("\n").forEach(l=>{const[n,e,r]=l.split("|"),id=n.toLowerCase().replace(/[^a-z0-9]/g,""),[a,b]=r.split("+");I[id]=[e,n];R[[a,b].sort().join("+")]=id});
+const START=["earth","water","fire","air"],KEYS=Object.keys(I),$=s=>document.querySelector(s);
+const C=["🌍 Earth Systems & Weather","🧬 Life Science","🗺️ Geography","🧪 Energy & Matter","🪐 Space Science","🔊 Waves, Light & Sound","⚙️ Forces & Engineering","🔬 Science Practices"],cat={};
+[[0,35,0],[36,49,1],[50,61,3],[62,65,4],[66,80,1],[81,92,2],[93,97,0],[98,117,3],[118,121,0],[122,156,0],[157,200,2],[201,270,1],[271,282,7],[283,299,4]].forEach(([s,e,c])=>{for(let i=s;i<=e;i++)cat[KEYS[i]]=c});
+const OV={0:"coldair",3:"gas salt diamond glass metal mass melting rust combustion kineticenergy potentialenergy",4:"sun moon eclipse tide day",5:"wave sound light mirror prism echo shadow music radio rainbow thunder",6:"gravity friction engine wheel car train rocket satellite tool house boat plane paper book school magnet compass weight tractor",7:"telescope microscope scientist"};
+Object.entries(OV).forEach(([c,l])=>l.split(" ").forEach(k=>cat[k]=+c));
+const REC={},use={};Object.entries(R).forEach(([k,v])=>{const p=k.split("+");REC[v]=REC[v]||p;p.forEach(x=>(use[x]=use[x]||[]).push(v))});
+const CH=["watercycle","photo","tectonicplate","igneousrock","condensation","gravity","kineticenergy","moonphases","tide","dna","scientificmethod","blackhole"];
+let S={snd:0,big:0,act:[0,1,2,3,4,5,6,7]},found=START.slice(),tab=-1,q="",sel=null,hs=null,hist=[];
+try{Object.assign(S,JSON.parse(localStorage.getItem("saSet2")||"{}"))}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("sciAlch")||"null");if(Array.isArray(s)&&s.length)found=s.filter(k=>I[k])}catch(e){}
+const saveS=()=>{try{localStorage.setItem("saSet2",JSON.stringify(S))}catch(e){}},save=()=>{try{localStorage.setItem("sciAlch",JSON.stringify(found))}catch(e){}};
+const on=k=>START.includes(k)||S.act.includes(cat[k]),done=k=>(use[k]||[]).every(r=>found.includes(r)||!on(r));
+const ws=$("#ws"),bar=$("#bar"),hint=$("#hint"),mod=$("#mod");
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),5500)};
+const say=t=>{if(S.snd&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}};
+const beep=()=>{if(!S.snd)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=660;o.start();o.stop(c.currentTime+.15)}catch(e){}};
+const mk=k=>{const d=document.createElement("div");d.className="it";d.dataset.k=k;d.innerHTML=`<span class="e">${I[k][0]}</span><span>${I[k][1]}</span>`;return d};
+const place=(el,x,y)=>{el.style.left=x+"px";el.style.top=y+"px"};
+const opts=()=>document.documentElement.classList.toggle("big",!!S.big);opts();
+function stats(c){const a=KEYS.filter(k=>on(k)&&(c<0||cat[k]===c));return[a.filter(k=>found.includes(k)).length,a.length]}
+function render(){const T=$("#tabs");T.innerHTML="";["🔎 All",...C].forEach((n,i)=>{const[f,t]=stats(i-1),b=document.createElement("button");b.className="tab"+(tab===i-1?" on":"");b.textContent=n+" "+f+"/"+t+(f===t&&t&&i?" 🏅":"");b.onclick=()=>{tab=i-1;render()};T.appendChild(b)});
+bar.innerHTML="";found.filter(k=>on(k)&&(tab<0||cat[k]===tab)&&I[k][1].toLowerCase().includes(q)).forEach(k=>{const d=mk(k);if(done(k))d.classList.add("done");d.addEventListener("pointerdown",e=>spawn(e,k));bar.appendChild(d)});
+const[f,t]=stats(-1);$("#cnt").textContent=f+" / "+t}
+$("#q").oninput=e=>{q=e.target.value.toLowerCase();render()};
+function snap(){hist.push([...ws.querySelectorAll(".it")].map(n=>[n.dataset.k,n.offsetLeft,n.offsetTop]));if(hist.length>30)hist.shift()}
+function fill(s){ws.querySelectorAll(".it").forEach(n=>n.remove());s.forEach(([k,x,y])=>{const c=mk(k);wire(c);ws.appendChild(c);place(c,x,y)});sel=null}
+function undo(){const s=hist.pop();s?fill(s):toast("Nothing to undo")}
+function tidy(){const n=Math.max(2,Math.floor(ws.clientWidth/150));ws.querySelectorAll(".it").forEach((e,i)=>place(e,16+(i%n)*148,16+Math.floor(i/n)*60))}
+function wire(el){el.addEventListener("pointerdown",e=>startDrag(e,el,0,0));el.addEventListener("dblclick",()=>{snap();const c=mk(el.dataset.k);wire(c);ws.appendChild(c);place(c,el.offsetLeft+20,el.offsetTop+20)})}
+function spawn(e,k){snap();const c=mk(k);wire(c);ws.appendChild(c);hint.style.display="none";startDrag(e,c,c.offsetWidth/2,c.offsetHeight/2,true)}
+function tap(el){say(I[el.dataset.k][1]);if(sel===el){el.classList.remove("sel");sel=null;return}
+if(sel&&ws.contains(sel)){const s=sel;s.classList.remove("sel");sel=null;snap();combine(s,el)}else{ws.querySelectorAll(".sel").forEach(n=>n.classList.remove("sel"));sel=el;el.classList.add("sel");hs=null}}
+function startDrag(e,el,ox,oy,fresh){e.preventDefault();const r=ws.getBoundingClientRect();
+if(!fresh){snap();ox=e.clientX-(r.left+el.offsetLeft);oy=e.clientY-(r.top+el.offsetTop)}
+el.classList.add("drag");el.setPointerCapture&&el.setPointerCapture(e.pointerId);
+const mv=ev=>place(el,ev.clientX-r.left-ox,ev.clientY-r.top-oy);mv(e);
+const up=ev=>{el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);el.classList.remove("drag");
+if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<6){if(fresh)place(el,20+Math.random()*Math.max(1,ws.clientWidth-170),20+Math.random()*Math.max(1,ws.clientHeight-80));tap(el);return}
+const b=bar.getBoundingClientRect();
+if(ev.clientY>=b.top||ev.clientY<r.top){el.remove();return}
+const under=document.elementsFromPoint(ev.clientX,ev.clientY).find(n=>n!==el&&n.classList.contains("it")&&ws.contains(n));
+if(under)combine(el,under);else place(el,Math.max(0,Math.min(el.offsetLeft,r.width-el.offsetWidth)),Math.max(0,el.offsetTop))};
+el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)}
+function combine(a,b){const res=R[[a.dataset.k,b.dataset.k].sort().join("+")],bump=()=>{a.style.left=(b.offsetLeft+40)+"px";a.style.top=(b.offsetTop+30)+"px"};
+if(!res){toast("Nothing happens… try something else!");bump();return}
+if(!on(res)){toast("🔒 That one isn't part of this unit");bump();return}
+const x=(a.offsetLeft+b.offsetLeft)/2,y=(a.offsetTop+b.offsetTop)/2;a.remove();b.remove();
+const c=mk(res);wire(c);ws.appendChild(c);place(c,x,y);c.classList.add("pop");
+if(!found.includes(res)){found.push(res);save();render();toast("✨ New: "+I[res][1]+" = "+I[a.dataset.k][1]+" + "+I[b.dataset.k][1]+(W[res]?" — Why it works: "+W[res]:""));beep();say(I[res][1]);
+const[f,t]=stats(cat[res]);if(f===t)setTimeout(()=>toast("🏅 Badge earned: "+C[cat[res]]+"!"),5700)}}
+$("#hintBtn").onclick=()=>{let o=Object.keys(R).filter(k=>{const[x,y]=k.split("+");return !found.includes(R[k])&&on(R[k])&&found.includes(x)&&found.includes(y)});
+if(sel)o=o.filter(k=>k.split("+").includes(sel.dataset.k));
+if(!o.length){toast(sel?"Nothing new to make with "+I[sel.dataset.k][1]+" yet!":"No hints right now!");return}
+if(!hs||!o.includes(hs.k))hs={k:o[Math.random()*o.length|0],t:0};else hs.t=Math.min(2,hs.t+1);
+const[x,y]=hs.k.split("+");toast(hs.t==0?"You can still make something in "+C[cat[R[hs.k]]]+" (tap Hint again)":hs.t==1?"One ingredient is "+I[x][1]+" (tap Hint again)":"Try "+I[x][1]+" + "+I[y][1])};
+const openMod=h=>{mod.firstChild.innerHTML=h+'<p><button onclick="closeMod()">Close</button></p>';mod.style.display="flex"},closeMod=()=>mod.style.display="none";
+const row=k=>{const r=REC[k];return`<div>${I[k][0]} <b>${I[k][1]}</b> = ${I[r[0]][1]} + ${I[r[1]][1]}<small>${W[k]?"Why it works: "+W[k]:""}</small></div>`};
+function book(){const r=found.filter(k=>REC[k]&&on(k)).map(row).join("");openMod("<h2>📖 Recipe Book</h2><div class=bk>"+(r||"Nothing found yet!")+'</div><p><button onclick="printKey(0)">🖨️ Print</button></p>')}
+function doPrint(c){document.body.className=c;try{window.print()}catch(e){toast("Open the page in its own tab to print")}}
+window.onafterprint=()=>document.body.className="";
+function printKey(all){$("#pk").innerHTML="<h2>Science Alchemy "+(all?"Answer Key":"My Recipes")+"</h2>"+KEYS.filter(k=>REC[k]&&(all||found.includes(k))).map(row).join("");closeMod();doPrint("pb")}
+function cert(){const n=($("#nm").value||"Scientist").trim(),[f,t]=stats(-1);$("#cert").innerHTML=`<h1>🏅 Certificate of Achievement</h1><p>This certifies that</p><h2></h2><p>discovered <b>${f} of ${t}</b> items in Science Alchemy</p><p>${new Date().toLocaleDateString()}</p>`;$("#cert h2").textContent=n;closeMod();doPrint("pc")}
+function menu(){openMod(`<h2>⚙️ Menu</h2><h3>🎯 Challenges</h3><div class=bk>${CH.map(id=>`<div>${found.includes(id)?"✅":"⬜"} Make ${I[id][1]}</div>`).join("")}</div>
+<h3>👩‍🏫 Teacher: units to include</h3>${C.map((n,i)=>`<label><input type=checkbox ${S.act.includes(i)?"checked":""} onchange="setAct(${i},this.checked)"> ${n}</label>`).join("<br>")}<p><button onclick="printKey(1)">🖨️ Print answer key</button></p>
+<h3>🏅 Certificate</h3><input id=nm placeholder="Student name"> <button onclick="cert()">Print</button>
+<h3>💾 Progress code</h3><textarea id=pc rows=3 style="width:100%"></textarea><br><button onclick="exp()">Get my code</button> <button onclick="imp()">Load code</button>
+<h3>♿ Options</h3><label><input type=checkbox ${S.big?"checked":""} onchange="S.big=+this.checked;saveS();opts()"> Large text</label><br><label><input type=checkbox ${S.snd?"checked":""} onchange="S.snd=+this.checked;saveS()"> Sound &amp; read aloud</label>
+<p><button onclick="clr()">Clear table</button> <button onclick="rst()">Reset all progress</button></p>`)}
+function setAct(i,c){S.act=c?[...new Set([...S.act,i])]:S.act.filter(x=>x!==i);saveS();render()}
+function exp(){$("#pc").value=btoa(found.map(k=>KEYS.indexOf(k)).join(","))}
+function imp(){try{const a=atob($("#pc").value.trim()).split(",").map(i=>KEYS[+i]).filter(Boolean);found=[...new Set([...START,...a])];save();render();closeMod();toast("Progress loaded!")}catch(e){toast("That code didn't work")}}
+function clr(){snap();fill([]);hint.style.display="";closeMod()}
+function rst(){if(confirm("Start over? This clears all discoveries.")){found=START.slice();save();hist=[];fill([]);hint.style.display="";closeMod();render()}}
+const W={};`lava|Heat melts rock, and molten rock that reaches the surface is called lava.
+mud|Water mixes with tiny soil particles.
+steam|Heat gives water molecules enough energy to escape as a gas.
+wind|Air moves from high pressure toward low pressure.
+puddle|A small amount of liquid water collects in a low spot.
+pond|Many puddles of water gather in a small basin.
+lake|A bigger basin fills with fresh water from rain and streams.
+ocean|Huge basins hold salt water that covers about 71% of Earth.
+land|Solid rock and soil rise above the water.
+continent|Big landmasses ride on Earth's tectonic plates.
+hill|Land gets pushed up or is left standing as the rest wears away.
+mountain|Colliding plates push rock upward over millions of years.
+volcano|Magma rises through a vent in a mountain and erupts.
+river|Gravity pulls water downhill from mountains toward the sea.
+canyon|Moving water slowly erodes rock and cuts a deep channel.
+stone|Lava cools and hardens into rock.
+sand|Wind and water break rock into tiny grains (weathering).
+glass|Intense heat melts the silica in sand, which cools into glass.
+beach|Waves drop sand along the edge of the ocean.
+desert|Sunny sand-covered land gets very little rain.
+island|Land that is completely surrounded by water.
+cloud|Water vapor cools and condenses into tiny droplets.
+sky|Air and clouds make up the atmosphere we look up through.
+rain|Cloud droplets merge until they are heavy enough to fall.
+storm|Rising warm air, falling cold air, and wind churn clouds.
+sun|The Sun is a star at the center of our solar system.
+moon|A moon is a rocky body held in orbit by a planet's gravity.
+rainbow|Raindrops bend (refract) and reflect light into its colors.
+eclipse|The Moon moves between Earth and the Sun and blocks sunlight.
+ice|Cold air removes heat until water freezes at 0 °C.
+snow|Water vapor freezes into ice crystals in cold clouds.
+lightning|Electric charge builds up in storm clouds and then jumps.
+plant|Rain gives seeds the water they need to sprout in soil.
+tree|A plant with a woody stem keeps growing taller each year.
+forest|Many trees together make an ecosystem.
+flower|Flowers are the reproductive part of many plants.
+cactus|Desert plants store water and have spines instead of leaves.
+fruit|Fruit protects seeds and helps spread them.
+life|Energy such as lightning in watery chemicals may have built the first life molecules.
+animal|Animals get their energy by eating other living things.
+fish|Gills let fish take oxygen out of water.
+bird|Wings, feathers, and light bones are adaptations for flight.
+egg|Birds reproduce by laying eggs.
+dino|Giant reptiles lived long ago; we know them from rock.
+fossil|Buried remains get replaced by minerals and turn to stone.
+bee|Bees feed on nectar and pollinate flowers.
+metal|Heating ore releases the metal inside.
+tool|A metal tool with a handle is a simple machine.
+house|Tools turn stone into shelter.
+boat|A boat floats because it displaces water (buoyancy).
+plane|Air moving over wings creates lift.
+paper|Wood fibers are pressed and dried into sheets.
+book|Pages bound together store information.
+school|People gather with books to share knowledge.
+electricity|Charges (electrons) flow easily through metal, a conductor.
+bulb|Current heats a thin wire until it glows.
+telescope|Glass lenses bend light to make faraway things look closer.
+microscope|Glass lenses magnify things too small to see.
+planet|A large round body that orbits a star.
+star|Gravity squeezes gas until nuclear fusion makes it shine.
+solar|A star plus the planets and objects held in orbit by its gravity.
+galaxy|Gravity holds billions of stars together.
+cell|The cell is the basic unit of all living things.
+organism|Cells working together make a living thing.
+bacteria|Single-celled organisms thrive in moist, nutrient-rich mud.
+dna|DNA inside cells carries the instructions for traits.
+leaf|Leaves are flat to catch sunlight and take in gases.
+oxygen|Plants release oxygen as a byproduct of photosynthesis.
+photo|Plants use light, water, and CO2 to make sugar and oxygen.
+whale|Whales are mammals: they breathe air and nurse their young.
+coral|Tiny animals build limestone skeletons in warm, shallow seas.
+frog|Amphibians start life in water and live on land as adults.
+camel|Humps store fat, and camels are adapted to little water.
+penguin|Thick feathers and fat keep these flightless birds warm.
+bear|Fur and fat insulate polar bears from the cold.
+chicken|Chickens are domesticated birds that hatch from eggs.
+honey|Bees turn nectar into honey by evaporating its water.
+map|A map shows locations on a flat surface at a smaller scale.
+globe|A globe shows Earth's true shape without distortion.
+compass|A magnetized needle lines up with Earth's magnetic field.
+magnet|Metal with aligned magnetic domains attracts iron.
+delta|A river drops sediment where it slows down at the sea.
+waterfall|Water drops over a ledge of hard rock.
+glacier|Snow packs into ice that slowly flows downhill.
+iceberg|Ice is less dense than water, so it floats.
+tundra|Cold, treeless land with soil that stays frozen.
+rainforest|Warm temperatures and lots of rain grow dense forest.
+savanna|Warm grassland with distinct wet and dry seasons.
+swamp|Forests on waterlogged soil.
+earthquake|Plates suddenly slip and release energy as seismic waves.
+tsunami|A quake moves the sea floor and pushes a huge amount of water.
+tornado|Spinning air from a storm reaches the ground.
+hurricane|Warm ocean water fuels a giant rotating storm.
+flood|More water flows in than a river can hold.
+wave|Wind transfers energy to the water's surface.
+sound|Vibrations travel through air as waves.
+light|The Sun gives off energy that travels as waves.
+mirror|A smooth, shiny surface reflects light.
+prism|Glass bends each color of light a different amount.
+echo|Sound waves bounce off a surface and come back.
+shadow|Light travels in straight lines and an object blocks it.
+music|Regular vibrations make a steady pitch.
+radio|Electric signals ride on invisible waves that carry sound.
+gravity|Objects with mass attract each other, and planets pull hardest.
+friction|Rubbing surfaces resist motion and make heat.
+heat|Burning releases thermal energy that flows from hot to cold.
+energy|Heat and light are forms of energy, the ability to cause change.
+battery|Chemical energy changes into electrical energy.
+engine|Engines change heat energy into motion.
+wheel|Rolling reduces friction compared with sliding.
+car|An engine turns the wheels.
+train|An engine pulls cars on rails across land.
+rocket|Pushing exhaust down pushes the rocket up (Newton's third law).
+satellite|A rocket gets it moving fast enough to orbit.
+gas|Heated particles spread out with no set shape or volume.
+salt|Seawater evaporates and leaves dissolved salt behind.
+coal|Buried ancient forests change under heat and pressure.
+diamond|Carbon crystallizes under extreme heat and pressure.
+fog|A cloud that forms at ground level.
+dew|Vapor cools on leaves and condenses into drops.
+frost|Dew freezes when it's colder than 0 °C.
+hail|Updrafts carry raindrops up to freeze in layers.
+sleet|Rain freezes as it falls through cold air.
+blizzard|Heavy snow blown by strong wind.
+thunder|Lightning heats air so fast that it expands and makes a sound wave.
+drought|A long period with very little rain.
+monsoon|Seasonal winds bring heavy ocean rain.
+weather|Short-term conditions of the atmosphere, like clouds and sun.
+climate|Average weather over many years.
+atmosphere|Gravity holds a layer of gases around the planet.
+season|Earth's tilt changes sunlight as it orbits the Sun.
+autumn|Shorter days make leaves stop making chlorophyll.
+spring|Longer days warm the land and plants grow.
+summer|A hemisphere tilted toward the Sun gets more direct light.
+winter|A hemisphere tilted away gets less light.
+evaporation|Heat gives water molecules enough energy to become vapor.
+condensation|Vapor loses heat and turns back into a liquid.
+precipitation|Water falls from clouds as rain, snow, or hail.
+watercycle|Water keeps moving: evaporation, condensation, precipitation.
+erosion|Wind and water wear down and move rock.
+sediment|Rivers carry bits of rock and then drop them.
+soil|Rotting plants mix with mud to make nutrient-rich soil.
+magma|Melted rock beneath Earth's surface.
+igneousrock|Hot lava cools and hardens into rock.
+sedimentaryrock|Layers of sediment get pressed and cemented.
+metamorphicrock|Heat and pressure change rock without melting it.
+crust|Earth's thin, rocky outer layer.
+mantle|A thick layer of hot, slow-flowing rock under the crust.
+core|Earth's very hot, dense center of iron and nickel.
+tectonicplate|The crust and upper mantle are broken into moving slabs.
+geyser|Water heated underground bursts out as steam.
+cave|Water slowly dissolves rock and leaves a hollow.
+bat|Bats use echoes (echolocation) to find food in the dark.
+cliff|Waves wear mountain rock into a steep face.
+valley|Low land between hills, often carved by water.
+plain|Wide, flat land shaped by rivers and wind.
+plateau|Flat land that has been lifted high.
+peninsula|Land with water on three sides.
+archipelago|A chain of islands, often made by volcanoes.
+reef|Coral colonies build a ridge in shallow water.
+lagoon|Shallow water separated from the ocean by a reef.
+bay|Ocean water that curves into the land.
+gulf|A large ocean inlet.
+strait|A narrow channel connecting two bodies of water.
+current|Wind, rotation, and heat push seawater in streams.
+tide|The Moon's gravity pulls the ocean up and down.
+equator|The Sun's most direct rays hit this 0° line.
+hemisphere|Half of the globe.
+arctic|The icy region around the North Pole.
+latitude|Degrees north or south of the equator.
+longitude|Degrees east or west of the prime meridian.
+africa|The equator crosses this hot continent.
+asia|The largest continent, home to the Himalayas.
+europe|A continent of peninsulas and rivers.
+northamerica|Compass points guide travel across this continent.
+southamerica|Home to the Amazon rainforest.
+australia|A continent that is also a country and island.
+antarctica|A frozen continent at the South Pole.
+pacificocean|The largest and deepest ocean.
+atlanticocean|Separates Europe and Africa from the Americas.
+indianocean|Warm ocean south of Asia and east of Africa.
+unitedstates|A country in North America.
+oklahoma|A U.S. state on the Great Plains.
+mexico|Desert and mountains reach south from North America.
+canada|Cold, snowy country north of the U.S.
+brazil|Holds much of the Amazon rainforest.
+peru|Andes Mountains run through this country.
+egypt|Cities grew along the Nile River.
+kenya|Savanna wildlife lives here in East Africa.
+china|Large Asian country with major rivers.
+japan|An island country in Asia.
+india|Monsoon rains water this Asian country.
+france|A European country with large plains.
+italy|A peninsula with active volcanoes.
+greece|Mountains and many islands in Europe.
+spain|Sunny peninsula in southwest Europe.
+norway|Glaciers carved its deep fjords.
+kangaroo|Marsupial that carries young in a pouch.
+koala|Marsupial that eats eucalyptus leaves.
+lion|Predator that hunts on the savanna.
+elephant|Largest land animal, in Africa.
+giraffe|Long neck reaches high leaves.
+monkey|Rainforest primate that climbs trees.
+parrot|Colorful rainforest bird that can copy sounds.
+eagle|Strong bird of prey with sharp eyesight.
+owl|Night hunter with excellent hearing.
+duck|Waterproof feathers let it float on ponds.
+seal|Blubber insulates seals in icy water.
+octopus|Soft-bodied invertebrate living in reefs.
+crab|Hard shell protects crabs at the shore.
+turtle|Shell protects reptiles that live on islands.
+snake|Reptiles regulate temperature using warm sand.
+lizard|Reptile adapted to desert heat.
+spider|Arachnids have 8 legs, not 6 like insects.
+butterfly|Insects go through complete metamorphosis.
+ant|Insects that live in soil colonies.
+worm|Worms loosen soil and recycle nutrients.
+deer|Forest herbivore that browses plants.
+wolf|Cold-climate predator hunts in packs.
+rabbit|Rabbits are active in spring, with many young.
+horse|Fast herbivore that runs on grassland.
+zebra|Stripes may confuse predators in the grass.
+cow|Herbivore that eats plants and gives milk.
+sheep|Hill grazers grow wool for insulation.
+dog|Domesticated animals that live with people.
+cat|Domesticated predator and house pet.
+mammoth|Woolly relatives of elephants from the ice age.
+dolphin|Intelligent ocean mammal that uses echolocation.
+seed|A seed holds a baby plant and its food.
+grass|Grass spreads over open land.
+moss|Simple plants grow on damp stone.
+mushroom|Fungi decompose things in dark, damp places.
+fern|Ferns reproduce with spores, not seeds.
+pine|Needles help trees survive snow and cold.
+palm|Palm trees thrive in warm, sandy places.
+oak|Slow-growing hardwood found on hills.
+maple|Leaves change color in autumn.
+orange|Citrus fruit grows in sunny places.
+banana|Tropical fruit that needs a warm, wet climate.
+corn|Grain crop grown on flat plains.
+wheat|Grain crop that grows well on open land.
+rice|Rice grows in flooded fields.
+potato|An underground stem stores starch.
+carrot|A root stores sugar and water.
+farm|Tools turn soil into farmland.
+tractor|An engine does the work that animals used to do.
+bread|Heat bakes wheat flour into bread.
+sugar|Photosynthesis makes sugar for plants.
+organ|Different tissues work together as one organ.
+heart|The heart pumps blood using energy.
+lung|Lungs take in oxygen from the air.
+brain|Brain cells send electrical signals.
+stomach|Stomach acid helps break down food.
+bone|Bone supports and protects the body.
+skeleton|Bones joined together make the frame of the body.
+muscle|Muscles use energy to pull on bones.
+blood|Blood carries oxygen and nutrients.
+skin|Skin protects the body and senses touch.
+eye|Eyes detect light.
+ear|Ears detect sound waves.
+human|Humans have large, complex brains.
+baby|A baby develops from an egg cell.
+teacher|Humans who share what they know.
+student|Students learn from books.
+scientist|Scientists use microscopes to study the world.
+farmer|People who grow food on farms.
+explorer|Explorers use compasses to find their way.
+thermometer|Liquid expands when heated, so we can measure temperature.
+ruler|A ruler measures length in standard units.
+scale|A scale measures weight caused by gravity.
+beaker|Glass beakers hold and measure liquids.
+lab|A lab is a controlled place for testing ideas.
+experiment|Tests change one variable and keep the others the same.
+question|Science starts with a question.
+hypothesis|A hypothesis is a testable explanation.
+data|Measurements and observations are recorded.
+graph|Graphs show patterns in data.
+conclusion|Data either supports a hypothesis or doesn't.
+scientificmethod|Question, hypothesis, experiment, data, conclusion.
+mercury|The closest planet to the Sun is extremely hot.
+venus|Thick gas traps heat, making it the hottest planet.
+mars|A cold, dry, rusty red desert planet.
+jupiter|The largest planet has giant storms.
+saturn|Bright rings made of ice and rock.
+uranus|An icy planet that spins on its side.
+neptune|A cold, blue planet with strong winds.
+asteroid|Rocky leftovers orbit the Sun.
+comet|Dirty snowballs grow tails when heated near the Sun.
+meteor|Space rock burns up in the atmosphere.
+crater|A bowl-shaped hole is left where a meteor hits.
+orbit|Gravity keeps a planet curving around its star.
+moonphases|The Moon's orbit changes how much lit side we see.
+blackhole|A star collapses until gravity is so strong not even light escapes.
+nebula|Clouds of gas and dust where stars form.
+constellation|People link stars in the sky into patterns.
+day|Earth's rotation turns your side toward light.
+coldair|Air high in the sky is colder and carried by wind.
+mass|Mass is the amount of matter in an object.
+weight|Weight is the force of gravity on mass.
+melting|Heat makes solid particles move enough to become liquid.
+rust|Metal reacts with water and oxygen to make rust.
+combustion|Fuel burning with oxygen releases heat and light.
+kineticenergy|Moving objects have energy of motion.
+potentialenergy|Height gives stored energy that can become motion.`.split("\n").forEach(l=>{const i=l.indexOf("|");W[l.slice(0,i)]=l.slice(i+1)});
+render();
+</script>
+<script src="/shared/tracker.js"></script>
+</body></html>
