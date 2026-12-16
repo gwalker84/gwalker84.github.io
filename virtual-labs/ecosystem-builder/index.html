@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ecosystem Builder · Walker Labs</title>
+<meta name="description" content="Ecosystem Builder: balance plants, animals, and decomposers so matter keeps cycling and the habitat thrives (5.LS2.1).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--soft:light-dark(#eef6ee,#1b2e26)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#2e7d4f,#22354f);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1200px;margin:auto;padding:16px max(3vw,12px) 40px}.save{font-size:14px;color:var(--mut);margin:0 0 12px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:40px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}.modes button{text-align:left;min-height:140px;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:6px solid #2e7d4f;font-weight:400}
+.modes b{font:700 20px Fredoka,sans-serif;display:block}.modes small{color:var(--mut)}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;background:var(--card)}
+.goal{flex:1 1 100%;background:var(--soft);border-radius:12px;padding:8px 12px;font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:14px;align-items:start}@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+svg.cyc{width:100%;height:auto;display:block}svg.cyc text{fill:var(--ink);font:600 15px Lexend,sans-serif}svg.cyc .n{font:700 20px Fredoka,sans-serif}
+.hab{display:flex;flex-wrap:wrap;gap:4px 10px;min-height:46px;margin-top:8px;font-size:22px;line-height:1.2}.hab span small{font-size:12px;color:var(--mut)}
+canvas{width:100%;height:190px;display:block;margin-top:6px}.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.role{margin:10px 0 4px;font:700 15px Fredoka,sans-serif;color:var(--mut)}
+.sp{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 8px;margin-bottom:6px}
+.sp .e{font-size:26px;text-align:center}.sp small{display:block;color:var(--mut);font-size:12.5px;line-height:1.3}.sp .b{display:flex;gap:4px}.sp .b button{min-height:36px;padding:2px 10px}
+.log{max-height:150px;overflow:auto;font-size:14px;margin:8px 0 0;padding-left:18px}.log li{margin-bottom:2px}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;width:120px;display:inline-block;vertical-align:middle}.meter i{display:block;height:100%;background:#2e9d52}
+.ov{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:14px;z-index:50}.box{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.opts{display:grid;gap:8px;margin:12px 0}.opts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🌿 Ecosystem Builder</h1><p>Add plants, animals, and decomposers. Keep matter cycling so your habitat thrives instead of collapsing.</p></header>
+<main>
+<p class="save" id="save"></p>
+<section id="menu"><div class="card"><h2>Pick a challenge</h2>
+<p style="margin:4px 0 0;color:var(--mut)">Each season you get eco points to add living things. Press <b>Next season</b> to see what happens. Watch the matter cycle: plants take nutrients from the soil, animals eat plants and each other, and decomposers turn dead matter back into soil nutrients.</p>
+<div class="modes" id="modes"></div></div></section>
+<section id="game" class="hide">
+<div class="top"><span class="pill" id="season"></span><span class="pill" id="pts"></span><span class="pill">Habitat health <span class="meter"><i id="hm"></i></span> <span id="hv"></span></span><button class="g" id="quit" style="margin-left:auto">Challenges</button><div class="goal" id="goal"></div></div>
+<div class="wrap">
+<div>
+<div class="card"><h3>The matter cycle</h3>
+<svg class="cyc" viewBox="0 0 600 300" role="img" aria-label="Matter cycle diagram" id="cyc"></svg>
+<div class="hab" id="hab" aria-label="Living things in your habitat"></div></div>
+<div class="card" style="margin-top:12px"><h3>Populations over time</h3><canvas id="chart" width="700" height="220" aria-label="Line chart of matter in each group over time"></canvas>
+<div class="legend" id="legend"></div></div>
+</div>
+<div class="card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="flex:1">Add or remove</h3><button id="nextBtn">Next season ▶</button></div>
+<div id="shop"></div>
+<h3 style="margin-top:10px">Field notes</h3><ul class="log" id="log" aria-live="polite"></ul></div>
+</div></section>
+</main>
+<div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<footer>Ecosystem Builder · Walker Labs · Mr. Walker's Science Lab · 5.LS2.1</footer>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+const S=[
+{k:"grass",n:"Grass",e:"🌾",role:"p",m:1,r:.9,K:500,av:.3,pack:50,info:"Producer. Grows fast."},
+{k:"bush",n:"Berry bushes",e:"🫐",role:"p",m:4,r:.45,K:300,av:.2,pack:10,info:"Producer. Berries feed rabbits and mice."},
+{k:"oak",n:"Oak trees",e:"🌳",role:"p",m:25,r:.12,K:600,av:.08,d:.02,pack:2,info:"Producer. Grows slowly, lives a long time."},
+{k:"grasshopper",n:"Grasshoppers",e:"🦗",role:"h",m:.2,eats:["grass"],pack:30,info:"Eats grass."},
+{k:"rabbit",n:"Rabbits",e:"🐇",role:"h",m:1.5,eats:["grass","bush"],pack:10,info:"Eats grass and berries. Has lots of babies."},
+{k:"mouse",n:"Mice",e:"🐁",role:"h",m:.5,eats:["grass","bush"],pack:10,info:"Eats seeds, grass, and berries."},
+{k:"deer",n:"Deer",e:"🦌",role:"h",m:15,eats:["grass","bush","oak"],pack:1,info:"Eats grass, berries, and tree leaves."},
+{k:"fox",n:"Foxes",e:"🦊",role:"c",m:4,eats:["rabbit","mouse"],pack:1,info:"Eats rabbits and mice."},
+{k:"hawk",n:"Hawks",e:"🦅",role:"c",m:1.2,eats:["mouse","rabbit","grasshopper"],pack:2,info:"Eats mice, rabbits, and grasshoppers."},
+{k:"snake",n:"Snakes",e:"🐍",role:"c",m:.8,eats:["mouse","grasshopper"],pack:2,info:"Eats mice and grasshoppers."},
+{k:"fungi",n:"Mushrooms (fungi)",e:"🍄",role:"d",m:.5,pack:20,info:"Decomposer. Breaks down dead wood and leaves."},
+{k:"worm",n:"Earthworms",e:"🪱",role:"d",m:.2,pack:30,info:"Decomposer. Eats dead leaves and mixes the soil."},
+{k:"bacteria",n:"Bacteria",e:"🦠",role:"d",m:.05,pack:100,info:"Decomposer. Too tiny to see, breaks down everything."}];
+const SP={};S.forEach(s=>SP[s.k]=s);
+const ROLE={p:["Producers (plants)",3,"#2e9d52"],h:["Plant-eaters (herbivores)",4,"#d9822b"],c:["Meat-eaters (carnivores)",6,"#c92a2a"],d:["Decomposers",3,"#7a5c3e"]};
+const PR={p:{d:.06},h:{a:1,eff:.4,mort:.15,av:.5},c:{a:.6,eff:.35,mort:.13,av:.35},d:{a:1.1,eff:.2,mort:.16}};
+const CH=[
+{t:"1. First Food Chain",d:"Build a food chain that lasts: a plant, an animal that eats it, and an animal that eats that one.",B:{},N:150,D:0,pts:30,inc:6,n:8,
+ goal:"At the end of season 8, have at least one producer, one plant-eater, and one meat-eater alive.",win:st=>has(st,"p")&&has(st,"h")&&has(st,"c")},
+{t:"2. The Missing Link",d:"This meadow has grass, rabbits, and foxes, but dead matter is piling up and the soil is running out of nutrients.",B:{grass:150,rabbit:15,fox:4},N:20,D:150,pts:12,inc:4,n:8,
+ goal:"At the end of season 8, soil nutrients are 50 or more, dead matter is 120 or less, and grass, rabbits, and foxes are still alive.",win:st=>st.N>=50&&st.D<=120&&alive(st,"grass")&&alive(st,"rabbit")&&alive(st,"fox")},
+{t:"3. Rabbit Boom",d:"Rabbits moved in with no predators and are eating everything green.",B:{grass:120,bush:40,rabbit:90,mouse:15,fungi:10},N:40,D:20,pts:14,inc:5,n:10,
+ goal:"At the end of season 10, there are fewer than 12 rabbits and at least 40 grass plants.",win:st=>cnt(st,"rabbit")<12&&cnt(st,"grass")>=40},
+{t:"4. Thriving Habitat",d:"Start from bare ground and build a full ecosystem.",B:{},N:150,D:0,pts:40,inc:8,n:12,
+ goal:"At the end of season 12, have at least 8 kinds of living things alive, including producers, plant-eaters, meat-eaters, and decomposers.",win:st=>kinds(st)>=8&&["p","h","c","d"].every(r=>has(st,r))}];
+const QS=[
+["Where do plants get most of the matter they use to grow?",["Carbon dioxide from the air and water","Mostly from soil that they eat up","Mostly from the sunlight they soak up","From animals that live near them"],0,"Plants build their bodies from carbon dioxide and water. Sunlight gives the energy, and soil adds small amounts of nutrients."],
+["What job do decomposers do in an ecosystem?",["Break down dead matter into soil nutrients","Hunt and eat plant-eating animals","Make food from sunlight like plants do","Carry seeds to new places to grow"],0,"Decomposers like fungi, worms, and bacteria break down dead plants and animals and return nutrients to the soil."],
+["A fox eats a rabbit. Where did the matter in the rabbit come from?",["The plants that the rabbit ate","The air that the rabbit breathed","The sunlight that warmed the rabbit","The soil that the rabbit dug in"],0,"Matter moves up the food chain. The rabbit's body was built from the grass and berries it ate."],
+["What happens to the matter in a tree after it dies?",["Decomposers return it to soil and air","It disappears and is gone for good","It turns into pure energy right away","It stays as a log forever and ever"],0,"Matter is never destroyed. Decomposers break the log down, and its matter goes back into the soil and air."],
+["Which living thing is a producer?",["Grass growing in a meadow","A rabbit eating clover","A mushroom on a log","A hawk catching a mouse"],0,"Producers make their own food from sunlight, carbon dioxide, and water. Plants like grass are producers."],
+["If every decomposer disappeared, what would happen?",["Dead matter piles up and soil loses nutrients","Plants would grow faster than ever before","Animals would never need to eat again","Nothing at all would change in the habitat"],0,"Without decomposers, nutrients stay locked in dead matter, so plants run out of nutrients and the food web suffers."],
+["In a food web, which way do the arrows point?",["From the food to the animal that eats it","From the animal to the food it eats","From the sun to the decomposers only","From the predators down to the soil"],0,"Arrows show the direction matter and energy move, from the thing eaten to the eater."],
+["Which living thing is a decomposer?",["A mushroom growing on a log","A deer eating tree leaves","An oak tree making acorns","A snake eating a mouse"],0,"Mushrooms are fungi. They break down dead wood and leaves."],
+["Rabbits have no predators. What most likely happens to the grass?",["Rabbits eat it down until food runs short","The grass grows taller with more rabbits","The grass turns into a different plant","Nothing happens to the grass at all"],0,"Without predators, the rabbit population grows until it eats more plants than can grow back."],
+["Why do animals need to eat food?",["To get matter to grow and energy to live","Only to keep their stomachs from growling","To help the soil hold more water","Only to keep warm in the winter"],0,"Food gives animals the matter to build their bodies and the energy to move, grow, and stay alive."],
+["How do earthworms help plants grow?",["They break down dead leaves into the soil","They eat insects that chew on the plants","They make food from sunlight for the plants","They carry water up to the plant leaves"],0,"Earthworms eat dead leaves and mix the nutrients into the soil, where plant roots can take them in."],
+["Where did the energy in a plant-eater's food first come from?",["The sun, captured by plants","The soil, taken in by roots","The water, soaked up by roots","The decomposers in the soil"],0,"Plants capture energy from sunlight and store it in food. Animals get that energy when they eat."]];
+const $=id=>document.getElementById(id);
+let hadP=false,C=null,ci=0,st=null,pts=0,season=0,hist=[],qorder=[],checks=0,checksRight=0,over=false,event=null;
+const GS=MWGame({name:"Ecosystem Builder",key:"eco",area:"sci",site:"Science Lab",where:()=>C?C.t+", season "+season+" of "+C.n:"Menu"});GS.box($("save"));
+function cnt(s,k){return Math.round((s.B[k]||0)/SP[k].m)}
+function alive(s,k){return cnt(s,k)>=1}
+function has(s,r){return S.some(x=>x.role===r&&alive(s,x.k))}
+function kinds(s){return S.filter(x=>alive(s,x.k)).length}
+function tot(s,r){return S.filter(x=>x.role===r).reduce((a,x)=>a+(s.B[x.k]||0),0)}
+function health(s){let h=0;["p","h","c","d"].forEach(r=>{if(has(s,r))h+=22});if(s.N<15)h-=10;if(s.D>150)h-=10;h+=Math.min(12,kinds(s)*1.5);return Math.max(0,Math.min(100,Math.round(h)))}
+function stars(){try{return JSON.parse(localStorage.getItem("ecoWins")||"{}")}catch(e){return{}}}
+function menu(){C=null;$("menu").classList.remove("hide");$("game").classList.add("hide");const w=stars();
+ $("modes").innerHTML=CH.map((c,i)=>`<button data-i="${i}"><b>${w[i]?"⭐ ":""}${c.t}</b><small>${c.d}</small><br><small><b style="display:inline;font:600 13px Lexend">Goal:</b> ${c.goal}</small></button>`).join("");
+ $("modes").querySelectorAll("button").forEach(b=>b.onclick=()=>start(+b.dataset.i));}
+function start(i){ci=i;C=CH[i];st={B:Object.assign({},C.B),N:C.N,D:C.D};pts=C.pts;season=0;hadP=has(st,"p");hist=[snap()];over=false;checks=0;checksRight=0;event=null;
+ qorder=QS.map((q,j)=>j).sort(()=>Math.random()-.5);$("log").innerHTML="";
+ $("menu").classList.add("hide");$("game").classList.remove("hide");$("goal").innerHTML="<b>Goal:</b> "+C.goal;
+ note("🌱 Season 0. You have "+pts+" eco points. Add living things, then press Next season.");render();}
+function snap(){return{p:tot(st,"p"),h:tot(st,"h"),c:tot(st,"c"),d:tot(st,"d"),N:st.N,D:st.D}}
+function note(t){const li=document.createElement("li");li.textContent=t;$("log").prepend(li);}
+function add(k){const s=SP[k],c=ROLE[s.role][1];if(pts<c||over)return;pts-=c;st.B[k]=(st.B[k]||0)+s.pack*s.m;note("➕ Added "+s.pack+" "+s.n.toLowerCase()+".");render();}
+function rem(k){const s=SP[k];if(!st.B[k]||over)return;const take=Math.min(st.B[k],s.pack*s.m);st.B[k]-=take;st.D+=take;if(st.B[k]<s.m)st.B[k]=0;note("➖ Removed some "+s.n.toLowerCase()+". Their bodies became dead matter.");render();}
+function step(){const B=st.B,out={};let N=st.N,D=st.D;const dry=event==="drought"?.5:1,cold=event==="winter"?1.5:1;
+ S.filter(s=>s.role==="p").forEach(s=>{const b=B[s.k]||0;if(!b)return;const g=dry*s.r*b*(N/(N+30))*(1-b/s.K);const take=Math.max(0,Math.min(g,N*.5));N-=take;const dd=(s.d||PR.p.d)*b;D+=dd;out[s.k]=b+take-dd;});
+ ["h","c"].forEach(role=>{const pr=PR[role],dem={},ask={},onPrey={};
+  S.filter(s=>s.role===role&&B[s.k]).forEach(s=>dem[s.k]=pr.a*B[s.k]);
+  for(const k in dem){const av=SP[k].eats.map(e=>[e,(B[e]||0)*(SP[e].av||pr.av)]),t=av.reduce((a,x)=>a+x[1],0);ask[k]=[];if(!t)continue;av.forEach(([e,a])=>{const q=dem[k]*a/t;ask[k].push([e,q]);onPrey[e]=(onPrey[e]||0)+q;});}
+  const E={};for(const k in dem){let x=0;ask[k].forEach(([e,q])=>{const cap=(B[e]||0)*(SP[e].av||pr.av);x+=q*(onPrey[e]>cap?cap/onPrey[e]:1);});E[k]=x;}
+  for(const e in onPrey){if(!B[e])continue;const cap=B[e]*(SP[e].av||pr.av);out[e]=(out[e]!==undefined?out[e]:B[e])-Math.min(onPrey[e],cap);}
+  for(const k in dem){const b=B[k],fed=E[k]/dem[k],mort=pr.mort*cold*(fed<.5?1.8:1),dead=mort*b;D+=dead+(1-pr.eff)*E[k]*.6;out[k]=(out[k]!==undefined?out[k]:b)+pr.eff*E[k]-dead;}});
+ let dem=0;S.filter(s=>s.role==="d"&&B[s.k]).forEach(s=>dem+=PR.d.a*B[s.k]);const eat=Math.min(dem,D*.6);
+ S.filter(s=>s.role==="d"&&B[s.k]).forEach(s=>{const x=dem?eat*PR.d.a*B[s.k]/dem:0;out[s.k]=B[s.k]+PR.d.eff*x-PR.d.mort*cold*B[s.k];});
+ D-=eat;N+=eat*.85;const w=D*.02;D-=w;N+=w+4;
+ const lost=[];for(const k in out){if(out[k]<SP[k].m){if((B[k]||0)>=SP[k].m)lost.push(SP[k].n);out[k]=0;}}
+ st={B:out,N,D};return lost;}
+function next(){if(over)return;if(has(st,"p"))hadP=true;season++;event=null;
+ if(season>1&&Math.random()<.22){event=Math.random()<.5?"drought":"winter";note(event==="drought"?"☀️ Drought! Plants grow only half as much this season.":"❄️ Hard winter! More animals and decomposers die this season.");}
+ const before={};S.forEach(s=>before[s.k]=cnt(st,s.k));const lost=step();
+ lost.forEach(n=>note("💀 All the "+n.toLowerCase()+" are gone from your habitat."));
+ if(st.D>150&&!has(st,"d"))note("🍂 Dead matter is piling up. Nothing is breaking it down.");
+ if(st.N<15&&has(st,"p"))note("🪨 The soil is low on nutrients, so plants are struggling.");
+ pts+=C.inc;hist.push(snap());note("📅 Season "+season+" is over. +"+C.inc+" eco points.");render();
+ if(hadP&&!has(st,"p")){return end(false,"Every producer died, so the food web collapsed. All the energy and matter for the animals starts with plants.");}
+ if(season>=C.n){return end(C.win(st));}
+ if(season%3===0)quiz();}
+function quiz(){const q=QS[qorder[checks%QS.length]];checks++;const ord=[0,1,2,3].sort(()=>Math.random()-.5);
+ $("box").innerHTML=`<h2>🔬 Science check</h2><p>${q[0]}</p><div class="opts">${ord.map(j=>`<button data-j="${j}">${q[1][j]}</button>`).join("")}</div><p id="why" style="min-height:1.5em"></p><button id="qok" class="hide">Back to my habitat</button>`;
+ $("ov").classList.remove("hide");$("box").querySelector("button").focus();
+ $("box").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const ok=+b.dataset.j===q[2];$("box").querySelectorAll("[data-j]").forEach(x=>{x.disabled=true;if(+x.dataset.j===q[2])x.classList.add("ok")});if(!ok)b.classList.add("no");
+  GS.answer("5.LS2.1",ok);if(ok){checksRight++;pts+=4;}$("why").innerHTML=(ok?"✅ Right! +4 eco points. ":"❌ Not quite. ")+q[3];$("qok").classList.remove("hide");$("qok").focus();render();});
+ $("box").addEventListener("click",e=>{if(e.target.id==="qok")$("ov").classList.add("hide");});}
+function end(win,why){over=true;render();const w=stars();if(win){w[ci]=1;localStorage.setItem("ecoWins",JSON.stringify(w));}
+ GS.run(C.t.replace(/^\d+\. /,"")+": "+(win?"goal met":"not yet")+", health "+health(st));
+ $("box").innerHTML=`<h2>${win?"🎉 You did it!":"Not this time"}</h2><p>${why||(win?"Your habitat met the goal. ":"Your habitat didn't meet the goal yet. ")+"<br><b>Goal:</b> "+C.goal}</p>
+ <p>Habitat health: <b>${health(st)}</b> · Kinds of living things: <b>${kinds(st)}</b> · Science checks: <b>${checksRight} of ${checks}</b></p>
+ <p style="color:var(--mut)">${win?"Try the next challenge, or play again with different living things.":"Tip: look at the matter cycle. Which box is too big or too small? What could fix it?"}</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="e1">Try again</button><button class="g" id="e2">Challenges</button></div>`;
+ $("ov").classList.remove("hide");$("e1").onclick=()=>{$("ov").classList.add("hide");start(ci);};$("e2").onclick=()=>{$("ov").classList.add("hide");menu();};$("e1").focus();}
+function render(){$("season").textContent="Season "+season+" of "+C.n;$("pts").textContent="🌟 "+pts+" eco points";const h=health(st);$("hm").style.width=h+"%";$("hm").style.background=h>65?"#2e9d52":h>40?"#e0a526":"#c92a2a";$("hv").textContent=h;
+ $("nextBtn").disabled=over;
+ let html="";["p","h","c","d"].forEach(r=>{html+=`<p class="role">${ROLE[r][0]} · ${ROLE[r][1]} points each</p>`;S.filter(s=>s.role===r).forEach(s=>{const n=cnt(st,s.k);
+  html+=`<div class="sp"><span class="e" aria-hidden="true">${s.e}</span><div><b>${s.n}</b>: ${n}<small>${s.info}</small></div><div class="b"><button class="g" data-r="${s.k}" ${n?"":"disabled"} aria-label="Remove ${s.n}">−</button><button data-a="${s.k}" ${pts<ROLE[r][1]||over?"disabled":""} aria-label="Add ${s.pack} ${s.n}">+${s.pack}</button></div></div>`;});});
+ $("shop").innerHTML=html;$("shop").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>add(b.dataset.a));$("shop").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>rem(b.dataset.r));
+ $("hab").innerHTML=S.filter(s=>alive(st,s.k)).map(s=>{const n=cnt(st,s.k);return`<span title="${s.n}">${s.e.repeat(Math.min(5,Math.ceil(Math.log2(n+1))))}<small>×${n}</small></span>`}).join("")||'<span style="font-size:15px;color:var(--mut)">Bare ground. Add some producers first!</span>';
+ cycle();chart();}
+function cycle(){const v=[["☀️ Soil and air nutrients",st.N,"#5b6b8c",300,40],["🌱 Plants",tot(st,"p"),"#2e9d52",520,150],["🐇 Animals",tot(st,"h")+tot(st,"c"),"#d9822b",300,262],["🍂 Dead matter",st.D,"#8a6a3a",80,150]];
+ const dec=tot(st,"d");let s=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>`;
+ const arr=(x1,y1,x2,y2,lab,lx,ly,on)=>s+=`<path d="M${x1} ${y1}Q${(x1+x2)/2+(y2-y1)*.25} ${(y1+y2)/2-(x2-x1)*.25} ${x2} ${y2}" fill="none" stroke="var(--mut)" stroke-width="${on?3:1.5}" stroke-dasharray="${on?"":"5 5"}" marker-end="url(#ar)"/><text x="${lx}" y="${ly}" text-anchor="middle" style="font-size:12.5px;font-weight:400;fill:var(--mut)">${lab}</text>`;
+ arr(390,62,500,118,"roots take in",475,78,has(st,"p"));arr(500,186,395,248,"animals eat plants",490,236,has(st,"h"));arr(210,250,110,186,"waste and death",120,236,true);arr(100,118,215,62,dec>0?"🍄 decomposers recycle":"no decomposers!",118,78,dec>0);
+ v.forEach(([l,n,c,x,y])=>{s+=`<g><rect x="${x-95}" y="${y-28}" width="190" height="56" rx="14" fill="${c}22" stroke="${c}" stroke-width="2"/><text x="${x}" y="${y-6}" text-anchor="middle">${l}</text><text class="n" x="${x}" y="${y+18}" text-anchor="middle">${Math.round(n)}</text></g>`;});
+ s+=`<text x="300" y="155" text-anchor="middle" style="font-size:13px;font-weight:400;fill:var(--mut)">Numbers are units of matter</text>`;$("cyc").innerHTML=s;}
+const SER=[["p","Plants","#2e9d52"],["h","Plant-eaters","#d9822b"],["c","Meat-eaters","#c92a2a"],["d","Decomposers","#7a5c3e"],["N","Soil nutrients","#5b6b8c"],["D","Dead matter","#b59a6a"]];
+$("legend").innerHTML=SER.map(x=>`<span><i style="background:${x[2]}"></i>${x[1]}</span>`).join("");
+function chart(){const cv=$("chart"),g=cv.getContext("2d"),W=cv.width,H=cv.height,pad=30;g.clearRect(0,0,W,H);
+ const max=Math.max(50,...hist.flatMap(h=>SER.map(x=>h[x[0]])));const n=Math.max(C.n,hist.length-1);
+ g.strokeStyle="#8889";g.lineWidth=1;g.beginPath();g.moveTo(pad,8);g.lineTo(pad,H-pad);g.lineTo(W-8,H-pad);g.stroke();
+ g.fillStyle=getComputedStyle(document.body).color||"#888";g.font="13px Lexend, sans-serif";g.fillText("Season",W/2-20,H-6);g.fillText(String(Math.round(max)),2,16);g.fillText("0",14,H-pad);
+ SER.forEach(([k,,col])=>{g.strokeStyle=col;g.lineWidth=k==="N"||k==="D"?2:3;g.setLineDash(k==="N"||k==="D"?[6,5]:[]);g.beginPath();hist.forEach((h,i)=>{const x=pad+(W-pad-10)*i/n,y=H-pad-(H-pad-10)*h[k]/max;i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();});g.setLineDash([]);}
+$("nextBtn").onclick=next;$("quit").onclick=()=>{if(season&&!over&&!confirm("Leave this challenge? Your habitat will reset."))return;menu();};
+menu();
+</script>
+</body></html>
