@@ -53,14 +53,14 @@
     </ol>
   </section>
   <section class="card" id="qx">
-    <h2>❓ More Questions of the Day (#181–324)</h2>
+    <h2>❓ Questions of the Day #181 and up, and the editor</h2>
     <p class="st" id="qxst">Checking…</p>
     <ol>
-      <li><button class="pri" id="cpQ">📋 Copy the Questions of the Day code</button> <span id="cpmQ" class="sub"></span><br>Add it as its own file named <code>Walker Labs QOTD</code> at the <b>very bottom</b>, below every other file, and click 💾 <b>Save</b>.</li>
+      <li><button class="pri" id="cpQ">📋 Copy the Questions of the Day code (version 2)</button> <span id="cpmQ" class="sub"></span><br>If you already have a file named <code>Walker Labs QOTD</code>, open it, select everything in it (Ctrl+A), paste over it, and click 💾 <b>Save</b>. If not, add it as its own file with that name at the <b>very bottom</b>, below every other file.</li>
       <li>Deploy a new version (Deploy → Manage deployments → ✏️ → New version → Deploy).</li>
       <li>Come back here and click <b>Check again</b>.</li>
     </ol>
-    <p class="sub">This adds 144 new questions: 36 each for 5th Science, 6th Science, 7th/8th Science and 6th Geography. Until it's installed, students can read the new questions but can't turn in answers for them, and you can't make one "today's question." Questions #1–180 work either way.</p>
+    <p class="sub">Version 1 added 144 new questions (#181–324: 36 each for 5th Science, 6th Science, 7th/8th Science and 6th Geography). Version 2 adds the <a href="../qotd-editor/">Question of the Day editor</a>, where you can change any question, its answer and its quick check, or add new ones. Questions #1–180 work either way.</p>
   </section>
   <section class="card" id="dx">
     <h2>🔥 Daily Dive streaks (v28)</h2>
@@ -96,7 +96,7 @@ async function check(){$("st").textContent="Checking…";
   catch(e){$("st").textContent="⚠️ Could not reach your Google Sheet. Check the internet."}}
 $("chk").onclick=()=>{check();qx();dx()};check();
 async function qx(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"qotdState"})}).then(r=>r.json());
-  $("qxst").textContent=j.ok&&j.max>=324?"✅ Installed. Questions #181–324 are ready.":"⏳ Not installed yet.";$("qx").style.opacity=j.ok&&j.max>=324?".6":"1"}catch(e){$("qxst").textContent="⚠️ Could not reach your Google Sheet."}}
+  const v2=j.ok&&j.max>=324&&j.bank!==undefined;$("qxst").textContent=v2?"✅ Version 2 is installed. Questions #181 and up and the editor are ready.":j.ok&&j.max>=324?"⏳ Version 1 is installed. Replace it with version 2 to use the Question of the Day editor.":"⏳ Not installed yet.";$("qx").style.opacity=v2?".6":"1"}catch(e){$("qxst").textContent="⚠️ Could not reach your Google Sheet."}}
 qx();
 async function dx(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ver"})}).then(r=>r.json());
   $("dxst").textContent=j.ok&&j.ds?"✅ Installed. Daily Dive streaks come from your sheet.":j.ok&&j.v>=23?"⏳ Not installed yet (it's optional).":"Needs version 23 (the Daily Dive) first.";$("dx").style.opacity=j.ok&&j.ds?".6":"1"}catch(e){$("dxst").textContent="⚠️ Could not reach your Google Sheet."}}

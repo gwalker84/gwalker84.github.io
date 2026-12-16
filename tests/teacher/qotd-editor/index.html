@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Question of the Day editor · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3b3f9a}.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.bar label{font-weight:600;font-size:14px}.bar select,.bar input{width:auto;min-height:44px}
+.bar input[type=search]{min-width:220px}
+textarea{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%;min-height:64px;resize:vertical}
+.grp{margin:18px 0 6px;font:600 20px Fredoka,sans-serif;display:flex;gap:8px;align-items:center}.grp i{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block}
+.std{margin:12px 0 4px;font-weight:600;color:var(--mut);font-size:14px}
+.q{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;margin:6px 0;background:var(--card)}
+.q b.n{font:700 18px Fredoka,sans-serif}.q .t{font-weight:500}.q .v{font-size:13px;color:var(--mut)}.q button{min-height:36px;padding:4px 14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--gold2);margin-left:6px}.tag.today{background:var(--gold);color:#231a00}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form label{font-weight:600;font-size:14px;display:grid;gap:4px}.form .full{grid-column:1/-1}
+.form fieldset{grid-column:1/-1;border:2px dashed var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form legend{font-weight:600;padding:0 6px}.hint{font-weight:400;color:var(--mut);font-size:13px}
+#ed{border:3px solid var(--acc)}#msg{font-weight:600}#msg.bad{color:var(--bad)}#msg.ok{color:var(--ok)}
+@media (max-width:640px){.form,.form fieldset{grid-template-columns:1fr}.q{grid-template-columns:44px 1fr}.q button{grid-column:2}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>❓ Question of the Day editor</h1>
+  <p>Every Question of the Day, by class and standard. Change any question, its answer and its quick check, or add new ones. Students see your changes on the Question of the Day page within a minute.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card" id="ed" hidden>
+      <h2 id="edT">Edit question</h2>
+      <form class="form" id="f" autocomplete="off">
+        <label>Class<select id="fC"></select></label>
+        <label>Standard <span class="hint">(optional, like 5.ESS2.1)</span><input id="fS" list="stdList" maxlength="20"></label>
+        <label class="full">Question<textarea id="fQ" maxlength="400" required></textarea></label>
+        <label class="full">Key vocabulary <span class="hint">(words separated by commas)</span><input id="fV" maxlength="200" required></label>
+        <label class="full">Answer <span class="hint">(students see this when you unlock it)</span><textarea id="fA" maxlength="2000"></textarea></label>
+        <label class="full">Fun fact<textarea id="fF" maxlength="1000"></textarea></label>
+        <fieldset><legend>Quick check (graded automatically after a student turns in an answer)</legend>
+          <p class="hint full" id="ckHint" style="grid-column:1/-1;margin:0"></p>
+          <label class="full" style="grid-column:1/-1">Check question<input id="fK" maxlength="300"></label>
+          <label>Right answer<input id="fR" maxlength="300"></label>
+          <label>Wrong answer 1<input id="fW1" maxlength="300"></label>
+          <label>Wrong answer 2<input id="fW2" maxlength="300"></label>
+          <label>Wrong answer 3 <span class="hint">(optional)</span><input id="fW3" maxlength="300"></label>
+        </fieldset>
+        <div class="full bar"><button class="pri" type="submit" id="save">💾 Save</button><button type="button" id="cancel">Cancel</button><a id="peek" target="_blank" rel="noopener" hidden>Open on the student page ↗</a><span id="msg" aria-live="polite"></span></div>
+      </form>
+    </section>
+    <section class="card">
+      <div class="bar">
+        <label>Class<br><select id="cF"><option value="">All classes</option></select></label>
+        <label>Standard<br><select id="sF"><option value="">All standards</option></select></label>
+        <label>Search<br><input type="search" id="qF" placeholder="Words in a question or vocabulary"></label>
+        <button class="pri" id="add">➕ Add a question</button>
+      </div>
+      <p class="sub" id="count" style="margin:10px 0 0"></p>
+      <div id="list"><p class="sub">Loading…</p></div>
+    </section>
+  </div>
+  <datalist id="stdList"></datalist>
+</main>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/virtual-labs/bell-ringers/questions.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,B=window.BELL;
+const CL=[["earth","Earth Science (every grade)","#8a5a12"],["life","Life Science (every grade)","#2e7d4f"],["phys","Physical Science (every grade)","#0b6e7a"],["space","Space Science (every grade)","#3b3f9a"],["5","5th Science","#b5462a"],["6","6th Science","#6a3d9a"],["78","7th/8th Science","#1d5fa8"],["geo","6th Geography","#2f7a6b"]];
+const CN={};CL.forEach(c=>CN[c[0]]=c);
+let S=null,cur=0;
+const plain=h=>{const d=document.createElement("div");d.innerHTML=String(h||"");return d.textContent};
+const clsOf=n=>{const x=B[n-1];return x&&x[3]&&CN[x[3]]?x[3]:CL[Math.min(3,Math.floor((n-1)/45))][0]};
+const row=n=>(S&&S.answers[n])||["","","","","","","","","",""];
+CL.forEach(c=>{$("cF").insertAdjacentHTML("beforeend",`<option value="${c[0]}">${esc(c[1])}</option>`);$("fC").insertAdjacentHTML("beforeend",`<option value="${c[0]}">${esc(c[1])}</option>`)});
+function stds(c){const s=new Set();B.forEach(x=>{if((!c||clsOf(x[0])===c)&&x[4])s.add(x[4])});return[...s].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))}
+function fillStd(){const c=$("cF").value,v=$("sF").value,L=stds(c);$("sF").innerHTML=`<option value="">All standards</option>`+L.map(s=>`<option${s===v?" selected":""}>${esc(s)}</option>`).join("")+(B.some(x=>(!c||clsOf(x[0])===c)&&!x[4])?`<option value="-"${v==="-"?" selected":""}>No standard</option>`:"")}
+function draw(){
+  const c=$("cF").value,s=$("sF").value,q=$("qF").value.trim().toLowerCase();
+  const L=B.filter(x=>(!c||clsOf(x[0])===c)&&(!s||(s==="-"?!x[4]:x[4]===s))&&(!q||(plain(x[1])+" "+x[2]+" #"+x[0]).toLowerCase().includes(q)));
+  $("count").textContent=`${L.length} of ${B.length} questions${S&&S.edits?` · ${S.edits} changed or added by you`:""}`;
+  let h="",lastC="",lastS=null;
+  CL.forEach(k=>{const G=L.filter(x=>clsOf(x[0])===k[0]);if(!G.length)return;
+    G.sort((a,b)=>String(a[4]||"").localeCompare(String(b[4]||""),undefined,{numeric:true})||a[0]-b[0]);
+    h+=`<h3 class="grp" style="--c:${k[2]}"><i></i>${esc(k[1])} <span class="sub" style="margin:0;font:400 14px Lexend">${G.length}</span></h3>`;lastS=null;
+    G.forEach(x=>{const st=x[4]||"";if(st!==lastS){h+=`<p class="std">${st?"Standard "+esc(st):"No standard"}</p>`;lastS=st}
+      const ed=S&&S.bank[x[0]],noAns=S&&!row(x[0])[0];
+      h+=`<div class="q" style="--c:${k[2]}"><b class="n">#${x[0]}</b><div><div class="t">${x[1]}${x[0]===(S&&S.today)?'<span class="tag today">⭐ Today</span>':""}${ed?`<span class="tag" title="Changed ${esc(new Date(ed[4]).toLocaleString())}">✏️ ${x[0]>(B_ORIG_N)?"Added":"Edited"}</span>`:""}${noAns?'<span class="tag" style="background:var(--bads)">No answer yet</span>':""}</div><div class="v">${esc(x[2])}</div></div><button data-n="${x[0]}">✏️ Edit</button></div>`})});
+  $("list").innerHTML=h||`<p class="sub" style="margin-top:12px">No questions match.</p>`;
+}
+const B_ORIG_N=(window.BELL_ORIG||B).length;
+$("list").onclick=e=>{const b=e.target.closest("button[data-n]");if(b)open(+b.dataset.n)};
+$("cF").onchange=()=>{$("sF").value="";fillStd();draw()};$("sF").onchange=draw;$("qF").oninput=draw;
+$("add").onclick=()=>open(0);
+$("cancel").onclick=()=>{$("ed").hidden=true;history.replaceState(null,"",location.pathname)};
+function open(n){
+  cur=n;const x=n?B[n-1]:null,r=row(n);
+  $("edT").textContent=n?`Edit question #${n}`:`Add a new question (it will be #${B.length+1})`;
+  $("fC").value=n?clsOf(n):($("cF").value||"5");$("fS").value=x?x[4]||"":($("sF").value&&$("sF").value!=="-"?$("sF").value:"");
+  $("fQ").value=x?plain(x[1]):"";$("fV").value=x?x[2]:"";
+  $("fA").value=r[0];$("fF").value=r[2];$("fK").value=r[3];$("fR").value=r[4];$("fW1").value=r[5];$("fW2").value=r[6];$("fW3").value=r[7];
+  ckHint();$("msg").textContent="";$("msg").className="";
+  $("peek").hidden=!n;if(n)$("peek").href="/virtual-labs/bell-ringers/?d="+n;
+  $("stdList").innerHTML=stds().map(s=>`<option value="${esc(s)}">`).join("");
+  $("ed").hidden=false;$("ed").scrollIntoView({behavior:"smooth",block:"start"});$("fQ").focus({preventScroll:true});
+  if(n)history.replaceState(null,"","?d="+n);
+}
+function ckHint(){$("ckHint").textContent=cur&&cur<=180?"Optional. Leave it blank and the check is built from the answer (its first sentence against other answers), the same way as before.":"Write one question about this day's answer, the right answer, and two or three wrong answers. Leave it all blank to build the check from the answer instead."}
+$("f").onsubmit=async e=>{e.preventDefault();
+  const d={action:"qotdEdit",day:cur,cls:$("fC").value,std:$("fS").value.trim(),q:$("fQ").value.trim(),vocab:$("fV").value.split(",").map(w=>w.trim()).filter(Boolean).join(", "),
+    answer:$("fA").value.trim(),fact:$("fF").value.trim(),checkQ:$("fK").value.trim(),right:$("fR").value.trim(),w1:$("fW1").value.trim(),w2:$("fW2").value.trim(),w3:$("fW3").value.trim()};
+  const ck=[d.checkQ,d.right].filter(Boolean).length,wr=[d.w1,d.w2,d.w3].filter(Boolean).length;
+  if((ck||wr)&&(ck<2||wr<2)){$("msg").className="bad";$("msg").textContent="A check question needs the question, the right answer and at least two wrong answers (or leave all of them blank).";return}
+  if(!cur&&!d.answer&&!confirm("This question has no answer yet. Students can still answer it, but there's nothing to unlock and no quick check until you add one. Save it anyway?"))return;
+  if(ck===0)["checkQ","right","w1","w2","w3"].forEach(k=>d[k]="");
+  $("save").disabled=true;$("msg").className="";$("msg").textContent="Saving…";
+  try{const j=await TT.api(d);if(!j.ok)throw new Error(j.error);
+    S.bank=j.bank;S.max=j.max;S.answers[j.day]=[d.answer,d.vocab,d.fact,d.checkQ,d.right,d.w1,d.w2,d.w3,d.cls,d.std];
+    Object.keys(j.bank).forEach(k=>{if(!S.bank[k][4])S.bank[k][4]=new Date().toISOString()});
+    S.edits=Object.keys(S.bank).length;BELL_MERGE(j.bank);fillStd();
+    cur=j.day;$("edT").textContent=`Edit question #${j.day}`;$("peek").hidden=false;$("peek").href="/virtual-labs/bell-ringers/?d="+j.day;history.replaceState(null,"","?d="+j.day);
+    draw();$("msg").className="ok";$("msg").textContent=`✓ Saved #${j.day}. Students see it within a minute.`}
+  catch(x){if(x.message!=="signin"){$("msg").className="bad";$("msg").textContent=/action|access/.test(x.message)?"The server needs the Walker Labs QOTD update (Teacher Home → ⬆️ Server update).":"Couldn't save: "+x.message}}
+  $("save").disabled=false};
+TT.start(async()=>{
+  try{const j=await TT.api({action:"qotdBankAll"});if(!j.ok)throw new Error(/action|server needs/.test(j.error)?"Run the server update first: Teacher Home → ⬆️ Server update → Walker Labs QOTD (version 2).":j.error);
+    S={bank:j.bank||{},answers:j.answers||{},max:j.max,today:j.today,edits:Object.keys(j.bank||{}).length};
+    const pub={};Object.keys(S.bank).forEach(k=>pub[k]=S.bank[k].slice(0,4));BELL_MERGE(pub);
+    fillStd();draw();const n=+new URLSearchParams(location.search).get("d");if(n>0&&n<=B.length)open(n)}
+  catch(e){if(e.message!=="signin")$("list").innerHTML=`<p>${esc(e.message)}</p>`}
+});
+}
+</script>
+</body>
+</html>

@@ -118,7 +118,7 @@ body.present .ans p{font-size:clamp(20px,2.3vw,32px)}
 {
 const $=id=>document.getElementById(id),B=window.BELL;
 const CATS=[["Earth Science","#8a5a12"],["Life Science","#2e7d4f"],["Physical Science","#0b6e7a"],["Space Science","#3b3f9a"],["5th Science","#b5462a"],["6th Science","#6a3d9a"],["7th/8th Science","#1d5fa8"],["6th Geography","#2f7a6b"]];
-const N=B.length,TRK={"5":4,"6":5,"78":6,"geo":7};
+const TRK={"earth":0,"life":1,"phys":2,"space":3,"5":4,"6":5,"78":6,"geo":7};
 const catOf=n=>{const x=B[n-1];return x&&x[3]&&TRK[x[3]]!==undefined?TRK[x[3]]:Math.min(3,Math.floor((n-1)/45))};
 /* days past 180 need the "Walker Labs QOTD" server file; the server says so with max in qotdState */
 const srvOk=n=>n<=180||(ST.max||180)>=n;
@@ -128,9 +128,9 @@ let cur=urlDay||store.get("bellDay",1),seen=new Set(store.get("bellSeen",[])),fi
 const TT=()=>{try{return sessionStorage.getItem("mwTeacherToken")||""}catch(e){return ""}};
 async function call(o){if(!window.RESULTS_URL)throw new Error("offline");const r=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});return r.json()}
 const isOpen=n=>ST.unlocked.includes(n)||!!TT();
-function go(n,push){cur=Math.min(N,Math.max(1,n|0||1));const x=B[cur-1],c=catOf(cur);
+function go(n,push){cur=Math.min(B.length,Math.max(1,n|0||1));const x=B[cur-1],c=catOf(cur);
  document.documentElement.style.setProperty("--k",CATS[c][1]);
- $("dn").value=cur;$("cat").textContent=CATS[c][0];$("std").hidden=!x[4];$("std").textContent=x[4]?"Standard "+x[4]:"";$("q").innerHTML=`<span class="num">#${cur}</span> ${x[1]}${cur===ST.today?' <span class="tday">Today\'s question</span>':""}`;
+ $("dn").value=cur;$("dn").max=B.length;$("of").textContent="of "+B.length;$("cat").textContent=CATS[c][0];$("std").hidden=!x[4];$("std").textContent=x[4]?"Standard "+x[4]:"";$("q").innerHTML=`<span class="num">#${cur}</span> ${x[1]}${cur===ST.today?' <span class="tday">Today\'s question</span>':""}`;
  $("vl").innerHTML="Key vocabulary: "+x[2].split(/,\s*/).map(w=>`<span>${w}</span>`).join("");
  $("ans").hidden=true;$("lock").hidden=true;$("my").value=store.get("bellMy"+cur,"");
  const st=store.get("bellSent"+cur,null);$("sent").textContent=st?"✓ Turned in "+new Date(st).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}):"";
@@ -242,10 +242,10 @@ async function openQuiz(){const Q=$("quiz");Q.hidden=false;$("qban").hidden=true
 function closeQuiz(){$("quiz").hidden=true;qBanner()}
 if(document.readyState==="complete")loadMine();else addEventListener("load",loadMine);
 
-async function poll(){try{const j=await call({action:"qotdState"});if(j.ok){const first=!ST.loaded,old=ST.today;ST={today:j.today,unlocked:j.unlocked,quizOpen:j.quizOpen,quizForced:j.quizForced,week:j.week||[],max:j.max||180,loaded:1};qBanner();if(first&&!urlDay&&j.today)go(j.today,false);else if(old!==ST.today&&$("ans").hidden)go(cur,false);else lockBtn()}}catch(e){}}
+async function poll(){try{const j=await call({action:"qotdState"});if(j.ok){const first=!ST.loaded,old=ST.today,chg=window.BELL_MERGE&&j.bank?BELL_MERGE(j.bank):false;ST={today:j.today,unlocked:j.unlocked,quizOpen:j.quizOpen,quizForced:j.quizForced,week:j.week||[],max:j.max||180,loaded:1};qBanner();if(first&&!urlDay&&j.today)go(j.today,false);else if((chg||old!==ST.today)&&$("ans").hidden)go(cur,false);else{lockBtn();if(chg)grid()}}}catch(e){}}
 (function cfg(){if(window.RESULTS_URL!==undefined){poll();setInterval(()=>{if(!document.hidden)poll()},30000);return}const sc=document.createElement("script");sc.src="/tests/shared/config.js";sc.onload=cfg;sc.onerror=()=>{window.RESULTS_URL=""};document.head.appendChild(sc)})();
 $("prev").onclick=()=>go(cur-1,1);$("next").onclick=()=>go(cur+1,1);$("dn").onchange=()=>go(+$("dn").value,1);
-$("rand").onclick=()=>{const L=B.filter(x=>filt==="all"||catOf(x[0])===+filt);go(L.length?L[Math.floor(Math.random()*L.length)][0]:1+Math.floor(Math.random()*N),1)};
+$("rand").onclick=()=>{const L=B.filter(x=>filt==="all"||catOf(x[0])===+filt);go(L.length?L[Math.floor(Math.random()*L.length)][0]:1+Math.floor(Math.random()*B.length),1)};
 $("my").oninput=()=>store.set("bellMy"+cur,$("my").value);
 $("grid").onclick=e=>{const b=e.target.closest(".it");if(b){go(+b.dataset.n,1);$("today").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}};
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.c;$("tabs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));grid();};

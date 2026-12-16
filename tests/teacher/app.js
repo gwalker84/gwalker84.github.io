@@ -967,6 +967,7 @@ async function qotdView(){
   await loadBell();
   let j;try{j=await api({action:"qotdList",day:QD.day||0})}catch(e){j={ok:false,error:e.message}}
   if(!j.ok){el.innerHTML=`<section class="card"><h2>Question of the Day</h2><p>Could not load it${j.error==="action"||j.error==="signin"&&false?"":""}: ${esc(j.error==="action"?"the results server needs its version 11 update":String(j.error||""))}.</p></section>`;return}
+  if(j.bank&&window.BELL_MERGE)BELL_MERGE(j.bank);
   if(!QD.day){QD.day=j.today||+Object.keys(j.counts).sort((a,b)=>b-a)[0]||1;return qotdView()}
   const d=QD.day,B=window.BELL||[],q=B[d-1],open=j.unlocked.includes(d),ans=j.answer;
   const byName=new Map();j.rows.forEach(r=>byName.set(r.name.toLowerCase(),r));
@@ -985,10 +986,10 @@ async function qotdView(){
   <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button id="qP" aria-label="Previous day">◀</button><label class="mini">Day <input id="qD" type="number" min="1" max="${B.length||180}" value="${d}" style="width:80px"></label><button id="qN" aria-label="Next day">▶</button>
    ${d===j.today?`<span class="pill" style="background:#f2b632;color:#231a00;padding:4px 12px;border-radius:99px;font-weight:700">⭐ Today's question</span>`:`<button id="qToday">⭐ Make this today's question</button>`}
    <select id="qH" aria-label="Hour"><option value="">All hours</option>${hours.map(h=>`<option${h===QD.hour?" selected":""}>${esc(h)}</option>`).join("")}</select>
-   <button id="qR">↻ Refresh</button><a href="/virtual-labs/bell-ringers/?d=${d}" target="_blank" rel="noopener">Open student page ↗</a></div>
+   <button id="qR">↻ Refresh</button><a href="/virtual-labs/bell-ringers/?d=${d}" target="_blank" rel="noopener">Open student page ↗</a> <a href="/tests/teacher/qotd-editor/?d=${d}">✏️ Edit questions</a></div>
   ${days.length?`<p class="mini" style="margin:8px 0 0">Days with answers: ${days.map(n=>`<button class="qJ" data-d="${n}" style="min-height:26px;padding:0 8px;margin:2px">${n} <span class="mini">(${j.counts[n]})</span></button>`).join("")}</p>`:""}
   <div style="margin-top:12px;padding:14px 16px;border-radius:14px;border:2px solid ${open?"#2e7d4f":"var(--line)"}">
-   <p style="font:700 20px/1.3 Fredoka,Lexend,sans-serif;margin:0 0 8px">#${d} ${q?q[1]:""}${q&&q[3]?` <span class="mini">(${esc({"5":"5th Science","6":"6th Science","78":"7th/8th Science","geo":"6th Geography"}[q[3]]||"")} · ${esc(q[4]||"")})</span>`:""}</p>
+   <p style="font:700 20px/1.3 Fredoka,Lexend,sans-serif;margin:0 0 8px">#${d} ${q?q[1]:""}${q&&q[3]?` <span class="mini">(${esc({"earth":"Earth Science","life":"Life Science","phys":"Physical Science","space":"Space Science","5":"5th Science","6":"6th Science","78":"7th/8th Science","geo":"6th Geography"}[q[3]]||"")}${q[4]?" · ":""}${esc(q[4]||"")})</span>`:""}</p>
    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><b>${open?"🔓 Students can see the answer":"🔒 The answer is hidden from students"}</b><button class="${open?"":"pri"}" id="qLock">${open?"Lock it again":"Unlock the answer for students"}</button></div>
    ${ans?`<details style="margin-top:8px"${open?" open":""}><summary>Answer key (only you see this until you unlock it)</summary><p style="margin:6px 0"><b>Answer:</b> ${ans.a}</p><p class="mini" style="margin:0"><b>Fun fact:</b> ${ans.f}</p></details>`:""}
   </div>
