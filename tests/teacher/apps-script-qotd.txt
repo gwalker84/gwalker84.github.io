@@ -1,0 +1,62 @@
+/* Walker Labs QOTD: Question of the Day #181–324 (36 each for 5th Science, 6th Science, 7th/8th Science and 6th Geography).
+   Add this as its own script file named "Walker Labs QOTD", at the very bottom of the file list, then Deploy → Manage deployments → Edit → New version → Deploy.
+   It changes nothing for #1–180. For #181 and up it lets students turn in answers, lets you make one "today's question",
+   and builds the two-question check from the "Check question", "Right" and "Wrong" columns in the QOTD Answers tab. */
+const QX_MAX = 324;
+function qxRows_() { /* every row of QOTD Answers past #180, as {day: [answer, vocab, fact, checkQ, right, w1, w2, w3, class]} */
+  const c = CacheService.getScriptCache(), hit = c.get("qx_rows"); if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  const out = {}; tab_(QA_TAB, QA_HEAD).getDataRange().getValues().slice(1).forEach(r => { const n = Number(r[0]); if (n > 180 && n <= QX_MAX) out[n] = r.slice(1, 10).map(x => String(x == null ? "" : x)); });
+  try { c.put("qx_rows", JSON.stringify(out), 21600); } catch (e) {}
+  return out;
+}
+function qxRes_(res) { /* add max to an ok JSON answer so the pages know #181 and up are ready */
+  if (!res || typeof res.getContent !== "function") return res;
+  try { const j = JSON.parse(res.getContent()); if (j && j.ok) { j.max = QX_MAX; return out_(j); } } catch (e) {}
+  return res;
+}
+qotdPublic_ = (function (orig) {
+  return function (d) {
+    if (d.action === "qotdState") return qxRes_(orig(d));
+    if (d.action === "qotdSubmit") {
+      const day = Number(d.day) | 0;
+      if (day > 180 && day <= QX_MAX) {
+        const name = cleanName_(d.name), ans = text_(String(d.answer || "").trim()).slice(0, 2000);
+        if (name.length < 2) return out_({ ok: false, error: "name" });
+        if (!ans) return out_({ ok: false, error: "empty" });
+        const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return out_({ ok: false, error: "busy" });
+        try {
+          const sh = tab_(Q_TAB, Q_HEAD), last = sh.getLastRow(), row = [new Date(), name, String(d.grade || ""), String(d.hour || ""), day, text_(String(d.q || "")).slice(0, 300), ans, "", ""];
+          let at = 0; if (last > 1) { const v = sh.getRange(2, 1, last - 1, 5).getValues(); for (let i = v.length - 1; i >= 0; i--) if (Number(v[i][4]) === day && sameName_(v[i][1], name)) { at = i + 2; break; } }
+          if (at) sh.getRange(at, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+        } finally { lk.releaseLock(); }
+        attend_(d);
+        return out_({ ok: true, unlocked: qState_().unlocked.indexOf(day) >= 0 });
+      }
+    }
+    return orig(d);
+  };
+})(qotdPublic_);
+qotdApi_ = (function (orig) {
+  return function (d, o) {
+    if (d.action === "qotdSet" && d.today !== undefined && (Number(d.today) | 0) > 180) {
+      if (!canSee_(o, "sci")) return out_({ ok: false, error: "access" });
+      const n = Math.min(QX_MAX, Number(d.today) | 0); setSetting_("qotdToday", String(n)); qLogToday_(n);
+      const rest = {}; Object.keys(d).forEach(k => { if (k !== "today") rest[k] = d[k]; });
+      return qxRes_(orig(rest, o));
+    }
+    const res = orig(d, o);
+    return d.action === "qotdList" || d.action === "qotdSet" ? qxRes_(res) : res;
+  };
+})(qotdApi_);
+qCheck_ = (function (orig) {
+  return function (day) {
+    if (!(day > 180 && day <= QX_MAX)) return orig(day);
+    const all = qxRows_(), x = all[day]; if (!x || !x[4]) return null;
+    const r = qRng_("check" + day), right1 = qPlain_(x[4]), w1 = [x[5], x[6], x[7]].map(qPlain_).filter(t => t && t !== right1);
+    const qs = [{ q: qPlain_(x[3]) || "Which statement best answers today's question?", right: right1, opts: qShuf_([right1].concat(w1), r) }];
+    const mine = String(x[1] || "").split(/,\s*/).filter(Boolean), right2 = mine[Math.floor(r() * mine.length)] || "";
+    const pool = []; Object.keys(all).forEach(k => { const y = all[k]; if (Number(k) === day || y[8] !== x[8]) return; String(y[1] || "").split(/,\s*/).forEach(w => { if (w && mine.indexOf(w) < 0 && pool.indexOf(w) < 0) pool.push(w); }); });
+    if (right2 && pool.length >= 3) qs.push({ q: "Which vocabulary word goes with today's question?", right: right2, opts: qShuf_([right2].concat(qShuf_(pool, r).slice(0, 3)), r) });
+    return qs;
+  };
+})(qCheck_);

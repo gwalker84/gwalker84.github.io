@@ -982,24 +982,24 @@ async function qotdView(){
   const other=j.rows.filter(r=>!r.hour||!hours.includes(r.hour));
   const days=Object.keys(j.counts).map(Number).sort((a,b)=>b-a).slice(0,12);
   el.innerHTML=`<section class="card"><h2>Question of the Day</h2>
-  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button id="qP" aria-label="Previous day">◀</button><label class="mini">Day <input id="qD" type="number" min="1" max="180" value="${d}" style="width:80px"></label><button id="qN" aria-label="Next day">▶</button>
+  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button id="qP" aria-label="Previous day">◀</button><label class="mini">Day <input id="qD" type="number" min="1" max="${B.length||180}" value="${d}" style="width:80px"></label><button id="qN" aria-label="Next day">▶</button>
    ${d===j.today?`<span class="pill" style="background:#f2b632;color:#231a00;padding:4px 12px;border-radius:99px;font-weight:700">⭐ Today's question</span>`:`<button id="qToday">⭐ Make this today's question</button>`}
    <select id="qH" aria-label="Hour"><option value="">All hours</option>${hours.map(h=>`<option${h===QD.hour?" selected":""}>${esc(h)}</option>`).join("")}</select>
    <button id="qR">↻ Refresh</button><a href="/virtual-labs/bell-ringers/?d=${d}" target="_blank" rel="noopener">Open student page ↗</a></div>
   ${days.length?`<p class="mini" style="margin:8px 0 0">Days with answers: ${days.map(n=>`<button class="qJ" data-d="${n}" style="min-height:26px;padding:0 8px;margin:2px">${n} <span class="mini">(${j.counts[n]})</span></button>`).join("")}</p>`:""}
   <div style="margin-top:12px;padding:14px 16px;border-radius:14px;border:2px solid ${open?"#2e7d4f":"var(--line)"}">
-   <p style="font:700 20px/1.3 Fredoka,Lexend,sans-serif;margin:0 0 8px">#${d} ${q?q[1]:""}</p>
+   <p style="font:700 20px/1.3 Fredoka,Lexend,sans-serif;margin:0 0 8px">#${d} ${q?q[1]:""}${q&&q[3]?` <span class="mini">(${esc({"5":"5th Science","6":"6th Science","78":"7th/8th Science","geo":"6th Geography"}[q[3]]||"")} · ${esc(q[4]||"")})</span>`:""}</p>
    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><b>${open?"🔓 Students can see the answer":"🔒 The answer is hidden from students"}</b><button class="${open?"":"pri"}" id="qLock">${open?"Lock it again":"Unlock the answer for students"}</button></div>
    ${ans?`<details style="margin-top:8px"${open?" open":""}><summary>Answer key (only you see this until you unlock it)</summary><p style="margin:6px 0"><b>Answer:</b> ${ans.a}</p><p class="mini" style="margin:0"><b>Fun fact:</b> ${ans.f}</p></details>`:""}
   </div>
   ${blocks||`<p style="margin-top:14px">No one has turned in an answer for Day ${d} yet.</p>`}
   ${other.length?`<h3 style="margin-top:16px">No hour given</h3><table><tbody>${other.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="mini">${esc(tm(r.t))}</td><td style="white-space:pre-wrap">${esc(r.answer)}</td></tr>`).join("")}</tbody></table>`:""}
   <p class="mini" style="margin-top:14px">✓ / ◐ / ✗ give a grade of 100 / 50 / 0 that shows on the Results tab as "Question of the Day #N", and students see your mark and comment under their answer. Click a mark again to clear it. The weekly quiz (Fridays) covers the questions you made "today's question" Monday through Thursday. Students turn in from the Question of the Day page while signed in. Turning in again replaces their earlier answer and clears your mark. This page checks for new answers every 30 seconds while it's open.</p></section>`;
-  const goD=n=>{QD.day=Math.max(1,Math.min(180,n|0||1));qotdView()};
+  const goD=n=>{QD.day=Math.max(1,Math.min(B.length||180,n|0||1));qotdView()};
   $("qP").onclick=()=>goD(d-1);$("qN").onclick=()=>goD(d+1);$("qD").onchange=e=>goD(+e.target.value);$("qR").onclick=()=>qotdView();
   $("qH").onchange=e=>{QD.hour=e.target.value;qotdView()};
   el.querySelectorAll(".qJ").forEach(b=>b.onclick=()=>goD(+b.dataset.d));
-  if($("qToday"))$("qToday").onclick=async()=>{const r=await api({action:"qotdSet",today:d});if(!r.ok)alert("Could not set today's question: "+r.error);qotdView()};
+  if($("qToday"))$("qToday").onclick=async()=>{if(d>(j.max||180)){alert("Questions past #180 need the server update first: Teacher Page → Server update → Walker Labs QOTD.");return}const r=await api({action:"qotdSet",today:d});if(!r.ok)alert("Could not set today's question: "+r.error);qotdView()};
   el.querySelectorAll(".qRow").forEach(tr=>{const name=tr.dataset.n,r=j.rows.find(x=>x.name===name&&x.day===d);
     const send=async(mark)=>{const c=tr.querySelector(".qCm").value;const res=await api({action:"qotdMark",day:d,name,mark,comment:c});if(!res.ok){alert("Could not save feedback: "+res.error);return}r.mark=mark;r.comment=c;qotdView()};
     tr.querySelectorAll(".qMk").forEach(b=>b.onclick=()=>send(r&&r.mark===b.dataset.m?"":b.dataset.m));
