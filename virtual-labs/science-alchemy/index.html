@@ -36,9 +36,12 @@ button:focus-visible,header .home:focus-visible{outline:3px solid #f2b632;outlin
 #mod input,#mod textarea{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
 .big .it{font-size:19px}.big .it .e{font-size:30px}
 @media print{html,body{height:auto;overflow:visible}body>*{display:none!important}body.pb #pk{display:block!important;columns:2;font-size:12px}body.pc #cert{display:flex!important;flex-direction:column;align-items:center;text-align:center;padding:60px;border:6px double #333}}
-</style></head><body>
+.it:focus-visible{outline:3px solid #f2b632;outline-offset:2px}#mod>div.wide{max-width:760px}#mod>div.big2{max-width:96vw;font-size:22px}#mod>div.big2 .bk{font-size:22px}.tnav{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.tw{overflow-x:auto}.tt{border-collapse:collapse;width:100%;font-size:14px}.tt th,.tt td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left}.qc{display:grid;gap:8px}.qc button{font-size:15px;padding:10px 12px;text-align:left}.qbad{color:#b3261e}@media (prefers-color-scheme:dark){.qbad{color:#ff9d94}}.card .ce{font-size:56px;line-height:1.1}.card h2{margin:4px 0 0}.cu{margin:0;color:var(--mut);font-size:14px}.card h3{font-size:16px}[data-card]{cursor:pointer;border-radius:6px}[data-card]:hover{background:var(--bg)}[data-card]:focus-visible{outline:3px solid #f2b632}.hb{white-space:nowrap}#mod select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+</style>
+<script src="/tests/shared/config.js"></script>
+</head><body>
 <header><a class="home" href="/labs/">← Walker Labs</a><h1>⚗️ Science Alchemy</h1><span class="cnt" id="cnt"></span><button id="hintBtn" title="Hint (select an item first to hint just for it)">💡 Hint</button><button onclick="undo()" title="Undo" aria-label="Undo">↩️</button><button onclick="tidy()" title="Tidy table" aria-label="Tidy table">🧹</button><button onclick="book()">📖 Book</button><button onclick="menu()">⚙️ Menu</button></header>
-<div id="ws"><div id="hint">Drag items from the bar onto the table and drop one on another — or just tap two items!</div></div>
+<div id="ws"><div id="hint">Drag items from the bar onto the table and drop one on another, or just tap two items! Right-click an item (or press I) to see its card.</div></div>
 <div id="ctl"><input id="q" placeholder="🔍 Search" aria-label="Search items"><div id="tabs"></div></div>
 <div id="bar"></div><div id="toast" role="status" aria-live="polite"></div><div id="mod"><div></div></div><div id="pk"></div><div id="cert"></div>
 <script>
@@ -266,23 +269,26 @@ Rust|🟧|metal+water
 Combustion|🔥|fire+oxygen
 Kinetic Energy|🏃|energy+wheel
 Potential Energy|🎢|energy+hill`;X.split("\n").forEach(l=>{const[n,e,r]=l.split("|"),id=n.toLowerCase().replace(/[^a-z0-9]/g,""),[a,b]=r.split("+");I[id]=[e,n];R[[a,b].sort().join("+")]=id});
+/* Walker Labs: one emoji per item, and more than one recipe for some items */
+const EMO={"africa": "🗿", "dew": "💦", "condensation": "🪟", "combustion": "🧨", "lava": "🔥🪨", "metamorphicrock": "🗜️", "pond": "🪷", "lake": "🚣", "river": "🛶", "valley": "🌄", "tsunami": "⚠️🌊", "gulf": "🦐", "pacificocean": "🏄", "atlanticocean": "🛳️", "indianocean": "🌊🐢", "moss": "🧽", "plateau": "🗻", "cliff": "🧗", "norway": "⛷️", "peninsula": "👢", "igneousrock": "⬛", "erosion": "🌊🪨", "summer": "😎", "archipelago": "🏝️🏝️", "evaporation": "⬆️💧", "nebula": "🎇", "monsoon": "☔", "precipitation": "🌦️", "drought": "🥀", "glacier": "🧊⛰️", "arctic": "🧭❄️", "antarctica": "🧊🐧", "blizzard": "❄️💨", "grass": "☘️", "oak": "🌳🌰", "pine": "🎄", "teacher": "🧑‍🏫", "fossil": "🐚", "skeleton": "💀", "bay": "⚓", "scientificmethod": "📝", "saturn": "💍", "solar": "☀️🪐", "asteroid": "🥌", "galaxy": "💫", "experiment": "⚗️", "oxygen": "🅾️", "photo": "☀️🍃", "atmosphere": "🛡️", "explorer": "🗻🧭", "coldair": "🌬️🧊", "frost": "🧊🍃", "tundra": "🏕️", "rainforest": "🌧️🌳", "savanna": "🌾🦒", "kenya": "🦏", "current": "➰", "heat": "🥵", "climate": "🌍📈", "mercury": "🪐🔥", "blackhole": "🕳️✨", "sleet": "🌧️🧊", "canada": "🏒", "maple": "🥞", "soil": "🪴", "plain": "🐃", "farm": "🏡", "crater": "💥", "brazil": "⚽", "lagoon": "🐡", "strait": "⛴️", "hemisphere": "🌐✂️", "southamerica": "🌎⬇️", "australia": "🪃", "india": "🛕", "lab": "🏢🧪", "magma": "🟥", "core": "🎯", "mantle": "🟧", "rust": "⛓️", "uranus": "🔵", "neptune": "🔱", "delta": "🔻", "sand": "⏳"};Object.entries(EMO).forEach(([k,e])=>{if(I[k])I[k][0]=e});
+const ALT="fire+ice=water,fire+snow=water,heat+snow=melting,coldair+steam=condensation,coldair+cloud=snow,coldair+rain=sleet,coldair+lava=stone,coldair+magma=igneousrock,ocean+sun=evaporation,puddle+sun=evaporation,heat+sand=glass,sand+water=mud,fire+tree=coal,light+plant=photo,leaf+sun=photo,moon+water=tide,water+wind=wave,fire+fire=heat,energy+fire=heat,river+mountain=canyon,cloud+rain=storm,stone+water=sand,life+water=fish,cell+water=bacteria,lightning+glass=bulb,earth+heat=magma,ice+land=glacier,earth+sun=day,sun+light=energy,egg+water=fish,animal+tree=monkey,wind+electricity=energy,condensation+evaporation=watercycle,crust+crust=tectonicplate";ALT.split(",").forEach(s=>{const[a,r]=s.split("="),k=a.split("+").sort().join("+");if(!R[k]&&I[r])R[k]=r});
 const START=["earth","water","fire","air"],KEYS=Object.keys(I),$=s=>document.querySelector(s);
 const C=["🌍 Earth Systems & Weather","🧬 Life Science","🗺️ Geography","🧪 Energy & Matter","🪐 Space Science","🔊 Waves, Light & Sound","⚙️ Forces & Engineering","🔬 Science Practices"],cat={};
 [[0,35,0],[36,49,1],[50,61,3],[62,65,4],[66,80,1],[81,92,2],[93,97,0],[98,117,3],[118,121,0],[122,156,0],[157,200,2],[201,270,1],[271,282,7],[283,299,4]].forEach(([s,e,c])=>{for(let i=s;i<=e;i++)cat[KEYS[i]]=c});
 const OV={0:"coldair",3:"gas salt diamond glass metal mass melting rust combustion kineticenergy potentialenergy",4:"sun moon eclipse tide day",5:"wave sound light mirror prism echo shadow music radio rainbow thunder",6:"gravity friction engine wheel car train rocket satellite tool house boat plane paper book school magnet compass weight tractor",7:"telescope microscope scientist"};
 Object.entries(OV).forEach(([c,l])=>l.split(" ").forEach(k=>cat[k]=+c));
-const REC={},use={};Object.entries(R).forEach(([k,v])=>{const p=k.split("+");REC[v]=REC[v]||p;p.forEach(x=>(use[x]=use[x]||[]).push(v))});
+const REC={},RECS={},use={};Object.entries(R).forEach(([k,v])=>{const p=k.split("+");REC[v]=REC[v]||p;(RECS[v]=RECS[v]||[]).push(p);p.forEach(x=>{use[x]=use[x]||[];if(!use[x].includes(v))use[x].push(v)})});
 const CH=["watercycle","photo","tectonicplate","igneousrock","condensation","gravity","kineticenergy","moonphases","tide","dna","scientificmethod","blackhole"];
 let S={snd:0,big:0,act:[0,1,2,3,4,5,6,7]},found=START.slice(),tab=-1,q="",sel=null,hs=null,hist=[];
 try{Object.assign(S,JSON.parse(localStorage.getItem("saSet2")||"{}"))}catch(e){}
 try{const s=JSON.parse(localStorage.getItem("sciAlch")||"null");if(Array.isArray(s)&&s.length)found=s.filter(k=>I[k])}catch(e){}
-const saveS=()=>{try{localStorage.setItem("saSet2",JSON.stringify(S))}catch(e){}},save=()=>{try{localStorage.setItem("sciAlch",JSON.stringify(found))}catch(e){}};
+const saveS=()=>{try{localStorage.setItem("saSet2",JSON.stringify(S))}catch(e){}},save=()=>{try{localStorage.setItem(window.SAKEY||"sciAlch",JSON.stringify(found))}catch(e){}window.saChanged&&saChanged()};
 const on=k=>START.includes(k)||S.act.includes(cat[k]),done=k=>(use[k]||[]).every(r=>found.includes(r)||!on(r));
 const ws=$("#ws"),bar=$("#bar"),hint=$("#hint"),mod=$("#mod");
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),5500)};
 const say=t=>{if(S.snd&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}};
 const beep=()=>{if(!S.snd)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=660;o.start();o.stop(c.currentTime+.15)}catch(e){}};
-const mk=k=>{const d=document.createElement("div");d.className="it";d.dataset.k=k;d.innerHTML=`<span class="e">${I[k][0]}</span><span>${I[k][1]}</span>`;return d};
+const mk=k=>{const d=document.createElement("div");d.className="it";d.dataset.k=k;d.tabIndex=0;d.setAttribute("role","button");d.setAttribute("aria-label",I[k][1]);d.innerHTML=`<span class="e">${I[k][0]}</span><span>${I[k][1]}</span>`;return d};
 const place=(el,x,y)=>{el.style.left=x+"px";el.style.top=y+"px"};
 const opts=()=>document.documentElement.classList.toggle("big",!!S.big);opts();
 function stats(c){const a=KEYS.filter(k=>on(k)&&(c<0||cat[k]===c));return[a.filter(k=>found.includes(k)).length,a.length]}
@@ -315,25 +321,28 @@ if(!on(res)){toast("🔒 That one isn't part of this unit");bump();return}
 const x=(a.offsetLeft+b.offsetLeft)/2,y=(a.offsetTop+b.offsetTop)/2;a.remove();b.remove();
 const c=mk(res);wire(c);ws.appendChild(c);place(c,x,y);c.classList.add("pop");
 if(!found.includes(res)){found.push(res);save();render();toast("✨ New: "+I[res][1]+" = "+I[a.dataset.k][1]+" + "+I[b.dataset.k][1]+(W[res]?" — Why it works: "+W[res]:""));beep();say(I[res][1]);
-const[f,t]=stats(cat[res]);if(f===t)setTimeout(()=>toast("🏅 Badge earned: "+C[cat[res]]+"!"),5700)}}
+window.saFound&&saFound(res)}}
 $("#hintBtn").onclick=()=>{let o=Object.keys(R).filter(k=>{const[x,y]=k.split("+");return !found.includes(R[k])&&on(R[k])&&found.includes(x)&&found.includes(y)});
 if(sel)o=o.filter(k=>k.split("+").includes(sel.dataset.k));
 if(!o.length){toast(sel?"Nothing new to make with "+I[sel.dataset.k][1]+" yet!":"No hints right now!");return}
 if(!hs||!o.includes(hs.k))hs={k:o[Math.random()*o.length|0],t:0};else hs.t=Math.min(2,hs.t+1);
 const[x,y]=hs.k.split("+");toast(hs.t==0?"You can still make something in "+C[cat[R[hs.k]]]+" (tap Hint again)":hs.t==1?"One ingredient is "+I[x][1]+" (tap Hint again)":"Try "+I[x][1]+" + "+I[y][1])};
-const openMod=h=>{mod.firstChild.innerHTML=h+'<p><button onclick="closeMod()">Close</button></p>';mod.style.display="flex"},closeMod=()=>mod.style.display="none";
-const row=k=>{const r=REC[k];return`<div>${I[k][0]} <b>${I[k][1]}</b> = ${I[r[0]][1]} + ${I[r[1]][1]}<small>${W[k]?"Why it works: "+W[k]:""}</small></div>`};
-function book(){const r=found.filter(k=>REC[k]&&on(k)).map(row).join("");openMod("<h2>📖 Recipe Book</h2><div class=bk>"+(r||"Nothing found yet!")+'</div><p><button onclick="printKey(0)">🖨️ Print</button></p>')}
+const openMod=h=>{mod.firstChild.className="";mod.firstChild.innerHTML=h+'<p><button onclick="closeMod()">Close</button></p>';mod.style.display="flex"},closeMod=()=>mod.style.display="none";
+const row=k=>{const rs=RECS[k]||[REC[k]];return`<div>${I[k][0]} <b>${I[k][1]}</b> = ${rs.map(r=>I[r[0]][1]+" + "+I[r[1]][1]).join(" <i>or</i> ")}<small>${W[k]?"Why it works: "+W[k]:""}</small></div>`};
+function book(){const r=found.filter(k=>REC[k]&&on(k)).map(k=>"<div data-card=\""+k+"\" role=button tabindex=0>"+row(k)+"</div>").join("");openMod("<h2>📖 Recipe Book</h2><p><small>Tap an item to open its card.</small></p><div class=bk>"+(r||"Nothing found yet!")+'</div><p><button onclick="printKey(0)">🖨️ Print</button></p>')}
 function doPrint(c){document.body.className=c;try{window.print()}catch(e){toast("Open the page in its own tab to print")}}
 window.onafterprint=()=>document.body.className="";
 function printKey(all){$("#pk").innerHTML="<h2>Science Alchemy "+(all?"Answer Key":"My Recipes")+"</h2>"+KEYS.filter(k=>REC[k]&&(all||found.includes(k))).map(row).join("");closeMod();doPrint("pb")}
 function cert(){const n=($("#nm").value||"Scientist").trim(),[f,t]=stats(-1);$("#cert").innerHTML=`<h1>🏅 Certificate of Achievement</h1><p>This certifies that</p><h2></h2><p>discovered <b>${f} of ${t}</b> items in Science Alchemy</p><p>${new Date().toLocaleDateString()}</p>`;$("#cert h2").textContent=n;closeMod();doPrint("pc")}
-function menu(){openMod(`<h2>⚙️ Menu</h2><h3>🎯 Challenges</h3><div class=bk>${CH.map(id=>`<div>${found.includes(id)?"✅":"⬜"} Make ${I[id][1]}</div>`).join("")}</div>
-<h3>👩‍🏫 Teacher: units to include</h3>${C.map((n,i)=>`<label><input type=checkbox ${S.act.includes(i)?"checked":""} onchange="setAct(${i},this.checked)"> ${n}</label>`).join("<br>")}<p><button onclick="printKey(1)">🖨️ Print answer key</button></p>
-<h3>🏅 Certificate</h3><input id=nm placeholder="Student name"> <button onclick="cert()">Print</button>
-<h3>💾 Progress code</h3><textarea id=pc rows=3 style="width:100%"></textarea><br><button onclick="exp()">Get my code</button> <button onclick="imp()">Load code</button>
+function menu(){const s=window.saStudent&&saStudent(),e=x=>String(x||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");openMod(`<h2>⚙️ Menu</h2><h3>🎯 Challenges</h3><div class=bk>${CH.map(id=>{const m=found.includes(id),p=window.saPassed&&saPassed(id);return`<div>${p?"🏅":m?"✅":"⬜"} Make ${I[id][1]}${m&&!p?` <button data-qcopen="${id}">Quick check</button>`:""}</div>`}).join("")}</div>
+<p><small>Make a challenge item, then pass its quick check to earn its badge.</small></p>
+<h3>🏅 Certificate</h3><input id=nm placeholder="Student name" value="${e(s&&s.name)}"> <button onclick="cert()">Print</button>
+<h3>💾 Saving</h3><p><small>${s?"Your discoveries save to your Walker Labs sign-in, "+e(s.name)+", so they follow you to any Chromebook.":"Sign in at the top of the page so your discoveries save to your Walker Labs account."}</small></p>
+<details><summary>Progress code</summary><textarea id=pc rows=3 style="width:100%"></textarea><br><button onclick="exp()">Get my code</button> <button onclick="imp()">Load code</button></details>
+<h3>⌨️ Keyboard</h3><p><small>Tab to an item. Enter puts it on the table or picks it. Pick two to combine them. I opens the item card. Arrow keys move it, Delete takes it off the table.</small></p>
 <h3>♿ Options</h3><label><input type=checkbox ${S.big?"checked":""} onchange="S.big=+this.checked;saveS();opts()"> Large text</label><br><label><input type=checkbox ${S.snd?"checked":""} onchange="S.snd=+this.checked;saveS()"> Sound &amp; read aloud</label>
-<p><button onclick="clr()">Clear table</button> <button onclick="rst()">Reset all progress</button></p>`)}
+<p><button onclick="clr()">Clear table</button> <button onclick="rst()">Reset all progress</button></p>
+<h3>👩‍🏫 Teacher</h3><p><button onclick="saTeacher()">Teacher tools</button> <small>Units, class progress, race board, assigning, answer key</small></p>`)}
 function setAct(i,c){S.act=c?[...new Set([...S.act,i])]:S.act.filter(x=>x!==i);saveS();render()}
 function exp(){$("#pc").value=btoa(found.map(k=>KEYS.indexOf(k)).join(","))}
 function imp(){try{const a=atob($("#pc").value.trim()).split(",").map(i=>KEYS[+i]).filter(Boolean);found=[...new Set([...START,...a])];save();render();closeMod();toast("Progress loaded!")}catch(e){toast("That code didn't work")}}
@@ -354,7 +363,7 @@ mountain|Colliding plates push rock upward over millions of years.
 volcano|Magma rises through a vent in a mountain and erupts.
 river|Gravity pulls water downhill from mountains toward the sea.
 canyon|Moving water slowly erodes rock and cuts a deep channel.
-stone|Lava cools and hardens into rock.
+stone|Rock is the solid, natural material that makes up Earth's crust. Lava that cools in the air is one way rock forms.
 sand|Wind and water break rock into tiny grains (weathering).
 glass|Intense heat melts the silica in sand, which cools into glass.
 beach|Waves drop sand along the edge of the ocean.
@@ -482,7 +491,7 @@ erosion|Wind and water wear down and move rock.
 sediment|Rivers carry bits of rock and then drop them.
 soil|Rotting plants mix with mud to make nutrient-rich soil.
 magma|Melted rock beneath Earth's surface.
-igneousrock|Hot lava cools and hardens into rock.
+igneousrock|Rock that forms when melted rock (magma or lava) cools and hardens. Basalt and granite are igneous rocks.
 sedimentaryrock|Layers of sediment get pressed and cemented.
 metamorphicrock|Heat and pressure change rock without melting it.
 crust|Earth's thin, rocky outer layer.
@@ -644,6 +653,209 @@ combustion|Fuel burning with oxygen releases heat and light.
 kineticenergy|Moving objects have energy of motion.
 potentialenergy|Height gives stored energy that can become motion.`.split("\n").forEach(l=>{const i=l.indexOf("|");W[l.slice(0,i)]=l.slice(i+1)});
 render();
+</script>
+<script>
+/* ---------- Walker Labs: saves to the student's sign-in, teacher tools, badges, assignments, race board, item cards, keyboard play, quick checks ---------- */
+window.MW_NO_LAB_ROW=true; /* this page sends its own Science Alchemy row instead of the tracker's visit row */
+const LABID="lab:/virtual-labs/science-alchemy/",DOCKEY="unit:science-alchemy",USLUG=["earth","life","geo","matter","space","waves","forces","practices"],HRS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+const nmz=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,""),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const stu=()=>{const s=lsGet("mwStudent",null);return s&&s.name&&s.hour?s:null},who=s=>s?nmz(s.name)+"|"+s.hour:"";
+const unitDone=c=>KEYS.every(k=>cat[k]!==c||found.includes(k)),unitsDone=()=>USLUG.filter((x,c)=>unitDone(c)).length;
+let ME=null,EX={chk:[],sent:[]},TOK="",FORCE=false,syncT=0;
+const saveEx=()=>lsSet("saX:"+(ME?who(ME):"anon"),EX);
+window.saStudent=()=>ME;window.saPassed=id=>EX.chk.includes(id);
+window.mwLiveProgress=()=>"Found "+found.length+" of "+KEYS.length;
+
+/* ---------- talking to the Walker Labs results server ---------- */
+function api(d,keep){const u=window.RESULTS_URL;if(!u)return Promise.resolve(null);
+  return fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d),keepalive:!!keep}).then(r=>r.json()).catch(()=>null)}
+const B64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+function enc(list){const b=new Array(Math.ceil(KEYS.length/6)).fill(0);list.forEach(k=>{const i=KEYS.indexOf(k);if(i>=0)b[i/6|0]|=1<<(i%6)});return b.map(x=>B64[x]).join("")}
+function dec(s){const out=[];String(s||"").split("").forEach((ch,j)=>{const v=B64.indexOf(ch);if(v<0)return;for(let t=0;t<6;t++)if(v&(1<<t)){const k=KEYS[j*6+t];if(k)out.push(k)}});return out}
+const saveCode=m=>{const x=/save:([A-Za-z0-9_-]+)/.exec(String(m||""));return x?dec(x[1]):[]};
+function base(){return{area:"sci",name:ME.name,hour:ME.hour,grade:ME.grade,standards:"Science Lab",bonus:"",lab:""}}
+function sendLab(keep){if(!ME)return;clearTimeout(syncT);const u=unitsDone();
+  api(Object.assign(base(),{id:LABID,sid:"lab-sa-"+nmz(ME.name).slice(0,40)+"-"+ME.hour,test:"Science Alchemy",mc:u,fib:8,score:"",total:"",
+    missed:"Found "+found.length+" of "+KEYS.length+" · "+u+" of 8 units · save:"+enc(found)}),keep)}
+function sync(now){if(!ME)return;clearTimeout(syncT);syncT=setTimeout(()=>sendLab(false),now?0:4000)}
+window.saChanged=()=>sync();
+addEventListener("pagehide",()=>{if(syncT)sendLab(true)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&syncT)sendLab(true)});
+function sendUnit(c){if(!ME||EX.sent.includes("u"+c))return;EX.sent.push("u"+c);saveEx();
+  api(Object.assign(base(),{id:"pr:alchemy:"+USLUG[c],sid:"sa-u"+c+"-"+nmz(ME.name).slice(0,40)+"-"+ME.hour,test:"Science Alchemy: "+C[c].replace(/^\S+\s/,"")+" unit badge",mc:"",fib:"",score:100,total:100,missed:"Found every item in the unit"}))}
+function sendCh(id){if(!ME)return;
+  api(Object.assign(base(),{id:"pr:alchemy:ch-"+id,sid:"sa-c-"+id+"-"+nmz(ME.name).slice(0,40)+"-"+ME.hour,test:"Science Alchemy challenge: "+I[id][1],mc:"",fib:"",score:100,total:100,missed:"Made "+I[id][1]+" and passed its quick check"}))}
+function catchUp(){USLUG.forEach((x,c)=>{if(unitDone(c))sendUnit(c)});EX.chk.forEach(id=>{if(ME&&!EX.sent.includes("c"+id)){EX.sent.push("c"+id);saveEx();sendCh(id)}})}
+
+/* ---------- each student keeps their own discoveries, on this device and on the server ---------- */
+function useStudent(){
+  ME=stu();window.SAKEY=ME?"sciAlch:"+who(ME):"sciAlch";
+  EX=Object.assign({chk:[],sent:[]},lsGet("saX:"+(ME?who(ME):"anon"),{}));
+  let f=lsGet(window.SAKEY,null);
+  if(ME&&!(Array.isArray(f)&&f.length)){const anon=lsGet("sciAlch",null);
+    if(Array.isArray(anon)&&anon.length>START.length){f=anon;const ax=lsGet("saX:anon",{});(ax.chk||[]).forEach(id=>{if(!EX.chk.includes(id))EX.chk.push(id)});
+      try{localStorage.removeItem("sciAlch");localStorage.removeItem("saX:anon")}catch(e){}saveEx()}}
+  found=Array.isArray(f)&&f.length?[...new Set([...START,...f.filter(k=>I[k])])]:START.slice();
+  lsSet(window.SAKEY,found);hist=[];fill([]);hint.style.display="";render();restore();}
+async function restore(){const s=ME;if(!s)return;
+  const j=await api({action:"mine",name:s.name,hour:s.hour});if(!j||!j.ok||ME!==s)return;
+  let best=null;
+  (j.rows||[]).forEach(r=>{if(r.id===LABID&&/save:/.test(r.missed)&&(!best||String(r.at)>String(best.at)))best=r;
+    const m=/^pr:alchemy:(.+)$/.exec(r.id||"");if(!m)return;
+    if(m[1].indexOf("ch-")===0){const id=m[1].slice(3);if(I[id]){if(!EX.chk.includes(id))EX.chk.push(id);if(!EX.sent.includes("c"+id))EX.sent.push("c"+id)}}
+    else{const c=USLUG.indexOf(m[1]);if(c>=0&&!EX.sent.includes("u"+c))EX.sent.push("u"+c)}});
+  saveEx();
+  if(best){const srv=saveCode(best.missed),add=srv.filter(k=>!found.includes(k));
+    if(add.length){found=[...found,...add];save();render();toast("☁️ Loaded your saved discoveries: "+found.length+" items")}
+    if(found.some(k=>!srv.includes(k)))sync(true)}
+  else if(found.length>START.length)sync(true);
+  catchUp()}
+addEventListener("mwstudent",()=>{if(who(stu())!==who(ME))useStudent()});
+
+/* ---------- a discovery: unit badges, challenge quick checks ---------- */
+window.saFound=res=>{
+  if(CH.includes(res)&&!EX.chk.includes(res))setTimeout(()=>quick(res),1600);
+  const c=cat[res];if(unitDone(c)){const had=EX.sent.includes("u"+c);sendUnit(c);if(!had)setTimeout(()=>toast("🏅 Badge earned: "+C[c]+"!"+(ME?" +20 Lab Coins":" Sign in to keep it.")),5700)}
+  sync()};
+
+/* ---------- quick checks (the right answer is listed first; buttons are shuffled) ---------- */
+const QC={
+watercycle:["Which step of the water cycle turns liquid water into water vapor?","Evaporation","Condensation","Precipitation","Collection"],
+photo:["What do plants make during photosynthesis?","Sugar and oxygen","Salt and water","Soil and minerals","Heat and smoke"],
+tectonicplate:["What can happen when two tectonic plates push together?","Mountains can form","The tide goes out","The Moon changes phase","Rain starts to fall"],
+igneousrock:["How does igneous rock form?","Melted rock cools and hardens","Layers of mud are pressed","Heat changes other rock","Shells pile up on the seafloor"],
+condensation:["What happens during condensation?","Water vapor cools into liquid","Liquid water heats into gas","Ice melts into liquid water","Water soaks into the ground"],
+gravity:["What does gravity do?","Pulls objects toward each other","Pushes all objects apart","Makes objects give off light","Works only on planet Earth"],
+kineticenergy:["Kinetic energy is the energy of what?","An object's motion","An object's height","An object's color","An object's shape"],
+moonphases:["Why does the Moon seem to change shape?","We see more or less of its sunlit side","Earth's shadow covers it each night","Clouds block parts of it","The Moon grows and shrinks"],
+tide:["What mostly causes ocean tides?","The Moon's gravity","Strong ocean winds","Underwater earthquakes","Heavy rain storms"],
+dna:["What does DNA do in a living thing?","Carries instructions for traits","Gives cells their energy","Lets plants make their food","Carries oxygen in the blood"],
+scientificmethod:["After asking a question, what does a scientist usually make next?","A hypothesis to test","A final conclusion","A bar graph of results","A poster for the class"],
+blackhole:["Why can't light escape a black hole?","Its gravity is far too strong","It is far too cold inside","It is too far away from us","It has no light inside it"]};
+function quick(id,again){const q=QC[id];if(!q)return;const o=q.slice(1).map((t,i)=>({t,ok:i===0})).sort(()=>Math.random()-.5);
+  openMod(`<h2>🎯 Quick check: ${I[id][0]} ${I[id][1]}</h2>${again?`<p class=qbad>Not quite. Here's a hint: ${esc(W[id]||"")}</p>`:`<p>You made a challenge item! Answer this to earn the <b>${I[id][1]}</b> badge.</p>`}
+<p><b>${q[0]}</b></p><div class=qc>${o.map(x=>`<button data-qc="${x.ok?1:0}" data-id="${id}">${esc(x.t)}</button>`).join("")}</div>`);
+  setTimeout(()=>{const b=mod.querySelector("[data-qc]");b&&b.focus()},60)}
+function passed(id){if(!EX.chk.includes(id))EX.chk.push(id);saveEx();closeMod();beep();say(I[id][1]+" badge earned");
+  if(ME){EX.sent.push("c"+id);saveEx();sendCh(id)}
+  toast("🏅 "+I[id][1]+" badge earned!"+(ME?" +20 Lab Coins":" Sign in at the top so it's saved."))}
+
+/* ---------- item card ---------- */
+function card(k){if(!I[k])return;const nm=x=>found.includes(x)?I[x][0]+" "+I[x][1]:"❓ ???";
+  const rs=RECS[k]||[],u=(use[k]||[]).filter(on),fu=u.filter(x=>found.includes(x)),left=u.length-fu.length;
+  openMod(`<div class=card><div class=ce aria-hidden=true>${I[k][0]}</div><h2>${I[k][1]}</h2><p class=cu>${START.includes(k)?"Starting element":C[cat[k]]}</p>
+${rs.length?`<h3>${rs.length>1?"Recipes":"Recipe"}</h3>`+rs.map(r=>`<div>${nm(r[0])} + ${nm(r[1])}</div>`).join(""):""}
+${W[k]?`<h3>Why it works</h3><p>${W[k]}</p>`:""}
+<h3>Helps make</h3><p>${fu.map(x=>I[x][0]+" "+I[x][1]).join(", ")||(u.length?"Nothing you've found yet.":"Nothing. It's a final item!")}${left?` <i>+ ${left} more to discover</i>`:""}</p>
+<p><button data-put="${k}">➕ Put on table</button> <button data-say="${k}">🔊 Read aloud</button></p></div>`);
+  setTimeout(()=>{const b=mod.querySelector("[data-put]");b&&b.focus()},60)}
+function addToTable(k){snap();const c=mk(k);wire(c);ws.appendChild(c);hint.style.display="none";
+  place(c,20+Math.random()*Math.max(1,ws.clientWidth-170),20+Math.random()*Math.max(1,ws.clientHeight-80));return c}
+document.addEventListener("contextmenu",e=>{const el=e.target.closest&&e.target.closest(".it");if(el&&(bar.contains(el)||ws.contains(el))){e.preventDefault();card(el.dataset.k)}});
+
+/* ---------- keyboard play ---------- */
+function focusNew(){const p=[...ws.querySelectorAll(".it.pop")].pop()||ws.querySelector(".it");p&&p.focus()}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&mod.style.display==="flex"){closeMod();return}
+  const el=e.target.closest&&e.target.closest(".it");if(!el||!(bar.contains(el)||ws.contains(el)))return;const k=el.dataset.k;
+  if(e.key==="i"||e.key==="I"||e.key==="?"){e.preventDefault();card(k);return}
+  if(bar.contains(el)){if(e.key==="Enter"||e.key===" "){e.preventDefault();const c=addToTable(k);say(I[k][1]);
+      if(sel&&ws.contains(sel)){const s=sel;s.classList.remove("sel");sel=null;combine(s,c);if(!c.isConnected)focusNew();else c.focus()}else c.focus()}return}
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(el);if(!el.isConnected)focusNew()}
+  else if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();snap();if(sel===el)sel=null;const n=el.nextElementSibling||el.previousElementSibling;el.remove();(n&&n.classList.contains("it")?n:bar.querySelector(".it"))?.focus()}
+  else if(/^Arrow/.test(e.key)){e.preventDefault();const d=e.shiftKey?60:20,dx=e.key==="ArrowLeft"?-d:e.key==="ArrowRight"?d:0,dy=e.key==="ArrowUp"?-d:e.key==="ArrowDown"?d:0;
+    place(el,Math.max(0,Math.min(el.offsetLeft+dx,ws.clientWidth-el.offsetWidth)),Math.max(0,Math.min(el.offsetTop+dy,ws.clientHeight-el.offsetHeight)))}});
+
+/* ---------- clicks inside the pop-up box ---------- */
+mod.addEventListener("click",e=>{const t=e.target.closest("[data-qc],[data-qcopen],[data-put],[data-say],[data-card],[data-t]");if(!t)return;
+  if(t.dataset.qc!==undefined){t.dataset.qc==="1"?passed(t.dataset.id):quick(t.dataset.id,true)}
+  else if(t.dataset.qcopen)quick(t.dataset.qcopen);
+  else if(t.dataset.put){closeMod();addToTable(t.dataset.put).focus()}
+  else if(t.dataset.say){if(window.speechSynthesis){speechSynthesis.cancel();const k=t.dataset.say;speechSynthesis.speak(new SpeechSynthesisUtterance(I[k][1]+". "+(W[k]||"")))}}
+  else if(t.dataset.card)card(t.dataset.card);
+  else if(t.dataset.t)tView(t.dataset.t)});
+mod.addEventListener("keydown",e=>{const t=e.target.closest("[data-card]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();card(t.dataset.card)}});
+
+/* ---------- teacher tools (Walker Labs teacher account, science or both) ---------- */
+const TK="mwTeacherToken";
+function tokOK(t){try{const p=JSON.parse(atob(String(t).split(".")[0].replace(/-/g,"+").replace(/_/g,"/")));return !!p&&(p.admin||p.a==="both"||p.a==="sci")&&(!p.exp||p.exp>Date.now())}catch(e){return false}}
+function savedTok(){let t="";try{t=sessionStorage.getItem(TK)||"";if(!t){const r=JSON.parse(localStorage.getItem("mwTeacherRemember")||"null");if(r&&r.token&&r.exp>Date.now()+60000)t=r.token}}catch(e){}return t}
+window.saTeacher=()=>{const t=savedTok();if(t&&tokOK(t)){TOK=t;tView("units")}else tLogin()};
+function tLogin(msg){TOK="";openMod(`<h2>👩‍🏫 Teacher sign-in</h2><p><small>${msg||"Use your Walker Labs teacher account, the same one you use on the Teacher Page."}</small></p>
+<p><label>Username<br><input id=tu autocomplete=username></label></p><p><label>Password<br><input id=tp type=password autocomplete=current-password></label></p>
+<p><button id=tgo>Sign in</button> <span id=terr role=alert></span></p>`);
+  const go=async()=>{const u=$("#tu").value.trim(),pw=$("#tp").value;if(!u||!pw){$("#terr").textContent="Type your username and password.";return}
+    $("#terr").textContent="Signing in…";$("#tgo").disabled=true;const j=await api({action:"login",user:u,pw});if($("#tp"))$("#tp").value="";
+    if(j&&j.ok&&j.token&&tokOK(j.token)){TOK=j.token;try{sessionStorage.setItem(TK,j.token)}catch(e){}tView("units");return}
+    if(!$("#terr"))return;$("#tgo").disabled=false;
+    $("#terr").textContent=!j?"Couldn't reach the sign-in server. Check the internet and try again.":j.ok?"That account can't open science settings.":j.error==="locked"?"Too many tries. Wait 15 minutes and try again.":"That username or password isn't right."};
+  $("#tgo").onclick=go;["#tu","#tp"].forEach(s=>$(s).addEventListener("keydown",e=>{if(e.key==="Enter")go()}));setTimeout(()=>{const x=$("#tu");x&&x.focus()},60)}
+function tFail(j){if(j&&j.error==="signin"){try{sessionStorage.removeItem(TK)}catch(e){}tLogin("Your teacher sign-in ran out. Sign in again.");return true}
+  const v=$("#tv");if(v)v.textContent="Couldn't load that"+(j&&j.error?" ("+j.error+")":"")+". Check the internet and try again.";return true}
+function tView(v){
+  if(v==="out"){try{sessionStorage.removeItem(TK)}catch(e){}TOK="";closeMod();toast("Signed out of teacher tools");return}
+  if(!TOK)return tLogin();
+  const nav=[["units","Units"],["prog","Class progress"],["race","Race board"],["asg","Assign"]].map(([k,n])=>`<button data-t="${k}" class="tab${k===v?" on":""}">${n}</button>`).join("");
+  openMod(`<h2>👩‍🏫 Teacher tools</h2><div class=tnav>${nav}<button onclick="printKey(1)">🖨️ Answer key</button><button data-t="out">Sign out</button></div><div id=tv>Loading…</div>`);
+  mod.firstChild.className="wide";({units:vUnits,prog:vProg,race:vRace,asg:vAsg})[v]()}
+async function vUnits(){const j=await api({action:"docGet",key:DOCKEY});if(!$("#tv"))return;if(!j||!j.ok)return tFail(j);
+  const d=j.doc||{};let hr="all";const ALL=C.map((x,i)=>i);
+  const draw=()=>{const own=hr==="all"?d.act:(d.hours||{})[hr],a=own||d.act||ALL;
+    $("#tv").innerHTML=`<p><small>Pick the units students can play. This saves for every student on every Chromebook.</small></p>
+<p><label>Setting for <select id=thr><option value=all>All hours</option>${HRS.map(h=>`<option${h===hr?" selected":""}>${h}</option>`).join("")}</select></label>${hr!=="all"&&!own?" <small>(uses the All hours setting now)</small>":""}</p>
+${C.map((n,i)=>`<label><input type=checkbox data-u=${i}${a.includes(i)?" checked":""}> ${n}</label>`).join("<br>")}
+<p><button id=tsave>Save units</button>${hr!=="all"&&own?' <button id=tclr>Use the All hours setting</button>':""} <span id=tmsg role=status></span></p>`;
+    $("#thr").onchange=e=>{hr=e.target.value;draw()};
+    const put=async()=>{$("#tmsg").textContent="Saving…";const r=await api({action:"docSave",token:TOK,key:DOCKEY,title:"Science Alchemy units",doc:d});
+      if(!r||!r.ok)return tFail(r);$("#tmsg").textContent="✓ Saved. Students get it the next time they open Science Alchemy."};
+    $("#tsave").onclick=()=>{const pick=[...$("#tv").querySelectorAll("[data-u]:checked")].map(x=>+x.dataset.u);if(!pick.length){$("#tmsg").textContent="Leave at least one unit on.";return}
+      if(hr==="all")d.act=pick;else{d.hours=d.hours||{};d.hours[hr]=pick}put()};
+    const cl=$("#tclr");if(cl)cl.onclick=()=>{delete d.hours[hr];draw();put()}};
+  draw()}
+async function classData(){const j=await api({action:"results",token:TOK,area:"sci"});if(!$("#tv"))return null;if(!j||!j.ok){tFail(j);return null}
+  const S2={},pr=[];
+  (j.rows||[]).forEach(r=>{const id=String(r.id||"");if(id!==LABID&&id.indexOf("pr:alchemy:")!==0)return;const k=nmz(r.name)+"|"+r.hour;
+    const s=S2[k]||(S2[k]={name:String(r.name),hour:String(r.hour),found:[],at:"",units:[],ch:[]});
+    if(id===LABID){if(String(r.at)>=s.at){s.at=String(r.at);const f=saveCode(r.missed);if(f.length)s.found=f}}
+    else{const t=id.slice(11);if(t.indexOf("ch-")===0){if(!s.ch.includes(t.slice(3)))s.ch.push(t.slice(3))}else if(!s.units.includes(t))s.units.push(t);pr.push({k,t,at:String(r.at),name:s.name,hour:s.hour})}});
+  return{st:Object.values(S2),pr}}
+const hrSel=(id,h,list)=>`<label>Hour <select id=${id}>${list.map(x=>`<option${x===h?" selected":""}>${x}</option>`).join("")}</select></label>`;
+const hoursOf=st=>HRS.filter(h=>st.some(s=>s.hour===h));
+async function vProg(){const D=await classData();if(!D)return;const hs=hoursOf(D.st);if(!hs.length){$("#tv").innerHTML="<p>No students have played Science Alchemy while signed in yet.</p>";return}
+  let h=hs[0];const draw=()=>{const L=D.st.filter(s=>s.hour===h).sort((a,b)=>b.found.length-a.found.length||a.name.localeCompare(b.name));
+    $("#tv").innerHTML=`<p>${hrSel("phr",h,hs)} <small>${L.length} student${L.length===1?"":"s"}</small></p><div class=tw><table class=tt><tr><th>Student</th><th>Items</th><th>Units done</th><th>Challenges</th><th>Last played</th></tr>
+${L.map(s=>`<tr><td>${esc(s.name)}</td><td title="${esc(C.map((n,c)=>n.replace(/^\S+\s/,"")+" "+KEYS.filter(k=>cat[k]===c&&s.found.includes(k)).length+"/"+KEYS.filter(k=>cat[k]===c).length).join(", "))}">${s.found.length} / ${KEYS.length}</td><td>${s.units.map(u=>C[USLUG.indexOf(u)].split(" ")[0]).join(" ")||"–"}</td><td>${s.ch.length} / ${CH.length}</td><td>${s.at?new Date(s.at).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"–"}</td></tr>`).join("")}</table></div>
+<p><small>Point at a student's item count to see it by unit.</small></p>`;$("#phr").onchange=e=>{h=e.target.value;draw()}};draw()}
+async function vRace(){const D=await classData();if(!D)return;const hs=hoursOf(D.st);if(!hs.length){$("#tv").innerHTML="<p>No students have played Science Alchemy while signed in yet.</p>";return}
+  let h=hs[0];const first=t=>D.pr.filter(p=>p.hour===h&&p.t===t).sort((a,b)=>a.at.localeCompare(b.at))[0],when=a=>new Date(a).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+  const draw=()=>{const top=D.st.filter(s=>s.hour===h).sort((a,b)=>b.found.length-a.found.length).slice(0,5),line=(lab,f)=>`<div>${lab}: ${f?`<b>${esc(f.name)}</b> <small>${when(f.at)}</small>`:"<small>nobody yet</small>"}</div>`;
+    $("#tv").innerHTML=`<p>${hrSel("rhr",h,hs)} <button id=rbig>📺 Show big for the class</button></p><div id=race>
+<h3>🏆 Most discoveries</h3>${top.map((s,i)=>`<div>${["🥇","🥈","🥉","4.","5."][i]} <b>${esc(s.name)}</b> · ${s.found.length} items</div>`).join("")}
+<h3>🎯 First to earn each challenge badge</h3><div class=bk>${CH.map(id=>line(I[id][0]+" "+I[id][1],first("ch-"+id))).join("")}</div>
+<h3>🏅 First to finish each unit</h3><div class=bk>${C.map((n,c)=>line(n,first(USLUG[c]))).join("")}</div></div>`;
+    $("#rhr").onchange=e=>{h=e.target.value;draw()};$("#rbig").onclick=()=>{mod.firstChild.classList.toggle("big2")}};draw()}
+function vAsg(){$("#tv").innerHTML=`<p><small>This adds it to Assignments. It counts as turned in when the student earns that badge in the game.</small></p>
+<p><label>What to assign<br><select id=aw>${C.map((n,i)=>`<option value="u${i}">Finish a unit: ${n}</option>`).join("")}${CH.map(id=>`<option value="c${id}">Challenge: make ${I[id][1]} and pass its quick check</option>`).join("")}</select></label></p>
+<p>Hours: ${HRS.map(x=>`<label class=hb><input type=checkbox data-h="${x}"> ${x}</label>`).join(" ")}</p>
+<p><label>Due date <input type=date id=ad></label></p><p><label>Note for students<br><input id=an maxlength=200 placeholder="Optional" style="width:100%"></label></p>
+<p><button id=ago>Add to Assignments</button> <span id=amsg role=status></span></p>`;
+  $("#ago").onclick=async()=>{const w=$("#aw").value,hours=[...$("#tv").querySelectorAll("[data-h]:checked")].map(x=>x.dataset.h),m=$("#amsg");
+    if(!hours.length){m.textContent="Pick at least one hour.";return}
+    const u=w[0]==="u",c=+w.slice(1),id=w.slice(1),item=u?{title:"Science Alchemy: finish the "+C[c].replace(/^\S+\s/,"")+" unit",link:"/virtual-labs/science-alchemy/?unit="+USLUG[c],key:"pr:alchemy:"+USLUG[c]}
+      :{title:"Science Alchemy challenge: make "+I[id][1],link:"/virtual-labs/science-alchemy/?ch="+id,key:"pr:alchemy:ch-"+id};
+    Object.assign(item,{type:"Lab",area:"sci",hours,due:$("#ad").value,note:$("#an").value.trim()});
+    m.textContent="Adding…";$("#ago").disabled=true;const j=await api({action:"addAssignments",token:TOK,items:[item]});if(!$("#ago"))return;$("#ago").disabled=false;
+    if(!j||!j.ok)return j&&j.error==="signin"?tFail(j):(m.textContent="Couldn't add it"+(j&&j.error?" ("+j.error+")":"")+".");
+    m.textContent="✓ Added. Students see it in My Assignments."}}
+
+/* ---------- start: teacher's unit setting, assignment links, the signed-in student ---------- */
+(function(){const P=new URLSearchParams(location.search),u=P.get("unit"),ch=P.get("ch");
+  if(u!==null){const c=USLUG.indexOf(u)>=0?USLUG.indexOf(u):+u;if(C[c]){FORCE=true;S.act=C.map((x,i)=>i);tab=c;setTimeout(()=>toast("📋 Assignment: find every item in "+C[c]),400)}}
+  if(ch&&I[ch]&&CH.includes(ch)){FORCE=true;S.act=C.map((x,i)=>i);setTimeout(()=>{if(found.includes(ch)&&!EX.chk.includes(ch))quick(ch);else toast("📋 Assignment: make "+I[ch][0]+" "+I[ch][1]+", then pass its quick check")},900)}})();
+useStudent();
+api({action:"docGet",key:DOCKEY}).then(j=>{if(FORCE||!j||!j.ok||!j.doc)return;const d=j.doc,a=(ME&&d.hours&&d.hours[ME.hour])||d.act;
+  if(Array.isArray(a)&&a.length){S.act=a.filter(i=>C[i]);if(tab>=0&&!S.act.includes(tab))tab=-1;saveS();render()}});
 </script>
 <script src="/shared/tracker.js"></script>
 </body></html>
