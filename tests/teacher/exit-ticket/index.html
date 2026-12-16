@@ -30,6 +30,11 @@
 .bars i{display:block;height:22px;border-radius:6px;background:#ffffff40;min-width:2px}.bars .ok i{background:#26890c}
 .shorts p{margin:6px 0;background:#ffffff14;border-radius:10px;padding:6px 10px;font-size:15px}
 .wk{display:block}.wk span{display:inline-block;background:#ffffff1a;border-radius:999px;padding:3px 10px;margin:3px;font-size:14px}
+.qstd{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600}.qstd input{min-height:34px;width:130px;font-size:14px;padding:4px 8px}
+.bank{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--gold2,#fff6dc)}
+.rt table{width:100%;border-collapse:collapse}.rt th,.rt td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}.rt th{font-size:13px;color:var(--mut)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}.p-r{background:#f8d0cc;color:#7a120a}.p-v{background:#fbe7b5;color:#5c4100}.p-g{background:#cdebd3;color:#0f4d1d}
+.reteach{background:#ffffff14;border-radius:12px;padding:8px 14px;margin:12px 0 0;font-size:17px}.reteach b{color:#f2b632}
 .rec{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rec:first-child{border-top:0}
 </style>
 </head>
@@ -49,14 +54,19 @@
         <label class="w2">Title<input id="ti" maxlength="120"></label>
         <label>Subject<select id="ar"></select></label>
         <label>Grade<select id="gr"><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
-        <label class="w2">Standard (optional, counts toward mastery)<input id="st" list="stds" placeholder="e.g. 6.LS1.1"><datalist id="stds"></datalist></label>
+        <label class="w2">Standard (counts toward mastery; each question can have its own)<input id="st" list="stds" placeholder="e.g. 6.LS1.1"><datalist id="stds"></datalist></label>
       </div>
       <p style="margin:12px 0 0;font-weight:600">Hours</p><div class="hrs" id="hrs"></div>
+      <div class="bank"><button type="button" id="bk">🎲 Fill 3 questions from the bank</button><span class="sub" id="bkM" style="margin:0">Pick the subject, grade and standard first. You can change or swap any question.</span></div>
       <div id="qs"></div>
       <div class="tpl"><span class="sub" style="margin:0;align-self:center">Quick add:</span><button data-t="mc">🔘 Multiple choice</button><button data-t="short">✍️ Short answer</button><button data-t="rate">✋ How well do you understand? (1–4)</button><button data-t="learned">💡 One thing I learned</button><button data-t="wonder">❓ A question I still have</button></div>
       <p id="msg" style="font-weight:600;min-height:1.3em" aria-live="polite"></p>
       <button class="pri" id="go" style="font-size:18px">Show the code 🎟️</button>
     </section>
+    <section class="card rt"><h2>📊 What to reteach</h2><p class="sub" style="margin:0 0 10px">Every multiple-choice exit ticket question, grouped by standard. Below 70% right: reteach. 70–84%: quick review. 85% and up: got it.</p>
+      <div class="f" style="max-width:640px"><label>Tickets from<select id="rtD"><option value="7">the last 7 days</option><option value="14" selected>the last 2 weeks</option><option value="30">the last 30 days</option><option value="365">this year</option></select></label>
+      <label>Hour<select id="rtH"><option value="">All hours</option></select></label><button id="rtGo">Show</button></div>
+      <div id="rtOut"><p class="sub">Loading…</p></div></section>
     <section class="card"><h2>Recent exit tickets</h2><div id="recent"><p class="sub">Loading…</p></div></section>
   </div>
 </main>
@@ -64,6 +74,7 @@
 <footer>Mr. Walker's Test Center · Exit Tickets</footer>
 <script src="/shared/catalog.js"></script>
 <script src="/shared/nameplates.js"></script>
+<script src="/shared/std-titles.js"></script>
 <script src="../../shared/config.js"></script>
 <script src="../remember.js"></script>
 <script src="../tt.js"></script>
@@ -72,7 +83,9 @@
 const $=id=>document.getElementById(id),esc=TT.esc;
 const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],L4="ABCD",RATE=["1 · I'm lost","2 · Kind of","3 · I get it","4 · I could teach it"];
 const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
-let Q=[],ROSTER=[],LIVE=null,POLL=null;
+let Q=[],ROSTER=[],LIVE=null,POLL=null,POOL=[];
+let STD={};try{STD=JSON.parse(localStorage.getItem("mwEtStd")||"{}")||{}}catch(e){}
+const stdT=c=>window.MW_STDT&&MW_STDT[c]?c+" · "+MW_STDT[c]:c;
 TT.start(async()=>{
   const d=new Date();$("ti").value="Exit Ticket · "+d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
   const nm={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};$("ar").innerHTML=(TT.me().admin?["sci","ss","ela","math"]:TT.areas()).map(a=>`<option value="${a}">${nm[a]}</option>`).join("");
@@ -84,6 +97,7 @@ TT.start(async()=>{
   try{(JSON.parse(localStorage.getItem("mwEtHours")||"[]")).forEach(h=>{const c=document.querySelector(`[data-h="${h}"]`);if(c)c.checked=true})}catch(e){}
   document.querySelectorAll(".tpl button").forEach(b=>b.onclick=()=>add(b.dataset.t));
   add("mc");$("go").onclick=create;recent();
+  $("bk").onclick=bank;$("rtH").innerHTML+=HOURS.map(h=>`<option>${h}</option>`).join("");$("rtGo").onclick=reteach;$("rtD").onchange=$("rtH").onchange=reteach;reteach();
 });
 function add(t){
   if(document.querySelector("#qs .q"))readQ();
@@ -91,24 +105,28 @@ function add(t){
   const q=t==="learned"?{type:"short",q:"Write one thing you learned today."}:t==="wonder"?{type:"short",q:"What is one question you still have?"}:t==="rate"?{type:"rate",q:"How well do you understand today's lesson?"}:t==="short"?{type:"short",q:""}:{type:"mc",q:"",choices:["","","",""],ans:0};
   Q.push(q);drawQ();const ta=document.querySelectorAll("#qs textarea");if(ta.length&&!q.q)ta[ta.length-1].focus();
 }
-function readQ(){document.querySelectorAll("#qs .q").forEach((el,i)=>{const q=Q[i];q.q=el.querySelector("textarea").value;
+function readQ(){document.querySelectorAll("#qs .q").forEach((el,i)=>{const q=Q[i];q.q=el.querySelector("textarea").value;q.std=el.querySelector("[data-std]").value.trim();
   if(q.type==="mc"){q.choices=[...el.querySelectorAll("[data-c]")].map(x=>x.value);const r=el.querySelector("input[type=radio]:checked");q.ans=r?Number(r.value):0}})}
 function drawQ(){
-  $("qs").innerHTML=Q.map((q,i)=>`<div class="q"><div class="top"><b>Question ${i+1}</b><span class="sub" style="margin:0">${q.type==="mc"?"Multiple choice (graded)":q.type==="rate"?"Students pick 1–4 (not graded)":"Short answer (you read these)"}</span><button data-del="${i}" style="margin-left:auto;min-height:34px;padding:0 12px">Remove</button></div>
+  $("qs").innerHTML=Q.map((q,i)=>`<div class="q"><div class="top"><b>Question ${i+1}</b><span class="sub" style="margin:0">${q.type==="mc"?"Multiple choice (graded)":q.type==="rate"?"Students pick 1–4 (not graded)":"Short answer (you read these)"}</span><label class="qstd" style="margin-left:auto">Standard<input data-std="${i}" list="stds" value="${esc(q.std||"")}" placeholder="${esc($("st").value.trim()||"optional")}"></label>${q.bank?`<button data-swap="${i}" style="min-height:34px;padding:0 12px" title="Another question from the bank">🔄 Swap</button>`:""}<button data-del="${i}" style="min-height:34px;padding:0 12px">Remove</button></div>
    <textarea aria-label="Question ${i+1}" placeholder="Type the question">${esc(q.q)}</textarea>
    ${q.type==="mc"?`<div class="ch">${q.choices.map((c,j)=>`<input type="radio" name="a${i}" value="${j}" ${q.ans===j?"checked":""} aria-label="Choice ${L4[j]} is right"><input data-c="${j}" value="${esc(c)}" placeholder="Choice ${L4[j]}${j===0?" (mark the right one with the circle)":""}${j>1?" (optional)":""}">`).join("")}</div>`:q.type==="rate"?`<p class="sub" style="margin:6px 0 0">Choices: ${RATE.map(esc).join(" · ")}</p>`:""}</div>`).join("")||`<p class="sub">Add a question below.</p>`;
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{readQ();Q.splice(Number(b.dataset.del),1);drawQ()});
+  document.querySelectorAll("[data-swap]").forEach(b=>b.onclick=()=>{readQ();const i=Number(b.dataset.swap),nq=POOL.shift();if(!nq){$("bkM").textContent="No more bank questions for that standard. Type your own, or pick another standard.";return}Q[i]=nq;drawQ()});
 }
 async function create(){
   readQ();const hours=[...document.querySelectorAll("[data-h]:checked")].map(x=>x.dataset.h),M=$("msg");
-  const qs=Q.map(q=>q.type==="mc"?(()=>{const keep=q.choices.map((c,j)=>[c.trim(),j]).filter(x=>x[0]);const ans=keep.findIndex(x=>x[1]===q.ans);return{type:"mc",q:q.q.trim(),choices:keep.map(x=>x[0]),ans}})():{type:q.type,q:q.q.trim()});
+  const st0=$("st").value.trim();
+  const qs=Q.map(q=>q.type==="mc"?(()=>{const keep=q.choices.map((c,j)=>[c.trim(),j]).filter(x=>x[0]);const ans=keep.findIndex(x=>x[1]===q.ans);return{type:"mc",q:q.q.trim(),choices:keep.map(x=>x[0]),ans,std:q.std||st0}})():{type:q.type,q:q.q.trim(),std:q.type==="mc"?q.std||st0:""});
+  const stds=[...new Set(qs.map(q=>q.std).filter(Boolean).concat(st0?[st0]:[]))];
   if(!qs.length){M.textContent="Add at least one question.";return}
   for(let i=0;i<qs.length;i++){const q=qs[i];if(!q.q){M.textContent=`Type question ${i+1}.`;return}if(q.type==="mc"){if(q.choices.length<2){M.textContent=`Question ${i+1} needs at least 2 choices.`;return}if(q.ans<0){M.textContent=`Question ${i+1}: mark the right answer with the circle next to a choice that has text.`;return}}}
   if(!hours.length){M.textContent="Pick the hour (or hours) taking it.";return}
   try{localStorage.setItem("mwEtHours",JSON.stringify(hours))}catch(e){}
   M.textContent="Making the code…";$("go").disabled=true;
-  try{const j=await TT.api({action:"etCreate",title:$("ti").value.trim()||"Exit Ticket",area:$("ar").value,grade:$("gr").value,hours,standards:$("st").value.trim(),qs});if(!j.ok)throw new Error(j.error);
-    M.textContent="";Q=[];$("qs").innerHTML="";add("mc");show(j.id,j.code);recent()}
+  try{const j=await TT.api({action:"etCreate",title:$("ti").value.trim()||"Exit Ticket",area:$("ar").value,grade:$("gr").value,hours,standards:stds.join(", ").slice(0,120),qs});if(!j.ok)throw new Error(j.error);
+    STD[j.id]=qs.map(q=>q.std||"");try{const k=Object.keys(STD);if(k.length>200)k.slice(0,k.length-200).forEach(x=>delete STD[x]);localStorage.setItem("mwEtStd",JSON.stringify(STD))}catch(e){}
+    M.textContent="";Q=[];POOL=[];$("qs").innerHTML="";add("mc");show(j.id,j.code);recent()}
   catch(e){if(e.message!=="signin")M.textContent="Could not make it: "+e.message}
   $("go").disabled=false;
 }
@@ -139,9 +157,62 @@ function draw(j){
    <div style="display:flex;gap:30px;align-items:center;flex-wrap:wrap;margin:16px 0">${t.open?`<div><div class="big">Go to <u>gwalker84.github.io/exit</u></div><div class="code">${esc(t.code)}</div></div>`:`<div class="big">This ticket is closed.</div>`}
     <div class="big">✅ ${S.length}${kids.length?` of ${kids.length}`:""} answered${avg.length?`<br>Average ${Math.round(avg.reduce((a,b)=>a+b,0)/avg.length)}%`:""}</div></div>
    ${not.length&&!HIDE?`<div class="wk"><b>Still working:</b> ${not.map(s=>`<span>${esc(s.name.split(" ")[0])} ${esc(s.name.split(" ").slice(-1)[0][0]||"")}.</span>`).join("")}</div>`:""}
+   ${(()=>{const g=byStd([j]);return g.length?`<div class="reteach">📊 ${g.map(x=>`${esc(x.std)}: <b>${x.pct}%</b> right → ${x.pct<70?"reteach":x.pct<85?"quick review":"got it"}`).join(" · ")}</div>`:""})()}
    <div class="rgrid">${t.qs.map(card).join("")}</div>`;
   $("lx").onclick=close;$("hn").onclick=()=>{HIDE=!HIDE;draw(j)};
   $("tg").onclick=async()=>{await TT.api({action:"etClose",id:t.id,open:!t.open});t.open=!t.open;draw(j)};
+}
+/* ---------- question bank: 3 multiple-choice questions for one standard ---------- */
+const DATA={sci:g=>"g"+g,ss:g=>({5:"us5",6:"geo6",7:"east7",8:"us8"})[g],ela:()=>"ela",math:()=>"math"};
+const LOADED={};
+function loadJs(src){if(LOADED[src])return LOADED[src];return LOADED[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete LOADED[src];no(new Error("load"))};document.head.appendChild(s)})}
+const stdHit=(list,std)=>String(list||"").split(/[,;]\s*/).map(x=>x.trim()).filter(Boolean).some(u=>u===std||std.indexOf(u+".")===0||u.indexOf(std+".")===0);
+const BAD=/\b(all|none|both) of (the|these|those) (above|choices|answers)?|\b(above|below|shown|pictured|diagram|graph|table|map|passage|chart|image|picture|this text|the text|the story|the poem|the article|paragraph)\b/i;
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mk(q,right,wrong,std){const ch=shuf([right].concat(wrong.slice(0,3)));return{type:"mc",q,choices:ch,ans:ch.indexOf(right),std,bank:true}}
+async function bank(){
+  const a=$("ar").value,g=$("gr").value,std=$("st").value.trim(),M=$("bkM");
+  if(!std){M.textContent="Type or pick a standard first (the Standard box above).";$("st").focus();return}
+  M.textContent="Finding questions…";$("bk").disabled=true;
+  try{
+    const f=DATA[a]&&DATA[a](g);if(f)await loadJs("/tests/data/"+f+".js");
+    if(a==="sci")await loadJs("/labs/progress/dive/g"+g+".js").catch(()=>{});
+    const out=[],seen=new Set(),push=x=>{const k=x.q.toLowerCase();if(seen.has(k)||BAD.test(x.q)||x.choices.some(c=>BAD.test(c)||c.length>140)||x.q.length>300)return;seen.add(k);out.push(x)};
+    (window.UNITS||[]).filter(u=>String(u.g)===g&&({geo:"ss",ush:"ss",math:"math",ela:"ela"}[u.subj]||(u.subj?"":"sci"))===a&&stdHit(u.s,std))
+      .forEach(u=>(u.mc||[]).forEach(m=>{if(Array.isArray(m)&&m.length>=5)push(mk(m[0],m[1],m[2]&&[m[2],m[3],m[4]],std))}));
+    if(a==="sci")((window.DIVE_BANK||{})[g]||[]).filter(x=>x.s===std&&x.c&&x.c.length>=3).forEach(x=>push(mk(x.q,x.c[0],x.c.slice(1),std)));
+    if(!out.length){M.textContent=`No bank questions found for ${std}. Type your own, or try another standard.`;return}
+    readQ();POOL=shuf(out);const keep=Q.filter(q=>q.q.trim()&&!q.bank),need=Math.max(0,3-keep.length);
+    Q=keep.concat(POOL.splice(0,need));drawQ();
+    M.textContent=`✓ ${out.length} questions in the bank for ${std}. Use 🔄 Swap to trade one for another.`;
+  }catch(e){M.textContent="Couldn't load the question bank. Check your internet and try again."}
+  finally{$("bk").disabled=false}
+}
+/* ---------- what to reteach: % right on each standard across exit tickets ---------- */
+function stdOf(t,i){const q=t.qs[i]||{};if(q.std)return q.std;const m=STD[t.id];if(m&&m[i])return m[i];const all=String(t.standards||"").split(/,\s*/).filter(Boolean);return all.length===1?all[0]:all.length?all.join(", "):"No standard"}
+function byStd(list,hour){
+  const G={};
+  list.forEach(j=>{const t=j.ticket;t.qs.forEach((q,i)=>{if(q.type!=="mc")return;const std=stdOf(t,i),g=G[std]=G[std]||{std,right:0,n:0,hours:{},miss:{},tickets:new Set()};
+    j.subs.forEach(s=>{if(hour&&s.hour!==hour)return;const ok=Number(s.answers[i])===Number(q.ans);g.n++;if(ok)g.right++;const h=g.hours[s.hour]=g.hours[s.hour]||{r:0,n:0};h.n++;if(ok)h.r++;
+      if(!ok){const k=s.name+"|"+s.hour;g.miss[k]=(g.miss[k]||0)+1}});g.tickets.add(t.title)})});
+  return Object.values(G).filter(g=>g.n).map(g=>Object.assign(g,{pct:Math.round(100*g.right/g.n)})).sort((a,b)=>a.pct-b.pct);
+}
+let RTC={};
+async function reteach(){
+  const O=$("rtOut"),days=Number($("rtD").value),hour=$("rtH").value;O.innerHTML=`<p class="sub">Loading…</p>`;
+  try{const l=await TT.api({action:"etList"});if(!l.ok)throw new Error(l.error);
+    const from=Date.now()-days*864e5,ts=l.items.filter(t=>new Date(t.created).getTime()>=from&&t.qs.some(q=>q.type==="mc")&&(!hour||t.hours.includes(hour))).slice(0,20);
+    if(!ts.length){O.innerHTML=`<p class="sub">No multiple-choice exit tickets in these dates yet.</p>`;return}
+    const res=await Promise.all(ts.map(t=>RTC[t.id]&&Date.now()-RTC[t.id].at<60000?RTC[t.id].j:TT.api({action:"etResults",id:t.id}).then(j=>{if(j.ok)RTC[t.id]={at:Date.now(),j};return j}).catch(()=>({ok:false}))));
+    const G=byStd(res.filter(j=>j.ok),hour);
+    if(!G.length){O.innerHTML=`<p class="sub">No answers yet on ${ts.length} exit ticket${ts.length>1?"s":""} in these dates.</p>`;return}
+    const pill=p=>p<70?`<span class="pill p-r">Reteach</span>`:p<85?`<span class="pill p-v">Quick review</span>`:`<span class="pill p-g">Got it</span>`;
+    O.innerHTML=`<table><thead><tr><th>Standard</th><th>Right</th><th></th><th>By hour</th><th>Missed most</th></tr></thead><tbody>${G.map(g=>{const top=Object.entries(g.miss).sort((a,b)=>b[1]-a[1]).slice(0,6);
+      return `<tr><td><b>${esc(stdT(g.std))}</b><div class="sub" style="margin:0;font-size:12.5px">${esc([...g.tickets].slice(0,3).join(" · "))}</div></td><td><b>${g.pct}%</b><div class="sub" style="margin:0;font-size:12.5px">${g.right} of ${g.n} answers</div></td><td>${pill(g.pct)}</td>
+       <td style="font-size:13.5px">${Object.entries(g.hours).sort((a,b)=>HOURS.indexOf(a[0])-HOURS.indexOf(b[0])).map(([h,x])=>`${esc(h)}: ${Math.round(100*x.r/x.n)}%`).join("<br>")}</td>
+       <td style="font-size:13.5px">${top.length?top.map(([k,n])=>`${esc(k.split("|")[0])}${n>1?` (${n})`:""}`).join(", "):"Nobody"}</td></tr>`}).join("")}</tbody></table>
+     <p class="sub" style="margin:8px 0 0">From ${ts.length} exit ticket${ts.length>1?"s":""}. Short-answer and 1–4 questions aren't counted here.</p>`;
+  }catch(e){if(e.message!=="signin")O.innerHTML=`<p class="sub">${/action/.test(e.message)?"Exit tickets need the version 21 server update.":"Couldn't load: "+esc(e.message)}</p>`}
 }
 }
 </script>

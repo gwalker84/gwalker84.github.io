@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Parent Links · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top{max-width:1100px}.wrap{max-width:1100px}
+.ctl{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl select,.ctl input{min-height:40px;font-size:15px;padding:6px 8px}
+.mode{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.mode .big{font:700 22px Fredoka,sans-serif}
+.on{color:var(--ok)}.off{color:var(--mut)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut)}
+td.cd{font:700 17px Lexend,monospace;letter-spacing:.08em;white-space:nowrap}td button,td a.btnlink{min-height:32px;padding:2px 10px;font-size:13px}
+.dead{opacity:.5}.dead td.cd{text-decoration:line-through}
+textarea{width:100%;min-height:60px;font:14px/1.4 Lexend,sans-serif;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.hide-codes td.cd span{filter:blur(7px)}
+#slips{display:none}
+@media print{
+  .hd,.ctl,footer,#tt-who,.noprint,#tt-gate,#list{display:none!important}body{background:#fff}
+  #slips{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .slip{border:1px dashed #999;padding:14px 14px;break-inside:avoid;font:13.5px/1.45 Lexend,sans-serif;color:#000}
+  .slip b{font-weight:700}.slip .c{font:700 24px Lexend,monospace;letter-spacing:.12em;margin:6px 0}
+}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>👪 Parent Links</h1>
+  <p>Each student gets a private code. A parent opens gwalker84.github.io/parent, types the code, and sees that one student's grades, missing work, skills, badges and class points. It always shows today's scores. Print slips to send home or hand out at conferences.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div id="out"><p class="sub">Loading…</p></div>
+  </div>
+</main>
+<div id="slips"></div>
+<footer>Mr. Walker's Test Center · Parent Links</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],SITE="gwalker84.github.io/parent";
+let D=null,H=localStorage.getItem("mwParHour")||"",ALL=false,CT="";
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+function rows(){
+  const act={};D.codes.forEach(c=>{if(c.active)act[nk(c.name)+"|"+c.hour]=c});
+  const seen={},out=[];
+  D.roster.forEach(s=>{const k=nk(s.name)+"|"+s.hour;if(seen[k])return;seen[k]=1;out.push({name:s.name,hour:s.hour,grade:s.grade,c:act[k]||null})});
+  D.codes.forEach(c=>{const k=nk(c.name)+"|"+c.hour;if(c.active&&!seen[k]){seen[k]=1;out.push({name:c.name,hour:c.hour,grade:c.grade,c:c,off:true})}});
+  if(ALL)D.codes.forEach(c=>{if(!c.active)out.push({name:c.name,hour:c.hour,grade:c.grade,c:c,dead:true})});
+  return out.filter(r=>!H||r.hour===H).sort((a,b)=>HOURS.indexOf(a.hour)-HOURS.indexOf(b.hour)||a.name.localeCompare(b.name)||(a.dead?1:0)-(b.dead?1:0));
+}
+async function act(d,btn){if(btn)btn.disabled=true;const j=await TT.api(d).catch(e=>({ok:false,error:e.message}));if(btn)btn.disabled=false;
+  if(!j.ok){alert(j.error==="access"?"Only an admin teacher can make parent codes.":j.error==="missing"?"That code changed. Reload the page.":"Couldn't do that: "+j.error);return null}D=j;draw();return j}
+function draw(){
+  const contact=D.contact||CT;
+  const L=rows(),have=[...new Set(D.roster.map(r=>r.hour))].sort((a,b)=>HOURS.indexOf(a)-HOURS.indexOf(b)),need=L.filter(r=>!r.c&&!r.dead).length,live=L.filter(r=>r.c&&!r.dead);
+  $("out").innerHTML=`<section class="card noprint"><div class="mode"><span class="big">${D.on?'<span class="on">✅ Parent pages are on</span>':'<span class="off">Parent pages are off</span>'}</span>
+    <button id="mode" class="${D.on?"":"pri"}">${D.on?"Turn parent pages off":"Turn parent pages on"}</button></div>
+    <p class="sub" style="margin:8px 0">${D.on?"Parents with a code can see their own child's page. Nobody can see another student, and the page is hidden from search engines.":"Every code stops working while this is off. Turn it back on and the same codes work again."}</p>
+    <label style="display:grid;gap:4px;font-weight:600;max-width:640px">Contact line at the top of every parent page<input id="ct" value="${esc(contact)}" placeholder="Mr. Walker · Marble City Schools · email · phone"></label>
+    <p class="row" style="margin:8px 0 0"><button id="ctSv"${D.contact?"":' class="pri"'}>Save contact line</button><span class="sub" id="ctM" aria-live="polite">${D.contact?"":"Not saved yet: parent pages show no contact line until you save it."}</span></p></section>
+  <section class="card" id="list"><div class="ctl noprint"><label>Hour<select id="fH"><option value="">All hours</option>${have.map(h=>`<option${h===H?" selected":""}>${h}</option>`).join("")}</select></label>
+    ${need?`<button id="mk" class="pri">➕ Make codes for ${need} student${need>1?"s":""}</button>`:""}
+    <button id="pr"${live.length?"":" disabled"}>🖨 Print slips (${live.length})</button>
+    <button id="hide">${document.body.classList.contains("hide-codes")?"👁 Show codes":"🙈 Hide codes (projector)"}</button>
+    <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="all"${ALL?" checked":""} style="width:20px;height:20px;min-height:0"> Show old codes</label></div>
+    ${L.length?`<table><thead><tr><th>Student</th><th>Hour</th><th>Code</th><th>Note for the family (shows on their page)</th><th></th></tr></thead><tbody>${L.map(r=>{const c=r.c;
+      return `<tr class="${r.dead?"dead":""}"><td>${esc(r.name)}${r.off?' <span class="sub">(not on roster)</span>':""}</td><td>${esc(r.hour)}</td>
+      <td class="cd">${c?`<span>${esc(c.code)}</span>`:'<span class="sub" style="font:13px Lexend">No code yet</span>'}</td>
+      <td>${c&&!r.dead?`<textarea data-note="${esc(c.code)}" aria-label="Note for ${esc(r.name)}'s family">${esc(c.note)}</textarea>`:""}</td>
+      <td style="white-space:nowrap">${c&&!r.dead?`<a class="btnlink" href="/parent/?c=${esc(c.code)}" target="_blank" rel="noopener">Open</a> <button data-reset="${esc(c.code)}" data-n="${esc(r.name)}">New code</button>`:""}</td></tr>`}).join("")}</tbody></table>`
+      :`<p>No students on your roster${H?" for "+esc(H)+" hour":""} yet. Add them on the <a href="/tests/teacher/">Teacher Page</a> → Roster, then come back.</p>`}
+    <p class="sub" style="margin-top:10px">Notes save when you click away from the box. “New code” stops the old code at once (use it if a code was lost or shared) and makes a new one to send home.</p></section>`;
+  $("slips").innerHTML=live.map(r=>`<div class="slip"><b>${esc(r.name)}</b> · ${esc(r.hour)} hour · Mr. Walker<br>See your child's grades, missing work and skills any time:
+    <br>1. Go to <b>${SITE}</b><br>2. Type this code:<div class="c">${esc(r.c.code)}</div>This code is private to your child. Please don't share it.${contact?`<br>${esc(contact)}`:""}</div>`).join("");
+  $("fH").onchange=e=>{H=e.target.value;localStorage.setItem("mwParHour",H);draw()};
+  $("all").onchange=e=>{ALL=e.target.checked;draw()};
+  $("pr").onclick=()=>print();
+  $("hide").onclick=()=>{document.body.classList.toggle("hide-codes");draw()};
+  if($("mk"))$("mk").onclick=()=>act({action:"parMake",hour:H},$("mk"));
+  $("mode").onclick=()=>act({action:"parSet",on:!D.on},$("mode"));
+  $("ctSv").onclick=async()=>{const j=await act({action:"parSet",contact:$("ct").value.trim()},$("ctSv"));if(j)$("ctM").textContent="✓ Saved."};
+  document.querySelectorAll("[data-reset]").forEach(b=>b.onclick=()=>{if(confirm(`Make a new code for ${b.dataset.n}? The old code stops working right away.`))act({action:"parReset",code:b.dataset.reset},b)});
+  document.querySelectorAll("[data-note]").forEach(t=>{const was=t.value;t.onchange=async()=>{if(t.value===was)return;const j=await TT.api({action:"parNote",code:t.dataset.note,note:t.value}).catch(e=>({ok:false,error:e.message}));
+    if(j.ok){D=j;t.style.borderColor="var(--ok)"}else alert("Couldn't save the note: "+j.error)}});
+}
+TT.start(async()=>{
+  try{
+    const j=await TT.api({action:"parList"});
+    if(!j.ok&&/action|version 21/.test(j.error)){$("out").innerHTML=`<section class="card"><h2>One server update first</h2><p>Parent Links need version 29 of your results server. It's one small file: <a href="../update/">Server update</a>. Then come back here.</p></section>`;return}
+    if(!j.ok)throw new Error(j.error==="access"?"Only an admin teacher can make parent codes.":j.error);
+    D=j;try{const r=JSON.parse(localStorage.getItem("mwRep")||"{}");CT=r.c||""}catch(e){}CT=CT||"Mr. Walker · Marble City Schools · gwalker@mcps.k12.ok.us · 918-775-2135";
+    draw();
+  }catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><p>Couldn't load: ${esc(e.message)}</p></section>`}
+});
+}
+</script>
+</body>
+</html>

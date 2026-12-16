@@ -1,0 +1,136 @@
+/**
+ * Walker Labs add-on — VERSION 29 (sub mode, parent links, exit ticket standards).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v29"), listed at the VERY BOTTOM,
+ * below every other Walker Labs file (below "Walker Labs v27", "Walker Labs QOTD" and "Walker Labs v28" if you have them; any order among those is fine).
+ * Do not change the other files. It needs versions 21 and 24 or later.
+ * It wraps the router (v14Api_) instead of replacing it, so a later add-on can do the same.
+ *
+ * Sub mode
+ * - Teacher Home → 🧑‍🏫 Sub mode turns on a lock for one day (today or a day ahead). The Settings tab keeps it as "subMode".
+ * - Shop lock: buying nameplate items, opening loot boxes and asking for candy answer "submode" that day.
+ * - Escape room lock (optional): the escape room pages show the same screen.
+ * - Game lock: tank visits answer "submode" that day. The game pages themselves read "smState" and show a
+ *   "Sub day: go to My Assignments" screen instead of the game.
+ *
+ * Parent links
+ * - Teacher Home → 👪 Parent Links makes one private 10-letter code for each student (tab "Parent Codes").
+ *   gwalker84.github.io/parent/?c=CODE shows only that student's grades, missing work, standards, badges and class points.
+ *   No names or other students' work are ever sent. A code can be reset (the old link stops working) or turned off.
+ * - Too many wrong codes in 10 minutes pauses the parent page for everyone for a few minutes.
+ *
+ * Exit tickets
+ * - Each exit ticket question can keep its own standard ("std"), so the teacher page can show which standard to reteach.
+ *   Students never see the standard or the answer.
+ */
+/* ---------- version 29: sub mode, parent links, exit ticket standards ---------- */
+const SM_SET = "subMode", SM_SHOP = /^(npBuy|lootOpen|candyAsk)$/, SM_GAME = /^(tvView|tvReact)$/;
+const PAR_TAB = "Parent Codes", PAR_HEAD = ["Code", "Student", "Hour", "Grade", "Made", "Active", "Note"];
+const PAR_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", PAR_LEN = 10, PAR_BAD = 40;
+
+/* ----- sub mode ----- */
+function smAll_() { let m = {}; try { m = JSON.parse(setting_(SM_SET, "{}")) || {}; } catch (e) {} return m && typeof m === "object" && !Array.isArray(m) ? m : {}; }
+function smDay_(m, date) { const x = m[date] || null; return { date: date, on: !!(x && (x.g || x.s || x.e)), g: !!(x && x.g), s: !!(x && x.s), e: !!(x && x.e) }; }
+function smToday_() {
+  const t = diveToday_(), c = cache14_(), hit = c.get("sm_" + t); if (hit) return JSON.parse(hit);
+  const o = smDay_(smAll_(), t); try { c.put("sm_" + t, JSON.stringify(o), 120); } catch (e) {}
+  return o;
+}
+function smApi_(d, a) {
+  if (a === "smState") return out_({ ok: true, v: 29, sub: smToday_() });
+  const o = v29Teacher_(d); if (!o) return out_({ ok: false, error: "signin" });
+  const today = diveToday_(), m = smAll_();
+  if (a === "smSet") {
+    const date = /^\d{4}-\d\d-\d\d$/.test(String(d.date || "")) ? String(d.date) : today;
+    if (date < today) return out_({ ok: false, error: "past" });
+    if (d.g || d.s || d.e) m[date] = { g: d.g ? 1 : 0, s: d.s ? 1 : 0, e: d.e ? 1 : 0, by: o.n || "", at: new Date().toISOString() }; else delete m[date];
+    Object.keys(m).forEach(k => { if (!/^\d{4}-\d\d-\d\d$/.test(k) || k < today) delete m[k]; });
+    setSetting_(SM_SET, JSON.stringify(m)); cache14_().remove("sm_" + date);
+  }
+  return out_({ ok: true, today: smDay_(m, today), days: Object.keys(m).filter(k => k >= today).sort().map(k => smDay_(m, k)) });
+}
+
+/* ----- parent links ----- */
+function v29Teacher_(d) { try { return d.token ? readToken_(d.token) : null; } catch (e) { return null; } }
+function parAll_() {
+  const sh = tab_(PAR_TAB, PAR_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, 7).getValues().map((r, i) => ({ row: i + 2, code: String(r[0]), name: String(r[1]), hour: String(r[2]), grade: String(r[3]), made: iso_(r[4]),
+    active: r[5] === true || String(r[5]).toUpperCase() === "TRUE", note: String(r[6] || "") })).filter(x => x.code && x.name);
+}
+function parNew_(used) { let c; do { c = ""; for (let i = 0; i < PAR_LEN; i++) c += PAR_CHARS.charAt(Math.floor(Math.random() * PAR_CHARS.length)); } while (used[c]); used[c] = 1; return c; }
+function parAdd_(sh, s, used) { const code = parNew_(used); sh.appendRow([code, text_(s.name), text_(s.hour), text_(String(s.grade || "")), new Date(), true, ""]); return code; }
+function parView_(d) {
+  if (setting_("parentLinks", "on") === "off") return out_({ ok: false, error: "off" });
+  const c = cache14_(), bad = Number(c.get("par_bad") || 0); if (bad >= PAR_BAD) return out_({ ok: false, error: "busy" });
+  const code = String(d.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const p = code.length === PAR_LEN ? parAll_().find(x => x.code === code && x.active) : null;
+  if (!p) { c.put("par_bad", String(bad + 1), 600); return out_({ ok: false, error: "nocode" }); }
+  const rows = [];
+  AREAS_.forEach(area => liteRows_(area).forEach(r => { if (sameName_(r.name, p.name) && (!r.hour || r.hour === p.hour)) { delete r.row; delete r.sid; rows.push(r); } }));
+  const asg = assignments_().filter(a => a.key && a.due && (a.students.length ? a.students.some(n => sameName_(n, p.name)) : a.hours.indexOf(p.hour) >= 0))
+    .map(a => ({ title: a.title, type: a.type, area: a.area, key: a.key, due: a.due, start: a.start }));
+  let pts = [], ptOn = false; try { const k = nmz_(p.name) + "|" + p.hour; pts = ptRows_().filter(x => nmz_(x.name) + "|" + x.hour === k).map(x => ({ at: x.at, pts: x.pts, reason: x.reason })); ptOn = true; } catch (e) {}
+  let eq = null; try { const np = npOf_(p.name, p.hour); eq = np ? np.eq : null; } catch (e) {}
+  return out_({ ok: true, v: 29, student: { name: p.name, hour: p.hour, grade: p.grade }, rows: rows, asg: asg, pts: pts, ptOn: ptOn, eq: eq, note: p.note,
+    contact: setting_("parentContact", ""), today: diveToday_() });
+}
+function parTeacher_(d, a) {
+  const o = v29Teacher_(d); if (!o) return out_({ ok: false, error: "signin" });
+  if (!(o.admin || o.a === "both")) return out_({ ok: false, error: "access" });
+  const sh = tab_(PAR_TAB, PAR_HEAD);
+  if (a === "parSet") { if (d.on != null) setSetting_("parentLinks", d.on ? "on" : "off"); if (d.contact != null) setSetting_("parentContact", text_(String(d.contact).slice(0, 200))); }
+  const lk = LockService.getScriptLock(); lk.waitLock(15000);
+  try {
+    let all = parAll_();
+    const used = {}; all.forEach(x => used[x.code] = 1);
+    const has = s => all.some(x => x.active && x.hour === s.hour && sameName_(x.name, s.name));
+    if (a === "parMake") { /* a code for every student on the roster (one hour, or all) who has no active code */
+      const hour = String(d.hour || "");
+      roster_().filter(s => s.name && s.hour && (!hour || s.hour === hour) && !has(s)).forEach(s => parAdd_(sh, s, used));
+    }
+    if (a === "parAdd") { /* one student by name and hour (for someone not on the roster) */
+      const s = { name: cleanName_(d.name), hour: HOUR_LIST.indexOf(d.hour) >= 0 ? d.hour : "", grade: String(d.grade || "") };
+      if (s.name.length < 2 || !s.hour) return out_({ ok: false, error: "name" });
+      if (!has(s)) parAdd_(sh, s, used);
+    }
+    if (a === "parReset" || a === "parOff" || a === "parNote") {
+      const x = all.find(r => r.code === String(d.code || "")); if (!x) return out_({ ok: false, error: "missing" });
+      if (a === "parNote") sh.getRange(x.row, 7).setValue(text_(String(d.note || "").slice(0, 600)));
+      else if (a === "parOff") sh.getRange(x.row, 6).setValue(!!d.active);
+      else { sh.getRange(x.row, 6).setValue(false); parAdd_(sh, x, used); }
+    }
+    if (a !== "parList" && a !== "parSet") all = parAll_();
+    return out_({ ok: true, on: setting_("parentLinks", "on") !== "off", contact: setting_("parentContact", ""),
+      codes: all.map(x => { delete x.row; return x; }), roster: roster_().map(s => ({ name: s.name, hour: s.hour, grade: s.grade })) });
+  } finally { try { lk.releaseLock(); } catch (e) {} }
+}
+
+/* ----- exit tickets: keep each question's standard ----- */
+function etStd_(id, sent) {
+  const t = etAll_().find(x => x.id === String(id)); if (!t) return;
+  const left = sent.slice();
+  t.qs.forEach(q => { const i = left.findIndex(s => s && String(s.q || "").slice(0, 400) === q.q); if (i < 0) return;
+    const std = String(left[i].std || "").replace(/[^A-Za-z0-9. -]/g, "").trim().slice(0, 30); if (std) q.std = std; left.splice(i, 1); });
+  tab_(ET_TAB, ET_HEAD).getRange(t.row, 8).setValue(JSON.stringify(t.qs));
+}
+
+function v29Api_(d, a) {
+  if (/^sm(State|List|Set)$/.test(a)) return smApi_(d, a);
+  if (a === "parView") return parView_(d);
+  if (/^par(List|Make|Add|Reset|Off|Note|Set)$/.test(a)) return parTeacher_(d, a);
+  if (SM_SHOP.test(a) || SM_GAME.test(a)) { const s = smToday_(); if ((s.s && SM_SHOP.test(a)) || (s.g && SM_GAME.test(a))) return out_({ ok: false, error: "submode", sub: s }); }
+  return null;
+}
+
+/* the router: version 29 first, then everything that was there before (this wraps it, so nothing else changes) */
+v14Api_ = (function (orig) {
+  return function (d) {
+    const a = String(d.action || "");
+    if (a === "ver") { const r = orig(d); try { const o = JSON.parse(r.getContent()); o.v29 = true; o.par = true; o.sm = true; return out_(o); } catch (e) { return r; } }
+    if (a === "etCreate") {
+      const r = orig(d);
+      try { const o = JSON.parse(r.getContent()); if (o && o.ok && Array.isArray(d.qs) && d.qs.some(q => q && q.std)) etStd_(o.id, d.qs); } catch (e) {}
+      return r;
+    }
+    return v29Api_(d, a) || orig(d);
+  };
+})(v14Api_);

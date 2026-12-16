@@ -160,7 +160,7 @@ function draw(){
       <section class="card"><h2>Borders</h2><div class="bgs">${MW_NP.borders.map(card).join("")}</div></section>`;
     const act=async(d,msg)=>{if(NPB)return;NPB=true;$("shm").textContent=msg;
       try{const r=await post(Object.assign({name:D.s.name,hour:D.s.hour},d));NPB=false;
-        if(!r.ok){$("shm").textContent=r.error==="coins"?"Not enough Lab Coins yet.":r.error==="season"?"That item is not in the shop right now.":r.error==="busy"?"The shop is busy. Try again.":"Could not do that ("+r.error+").";return}
+        if(!r.ok){$("shm").textContent=r.error==="submode"?"It's a sub day, so the shop is closed today. Work on My Assignments instead.":r.error==="coins"?"Not enough Lab Coins yet.":r.error==="season"?"That item is not in the shop right now.":r.error==="busy"?"The shop is busy. Try again.":"Could not do that ("+r.error+").";return}
         D.np=r;header();const y=scrollY;draw();scrollTo(0,y);$("shm").textContent="✓ Saved!"}catch(e){NPB=false;$("shm").textContent="Could not reach the shop. Check your internet."}};
     O.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{const it=NPI(b.dataset.buy);if(confirm(`Buy ${it.name} for ${it.price} Lab Coins?`))act({action:"npBuy",item:it.id},"Buying…")});
     O.querySelectorAll("[data-eq]").forEach(b=>b.onclick=()=>{const it=NPI(b.dataset.eq);act({action:"npEquip",eq:Object.assign({},N.eq,{[it.kind]:it.id})},"Saving…")});
@@ -338,7 +338,7 @@ async function lootOpen(k){
   LBB=true;$("lbMsg").textContent="Opening…";let r=null;
   try{r=await post(Object.assign({action:"lootOpen",box:k},sWho()))}catch(e){}
   LBB=false;
-  if(!r||!r.ok){$("lbMsg").textContent=!r?"Couldn't reach the server. Your coins were not spent.":r.error==="coins"?"Not enough Lab Coins yet.":r.error==="day"?"That's all the boxes for today. Come back tomorrow.":r.error==="off"?"Mr. Walker has loot boxes turned off right now.":r.error==="busy"?"Busy. Try again in a moment.":r.error==="pin"?"Sign in with your PIN first (Not you? at the top).":"Couldn't open it ("+esc(r.error)+").";return}
+  if(!r||!r.ok){$("lbMsg").textContent=!r?"Couldn't reach the server. Your coins were not spent.":r.error==="submode"?"It's a sub day, so loot boxes are closed today. Your coins were not spent.":r.error==="coins"?"Not enough Lab Coins yet.":r.error==="day"?"That's all the boxes for today. Come back tomorrow.":r.error==="off"?"Mr. Walker has loot boxes turned off right now.":r.error==="busy"?"Busy. Try again in a moment.":r.error==="pin"?"Sign in with your PIN first (Not you? at the top).":"Couldn't open it ("+esc(r.error)+").";return}
   if(r.np){D.np=r.np;header()}LB.coins=r.np?r.np.coins:LB.coins-B.price+r.back;LB.today=r.today;LB.recent=[{at:new Date().toISOString(),box:k,type:r.type,prize:r.prize,rarity:r.rarity,back:r.back}].concat(LB.recent||[]).slice(0,8);
   lootReveal(B,r);
 }
@@ -401,7 +401,7 @@ async function tvLoad(fresh){
   const c=$("tvCard");if(!c)return;
   if(!TV||fresh){if(fresh)c.querySelector("p").textContent="Checking your work…";try{TV=await post(Object.assign({action:"tvList",fresh:fresh?1:0},sWho()))}catch(e){TV={ok:false,error:"net"}}}
   const box=$("tvCard");if(!box)return;const h=`<h2>👀 Visit a classmate's tank</h2>`;
-  if(!TV.ok){box.innerHTML=h+`<p class="mut" style="margin:0">${TV.error==="action"||TV.error==="signin"?"Coming soon: visit classmates' tanks and leave a reaction when your work is caught up. Mr. Walker needs to finish a quick server update first.":TV.error==="pin"?"Sign in with your PIN first (Not you? at the top).":"Couldn't load tank visits right now. Try again in a minute."}</p>`;TV=TV.error==="net"?null:TV;return}
+  if(!TV.ok){box.innerHTML=h+`<p class="mut" style="margin:0">${TV.error==="action"||TV.error==="signin"?"Coming soon: visit classmates' tanks and leave a reaction when your work is caught up. Mr. Walker needs to finish a quick server update first.":TV.error==="submode"?"It's a sub day, so tank visits are closed today. Work on My Assignments instead.":TV.error==="pin"?"Sign in with your PIN first (Not you? at the top).":"Couldn't load tank visits right now. Try again in a minute."}</p>`;TV=TV.error==="net"?null:TV;return}
   if(TV.off){box.innerHTML=h+`<p class="mut" style="margin:0">Mr. Walker has tank visits turned off right now.</p>`;return}
   if(TV.locked){const t=new Date();t.setHours(0,0,0,0);
     box.innerHTML=h+`<p style="margin:0 0 8px">🔒 <b>Finish your work first.</b> You can visit classmates' tanks once everything due today or earlier is turned in.</p>
@@ -526,7 +526,7 @@ async function candy(){const O=$("out");O.innerHTML=`<p class="mut">Loading…</
     <p class="mut" style="margin-top:10px">Trading takes the points off your class points (and the Lab Coins they give). Mr. Walker approves each trade.</p>`:`<p>Candy trades are turned off right now.</p>`}
     <span id="cMsg" class="mut"></span></section>
     ${r.items.length?`<section class="card"><h2>My trades</h2><table><tbody>${r.items.map(i=>`<tr><td>${new Date(i.at).toLocaleDateString()}</td><td>${i.pts} points</td><td>${ST[i.status]||esc(i.status)}</td></tr>`).join("")}</tbody></table></section>`:""}`;
-  if($("cAsk"))$("cAsk").onclick=async()=>{$("cAsk").disabled=true;try{const x=await post({action:"candyAsk",name:D.s.name,hour:D.s.hour});if(!x.ok){$("cMsg").textContent=x.error==="points"?"Not enough points.":x.error==="waiting"?"You already have a request waiting.":"Couldn't send ("+x.error+")";$("cAsk").disabled=false;return}candy()}catch(e){$("cMsg").textContent="Couldn't reach the server.";$("cAsk").disabled=false}};
+  if($("cAsk"))$("cAsk").onclick=async()=>{$("cAsk").disabled=true;try{const x=await post({action:"candyAsk",name:D.s.name,hour:D.s.hour});if(!x.ok){$("cMsg").textContent=x.error==="submode"?"It's a sub day, so candy trades wait until Mr. Walker is back.":x.error==="points"?"Not enough points.":x.error==="waiting"?"You already have a request waiting.":"Couldn't send ("+x.error+")";$("cAsk").disabled=false;return}candy()}catch(e){$("cMsg").textContent="Couldn't reach the server.";$("cAsk").disabled=false}};
   if($("cCan"))$("cCan").onclick=async()=>{try{await post({action:"candyCancel",name:D.s.name,hour:D.s.hour,id:wait.id})}catch(e){}candy()};
 }
 const stkBest=()=>{const x=window.mwStreakGet&&window.mwStreakGet();return x?x.best:0};

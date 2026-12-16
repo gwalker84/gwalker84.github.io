@@ -41,6 +41,7 @@ textarea{font:15px/1.45 Lexend,sans-serif;width:100%;min-height:110px;padding:10
       <div class="f2"><label>Date<input type="date" id="dt"></label></div>
       <p style="margin:12px 0 6px"><label class="ck"><input type="checkbox" id="auto" checked> Assign an online worksheet to any class with nothing assigned that day</label></p>
       <p class="sub" style="margin:0 0 12px">It picks the next worksheet (1–4) for the standard in that week's lesson plan, due that day, for just that hour.</p>
+      <p style="margin:0 0 12px"><label class="ck"><input type="checkbox" id="lockSm" checked> Sub mode: close games and the shop that day (students see “go to My Assignments”)</label></p>
       <button class="pri" id="go" style="font-size:18px">🪄 Build my sub day</button>
       <p id="log" aria-live="polite"></p>
     </section>
@@ -88,6 +89,7 @@ async function subNotes(){try{const j=await TT.api({action:"subNotes"});if(!j.ok
 TT.start(async()=>{
   subNotes();
   const d=new Date();d.setDate(d.getDate()+1);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);$("dt").value=ymd(d);
+  {const q=new URLSearchParams(location.search).get("date");if(/^\d{4}-\d\d-\d\d$/.test(q||""))$("dt").value=q;}
   ["contact","helpers","notes","backup"].forEach(k=>$(k).value=SET[k]||"");
   $("sv").onclick=()=>{readSetup();$("svm").textContent="✓ Saved."};$("go").onclick=build;$("pr").onclick=()=>print();
   try{const [lp,ro]=await Promise.all([TT.api({action:"lpInfo"}),TT.api({action:"roster"})]);CLASSES=lp.ok?lp.classes:[];ROSTER=ro.ok?ro.roster:[]}catch(e){}
@@ -148,6 +150,8 @@ async function build(){
         $("plan").insertAdjacentHTML("afterbegin",`<div class="box" style="border-color:#3a2f5c;background:#f4f0fb"><b>📱 Sub page:</b> go to <b>gwalker84.github.io/sub</b> and type the code <b style="font-size:22px;letter-spacing:.12em">${esc(j.code)}</b>. It has today's plan, class lists to mark who is absent, and a box to leave Mr. Walker a note for each hour. No sign-in needed. It works only on ${esc(day)}.</div>`);
         log("✓ Sub page made. Code "+j.code+" (on the printed plan).");$("subLink").innerHTML=`📱 Sub page: <a href="/sub/?c=${esc(j.code)}" target="_blank" rel="noopener">${esc(url)}</a> · code <b>${esc(j.code)}</b>`}
       else if(j.error==="action")log("The sub page needs the server update (Teacher Page → ⬆️ Server update).");}catch(e){}
+    if($("lockSm").checked){try{const r=await TT.api({action:"smSet",date:date,g:true,s:true});
+      log(r.ok?"✓ Sub mode is on for that day: games and the shop are closed. Change it on Teacher Home → 🔒 Sub Mode.":/action|version 21/.test(r.error)?"Sub mode needs server version 29 (Teacher Home → ⬆️ Server update), so games and the shop stay open for now.":"Could not turn on sub mode: "+r.error)}catch(e){}}
     log("✓ Sub plan is ready below. Print it.");$("planWrap").hidden=false;$("planWrap").scrollIntoView({behavior:"smooth"});
   }catch(e){if(e.message!=="signin")log("Could not finish: "+e.message)}
   $("go").disabled=false;

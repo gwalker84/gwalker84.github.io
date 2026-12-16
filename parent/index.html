@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Progress Report · Mr. Walker's Class</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tests/shared/tests.css">
+<style>
+.hd{background:linear-gradient(110deg,#3a2f5c,#0b6e7a)}.hd .top,.wrap{max-width:980px}
+.code{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.code input{width:260px;font:700 24px Fredoka,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 12px}
+.bar select{min-height:44px;font-size:16px}
+.rp{background:#fff;color:#111;border-radius:14px;padding:24px 28px;margin:0 0 22px;font:14px/1.5 Lexend,sans-serif;box-shadow:0 4px 18px #0002}
+.rp h1{font:700 24px Fredoka,sans-serif;margin:0;color:#111}.rp h2{font:600 17px Fredoka,sans-serif;margin:16px 0 4px;color:#111}
+.rp .top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:3px solid #0b6e7a;padding-bottom:8px;flex-wrap:wrap}
+.rp .meta{font-size:13px;color:#333;text-align:right}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.tiles div{border:1.5px solid #ccd;border-radius:10px;padding:6px 8px;text-align:center}.tiles b{display:block;font:700 22px Fredoka,sans-serif}
+.tiles small{font-size:12px;color:#444}
+.rp table{border-collapse:collapse;width:100%;font-size:13px}.rp td,.rp th{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left}.rp td.n{text-align:right;font-variant-numeric:tabular-nums}
+.rp .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.stds{display:flex;flex-wrap:wrap;gap:5px}.stds span{border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600;color:#111;border:1px solid #0002}
+.miss li{color:#a01b10}
+.note{border-left:4px solid #0b6e7a;background:#f1f8f8;padding:8px 12px;border-radius:6px;white-space:pre-wrap}
+@media print{body{background:#fff}.hd,footer,.noprint{display:none!important}.wrap{padding:0;max-width:none}.rp{box-shadow:none;border-radius:0;padding:0;margin:0}}
+@media(max-width:700px){.rp{padding:16px}.rp .cols{grid-template-columns:1fr}.rp .meta{text-align:left}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <h1>👪 Progress Report</h1>
+  <p>Mr. Walker's class at Marble City Schools. Grades, missing work, and skills for one student.</p>
+</div></header>
+<main class="wrap">
+  <section class="card noprint" id="ask" hidden>
+    <h2>Type the code from your child's slip</h2>
+    <p class="sub" style="margin:0 0 10px">Each student has their own private code. It is 10 letters and numbers.</p>
+    <form class="code" id="cf"><input id="ci" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" aria-label="Code" placeholder="ABCD234EFG"><button class="pri" type="submit">Show progress</button></form>
+    <p id="cm" role="alert" style="font-weight:600;margin:10px 0 0"></p>
+  </section>
+  <div id="out"></div>
+</main>
+<footer>Walker Labs · Mr. Walker · Marble City Schools</footer>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/catalog-careers.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="/shared/nameplates.js"></script>
+<script>window.MWSignIn = window.MWSignIn || { parentPage: true }; /* no student PIN box on the parent page */</script>
+<script src="/tests/shared/config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),X=window.MW_XP;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dd=s=>new Date(String(s).length>10?s:s+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const GRADED=["Test","Vocab test","9 Weeks test","Worksheet","Vocab sheet","Live quiz","Grade","Lesson sheet","QOTD quiz","Exit ticket"];
+const NAMES={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"},AR=["sci","ss","ela","math"],ar=x=>AR.includes(x)?x:"sci";
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+let D=null,CODE="",RANGE="63";
+async function api(d){const r=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});return r.json()}
+function askCode(msg){$("ask").hidden=false;$("out").innerHTML="";$("cm").textContent=msg||"";$("ci").focus()}
+async function load(code){
+  CODE=code.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(CODE.length!==10){askCode(code?"That code doesn't look right. It is 10 letters and numbers.":"");return}
+  $("ask").hidden=true;$("out").innerHTML=`<p class="sub">Loading…</p>`;
+  let j;try{j=await api({action:"parView",code:CODE})}catch(e){$("out").innerHTML=`<section class="card"><h2>Couldn't load</h2><p>Check your internet and try again.</p><button id="rt">Try again</button></section>`;$("rt").onclick=()=>load(CODE);return}
+  if(!j.ok){askCode(j.error==="nocode"?"That code didn't work. Check the letters and try again, or ask Mr. Walker for a new one.":j.error==="off"||j.error==="action"?"Parent pages aren't turned on right now. Please contact Mr. Walker.":j.error==="busy"?"Too many tries. Wait 10 minutes and try again.":"Couldn't load ("+j.error+").");return}
+  try{history.replaceState(null,"",location.pathname+"?c="+CODE)}catch(e){}
+  D=j;draw();
+}
+function draw(){
+  const s=D.student,all=D.rows,today=D.today||ymd(new Date());
+  let from="0000";if(RANGE!=="all"){const f=new Date(today+"T12:00");f.setDate(f.getDate()-Number(RANGE));from=ymd(f)}
+  const allIts=X.items(all),xp=X.totalXP(allIts),L=X.level(xp);
+  const its=X.items(all.filter(r=>String(r.at)>=from));
+  const done=X.items(all);
+  const miss=D.asg.filter(a=>a.due<today&&a.due>=from&&(!a.start||a.start<=today)&&!done[a.key]);
+  const subj={};AR.forEach(a=>subj[a]=[]);
+  Object.values(its).forEach(i=>{if(GRADED.includes(i.type)&&(i.best!==null||i.excused))subj[ar(i.area)].push(i)});
+  const avg=a=>{const sc=subj[a].map(i=>i.best).filter(v=>v!=null),m=miss.filter(x=>ar(x.area)===a).length,n=sc.length+m;return n?Math.round(sc.reduce((t,v)=>t+v,0)/n):null};
+  const ptT=D.pts.reduce((t,p)=>t+p.pts,0),ptR=D.pts.filter(p=>String(p.at)>=from),ptN=ptR.reduce((t,p)=>t+p.pts,0);
+  const grade=String(s.grade||"").replace(/\D/g,"")||(String((all[0]||{}).grade).match(/[5-8]/)||[""])[0],mm=X.mastery(allIts);
+  const stds=[];AR.forEach(a=>X.gradeStandards(grade,a).forEach(c=>{if(mm[c]&&!stds.includes(c))stds.push(c)}));
+  const badges=X.badges(allIts,all,ptT).filter(b=>b.got);
+  const letter=v=>v==null?"":v>=90?"A":v>=80?"B":v>=70?"C":v>=60?"D":"F";
+  const tile=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`;
+  const tbl=a=>{const it=subj[a].sort((x,y)=>String(y.last).localeCompare(String(x.last)));if(!it.length)return"";
+    return `<h2>${NAMES[a]} grades</h2><table><thead><tr><th>Assignment</th><th>Date</th><th style="text-align:right">Score</th></tr></thead><tbody>${it.map(i=>`<tr><td>${esc(i.title)}</td><td>${dd(i.last)}</td><td class="n">${i.excused&&i.best===null?"Excused":Math.round(i.best)+"%"}</td></tr>`).join("")}</tbody></table>`};
+  const AV=Object.fromEntries(AR.map(a=>[a,avg(a)]));
+  const np=window.MW_NP?MW_NP.html(s.name,D.eq):`<b>${esc(s.name)}</b>`;
+  $("out").innerHTML=`<div class="bar noprint"><label>Show <select id="rg"><option value="63">the last 9 weeks</option><option value="21">the last 3 weeks</option><option value="all">the whole year</option></select></label>
+    <span class="row"><button class="pri" id="pr">🖨 Print</button><button id="rl">↻ Refresh</button></span></div>
+   <article class="rp"><div class="top"><div><h1>${esc(s.name)}</h1><div style="margin-top:6px">${np}</div><div style="margin-top:4px">${grade?esc(grade)+"th grade · ":""}${esc(s.hour)} hour · Mr. Walker</div></div>
+    <div class="meta">${RANGE==="all"?"Whole year":dd(from)+" – "+dd(today)}<br>As of ${dd(today)}${D.contact?`<br>${esc(D.contact)}`:""}</div></div>
+   <div class="tiles">${AR.map(a=>subj[a].length||AV[a]!=null?tile(AV[a]==null?"–":AV[a]+"% "+letter(AV[a]),NAMES[a]+" average"):"").join("")}
+    ${tile(miss.length,"Missing assignments")}${tile("Level "+L,xp.toLocaleString()+" XP")}${D.ptOn?tile((ptN>0?"+":"")+ptN,"Class points"):""}</div>
+   ${D.note?`<h2>A note from Mr. Walker</h2><div class="note">${esc(D.note)}</div>`:""}
+   <div class="cols"><div>${AR.map(tbl).join("")}${!AR.some(a=>subj[a].length)?`<h2>Grades</h2><p>No graded work in these dates yet.</p>`:""}</div>
+    <div><h2>Missing work</h2>${miss.length?`<ul class="miss" style="margin:0;padding-left:18px">${miss.map(m=>`<li>${esc(m.title)} <span style="color:#555">(was due ${dd(m.due)})</span></li>`).join("")}</ul><p style="margin:6px 0 0;font-size:12.5px;color:#555">Missing work counts as 0 in the averages above until it's turned in. Your child can still turn it in at gwalker84.github.io/labs → 📋 My Assignments.</p>`:`<p style="margin:0">✓ Nothing missing.</p>`}
+     <h2>Skills (standards)</h2>${stds.length?`<div class="stds">${stds.map(c=>{const b=X.band(mm[c].pct);return `<span style="background:${b.c}55" title="${esc(X.stdTitle(c))}">${esc(c)} · ${mm[c].pct}% ${b.t}</span>`}).join("")}</div><p style="margin:4px 0 0;font-size:12px;color:#555">Mastered 85%+ · Proficient 70–84% · Developing 50–69% · Beginning below 50%. Each code is a state standard; tap or point at it to see what it means.</p>`:`<p style="margin:0">No skills scored yet.</p>`}
+     <h2>Badges earned (${badges.length})</h2><p style="margin:0">${badges.length?badges.map(b=>`${b.icon} ${esc(b.name)}`).join(" · "):"None yet."}</p>
+     ${D.ptOn&&ptR.length?`<h2>Class points</h2><p style="margin:0">${Object.entries(ptR.reduce((m,p)=>(m[p.reason]=(m[p.reason]||0)+p.pts,m),{})).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`${esc(r)} ${n>0?"+":""}${n}`).join(" · ")}</p>`:""}</div></div>
+   <p style="margin:14px 0 0;font-size:12px;color:#555">Scores update as soon as work is turned in. This page is private to your child, so please don't share the link. Questions? Contact Mr. Walker.</p></article>`;
+  $("rg").value=RANGE;$("rg").onchange=()=>{RANGE=$("rg").value;draw()};$("pr").onclick=()=>print();$("rl").onclick=()=>load(CODE);
+}
+$("cf").onsubmit=e=>{e.preventDefault();load($("ci").value)};
+const c0=new URLSearchParams(location.search).get("c")||"";
+if(c0)load(c0);else askCode("");
+}
+</script>
+</body>
+</html>

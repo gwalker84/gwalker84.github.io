@@ -39,6 +39,7 @@ dialog label{display:grid;gap:4px;font-weight:600}
   <div id="tt-app" hidden>
     <p class="sub" id="tt-who"></p>
     <input id="q" type="search" placeholder="🔎 Find a tool: gradebook, sub, print, points…" aria-label="Find a tool" autocomplete="off">
+    <section class="card none" id="smBar" style="border:3px solid #f2b632;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"></section>
     <div class="two" id="top">
       <section class="card" id="setup"><h2>✅ Setup checklist</h2><ul class="ck" id="ck"><li><span class="s">⏳</span>Checking…</li></ul></section>
       <section class="card"><h2>✨ What's new</h2><ul class="new" id="new"></ul><p style="margin:8px 0 0"><a href="/teacher/help/">❓ Help for every tool →</a></p></section>
@@ -65,7 +66,7 @@ const GROUPS=[
   ["🤝","Class Challenge & Tank Visits","One shared goal for each hour, projector bars, tank visit reactions",T+"class-challenge/","class challenge goal reward hour team tank visit reactions aquarium","#a5521b"],
   ["🎮","Live Class Quiz","Game on the projector, students join on devices",T+"live-quiz/","kahoot game projector","#e21b3c"],
   ["📌","Missing Work","Who's missing what, projector board, EX or 0",T+"missing/","late overdue","#c92a2a"],
-  ["🎟️","Exit Tickets","1–3 quick questions, live results, to the gradebook",T+"exit-ticket/","exit ticket check for understanding quiz end of class","#e21b3c"],
+  ["🎟️","Exit Tickets","1–3 quick questions from the bank, live results, what to reteach",T+"exit-ticket/","exit ticket check for understanding quiz end of class reteach standard","#e21b3c"],
   ["🧰","Classroom Tools","Name picker, group maker, timer",T+"tools/","name picker random groups timer spinner","#f2b632"],
   ["🪑","Seating Chart","Arrange seats, tap for points or absent, print for subs",T+"seating/","seats seating chart absent attendance","#f2b632"],
   ["🏆","Class Leaderboard","Weekly leaders for each hour in 14 categories, Hour Cup, projector view",T+"leaderboard/","leaderboard top students week projector hour cup xp coins","#7a4b0d"]]],
@@ -74,6 +75,7 @@ const GROUPS=[
   ["⬇️","Grade Export","This week's scores, ready for your gradebook (download or copy a column)",T+"grade-export/","export download csv grades week gradebook copy powerschool","#2d6a4f"],
   ["🎯","Mastery & XP","Standards heat map, who needs help, XP",T+"mastery/","standards heat map levels","#5b2a86"],
   ["📄","Progress Reports","One printable page per student",T+"report/","report card conference parents","#5b2a86"],
+  ["👪","Parent Links","A private progress page for each family: print slips with codes",T+"parent-links/","parent family link code conference progress home guardian","#5b2a86"],
   ["🤿","Daily Dive Report","Who did the Daily Dive each day and which questions they missed",T+"daily-dive/","daily dive aquarium missed questions report","#5b2a86"],
   ["📈","Results & Live Monitor","Every turned-in score as it comes in",T,"results live monitor tab switch","#5b2a86"]]],
  ["🗓️ Assign & plan",[
@@ -83,6 +85,7 @@ const GROUPS=[
   ["🗓️","Assign a Pacing Guide Week","One click: each class gets that week's worksheets, review and Question of the Day",T+"week-assign/","auto assign week pacing guide worksheets qotd question review weekly","#0b6e7a"],
   ["🔁","Copy Last Week","Reuse a week of assignments with new dates",T+"copy-week/","copy repeat reuse week hours","#0b6e7a"],
   ["🧑‍🏫","One-Click Sub Day","Sub plan with rosters, work assigned for you",T+"sub-day/","substitute absent out","#0b6e7a"],
+  ["🔒","Sub Mode","Close games and the shop for a sub day","#sub","sub mode lock games shop substitute out absent close","#0b6e7a"],
   ["🖨️","Print Center","Paper worksheets and tests with answer keys",T+"print/","print paper answer key copies","#0b6e7a"]]],
  ["✏️ Content",[
   ["✏️","Edit Worksheets & Tests","Change questions, readings, answers",T+"edit/","edit change fix worksheet test question","#1a7a3d"],
@@ -99,7 +102,7 @@ const GROUPS=[
   ["⬆️","Server update","Keep the Google Sheet connection up to date",T+"update/","server apps script update version","#555"],
   ["❓","Help","How every tool works","/teacher/help/","help how to guide","#555"]]]
 ];
-const NEW=[["Dec 16","Question of the Day: 144 new questions matched to each class and standard, and the Question of the Day Editor to change or add questions"],["Dec 16","Assign a Pacing Guide Week (a week's work for every class in one click), Missing Work by hour and printable catch-up slips, Daily Dive streaks and 13 new dive and aquarium badges"],["Dec 16","Grade Export (a week's scores for your gradebook), Class Challenge for each hour, tank visits when work is caught up"],["Dec 15","Loot boxes: students spend Lab Coins on a box with a fish, decoration, nameplate item or coins (odds shown)"],["Dec 15","Daily Dive report, Class Leaderboard (weekly, by hour, 14 categories and the Hour Cup)"],["Dec 15","Exit tickets, Classroom Tools (name picker, groups, timer), Seating Chart, Assignment Calendar"],["Dec 15","Teacher Home, Remember me, Copy Last Week, Print Center, Assign buttons, student preview, morning email, Help"],["Dec 15","Edit Worksheets & Tests, daily streaks"],["Dec 10","Today dashboard, student goals, practice, seasonal shop"],["Dec 10","Gradebook, Mastery, Missing Work, Progress Reports, Class Points, Live Quiz, Sub Day"]];
+const NEW=[["Dec 16","Sub Mode (close games and the shop on a sub day), Parent Links (a private progress page for each family), exit tickets that fill from the question bank and show what to reteach, a 🔊 read-aloud button for every student"],["Dec 16","Question of the Day: 144 new questions matched to each class and standard, and the Question of the Day Editor to change or add questions"],["Dec 16","Assign a Pacing Guide Week (a week's work for every class in one click), Missing Work by hour and printable catch-up slips, Daily Dive streaks and 13 new dive and aquarium badges"],["Dec 16","Grade Export (a week's scores for your gradebook), Class Challenge for each hour, tank visits when work is caught up"],["Dec 15","Loot boxes: students spend Lab Coins on a box with a fish, decoration, nameplate item or coins (odds shown)"],["Dec 15","Daily Dive report, Class Leaderboard (weekly, by hour, 14 categories and the Hour Cup)"],["Dec 15","Exit tickets, Classroom Tools (name picker, groups, timer), Seating Chart, Assignment Calendar"],["Dec 15","Teacher Home, Remember me, Copy Last Week, Print Center, Assign buttons, student preview, morning email, Help"],["Dec 15","Edit Worksheets & Tests, daily streaks"],["Dec 10","Today dashboard, student goals, practice, seasonal shop"],["Dec 10","Gradebook, Mastery, Missing Work, Progress Reports, Class Points, Live Quiz, Sub Day"]];
 TT.start(async me=>{
   $("groups").innerHTML=GROUPS.map(([g,ts])=>`<section class="grp"><h2>${g}</h2><div class="tiles">${ts.map(t=>{const act=t[3][0]==="#";return `<${act?"button type=\"button\"":"a"} class="tile" ${act?`data-act="${t[3].slice(1)}"`:`href="${t[3]}"`} style="--c:${t[5]}" data-q="${esc((t[1]+" "+t[2]+" "+t[4]).toLowerCase())}"><span class="i" aria-hidden="true">${t[0]}</span><b>${esc(t[1])}</b><small>${esc(t[2])}</small></${act?"button":"a"}>`}).join("")}</div></section>`).join("");
   $("new").innerHTML=NEW.map(n=>`<li><b>${n[0]}:</b> ${esc(n[1])}</li>`).join("");
@@ -108,14 +111,15 @@ TT.start(async me=>{
     document.querySelectorAll(".grp").forEach(g=>g.classList.toggle("none",![...g.querySelectorAll(".tile")].some(t=>!t.classList.contains("none"))));
     $("top").classList.toggle("none",!!q);$("nores").classList.toggle("none",!!any)};
   $("q").onkeydown=e=>{if(e.key==="Enter"){const t=[...document.querySelectorAll(".tile")].find(x=>!x.classList.contains("none"));if(t)t.click()}};
-  document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>b.dataset.act==="mail"?mail():preview());
-  if(location.hash==="#mail")mail();
+  document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>b.dataset.act==="mail"?mail():b.dataset.act==="sub"?subMode():preview());
+  if(location.hash==="#mail")mail();if(location.hash==="#sub")subMode();
+  smBar();
   checklist();
 });
 async function checklist(){
   const items=[],add=(ok,txt,link)=>items.push(`<li><span class="s">${ok===null?"➖":ok?"✅":"⬜"}</span><span>${txt}${!ok&&link?` <a href="${link}">Fix it →</a>`:""}</span></li>`);
   const [v,ro,lp,as,ml]=await Promise.all([TT.api({action:"ver"}).catch(()=>({})),TT.api({action:"roster"}).catch(()=>({})),TT.api({action:"lpInfo"}).catch(()=>({})),TT.api({action:"assignments"}).catch(()=>({})),TT.api({action:"mailGet"}).catch(()=>({}))]);
-  add(v.ok&&v.v>=23&&!!v.pins&&!!v.lb&&!!v.loot&&!!v.cc,v.ok?(v.v>=23&&v.pins&&v.lb&&v.loot&&v.cc?`Server is up to date (version 27)`:`Server is on version ${v.v}. The newest add-ons bring student PINs, the Daily Dive report, the Class Leaderboard, loot boxes, class challenges and tank visits`):"Server needs its update","/tests/teacher/update/");
+  add(v.ok&&v.v>=23&&!!v.pins&&!!v.lb&&!!v.loot&&!!v.cc&&!!v.v29,v.ok?(v.v>=23&&v.pins&&v.lb&&v.loot&&v.cc&&v.v29?`Server is up to date (version 29)`:`Server is on version ${v.v29?29:v.cc?27:v.v}. The newest add-ons bring student PINs, the Daily Dive report, the Class Leaderboard, loot boxes, class challenges, tank visits, sub mode and parent links`):"Server needs its update","/tests/teacher/update/");
   add(ro.ok&&ro.roster.length>0,ro.ok&&ro.roster.length?`Class rosters added (${ro.roster.length} students)`:"Add your class rosters","/tests/teacher/");
   add(lp.ok&&lp.classes&&lp.classes.length>0,lp.ok&&lp.classes&&lp.classes.length?`Lesson plan sheet connected (${lp.classes.length} classes)`:"Connect your lesson plan sheet (Pacing Guide tab)","/tests/teacher/");
   add(as.ok&&as.items.length>0,as.ok&&as.items.length?`Assignments made (${as.items.length})`:"Assign your first work","/tests/teacher/");
@@ -139,6 +143,37 @@ async function mail(){
   $("mSv").onclick=async()=>{$("mM").textContent="Saving…";const r=await TT.api({action:"mailSet",on:$("mOn").checked,to:$("mTo").value,hour:$("mH").value}).catch(e=>({ok:false,error:e.message}));
     $("mM").textContent=r.ok?(r.settings.on?`✓ Saved. Your email comes on school days around ${hr(r.settings.hour)}.`:"✓ Saved. The morning email is off."):r.error==="email"?"Type a real email address.":"Could not save: "+r.error;if(r.ok)checklist()};
   $("mT").onclick=async()=>{$("mM").textContent="Sending…";const r=await TT.api({action:"mailTest",to:$("mTo").value}).catch(e=>({ok:false,error:e.message}));$("mM").textContent=r.ok?"✓ Sent. Check your inbox in a minute.":"Could not send: "+r.error};
+}
+/* Sub mode: close games (and the shop) for a day; server version 29 */
+const ymdL=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const smWhat=d=>[d.g&&"games",d.s&&"the shop",d.e&&"escape rooms"].filter(Boolean).join(", ").replace(/, ([^,]*)$/," and $1");
+const dayN=x=>new Date(x+"T12:00").toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});
+async function smBar(j){
+  if(!j)j=await TT.api({action:"smList"}).catch(()=>({}));const b=$("smBar");if(!b)return;
+  if(!j.ok||!j.today||!j.today.on){b.classList.add("none");return}
+  b.classList.remove("none");b.innerHTML=`<span style="font-size:17px">🔒 <b>Sub mode is on today.</b> Students can't open ${esc(smWhat(j.today))}.</span><span class="row"><button type="button" id="smEd">Change</button><button type="button" id="smOff">Turn off for today</button></span>`;
+  $("smEd").onclick=subMode;$("smOff").onclick=async()=>{const r=await TT.api({action:"smSet",date:j.today.date}).catch(e=>({ok:false,error:e.message}));if(r.ok)smBar(r)};
+}
+async function subMode(){
+  dlg(`<h2>🔒 Sub mode</h2><p class="sub" style="margin:0">Loading…</p>`);
+  const j=await TT.api({action:"smList"}).catch(e=>({ok:false,error:e.message}));
+  if(!j.ok){dlg(`<h2>🔒 Sub mode</h2><p>${/action|version 21/.test(j.error)?"Sub mode needs server version 29. Open <a href=\"/tests/teacher/update/\">Server update</a> and add the version 29 file, then come back here.":"Could not load: "+esc(j.error)}</p><div><button value="x">Close</button></div>`);return}
+  const t=new Date(),tm=new Date();tm.setDate(tm.getDate()+(tm.getDay()===5?3:tm.getDay()===6?2:1));const def=t.getHours()>=15?ymdL(tm):ymdL(t);
+  dlg(`<h2>🔒 Sub mode</h2><p class="sub" style="margin:0">Pick the day you're out. That day, students see “Sub day: go to My Assignments” instead of what you close. You can still open everything while you're signed in here.</p>
+   <label>Day<input type="date" id="smD" value="${def}" min="${ymdL(t)}"></label>
+   <label style="display:flex;align-items:center;gap:10px;font-weight:600"><input type="checkbox" id="smG" checked style="width:22px;height:22px;min-height:0"> Close games (Science Dash, Vocab Wordle, Hidden Treasure, Trade Game, tank visits)</label>
+   <label style="display:flex;align-items:center;gap:10px;font-weight:600"><input type="checkbox" id="smS" checked style="width:22px;height:22px;min-height:0"> Close the shop (nameplates, loot boxes, candy trades)</label>
+   <label style="display:flex;align-items:center;gap:10px;font-weight:600"><input type="checkbox" id="smE" style="width:22px;height:22px;min-height:0"> Close escape rooms too</label>
+   <p class="sub" id="smM" style="margin:0;font-weight:600;min-height:1.3em" aria-live="polite"></p>
+   <div id="smL"></div>
+   <div class="row"><button class="pri" type="button" id="smGo">Turn on for this day</button><a class="btnlink" id="smSub" href="#">Also make the sub plan →</a><button value="x">Close</button></div>`);
+  const list=days=>{$("smL").innerHTML=days.length?`<p style="margin:0 0 4px;font-weight:600">Sub mode is set for:</p><ul style="margin:0;padding-left:18px">${days.map(d=>`<li>${esc(dayN(d.date))}: ${esc(smWhat(d))} closed <button type="button" data-off="${d.date}" style="min-height:0;padding:2px 10px">Turn off</button></li>`).join("")}</ul>`:"";
+    $("smL").querySelectorAll("[data-off]").forEach(x=>x.onclick=async()=>{const r=await TT.api({action:"smSet",date:x.dataset.off}).catch(e=>({ok:false,error:e.message}));if(r.ok){list(r.days);smBar(r);$("smM").textContent="✓ Turned off for "+dayN(x.dataset.off)+"."}})};
+  list(j.days);const link=()=>$("smSub").href="/tests/teacher/sub-day/?date="+$("smD").value;link();$("smD").onchange=link;
+  $("smGo").onclick=async()=>{const g=$("smG").checked,s=$("smS").checked,e=$("smE").checked;if(!g&&!s&&!e){$("smM").textContent="Check at least one box.";return}
+    $("smM").textContent="Saving…";const r=await TT.api({action:"smSet",date:$("smD").value,g:g,s:s,e:e}).catch(x=>({ok:false,error:x.message}));
+    if(!r.ok){$("smM").textContent=r.error==="past"?"Pick today or a day ahead.":"Could not save: "+r.error;return}
+    $("smM").textContent="✓ Sub mode is on for "+dayN($("smD").value)+". It turns off by itself the next day.";list(r.days);smBar(r)};
 }
 function preview(){
   dlg(`<h2>👀 See it as a student</h2><p class="sub" style="margin:0">Opens Walker Labs as a pretend student, “Preview Student.” You can open any lab, worksheet, test, or game. <b>Nothing is saved</b>: no scores, points, coins, or attendance. A purple bar at the bottom lets you exit.</p>

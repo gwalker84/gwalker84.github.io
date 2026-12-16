@@ -35,6 +35,7 @@
       <li id="s25" hidden>Add <code>Walker Labs v25</code> (Daily Dive report and Class Leaderboard). Put it at the <b>very bottom</b>, below <code>Walker Labs v24</code>. <span class="have"></span><br><button class="pri" id="cp25">📋 Copy the version 25 code</button> <span id="cpm25" class="sub"></span></li>
       <li id="s26" hidden>Add <code>Walker Labs v26</code> (loot boxes). Put it at the <b>very bottom</b>, below <code>Walker Labs v25</code>. <span class="have"></span><br><button class="pri" id="cp26">📋 Copy the version 26 code</button> <span id="cpm26" class="sub"></span></li>
       <li id="s27" hidden>Add <code>Walker Labs v27</code> (class challenges and tank visits). Put it at the <b>very bottom</b>, below <code>Walker Labs v26</code> (and below <code>Walker Labs QOTD</code> if you have it). <span class="have"></span><br><button class="pri" id="cp27">📋 Copy the version 27 code</button> <span id="cpm27" class="sub"></span></li>
+      <li id="s29" hidden>Add <code>Walker Labs v29</code> (sub mode, parent links, exit ticket standards). Put it at the <b>very bottom</b>, below every other Walker Labs file (below <code>Walker Labs v27</code>, <code>Walker Labs QOTD</code> and <code>Walker Labs v28</code> if you have them). <span class="have"></span><br><button class="pri" id="cp29">📋 Copy the version 29 code</button> <span id="cpm29" class="sub"></span></li>
       <li>To add a file: next to <b>Files</b>, click <b>＋ → Script</b>, type its name, delete what's in it, paste (Ctrl+V), and click 💾 <b>Save</b>.</li>
       <li>Click <b>Deploy → Manage deployments</b>. Click the ✏️ pencil, set <b>Version</b> to <b>New version</b>, and click <b>Deploy</b>. (Don't make a new deployment. Editing the one you have keeps the same web address.)</li>
       <li>Come back here and click <b>Check again</b>.</li>
@@ -84,11 +85,11 @@ async function check(){$("st").textContent="Checking…";
     [18,19,20,21].forEach(n=>{const li=$("s"+n);if(!li)return;li.querySelector(".have").textContent=have(n)?"✓ you have this":"";li.style.opacity=have(n)?".5":"1"});
     $("mst").textContent=!have(20)?"Needs version 20 first.":v.mail?"✅ The email add-on is installed. Set it up on Teacher Home → Morning email.":"⏳ Not installed yet (it's optional).";
     const mark=(n,ok)=>{const li=$("s"+n);li.hidden=false;li.querySelector(".have").textContent=ok?"✓ you have this":"";li.style.opacity=ok?".5":"1"};
-    if(have(23)&&v.pins&&v.lb&&v.loot&&v.cc){$("st").textContent="✅ Version 27 is installed. Everything is ready, including the Daily Dive, student PINs, the Daily Dive report, the Class Leaderboard, loot boxes, class challenges and tank visits.";$("steps").hidden=true;return}
+    if(have(23)&&v.pins&&v.lb&&v.loot&&v.cc&&v.v29){$("st").textContent="✅ Version 29 is installed. Everything is ready, including the Daily Dive, student PINs, the Daily Dive report, the Class Leaderboard, loot boxes, class challenges, tank visits, sub mode and parent links.";$("steps").hidden=true;return}
     if(have(22)){[18,19,20,21].forEach(n=>{const li=$("s"+n);if(li)li.hidden=true});
-      const h23=have(23),h24=!!v.pins,h25=!!v.lb,h26=!!v.loot,h27=!!v.cc;mark(23,h23);mark(24,h24);mark(25,h25);mark(26,h26);mark(27,h27);
-      const need=[h23?"":"Walker Labs v23 (Daily Dive)",h24?"":"Walker Labs v24 (student PINs)",h25?"":"Walker Labs v25 (Daily Dive report and Class Leaderboard)",h26?"":"Walker Labs v26 (loot boxes)",h27?"":"Walker Labs v27 (class challenges and tank visits)"].filter(Boolean);
-      $("st").textContent=`⏳ You have version ${!have(23)?22:!h24?23:!h25?24:!h26?25:!h27?26:27}. Add ${need.length===1?"one small file":need.length+" small files, in this order"}: ${need.join(", then ")}.${have(23)?"":" Everything through v22 is already in Code.gs, so skip the v18–v21 files."}`;return}
+      const h23=have(23),h24=!!v.pins,h25=!!v.lb,h26=!!v.loot,h27=!!v.cc,h29=!!v.v29;mark(23,h23);mark(24,h24);mark(25,h25);mark(26,h26);mark(27,h27);mark(29,h29);
+      const need=[h23?"":"Walker Labs v23 (Daily Dive)",h24?"":"Walker Labs v24 (student PINs)",h25?"":"Walker Labs v25 (Daily Dive report and Class Leaderboard)",h26?"":"Walker Labs v26 (loot boxes)",h27?"":"Walker Labs v27 (class challenges and tank visits)",h29?"":"Walker Labs v29 (sub mode and parent links)"].filter(Boolean);
+      $("st").textContent=`⏳ You have version ${!have(23)?22:!h24?23:!h25?24:!h26?25:!h27?26:!h29?27:29}. Add ${need.length===1?"one small file":need.length+" small files, in this order"}: ${need.join(", then ")}.${have(23)?"":" Everything through v22 is already in Code.gs, so skip the v18–v21 files."}`;return}
     if(have(21)){$("st").textContent="✅ Version 21 is installed. Everything is ready.";return}
     if(v.ok&&v.v>=17){$("st").textContent=`⏳ You have version ${v.v}. Add the files below that don't say “you have this.”`;return}
     const r=await ask({action:"ptMine",name:"Update Check",hour:"1st"}),o=r.ok?r:await ask({action:"npGet",name:"Update Check",hour:"1st"});
@@ -103,7 +104,7 @@ async function dx(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",he
 dx();
 const cp=(file,btn,msg)=>$(btn).onclick=async()=>{try{const t=await (await fetch("../"+file,{cache:"no-store"})).text();await navigator.clipboard.writeText(t);$(msg).textContent=`✓ Copied (${t.split("\n").length} lines). Now paste it in Apps Script.`}
   catch(e){$(msg).innerHTML=`Couldn't copy automatically. <a href="../${file}" target="_blank" rel="noopener">Open the code</a>, press Ctrl+A, then Ctrl+C.`}};
-cp("apps-script-v18.txt","cp18","cpm18");cp("apps-script-v19.txt","cp19","cpm19");cp("apps-script-v20.txt","cp20","cpm20");cp("apps-script-v21.txt","cp21","cpm21");cp("apps-script-v23.txt","cp23","cpm23");cp("apps-script-v24.txt","cp24","cpm24");cp("apps-script-v25.txt","cp25","cpm25");cp("apps-script-v26.txt","cp26","cpm26");cp("apps-script-v27.txt","cp27","cpm27");cp("apps-script-email.txt","cpE","cpmE");cp("apps-script-qotd.txt","cpQ","cpmQ");cp("apps-script-v28.txt","cp28","cpm28");
+cp("apps-script-v18.txt","cp18","cpm18");cp("apps-script-v19.txt","cp19","cpm19");cp("apps-script-v20.txt","cp20","cpm20");cp("apps-script-v21.txt","cp21","cpm21");cp("apps-script-v23.txt","cp23","cpm23");cp("apps-script-v24.txt","cp24","cpm24");cp("apps-script-v25.txt","cp25","cpm25");cp("apps-script-v26.txt","cp26","cpm26");cp("apps-script-v27.txt","cp27","cpm27");cp("apps-script-email.txt","cpE","cpmE");cp("apps-script-qotd.txt","cpQ","cpmQ");cp("apps-script-v28.txt","cp28","cpm28");cp("apps-script-v29.txt","cp29","cpm29");
 }
 </script>
 </body>
