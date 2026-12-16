@@ -256,9 +256,13 @@ function test(){
 
 /* ---------------- REVIEW MODE ---------------- */
 function review(){
-  const all=[...shuffle(MC.map((m,i)=>({k:"mc",i,...m}))),...shuffle(FIB.map((f,i)=>({k:"fib",i,...f}))),{k:"bon",...BON}];
+  /* Review uses its own practice questions (tests/data/review/) when the unit has them, so the unit test stays new to students. */
+  const RV=window.REVIEW&&window.REVIEW[id]||null;
+  const RMC=RV?RV.mc.map(m=>({q:m[0],o:m.slice(1,5),ex:m[5]||""})):MC;if(RV&&ACN)RMC.forEach(m=>{m.o=[m.o[0],...m.o.slice(1).sort(()=>Math.random()-.5).slice(0,ACN-1)]});
+  const RFIB=RV?RV.fib.map(f=>({s:f[0],a:f[1].split("|")})):FIB;
+  const all=[...shuffle(RMC.map((m,i)=>({k:"mc",i,...m}))),...shuffle(RFIB.map((f,i)=>({k:"fib",i,...f}))),...(RV?[]:[{k:"bon",...BON}])];
   let list=all,pos=0,right=0,missed=[];
-  const bank=FIB.map(f=>f.a[0]);
+  const bank=RFIB.map(f=>f.a[0]);
   function show(){
     const it=list[pos];
     const head=`<div class="prog"><span>Question ${pos+1} of ${list.length}${it.k==="bon"?" · Challenge":""}</span><span class="tally"><span>✓ ${right}</span><span>✗ ${missed.length}</span></span></div>`;

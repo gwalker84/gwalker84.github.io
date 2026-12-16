@@ -111,7 +111,7 @@ TT.start(async me=>{
 async function checklist(){
   const items=[],add=(ok,txt,link)=>items.push(`<li><span class="s">${ok===null?"➖":ok?"✅":"⬜"}</span><span>${txt}${!ok&&link?` <a href="${link}">Fix it →</a>`:""}</span></li>`);
   const [v,ro,lp,as,ml]=await Promise.all([TT.api({action:"ver"}).catch(()=>({})),TT.api({action:"roster"}).catch(()=>({})),TT.api({action:"lpInfo"}).catch(()=>({})),TT.api({action:"assignments"}).catch(()=>({})),TT.api({action:"mailGet"}).catch(()=>({}))]);
-  add(v.ok&&v.v>=24&&!!v.pins,v.ok?(v.v>=24&&v.pins?`Server is up to date (version ${v.v})`:`Server is on version ${v.v}. Version 24 adds the Daily Dive and student PINs`):"Server needs its update","/tests/teacher/update/");
+  add(v.ok&&v.v>=23&&!!v.pins&&!!v.lb&&!!v.loot,v.ok?(v.v>=23&&v.pins&&v.lb&&v.loot?`Server is up to date (version ${v.v})`:`Server is on version ${v.v}. The newest add-ons bring student PINs, the Daily Dive report, the Class Leaderboard and loot boxes`):"Server needs its update","/tests/teacher/update/");
   add(ro.ok&&ro.roster.length>0,ro.ok&&ro.roster.length?`Class rosters added (${ro.roster.length} students)`:"Add your class rosters","/tests/teacher/");
   add(lp.ok&&lp.classes&&lp.classes.length>0,lp.ok&&lp.classes&&lp.classes.length?`Lesson plan sheet connected (${lp.classes.length} classes)`:"Connect your lesson plan sheet (Pacing Guide tab)","/tests/teacher/");
   add(as.ok&&as.items.length>0,as.ok&&as.items.length?`Assignments made (${as.items.length})`:"Assign your first work","/tests/teacher/");

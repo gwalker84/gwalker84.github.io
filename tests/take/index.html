@@ -44,7 +44,13 @@
 <script src="../shared/results.js"></script>
 <script src="/shared/accom.js"></script>
 <script src="/shared/edits.js"></script>
-<script>Promise.all([Promise.race([MWACC.ready,new Promise(r=>setTimeout(r,2500))]),window.MWEDIT?MWEDIT.unit(new URLSearchParams(location.search).get("u")):Promise.resolve()]).then(()=>{const e=document.createElement("script");e.src="../shared/engine.js";document.body.appendChild(e)});</script>
+<script src="../data/review/files.js"></script>
+<script>
+/* Review mode loads that unit's practice questions (tests/data/review/), which are separate from the unit test. */
+window.MW_REVIEW_READY=(function(){const q=new URLSearchParams(location.search),f=q.get("m")==="review"&&window.REVIEW_FILES&&REVIEW_FILES[q.get("u")];
+  return f?new Promise(r=>{const e=document.createElement("script");e.src="../data/review/"+f+".js";e.onload=e.onerror=()=>r();document.head.appendChild(e)}):Promise.resolve()})();
+</script>
+<script>Promise.all([window.MW_REVIEW_READY,Promise.race([MWACC.ready,new Promise(r=>setTimeout(r,2500))]),window.MWEDIT?MWEDIT.unit(new URLSearchParams(location.search).get("u")):Promise.resolve()]).then(()=>{const e=document.createElement("script");e.src="../shared/engine.js";document.body.appendChild(e)});</script>
 <script src="/shared/live.js"></script>
 </body>
 </html>

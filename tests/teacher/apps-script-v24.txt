@@ -59,7 +59,7 @@ function v24Gate_(d) {
   const a = String(d.action || "");
   if (a === "ver") { /* the usual answer, plus "pins"; version 24 = version 23 + PINs */
     const r = api_(d);
-    try { const o = JSON.parse(r.getContent()); o.pins = true; if (o.v >= 23) o.v = 24; return out_(o); } catch (e) { return r; }
+    try { const o = JSON.parse(r.getContent()); o.pins = true; if (o.v >= 23) o.v = o.loot ? 26 : o.lb ? 25 : 24; /* the newest add-on that is installed */ return out_(o); } catch (e) { return r; }
   }
   if (a === "stState") return out_({ ok: true, v: 24, on: v24On_() });
   if (a === "stSignIn") {
