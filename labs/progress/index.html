@@ -58,6 +58,10 @@ tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
 .lbk{list-style:none;margin:0;padding:0;font-size:14px}.lbk li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:2px 0}.lbox details{font-size:14px}.lbox details p{margin:8px 0 2px}.lbox button{margin-top:auto}
 .lbov{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:16px}.lbpop{background:var(--card);border-radius:18px;padding:22px;max-width:440px;width:100%;text-align:center;box-shadow:0 10px 40px #0008}
 .lbshake{font-size:110px;line-height:1.1;cursor:pointer;animation:lbs .25s ease-in-out infinite alternate}@keyframes lbs{from{transform:rotate(-9deg) scale(1)}to{transform:rotate(9deg) scale(1.08)}}
+.tvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.tvg button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;background:var(--soft)}
+.tvg button b{font:600 18px Fredoka,sans-serif}.tvg .rx{font-size:14px;color:var(--mut)}.rxb{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}.rxb button{font-size:26px;min-width:64px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;line-height:1.1}.rxb button small{font-size:12px;color:var(--mut)}
+.rxb button[aria-pressed="true"]{border-color:var(--gold);background:light-dark(#fff3cd,#3a2f12);box-shadow:0 0 0 3px var(--gold)}
+.ccb{border:3px solid #7a4b0d;background:light-dark(#fff8e6,#2a2410)}.ccbar{height:22px;border-radius:12px;background:var(--line);overflow:hidden;margin:10px 0 6px}.ccbar i{display:block;height:100%;background:linear-gradient(90deg,#f2b632,#e8603c);border-radius:12px;transition:width .8s}
 .lbwin{animation:lbw .4s ease-out}@keyframes lbw{from{transform:scale(.6);opacity:0}}@media (prefers-reduced-motion:reduce){.lbshake,.lbwin{animation:none}}
 </style>
 </head>
@@ -88,7 +92,7 @@ const post=d=>fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"t
 let D=null,V=new URLSearchParams(location.search).get("tab")||"std",OPEN="",NPB=false;
 const NPI=x=>MW_NP.item(x);
 document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===V));
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{V=b.dataset.v;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));draw()});
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{V=b.dataset.v;TVV=null;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));draw()});
 function header(){
   const xp=D.xp,L=X.level(xp),a=X.need(L),b=X.need(L+1),pct=Math.round(100*(xp-a)/(b-a)),bd=D.board;
   $("lvl").innerHTML=`<div class="badge-lv" aria-label="Level ${L}"><div><b>${L}</b>LEVEL</div></div>
@@ -195,13 +199,14 @@ function celebrate(g){const el=document.createElement("div");el.setAttribute("ro
   el.style.cssText="position:fixed;left:50%;top:20%;transform:translateX(-50%);background:#f2b632;color:#231a00;padding:20px 30px;border-radius:20px;font:700 24px Fredoka,sans-serif;box-shadow:0 20px 60px #0005;z-index:999;text-align:center";
   el.innerHTML=`🎉 Goal complete!<br><span style="font:600 17px Lexend">${esc(g.label)}</span>${g.coins?`<br>+${g.coins} Lab Coins 🪙`:""}`;document.body.appendChild(el);setTimeout(()=>el.remove(),4000)}
 function goalsView(){
+  setTimeout(ccFill,0);
   const O=$("out");if(!D.gl){O.innerHTML=`<section class="card"><h2>🏁 My goals</h2><p class="mut">Goals aren't turned on yet. Mr. Walker needs to finish the server update.</p></section>`;return}
   const G=D.gl.goals,open=G.filter(g=>!g.done),done=G.filter(g=>g.done).reverse();
   const card=g=>{const p=prog(g),pc=Math.round(100*p.now/Math.max(1,p.goal));return `<div style="border:2px solid var(--line);border-radius:16px;padding:14px;margin:10px 0">
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><b style="font:600 19px Fredoka,sans-serif">${esc(g.label)}</b><button data-del="${esc(g.id)}" style="min-height:32px;padding:0 10px;font-size:13px">Remove</button></div>
     <div class="bar" style="height:14px;background:var(--soft);border-radius:9px;margin:10px 0 4px"><i style="display:block;height:100%;width:${Math.min(100,pc)}%;background:${p.met?"#1a9850":"var(--gold)"};border-radius:9px"></i></div>
     <small class="mut">${esc(p.txt)}${p.expired?" · This week is over. Remove it and try again.":p.met?" · ✓ Done! Collecting your coins…":""}</small></div>`};
-  O.innerHTML=`<section class="card"><h2>🏁 My goals</h2><p class="mut" style="margin:0">Set up to 3 goals. When you reach one, you get <b>+${D.gl.coins} Lab Coins</b> (up to 2 goals a day) and it counts toward the Goal Getter and Unstoppable badges.</p>
+  O.innerHTML=`<div class="ccBox"></div><section class="card"><h2>🏁 My goals</h2><p class="mut" style="margin:0">Set up to 3 goals. When you reach one, you get <b>+${D.gl.coins} Lab Coins</b> (up to 2 goals a day) and it counts toward the Goal Getter and Unstoppable badges.</p>
     ${open.length?open.map(card).join(""):`<p style="margin:14px 0 0">You don't have any goals yet. Pick one below!</p>`}</section>
    ${open.length<3?`<section class="card"><h2>➕ New goal</h2><div style="display:grid;gap:10px;max-width:560px">
      <label style="font-weight:600">What kind of goal?<select id="gT" style="display:block;width:100%;min-height:44px;font:inherit;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px">
@@ -348,6 +353,7 @@ function lootReveal(B,r){
 }
 async function aquarium(){const O=$("out"),F=window.MW_FISH;
   if(DQ){dive();return}
+  if(TVV){tvShow();return}
   if(!AQ){O.innerHTML=`<p class="mut">Loading your aquarium…</p>`;try{const who={name:D.s.name,hour:D.s.hour};const [r,v,lb]=await Promise.all([post(Object.assign({action:"fishGet"},who)),post(Object.assign({action:"diveGet"},who)).catch(()=>null),post(Object.assign({action:"lootGet"},sWho())).catch(()=>null)]);LB=lb&&lb.ok&&lb.boxes?lb:{off:true};if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error);AQ=r;DV=v&&v.ok?v:{off:true,owned:[],placed:[]};AQ.deco=(DV.placed||[]).slice()}catch(e){O.innerHTML=`<section class="card"><h2>Could not load your aquarium</h2><p>${esc(e.message||e)}</p></section>`;return}}
   let newId="";try{newId=localStorage.getItem("mwNewFish")||""}catch(e){}
   const cs=AQ.catches.slice().sort((a,b)=>F.ORDER.indexOf(a.q)-F.ORDER.indexOf(b.q)||String(b.at).localeCompare(String(a.at)));
@@ -357,9 +363,10 @@ async function aquarium(){const O=$("out"),F=window.MW_FISH;
     ${[12,40,66,88].map((x,i)=>`<span class="bub" style="left:${x}%;animation-delay:${i*1.4}s"></span>`).join("")}${F.decoHtml(AQ.deco)}
     ${tankFish.map((c,i)=>{const fi=F.info(c.fish),top=18+((i*53)%220),d=9+(i*7)%9;return fi?`<div class="swim" style="top:${top}px;--d:${d}s;--dl:-${(i*2.3)%d}s" title="${esc(fi.name)} (${fi.qn})"><div><div>${F.svg(fi,fi.q==="legendary"||fi.q==="artifact"?86:66)}</div></div></div>`:""}).join("")}
     ${tankFish.length?"":`<p style="position:absolute;inset:40% 0 auto;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 3px #000">Your tank is empty. Pick fish below to put them in.</p>`}<div class="sand"></div></div>`;
-  O.innerHTML=diveCard()+lootCard()+`<section class="card"><h2>🐠 My aquarium</h2><p class="mut" style="margin:0 0 10px">Catch a fish with the Question of the Day and its quick check, the Daily Dive, or a loot box. Right answers improve your odds of a rare one. <b>Bonus fish:</b> 100% on a worksheet, the Question of the Day 4 days in one week, or 1st place in a Live Quiz. Up to 15 fish can swim in your tank.</p>${tankHtml}
+  O.innerHTML=`<div class="ccBox"></div>`+diveCard()+lootCard()+`<section class="card"><h2>🐠 My aquarium</h2><p class="mut" style="margin:0 0 10px">Catch a fish with the Question of the Day and its quick check, the Daily Dive, or a loot box. Right answers improve your odds of a rare one. <b>Bonus fish:</b> 100% on a worksheet, the Question of the Day 4 days in one week, or 1st place in a Live Quiz. Up to 15 fish can swim in your tank.</p>${tankHtml}
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px"><label>Tank style <select id="aqTh">${F.themes(own).map(([v,n])=>`<option value="${v}" ${AQ.theme===v?"selected":""}>${esc(n)}</option>`).join("")}</select></label>
     <button class="pri" id="aqSave">💾 Save my tank</button><span class="mut" id="aqMsg">${AQ.tank.length}/15 fish${DV.off?"":` · ${AQ.deco.length}/${max} decorations`} in the tank</span></div></section>
+    <section class="card" id="tvCard"><h2>👀 Visit a classmate's tank</h2><p class="mut" style="margin:0">Checking…</p></section>
     ${DV.off?"":`<section class="card"><h2>🪸 My decorations (${own.length} of ${Object.keys(F.DECO).length})</h2><p class="mut" style="margin:0 0 10px">Win these in the Daily Dive or a loot box. Tap a decoration to put it in your tank or take it out (up to ${max}). Tap a tank style to use it. Then click Save my tank.</p>
     ${own.length?`<div class="aqgrid">${own.map(id=>{const p=F.deco(id),on=p.style?AQ.theme===id.slice(2):AQ.deco.includes(id);return `<button data-dc="${esc(id)}" class="${on?"in":""}" style="--qc:${p.rc}"><span style="font-size:40px;line-height:1.1">${p.look}</span><b>${esc(p.name)}</b><span class="qn">${p.rn}</span><span class="mut">${p.style?"Tank style":"Decoration"}${on?" · in use":""}</span></button>`}).join("")}</div>`:`<p style="margin:0">No decorations yet. Get ${DV.rules?DV.rules.prizeAt:4} or more right in the Daily Dive to win one.</p>`}</section>`}
     <section class="card"><h2>🎣 My catches (${cs.length})</h2><p class="mut" style="margin:0 0 6px">Kinds found: <b>${kinds.size} of ${total}</b>. Tap a fish to put it in or take it out of your tank.</p>
@@ -374,6 +381,67 @@ async function aquarium(){const O=$("out"),F=window.MW_FISH;
     $("aqMsg").textContent=r.ok&&x.ok?"✓ Saved":"Couldn't save ("+(r.error||x.error)+")";if(x.ok&&x.placed){AQ.deco=x.placed;DV.placed=x.placed.slice()}try{localStorage.removeItem("mwNewFish")}catch(e){}}catch(e){$("aqMsg").textContent="Couldn't reach the server."}};
   O.querySelectorAll("[data-lb]").forEach(b=>b.onclick=()=>lootOpen(b.dataset.lb));
   if($("dvGo")){$("dvGo").onclick=diveStart;if(DV_AUTO){DV_AUTO=false;diveStart()}}
+  tvLoad();ccFill();
+}
+/* 👀 Tank visits (server version 27): see classmates' saved tanks (same hour) and leave one emoji reaction on each a day.
+   Only opens when the student's work is caught up; the server checks that. */
+let TV=null,TVV=null,TVB=false;
+const RXN={"😍":"Love it","🤩":"Amazing","👏":"Nice work","🐟":"Cool fish","🔥":"Fire","😂":"Funny"};
+const rxLine=m=>Object.keys(m||{}).sort((a,b)=>m[b]-m[a]).map(e=>`${e} ${m[e]}`).join("  ");
+function tankBox(t,id){const F=window.MW_FISH,fish=(t.fish||[]).map(f=>F.info(f.fish)).filter(Boolean);
+  return `<div class="tank ${esc(t.theme||"reef")}" id="${id}"><span class="plant" style="left:6%">🌿</span><span class="plant" style="left:78%;animation-delay:1s">🌱</span><span class="plant" style="left:46%;font-size:34px;animation-delay:2s">🪸</span>
+    ${[12,40,66,88].map((x,i)=>`<span class="bub" style="left:${x}%;animation-delay:${i*1.4}s"></span>`).join("")}${F.decoHtml(t.deco||[])}
+    ${fish.map((fi,i)=>{const top=18+((i*53)%220),d=9+(i*7)%9;return `<div class="swim" style="top:${top}px;--d:${d}s;--dl:-${(i*2.3)%d}s" title="${esc(fi.name)} (${fi.qn})"><div><div>${F.svg(fi,fi.q==="legendary"||fi.q==="artifact"?86:66)}</div></div></div>`}).join("")}<div class="sand"></div></div>`}
+async function tvLoad(fresh){
+  const c=$("tvCard");if(!c)return;
+  if(!TV||fresh){if(fresh)c.querySelector("p").textContent="Checking your work…";try{TV=await post(Object.assign({action:"tvList",fresh:fresh?1:0},sWho()))}catch(e){TV={ok:false,error:"net"}}}
+  const box=$("tvCard");if(!box)return;const h=`<h2>👀 Visit a classmate's tank</h2>`;
+  if(!TV.ok){box.innerHTML=h+`<p class="mut" style="margin:0">${TV.error==="action"||TV.error==="signin"?"Coming soon: visit classmates' tanks and leave a reaction when your work is caught up. Mr. Walker needs to finish a quick server update first.":TV.error==="pin"?"Sign in with your PIN first (Not you? at the top).":"Couldn't load tank visits right now. Try again in a minute."}</p>`;TV=TV.error==="net"?null:TV;return}
+  if(TV.off){box.innerHTML=h+`<p class="mut" style="margin:0">Mr. Walker has tank visits turned off right now.</p>`;return}
+  if(TV.locked){const t=new Date();t.setHours(0,0,0,0);
+    box.innerHTML=h+`<p style="margin:0 0 8px">🔒 <b>Finish your work first.</b> You can visit classmates' tanks once everything due today or earlier is turned in.</p>
+      <ul style="margin:0 0 12px">${TV.missing.map(m=>{const late=new Date(m.due+"T00:00")<t;return `<li>${/^\/[^/]/.test(m.link||"")?`<a href="${esc(m.link)}">${esc(m.title)}</a>`:esc(m.title)} <span class="mut">· ${late?"was due":"due"} ${new Date(m.due+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}</span></li>`}).join("")}</ul>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btnlink" href="/assignments/">📋 My assignments</a><button id="tvRe">🔄 I turned it in, check again</button></div>`;
+    $("tvRe").onclick=()=>tvLoad(true);return}
+  const got=TV.got||{counts:{},recent:[]};
+  box.innerHTML=h+`<p style="margin:0 0 10px">✅ Your work is caught up! Visit a classmate in your hour and leave a reaction. You can leave one reaction on each tank a day.</p>
+    ${TV.tanks.length?`<div class="tvg">${TV.tanks.map((t,i)=>`<button data-tv="${i}"><b>${esc(t.n)}</b><span>🐟 ${t.fishN} fish${t.decoN?` · 🪸 ${t.decoN}`:""}</span><span class="rx">${rxLine(t.reacts)||"No reactions yet"}${t.mine?` · you: ${t.mine}`:""}</span></button>`).join("")}</div>`:`<p class="mut" style="margin:0">No one else in your hour has saved a tank yet. Check back later.</p>`}
+    <h3 style="margin:16px 0 6px">💬 Reactions on my tank</h3>${Object.keys(got.counts).length?`<p style="margin:0 0 4px;font-size:20px">${rxLine(got.counts)}</p><p class="mut" style="margin:0">${got.recent.slice(0,6).map(r=>`${esc(r.n)} ${r.e}`).join(" · ")}</p>`:`<p class="mut" style="margin:0">None yet. Save your tank above so classmates can visit it.</p>`}`;
+  box.querySelectorAll("[data-tv]").forEach(b=>b.onclick=()=>tvOpen(TV.tanks[+b.dataset.tv]));
+}
+async function tvOpen(t){const O=$("out");TVV={id:t.id,n:t.n,loading:true};O.innerHTML=`<p class="mut">Swimming over to ${esc(t.n)}'s tank…</p>`;scrollTo(0,0);
+  let r=null;try{r=await post(Object.assign({action:"tvView",id:t.id},sWho()))}catch(e){}
+  if(!TVV||TVV.id!==t.id)return;
+  if(!r||!r.ok||!r.tank){TVV=null;TV=null;if(r&&r.locked)TV=r;aquarium();return}
+  TVV=r.tank;tvShow()}
+function tvShow(){const O=$("out"),t=TVV;if(t.loading)return;
+  O.innerHTML=`<section class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><h2 style="margin:0">🐠 ${esc(t.n)}'s tank</h2><button id="tvBack">← Back to my aquarium</button></div>
+    ${tankBox(t,"tvTk")}${t.fish.length?"":`<p class="mut" style="margin:8px 0 0">${esc(t.n.split(" ")[0])} has decorations but no fish in the tank yet.</p>`}
+    <h3 style="margin:16px 0 0">Leave a reaction</h3><div class="rxb" role="group" aria-label="Reactions">${TV.emoji.map(e=>`<button data-rx="${e}" aria-pressed="${t.mine===e}" title="${RXN[e]||""}" aria-label="${RXN[e]||e}">${e}<small>${(t.reacts||{})[e]||0}</small></button>`).join("")}</div>
+    <p class="mut" id="tvMsg" style="margin:0" aria-live="polite">${t.mine?`You picked ${t.mine} today. Tap another to change it.`:"Pick one. You can change it today."}</p></section>`;
+  const w=()=>{const k=$("tvTk");if(k)k.style.setProperty("--w",k.clientWidth+"px")};w();
+  $("tvBack").onclick=()=>{TVV=null;aquarium().then(()=>{const c=$("tvCard");if(c)c.scrollIntoView({block:"start"})})};
+  O.querySelectorAll("[data-rx]").forEach(b=>b.onclick=async()=>{if(TVB)return;TVB=true;$("tvMsg").textContent="Sending…";let r=null;
+    try{r=await post(Object.assign({action:"tvReact",id:t.id,e:b.dataset.rx},sWho()))}catch(e){}TVB=false;
+    if(!r||!r.ok){$("tvMsg").textContent=!r?"Couldn't reach the server.":r.locked?"Finish your work first.":r.error==="busy"?"Busy. Try again in a moment.":"Couldn't send it ("+esc(r.error)+").";return}
+    t.mine=r.mine;t.reacts=r.reacts;const li=TV&&TV.tanks&&TV.tanks.find(x=>x.id===t.id);if(li){li.mine=r.mine;li.reacts=r.reacts}
+    tvShow();$("tvMsg").textContent=`✓ Sent ${r.mine} to ${t.n.split(" ")[0]}!`});
+}
+/* 🤝 Class challenge (server version 27): the whole hour works toward one goal the teacher sets. */
+let CC=null,CCAT=0;
+const ccDate=s=>new Date(s+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+function ccHtml(){
+  if(!CC||!CC.ok||!CC.items.length)return "";
+  return CC.items.map(c=>{const h=c.hours[0];if(!h)return "";const pct=Math.min(100,Math.round(100*h.count/c.goal)),ended=c.to<CC.today;
+    return `<section class="card ccb"><h2>🤝 Class challenge: ${esc(D.s.hour)} hour</h2>
+      <p style="margin:0">Together, reach <b>${c.goal.toLocaleString()} ${esc(c.label)}</b> by ${ccDate(c.to)}.${c.reward?` Reward: <b>${esc(c.reward)}</b>`:""}${c.coins?` + 🪙 ${c.coins} Lab Coins each`:""}</p>
+      <div class="ccbar" role="progressbar" aria-valuemin="0" aria-valuemax="${c.goal}" aria-valuenow="${h.count}" aria-label="Class challenge progress"><i style="width:${pct}%"></i></div>
+      <p style="margin:0"><b>${h.count.toLocaleString()} of ${c.goal.toLocaleString()}</b> (${pct}%) · ${h.helpers} classmate${h.helpers===1?"":"s"} helping · <b>you added ${h.mine||0}</b></p>
+      <p class="mut" style="margin:6px 0 0">${h.done?(h.given?`🎉 Goal reached! Mr. Walker gave the reward${h.given.coins?` (+🪙 ${h.given.coins} Lab Coins)`:""}.`:"🎉 Goal reached! Mr. Walker will give the reward."):ended?"This challenge ended before the goal. Mr. Walker may start a new one.":`${(c.goal-h.count).toLocaleString()} to go. Counts from ${ccDate(c.from)} to ${ccDate(c.to)}.`}</p></section>`}).join("");
+}
+async function ccFill(){
+  if(!CC||Date.now()-CCAT>60000){try{const r=await post(Object.assign({action:"ccMine"},sWho()));CC=r&&r.ok?r:null;CCAT=Date.now()}catch(e){}}
+  const html=ccHtml();document.querySelectorAll(".ccBox").forEach(b=>b.innerHTML=html);
 }
 /* Daily Dive questions: standalone multiple choice for this grade (no worksheet needed), from Science Dash and the unit tests. Each student gets their own 5 for the day. */
 const dvKey=()=>"mwDive|"+D.s.name.toLowerCase()+"|"+D.s.hour;

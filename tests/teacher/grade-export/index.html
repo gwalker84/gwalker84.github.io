@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Grade Export · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#2d6a4f}.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.bar label{font-weight:600;display:flex;flex-direction:column;gap:4px}.bar select,.bar input{width:auto;min-height:44px}
+.wk{display:flex;gap:6px;align-items:center}.wk b{font:600 19px Fredoka,sans-serif;min-width:230px;text-align:center}
+.tw{overflow:auto;max-height:70vh;border:2px solid var(--line);border-radius:12px}table{border-collapse:collapse;min-width:100%}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);font-size:14px;text-align:center;white-space:nowrap}th{position:sticky;top:0;background:var(--card);z-index:1;vertical-align:bottom}
+td.n,th.n{text-align:left;position:sticky;left:0;background:var(--card);z-index:2}th.n{z-index:3}td.m{color:var(--mut)}td.ex{font-weight:700}
+th small{display:block;font-weight:400;color:var(--mut)}th button{font-size:12px;padding:2px 8px;min-height:28px;margin-top:4px}
+.big{font-size:18px}
+@media print{.hd,.bar,.noprint{display:none}.tw{max-height:none;overflow:visible;border:0}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>⬇️ Grade Export</h1>
+  <p>Get one week's scores ready to put in your gradebook: download a spreadsheet, or copy one assignment's scores and paste them straight into a gradebook column.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card">
+      <div class="bar" style="margin-bottom:12px"><div class="wk"><button id="prev" aria-label="Week before">◀</button><b id="wkT" aria-live="polite"></b><button id="next" aria-label="Week after">▶</button><button id="thisWk">This week</button></div></div>
+      <div class="bar">
+        <label>Subject <select id="fA"></select></label>
+        <label>Hour <select id="fH"></select></label>
+        <label>Include <select id="fT"><option value="graded">Graded work</option><option value="tests">Tests only</option><option value="all">Everything</option></select></label>
+        <label>Not turned in <select id="fM"><option value="">Leave blank</option><option value="0">Put 0</option></select></label>
+        <label>Names <select id="fN"><option value="lf">Last, First</option><option value="fl">First Last</option></select></label>
+      </div>
+      <p class="sub" style="margin:12px 0 0">Each score is the best try, or the score you set in the Gradebook (yours always wins). EX means excused. The week's columns are work turned in that week plus assignments due that week. Scores are percents, rounded to whole numbers.</p>
+    </section>
+    <section class="card">
+      <div class="bar noprint" style="margin-bottom:12px;align-items:center"><button class="pri big" id="csv">⬇ Download spreadsheet (CSV)</button><button id="copyAll">📋 Copy whole table</button><button id="prt">🖨 Print</button><span class="sub" id="msg" aria-live="polite"></span></div>
+      <div id="out"><p class="sub">Loading…</p></div>
+    </section>
+  </div>
+</main>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/catalog-careers.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],AN={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};
+const GRADED=["Test","Vocab test","9 Weeks test","Worksheet","Vocab sheet","Live quiz","Grade","Lesson sheet","QOTD quiz","Exit ticket"],TESTS=["Test","Vocab test","9 Weeks test","Live quiz"];
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const loc=s=>{const d=new Date(s);return isNaN(d)?"":ymd(d)};
+const mon=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+let WK=mon(new Date()),DATA={},ROSTER=[],ASG=[],VIEW=null,PREF={};
+try{PREF=JSON.parse(localStorage.getItem("mwGX")||"{}")||{}}catch(e){}
+const savePref=()=>{try{localStorage.setItem("mwGX",JSON.stringify({a:$("fA").value,h:$("fH").value,t:$("fT").value,m:$("fM").value,n:$("fN").value}))}catch(e){}};
+const span=()=>{const a=ymd(WK),e=new Date(WK);e.setDate(e.getDate()+6);return [a,ymd(e)]};
+TT.start(async()=>{
+  const ar=TT.areas();$("fA").innerHTML=ar.map(a=>`<option value="${a}">${AN[a]||a}</option>`).join("");
+  $("fH").innerHTML=HOURS.map(h=>`<option>${h}</option>`).join("")+`<option value="">All hours</option>`;
+  if(PREF.a&&ar.includes(PREF.a))$("fA").value=PREF.a;["h","t","m","n"].forEach(k=>{if(PREF[k]!=null)$("f"+k.toUpperCase()).value=PREF[k]});
+  ["fH","fT","fM","fN"].forEach(id=>$(id).onchange=()=>{savePref();draw()});$("fA").onchange=()=>{savePref();load()};
+  $("prev").onclick=()=>{WK.setDate(WK.getDate()-7);draw()};$("next").onclick=()=>{WK.setDate(WK.getDate()+7);draw()};$("thisWk").onclick=()=>{WK=mon(new Date());draw()};
+  $("csv").onclick=csv;$("copyAll").onclick=()=>copy(tsv(),"✓ Copied the whole table. Paste it into a spreadsheet.");$("prt").onclick=()=>print();
+  load();
+});
+async function load(){const A=$("fA").value||"sci";$("out").innerHTML=`<p class="sub">Loading ${AN[A].toLowerCase()} scores…</p>`;
+  try{const [g,r,s]=await Promise.all([DATA[A]?Promise.resolve(DATA[A]):TT.api({action:"gb",area:A}),TT.api({action:"roster"}),TT.api({action:"assignments"})]);
+    if(!g.ok)throw new Error(g.error);DATA[A]=g;ROSTER=r.ok?r.roster:[];ASG=s.ok?s.items:[];
+    if(!PREF.h&&!$("fH").dataset.set){$("fH").dataset.set="1";const h=HOURS.find(h=>ROSTER.some(x=>x.hour===h));if(h)$("fH").value=h}
+    draw()}catch(e){if(e.message!=="signin")$("out").innerHTML=`<p>Couldn't load scores (${esc(e.message||e)}). Check the internet and try again.</p>`}}
+function build(){
+  const A=$("fA").value,g=DATA[A];if(!g)return null;const fh=$("fH").value,ft=$("fT").value,[a,b]=span();
+  const okType=t=>ft==="all"||(ft==="tests"?TESTS:GRADED).includes(t);
+  const rows=g.rows.filter(r=>!fh||r.hour===fh);
+  /* students: roster for the hour plus anyone with work */
+  const S={},addS=(name,hour)=>{const k=nk(name)+"|"+hour;return S[k]||(S[k]={k,name,hour,rows:[]})};
+  ROSTER.filter(s=>!fh||s.hour===fh).forEach(s=>addS(s.name,s.hour));rows.forEach(r=>addS(r.name,r.hour).rows.push(r));
+  const studs=Object.values(S).sort((x,y)=>(fh?0:HOURS.indexOf(x.hour)-HOURS.indexOf(y.hour))||x.name.split(" ").pop().localeCompare(y.name.split(" ").pop())||x.name.localeCompare(y.name));
+  /* columns: turned in this week, teacher grade columns dated this week, and assignments due this week */
+  const C={},col=(k,title,type,at)=>C[k]||(C[k]={key:k,title,type,at,asg:null});
+  rows.forEach(r=>{const d=loc(r.at),ty=X.typeOf(r.id);if(d<a||d>b||!okType(ty))return;const c=col(r.id||r.test,r.test,ty,d);if(d<c.at)c.at=d});
+  (g.cols||[]).forEach(c=>{const d=loc(c.at);if(ft!=="tests"&&d>=a&&d<=b)col(c.key,c.title,"Grade",d)});
+  ASG.forEach(x=>{if(x.area!==A||!x.key||!x.due||x.due<a||x.due>b)return;if(fh&&!(x.students.length||x.hours.includes(fh)))return;const ty=X.typeOf(x.key);if(!okType(ty)&&!(ft!=="tests"&&ty==="Other"))return;
+    const c=col(x.key,x.title,ty,x.due);c.asg=x;c.at=x.due;c.title=x.title});
+  const cols=Object.values(C).sort((x,y)=>x.at.localeCompare(y.at)||x.title.localeCompare(y.title));
+  studs.forEach(s=>s.its=X.items(s.rows));
+  return {studs,cols};
+}
+const assigned=(s,c)=>!c.asg||(c.asg.students.length?c.asg.students.some(n=>nk(n)===nk(s.name)):c.asg.hours.includes(s.hour));
+function cell(s,c){const it=s.its[c.key];if(it&&it.excused)return"EX";if(it&&it.best!=null)return String(Math.round(it.best));return assigned(s,c)?$("fM").value:"";}
+function nm(s){if($("fN").value==="fl")return s.name;const p=s.name.trim().split(/\s+/);return p.length>1?p[p.length-1]+", "+p.slice(0,-1).join(" "):s.name}
+function draw(){
+  const [a,b]=span(),f=d=>new Date(d+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});$("wkT").textContent=`Week of ${f(a)} to ${f(b)}`;
+  VIEW=build();if(!VIEW)return;const {studs,cols}=VIEW,showH=!$("fH").value;
+  if(!cols.length){$("out").innerHTML=`<p>No ${$("fT").value==="tests"?"tests":"graded work"} was turned in or due this week${showH?"":" for "+esc($("fH").value)+" hour"}. Try another week, or set Include to Everything.</p>`;$("msg").textContent="";return}
+  $("msg").textContent=`${studs.length} student${studs.length===1?"":"s"} · ${cols.length} column${cols.length===1?"":"s"}`;
+  $("out").innerHTML=`<div class="tw"><table><thead><tr><th class="n">Student</th>${showH?"<th>Hour</th>":""}${cols.map((c,i)=>`<th title="${esc(c.title)}">${esc(c.title.length>34?c.title.slice(0,32)+"…":c.title)}<small>${esc(c.type)} · ${f(c.at)}${c.asg?" (due)":""}</small><button data-cp="${i}" class="noprint" aria-label="Copy scores for ${esc(c.title)}">📋 Copy scores</button></th>`).join("")}</tr></thead>
+    <tbody>${studs.map(s=>`<tr><td class="n">${esc(nm(s))}</td>${showH?`<td>${esc(s.hour)}</td>`:""}${cols.map(c=>{const v=cell(s,c);return `<td class="${v===""||v==="0"&&!s.its[c.key]?"m":v==="EX"?"ex":""}">${v===""?(assigned(s,c)?"–":""):esc(v)}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="sub" style="margin:10px 0 0">📋 Copy scores copies one column in the order shown (sorted by last name), one score per line, so you can paste it into your gradebook's column for that assignment. A dash means it wasn't turned in${$("fM").value==="0"?" (it copies as 0)":" (it copies as a blank line)"}.</p>`;
+  $("out").querySelectorAll("[data-cp]").forEach(btn=>btn.onclick=()=>{const c=VIEW.cols[btn.dataset.cp];copy(VIEW.studs.map(s=>cell(s,c)).join("\n"),`✓ Copied ${VIEW.studs.length} scores for ${c.title}. Paste them into your gradebook.`)});
+}
+function grid(){const {studs,cols}=VIEW,showH=!$("fH").value;return [["Student"].concat(showH?["Hour"]:[],cols.map(c=>c.title))].concat(studs.map(s=>[nm(s)].concat(showH?[s.hour]:[],cols.map(c=>cell(s,c)))))}
+const tsv=()=>VIEW?grid().map(r=>r.map(v=>String(v).replace(/[\t\n]/g," ")).join("\t")).join("\n"):"";
+function csv(){if(!VIEW||!VIEW.cols.length){$("msg").textContent="Nothing to download for this week.";return}
+  const q=v=>{let s=String(v);if(/^[=+\-@]/.test(s)&&!/^-?\d/.test(s))s="'"+s;return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
+  const body="﻿"+grid().map(r=>r.map(q).join(",")).join("\r\n"),A=$("fA").value,h=$("fH").value;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([body],{type:"text/csv;charset=utf-8"}));a.download=`${AN[A].toLowerCase().replace(/ /g,"-")}-${h?h+"-hour":"all-hours"}-week-of-${span()[0]}.csv`;document.body.appendChild(a);a.click();a.remove();
+  $("msg").textContent="✓ Downloaded. It opens in Excel or Google Sheets."}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);$("msg").textContent=ok}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");$("msg").textContent=ok}catch(x){$("msg").textContent="Couldn't copy. Use Download instead."}ta.remove()}}
+}
+</script>
+</body>
+</html>

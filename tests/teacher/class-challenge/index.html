@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Class Challenge &amp; Tank Visits · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#a5521b}.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.bar select,.bar input{width:auto;min-height:44px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.cc{border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.cc h3{margin:0 0 4px;font:600 21px Fredoka,sans-serif}
+.cc.old{opacity:.75}.hr{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;margin:8px 0}
+.pb{height:20px;border-radius:10px;background:var(--line);overflow:hidden}.pb i{display:block;height:100%;background:linear-gradient(90deg,#f2b632,#e8603c);border-radius:10px}
+.pb i.done{background:linear-gradient(90deg,#3bb273,#1a8f5a)}.fm{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.fm label{font-weight:600}
+.hrs{display:flex;gap:8px;flex-wrap:wrap}.hrs label{border:2px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:600}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;background:var(--soft)}
+#proj{position:fixed;inset:0;z-index:50;background:#14262b;color:#fff;padding:4vh 5vw;overflow:auto}#proj h2{font:700 clamp(28px,4.5vw,64px) Fredoka,sans-serif;margin:0 0 1vh;color:#fff}
+#proj .big{font-size:clamp(18px,2.2vw,32px);margin:0 0 3vh}#proj .hr{grid-template-columns:clamp(70px,8vw,140px) 1fr clamp(110px,14vw,240px);font:600 clamp(20px,2.6vw,40px) Fredoka,sans-serif;margin:2.5vh 0}
+#proj .pb{height:clamp(26px,4vh,54px);border-radius:30px;background:#2c4a52}#proj .x{position:fixed;top:14px;right:14px}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🤝 Class Challenge &amp; 👀 Tank Visits</h1>
+  <p>Give each hour one shared goal to reach together, and see the reactions students leave when they visit a classmate's tank.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div id="need" hidden></div>
+    <section class="card"><h2>🤝 Class challenges</h2>
+      <p class="sub" style="margin:0 0 10px">Students see their own hour's challenge at the top of My Progress → 🐠 Aquarium and 🏁 Goals. Each hour works toward its own goal. When an hour reaches it, press <b>Give reward</b> here (Lab Coins go to that hour; the reward you typed is yours to hand out).</p>
+      <div class="bar" style="margin-bottom:12px"><button class="pri" id="new">➕ New challenge</button><span class="sub" id="msg" aria-live="polite"></span></div>
+      <form id="form" hidden class="cc" style="background:var(--soft)">
+        <h3 id="fT">New challenge</h3>
+        <div class="fm">
+          <label>What counts <select id="fType"></select></label>
+          <label>Goal for each hour <input id="fGoal" type="number" min="1" max="100000" required></label>
+          <label>Starts <input id="fFrom" type="date" required></label>
+          <label>Ends <input id="fTo" type="date" required></label>
+          <label>Reward (what you'll give) <input id="fRew" maxlength="120" placeholder="Popcorn party, 5 minutes free time…"></label>
+          <label>Lab Coins for each student <input id="fCoins" type="number" min="0" max="200" value="0"></label>
+          <label>Who gets the Lab Coins <select id="fWho"><option value="all">Everyone in the hour</option><option value="helped">Only students who helped</option></select></label>
+        </div>
+        <p style="font-weight:600;margin:14px 0 6px">Hours</p><div class="hrs" id="fHours"></div>
+        <p class="sub" id="fPrev" style="margin:10px 0 0"></p>
+        <div class="bar" style="margin-top:12px"><button class="pri" type="submit">Save challenge</button><button type="button" id="fCancel">Cancel</button><span class="sub" id="fMsg" aria-live="polite"></span></div>
+      </form>
+      <div id="list"><p class="sub">Loading…</p></div>
+    </section>
+    <section class="card"><h2>👀 Tank visits</h2>
+      <div class="bar"><label style="font-weight:600"><input type="checkbox" id="tvOn"> Tank visits are on</label><span class="sub" id="tvMsg" aria-live="polite"></span></div>
+      <p class="sub" style="margin:10px 0">In My Progress → 🐠 Aquarium, a student can visit the saved tanks of classmates in the same hour and leave one emoji reaction on each tank a day. It only opens when everything assigned to them that's due today or earlier is turned in. Classmates see names as first name and last initial. There's no typing, only these reactions: <span id="tvEm"></span></p>
+      <div class="bar" style="margin-bottom:8px"><label style="font-weight:600">Hour <select id="tvH"><option value="">All hours</option></select></label></div>
+      <div id="tvOut" style="overflow-x:auto"><p class="sub">Loading…</p></div>
+    </section>
+  </div>
+</main>
+<div id="proj" hidden></div>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+let C=null,TV=null,PR=null,EDIT=null,PJ=null,PJT=0;
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const day=s=>new Date(s+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+const when=s=>{const d=new Date(s);return isNaN(d)?"":d.toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})};
+const friday=()=>{const d=new Date();const add=(5-d.getDay()+7)%7||(d.getDay()===5?0:7);d.setDate(d.getDate()+add);return ymd(d)};
+HOURS.forEach(h=>$("tvH").insertAdjacentHTML("beforeend",`<option>${h}</option>`));
+const old=e=>/needs its version/.test(e||"")||e==="action";
+function needUpdate(){$("need").hidden=false;$("need").innerHTML=`<section class="card" style="border:3px solid var(--bad)"><h2>One step first: server version 27</h2><p style="margin:0">Class challenges and tank visits need the version 27 update to your results server. <a href="../update/">Open the server update steps</a>, then come back to this page.</p></section>`;
+  $("list").innerHTML="";$("tvOut").innerHTML="";$("new").disabled=true;$("tvOn").disabled=true}
+async function load(){
+  let r,t;try{[r,t]=await Promise.all([TT.api({action:"ccAll"}),TT.api({action:"tvAll"})])}catch(e){if(e.message!=="signin")$("list").innerHTML=`<p>Couldn't reach your results sheet. Check the internet and reload.</p>`;return}
+  if(!r.ok&&old(r.error)){needUpdate();return}
+  if(!r.ok){$("list").innerHTML=`<p>Couldn't load challenges (${esc(r.error)}).</p>`;return}
+  C=r;TV=t&&t.ok?t:null;fillTypes();list();tv();
+}
+function fillTypes(){if($("fType").options.length)return;Object.keys(C.types).forEach(k=>$("fType").insertAdjacentHTML("beforeend",`<option value="${k}">${esc(C.types[k].label[0].toUpperCase()+C.types[k].label.slice(1))}</option>`))}
+function bars(c,big){return c.hours.map(h=>{const pct=Math.min(100,Math.round(100*h.count/c.goal));
+  return `<div class="hr"><b>${esc(h.hour)}</b><div class="pb" role="progressbar" aria-label="${esc(h.hour)} hour" aria-valuemin="0" aria-valuemax="${c.goal}" aria-valuenow="${h.count}"><i class="${h.done?"done":""}" style="width:${pct}%"></i></div>
+    <span>${h.count.toLocaleString()} / ${c.goal.toLocaleString()}${big?(h.done?" 🎉":""):` · ${h.helpers} helping`}${big?"":h.given?` · <span class="pill">Reward given ${new Date(h.given.at).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}${h.given.coins?`, 🪙 ${h.given.coins} × ${h.given.n}`:""}</span>`:h.done?` <button data-give="${esc(c.id)}" data-h="${esc(h.hour)}" class="pri">Give reward</button>`:""}</span></div>`}).join("")}
+function list(){
+  const t=C.today,items=C.items;
+  if(!items.length){$("list").innerHTML=`<p class="sub">No challenges yet. Press <b>New challenge</b> to start one.</p>`;return}
+  const st=c=>c.from>t?"Starts "+day(c.from):c.to<t?"Ended "+day(c.to):"Running until "+day(c.to);
+  $("list").innerHTML=items.map(c=>`<div class="cc ${c.to<t?"old":""}"><h3>${esc(c.goal.toLocaleString())} ${esc(c.label)}</h3>
+    <p class="sub" style="margin:0 0 6px">${st(c)} · counts ${day(c.from)} to ${day(c.to)}${c.reward?` · Reward: <b>${esc(c.reward)}</b>`:""}${c.coins?` · 🪙 ${c.coins} Lab Coins for ${c.who==="helped"?"each student who helped":"everyone in the hour"}`:""}</p>
+    ${bars(c)}
+    <div class="bar" style="margin-top:8px"><button data-proj="${esc(c.id)}">📽️ Show on the projector</button><button data-edit="${esc(c.id)}">✏️ Edit</button><button data-del="${esc(c.id)}">🗑️ Delete</button></div></div>`).join("");
+  document.querySelectorAll("[data-give]").forEach(b=>b.onclick=()=>give(b.dataset.give,b.dataset.h,b));
+  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>form(C.items.find(c=>c.id===b.dataset.edit)));
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>del(b.dataset.del,b));
+  document.querySelectorAll("[data-proj]").forEach(b=>b.onclick=()=>proj(b.dataset.proj));
+}
+async function give(id,h,b){const c=C.items.find(x=>x.id===id);
+  if(c.coins&&!confirm(`Give the reward to ${h} hour? Each ${c.who==="helped"?"student who helped":"student on your ${h} hour roster"} gets 🪙 ${c.coins} Lab Coins. You can only do this once for this hour.`))return;
+  b.disabled=true;$("msg").textContent="Giving the reward…";const r=await TT.api({action:"ccGive",id,hour:h}).catch(()=>null);
+  if(!r||!r.ok){b.disabled=false;$("msg").textContent=!r?"Couldn't reach the server.":r.error==="notyet"?"That hour hasn't reached the goal yet.":r.error==="given"?"That hour already got the reward.":"Couldn't give it ("+r.error+").";return}
+  C=r;list();const g=(r.items.find(x=>x.id===id).hours.find(x=>x.hour===h)||{}).given;$("msg").textContent=`✓ ${h} hour's reward is marked given${g&&g.coins?` and ${g.n} students got 🪙 ${g.coins}`:""}.`}
+async function del(id,b){if(!confirm("Delete this challenge? Students won't see it anymore. Coins already given stay."))return;b.disabled=true;const r=await TT.api({action:"ccDel",id}).catch(()=>null);if(r&&r.ok){C=r;list();$("msg").textContent="Deleted."}else{b.disabled=false;$("msg").textContent="Couldn't delete it."}}
+async function preview(){const ty=$("fType").value;$("fPrev").textContent="Checking the last 7 days…";
+  const r=await TT.api({action:"ccPreview",type:ty}).catch(()=>null);if(!r||!r.ok||$("fType").value!==ty){if(!r||!r.ok)$("fPrev").textContent="";return}PR=r;
+  const hs=HOURS.filter(h=>r.roster[h]||r.per[h].count);
+  $("fPrev").innerHTML=hs.length?`To help pick a goal, the last 7 days had: `+hs.map(h=>`<b>${h}</b> ${r.per[h].count.toLocaleString()}${r.roster[h]?` (${r.roster[h]} student${r.roster[h]===1?"":"s"})`:""}`).join(" · "):"Nothing like this in the last 7 days yet.";
+  if(!EDIT&&!$("fHours").dataset.set){$("fHours").dataset.set="1";HOURS.forEach(h=>{const i=$("h_"+h);if(i)i.checked=!!r.roster[h]})}}
+function form(c){EDIT=c||null;$("form").hidden=false;$("fT").textContent=c?"Edit challenge":"New challenge";$("fMsg").textContent="";$("fHours").dataset.set=c?"1":"";
+  $("fHours").innerHTML=HOURS.map(h=>`<label><input type="checkbox" id="h_${h}" value="${h}" ${c&&c.hours.some(x=>x.hour===h)?"checked":""}> ${h}</label>`).join("");
+  $("fType").value=c?c.type:"dive";$("fType").disabled=!!c;$("fGoal").value=c?c.goal:"";$("fFrom").value=c?c.from:C.today;$("fTo").value=c?c.to:friday();
+  $("fRew").value=c?c.reward:"";$("fCoins").value=c?c.coins:0;$("fWho").value=c?c.who:"all";preview();$("form").scrollIntoView({block:"start",behavior:"smooth"});$("fGoal").focus()}
+$("new").onclick=()=>form(null);$("fCancel").onclick=()=>{$("form").hidden=true;EDIT=null};$("fType").onchange=preview;
+$("form").onsubmit=async e=>{e.preventDefault();const hours=HOURS.filter(h=>$("h_"+h)&&$("h_"+h).checked);
+  if(!hours.length){$("fMsg").textContent="Pick at least one hour.";return}if($("fTo").value<$("fFrom").value){$("fMsg").textContent="The end date is before the start date.";return}
+  const c={type:$("fType").value,goal:+$("fGoal").value,from:$("fFrom").value,to:$("fTo").value,hours,reward:$("fRew").value.trim(),coins:+$("fCoins").value||0,who:$("fWho").value};if(EDIT)c.id=EDIT.id;
+  $("fMsg").textContent="Saving…";const r=await TT.api({action:"ccSave",c}).catch(()=>null);
+  if(!r||!r.ok){$("fMsg").textContent=!r?"Couldn't reach the server.":r.error==="fields"?"Check the goal, dates and hours.":"Couldn't save ("+r.error+").";return}
+  C=r;$("form").hidden=true;EDIT=null;list();$("msg").textContent="✓ Saved. Students will see it the next time they open My Progress."};
+function projDraw(){const c=C.items.find(x=>x.id===PJ);if(!c){$("proj").hidden=true;return}
+  $("proj").innerHTML=`<button class="x" id="pjX">✕ Close</button><h2>🤝 Class Challenge</h2><p class="big">Reach <b>${c.goal.toLocaleString()} ${esc(c.label)}</b> by ${day(c.to)}!${c.reward?` Reward: <b>${esc(c.reward)}</b>`:""}${c.coins?` + 🪙 ${c.coins} Lab Coins`:""}</p>${bars(c,true)}<p class="big" style="opacity:.7;margin-top:3vh">Keep going! Updates every minute.</p>`;
+  $("pjX").onclick=()=>{$("proj").hidden=true;PJ=null;clearInterval(PJT)}}
+function proj(id){PJ=id;$("proj").hidden=false;projDraw();clearInterval(PJT);PJT=setInterval(async()=>{const r=await TT.api({action:"ccAll"}).catch(()=>null);if(r&&r.ok&&PJ){C=r;list();projDraw()}},60000)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&PJ)$("pjX").click()});
+function tv(){if(!TV){$("tvOut").innerHTML=`<p class="sub">Couldn't load tank visits.</p>`;return}
+  $("tvOn").checked=TV.on;$("tvEm").textContent=TV.emoji.join(" ");const h=$("tvH").value,rows=TV.rows.filter(r=>!h||r.fh===h);
+  $("tvOut").innerHTML=rows.length?`<table><thead><tr><th>When</th><th>From</th><th>Hour</th><th>Tank of</th><th>Reaction</th></tr></thead><tbody>${rows.slice(0,150).map(r=>`<tr><td>${when(r.at)}</td><td>${esc(r.from)}</td><td>${esc(r.fh)}</td><td>${esc(r.to)}</td><td style="font-size:20px">${esc(r.e)}</td></tr>`).join("")}</tbody></table>`:`<p class="sub">No reactions yet.</p>`}
+$("tvH").onchange=tv;
+$("tvOn").onchange=async()=>{$("tvMsg").textContent="Saving…";const r=await TT.api({action:"tvSet",on:$("tvOn").checked}).catch(()=>null);if(r&&r.ok){TV=r;tv();$("tvMsg").textContent=r.on?"✓ Tank visits are on.":"✓ Tank visits are off. Students see that you turned them off."}else{$("tvOn").checked=!$("tvOn").checked;$("tvMsg").textContent="Couldn't save that."}};
+TT.start(load);
+}
+</script>
+</body>
+</html>

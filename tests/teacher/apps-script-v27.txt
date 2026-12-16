@@ -1,0 +1,239 @@
+/**
+ * Walker Labs add-on — VERSION 27 (tank visits, class challenges).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v27"), listed at the VERY BOTTOM,
+ * below "Walker Labs v26". Do not change the other files. It needs versions 23, 25 and 26.
+ *
+ * Tank visits
+ * - In My Progress → 🐠 Aquarium, a student can visit classmates' saved tanks (same hour only) and leave one emoji reaction
+ *   on each tank a day. Names show as first name and last initial.
+ * - It only opens when the student's work is caught up: nothing assigned to them that was due today or earlier is still
+ *   missing. The server checks this, so it can't be skipped in the browser.
+ * - Reactions are picked from a short emoji list (no typing). Every reaction is a row on the "Tank Reactions" tab.
+ * - Teacher Page → 🤝 Class Challenge turns tank visits on or off and shows every reaction.
+ *
+ * Class challenges
+ * - The teacher sets a goal (for example 500 Daily Dive right answers) for one or more hours, with dates and a reward.
+ *   Each hour works toward its own total. Students see their hour's progress bar and how much they added.
+ * - When an hour reaches the goal, the teacher can give every student in that hour (or only those who helped)
+ *   a Lab Coin bonus with one button.
+ */
+/* ---------- version 27: tank visits and class challenges ---------- */
+const TV_TAB = "Tank Reactions", TV_HEAD = ["Time", "From", "From hour", "To", "To hour", "Reaction", "Date"];
+const TV_EMOJI = ["😍", "🤩", "👏", "🐟", "🔥", "😂"];
+const CC_TYPES = {
+  dive: { label: "Daily Dive right answers", unit: "right answers" },
+  work: { label: "assignments turned in", unit: "assignments" },
+  perfect: { label: "perfect scores (100%)", unit: "perfect scores" },
+  points: { label: "class points earned", unit: "class points" },
+  fish: { label: "fish caught", unit: "fish" },
+  qotd: { label: "Question of the Day answers", unit: "answers" }
+};
+
+function v27Short_(name) { const p = cleanName_(name).replace(/\s*\(no PIN\)$/, "").split(" ").filter(Boolean); if (!p.length) return ""; return p.length > 1 ? p[0] + " " + p[p.length - 1].charAt(0).toUpperCase() + "." : p[0]; }
+function v27Id_(k) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "tv|" + SIGN_SECRET + "|" + k, Utilities.Charset.UTF_8)).slice(0, 12); }
+function v27Ymd_(s) { return /^\d{4}-\d\d-\d\d$/.test(String(s || "")) ? String(s) : ""; }
+
+/* ----- caught up: nothing assigned to them, due today or earlier, still missing ----- */
+function tvMissing_(name, hour, fresh) {
+  const c = cache14_(), key = "tvok_" + v18Key_(name, hour).slice(0, 200);
+  if (!fresh) { const hit = c.get(key); if (hit) { try { return JSON.parse(hit); } catch (e) {} } }
+  let items = [];
+  try { const o = JSON.parse(myAssignments_({ name: name, hour: hour }).getContent()); if (o.ok) items = o.items || []; } catch (e) {}
+  const today = diveToday_();
+  const miss = items.filter(a => a.tracked && !a.done && a.due && a.due <= today).map(a => ({ title: a.title, due: a.due, link: a.link }));
+  try { c.put(key, JSON.stringify(miss), 180); } catch (e) {}
+  return miss;
+}
+function tvOn_() { return setting_("tankVisits", "on") !== "off"; }
+
+/* every saved tank in one hour: { k, name, theme, fish:[{fish,q}], deco:[] } (only tanks with a fish or a decoration) */
+function tvTanks_(hour) {
+  const sh = tab_(FISH_TAB, FISH_HEAD), last = sh.getLastRow(), byId = {}, who = {};
+  if (last >= 2) sh.getRange(2, 1, last - 1, 7).getValues().forEach(r => { if (!r[1] || String(r[2]) !== hour) return; const k = v18Key_(r[1], r[2]); byId[String(r[6])] = { fish: String(r[4]), q: String(r[5]), k: k }; if (!who[k]) who[k] = String(r[1]); });
+  const set = tab_(S_TAB, S_HEAD).getDataRange().getValues().slice(1), tank = {}, theme = {}, deco = {};
+  const mine = k => k.slice(k.lastIndexOf("|") + 1) === hour;
+  set.forEach(r => { const key = String(r[0]), v = String(r[1] || "");
+    const j = () => { try { const x = JSON.parse(v || "[]"); return Array.isArray(x) ? x : []; } catch (e) { return []; } };
+    if (key.indexOf("tank|") === 0 && mine(key.slice(5))) tank[key.slice(5)] = j();
+    else if (key.indexOf("tankTheme|") === 0 && mine(key.slice(10))) theme[key.slice(10)] = v;
+    else if (key.indexOf("tankDeco|") === 0 && mine(key.slice(9))) deco[key.slice(9)] = j(); });
+  const out = [];
+  Object.keys(Object.assign({}, tank, deco)).forEach(k => {
+    const fish = (tank[k] || []).map(id => byId[String(id)]).filter(f => f && f.k === k).map(f => ({ fish: f.fish, q: f.q }));
+    const dc = (deco[k] || []).map(String).filter(id => /^d-/.test(id)).slice(0, 10);
+    if (!fish.length && !dc.length) return;
+    out.push({ k: k, name: who[k] || k.split("|")[0], theme: String(theme[k] || "reef").slice(0, 20), fish: fish, deco: dc });
+  });
+  return out;
+}
+function tvRows_() {
+  const sh = tab_(TV_TAB, TV_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, TV_HEAD.length).getValues().filter(r => r[1]).map((r, i) => ({ row: i + 2, at: iso_(r[0]), from: String(r[1]), fh: String(r[2]), to: String(r[3]), th: String(r[4]), e: String(r[5]), date: ymd_(r[6]) || ymd_(r[0]) }));
+}
+function tvCounts_(rows) { const m = {}; rows.forEach(r => { m[r.e] = (m[r.e] || 0) + 1; }); return m; }
+
+function tvApi_(d, a) {
+  const name = cleanName_(d.name), hour = text_(String(d.hour || "")); if (name.length < 2 || HOUR_LIST.indexOf(hour) < 0) return out_({ ok: false, error: "name" });
+  const me = v18Key_(name, hour), emoji = TV_EMOJI;
+  if (!tvOn_()) return out_({ ok: true, off: true, emoji: emoji });
+  const miss = tvMissing_(name, hour, !!d.fresh);
+  if (miss.length) return out_({ ok: true, locked: true, missing: miss.slice(0, 20), emoji: emoji });
+  const today = diveToday_(), all = tvRows_().filter(r => r.th === hour);
+  const forK = k => all.filter(r => v18Key_(r.to, r.th) === k);
+  if (a === "tvList") {
+    const tanks = tvTanks_(hour).filter(t => t.k !== me), got = forK(me);
+    return out_({ ok: true, emoji: emoji,
+      tanks: tanks.map(t => { const rs = forK(t.k); return { id: v27Id_(t.k), n: v27Short_(t.name), fishN: t.fish.length, decoN: t.deco.length, theme: t.theme, reacts: tvCounts_(rs), mine: (rs.find(r => r.date === today && v18Key_(r.from, r.fh) === me) || {}).e || "" }; })
+        .sort((x, y) => x.n.localeCompare(y.n)),
+      got: { counts: tvCounts_(got), recent: got.slice(-12).reverse().map(r => ({ n: v27Short_(r.from), e: r.e, at: r.at })) } });
+  }
+  const t = tvTanks_(hour).find(x => x.k !== me && v27Id_(x.k) === String(d.id || ""));
+  if (!t) return out_({ ok: false, error: "missing" });
+  if (a === "tvView") {
+    const rs = forK(t.k);
+    return out_({ ok: true, emoji: emoji, tank: { id: v27Id_(t.k), n: v27Short_(t.name), theme: t.theme, fish: t.fish.slice(0, 15), deco: t.deco, reacts: tvCounts_(rs), mine: (rs.find(r => r.date === today && v18Key_(r.from, r.fh) === me) || {}).e || "" } });
+  }
+  /* tvReact: one reaction from each visitor on each tank a day (sending another changes it) */
+  const e = String(d.e || ""); if (emoji.indexOf(e) < 0) return out_({ ok: false, error: "emoji" });
+  const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return out_({ ok: false, error: "busy" });
+  try {
+    const sh = tab_(TV_TAB, TV_HEAD), had = tvRows_().find(r => r.date === today && v18Key_(r.from, r.fh) === me && v18Key_(r.to, r.th) === t.k);
+    if (had) sh.getRange(had.row, 1, 1, 6).setValues([[new Date(), name, hour, t.name, hour, e]]);
+    else sh.appendRow([new Date(), name, hour, t.name, hour, e, "'" + today]);
+    const rs = tvRows_().filter(r => v18Key_(r.to, r.th) === t.k);
+    return out_({ ok: true, mine: e, reacts: tvCounts_(rs) });
+  } finally { lk.releaseLock(); }
+}
+
+/* ----- class challenges ----- */
+function ccList_() { try { const x = JSON.parse(setting_("classChallenges", "[]")); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
+function ccSave_(list) { setSetting_("classChallenges", JSON.stringify(list.slice(-40))); cache14_().remove("cc_counts"); }
+/* every row that counts for a type, as {k: name|hour key, hour, date, n} */
+function ccRows_(type) {
+  const rows = [], add = (name, hour, at, n) => { if (!name || !n) return; rows.push({ k: v18Key_(name, hour), name: String(name), hour: String(hour), date: ymd_(at), n: n }); };
+  const read = (tabName, head, cols) => { const sh = tab_(tabName, head), last = sh.getLastRow(); return last < 2 ? [] : sh.getRange(2, 1, last - 1, cols).getValues(); };
+  if (type === "dive") read(DIVE_TAB, DIVE_HEAD, 6).forEach(r => add(r[1], r[2], r[0], Number(r[5]) || 0));
+  else if (type === "fish") read(FISH_TAB, FISH_HEAD, 4).forEach(r => { if (String(r[3]).indexOf("lb:") !== 0) add(r[1], r[2], r[0], 1); }); /* loot box fish are bought, not caught */
+  else if (type === "qotd") read(Q_TAB, Q_HEAD, 5).forEach(r => add(r[1], r[3], r[0], 1));
+  else if (type === "points") ptRows_().forEach(r => { if (r.pts > 0) add(r.name, r.hour, new Date(r.at), r.pts); });
+  else if (type === "work" || type === "perfect") {
+    const seen = {};
+    AREAS_.forEach(area => read(tabOf_(area), HEAD, 14).forEach(r => {
+      const id = String(r[13] || r[4] || ""); if (!r[1] || !id) return;
+      if (type === "perfect") { const sc = Number(r[10] !== "" ? r[10] : r[11]); if (!(sc >= 100)) return; }
+      const key = area + "|" + v18Key_(r[1], r[2]) + "|" + id; if (seen[key]) return; seen[key] = 1; /* each assignment counts once for each student */
+      add(r[1], r[2], r[0], 1);
+    }));
+  }
+  return rows;
+}
+function ccProgress_(c, cache) {
+  const rows = cache[c.type] || (cache[c.type] = ccRows_(c.type)), out = {};
+  (c.hours || []).forEach(h => { out[h] = { count: 0, helpers: {} }; });
+  rows.forEach(r => { const o = out[r.hour]; if (!o || r.date < c.from || r.date > c.to) return; o.count += r.n; o.helpers[r.k] = (o.helpers[r.k] || 0) + r.n; });
+  return out;
+}
+function ccPublic_(c, prog, me) {
+  const T = CC_TYPES[c.type] || { label: c.type, unit: "" };
+  return { id: c.id, type: c.type, label: T.label, unit: T.unit, goal: c.goal, from: c.from, to: c.to, reward: c.reward || "", coins: c.coins || 0, who: c.who || "all",
+    hours: (c.hours || []).map(h => { const p = prog[h] || { count: 0, helpers: {} }, g = (c.given || {})[h] || null;
+      return { hour: h, count: p.count, helpers: Object.keys(p.helpers).length, done: p.count >= c.goal, given: g, mine: me ? (p.helpers[me] || 0) : undefined }; }) };
+}
+function ccApi_(d, a) {
+  if (a === "ccMine") {
+    const name = cleanName_(d.name), hour = text_(String(d.hour || "")); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const today = diveToday_(), back = Utilities.formatDate(new Date(Date.now() - 3 * 864e5), Session.getScriptTimeZone(), "yyyy-MM-dd");
+    const mine = ccList_().filter(c => (c.hours || []).indexOf(hour) >= 0 && c.from <= today && c.to >= back), cache = {}, me = v18Key_(name, hour);
+    return out_({ ok: true, today: today, items: mine.map(c => { const p = ccPublic_(c, ccProgress_(c, cache), me); p.hours = p.hours.filter(x => x.hour === hour); return p; }) });
+  }
+  const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+  const lk = LockService.getScriptLock();
+  if (a === "ccSave" || a === "ccDel" || a === "ccGive" || a === "tvSet") { if (!lk.tryLock(15000)) return out_({ ok: false, error: "busy" }); }
+  try {
+    if (a === "tvSet") setSetting_("tankVisits", d.on ? "on" : "off");
+    if (a === "ccSave") {
+      const c = d.c || {}, list = ccList_(), old = list.find(x => x.id === String(c.id || ""));
+      const hours = (Array.isArray(c.hours) ? c.hours : []).filter(h => HOUR_LIST.indexOf(h) >= 0);
+      const type = CC_TYPES[c.type] ? c.type : "", goal = Math.max(1, Math.min(100000, Math.floor(Number(c.goal) || 0))), from = v27Ymd_(c.from), to = v27Ymd_(c.to);
+      if (!type || !hours.length || !from || !to || to < from || !(Number(c.goal) >= 1)) return out_({ ok: false, error: "fields" });
+      const n = { id: old ? old.id : "cc" + Utilities.getUuid().slice(0, 8), type: type, goal: goal, from: from, to: to, hours: hours,
+        reward: text_(String(c.reward || "")).slice(0, 120), coins: Math.max(0, Math.min(200, Math.floor(Number(c.coins) || 0))), who: c.who === "helped" ? "helped" : "all",
+        given: old ? old.given || {} : {}, by: o.n || "", created: old ? old.created : new Date().toISOString() };
+      if (old) list[list.indexOf(old)] = n; else list.push(n);
+      ccSave_(list);
+    }
+    if (a === "ccDel") ccSave_(ccList_().filter(x => x.id !== String(d.id || "")));
+    if (a === "ccGive") { /* the Lab Coin bonus for one hour that reached the goal, once */
+      const list = ccList_(), c = list.find(x => x.id === String(d.id || "")), h = String(d.hour || "");
+      if (!c || (c.hours || []).indexOf(h) < 0) return out_({ ok: false, error: "missing" });
+      c.given = c.given || {}; if (c.given[h]) return out_({ ok: false, error: "given" });
+      const p = ccProgress_(c, {})[h]; if (!p || p.count < c.goal) return out_({ ok: false, error: "notyet" });
+      let kids = [];
+      if (c.who === "helped") { /* everyone who added at least one, by roster spelling when they're on the roster */
+        const names = {}, all = roster_().filter(s => s.hour === h);
+        ccRows_(c.type).forEach(r => { if (r.hour === h && r.date >= c.from && r.date <= c.to && !names[r.k]) names[r.k] = r.name; });
+        kids = Object.keys(names).map(k => { const s = all.find(x => v18Key_(x.name, x.hour) === k); return s ? s.name : names[k]; });
+      } else kids = roster_().filter(s => s.hour === h).map(s => s.name);
+      if (c.coins > 0) { cache14_().remove("np_all"); kids.forEach(n => npSave_(n, h, { addBonus: c.coins })); }
+      c.given[h] = { at: new Date().toISOString(), n: kids.length, coins: c.coins || 0 };
+      ccSave_(list);
+    }
+    if (a === "ccPreview") { /* last 7 days, each hour, for picking a goal */
+      const type = CC_TYPES[d.type] ? d.type : "dive", to = diveToday_(), from = Utilities.formatDate(new Date(Date.now() - 6 * 864e5), Session.getScriptTimeZone(), "yyyy-MM-dd");
+      const p = ccProgress_({ type: type, from: from, to: to, hours: HOUR_LIST }, {}), per = {};
+      HOUR_LIST.forEach(h => { per[h] = { count: p[h].count, helpers: Object.keys(p[h].helpers).length }; });
+      return out_({ ok: true, type: type, from: from, to: to, per: per, roster: roster_().reduce((m, s) => { m[s.hour] = (m[s.hour] || 0) + 1; return m; }, {}) });
+    }
+    if (a === "tvAll" || a === "tvSet") return out_({ ok: true, on: tvOn_(), emoji: TV_EMOJI, rows: tvRows_().slice(-300).reverse().map(r => ({ at: r.at, from: r.from, fh: r.fh, to: r.to, e: r.e })) });
+    const cache = {};
+    return out_({ ok: true, today: diveToday_(), types: CC_TYPES, items: ccList_().slice().reverse().map(c => ccPublic_(c, ccProgress_(c, cache), "")) });
+  } finally { try { lk.releaseLock(); } catch (e) {} }
+}
+
+function v27Api_(d) {
+  const a = String(d.action || "");
+  if (a === "ver") { const r = v26Api_(d); /* the version 26 answer, plus cc: true */ try { const o = JSON.parse(r.getContent()); o.cc = true; return out_(o); } catch (e) { return r; } }
+  if (/^tv(List|View|React)$/.test(a)) return tvApi_(d, a);
+  if (/^(ccMine|ccAll|ccSave|ccDel|ccGive|ccPreview|tvAll|tvSet)$/.test(a)) return ccApi_(d, a);
+  return null;
+}
+
+/* the router again (same as version 26), with version 27 first */
+function v14Api_(d) {
+  { const c27 = v27Api_(d); if (c27) return c27; }
+  { const c26 = v26Api_(d); if (c26) return c26; }
+  { const c25 = v25Api_(d); if (c25) return c25; }
+  { const c23 = v23Api_(d); if (c23) return c23; }
+  { const c22 = v22Api_(d); if (c22) return c22; }
+  { const c21 = v21Api_(d); if (c21) return c21; }
+  { const c20 = v20Api_(d); if (c20) return c20; }
+  { const c19 = v19Api_(d); if (c19) return c19; }
+  { const c18 = v18Api_(d); if (c18) return c18; }
+  const a = String(d.action || "");
+  if (a === "ver") return out_({ ok: true, v: 18 });
+  if (/^goal(List|Add|Done|Del)$/.test(a)) return goalApi_(d);
+  if (a === "mine") {
+    const name = cleanName_(d.name), hour = String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const rows = [];
+    AREAS_.forEach(area => liteRows_(area).forEach(r => { if (sameName_(r.name, name) && (!r.hour || !hour || r.hour === hour)) { delete r.row; delete r.sid; rows.push(r); } }));
+    return out_({ ok: true, rows: rows, xpBoard: setting_("xpBoard", "on") });
+  }
+  if (a === "xpBoard") {
+    const map = xpMap_(), k = nmz_(d.name) + "|" + String(d.hour || ""), me = map.find(x => x.k === k) || null;
+    if (setting_("xpBoard", "on") === "off") return out_({ ok: true, off: true, me: me ? { xp: me.xp, lv: me.lv } : null });
+    const hr = map.filter(x => x.hour === String(d.hour || "")).sort((x, y) => y.xp - x.xp);
+    const rank = me ? hr.findIndex(x => x.k === k) + 1 : 0;
+    return out_({ ok: true, top: hr.slice(0, 10).map(x => { const np = npAll_()[x.k]; return { n: x.n, xp: x.xp, lv: x.lv, me: x.k === k, eq: np ? np.eq : null }; }), me: me ? { xp: me.xp, lv: me.lv, rank: rank, of: hr.length } : null });
+  }
+  if (a === "absentDay") return absentDay_(d);
+  if (/^np(Get|Buy|Equip)$/.test(a)) return npApi_(d);
+  if (a === "ptMine") { const name = cleanName_(d.name), k = nmz_(name) + "|" + String(d.hour || ""); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const mine = ptRows_().filter(r => nmz_(r.name) + "|" + r.hour === k); return out_({ ok: true, total: mine.reduce((s, r) => s + r.pts, 0), coinsPer: PT_COINS, recent: mine.slice(-30).reverse().map(r => ({ at: r.at, pts: r.pts, reason: r.reason })) }); }
+  if (/^lq(Join|State|Answer)$/.test(a)) return lqPublic_(d);
+  if (/^(lqHost|lqPoll|lqSave|gb|gbSet|gbAdd|gbCols|xpSet|ptAdd|ptUndo|ptList|goalAll)$/.test(a)) {
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    if (a === "goalAll") return out_({ ok: true, goals: goals_() });
+    return /^lq/.test(a) ? lqTeacher_(d, o) : /^pt/.test(a) ? ptTeacher_(d, o) : gbTeacher_(d, o);
+  }
+  return null;
+}
