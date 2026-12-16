@@ -81,7 +81,7 @@ function draw(){
   SHOWN=ALL.filter(t=>!h||t.hour===h).sort(s==="name"?(a,b)=>a.name.localeCompare(b.name):s==="new"?(a,b)=>fresh(b)-fresh(a)||score(b)-score(a):(a,b)=>score(b)-score(a)||b.fish.length-a.fish.length);
   $("out").innerHTML=SHOWN.length?`<div class="grid">${SHOWN.map((t,i)=>`<section class="card tc"><h3><span>${i<3&&s==="score"?["🥇","🥈","🥉"][i]+" ":""}${esc(t.name)} <span class="sub">${esc(t.hour)}</span></span><span>${score(t)} pts</span></h3>${tank(t)}
      <p class="m">${qTags(t)} · ${t.caught} caught in all${fresh(t)?` · ${fresh(t)} new this week`:""}</p><button data-i="${i}" style="margin-top:8px">📺 Show on projector</button></section>`).join("")}</div>`
-    :`<section class="card"><p>No saved tanks${h?" in "+esc(h)+" hour":""} yet. Students catch fish from the Question of the Day and save their tank on ⭐ My Progress → 🐠 Aquarium.</p></section>`;
+    :`<section class="card"><p>No saved tanks${h?" in "+esc(h)+" hour":""} yet. Students catch fish from the Question of the Day and save their tank on ⭐ My Progress → 🧭 Collections → 🐠 Aquarium.</p></section>`;
   $("out").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>stage(SHOWN[+b.dataset.i],"🐠 Tank of the Week"));
   width();
 }

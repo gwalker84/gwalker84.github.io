@@ -1,0 +1,141 @@
+/**
+ * Walker Labs add-on — VERSION 30 (Collections: the Deep Time parks, the Periodic Table, Space and Geodes).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v30"), at the VERY BOTTOM, below every other file
+ * (below Walker Labs v29, v28 and QOTD too).
+ * Do not change the other files. It needs version 26 (Lab Coins and loot boxes). It works with or without v27, v28, v29
+ * and Walker Labs QOTD, as long as it stays the LAST file. On a v29 sub day, expeditions and packs are closed.
+ *
+ * What it adds (My Progress → 🧭 Collections)
+ * - Deep Time path: Aquarium → Ice Age Park → Dinosaur Park → Ancient Seas → Cambrian Explosion.
+ *   Each park opens when a student has collected COL_UNLOCK % of the one before it (the aquarium's 45 kinds of fish for Ice Age).
+ * - Open from day one: Periodic Table (118 elements), Space and Geodes.
+ * - Daily expedition: 5 science questions, once a day for each collection (up to COL_DAY_MAX a day in all).
+ *   3 or more right finds a new item; more right answers improve the odds of a rare one.
+ * - Packs (a fossil dig, a geode, a telescope night…) cost Lab Coins: COL_PRICE each, up to COL_PACK_DAY a day.
+ * - The server checks the unlock, the coins and the daily limits, picks the item and saves it. A student never gets
+ *   the same item twice; when a rarity is all found, they get the nearest rarity that still has items.
+ * - Every find is a row on the "Collections" tab. Teacher Page → 🧭 Collections can change the settings or turn it off.
+ */
+/* ---------- version 30: collections ---------- */
+const COL_TAB = "Collections", COL_HEAD = ["Time", "Student", "Hour", "Collection", "Item", "Rarity", "How", "ID"];
+const COL_UNLOCK = 75, COL_DAY_MAX = 3, COL_PACK_DAY = 3, COL_PRICE = 75, COL_DONE_COINS = 10;
+/* how many items of each rarity (ids are rarity-1 … rarity-n); must match /shared/collections.js */
+const COL_PARK = { common: 14, uncommon: 12, rare: 10, epic: 6, legendary: 4, mythic: 2 };
+const COL_N = { ice: COL_PARK, dino: COL_PARK, seas: COL_PARK, cambrian: COL_PARK, space: COL_PARK, gems: COL_PARK,
+  elements: { common: 20, uncommon: 20, rare: 24, epic: 21, legendary: 15, mythic: 18 } };
+const COL_ODDS = [["common", 40], ["uncommon", 28], ["rare", 17], ["epic", 9], ["legendary", 4.5], ["mythic", 1.5]];
+const COL_CHAIN = ["aq", "ice", "dino", "seas", "cambrian"], COL_OPEN = ["elements", "space", "gems"];
+const COL_FISH_TOTAL = 45;
+
+function colSet_() {
+  const n = (k, d, lo, hi) => { const v = Math.floor(Number(setting_(k, String(d)))); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
+  return { on: setting_("colOn", "on") !== "off", unlock: n("colUnlock", COL_UNLOCK, 10, 100), dayMax: n("colDayMax", COL_DAY_MAX, 0, 7),
+    packDay: n("colPackDay", COL_PACK_DAY, 0, 20), price: n("colPrice", COL_PRICE, 5, 1000) };
+}
+/* v29 sub mode (if installed): the game lock closes expeditions and packs, the shop lock closes packs */
+function colSub_(a) { if (typeof smToday_ !== "function") return false; try { const m = smToday_(); return !!(m.g || (a === "colBuy" && m.s)); } catch (e) { return false; } }
+function colTotal_(c) { const N = COL_N[c]; return N ? Object.keys(N).reduce((s, q) => s + N[q], 0) : COL_FISH_TOTAL; }
+function colAllRows_() {
+  const sh = tab_(COL_TAB, COL_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, 8).getValues().filter(r => r[1]).map(r => ({ at: iso_(r[0]), date: ymd_(r[0]), name: String(r[1]), hour: String(r[2]),
+    col: String(r[3]), item: String(r[4] || ""), q: String(r[5] || ""), how: String(r[6] || ""), id: String(r[7] || "") }));
+}
+function colRows_(name, hour) { const k = v18Key_(name, hour); return colAllRows_().filter(r => v18Key_(r.name, r.hour) === k); }
+/* everything a student needs: finds, what's open, and what's left today */
+function colState_(name, hour, rows) {
+  const S = colSet_(), today = diveToday_(), finds = {}, ex = {}, fishKinds = {};
+  Object.keys(COL_N).forEach(c => { finds[c] = []; });
+  rows.forEach(r => {
+    if (r.item && finds[r.col] && finds[r.col].indexOf(r.item) < 0) finds[r.col].push(r.item);
+    if (r.date === today && r.how.indexOf("ex") === 0) ex[r.col] = { how: r.how, item: r.item, q: r.q };
+  });
+  fishRows_(name, hour).forEach(f => { if (f.fish) fishKinds[f.fish] = 1; });
+  const have = { aq: Object.keys(fishKinds).length }; Object.keys(finds).forEach(c => { have[c] = finds[c].length; });
+  const open = {}, need = {};
+  COL_OPEN.forEach(c => { open[c] = true; });
+  for (let i = 1; i < COL_CHAIN.length; i++) {
+    const prev = COL_CHAIN[i - 1], c = COL_CHAIN[i], n = Math.ceil(colTotal_(prev) * S.unlock / 100);
+    need[c] = n; open[c] = (prev === "aq" || open[prev]) && have[prev] >= n;
+  }
+  const packs = rows.filter(r => r.date === today && r.how.indexOf("pk") === 0).length;
+  return { today: today, finds: finds, fish: have.aq, fishTotal: COL_FISH_TOTAL, have: have, open: open, need: need, ex: ex,
+    exToday: Object.keys(ex).length, packs: packs, set: S, odds: COL_ODDS, n: COL_N };
+}
+function colRoll_(luck) {
+  const w = COL_ODDS.map(([q, p], i) => [q, i === 0 ? p * (1 - 0.5 * luck) : i === 1 ? p : p * (1 + 0.8 * luck)]), tot = w.reduce((s, x) => s + x[1], 0);
+  let r = Math.random() * tot; for (const [q, p] of w) { if (r < p) return q; r -= p; }
+  return "common";
+}
+/* a new item: the rolled rarity if it has one left, else the nearest rarity that does (rarer first on a tie). null when all are found. */
+function colPick_(c, owned, luck) {
+  const N = COL_N[c], order = COL_ODDS.map(x => x[0]), want = order.indexOf(colRoll_(luck));
+  const tries = order.map((q, i) => ({ q: q, d: Math.abs(i - want) * 2 - (i > want ? 1 : 0) })).sort((a, b) => a.d - b.d);
+  for (const t of tries) {
+    const left = []; for (let k = 1; k <= N[t.q]; k++) { const id = t.q + "-" + k; if (owned.indexOf(id) < 0) left.push(id); }
+    if (left.length) return { item: left[Math.floor(Math.random() * left.length)], q: t.q };
+  }
+  return null;
+}
+function v30Api_(d) {
+  const a = String(d.action || "");
+  if (a === "colGet" || a === "colDaily" || a === "colBuy") {
+    const name = cleanName_(d.name), hour = text_(String(d.hour || "")); if (name.length < 2) return out_({ ok: false, error: "name" });
+    if (a === "colGet") {
+      cache14_().remove("np_all");
+      const rows = colRows_(name, hour), st = colState_(name, hour, rows);
+      return out_(Object.assign({ ok: true, coins: npInfo_(name, hour).coins,
+        recent: rows.filter(r => r.item).slice(-10).reverse().map(r => ({ at: r.at, col: r.col, item: r.item, q: r.q, how: r.how })) }, st));
+    }
+    const c = String(d.col || ""); if (!COL_N[c]) return out_({ ok: false, error: "col" });
+    const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return out_({ ok: false, error: "busy" });
+    try {
+      cache14_().remove("np_all");
+      const rows = colRows_(name, hour), st = colState_(name, hour, rows), S = st.set;
+      if (!S.on) return out_({ ok: false, error: "off" });
+      if (colSub_(a)) return out_({ ok: false, error: "submode" });
+      if (!st.open[c]) return out_({ ok: false, error: "locked", need: st.need[c] });
+      const owned = st.finds[c], id = "cl" + Utilities.getUuid().slice(0, 8);
+      if (a === "colDaily") {
+        if (st.ex[c]) return out_(Object.assign({ ok: true, again: true, item: st.ex[c].item, q: st.ex[c].q, how: st.ex[c].how }, colState_(name, hour, rows)));
+        if (st.exToday >= S.dayMax) return out_({ ok: false, error: "day", dayMax: S.dayMax });
+        const total = Math.max(1, Math.min(5, Math.floor(Number(d.total) || 5))), right = Math.max(0, Math.min(total, Math.floor(Number(d.right) || 0)));
+        let item = "", q = "", back = 0;
+        if (right >= 3) { const p = colPick_(c, owned, right / total); if (p) { item = p.item; q = p.q; } else back = COL_DONE_COINS; }
+        if (back) { const info = npInfo_(name, hour); npSave_(name, hour, { spent: info.spent, addBonus: back }); }
+        tab_(COL_TAB, COL_HEAD).appendRow([new Date(), name, hour, c, item, q, "ex:" + right + "/" + total, id]);
+        cache14_().remove("np_all");
+        const rows2 = rows.concat([{ at: new Date().toISOString(), date: st.today, name: name, hour: hour, col: c, item: item, q: q, how: "ex:" + right + "/" + total, id: id }]);
+        return out_(Object.assign({ ok: true, item: item, q: q, right: right, total: total, back: back, np: npInfo_(name, hour) }, colState_(name, hour, rows2)));
+      }
+      /* colBuy */
+      if (owned.length >= colTotal_(c)) return out_({ ok: false, error: "done" });
+      if (st.packs >= S.packDay) return out_({ ok: false, error: "packs", packDay: S.packDay });
+      const info = npInfo_(name, hour); if (info.coins < S.price) return out_({ ok: false, error: "coins", coins: info.coins, price: S.price });
+      const p = colPick_(c, owned, 0.3); if (!p) return out_({ ok: false, error: "done" });
+      npSave_(name, hour, { spent: info.spent + S.price });
+      tab_(COL_TAB, COL_HEAD).appendRow([new Date(), name, hour, c, p.item, p.q, "pk:" + S.price, id]);
+      cache14_().remove("np_all");
+      const rows2 = rows.concat([{ at: new Date().toISOString(), date: st.today, name: name, hour: hour, col: c, item: p.item, q: p.q, how: "pk:" + S.price, id: id }]);
+      return out_(Object.assign({ ok: true, item: p.item, q: p.q, np: npInfo_(name, hour) }, colState_(name, hour, rows2)));
+    } finally { lk.releaseLock(); }
+  }
+  if (a === "colAll" || a === "colSet") { /* Teacher Page → 🧭 Collections */
+    const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+    if (a === "colSet") {
+      if (d.on != null) setSetting_("colOn", d.on ? "on" : "off");
+      const put = (k, v, lo, hi) => { if (v == null || v === "") return; const x = Math.floor(Number(v)); if (isFinite(x)) setSetting_(k, String(Math.max(lo, Math.min(hi, x)))); };
+      put("colUnlock", d.unlock, 10, 100); put("colDayMax", d.dayMax, 0, 7); put("colPackDay", d.packDay, 0, 20); put("colPrice", d.price, 5, 1000);
+    }
+    return out_({ ok: true, set: colSet_(), n: COL_N, rows: colAllRows_().slice(-600).reverse() });
+  }
+  return null;
+}
+/* add version 30 in front of the router, whatever version is above this file */
+v14Api_ = (function (orig) {
+  return function (d) {
+    const a = String((d && d.action) || "");
+    if (a === "ver") { const r = orig(d); try { const o = JSON.parse(r.getContent()); o.col = true; return out_(o); } catch (e) { return r; } }
+    const c = v30Api_(d); if (c) return c;
+    return orig(d);
+  };
+})(v14Api_);

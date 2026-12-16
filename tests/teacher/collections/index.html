@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Collections · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#1f6f78}.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.bar select,.bar input{width:auto;min-height:44px}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.cols>div{border:2px solid var(--line);border-radius:14px;padding:12px}
+.cols h3{margin:0 0 4px;font:600 19px Fredoka,sans-serif}.cols p{margin:2px 0;font-size:14px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+.stat{display:flex;gap:10px;flex-wrap:wrap}.stat div{background:var(--soft);border-radius:12px;padding:8px 14px}.stat b{display:block;font:700 24px Fredoka,sans-serif}
+.pic{width:34px;height:34px;display:inline-block;vertical-align:middle}.pic svg{width:100%;height:100%}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🧭 Collections</h1>
+  <p>Students collect Ice Age animals, dinosaurs, ancient sea creatures, Cambrian animals, elements, space objects and gems in My Progress → 🧭 Collections. Change the settings and see every find.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card"><h2>Settings</h2>
+      <div class="bar"><label style="font-weight:600"><input type="checkbox" id="on"> Collections are on</label>
+        <label style="font-weight:600">Open the next park at <select id="unlock"></select></label>
+        <label style="font-weight:600">Expeditions per student each day <select id="dayMax"></select></label></div>
+      <div class="bar" style="margin-top:10px"><label style="font-weight:600">Packs per student each day <select id="packDay"></select></label>
+        <label style="font-weight:600">Pack price <select id="price"></select></label>
+        <span class="sub" id="msg" aria-live="polite"></span></div>
+      <p class="sub" style="margin:10px 0 0">An expedition is 5 science questions from the student's grade. 3 or more right finds a new item, and more right answers make a rare find more likely. Each collection can be done once a day. The server checks the unlocks, coins and limits and picks every item, so students can't change them in the browser. A student never gets the same item twice. Finishing a whole collection gives 🪙 10 Lab Coins. Turning Collections off doesn't touch the Aquarium, Daily Dive or loot boxes.</p>
+    </section>
+    <section class="card"><h2>The collections</h2><div class="cols" id="cols"></div></section>
+    <section class="card"><h2>Finds</h2>
+      <div class="bar" style="margin-bottom:10px"><label style="font-weight:600">Hour <select id="fH"><option value="">All hours</option></select></label>
+        <label style="font-weight:600">Collection <select id="fC"><option value="">All collections</option></select></label>
+        <label style="font-weight:600">Show <select id="fD"><option value="7">Last 7 days</option><option value="1">Today</option><option value="30">Last 30 days</option><option value="0">Everything</option></select></label></div>
+      <div class="stat" id="stat"></div>
+      <div id="out" style="overflow-x:auto;margin-top:10px"><p class="sub">Loading…</p></div>
+    </section>
+  </div>
+</main>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/collections.js?v=1"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,M=window.MW_COL;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],ALL=M.CHAIN.slice(1).concat(M.OPEN);
+let S=null;
+HOURS.forEach(h=>$("fH").insertAdjacentHTML("beforeend",`<option>${h}</option>`));
+ALL.forEach(c=>$("fC").insertAdjacentHTML("beforeend",`<option value="${c}">${M.COL[c].icon} ${esc(M.COL[c].name)}</option>`));
+const opts=(id,list,lab)=>list.forEach(v=>$(id).insertAdjacentHTML("beforeend",`<option value="${v}">${lab(v)}</option>`));
+opts("unlock",[25,50,60,75,80,90,100],v=>v+"% of the one before");
+opts("dayMax",[0,1,2,3,4,5,6,7],v=>v===0?"0 (none)":v);
+opts("packDay",[0,1,2,3,4,5,10,20],v=>v===0?"0 (none)":v);
+opts("price",[25,50,75,100,150,200,300],v=>"🪙 "+v);
+const pick=(id,v)=>{const s=$(id);if(![...s.options].some(o=>o.value===String(v)))s.insertAdjacentHTML("beforeend",`<option value="${v}">${v}</option>`);s.value=String(v)};
+function draw(){
+  if(!S)return;const set=S.set;
+  $("on").checked=!!set.on;pick("unlock",set.unlock);pick("dayMax",set.dayMax);pick("packDay",set.packDay);pick("price",set.price);
+  $("cols").innerHTML=ALL.map((c,i)=>{const C=M.COL[c],t=C.items.length,lock=M.CHAIN.indexOf(c);
+    const prev=lock>0?M.CHAIN[lock-1]:null,pn=prev==="aq"?"the Aquarium's 45 fish kinds":prev?M.COL[prev].name:"",need=prev==="aq"?Math.ceil(45*set.unlock/100):prev?Math.ceil(M.COL[prev].items.length*set.unlock/100):0;
+    const found=S.rows.filter(r=>r.col===c&&r.item).length;
+    return `<div><h3>${C.icon} ${esc(C.name)}</h3><p>${t} to collect · ${M.ORDER.map(q=>`<span style="color:${M.R[q].c};font-weight:700">${C.N[q]}</span>`).join(" / ")}</p><p class="sub">${prev?`Opens after ${need} of ${esc(pn)}`:"Open from day one"}</p><p class="sub">${found} finds so far</p></div>`}).join("")+
+    `<p class="sub" style="grid-column:1/-1;margin:0">Rarity counts go Common / Uncommon / Rare / Epic / Legendary / Mythic.</p>`;
+  const h=$("fH").value,c=$("fC").value,days=Number($("fD").value),since=days?new Date(Date.now()-(days-1)*864e5):null;if(since)since.setHours(0,0,0,0);
+  const rows=S.rows.filter(r=>r.item&&(!h||r.hour===h)&&(!c||r.col===c)&&(!since||new Date(r.at)>=since));
+  const kids=new Set(rows.map(r=>r.name.toLowerCase()+"|"+r.hour)).size,packs=rows.filter(r=>/^pk/.test(r.how)),spent=packs.reduce((t,r)=>t+(Number(r.how.split(":")[1])||0),0),rare=rows.filter(r=>["legendary","mythic"].includes(r.q)).length;
+  $("stat").innerHTML=`<div><b>${rows.length}</b>finds</div><div><b>${kids}</b>students</div><div><b>${rows.length-packs.length}</b>from expeditions</div><div><b>🪙 ${spent.toLocaleString()}</b>coins on packs</div><div><b>${rare}</b>legendary or mythic</div>`;
+  const how=r=>/^ex:/.test(r.how)?"Expedition ("+esc(r.how.slice(3))+" right)":/^pk/.test(r.how)?"Pack":esc(r.how);
+  $("out").innerHTML=rows.length?`<table><thead><tr><th>When</th><th>Student</th><th>Hour</th><th>Find</th><th>How</th></tr></thead><tbody>${rows.map(r=>{const it=M.item(r.col,r.item),C=M.COL[r.col]||{};const R=M.R[r.q]||{n:r.q,c:"#666"};
+    return `<tr><td>${new Date(r.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</td><td>${esc(r.name)}</td><td>${esc(r.hour)}</td><td>${it?`<span aria-hidden="true">${M.pic(it,34)}</span> `:""}${esc(it?it.name:r.item)} <span style="color:${R.c};font-weight:700">${esc(R.n)}</span> <span class="sub">· ${esc(C.short||r.col)}</span></td><td>${how(r)}</td></tr>`}).join("")}</tbody></table>`:`<p class="sub">No finds${h?" in "+esc(h)+" hour":""} in this time.</p>`;
+}
+async function save(d){$("msg").textContent="Saving…";try{const j=await TT.api(Object.assign({action:"colSet"},d));if(!j.ok)throw new Error(j.error);S=j;draw();$("msg").textContent="✓ Saved"}catch(e){if(e.message!=="signin")$("msg").textContent="Couldn't save ("+e.message+")"}}
+$("on").onchange=()=>save({on:$("on").checked});
+["unlock","dayMax","packDay","price"].forEach(k=>$(k).onchange=()=>save({[k]:Number($(k).value)}));
+$("fH").onchange=$("fC").onchange=$("fD").onchange=draw;
+TT.start(async()=>{
+  try{const j=await TT.api({action:"colAll"});if(!j.ok)throw new Error(/action|server needs/.test(j.error)?"Run the server update first (Teacher Home → ⬆️ Server update, version 30).":j.error);S=j;draw()}
+  catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><p>${esc(e.message)}</p></section>`}
+});
+}
+</script>
+</body>
+</html>

@@ -72,7 +72,7 @@ tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
   <h1>⭐ My Progress</h1>
   <p>Your level, badges, and how you're doing on every standard.</p>
   <div class="lvl" id="lvl"></div>
-  <nav id="tabs" role="tablist" hidden><button data-v="std" class="on">🎯 Standards</button><button data-v="bdg">🏅 Badges</button><button data-v="goal">🏁 Goals</button><button data-v="prac">🎯 Practice</button><button data-v="aq">🐠 Aquarium &amp; Daily Dive</button><button data-v="shop">🎨 Customize (nameplate shop)</button><button data-v="candy">🍬 Candy</button><button data-v="lb">🏆 Leaderboard</button><button data-v="his">🕘 My work</button></nav>
+  <nav id="tabs" role="tablist" hidden><button data-v="std" class="on">🎯 Standards</button><button data-v="bdg">🏅 Badges</button><button data-v="goal">🏁 Goals</button><button data-v="prac">🎯 Practice</button><button data-v="aq">🧭 Collections</button><button data-v="shop">🎨 Customize (nameplate shop)</button><button data-v="candy">🍬 Candy</button><button data-v="lb">🏆 Leaderboard</button><button data-v="his">🕘 My work</button></nav>
 </div></header>
 <main><div id="out" aria-live="polite"></div></main>
 <script src="/shared/catalog.js"></script>
@@ -83,6 +83,8 @@ tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
 <script src="/shared/alchemy-badges.js"></script>
 <script src="/shared/nameplates.js"></script>
 <script src="/shared/fish.js"></script>
+<script src="/shared/collections.js?v=1"></script>
+<script src="/labs/progress/collections.js?v=1"></script>
 <script src="/tests/shared/config.js"></script>
 <script src="/tests/shared/results.js"></script>
 <script>
@@ -94,7 +96,7 @@ const post=d=>fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"t
 let D=null,V=new URLSearchParams(location.search).get("tab")||"std",OPEN="",NPB=false;
 const NPI=x=>MW_NP.item(x);
 document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===V));
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{V=b.dataset.v;TVV=null;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));draw()});
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{V=b.dataset.v;TVV=null;if(V==="aq"&&window.MW_COLUI)MW_COLUI.home();document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));draw()});
 function header(){
   const xp=D.xp,L=X.level(xp),a=X.need(L),b=X.need(L+1),pct=Math.round(100*(xp-a)/(b-a)),bd=D.board;
   $("lvl").innerHTML=`<div class="badge-lv" aria-label="Level ${L}"><div><b>${L}</b>LEVEL</div></div>
@@ -117,7 +119,7 @@ function detail(s){
 }
 function draw(){
   const O=$("out");
-  if(V==="aq"){aquarium();return}
+  if(V==="aq"){if(window.MW_COLUI&&MW_COLUI.draw())return;aquarium();return}
   if(V==="candy"){candy();return}
   if(V==="std"){
     const bands=[["Mastered","#1a9850","85%+"],["Proficient","#66bd63","70–84%"],["Developing","#f2b632","50–69%"],["Beginning","#e8603c","below 50%"],["Not started","#94a3b8",""]];
@@ -134,7 +136,7 @@ function draw(){
      <li>✅ Unit and vocab tests: 20 XP plus up to 60 more for your score</li><li>📝 9 Weeks and semester tests: 30 XP plus up to 70 more</li>
      <li>🔐 Escape rooms: 50 XP for each room you escape</li><li>📄 Worksheets: 15 XP plus up to 25 more</li>
      <li>🔬 Labs and explorers: 10 XP plus 2 for each check you get right (up to 30)</li><li>📖 Vocab sheets: 20 XP · ❓ Question of the Day: 15 XP</li>
-     <li>🎮 Live class quiz: 10 XP plus up to 40 more</li><li>🤿 Daily Dive (🐠 Aquarium tab): one dive a day, 2 Lab Coins for each right answer and 5 more for 5 of 5, plus a fish and a tank decoration for a good score. Dive on school days in a row to build your 🤿 dive streak and earn the streak badges.</li><li>🙌 Class points from Mr. Walker for participation and behavior: 10 Lab Coins each</li><li>🔥 Daily streak: use Walker Labs each school day for +5 Lab Coins a day, plus bonuses at 5, 10, 20, 30, and 50 days. Weekends and school breaks don't break your streak.</li></ul>
+     <li>🎮 Live class quiz: 10 XP plus up to 40 more</li><li>🤿 Daily Dive (🧭 Collections tab → 🐠 Aquarium): one dive a day, 2 Lab Coins for each right answer and 5 more for 5 of 5, plus a fish and a tank decoration for a good score. Dive on school days in a row to build your 🤿 dive streak and earn the streak badges.</li><li>🙌 Class points from Mr. Walker for participation and behavior: 10 Lab Coins each</li><li>🔥 Daily streak: use Walker Labs each school day for +5 Lab Coins a day, plus bonuses at 5, 10, 20, 30, and 50 days. Weekends and school breaks don't break your streak.</li></ul>
      <p class="mut" style="margin:0">Each assignment counts once, using your best try. Retakes help when you beat your old score.</p></section>`;}
   if(V==="prac"){practice();return}
   if(V==="goal"){goalsView();return}
@@ -154,7 +156,7 @@ function draw(){
     O.innerHTML=`<section class="card"><h2>🎨 Nameplate shop</h2><p style="margin:0 0 10px">Your nameplate shows in live class quizzes and on the leaderboard.</p>
       <div style="font-size:26px;margin:8px 0">${MW_NP.html(D.s.name,N.eq)}</div>
       <p><b>🪙 ${N.coins.toLocaleString()} Lab Coins</b> <span class="mut">· You earn 1 coin for every XP, ${N.ptCoins||10} coins for every class point from Mr. Walker, and bonus coins for placing in a live quiz (1st +30, 2nd +20, 3rd +10, everyone who plays +5).</span></p>
-      <p style="margin:0 0 8px"><a class="btnlink" href="?tab=aq">🎁 Try a loot box (Aquarium tab)</a></p>
+      <p style="margin:0 0 8px"><a class="btnlink" href="?tab=aq">🎁 Try a loot box (Collections tab)</a></p>
       <p class="mut" id="shm" aria-live="polite" style="font-weight:600;min-height:1.3em;margin:0"></p></section>
       ${extra}<section class="card"><h2>Animals</h2><div class="bgs">${MW_NP.animals.map(card).join("")}</div></section>
       <section class="card"><h2>Backgrounds</h2><div class="bgs">${MW_NP.bgs.map(card).join("")}</div></section>
@@ -369,7 +371,7 @@ async function aquarium(){const O=$("out"),F=window.MW_FISH;
     ${[12,40,66,88].map((x,i)=>`<span class="bub" style="left:${x}%;animation-delay:${i*1.4}s"></span>`).join("")}${F.decoHtml(AQ.deco)}
     ${tankFish.map((c,i)=>{const fi=F.info(c.fish),top=18+((i*53)%220),d=9+(i*7)%9;return fi?`<div class="swim" style="top:${top}px;--d:${d}s;--dl:-${(i*2.3)%d}s" title="${esc(fi.name)} (${fi.qn})"><div><div>${F.svg(fi,fi.q==="legendary"||fi.q==="artifact"?86:66)}</div></div></div>`:""}).join("")}
     ${tankFish.length?"":`<p style="position:absolute;inset:40% 0 auto;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 3px #000">Your tank is empty. Pick fish below to put them in.</p>`}<div class="sand"></div></div>`;
-  O.innerHTML=`<div class="ccBox"></div>`+diveCard()+lootCard()+`<section class="card"><h2>🐠 My aquarium</h2><p class="mut" style="margin:0 0 10px">Catch a fish with the Question of the Day and its quick check, the Daily Dive, or a loot box. Right answers improve your odds of a rare one. <b>Bonus fish:</b> 100% on a worksheet, the Question of the Day 4 days in one week, or 1st place in a Live Quiz. Up to 15 fish can swim in your tank.</p>${tankHtml}
+  O.innerHTML=(window.MW_COLUI?MW_COLUI.bar():"")+`<div class="ccBox"></div>`+diveCard()+lootCard()+`<section class="card"><h2>🐠 My aquarium</h2><p class="mut" style="margin:0 0 10px">Catch a fish with the Question of the Day and its quick check, the Daily Dive, or a loot box. Right answers improve your odds of a rare one. <b>Bonus fish:</b> 100% on a worksheet, the Question of the Day 4 days in one week, or 1st place in a Live Quiz. Up to 15 fish can swim in your tank.</p>${tankHtml}
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px"><label>Tank style <select id="aqTh">${F.themes(own).map(([v,n])=>`<option value="${v}" ${AQ.theme===v?"selected":""}>${esc(n)}</option>`).join("")}</select></label>
     <button class="pri" id="aqSave">💾 Save my tank</button><span class="mut" id="aqMsg">${AQ.tank.length}/15 fish${DV.off?"":` · ${AQ.deco.length}/${max} decorations`} in the tank</span></div></section>
     <section class="card" id="tvCard"><h2>👀 Visit a classmate's tank</h2><p class="mut" style="margin:0">Checking…</p></section>
@@ -517,6 +519,7 @@ async function diveEnd(){
    <p class="mut">Come back tomorrow for a new dive.</p><button class="pri" id="dvB">🐠 Back to my aquarium</button></section>`;
   $("dvB").onclick=()=>{AQ=null;aquarium()};
 }
+if(window.MW_COLUI)MW_COLUI.init({D:()=>D,post:post,sWho:sWho,esc:esc,header:header,divePool:divePool,seeded:seeded,sshuf:sshuf,aquarium:()=>aquarium(),ccFill:()=>ccFill()});
 /* ---------- 🍬 Trade class points for candy ---------- */
 async function candy(){const O=$("out");O.innerHTML=`<p class="mut">Loading…</p>`;
   let r;try{r=await post({action:"candyMine",name:D.s.name,hour:D.s.hour});if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error)}catch(e){O.innerHTML=`<section class="card"><h2>Could not load</h2><p>${esc(e.message||e)}</p></section>`;return}
