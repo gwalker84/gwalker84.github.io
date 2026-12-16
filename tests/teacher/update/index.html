@@ -62,6 +62,16 @@
     </ol>
     <p class="sub">This adds 144 new questions: 36 each for 5th Science, 6th Science, 7th/8th Science and 6th Geography. Until it's installed, students can read the new questions but can't turn in answers for them, and you can't make one "today's question." Questions #1–180 work either way.</p>
   </section>
+  <section class="card" id="dx">
+    <h2>🔥 Daily Dive streaks (v28)</h2>
+    <p class="st" id="dxst">Checking…</p>
+    <ol>
+      <li><button class="pri" id="cp28">📋 Copy the version 28 code</button> <span id="cpm28" class="sub"></span><br>Add it as its own file named <code>Walker Labs v28</code> at the <b>very bottom</b>, below every other file, and click 💾 <b>Save</b>.</li>
+      <li>Deploy a new version (Deploy → Manage deployments → ✏️ → New version → Deploy).</li>
+      <li>Come back here and click <b>Check again</b>.</li>
+    </ol>
+    <p class="sub">This counts each student's Daily Dive streak (school days in a row with a dive) from your sheet, so it follows them to any computer. It only reads the Daily Dive tab. Until it's installed, My Progress counts streaks on each student's own device.</p>
+  </section>
 </main>
 <footer>Mr. Walker's Test Center · Server update</footer>
 <script src="../../shared/config.js"></script>
@@ -84,13 +94,16 @@ async function check(){$("st").textContent="Checking…";
     const r=await ask({action:"ptMine",name:"Update Check",hour:"1st"}),o=r.ok?r:await ask({action:"npGet",name:"Update Check",hour:"1st"});
     $("st").textContent=o.ok?`⏳ You have an older add-on (version ${v.ok?v.v:r.ok?15:14}). Replace your add-on file with the latest add-on first. Ask Claude for help if you're not sure.`:"⏳ Not yet. Follow the steps below.";}
   catch(e){$("st").textContent="⚠️ Could not reach your Google Sheet. Check the internet."}}
-$("chk").onclick=()=>{check();qx()};check();
+$("chk").onclick=()=>{check();qx();dx()};check();
 async function qx(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"qotdState"})}).then(r=>r.json());
   $("qxst").textContent=j.ok&&j.max>=324?"✅ Installed. Questions #181–324 are ready.":"⏳ Not installed yet.";$("qx").style.opacity=j.ok&&j.max>=324?".6":"1"}catch(e){$("qxst").textContent="⚠️ Could not reach your Google Sheet."}}
 qx();
+async function dx(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ver"})}).then(r=>r.json());
+  $("dxst").textContent=j.ok&&j.ds?"✅ Installed. Daily Dive streaks come from your sheet.":j.ok&&j.v>=23?"⏳ Not installed yet (it's optional).":"Needs version 23 (the Daily Dive) first.";$("dx").style.opacity=j.ok&&j.ds?".6":"1"}catch(e){$("dxst").textContent="⚠️ Could not reach your Google Sheet."}}
+dx();
 const cp=(file,btn,msg)=>$(btn).onclick=async()=>{try{const t=await (await fetch("../"+file,{cache:"no-store"})).text();await navigator.clipboard.writeText(t);$(msg).textContent=`✓ Copied (${t.split("\n").length} lines). Now paste it in Apps Script.`}
   catch(e){$(msg).innerHTML=`Couldn't copy automatically. <a href="../${file}" target="_blank" rel="noopener">Open the code</a>, press Ctrl+A, then Ctrl+C.`}};
-cp("apps-script-v18.txt","cp18","cpm18");cp("apps-script-v19.txt","cp19","cpm19");cp("apps-script-v20.txt","cp20","cpm20");cp("apps-script-v21.txt","cp21","cpm21");cp("apps-script-v23.txt","cp23","cpm23");cp("apps-script-v24.txt","cp24","cpm24");cp("apps-script-v25.txt","cp25","cpm25");cp("apps-script-v26.txt","cp26","cpm26");cp("apps-script-v27.txt","cp27","cpm27");cp("apps-script-email.txt","cpE","cpmE");cp("apps-script-qotd.txt","cpQ","cpmQ");
+cp("apps-script-v18.txt","cp18","cpm18");cp("apps-script-v19.txt","cp19","cpm19");cp("apps-script-v20.txt","cp20","cpm20");cp("apps-script-v21.txt","cp21","cpm21");cp("apps-script-v23.txt","cp23","cpm23");cp("apps-script-v24.txt","cp24","cpm24");cp("apps-script-v25.txt","cp25","cpm25");cp("apps-script-v26.txt","cp26","cpm26");cp("apps-script-v27.txt","cp27","cpm27");cp("apps-script-email.txt","cpE","cpmE");cp("apps-script-qotd.txt","cpQ","cpmQ");cp("apps-script-v28.txt","cp28","cpm28");
 }
 </script>
 </body>

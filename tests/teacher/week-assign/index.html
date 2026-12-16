@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Assign a Pacing Guide Week · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}.hd .top{max-width:1100px}.wrap{max-width:1100px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}.f label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.f input,.f select{min-height:42px}
+.cls{border-left:6px solid var(--c,#0b6e7a)}
+.cls h2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cls h2 label{display:inline-flex;gap:8px;align-items:center}.cls h2 input{width:22px;height:22px;min-height:0;margin:0}
+.cls.skip .body{opacity:.4;pointer-events:none}
+.row2{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:6px 0 10px}
+.row2 select{min-height:38px;width:auto;max-width:100%}
+.hrs{display:inline-flex;flex-wrap:wrap;gap:6px 12px}.hrs label{display:inline-flex;gap:5px;align-items:center;font-weight:600}.hrs input{width:18px;height:18px;min-height:0;margin:0}
+.topic{background:var(--soft);border-radius:12px;padding:10px 14px;margin:0 0 10px;font-size:14px}.topic b{font-size:16px}
+.topic ol{margin:6px 0 0 18px;padding:0}
+.it{display:grid;grid-template-columns:auto 84px 1fr;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.it:first-child{border-top:0}
+.it input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0}.it select{min-height:34px;padding:2px 6px}
+.it .m{color:var(--mut);font-size:13px}.it.off{opacity:.45}.it .warn{color:#b35c00;font-weight:600}
+.sumbar{position:sticky;bottom:0;background:var(--card);border-top:2px solid var(--line);padding:12px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:5}
+@media(max-width:600px){.it{grid-template-columns:auto 1fr}.it .dsel{grid-column:2}.it .tx{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🗓️ Assign a Pacing Guide Week</h1>
+  <p>Pick a week, check what you want, and assign it. Each class gets that week's worksheets (in 1–4 order), the unit review when the unit ends that week, and the class's Question of the Day.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card">
+      <h2>1. Which week?</h2>
+      <div class="f">
+        <label>Week of (Monday)<input type="date" id="mon"></label>
+        <label>Due date<select id="due"><option value="fri">Friday of that week</option><option value="day">The day it's assigned</option><option value="next">The next Monday</option></select></label>
+      </div>
+      <p class="sub" id="calNote" style="margin:8px 0 0"></p>
+    </section>
+    <div id="classes"><p class="sub">Loading…</p></div>
+    <div class="sumbar"><button class="pri" id="go" style="font-size:18px">Assign</button><span id="msg" style="font-weight:600" aria-live="polite"></span></div>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Assign a Pacing Guide Week</footer>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/pacing-data.js"></script>
+<script src="/virtual-labs/bell-ringers/questions.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],DAYN=["Mon","Tue","Wed","Thu","Fri"];
+const ICON={"Worksheet":"📄","Unit test":"✅","Vocab test":"📖","Vocab sheet":"📝","Escape room":"🔐","Review":"🔁","Lesson sheet":"🗒️","Link":"❓"};
+/* his classes: pacing guide, default hour (from his lesson plan sheet), and where its Questions of the Day start (#181–216 5th, …) */
+const CLS=[
+  {k:"sci5",name:"5th Grade Science",area:"sci",grades:["5"],hour:"6th",q0:180,c:"#2d6a4f"},
+  {k:"sci6",name:"6th Grade Science",area:"sci",grades:["6"],hour:"1st",q0:216,c:"#0b6e7a"},
+  {k:"sci78",name:"7th & 8th Grade Science",area:"sci",grades:["7","8"],hour:"3rd",q0:252,c:"#5b2a86"},
+  {k:"ss6",name:"6th Grade Geography",area:"ss",grades:["6"],hour:"5th",q0:288,c:"#a5521b"}];
+/* 2026–2027 school calendar (same as the pacing guide builder): Week 1 = Aug 10, winter break not numbered, single days off */
+const CAL={start:"2026-08-10",weeks:36,off:["2026-12-21","2026-12-28"],dOff:{"2026-08-31":[0,0,0,0,1],"2026-09-07":[1,0,0,0,0],"2026-09-14":[0,0,0,0,1],"2026-10-12":[0,0,0,0,1],"2026-10-19":[1,0,0,0,1],"2026-11-02":[0,1,1,0,0],"2026-11-23":[0,0,1,1,1]}};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const pd=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(y,(m||1)-1,d||1,12)};
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const monOf=s=>{const d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)};
+const nice=s=>pd(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+/* calendar week number of a Monday (null on a break week or outside the year) */
+function calWeek(m){if(m<CAL.start||CAL.off.includes(m))return null;let n=0;for(let s=CAL.start;s<=m;s=add(s,7))if(!CAL.off.includes(s))n++;return n<=CAL.weeks?n:null}
+const schoolWeeksBetween=(a,b)=>{let n=0;for(let s=add(a,7);s<=b;s=add(s,7))if(!CAL.off.includes(s))n++;return n};
+const dOff=m=>CAL.dOff[m]||[0,0,0,0,0];
+const freeDay=(m,d)=>{const o=dOff(m),f=[0,1,2,3,4].filter(i=>!o[i]);if(!f.length||f.includes(d))return d;const x=f.find(i=>i>d);return x!=null?x:f[f.length-1]};
+/* catalog helpers (same rules as the pacing guide builder) */
+const CAT=window.MW_CAT||[];
+const stdCodes=s=>String(s||"").split(/,\s*/).map(x=>x.trim()).filter(Boolean);
+const inG=(x,C)=>C.grades.includes(String(x.g))&&(x.a||"sci")===C.area;
+const parentCode=c=>String(c).replace(/^(\d\.\d+)\.\d+$/,"$1");
+const oldCode=c=>(window.MW_PACE_SITE||{})[c]||parentCode(c);
+const hasWs=(c,C)=>CAT.some(x=>x.y==="Worksheet"&&x.s===c&&inG(x,C));
+const siteCode=(c,C)=>hasWs(c,C)?c:hasWs(oldCode(c),C)?oldCode(c):c;
+const wsNum=x=>{const m=String(x.t||"").match(/Worksheet (\d+)/);return m?+m[1]:0};
+const weeksOf=C=>(window.MW_PACE_WEEKS&&window.MW_PACE_WEEKS(C.k))||[];
+const qText=n=>{const r=(window.BELL||[]).find(x=>x[0]===n);return r?String(r[1]):""};
+let A=[],ST={};
+const LS="mwWeekAssign";
+const mem=()=>{try{return JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){return{}}};
+const saveMem=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
+
+TT.start(async()=>{
+  /* default: next school week (this week if it's Monday) */
+  const t=new Date();let m=monOf(ymd(t));if(t.getDay()!==1)m=add(m,7);let g=0;while(CAL.off.includes(m)&&g++<10)m=add(m,7);
+  $("mon").value=m;$("mon").onchange=()=>{$("mon").value=monOf($("mon").value||ymd(new Date()));ST={};draw()};$("due").onchange=()=>draw(true);
+  const M=mem();if(M.due)$("due").value=M.due;
+  $("go").onclick=go;
+  try{const j=await TT.api({action:"assignments"});if(!j.ok)throw new Error(j.error);A=j.items||[];draw()}
+  catch(e){if(e.message!=="signin")$("classes").innerHTML=`<section class="card"><h2>Could not load</h2><p>${esc(e.message)}</p></section>`}
+});
+/* the guide week a class is on for this Monday: what you picked before, moved ahead one week per school week since */
+function defWeek(C,m){const M=mem(),L=M.last&&M.last[C.k],cw=calWeek(m);
+  if(L&&L.mon&&L.n){if(L.mon===m)return L.n;if(L.mon<m)return Math.min(36,L.n+schoolWeeksBetween(L.mon,m))}
+  return cw||1}
+function classState(C){const m=$("mon").value,M=mem();
+  if(!ST[C.k])ST[C.k]={on:true,n:defWeek(C,m),hours:(M.hours&&M.hours[C.k])||[C.hour],items:null};
+  const S=ST[C.k];if(!S.items)S.items=plan(C,S.n,m);return S}
+/* the week's work for one class */
+function plan(C,n,m){
+  const PW=weeksOf(C),p=PW.find(w=>w.n===n);if(!p)return [];
+  const out=[],push=(x,d,on,why)=>out.push({t:x.t,y:x.y,k:x.k||"",h:x.h,g:String(x.g||C.grades[0]),d:freeDay(m,d),on:on,why:why||""});
+  const codes=[...new Set(p.s.map(c=>siteCode(c,C)))];
+  /* worksheets 1–4 for each standard, one a day starting Monday */
+  const ws=[];codes.forEach(sc=>CAT.filter(x=>x.y==="Worksheet"&&x.s===sc&&inG(x,C)).sort((a,b)=>wsNum(a)-wsNum(b)).forEach(x=>{if(!ws.includes(x))ws.push(x)}));
+  /* units this week touches: the best match for each grade; vocab sheet the first week, review and tests the last week */
+  const wkCodes=w=>new Set(w.s.map(c=>siteCode(c,C))),here=new Set(codes);
+  const units=CAT.filter(x=>x.y==="Unit test"&&x.u&&inG(x,C)),best={};
+  units.forEach(u=>{const uc=stdCodes(u.s),hit=uc.filter(c=>here.has(c)).length;if(!hit)return;const sc=hit/uc.length+hit/Math.max(1,here.size);const g=String(u.g);if(!best[g]||sc>best[g].sc)best[g]={u,sc}});
+  const fri=[],mon=[],thu=[];
+  Object.values(best).forEach(({u})=>{const uc=stdCodes(u.s),touch=PW.filter(w=>!w.r&&[...wkCodes(w)].some(c=>uc.includes(c))).map(w=>w.n),first=Math.min(...touch),last=Math.max(...touch);
+    const f=y=>CAT.find(x=>x.y===y&&x.u===u.u);
+    if(n===first&&f("Vocab sheet"))mon.push([f("Vocab sheet"),true,"Unit starts this week"]);
+    if(n===last){if(f("Review"))thu.push([f("Review"),true,"Unit ends this week"]);["Vocab test","Escape room"].forEach(y=>{if(f(y))fri.push([f(y),false,"Unit ends this week"])});fri.push([u,false,"Unit ends this week"])}});
+  mon.forEach(([x,on,w])=>push(x,0,on,w));
+  const span=4;ws.forEach((x,i)=>push(x,Math.min(span-1,Math.floor(i*span/Math.max(ws.length,4))),true));
+  thu.forEach(([x,on,w])=>push(x,3,on,w));fri.forEach(([x,on,w])=>push(x,4,on,w));
+  /* Lesson Sheets (from the pacing guide's daily focus) for days with no site work */
+  const used=new Set(out.filter(x=>x.on).map(x=>x.d));
+  (p.d||[]).forEach((f,i)=>{if(dOff(m)[i]||used.has(i))return;out.push({t:"Lesson Sheet: "+String(f||"").split(" — ")[0].replace(/^(Introduce|Maps and data|Sources|Apply|Assessment): /,"").slice(0,90),y:"Lesson sheet",k:`ls:${C.k}-${n}-${i}`,h:`/assignments/lesson/?p=${C.k}&w=${n}&d=${i}`,g:C.grades[0],d:i,on:true,why:"No site worksheet that day"})});
+  /* Question of the Day for this class and week */
+  const q=C.q0+n;if(q>180&&q<=C.q0+36)out.push({t:`Question of the Day #${q}`+(qText(q)?": "+qText(q):""),y:"Link",k:"",h:`/virtual-labs/bell-ringers/?d=${q}`,g:C.grades.length>1?"":C.grades[0],d:freeDay(m,0),on:true,why:"",qotd:true});
+  out.sort((a,b)=>a.d-b.d||(a.qotd?-1:0)-(b.qotd?-1:0));
+  return out;
+}
+const dueOf=(m,d)=>{const v=$("due").value;if(v==="day")return add(m,d);if(v==="next")return add(m,7);const o=dOff(m),f=[0,1,2,3,4].filter(i=>!o[i]);return add(m,f.length?f[f.length-1]:4)};
+/* already assigned to one of these hours? (the same week, or ever for tracked work) */
+function dup(x,hours,m){const sameLink=a=>(x.k&&a.key===x.k)||(a.link&&a.link===x.h);
+  const hit=A.filter(a=>sameLink(a)&&!(a.students||[]).length&&(a.hours||[]).some(h=>hours.includes(h)));
+  if(!hit.length)return null;const wk=hit.find(a=>{const s=a.start||a.due||"";return s>=m&&s<=add(m,6)});
+  return wk?{week:true,at:wk.start||wk.due}:{week:false,at:hit.map(a=>a.start||a.due||"").sort().pop()}}
+function draw(keep){
+  const m=$("mon").value,cw=calWeek(m),areas=TT.areas();
+  $("calNote").textContent=CAL.off.includes(m)?"That's winter break on your school calendar. Pick another week.":cw?`On your school calendar this is Week ${cw}.`+(CAL.dOff[m]?` No school ${dOff(m).map((o,i)=>o?DAYN[i]:"").filter(Boolean).join(" and ")}.`:""):"That week isn't on your 2026–2027 school calendar.";
+  const list=CLS.filter(C=>areas.includes(C.area));
+  if(!list.length){$("classes").innerHTML=`<section class="card"><p>Your teacher sign-in doesn't include science or social studies.</p></section>`;return}
+  $("classes").innerHTML=list.map(C=>{const S=classState(C),PW=weeksOf(C),p=PW.find(w=>w.n===S.n)||{};
+    return `<section class="card cls ${S.on?"":"skip"}" style="--c:${C.c}" data-k="${C.k}"><h2><label><input type="checkbox" class="on" ${S.on?"checked":""}> ${esc(C.name)}</label><span class="sub" style="margin:0;font-size:14px">${S.items.filter(x=>x.on).length} to assign</span></h2>
+    <div class="body"><div class="row2"><label style="font-weight:600">Pacing guide week <select class="wk">${PW.map(w=>`<option value="${w.n}"${w.n===S.n?" selected":""}>Week ${w.n}: ${esc(w.t)}</option>`).join("")}</select></label>
+      <span class="hrs" role="group" aria-label="Hours">${HOURS.map(h=>`<label><input type="checkbox" data-h="${h}" ${S.hours.includes(h)?"checked":""}> ${h}</label>`).join("")}</span></div>
+    <div class="topic"><b>${esc(p.t||"")}</b> · ${esc(p.u||"")}${p.s&&p.s.length?` · ${esc(p.s.join(", "))}`:""}${p.r?" · review week":""}${p.d?`<ol>${p.d.map((d,i)=>`<li${dOff(m)[i]?' style="opacity:.5"':""}><b>${DAYN[i]}:</b> ${esc(d)}${dOff(m)[i]?" (no school)":""}</li>`).join("")}</ol>`:""}</div>
+    ${S.items.length?S.items.map((x,i)=>{const dp=dup(x,S.hours,m);return `<div class="it ${x.on?"":"off"}"><input type="checkbox" data-i="${i}" ${x.on?"checked":""} aria-label="Assign ${esc(x.t)}">
+      <select class="dsel" data-d="${i}" aria-label="Day">${DAYN.map((d,j)=>`<option value="${j}"${j===x.d?" selected":""}${dOff(m)[j]?" disabled":""}>${d}</option>`).join("")}</select>
+      <div class="tx"><b>${ICON[x.y]||"📌"} ${esc(x.t)}</b><div class="m">${esc(x.y==="Link"?"Question of the Day (not graded, students answer on the bell ringer page)":x.y)}${x.why?" · "+esc(x.why):""} · shows ${nice(add(m,x.d))} · due ${nice(dueOf(m,x.d))}${dp?` · <span class="warn">${dp.week?"Already assigned this week":"Assigned before"+(dp.at?" ("+nice(dp.at)+")":"")}</span>`:""}</div></div></div>`}).join(""):`<p class="sub">Nothing on the site for this week yet. Pick another week, or skip this class.</p>`}
+    </div></section>`}).join("");
+  if(!keep)list.forEach(C=>{const S=ST[C.k];if(S.checked)return;S.checked=1;S.items.forEach(x=>{const dp=dup(x,S.hours,m);if(dp&&(dp.week||x.k))x.on=false})});
+  if(!keep&&list.some(C=>ST[C.k].items.some(x=>!x.on)))return draw(true);
+  document.querySelectorAll(".cls").forEach(sec=>{const C=CLS.find(c=>c.k===sec.dataset.k),S=ST[C.k];
+    sec.querySelector(".on").onchange=e=>{S.on=e.target.checked;draw(true)};
+    sec.querySelector(".wk").onchange=e=>{S.n=+e.target.value;S.items=null;S.checked=0;draw()};
+    sec.querySelectorAll("[data-h]").forEach(c=>c.onchange=()=>{S.hours=[...sec.querySelectorAll("[data-h]:checked")].map(x=>x.dataset.h);draw(true)});
+    sec.querySelectorAll("[data-i]").forEach(c=>c.onchange=()=>{S.items[c.dataset.i].on=c.checked;draw(true)});
+    sec.querySelectorAll("[data-d]").forEach(c=>c.onchange=()=>{S.items[c.dataset.d].d=+c.value;draw(true)})});
+  count();
+}
+function picks(){const m=$("mon").value,out=[];CLS.forEach(C=>{const S=ST[C.k];if(!S||!S.on||!TT.areas().includes(C.area))return;S.items.filter(x=>x.on).forEach(x=>out.push({C,S,x,m}))});return out}
+function count(){const n=picks().length;$("go").textContent=n?`Assign ${n} item${n===1?"":"s"}`:"Assign";$("go").disabled=!n}
+async function go(){
+  const P=picks(),m=$("mon").value;if(!P.length)return;
+  const noH=CLS.filter(C=>ST[C.k]&&ST[C.k].on&&TT.areas().includes(C.area)&&!ST[C.k].hours.length);
+  if(noH.length){$("msg").textContent=`Pick at least one hour for ${noH.map(C=>C.name).join(" and ")}.`;return}
+  const typeOf=y=>({"Unit test":"Unit test","Vocab test":"Vocab test","Worksheet":"Worksheet","Vocab sheet":"Vocab sheet","Escape room":"Escape room","Review":"Review","Lesson sheet":"Lesson sheet"})[y]||"Link";
+  const items=P.map(({C,S,x})=>({title:x.t,type:typeOf(x.y),area:C.area,link:x.h,key:x.k,grade:x.g,hours:S.hours.slice(),students:[],start:add(m,x.d),due:dueOf(m,x.d),note:x.qotd?"Question of the Day: answer it on the bell ringer page.":""}));
+  $("go").disabled=true;$("msg").textContent="Assigning…";
+  try{const j=await TT.api({action:"addAssignments",items});if(!j.ok)throw new Error(j.error);
+    const M=mem();M.last=M.last||{};M.hours=M.hours||{};M.due=$("due").value;
+    CLS.forEach(C=>{const S=ST[C.k];if(S&&S.on&&P.some(p=>p.C===C)){M.last[C.k]={mon:m,n:S.n};M.hours[C.k]=S.hours.slice()}});saveMem(M);
+    $("msg").textContent=`✓ Assigned ${j.added||items.length}. Students see each one in 📋 My Assignments on the day it shows up.`;
+    const k=await TT.api({action:"assignments"});if(k.ok)A=k.items||[];ST={};draw()}
+  catch(e){if(e.message!=="signin")$("msg").textContent="Could not assign: "+e.message;$("go").disabled=false}
+}
+}
+</script>
+</body>
+</html>

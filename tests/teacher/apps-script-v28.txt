@@ -1,0 +1,52 @@
+/**
+ * Walker Labs add-on — VERSION 28 (Daily Dive streaks: days in a row on the Daily Dive, for the 🔥 streak and the dive badges).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v28"), at the VERY BOTTOM, below every other file.
+ * Do not change the other files. It needs version 23 (the Daily Dive). It works with or without v24–v27 and Walker Labs QOTD,
+ * and it keeps working if you add those later, above or below it.
+ *
+ * What it adds
+ * - My Progress → 🐠 Aquarium & Daily Dive shows each student's Daily Dive streak (school days in a row with a dive) and best streak.
+ * - The dive badges (First Dive, Hot Streak, On Fire, Perfect Dive…) use the numbers from here.
+ * - A "school day" is a weekday when any student used Walker Labs or did a dive, so weekends, holidays, snow days and breaks
+ *   never break a streak. Nothing is written to your sheet; it only reads the "Daily Dive" tab.
+ */
+/* ---------- version 28: Daily Dive streaks ---------- */
+function v28SchoolDays_() { /* every weekday when anyone used the site (daily streak list) or did a dive, sorted */
+  const c = CacheService.getScriptCache(), hit = c.get("v28days"); if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  const set = {};
+  try { JSON.parse(setting_("streakDays", "[]")).forEach(x => { set[String(x)] = 1; }); } catch (e) {}
+  const sh = tab_(DIVE_TAB, DIVE_HEAD), last = sh.getLastRow();
+  if (last > 1) sh.getRange(2, 5, last - 1, 1).getValues().forEach(r => { const v = ymd_(r[0]); if (/^\d{4}-\d\d-\d\d$/.test(v)) set[v] = 1; });
+  const out = Object.keys(set).filter(v => { const d = new Date(v + "T12:00:00"); return d.getDay() > 0 && d.getDay() < 6; }).sort();
+  try { c.put("v28days", JSON.stringify(out), 600); } catch (e) {}
+  return out;
+}
+/* streak = school days in a row with a dive. The current streak still counts when the last dive was the school day before today. */
+function v28Streak_(dates, school, today) {
+  const mine = {}; dates.forEach(x => { mine[x] = 1; });
+  const days = school.slice(); if (days.indexOf(today) < 0 && mine[today]) days.push(today);
+  days.sort();
+  let best = 0, run = 0;
+  days.forEach(x => { if (x > today) return; if (mine[x]) { run++; if (run > best) best = run; } else if (x !== today) run = 0; });
+  const before = days.filter(x => x < today), prevDay = before[before.length - 1] || "";
+  const live = mine[today] || (prevDay && mine[prevDay]);
+  return { streak: live ? run : 0, best: best };
+}
+v23Api_ = (function (orig) {
+  return function (d) {
+    const a = String((d && d.action) || ""), res = orig(d);
+    if (a !== "ver" && a !== "diveGet" && a !== "diveSubmit") return res;
+    if (!res || typeof res.getContent !== "function") return res;
+    try {
+      const o = JSON.parse(res.getContent()); if (!o.ok) return res;
+      if (a === "ver") { o.ds = true; return out_(o); }
+      const name = cleanName_(d.name), hour = text_(String(d.hour || ""));
+      const rows = diveRows_(name, hour).filter(x => !x.loot && x.date), dates = rows.map(x => x.date).filter((x, i, arr) => arr.indexOf(x) === i).sort();
+      if (a === "diveSubmit") CacheService.getScriptCache().remove("v28days");
+      const s = v28Streak_(dates, v28SchoolDays_(), diveToday_());
+      o.dstreak = s.streak; o.dbest = s.best; o.dperfect = rows.filter(x => x.total && x.right >= x.total).length;
+      o.ddays = dates.slice(-60); o.dn = dates.length;
+      return out_(o);
+    } catch (e) { return res; }
+  };
+})(v23Api_);

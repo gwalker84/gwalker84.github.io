@@ -52,6 +52,7 @@ button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#
 table{border-collapse:collapse;width:100%}td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
 .sec{margin:18px 0 8px;font:600 20px Fredoka,sans-serif}
+.ddstk{margin:0 0 10px;padding:8px 14px;border-radius:12px;background:#fff1e0;color:#7a3a00;font-weight:600}
 .btnlink{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);color:var(--acc);font-weight:600;text-decoration:none;background:var(--card)}
 .lboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.lbox{border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--soft)}
 .lbi{font-size:52px;line-height:1;text-align:center}.lbox>b{font:600 20px Fredoka,sans-serif;text-align:center}.lbp{text-align:center;font-weight:700;font-size:18px}
@@ -99,7 +100,7 @@ function header(){
    <div class="lvinfo">${D.np?`<div style="margin-bottom:6px">${MW_NP.html(D.s.name,D.np.eq)}</div>`:""}<div class="t">${esc(X.title(L))}</div><div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to level ${L+1}"><i style="width:${pct}%"></i></div>
    <small><b>${xp.toLocaleString()} XP</b> · ${(b-xp).toLocaleString()} XP to level ${L+1} (${esc(X.title(L+1))})</small></div>
    ${bd&&bd.me&&!bd.off?`<div class="rank"><b>#${bd.me.rank}</b>of ${bd.me.of} in ${esc(D.s.hour)} hour</div>`:""}
-   <div class="rank"><b>${D.badges.filter(x=>x.got).length}</b>of ${D.badges.length} badges</div>${(()=>{const x=window.mwStreakGet&&window.mwStreakGet();return x&&x.streak?`<div class="rank"><b>🔥 ${x.streak}</b>day streak${x.best>x.streak?` (best ${x.best})`:""}</div>`:""})()}${D.pm?`<div class="rank"><b>🙌 ${D.pm.total}</b>class points</div>`:""}${D.np?`<div class="rank"><b>🪙 ${D.np.coins.toLocaleString()}</b>Lab Coins</div>`:""}`;
+   <div class="rank"><b>${D.badges.filter(x=>x.got).length}</b>of ${D.badges.length} badges</div>${(()=>{const x=window.mwStreakGet&&window.mwStreakGet();return x&&x.streak?`<div class="rank"><b>🔥 ${x.streak}</b>day streak${x.best>x.streak?` (best ${x.best})`:""}</div>`:""})()}${(()=>{const di=diveInfo();return di.streak?`<div class="rank"><b>🤿 ${di.streak}</b>dive streak${di.best>di.streak?` (best ${di.best})`:""}</div>`:""})()}${D.pm?`<div class="rank"><b>🙌 ${D.pm.total}</b>class points</div>`:""}${D.np?`<div class="rank"><b>🪙 ${D.np.coins.toLocaleString()}</b>Lab Coins</div>`:""}`;
   try{localStorage.setItem("mwXP",JSON.stringify({n:D.s.name,h:D.s.hour,xp:xp,lv:L,at:Date.now()}))}catch(e){}
 }
 function stdSection(area,label){
@@ -126,12 +127,13 @@ function draw(){
   }
   if(V==="bdg"){const got=D.badges.filter(b=>b.got),not=D.badges.filter(b=>!b.got);
     O.innerHTML=`<section class="card"><h2>My badges</h2><p class="mut">You've earned ${got.length} of ${D.badges.length}. Gray badges show how to earn them.</p>
-     <div class="bgs">${got.concat(not).map(b=>`<div class="bg ${b.got?"yes":"no"}"><div class="i" aria-hidden="true">${b.icon}</div><b>${esc(b.name)}</b><small>${b.got?"✓ Earned · ":"🔒 "}${esc(b.how)}</small></div>`).join("")}</div></section>
+     ${[...new Set(D.badges.map(b=>b.group||"Work & tests"))].map(g=>{const bs=D.badges.filter(b=>(b.group||"Work & tests")===g),n=bs.filter(b=>b.got).length;return `<h3 class="sec">${esc(g)} <small class="mut" style="font:500 14px Lexend">${n} of ${bs.length}</small></h3>
+     <div class="bgs">${bs.filter(b=>b.got).concat(bs.filter(b=>!b.got)).map(b=>`<div class="bg ${b.got?"yes":"no"}"><div class="i" aria-hidden="true">${b.icon}</div><b>${esc(b.name)}</b><small>${b.got?"✓ Earned · ":"🔒 "}${esc(b.how)}</small></div>`).join("")}</div>`}).join("")}</section>
      <section class="card"><h2>How to earn XP</h2><ul>
      <li>✅ Unit and vocab tests: 20 XP plus up to 60 more for your score</li><li>📝 9 Weeks and semester tests: 30 XP plus up to 70 more</li>
      <li>🔐 Escape rooms: 50 XP for each room you escape</li><li>📄 Worksheets: 15 XP plus up to 25 more</li>
      <li>🔬 Labs and explorers: 10 XP plus 2 for each check you get right (up to 30)</li><li>📖 Vocab sheets: 20 XP · ❓ Question of the Day: 15 XP</li>
-     <li>🎮 Live class quiz: 10 XP plus up to 40 more</li><li>🤿 Daily Dive (🐠 Aquarium tab): one dive a day, 2 Lab Coins for each right answer and 5 more for 5 of 5, plus a fish and a tank decoration for a good score</li><li>🙌 Class points from Mr. Walker for participation and behavior: 10 Lab Coins each</li><li>🔥 Daily streak: use Walker Labs each school day for +5 Lab Coins a day, plus bonuses at 5, 10, 20, 30, and 50 days. Weekends and school breaks don't break your streak.</li></ul>
+     <li>🎮 Live class quiz: 10 XP plus up to 40 more</li><li>🤿 Daily Dive (🐠 Aquarium tab): one dive a day, 2 Lab Coins for each right answer and 5 more for 5 of 5, plus a fish and a tank decoration for a good score. Dive on school days in a row to build your 🤿 dive streak and earn the streak badges.</li><li>🙌 Class points from Mr. Walker for participation and behavior: 10 Lab Coins each</li><li>🔥 Daily streak: use Walker Labs each school day for +5 Lab Coins a day, plus bonuses at 5, 10, 20, 30, and 50 days. Weekends and school breaks don't break your streak.</li></ul>
      <p class="mut" style="margin:0">Each assignment counts once, using your best try. Retakes help when you beat your old score.</p></section>`;}
   if(V==="prac"){practice();return}
   if(V==="goal"){goalsView();return}
@@ -193,7 +195,7 @@ async function checkGoals(){
   const met=open.filter(g=>prog(g).met&&!prog(g).expired);if(!met.length)return;GBUSY=true;
   for(const g of met){try{const r=await post({action:"goalDone",name:D.s.name,hour:D.s.hour,id:g.id});if(r.ok){const was=D.gl.goals.find(x=>x.id===g.id);D.gl=r;const now=r.goals.find(x=>x.id===g.id);celebrate(now||was)}}catch(e){}}
   GBUSY=false;try{const np=await post({action:"npGet",name:D.s.name,hour:D.s.hour});if(np.ok)D.np=np}catch(e){}
-  D.badges=X.badges(D.its,[],D.pm?D.pm.total:0,D.gl.goals.filter(g=>g.done).length,stkBest()).map((b,i)=>Object.assign(b,{got:b.got||D.badges[i]&&D.badges[i].got}));header();if(V==="goal")goalsView();
+  reBadges();header();if(V==="goal")goalsView();
 }
 function celebrate(g){const el=document.createElement("div");el.setAttribute("role","status");
   el.style.cssText="position:fixed;left:50%;top:20%;transform:translateX(-50%);background:#f2b632;color:#231a00;padding:20px 30px;border-radius:20px;font:700 24px Fredoka,sans-serif;box-shadow:0 20px 60px #0005;z-index:999;text-align:center";
@@ -290,13 +292,16 @@ let AQ=null,DV=null,DQ=null,LB=null,LBB=false,DV_AUTO=new URLSearchParams(locati
 const FROM={"lb:":"🎁 Loot box","dd:":"🤿 Daily Dive","ws:":"⭐ Perfect worksheet","wk:":"🌟 Perfect week","lq:":"🏆 Live Quiz win"};
 const fishFrom=c=>c.day>=1?"Question #"+c.day:FROM[c.src]||"Bonus fish";
 const prizeCard=id=>{const p=MW_FISH.deco(id);return p?`<div class="fishCard" style="--qc:${p.rc};text-align:left"><div class="fishPic" style="font-size:50px;line-height:1">${p.look}</div><div><b>${esc(p.name)}</b><div class="fishQ">${p.rn} ${p.style?"tank style":"decoration"}</div><div class="fishFact">${p.style?"Pick it under Tank style, then save your tank.":"Tap it under My decorations to put it in your tank."}</div></div></div>`:""};
+function ddLine(done){const di=diveInfo();
+  if(!di.streak&&!di.best)return done?"":`<p class="ddstk">🔥 Dive on school days in a row to start a <b>dive streak</b>.</p>`;
+  return `<p class="ddstk">🔥 <b>${di.streak}-day dive streak</b>${di.best>di.streak?` · best ${di.best}`:""}. ${done?"Come back next school day to keep it going.":di.streak?"Dive today to keep it going!":"Dive today to start a new one."}</p>`}
 function diveCard(){
   if(!DV||DV.off)return `<section class="card"><h2>🤿 Daily Dive</h2><p class="mut" style="margin:0">Coming soon: answer 5 science questions a day for fish, Lab Coins and tank decorations. Mr. Walker needs to finish a quick server update first.</p><p style="margin:10px 0 0"><a class="btnlink" href="/virtual-labs/bell-ringers/">🎣 Go fishing: Question of the Day</a></p></section>`;
   const R=DV.rules,d=DV.done;
   if(d){const fi=d.fish&&MW_FISH.info(d.fish),p=d.prize&&MW_FISH.deco(d.prize);
-    return `<section class="card" style="border:3px solid var(--acc)"><h2>🤿 Today's Daily Dive is done!</h2><p style="margin:0">You got <b>${d.right} of ${d.total}</b> right and earned <b>🪙 ${d.coins} Lab Coins</b>${fi?`, a <b>${esc(fi.name)}</b>`:""}${p?` and the <b>${esc(p.name)}</b>`:""}. Come back tomorrow for a new dive.</p><p style="margin:10px 0 0"><a class="btnlink" href="/virtual-labs/bell-ringers/">🎣 Go fishing: Question of the Day</a></p></section>`}
+    return `<section class="card" style="border:3px solid var(--acc)"><h2>🤿 Today's Daily Dive is done!</h2>${ddLine(true)}<p style="margin:0">You got <b>${d.right} of ${d.total}</b> right and earned <b>🪙 ${d.coins} Lab Coins</b>${fi?`, a <b>${esc(fi.name)}</b>`:""}${p?` and the <b>${esc(p.name)}</b>`:""}. Come back tomorrow for a new dive.</p><p style="margin:10px 0 0"><a class="btnlink" href="/virtual-labs/bell-ringers/">🎣 Go fishing: Question of the Day</a></p></section>`}
   const saved=dvLoad();
-  return `<section class="card" style="border:3px solid var(--acc)"><h2>🤿 Daily Dive</h2><p style="margin:0 0 6px">Answer ${R.n} science questions on what you&#39;ve learned this year. You don&#39;t need a worksheet. You get one dive a day.</p>
+  return `<section class="card" style="border:3px solid var(--acc)"><h2>🤿 Daily Dive</h2>${ddLine(false)}<p style="margin:0 0 6px">Answer ${R.n} science questions on what you&#39;ve learned this year. You don&#39;t need a worksheet. You get one dive a day.</p>
     <ul style="margin:0 0 12px;padding-left:22px"><li>🪙 <b>${R.coin} Lab Coins</b> for each right answer, plus ${R.perfect} more for all ${R.n} right</li><li>🐟 <b>${R.fishAt} or more right:</b> catch a fish</li><li>🎁 <b>${R.prizeAt} or more right:</b> win a tank decoration or a new tank style</li></ul>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="pri" id="dvGo" style="font-size:18px;padding:12px 24px">${saved?"▶ Finish today's dive":"🤿 Start today's dive"}</button><a class="btnlink" href="/virtual-labs/bell-ringers/">🎣 Go fishing: Question of the Day</a></div><span class="mut" id="dvMsg" aria-live="polite"></span></section>`;
 }
@@ -354,7 +359,7 @@ function lootReveal(B,r){
 async function aquarium(){const O=$("out"),F=window.MW_FISH;
   if(DQ){dive();return}
   if(TVV){tvShow();return}
-  if(!AQ){O.innerHTML=`<p class="mut">Loading your aquarium…</p>`;try{const who={name:D.s.name,hour:D.s.hour};const [r,v,lb]=await Promise.all([post(Object.assign({action:"fishGet"},who)),post(Object.assign({action:"diveGet"},who)).catch(()=>null),post(Object.assign({action:"lootGet"},sWho())).catch(()=>null)]);LB=lb&&lb.ok&&lb.boxes?lb:{off:true};if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error);AQ=r;DV=v&&v.ok?v:{off:true,owned:[],placed:[]};AQ.deco=(DV.placed||[]).slice()}catch(e){O.innerHTML=`<section class="card"><h2>Could not load your aquarium</h2><p>${esc(e.message||e)}</p></section>`;return}}
+  if(!AQ){O.innerHTML=`<p class="mut">Loading your aquarium…</p>`;try{const who={name:D.s.name,hour:D.s.hour};const [r,v,lb]=await Promise.all([post(Object.assign({action:"fishGet"},who)),post(Object.assign({action:"diveGet"},who)).catch(()=>null),post(Object.assign({action:"lootGet"},sWho())).catch(()=>null)]);LB=lb&&lb.ok&&lb.boxes?lb:{off:true};if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error);AQ=r;DV=v&&v.ok?v:{off:true,owned:[],placed:[]};AQ.deco=(DV.placed||[]).slice();if(v&&v.ok){D.dv=v;if(v.done)ddLog(D.s,v.done)}D.fish=r}catch(e){O.innerHTML=`<section class="card"><h2>Could not load your aquarium</h2><p>${esc(e.message||e)}</p></section>`;return}}
   let newId="";try{newId=localStorage.getItem("mwNewFish")||""}catch(e){}
   const cs=AQ.catches.slice().sort((a,b)=>F.ORDER.indexOf(a.q)-F.ORDER.indexOf(b.q)||String(b.at).localeCompare(String(a.at)));
   const inT=new Set(AQ.tank),kinds=new Set(cs.map(c=>c.fish)),total=Object.values(F.F).reduce((t,a)=>t+a.length,0);
@@ -496,12 +501,15 @@ async function diveEnd(){
   let r=null;try{r=await post({action:"diveSubmit",name:D.s.name,hour:D.s.hour,grade:String(D.s.grade||""),right:right,total:n,qs:DQ.qs.map((q,i)=>q.std+" "+(DQ.picks[i]===q.ok?"right":"missed")+": "+q.t.slice(0,60))})}catch(e){}
   if(!r||!r.ok){$("dvS").innerHTML=`${r&&r.error==="action"?"Mr. Walker needs to finish the server update first.":"Couldn't reach the server."} Your answers are saved. <button class="pri" id="dvR">Try again</button>`;$("dvR").onclick=diveEnd;return}
   try{localStorage.removeItem(dvKey())}catch(e){}DQ=null;
-  DV.done=r.done;if(r.owned)DV.owned=r.owned;
+  DV.done=r.done;if(r.owned)DV.owned=r.owned;ddLog(D.s,r.done);
+  if(D.dv){D.dv.done=r.done;if(r.owned)D.dv.owned=r.owned;if(r.dstreak!=null)Object.assign(D.dv,{dstreak:r.dstreak,dbest:r.dbest,dperfect:r.dperfect,dn:r.dn});else if(!r.again)D.dv.dives=(D.dv.dives|0)+1}
+  if(r.fish&&r.fish.fish&&D.fish&&!r.again)(D.fish.catches=D.fish.catches||[]).push({fish:r.fish.fish,q:r.fish.q||(MW_FISH.info(r.fish.fish)||{}).q});
+  reBadges();header();const dsk=diveInfo();
   if(!r.again&&D.np&&r.done.coins){D.np.coins+=r.done.coins;header()}
   if(r.fish&&!r.again)try{localStorage.setItem("mwNewFish",r.fish.id)}catch(e){}
   const d=r.done;
   O.innerHTML=`<section class="card" style="text-align:center"><h2 style="font-size:34px">${d.right===d.total?"🌟":d.right>=3?"🐠":"💪"} ${d.right} of ${d.total} right</h2>
-   ${r.again?`<p>You already finished today's dive. Here's what you earned:</p>`:""}
+   ${r.again?`<p>You already finished today's dive. Here's what you earned:</p>`:""}${dsk.streak>1?`<p style="font-size:20px;margin:6px 0;color:#d35400"><b>🔥 ${dsk.streak}-day dive streak!</b></p>`:""}
    <p style="font-size:20px;margin:8px 0"><b>🪙 +${d.coins} Lab Coins</b>${d.right===d.total&&d.coins?` (includes the all-right bonus)`:""}</p>
    <div style="display:grid;gap:12px;justify-content:center;margin:12px 0">${d.fish?`<div><h3 style="margin:0 0 8px">🎣 You caught a fish!</h3>${F.card(d.fish,{fact:true,size:84})}</div>`:`<p class="mut" style="margin:0">Get ${(DV.rules&&DV.rules.fishAt)||3} or more right to catch a fish.</p>`}
    ${d.prize?`<div><h3 style="margin:0 0 8px">🎁 You won a prize!</h3>${prizeCard(d.prize)}</div>`:d.right>=((DV.rules&&DV.rules.prizeAt)||4)?`<p class="mut" style="margin:0">You've won every decoration and tank style. Amazing!</p>`:`<p class="mut" style="margin:0">Get ${(DV.rules&&DV.rules.prizeAt)||4} or more right to win a decoration.</p>`}</div>
@@ -522,6 +530,35 @@ async function candy(){const O=$("out");O.innerHTML=`<p class="mut">Loading…</
   if($("cCan"))$("cCan").onclick=async()=>{try{await post({action:"candyCancel",name:D.s.name,hour:D.s.hour,id:wait.id})}catch(e){}candy()};
 }
 const stkBest=()=>{const x=window.mwStreakGet&&window.mwStreakGet();return x?x.best:0};
+/* ---------- 🔥 Daily Dive streak: school days in a row with a dive. Server v28 sends dstreak/dbest/dperfect;
+   before that, the streak comes from the dives this device remembers. ---------- */
+const ymdL=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const DD_OFF=new Set(["2026-12-21","2026-12-28"]),DD_DOFF={"2026-08-31":[0,0,0,0,1],"2026-09-07":[1,0,0,0,0],"2026-09-14":[0,0,0,0,1],"2026-10-12":[0,0,0,0,1],"2026-10-19":[1,0,0,0,1],"2026-11-02":[0,1,1,0,0],"2026-11-23":[0,0,1,1,1]};
+const ddSchool=t=>{const d=new Date(t+"T12:00"),w=d.getDay();if(w<1||w>5)return false;const m=new Date(d);m.setDate(m.getDate()-(w-1));const mk=ymdL(m);return !DD_OFF.has(mk)&&!(DD_DOFF[mk]&&DD_DOFF[mk][w-1])};
+const ddKey=s=>"mwDiveLog|"+String(s.name||"").toLowerCase()+"|"+s.hour;
+function ddLog(s,done){/* this device's record of dives: "date right/total" */
+  try{const k=ddKey(s),a=JSON.parse(localStorage.getItem(k)||"[]");if(done&&done.date&&!a.some(x=>x.slice(0,10)===done.date)){a.push(done.date+" "+(done.right|0)+"/"+(done.total|0));a.sort();localStorage.setItem(k,JSON.stringify(a.slice(-200)))}return a}catch(e){return []}}
+function diveInfo(){
+  const v=D&&D.dv;if(v&&v.dstreak!=null)return {n:v.dn!=null?v.dn:(v.dives||0),streak:v.dstreak|0,best:Math.max(v.dbest|0,v.dstreak|0),perfect:v.dperfect|0,today:!!v.done};
+  const log=D?ddLog(D.s):[],days=[...new Set(log.map(x=>x.slice(0,10)))].sort(),mine=new Set(days),today=ymdL(new Date());
+  let run=0,best=0,streak=0;if(days.length){const d=new Date(days[0]+"T12:00"),end=new Date(today+"T12:00");
+    for(;d<=end;d.setDate(d.getDate()+1)){const t=ymdL(d);if(!ddSchool(t)&&!mine.has(t))continue;if(mine.has(t)){run++;best=Math.max(best,run)}else if(t!==today)run=0}
+    let prev=new Date(today+"T12:00");do{prev.setDate(prev.getDate()-1)}while(!ddSchool(ymdL(prev))&&prev>new Date(days[0]+"T00:00"));
+    streak=mine.has(today)||mine.has(ymdL(prev))?run:0}
+  return {n:Math.max(v?(v.dives|0):0,days.length),streak,best,perfect:log.filter(x=>{const m=x.match(/ (\d+)\/(\d+)$/);return m&&+m[2]>0&&+m[1]>=+m[2]}).length,today:!!(v&&v.done)};
+}
+function badgeEx(){const v=D.dv||{},cs=(D.fish&&D.fish.catches)||[],di=diveInfo();
+  return {dives:di.n,diveStreak:di.streak,diveBest:di.best,perfectDives:di.perfect,fish:cs.length,fishKinds:new Set(cs.map(c=>c.fish)).size,legendary:cs.filter(c=>/^(legendary|artifact)$/.test(c.q)||/^(legendary|artifact)-/.test(c.fish)).length,decos:(v.owned||[]).filter(id=>/^d-/.test(id)).length}}
+/* count badges again; a badge earned once stays earned on this page */
+function reBadges(first){const prev=D.badges||[];
+  D.badges=X.badges(D.its,D.rows||[],D.pm?D.pm.total:0,D.gl?D.gl.goals.filter(g=>g.done).length:0,stkBest(),badgeEx()).map(b=>Object.assign(b,{got:b.got||prev.some(p=>p.name===b.name&&p.got)}));
+  try{const k="mwBadgesSeen|"+String(D.s.name).toLowerCase()+"|"+D.s.hour,old=localStorage.getItem(k),got=D.badges.filter(b=>b.got).map(b=>b.name);
+    if(old!=null){const seen=JSON.parse(old),fresh=D.badges.filter(b=>b.got&&!seen.includes(b.name));if(fresh.length)badgeToast(fresh)}
+    localStorage.setItem(k,JSON.stringify([...new Set((old?JSON.parse(old):[]).concat(got))]))}catch(e){}}
+function badgeToast(list){const el=document.createElement("div");el.setAttribute("role","status");
+  el.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3a2f5c;color:#fff;border-radius:18px;padding:14px 22px;font:700 20px Fredoka,sans-serif;z-index:80;box-shadow:0 10px 30px #0005;text-align:center;max-width:92vw";
+  el.innerHTML=`🏅 New badge${list.length>1?"s":""}!<br><span style="font-size:17px;font-weight:600">${list.slice(0,3).map(b=>b.icon+" "+esc(b.name)).join(" · ")}${list.length>3?" and more":""}</span>`;
+  el.onclick=()=>el.remove();document.body.appendChild(el);setTimeout(()=>el.remove(),6000)}
 async function load(quiet){
   const s=me(),O=$("out");
   if(!s){$("lvl").innerHTML="";$("tabs").hidden=true;O.innerHTML=`<section class="card"><h2>Sign in first</h2><p>Sign in with your first and last name and your class hour, the same way you do on labs and tests.</p><button class="pri" id="sin">Sign in</button></section>`;
@@ -529,14 +566,16 @@ async function load(quiet){
   if(!window.RESULTS_URL){O.innerHTML=`<section class="card"><p>Progress is not connected yet.</p></section>`;return}
   if(!quiet)O.innerHTML=`<p class="mut">Loading your progress…</p>`;
   try{
-    const [r,bd,np,pm,gl]=await Promise.all([post({action:"mine",name:s.name,hour:s.hour}),post({action:"xpBoard",name:s.name,hour:s.hour}).catch(()=>null),post({action:"npGet",name:s.name,hour:s.hour}).catch(()=>null),post({action:"ptMine",name:s.name,hour:s.hour}).catch(()=>null),post({action:"goalList",name:s.name,hour:s.hour}).catch(()=>null)]);
+    const who=Object.assign({name:s.name,hour:s.hour},s.stok?{stok:s.stok}:{});
+    const [r,bd,np,pm,gl,dv,fi]=await Promise.all([post({action:"mine",name:s.name,hour:s.hour}),post({action:"xpBoard",name:s.name,hour:s.hour}).catch(()=>null),post({action:"npGet",name:s.name,hour:s.hour}).catch(()=>null),post({action:"ptMine",name:s.name,hour:s.hour}).catch(()=>null),post({action:"goalList",name:s.name,hour:s.hour}).catch(()=>null),post(Object.assign({action:"diveGet"},who)).catch(()=>null),post(Object.assign({action:"fishGet"},who)).catch(()=>null)]);
     if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish the server update":r.error);
     const its=X.items(r.rows);
-    D={s,its,xp:X.totalXP(its),mm:X.mastery(its),badges:X.badges(its,r.rows,pm&&pm.ok?pm.total:0,gl&&gl.ok?gl.goals.filter(g=>g.done).length:0,stkBest()),gl:gl&&gl.ok?gl:null,pm:pm&&pm.ok?pm:null,board:bd&&bd.ok?bd:null,np:np&&np.ok?np:null};
-    $("tabs").hidden=false;header();if(!quiet)draw();checkGoals();
+    D={s,its,rows:r.rows,xp:X.totalXP(its),mm:X.mastery(its),badges:[],gl:gl&&gl.ok?gl:null,pm:pm&&pm.ok?pm:null,board:bd&&bd.ok?bd:null,np:np&&np.ok?np:null,dv:dv&&dv.ok?dv:null,fish:fi&&fi.ok?fi:null};
+    if(D.dv&&D.dv.done)ddLog(D.s,D.dv.done);
+    reBadges(true);$("tabs").hidden=false;header();if(!quiet)draw();checkGoals();
   }catch(e){if(quiet)return;O.innerHTML=`<section class="card"><h2>Could not load your progress</h2><p>${esc(e.message||e)}</p><button class="pri" id="rt">Try again</button></section>`;$("rt").onclick=()=>load()}
 }
-addEventListener("mwstudent",()=>load());addEventListener("mwstreak",()=>{if(D)header()});load();
+addEventListener("mwstudent",()=>load());addEventListener("mwbadges",()=>{if(D&&D.its){reBadges();header();if(V==="bdg")draw()}});addEventListener("mwstreak",()=>{if(D)header()});load();
 }
 </script>
 <script src="/shared/tracker.js"></script>

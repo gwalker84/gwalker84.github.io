@@ -27,7 +27,16 @@
 #board .g>div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ffffff14;border-radius:16px;padding:10px 14px;font-size:clamp(16px,1.6vw,22px)}
 #board .g b{background:#e21b3c;border-radius:999px;min-width:44px;text-align:center;font:700 24px Fredoka,sans-serif;padding:2px 10px}
 #board .x{position:fixed;top:12px;right:16px;background:#ffffff22;color:#fff;border:0}
-@media print{.hd,.ctl,.views,footer,#tt-who,.noprint,.chip button{display:none!important}body{background:#fff}}
+.hr{padding:12px 0;border-top:1px solid var(--line)}.hr:first-child{border-top:0}.hr h3{font-size:19px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hr .chips .chip{padding-right:12px}.hr .chip b{color:var(--bad)}
+/* printable slips: one per student, cut apart on the dashed lines */
+#slips{display:none}
+.slip{border:2px dashed #888;border-radius:10px;padding:12px 16px;margin:0 0 14px;break-inside:avoid;page-break-inside:avoid;font-size:14px;color:#000;background:#fff}
+.slip h3{margin:0;font:700 19px Fredoka,sans-serif;display:flex;justify-content:space-between;gap:10px}.slip h3 small{font:500 13px Lexend,sans-serif}
+.slip ul{margin:6px 0 6px 20px;padding:0}.slip li{margin:2px 0}.slip .ft{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;margin-top:6px}
+.slip.newpg{break-before:page;page-break-before:always}
+@media print{.hd,.ctl,.views,footer,#tt-who,.noprint,.chip button{display:none!important}body{background:#fff}
+  body.slipmode #tt-app>*:not(#slips),body.slipmode #board{display:none!important}body.slipmode #slips{display:block!important}body.slipmode main.wrap{padding:0;max-width:none}}
 </style>
 </head>
 <body>
@@ -45,8 +54,10 @@
       <label>Subject<select id="fA"><option value="">All subjects</option><option value="sci">Science</option><option value="ss">Social Studies</option><option value="ela">ELA</option><option value="math">Math</option></select></label>
       <label>Due within<select id="fD"><option value="">All year</option><option value="14">Last 2 weeks</option><option value="30" selected>Last 30 days</option><option value="63">Last 9 weeks</option></select></label>
     </div>
-    <div class="views noprint"><button id="vS" class="on">By student</button><button id="vA">By assignment</button><button id="vB">📺 Show on projector</button><button id="vC">📋 Copy list</button><button id="vP">🖨 Print</button></div>
+    <div class="views noprint"><button id="vS" class="on">By student</button><button id="vH">By hour</button><button id="vA">By assignment</button><button id="vB">📺 Show on projector</button><button id="vC">📋 Copy list</button><button id="vP">🖨 Print</button><button id="vSl">✂️ Print slips</button></div>
+    <p class="sub noprint" style="margin:-8px 0 12px">✂️ Print slips makes one cut-apart slip for each student who's behind (using the hour, subject and dates above), each hour starting on a new page.</p>
     <div id="out"><p class="sub">Loading…</p></div>
+    <div id="slips" aria-hidden="true"></div>
   </div>
 </main>
 <div id="board" hidden role="region" aria-label="Missing work board"></div>
@@ -69,8 +80,9 @@ TT.start(async()=>{
   $("fH").innerHTML=`<option value="">All hours</option>`+CD.HOURS.map(h=>`<option>${h}</option>`).join("");
   try{const h=localStorage.getItem("mwMissH");if(h!=null)$("fH").value=h}catch(e){}
   ["fH","fA","fD"].forEach(id=>$(id).onchange=()=>{try{localStorage.setItem("mwMissH",$("fH").value)}catch(e){}draw()});
-  [["vS","s"],["vA","a"]].forEach(([b,v])=>$(b).onclick=()=>{V=v;["vS","vA"].forEach(x=>$(x).classList.toggle("on",x===b));draw()});
-  $("vB").onclick=board;$("vC").onclick=copy;$("vP").onclick=()=>print();
+  [["vS","s"],["vH","h"],["vA","a"]].forEach(([b,v])=>$(b).onclick=()=>{V=v;["vS","vH","vA"].forEach(x=>$(x).classList.toggle("on",x===b));draw()});
+  $("vB").onclick=board;$("vC").onclick=copy;$("vP").onclick=()=>print();$("vSl").onclick=slips;
+  addEventListener("afterprint",()=>document.body.classList.remove("slipmode"));
   try{await CD.load();draw()}catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Could not load</h2><p>${esc(e.message)}</p></section>`}
 });
 function compute(){
@@ -86,6 +98,12 @@ function draw(){
     O.innerHTML=sum+`<section class="card">${rows.length?rows.map((x,i)=>`<div class="st"><div>${MW_NP.html(x.s.name,CD.eq(x.s))}<div class="sub" style="margin:2px 0 0">${esc(x.s.hour)} hour</div></div>
       <div class="n ${x.miss.length?"":"z"}">${x.miss.length||"✓"}</div><div class="chips">${x.miss.map((m,j)=>`<span class="chip">${ICON[m.type]||"📌"} ${esc(m.title)} <small>due ${dd(m.due)}</small><button data-i="${i}" data-j="${j}" data-v="EX" title="Excuse it">EX</button><button data-i="${i}" data-j="${j}" data-v="0" title="Give a zero">0</button></span>`).join("")||`<span class="sub">All caught up</span>`}</div></div>`).join(""):`<p>No students in this hour yet.</p>`}</section>`;
     O.querySelectorAll(".chip button").forEach(b=>b.onclick=()=>grade(rows[b.dataset.i],rows[b.dataset.i].miss[b.dataset.j],b.dataset.v,b));
+  }
+  if(V==="h"){
+    const hrs=CD.HOURS.filter(h=>LIST.some(x=>x.s.hour===h)).concat([...new Set(LIST.map(x=>x.s.hour))].filter(h=>!CD.HOURS.includes(h)));
+    O.innerHTML=sum+`<section class="card">${hrs.length?hrs.map(h=>{const all=LIST.filter(x=>x.s.hour===h),b=all.filter(x=>x.miss.length).sort((x,y)=>y.miss.length-x.miss.length),n=b.reduce((t,x)=>t+x.miss.length,0);
+      return `<div class="hr"><h3><span>${esc(h)} hour</span><span class="sub" style="margin:0;font-size:15px">${b.length} of ${all.length} students behind · ${n} missing</span></h3>
+      <div class="chips">${b.map(x=>`<span class="chip" title="${esc(x.miss.map(m=>m.title).join(", "))}">${esc(x.s.name)} <b>${x.miss.length}</b></span>`).join("")||`<span class="sub">🎉 Everyone in ${esc(h)} hour is caught up.</span>`}</div></div>`}).join(""):`<p>No students yet.</p>`}</section>`;
   }
   if(V==="a"){
     const A={};LIST.forEach(x=>x.miss.forEach(m=>{(A[m.id]=A[m.id]||{m,who:[]}).who.push(x.s)}));
@@ -110,6 +128,18 @@ function board(){
    ${with_.length?`<div class="g">${with_.map(x=>`<div>${MW_NP.html(short(x.s.name),CD.eq(x.s))}<b>${x.miss.length}</b></div>`).join("")}</div>`:`<h2 style="margin-top:12vh;font-size:clamp(40px,7vw,90px)">🎉 Everyone is caught up!</h2>`}`;
   $("bx").onclick=()=>{B.hidden=true;document.body.style.overflow=""};$("bx").focus();
 }
+function slips(){
+  const b=LIST.filter(x=>x.miss.length).sort((x,y)=>CD.HOURS.indexOf(x.s.hour)-CD.HOURS.indexOf(y.s.hour)||last(x.s.name).localeCompare(last(y.s.name)));
+  if(!b.length){alert("Nobody is missing work with these choices, so there are no slips to print.");return}
+  const today=new Date().toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});let prevH=null;
+  $("slips").innerHTML=b.map(x=>{const np=prevH!==null&&x.s.hour!==prevH;prevH=x.s.hour;
+    return `<div class="slip${np?" newpg":""}"><h3><span>📌 ${esc(x.s.name)}</span><small>${esc(x.s.hour)} hour · ${today}</small></h3>
+    <div>You have <b>${x.miss.length} missing assignment${x.miss.length===1?"":"s"}</b> in Mr. Walker's class:</div>
+    <ul>${x.miss.map(m=>`<li>${ICON[m.type]||"📌"} ${esc(m.title)} <span style="color:#555">(${esc(m.type)}, was due ${dd(m.due)})</span></li>`).join("")}</ul>
+    <div class="ft"><span>Catch up at <b>gwalker84.github.io/labs</b> → <b>📋 My Assignments</b></span><span>Finish by: ____________</span><span>Student initials: ______</span></div></div>`}).join("");
+  document.body.classList.add("slipmode");setTimeout(()=>print(),50);
+}
+const last=n=>{const p=String(n).trim().split(/\s+/);return p[p.length-1]};
 async function copy(){
   const t=LIST.filter(x=>x.miss.length).map(x=>`${x.s.name} (${x.s.hour}): `+x.miss.map(m=>`${m.title} (due ${dd(m.due)})`).join("; ")).join("\n")||"Nothing missing.";
   try{await navigator.clipboard.writeText(t);$("vC").textContent="✓ Copied"}catch(e){prompt("Copy this:",t)}setTimeout(()=>$("vC").textContent="📋 Copy list",2000);

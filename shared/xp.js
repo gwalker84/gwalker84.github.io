@@ -116,7 +116,13 @@
     ts.forEach(function (t) { var d = new Date(prev), gap = prev ? Math.round((t - prev) / 864e5) : 0; var next = prev ? (d.getDay() === 5 ? 3 : 1) : 0; run = prev && gap === next ? run + 1 : 1; if (run > best) best = run; prev = t; });
     return best;
   }
-  function badges(its, rows, classPts, goalsDone, siteStreak) { /* siteStreak: best daily streak from /shared/tracker.js (named so it does not hide bestStreak() above) */
+  /* ex (optional): Daily Dive and aquarium numbers from My Progress:
+     { dives, diveStreak, diveBest, perfectDives, fish, fishKinds, legendary, decos }.
+     Other features add their own badges with MW_XP.addBadges(fn): fn(ctx) returns [{icon, name, how, got, group}],
+     where ctx = { its, rows, ex }. Then fire window "mwbadges" so open pages count them again. */
+  var HOOKS = [];
+  function addBadges(fn) { if (typeof fn === "function" && HOOKS.indexOf(fn) < 0) HOOKS.push(fn); }
+  function badges(its, rows, classPts, goalsDone, siteStreak, ex) { /* siteStreak: best daily streak from /shared/tracker.js (named so it does not hide bestStreak() above) */
     var list = [], arr = Object.keys(its).map(function (k) { return its[k]; });
     var cnt = function (f) { return arr.filter(f).length; };
     var tests = cnt(function (i) { return /^(Test|Vocab test|9 Weeks test)$/.test(i.type) && i.best !== null; });
@@ -157,10 +163,28 @@
       ["🔥", "Streak Master", "Use Walker Labs 10 school days in a row.", (siteStreak || 0) >= 10],
       ["☄️", "Unbreakable", "Use Walker Labs 20 school days in a row.", (siteStreak || 0) >= 20]
     ];
-    B.forEach(function (b) { list.push({ icon: b[0], name: b[1], how: b[2], got: !!b[3] }); });
+    B.forEach(function (b) { list.push({ icon: b[0], name: b[1], how: b[2], got: !!b[3], group: "Work & tests" }); });
+    var E = ex || {}, n = function (v) { return Number(v) || 0; }, dBest = Math.max(n(E.diveBest), n(E.diveStreak));
+    [
+      ["🤿", "First Dive", "Finish your first Daily Dive.", n(E.dives) >= 1],
+      ["🌊", "Deep Diver", "Finish 25 Daily Dives.", n(E.dives) >= 25],
+      ["🐋", "Ocean Explorer", "Finish 75 Daily Dives.", n(E.dives) >= 75],
+      ["💎", "Perfect Dive", "Get 5 out of 5 on a Daily Dive.", n(E.perfectDives) >= 1],
+      ["🌟", "Sharp Shooter", "Get 5 out of 5 on 10 Daily Dives.", n(E.perfectDives) >= 10],
+      ["🔥", "Hot Streak", "Do the Daily Dive 3 school days in a row.", dBest >= 3],
+      ["🔥", "On Fire", "Do the Daily Dive 5 school days in a row.", dBest >= 5],
+      ["☄️", "Blazing Diver", "Do the Daily Dive 10 school days in a row.", dBest >= 10],
+      ["🌋", "Unstoppable Diver", "Do the Daily Dive 20 school days in a row.", dBest >= 20],
+      ["🎣", "First Catch", "Catch your first fish.", n(E.fish) >= 1],
+      ["🐠", "Fish Collector", "Catch 10 different kinds of fish.", n(E.fishKinds) >= 10],
+      ["🦈", "Legendary Angler", "Catch a legendary fish.", n(E.legendary) >= 1],
+      ["🪸", "Tank Decorator", "Win 5 tank decorations.", n(E.decos) >= 5]
+    ].forEach(function (b) { list.push({ icon: b[0], name: b[1], how: b[2], got: !!b[3], group: "Daily Dive & aquarium" }); });
+    var ctx = { its: its, rows: rows || [], ex: E };
+    HOOKS.forEach(function (fn) { try { (fn(ctx) || []).forEach(function (b) { if (b && b.name && !list.some(function (x) { return x.name === b.name; })) list.push({ icon: b.icon || "🏅", name: String(b.name), how: String(b.how || ""), got: !!b.got, group: b.group || "Collections" }); }); } catch (e) {} });
     return list;
   }
 
   window.MW_XP = { codes: codes, scoreOf: scoreOf, typeOf: typeOf, xpItem: xpItem, items: items, totalXP: totalXP, need: need, level: level, title: title,
-    mastery: mastery, band: band, gradeStandards: gradeStandards, stdTitle: stdTitle, practice: practice, badges: badges, catMap: catMap };
+    mastery: mastery, band: band, gradeStandards: gradeStandards, stdTitle: stdTitle, practice: practice, badges: badges, addBadges: addBadges, catMap: catMap };
 })();
