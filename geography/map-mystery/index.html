@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map Mystery · Walker Labs</title>
+<meta name="description" content="Map Mystery: read clues about climate, landmarks, culture, and flags, then find the mystery country on the map.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--ac:#8a4b14;--sea:light-dark(#cfe6f2,#10303f);--land:light-dark(#efe3c8,#3b3a2a);--coast:light-dark(#a98a52,#7d7350)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#8a4b14,#22354f);color:#fff;padding:14px max(4vw,14px) 16px}
+header a{color:#fff;font-size:14px}h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1150px;margin:auto;padding:16px max(3vw,12px) 40px}
+.save{font-size:14px;color:var(--mut);margin:0 0 12px}.mwg-sign,button{font:600 15px Lexend,sans-serif;min-height:42px;padding:6px 16px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.5;cursor:default}button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px;align-items:start}@media(max-width:820px){.wrap{grid-template-columns:1fr}}
+svg{width:100%;height:auto;display:block;background:var(--sea);border-radius:14px;touch-action:manipulation}
+.dot{cursor:pointer}.dot circle.v{fill:#22354f;stroke:#fff;stroke-width:1.5}.dot:hover circle.v,.dot:focus circle.v{fill:#f2b632}.dot:focus{outline:none}
+.dot.no circle.v{fill:#c92a2a}.dot.yes circle.v{fill:#2e9d52;r:9}.dot.ans circle.v{fill:#2e9d52}
+.clues{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}.clues li{border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;gap:10px;align-items:flex-start}.clues li b{font-size:22px;line-height:1}
+.clues li.lock{color:var(--mut);font-style:italic}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:14px}
+.msg{min-height:1.5em;font-weight:600;margin:8px 0}.msg.ok{color:#2e7d4f}.msg.bad{color:#c92a2a}
+select{font:16px Lexend,sans-serif;min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:4px 8px;flex:1;min-width:150px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}.modes button{min-height:110px;text-align:left;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:6px solid var(--c)}
+.modes b{font:700 21px Fredoka,sans-serif;display:block}.modes small{color:var(--mut);font-weight:400}
+.big{font:700 30px Fredoka,sans-serif}.hide{display:none!important}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🕵️ Map Mystery</h1><p>Read the clues, then find the mystery country on the map. Fewer clues means more points.</p></header>
+<main>
+<p class="save" id="save"></p>
+<section id="menu">
+<div class="card"><h2>Pick a map</h2><p style="margin:4px 0 0;color:var(--mut)">Each round has 8 mystery countries. A guess after the first clue is worth 5 points, after the second clue 4, and so on. A wrong guess opens the next clue.</p>
+<div class="modes">
+<button data-r="am" style="--c:#8a4b14"><b>🌎 The Americas</b><small>North, Central, and South America and the Caribbean (6th grade)</small><br><small id="hs-am"></small></button>
+<button data-r="east" style="--c:#0b6e7a"><b>🌍 Eastern Hemisphere</b><small>Europe, Africa, Asia, and Australia (7th grade)</small><br><small id="hs-east"></small></button>
+<button data-r="world" style="--c:#6b4bd6"><b>🗺️ Whole World</b><small>Any country from both maps</small><br><small id="hs-world"></small></button>
+</div></div>
+</section>
+<section id="game" class="hide">
+<div class="wrap">
+<div class="card" style="padding:10px"><svg id="map" role="group" aria-label="Map. Each dot is a country. Tap a dot to guess it."></svg>
+<p style="margin:6px 4px 0;font-size:13px;color:var(--mut)">Simplified map for learning. Each dot marks a country.</p></div>
+<div class="card">
+<div class="row" style="justify-content:space-between"><span class="pill" id="prog">Country 1 of 8</span><span class="pill" id="pts">0 points</span></div>
+<h2 style="margin-top:10px">Mystery country</h2>
+<ul class="clues" id="clues"></ul>
+<p class="msg" id="msg" role="status" aria-live="polite"></p>
+<div class="row" id="guessRow"><label for="pick" class="hide">Or pick from the list</label><select id="pick"><option value="">Or pick a country from the list…</option></select><button id="guessBtn">Guess</button></div>
+<div class="row" style="margin-top:8px"><button class="g" id="clueBtn">Show next clue (−1 point)</button><button id="nextBtn" class="hide">Next country</button></div>
+</div></div>
+</section>
+<section id="done" class="hide"><div class="card"><h2>Round over!</h2><p class="big" id="final"></p><p id="best" style="color:var(--mut)"></p>
+<table id="sum"></table><div class="row" style="margin-top:12px"><button id="again">Play again</button><button class="g" id="toMenu">Pick another map</button></div></div></section>
+</main>
+<footer>Map Mystery · Walker Labs · Mr. Walker's Social Studies Lab</footer>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+const LAND={"land":[[[-168,66],[-162,70],[-156,71.3],[-141,69.6],[-128,70],[-115,68.5],[-95,72],[-82,73],[-78,68],[-62,60],[-56,52],[-60,47],[-66,44.5],[-70,42],[-74,40.5],[-76,37],[-75.5,35.2],[-81,31.5],[-80,26.5],[-81.5,25],[-82.8,28],[-84,30],[-89,30.2],[-94,29.5],[-97.4,27.5],[-97.5,22],[-95,18.5],[-91,18.7],[-90.4,21.2],[-87,21.5],[-88,16],[-84,15.8],[-83.2,11],[-79.5,9.5],[-77.4,8.6],[-75.5,10.5],[-71.5,12.4],[-66,10.6],[-61,10.6],[-57,6],[-52,5],[-50,1.7],[-48,-1],[-44,-2.5],[-38.5,-3.7],[-35,-5.5],[-35,-9],[-39,-13.5],[-39,-17.5],[-41,-22],[-44,-23],[-48.5,-26],[-50,-30],[-53,-34],[-57,-34.8],[-57.5,-38],[-62,-39],[-65,-42],[-67.5,-46.5],[-66,-48],[-69,-51.5],[-68.5,-54.5],[-71,-54],[-74.5,-52],[-75.5,-46.5],[-73.5,-42.5],[-73.5,-37],[-71.5,-32],[-71.5,-25],[-70.2,-18.5],[-75,-15.5],[-77,-12],[-79.5,-7],[-81,-4.5],[-80,-1],[-80,1],[-77.5,4],[-77.5,7.5],[-80,7.3],[-83,8.3],[-85.7,10.5],[-87.5,13],[-91.5,14],[-94.5,16],[-96.5,15.7],[-100,17],[-105.5,20],[-105.7,22.7],[-108,25.5],[-111,28.5],[-114.8,31.5],[-113,29],[-110.5,25],[-109.4,23.2],[-112,25],[-114.5,28],[-117,32.5],[-120.6,34.5],[-122.5,37.5],[-124,40.5],[-124.5,43],[-124,46.5],[-124.7,48.4],[-123,49],[-127,50.5],[-131,54],[-135,57.5],[-140,59.8],[-146,60.5],[-152,59],[-156.5,57.5],[-162,55],[-158,58.5],[-162,59.8],[-165,62],[-165,64.5]],[[-73,78],[-55,82],[-30,83.5],[-20,80],[-20,72],[-24,70],[-32,68],[-40,65],[-43,60],[-48,61],[-53,66],[-54,70],[-58,75]],[[-84.9,21.9],[-82,23.1],[-78,22.3],[-74.2,20.2],[-77.7,19.9],[-80,21.8]],[[-74.4,19.8],[-68.4,19],[-68.7,18.2],[-71.5,17.6],[-74.4,18.3]],[[-78.3,18.4],[-76.2,18],[-77,17.7]],[[-84,73],[-75,73.5],[-68,70],[-62,66.5],[-66,63],[-75,62.5],[-80,64],[-90,68]],[[-17,21],[-16,28],[-10,30],[-6,35.8],[10,37],[11,33],[20,31],[32,31.5],[34,28],[43,12],[51,12],[51,10],[44,0],[40,-10],[40,-15],[35,-24],[32,-29],[27,-34],[20,-35],[18,-32],[14,-23],[12,-17],[13,-8],[9,-1],[9,4],[4,6],[-8,4.5],[-13,8],[-17,14]],[[-9,39],[-9,43],[-2,43.5],[-1,46],[-5,48],[2,51],[5,53],[8,55],[10,57.5],[5,62],[14,68],[25,71],[40,68],[60,70],[70,73],[80,73],[100,78],[115,74],[140,73],[160,70],[180,68],[180,65],[170,60],[162,56],[156,51],[150,59],[140,54],[135,43],[129,35],[127,38],[121,40],[122,31],[117,24],[108,21],[106,11],[101,13],[103,1.5],[98,8],[98,16],[94,17],[89,22],[80,15],[77,8],[73,20],[67,25],[57,25.5],[56,22],[59,22.5],[52,16],[43,13],[39,21],[35,28],[34,31.5],[36,36],[30,36.5],[26,40],[23,37],[20,40],[15,45],[19,42],[16,38],[12,44],[8,44],[3,43],[-1,37],[-6,36],[-9,37]],[[-5,50],[1.5,51],[0,53],[-3,58.5],[-6,56],[-5,54],[-3,53.5]],[[-10,52],[-6,52.2],[-6,55],[-10,54]],[[114,-22],[122,-18],[130,-12],[137,-12],[142,-11],[146,-19],[153,-26],[151,-34],[147,-38],[140,-38],[131,-31.5],[116,-35],[115,-30]],[[130,31],[135,34],[140,35.5],[142,40],[141,45.5],[139,40],[136,36],[131,34]],[[95,5],[106,-6],[102,-4]],[[109,1],[117,7],[119,1],[116,-4],[110,-3]],[[44,-25],[47,-25],[50,-15],[49,-12],[44,-17]],[[172.7,-34.5],[178.5,-37.7],[175,-41.6],[174,-41.3]],[[172,-40.5],[174,-41.5],[171,-44.5],[167,-46.2],[166.5,-45.5],[170.5,-43]]],"water":[[[-95,60],[-94,58.7],[-92.5,57],[-88,56.5],[-82.5,55],[-79.5,54.5],[-79,51.5],[-80.5,51.5],[-82,53],[-78,58],[-77,60.5],[-78,62.5],[-85,64],[-88,64],[-91,62.5],[-94,61]]]};
+/* [name, lat, lon, region, [climate, physical, culture, flag, capital]] */
+const C=[
+["Canada",57,-106,"am",["Long, very cold winters. Much of the north is tundra and huge evergreen (boreal) forests.","The Rocky Mountains, the rocky Canadian Shield, and more lakes than any other country, including part of the Great Lakes.","People speak English and French. Hockey is the favorite winter sport.","Red and white with a red maple leaf in the middle.","Capital: Ottawa. It is the second-largest country on Earth."]],
+["United States",39,-98,"am",["Many climates: arctic in Alaska, tropical in Hawaii, deserts in the Southwest, and farmland in the middle.","The Rocky and Appalachian Mountains, the Grand Canyon, and the Mississippi River.","Mostly English speaking. Home of jazz, baseball, and Hollywood movies.","Red and white stripes with white stars on a blue box.","Capital: Washington, D.C. It borders Canada and Mexico."]],
+["Mexico",23.5,-102,"am",["Deserts in the north, rain forests in the south, and cool highlands in the middle.","The Sierra Madre mountains around a high central plateau, and the Yucatán Peninsula.","Spanish speaking. Ancient Maya and Aztec cities and Day of the Dead celebrations.","Green, white, and red stripes with an eagle on a cactus eating a snake.","Capital: Mexico City. It is directly south of the United States."]],
+["Guatemala",15.5,-90.3,"am",["Hot, humid lowlands and cooler, misty mountain highlands.","A chain of volcanoes and the ancient Maya city of Tikal in the rain forest.","Spanish and many Mayan languages are spoken. Colorful hand-woven clothing.","Light blue, white, and light blue stripes with a quetzal bird in the middle.","Capital: Guatemala City. It borders Mexico to the north and west."]],
+["Honduras",14.8,-86.6,"am",["Tropical, hot along the coasts and cooler in the mountains.","Mostly mountains, with coral reefs and the Bay Islands off the Caribbean coast.","Spanish speaking. The ancient Maya city of Copán.","Blue, white, and blue stripes with five blue stars in the middle.","Capital: Tegucigalpa. It borders Guatemala, El Salvador, and Nicaragua."]],
+["Costa Rica",10,-84.2,"am",["Tropical, with a rainy season, a dry season, and cloud forests in the mountains.","Volcanoes like Arenal, with coasts on both the Caribbean Sea and the Pacific Ocean.","Spanish speaking. It has no army and is famous for protecting rain forests and wildlife.","Blue, white, a wide red stripe, white, and blue.","Capital: San José. It sits between Nicaragua and Panama."]],
+["Panama",8.6,-80.2,"am",["Hot and rainy tropical climate most of the year.","The narrow strip of land joining North and South America, cut by a famous canal.","Spanish speaking. Ships from around the world pay to cross its canal.","Four squares: white with a blue star, red, blue, and white with a red star.","Capital: Panama City. It borders Costa Rica and Colombia."]],
+["Cuba",21.8,-79.5,"am",["Tropical with a wet season. Hurricanes can hit in late summer and fall.","The largest island in the Caribbean, about 90 miles south of Florida.","Spanish speaking. Known for baseball, salsa music, and old classic cars.","Blue and white stripes with a red triangle holding a white star.","Capital: Havana. It is part of the Greater Antilles."]],
+["Jamaica",18.1,-77.3,"am",["Tropical and warm all year with sea breezes.","An island with the Blue Mountains, famous for coffee, in the Greater Antilles.","English speaking. The birthplace of reggae music and very fast sprinters.","A yellow X with green and black triangles.","Capital: Kingston. It lies south of Cuba."]],
+["Haiti",19,-72.6,"am",["Tropical, with mountains that are cooler than the coast.","Shares the island of Hispaniola and is very mountainous.","French and Haitian Creole are spoken. It won its independence in 1804 and ended slavery.","Blue over red with a coat of arms in the middle.","Capital: Port-au-Prince. It shares its island with the Dominican Republic."]],
+["Dominican Republic",18.8,-70.3,"am",["Tropical, with warm beaches and cooler mountains.","Has the highest mountain in the Caribbean, Pico Duarte, on the island of Hispaniola.","Spanish speaking. Merengue music and many Major League Baseball players.","A white cross dividing blue and red boxes, with a coat of arms in the middle.","Capital: Santo Domingo. It shares its island with Haiti."]],
+["Colombia",4,-73,"am",["Tropical at the coast, cool in the mountains, and rain forest in the south.","The Andes split into three ranges. It has coasts on both the Pacific and the Caribbean.","Spanish speaking. Famous for the coffee and flowers it ships around the world.","Yellow (the top half), blue, and red stripes.","Capital: Bogotá. It is the only South American country on both the Pacific and the Caribbean."]],
+["Venezuela",7,-66,"am",["Tropical. Grasslands called the llanos flood in the rainy season.","Angel Falls, the tallest waterfall in the world, and the Orinoco River.","Spanish speaking. It has some of the largest oil reserves in the world.","Yellow, blue, and red stripes with an arc of white stars.","Capital: Caracas. It is on the northern coast of South America."]],
+["Ecuador",-1.5,-78.3,"am",["Hot at the coast and in the Amazon, cool spring-like weather in the Andes.","The equator runs through it, and it owns the Galápagos Islands.","Spanish and Quechua are spoken. One of the world's top banana sellers.","Yellow, blue, and red stripes with a condor on a coat of arms.","Capital: Quito. The country is named after the equator."]],
+["Peru",-9.5,-75,"am",["A very dry coastal desert, the cold high Andes, and Amazon rain forest in the east.","Machu Picchu high in the Andes and Lake Titicaca on its border.","Spanish and Quechua. It was the center of the ancient Inca Empire.","Red, white, and red stripes going up and down.","Capital: Lima. It borders Ecuador, Colombia, Brazil, Bolivia, and Chile."]],
+["Brazil",-10,-52,"am",["Mostly tropical. The Amazon rain forest covers much of the north.","Most of the Amazon River and the largest rain forest in the world.","Portuguese speaking. Known for Carnival and soccer.","Green with a yellow diamond and a blue globe full of stars.","Capital: Brasília. The largest country in South America."]],
+["Bolivia",-16.5,-64.5,"am",["Cold, windy high plains called the Altiplano and warm lowlands in the east.","The world's largest salt flat, Salar de Uyuni, and part of Lake Titicaca.","Spanish, Quechua, and Aymara are spoken. It has no coastline.","Red, yellow, and green stripes.","Capitals: La Paz and Sucre. It is landlocked in the middle of South America."]],
+["Chile",-30,-70.8,"am",["The Atacama, one of the driest deserts on Earth, in the north and cold, rainy forests and glaciers in the south.","Very long and thin, squeezed between the Andes and the Pacific Ocean.","Spanish speaking. It owns Easter Island and its giant stone moai statues.","White and red stripes with a blue square holding a white star.","Capital: Santiago. It borders Peru, Bolivia, and Argentina."]],
+["Argentina",-36,-64,"am",["Grasslands called the Pampas, hot in the north, cold and windy in Patagonia.","Aconcagua, the highest mountain in the Americas, and Iguazú Falls.","Spanish speaking. Known for gauchos (cowboys), beef, and the tango.","Light blue, white, and light blue stripes with a golden sun.","Capital: Buenos Aires. The second-largest country in South America."]],
+["Uruguay",-32.8,-56,"am",["Mild and humid with no tall mountains, good for raising cattle.","Low rolling grasslands on the Atlantic coast and the Río de la Plata.","Spanish speaking. It won the first soccer World Cup in 1930.","Nine blue and white stripes with a golden sun on a white square.","Capital: Montevideo. It lies between Argentina and Brazil."]],
+["United Kingdom",53,-2,"east",["Mild and rainy all year because of winds off the Atlantic Ocean.","An island nation made of Great Britain and Northern Ireland.","English speaking. Big Ben, the royal family, and the first soccer leagues.","Red and white crosses over a blue background.","Capital: London. The English Channel separates it from France."]],
+["France",46.5,2.5,"east",["Mild and rainy in the west, with hot, dry summers on the Mediterranean coast.","The Alps, including Mont Blanc, and the Seine River.","French speaking. The Eiffel Tower and the Louvre museum.","Blue, white, and red stripes going up and down.","Capital: Paris. The largest country in the European Union by area."]],
+["Spain",40,-3.7,"east",["Hot, dry summers and mild winters across most of the land.","Shares the Iberian Peninsula with Portugal. The Pyrenees separate it from France.","Spanish speaking. Flamenco dance and paella.","Red, a wide yellow stripe, and red, with a coat of arms.","Capital: Madrid. It is in southwestern Europe."]],
+["Italy",42.8,12.5,"east",["Mediterranean: hot, dry summers and mild, wet winters.","A boot-shaped peninsula with the Alps in the north and volcanoes like Mount Vesuvius.","Italian speaking. The Colosseum, pizza, and pasta.","Green, white, and red stripes going up and down.","Capital: Rome. It surrounds the tiny country of Vatican City."]],
+["Germany",51,10,"east",["Cool, wet winters and warm summers.","The Rhine River, the Black Forest, and the Alps in the south.","German speaking. Famous for cars and the fairy tales of the Brothers Grimm.","Black, red, and gold stripes.","Capital: Berlin. It is in the middle of Europe."]],
+["Greece",39,22,"east",["Sunny Mediterranean climate with hot, dry summers.","A mountain peninsula with thousands of islands in the Aegean Sea.","Greek speaking. The birthplace of democracy and the Olympic Games.","Nine blue and white stripes with a white cross on a blue square.","Capital: Athens. It is at the southern tip of the Balkan Peninsula."]],
+["Russia",60,90,"east",["Very long, cold winters, frozen tundra, and huge taiga forests.","The largest country on Earth, in both Europe and Asia, split by the Ural Mountains.","Russian speaking. Famous for ballet and the Trans-Siberian Railway.","White, blue, and red stripes.","Capital: Moscow. It covers 11 time zones."]],
+["Turkey",39,35,"east",["Hot, dry summers and cold, snowy winters in the middle of the country.","In both Europe and Asia, divided by a narrow waterway called the Bosporus.","Turkish speaking. Its city Istanbul was once called Constantinople.","Red with a white crescent moon and star.","Capital: Ankara. It borders the Black Sea and the Mediterranean Sea."]],
+["Egypt",26.5,30,"east",["Hot desert with almost no rain.","The Nile River flows north through the Sahara to the Mediterranean Sea.","Arabic speaking. The pyramids of Giza and the Sphinx.","Red, white, and black stripes with a golden eagle.","Capital: Cairo. It is in the northeast corner of Africa."]],
+["Morocco",31.8,-6.5,"east",["Mediterranean along the coast and hot desert in the south.","The Atlas Mountains. It sits just across the Strait of Gibraltar from Spain.","Arabic and Berber languages. Busy markets called souks.","Red with the outline of a green star.","Capital: Rabat. It is in the northwest corner of Africa."]],
+["Nigeria",9.5,8,"east",["Rain forest in the south and dry savanna grassland in the north.","The Niger River flows through it to a large delta on the Gulf of Guinea.","English and hundreds of local languages. Africa's most populous country, with a huge movie industry.","Green, white, and green stripes going up and down.","Capital: Abuja. It is in West Africa."]],
+["Kenya",0.5,37.9,"east",["Tropical, but cooler in the highlands, with savanna grasslands.","The equator crosses it. Mount Kenya and the Great Rift Valley.","Swahili and English are spoken. Wildlife safaris and long-distance runners.","Black, red, and green stripes with a shield and two spears.","Capital: Nairobi. It is in East Africa on the Indian Ocean."]],
+["South Africa",-29,24.7,"east",["Mild and sunny, dry in the west, with a Mediterranean climate near Cape Town.","The southern tip of Africa, where the Atlantic and Indian Oceans meet, and Table Mountain.","It has 12 official languages. Nelson Mandela became president after apartheid ended.","A green Y shape with black, gold, red, white, and blue.","It has three capitals: Pretoria, Cape Town, and Bloemfontein."]],
+["Saudi Arabia",24,45,"east",["Very hot desert. Some summer days pass 120°F.","Most of the Arabian Peninsula, with huge sand deserts and no rivers that flow all year.","Arabic speaking. The holy city of Mecca and huge oil reserves.","Green with white Arabic writing and a sword.","Capital: Riyadh. It lies between the Red Sea and the Persian Gulf."]],
+["India",22,79,"east",["Monsoon winds bring heavy summer rains. Hot most of the year.","The Himalayas in the north and the Ganges River.","Hindi, English, and many other languages. The Taj Mahal and cricket.","Orange, white, and green stripes with a blue wheel in the middle.","Capital: New Delhi. It is on a large peninsula in South Asia."]],
+["China",35,104,"east",["Cold, dry deserts in the west and humid, rainy weather in the southeast.","The Himalayas, the Gobi Desert, and the Yangtze River.","Mandarin Chinese. The Great Wall and the giant panda.","Red with one large yellow star and four small stars.","Capital: Beijing. One of the two most populous countries on Earth."]],
+["Japan",36.5,138.5,"east",["Four seasons: snowy in the north and warm in the south.","A chain of islands with Mount Fuji and many earthquakes and volcanoes.","Japanese speaking. Sushi, anime, and bullet trains.","White with a red circle in the middle.","Capital: Tokyo. It lies off the east coast of Asia in the Pacific Ocean."]],
+["South Korea",36.3,127.8,"east",["Hot, rainy summers and cold, dry winters.","The southern half of a peninsula between the Yellow Sea and the Sea of Japan.","Korean speaking. K-pop music and kimchi.","White with a red and blue circle and four black bar patterns.","Capital: Seoul. It borders North Korea."]],
+["Indonesia",-2.5,118,"east",["Hot and rainy all year long.","More than 17,000 islands along the equator, with many active volcanoes.","Indonesian is spoken. The country with the most Muslims in the world.","Red over white.","Capital: Jakarta. It sits between the Indian and Pacific Oceans."]],
+["Australia",-25,134,"east",["Mostly dry desert called the Outback, a tropical north, and mild coasts.","A country that is also a continent, with the Great Barrier Reef.","English speaking. Kangaroos, koalas, and Aboriginal cultures thousands of years old.","Blue with the British flag in the corner and white stars of the Southern Cross.","Capital: Canberra. It is in the Southern Hemisphere."]]
+];
+const ICON=["🌦️","⛰️","🗣️","🚩","🏛️"],LABEL=["Climate","Land","People","Flag","Capital"];
+const BOX={am:[-170,-30,-57,74],east:[-20,180,-46,75],world:[-170,180,-56,78]};
+const STD={am:"6.2.1",east:"7th grade Eastern Hemisphere",world:"6.2.1"};
+const $=id=>document.getElementById(id);
+let R="am",pool=[],qi=0,cur=null,clue=0,score=0,wrong=0,over=false,log=[];
+const GS=MWGame({name:"Map Mystery",key:"mm",area:"ss",site:"Social Studies Lab",where:()=>$("game").classList.contains("hide")?"Menu":"Map Mystery, "+(R==="am"?"Americas":R==="east"?"Eastern Hemisphere":"World")+", country "+(qi+1)+" of 8"});
+GS.box($("save"));
+function best(r){return +localStorage.getItem("mmBest-"+r)||0}
+function paintBest(){["am","east","world"].forEach(r=>{const b=best(r);$("hs-"+r).textContent=b?"Best: "+b+" of 40 points":"";});}
+paintBest();
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function proj(b){const W=900,H=Math.round(W*(b[3]-b[2])/(b[1]-b[0])*1.15),sx=W/(b[1]-b[0]),sy=H/(b[3]-b[2]);return{W,H,x:l=>(l-b[0])*sx,y:t=>(b[3]-t)*sy};}
+function inBox(c,b){return c[2]>=b[0]-2&&c[2]<=b[1]+2&&c[1]>=b[2]-2&&c[1]<=b[3]+2}
+function drawMap(){const b=BOX[R],P=proj(b),svg=$("map");svg.setAttribute("viewBox","0 0 "+P.W+" "+P.H);
+ const pts=p=>p.map(([x,y])=>P.x(x).toFixed(1)+","+P.y(y).toFixed(1)).join(" ");
+ let s=LAND.land.map(p=>`<polygon points="${pts(p)}" fill="var(--land)" stroke="var(--coast)" stroke-width="1.5" stroke-linejoin="round"/>`).join("")+LAND.water.map(p=>`<polygon points="${pts(p)}" fill="var(--sea)"/>`).join("");
+ s+=`<line x1="0" x2="${P.W}" y1="${P.y(0)}" y2="${P.y(0)}" stroke="var(--coast)" stroke-dasharray="6 6" opacity=".6"/><text x="6" y="${P.y(0)-5}" font-size="13" fill="var(--mut)">Equator</text>`;
+ C.forEach((c,i)=>{if(!inPool(c))return;s+=`<g class="dot" data-i="${i}" tabindex="0" role="button" aria-label="Country dot ${i+1}"><circle r="15" cx="${P.x(c[2])}" cy="${P.y(c[1])}" fill="transparent"/><circle class="v" r="7" cx="${P.x(c[2])}" cy="${P.y(c[1])}"/></g>`;});
+ svg.innerHTML=s;
+ svg.querySelectorAll(".dot").forEach(g=>{g.onclick=()=>guess(+g.dataset.i);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();guess(+g.dataset.i)}};});}
+function inPool(c){return R==="world"||c[3]===R}
+function start(r){R=r;pool=shuffle(C.map((c,i)=>i).filter(i=>inPool(C[i]))).slice(0,8);qi=0;score=0;log=[];
+ const names=C.map((c,i)=>[c[0],i]).filter(x=>inPool(C[x[1]])).sort();$("pick").innerHTML='<option value="">Or pick a country from the list…</option>'+names.map(([n,i])=>`<option value="${i}">${n}</option>`).join("");
+ $("menu").classList.add("hide");$("done").classList.add("hide");$("game").classList.remove("hide");drawMap();next();}
+function next(){cur=pool[qi];clue=1;wrong=0;over=false;$("msg").textContent="";$("msg").className="msg";
+ document.querySelectorAll(".dot").forEach(g=>g.classList.remove("no","yes","ans"));$("nextBtn").classList.add("hide");$("guessRow").classList.remove("hide");$("clueBtn").classList.remove("hide");$("pick").value="";paint();}
+function paint(){const c=C[cur];$("prog").textContent="Country "+(qi+1)+" of 8";$("pts").textContent=score+" points";
+ $("clues").innerHTML=c[4].map((t,k)=>k<clue||over?`<li><b aria-hidden="true">${ICON[k]}</b><span><strong>${LABEL[k]}:</strong> ${t}</span></li>`:`<li class="lock"><b aria-hidden="true">🔒</b><span>${LABEL[k]} clue</span></li>`).join("");
+ $("clueBtn").disabled=clue>=5||over;}
+function guess(i){if(over||i===""||isNaN(i))return;const c=C[cur],g=document.querySelector(`.dot[data-i="${i}"]`);
+ if(i===cur){const p=6-clue;score+=p;over=true;g&&g.classList.add("yes");$("msg").className="msg ok";$("msg").textContent="✅ Yes! It's "+c[0]+". +"+p+" point"+(p===1?"":"s")+".";GS.answer(STD[c[3]==="am"?"am":"east"],true);log.push([c[0],p]);finish();return;}
+ wrong++;g&&g.classList.add("no");$("msg").className="msg bad";
+ if(clue<5){clue++;$("msg").textContent="❌ That's "+C[i][0]+". Here's another clue.";paint();}
+ else{over=true;$("msg").textContent="❌ That's "+C[i][0]+". The mystery country was "+c[0]+".";const a=document.querySelector(`.dot[data-i="${cur}"]`);a&&a.classList.add("ans");GS.answer(STD[c[3]==="am"?"am":"east"],false);log.push([c[0],0]);finish();}}
+function finish(){paint();$("pts").textContent=score+" points";$("guessRow").classList.add("hide");$("clueBtn").classList.add("hide");$("nextBtn").classList.remove("hide");$("nextBtn").textContent=qi<7?"Next country":"See my score";$("nextBtn").focus();}
+$("nextBtn").onclick=()=>{qi++;if(qi<8)next();else end();};
+$("clueBtn").onclick=()=>{if(clue<5&&!over){clue++;paint();}};
+$("guessBtn").onclick=()=>{const v=$("pick").value;if(v!=="")guess(+v);};
+function end(){$("game").classList.add("hide");$("done").classList.remove("hide");const b=best(R);if(score>b)localStorage.setItem("mmBest-"+R,score);
+ $("final").textContent=score+" of 40 points";$("best").textContent=score>b?"🏆 New best score!":"Your best: "+Math.max(b,score)+" points";
+ $("sum").innerHTML="<tr><th>Country</th><th>Points</th></tr>"+log.map(([n,p])=>`<tr><td>${n}</td><td>${p?p:"Missed"}</td></tr>`).join("");
+ GS.run((R==="am"?"Americas":R==="east"?"Eastern Hemisphere":"World")+": "+score+"/40");paintBest();}
+document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>start(b.dataset.r));
+$("again").onclick=()=>start(R);$("toMenu").onclick=()=>{$("done").classList.add("hide");$("menu").classList.remove("hide");};
+</script>
+</body></html>
