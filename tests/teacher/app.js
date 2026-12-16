@@ -37,7 +37,7 @@ function render(){
   const us=K.units.filter(u=>tab==="all"||(SF[tab]?SF[tab](u):((!u.subj||u.subj===AREA)&&u.g===tab)));
   $("list").innerHTML=(K.cell&&(tab==="all"||tab==="6")?cellHtml(K.cell):"")+us.map(unitHtml).join("");
 }
-function show(json){K=JSON.parse(json);$("gate").hidden=true;$("app").hidden=false;render();view("res")}
+function show(json){K=JSON.parse(json);$("gate").hidden=true;$("app").hidden=false;render();if(TP.start)setTimeout(()=>view(TP.start),0);else view("res")}
 function view(v){["ros","asg","allv","ben","pac","att","qotd"].forEach(k=>{const b=$("v"+k[0].toUpperCase()+k.slice(1));if(b)b.classList.toggle("on",v===k);if($(k))$(k).hidden=v!==k});if(v==="ros")rosterView();if(v==="asg")asgView();if(v==="allv")allView(true);if(v==="ben")benchView();if(v==="pac")pacingView();if(v==="att")attView();if(v==="qotd")qotdView();$("vLive").classList.toggle("on",v==="live");$("live").hidden=v!=="live";if(v==="live")liveView();else liveStop();$("vRes").classList.toggle("on",v==="res");$("vKey").classList.toggle("on",v==="key");$("vAdm").classList.toggle("on",v==="adm");$("res").hidden=v!=="res";$("keys").hidden=v!=="key";$("adm").hidden=v!=="adm";if(v==="res")results();if(v==="adm")admin()}
 $("vRes").addEventListener("click",()=>view("res"));$("vLive").addEventListener("click",()=>view("live"));$("vKey").addEventListener("click",()=>view("key"));$("vAdm").addEventListener("click",()=>view("adm"));$("vRos").addEventListener("click",()=>view("ros"));$("vAsg").addEventListener("click",()=>view("asg"));if($("vAllv"))$("vAllv").addEventListener("click",()=>view("allv"));$("vBen").addEventListener("click",()=>view("ben"));$("vAtt").addEventListener("click",()=>view("att"));if($("vQotd"))$("vQotd").addEventListener("click",()=>view("qotd"));$("vPac").addEventListener("click",()=>view("pac"));
 const URL_=window.RESULTS_URL||"";
@@ -286,7 +286,7 @@ function drawRoster(){
 /* ---------- assignments ---------- */
 const CAT=(window.MW_CAT||[]).filter(x=>x.a===AREA);
 const TYPES=[...new Set(CAT.map(x=>x.y))];
-let AF={g:"",y:"",q:"",sel:new Set(),hours:new Set(),who:"hours",stu:new Set(),show:"open",open:null};
+let AF={g:TP.focus==="cr"?"cr":"",y:"",q:"",sel:new Set(),hours:new Set(),who:"hours",stu:new Set(),show:"open",open:null};
 async function loadAsg(){const j=await api({action:"assignments"});if(!j.ok)throw new Error(j.error);AS={items:j.items.filter(a=>a.area===AREA),loaded:true};return AS}
 /* Everything assigned: one list of all assignments, by week */
 let AV={f:{sub:"this",st:"cur",hr:"",ty:"",q:""},items:null,rows:{},open:""};
@@ -348,7 +348,7 @@ function dueTxt(d){if(!d)return"";const [y,m,dd]=d.split("-").map(Number),t=new 
 function drawAsg(){
   const BENCAT=(BN.items||[]).filter(b=>b.open).map(b=>({k:"bench:"+b.id,y:"9 Weeks / Semester",a:AREA,g:+b.grade,t:b.kind+": "+b.title,s:b.standards.join(", "),h:BENCH_PAGE+"?b="+encodeURIComponent(b.id)+"&m=test"})),ALLC=CAT.concat(BENCAT);
   const A=$("asg"),q=AF.q.toLowerCase().replace(/\s+/g," ").trim();
-  const pool=AF.y==="Custom link"?[]:ALLC.filter(x=>(!AF.g||x.g==AF.g||(x.gs||[]).includes(+AF.g))&&(!AF.y||x.y===AF.y)&&(!q||(x.t+" "+x.s+" "+x.y).toLowerCase().includes(q)));
+  const pool=AF.y==="Custom link"?[]:ALLC.filter(x=>(!AF.g||(AF.g==="cr"?isCR(x):(x.g==AF.g||(x.gs||[]).includes(+AF.g))))&&(!AF.y||x.y===AF.y)&&(!q||(x.t+" "+x.s+" "+x.y).toLowerCase().includes(q)));
   const shown=pool.slice(0,80),selItems=ALLC.filter(x=>AF.sel.has(x.h));
   const hrCount=h=>RO.roster.filter(x=>x.hour===h).length;
   const rosterBy=HRS.map(h=>[h,RO.roster.filter(x=>x.hour===h).sort((a,b)=>a.name.localeCompare(b.name))]).filter(([,l])=>l.length);
@@ -356,7 +356,7 @@ function drawAsg(){
   const TODAY=isoD(new Date());L=L.filter(a=>AF.show==="all"||(AF.show==="open"?a.open&&!(a.start>TODAY):AF.show==="sched"?a.open&&a.start>TODAY:!a.open));
   A.innerHTML=`<section class="card"><h2>Assign work</h2>
   <p class="sub">1. Pick what to assign. You can check several. &nbsp; 2. Pick the class hours (or certain students). &nbsp; 3. Add a due date if you want. Students see it on their <a href="/assignments/" target="_blank" rel="noopener">My Assignments</a> page and it checks off when they turn it in.</p>
-  <div class="filters" style="grid-template-columns:1fr 1.3fr 2fr"><label>Grade<select id="cG"><option value="">All grades</option>${["5","6","7","8"].map(g=>`<option value="${g}"${AF.g===g?" selected":""}>${g}th grade</option>`).join("")}</select></label>
+  <div class="filters" style="grid-template-columns:1fr 1.3fr 2fr"><label>Grade<select id="cG"><option value="">All grades</option>${["5","6","7","8"].map(g=>`<option value="${g}"${AF.g===g?" selected":""}>${g}th grade</option>`).join("")}${AREA==="sci"?`<option value="cr"${AF.g==="cr"?" selected":""}>Careers</option>`:""}</select></label>
   <label>Type<select id="cY"><option value="">All types</option>${TYPES.concat(BENCAT.length?["9 Weeks / Semester"]:[]).map(t=>`<option${AF.y===t?" selected":""}>${t}</option>`).join("")}<option${AF.y==="Custom link"?" selected":""}>Custom link</option></select></label>
   <label>Search<input id="cQ" type="search" placeholder="Title or standard, like 6.LS1.1" value="${esc(AF.q)}"></label></div>
   ${AF.y==="Custom link"?`<div class="tf" style="margin-bottom:10px"><label>Title<input id="kT" placeholder="Bill Nye: Sound video" value="${esc(AF.kt||"")}"></label><label>Link (web address)<input id="kU" type="url" placeholder="https://…" value="${esc(AF.ku||"")}"></label></div><p class="mini">Links to pages on this site are checked off automatically when the student spends a minute on the page. Other websites can't be tracked.</p>`
@@ -409,7 +409,7 @@ function drawAsg(){
 /* ---------- 9 weeks and semester tests (teacher builder) ---------- */
 let BN={items:[],loaded:false},BF={grade:"",sel:new Set(),edit:null};
 const BENCH_PAGE="/tests/benchmark/";
-const SUBJN={sci:{5:"Science",6:"Science",7:"Science",8:"Science"},ss:{5:"U.S. History",6:"Geography",7:"Geography",8:"U.S. History"},ela:{5:"ELA",6:"ELA",7:"ELA",8:"ELA"},math:{5:"Math",6:"Math",7:"Math",8:"Pre-Algebra"}};
+const SUBJN={sci:{5:"Science",6:"Science",7:"Science",8:"Science",cr:"Careers"},ss:{5:"U.S. History",6:"Geography",7:"Geography",8:"U.S. History"},ela:{5:"ELA",6:"ELA",7:"ELA",8:"ELA"},math:{5:"Math",6:"Math",7:"Math",8:"Pre-Algebra"}};
 const WSBASE=a=>({ss:"/geography/worksheets/data/g",ela:"/ela/worksheets/data/g",math:"/math/worksheets/data/g"})[a]||"/virtual-labs/worksheets/data/g";
 const stdInfo=()=>{const M={};CAT.forEach(x=>{if(x.y==="Worksheet"){const o=M[x.s]||(M[x.s]={std:x.s,g:String(x.g),ws:0,title:""});o.ws++}if(x.y==="Explorer"){const o=M[x.s]||(M[x.s]={std:x.s,g:String(x.g),ws:0,title:""});o.title=x.t.replace(/^.*?Explorer:\s*/,"")}});const T=window.MW_STDT||{};Object.values(M).forEach(o=>{if(T[o.std])o.title=T[o.std]});return M};
 const ordStd=s=>String(s).replace(/[0-9]+/g,n=>n.padStart(3,"0"));
@@ -583,10 +583,12 @@ const stdCodes=s=>{const out=[];String(s||"").split(/,\s*/).forEach(x=>{x=x.trim
 /* Mr. Walker's 2026–2027 school calendar, from his lesson plan sheet. Week 1 = Aug 10. Winter break is not numbered. */
 const CAL_2026={start:"2026-08-10",weeks:36,offWeeks:["2026-12-21","2026-12-28"],reviews:[10,19,28,36],
   dOff:{"2026-08-31":[0,0,0,0,1],"2026-09-07":[1,0,0,0,0],"2026-09-14":[0,0,0,0,1],"2026-10-12":[0,0,0,0,1],"2026-10-19":[1,0,0,0,1],"2026-11-02":[0,1,1,0,0],"2026-11-23":[0,0,1,1,1]}};
-const CLASSES={"sci5":{cls:"5th Grade Science",hour:"6th"},"sci6":{cls:"6th Grade Science",hour:"1st"},"sci78":{cls:"7th and 8th Science",hour:"3rd"},"ss6":{cls:"6th Grade History",hour:"5th"}};
-const gradesOf=g=>g==="78"?["7","8"]:[String(g)];
-const pgName=g=>g==="78"?"7th & 8th":g+"th";
-const inGrade=(x,g)=>gradesOf(g).includes(String(x.g))||(x.gs||[]).some(v=>gradesOf(g).includes(String(v)));
+const CLASSES={"sci5":{cls:"5th Grade Science",hour:"6th"},"sci6":{cls:"6th Grade Science",hour:"1st"},"sci78":{cls:"7th and 8th Science",hour:"3rd"},"scicr":{cls:"7th and 8th Careers",hour:"4th"},"ss6":{cls:"6th Grade History",hour:"5th"}};
+/* Careers (7th & 8th) shares the Science teacher page: its guides use class "cr" */
+const isCR=x=>/^\/careers\//.test((x&&x.h)||"");
+const gradesOf=g=>g==="78"||g==="cr"?["7","8"]:[String(g)];
+const pgName=g=>g==="78"||g==="cr"?"7th & 8th":g+"th";
+const inGrade=(x,g)=>g==="cr"?isCR(x):isCR(x)?false:gradesOf(g).includes(String(x.g))||(x.gs||[]).some(v=>gradesOf(g).includes(String(v)));
 const OBJ=()=>window.MW_OBJ||{};
 const showStd=c=>(OBJ()[c]&&OBJ()[c].s)||c;
 const stdT=c=>{const T=window.MW_STDT||{};return T[c]||T[showStd(c)]||""};
@@ -602,7 +604,7 @@ const pack=G=>JSON.stringify({nWeeks:G.nWeeks,quarters:G.quarters,reviews:G.revi
 const unpack=w=>Object.assign(w,{off:!!w.off,taught:!!w.taught,review:!!w.review,lock:!!w.lock,dOff:w.dOff||[0,0,0,0,0],items:(w.items||[]).map(o=>{const c=o.h&&catByH()[o.h]||{};return {h:o.h||"",t:o.t||c.t||"",y:o.y||c.y||"",k:o.k!=null?o.k:(c.k||""),s:c.s||"",a:!!o.a,d:o.d,due:o.du||"",bench:o.bench}})});
 function weekDayFree(w,d){const free=[0,1,2,3,4].filter(i=>!w.dOff[i]);if(!free.length)return d;if(free.includes(d))return d;const f=free.find(i=>i>d);return f!=null?f:free[free.length-1]}
 /* ---- state pacing guides (shared/pacing-data.js) ---- */
-const paceKey=G=>AREA==="ss"?(G.grade==="6"?"ss6":""):AREA==="sci"?"sci"+G.grade:"";
+const paceKey=G=>AREA==="ss"?(G.grade==="6"?"ss6":""):AREA==="sci"?(G.grade==="cr"?"careers":"sci"+G.grade):"";
 const paceOf=G=>{const k=paceKey(G);return k&&window.MW_PACE_WEEKS?window.MW_PACE_WEEKS(k):null};
 const following=G=>G.opts.follow!==false&&!!paceOf(G);
 const paceStds=G=>{const s=[];(paceOf(G)||[]).forEach(w=>w.s.forEach(x=>{if(!s.includes(x))s.push(x)}));return s};
@@ -629,7 +631,8 @@ function followPlan(G,weeks,C,placedH,placedStd){
   const groups=[];slots.forEach(w=>{if(!w.pn)return;const g=groups[groups.length-1];if(g&&g.u===w.unit&&g.ws[g.ws.length-1]===slots[slots.indexOf(w)-1])g.ws.push(w);else groups.push({u:w.unit,ws:[w]})});
   const units=C.filter(x=>x.y==="Unit test"&&x.u&&x.ut);
   groups.forEach(g=>{g.codes=new Set();
-    g.ws.forEach(w=>{w.stds.forEach(s=>{const sc=siteCode(s);g.codes.add(sc);if(placedStd.has(sc))return;placedStd.add(sc);
+    g.ws.forEach(w=>{const pw=PW.find(p=>p.n===w.pn);if(pw&&pw.h){w.stds.forEach(s=>{g.codes.add(siteCode(s));placedStd.add(siteCode(s))});pw.h.forEach(h=>{const x=catByH()[h];if(x&&!placedH.has(h)){placedH.add(h);w.items.push(it(x))}});return}
+      w.stds.forEach(s=>{const sc=siteCode(s);g.codes.add(sc);if(placedStd.has(sc))return;placedStd.add(sc);
       CAT.filter(x=>x.s===sc&&(x.y==="Slides"||x.y==="Explorer")&&!placedH.has(x.h)).sort((a,b)=>(a.y==="Slides"?0:1)-(b.y==="Slides"?0:1)).forEach(x=>{placedH.add(x.h);w.items.push(it(x))});
       CAT.filter(x=>x.s===sc&&x.y==="Worksheet"&&!placedH.has(x.h)).sort((a,b)=>wsNum(a)-wsNum(b)).forEach(x=>{placedH.add(x.h);w.items.push(it(x))})})})});
   /* a site unit's vocab sheet opens its first guide unit; its review and tests close the last guide unit that teaches its standards */
@@ -719,7 +722,7 @@ function generateGuide(G,imported,prev){
   let qStart=0,sStart=0;weeks.forEach((w,idx)=>{if(!w.review)return;const sem=w.q===2||w.q===4,from=sem?sStart:qStart;
     const covered=[...new Set(weeks.slice(from,idx).filter(x=>!x.review&&!x.off).flatMap(x=>x.stds).map(siteCode))].filter(s=>allStds.includes(s));qStart=idx+1;if(sem)sStart=idx+1;
     if(w.taught||w.lock)return;w.label=sem?`Quarter ${w.q} Review & Semester Exam`:`Quarter ${w.q} Review & 9 Weeks Test`;w.stds=covered;
-    w.items=covered.length?[{h:"",k:"",t:`${sem?"Semester":"9 Weeks"} Test, Quarter ${w.q} (${covered.length} standards)`,y:"9 Weeks / Semester",a:true,d:4,
+    w.items=covered.length&&G.grade!=="cr"?[{h:"",k:"",t:`${sem?"Semester":"9 Weeks"} Test, Quarter ${w.q} (${covered.length} standards)`,y:"9 Weeks / Semester",a:true,d:4,
       bench:{kind:sem?"Semester":"9 Weeks",title:w.q===2?"Semester 1 Exam":w.q===4?"Semester 2 Exam":`Quarter ${w.q} Review`,standards:covered}}]:[]});
   weeks.forEach(w=>{if(w.off||w.taught||w.lock)return;planDays(w,true);sortItems(w);if(w.pn&&G.opts.sheets!==false)addSheets(G,w);const o=weekObjective(w);w.obj=o.obj;w.std=o.std});
   return weeks;
@@ -744,19 +747,19 @@ function dayCells(w){
     return head.concat(L.map(x=>{let t=x.y==="Lesson sheet"?"Lesson Sheet":x.t.replace(/^\d\.[A-Z0-9.]+ (?=Worksheet|Explorer)/,"").replace(/^\d\.\d+ (?=Worksheet|Explorer)/,"");return t+(x.h?"\n"+SITE+x.h:"")})).join("\n")})}
 async function loadLP(force){if(LP&&!force)return LP;try{const j=await api({action:"lpInfo"});LP=j.ok?j:{classes:[],error:j.error}}catch(e){LP={classes:[],error:String(e)}}return LP}
 const defaultClass=(g)=>{const c=CLASSES[AREA+g];if(!c)return {cls:"",hour:""};const hit=(LP&&LP.classes||[]).find(x=>x.toLowerCase().replace(/\s+/g," ").startsWith(c.cls.toLowerCase()));return {cls:hit||"",hour:c.hour}};
-async function loadGuides(){const j=await api({action:"guideList"});if(!j.ok)throw new Error(j.error);PG.list=j.items.filter(g=>g.area===AREA);PG.loaded=true}
+async function loadGuides(){const j=await api({action:"guideList"});if(!j.ok)throw new Error(j.error);const isCrG=g=>/^\{"grade":"cr"/.test(g.data||"");PG.list=j.items.filter(g=>g.area===AREA&&(TP.focus!=="cr"||isCrG(g)));PG.loaded=true}
 async function pacingView(force){
   const P=$("pac");
   if(!PG.loaded||force){P.innerHTML=`<p class="sub">Loading pacing guides…</p>`;
     try{await Promise.all([loadGuides(),loadLP(force),RO.loaded?0:loadRoster().catch(()=>{}),AS.loaded&&!force?0:loadAsg().catch(()=>{})])}
     catch(e){P.innerHTML=`<section class="card"><h2>Could not load</h2><p>${e.message==="signin"?"Your sign-in expired. Sign out and sign in again.":"Check your internet and try again. ("+esc(e.message)+")"}</p><button class="pri" id="pRetry">Try again</button></section>`;$("pRetry").onclick=()=>pacingView(true);return}}
-  if(!PG.cur){let last="";try{last=sessionStorage.getItem("mwPGlast_"+AREA)||""}catch(e){}const g=PG.list.find(x=>x.id===last);if(g){openGuide(g);return}}
+  if(!PG.cur){let last="";try{last=sessionStorage.getItem("mwPGlast_"+AREA+(TP.focus||""))||""}catch(e){}const g=PG.list.find(x=>x.id===last);if(g){openGuide(g);return}}
   drawPacing();
 }
 function curSchoolWeek(G){const t=isoD(new Date());let n=1,i=0,wk=0;while(i<60){const s=addD(G.start,7*i);if(!G.off.includes(s)){wk++;if(addD(s,4)>=t)return wk}i++}return 1}
-function newGuide(grade){const g=grade||(AREA==="ss"?"6":"6");const G={id:"",title:"",grade:g,start:CAL_2026.start,nWeeks:CAL_2026.weeks,quarters:true,reviews:CAL_2026.reviews.slice(),off:CAL_2026.offWeeks.slice(),dOff:JSON.parse(JSON.stringify(CAL_2026.dOff)),weeks:[],
+function newGuide(grade){const g=grade||(TP.focus==="cr"?"cr":"6");const G={id:"",title:"",grade:g,start:CAL_2026.start,nWeeks:CAL_2026.weeks,quarters:true,reviews:CAL_2026.reviews.slice(),off:CAL_2026.offWeeks.slice(),dOff:JSON.parse(JSON.stringify(CAL_2026.dOff)),weeks:[],
   opts:{hours:[],show:"day",due:"fri",fwd:true,skipTaught:true,follow:true,sheets:true,lp:{cls:"",write:true,overwrite:false}},begin:1};
-  const d=defaultClass(g);G.opts.lp.cls=d.cls;if(d.hour)G.opts.hours=[d.hour];G.begin=curSchoolWeek(G);return G}
+  if(g==="cr")G.opts.sheets=false;const d=defaultClass(g);G.opts.lp.cls=d.cls;if(d.hour)G.opts.hours=[d.hour];G.begin=curSchoolWeek(G);return G}
 function guideStats(G){const sw=G.weeks.filter(w=>!w.off);return {teach:sw.length,taught:sw.filter(w=>w.taught).length,items:G.weeks.reduce((a,w)=>a+w.items.length,0),auto:G.weeks.reduce((a,w)=>a+w.items.filter(x=>x.a).length,0)}}
 /* Standards checklist: unit order, cross out what's covered, weeks per standard */
 /* Standards checklist when following the state pacing guide: every standard in the guide, by unit */
@@ -786,7 +789,7 @@ function stdPanel(G){if(following(G))return stdPanelPace(G);const {units,allStds
 /* open a saved guide in the editor */
 function openGuide(g){if(!g)return;if(PG.dirty&&!confirm("Discard unsaved changes to this guide?"))return false;let d={};try{d=JSON.parse(g.data||"{}")}catch(e){}
   const G=Object.assign(newGuide(d.grade||g.grade),d,{id:g.id,title:g.title,grade:d.grade||g.grade,start:g.start||d.start});G.opts=Object.assign(newGuide(G.grade).opts,d.opts||{});G.opts.lp=Object.assign({cls:"",write:true,overwrite:false},(d.opts||{}).lp||{});
-  G.weeks=(d.weeks||[]).map(unpack);G.weeks.forEach(w=>{if(w.pn)w.focus=focusOf(G,w)});PG.cur=G;PG.dirty=false;try{sessionStorage.setItem("mwPGlast_"+AREA,g.id)}catch(e){}drawPacing();setTimeout(()=>$("pEd").scrollIntoView(),0);return true}
+  G.weeks=(d.weeks||[]).map(unpack);G.weeks.forEach(w=>{if(w.pn)w.focus=focusOf(G,w)});PG.cur=G;PG.dirty=false;try{sessionStorage.setItem("mwPGlast_"+AREA+(TP.focus||""),g.id)}catch(e){}drawPacing();setTimeout(()=>$("pEd").scrollIntoView(),0);return true}
 function drawPacing(){
   const P=$("pac"),G=PG.cur;
   const subj=g=>g==="78"?"Science":SUBJN[AREA][g];
@@ -798,10 +801,10 @@ function drawPacing(){
   if(!G){P.innerHTML=listHtml;wireList();return}
   const wk=G.weeks,st=guideStats(G);
   const cal=[];{let i=0,n=0;while(n<G.nWeeks&&i<60){const s=addD(G.start,7*i),off=G.off.includes(s);if(!off)n++;cal.push({s,off,n:off?null:n});i++}}
-  const opts=CAT.filter(x=>inGrade(x,G.grade)).concat(CAT.filter(x=>!inGrade(x,G.grade)&&x.y==="Lab"));
+  const opts=CAT.filter(x=>inGrade(x,G.grade)).concat(G.grade==="cr"?[]:CAT.filter(x=>!inGrade(x,G.grade)&&!isCR(x)&&x.y==="Lab"));
   const hrs=HRS.map(h=>`<label class="row" style="gap:4px"><input type="checkbox" class="pH" value="${h}" ${G.opts.hours.includes(h)?"checked":""} style="width:20px;height:20px;min-height:0"> ${h} <span class="mini">(${RO.roster.filter(x=>x.hour===h).length})</span></label>`).join("");
   const sched=AS.items.filter(a=>a.guide===G.id);
-  const gradeOpts=(AREA!=="sci"?["5","6","7","8"]:["5","6","78","7","8"]).map(g=>`<option value="${g}"${G.grade===g?" selected":""}>${pgName(g)} ${subj(g)}</option>`).join("");
+  const gradeOpts=(AREA!=="sci"?["5","6","7","8"]:["5","6","78","7","8","cr"]).map(g=>`<option value="${g}"${G.grade===g?" selected":""}>${pgName(g)} ${subj(g)}</option>`).join("");
   const GU=gradeUnits(G),stdOpts=GU.allStds.filter(x=>!stdCrossed(G,x)).sort((a,b)=>ordStd(a)<ordStd(b)?-1:1).map(x=>`<option value="${esc(x)}">${esc(showStd(x))}</option>`).join("");
   const mvOpts=wk.map((w,k)=>w.off||w.taught?"":`<option value="${k}">Week ${w.wk}</option>`).join("");
   P.innerHTML=listHtml+`<section class="card" id="pEd"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${G.id?"Edit":"New"} pacing guide</h2><div class="row" style="gap:8px">${PG.list.length?`<label class="row" style="gap:6px;font-weight:600">Switch to<select id="pSwitch" style="min-height:36px;width:auto"><option value="">${G.id?esc(G.title):"(new guide)"}</option>${PG.list.filter(x=>x.id!==G.id).map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join("")}</select></label>`:""}<button id="pClose">Close</button></div></div>
@@ -913,7 +916,7 @@ function wireEditor(){
       if(!c){inp.value="";inp.placeholder="Not found. Pick a title from the list.";return}snapSetup();const n=it(c);n.a=true;w.items.push(n);planDays(w);w.lock=true;if(c.s&&/^\d\./.test(c.s)&&!w.stds.includes(c.s)){w.stds.push(c.s);const o=weekObjective(w);w.obj=o.obj;w.std=o.std}mark();redraw()};
       btn.onclick=add;inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();add()}})}});
   const save=async()=>{const data=pack(G);if(data.length>48000)throw new Error("This guide is too large to save. Remove some items.");
-    const j=await api({action:"saveGuide",guide:{id:G.id,title:G.title.trim(),area:AREA,grade:G.grade==="78"?"7":G.grade,start:G.start,data:data.replace(/^\{/,'{"grade":"'+G.grade+'",')}});if(!j.ok)throw new Error(j.error);G.id=j.id;PG.dirty=false};
+    const j=await api({action:"saveGuide",guide:{id:G.id,title:G.title.trim(),area:AREA,grade:G.grade==="78"||G.grade==="cr"?"7":G.grade,start:G.start,data:data.replace(/^\{/,'{"grade":"'+G.grade+'",')}});if(!j.ok)throw new Error(j.error);G.id=j.id;PG.dirty=false};
   $("pSave").onclick=async()=>{snapSetup();const msg=$("pMsg");if(!G.title.trim()){msg.textContent="Give the guide a title.";$("pT").focus();return}
     $("pSave").disabled=true;msg.textContent="Saving…";try{await save();await loadGuides();drawPacing();$("pMsg").textContent="✓ Saved."}catch(e){msg.textContent="Could not save: "+e.message;$("pSave").disabled=false}};
   $("pPrint").onclick=()=>{snapSetup();printGuide(G)};
@@ -932,7 +935,7 @@ function wireEditor(){
     sch.disabled=true;const today0=isoD(new Date()),live=w=>!w.off&&!w.taught&&!(G.opts.fwd!==false&&addD(w.start,4)<today0);
     try{msg.textContent="Creating 9 Weeks tests…";
       for(const w of G.weeks){if(!live(w))continue;for(const x of w.items){if(!x.a||x.y!=="9 Weeks / Semester"||!x.bench||x.k)continue;
-        const r=await api({action:"saveBench",bench:{title:x.bench.title,kind:x.bench.kind,area:AREA,grade:G.grade==="78"?"7":G.grade,standards:x.bench.standards,mc:Math.min(40,x.bench.standards.length*10),fib:Math.min(10,x.bench.standards.length*5),open:true}});
+        const r=await api({action:"saveBench",bench:{title:x.bench.title,kind:x.bench.kind,area:AREA,grade:G.grade==="78"||G.grade==="cr"?"7":G.grade,standards:x.bench.standards,mc:Math.min(40,x.bench.standards.length*10),fib:Math.min(10,x.bench.standards.length*5),open:true}});
         if(!r.ok)throw new Error("9 Weeks test: "+r.error);x.k="bench:"+r.id;x.h=BENCH_PAGE+"?b="+encodeURIComponent(r.id)+"&m=test";x.t=`${x.bench.kind}: ${x.bench.title}`}}
       msg.textContent="Saving…";await save();
       const items=[];G.weeks.forEach(w=>{if(!live(w))return;const free=[0,1,2,3,4].filter(k=>!w.dOff[k]),last=free.length?free[free.length-1]:4;
