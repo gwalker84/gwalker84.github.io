@@ -4,6 +4,7 @@
      GS.answer('6.2.1', true);        // one question or challenge, right or wrong
      GS.run('Americas: 31 points');   // a finished round or game
      GS.box(document.getElementById('save'));  // "saved as ..." or a Sign in button
+   Optional: notes: function () { return 'text' } adds written answers (like a lab sheet) to the row's written column.
    Loads /shared/tracker.js (sign-in bar, live monitor, results address) if the page has not. */
 (function () {
   window.MW_NO_LAB_ROW = true; /* this page sends its own row */
@@ -22,6 +23,7 @@
       var missed = (L.n ? L.c + ' of ' + L.n + ' right' : 'Played') + (runs ? ' · ' + runs : '') + ' · ' + m + ' min' + (weak.length ? ' · Practice: ' + weak.join(', ') : '');
       var written = [o.name + ' · ' + m + ' min', 'Rounds: ' + (L.runs.join('; ') || 'none finished yet'), 'By standard:']
         .concat(Object.keys(L.std).sort().map(function (c) { return c + ': ' + L.std[c][0] + ' of ' + L.std[c][1] + ' right'; })).join('\n');
+      if (o.notes) { try { var nt = String(o.notes() || ''); if (nt) written += '\n\n' + nt; } catch (e) {} }
       return { id: 'lab:' + location.pathname.replace(/index\.html$/, ''), sid: L.sid, name: s.name, hour: s.hour, grade: s.grade, test: o.name, standards: o.site || 'Science Lab',
         mc: L.c, fib: L.n, score: pct, total: pct, bonus: '', missed: missed.slice(0, 200), written: written.slice(0, 3900), area: o.area || 'sci' };
     }
