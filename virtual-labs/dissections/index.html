@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Dissections · Walker Labs</title>
+<meta name="description" content="Mr. Walker's virtual dissections: cow's eye, frog, fetal pig, sheep heart, chicken wing, squid, owl pellet and flower. Make the cuts, label the parts, answer questions and turn in a lab sheet.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="dissect.css">
+<style>.dx-grade{font:700 24px Fredoka,Lexend,sans-serif;margin:26px 0 12px}.dx-card .i{font-size:44px;line-height:1}</style>
+</head><body class="life">
+<header class="solo"><div class="top"><a class="back" href="../">← Virtual Labs</a>
+<h1>🔬 Virtual Dissections</h1><p>Pick your tool, make the cuts, label every part and explain what it does. Each one ends with a short quiz and a lab sheet you turn in to Mr. Walker.</p></div></header>
+<main id="app">
+<p class="dx-note">Sign in with your Walker Labs name so your scores and lab sheet save to Mr. Walker's results. Your progress also saves on this device.</p>
+<div id="hub"></div>
+</main>
+<footer>Mr. Walker's Virtual Labs</footer>
+<script src="/shared/tracker.js"></script>
+<script>
+(function () {
+  var G = [
+    ['6th–8th grade', [
+      ['cow-eye', '👁️', "Cow's Eye", 'Cornea, lens, retina and how we see.', '6.LS1.8', '#2f7fd1'],
+      ['frog', '🐸', 'Frog', 'Mouth, organs and body systems of an amphibian.', '6.LS1.3', '#2f9e5b'],
+      ['fetal-pig', '🐷', 'Fetal Pig', 'A mammal body plan, close to our own.', '6.LS1.3', '#d0587e'],
+      ['sheep-heart', '❤️', 'Sheep Heart', 'Four chambers, valves and the path of blood.', '6.LS1.3', '#c23b45'],
+      ['chicken-wing', '🍗', 'Chicken Wing', 'Muscles, tendons, ligaments and bones.', '6.LS1.3', '#d28a2c'],
+      ['squid', '🦑', 'Squid', 'An invertebrate built for the ocean.', '6.LS1.3', '#8a5bc4']]],
+    ['5th grade', [
+      ['owl-pellet', '🦉', 'Owl Pellet', 'Find the bones and build a food web.', '5.LS2.1', '#8a6a44'],
+      ['flower', '🌸', 'Flower', 'Stamen, pistil and how flowers make seeds.', '5.LS1.1', '#d4589b']]]
+  ];
+  var h = '';
+  G.forEach(function (g) {
+    h += '<h2 class="dx-grade">' + g[0] + '</h2><div class="dx-hub">';
+    g[1].forEach(function (c) {
+      var st = 'Not started yet', S = null;
+      try { S = JSON.parse(localStorage.getItem('wlDissect:' + c[0]) || 'null'); } catch (e) {}
+      if (S && S.turn) st = '✅ Lab sheet turned in'; else if (S && typeof S.cur === 'number') st = '▶ In progress, step ' + (S.cur + 1);
+      h += '<a class="dx-card" href="../dissect-' + c[0] + '/" style="--c:' + c[5] + '"><span class="i" aria-hidden="true">' + c[1] + '</span><b>' + c[2] + '</b><small>' + c[3] + ' · ' + c[4] + '</small><span class="st">' + st + '</span></a>';
+    });
+    h += '</div>';
+  });
+  document.getElementById('hub').innerHTML = h;
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>
