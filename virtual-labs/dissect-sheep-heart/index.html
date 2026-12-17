@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sheep Heart Dissection · Walker Labs</title>
+<meta name="description" content="Virtual sheep heart dissection: label the outside, cut the heart open, find the four chambers, valves and blood vessels, and trace how blood flows (6.LS1.3).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="../dissections/dissect.css">
+</head><body class="life">
+<header class="solo"><div class="top"><a class="back" href="../dissections/">← All virtual dissections</a>
+<h1>❤️ Sheep Heart Dissection</h1><p>A sheep heart is about the size of yours and built the same way. Open it up and follow the path of blood.</p></div></header>
+<main id="app"><p>Loading the dissection…</p></main>
+<footer><a href="../dissections/">All virtual dissections</a> · Mr. Walker's Virtual Labs</footer>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="../dissections/dissect.js"></script>
+<script>
+(function () {
+  var STD = '6.LS1.3', M = '#a8343c', ML = '#6e1a20', V = '#efe3d0', VL = '#b9a888';
+  function line(x1, y1, x2, y2, n) { var p = []; for (var k = 0; k <= n; k++) p.push([Math.round(x1 + (x2 - x1) * k / n), Math.round(y1 + (y2 - y1) * k / n)]); return p; }
+  function tube(d, w, c, l) { return '<path d="' + d + '" stroke="' + l + '" stroke-width="' + (w + 5) + '" fill="none" stroke-linecap="round"/><path d="' + d + '" stroke="' + c + '" stroke-width="' + w + '" fill="none" stroke-linecap="round"/>'; }
+  var body = 'M200 170 C178 240 222 330 330 404 C402 330 432 250 412 170 C380 128 232 128 200 170Z';
+  var outside = '<g>' +
+    tube('M214 150 C212 110 210 80 212 48', 30, '#8b4a6a', '#5c2c46') + '<ellipse cx="212" cy="46" rx="15" ry="6" fill="#4a2034"/>' +
+    tube('M352 150 C352 110 352 80 366 62 C384 42 420 44 438 64', 38, V, VL) + tube('M372 58 C376 40 378 30 380 18', 14, V, VL) + '<ellipse cx="440" cy="68" rx="9" ry="19" transform="rotate(-40 440 68)" fill="#7a5a4a"/>' +
+    '<path d="' + body + '" fill="' + M + '" stroke="' + ML + '" stroke-width="3"/>' +
+    '<path d="M206 168 C236 144 380 142 408 168 C392 182 230 186 206 168Z" fill="#f2e2b4" opacity=".85"/>' +
+    '<path d="M306 168 C296 230 300 320 330 402" stroke="#f2e2b4" stroke-width="16" fill="none" stroke-linecap="round" opacity=".9"/><path d="M306 170 C296 230 300 320 328 396" stroke="#c9303a" stroke-width="5" fill="none"/>' +
+    '<path d="M302 210 C320 220 340 222 360 214 M300 260 C280 268 262 268 246 262" stroke="#c9303a" stroke-width="3" fill="none"/>' +
+    '<path d="M214 150 C176 140 150 166 160 196 C170 220 200 214 212 198 C220 186 222 166 214 150Z" fill="#8a2a32" stroke="' + ML + '" stroke-width="2.5"/><path d="M172 172 q10 6 4 14 M186 160 q10 6 4 16" stroke="#6e1a20" stroke-width="2" fill="none"/>' +
+    '<path d="M408 162 C430 150 456 168 450 192 C444 212 420 210 410 196Z" fill="#8a2a32" stroke="' + ML + '" stroke-width="2.5"/>' +
+    tube('M296 160 C290 120 278 94 262 70', 34, V, VL) + '<ellipse cx="262" cy="68" rx="18" ry="8" transform="rotate(-30 262 68)" fill="#7a5a4a"/>' +
+    '<path d="M240 240 q20 10 30 0 M360 300 q14 8 26 0" stroke="#bf4a52" stroke-width="2" fill="none" opacity=".7"/>' +
+    '</g>';
+  var inside = '<g>' +
+    tube('M352 150 C352 110 352 80 366 62 C384 42 420 44 438 64', 38, V, VL) + tube('M296 160 C290 120 278 94 262 70', 34, V, VL) +
+    '<path d="' + body + '" fill="#c4555c" stroke="' + ML + '" stroke-width="3"/>' +
+    '<path d="M216 168 C214 196 226 222 254 232 C276 236 290 214 290 186 C290 166 250 158 216 168Z" fill="#4a1418"/>' +
+    '<path d="M240 244 C232 290 260 340 310 372 C300 320 296 280 300 246 C284 236 256 234 240 244Z" fill="#4a1418"/>' +
+    '<path d="M332 172 C330 200 346 224 372 226 C396 226 404 202 398 176 C380 164 352 162 332 172Z" fill="#4a1418"/>' +
+    '<path d="M336 248 C334 296 336 336 326 372 C356 340 372 300 376 256 C364 240 346 240 336 248Z" fill="#4a1418"/>' +
+    '<path d="M316 150 C306 230 304 310 318 392" stroke="#9c3a42" stroke-width="5" fill="none" opacity=".7"/>' +
+    '<g fill="#f3ead8" stroke="#b9a888" stroke-width="1.5"><path d="M246 236 l12 18 l10 -16Z"/><path d="M272 238 l8 18 l12 -14Z"/><path d="M340 240 l10 18 l10 -16Z"/><path d="M360 238 l8 16 l10 -14Z"/></g>' +
+    '<g stroke="#f3ead8" stroke-width="1.6"><path d="M258 254 L268 300 M280 256 L272 300 M350 258 L352 300 M368 254 L358 300"/></g>' +
+    '<g fill="#b8434b"><ellipse cx="270" cy="306" rx="8" ry="10"/><ellipse cx="354" cy="306" rx="8" ry="10"/></g>' +
+    '<g fill="#f3ead8" stroke="#b9a888" stroke-width="1.5"><path d="M344 156 q8 10 16 0 q-8 -6 -16 0Z"/><path d="M290 162 q-8 10 -16 0 q8 -6 16 0Z"/></g>' +
+    '</g>';
+
+  DISSECT({
+    key: 'sheep-heart', name: 'Sheep Heart Dissection', std: STD,
+    steps: [
+      { type: 'info', short: 'Why a sheep heart?', kind: 'Get ready', t: 'Why scientists study a sheep heart', std: STD,
+        html: '<p>A sheep heart is about the same size as a human heart, and it has the same <b>four chambers</b> and <b>four valves</b>. Sheep hearts for classrooms come from sheep raised for food.</p>' +
+          '<p>Your heart is the pump of your <b>circulatory system</b>. It beats about 100,000 times a day to move blood to every cell in your body.</p>' +
+          '<p><b>Your mission:</b> find the chambers, valves and blood vessels, and trace the path blood takes through the heart.</p>' +
+          '<p class="dx-note">Tip: the heart is drawn as if it is in someone\'s chest facing you, so the heart\'s LEFT side is on YOUR right. Your progress saves on this device.</p>',
+        check: [{ q: 'What is the main job of the heart?', a: ['Pump blood through the body', 'Digest food', 'Take in oxygen from the air', 'Filter wastes into urine'], why: 'The heart is the pump of the circulatory system.' }] },
+      DISSECT.toolsStep(),
+      { type: 'label', short: 'Outside', kind: 'Observe', t: 'Label the outside of the heart', std: STD, view: '0 0 600 440', alt: 'The front of a sheep heart, with the big blood vessels on top, two flap-like atria and the pointed bottom',
+        p: 'You are looking at the front of the heart. The heart\'s left side is on your right.',
+        art: outside,
+        parts: [
+          { n: 'Right atrium', x: 180, y: 186, f: 'The top chamber on the heart\'s right side. It receives blood from the body that is low in oxygen.', s: 'l', h: 'It is the wrinkled flap on the upper left of the picture.' },
+          { n: 'Left atrium', x: 432, y: 186, f: 'The top chamber on the heart\'s left side. It receives oxygen-rich blood from the lungs.', s: 'r', h: 'It is the small flap on the upper right of the picture.' },
+          { n: 'Right ventricle', x: 252, y: 270, f: 'The bottom chamber on the right. It pumps blood to the lungs to pick up oxygen.', s: 'l' },
+          { n: 'Left ventricle', x: 370, y: 270, f: 'The bottom chamber on the left. It has the thickest wall because it pumps blood to the whole body. It makes the pointed tip.', s: 'r' },
+          { n: 'Aorta', x: 420, y: 52, f: 'The biggest artery. It carries oxygen-rich blood from the left ventricle to the body.', s: 'r' },
+          { n: 'Pulmonary artery', x: 284, y: 118, f: 'Carries blood from the right ventricle to the lungs.', s: 'r', h: 'It is the big tube in front of the aorta.' },
+          { n: 'Vena cava', x: 212, y: 92, f: 'A large vein that brings blood from the body back into the right atrium. Its wall is thin.', s: 'l' },
+          { n: 'Coronary artery', x: 304, y: 232, f: 'A small artery on the outside of the heart. It feeds the heart muscle itself with oxygen. It runs in a groove with fat.', s: 'r', h: 'Look for the red line in the fat that runs down the front.' }
+        ],
+        check: [
+          { q: 'Which blood vessel carries blood to the whole body?', a: ['Aorta', 'Vena cava', 'Pulmonary artery', 'Coronary artery'], why: 'The aorta leaves the left ventricle and branches to the whole body.' },
+          { q: 'Why does the heart need its own coronary arteries?', a: ['The heart muscle needs oxygen too', 'To carry food to the stomach', 'To make blood cells', 'To connect to the lungs'], why: 'The heart is a muscle, and every muscle needs oxygen.' }
+        ] },
+      { type: 'cut', short: 'Cut open', kind: 'Cut', t: 'Cut the heart open', std: STD, view: '0 0 600 440', alt: 'The heart with a dashed line from the top to the pointed tip',
+        p: 'To see all four chambers at once, slice the heart from the top down to the tip, splitting it into a front half and a back half.',
+        art: outside, tool: 'Scalpel', toolQ: 'Heart muscle is thick and firm. Which tool makes a long, smooth slice through it?', toolWhy: 'A sharp scalpel (or a long dissecting knife) slices cleanly. Hold the heart flat and cut away from your hand.',
+        cuts: [{ n: 'Slice from the top down to the tip', pts: line(300, 150, 326, 396, 8) }],
+        after: inside,
+        done: 'The heart is open. You can see four dark spaces (chambers) and the thick muscle walls around them.',
+        check: [{ q: 'Which wall looks thickest?', a: ['The wall of the left ventricle', 'The wall of the right atrium', 'The wall of the vena cava', 'They are all the same'], why: 'The left ventricle pumps to the whole body, so it has the most muscle.' }] },
+      { type: 'label', short: 'Inside', kind: 'Observe', t: 'Label the inside of the heart', std: STD, view: '0 0 600 440', alt: 'The inside of the heart showing four chambers, the wall between them, and white valve flaps held by thin strings',
+        p: 'Find the four chambers, the wall between them, and the valves that keep blood flowing one way.',
+        art: inside,
+        parts: [
+          { n: 'Right atrium', x: 254, y: 196, f: 'Top right chamber. Blood from the body enters here.', s: 'l' },
+          { n: 'Right ventricle', x: 266, y: 318, f: 'Bottom right chamber. It pumps blood to the lungs.', s: 'l' },
+          { n: 'Left atrium', x: 366, y: 194, f: 'Top left chamber. Blood from the lungs enters here.', s: 'r' },
+          { n: 'Left ventricle', x: 352, y: 334, f: 'Bottom left chamber, with the thickest wall. It pumps blood out to the body.', s: 'r' },
+          { n: 'Septum', x: 312, y: 210, f: 'The thick wall that separates the right side from the left side, so the two kinds of blood do not mix.', s: 'u', h: 'It is the wall down the middle.' },
+          { n: 'Tricuspid valve', x: 258, y: 244, f: 'Flaps between the right atrium and right ventricle. They close so blood cannot flow backward.', s: 'l', h: 'Look for white flaps on the right side.' },
+          { n: 'Mitral valve', x: 366, y: 246, f: 'Flaps between the left atrium and left ventricle. Also called the bicuspid valve.', s: 'r' },
+          { n: 'Heart strings', x: 362, y: 282, f: 'Thin cords (chordae tendineae) that hold the valve flaps so they do not flip backward.', s: 'r', h: 'They are the thin white strings under the valves.' }
+        ],
+        check: [
+          { q: 'What do the valves do?', a: ['Keep blood flowing in one direction', 'Make the blood red', 'Add oxygen to the blood', 'Clean the blood'], why: 'Valves are one-way doors. The "lub-dub" sound is valves closing.' },
+          { q: 'Why is it important that the septum keeps the two sides apart?', a: ['So oxygen-rich and oxygen-poor blood do not mix', 'So the heart is lighter', 'So food can pass through', 'So the heart can bend'], why: 'Keeping the blood separate sends the most oxygen to the body.' }
+        ] },
+      { type: 'sort', short: 'Blood flow', kind: 'Think', t: 'Sort the parts by their job', std: STD,
+        p: 'Every part has a job in moving blood. Put each part where it belongs.',
+        bins: [{ n: 'Brings blood in', d: 'Veins into the heart' }, { n: 'Chamber', d: 'Fills and pumps' }, { n: 'Takes blood out', d: 'Arteries leaving the heart' }, { n: 'Valve', d: 'One-way door' }],
+        items: [['Vena cava', 'Brings blood in', 'It brings blood from the body.'], ['Pulmonary veins', 'Brings blood in', 'They bring blood from the lungs.'], ['Right atrium', 'Chamber', 'It receives blood from the body.'], ['Left atrium', 'Chamber', 'It receives blood from the lungs.'], ['Right ventricle', 'Chamber', 'It pumps to the lungs.'], ['Left ventricle', 'Chamber', 'It pumps to the body.'], ['Aorta', 'Takes blood out', 'It carries blood to the body.'], ['Pulmonary artery', 'Takes blood out', 'It carries blood to the lungs.'], ['Tricuspid valve', 'Valve', 'It is between the right atrium and ventricle.'], ['Mitral valve', 'Valve', 'It is between the left atrium and ventricle.'], ['Aortic valve', 'Valve', 'It is at the start of the aorta.']],
+        check: [{ q: 'Which system works with the heart to load blood with oxygen?', a: ['Respiratory system (lungs)', 'Digestive system', 'Skeletal system', 'Excretory system'], why: 'The right ventricle sends blood to the lungs, where it picks up oxygen.' }] },
+      { type: 'quiz', short: 'Quiz', kind: 'Show what you know', t: 'Sheep heart quiz', std: STD,
+        p: 'One try for each question. You can take it again at the end.',
+        qs: [
+          { q: 'Which path shows blood flowing through the heart in the right order?', a: ['Vena cava → right atrium → right ventricle → lungs → left atrium → left ventricle → aorta', 'Aorta → left ventricle → lungs → right atrium → vena cava', 'Right ventricle → aorta → lungs → vena cava → left atrium', 'Lungs → vena cava → left ventricle → right atrium → aorta'], why: 'Body → right side → lungs → left side → body.' },
+          { q: 'How many chambers does a sheep or human heart have?', a: ['Four', 'Three', 'Two', 'Six'], why: 'Two atria on top and two ventricles on the bottom.' },
+          { q: 'Where does blood pick up oxygen?', a: ['In the lungs', 'In the left ventricle', 'In the vena cava', 'In the septum'], why: 'Blood picks up oxygen in the lungs and returns to the left atrium.' },
+          { q: 'What makes the "lub-dub" sound of a heartbeat?', a: ['Valves closing', 'Blood hitting the ribs', 'The lungs filling', 'The septum moving'], why: 'You hear the valves snapping shut.' },
+          { q: 'A heart is made of muscle tissue. A heart is an example of an...', a: ['Organ', 'Cell', 'Organism', 'Ecosystem'], why: 'Tissues work together to form an organ, and organs form systems.' },
+          { q: 'During exercise your muscles need more oxygen. What does your heart do?', a: ['Beats faster to move more blood', 'Stops beating', 'Beats slower', 'Pumps blood only to the stomach'], why: 'A faster heartbeat delivers oxygen faster.' },
+          { q: 'Why is the left ventricle wall thicker than the right ventricle wall?', a: ['It pumps blood to the whole body, not just the lungs', 'It holds more fat', 'It is older', 'It only pumps to the lungs'], why: 'Pumping blood all the way to your toes takes more force.' }
+        ] },
+      { type: 'sheet', short: 'Lab sheet', kind: 'Lab sheet', t: 'Lab sheet', std: STD,
+        p: 'Answer each question in complete sentences, then turn in your lab sheet for Mr. Walker.',
+        prompts: [
+          'Trace the path of one drop of blood from the vena cava to the aorta. Name every chamber and where the blood goes in between.',
+          'Explain how the circulatory system and the respiratory system work together.',
+          'Why does the heart need valves? What could happen if a valve did not close?',
+          'Describe how the heart shows the levels of organization: cells, tissue, organ and system.'
+        ] }
+    ]
+  });
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

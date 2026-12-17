@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chicken Wing Dissection · Walker Labs</title>
+<meta name="description" content="Virtual chicken wing dissection: peel back the skin, find muscles, tendons, ligaments, cartilage and bones, and see how the muscular and skeletal systems work together (6.LS1.3).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="../dissections/dissect.css">
+</head><body class="life">
+<header class="solo"><div class="top"><a class="back" href="../dissections/">← All virtual dissections</a>
+<h1>🍗 Chicken Wing Dissection</h1><p>A chicken wing is built a lot like your arm. Peel it apart to see how muscles, tendons and bones work together.</p></div></header>
+<main id="app"><p>Loading the dissection…</p></main>
+<footer><a href="../dissections/">All virtual dissections</a> · Mr. Walker's Virtual Labs</footer>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="../dissections/dissect.js"></script>
+<script>
+(function () {
+  var STD = '6.LS1.3', SK = '#f3d6b0', SKL = '#c79a68';
+  function line(x1, y1, x2, y2, n) { var p = []; for (var k = 0; k <= n; k++) p.push([Math.round(x1 + (x2 - x1) * k / n), Math.round(y1 + (y2 - y1) * k / n)]); return p; }
+  var bumps = ''; [[100, 150], [130, 190], [160, 146], [190, 200], [210, 160], [290, 180], [320, 200], [350, 176], [380, 196], [300, 160], [470, 178], [500, 186], [520, 180], [140, 170]].forEach(function (b) { bumps += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="2.6" fill="#d9b088"/>'; });
+  var skinShape = '<path d="M60 170 C60 130 120 120 180 128 C222 134 250 150 262 168 C252 198 222 214 180 220 C120 228 60 214 60 170Z" fill="' + SK + '" stroke="' + SKL + '" stroke-width="3"/>' +
+    '<path d="M256 154 C300 120 380 120 436 164 C438 192 420 214 380 224 C330 234 282 222 256 194Z" fill="' + SK + '" stroke="' + SKL + '" stroke-width="3"/>' +
+    '<path d="M430 162 C484 148 544 158 576 184 C544 202 482 210 432 206Z" fill="' + SK + '" stroke="' + SKL + '" stroke-width="3"/>';
+  var cutEnd = '<ellipse cx="62" cy="172" rx="10" ry="38" fill="#e6a49a" stroke="' + SKL + '" stroke-width="2"/><ellipse cx="62" cy="172" rx="5" ry="9" fill="#f6efe2"/>';
+  var outside = '<g>' + skinShape + cutEnd + bumps + '<path d="M262 166 q-6 16 0 30 M432 166 q-6 18 0 36" stroke="' + SKL + '" stroke-width="2" fill="none"/></g>';
+  var muscle = '#d76f78', ML = '#9c3a44', TD = '#f4f1ea';
+  var muscles = '<g>' +
+    '<path d="M60 170 C60 130 120 120 180 128 C222 134 250 150 262 168 C252 198 222 214 180 220 C120 228 60 214 60 170Z" fill="#f0c9a0" opacity=".55"/>' +
+    '<path d="M256 154 C300 120 380 120 436 164 C438 192 420 214 380 224 C330 234 282 222 256 194Z" fill="#f0c9a0" opacity=".55"/>' +
+    '<path d="M430 162 C484 148 544 158 576 184 C544 202 482 210 432 206Z" fill="' + SK + '" stroke="' + SKL + '" stroke-width="3"/>' +
+    '<path d="M74 150 C110 134 200 136 238 156 C200 170 120 170 74 162Z" fill="' + muscle + '" stroke="' + ML + '" stroke-width="2"/>' +
+    '<path d="M74 180 C130 174 210 176 242 186 C210 208 130 212 74 196Z" fill="#c95c66" stroke="' + ML + '" stroke-width="2"/>' +
+    '<path d="M100 146 L210 150 M100 154 L220 158 M100 186 L220 188 M100 194 L210 198" stroke="#b24a54" stroke-width="1.4" opacity=".7"/>' +
+    '<path d="M274 160 C320 146 380 150 420 170 C380 180 320 178 274 172Z" fill="' + muscle + '" stroke="' + ML + '" stroke-width="2"/>' +
+    '<path d="M276 186 C320 182 380 186 420 194 C380 212 320 212 276 200Z" fill="#c95c66" stroke="' + ML + '" stroke-width="2"/>' +
+    '<path d="M238 156 L276 164 M242 186 L278 192" stroke="' + TD + '" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M410 170 C440 172 470 176 520 180 M410 194 C440 194 470 190 520 188" stroke="' + TD + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+    '<path d="M80 172 C150 170 220 172 300 178 C340 180 380 182 420 182" stroke="#6a5aa8" stroke-width="3" fill="none"/>' +
+    '<ellipse cx="150" cy="212" rx="22" ry="8" fill="#f2d98a"/><ellipse cx="340" cy="218" rx="20" ry="7" fill="#f2d98a"/><ellipse cx="300" cy="140" rx="16" ry="6" fill="#f2d98a"/>' +
+    '<ellipse cx="62" cy="172" rx="10" ry="38" fill="#e6a49a" stroke="' + SKL + '" stroke-width="2"/><ellipse cx="62" cy="172" rx="5" ry="9" fill="#f6efe2"/>' +
+    '</g>';
+  var BN = '#f5efe0', BL = '#b9ab8e';
+  var bones = '<g>' +
+    '<path d="M70 160 C110 156 210 160 236 162 C250 154 266 160 266 172 C266 186 250 190 236 182 C210 184 110 188 70 184 C60 182 60 162 70 160Z" fill="' + BN + '" stroke="' + BL + '" stroke-width="2.5"/>' +
+    '<path d="M282 160 C320 156 380 156 424 164 C432 160 438 166 434 172 C380 168 320 168 282 170 C274 168 274 162 282 160Z" fill="' + BN + '" stroke="' + BL + '" stroke-width="2.2"/>' +
+    '<path d="M282 182 C320 182 380 184 424 186 C436 182 442 192 432 198 C380 198 320 198 282 196 C270 194 270 184 282 182Z" fill="' + BN + '" stroke="' + BL + '" stroke-width="2.2"/>' +
+    '<circle cx="446" cy="176" r="8" fill="' + BN + '" stroke="' + BL + '" stroke-width="2"/><circle cx="448" cy="194" r="7" fill="' + BN + '" stroke="' + BL + '" stroke-width="2"/>' +
+    '<path d="M458 172 C500 170 540 176 566 184 C540 192 500 196 458 194Z" fill="' + BN + '" stroke="' + BL + '" stroke-width="2"/>' +
+    '<ellipse cx="258" cy="172" rx="10" ry="14" fill="#dcecf2" stroke="#9fbccb" stroke-width="2"/><ellipse cx="280" cy="176" rx="7" ry="18" fill="#dcecf2" stroke="#9fbccb" stroke-width="2"/>' +
+    '<path d="M250 156 C262 150 276 152 286 158 M250 190 C262 198 276 198 286 192" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/>' +
+    '<ellipse cx="62" cy="172" rx="8" ry="13" fill="#f6efe2" stroke="' + BL + '" stroke-width="2"/>' +
+    '</g>';
+
+  DISSECT({
+    key: 'chicken-wing', name: 'Chicken Wing Dissection', std: STD,
+    steps: [
+      { type: 'info', short: 'Wing = arm?', kind: 'Get ready', t: 'A wing is built like an arm', std: STD,
+        html: '<p>A bird\'s wing has the same main bones as your arm: one upper bone, two lower bones, a wrist and a hand. That is why a chicken wing is a great way to see how your <b>muscular</b> and <b>skeletal</b> systems work together.</p>' +
+          '<p>In a real class lab, the wing comes from the grocery store. Raw chicken can carry germs like <i>Salmonella</i>, so students wear gloves, keep hands away from their face, clean the table with disinfectant and wash hands with soap when done.</p>' +
+          '<p><b>Your mission:</b> find the skin, muscles, tendons, ligaments, cartilage and bones, and explain how they move the wing.</p>' +
+          '<p class="dx-note">Your progress saves on this device.</p>',
+        check: [{ q: 'Why do you wash your hands and clean the table after a chicken wing lab?', a: ['Raw chicken can carry germs like Salmonella', 'To make the wing taste better', 'Because bones are sharp', 'It is not needed'], why: 'Germs on raw chicken can make people sick, so clean up carefully.' }] },
+      DISSECT.toolsStep(),
+      { type: 'label', short: 'Outside', kind: 'Observe', t: 'Label the outside of the wing', std: STD, view: '40 70 560 210', alt: 'A raw chicken wing with three sections: a thick upper part, a flat middle part and a pointed tip',
+        p: 'The wing has three sections. The cut end on the left is where it was attached to the bird\'s shoulder.',
+        art: outside,
+        parts: [
+          { n: 'Upper wing', x: 150, y: 140, f: 'Like your upper arm. It holds one bone, the humerus. (Called the drumette at the store.)', s: 'u' },
+          { n: 'Middle wing', x: 350, y: 150, f: 'Like your forearm. It holds two bones. (Called the flat.)', s: 'u' },
+          { n: 'Wing tip', x: 520, y: 188, f: 'Like your hand. Its small bones are joined together.', s: 'u' },
+          { n: 'Elbow joint', x: 262, y: 182, f: 'Where the upper wing and middle wing meet and bend.', s: 'l' },
+          { n: 'Wrist joint', x: 432, y: 186, f: 'Where the middle wing meets the wing tip.', s: 'd' },
+          { n: 'Skin', x: 120, y: 206, f: 'Covers and protects the wing and keeps germs out.', s: 'd' },
+          { n: 'Feather follicles', x: 320, y: 200, f: 'Little bumps where feathers grew. Feathers were plucked before the chicken was sold.', s: 'd', h: 'Look for the small bumps on the skin.' }
+        ],
+        check: [{ q: 'Which part of your body matches the middle wing?', a: ['Forearm', 'Upper arm', 'Shoulder', 'Fingers'], why: 'Both have two long bones side by side.' }] },
+      { type: 'cut', short: 'Remove skin', kind: 'Cut', t: 'Peel back the skin', std: STD, view: '40 70 560 210', alt: 'The wing with a dashed line along its length',
+        p: 'Cut through only the skin along the length of the upper and middle wing. Lift the skin with forceps as you go so you do not cut the muscle.',
+        art: outside, tool: 'Scissors', toolQ: 'Which tool snips through skin without cutting deep into the muscle?', toolWhy: 'Small scissors with the point lifted up cut only the skin. Then forceps peel it back.',
+        cuts: [{ n: 'Cut the skin along the upper wing', pts: line(76, 170, 246, 172, 6) }, { n: 'Cut the skin along the middle wing', pts: line(274, 178, 420, 184, 6) }],
+        after: muscles,
+        done: 'The skin is peeled back. Pink muscles, white shiny tendons and yellow fat are showing.',
+        check: [{ q: 'What is the yellow material under the skin?', a: ['Fat, which stores energy and keeps the body warm', 'Bone', 'Blood', 'Cartilage'], why: 'Fat stores energy and insulates.' }] },
+      { type: 'label', short: 'Muscles', kind: 'Observe', t: 'Label the muscles and tendons', std: STD, view: '40 70 560 210', alt: 'The wing with skin removed, showing two muscles on the upper wing, muscles on the middle wing and white tendons running to the joints',
+        p: 'Muscles come in pairs. One muscle bends the joint and the other straightens it.',
+        art: muscles,
+        parts: [
+          { n: 'Biceps', x: 150, y: 150, f: 'The top muscle of the upper wing. When it contracts (gets shorter), it bends the elbow.', s: 'u' },
+          { n: 'Triceps', x: 150, y: 196, f: 'The bottom muscle of the upper wing. When it contracts, it straightens the elbow.', s: 'd' },
+          { n: 'Tendon', x: 258, y: 162, f: 'A tough white cord that connects a muscle to a bone. When the muscle pulls, the tendon pulls the bone.', s: 'u', h: 'Look for the shiny white band going to the elbow.' },
+          { n: 'Forearm muscles', x: 384, y: 170, f: 'Muscles in the middle wing that move the wrist and wing tip using long tendons.', s: 'u' },
+          { n: 'Fat', x: 340, y: 218, f: 'Yellow tissue that stores energy and keeps the body warm.', s: 'd' },
+          { n: 'Blood vessel', x: 210, y: 172, f: 'Carries blood with oxygen and food to the muscles.', s: 'l', h: 'It is the purple line between the muscles.' }
+        ],
+        check: [
+          { q: 'You pull the tendon on the inside of the middle wing. The wing tip bends. What does this show?', a: ['Muscles move bones by pulling on tendons', 'Bones push on muscles', 'Skin moves the wing', 'Fat bends the joints'], why: 'Muscles can only pull. Tendons pass that pull to the bones.' },
+          { q: 'Why do muscles work in pairs?', a: ['A muscle can only pull, so another muscle pulls the other way', 'So one can rest forever', 'Because bones push them', 'To store more fat'], why: 'The biceps bends the joint and the triceps straightens it.' }
+        ] },
+      { type: 'cut', short: 'Remove muscle', kind: 'Cut', t: 'Scrape the muscle off the bones', std: STD, view: '40 70 560 210', alt: 'The wing with muscles showing and a dashed line along the bones',
+        p: 'Carefully scrape the muscle away from the bones. Leave the elbow joint in one piece so you can see how it is held together.',
+        art: muscles, tool: 'Scalpel', toolQ: 'Which tool scrapes and trims muscle from bone?', toolWhy: 'A scalpel trims tissue close to the bone. Forceps help pull the muscle away.',
+        cuts: [{ n: 'Scrape along the upper bone', pts: line(80, 172, 238, 172, 5) }, { n: 'Scrape along the lower bones', pts: line(290, 180, 426, 184, 5) }],
+        after: bones,
+        done: 'The bones and the elbow joint are showing. The shiny white caps on the bone ends are cartilage.',
+        check: [{ q: 'The ends of the bones feel smooth and slippery. Why?', a: ['Cartilage covers them so the joint moves smoothly', 'They are covered in fat', 'They are broken', 'Skin grows there'], why: 'Cartilage is a smooth cushion that keeps bones from grinding.' }] },
+      { type: 'label', short: 'Bones & joint', kind: 'Observe', t: 'Label the bones and the joint', std: STD, view: '40 70 560 210', alt: 'The wing bones: one long bone on the left, two thin bones in the middle, small wrist bones and joined hand bones on the right',
+        p: 'These are the same bones you have in your arm.',
+        art: bones,
+        parts: [
+          { n: 'Humerus', x: 150, y: 172, f: 'The one bone of the upper wing, like your upper arm bone. It is hollow and light, which helps birds fly.', s: 'u' },
+          { n: 'Radius', x: 360, y: 164, f: 'The thinner of the two forearm bones.', s: 'u' },
+          { n: 'Ulna', x: 360, y: 190, f: 'The thicker of the two forearm bones.', s: 'd' },
+          { n: 'Cartilage', x: 258, y: 172, f: 'Smooth, rubbery tissue on the ends of bones that cushions the joint.', s: 'd', h: 'It is the bluish white cap at the elbow.' },
+          { n: 'Ligament', x: 268, y: 152, f: 'A tough band that connects bone to bone and holds the joint together.', s: 'u', h: 'It wraps across the elbow.' },
+          { n: 'Wrist bones', x: 446, y: 186, f: 'Small bones that let the wing tip bend.', s: 'd' },
+          { n: 'Hand bones', x: 520, y: 184, f: 'Bones that are fused (joined) together in birds to make a strong wing tip.', s: 'u' }
+        ],
+        check: [{ q: 'What is the difference between a tendon and a ligament?', a: ['Tendons connect muscle to bone; ligaments connect bone to bone', 'Tendons connect bone to bone; ligaments connect muscle to bone', 'They are both kinds of fat', 'Ligaments are only in the skin'], why: 'Tendon: muscle-to-bone. Ligament: bone-to-bone.' }] },
+      { type: 'sort', short: 'Jobs', kind: 'Think', t: 'Sort the parts by their job', std: STD,
+        p: 'Put each part with the job it does.',
+        bins: [{ n: 'Covers & protects', d: 'Outside layer or cushion' }, { n: 'Moves', d: 'Pulls to make motion' }, { n: 'Connects', d: 'Holds parts together' }, { n: 'Supports', d: 'Gives shape and frame' }],
+        items: [['Skin', 'Covers & protects', 'Skin keeps germs out.'], ['Cartilage', 'Covers & protects', 'It cushions the ends of bones.'], ['Biceps', 'Moves', 'It contracts to bend the elbow.'], ['Triceps', 'Moves', 'It contracts to straighten the elbow.'], ['Forearm muscles', 'Moves', 'They move the wrist and wing tip.'], ['Tendon', 'Connects', 'It connects muscle to bone.'], ['Ligament', 'Connects', 'It connects bone to bone.'], ['Humerus', 'Supports', 'It is the frame of the upper wing.'], ['Radius', 'Supports', 'It is a forearm bone.'], ['Ulna', 'Supports', 'It is a forearm bone.']],
+        check: [{ q: 'Which two body systems did you see working together in this lab?', a: ['Muscular and skeletal', 'Digestive and respiratory', 'Nervous and excretory', 'Reproductive and immune'], why: 'Muscles pull on bones to make the wing move.' }] },
+      { type: 'quiz', short: 'Quiz', kind: 'Show what you know', t: 'Chicken wing quiz', std: STD,
+        p: 'One try for each question. You can take it again at the end.',
+        qs: [
+          { q: 'Which part connects a muscle to a bone?', a: ['Tendon', 'Ligament', 'Cartilage', 'Skin'], why: 'Tendons attach muscles to bones.' },
+          { q: 'Which part holds two bones together at a joint?', a: ['Ligament', 'Tendon', 'Fat', 'Blood vessel'], why: 'Ligaments connect bone to bone.' },
+          { q: 'When your biceps contracts, what happens?', a: ['Your elbow bends', 'Your elbow straightens', 'Your bone grows', 'Nothing moves'], why: 'The biceps pulls the forearm up.' },
+          { q: 'Which bone in your arm matches the bone in the upper wing?', a: ['Humerus', 'Ulna', 'Femur', 'Skull'], why: 'Both upper limbs have one bone, the humerus.' },
+          { q: 'Bird bones are hollow. How does that help a bird?', a: ['It makes the bird light enough to fly', 'It makes the bird slower', 'It stores fat', 'It keeps the bird warm'], why: 'Light, hollow bones help with flight.' },
+          { q: 'Wings and human arms have the same pattern of bones. Scientists think this is because...', a: ['Birds and humans share a common ancestor', 'Chickens learned to copy humans', 'All bones are the same size', 'Wings and arms do the same job'], why: 'Similar bone patterns (homologous structures) are evidence of common ancestry.' },
+          { q: 'What would happen if the cartilage in a joint wore away?', a: ['Bones would rub together and the joint would hurt', 'The muscle would get bigger', 'The skin would fall off', 'Nothing would change'], why: 'Without the cushion, bones grind against each other.' }
+        ] },
+      { type: 'sheet', short: 'Lab sheet', kind: 'Lab sheet', t: 'Lab sheet', std: STD,
+        p: 'Answer each question in complete sentences, then turn in your lab sheet for Mr. Walker.',
+        prompts: [
+          'Explain how a muscle, a tendon and a bone work together to bend the elbow.',
+          'Compare a chicken wing to your arm. Name two ways they are alike and one way they are different.',
+          'What is the difference between a tendon and a ligament?',
+          'Why is it important to follow safety rules when working with raw chicken?'
+        ] }
+    ]
+  });
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

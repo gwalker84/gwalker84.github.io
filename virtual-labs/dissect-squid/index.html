@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Squid Dissection · Walker Labs</title>
+<meta name="description" content="Virtual squid dissection: find the arms, tentacles, beak, ink sac, gills, three hearts and pen, see how each part helps a squid survive, and compare an invertebrate body plan with a frog's (6.LS1.3).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="../dissections/dissect.css">
+</head><body class="life">
+<header class="solo"><div class="top"><a class="back" href="../dissections/">← All virtual dissections</a>
+<h1>🦑 Squid Dissection</h1><p>A squid has no bones, three hearts and a beak. Open one up and see how an invertebrate is built for life in the ocean.</p></div></header>
+<main id="app"><p>Loading the dissection…</p></main>
+<footer><a href="../dissections/">All virtual dissections</a> · Mr. Walker's Virtual Labs</footer>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="../dissections/dissect.js"></script>
+<script>
+(function () {
+  var STD = '6.LS1.3', SQ = '#ecc9d6', SQL = '#a8758c', AR = '#e2b6c8';
+  function line(x1, y1, x2, y2, n) { var p = []; for (var k = 0; k <= n; k++) p.push([Math.round(x1 + (x2 - x1) * k / n), Math.round(y1 + (y2 - y1) * k / n)]); return p; }
+  function r1(n) { return Math.round(n * 10) / 10; }
+  /* side view pieces */
+  var arms = '';
+  for (var k = 0; k < 8; k++) {
+    var y0 = 182 + k * 5, ye = 120 + k * 24, xe = 60 + Math.abs(k - 3.5) * 8, d = 'M176 ' + y0 + ' C130 ' + y0 + ' 112 ' + ye + ' ' + xe + ' ' + ye;
+    arms += '<path d="' + d + '" stroke="' + SQL + '" stroke-width="11" fill="none" stroke-linecap="round"/><path d="' + d + '" stroke="' + AR + '" stroke-width="8" fill="none" stroke-linecap="round"/>';
+  }
+  var tent = '';
+  [['M176 196 C120 192 80 120 34 98', 34, 98], ['M176 206 C120 210 80 280 34 302', 34, 302]].forEach(function (t) {
+    tent += '<path d="' + t[0] + '" stroke="' + SQL + '" stroke-width="7" fill="none" stroke-linecap="round"/><path d="' + t[0] + '" stroke="' + AR + '" stroke-width="4.5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="' + t[1] + '" cy="' + t[2] + '" rx="18" ry="8" transform="rotate(' + (t[2] < 200 ? 24 : -24) + ' ' + t[1] + ' ' + t[2] + ')" fill="' + AR + '" stroke="' + SQL + '" stroke-width="2"/>' +
+      '<g fill="#fff6f9" stroke="' + SQL + '" stroke-width=".8"><circle cx="' + (t[1] - 8) + '" cy="' + t[2] + '" r="2.4"/><circle cx="' + t[1] + '" cy="' + t[2] + '" r="2.4"/><circle cx="' + (t[1] + 8) + '" cy="' + t[2] + '" r="2.4"/></g>';
+  });
+  var fins = '<path d="M440 200 C480 148 530 136 566 200 C530 264 480 252 440 200Z" fill="#e4bccd" stroke="' + SQL + '" stroke-width="2.5"/>';
+  var mantle = '<path d="M226 156 C300 138 440 150 560 200 C440 250 300 262 226 244 C216 220 216 180 226 156Z" fill="' + SQ + '" stroke="' + SQL + '" stroke-width="3"/>';
+  var spots = ''; [[260, 172], [300, 160], [340, 176], [380, 166], [420, 182], [470, 186], [300, 230], [350, 220], [400, 232], [450, 214], [270, 210], [500, 200], [320, 196], [380, 204]].forEach(function (p, i) { spots += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (2 + i % 3) + '" fill="#9a4f72" opacity=".75"/>'; });
+  var head = '<ellipse cx="200" cy="200" rx="34" ry="38" fill="' + SQ + '" stroke="' + SQL + '" stroke-width="3"/><circle cx="196" cy="188" r="13" fill="#20242a"/><circle cx="191" cy="183" r="4" fill="#fff"/>';
+  var siphon = '<path d="M228 230 C238 242 246 250 258 256 l7 -11 C252 242 242 234 234 224Z" fill="#dcaec2" stroke="' + SQL + '" stroke-width="2"/>';
+  var outside = '<g>' + tent + arms + fins + mantle + spots + siphon + head + '</g>';
+  var inside = '<g>' + tent + arms + fins +
+    '<path d="M226 156 C300 138 440 150 560 200 C440 250 300 262 226 244 C216 220 216 180 226 156Z" fill="#f6e3ea" stroke="' + SQL + '" stroke-width="3"/>' +
+    '<path d="M228 158 C300 144 440 154 552 198 M228 242 C300 256 440 246 552 202" stroke="' + SQ + '" stroke-width="10" fill="none" opacity=".9"/>' +
+    '<path d="M240 158 C330 148 450 160 552 198 C450 168 330 162 240 166Z" fill="#e3f0f5" stroke="#9fbccb" stroke-width="1.6" opacity=".95"/>' +
+    '<g fill="#c9a3b5" stroke="#8f6278" stroke-width="1.5"><ellipse cx="312" cy="180" rx="46" ry="8"/><ellipse cx="312" cy="220" rx="46" ry="8"/></g>' +
+    '<path d="M272 180 h80 M272 220 h80" stroke="#8f6278" stroke-width="1" stroke-dasharray="2 3"/>' +
+    '<g fill="#b0476a" stroke="#7a2c48" stroke-width="1.5"><circle cx="364" cy="178" r="8"/><circle cx="364" cy="222" r="8"/></g>' +
+    '<circle cx="384" cy="200" r="11" fill="#c2405e" stroke="#7a2c48" stroke-width="2"/>' +
+    '<ellipse cx="292" cy="200" rx="34" ry="8" fill="#1d2026"/><path d="M266 197 q26 -5 50 0" stroke="#c9d2da" stroke-width="2" fill="none"/>' +
+    '<ellipse cx="432" cy="198" rx="28" ry="14" fill="#f1e6c8" stroke="#b8a77a" stroke-width="1.6"/>' +
+    '<ellipse cx="492" cy="204" rx="32" ry="12" fill="#e8d4a6" stroke="#b8a77a" stroke-width="1.6"/>' +
+    '<path d="M406 200 C396 200 390 200 396 200" stroke="#b8a77a" stroke-width="3"/>' +
+    siphon + head + '</g>';
+  /* front (oral) view */
+  function arm(cx, cy, deg, len, w, col) {
+    var a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), px = -s, py = c;
+    var b1x = cx + c * 26 + px * w, b1y = cy + s * 26 + py * w, b2x = cx + c * 26 - px * w, b2y = cy + s * 26 - py * w, tx = cx + c * len, ty = cy + s * len;
+    var m1x = cx + c * len * .6 + px * w * .55, m1y = cy + s * len * .6 + py * w * .55, m2x = cx + c * len * .6 - px * w * .55, m2y = cy + s * len * .6 - py * w * .55;
+    return '<path d="M' + r1(b1x) + ' ' + r1(b1y) + ' Q' + r1(m1x) + ' ' + r1(m1y) + ' ' + r1(tx) + ' ' + r1(ty) + ' Q' + r1(m2x) + ' ' + r1(m2y) + ' ' + r1(b2x) + ' ' + r1(b2y) + 'Z" fill="' + col + '" stroke="' + SQL + '" stroke-width="2"/>';
+  }
+  function suckers(cx, cy, deg, from, to, n) {
+    var a = deg * Math.PI / 180, o = '';
+    for (var j = 0; j < n; j++) { var r = from + (to - from) * j / (n - 1); o += '<circle cx="' + r1(cx + Math.cos(a) * r) + '" cy="' + r1(cy + Math.sin(a) * r) + '" r="' + r1(4.2 - j * 2.4 / n) + '"/>'; }
+    return o;
+  }
+  var front = '<g>';
+  [247.5, 292.5].forEach(function (d) { front += arm(300, 200, d, 150, 6, AR); var a = d * Math.PI / 180; front += '<ellipse cx="' + r1(300 + Math.cos(a) * 168) + '" cy="' + r1(200 + Math.sin(a) * 168) + '" rx="22" ry="10" transform="rotate(' + d + ' ' + r1(300 + Math.cos(a) * 168) + ' ' + r1(200 + Math.sin(a) * 168) + ')" fill="' + AR + '" stroke="' + SQL + '" stroke-width="2"/>'; });
+  for (var q = 0; q < 8; q++) front += arm(300, 200, q * 45, 150, 15, q % 2 ? '#e7bfd0' : AR);
+  front += '<g fill="#fff6f9" stroke="' + SQL + '" stroke-width="1">';
+  for (q = 0; q < 8; q++) front += suckers(300, 200, q * 45, 40, 130, 7);
+  [247.5, 292.5].forEach(function (d) { front += suckers(300, 200, d, 158, 180, 3); });
+  front += '</g><circle cx="300" cy="200" r="28" fill="#f3d3e0" stroke="' + SQL + '" stroke-width="2.5"/>' +
+    '<path d="M286 192 C292 180 310 180 316 192 L304 214 Z" fill="#3b2a24" stroke="#1d1410" stroke-width="1.5"/><path d="M290 196 L300 208 L310 196" stroke="#6b4c40" stroke-width="2" fill="none"/></g>';
+
+  DISSECT({
+    key: 'squid', name: 'Squid Dissection', std: STD,
+    steps: [
+      { type: 'info', short: 'Meet the squid', kind: 'Get ready', t: 'An ocean invertebrate', std: STD,
+        html: '<p>A squid is an <b>invertebrate</b>, an animal with no backbone. It belongs to a group called mollusks, along with snails, clams and octopuses. Classroom squid come from seafood stores.</p>' +
+          '<p>Even without bones, a squid is an amazing hunter. It can swim fast by shooting out water, change color in a blink, and squirt ink to escape.</p>' +
+          '<p><b>Your mission:</b> find the parts that help a squid move, eat, breathe and hide, then compare its body plan with a frog\'s.</p>' +
+          '<p class="dx-note">Your progress saves on this device.</p>',
+        check: [{ q: 'What makes a squid an invertebrate?', a: ['It has no backbone', 'It lives in water', 'It has ink', 'It has eight arms'], why: 'Invertebrates are animals without a backbone.' }] },
+      DISSECT.toolsStep(),
+      { type: 'label', short: 'Outside', kind: 'Observe', t: 'Label the outside of the squid', std: STD, view: '0 0 600 400', alt: 'A squid seen from the side: a long cone-shaped body with fins at the end, a head with a large eye, eight arms and two long tentacles',
+        p: 'The head and arms are on the left. The long body is called the mantle.',
+        art: outside,
+        parts: [
+          { n: 'Mantle', x: 380, y: 226, f: 'The muscular body tube. It squeezes to push water out the siphon so the squid can jet away.', s: 'd' },
+          { n: 'Fins', x: 520, y: 166, f: 'Flaps at the end of the mantle that steer and keep the squid steady while it swims slowly.', s: 'u' },
+          { n: 'Eye', x: 196, y: 188, f: 'Large eyes help the squid see in dim ocean water. They are built a lot like our eyes.', s: 'u' },
+          { n: 'Arms', x: 84, y: 264, f: 'Eight arms with suckers that hold prey and bring it to the mouth.', s: 'd' },
+          { n: 'Tentacles', x: 34, y: 98, f: 'Two long tentacles shoot out to grab prey. Suckers are only on the wide club at the end.', s: 'u', h: 'They are the two longest, thinnest parts.' },
+          { n: 'Siphon', x: 252, y: 250, f: 'A tube that shoots water out. Pointing it lets the squid jet in any direction. Ink comes out here too.', s: 'd', h: 'It is the small tube under the head.' },
+          { n: 'Color spots', x: 340, y: 176, f: 'Chromatophores: tiny color sacs the squid opens and closes to change color and blend in.', s: 'u', h: 'Look for the dark dots on the mantle.' }
+        ],
+        check: [{ q: 'How does a squid swim fast?', a: ['It squeezes its mantle and shoots water out the siphon', 'It kicks its legs', 'It flaps its arms like wings', 'It rolls along the sea floor'], why: 'This is called jet propulsion.' }] },
+      { type: 'label', short: 'Arms & beak', kind: 'Observe', t: 'Look between the arms', std: STD, view: '0 0 600 400', alt: 'The squid seen from the front: eight arms in a circle around a dark beak in the center, with two long tentacles',
+        p: 'Spread the arms apart. Feel the suckers, then find the hard mouth in the middle.',
+        art: front,
+        parts: [
+          { n: 'Beak', x: 300, y: 196, f: 'A hard, sharp mouth that looks like a parrot\'s beak. It bites prey into pieces.', s: 'r' },
+          { n: 'Arm', x: 222, y: 278, f: 'One of eight arms. Arms hold prey tight and steer it to the beak.', s: 'l' },
+          { n: 'Suckers', x: 364, y: 264, f: 'Round suction cups with toothy rims that grip slippery fish.', s: 'r' },
+          { n: 'Tentacle', x: 342, y: 98, f: 'One of two long tentacles that stretch out to snatch prey.', s: 'r' },
+          { n: 'Tentacle club', x: 236, y: 46, f: 'The wide tip of a tentacle, covered with suckers.', s: 'l' }
+        ],
+        check: [{ q: 'How do the arms, suckers and beak work together?', a: ['Suckers grip prey, arms pull it in, and the beak bites it', 'They all help the squid breathe', 'They squirt ink', 'They help the squid see'], why: 'Together they make the squid a skilled hunter.' }] },
+      { type: 'cut', short: 'Open mantle', kind: 'Cut', t: 'Open the mantle', std: STD, view: '0 0 600 400', alt: 'The squid with a dashed line down the middle of the mantle',
+        p: 'Lift the edge of the mantle and cut along the middle all the way toward the fins. Then pin the two sides open.',
+        art: outside, tool: 'Scissors', toolQ: 'The mantle is thin and soft. Which tool cuts it without slicing the organs underneath?', toolWhy: 'Scissors with the point lifted up cut only the mantle.',
+        cuts: [{ n: 'Cut down the middle of the mantle', pts: line(232, 202, 530, 202, 9) }],
+        after: inside,
+        done: 'The mantle is open. You can see feathery gills, a dark ink sac, hearts and the stomach.',
+        check: [{ q: 'Squid organs sit inside the mantle like ours sit inside our body cavity. What protects them?', a: ['The muscular mantle', 'A backbone', 'A shell of bone', 'Scales'], why: 'Squid have no bones, so the tough mantle wraps the organs.' }] },
+      { type: 'label', short: 'Inside', kind: 'Observe', t: 'Label the inside of the squid', std: STD, view: '150 110 430 180', alt: 'The inside of the squid: a clear strip along the top, two feathery gills, a dark ink sac, two small hearts and one larger heart, a stomach and a cecum',
+        p: 'Find the parts for breathing, pumping blood, digesting food, support and escape.',
+        art: inside,
+        parts: [
+          { n: 'Pen (gladius)', x: 450, y: 166, f: 'A clear, feather-shaped strip that supports the body. It is all that is left of a shell, and it is not bone.', s: 'u', h: 'It is the clear strip along the top.' },
+          { n: 'Gills', x: 330, y: 180, f: 'Feathery organs that take in oxygen from the water.', s: 'u' },
+          { n: 'Ink sac', x: 300, y: 201, f: 'Holds dark ink. The squid squirts a cloud of ink to confuse predators and escape.', s: 'd', h: 'It is the shiny black sac in the middle.' },
+          { n: 'Gill heart', x: 364, y: 224, f: 'One of two small hearts that pump blood through the gills.', s: 'd' },
+          { n: 'Main heart', x: 384, y: 200, f: 'The third heart. It pumps blood with oxygen to the rest of the body.', s: 'u' },
+          { n: 'Stomach', x: 432, y: 200, f: 'Digests food after the beak bites it up.', s: 'd' },
+          { n: 'Cecum', x: 500, y: 204, f: 'A large sac that finishes digesting food and takes in nutrients.', s: 'r' },
+          { n: 'Siphon', x: 252, y: 250, f: 'The tube that shoots out water and ink.', s: 'd' }
+        ],
+        check: [
+          { q: 'Why does a squid need two gill hearts plus a main heart?', a: ['To pump blood through the gills and then to the body', 'To make ink', 'To digest food faster', 'To change color'], why: 'Gill hearts push blood through the gills to pick up oxygen; the main heart sends it to the body.' },
+          { q: 'What does the pen do?', a: ['Supports the body', 'Writes with ink', 'Digests food', 'Pumps blood'], why: 'The pen gives the soft body some support.' }
+        ] },
+      { type: 'sort', short: 'Adaptations', kind: 'Think', t: 'How does each part help the squid survive?', std: STD,
+        p: 'Put each part with the job it helps with.',
+        bins: [{ n: 'Moving', d: 'Swimming and steering' }, { n: 'Catching food', d: 'Grabbing and eating' }, { n: 'Hiding & escaping', d: 'Staying safe' }, { n: 'Breathing', d: 'Getting oxygen' }, { n: 'Sensing', d: 'Finding prey' }],
+        items: [['Fins', 'Moving', 'Fins steer and keep the squid steady.'], ['Siphon', 'Moving', 'It shoots water to jet around.'], ['Mantle', 'Moving', 'It squeezes water out the siphon.'], ['Arms', 'Catching food', 'They hold prey.'], ['Tentacles', 'Catching food', 'They shoot out to grab prey.'], ['Suckers', 'Catching food', 'They grip slippery fish.'], ['Beak', 'Catching food', 'It bites prey into pieces.'], ['Ink sac', 'Hiding & escaping', 'Ink confuses predators.'], ['Color spots', 'Hiding & escaping', 'Changing color helps it blend in.'], ['Gills', 'Breathing', 'Gills take oxygen from water.'], ['Eyes', 'Sensing', 'Big eyes spot prey in dim water.']] },
+      { type: 'sort', short: 'Squid vs frog', kind: 'Compare', t: 'Compare body plans: squid and frog', std: STD,
+        p: 'A squid is an invertebrate and a frog is a vertebrate. Which animal has each feature?',
+        bins: [{ n: 'Squid only', d: 'Invertebrate' }, { n: 'Both', d: 'Shared features' }, { n: 'Frog only', d: 'Vertebrate' }],
+        items: [['Backbone', 'Frog only', 'Frogs are vertebrates.'], ['Four legs', 'Frog only', 'Frogs hop and swim with legs.'], ['Lungs as an adult', 'Frog only', 'Adult frogs breathe with lungs and skin.'], ['Gills as an adult', 'Squid only', 'Squid breathe with gills all their lives.'], ['Three hearts', 'Squid only', 'Two gill hearts and one main heart.'], ['Hard beak', 'Squid only', 'Frogs have a wide mouth and sticky tongue instead.'], ['Ink sac', 'Squid only', 'Only the squid has ink.'], ['Pen for support', 'Squid only', 'The frog has a bony skeleton instead.'], ['Eyes', 'Both', 'Both animals hunt by sight.'], ['Stomach', 'Both', 'Both digest food in a stomach.'], ['Heart', 'Both', 'Both pump blood with a heart.']],
+        check: [{ q: 'Both animals have a stomach and a heart, even though they look very different. What does this show?', a: ['Different animals have body systems that do the same jobs', 'Squid are really frogs', 'Only vertebrates digest food', 'Hearts are only in ocean animals'], why: 'All animals must digest food and move oxygen, so they have systems for those jobs.' }] },
+      { type: 'quiz', short: 'Quiz', kind: 'Show what you know', t: 'Squid quiz', std: STD,
+        p: 'One try for each question. You can take it again at the end.',
+        qs: [
+          { q: 'How many hearts does a squid have?', a: ['Three', 'One', 'Two', 'Four'], why: 'Two gill hearts and one main heart.' },
+          { q: 'A shark swims toward a squid. Which adaptation helps the squid escape?', a: ['It squirts ink and jets away with its siphon', 'It grows a shell', 'It climbs onto land', 'It hides under its pen'], why: 'The ink cloud and jet propulsion help it escape.' },
+          { q: 'What do squid gills do?', a: ['Take oxygen from the water', 'Digest food', 'Make ink', 'Hold prey'], why: 'Gills are the squid\'s breathing organs.' },
+          { q: 'Which part supports a squid\'s soft body?', a: ['The pen (gladius)', 'A backbone', 'A rib cage', 'The beak'], why: 'Squid have no bones; the pen gives support.' },
+          { q: 'How are tentacles different from arms?', a: ['Tentacles are longer and have suckers only on the club at the end', 'Tentacles have no suckers at all', 'There are eight tentacles', 'Tentacles are used for breathing'], why: 'Two long tentacles grab prey; eight shorter arms hold it.' },
+          { q: 'Which group does the squid belong to?', a: ['Mollusks', 'Fish', 'Amphibians', 'Mammals'], why: 'Squid are mollusks, like snails and octopuses.' },
+          { q: 'A squid and a frog both have a heart and a stomach. Which statement is true?', a: ['Both animals need systems to move blood and digest food', 'They are the same kind of animal', 'Only the frog digests food', 'Only the squid moves blood'], why: 'Different body plans still meet the same needs.' }
+        ] },
+      { type: 'sheet', short: 'Lab sheet', kind: 'Lab sheet', t: 'Lab sheet', std: STD,
+        p: 'Answer each question in complete sentences, then turn in your lab sheet for Mr. Walker.',
+        prompts: [
+          'Choose two squid adaptations. Explain how each one helps the squid survive in the ocean.',
+          'Explain how the mantle and siphon work together to move the squid.',
+          'Compare the squid\'s body plan to the frog\'s. Give two differences and two things they have in common.',
+          'A squid has no bones. How is its body still supported and protected?'
+        ] }
+    ]
+  });
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>
