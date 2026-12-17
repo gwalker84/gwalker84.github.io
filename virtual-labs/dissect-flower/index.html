@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flower Dissection · Walker Labs</title>
+<meta name="description" content="Virtual flower dissection for 5th grade: label the outside, cut the flower in half, find the stamen and pistil parts, and learn how flowers make seeds (5.LS1.1).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="../dissections/dissect.css">
+</head><body class="life">
+<header class="solo"><div class="top"><a class="back" href="../dissections/">← All virtual dissections</a>
+<h1>🌸 Flower Dissection</h1><p>Cut a flower in half, find the parts that make pollen and seeds, and see how a flower helps a plant make new plants.</p></div></header>
+<main id="app"><p>Loading the dissection…</p></main>
+<footer><a href="../dissections/">All virtual dissections</a> · Mr. Walker's Virtual Labs</footer>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="../dissections/dissect.js"></script>
+<script>
+(function () {
+  var STD = '5.LS1.1';
+  function mirror(g) { return g + '<g transform="matrix(-1 0 0 1 600 0)">' + g + '</g>'; }
+  function line(x1, y1, x2, y2, n) { var p = []; for (var k = 0; k <= n; k++) p.push([Math.round(x1 + (x2 - x1) * k / n), Math.round(y1 + (y2 - y1) * k / n)]); return p; }
+  var stem = '<path d="M300 412 V262" stroke="#3f7a2c" stroke-width="16" stroke-linecap="round"/><path d="M300 412 V262" stroke="#5c9e3d" stroke-width="11" stroke-linecap="round"/>';
+  var leaf = '<path d="M300 352 C330 318 380 300 430 306 C410 336 360 356 300 352Z" fill="#5c9e3d" stroke="#3f7a2c" stroke-width="2.5"/><path d="M304 350 C340 332 380 318 420 310" stroke="#3f7a2c" stroke-width="2" fill="none"/>';
+  var sepals = mirror('<path d="M296 262 C276 264 250 258 236 240 C258 238 282 244 300 254Z" fill="#5c9e3d" stroke="#3f7a2c" stroke-width="2.5"/>');
+  var outside = '<g>' + stem + leaf + sepals +
+    mirror('<path d="M300 258 C248 250 200 200 206 112 C246 128 286 178 300 258Z" fill="#e86aa0" stroke="#a83c6d" stroke-width="2.5"/><path d="M296 246 C262 210 232 170 218 128" stroke="#f3a3c4" stroke-width="3" fill="none"/>') +
+    '<g stroke="#9fcf6a" stroke-width="3"><path d="M290 150 L276 104"/><path d="M310 150 L324 104"/><path d="M300 150 V92"/></g><g fill="#f5c542" stroke="#b88a12" stroke-width="1.5"><ellipse cx="275" cy="100" rx="7" ry="5"/><ellipse cx="325" cy="100" rx="7" ry="5"/></g><ellipse cx="300" cy="88" rx="9" ry="6" fill="#b5d96a" stroke="#6c8f2c" stroke-width="1.5"/>' +
+    '<path d="M300 260 C268 220 266 150 300 112 C334 150 332 220 300 260Z" fill="#f08cb8" stroke="#a83c6d" stroke-width="2.5"/><path d="M300 250 V130" stroke="#f7b9d3" stroke-width="3"/>' + '</g>';
+  var ovules = [[288, 250], [312, 250], [288, 274], [312, 274], [300, 262]].map(function (p) { return '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="6" ry="7" fill="#fbfbef" stroke="#a7b27a" stroke-width="1.5"/>'; }).join('');
+  var inside = '<g>' + stem + leaf +
+    '<ellipse cx="300" cy="294" rx="44" ry="16" fill="#5c9e3d" stroke="#3f7a2c" stroke-width="2.5"/>' + sepals.replace(/262/g, '296').replace(/264/g, '298').replace(/258/g, '292').replace(/240/g, '274').replace(/238/g, '272').replace(/244/g, '278').replace(/254/g, '288') +
+    mirror('<path d="M262 288 C220 262 186 200 180 104 C212 118 240 150 254 196 C262 230 270 262 280 286Z" fill="#e86aa0" stroke="#a83c6d" stroke-width="2.5"/><path d="M262 282 C236 248 208 196 196 126" stroke="#f3a3c4" stroke-width="3" fill="none"/>') +
+    mirror('<path d="M282 284 C268 240 248 190 238 142" stroke="#d9e8b4" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="236" cy="132" rx="11" ry="15" fill="#f5c542" stroke="#b88a12" stroke-width="2"/><g fill="#f7d35c"><circle cx="220" cy="120" r="2.5"/><circle cx="252" cy="116" r="2.5"/><circle cx="226" cy="150" r="2"/><circle cx="214" cy="136" r="2"/></g>') +
+    '<path d="M300 236 V122" stroke="#86b84e" stroke-width="12" stroke-linecap="round"/><path d="M300 236 V122" stroke="#b5d96a" stroke-width="7" stroke-linecap="round"/>' +
+    '<ellipse cx="300" cy="112" rx="17" ry="10" fill="#c9e07a" stroke="#6c8f2c" stroke-width="2"/><g fill="#8fae3d"><circle cx="292" cy="108" r="1.8"/><circle cx="300" cy="106" r="1.8"/><circle cx="308" cy="109" r="1.8"/></g><circle cx="296" cy="102" r="2.5" fill="#f7d35c"/>' +
+    '<path d="M300 226 C272 226 260 246 262 266 C264 288 282 296 300 296 C318 296 336 288 338 266 C340 246 328 226 300 226Z" fill="#b5d96a" stroke="#6c8f2c" stroke-width="2.5"/>' + ovules + '</g>';
+
+  DISSECT({
+    key: 'flower', name: 'Flower Dissection', std: STD,
+    steps: [
+      { type: 'info', short: 'Why flowers?', kind: 'Get ready', t: 'What does a flower do?', std: STD,
+        html: '<p>A plant makes its own food from <b>air, water and sunlight</b>. It uses that food to grow, and to make flowers.</p>' +
+          '<p>A <b>flower</b> is the part of a plant that makes <b>seeds</b>. Seeds grow into new plants. Many flowers have both a male part that makes <b>pollen</b> and a female part that makes <b>seeds</b>.</p>' +
+          '<p><b>Your mission:</b> cut a flower in half and find the parts that make pollen and seeds.</p>' +
+          '<p class="dx-note">In a real lab, a lily or tulip works best. Your progress saves on this device, so you can stop and come back later.</p>',
+        check: [{ q: 'What is the main job of a flower?', a: ['To make seeds for new plants', 'To make food from sunlight', 'To take in water', 'To hold the plant up'], why: 'Leaves make food. Flowers make seeds.' }] },
+      { type: 'label', short: 'Outside', kind: 'Observe', t: 'Label the outside of the flower', std: STD, view: '0 0 600 420', alt: 'A pink flower on a green stem with a leaf and small green sepals under the petals',
+        p: 'Look at the whole flower first. Find each part.',
+        art: outside,
+        parts: [
+          { n: 'Petal', x: 226, y: 140, f: 'The colorful parts of the flower. Their color and smell attract bees, butterflies and birds.', s: 'l' },
+          { n: 'Sepal', x: 246, y: 246, f: 'Small green leaves under the petals. They protected the flower when it was a bud.', s: 'l', h: 'Look for the small green parts right under the petals.' },
+          { n: 'Stem', x: 300, y: 390, f: 'Holds the flower up and carries water from the roots to the rest of the plant.', s: 'l' },
+          { n: 'Leaf', x: 392, y: 314, f: 'Leaves make food for the plant using sunlight, air (carbon dioxide) and water.', s: 'r' }
+        ],
+        check: [{ q: 'Why are many petals brightly colored?', a: ['To attract animals that carry pollen', 'To make food from sunlight', 'To protect the seeds from rain', 'To soak up water'], why: 'Bees and butterflies are attracted to colorful petals and carry pollen from flower to flower.' }] },
+      { type: 'cut', short: 'Cut in half', kind: 'Cut', t: 'Cut the flower in half', std: STD, view: '0 0 600 420', alt: 'The flower with a dashed line from the top down through the middle',
+        p: 'Cut straight down the middle of the flower, from the top to the stem, so you can see the parts inside.',
+        art: outside, tool: 'Scalpel', toolQ: 'You need one clean, straight cut down the middle. Which tool is best? (In class this might be a plastic knife.)', toolWhy: 'A scalpel or knife makes one clean slice. Hold the flower flat on the tray and cut away from your fingers.',
+        cuts: [{ n: 'Cut down the middle of the flower', pts: line(300, 84, 300, 300, 8) }],
+        after: inside,
+        done: 'Now you can see inside. The tall part in the middle and the thin stalks around it are how a flower makes seeds.',
+        check: [{ q: 'Why cut the flower from top to bottom instead of across?', a: ['So you can see every part from top to bottom at once', 'So it grows back', 'So the petals fall off', 'There is no reason'], why: 'A cut from top to bottom shows the whole pistil and stamens.' }] },
+      { type: 'label', short: 'Inside', kind: 'Observe', t: 'Label the inside of the flower', std: STD, view: '0 0 600 420', alt: 'The flower cut in half showing the pistil in the middle with a sticky top, a tube and a round ovary with seeds, and stamens with yellow tips on each side',
+        p: 'The <b>stamen</b> is the male part: an anther on a filament. The <b>pistil</b> is the female part: a stigma, a style and an ovary.',
+        art: inside,
+        parts: [
+          { n: 'Stigma', x: 300, y: 112, f: 'The sticky top of the pistil. It catches pollen.', s: 'u' },
+          { n: 'Style', x: 300, y: 176, f: 'The tube that connects the stigma to the ovary. Pollen grows a tube down through it.', s: 'r', h: 'It is the tall tube in the middle.' },
+          { n: 'Ovary', x: 334, y: 268, f: 'The round bottom of the pistil. After pollination it grows into a fruit.', s: 'r' },
+          { n: 'Ovule', x: 288, y: 250, f: 'Tiny eggs inside the ovary. After pollination they become seeds.', s: 'l', h: 'They are the tiny white dots inside the ovary.' },
+          { n: 'Anther', x: 364, y: 132, f: 'The top of the stamen. It makes yellow, powdery pollen.', s: 'r' },
+          { n: 'Filament', x: 352, y: 206, f: 'The thin stalk that holds up the anther.', s: 'r' },
+          { n: 'Petal', x: 196, y: 150, f: 'The colorful petal, cut in half.', s: 'l' },
+          { n: 'Sepal', x: 246, y: 282, f: 'The small green sepals, under the petals.', s: 'l' }
+        ],
+        check: [
+          { q: 'Which part makes pollen?', a: ['Anther', 'Ovary', 'Stigma', 'Sepal'], why: 'The anther, on top of the filament, makes pollen.' },
+          { q: 'Which part grows into a fruit?', a: ['Ovary', 'Petal', 'Anther', 'Stem'], why: 'The ovary swells into a fruit, and the ovules inside become seeds.' }
+        ] },
+      { type: 'sort', short: 'Sort parts', kind: 'Think', t: 'Sort the flower parts', std: STD,
+        p: 'Put each part with the group it belongs to.',
+        bins: [{ n: 'Stamen', d: 'Male part: makes pollen' }, { n: 'Pistil', d: 'Female part: makes seeds' }, { n: 'Other', d: 'Protects, attracts or supports' }],
+        items: [['Anther', 'Stamen', 'It makes pollen.'], ['Filament', 'Stamen', 'It holds up the anther.'], ['Pollen', 'Stamen', 'It is made in the anther.'], ['Stigma', 'Pistil', 'It catches pollen.'], ['Style', 'Pistil', 'It connects the stigma to the ovary.'], ['Ovary', 'Pistil', 'It becomes the fruit.'], ['Ovule', 'Pistil', 'It becomes a seed.'], ['Petal', 'Other', 'It attracts animals.'], ['Sepal', 'Other', 'It protected the bud.'], ['Stem', 'Other', 'It holds the flower up and carries water.']],
+        check: [{ q: 'A bee carries pollen from one flower\'s anther to another flower\'s stigma. What is this called?', a: ['Pollination', 'Photosynthesis', 'Decomposition', 'Germination'], why: 'Moving pollen to a stigma is pollination.' }] },
+      { type: 'quiz', short: 'Quiz', kind: 'Show what you know', t: 'Flower quiz', std: STD,
+        p: 'One try for each question. You can take it again at the end.',
+        qs: [
+          { q: 'Where does a plant get most of the materials it needs to grow?', a: ['Air and water', 'Only the soil', 'Its flowers', 'Bees'], why: 'Plants make food from carbon dioxide in the air and water, using energy from sunlight.' },
+          { q: 'What do ovules become after pollination?', a: ['Seeds', 'Petals', 'Pollen', 'Leaves'], why: 'Ovules become seeds, and the ovary becomes the fruit around them.' },
+          { q: 'Which part of the flower is sticky to catch pollen?', a: ['Stigma', 'Filament', 'Sepal', 'Stem'], why: 'The sticky stigma traps pollen grains.' },
+          { q: 'An apple is the ripened part of which flower part?', a: ['Ovary', 'Anther', 'Petal', 'Sepal'], why: 'Fruits grow from the ovary.' },
+          { q: 'Which part of the plant makes food?', a: ['Leaf', 'Petal', 'Anther', 'Ovule'], why: 'Leaves use sunlight, air and water to make food.' },
+          { q: 'What would happen if there were no bees or other pollinators?', a: ['Many plants could not make seeds', 'Plants would grow taller', 'Flowers would make more pollen', 'Nothing would change'], why: 'Without pollination, many flowers cannot make seeds.' }
+        ] },
+      { type: 'sheet', short: 'Lab sheet', kind: 'Lab sheet', t: 'Lab sheet', std: STD,
+        p: 'Answer each question in complete sentences, then turn in your lab sheet for Mr. Walker.',
+        prompts: [
+          'Name the parts of the stamen and the pistil. What does each part do?',
+          'Explain how a flower becomes a fruit with seeds. Use the words pollen, stigma, ovary and ovule.',
+          'A plant grows from a tiny seed into a big plant. Where did most of the material for that growth come from?',
+          'Why do you think some flowers smell sweet or have bright colors?'
+        ] }
+    ]
+  });
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owl Pellet Dissection · Walker Labs</title>
+<meta name="description" content="Virtual owl pellet dissection for 5th grade: pull apart a pellet, identify the bones, figure out what the owl ate, and build a food web (5.LS2.1).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="../dissections/dissect.css">
+</head><body class="life">
+<header class="solo"><div class="top"><a class="back" href="../dissections/">← All virtual dissections</a>
+<h1>🦉 Owl Pellet Dissection</h1><p>Pull apart an owl pellet, find the bones inside, and figure out what the owl ate for dinner.</p></div></header>
+<main id="app"><p>Loading the dissection…</p></main>
+<footer><a href="../dissections/">All virtual dissections</a> · Mr. Walker's Virtual Labs</footer>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="../dissections/dissect.js"></script>
+<script>
+(function () {
+  var STD = '5.LS2.1', B = '#f1ead6', BL = '#a89a74';
+  function line(x1, y1, x2, y2, n) { var p = []; for (var k = 0; k <= n; k++) p.push([Math.round(x1 + (x2 - x1) * k / n), Math.round(y1 + (y2 - y1) * k / n)]); return p; }
+  /* fuzzy fur strokes, same every time */
+  function fur(cx, cy, rx, ry, n, col) { var s = '', r = 7; function rnd() { r = (r * 9301 + 49297) % 233280; return r / 233280; } for (var k = 0; k < n; k++) { var a = rnd() * 6.283, d = Math.sqrt(rnd()), x = cx + Math.cos(a) * rx * d, y = cy + Math.sin(a) * ry * d, t = rnd() * 6.283; s += '<path d="M' + x.toFixed(1) + ' ' + y.toFixed(1) + ' l' + (Math.cos(t) * 9).toFixed(1) + ' ' + (Math.sin(t) * 9).toFixed(1) + '"/>'; } return '<g stroke="' + col + '" stroke-width="2" stroke-linecap="round" opacity=".8">' + s + '</g>'; }
+  var skull = function (x, y, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 0 C10 -30 60 -40 100 -28 C120 -22 128 -6 124 6 L30 16 C14 16 2 12 0 0Z" fill="' + B + '" stroke="' + BL + '" stroke-width="2.5"/><ellipse cx="62" cy="-14" rx="13" ry="10" fill="#5b5141"/><path d="M8 8 C2 20 4 30 12 36 L18 32 C14 26 14 18 18 10Z" fill="#e0a83e" stroke="#9c6d18" stroke-width="2"/><path d="M40 14 h60" stroke="' + BL + '" stroke-width="2"/></g>'; };
+  var jaw = function (x, y, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 0 C30 -14 80 -12 104 0 L112 -22 L120 -2 L118 18 C96 12 74 14 64 24 L12 20 Z" fill="' + B + '" stroke="' + BL + '" stroke-width="2.5"/><path d="M0 0 C-10 6 -12 16 -6 24 L4 20 C0 14 2 8 8 4Z" fill="#e0a83e" stroke="#9c6d18" stroke-width="2"/><g fill="#d9cfb2"><rect x="70" y="-4" width="7" height="6" rx="2"/><rect x="80" y="-4" width="7" height="6" rx="2"/><rect x="90" y="-3" width="7" height="6" rx="2"/></g></g>'; };
+  var pellet = '<g><ellipse cx="300" cy="214" rx="176" ry="104" fill="#77716a" stroke="#4e4943" stroke-width="3"/>' + fur(300, 214, 168, 96, 260, '#9a948b') + fur(300, 214, 168, 96, 160, '#5c5751') +
+    '<path d="M410 162 L470 120" stroke="' + BL + '" stroke-width="16" stroke-linecap="round"/><path d="M410 162 L470 120" stroke="' + B + '" stroke-width="12" stroke-linecap="round"/><circle cx="472" cy="118" r="10" fill="' + B + '" stroke="' + BL + '" stroke-width="2.5"/>' +
+    skull(156, 252, 0.8) + '<g fill="#cfc6ae"><circle cx="350" cy="280" r="5"/><circle cx="268" cy="160" r="4"/></g></g>';
+  var bones = '<g>' +
+    '<ellipse cx="500" cy="340" rx="74" ry="46" fill="#77716a" stroke="#4e4943" stroke-width="3"/>' + fur(500, 340, 68, 40, 90, '#9a948b') + fur(500, 340, 68, 40, 60, '#5c5751') +
+    skull(70, 130, 1.1) + jaw(80, 240, 1) +
+    '<g fill="' + B + '" stroke="' + BL + '" stroke-width="2">' + [0, 1, 2, 3, 4, 5].map(function (k) { var x = 262 + k * 30; return '<rect x="' + x + '" y="92" width="22" height="18" rx="5"/><path d="M' + (x + 11) + ' 92 v-12"/><path d="M' + (x + 2) + ' 101 h-6 M' + (x + 20) + ' 101 h6"/>'; }).join('') + '</g>' +
+    '<g fill="none" stroke="' + BL + '" stroke-width="7" stroke-linecap="round">' + [0, 1, 2, 3].map(function (k) { return '<path d="M' + (440 + k * 24) + ' 150 C' + (420 + k * 24) + ' 190 ' + (430 + k * 24) + ' 220 ' + (450 + k * 24) + ' 236"/>'; }).join('') + '</g>' +
+    '<g fill="none" stroke="' + B + '" stroke-width="4" stroke-linecap="round">' + [0, 1, 2, 3].map(function (k) { return '<path d="M' + (440 + k * 24) + ' 150 C' + (420 + k * 24) + ' 190 ' + (430 + k * 24) + ' 220 ' + (450 + k * 24) + ' 236"/>'; }).join('') + '</g>' +
+    '<path d="M262 196 L370 214" stroke="' + BL + '" stroke-width="14" stroke-linecap="round"/><path d="M262 196 L370 214" stroke="' + B + '" stroke-width="10" stroke-linecap="round"/><circle cx="258" cy="194" r="11" fill="' + B + '" stroke="' + BL + '" stroke-width="2.5"/><circle cx="374" cy="212" r="8" fill="' + B + '" stroke="' + BL + '" stroke-width="2.5"/><circle cx="382" cy="220" r="8" fill="' + B + '" stroke="' + BL + '" stroke-width="2.5"/>' +
+    '<path d="M240 300 C250 270 290 262 316 272 C330 278 334 294 324 304 C304 300 296 312 300 330 C280 336 252 330 240 300Z" fill="' + B + '" stroke="' + BL + '" stroke-width="2.5"/><circle cx="292" cy="290" r="8" fill="#5b5141"/>' +
+    '<path d="M120 330 L196 300 L190 360 Z" fill="' + B + '" stroke="' + BL + '" stroke-width="2.5" stroke-linejoin="round"/><path d="M128 330 L192 306" stroke="' + BL + '" stroke-width="2"/>' +
+    '</g>';
+
+  DISSECT({
+    key: 'owl-pellet', name: 'Owl Pellet Dissection', std: STD,
+    steps: [
+      { type: 'info', short: 'What is it?', kind: 'Get ready', t: 'What is an owl pellet?', std: STD,
+        html: '<p>Owls swallow small animals whole. Their stomach breaks down the meat, but it cannot break down <b>bones, fur, and feathers</b>.</p>' +
+          '<p>The owl\'s stomach squeezes those leftovers into a ball called a <b>pellet</b>. A few hours later, the owl coughs the pellet up. It is not poop!</p>' +
+          '<p>Pellets used in classrooms are collected from barns and heated to kill germs. By looking at the bones inside, scientists can tell what the owl ate.</p>' +
+          '<p><b>Your mission:</b> find the bones, figure out the owl\'s prey, and build a food web.</p>' +
+          '<p class="dx-note">Your progress saves on this device, so you can stop and come back later.</p>',
+        check: [{ q: 'Why does an owl cough up a pellet?', a: ['It cannot break down bones, fur and feathers', 'It ate too fast', 'It is sick', 'It is making a nest'], why: 'The parts the owl cannot digest are packed into a pellet.' }] },
+      DISSECT.toolsStep(),
+      { type: 'label', short: 'Outside', kind: 'Observe', t: 'Look at the outside of the pellet', std: STD, view: '0 0 600 420', alt: 'A gray, fuzzy owl pellet with a bone and part of a small skull poking out',
+        p: 'Before you pull it apart, look closely. What can you see poking out?',
+        art: pellet,
+        parts: [
+          { n: 'Fur', x: 320, y: 236, f: 'Gray fur from the owl\'s prey. Fur holds the pellet together like a blanket.', s: 'r' },
+          { n: 'Bone', x: 470, y: 120, f: 'A leg bone sticking out. Bones are the clues that tell us what the owl ate.', s: 'l' },
+          { n: 'Skull', x: 220, y: 242, f: 'The front of a small skull with orange front teeth. Long orange front teeth mean the prey was a rodent, like a mouse or vole.', s: 'r', h: 'Look for the head bone with orange teeth.' }
+        ],
+        check: [{ q: 'The skull has long orange front teeth. What kind of animal was it?', a: ['A rodent, like a mouse or vole', 'A bird', 'A fish', 'A snake'], why: 'Rodents have long, curved front teeth that keep growing.' }] },
+      { type: 'cut', short: 'Pull apart', kind: 'Dissect', t: 'Pull the pellet apart', std: STD, view: '0 0 600 420', alt: 'The owl pellet with a dashed line across the middle where it will be pulled apart',
+        p: 'Owl pellets are not cut. They are gently pulled apart so the small bones do not break.',
+        art: pellet, tool: 'Forceps', cutIcon: 'Probe', toolQ: 'Which tool should you use to gently pull the fur away from the bones?', toolWhy: 'Forceps grab the fur and pull it apart. A probe helps tease out tiny bones. A scalpel or scissors could break the bones.',
+        cuts: [{ n: 'Gently pull the pellet apart', pts: line(140, 214, 460, 214, 8) }, { n: 'Tease the bones out of the fur', pts: line(300, 120, 300, 310, 5) }],
+        after: bones,
+        done: 'The fur is in a pile, and the bones are laid out on the tray. Next you will name each bone.',
+        check: [{ q: 'Why should you pull the pellet apart slowly and gently?', a: ['So the small bones do not break', 'So the owl does not wake up', 'So the fur stays wet', 'So it smells better'], why: 'Tiny bones break easily, and you need them whole to identify the prey.' }] },
+      { type: 'label', short: 'Bones', kind: 'Observe', t: 'Identify the bones', std: STD, view: '0 0 600 420', alt: 'Small rodent bones spread on the tray: a skull, a lower jaw, backbones, ribs, a leg bone, a hip bone and a shoulder blade, with a pile of fur',
+        p: 'These are the bones of one small rodent, like a vole. Your bones have the same names!',
+        art: bones,
+        parts: [
+          { n: 'Skull', x: 150, y: 116, f: 'The head bone. It protects the brain. The orange front teeth show this was a rodent.', s: 'u' },
+          { n: 'Lower jaw', x: 160, y: 262, f: 'The jaw bone. It has teeth for chewing seeds and plants.', s: 'd' },
+          { n: 'Backbones (vertebrae)', x: 340, y: 101, f: 'Small bones that stack together to make the backbone. They protect the spinal cord.', s: 'u' },
+          { n: 'Ribs', x: 486, y: 196, f: 'Thin curved bones that protect the heart and lungs.', s: 'r' },
+          { n: 'Leg bone', x: 318, y: 206, f: 'A long, strong bone from the back leg. It is used for running and jumping.', s: 'd' },
+          { n: 'Hip bone', x: 290, y: 300, f: 'The hip bone connects the back legs to the backbone.', s: 'r' },
+          { n: 'Shoulder blade', x: 166, y: 328, f: 'A flat bone at the top of the front leg.', s: 'l' },
+          { n: 'Fur', x: 500, y: 340, f: 'All the fur, pulled away from the bones.', s: 'l' }
+        ],
+        check: [
+          { q: 'Which bones protect the heart and lungs?', a: ['Ribs', 'Leg bones', 'Lower jaw', 'Hip bone'], why: 'The ribs make a cage around the heart and lungs.' },
+          { q: 'You find two skulls in one pellet. What does that tell you?', a: ['The owl ate at least two animals', 'The owl has two heads', 'One animal had two skulls', 'Nothing'], why: 'Each animal has one skull, so counting skulls tells you how many animals the owl ate.' }
+        ] },
+      { type: 'sort', short: 'Food web', kind: 'Think', t: 'Build the owl\'s food web', std: STD,
+        p: 'Energy and matter move through a food web. Sort each living thing into its role.',
+        bins: [{ n: 'Producer', d: 'Makes its own food from sunlight' }, { n: 'Consumer', d: 'Eats other living things' }, { n: 'Decomposer', d: 'Breaks down dead things' }],
+        items: [['Grass', 'Producer', 'Plants make food from sunlight, air and water.'], ['Seeds', 'Producer', 'Seeds come from plants.'], ['Clover', 'Producer', 'It is a plant.'], ['Vole', 'Consumer', 'It eats plants and seeds.'], ['Mouse', 'Consumer', 'It eats seeds and insects.'], ['Shrew', 'Consumer', 'It eats insects and worms.'], ['Barn owl', 'Consumer', 'It eats voles, mice and shrews.'], ['Mushroom', 'Decomposer', 'Fungi break down dead things.'], ['Bacteria', 'Decomposer', 'Tiny living things that break down waste.'], ['Earthworm', 'Decomposer', 'It breaks down dead leaves in the soil.']],
+        check: [{ q: 'What happens to an owl pellet left on the ground?', a: ['Decomposers break it down and return matter to the soil', 'It turns into a new owl', 'It stays the same forever', 'It turns into a rock'], why: 'Decomposers return matter to the soil so plants can use it again.' }] },
+      { type: 'quiz', short: 'Quiz', kind: 'Show what you know', t: 'Owl pellet quiz', std: STD,
+        p: 'One try for each question. You can take it again at the end.',
+        qs: [
+          { q: 'What is an owl pellet made of?', a: ['Bones, fur and feathers the owl could not digest', 'Owl poop', 'Owl eggs', 'Mud and sticks'], why: 'A pellet holds the parts the owl could not break down.' },
+          { q: 'In the food chain grass → vole → owl, what is the vole?', a: ['A consumer', 'A producer', 'A decomposer', 'The sun'], why: 'The vole eats grass, so it is a consumer.' },
+          { q: 'Where does the energy in this food chain first come from?', a: ['The sun', 'The owl', 'The soil', 'The pellet'], why: 'Plants use sunlight to make food, and that energy passes up the chain.' },
+          { q: 'What do decomposers do for an ecosystem?', a: ['Break down dead things and return matter to the soil', 'Make food from sunlight', 'Hunt owls', 'Make pellets'], why: 'Decomposers recycle matter so plants can use it again.' },
+          { q: 'How can you tell how many animals an owl ate?', a: ['Count the skulls in the pellet', 'Count the fur', 'Weigh the owl', 'Count the ribs'], why: 'Each animal has one skull.' },
+          { q: 'If all the voles in an area disappeared, what would most likely happen to the owls?', a: ['They would have less food', 'They would have more food', 'Nothing would change', 'They would eat grass'], why: 'In a food web, losing one animal affects the animals that eat it.' }
+        ] },
+      { type: 'sheet', short: 'Lab sheet', kind: 'Lab sheet', t: 'Lab sheet', std: STD,
+        p: 'Answer each question in complete sentences, then turn in your lab sheet for Mr. Walker.',
+        prompts: [
+          'What did the owl eat? Use the bones you found as evidence.',
+          'Draw or write a food chain with at least four living things, starting with a producer and ending with the owl.',
+          'Explain how matter from the vole ends up back in the soil.',
+          'What was the most surprising thing you found in the pellet?'
+        ] }
+    ]
+  });
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>
