@@ -31,7 +31,7 @@
   /* worksheet helpers: progress and saved bar, review before turning in, read each question aloud */
   try {
     if (/^\/((virtual-labs|geography|math|ela)\/worksheets|careers\/lessons)\/ws\/$/.test(path) && !document.querySelector('script[src^="/shared/wl-sheet-kit.js"]')) {
-      var wk = document.createElement('script'); wk.src = '/shared/wl-sheet-kit.js?v=1'; wk.async = true; (document.head || document.documentElement).appendChild(wk);
+      var wk = document.createElement('script'); wk.src = '/shared/wl-sheet-kit.js?v=2'; wk.async = true; (document.head || document.documentElement).appendChild(wk);
     }
   } catch (e) {}
 

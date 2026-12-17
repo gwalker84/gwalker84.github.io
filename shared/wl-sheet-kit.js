@@ -79,7 +79,7 @@
       shut(); reviewed = true; var oc = window.confirm; window.confirm = function () { return true; };
       try { $('turn').click(); } finally { window.confirm = oc; reviewed = false; }
     };
-    $('wlsGo').focus();
+    $(blank.length ? 'wlsNo' : 'wlsGo').focus();
   }
 
   function go() {
