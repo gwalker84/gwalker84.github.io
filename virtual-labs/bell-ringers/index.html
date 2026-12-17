@@ -126,7 +126,11 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 const urlDay=+new URLSearchParams(location.search).get("d");
 let cur=urlDay||store.get("bellDay",1),seen=new Set(store.get("bellSeen",[])),filt="all",tm=null,ST={today:0,unlocked:[]},ANS={};
 const TT=()=>{try{return sessionStorage.getItem("mwTeacherToken")||""}catch(e){return ""}};
-async function call(o){if(!window.RESULTS_URL)throw new Error("offline");const r=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});return r.json()}
+async function call(o){if(!window.RESULTS_URL)throw new Error("offline");if(o.name&&!o.stok){try{const s=window.mwStudent&&mwStudent.get();if(s&&s.stok)o.stok=s.stok}catch(e){}}const r=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});return r.json()}
+/* a turned-in answer also counts as turned-in work (Gradebook, My Assignments, Missing Work, Turned-In Work), waiting for Mr. Walker's grade.
+   Its own Submission ID (qotdp-), so his grade (qotd-, written when he marks it) never replaces it. */
+const nmzKey=v=>String(v||"").toLowerCase().replace(/[^a-z' -]/g," ").replace(/\s+/g," ").trim().replace(/\W/g,"");
+function turnedIn(n,S,txt){const x=B[n-1]||[];return call({area:"sci",name:S.name,hour:S.hour||"",grade:S.grade||"",test:"Question of the Day #"+n,standards:x[4]||"",mc:"",fib:"",bonus:"",score:"",total:"",missed:"Waiting for Mr. Walker's grade",id:"qotd:"+n,sid:"qotdp-"+n+"-"+nmzKey(S.name),written:txt}).catch(()=>{})}
 const isOpen=n=>ST.unlocked.includes(n)||!!TT();
 function go(n,push){cur=Math.min(B.length,Math.max(1,n|0||1));const x=B[cur-1],c=catOf(cur);
  document.documentElement.style.setProperty("--k",CATS[c][1]);
@@ -158,7 +162,7 @@ $("turn").onclick=async()=>{const txt=$("my").value.trim();if(!txt){$("sent").te
  const n=cur;if(!srvOk(n)){$("sent").textContent="This new question can't be turned in yet. Mr. Walker needs to finish a quick server update first.";return}
  $("turn").disabled=true;$("sent").textContent="Sending…";
  try{const j=await call({action:"qotdSubmit",day:n,q:B[n-1][1].replace(/<[^>]+>/g,""),answer:txt,name:S.name,grade:S.grade||"",hour:S.hour||""});
-  if(j.ok){const t=Date.now();store.set("bellSent"+n,t);if(n===cur){$("sent").textContent="✓ Turned in "+new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("turn").textContent="📨 Turn in again"}if(j.unlocked&&!ST.unlocked.includes(n)){ST.unlocked.push(n);lockBtn()}runCheck(n,S)}
+  if(j.ok){const t=Date.now();store.set("bellSent"+n,t);turnedIn(n,S,txt);if(n===cur){$("sent").textContent="✓ Turned in "+new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("turn").textContent="📨 Turn in again"}if(j.unlocked&&!ST.unlocked.includes(n)){ST.unlocked.push(n);lockBtn()}runCheck(n,S)}
   else $("sent").textContent="Couldn't turn it in ("+j.error+"). Try again.";}
  catch(e){$("sent").textContent="Couldn't reach the server. Check your internet and try again."}
  $("turn").disabled=false;};

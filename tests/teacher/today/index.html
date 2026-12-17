@@ -86,7 +86,7 @@ function draw(plans,live,goals,lpOk){
   const rosterK=D.roster.map(s=>({k:CD.nk(s.name)+"|"+s.hour,s})),inToday=rosterK.filter(x=>seen.has(x.k)).length;
   /* recent results */
   const recent=D.rows.filter(r=>String(r.at)>=d24&&!/^(lab:|qotd:|pr:)/.test(r.id)),byT={};
-  recent.forEach(r=>{const k=r.id||r.test,o=byT[k]||(byT[k]={t:r.test,ty:X.typeOf(r.id),sc:[],low:[]}),v=X.scoreOf(r);if(v==null)return;o.sc.push(v);if(v<60)o.low.push(r.name+" ("+Math.round(v)+")")});
+  recent.forEach(r=>{const k=r.id||r.test,o=byT[k]||(byT[k]={t:r.test,ty:X.typeOf(r.id),sc:[],low:[]}),v=X.scoreOf(r);if(v==null||X.pending&&X.pending(r))return;o.sc.push(v);if(v<60)o.low.push(r.name+" ("+Math.round(v)+")")});
   const rec=Object.values(byT).filter(o=>o.sc.length).sort((a,b)=>b.sc.length-a.sc.length);
   /* reteach */
   const byG={};all.forEach(s=>{const g=s.grade;if(!g)return;const mm=X.mastery(X.items(CD.rowsOf(s)));Object.keys(mm).forEach(c=>{const o=(byG[g]=byG[g]||{})[c]||(byG[g][c]={v:[]});o.v.push(mm[c].pct)})});

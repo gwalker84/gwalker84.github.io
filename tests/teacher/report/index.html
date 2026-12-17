@@ -109,7 +109,7 @@ function report(s){
   const letter=v=>v==null?"":v>=90?"A":v>=80?"B":v>=70?"C":v>=60?"D":"F";
   const tile=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`;
   const tbl=a=>{const it=subj[a].items.sort((x,y)=>String(x.last).localeCompare(String(y.last)));if(!it.length)return"";
-    return `<h2>${subj[a].n} grades</h2><table><thead><tr><th>Assignment</th><th>Date</th><th>Type</th><th style="text-align:right">Score</th></tr></thead><tbody>${it.map(i=>`<tr><td>${esc(i.title)}</td><td>${dd(i.last)}</td><td>${esc(i.type)}</td><td class="n">${i.excused&&i.best===null?"Excused":Math.round(i.best)+"%"}</td></tr>`).join("")}</tbody></table>`};
+    return `<h2>${subj[a].n} grades</h2><table><thead><tr><th>Assignment</th><th>Date</th><th>Type</th><th style="text-align:right">Score</th></tr></thead><tbody>${it.map(i=>`<tr><td>${esc(i.title)}</td><td>${dd(i.last)}</td><td>${esc(i.type)}</td><td class="n">${i.excused&&i.best===null?"Excused":i.pending?"Turned in, not graded yet":Math.round(i.best)+"%"}</td></tr>`).join("")}</tbody></table>`};
   const AV=Object.fromEntries(AR.map(a=>[a,avg(a)]));
   return `<article class="rp"><div class="top"><div><h1>Walker Labs Progress Report</h1><div style="margin-top:6px">${MW_NP.html(s.name,CD.eq(s))}</div><div style="margin-top:4px">${grade?esc(grade)+"th grade · ":""}${esc(s.hour)} hour</div></div>
     <div class="meta">${dd(from)} – ${dd(to)}<br>Printed ${dd(CD.today())}<br><span class="contact">${esc($("fC").value)}</span></div></div>

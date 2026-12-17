@@ -59,8 +59,8 @@ dialog h2{font-size:22px}.att{font-size:14px;border-collapse:collapse;width:100%
       <label>Find student<input id="fS" type="search" placeholder="Name"></label>
       <label class="ck"><input type="checkbox" id="fZ"> Missing counts as 0</label>
     </div>
-    <div class="bar"><button class="pri" id="addCol">＋ Add grade column</button><button id="csv">⬇ Download CSV</button><button id="prt">🖨 Print</button><button id="rl">↻ Reload</button><a class="btnlike" href="../grade-export/">⬇️ This week for your gradebook</a><span class="sub" id="cnt" style="margin:0"></span></div>
-    <div class="leg"><span><b style="text-decoration:underline dotted">85</b> = your score (changed in the Gradebook)</span><span>EX = excused (does not count)</span><span>– = not turned in</span><span>Averages use what you see on screen.</span></div>
+    <div class="bar"><button class="pri" id="addCol">＋ Add grade column</button><button id="csv">⬇ Download CSV</button><button id="prt">🖨 Print</button><button id="rl">↻ Reload</button><a class="btnlike" href="../review/">📥 Turned-In Work</a><a class="btnlike" href="../grade-export/">⬇️ This week for your gradebook</a><span class="sub" id="cnt" style="margin:0"></span></div>
+    <div class="leg"><span><b style="text-decoration:underline dotted">85</b> = your score (changed in the Gradebook)</span><span>EX = excused (does not count)</span><span>⏳ = turned in, waiting for your grade (grade it here or in <a href="../review/">Turned-In Work</a>)</span><span>– = not turned in</span><span>Averages use what you see on screen.</span></div>
     <div id="out"><p class="sub">Loading…</p></div>
   </div>
 </main>
@@ -79,7 +79,7 @@ const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
 const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
 const gOf=v=>(String(v||"").match(/[5-8]/)||[""])[0];
 const ICON={"Test":"✅","Vocab test":"📖","9 Weeks test":"📝","Worksheet":"📄","Vocab sheet":"🗒️","Live quiz":"🎮","Exit ticket":"🎟️","Grade":"✏️","Lesson sheet":"🗒️","Lab":"🔬","Explorer":"🔭","Escape room":"🔐","Question of the Day":"❓","QOTD quiz":"❓"};
-const GRADED=["Test","Vocab test","9 Weeks test","Worksheet","Vocab sheet","Live quiz","Grade","Lesson sheet","QOTD quiz","Exit ticket"],TESTS=["Test","Vocab test","9 Weeks test","Live quiz"];
+const GRADED=["Test","Vocab test","9 Weeks test","Worksheet","Vocab sheet","Live quiz","Grade","Lesson sheet","Question of the Day","QOTD quiz","Exit ticket"],TESTS=["Test","Vocab test","9 Weeks test","Live quiz"];
 let AREA="sci",ROWS=[],COLS=[],ROSTER=[],VIEW=null,PREF={};
 try{PREF=JSON.parse(localStorage.getItem("mwGB")||"{}")||{}}catch(e){}
 const savePref=()=>{try{localStorage.setItem("mwGB",JSON.stringify({a:$("fA").value,g:$("fG").value,h:$("fH").value,t:$("fT").value,d:$("fD").value,z:$("fZ").checked}))}catch(e){}};
@@ -116,16 +116,16 @@ function build(){
   studs.forEach(s=>{s.its=X.items(s.rows)});
   return {studs,cols};
 }
-const fmt=v=>v==null?"–":v==="EX"?"EX":String(Math.round(v));
-function cellOf(s,c){const it=s.its[c.key];if(!it)return{v:null,it:null};if(it.excused)return{v:"EX",it};return{v:it.best,it}}
-function avgOf(s,cols){const z=$("fZ").checked;let t=0,n=0;cols.forEach(c=>{const {v}=cellOf(s,c);if(v==="EX")return;if(v==null){if(z){n++}return}t+=v;n++});return n?Math.round(t/n):null}
+const fmt=v=>v==null?"–":v==="EX"?"EX":v==="P"?"⏳":String(Math.round(v));
+function cellOf(s,c){const it=s.its[c.key];if(!it)return{v:null,it:null};if(it.excused)return{v:"EX",it};if(it.pending)return{v:"P",it};return{v:it.best,it}}
+function avgOf(s,cols){const z=$("fZ").checked;let t=0,n=0;cols.forEach(c=>{const {v}=cellOf(s,c);if(v==="EX"||v==="P")return;if(v==null){if(z){n++}return}t+=v;n++});return n?Math.round(t/n):null}
 function draw(){
   if(!ROWS)return;VIEW=build();const {studs,cols}=VIEW,showH=!$("fH").value;
   $("cnt").textContent=`${studs.length} student${studs.length===1?"":"s"} · ${cols.length} assignment${cols.length===1?"":"s"}`;
   if(!cols.length&&!studs.length){$("out").innerHTML=`<section class="card"><p>No scores match these filters yet.</p></section>`;return}
   const head=`<tr><th class="nm">Student${showH?" · hour":""}</th>${cols.map((c,i)=>`<th class="it"><button data-col="${i}" title="${esc(c.title)}">${ICON[c.type]||"📌"} ${esc(c.title.replace(/ — Vocab Sheet$/," (sheet)"))}<small>${c.first?new Date(c.first).toLocaleDateString(undefined,{month:"short",day:"numeric"}):""}</small></button></th>`).join("")}<th class="avg">Avg</th></tr>`;
   const body=studs.map((s,si)=>`<tr><th class="nm" scope="row" title="${esc(s.name)}">${esc(s.name)}${showH?` <span class="sub" style="font-weight:400">· ${esc(s.hour)}</span>`:""}</th>${cols.map((c,ci)=>{const {v,it}=cellOf(s,c),b=typeof v==="number"?X.band(v).k:"";
-    return `<td class="c ${v==null?"miss":b}${it&&it.adj!==""?" adj":""}"><button data-s="${si}" data-c="${ci}" aria-label="${esc(s.name)}, ${esc(c.title)}: ${v==null?"not turned in":fmt(v)}">${fmt(v)}</button></td>`}).join("")}<td class="avg">${fmt(avgOf(s,cols))}</td></tr>`).join("");
+    return `<td class="c ${v==null?"miss":b}${it&&it.adj!==""?" adj":""}"><button data-s="${si}" data-c="${ci}" aria-label="${esc(s.name)}, ${esc(c.title)}: ${v==null?"not turned in":v==="P"?"turned in, waiting for your grade":fmt(v)}">${fmt(v)}</button></td>`}).join("")}<td class="avg">${fmt(avgOf(s,cols))}</td></tr>`).join("");
   const foot=`<tr><td class="nm">Class average</td>${cols.map(c=>{const vs=studs.map(s=>cellOf(s,c).v).filter(v=>typeof v==="number");return `<td>${vs.length?Math.round(vs.reduce((a,b)=>a+b,0)/vs.length):"–"}</td>`}).join("")}<td class="avg">${(()=>{const a=studs.map(s=>avgOf(s,cols)).filter(v=>v!=null);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):"–"})()}</td></tr>`;
   $("out").innerHTML=`<div class="gbw"><table class="gb"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
   $("out").querySelectorAll("td.c button").forEach(b=>b.onclick=()=>edit(VIEW.studs[b.dataset.s],VIEW.cols[b.dataset.c]));
@@ -160,7 +160,7 @@ function edit(s,c){
 function colInfo(c){
   const sc=VIEW.studs.map(s=>cellOf(s,c).v),nums=sc.filter(v=>typeof v==="number"),miss=sc.filter(v=>v==null).length;
   dlg(`<h2>${ICON[c.type]||""} ${esc(c.title)}</h2><p class="sub" style="margin:0">${esc(c.type)}${c.std?" · "+esc(c.std):""}</p>
-   <p>Turned in: <b>${nums.length}</b> · Missing: <b>${miss}</b>${nums.length?` · Average: <b>${Math.round(nums.reduce((a,b)=>a+b,0)/nums.length)}</b> · High ${Math.round(Math.max(...nums))} · Low ${Math.round(Math.min(...nums))}`:""}</p>
+   <p>Turned in: <b>${nums.length+sc.filter(v=>v==="P").length}</b>${sc.some(v=>v==="P")?` (<a href="../review/">${sc.filter(v=>v==="P").length} waiting for your grade</a>)`:""} · Missing: <b>${miss}</b>${nums.length?` · Average: <b>${Math.round(nums.reduce((a,b)=>a+b,0)/nums.length)}</b> · High ${Math.round(Math.max(...nums))} · Low ${Math.round(Math.min(...nums))}`:""}</p>
    <label style="font-weight:600">Give every student without a score the same grade<input id="cS" placeholder="e.g. 0 or EX"></label><p class="msg" id="cM" aria-live="polite"></p>
    <div class="dr"><button class="pri" type="button" id="cFill">Fill ${miss} missing</button>${c.manual?`<button type="button" id="cDel">Remove column</button>`:""}<button value="x">Close</button></div>`);
   $("cFill").onclick=async()=>{const v=$("cS").value.trim().toUpperCase();if(v!=="EX"&&!(v!==""&&isFinite(Number(v)))){$("cM").textContent="Type a number or EX.";return}
@@ -189,7 +189,7 @@ function addCol(){
 function csv(){
   if(!VIEW)return;const {studs,cols}=VIEW,q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
   const lines=[["Student","Hour","Grade",...cols.map(c=>c.title),"Average"].map(q).join(",")];
-  studs.forEach(s=>lines.push([s.name,s.hour,s.grade,...cols.map(c=>{const v=cellOf(s,c).v;return v==null?"":v==="EX"?"EX":Math.round(v)}),avgOf(s,cols)].map(q).join(",")));
+  studs.forEach(s=>lines.push([s.name,s.hour,s.grade,...cols.map(c=>{const v=cellOf(s,c).v;return v==null||v==="P"?"":v==="EX"?"EX":Math.round(v)}),avgOf(s,cols)].map(q).join(",")));
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/csv"}));a.download=`Gradebook ${AREA==="ss"?"Social Studies":"Science"} ${$("fH").value||"all hours"} ${new Date().toISOString().slice(0,10)}.csv`;a.click();
 }
 }

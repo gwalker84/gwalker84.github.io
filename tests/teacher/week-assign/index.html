@@ -134,7 +134,7 @@ function plan(C,n,m){
   const used=new Set(out.filter(x=>x.on).map(x=>x.d));
   (p.d||[]).forEach((f,i)=>{if(dOff(m)[i]||used.has(i))return;out.push({t:"Lesson Sheet: "+String(f||"").split(" — ")[0].replace(/^(Introduce|Maps and data|Sources|Apply|Assessment): /,"").slice(0,90),y:"Lesson sheet",k:`ls:${C.k}-${n}-${i}`,h:`/assignments/lesson/?p=${C.k}&w=${n}&d=${i}`,g:C.grades[0],d:i,on:true,why:"No site worksheet that day"})});
   /* Question of the Day for this class and week */
-  const q=C.q0+n;if(q>180&&q<=C.q0+36)out.push({t:`Question of the Day #${q}`+(qText(q)?": "+qText(q):""),y:"Link",k:"",h:`/virtual-labs/bell-ringers/?d=${q}`,g:C.grades.length>1?"":C.grades[0],d:freeDay(m,0),on:true,why:"",qotd:true});
+  const q=C.q0+n;if(q>180&&q<=C.q0+36)out.push({t:`Question of the Day #${q}`+(qText(q)?": "+qText(q):""),y:"Link",k:`qotd:${q}`,h:`/virtual-labs/bell-ringers/?d=${q}`,g:C.grades.length>1?"":C.grades[0],d:freeDay(m,0),on:true,why:"",qotd:true});
   out.sort((a,b)=>a.d-b.d||(a.qotd?-1:0)-(b.qotd?-1:0));
   return out;
 }

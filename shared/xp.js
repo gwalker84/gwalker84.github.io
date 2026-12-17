@@ -11,6 +11,8 @@
     var n = Number(a !== "" && a != null ? a : (r.score !== "" && r.score != null ? r.score : r.total));
     return isFinite(n) ? Math.max(0, Math.min(110, n)) : 0;
   }
+  /* turned in, waiting for the teacher's grade: a Question of the Day answer or a written-only exit ticket with no score yet */
+  function pending(r) { return (r.adj === "" || r.adj == null) && (r.score === "" || r.score == null) && (r.total === "" || r.total == null) && /^(qotd|et):/.test(String(r.id || "")); }
   function typeOf(id) {
     id = String(id || "");
     if (id.indexOf("lab:/explorers/") === 0) return "Explorer";
@@ -46,11 +48,14 @@
       rs.forEach(function (r) {
         var c = codes(r.standards); if (!c.length && cat[r.id]) c = codes(cat[r.id].s);
         c.forEach(function (s) { if (it.std.indexOf(s) < 0) it.std.push(s); });
-        var sc = scoreOf(r); if (sc !== null && (r.adj === "" || r.adj == null)) it.scores.push(sc);
+        var sc = pending(r) ? null : scoreOf(r); if (sc !== null && (r.adj === "" || r.adj == null)) it.scores.push(sc);
       });
       var t = null; rs.forEach(function (r) { if (r.adj !== "" && r.adj != null) t = r; });
       if (t) { it.adj = t.adj; it.note = t.note || ""; var sc = scoreOf(t); if (sc === null) { it.excused = true; return; } it.best = sc; it.xp = xpItem(t.id, sc, t); it.missed = t.missed || ""; return; }
-      rs.forEach(function (r) { var sc = scoreOf(r); if (sc === null) return; var x = xpItem(r.id, sc, r); if (x > it.xp) it.xp = x; if (it.best === null || sc >= it.best) { it.best = sc; it.missed = r.missed || ""; } });
+      var wait = false;
+      rs.forEach(function (r) { if (pending(r)) { wait = true; var x0 = xpItem(r.id, 0, r); if (x0 > it.xp) it.xp = x0; return; } /* same XP as the server gives it */
+        var sc = scoreOf(r); if (sc === null) return; var x = xpItem(r.id, sc, r); if (x > it.xp) it.xp = x; if (it.best === null || sc >= it.best) { it.best = sc; it.missed = r.missed || ""; } });
+      if (wait && it.best === null) it.pending = true; /* turned in, not graded yet: no score, counts in no average */
     });
     return m;
   }
@@ -185,6 +190,6 @@
     return list;
   }
 
-  window.MW_XP = { codes: codes, scoreOf: scoreOf, typeOf: typeOf, xpItem: xpItem, items: items, totalXP: totalXP, need: need, level: level, title: title,
+  window.MW_XP = { codes: codes, scoreOf: scoreOf, pending: pending, typeOf: typeOf, xpItem: xpItem, items: items, totalXP: totalXP, need: need, level: level, title: title,
     mastery: mastery, band: band, gradeStandards: gradeStandards, stdTitle: stdTitle, practice: practice, badges: badges, addBadges: addBadges, catMap: catMap };
 })();

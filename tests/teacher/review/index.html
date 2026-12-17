@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Turned-In Work · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#2b3f6b}.hd .top{max-width:1100px}.wrap{max-width:1100px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-bottom:12px}
+.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl select,.ctl input{min-height:44px;font-size:15px;padding:6px 8px;width:100%;box-sizing:border-box}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:56px;padding:6px 14px;border-radius:14px;background:var(--card);border:2px solid var(--line);color:var(--ink);text-align:left;cursor:pointer;font-weight:600}
+.tabs button b{font:700 24px/1.1 Fredoka,sans-serif}.tabs button small{font-size:13px;color:var(--mut);font-weight:500}
+.tabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -4px 0 var(--acc)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.tools a.lk{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
+.tools a.lk:hover{border-color:var(--acc)}
+#note{margin:0 0 12px;font-weight:600;min-height:1.3em}
+.grp{font:600 19px Fredoka,Lexend,sans-serif;margin:18px 0 8px}
+.itm{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;display:grid;gap:8px}
+.itm.st-grade{border-left-color:#d4a017}.itm.st-check{border-left-color:var(--acc)}.itm.st-done,.itm.st-auto{border-left-color:#2e7d4f}
+.ih{display:flex;gap:10px;align-items:flex-start}
+.ih .ic{font-size:24px;line-height:1.2}
+.ih .tt{flex:1;min-width:0}.ih .tt b{font-size:16.5px;overflow-wrap:anywhere}
+.by{color:var(--mut);font-size:14px}.by strong{color:var(--ink)}
+.st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--soft);color:var(--ink)}
+.st.grade{background:#f2b63250}.st.check{background:#2f6fde33}.st.done,.st.auto{background:#1a985033}
+.qq{margin:0;font-weight:600}
+.ans,.wr{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:10px;padding:8px 12px;margin:0;font-size:15px}
+.wr div+div{margin-top:4px}
+.det{margin:0;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+details.key summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center}
+details.key div{font-size:14.5px;padding:4px 0 0}
+.act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.act button{min-height:44px;padding:4px 14px}
+.act input{min-height:44px;font-size:15px;padding:6px 10px;box-sizing:border-box}
+.act .sc{width:96px}.act .cm{flex:1;min-width:180px}
+.mk[aria-pressed="true"]{color:#fff;border-color:transparent}
+.mk.ok[aria-pressed="true"]{background:#2e7d4f}.mk.almost[aria-pressed="true"]{background:#b7860b}.mk.no[aria-pressed="true"]{background:#c92a2a}
+.msg{margin:0;font-weight:600;font-size:14px;min-height:0}.msg:empty{display:none}
+.saved{opacity:.75}.saved .act,.saved .ans,.saved .wr,.saved .qq,.saved .det,.saved details{display:none}
+.more{display:block;margin:14px auto;min-height:44px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center}
+.ar{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;color:var(--mut)}
+@media(max-width:600px){.hd p{font-size:15px}.tabs button{flex:1 1 45%}.act .cm{min-width:100%}.ih .ic{font-size:20px}}
+@media print{.hd,.ctl,.tabs,.tools,footer,#tt-who,.act,.more{display:none!important}.itm{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>📥 Turned-In Work</h1>
+  <p>Everything students turned in, in one place: Question of the Day answers, written answers, exit tickets, worksheets and tests. Grade it or mark it checked, and it leaves your to-review list.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="ctl">
+      <label>Subject<select id="fA"></select></label>
+      <label>Show<select id="fK"><option value="graded">Graded work</option><option value="qotd">Question of the Day only</option><option value="written">Written work only</option><option value="all">Everything (labs, practice too)</option></select></label>
+      <label>Hour<select id="fH"><option value="">All hours</option></select></label>
+      <label>Grade<select id="fG"><option value="">All grades</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <label>Turned in<select id="fD"><option value="7">Last 7 days</option><option value="14">Last 2 weeks</option><option value="30">Last 30 days</option><option value="63">Last 9 weeks</option><option value="">All year</option></select></label>
+      <label>Order<select id="fO"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="asg">By assignment</option><option value="stu">By student</option></select></label>
+      <label>Find student or assignment<input id="fS" type="search" placeholder="Name or title"></label>
+    </div>
+    <div class="tabs" id="tabs" role="group" aria-label="Which work to show"></div>
+    <div class="tools"><button id="rl">↻ Reload</button><button id="bulk" hidden></button><a class="lk" href="../gradebook/">📒 Gradebook</a><a class="lk" href="../missing/">📌 Missing Work</a></div>
+    <p id="note" aria-live="polite"></p>
+    <div id="out"><p class="sub">Loading…</p></div>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Turned-In Work</footer>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/catalog-careers.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],AN={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};
+const ICON={"Test":"✅","Vocab test":"📖","9 Weeks test":"📝","Worksheet":"📄","Vocab sheet":"🗒️","Live quiz":"🎮","Exit ticket":"🎟️","Grade":"✏️","Lesson sheet":"🗒️","Lab":"🔬","Explorer":"🔭","Escape room":"🔐","Question of the Day":"❓","QOTD quiz":"❓","QOTD check":"❓","Practice":"🎯"};
+const GRADED=new Set(["Test","Vocab test","9 Weeks test","Worksheet","Vocab sheet","Live quiz","Grade","Lesson sheet","Question of the Day","QOTD quiz","Exit ticket"]);
+const STATUS=[["todo","To review","need a grade or a check"],["grade","Need a grade","no score yet"],["check","Written answers","scored, written part to check"],["done","Reviewed","graded, checked or auto-scored"],["all","Everything","turned in"]];
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+const gOf=v=>(String(v||"").match(/[5-8]/)||[""])[0];
+const blank=v=>v===""||v==null;
+const tyOf=id=>/^qotdc:/.test(String(id||""))?"QOTD check":X.typeOf(id);
+const CAT={};(window.MW_CAT||[]).forEach(c=>{if(c.k&&c.h)CAT[c.k]=c.h});
+let ITEMS=[],VIEW=[],SHOWN=60,STAT="todo",AREAS=[],KEYS={};
+let PREF={};try{PREF=JSON.parse(localStorage.getItem("mwReview")||"{}")||{}}catch(e){}
+const savePref=()=>{try{localStorage.setItem("mwReview",JSON.stringify({a:$("fA").value,k:$("fK").value,h:$("fH").value,g:$("fG").value,d:$("fD").value,o:$("fO").value,s:STAT}))}catch(e){}};
+
+TT.start(()=>{
+  const ar=TT.areas();
+  $("fA").innerHTML=(ar.length>1?`<option value="">All subjects</option>`:"")+ar.map(a=>`<option value="${a}">${AN[a]}</option>`).join("");
+  $("fH").innerHTML=`<option value="">All hours</option>`+HOURS.map(h=>`<option>${h}</option>`).join("");
+  if(PREF.a!=null&&[...$("fA").options].some(o=>o.value===PREF.a))$("fA").value=PREF.a;
+  [["k","fK"],["h","fH"],["g","fG"],["d","fD"],["o","fO"]].forEach(([k,id])=>{if(PREF[k]!=null&&[...$(id).options].some(o=>o.value===PREF[k]))$(id).value=PREF[k]});
+  if(PREF.d==null)$("fD").value="14";
+  if(PREF.s&&STATUS.some(s=>s[0]===PREF.s))STAT=PREF.s;
+  const qs=new URLSearchParams(location.search);if(qs.get("show")&&STATUS.some(s=>s[0]===qs.get("show")))STAT=qs.get("show");if(qs.get("kind")&&[...$("fK").options].some(o=>o.value===qs.get("kind")))$("fK").value=qs.get("kind");
+  ["fK","fH","fG","fD","fO"].forEach(id=>$(id).onchange=()=>{savePref();SHOWN=60;draw()});
+  let t=null;$("fS").oninput=()=>{clearTimeout(t);t=setTimeout(()=>{SHOWN=60;draw()},200)};
+  $("fA").onchange=()=>{savePref();load()};$("rl").onclick=load;$("bulk").onclick=bulk;
+  load();
+});
+
+async function load(){
+  const ar=TT.areas(),sel=$("fA").value;AREAS=sel?[sel]:ar;
+  $("out").innerHTML=`<p class="sub">Loading everything students turned in${AREAS.length>1?" for every subject":" for "+AN[AREAS[0]]}… this can take a few seconds.</p>`;$("note").textContent="";
+  const errs=[];
+  const qp=AREAS.includes("sci")?TT.api({action:"qotdList",day:0}).catch(e=>({ok:false,error:e.message})):Promise.resolve(null);
+  const rp=Promise.all(AREAS.map(a=>Promise.all([TT.api({action:"gb",area:a}),TT.api({action:"results",area:a})]).then(([g,r])=>({a,g,r})).catch(e=>({a,g:{ok:false,error:e.message},r:{ok:false}}))));
+  let q,res;try{[q,res]=await Promise.all([qp,rp])}catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Couldn't load turned-in work</h2><p>${esc(e.message||e)}</p></section>`;return}
+  const qok=!!(q&&q.ok);if(q&&!q.ok)errs.push("Question of the Day ("+(q.error||"error")+")");
+  const out=[];
+  res.forEach(({a,g,r})=>{
+    if(!g.ok){errs.push(AN[a]+" ("+(g.error||"error")+")");return}
+    const W=new Map();if(r&&r.ok)r.rows.forEach(x=>W.set(String(x.at)+"|"+String(x.name)+"|"+String(x.id),String(x.written||"")));
+    const grp={};
+    g.rows.forEach(x=>{if(qok&&a==="sci"&&/^qotd:/.test(String(x.id)))return; /* Question of the Day answers come from their own tab below */
+      const k=nk(x.name)+"|"+x.hour+"|"+(x.id||x.test);(grp[k]=grp[k]||[]).push(x)});
+    Object.values(grp).forEach(rs=>{rs.sort((p,q)=>String(p.at).localeCompare(String(q.at)));const L=rs[rs.length-1],w=(W.get(String(L.at)+"|"+String(L.name)+"|"+String(L.id))||"").trim();
+      out.push({src:"r",area:a,key:a+"|"+(L.sid||L.row),name:L.name,hour:L.hour,grade:gOf(L.grade),type:tyOf(L.id),title:L.test||"(no title)",id:L.id,at:L.at,rows:rs,last:L,written:w,std:L.standards});
+    });
+  });
+  if(qok)q.rows.forEach(x=>{if(!x.name)return;out.push({src:"q",area:"sci",key:"q|"+x.day+"|"+nk(x.name)+"|"+x.hour,name:x.name,hour:x.hour,grade:gOf(x.grade),type:"Question of the Day",title:"Question of the Day #"+x.day,day:x.day,at:x.t,q:x.q,answer:x.answer,mark:x.mark||"",comment:x.comment||""})});
+  out.forEach(status);ITEMS=out;SHOWN=60;
+  $("note").textContent=errs.length?"Couldn't load: "+errs.join(", ")+". The rest is below.":"";
+  draw();
+}
+/* grade = no score yet · check = scored, but has written answers to look at · done = you graded or checked it · auto = scored by the site, nothing to check */
+function status(it){
+  if(it.src==="q"){it.st=it.mark?"done":"grade";return it}
+  const L=it.last,adjR=[...it.rows].reverse().find(x=>!blank(x.adj));
+  if(adjR)it.st="done";else if(!blank(L.note))it.st="done";
+  else if(X.pending(L)||(blank(L.score)&&blank(L.total)&&it.written))it.st="grade";
+  else if(it.written)it.st="check";else it.st="auto";
+  return it;
+}
+const inStat=(it,s)=>s==="all"||(s==="todo"?it.st==="grade"||it.st==="check":s==="done"?it.st==="done"||it.st==="auto":it.st===s);
+function filtered(){
+  const k=$("fK").value,h=$("fH").value,g=$("fG").value,d=$("fD").value,q=$("fS").value.trim().toLowerCase();
+  const from=d?new Date(Date.now()-Number(d)*864e5).toISOString():"";
+  return ITEMS.filter(it=>{
+    if(k==="graded"&&!GRADED.has(it.type))return false;
+    if(k==="qotd"&&it.src!=="q")return false;
+    if(k==="written"&&!(it.src==="q"||it.written))return false;
+    if(h&&it.hour!==h)return false;if(g&&it.grade!==g)return false;
+    if(from&&String(it.at)<from)return false;
+    if(q&&!(String(it.name).toLowerCase().includes(q)||String(it.title).toLowerCase().includes(q)))return false;
+    return true});
+}
+const last=n=>{const p=String(n).trim().split(/\s+/);return p[p.length-1]||""};
+function draw(){
+  const base=filtered(),cnt={};STATUS.forEach(([s])=>cnt[s]=base.filter(it=>inStat(it,s)).length);
+  $("tabs").innerHTML=STATUS.map(([s,t,sm])=>`<button type="button" data-s="${s}" aria-pressed="${s===STAT}"><b>${cnt[s]}</b>${t}<small>${sm}</small></button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{STAT=b.dataset.s;SHOWN=60;savePref();draw()});
+  const o=$("fO").value;
+  VIEW=base.filter(it=>inStat(it,STAT)).sort((a,b)=>o==="old"?String(a.at).localeCompare(String(b.at)):o==="asg"?String(a.title).localeCompare(String(b.title),undefined,{numeric:true})||String(b.at).localeCompare(String(a.at)):o==="stu"?last(a.name).localeCompare(last(b.name))||String(a.name).localeCompare(String(b.name))||String(b.at).localeCompare(String(a.at)):String(b.at).localeCompare(String(a.at)));
+  const ck=VIEW.filter(it=>it.st==="check");
+  $("bulk").hidden=!ck.length||!(STAT==="todo"||STAT==="check");$("bulk").textContent=ck.length===1?"✓ Mark the 1 written answer shown as checked":`✓ Mark all ${ck.length} written answers shown as checked`;
+  if(!VIEW.length){$("out").innerHTML=`<div class="empty">${STAT==="todo"||STAT==="grade"||STAT==="check"?"🎉 Nothing left to review with these filters.":"Nothing turned in matches these filters."} ${$("fD").value?"Try a longer time under <b>Turned in</b>.":""}</div>`;return}
+  let html="",grp=null;KEYS={};
+  VIEW.slice(0,SHOWN).forEach((it,i)=>{KEYS[i]=it;
+    const g=o==="asg"?it.title:o==="stu"?it.name+" · "+it.hour:null;
+    if(g!==null&&g!==grp){grp=g;const n=VIEW.filter(x=>(o==="asg"?x.title:x.name+" · "+x.hour)===g).length;html+=`<h3 class="grp">${esc(g)} <span class="sub" style="font-weight:400;font-size:14px">${n}</span></h3>`}
+    html+=card(it,i)});
+  if(VIEW.length>SHOWN)html+=`<button class="more" id="more">Show more (${VIEW.length-SHOWN} left)</button>`;
+  $("out").innerHTML=html;
+  if($("more"))$("more").onclick=()=>{SHOWN+=60;draw()};
+  $("out").querySelectorAll(".itm").forEach(el=>wire(el,KEYS[el.dataset.i]));
+}
+const when=t=>{const d=new Date(t);return isNaN(d)?"":d.toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})};
+const MK={ok:["✓","Got it","100"],almost:["◐","Almost","50"],no:["✗","Not yet","0"]};
+function label(it){
+  if(it.st==="grade")return "Needs a grade";if(it.st==="check")return "Written answers to check";
+  if(it.src==="q")return MK[it.mark]?MK[it.mark][0]+" "+MK[it.mark][1]+" ("+MK[it.mark][2]+")":"Graded";
+  const a=[...it.rows].reverse().find(x=>!blank(x.adj));if(a)return String(a.adj).toUpperCase()==="EX"?"Excused":"✓ Your score "+Math.round(a.adj);
+  if(!blank(it.last.note))return "✓ Checked";const s=autoScore(it);return s==null?"✓ Turned in":"Scored "+s+"%";
+}
+function autoScore(it){let b=null;it.rows.forEach(r=>{if(X.pending(r)||blank(r.score)&&blank(r.total))return;const n=Number(!blank(r.score)?r.score:r.total);if(isFinite(n)&&(b===null||n>b))b=n});return b==null?null:Math.round(b)}
+function card(it,i){
+  const multi=AREAS.length>1,tries=it.rows?it.rows.length:1;
+  const head=`<div class="ih"><span class="ic" aria-hidden="true">${ICON[it.type]||"📌"}</span><div class="tt"><b>${esc(it.title)}</b>${multi?`<span class="ar">${esc(AN[it.area]||it.area)}</span>`:""}
+    <div class="by"><strong>${esc(it.name)}</strong>${it.hour?" · "+esc(it.hour)+" hour":""}${it.grade?" · "+it.grade+"th":""} · ${esc(when(it.at))}${tries>1?` · ${tries} tries`:""}</div></div><span class="st ${it.st}">${esc(label(it))}</span></div>`;
+  let body="",act="";
+  if(it.src==="q"){
+    body=`${it.q?`<p class="qq">${esc(it.q)}</p>`:""}<div class="ans">${esc(it.answer)}</div><details class="key"><summary>Answer key</summary><div>Loading…</div></details>`;
+    act=`<div class="act">${Object.keys(MK).map(m=>`<button type="button" class="mk ${m}" data-m="${m}" aria-pressed="${it.mark===m}" title="${MK[m][1]}: grade ${MK[m][2]}">${MK[m][0]} ${MK[m][1]} <span class="sub" style="font-size:12px">${MK[m][2]}</span></button>`).join("")}<input class="cm" value="${esc(it.comment)}" maxlength="500" placeholder="Comment for the student (optional)" aria-label="Comment for ${esc(it.name)}"></div>`;
+  }else{
+    const L=it.last,s=autoScore(it),a=[...it.rows].reverse().find(x=>!blank(x.adj)),link=CAT[it.id];
+    const lines=it.written?it.written.split(/\s\|\s/).map(x=>`<div>${esc(x)}</div>`).join(""):"";
+    body=`<p class="det">${s==null?"No score yet":"Score: <b>"+s+"%</b>"+(tries>1?" (best try)":"")}${a?` · counts as <b>${esc(String(a.adj).toUpperCase()==="EX"?"EX":Math.round(a.adj))}</b>`:""}${L.missed?" · "+esc(String(L.missed).slice(0,200)):""}${link?` · <a href="${esc(link)}" target="_blank" rel="noopener">Open it ↗</a>`:""}</p>${lines?`<div class="wr" aria-label="Written answers">${lines}</div>`:""}`;
+    const adjV=a?String(a.adj):"";
+    act=`<div class="act"><input class="sc" inputmode="decimal" value="${esc(adjV)}" placeholder="${s==null?"0–100":s}" aria-label="Score for ${esc(it.name)}"><button type="button" class="pri sv">Save score</button>${s!=null&&!a?`<button type="button" class="ok">✓ Looks good</button>`:""}<button type="button" class="ex" title="Excuse it: it won't count">EX</button><input class="cm nt" value="${esc(L.note||"")}" maxlength="200" placeholder="Note (only you see it)" aria-label="Note about ${esc(it.name)}'s work"></div>`;
+  }
+  return `<article class="itm st-${it.st}" data-i="${i}">${head}${body}${act}<p class="msg" aria-live="polite"></p></article>`;
+}
+const ANS={};
+function wire(el,it){
+  const msg=el.querySelector(".msg");
+  const done=t=>{status(it);el.className="itm st-"+it.st+(inStat(it,STAT)?"":" saved");el.querySelector(".st").className="st "+it.st;el.querySelector(".st").textContent=label(it);msg.textContent=t;
+    if(!inStat(it,STAT)){let n=el.nextElementSibling;while(n&&!(n.classList&&n.classList.contains("itm")))n=n.nextElementSibling;if(n){const f=n.querySelector(".act button,.act input");if(f)f.focus({preventScroll:false})}}
+    recount()};
+  if(it.src==="q"){
+    const key=el.querySelector("details.key");
+    key.addEventListener("toggle",async()=>{if(!key.open||ANS[it.day])return show();try{const j=await TT.api({action:"qotdAnswer",day:it.day});ANS[it.day]=j.ok?j:{a:"",v:"",f:"",none:true}}catch(e){ANS[it.day]={none:true}}show()});
+    function show(){const a=ANS[it.day];if(!a)return;const txt=h=>new DOMParser().parseFromString("<p>"+String(h||"")+"</p>","text/html").body.textContent;
+      key.querySelector("div").innerHTML=a.none?"No answer key for this day.":`<b>Answer:</b> ${esc(txt(a.a))}${a.v?`<br><span class="sub">Key vocabulary: ${esc(a.v)}</span>`:""}`}
+    const send=async m=>{const c=el.querySelector(".cm").value.trim();msg.textContent="Saving…";
+      try{const j=await TT.api({action:"qotdMark",day:it.day,name:it.name,mark:m,comment:c});if(!j.ok)throw new Error(j.error==="missing"?"That answer isn't in the sheet anymore. Click Reload.":j.error);
+        it.mark=m;it.comment=c;el.querySelectorAll(".mk").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));done(m?"✓ Saved. "+it.name.split(" ")[0]+" sees your mark"+(c?" and comment":"")+".":"Mark cleared.")}
+      catch(e){msg.textContent="Couldn't save: "+e.message}};
+    el.querySelectorAll(".mk").forEach(b=>b.onclick=()=>send(it.mark===b.dataset.m?"":b.dataset.m));
+    el.querySelector(".cm").onchange=()=>{if(it.mark||el.querySelector(".cm").value.trim())send(it.mark)};
+    return;
+  }
+  const L=it.last,sc=el.querySelector(".sc"),nt=el.querySelector(".nt");
+  const save=async(v,note,ok)=>{const val=String(v).trim().toUpperCase();
+    if(val!==""&&val!=="EX"&&!(isFinite(Number(val))&&Number(val)>=0&&Number(val)<=200)){msg.textContent="Type a number from 0 to 100, or EX.";sc.focus();return}
+    msg.textContent="Saving…";
+    try{for(const r of it.rows.filter(r=>r!==L&&!blank(r.adj))){const j=await TT.api({action:"gbSet",area:it.area,row:r.row,sid:r.sid,name:r.name,score:"",note:""});if(!j.ok)throw new Error(j.error);r.adj="";r.note=""}
+      const j=await TT.api({action:"gbSet",area:it.area,row:L.row,sid:L.sid,name:L.name,score:val,note});
+      if(!j.ok)throw new Error(j.error==="missing"?"That row moved in the sheet. Click Reload and try again.":j.error);
+      L.adj=val===""?"":val==="EX"?"EX":Number(val);L.note=note;if(j.row)L.row=j.row;done(ok)}
+    catch(e){msg.textContent="Couldn't save: "+e.message}};
+  el.querySelector(".sv").onclick=()=>save(sc.value,nt.value.trim(),sc.value.trim()===""?(nt.value.trim()?"✓ Note saved.":"✓ Saved."):"✓ Saved. This score counts in the Gradebook.");
+  sc.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();el.querySelector(".sv").click()}};
+  el.querySelector(".ex").onclick=()=>save("EX",nt.value.trim(),"✓ Excused. It won't count.");
+  const ok=el.querySelector(".ok");if(ok)ok.onclick=()=>save("",nt.value.trim()||"✓ Checked","✓ Checked. The site's score still counts.");
+  nt.onchange=()=>{if(!blank(L.adj)||nt.value.trim()!==String(L.note||""))save(blank(L.adj)?"":String(L.adj),nt.value.trim(),"✓ Note saved.")};
+}
+function recount(){const base=filtered();$("tabs").querySelectorAll("button").forEach(b=>{b.querySelector("b").textContent=base.filter(it=>inStat(it,b.dataset.s)).length})}
+async function bulk(){
+  const list=VIEW.filter(it=>it.st==="check");if(!list.length)return;
+  if(!confirm(`Mark all ${list.length} as checked? The site's scores stay as they are. You can still change any of them later.`))return;
+  const b=$("bulk");b.disabled=true;let n=0,bad=0;
+  for(const it of list){$("note").textContent=`Marking ${++n} of ${list.length} as checked…`;
+    try{const L=it.last,j=await TT.api({action:"gbSet",area:it.area,row:L.row,sid:L.sid,name:L.name,score:"",note:L.note||"✓ Checked"});if(!j.ok)throw new Error(j.error);L.note=L.note||"✓ Checked";if(j.row)L.row=j.row;status(it)}catch(e){if(e.message==="signin")break;bad++}}
+  b.disabled=false;$("note").textContent=bad?`Marked ${n-bad} as checked. ${bad} couldn't be saved; click Reload and try those again.`:`✓ Marked ${n} as checked.`;draw();
+}
+}
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

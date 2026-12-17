@@ -55,7 +55,7 @@ th small{display:block;font-weight:400;color:var(--mut)}th button{font-size:12px
 {
 const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
 const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],AN={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};
-const GRADED=["Test","Vocab test","9 Weeks test","Worksheet","Vocab sheet","Live quiz","Grade","Lesson sheet","QOTD quiz","Exit ticket"],TESTS=["Test","Vocab test","9 Weeks test","Live quiz"];
+const GRADED=["Test","Vocab test","9 Weeks test","Worksheet","Vocab sheet","Live quiz","Grade","Lesson sheet","Question of the Day","QOTD quiz","Exit ticket"],TESTS=["Test","Vocab test","9 Weeks test","Live quiz"];
 const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const loc=s=>{const d=new Date(s);return isNaN(d)?"":ymd(d)};
@@ -97,7 +97,7 @@ function build(){
   return {studs,cols};
 }
 const assigned=(s,c)=>!c.asg||(c.asg.students.length?c.asg.students.some(n=>nk(n)===nk(s.name)):c.asg.hours.includes(s.hour));
-function cell(s,c){const it=s.its[c.key];if(it&&it.excused)return"EX";if(it&&it.best!=null)return String(Math.round(it.best));return assigned(s,c)?$("fM").value:"";}
+function cell(s,c){const it=s.its[c.key];if(it&&it.excused)return"EX";if(it&&it.pending)return"";if(it&&it.best!=null)return String(Math.round(it.best));return assigned(s,c)?$("fM").value:"";}
 function nm(s){if($("fN").value==="fl")return s.name;const p=s.name.trim().split(/\s+/);return p.length>1?p[p.length-1]+", "+p.slice(0,-1).join(" "):s.name}
 function draw(){
   const [a,b]=span(),f=d=>new Date(d+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});$("wkT").textContent=`Week of ${f(a)} to ${f(b)}`;
@@ -105,8 +105,8 @@ function draw(){
   if(!cols.length){$("out").innerHTML=`<p>No ${$("fT").value==="tests"?"tests":"graded work"} was turned in or due this week${showH?"":" for "+esc($("fH").value)+" hour"}. Try another week, or set Include to Everything.</p>`;$("msg").textContent="";return}
   $("msg").textContent=`${studs.length} student${studs.length===1?"":"s"} · ${cols.length} column${cols.length===1?"":"s"}`;
   $("out").innerHTML=`<div class="tw"><table><thead><tr><th class="n">Student</th>${showH?"<th>Hour</th>":""}${cols.map((c,i)=>`<th title="${esc(c.title)}">${esc(c.title.length>34?c.title.slice(0,32)+"…":c.title)}<small>${esc(c.type)} · ${f(c.at)}${c.asg?" (due)":""}</small><button data-cp="${i}" class="noprint" aria-label="Copy scores for ${esc(c.title)}">📋 Copy scores</button></th>`).join("")}</tr></thead>
-    <tbody>${studs.map(s=>`<tr><td class="n">${esc(nm(s))}</td>${showH?`<td>${esc(s.hour)}</td>`:""}${cols.map(c=>{const v=cell(s,c);return `<td class="${v===""||v==="0"&&!s.its[c.key]?"m":v==="EX"?"ex":""}">${v===""?(assigned(s,c)?"–":""):esc(v)}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>
-    <p class="sub" style="margin:10px 0 0">📋 Copy scores copies one column in the order shown (sorted by last name), one score per line, so you can paste it into your gradebook's column for that assignment. A dash means it wasn't turned in${$("fM").value==="0"?" (it copies as 0)":" (it copies as a blank line)"}.</p>`;
+    <tbody>${studs.map(s=>`<tr><td class="n">${esc(nm(s))}</td>${showH?`<td>${esc(s.hour)}</td>`:""}${cols.map(c=>{const v=cell(s,c);return `<td class="${v===""||v==="0"&&!s.its[c.key]?"m":v==="EX"?"ex":""}">${v===""?(s.its[c.key]&&s.its[c.key].pending?`<span title="Turned in, waiting for your grade">⏳</span>`:assigned(s,c)?"–":""):esc(v)}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="sub" style="margin:10px 0 0">📋 Copy scores copies one column in the order shown (sorted by last name), one score per line, so you can paste it into your gradebook's column for that assignment. ⏳ means it was turned in and waits for your grade (it copies as a blank line until you grade it in Turned-In Work). A dash means it wasn't turned in${$("fM").value==="0"?" (it copies as 0)":" (it copies as a blank line)"}.</p>`;
   $("out").querySelectorAll("[data-cp]").forEach(btn=>btn.onclick=()=>{const c=VIEW.cols[btn.dataset.cp];copy(VIEW.studs.map(s=>cell(s,c)).join("\n"),`✓ Copied ${VIEW.studs.length} scores for ${c.title}. Paste them into your gradebook.`)});
 }
 function grid(){const {studs,cols}=VIEW,showH=!$("fH").value;return [["Student"].concat(showH?["Hour"]:[],cols.map(c=>c.title))].concat(studs.map(s=>[nm(s)].concat(showH?[s.hour]:[],cols.map(c=>cell(s,c)))))}

@@ -89,7 +89,7 @@ function draw(){
   const letter=v=>v==null?"":v>=90?"A":v>=80?"B":v>=70?"C":v>=60?"D":"F";
   const tile=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`;
   const tbl=a=>{const it=subj[a].sort((x,y)=>String(y.last).localeCompare(String(x.last)));if(!it.length)return"";
-    return `<h2>${NAMES[a]} grades</h2><table><thead><tr><th>Assignment</th><th>Date</th><th style="text-align:right">Score</th></tr></thead><tbody>${it.map(i=>`<tr><td>${esc(i.title)}</td><td>${dd(i.last)}</td><td class="n">${i.excused&&i.best===null?"Excused":Math.round(i.best)+"%"}</td></tr>`).join("")}</tbody></table>`};
+    return `<h2>${NAMES[a]} grades</h2><table><thead><tr><th>Assignment</th><th>Date</th><th style="text-align:right">Score</th></tr></thead><tbody>${it.map(i=>`<tr><td>${esc(i.title)}</td><td>${dd(i.last)}</td><td class="n">${i.excused&&i.best===null?"Excused":i.pending?"Turned in, not graded yet":Math.round(i.best)+"%"}</td></tr>`).join("")}</tbody></table>`};
   const AV=Object.fromEntries(AR.map(a=>[a,avg(a)]));
   const np=window.MW_NP?MW_NP.html(s.name,D.eq):`<b>${esc(s.name)}</b>`;
   $("out").innerHTML=`<div class="bar noprint"><label>Show <select id="rg"><option value="63">the last 9 weeks</option><option value="21">the last 3 weeks</option><option value="all">the whole year</option></select></label>
