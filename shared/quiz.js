@@ -106,11 +106,11 @@
 
     function grade() {
       done = true; var right = 0, rc = 0, miss = [], stdMiss = {};
-      MC.forEach(function (m, i) { var ok = radio("mc" + i) === "0"; if (ok) { right++; rc++; } else { miss.push(NUM.mc[i]); if (m.s) stdMiss[m.s] = 1; }
+      MC.forEach(function (m, i) { var ok = radio("mc" + i) === "0"; if (ok) { right++; rc++; } else { miss.push(NUM.mc[i]); if (m.s) stdMiss[m.s] = (stdMiss[m.s] || 0) + 1; }
         $("mcf" + i).classList.add(ok ? "ok" : "no"); if (!ok && Q.show) { var e = $("mcr" + i); e.hidden = false; e.innerHTML = "Right answer: <b>" + esc(m.o[0]) + "</b>"; } });
-      MA.forEach(function (g, gi) { g.order.forEach(function (i, k) { var ok = norm(maSel(gi, i)) === norm(g.p[i][0]); if (ok) { right++; rc++; } else { miss.push(NUM.ma[gi][k]); if (g.s) stdMiss[g.s] = 1; }
+      MA.forEach(function (g, gi) { g.order.forEach(function (i, k) { var ok = norm(maSel(gi, i)) === norm(g.p[i][0]); if (ok) { right++; rc++; } else { miss.push(NUM.ma[gi][k]); if (g.s) stdMiss[g.s] = (stdMiss[g.s] || 0) + 1; }
         var row = $("mar" + gi + "_" + i); row.classList.add(ok ? "ok" : "no"); if (!ok && Q.show) row.insertAdjacentHTML("beforeend", '<p class="right" style="grid-column:2/-1">Right answer: <b>' + esc(g.p[i][0]) + '</b></p>'); }); });
-      FB.forEach(function (f, i) { var ok = fibOk($("fb" + i).value, f.a); if (ok) right++; else { miss.push(NUM.fb[i]); if (f.s) stdMiss[f.s] = 1; }
+      FB.forEach(function (f, i) { var ok = fibOk($("fb" + i).value, f.a); if (ok) right++; else { miss.push(NUM.fb[i]); if (f.s) stdMiss[f.s] = (stdMiss[f.s] || 0) + 1; }
         $("fr" + i).classList.add(ok ? "ok" : "no"); if (!ok && Q.show) { var e = $("fbr" + i); e.hidden = false; e.innerHTML = "Right answer: <b>" + esc(f.a[0]) + "</b>"; } });
       app.querySelectorAll("input,select").forEach(function (e) { e.disabled = true; });
       var score = Math.round(100 * right / TOTAL), mcPts = Math.round(100 * rc / TOTAL), fbPts = score - mcPts;
@@ -123,6 +123,7 @@
         '<div class="big">' + score + '%<small> (' + right + ' of ' + TOTAL + ' right)</small></div>' +
         '<p>Green ✓ marks are correct and red ✗ marks are wrong.' + (Q.show ? " The right answer shows under each one you missed." : "") + '</p>' +
         (Object.keys(stdMiss).length ? '<p>Standards to practice: <b>' + Object.keys(stdMiss).map(esc).join(", ") + '</b></p>' : "") +
+        '<div id="rtBox"></div>' +
         '<div class="row"><button class="pri" id="copy">Copy my results</button><a href="/assignments/">Back to My Assignments</a></div>' +
         '<p class="msg" id="smsg" style="font-size:16px;font-weight:600"></p><p class="msg" id="cmsg"></p><textarea id="ctext" rows="3" readonly>' + esc(txt) + '</textarea>';
       $("copy").addEventListener("click", function () { navigator.clipboard.writeText(txt).then(function () { $("cmsg").className = "msg ok"; $("cmsg").textContent = "Copied! Paste it where your teacher asked."; }).catch(function () { $("ctext").style.display = "block"; $("ctext").select(); $("cmsg").textContent = "Copy did not work here. Select the text below and copy it."; }); });
@@ -137,6 +138,30 @@
           .then(function (st) { var e = $("smsg"); e.textContent = window.resultStatusText(st); e.className = "msg " + (st === "saved" ? "ok" : ""); });
       }
       r.scrollIntoView({ behavior: "smooth" });
+      if (!PREVIEW) reteach(score, stdMiss);
+    }
+    /* Auto reteach (Teacher Home → Auto Reteach): under the cutoff, tell the student practice is coming and let them start now */
+    function reteach(score, miss) {
+      if (!window.RESULTS_URL || !Object.keys(miss).length) return;
+      fetch(window.RESULTS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "docGet", key: "unit:reteach-cfg" }) })
+        .then(function (x) { return x.json(); }).then(function (j) {
+          var c = j && j.ok && j.doc; if (!c || !c.on || !(c.kinds && c.kinds.qb) || !(score < Number(c.cut || 70))) return;
+          var list = Object.keys(miss).sort(function (a, b) { return miss[b] - miss[a]; }).slice(0, Math.max(1, Math.min(3, Number(c.max) || 2)));
+          var ready = window.MW_CAT ? Promise.resolve() : new Promise(function (ok, no) { var sc = document.createElement("script"); sc.src = "/shared/catalog.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+          return ready.then(function () {
+            var order = { "Worksheet": 1, "Explorer": 2, "Lab": 3, "Review": 4, "Escape room": 5 };
+            var links = list.map(function (s) {
+              var p = (window.MW_CAT || []).filter(function (x) { return order[x.y] && x.h && String(x.g) === String(Q.g) && (x.a || "sci") === (Q.a || "sci") && String(x.s || "").split(/,\s*/).indexOf(s) >= 0; })
+                .sort(function (a, b) { return order[a.y] - order[b.y] || String(a.t).localeCompare(String(b.t), undefined, { numeric: true }); })[0];
+              return p ? '<li><b>' + esc(s) + '</b>: <a href="' + esc(p.h) + '">' + esc(p.t) + '</a></li>' : "";
+            }).join("");
+            var box = $("rtBox"); if (!box) return;
+            box.innerHTML = '<div style="border:2px solid var(--gold);background:var(--gold2);border-radius:14px;padding:12px 16px;margin:10px 0">' +
+              '<p style="margin:0;font-weight:700">🎯 Let\'s practice ' + esc(list.join(" and ")) + '</p>' +
+              '<p style="margin:6px 0 0">Mr. Walker will add practice on ' + (list.length > 1 ? "these standards" : "this standard") + ' to My Assignments.' + (links ? " You can start now:" : "") + '</p>' +
+              (links ? '<ul style="margin:6px 0 0;padding-left:20px">' + links + '</ul>' : "") + '</div>';
+          });
+        }).catch(function () {});
     }
     var ov = $("over");
     $("submit").addEventListener("click", function () {

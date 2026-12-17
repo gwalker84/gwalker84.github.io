@@ -49,6 +49,7 @@ details summary{cursor:pointer;font-weight:600}
 <script src="../acc-note.js"></script>
 <script src="../class-data.js"></script>
 <script src="../assign.js"></script>
+<script src="../reteach.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
@@ -67,6 +68,7 @@ TT.start(async()=>{
         plans=lp.classes.map((c,i)=>{const w=rs[i].ok&&rs[i].weeks.find(x=>x.start===mk);return{cls:c,text:w?String(w.days[dow-1]||"").trim():"",standard:w?w.standard:""}})}}
     const live=[];lives.forEach(l=>{if(l.ok)live.push(...l.rows)});
     draw(plans,live,gl.ok?gl.goals:null,lp.ok);
+    if(window.RT)RT.auto();
   }catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Could not load</h2><p>${esc(e.message)}</p></section>`}
 });
 function draw(plans,live,goals,lpOk){
@@ -112,7 +114,7 @@ function draw(plans,live,goals,lpOk){
    ${card("🗓️ Due soon",'<a href="../">All assignments →</a>',due.length?due.map(a=>{const t=turned(a);return `<div class="it"><div>${ICON[a.type]||"📌"} <b>${esc(a.title)}</b></div><div class="m">${a.due===today?"<b>Due today</b>":"Due "+dd(a.due)} · ${esc((a.hours||[]).join(", ")||"chosen students")}${a.key?` · turned in ${t.n} of ${t.of}`:" · you check this one"}</div>${a.key&&t.of?`<div class="meter"><i style="width:${Math.round(100*t.n/t.of)}%"></i></div>`:""}</div>`}).join(""):`<p class="sub">Nothing due in the next 3 school days.</p>`)}
    ${card("📈 Turned in since yesterday",'<a href="../gradebook/">Gradebook →</a>',rec.length?rec.slice(0,8).map(o=>{const avg=Math.round(o.sc.reduce((a,b)=>a+b,0)/o.sc.length);return `<div class="it"><div><b>${esc(o.t)}</b> <span class="pill ${avg<70?"bad":"ok"}">avg ${avg}%</span></div><div class="m">${esc(o.ty)} · ${o.sc.length} turned in${o.low.length?` · <b style="color:var(--bad)">below 60:</b> ${esc(o.low.slice(0,6).join(", "))}${o.low.length>6?"…":""}`:""}</div></div>`}).join(""):`<p class="sub">No tests or worksheets turned in since this time yesterday.</p>`)}
   </div><div>
-   ${card("🎯 Reteach these standards",'<a href="../mastery/">Mastery →</a>',ret.length?ret.slice(0,6).map(x=>`<div class="it"><div><span class="pill bad">${x.avg}%</span> <b>${esc(x.c)}</b> · ${esc(X.stdTitle(x.c))}</div><div class="m">${x.g}th grade · ${x.low} of ${x.n} students below 70% · <a href="../live-quiz/">live quiz</a></div><button class="rt" data-c="${esc(x.c)}" data-g="${x.g}" style="margin-top:6px;min-height:34px;padding:2px 12px;font-size:14px">📋 Assign reteach work</button></div>`).join(""):`<p class="sub">No standard has a class average below 70%. 🎉</p>`)}
+   ${card("🎯 Reteach these standards",'<a href="../reteach/">Auto reteach</a> · <a href="../mastery/">Mastery →</a>',ret.length?ret.slice(0,6).map(x=>`<div class="it"><div><span class="pill bad">${x.avg}%</span> <b>${esc(x.c)}</b> · ${esc(X.stdTitle(x.c))}</div><div class="m">${x.g}th grade · ${x.low} of ${x.n} students below 70% · <a href="../live-quiz/">live quiz</a></div><button class="rt" data-c="${esc(x.c)}" data-g="${x.g}" style="margin-top:6px;min-height:34px;padding:2px 12px;font-size:14px">📋 Assign reteach work</button></div>`).join(""):`<p class="sub">No standard has a class average below 70%. 🎉</p>`)}
    ${card("📌 Most missing work",'<a href="../missing/">Missing Work →</a>',miss.length?miss.slice(0,8).map(x=>`<div class="it" style="display:flex;justify-content:space-between;gap:10px"><span>${MW_NP.html(x.s.name,CD.eq(x.s))} <span class="m">${esc(x.s.hour)}</span></span><b style="color:var(--bad)">${x.m.length}</b></div>`).join(""):`<p class="sub">🎉 Nobody is missing work.</p>`)}
    ${card("👋 Not on the site yet today",'',D.roster.length?CD.HOURS.filter(h=>D.roster.some(s=>s.hour===h)).map(h=>{const not=rosterK.filter(x=>x.s.hour===h&&!seen.has(x.k));return `<details><summary>${h} hour · ${not.length?`${not.length} not signed in`:"✓ everyone"}</summary><p style="margin:4px 0 10px">${not.map(x=>esc(x.s.name)).join(" · ")||"—"}</p></details>`}).join("")+`<p class="sub" style="margin:8px 0 0;font-size:13px">Counts students who opened a page or turned something in today. Hours that haven't met yet will show everyone.</p>`:`<p class="sub">Add your class rosters to see this.</p>`)}
    ${D.ptOn?card("🙌 Class points today",'<a href="../points/">Give points →</a>',ptTop.length?ptTop.map(([k,n])=>{const [nm,h]=k.split("|");return `<div class="it" style="display:flex;justify-content:space-between"><span>${esc(nm)} <span class="m">${esc(h)}</span></span><b>${n>0?"+":""}${n}</b></div>`}).join(""):`<p class="sub">No points given yet today.</p>`):""}

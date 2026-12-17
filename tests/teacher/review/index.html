@@ -53,7 +53,7 @@ details.key div{font-size:14.5px;padding:4px 0 0}
 <header class="hd"><div class="top">
   <a class="back" href="/teacher/">← Teacher Home</a>
   <h1>📥 Turned-In Work</h1>
-  <p>Everything students turned in, in one place: Question of the Day answers, written answers, exit tickets, worksheets and tests. Grade it or mark it checked, and it leaves your to-review list.</p>
+  <p>Everything students turned in, in one place: Question of the Day answers, written answers, exit tickets, worksheets and tests. Grade it or mark it checked, and it leaves your to-review list. Tap a comment from your comment bank to give feedback in one tap.</p>
 </div></header>
 <main class="wrap">
   <div id="tt-gate"></div>
@@ -69,7 +69,7 @@ details.key div{font-size:14.5px;padding:4px 0 0}
       <label>Find student or assignment<input id="fS" type="search" placeholder="Name or title"></label>
     </div>
     <div class="tabs" id="tabs" role="group" aria-label="Which work to show"></div>
-    <div class="tools"><button id="rl">↻ Reload</button><button id="bulk" hidden></button><a class="lk" href="../gradebook/">📒 Gradebook</a><a class="lk" href="../missing/">📌 Missing Work</a></div>
+    <div class="tools"><button id="rl">↻ Reload</button><button id="bulk" hidden></button><button id="cbEd" type="button">💬 Comment bank</button><a class="lk" href="../gradebook/">📒 Gradebook</a><a class="lk" href="../missing/">📌 Missing Work</a></div>
     <p id="note" aria-live="polite"></p>
     <div id="out"><p class="sub">Loading…</p></div>
   </div>
@@ -81,6 +81,8 @@ details.key div{font-size:14.5px;padding:4px 0 0}
 <script src="../../shared/config.js"></script>
 <script src="../remember.js"></script>
 <script src="../tt.js"></script>
+<script src="../reteach.js"></script>
+<script src="../comment-bank.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
@@ -108,8 +110,9 @@ TT.start(()=>{
   const qs=new URLSearchParams(location.search);if(qs.get("show")&&STATUS.some(s=>s[0]===qs.get("show")))STAT=qs.get("show");if(qs.get("kind")&&[...$("fK").options].some(o=>o.value===qs.get("kind")))$("fK").value=qs.get("kind");
   ["fK","fH","fG","fD","fO"].forEach(id=>$(id).onchange=()=>{savePref();SHOWN=60;draw()});
   let t=null;$("fS").oninput=()=>{clearTimeout(t);t=setTimeout(()=>{SHOWN=60;draw()},200)};
-  $("fA").onchange=()=>{savePref();load()};$("rl").onclick=load;$("bulk").onclick=bulk;
+  $("fA").onchange=()=>{savePref();load()};$("rl").onclick=load;$("bulk").onclick=bulk;$("cbEd").onclick=()=>window.CB&&CB.edit();
   load();
+  if(window.RT)setTimeout(()=>RT.auto(),4000);
 });
 
 async function load(){
@@ -200,7 +203,7 @@ function card(it,i){
     const lines=it.written?it.written.split(/\s\|\s/).map(x=>`<div>${esc(x)}</div>`).join(""):"";
     body=`<p class="det">${s==null?"No score yet":"Score: <b>"+s+"%</b>"+(tries>1?" (best try)":"")}${a?` · counts as <b>${esc(String(a.adj).toUpperCase()==="EX"?"EX":Math.round(a.adj))}</b>`:""}${L.missed?" · "+esc(String(L.missed).slice(0,200)):""}${link?` · <a href="${esc(link)}" target="_blank" rel="noopener">Open it ↗</a>`:""}</p>${lines?`<div class="wr" aria-label="Written answers">${lines}</div>`:""}`;
     const adjV=a?String(a.adj):"";
-    act=`<div class="act"><input class="sc" inputmode="decimal" value="${esc(adjV)}" placeholder="${s==null?"0–100":s}" aria-label="Score for ${esc(it.name)}"><button type="button" class="pri sv">Save score</button>${s!=null&&!a?`<button type="button" class="ok">✓ Looks good</button>`:""}<button type="button" class="ex" title="Excuse it: it won't count">EX</button><input class="cm nt" value="${esc(L.note||"")}" maxlength="200" placeholder="Note (only you see it)" aria-label="Note about ${esc(it.name)}'s work"></div>`;
+    act=`<div class="act"><input class="sc" inputmode="decimal" value="${esc(adjV)}" placeholder="${s==null?"0–100":s}" aria-label="Score for ${esc(it.name)}"><button type="button" class="pri sv">Save score</button>${s!=null&&!a?`<button type="button" class="ok">✓ Looks good</button>`:""}<button type="button" class="ex" title="Excuse it: it won't count">EX</button><input class="cm nt" value="${esc(L.note||"")}" maxlength="200" placeholder="Feedback for the student (optional)" aria-label="Feedback for ${esc(it.name)}" title="Students see this as Feedback on My Assignments"></div>`;
   }
   return `<article class="itm st-${it.st}" data-i="${i}">${head}${body}${act}<p class="msg" aria-live="polite"></p></article>`;
 }
@@ -215,12 +218,13 @@ function wire(el,it){
     key.addEventListener("toggle",async()=>{if(!key.open||ANS[it.day])return show();try{const j=await TT.api({action:"qotdAnswer",day:it.day});ANS[it.day]=j.ok?j:{a:"",v:"",f:"",none:true}}catch(e){ANS[it.day]={none:true}}show()});
     function show(){const a=ANS[it.day];if(!a)return;const txt=h=>new DOMParser().parseFromString("<p>"+String(h||"")+"</p>","text/html").body.textContent;
       key.querySelector("div").innerHTML=a.none?"No answer key for this day.":`<b>Answer:</b> ${esc(txt(a.a))}${a.v?`<br><span class="sub">Key vocabulary: ${esc(a.v)}</span>`:""}`}
-    const send=async m=>{const c=el.querySelector(".cm").value.trim();msg.textContent="Saving…";
+    const send=async m=>{const c=el.querySelector(".cm").value.trim(),prev=it.mark;msg.textContent="Saving…";
       try{const j=await TT.api({action:"qotdMark",day:it.day,name:it.name,mark:m,comment:c});if(!j.ok)throw new Error(j.error==="missing"?"That answer isn't in the sheet anymore. Click Reload.":j.error);
-        it.mark=m;it.comment=c;el.querySelectorAll(".mk").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));done(m?"✓ Saved. "+it.name.split(" ")[0]+" sees your mark"+(c?" and comment":"")+".":"Mark cleared.")}
+        it.mark=m;it.comment=c;el.querySelectorAll(".mk").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));done(m?"✓ Saved. "+it.name.split(" ")[0]+" sees your mark"+(c?" and comment":"")+".":c?"✓ Comment saved. Pick Got it, Almost or Not yet to grade it.":prev?"Mark cleared.":"Comment cleared.")}
       catch(e){msg.textContent="Couldn't save: "+e.message}};
     el.querySelectorAll(".mk").forEach(b=>b.onclick=()=>send(it.mark===b.dataset.m?"":b.dataset.m));
-    el.querySelector(".cm").onchange=()=>{if(it.mark||el.querySelector(".cm").value.trim())send(it.mark)};
+    el.querySelector(".cm").onchange=()=>{if(it.mark||el.querySelector(".cm").value.trim()||it.comment)send(it.mark)};
+    bankOn(el,msg);
     return;
   }
   const L=it.last,sc=el.querySelector(".sc"),nt=el.querySelector(".nt");
@@ -236,8 +240,10 @@ function wire(el,it){
   sc.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();el.querySelector(".sv").click()}};
   el.querySelector(".ex").onclick=()=>save("EX",nt.value.trim(),"✓ Excused. It won't count.");
   const ok=el.querySelector(".ok");if(ok)ok.onclick=()=>save("",nt.value.trim()||"✓ Checked","✓ Checked. The site's score still counts.");
-  nt.onchange=()=>{if(!blank(L.adj)||nt.value.trim()!==String(L.note||""))save(blank(L.adj)?"":String(L.adj),nt.value.trim(),"✓ Note saved.")};
+  nt.onchange=()=>{if(!blank(L.adj)||nt.value.trim()!==String(L.note||""))save(blank(L.adj)?"":String(L.adj),nt.value.trim(),nt.value.trim()?"✓ Feedback saved. "+it.name.split(" ")[0]+" sees it on My Assignments.":"✓ Feedback cleared.")};
+  bankOn(el,msg);
 }
+function bankOn(el,msg){if(window.CB)CB.attach(el.querySelector(".act .cm"),{tooLong:n=>{msg.textContent="That's too long for one comment box ("+n+" letters). Take a comment out first."}})}
 function recount(){const base=filtered();$("tabs").querySelectorAll("button").forEach(b=>{b.querySelector("b").textContent=base.filter(it=>inStat(it,b.dataset.s)).length})}
 async function bulk(){
   const list=VIEW.filter(it=>it.st==="check");if(!list.length)return;
