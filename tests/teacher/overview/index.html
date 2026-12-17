@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Class Overview · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#24325c}.hd .top{max-width:1300px}.wrap{max-width:1300px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-bottom:14px}
+.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl select{min-height:44px;font-size:15px;padding:6px 8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.tiles>div{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:12px 14px;display:grid;gap:2px}
+.tiles b{font:700 32px Fredoka,sans-serif;line-height:1.1}.tiles small{color:var(--mut);font-size:13.5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.cols>div>.card{margin-bottom:18px}
+.card h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.card h2 a{font:600 14px Lexend,sans-serif}
+.it{padding:9px 0;border-top:1px solid var(--line)}.it:first-of-type{border-top:0}.it .m{color:var(--mut);font-size:14px}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;background:var(--soft);margin:2px 4px 2px 0}
+.pill.bad{background:#e8603c33}.pill.ok{background:#1a985033}.pill.mid{background:#f2b63240}
+.short{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.short a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;text-decoration:none;color:inherit}
+.short a:hover{border-color:var(--acc)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px}
+.bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.bars i{display:block;width:100%;max-width:46px;background:var(--acc);border-radius:8px 8px 3px 3px;min-height:3px}
+.bars span{font-size:12px;color:var(--mut);white-space:nowrap}.bars b{font-size:13px}
+.tw{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table.st{border-collapse:collapse;width:100%;font-size:14.5px}
+.st th,.st td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.st th{position:sticky;top:0;background:var(--soft);z-index:1}
+.st th button{all:unset;cursor:pointer;font-weight:700}.st th button:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:4px}
+.st td.n{text-align:right;font-variant-numeric:tabular-nums}
+.st tr.row{cursor:pointer}.st tr.row:hover td{background:var(--soft)}
+.st td button.lk{min-height:34px;padding:2px 12px;font-size:13.5px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+dialog#stu{border:0;border-radius:18px;padding:0;width:min(760px,96vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog#stu::backdrop{background:#0008}
+#stu .in{padding:18px 20px}#stu h2{margin:0 0 4px}#stu .x{float:right}
+.bandrow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.bandrow span{border-radius:10px;padding:4px 10px;font-size:13.5px;font-weight:600;color:#111}
+.q{background:var(--soft);border-radius:12px;padding:8px 12px;margin-top:6px;font-size:14px}
+.empty{color:var(--mut);margin:4px 0}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+@media print{.hd,.ctl,.short,footer,#tt-who,.noprint{display:none!important}.tw{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>📊 Class Overview</h1>
+  <p>How each class is doing: averages, who needs attention, the questions students miss most, standards to reteach, and each student's progress.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="ctl">
+      <label>Hour<select id="fH"><option value="">All hours</option></select></label>
+      <label>Grade<select id="fG"><option value="">All grades</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <label>Subject<select id="fA"></select></label>
+      <label>Time<select id="fT"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="63">Last 9 weeks</option><option value="">All year</option></select></label>
+    </div>
+    <nav class="short" aria-label="Shortcuts">
+      <a href="../">📋 Assign work</a><a href="../gradebook/">📒 Gradebook</a><a href="../mastery/">🎯 Mastery</a><a href="../missing/">📌 Missing Work</a>
+      <a href="../calendar/">🗓️ Calendar</a><a href="../report/">📄 Progress Reports</a><a href="../grade-export/">⬇️ Grade Export</a><a href="../today/">📅 Today</a>
+    </nav>
+    <div id="out"><p class="sub">Loading your classes…</p></div>
+  </div>
+</main>
+<dialog id="stu" aria-labelledby="stuH"><div class="in" id="stuIn"></div></dialog>
+<footer>Mr. Walker's Test Center · Class Overview</footer>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/catalog-careers.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="/shared/pacing-data.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="/shared/nameplates.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="../class-data.js"></script>
+<script src="../assign.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
+const AN={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};
+const GRADED=new Set(CD.GRADED);
+const CAT={};(window.MW_CAT||[]).forEach(c=>{if(c.k)CAT[c.k]=c});
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const ago=iso=>{if(!iso)return"never";const d=Math.floor((Date.now()-new Date(iso))/864e5);return d<=0?"today":d===1?"yesterday":d+" days ago"};
+const avg=a=>a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length):null;
+const tone=p=>p==null?"":p>=85?"ok":p>=70?"ok":p>=50?"mid":"bad";
+let SORT={k:"avg",dir:1},LIST=[];
+
+/* ?demo: made-up students so the page can be tried without signing in. Nothing is read or saved. */
+if(/[?&]demo\b/.test(location.search)){
+  const N=["Ava Lee","Ben Ortiz","Cara Smith","Dane Fox","Ella Ruiz","Finn Hall","Gia Park","Hank Moss","Ivy Chen","Jax Reed","Kai Long","Lia Cruz"];
+  const T=[["g6-thermal","Particle Motion & Thermal Energy — Unit Test","6.PS1.4, 6.PS3.3"],["g6-waves","Waves — Unit Test","6.PS4.2"],["ws:6-ps4-2-1","Waves Worksheet 1","6.PS4.2"],["g6-cells","Cells — Unit Test","6.LS1.1"]];
+  let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const rows=[],roster=[];
+  N.forEach((n,i)=>{const h=i<6?"2nd":"3rd";roster.push({name:n,hour:h,grade:"6"});
+    T.forEach((t,j)=>{if(i%5===j)return;const d=new Date(Date.now()-(j*4+rnd()*3)*864e5),sc=Math.round(45+rnd()*55),miss=[];[3,7,12].forEach(q=>{if(rnd()<(q===7?.7:.35))miss.push(q)});
+      rows.push({area:"sci",at:d.toISOString(),name:n,hour:h,grade:"6",test:t[1],standards:t[2],mc:8,fib:5,score:sc,total:sc,missed:miss.length?"#"+miss.join(", #"):"none",id:t[0],adj:"",note:""})})});
+  const due=new Date(Date.now()-3*864e5),dk=due.getFullYear()+"-"+String(due.getMonth()+1).padStart(2,"0")+"-"+String(due.getDate()).padStart(2,"0");
+  const asg=[{id:"a1",key:"g6-cells",title:"Cells — Unit Test",due:dk,hours:["2nd","3rd"],type:"Unit test"}];
+  TT.areas=()=>["sci"];
+  TT.api=async d=>d.action==="gb"?{ok:true,rows}:d.action==="roster"?{ok:true,roster}:d.action==="assignments"?{ok:true,items:asg}:{ok:false};
+  TT.start=f=>{$("tt-gate").hidden=true;$("tt-app").hidden=false;$("tt-who").innerHTML="<b>Sample class.</b> These students are made up and nothing is saved.";setTimeout(()=>f({name:"Sample"}),0)};
+  window.TA={open:()=>alert("In the sample, assigning is turned off."),forStandard:()=>[]};
+}
+
+TT.start(async()=>{
+  const ar=TT.areas();
+  $("fA").innerHTML=(ar.length>1?`<option value="">All subjects</option>`:"")+ar.map(a=>`<option value="${a}">${AN[a]}</option>`).join("");
+  $("fH").innerHTML=`<option value="">All hours</option>`+CD.HOURS.map(h=>`<option>${h}</option>`).join("");
+  try{const s=JSON.parse(sessionStorage.getItem("wlOverview")||"{}");["fH","fG","fA","fT"].forEach(id=>{if(s[id]!=null&&[...$(id).options].some(o=>o.value===s[id]))$(id).value=s[id]})}catch(e){}
+  ["fH","fG","fA","fT"].forEach(id=>$(id).onchange=()=>{try{sessionStorage.setItem("wlOverview",JSON.stringify({fH:$("fH").value,fG:$("fG").value,fA:$("fA").value,fT:$("fT").value}))}catch(e){}draw()});
+  try{await CD.load();draw()}
+  catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Could not load your classes</h2><p>${esc(e.message)}</p><p><button class="pri" onclick="location.reload()">Try again</button></p></section>`}
+});
+
+/* the rows that count under the current filters */
+function since(){const v=$("fT").value;if(!v)return"";const d=new Date();d.setDate(d.getDate()-Number(v));return d.toISOString()}
+function areaOk(r){const a=$("fA").value;return !a||(r.area||"sci")===a}
+
+function build(){
+  const h=$("fH").value,g=$("fG").value,from=since(),D=CD.data();
+  const studs=CD.students(h,g);
+  return studs.map(s=>{
+    const all=CD.rowsOf(s).filter(areaOk),its=X.items(all),inR=all.filter(r=>!from||String(r.at)>=from);
+    const graded=Object.values(its).filter(it=>GRADED.has(it.type)&&it.best!==null&&(!from||String(it.last)>=from));
+    const mm=X.mastery(its),mv=Object.values(mm).map(x=>x.pct);
+    const miss=CD.missing(s).filter(a=>{const c=CAT[a.key];const ar=$("fA").value;return !ar||!c||(c.a||"sci")===ar}).filter(a=>!from||a.due>=from.slice(0,10));
+    const last=all.reduce((m,r)=>String(r.at)>m?String(r.at):m,"");
+    return {s,its,mm,rowsIn:inR,avg:avg(graded.map(it=>it.best)),mastery:avg(mv),turned:inR.length,graded:graded.length,miss,last};
+  });
+}
+
+function draw(){
+  const D=CD.data();if(!D)return;
+  LIST=build();const from=since();
+  const withWork=LIST.filter(x=>x.avg!=null);
+  const classAvg=avg(withWork.map(x=>x.avg)),classM=avg(LIST.filter(x=>x.mastery!=null).map(x=>x.mastery));
+  const turned=LIST.reduce((t,x)=>t+x.turned,0);
+  const weekAgo=new Date(Date.now()-7*864e5).toISOString();
+  const need=LIST.map(x=>{const why=[];if(x.miss.length>=2)why.push(x.miss.length+" missing");if(x.avg!=null&&x.avg<70)why.push("average "+x.avg+"%");if(!x.last||x.last<weekAgo)why.push(x.last?"no work in a week":"no work yet");return{x,why}})
+    .filter(o=>o.why.length&&!(o.why.length===1&&!o.x.last&&!D.rows.length)).sort((a,b)=>b.why.length-a.why.length||(a.x.avg??101)-(b.x.avg??101));
+  const tile=(n,l,c)=>`<div style="--c:${c}"><b>${n}</b><small>${l}</small></div>`;
+  const card=(t,link,body,id)=>`<section class="card"${id?` id="${id}"`:""}><h2><span>${t}</span>${link||""}</h2>${body}</section>`;
+  const span=$("fT").selectedOptions[0].textContent.toLowerCase();
+
+  $("out").innerHTML=`<div class="tiles">
+      ${tile(LIST.length,"students","#2f6fde")}
+      ${tile(classAvg==null?"–":classAvg+"%","average score ("+span+")","#7c4dff")}
+      ${tile(classM==null?"–":classM+"%","average mastery","#14b8a6")}
+      ${tile(turned,"assignments turned in ("+span+")","#f08c2e")}
+      ${tile(need.length,"need attention","#e8603c")}
+    </div>
+    <div class="cols"><div>
+      ${card("🚩 Needs attention",'<a href="../missing/">Missing Work →</a>',need.length?need.slice(0,12).map(o=>`<div class="it" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span><b>${esc(o.x.s.name)}</b> <span class="m">${esc(o.x.s.hour)}${o.x.s.grade?" · "+o.x.s.grade+"th":""}</span><br><span class="m">${esc(o.why.join(" · "))}</span></span><button class="lk" data-stu="${esc(o.x.s.k)}">Open</button></div>`).join("")+(need.length>12?`<p class="sub" style="margin:8px 0 0">${need.length-12} more are in the student list below.</p>`:""):`<p class="empty">🎉 Nobody needs extra attention right now.</p>`)}
+      ${card("📈 Class activity",'',activity())}
+      ${card("❓ Questions students miss most",'<a href="../gradebook/">Gradebook →</a>',missedQ(),"mq")}
+    </div><div>
+      ${card("🎯 Standards to reteach",'<a href="../mastery/">Mastery →</a>',reteach())}
+      ${card("🕒 Latest work turned in",'',recent())}
+    </div></div>
+    ${card("👩‍🎓 Students",`<span class="noprint" style="display:flex;gap:8px;flex-wrap:wrap"><button id="csv">⬇️ Export CSV</button><button onclick="print()">🖨️ Print</button></span>`,`<p class="sub" style="margin:0 0 10px">Choose a column name to sort. Choose a student to see their progress and assign them practice.</p><div class="tw" id="tw"></div>`)}`;
+  table();
+  $("csv").onclick=csv;
+  document.querySelectorAll("[data-stu]").forEach(b=>b.onclick=e=>{e.stopPropagation();openStu(b.dataset.stu)});
+  document.querySelectorAll("button.rt").forEach(b=>b.onclick=()=>{const g=b.dataset.g,D=CD.data(),hrs=$("fH").value?[$("fH").value]:[...new Set(D.roster.filter(s=>CD.gOf(s.grade)===g).map(s=>s.hour))];
+    TA.open({choices:TA.forStandard(b.dataset.c,null,g),hours:hrs,heading:"Reteach "+b.dataset.c,note:"Practice to get stronger on "+b.dataset.c+"."})});
+  document.querySelectorAll("button.sq").forEach(b=>b.onclick=()=>showQ(b));
+}
+
+function activity(){
+  const days=[];for(let d=new Date(),i=0;days.length<10&&i<20;i++,d.setDate(d.getDate()-1))if(d.getDay()>0&&d.getDay()<6)days.unshift(ymd(d));
+  const c={};days.forEach(d=>c[d]=0);
+  LIST.forEach(x=>CD.rowsOf(x.s).filter(areaOk).forEach(r=>{const k=ymd(new Date(r.at));if(k in c)c[k]++}));
+  const mx=Math.max(1,...Object.values(c)),tot=Object.values(c).reduce((a,b)=>a+b,0);
+  if(!tot)return`<p class="empty">No work turned in over the last two school weeks for these students.</p>`;
+  return `<div class="bars" role="img" aria-label="Work turned in on each of the last 10 school days: ${days.map(d=>c[d]).join(", ")}">${days.map(d=>{const dt=new Date(d+"T12:00");return `<div><b>${c[d]||""}</b><i style="height:${Math.round(c[d]/mx*100)}%"></i><span>${dt.toLocaleDateString(undefined,{weekday:"short"})} ${dt.getDate()}</span></div>`}).join("")}</div><p class="sub" style="margin:8px 0 0;font-size:13px">${tot} pieces of work in the last 10 school days (every try counts).</p>`;
+}
+
+function missedQ(){
+  const from=since(),by={};
+  LIST.forEach(x=>Object.values(x.its).forEach(it=>{
+    if(!it.id||/^(lab:|esc:|qotd:|pr:|sheet:)/.test(it.id)||it.best===null||(from&&String(it.last)<from))return;
+    const o=by[it.id]||(by[it.id]={id:it.id,t:it.title,n:0,q:{}});o.n++;
+    (String(it.missed).match(/#\d+/g)||[]).forEach(q=>{o.q[q]=(o.q[q]||0)+1});
+  }));
+  const out=[];Object.values(by).forEach(o=>{if(o.n<3)return;Object.entries(o.q).forEach(([q,k])=>{const p=Math.round(k/o.n*100);if(p>=40)out.push({id:o.id,t:o.t,q:q.slice(1),k,n:o.n,p})})});
+  out.sort((a,b)=>b.p-a.p||b.n-a.n);
+  if(!out.length)return`<p class="empty">No question was missed by 40% or more of the students who took it (tests and worksheets with 3 or more students).</p>`;
+  return out.slice(0,10).map(o=>`<div class="it"><div><span class="pill bad">${o.p}%</span> <b>Question ${esc(o.q)}</b> on ${esc(o.t)}</div><div class="m">${o.k} of ${o.n} students missed it${dataFile(o.id)?` · <button class="sq lk" data-id="${esc(o.id)}" data-q="${esc(o.q)}">Show question</button>`:""}</div><div class="qbox"></div></div>`).join("");
+}
+/* the unit test data file that holds a test's questions */
+function dataFile(id){const m=String(id).match(/^(v-)?(g[5-8]|geo6|us5|east7|us8)-/);if(!m)return"";return m[1]?"vocab":m[2]}
+const LOADED={};
+function loadData(f){if(LOADED[f])return LOADED[f];return LOADED[f]=new Promise((ok,no)=>{const s=document.createElement("script");s.src="/tests/data/"+f+".js";s.onload=ok;s.onerror=()=>{delete LOADED[f];no(new Error("load"))};document.head.appendChild(s)})}
+async function showQ(b){
+  const box=b.closest(".it").querySelector(".qbox");if(box.innerHTML){box.innerHTML="";b.textContent="Show question";return}
+  b.disabled=true;b.textContent="Loading…";
+  try{await loadData(dataFile(b.dataset.id));const U=(window.UNITS||[]).find(u=>u.id===b.dataset.id),n=Number(b.dataset.q);let html="";
+    if(U){if(n<=10&&U.mc&&U.mc[n-1]){const m=U.mc[n-1];html=`<b>${esc(m[0])}</b><br>Answer: ${esc(m[1])}`}else if(n>10&&U.fib&&U.fib[n-11]){const f=U.fib[n-11];html=`<b>${esc(f[0])}</b><br>Answer: ${esc(String(f[1]).split("|")[0])}`}}
+    box.innerHTML=`<div class="q">${html||"This question couldn't be found in the test file. It may have been edited since."}</div>`;b.textContent="Hide question"}
+  catch(e){b.textContent="Show question";box.innerHTML=`<div class="q">Couldn't load the question. Check the internet and try again.</div>`}
+  b.disabled=false;
+}
+
+function reteach(){
+  const byG={};
+  LIST.forEach(x=>{const g=x.s.grade;if(!g)return;Object.entries(x.mm).forEach(([c,m])=>{const o=(byG[g]=byG[g]||{})[c]||(byG[g][c]={v:[]});o.v.push(m.pct)})});
+  const ret=[];Object.keys(byG).sort().forEach(g=>Object.entries(byG[g]).forEach(([c,o])=>{if(o.v.length>=2){const a=avg(o.v);if(a<70)ret.push({g,c,a,n:o.v.length,low:o.v.filter(v=>v<70).length})}}));
+  ret.sort((a,b)=>a.a-b.a);
+  if(!ret.length)return`<p class="empty">No standard is under 70% for these students. 🎉</p>`;
+  return ret.slice(0,8).map(x=>`<div class="it"><div><span class="pill ${tone(x.a)}">${x.a}%</span> <b>${esc(x.c)}</b> · ${esc(X.stdTitle(x.c))}</div><div class="m">${x.g}th grade · ${x.low} of ${x.n} students below 70%</div><button class="rt lk" data-c="${esc(x.c)}" data-g="${x.g}" style="margin-top:6px">Assign practice</button></div>`).join("");
+}
+
+function recent(){
+  const rs=[];LIST.forEach(x=>x.rowsIn.forEach(r=>rs.push({r,x})));
+  rs.sort((a,b)=>String(b.r.at).localeCompare(String(a.r.at)));
+  if(!rs.length)return`<p class="empty">Nothing turned in yet for these students.</p>`;
+  return rs.slice(0,8).map(({r,x})=>{const v=X.scoreOf(r),ty=X.typeOf(r.id);return `<div class="it"><div><b>${esc(x.s.name)}</b> <span class="m">${esc(x.s.hour)}</span>${v==null?` <span class="pill">Excused</span>`:GRADED.has(ty)?` <span class="pill ${tone(v)}">${Math.round(v)}%</span>`:""}</div><div class="m">${esc(r.test)} · ${esc(ty)} · ${new Date(r.at).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"})}</div></div>`}).join("");
+}
+
+const COLS=[["name","Student"],["hour","Hour"],["grade","Grade"],["avg","Average"],["mastery","Mastery"],["turned","Turned in"],["miss","Missing"],["last","Last work"]];
+function val(x,k){return k==="name"?x.s.name.split(/\s+/).pop().toLowerCase():k==="hour"?CD.HOURS.indexOf(x.s.hour):k==="grade"?Number(x.s.grade||0):k==="miss"?x.miss.length:k==="last"?x.last||"":x[k]==null?-1:x[k]}
+function table(){
+  const L=LIST.slice().sort((a,b)=>{const va=val(a,SORT.k),vb=val(b,SORT.k);return (va<vb?-1:va>vb?1:0)*SORT.dir||a.s.name.localeCompare(b.s.name)});
+  if(!L.length){$("tw").innerHTML=`<p class="empty" style="padding:12px">No students match these choices. Add rosters on the Teacher Page, or pick another hour or grade.</p>`;return}
+  $("tw").innerHTML=`<table class="st"><thead><tr>${COLS.map(([k,t])=>`<th scope="col" aria-sort="${SORT.k===k?(SORT.dir>0?"ascending":"descending"):"none"}"><button data-k="${k}">${t}${SORT.k===k?(SORT.dir>0?" ▲":" ▼"):""}</button></th>`).join("")}<th scope="col"><span class="wln-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Details</span></th></tr></thead><tbody>${L.map(x=>`<tr class="row" data-k="${esc(x.s.k)}"><td><b>${esc(x.s.name)}</b></td><td>${esc(x.s.hour)}</td><td>${esc(x.s.grade||"")}</td>
+    <td class="n">${x.avg==null?"–":`<span class="dot" style="background:${X.band(x.avg).c}"></span>${x.avg}%`}</td><td class="n">${x.mastery==null?"–":`<span class="dot" style="background:${X.band(x.mastery).c}"></span>${x.mastery}%`}</td>
+    <td class="n">${x.turned}</td><td class="n" style="${x.miss.length?"color:var(--bad);font-weight:700":""}">${x.miss.length}</td><td>${esc(ago(x.last))}</td><td><button class="lk" data-stu="${esc(x.s.k)}">Open</button></td></tr>`).join("")}</tbody></table>`;
+  $("tw").querySelectorAll("th button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;SORT=SORT.k===k?{k,dir:-SORT.dir}:{k,dir:k==="name"||k==="hour"||k==="grade"?1:(k==="avg"||k==="mastery"?1:-1)};table();const nb=$("tw").querySelector(`th button[data-k="${k}"]`);if(nb)nb.focus()});
+  $("tw").querySelectorAll("tr.row").forEach(tr=>tr.onclick=e=>{if(e.target.closest("button"))return;openStu(tr.dataset.k)});
+  $("tw").querySelectorAll("[data-stu]").forEach(b=>b.onclick=e=>{e.stopPropagation();openStu(b.dataset.stu)});
+}
+
+function csv(){
+  const q=v=>{v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const lines=[["Student","Hour","Grade","Average %","Mastery %","Turned in","Missing","Missing assignments","Last work"].join(",")];
+  LIST.forEach(x=>lines.push([x.s.name,x.s.hour,x.s.grade,x.avg??"",x.mastery??"",x.turned,x.miss.length,x.miss.map(a=>a.title).join("; "),x.last?new Date(x.last).toLocaleDateString():""].map(q).join(",")));
+  const b=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(b);a.download=`class-overview-${$("fH").value||"all-hours"}-${CD.today()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+
+let opener=null;
+function openStu(k){
+  const x=LIST.find(o=>o.s.k===k);if(!x)return;opener=document.activeElement;
+  const items=Object.values(x.its).filter(it=>it.best!==null||it.excused).sort((a,b)=>String(b.last).localeCompare(String(a.last)));
+  const stds=Object.entries(x.mm).sort((a,b)=>a[1].pct-b[1].pct);
+  const weak=stds.filter(([,m])=>m.pct<70).slice(0,3);
+  $("stuIn").innerHTML=`<button class="x" id="stuX" aria-label="Close">✕</button>
+    <h2 id="stuH">${esc(x.s.name)}</h2><p class="sub" style="margin:0 0 10px">${esc(x.s.hour)} hour${x.s.grade?" · "+x.s.grade+"th grade":""} · last work ${esc(ago(x.last))}</p>
+    <div class="tiles" style="margin-bottom:12px">${[["Average",x.avg==null?"–":x.avg+"%","#7c4dff"],["Mastery",x.mastery==null?"–":x.mastery+"%","#14b8a6"],["Turned in",x.turned,"#f08c2e"],["Missing",x.miss.length,"#e8603c"]].map(([l,n,c])=>`<div style="--c:${c}"><b>${n}</b><small>${l}</small></div>`).join("")}</div>
+    <h3>Standards</h3>${stds.length?`<div class="bandrow">${stds.map(([c,m])=>`<span style="background:${X.band(m.pct).c}" title="${esc(X.stdTitle(c))}">${esc(c)} · ${m.pct}%</span>`).join("")}</div>`:`<p class="empty">No standards scored yet.</p>`}
+    ${weak.length&&x.s.grade?`<p><button class="pri" id="stuA">Assign practice for ${esc(weak[0][0])} to ${esc(x.s.name.split(" ")[0])}</button></p>`:""}
+    <h3>Missing</h3>${x.miss.length?`<ul>${x.miss.map(a=>`<li>${esc(a.title)} <span class="m" style="color:var(--mut)">· due ${esc(new Date(a.due+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</span></li>`).join("")}</ul>`:`<p class="empty">Nothing missing. 🎉</p>`}
+    <h3>Work</h3>${items.length?`<div class="tw" style="max-height:40vh"><table class="st"><thead><tr><th scope="col">Assignment</th><th scope="col">Type</th><th scope="col">Score</th><th scope="col">Tries</th><th scope="col">Last</th></tr></thead><tbody>${items.slice(0,60).map(it=>`<tr><td>${esc(it.title)}${it.note?`<br><small style="color:var(--mut)">💬 ${esc(it.note)}</small>`:""}</td><td>${esc(it.type)}</td><td class="n">${it.excused?"EX":GRADED.has(it.type)?Math.round(it.best)+"%":"✓"}</td><td class="n">${it.tries}</td><td>${esc(new Date(it.last).toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">No work yet.</p>`}
+    <p style="margin-top:14px"><a href="../report/">📄 Printable progress report →</a> · <a href="../gradebook/">📒 Change a score in the Gradebook →</a></p>`;
+  const d=$("stu");d.showModal();$("stuX").onclick=()=>d.close();$("stuX").focus();
+  const a=$("stuA");if(a)a.onclick=()=>{d.close();TA.open({choices:TA.forStandard(weak[0][0],null,x.s.grade),students:[{name:x.s.name,hour:x.s.hour}],heading:"Practice for "+x.s.name,note:"Practice to get stronger on "+weak[0][0]+"."})};
+}
+$("stu").addEventListener("close",()=>{try{opener&&opener.focus()}catch(e){}});
+$("stu").addEventListener("click",e=>{if(e.target===$("stu"))$("stu").close()});
+}
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>
