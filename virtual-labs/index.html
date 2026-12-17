@@ -39,7 +39,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
 </style></head><body>
 <header><div class="top">
 <h1>Walker Labs: Science</h1><p>Interactive science labs, games, and tools for grades 5–8, organized by grade and unit.</p>
-<div class="links"><a href="../assignments/"><b>📋 My Assignments →</b></a><a href="slides/">🖼️ Slides →</a><a href="worksheets/">Worksheets →</a><a href="bell-ringers/">Question of the Day →</a><a href="../tests/">Test Center →</a><a href="escape-rooms/">Escape Rooms →</a><a href="science-dash/"><b>🎮 Science Dash →</b></a><a href="../geography/">Social Studies Lab →</a><a href="../careers/">💼 Careers Lab →</a><a href="../ela/">ELA Lab →</a><a href="../math/">Math Lab →</a></div>
+<div class="links"><a href="../assignments/"><b>📋 My Assignments →</b></a><a href="slides/">🖼️ Slides →</a><a href="worksheets/">Worksheets →</a><a href="bell-ringers/">Question of the Day →</a><a href="../tests/">Test Center →</a><a href="escape-rooms/">Escape Rooms →</a><a href="quick-tools/"><b>⚡ Quick Tools →</b></a><a href="science-dash/"><b>🎮 Science Dash →</b></a><a href="../geography/">Social Studies Lab →</a><a href="../careers/">💼 Careers Lab →</a><a href="../ela/">ELA Lab →</a><a href="../math/">Math Lab →</a></div>
 <nav><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a><a href="#explorers">Standard Explorers</a><a href="#all">All Labs</a><a href="#tools">Teacher Tools</a></nav>
 </div></header>
 <main><section id="g5"></section><section id="g6"></section><section id="g7"></section><section id="g8"></section><section id="explorers"></section><section id="all"></section><section id="tools"></section></main>
@@ -98,6 +98,11 @@ const L={
 'science-dash':['science-dash/','Science Dash','Jump, dodge, and answer 1,200+ science questions for grades 5–8, now with every question from Hidden Treasure.','review',1],
 'bell-ringers':['bell-ringers/','Question of the Day','324 bell ringers: 180 science questions plus 36 each for 5th Science, 6th Science, 7th/8th Science, and 6th Geography. Students turn in their answers, and you unlock each answer when you are ready.','review',1],
 'class-tools':['class-tools/','Class Tools','Timer, name picker, group maker, noise meter, station rotation.','teach'],
+'quick-tools':['quick-tools/','Quick Tools','One page of short, one-screen tools for the projector or Chromebooks, filtered by grade.','teach',1],
+'whos-right':['whos-right/','Who\'s Right? Class Debates','Two students disagree. Vote, weigh four pieces of evidence, vote again, and write a CER.','puzzle',1],
+'mini-escapes':['mini-escapes/','One-Lock Mini Escapes','Four puzzles, four digits, one lock, about 15 minutes. One room per grade.','puzzle',1],
+'atom-counter':['atom-counter/','Formula Atom Counter','Type any chemical formula and watch it build. Count atoms with subscripts, parentheses, and coefficients.','phys',1],
+'global-winds':['global-winds/','Global Winds Lab','Uneven heating plus Earth\'s spin makes the wind belts. See why Oklahoma\'s storms move west to east.','earth',1],
 'cell-labeling':['../tests/cell-labeling/','Cell Labeling Test','Label plant and animal cells. Grades itself.','review']};
 /* [unit title, standards, test/escape id, domain, [lab keys]] — matches the Test Center units */
 const G={
@@ -115,8 +120,8 @@ const G={
  ['Body Systems & Senses','6.LS1.3, 6.LS1.8','g6-body','life',['body-systems','cells-to-traits','label-it']],
  ['Geologic Time & Plate Tectonics','6.ESS1.4, 6.ESS2.3','g6-history','earth',['plate-tectonics','timelines','3d-models']],
  ['Earth\'s Materials & Hazards','6.ESS2.1, 6.ESS2.2, 6.ESS3.2','g6-earth','earth',['rock-cycle','data-detective','oklahoma-field-trip']],
- ['Water Cycle, Weather & Climate','6.ESS2.4, 6.ESS2.5, 6.ESS2.6','g6-weather','earth',['water-cycle','weather-climate','data-detective']]],
-'7':[['Atoms, Molecules & Materials','7.PS1.1, 7.PS1.3','g7-atoms','phys',['atom-builder','3d-models','scale-explorer']],
+ ['Water Cycle, Weather & Climate','6.ESS2.4, 6.ESS2.5, 6.ESS2.6','g6-weather','earth',['water-cycle','weather-climate','global-winds','data-detective']]],
+'7':[['Atoms, Molecules & Materials','7.PS1.1, 7.PS1.3','g7-atoms','phys',['atom-builder','atom-counter','3d-models','scale-explorer']],
  ['Chemical Reactions','7.PS1.2, 7.PS1.5, 7.PS1.6','g7-reactions','phys',['chemical-reactions','solar-cooker']],
  ['Kinetic & Potential Energy','7.PS3.1, 7.PS3.2, 7.PS3.5','g7-energy','phys',['energy-skate-park','egg-drop']],
  ['Photosynthesis & Respiration','7.LS1.6, 7.LS1.7','g7-photo','life',['photosynthesis']],
@@ -129,7 +134,7 @@ const G={
  ['Heredity & Genetics','8.LS3.1, 8.LS3.2','g8-heredity','life',['heredity','body-systems','cells-to-traits']],
  ['Fossils, Evolution & Selection','8.LS4.1, 8.LS4.2, 8.LS4.5, 8.LS4.6','g8-evolution','life',['natural-selection','plate-tectonics','timelines']],
  ['Earth, Moon & Solar System','8.ESS1.1, 8.ESS1.2, 8.ESS1.3','g8-space','earth',['moon-phases','gravity-orbits','scale-explorer','sun-moon-earth']]]};
-const EVERY=['science-dash','worksheets','bell-ringers','escape-rooms','data-detective','graph-builder','predict-test','card-sorts','vocab-wall','exit-tickets'];
+const EVERY=['quick-tools','whos-right','mini-escapes','science-dash','worksheets','bell-ringers','escape-rooms','data-detective','graph-builder','predict-test','card-sorts','vocab-wall','exit-tickets'];
 const card=k=>{const l=L[k];return `<a class="lab" href="${l[0]}" style="--c:${C[l[3]]}">${l[4]?'<span class="new">New</span>':''}<h4>${l[1].replace(/&/g,'&amp;')}</h4><p>${l[2]}</p></a>`};
 const xFor=id=>(window.EXPLORERS||[]).filter(x=>x.unit===id).sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));
 Object.entries(G).forEach(([g,units])=>{const n=new Set(units.flatMap(u=>u[4])).size;

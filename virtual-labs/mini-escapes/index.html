@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One-Lock Mini Escapes · Walker Labs</title>
+<meta name="description" content="Short science escape rooms for grades 5-8: four puzzles, four digits, one lock. Takes 10 to 15 minutes.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/quick.css">
+<style>
+:root{--hd1:#3a2a5c;--hd2:#1d3557}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:12px}
+.clock{font:700 34px Fredoka,Lexend,sans-serif;font-variant-numeric:tabular-nums}.clock.low{color:#c92a2a}
+.slots{display:flex;gap:8px}.slot{width:54px;height:64px;border-radius:12px;border:3px dashed var(--line);display:grid;place-items:center;font:700 34px Fredoka,Lexend,sans-serif;background:var(--paper)}
+.slot.got{border-style:solid;border-color:#2e9d52}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{background:var(--card);color:var(--ink);border-color:var(--line)}.tabs button.on{border-color:var(--rc);box-shadow:0 0 0 2px var(--rc)}.tabs button.got::after{content:" ✓";color:#2e7d4f}
+.story{background:var(--paper);border-left:6px solid var(--rc);border-radius:14px;padding:12px 16px;font-size:18px}
+.deck{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;margin:10px 0}
+.deck button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}.deck button.pk{border-color:#f2b632;box-shadow:0 0 0 3px #f2b63288}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.bin{border:2px dashed var(--line);border-radius:14px;padding:10px;min-height:120px;cursor:pointer;background:var(--soft)}.bin h4{margin:0 0 6px;font:600 17px Fredoka,Lexend,sans-serif}
+.bin .c{display:inline-block;margin:3px;padding:4px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:15px}.bin .c.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.ord{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}.ord li{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.ord li span{flex:1}.ord li button{min-height:36px;padding:2px 10px}
+.mcq{margin:10px 0}.mcq p{margin:0 0 4px;font-weight:600}
+.lockbox{text-align:center}.dials{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.dials input{width:64px;height:80px;text-align:center;font:700 40px Fredoka,Lexend,sans-serif}
+.win{text-align:center;font-size:20px}.win .big{font-size:80px}
+.got-digit{font-size:20px;background:light-dark(#e3f6e8,#173a24);border:2px solid #2e9d52;border-radius:14px;padding:10px 14px;margin-top:10px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><a href="../quick-tools/">Quick Tools</a><a href="../escape-rooms/">Full escape rooms</a><h1>🔐 One-Lock Mini Escapes</h1><p>Four puzzles, four digits, one lock. Each mini escape takes 10 to 15 minutes, perfect for a warm-up or the last part of class.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div id="home"><div class="filter" id="gf"><b>Grade</b><button data-g="0" class="on">All</button><button data-g="5">5th</button><button data-g="6">6th</button><button data-g="7">7th</button><button data-g="8">8th</button></div><div class="pick" id="list"></div></div>
+<div id="room" class="hide"></div>
+</main>
+<footer><a href="../quick-tools/">Quick Tools</a> · <a href="/labs/">Walker Labs</a> · Mr. Walker · Marble City Schools</footer>
+<script src="data.js"></script>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+const R=window.MINI;let gF=0,cur=null,S=null,tick=null;
+const GS=window.MWGame?MWGame({name:'Mini Escapes',key:'miniescape',site:'Science Lab',where:()=>cur?cur.title:'Picking a room'}):null;if(GS)GS.box($('save'));
+function list(){$('list').innerHTML=R.filter(r=>!gF||r.g===gF).map(r=>`<button data-id="${r.id}" style="--c:${r.c}"><span class="chips"><span class="chip">${r.g}th grade</span><span class="chip std">${r.std}</span></span><b>${r.e} ${esc(r.title)}</b><small>${esc(r.story.split('. ')[0])}.</small></button>`).join('');}
+$('gf').onclick=e=>{const b=e.target.closest('button');if(!b)return;gF=+b.dataset.g;$('gf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));list();};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.id);};
+function open(id){cur=R.find(r=>r.id===id);if(!cur)return;
+ S={tab:-1,got:[],hints:0,tries:0,t:15*60,won:false,ps:cur.p.map(p=>p.type==='sort'?{order:shuffle(p.cards.map((_,i)=>i)),place:{},pick:null,checked:false}:p.type==='order'?{seq:shuffle(p.items.map((_,i)=>i))}:p.type==='mc'?{a:[]}:{v:''})};
+ S.ps.forEach((ps,i)=>{if(cur.p[i].type==='order'){while(ps.seq.every((v,k)=>v===k))ps.seq=shuffle(ps.seq);}});
+ $('home').classList.add('hide');$('room').classList.remove('hide');$('room').style.setProperty('--rc',cur.c);history.replaceState(null,'','#'+id);
+ clearInterval(tick);tick=setInterval(()=>{if(S.won)return;S.t--;const c=document.querySelector('.clock');if(c){c.textContent=fmt(S.t);c.classList.toggle('low',S.t<120);}},1000);draw();scrollTo(0,0);}
+const fmt=t=>(t<0?'+':'')+String(Math.floor(Math.abs(t)/60))+':'+String(Math.abs(t)%60).padStart(2,'0');
+function draw(){const r=$('room');
+ r.innerHTML=`<div class="hud"><div><button class="g" id="bk">← All rooms</button></div><div class="slots" aria-label="Digits found">${cur.p.map((p,i)=>`<div class="slot ${S.got[i]?'got':''}">${S.got[i]?p.type==='num'?p.a:p.d:'?'}</div>`).join('')}</div><div class="clock ${S.t<120?'low':''}" aria-label="Time left">${fmt(S.t)}</div></div>
+ <div class="tabs"><button data-t="-1" class="${S.tab===-1?'on':''}">📜 Story</button>${cur.p.map((p,i)=>`<button data-t="${i}" class="${S.tab===i?'on':''} ${S.got[i]?'got':''}">${i+1}. ${esc(p.t.split(': ')[1]||p.t)}</button>`).join('')}<button data-t="9" class="${S.tab===9?'on':''}">🔒 The lock</button></div>
+ <div class="card" id="pz"></div>`;
+ r.querySelector('#bk').onclick=()=>{clearInterval(tick);$('room').classList.add('hide');$('home').classList.remove('hide');cur=null;history.replaceState(null,'',location.pathname);};
+ r.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tab=+b.dataset.t;draw();};
+ const pz=r.querySelector('#pz');
+ if(S.won){pz.innerHTML=`<div class="win"><div class="big">🔓</div><h2>You escaped!</h2><p>Time ${S.t>=0?'left: '+fmt(S.t):'over by '+fmt(S.t).slice(1)} · Hints used: ${S.hints} · Wrong codes: ${S.tries}</p><div class="row" style="justify-content:center"><button id="ag">Try another room</button></div></div>`;pz.querySelector('#ag').onclick=()=>r.querySelector('#bk').click();return;}
+ if(S.tab===-1){pz.innerHTML=`<div class="chips" style="margin-bottom:8px"><span class="chip">${cur.g}th grade</span><span class="chip std">${cur.std}</span></div><h2 style="margin-bottom:8px">${cur.e} ${esc(cur.title)}</h2><div class="story">${esc(cur.story)}</div><p class="muted">Solve each puzzle to get its digit. Digits go into the lock in puzzle order: 1, 2, 3, 4. You have 15 minutes.</p><button id="go">Start puzzle 1 →</button>`;pz.querySelector('#go').onclick=()=>{S.tab=0;draw();};return;}
+ if(S.tab===9){pz.innerHTML=`<div class="lockbox"><h2>🔒 The lock</h2><p class="muted">Enter the four digits in puzzle order.</p><div class="dials">${[0,1,2,3].map(i=>`<input type="text" inputmode="numeric" maxlength="1" aria-label="Digit ${i+1}" data-i="${i}">`).join('')}</div><button id="try">Open the lock</button><p class="msg" id="lm"></p></div>`;
+  const ins=[...pz.querySelectorAll('input')];ins.forEach((x,i)=>x.oninput=()=>{x.value=x.value.replace(/\D/g,'').slice(-1);if(x.value&&ins[i+1])ins[i+1].focus();});ins[0].focus();
+  pz.querySelector('#try').onclick=()=>{const code=cur.p.map(p=>String(p.type==='num'?p.a:p.d)).join(''),v=ins.map(x=>x.value).join('');if(v.length<4){$('lm').innerHTML='<span class="bad">Fill in all four digits.</span>';return;}
+   if(v===code){S.won=true;if(GS)GS.run(cur.title+': escaped with '+fmt(S.t)+' left, '+S.hints+' hints');draw();}else{S.tries++;$('lm').innerHTML='<span class="bad">The lock didn\'t budge.</span> Check that each digit is in puzzle order.';}};return;}
+ const p=cur.p[S.tab],ps=S.ps[S.tab],i=S.tab,got=S.got[i];
+ const done=()=>{S.got[i]=true;if(GS)GS.answer((cur.std.split(' · ')[i]||cur.std.split(' · ')[0]),true);draw();};
+ let h=`<h2 style="margin-bottom:6px">${esc(p.t)}</h2>`;
+ if(p.type==='sort'){h+=`<p class="muted">Tap a card, then tap the group it belongs in. Tap a placed card to send it back.</p><div class="deck">${ps.order.filter(k=>ps.place[k]===undefined).map(k=>`<button data-k="${k}" class="${ps.pick===k?'pk':''}">${esc(p.cards[k][0])}</button>`).join('')||'<span class="muted">All cards placed. Press Check.</span>'}</div><div class="bins">${p.bins.map((b,bi)=>`<div class="bin" data-b="${bi}"><h4>${esc(b)}</h4>${ps.order.filter(k=>ps.place[k]===bi).map(k=>`<span class="c ${ps.checked&&p.cards[k][1]!==bi?'no':''}" data-k="${k}">${esc(p.cards[k][0])}</span>`).join('')}</div>`).join('')}</div>`;}
+ else if(p.type==='mc'){h+=p.qs.map((q,qi)=>`<div class="mcq"><p>${qi+1}. ${esc(q.q)}</p><div class="row" data-q="${qi}">${q.o.map((o,oi)=>`<button class="g ${ps.a[qi]===oi?'sel':''}" style="${ps.a[qi]===oi?'border-color:#f2b632;box-shadow:0 0 0 2px #f2b63266':''}" data-o="${oi}">${esc(o)}</button>`).join('')}</div></div>`).join('');}
+ else if(p.type==='num'){h+=`<p style="font-size:18px">${esc(p.q)}</p><div class="row"><input type="number" id="nv" min="0" max="9" style="width:110px" value="${esc(ps.v)}" aria-label="Your answer"></div>`;}
+ else{h+=`<p class="muted">${esc(p.pre||'Put these in the right order, first to last.')} Use the arrows.</p><ol class="ord">${ps.seq.map((k,pos)=>`<li><b>${pos+1}.</b><span>${esc(p.items[k])}</span><button class="g" data-up="${pos}" aria-label="Move up" ${pos?'':'disabled'}>▲</button><button class="g" data-dn="${pos}" aria-label="Move down" ${pos<ps.seq.length-1?'':'disabled'}>▼</button></li>`).join('')}</ol>`;}
+ h+=got?`<div class="got-digit">✅ Solved! Your digit is <b>${p.type==='num'?p.a:p.d}</b>. ${i<3?'On to the next puzzle.':'Head to the lock!'}</div><div class="row" style="margin-top:10px"><button id="nxt">${i<3?'Next puzzle →':'Go to the lock →'}</button></div>`:`<div class="row" style="margin-top:12px"><button id="ck">Check</button><button class="g" id="ht">Hint</button></div><p class="msg" id="pm"></p><p class="muted hide" id="hx">💡 ${esc(p.hint)}</p>`;
+ pz.innerHTML=h;
+ if(got){pz.querySelector('#nxt').onclick=()=>{S.tab=i<3?i+1:9;draw();};}
+ else{pz.querySelector('#ht').onclick=()=>{const x=pz.querySelector('#hx');if(x.classList.contains('hide')){x.classList.remove('hide');S.hints++;}};
+  const msg=t=>pz.querySelector('#pm').innerHTML=t;
+  if(p.type==='sort'){pz.querySelector('.deck').onclick=e=>{const b=e.target.closest('button');if(b){ps.pick=+b.dataset.k;draw();}};
+   pz.querySelectorAll('.bin').forEach(b=>b.onclick=e=>{const c=e.target.closest('.c');if(c){delete ps.place[+c.dataset.k];ps.checked=false;draw();return;}if(ps.pick!==null){ps.place[ps.pick]=+b.dataset.b;ps.pick=null;ps.checked=false;draw();}});
+   pz.querySelector('#ck').onclick=()=>{const n=Object.keys(ps.place).length;if(n<p.cards.length){msg(`<span class="bad">Place all ${p.cards.length} cards first.</span>`);return;}const ok=Object.entries(ps.place).filter(([k,b])=>p.cards[k][1]===b).length;if(ok===n)done();else{ps.checked=true;draw();pz.querySelector('#pm').innerHTML=`<span class="bad">${n-ok} card${n-ok>1?'s are':' is'} in the wrong group.</span> Red cards go back when you tap them.`;}};}
+  else if(p.type==='mc'){pz.querySelectorAll('[data-q]').forEach(rw=>rw.onclick=e=>{const b=e.target.closest('button');if(!b)return;ps.a[+rw.dataset.q]=+b.dataset.o;draw();});
+   pz.querySelector('#ck').onclick=()=>{if(ps.a.filter(x=>x!==undefined).length<p.qs.length){msg('<span class="bad">Answer every question first.</span>');return;}const bad=p.qs.filter((q,qi)=>ps.a[qi]!==q.c).length;if(!bad)done();else msg(`<span class="bad">${bad} answer${bad>1?'s are':' is'} wrong.</span> The digit stays hidden until all are right.`);};}
+  else if(p.type==='num'){const nv=pz.querySelector('#nv');nv.oninput=()=>ps.v=nv.value;nv.onkeydown=e=>{if(e.key==='Enter')pz.querySelector('#ck').click();};
+   pz.querySelector('#ck').onclick=()=>{if(nv.value==='')return msg('<span class="bad">Type a number.</span>');if(+nv.value===p.a)done();else{msg('<span class="bad">Not it.</span> Try again, or use a hint.');if(GS)GS.answer(cur.std.split(' · ')[i]||cur.std,false);}};}
+  else{pz.querySelectorAll('[data-up],[data-dn]').forEach(b=>b.onclick=()=>{const a=b.dataset.up!==undefined?+b.dataset.up:+b.dataset.dn,c=b.dataset.up!==undefined?a-1:a+1;[ps.seq[a],ps.seq[c]]=[ps.seq[c],ps.seq[a]];draw();});
+   pz.querySelector('#ck').onclick=()=>{const ok=ps.seq.filter((k,pos)=>k===pos).length;if(ok===ps.seq.length)done();else msg(`<span class="bad">${ok} of ${ps.seq.length} are in the right spot.</span>`);};}}
+}
+list();const hh=location.hash.slice(1);if(hh&&R.some(r=>r.id===hh))open(hh);
+addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(x&&R.some(r=>r.id===x)&&(!cur||cur.id!==x))open(x);});
+}
+</script>
+</body></html>

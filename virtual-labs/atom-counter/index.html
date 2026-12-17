@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formula Atom Counter · Walker Labs</title>
+<meta name="description" content="Type a chemical formula and watch it build atom by atom. Count atoms with subscripts, parentheses, and coefficients. 7th grade, 7.PS1.1.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/quick.css">
+<style>
+:root{--hd1:#4b2a7a;--hd2:#1d3d6b}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fbar input{font:600 24px Lexend,sans-serif;width:min(340px,100%)}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.presets button{min-height:34px;padding:2px 10px;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600}
+.pretty{font:700 clamp(34px,6vw,60px) Fredoka,Lexend,sans-serif;margin:6px 0;letter-spacing:.02em}.pretty sub{font-size:.55em}
+.mode{display:flex;gap:6px;margin:10px 0}.mode button{background:var(--card);color:var(--ink);border-color:var(--line)}.mode button.on{background:#4b2a7a;color:#fff;border-color:#4b2a7a}
+#view{width:100%;min-height:260px;background:var(--soft);border-radius:16px;display:flex;flex-wrap:wrap;gap:10px;padding:12px;align-content:flex-start}
+.mol{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:4px;max-width:260px;align-content:flex-start}
+.mol .lab{width:100%;font-size:12px;color:var(--mut)}
+.at{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 11px Lexend,sans-serif;color:#fff;box-shadow:inset -3px -3px 0 #0003;animation:pop .25s both}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.at{animation:none}}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td input{width:80px;text-align:right}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.err{color:#c92a2a;font-weight:600}
+.lvl{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.lvl span{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:13px;border:1px solid var(--line);background:var(--card)}.lvl span.ok{background:#2e9d52;color:#fff;border-color:#2e9d52}.lvl span.on{outline:3px solid #f2b632}
+.tip{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:15px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><a href="../quick-tools/">Quick Tools</a><a href="../atom-builder/">Atom Builder</a><h1>⚛️ Formula Atom Counter</h1><p>Type any chemical formula and watch it build atom by atom. Then count the atoms yourself, with subscripts, parentheses, and coefficients.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="chips" style="margin-bottom:8px"><span class="chip">7th grade</span><span class="chip std">7.PS1.1</span><span class="chip">also 5.PS1.1, 7.PS1.5</span></div>
+<div class="mode" id="mode"><button data-m="build" class="on">🔨 Build it</button><button data-m="count">✏️ Count it myself</button><button data-m="chal">🏆 Challenge</button></div>
+<div id="free">
+ <div class="card">
+  <div class="fbar"><label for="f" class="muted">Formula</label><input id="f" type="text" value="C6H12O6" autocomplete="off" spellcheck="false" aria-describedby="fe"><button id="go">Build</button></div>
+  <div class="presets" id="pre"></div>
+  <div class="pretty" id="pretty" aria-live="polite"></div><p id="fe" class="err"></p><p class="muted" id="sum"></p>
+ </div>
+ <div class="grid2" style="margin-top:14px">
+  <div class="card"><h3 style="margin-bottom:8px">What it looks like</h3><div id="view" aria-label="Atoms drawn as colored balls"></div></div>
+  <div class="card"><h3 style="margin-bottom:8px" id="th">Atom tally</h3><div id="tally"></div><p class="msg" id="cm"></p>
+   <div class="tip" style="margin-top:10px"><b>How to read a formula</b><br>• A <b>subscript</b> (small number) counts the atom right before it: H₂ = 2 hydrogen.<br>• A subscript after <b>( )</b> multiplies everything inside: (OH)₂ = 2 O and 2 H.<br>• A <b>coefficient</b> (big number in front) counts whole molecules: 3H₂O = 3 water molecules.</div></div>
+ </div>
+</div>
+<div id="chal" class="hide">
+ <div class="card"><div class="row" style="justify-content:space-between"><h2>Challenge</h2><span class="muted" id="cs"></span></div><div class="lvl" id="lv"></div>
+  <div class="pretty" id="cp"></div><p class="muted">Count every atom. Fill in each element and the total.</p><div id="ct"></div>
+  <div class="row" style="margin-top:10px"><button id="cc">Check</button><button class="g" id="cshow">Show it built</button><button class="g hide" id="cn">Next formula →</button></div><p class="msg" id="cmsg"></p><div id="cview" class="hide" style="margin-top:10px"></div></div>
+</div>
+</main>
+<footer><a href="../quick-tools/">Quick Tools</a> · <a href="/labs/">Walker Labs</a> · Mr. Walker · Marble City Schools</footer>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const E={H:['Hydrogen','#9aa5b1'],He:['Helium','#d4a017'],Li:['Lithium','#a05bd6'],Be:['Beryllium','#5b8c3a'],B:['Boron','#e08a5b'],C:['Carbon','#333'],N:['Nitrogen','#2f6fd6'],O:['Oxygen','#d63232'],F:['Fluorine','#5fb83a'],Ne:['Neon','#c25bd6'],Na:['Sodium','#7a4fd6'],Mg:['Magnesium','#2e8b57'],Al:['Aluminum','#8c8ca8'],Si:['Silicon','#b5874a'],P:['Phosphorus','#e07b1f'],S:['Sulfur','#c9a400'],Cl:['Chlorine','#1f9d4a'],Ar:['Argon','#5bb5d6'],K:['Potassium','#8a3fd6'],Ca:['Calcium','#6b7a3a'],Ti:['Titanium','#7a8a99'],Cr:['Chromium','#6b8aa8'],Mn:['Manganese','#9a5bb5'],Fe:['Iron','#b5541f'],Co:['Cobalt','#3a5bd6'],Ni:['Nickel','#4f9a8a'],Cu:['Copper','#c26a2f'],Zn:['Zinc','#6b7aa8'],Br:['Bromine','#8a2a1f'],Ag:['Silver','#8f9aa3'],Sn:['Tin','#6b7a80'],I:['Iodine','#6a1f8a'],Ba:['Barium','#2a8a6b'],Au:['Gold','#c9a227'],Hg:['Mercury','#7a8a9a'],Pb:['Lead','#4a4f5a'],Sr:['Strontium','#3aa86b'],U:['Uranium','#1f7a3a']};
+/* parse "2Ca(OH)2" -> {coef, parts:{el:count per molecule}, order:[el...]} */
+function parse(src){let s=src.replace(/\s+/g,'').replace(/[₀-₉]/g,d=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(d)).replace(/[\[{]/g,'(').replace(/[\]}]/g,')');
+ if(!s)throw'Type a formula, like H2O.';let coef=1,m=s.match(/^(\d+)/);if(m){coef=+m[1];s=s.slice(m[1].length);}if(coef<1)throw'A coefficient has to be 1 or more.';
+ const total={},order=[];const add=(o,el,n)=>{if(!(el in o))o[el]=0;o[el]+=n;};
+ const segs=s.split(/[·.*]/);segs.forEach(seg=>{let mult=1,mm=seg.match(/^(\d+)/);if(mm){mult=+mm[1];seg=seg.slice(mm[1].length);}
+  let i=0;function group(){const g={};while(i<seg.length){const ch=seg[i];
+    if(ch==='('){i++;const inner=group();if(seg[i]!==')')throw'A "(" is missing its ")".';i++;const n=num();for(const k in inner)add(g,k,inner[k]*n);}
+    else if(ch===')'){return g;}
+    else if(/[A-Z]/.test(ch)){let el=ch;i++;if(i<seg.length&&/[a-z]/.test(seg[i])){el+=seg[i];i++;}if(!E[el])throw`"${el}" is not an element symbol this counter knows. Check capital letters: Co is cobalt, CO is carbon + oxygen.`;add(g,el,num());}
+    else if(/[a-z]/.test(ch))throw`Element symbols start with a capital letter. Did you mean "${ch.toUpperCase()}"?`;
+    else throw`"${ch}" doesn't belong in a formula.`;}return g;}
+  function num(){let d='';while(i<seg.length&&/\d/.test(seg[i]))d+=seg[i++];if(d==='')return 1;if(+d<1)throw'A subscript has to be 1 or more.';return +d;}
+  const g=group();if(i<seg.length)throw'There is an extra ")".';for(const k in g)add(total,k,g[k]*mult);});
+ const seen=[];s.replace(/[A-Z][a-z]?/g,x=>{if(E[x]&&!seen.includes(x))seen.push(x);});
+ if(!Object.keys(total).length)throw'Type a formula, like H2O.';return{coef,per:total,order:seen};}
+const pretty=src=>{let s=src.replace(/\s+/g,'');const m=s.match(/^(\d+)/);let out='';if(m){out+=m[1];s=s.slice(m[1].length);}
+ return out+s.replace(/[.*]/g,'·').replace(/(·)(\d+)/g,'$1$2').replace(/([A-Za-z)\]])(\d+)/g,'$1<sub>$2</sub>');};
+const nAt=p=>Object.values(p.per).reduce((a,b)=>a+b,0);
+function drawMols(el,p){const per=nAt(p);if(per*p.coef>400){el.innerHTML=`<p class="muted">That is ${per*p.coef} atoms, too many to draw. The tally still counts them all.</p>`;return;}
+ let d=0;el.innerHTML=Array.from({length:p.coef},(_,k)=>`<div class="mol"><span class="lab">Molecule ${k+1}${p.coef>1?' of '+p.coef:''}</span>${p.order.map(e=>Array.from({length:p.per[e]},()=>`<span class="at" title="${E[e][0]}" style="background:${E[e][1]};animation-delay:${Math.min(1.5,(d++)*0.03)}s">${e}</span>`).join('')).join('')}</div>`).join('');}
+let mode='build',P=null;
+const GS=window.MWGame?MWGame({name:'Formula Atom Counter',key:'atomcount',site:'Science Lab',where:()=>mode}):null;if(GS)GS.box($('save'));
+const PRE=['H2O','CO2','NaCl','CH4','NH3','O2','C6H12O6','H2SO4','2H2O','3CO2','Ca(OH)2','Mg(NO3)2','Al2(SO4)3','(NH4)3PO4','4Fe2O3','CuSO4·5H2O','C8H10N4O2','NaHCO3'];
+$('pre').innerHTML=PRE.map(x=>`<button data-f="${x}">${pretty(x)}</button>`).join('');
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b){$('f').value=b.dataset.f;build();}};
+function build(){const src=$('f').value;$('fe').textContent='';try{P=parse(src);}catch(er){P=null;$('fe').textContent=er;$('pretty').innerHTML=pretty(src);$('view').innerHTML='';$('tally').innerHTML='';$('sum').textContent='';return;}
+ $('pretty').innerHTML=pretty(src);const per=nAt(P);
+ $('sum').textContent=`${P.coef} molecule${P.coef>1?'s':''} · ${P.order.length} element${P.order.length>1?'s':''} · ${per} atoms in each molecule · ${per*P.coef} atoms in all`;
+ drawMols($('view'),P);tally();}
+function tally(){const cnt=mode==='count';$('th').textContent=cnt?'Count it yourself':'Atom tally';$('cm').textContent='';
+ if(!P){$('tally').innerHTML='';return;}
+ $('tally').innerHTML=`<table><thead><tr><th>Element</th><th class="n">In 1 molecule</th><th class="n">Total</th></tr></thead><tbody>${P.order.map(e=>`<tr><td><span class="dot" style="background:${E[e][1]}"></span>${E[e][0]} (${e})</td><td class="n">${cnt?`<input type="number" min="0" data-e="${e}" data-k="per" aria-label="${E[e][0]} atoms in one molecule">`:P.per[e]}</td><td class="n">${cnt?`<input type="number" min="0" data-e="${e}" data-k="tot" aria-label="${E[e][0]} atoms in all">`:P.per[e]*P.coef}</td></tr>`).join('')}
+ <tr><th>All atoms</th><th class="n">${cnt?`<input type="number" min="0" data-e="*" data-k="per" aria-label="All atoms in one molecule">`:nAt(P)}</th><th class="n">${cnt?`<input type="number" min="0" data-e="*" data-k="tot" aria-label="All atoms in all">`:nAt(P)*P.coef}</th></tr></tbody></table>${cnt?'<div class="row" style="margin-top:8px"><button id="ck">Check my counts</button></div>':''}`;
+ if(cnt){$('view').style.visibility='hidden';$('ck').onclick=()=>{let bad=0,blank=0;$('tally').querySelectorAll('input').forEach(x=>{const e=x.dataset.e,want=e==='*'?(x.dataset.k==='per'?nAt(P):nAt(P)*P.coef):(x.dataset.k==='per'?P.per[e]:P.per[e]*P.coef);
+  x.style.borderColor='';if(x.value===''){blank++;return;}if(+x.value!==want){bad++;x.style.borderColor='#c92a2a';}else x.style.borderColor='#2e9d52';});
+  if(blank){$('cm').innerHTML='<span class="bad">Fill in every box.</span>';return;}if(GS)GS.answer('7.PS1.1',!bad);
+  if(!bad){$('cm').innerHTML='<span class="ok">All correct!</span> Here it is built.';$('view').style.visibility='visible';}else $('cm').innerHTML=`<span class="bad">${bad} box${bad>1?'es are':' is'} off.</span> Red boxes need another look.`;};}
+ else $('view').style.visibility='visible';}
+$('go').onclick=build;$('f').onkeydown=e=>{if(e.key==='Enter')build();};
+/* challenge */
+const LV=['H2O','CO2','CH4','NH3','H2SO4','C6H12O6','2H2O','3O2','Ca(OH)2','2NaHCO3','Mg(NO3)2','Al2(SO4)3','(NH4)3PO4','4Fe2O3','3Ca(NO3)2'];let ci=0,cok=[],cshown=false;
+function chal(){const src=LV[ci],p=parse(src);cshown=false;$('cp').innerHTML=pretty(src);$('cs').textContent=`${cok.filter(Boolean).length} of ${LV.length} solved`;
+ $('lv').innerHTML=LV.map((_,k)=>`<span class="${cok[k]?'ok':''} ${k===ci?'on':''}">${k+1}</span>`).join('');
+ $('ct').innerHTML=`<table><thead><tr><th>Element</th><th class="n">Atoms in all</th></tr></thead><tbody>${p.order.map(e=>`<tr><td><span class="dot" style="background:${E[e][1]}"></span>${E[e][0]} (${e})</td><td class="n"><input type="number" min="0" data-e="${e}" aria-label="${E[e][0]} atoms"></td></tr>`).join('')}<tr><th>Total atoms</th><th class="n"><input type="number" min="0" data-e="*" aria-label="Total atoms"></th></tr></tbody></table>`;
+ $('cmsg').textContent='';$('cn').classList.add('hide');$('cc').disabled=false;$('cview').classList.add('hide');$('cview').innerHTML='';
+ const f=$('ct').querySelector('input');if(f)f.focus();}
+$('cc').onclick=()=>{const p=parse(LV[ci]);let bad=0,blank=0;$('ct').querySelectorAll('input').forEach(x=>{const want=x.dataset.e==='*'?nAt(p)*p.coef:p.per[x.dataset.e]*p.coef;x.style.borderColor='';if(x.value===''){blank++;return;}if(+x.value!==want){bad++;x.style.borderColor='#c92a2a';}else x.style.borderColor='#2e9d52';});
+ if(blank){$('cmsg').innerHTML='<span class="bad">Fill in every box.</span>';return;}if(GS)GS.answer('7.PS1.1',!bad);
+ if(!bad){cok[ci]=true;$('cmsg').innerHTML=`<span class="ok">Correct!</span>${cshown?' (You peeked at the model, so try the next one without it.)':''}`;$('cc').disabled=true;$('cn').classList.remove('hide');$('cn').textContent=ci<LV.length-1?'Next formula →':'See my score';
+  $('cs').textContent=`${cok.filter(Boolean).length} of ${LV.length} solved`;$('lv').innerHTML=LV.map((_,k)=>`<span class="${cok[k]?'ok':''} ${k===ci?'on':''}">${k+1}</span>`).join('');}
+ else $('cmsg').innerHTML=`<span class="bad">${bad} box${bad>1?'es are':' is'} off.</span> Remember: multiply by the subscript after ( ), then by the coefficient in front.`;};
+$('cshow').onclick=()=>{cshown=true;const v=$('cview');v.classList.remove('hide');v.innerHTML='<div id="cv2" style="display:flex;flex-wrap:wrap;gap:10px;background:var(--soft);border-radius:16px;padding:12px"></div>';drawMols($('cv2'),parse(LV[ci]));};
+$('cn').onclick=()=>{if(ci<LV.length-1){ci++;chal();}else{const n=cok.filter(Boolean).length;$('cmsg').innerHTML=`<span class="ok">You solved ${n} of ${LV.length}!</span>`;if(GS)GS.run(`Challenge: ${n}/${LV.length}`);$('cn').classList.add('hide');}};
+$('lv').onclick=e=>{const s=e.target.closest('span');if(!s)return;ci=+s.textContent-1;chal();};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('mode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+ $('free').classList.toggle('hide',mode==='chal');$('chal').classList.toggle('hide',mode!=='chal');if(mode==='chal')chal();else tally();};
+window.__atomParse=parse;build();
+}
+</script>
+</body></html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quick Tools · Walker Labs</title>
+<meta name="description" content="One-screen science tools for grades 5-8: interactive models, class debates, mini escapes, card sorts, and classroom helpers. Open one on the projector or on Chromebooks. Oklahoma standards on every tool.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/quick.css">
+<style>
+:root{--hd1:#0b4f5c;--hd2:#4b2a7a}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:12px}
+.tool{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:14px 16px;color:inherit;text-decoration:none;position:relative;transition:transform .15s}
+.tool:hover,.tool:focus-visible{transform:translateY(-3px);outline:3px solid #f2b632}
+.tool .k{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--c)}
+.tool h3{font-size:21px}.tool p{margin:0;color:var(--mut);font-size:15px;flex:1}
+.tool .go{font-weight:600;color:light-dark(#0b5560,#8fd3d9)}
+.new{position:absolute;top:10px;right:10px;background:#f2b632;color:#231a00;font-size:11px;font-weight:600;border-radius:99px;padding:1px 8px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:6px 0 4px}.how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><a href="../">Science labs</a><h1>⚡ Quick Tools</h1><p>One-screen science tools for grades 5–8. Open one on the projector for the whole class, or have students open it on their Chromebooks. Oklahoma science standards are listed on every tool.</p></header>
+<main>
+<div class="how"><div>📽️ <b>Whole class:</b> put it on the board and run votes or puzzles together.</div><div>💻 <b>On Chromebooks:</b> students sign in with Walker Labs and their scores go to Mr. Walker.</div><div>⏱️ <b>Short:</b> most take 10 to 20 minutes. Great for a warm-up or the end of class.</div></div>
+<div class="filter" id="gf" aria-label="Filter by grade"><b>Grade</b><button data-g="0" class="on">All</button><button data-g="5">5th</button><button data-g="6">6th</button><button data-g="7">7th</button><button data-g="8">8th</button></div>
+<div class="filter" id="kf" aria-label="Filter by kind"><b>Kind</b><button data-k="" class="on">All</button></div>
+<div class="tools" id="tools"></div>
+<p class="muted" id="none" hidden>No tools match. Try All.</p>
+</main>
+<footer><a href="../">All science labs</a> · <a href="/labs/">Walker Labs</a> · Mr. Walker · Marble City Schools</footer>
+<script src="/shared/tracker.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const K={'Interactive':'#0b6e7a','Class debate':'#b0571f','Mini escape':'#6b3fa0','Card sort':'#2e7d4f','Classroom tool':'#555','Mystery':'#8a6a3a'};
+/* [href, title, kind, grades (0 = any), standards, description, new?] */
+const T=[
+['../whos-right/',"Who's Right? Class Debates",'Class debate',[5,6,7,8],'5.PS1.2 · 5.LS1.1 · 5.PS2.1 · 6.LS1.1 · 6.PS3.3 · 6.PS4.2 · 7.PS1.5 · 7.PS3.1 · 8.PS2.2 · 8.ESS1.1 · 8.LS4.6','Two students disagree. Your class votes, looks at four pieces of evidence, votes again, and writes a claim with evidence and reasoning.',1],
+['../mini-escapes/','One-Lock Mini Escapes','Mini escape',[5,6,7,8],'5.LS2.1 · 6.PS3.4 · 7.PS1.5 · 8.PS2.2','Four puzzles, four digits, one lock, 15 minutes. One room for each grade.',1],
+['../atom-counter/','Formula Atom Counter','Interactive',[7],'7.PS1.1','Type any formula and watch it build atom by atom. Count subscripts, parentheses, and coefficients, then take the 15-formula challenge.',1],
+['../global-winds/','Global Winds Lab','Interactive',[6],'6.ESS2.6','Slide sunlight from the equator to the pole, turn Earth\'s spin on and off, and predict where rainforests and deserts are.',1],
+['../card-sorts/#traits','Inherited or Acquired?','Card sort',[8],'8.LS1.5 · 8.LS3.2','Sort 12 traits of people and animals: did they come from genes, or were they learned or caused by the environment?',1],
+['../moon-phases/','Moon Phases & Eclipses','Interactive',[8],'8.ESS1.1','Move the Moon around Earth and see each phase and eclipse from space and from the ground.'],
+['../plate-tectonics/','Pangaea & Rock Layers','Interactive',[6],'6.ESS2.3 · 6.ESS1.4','Rebuild Pangaea with fossil clues, read a cliff\'s rock layers, and fit Earth\'s history into one day.'],
+['../natural-selection/','Natural Selection: Bug Hunt','Interactive',[8],'8.LS4.6','Be the bird. Hunt bugs for several generations and watch camouflage win.'],
+['../food-web/','Food Web Builder','Interactive',[5,7],'5.LS2.1 · 7.LS2.3','Remove one living thing and watch the whole food web change.'],
+['../cell-explorer/','Cell Explorer','Interactive',[6],'6.LS1.1 · 6.LS1.2','A virtual microscope with onion, elodea, and cheek cells, plus plant vs. animal cell parts.'],
+['../waves/','Waves Lab','Interactive',[6,8],'6.PS4.2 · 8.PS4.1','Change amplitude and frequency, then test how light and sound act with different materials.'],
+['../chemical-reactions/','Chemical Reactions Lab','Interactive',[5,7],'5.PS1.4 · 7.PS1.2 · 7.PS1.5','Change Detective, Mass Scale, Build a Molecule, and more.'],
+['../energy-skate-park/','Energy Skate Park','Interactive',[7],'7.PS3.1 · 7.PS3.2','Kinetic and potential energy on a ramp, with mass, height, and friction.'],
+['../data-detective/','Data Detective','Interactive',[6,7],'6.ESS3.2 · 7.ESS3.5','Real Oklahoma data: earthquakes, climate, and tornadoes.'],
+['../science-detective/','Science Detective','Mystery',[0],'Any standard','Examine clues, sort observations from inferences, and solve the case with a claim, evidence, and reasoning.'],
+['../card-sorts/','Card Sorts & Concept Maps','Card sort',[0],'5.PS1.4 · 6.LS1.1 · 7.ESS3.1','Physical vs. chemical changes, living vs. nonliving, and renewable vs. nonrenewable energy.'],
+['../predict-test/','Predict & Test','Interactive',[0],'Science practices','Lock in a prediction, run the test, and explain the results.'],
+['../class-tools/','Class Tools','Classroom tool',[0],'Any grade','Big-screen timer, name picker, group maker, noise meter, and station rotation timer.']];
+let g=0,k='';
+$('kf').innerHTML+=Object.keys(K).map(x=>`<button data-k="${x}">${x}</button>`).join('');
+function draw(){const L=T.filter(t=>(!g||t[3].includes(g)||t[3][0]===0)&&(!k||t[2]===k));
+ $('tools').innerHTML=L.map(t=>`<a class="tool" href="${t[0]}" style="--c:${K[t[2]]}">${t[6]?'<span class="new">New</span>':''}<span class="k">${t[2]}</span><h3>${t[1].replace(/&/g,'&amp;')}</h3><p>${t[5]}</p><span class="chips"><span class="chip">${t[3][0]===0?'Any grade':t[3].map(x=>x+'th').join(', ')}</span><span class="chip std">${t[4]}</span></span><span class="go">Open →</span></a>`).join('');
+ $('none').hidden=L.length>0;}
+$('gf').onclick=e=>{const b=e.target.closest('button');if(!b)return;g=+b.dataset.g;$('gf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw();};
+$('kf').onclick=e=>{const b=e.target.closest('button');if(!b)return;k=b.dataset.k;$('kf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw();};
+draw();
+}
+</script>
+</body></html>

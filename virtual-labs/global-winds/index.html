@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Global Winds Lab · Walker Labs</title>
+<meta name="description" content="See how uneven heating and Earth's spin make the global wind belts, why Oklahoma's weather moves west to east, and why rainforests and deserts sit where they do. 6th grade, 6.ESS2.6.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/quick.css">
+<style>
+:root{--hd1:#0b5c7a;--hd2:#2b3a67}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:var(--card);color:var(--ink);border-color:var(--line)}.tabs button.on{background:#0b5c7a;color:#fff;border-color:#0b5c7a}
+canvas{width:100%;display:block;border-radius:16px;background:#071a2b;touch-action:none}
+.meter{height:22px;border-radius:8px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}.meter i{display:block;height:100%;background:linear-gradient(90deg,#f2b632,#e0702f);transition:width .3s}
+.big{font:700 34px Fredoka,Lexend,sans-serif}
+input[type=range]{width:100%}
+.zones{display:grid;gap:6px;margin-top:8px}.zone{display:grid;grid-template-columns:90px 1fr auto auto;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.zone button{min-height:36px;padding:2px 12px;background:var(--card);color:var(--ink);border-color:var(--line)}.zone button.sel{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63266}.zone.ok{border-color:#2e9d52}.zone.no{border-color:#c92a2a}
+.zone small{color:var(--mut)}
+.mcq{margin:12px 0}.mcq p{margin:0 0 4px;font-weight:600}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:6px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><a href="../quick-tools/">Quick Tools</a><a href="../weather-climate/">Weather &amp; Climate Lab</a><h1>🌬️ Global Winds Lab</h1><p>The Sun heats Earth unevenly, and Earth spins. Put those two facts together and you get the wind belts that steer Oklahoma's weather and decide where rainforests and deserts grow.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="chips" style="margin-bottom:8px"><span class="chip">6th grade</span><span class="chip std">6.ESS2.6</span><span class="chip">also 6.ESS2.5</span></div>
+<div class="tabs" id="tabs"><button data-t="sun" class="on">1. Uneven heating</button><button data-t="wind">2. Wind belts</button><button data-t="rain">3. Where's the rain?</button><button data-t="quiz">4. Check yourself</button></div>
+
+<section id="sun"><div class="grid2"><div class="card"><canvas id="sc" height="380" aria-label="Sunlight hitting Earth at a chosen latitude"></canvas></div>
+<div class="card"><h3>Same sunlight, different spots</h3><p class="muted">Every beam carries the same amount of sunlight. Slide the beam from the equator to the pole and watch how much ground it has to cover.</p>
+<label for="lat"><b>Latitude: <span id="lv">0°</span></b></label><input id="lat" type="range" min="0" max="85" value="0">
+<p style="margin:10px 0 4px">Ground the beam covers</p><div class="meter"><i id="m1" style="width:20%"></i></div><p class="muted" id="m1t"></p>
+<p style="margin:10px 0 4px">Energy each square meter gets</p><div class="meter"><i id="m2" style="width:100%"></i></div>
+<p style="margin:10px 0 0">Typical yearly average temperature</p><div class="big" id="tt">27 °C</div>
+<div class="row" style="margin-top:8px"><button class="g" data-l="0">Equator</button><button class="g" data-l="35">Oklahoma (35°N)</button><button class="g" data-l="65">Alaska (65°N)</button><button class="g" data-l="85">Near the pole</button></div>
+<p class="msg" id="sm"></p></div></div></section>
+
+<section id="wind" class="hide"><div class="grid2"><div class="card"><canvas id="wc" height="460" aria-label="Map of the global wind belts with moving air"></canvas>
+<div class="legend"><span>⬆ rising air: clouds and rain</span><span>⬇ sinking air: dry and clear</span><span>🟡 Oklahoma</span></div></div>
+<div class="card"><h3>Turn on Earth's spin</h3><p class="muted">Hot air rises at the equator and cool air sinks near the poles. Without spin, surface air would just flow straight from the poles to the equator. Earth's rotation curves the moving air and breaks it into three loops in each half of the world.</p>
+<div class="row"><button id="spin">🌍 Earth is spinning: ON</button><button class="g" id="cells">Show the air loops (side view)</button></div>
+<div id="beltinfo" class="tip" style="margin-top:10px;background:var(--paper);border-radius:12px;padding:10px 12px"></div>
+<p class="muted" style="margin-top:8px">Tap a belt on the map to read about it.</p></div></div></section>
+
+<section id="rain" class="hide"><div class="card"><h3>Predict: wet or dry?</h3><p class="muted">Where air rises, it cools and its water vapor forms clouds and rain. Where air sinks, it warms and dries out. Use the wind belts to predict each zone, then check.</p>
+<div class="zones" id="zones"></div><div class="row" style="margin-top:10px"><button id="zc">Check my predictions</button></div><p class="msg" id="zm"></p></div></section>
+
+<section id="quiz" class="hide"><div class="card"><h3>Check yourself</h3><div id="qz"></div><div class="row"><button id="qc">Check answers</button></div><p class="msg" id="qm"></p></div></section>
+</main>
+<footer><a href="../quick-tools/">Quick Tools</a> · <a href="/labs/">Walker Labs</a> · Mr. Walker · Marble City Schools</footer>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),D2R=Math.PI/180;
+const GS=window.MWGame?MWGame({name:'Global Winds Lab',key:'globalwinds',site:'Science Lab',where:()=>tab}):null;if(GS)GS.box($('save'));
+let tab='sun';
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));['sun','wind','rain','quiz'].forEach(s=>$(s).classList.toggle('hide',s!==tab));fit();};
+function setup(c){const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1,h=+c.getAttribute('height');c.width=r.width*dpr;c.height=h*dpr;c.style.height=h+'px';const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);c.W=r.width;c.H=h;return x;}
+let sx,wx;function fit(){if(tab==='sun'){sx=setup($('sc'));drawSun();}if(tab==='wind'){wx=setup($('wc'));}}
+addEventListener('resize',fit);
+/* 1. uneven heating */
+const temp=l=>Math.round(27-50*Math.pow(Math.sin(l*D2R),3));
+function drawSun(){const c=$('sc'),x=sx,W=c.W,H=c.H,l=+$('lat').value;x.clearRect(0,0,W,H);
+ const R=Math.min(H*0.42,W*0.36),cx=W*0.62,cy=H/2;
+ for(let i=0;i<60;i++){x.fillStyle='#ffffff'+(i%3?'33':'66');x.fillRect((i*97)%W,(i*53)%H,1.5,1.5);}
+ const g=x.createRadialGradient(cx-R*.3,cy-R*.3,R*.2,cx,cy,R);g.addColorStop(0,'#3d8bd6');g.addColorStop(1,'#14467a');x.fillStyle=g;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+ x.strokeStyle='#ffffff40';x.lineWidth=1;[-60,-30,0,30,60].forEach(a=>{const y=cy-R*Math.sin(a*D2R),hw=R*Math.cos(a*D2R);x.beginPath();x.moveTo(cx-hw,y);x.lineTo(cx+hw*0.2,y);x.stroke();x.fillStyle='#ffffffaa';x.font='12px Lexend';x.fillText((a?Math.abs(a)+'°'+(a>0?'N':'S'):'0°'),cx-hw-34,y+4);});
+ x.fillStyle='#f2b632';x.beginPath();x.arc(26,cy,40,0,7);x.fill();
+ const bw=R*0.16,yc=cy-R*Math.sin(l*D2R),y1=yc-bw/2,y2=yc+bw/2;
+ const hitX=y=>{const dy=y-cy;return Math.abs(dy)>R?cx:cx-Math.sqrt(R*R-dy*dy);};
+ const a1=Math.asin(Math.max(-1,Math.min(1,(cy-y1)/R))),a2=Math.asin(Math.max(-1,Math.min(1,(cy-y2)/R)));
+ x.fillStyle='#f2b63255';x.beginPath();x.moveTo(60,y1);x.lineTo(hitX(y1),y1);x.arc(cx,cy,R,Math.PI+a1,Math.PI+a2,true);x.lineTo(60,y2);x.closePath();x.fill();
+ x.strokeStyle='#ffd25a';x.lineWidth=5;x.beginPath();x.arc(cx,cy,R,Math.PI+a1,Math.PI+a2,true);x.stroke();
+ x.fillStyle='#fff';x.font='600 14px Lexend';x.fillText('same-size beam of sunlight',70,y1-8);
+ const spread=1/Math.cos(l*D2R);$('lv').textContent=l+'°'+(l?'N':'');$('m1').style.width=Math.min(100,20*spread)+'%';$('m2').style.width=Math.round(100*Math.cos(l*D2R))+'%';
+ $('m1t').textContent=`The beam covers ${spread.toFixed(1)} times as much ground as at the equator.`;$('tt').textContent=temp(l)+' °C ('+Math.round(temp(l)*9/5+32)+' °F)';
+ $('sm').innerHTML=l<10?'Sunlight hits nearly straight on. All its energy is packed into a small area, so the tropics stay hot.':l>60?'The same sunlight is spread over a huge area, so each spot gets little energy. That is why the poles are cold.':'In between, the light hits at a slant and spreads out. This difference in heating is what drives the wind.';}
+$('lat').oninput=drawSun;$('sun').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{$('lat').value=b.dataset.l;drawSun();});
+/* 2. wind belts */
+let spin=true,side=false,pts=[],pick=null;
+const BELTS=[{a:0,b:30,n:'Trade winds',d:'Blow toward the equator and curve to the west (from the northeast in the north, from the southeast in the south). Sailing ships used them to cross oceans.'},
+ {a:30,b:60,n:'Prevailing westerlies',d:'Blow toward the poles and curve to the east. Oklahoma (35°N) sits here, so our storms and fronts usually move from west to east. Check a weather radar loop!'},
+ {a:60,b:90,n:'Polar easterlies',d:'Cold air sinks at the poles and flows away from them, curving to the west.'}];
+const LINES=[{l:0,n:'Doldrums (equator)',d:'Hot air rises. Light winds, clouds, and heavy rain almost every day: rainforests like the Amazon and the Congo.'},{l:30,n:'Horse latitudes (30°)',d:'Air sinks and dries out. Calm winds and little rain: many deserts, like the Sahara and the Australian Outback, sit near here.'},{l:60,n:'Polar front (60°)',d:'Cold polar air meets milder air and rises. Lots of storms and rain.'}];
+function wind(lat){const a=Math.abs(lat),s=Math.sign(lat)||1;if(spin){const k=-Math.sin(6*a*D2R);return[k,0.45*k*s];}return[0,-s*0.9*Math.sin(Math.min(90,a)*2*D2R)];}
+function seed(n){pts=[];for(let i=0;i<n;i++)pts.push({x:Math.random(),y:Math.random(),age:Math.random()*200});}
+seed(420);
+function info(){const el=$('beltinfo');if(!spin){el.innerHTML='<b>No spin:</b> one big loop in each half of the world. Surface air flows straight toward the equator, and the winds would not curve. Turn the spin back on to see the real wind belts.';return;}
+ if(pick)el.innerHTML=`<b>${pick.n}</b><br>${pick.d}`;else el.innerHTML='<b>With spin:</b> three wind belts in each hemisphere. The moving air curves (the Coriolis effect): to the right in the Northern Hemisphere and to the left in the Southern.';}
+info();
+$('spin').onclick=()=>{spin=!spin;pick=null;$('spin').textContent=`🌍 Earth is spinning: ${spin?'ON':'OFF'}`;info();if(GS&&spin===false)GS.run('Turned off spin');};
+$('cells').onclick=()=>{side=!side;$('cells').textContent=side?'Show the map view':'Show the air loops (side view)';};
+$('wc').onclick=e=>{if(side||!spin)return;const r=$('wc').getBoundingClientRect(),y=e.clientY-r.top,lat=90-180*y/$('wc').H;const a=Math.abs(lat);
+ const ln=LINES.find(L=>Math.abs(a-L.l)<4);pick=ln||BELTS.find(B=>a>=B.a&&a<B.b);info();};
+function frame(){requestAnimationFrame(frame);if(tab!=='wind'||!wx)return;const c=$('wc'),x=wx,W=c.W,H=c.H,yOf=l=>H*(90-l)/180;
+ x.fillStyle='#08263d';x.fillRect(0,0,W,H);
+ if(!side){x.fillStyle='#0f3a5a';x.fillRect(0,yOf(30),W,yOf(-30)-yOf(30));
+  x.strokeStyle='#ffffff30';x.lineWidth=1;x.font='12px Lexend';x.fillStyle='#ffffffb0';
+  [90,60,30,0,-30,-60,-90].forEach(l=>{const y=yOf(l);x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();if(Math.abs(l)<90)x.fillText(l?Math.abs(l)+'°'+(l>0?'N':'S'):'0°',4,y-3);});
+  if(spin){x.font='600 13px Lexend';x.fillStyle='#ffe08a';[[75,'Polar easterlies'],[45,'Westerlies'],[15,'Trade winds'],[-15,'Trade winds'],[-45,'Westerlies'],[-75,'Polar easterlies']].forEach(([l,t])=>x.fillText(t,W-x.measureText(t).width-8,yOf(l)+4));
+   x.font='16px Lexend';[[0,'⬆'],[30,'⬇'],[60,'⬆'],[-30,'⬇'],[-60,'⬆']].forEach(([l,t])=>x.fillText(t,W*0.16,yOf(l)+6));}
+  pts.forEach(p=>{const lat=90-180*p.y,[u,v]=wind(lat),sp=0.0016;const ox=p.x*W,oy=p.y*H;p.x+=u*sp;p.y-=v*sp*0.9*(W/H)*0.5;p.age++;
+   if(p.x<0)p.x+=1;if(p.x>1)p.x-=1;if(p.y<0||p.y>1||p.age>260||(Math.abs(u)+Math.abs(v)<0.08&&Math.random()<0.04)){p.x=Math.random();p.y=Math.random();p.age=0;return;}
+   x.strokeStyle=(spin?(Math.abs(lat)<30?'#7fd3ff':Math.abs(lat)<60?'#ffd25a':'#e6f0ff'):'#9fe3c0');x.globalAlpha=Math.min(1,p.age/30);x.lineWidth=2;{const nx=p.x*W,ny=p.y*H,dx=nx-ox,dy=ny-oy,m=Math.hypot(dx,dy);if(m>0&&m<40){const ux=dx/m,uy=dy/m,L=6+18*Math.min(1,Math.hypot(u,v));x.beginPath();x.moveTo(nx-ux*L,ny-uy*L);x.lineTo(nx,ny);x.stroke();x.beginPath();x.moveTo(nx,ny);x.lineTo(nx-ux*5-uy*3,ny-uy*5+ux*3);x.moveTo(nx,ny);x.lineTo(nx-ux*5+uy*3,ny-uy*5-ux*3);x.stroke();}}x.globalAlpha=1;});
+  const oy=yOf(35),ox=W*0.3;x.fillStyle='#f2b632';x.beginPath();x.arc(ox,oy,7,0,7);x.fill();x.fillStyle='#fff';x.font='600 13px Lexend';x.fillText('Oklahoma',ox+10,oy+4);
+  if(pick&&spin){const a=pick.a!==undefined?[pick.a,pick.b]:[pick.l-3,pick.l+3];x.strokeStyle='#f2b632';x.lineWidth=3;x.strokeRect(1,yOf(a[1]),W-2,yOf(a[0])-yOf(a[1]));}}
+ else{/* side view: Earth as half-circle edge on left, loops */
+  const t=performance.now()/1000;x.fillStyle='#2e6b3a';x.fillRect(0,H*0.86,W,H*0.14);x.fillStyle='#fff';x.font='600 13px Lexend';
+  const cells=spin?[[0,30,'Hadley loop'],[30,60,'Ferrel loop'],[60,90,'Polar loop']]:[[0,90,'One big loop']];
+  const xOf=l=>W*0.06+W*0.88*(l/90),top=H*0.18,bot=H*0.84;
+  x.fillText('Equator (0°)',xOf(0)-8,H*0.95);x.fillText('30°N',xOf(30)-14,H*0.95);x.fillText('60°N',xOf(60)-14,H*0.95);x.fillText('North Pole',xOf(90)-70,H*0.95);
+  cells.forEach(([a,b,n],i)=>{const x1=xOf(a),x2=xOf(b),cx=(x1+x2)/2,rx=(x2-x1)/2-6,ry=(bot-top)/2,cy=(top+bot)/2;const dir=(spin?(i%2===0?-1:1):-1);
+   x.strokeStyle='#ffffff55';x.lineWidth=2;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.stroke();
+   for(let k=0;k<10;k++){const ang=dir*(t*0.6+k*Math.PI/5);const px=cx+rx*Math.cos(ang),py=cy-ry*Math.sin(ang);x.fillStyle=(Math.cos(ang)*dir>0?'#ff8a5b':'#7fd3ff');x.beginPath();x.arc(px,py,4,0,7);x.fill();}
+   x.fillStyle='#ffe08a';x.fillText(n,cx-x.measureText(n).width/2,top-10);x.font='bold 20px Lexend';x.fillStyle='#ff8a5b';x.fillText('⬆',dir<0?x1+16:x2-38,cy+7);x.fillStyle='#7fd3ff';x.fillText('⬇',dir<0?x2-38:x1+16,cy+7);x.font='600 13px Lexend';});
+  x.fillStyle='#fff';x.font='13px Lexend';x.fillText(spin?'Warm air rises at 0° and 60°, cool air sinks at 30° and the pole.':'Warm air rises at the equator and sinks at the pole.',10,22);}}
+requestAnimationFrame(frame);
+/* 3. rain zones */
+const Z=[['60°N','Polar front: air rises',1,'Rainy coasts: the Pacific Northwest, Great Britain, Norway'],['30°N','Horse latitudes: air sinks',0,'Deserts: the Sahara, Arabian Desert, Sonoran Desert'],['0°','Equator: air rises',1,'Rainforests: the Amazon, the Congo, Indonesia'],['30°S','Horse latitudes: air sinks',0,'Deserts: the Kalahari, Atacama, Australian Outback'],['90°N','North Pole: air sinks',0,'A cold desert: very little snow falls each year']];
+const za=[];
+$('zones').innerHTML=Z.map((z,i)=>`<div class="zone" data-i="${i}"><b>${z[0]}</b><span>${z[1]}<br><small class="hide">${z[3]}</small></span><button data-w="1">🌧️ Wet</button><button data-w="0">☀️ Dry</button></div>`).join('');
+$('zones').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.zone'),i=+r.dataset.i;za[i]=+b.dataset.w;r.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));};
+$('zc').onclick=()=>{if(za.filter(v=>v!==undefined).length<Z.length){$('zm').innerHTML='<span class="bad">Make a prediction for every zone.</span>';return;}let ok=0;
+ $('zones').querySelectorAll('.zone').forEach((r,i)=>{const g=za[i]===Z[i][2];if(g)ok++;r.classList.toggle('ok',g);r.classList.toggle('no',!g);r.querySelector('small').classList.remove('hide');if(GS)GS.answer('6.ESS2.6',g);});
+ $('zm').innerHTML=ok===Z.length?'<span class="ok">All 5 right!</span> Rising air makes rain; sinking air makes deserts.':`<span class="bad">${ok} of 5.</span> Hint: rising air cools and makes clouds; sinking air warms and dries out.`;};
+/* 4. quiz */
+const Q=[['Why is the equator warmer than the poles?',['It is closer to the Sun','Sunlight hits it more directly, so energy is packed into a smaller area','It has more volcanoes','The oceans there are deeper'],1],
+ ['What makes the global winds curve instead of blowing straight?',['Mountains','Earth\'s rotation','The Moon\'s gravity','Ocean waves'],1],
+ ['Oklahoma is in the prevailing westerlies. Which way do our storms usually move?',['East to west','West to east','South to north','They don\'t move'],1],
+ ['Why are many deserts found near 30° latitude?',['Air sinks there and dries out','It is too close to the Sun','Wind blows all the sand there','There are no oceans there'],0],
+ ['What is the main cause of global winds?',['Uneven heating of Earth by the Sun','Earthquakes','Trees giving off oxygen','The Moon pulling the air'],0]];
+const qa=[];$('qz').innerHTML=Q.map((q,i)=>`<div class="mcq"><p>${i+1}. ${q[0]}</p><div class="opts" data-q="${i}">${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div></div>`).join('');
+$('qz').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.closest('.opts'),i=+r.dataset.q;qa[i]=+b.dataset.j;r.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));};
+$('qc').onclick=()=>{if(qa.filter(v=>v!==undefined).length<Q.length){$('qm').innerHTML='<span class="bad">Answer every question.</span>';return;}let ok=0;
+ $('qz').querySelectorAll('.opts').forEach((r,i)=>{r.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;x.classList.remove('sel');if(j===Q[i][2])x.classList.add('ok');else if(j===qa[i])x.classList.add('no');});if(qa[i]===Q[i][2])ok++;if(GS)GS.answer('6.ESS2.6',qa[i]===Q[i][2]);});
+ $('qm').innerHTML=`<span class="${ok>=4?'ok':'bad'}">You got ${ok} of ${Q.length}.</span>`;if(GS)GS.run('Check yourself: '+ok+'/'+Q.length);$('qc').disabled=true;};
+fit();
+}
+</script>
+</body></html>

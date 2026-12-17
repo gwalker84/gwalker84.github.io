@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who's Right? Class Debates · Walker Labs</title>
+<meta name="description" content="Who's Right? Two students disagree about a science idea. Your class votes, looks at the evidence one piece at a time, votes again, and writes a claim with evidence and reasoning.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/quick.css">
+<style>
+:root{--hd1:#7a3f12;--hd2:#2b3a67}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+@media (max-width:640px){.duo{grid-template-columns:1fr}}
+.side{background:var(--card);border:1px solid var(--line);border-top:8px solid var(--c);border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.side .f{font-size:54px;line-height:1}.side b{font:700 22px Fredoka,Lexend,sans-serif;display:block}
+.side q{display:block;font-size:clamp(17px,2vw,21px);margin-top:4px;quotes:"“" "”"}
+.side.win{box-shadow:0 0 0 4px #2e9d52}
+.qbox{background:var(--paper);border-left:6px solid #b0571f;border-radius:14px;padding:12px 16px;font-size:clamp(18px,2.2vw,24px);font-weight:600}
+.tally{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.tally button{min-height:120px;font:700 22px Fredoka,Lexend,sans-serif;background:var(--card);color:var(--ink);border:3px solid var(--c);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tally button span{font-size:44px;line-height:1}
+.tally button small{font:400 14px Lexend,sans-serif;color:var(--mut)}
+.bars{display:grid;gap:10px;margin:10px 0}.bar{display:grid;grid-template-columns:110px 1fr 54px;gap:8px;align-items:center}
+.bar i{display:block;height:26px;border-radius:8px;background:var(--c);min-width:4px;transition:width .6s}
+.ev{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.ev .f{font-size:64px;line-height:1.1;text-align:center;min-width:110px}
+.ev h3{font-size:24px;margin-bottom:6px}.ev p{margin:0;font-size:clamp(16px,1.8vw,19px)}
+@media (max-width:560px){.ev{grid-template-columns:1fr}.ev .f{font-size:52px}}
+.log{display:grid;gap:6px;margin:10px 0 0;padding:0;list-style:none}.log li{border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:15px;background:var(--card)}
+.verdict{background:light-dark(#e3f6e8,#173a24);border:2px solid #2e9d52;border-radius:16px;padding:14px 16px;font-size:18px}
+.frame{font-size:15px;color:var(--mut);margin:6px 0}
+.tbar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><a href="../quick-tools/">Quick Tools</a><h1>🗣️ Who's Right?</h1><p>Two students disagree about a science idea. Vote, look at the evidence one piece at a time, vote again, and decide who is right.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div id="home">
+ <div class="tbar"><h2>Pick a debate</h2><div class="filter" id="gf" aria-label="Filter by grade"><b>Grade</b><button data-g="0" class="on">All</button><button data-g="5">5th</button><button data-g="6">6th</button><button data-g="7">7th</button><button data-g="8">8th</button></div></div>
+ <p class="muted">Show it on the projector and run the votes as a class, or open it on a Chromebook and work through it on your own. About 15 minutes each.</p>
+ <div class="pick" id="list"></div>
+</div>
+<div id="play" class="hide">
+ <div class="tbar"><button class="g" id="back">← All debates</button><div class="steps" id="steps"></div></div>
+ <div id="stage"></div>
+</div>
+</main>
+<footer><a href="../quick-tools/">Quick Tools</a> · <a href="/labs/">Walker Labs</a> · Mr. Walker · Marble City Schools</footer>
+<script src="data.js"></script>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D=window.DEBATES, CA='#c2571a', CB='#2b6cb0';
+const GS=window.MWGame?MWGame({name:"Who's Right? Debates",key:'whosright',site:'Science Lab',where:()=>cur?cur.title:'Picking a debate'}):null;
+if(GS)GS.box($('save'));
+let cur=null,st=null,gFilter=0;
+const STEPS=['The argument','First vote','Evidence','Vote again','Who\'s right?'];
+function list(){$('list').innerHTML=D.filter(d=>!gFilter||d.g===gFilter).map(d=>`<button data-id="${d.id}" style="--c:${d.g===5?'#1f6b8a':d.g===6?'#2e7d4f':d.g===7?'#7a4fb0':'#b0571f'}"><span class="chips"><span class="chip">${d.g}th grade</span><span class="chip std">${d.std}</span></span><b>${esc(d.title)}</b><small>${esc(d.a.n)} vs. ${esc(d.b.n)}</small></button>`).join('');}
+$('gf').onclick=e=>{const b=e.target.closest('button');if(!b)return;gFilter=+b.dataset.g;$('gf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));list();};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.id);};
+$('back').onclick=()=>{$('play').classList.add('hide');$('home').classList.remove('hide');cur=null;history.replaceState(null,'',location.pathname);};
+function start(id){cur=D.find(d=>d.id===id);if(!cur)return;st={step:0,v1:[0,0],v2:[0,0],ev:0,ans:[],picked:null};$('home').classList.add('hide');$('play').classList.remove('hide');history.replaceState(null,'','#'+id);draw();scrollTo(0,0);}
+function sides(win){return `<div class="duo">${['a','b'].map(k=>`<div class="side ${win&&cur.right===k?'win':''}" style="--c:${k==='a'?CA:CB}"><span class="f" aria-hidden="true">${cur[k].f}</span><div><b>${esc(cur[k].n)}${win&&cur.right===k?' ✓':''}</b><q>${esc(cur[k].say)}</q></div></div>`).join('')}</div>`;}
+function tally(key){const v=st[key];return `<div class="tally">${['a','b'].map((k,i)=>`<button data-k="${i}" style="--c:${i?CB:CA}" aria-label="Vote for ${esc(cur[k].n)}"><span>${v[i]}</span>${esc(cur[k].n)}<small>tap to add a vote</small></button>`).join('')}</div><div class="row"><button class="g" data-undo>Undo last vote</button><button class="g" data-clear>Clear votes</button><span class="muted">Projector: tap once for each hand raised. On your own: tap the one you agree with.</span></div>`;}
+function barsHTML(){const n1=st.v1[0]+st.v1[1]||1,n2=st.v2[0]+st.v2[1]||1;const row=(lab,v,n,c)=>`<div class="bar" style="--c:${c}"><span>${esc(lab)}</span><i style="width:${Math.round(100*v/n)}%"></i><b>${Math.round(100*v/n)}%</b></div>`;
+ return `<div class="grid2"><div class="card"><h3>First vote</h3><div class="bars">${row(cur.a.n,st.v1[0],n1,CA)}${row(cur.b.n,st.v1[1],n1,CB)}</div></div><div class="card"><h3>After the evidence</h3><div class="bars">${row(cur.a.n,st.v2[0],n2,CA)}${row(cur.b.n,st.v2[1],n2,CB)}</div></div></div>`;}
+let hist=[];
+function bindTally(key){const s=$('stage');s.querySelectorAll('.tally button').forEach(b=>b.onclick=()=>{st[key][+b.dataset.k]++;hist.push([key,+b.dataset.k]);draw();});
+ const u=s.querySelector('[data-undo]');if(u)u.onclick=()=>{const h=hist.pop();if(h&&st[h[0]][h[1]]>0)st[h[0]][h[1]]--;draw();};
+ const c=s.querySelector('[data-clear]');if(c)c.onclick=()=>{st[key]=[0,0];hist=[];draw();};}
+function nav(prev,next,dis){return `<div class="row" style="margin-top:14px">${prev?`<button class="g" data-go="-1">← Back</button>`:''}${next?`<button data-go="1" ${dis?'disabled':''}>${next}</button>`:''}</div>`;}
+function draw(){const s=$('stage');
+ $('steps').innerHTML=STEPS.map((t,i)=>`<span class="${i===st.step?'on':i<st.step?'done':''}">${i+1}. ${t}</span>`).join('');
+ if(st.step===0){s.innerHTML=`<div class="chips" style="margin-bottom:8px"><span class="chip">${cur.g}th grade</span><span class="chip std">${cur.std}</span></div><h2 style="font-size:clamp(26px,3.4vw,38px);margin-bottom:10px">${esc(cur.title)}</h2><div class="qbox">${esc(cur.q)}</div>${sides(false)}<p class="muted">Read both claims out loud. Talk with a partner: what do you think, and why?</p>${nav(false,'Take the first vote →')}`;}
+ else if(st.step===1){s.innerHTML=`<h2>Who do you agree with right now?</h2><p class="muted">No wrong answers yet. Scientists change their minds when the evidence says so.</p>${sides(false)}${tally('v1')}${nav(true,'Look at the evidence →',st.v1[0]+st.v1[1]===0)}`;bindTally('v1');}
+ else if(st.step===2){const e=cur.ev[st.ev],a=st.ans[st.ev];
+  s.innerHTML=`<div class="tbar"><h2>Evidence ${st.ev+1} of ${cur.ev.length}</h2><span class="muted">Who does this evidence support?</span></div>
+  <div class="ev" style="margin-top:10px"><div class="f" aria-hidden="true">${e.f}</div><div><h3>${esc(e.t)}</h3><p>${esc(e.d)}</p></div></div>
+  <div class="opts" id="o">${[['a',`It supports ${cur.a.n}`],['b',`It supports ${cur.b.n}`],['none','It doesn\'t settle it either way']].map(([k,t])=>`<button data-k="${k}" class="${a?(k===e.sup?'ok':k===a?'no':''):''}" ${a?'disabled':''}>${esc(t)}</button>`).join('')}</div>
+  <p class="msg">${a?(a===e.sup?'<span class="ok">Yes.</span> ':'<span class="bad">Not quite.</span> ')+esc(e.why):''}</p>
+  ${st.ans.length?`<ul class="log">${st.ans.map((x,i)=>`<li>${x===cur.ev[i].sup?'✅':'❌'} ${esc(cur.ev[i].t)}: ${cur.ev[i].sup==='none'?'doesn\'t settle it':'supports '+esc(cur[cur.ev[i].sup].n)}</li>`).join('')}</ul>`:''}
+  <div class="row" style="margin-top:14px"><button class="g" data-go="-1">← Back</button>${a?(st.ev<cur.ev.length-1?`<button id="nx">Next evidence →</button>`:`<button data-go="1">Vote again →</button>`):''}</div>`;
+  s.querySelector('#o').onclick=ev=>{const b=ev.target.closest('button');if(!b||st.ans[st.ev])return;st.ans[st.ev]=b.dataset.k;if(GS)GS.answer(cur.std,b.dataset.k===e.sup);draw();};
+  const nx=s.querySelector('#nx');if(nx)nx.onclick=()=>{st.ev++;draw();};}
+ else if(st.step===3){s.innerHTML=`<h2>Now who do you agree with?</h2><p class="muted">You saw ${cur.ev.length} pieces of evidence. Did anyone change their mind? Why?</p>${sides(false)}${tally('v2')}${nav(true,'See who\'s right →',st.v2[0]+st.v2[1]===0)}`;bindTally('v2');}
+ else{const w=cur[cur.right];const right=st.ans.filter((x,i)=>x===cur.ev[i].sup).length;
+  s.innerHTML=`<h2>${esc(w.n)} is right!</h2>${sides(true)}<div class="verdict">${esc(cur.verdict)}</div>${barsHTML()}
+  <div class="card" style="margin-top:12px"><h3>Write it like a scientist</h3><p class="frame">Claim: I agree with ___ that ___. · Evidence: In the ___ test, ___. · Reasoning: This shows ___ because ___.</p><textarea id="cer" aria-label="Your claim, evidence, and reasoning" placeholder="Write your claim, your best piece of evidence, and your reasoning."></textarea><div class="row" style="margin-top:8px"><button id="done">I'm done</button><span class="msg" id="dm"></span></div></div>
+  <p class="muted">You matched ${right} of ${cur.ev.length} pieces of evidence.</p>${nav(true,'')}<div class="row" style="margin-top:6px"><button class="g" id="again">Pick another debate</button></div>`;
+  s.querySelector('#done').onclick=()=>{const t=$('cer').value.trim();if(t.length<20){$('dm').innerHTML='<span class="bad">Write a little more: a claim, evidence, and reasoning.</span>';return;}if(GS)GS.run(cur.title+': '+right+'/'+cur.ev.length+' evidence');$('dm').innerHTML='<span class="ok">Nice work, scientist!</span>';};
+  s.querySelector('#again').onclick=()=>$('back').click();}
+ s.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const d=+b.dataset.go;if(st.step===2&&d<0&&st.ev>0){st.ev--;draw();return;}st.step=Math.max(0,Math.min(4,st.step+d));if(st.step===2&&d<0)st.ev=cur.ev.length-1;draw();});}
+list();
+const h=location.hash.slice(1);if(h&&D.some(d=>d.id===h))start(h);
+addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(x&&D.some(d=>d.id===x)&&(!cur||cur.id!==x))start(x);});
+}
+</script>
+</body></html>

@@ -7,9 +7,9 @@
 </head><body class="life">
 <header><div class="top"><a class="back" href="../">← All virtual labs</a>
 <h1>Card Sorts &amp; Concept Maps</h1><p>Tap a card, then tap the group it belongs in. When every card is sorted, press Check.</p>
-<nav><a href="#chem">Physical vs Chemical</a><a href="#living">Living vs Nonliving</a><a href="#energy">Renewable vs Not</a><a href="#map">Concept Map</a></nav></div></header>
+<nav><a href="#chem">Physical vs Chemical</a><a href="#living">Living vs Nonliving</a><a href="#energy">Renewable vs Not</a><a href="#traits">Inherited vs Acquired</a><a href="#map">Concept Map</a></nav></div></header>
 <main>
-<section id="chem"></section><section id="living"></section><section id="energy"></section>
+<section id="chem"></section><section id="living"></section><section id="energy"></section><section id="traits"></section>
 <section id="map"><div class="head"><h2>Concept Map: Energy in an Ecosystem</h2><p>Tap a blank box, then tap the word that belongs there. Read the arrows like sentences.</p></div>
 <div class="grid"><div class="card"><svg id="cm" viewBox="0 0 600 420" role="img" aria-label="Concept map"></svg></div><div class="stack"><div class="card"><h3>Word bank</h3><div class="deck" id="wb"></div></div><div class="card"><button class="pri" id="cmc">Check map</button> <button id="cmr">Reset</button><p class="msg" id="cmm"></p></div></div></div></section>
 </main>
@@ -19,7 +19,8 @@
 {
 const SORTS={chem:['Physical vs Chemical Changes',['Physical change','Chemical change'],[['Ice melting',0],['Paper tearing',0],['Sugar dissolving',0],['Water boiling',0],['Crushing a can',0],['Wood burning',1],['Iron rusting',1],['Baking a cake',1],['Milk souring',1],['Fireworks exploding',1]]],
 living:['Living vs Nonliving',['Living','Nonliving'],[['Mushroom',0],['Bacteria',0],['Oak tree',0],['Earthworm',0],['Moss',0],['Rock',1],['Water',1],['Sunlight',1],['Cloud',1],['Fire',1]]],
-energy:['Renewable vs Nonrenewable Energy',['Renewable','Nonrenewable'],[['Solar',0],['Wind',0],['Hydroelectric (water)',0],['Geothermal',0],['Biomass (wood, crops)',0],['Coal',1],['Oil',1],['Natural gas',1],['Uranium (nuclear)',1],['Propane',1]]]};
+energy:['Renewable vs Nonrenewable Energy',['Renewable','Nonrenewable'],[['Solar',0],['Wind',0],['Hydroelectric (water)',0],['Geothermal',0],['Biomass (wood, crops)',0],['Coal',1],['Oil',1],['Natural gas',1],['Uranium (nuclear)',1],['Propane',1]]],
+traits:['Inherited or Acquired? (8.LS1.5, 8.LS3.2)',['Inherited (from parents\' genes)','Acquired (learned or from the environment)'],[['Eye color',0],['A dog\'s floppy ears',0],['Natural hair color',0],['Freckles',0],['A cat\'s striped fur pattern',0],['Blood type',0],['Riding a bike',1],['A scar from a fall',1],['Speaking Spanish',1],['A dog that knows how to sit',1],['Dyed purple hair',1],['A sunburn',1]]]};
 Object.entries(SORTS).forEach(([id,[t,bins,cards]])=>{const s=$(id);s.innerHTML=`<div class="head"><h2>${t}</h2></div><div class="card"><div class="deck"></div><div class="bins">${bins.map((b,i)=>`<div class="bin" data-b="${i}"><h3>${b}</h3><div class="in"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="pri ck">Check</button><button class="rs">Reset</button></div><p class="msg m"></p></div>`;
  let place={},pick=null,checked=false;const order=shuffle(cards.map((_,i)=>i));
  const draw=()=>{s.querySelector('.deck').innerHTML=order.filter(i=>place[i]===undefined).map(i=>`<button data-i="${i}" class="${pick===i?'pick':''}">${cards[i][0]}</button>`).join('')||'<span style="color:var(--mut)">All cards sorted. Press Check.</span>';
