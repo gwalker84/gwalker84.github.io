@@ -11,7 +11,7 @@
   /* the shared shell: theme, navigation and search */
   try {
     if (!window.WLShell && !document.querySelector('script[src^="/shared/wl-shell.js"]')) {
-      var sh = document.createElement('script'); sh.src = '/shared/wl-shell.js?v=2'; sh.async = true;
+      var sh = document.createElement('script'); sh.src = '/shared/wl-shell.js?v=3'; sh.async = true;
       (document.head || document.documentElement).appendChild(sh);
     }
   } catch (e) {}
