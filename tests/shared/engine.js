@@ -252,7 +252,7 @@ function test(){
       const w=document.createElement("span");w.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center";w.innerHTML=`<b style="width:100%">Go to a blank question:</b>`+blank.map(b=>`<button type="button" data-go="${b[0]}" style="min-width:48px">${b[1]}</button>`).join("");
       w.onclick=e=>{const b=e.target.closest("[data-go]");if(!b)return;ov.style.display="none";const el=$(b.dataset.go);el.scrollIntoView({block:"center",behavior:"smooth"});const f=el.querySelector("input");if(f)setTimeout(()=>f.focus({preventScroll:true}),300)};
       $("ovMsg").appendChild(w)}
-    ov.style.display="grid";$("yes").focus();
+    ov.style.display="grid";$(left?"no":"yes").focus();
   });
   $("no").addEventListener("click",()=>{ov.style.display="none";if(!$("name").value.trim())$("name").focus()});
   $("yes").addEventListener("click",()=>{ov.style.display="none";grade()});

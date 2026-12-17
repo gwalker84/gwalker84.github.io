@@ -55,6 +55,7 @@
       'body:has(.accNote) #wlDock{bottom:58px}' +
       'body:has(#mw-preview) #wlDock{bottom:60px}' +
       'body:has(.accNote):has(#mw-preview) #wlDock{bottom:106px}' +
+      'body:has(#bar.bar:not([hidden])) #wlDock{bottom:74px}' +
       '@media (max-width:520px){#wlDock>a,#wlDock>button{padding:8px 10px}#wlDock b{display:none}}' +
       '@media print{#wlDock{display:none !important}}' +
       ':fullscreen #wlDock{display:none}' +
