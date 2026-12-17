@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Games · Walker Labs</title>
+<meta name="description" content="Every Walker Labs game in one place: class games, adventures, strategy games, puzzles, and escape rooms for science, social studies, math, and ELA.">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<style>
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.chips button{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink);font:600 15px var(--wl-font);cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--wl-primary);background:var(--wl-blue-bg);color:var(--wl-primary)}
+.tag{font-size:12.5px;font-weight:600;color:var(--wl-mut);margin-top:auto;padding-top:6px}
+</style></head><body class="wl">
+<section class="wl-hero"><div class="wl-hero-in"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1>🎮 Games</h1><p>Every Walker Labs game in one place. Learn while you play.</p></div></section>
+<main class="wl-main">
+<div class="chips" role="group" aria-label="Show games for">
+<button type="button" data-a="" aria-pressed="true">All subjects</button><button type="button" data-a="sci" aria-pressed="false">Science</button><button type="button" data-a="ss" aria-pressed="false">Social Studies</button><button type="button" data-a="math" aria-pressed="false">Math</button><button type="button" data-a="ela" aria-pressed="false">ELA</button>
+</div>
+<p class="wl-sr" aria-live="polite" id="cnt"></p>
+<div id="out"></div>
+</main>
+<script>
+(function(){
+var G=[
+ ['Play with the class','🎮','Live Quiz','/play/','Join the class game with the code on the board','sci ss math ela','#e21b3c'],
+ ['Play with the class','🎨','Draw It!','/play/draw/','Draw vocab words and guess what your classmates draw','sci ss math ela','#d6336c'],
+ ['Adventures and strategy','💎','Hidden Treasure Quest','/hidden-treasure/','Explore dungeons, beat bosses, and answer questions to find the treasure','sci ss math ela','#b98418'],
+ ['Adventures and strategy','🏃','Science Dash','/virtual-labs/science-dash/','Jump, dash, and answer science questions to beat each level','sci','#c92a2a'],
+ ['Adventures and strategy','⚗️','Science Alchemy','/virtual-labs/science-alchemy/','Combine Earth, Water, Fire, and Air to discover 300+ science ideas','sci','#6b4bd6'],
+ ['Adventures and strategy','🌿','Ecosystem Builder','/virtual-labs/ecosystem-builder/','Balance plants, animals, and decomposers so your habitat thrives','sci','#2e7d4f'],
+ ['Adventures and strategy','🛡️','Immune System Defense','/virtual-labs/immune-defense/','Place white blood cells and antibodies to stop germs','sci','#b02a4a'],
+ ['Adventures and strategy','⚛️','Element Card Battles','/virtual-labs/element-battles/','Battle with real element properties like melting point and density','sci','#3b4fa0'],
+ ['Adventures and strategy','🔎','Science Detective','/virtual-labs/science-detective/','Solve mysteries with clues and claim-evidence-reasoning','sci','#8a6a3a'],
+ ['Adventures and strategy','⚡','Power Grid Tycoon','/virtual-labs/power-grid/','Build a town\'s energy grid and balance cost, pollution, and blackouts','sci','#c77d12'],
+ ['Adventures and strategy','🕵️','Map Mystery','/geography/map-mystery/','Read clues about climate, landmarks, and flags, then find the country','ss','#8a4b14'],
+ ['Adventures and strategy','🏙️','Build a City Challenge','/geography/build-a-city/','Plan a city using what you know about geography','ss','#b06a1f'],
+ ['Puzzles and escapes','🔐','Science Escape Rooms','/virtual-labs/escape-rooms/','Solve science puzzles to break out','sci','#6b4bd6'],
+ ['Puzzles and escapes','🗝️','Social Studies Escape Rooms','/geography/escape-rooms/','Solve geography and history puzzles to break out','ss','#8a4b14'],
+ ['Puzzles and escapes','🧮','Math Escape Rooms','/math/math6-escape-room/','Crack the codes with math (pick your grade inside the Math lab)','math','#3b4fa0'],
+ ['Puzzles and escapes','📖','ELA Escape Rooms','/ela/ela6-escape-room/','Break out with reading and grammar skills (pick your grade inside the ELA lab)','ela','#7a1f2b'],
+ ['Puzzles and escapes','🔓','One-Lock Mini Escapes','/virtual-labs/mini-escapes/','Quick one-lock puzzles for a few minutes of review','sci','#0b4f5c'],
+ ['Puzzles and escapes','🟩','Vocab Wordle','/labs/vocab-wordle/','Guess the vocab word in 6 tries','sci ss math ela','#3a9b4f'],
+ ['Puzzles and escapes','🏛️','Capital Finder','/geography/capital-finder/','Find capitals on the map as fast as you can','ss','#b0601a'],
+ ['Puzzles and escapes','✍️','Sentence Fixer','/ela/sentence-fixer/','Fix the broken sentences','ela','#a3304a'],
+ ['Quick class tools','🧰','Quick Tools','/virtual-labs/quick-tools/','Class debates, mini escapes, and one-screen science models','sci','#0b4f5c'],
+ ['Quick class tools','💡','Question of the Day','/virtual-labs/bell-ringers/','Answer today\'s question and see how the class did','sci','#e8701a']
+];
+var AREA={sci:'Science',ss:'Social Studies',math:'Math',ela:'ELA'};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function draw(a){var secs=[],by={};G.forEach(function(g){if(a&&g[5].split(' ').indexOf(a)<0)return;if(!by[g[0]]){by[g[0]]=[];secs.push(g[0])}by[g[0]].push(g)});
+ var n=0;document.getElementById('out').innerHTML=secs.map(function(s){return'<div class="wl-sec"><h2>'+esc(s)+'</h2></div><div class="wl-grid">'+by[s].map(function(g){n++;var sub=g[5].split(' ');
+  return'<a class="wl-tile" href="'+g[3]+'" style="--c:'+g[6]+'"><span class="i" aria-hidden="true">'+g[1]+'</span><b>'+esc(g[2])+'</b><small>'+esc(g[4])+'</small><span class="tag">'+(sub.length>2?'All subjects':sub.map(function(x){return AREA[x]}).join(', '))+'</span></a>'}).join('')+'</div>'}).join('');
+ document.getElementById('cnt').textContent=n+' games shown';}
+var bs=document.querySelectorAll('.chips button');[].forEach.call(bs,function(b){b.onclick=function(){[].forEach.call(bs,function(x){x.setAttribute('aria-pressed',String(x===b))});draw(b.getAttribute('data-a'));try{history.replaceState(null,'',b.getAttribute('data-a')?'?s='+b.getAttribute('data-a'):location.pathname)}catch(e){}}});
+var q=(location.search.match(/[?&]s=(\w+)/)||[])[1]||'';if(q&&AREA[q]){[].forEach.call(bs,function(x){x.setAttribute('aria-pressed',String(x.getAttribute('data-a')===q))})}
+draw(AREA[q]?q:'');
+})();
+</script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

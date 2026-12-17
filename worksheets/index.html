@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Worksheets · Walker Labs</title>
+<meta name="description" content="Walker Labs worksheets for science, social studies, math, and ELA: read along, answer, and turn in.">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<style>
+.sf{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,180px));margin-bottom:12px}
+@media (max-width:640px){.sf{grid-template-columns:1fr 1fr}.sf .q{grid-column:1/-1}}
+.sf label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--wl-mut)}
+.sf input,.sf select{min-height:46px;border-radius:12px;border:2px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink);font:16px var(--wl-font);padding:6px 12px;width:100%}
+.res a.wl-row{text-decoration:none;color:inherit}.res a.wl-row:hover .t{color:var(--wl-link);text-decoration:underline}
+</style></head><body class="wl">
+<section class="wl-hero"><div class="wl-hero-in"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1>📄 Worksheets</h1><p>Read along, answer, and turn in. Pick a subject, or find a worksheet by topic.</p></div></section>
+<main class="wl-main">
+<div class="wl-grid">
+<a class="wl-tile" href="/virtual-labs/worksheets/" style="--c:#2e7d4f"><span class="i">🔬</span><b>Science Worksheets</b><small>Grades 5–8, by unit and week</small></a>
+<a class="wl-tile" href="/geography/worksheets/" style="--c:#b06a1f"><span class="i">🗺️</span><b>Social Studies Worksheets</b><small>Geography and history</small></a>
+<a class="wl-tile" href="/math/worksheets/" style="--c:#3b4fa0"><span class="i">📐</span><b>Math Worksheets</b><small>Practice problems to answer and turn in</small></a>
+<a class="wl-tile" href="/ela/worksheets/" style="--c:#7a1f2b"><span class="i">✏️</span><b>ELA Worksheets</b><small>Reading and grammar practice</small></a>
+</div>
+<div class="wl-sec"><h2>Find a worksheet</h2></div>
+<form class="sf" onsubmit="return false" role="search">
+ <label class="q">Topic<input id="q" type="search" autocomplete="off" placeholder="Try cells, weather, fractions, or Oklahoma"></label>
+ <label>Subject<select id="a"><option value="">All subjects</option><option value="sci">Science</option><option value="ss">Social Studies</option><option value="math">Math</option><option value="ela">ELA</option></select></label>
+ <label>Grade<select id="g"><option value="">All grades</option><option value="5">5th</option><option value="6">6th</option><option value="7">7th</option><option value="8">8th</option></select></label>
+</form>
+<p id="cnt" class="wl-mut" aria-live="polite" style="margin:6px 4px"></p>
+<section class="wl-card res" id="out" hidden></section>
+</main>
+<script src="/shared/wl-icons.js?v=1"></script>
+<script src="/shared/wl-shell.js?v=1"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},tok=0;
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+try{var s=JSON.parse(localStorage.getItem('mwStudent')||'null');if(s&&/^[5-8]$/.test(String(s.grade)))$('g').value=String(s.grade)}catch(e){}
+function run(){var q=$('q').value.trim(),o={type:'Worksheet',area:$('a').value,grade:$('g').value},my=++tok;
+ if(!q){$('out').hidden=true;$('cnt').textContent='Type a topic to find worksheets'+(o.grade?' for '+o.grade+'th grade':'')+'.';return}
+ WLShell.search(q,60,o).then(function(rs){if(my!==tok)return;$('out').hidden=!rs.length;
+  $('out').innerHTML=rs.map(function(r){return'<a class="wl-row" href="'+esc(r.h)+'"><span class="grow"><span class="t">'+esc(r.t)+'</span><span class="m">'+(WLShell.area[r.a]?'<span>'+WLShell.area[r.a]+'</span>':'')+(r.g?'<span>· '+r.g+'th grade</span>':'')+(r.x?'<span>· '+esc(r.x)+'</span>':'')+'</span></span><span class="wl-btn sm sec">Open</span></a>'}).join('');
+  $('cnt').textContent=rs.length?rs.length+(rs.length===60?'+':'')+' worksheets for “'+q+'”':'No worksheets match “'+q+'”. Try another word, or pick a subject above.'},function(){$('cnt').textContent='Couldn\'t load the list. Check the internet and try again.'})}
+var t=null;$('q').addEventListener('input',function(){clearTimeout(t);t=setTimeout(run,150)});['a','g'].forEach(function(k){$(k).addEventListener('change',run)});
+function go(){if(window.WLShell)run();else setTimeout(go,50)}go();
+})();
+</script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

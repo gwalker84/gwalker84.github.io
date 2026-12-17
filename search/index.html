@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Search · Walker Labs</title>
+<meta name="description" content="Search Walker Labs for labs, games, worksheets, tests, slides, and topics.">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<style>
+.sf{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,180px))}
+@media (max-width:760px){.sf{grid-template-columns:1fr 1fr}.sf .q{grid-column:1/-1}}
+.sf label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--wl-mut)}
+.sf input,.sf select{min-height:46px;border-radius:12px;border:2px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink);font:16px var(--wl-font);padding:6px 12px;width:100%}
+.sf input:focus,.sf select:focus{border-color:var(--wl-primary);outline:none}
+.res a.wl-row{text-decoration:none;color:inherit}
+.res a.wl-row:hover .t{color:var(--wl-link);text-decoration:underline}
+.ri{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--wl-blue-bg);color:var(--wl-primary);flex:none}
+</style></head><body class="wl">
+<section class="wl-hero"><div class="wl-hero-in"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1 id="h1">🔎 Search Walker Labs</h1><p>Find labs, games, worksheets, tests, slides, and topics.</p></div></section>
+<main class="wl-main">
+<form class="wl-card sf" id="f" role="search" onsubmit="return false">
+ <label class="q">What are you looking for?<input id="q" type="search" autocomplete="off" placeholder="Try ecosystems, fractions, weather, or maps"></label>
+ <label>Subject<select id="a"><option value="">All subjects</option><option value="sci">Science</option><option value="ss">Social Studies</option><option value="math">Math</option><option value="ela">ELA</option><option value="car">Careers</option></select></label>
+ <label>Kind<select id="y"><option value="">Everything</option><option>Game</option><option>Lab</option><option>Worksheet</option><option>Unit test</option><option>Review</option><option>Vocab test</option><option>Vocab sheet</option><option>Escape room</option><option>Slides</option></select></label>
+ <label>Grade<select id="g"><option value="">All grades</option><option value="5">5th</option><option value="6">6th</option><option value="7">7th</option><option value="8">8th</option></select></label>
+</form>
+<p id="cnt" class="wl-mut" aria-live="polite" style="margin:16px 4px 6px"></p>
+<section class="wl-card res" id="out" hidden></section>
+<p style="text-align:center"><button type="button" class="wl-btn sec" id="more" hidden>Show more</button></p>
+</main>
+<script src="/shared/wl-icons.js?v=1"></script>
+<script src="/shared/wl-shell.js?v=1"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},P=new URLSearchParams(location.search),shown=40,all=[],tok=0;
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+$('q').value=P.get('q')||'';$('a').value=P.get('a')||'';$('y').value=P.get('y')||'';$('g').value=P.get('g')||'';
+function row(r){var A=WLShell.area,ic=WLIcon(WLShell.typeIcon[r.y]||'sparkles',20);
+ return'<a class="wl-row" href="'+esc(r.h)+'"><span class="ri" aria-hidden="true">'+ic+'</span><span class="grow"><span class="t">'+esc(r.t)+'</span><span class="m"><span class="wl-pill">'+esc(r.y)+'</span>'+(A[r.a]?'<span>'+esc(A[r.a])+'</span>':'')+(r.g?'<span>· '+esc(r.g)+'th grade</span>':'')+(r.x?'<span>· '+esc(r.x.slice(0,90))+'</span>':'')+'</span></span></a>'}
+function paint(){var list=all.slice(0,shown);$('out').hidden=!list.length;$('out').innerHTML=list.map(row).join('');$('more').hidden=all.length<=shown}
+function run(){var q=$('q').value.trim(),o={area:$('a').value,type:$('y').value,grade:$('g').value},my=++tok;
+ var u=new URLSearchParams();if(q)u.set('q',q);['a','y','g'].forEach(function(k){if($(k).value)u.set(k,$(k).value)});try{history.replaceState(null,'','?'+u)}catch(e){}
+ document.title=(q?q+' · ':'')+'Search · Walker Labs';
+ if(!q&&!o.area&&!o.type&&!o.grade){all=[];paint();$('cnt').textContent='Type a word to search, or pick a subject, kind, or grade.';return}
+ $('cnt').textContent='Searching…';
+ var p=q?WLShell.search(q,0,o):WLShell.loadIndex().then(function(L){return L.filter(function(it){return(!o.area||it[3]===o.area)&&(!o.type||it[2]===o.type)&&(!o.grade||String(it[4])===o.grade)}).map(function(it){return{t:it[0],h:it[1],y:it[2],a:it[3],g:it[4]||'',x:it[5]||''}})});
+ p.then(function(rs){if(my!==tok)return;all=rs;shown=40;paint();$('cnt').textContent=rs.length?rs.length+(rs.length===1?' result':' results')+(q?' for “'+q+'”':''):'No matches'+(q?' for “'+q+'”':'')+'. Try fewer words, or a topic like ecosystems, fractions, weather, or maps.'},
+  function(){$('cnt').textContent='Search couldn\'t load. Check the internet and try again.'});}
+var t=null;$('q').addEventListener('input',function(){clearTimeout(t);t=setTimeout(run,150)});['a','y','g'].forEach(function(k){$(k).addEventListener('change',run)});
+$('more').onclick=function(){shown+=40;paint()};
+function go(){if(window.WLShell)run();else setTimeout(go,50)}go();
+if(!$('q').value)$('q').focus();
+})();
+</script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>
