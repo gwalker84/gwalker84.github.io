@@ -164,7 +164,7 @@
   }
 
   var CSS = '.ss-fab{position:fixed;right:16px;bottom:16px;z-index:9000;border:0;border-radius:999px;padding:10px 16px;font:600 15px/1.2 Lexend,system-ui,sans-serif;background:#3a2f5c;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}' +
-    '.ss-bg{position:fixed;inset:0;z-index:9500;background:rgba(20,16,35,.45);display:flex;justify-content:flex-end}' +
+    '.ss-bg{position:fixed;inset:0;z-index:9500;background:rgba(20,16,35,.45);display:flex;justify-content:flex-end}.ss-bg[hidden]{display:none!important}' +
     '.ss-pan{background:#fff;color:#1d1a26;width:min(600px,100vw);height:100%;display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.25);font:15px/1.45 Lexend,system-ui,sans-serif}' +
     '.ss-hd{padding:14px 16px 10px;border-bottom:1px solid #e3dff0}.ss-hd h2{margin:0 0 8px;font:700 20px/1.2 Fredoka,Lexend,system-ui,sans-serif;display:flex;justify-content:space-between;align-items:center;gap:8px}' +
     '.ss-x{border:1px solid #cfc8e6;background:#fff;border-radius:10px;font-size:18px;min-width:40px;min-height:40px;cursor:pointer;color:inherit}' +
