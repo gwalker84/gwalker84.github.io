@@ -81,6 +81,7 @@ details.key div{font-size:14.5px;padding:4px 0 0}
 <script src="../../shared/config.js"></script>
 <script src="../remember.js"></script>
 <script src="../tt.js"></script>
+<script src="../graded.js"></script>
 <script src="../reteach.js"></script>
 <script src="../comment-bank.js"></script>
 <script>
@@ -88,7 +89,7 @@ details.key div{font-size:14.5px;padding:4px 0 0}
 const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
 const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],AN={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};
 const ICON={"Test":"✅","Vocab test":"📖","9 Weeks test":"📝","Worksheet":"📄","Vocab sheet":"🗒️","Live quiz":"🎮","Exit ticket":"🎟️","Grade":"✏️","Lesson sheet":"🗒️","Lab":"🔬","Explorer":"🔭","Escape room":"🔐","Question of the Day":"❓","QOTD quiz":"❓","QOTD check":"❓","Practice":"🎯"};
-const GRADED=new Set(["Test","Vocab test","9 Weeks test","Worksheet","Vocab sheet","Live quiz","Grade","Lesson sheet","Question of the Day","QOTD quiz","Exit ticket"]);
+const GR=window.MW_GRADED; /* graded = what the Gradebook shows under Graded (his moves included) */
 const STATUS=[["todo","To review","need a grade or a check"],["grade","Need a grade","no score yet"],["check","Written answers","scored, written part to check"],["done","Reviewed","graded, checked or auto-scored"],["all","Everything","turned in"]];
 const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
 const gOf=v=>(String(v||"").match(/[5-8]/)||[""])[0];
@@ -120,8 +121,9 @@ async function load(){
   $("out").innerHTML=`<p class="sub">Loading everything students turned in${AREAS.length>1?" for every subject":" for "+AN[AREAS[0]]}… this can take a few seconds.</p>`;$("note").textContent="";
   const errs=[];
   const qp=AREAS.includes("sci")?TT.api({action:"qotdList",day:0}).catch(e=>({ok:false,error:e.message})):Promise.resolve(null);
+  const gp=GR.load().catch(()=>null);
   const rp=Promise.all(AREAS.map(a=>Promise.all([TT.api({action:"gb",area:a}),TT.api({action:"results",area:a})]).then(([g,r])=>({a,g,r})).catch(e=>({a,g:{ok:false,error:e.message},r:{ok:false}}))));
-  let q,res;try{[q,res]=await Promise.all([qp,rp])}catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Couldn't load turned-in work</h2><p>${esc(e.message||e)}</p></section>`;return}
+  let q,res;try{[q,res]=await Promise.all([qp,rp,gp])}catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Couldn't load turned-in work</h2><p>${esc(e.message||e)}</p></section>`;return}
   const qok=!!(q&&q.ok);if(q&&!q.ok)errs.push("Question of the Day ("+(q.error||"error")+")");
   const out=[];
   res.forEach(({a,g,r})=>{
@@ -153,7 +155,7 @@ function filtered(){
   const k=$("fK").value,h=$("fH").value,g=$("fG").value,d=$("fD").value,q=$("fS").value.trim().toLowerCase();
   const from=d?new Date(Date.now()-Number(d)*864e5).toISOString():"";
   return ITEMS.filter(it=>{
-    if(k==="graded"&&!GRADED.has(it.type))return false;
+    if(k==="graded"&&!GR.isGraded(it.src==="q"?"qotd:"+it.day:(it.id||it.title),it.type==="QOTD check"?"Question of the Day":it.type,it.area))return false;
     if(k==="qotd"&&it.src!=="q")return false;
     if(k==="written"&&!(it.src==="q"||it.written))return false;
     if(h&&it.hour!==h)return false;if(g&&it.grade!==g)return false;

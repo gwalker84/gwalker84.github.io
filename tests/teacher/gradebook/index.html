@@ -30,13 +30,27 @@ table.gb{border-collapse:separate;border-spacing:0;font-size:14px}
 .gb td.avg,.gb th.avg{position:sticky;right:0;background:var(--soft);font-weight:700;min-width:70px;padding:4px 8px}
 .gb tfoot td{background:var(--soft);font-weight:600;position:sticky;bottom:0}
 .gb tfoot .nm{background:var(--soft)}
-.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:8px 0}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:8px 0}.leg[hidden]{display:none}
 dialog{border:0;border-radius:18px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
 dialog form{padding:20px;display:grid;gap:12px}
 dialog h2{font-size:22px}.att{font-size:14px;border-collapse:collapse;width:100%}.att td,.att th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
 .dr{display:flex;gap:8px;flex-wrap:wrap}
 .msg{min-height:1.3em;margin:0;font-weight:600}
+.secs{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:0 0 10px}
+.secs .sec{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;min-width:170px;flex:1 1 170px;max-width:300px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.secs .sec b{font-family:Fredoka,sans-serif;font-size:19px}.secs .sec small{color:var(--mut);font-size:12.5px}
+.secs .sec[aria-pressed="true"]{border-color:#3a2f5c;background:#3a2f5c;color:#fff}.secs .sec[aria-pressed="true"] small{color:#e6e0f5}
+.secs .sec:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.secs .sort{align-self:center}
+.flash{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#1a985022;font-weight:600}.flash:empty{display:none}
+.ng thead th{background:#ece9f3}.gb.ng td.c button{color:var(--ink)}.gb.ng td.c.done button{background:#5b7bd51c}
+.sl{width:100%;border-collapse:collapse;font-size:14px}.sl th,.sl td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.sl td.sw{text-align:center;width:92px}.sl .mv{font-size:11.5px;color:var(--mut);display:block}
+.slw{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.tg{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:13px}.tg input{width:22px;height:22px;min-height:0;margin:0}
+.slq{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.slq input{min-height:36px;flex:1 1 160px}
+@media (max-width:600px){.gb .nm{min-width:118px;max-width:140px;padding:6px 8px}.gb td.avg,.gb th.avg{min-width:48px;padding:4px 4px}.secs .sec{min-width:0;flex:1 1 140px}.secs .sort{flex:1 1 100%}}
 @media print{.hd,.ctl,.bar,footer,#tt-who{display:none}.gbw{max-height:none;overflow:visible;border:0}.gb th.it{height:120px}body{background:#fff}}
 </style>
 </head>
@@ -54,13 +68,16 @@ dialog h2{font-size:22px}.att{font-size:14px;border-collapse:collapse;width:100%
       <label>Subject<select id="fA"></select></label>
       <label>Grade<select id="fG"><option value="">All grades</option><option>5</option><option>6</option><option>7</option><option>8</option><option value="78">7th &amp; 8th</option></select></label>
       <label>Hour<select id="fH"><option value="">All hours</option></select></label>
-      <label>Show<select id="fT"><option value="graded">Graded work</option><option value="tests">Tests only</option><option value="all">Everything (labs too)</option></select></label>
+      <label>Show<select id="fT"><option value="all">All kinds of work</option><option value="tests">Tests only</option></select></label>
       <label>From<select id="fD"><option value="">All year</option><option value="9w">Last 9 weeks</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select></label>
       <label>Find student<input id="fS" type="search" placeholder="Name"></label>
       <label class="ck"><input type="checkbox" id="fZ"> Missing counts as 0</label>
     </div>
-    <div class="bar"><button class="pri" id="addCol">＋ Add grade column</button><button id="csv">⬇ Download CSV</button><button id="prt">🖨 Print</button><button id="rl">↻ Reload</button><a class="btnlike" href="../review/">📥 Turned-In Work</a><a class="btnlike" href="../grade-export/">⬇️ This week for your gradebook</a><span class="sub" id="cnt" style="margin:0"></span></div>
-    <div class="leg"><span><b style="text-decoration:underline dotted">85</b> = your score (changed in the Gradebook)</span><span>EX = excused (does not count)</span><span>⏳ = turned in, waiting for your grade (grade it here or in <a href="../review/">Turned-In Work</a>)</span><span>– = not turned in</span><span>Averages use what you see on screen.</span></div>
+    <div class="bar"><button class="pri" id="addCol">＋ Add grade column</button><button id="csv">⬇ Download CSV (this tab)</button><button id="prt">🖨 Print</button><button id="rl">↻ Reload</button><a class="btnlike" href="../review/">📥 Turned-In Work</a><a class="btnlike" href="../grade-export/">⬇️ This week for your gradebook</a><span class="sub" id="cnt" style="margin:0"></span></div>
+    <div class="secs" role="group" aria-label="Which assignments to show"><button type="button" class="sec" id="sG" aria-pressed="true"><b>✅ Graded</b><small id="sGn">count toward averages</small></button><button type="button" class="sec" id="sN" aria-pressed="false"><b>📝 Not graded</b><small id="sNn">practice, labs and extras</small></button><button type="button" class="sort" id="sortB">⇄ Choose what's graded</button></div>
+    <p class="flash" id="flash" role="status" aria-live="polite"></p>
+    <div class="leg" id="legG"><span><b style="text-decoration:underline dotted">85</b> = your score (changed in the Gradebook)</span><span>EX = excused (does not count)</span><span>⏳ = turned in, waiting for your grade (grade it here or in <a href="../review/">Turned-In Work</a>)</span><span>– = not turned in</span><span>Averages use what you see on screen.</span><span>Click an assignment name to move it to Not graded.</span></div>
+    <div class="leg" id="legN" hidden><span>Not graded work never counts in averages.</span><span>✓ = turned in</span><span>– = not turned in</span><span>Click an assignment name, or any student's work, to make it graded. Every score stays when you move it.</span></div>
     <div id="out"><p class="sub">Loading…</p></div>
   </div>
 </main>
@@ -72,28 +89,32 @@ dialog h2{font-size:22px}.att{font-size:14px;border-collapse:collapse;width:100%
 <script src="../../shared/config.js"></script>
 <script src="../remember.js"></script>
 <script src="../tt.js"></script>
+<script src="../graded.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
 const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
 const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
 const gOf=v=>(String(v||"").match(/[5-8]/)||[""])[0];
-const ICON={"Test":"✅","Vocab test":"📖","9 Weeks test":"📝","Worksheet":"📄","Vocab sheet":"🗒️","Live quiz":"🎮","Exit ticket":"🎟️","Grade":"✏️","Lesson sheet":"🗒️","Lab":"🔬","Explorer":"🔭","Escape room":"🔐","Question of the Day":"❓","QOTD quiz":"❓"};
-const GRADED=["Test","Vocab test","9 Weeks test","Worksheet","Vocab sheet","Live quiz","Grade","Lesson sheet","Question of the Day","QOTD quiz","Exit ticket"],TESTS=["Test","Vocab test","9 Weeks test","Live quiz"];
-let AREA="sci",ROWS=[],COLS=[],ROSTER=[],VIEW=null,PREF={};
+const ICON={"Choice board":"🧩","Practice":"🎯","Test":"✅","Vocab test":"📖","9 Weeks test":"📝","Worksheet":"📄","Vocab sheet":"🗒️","Live quiz":"🎮","Exit ticket":"🎟️","Grade":"✏️","Lesson sheet":"🗒️","Lab":"🔬","Explorer":"🔭","Escape room":"🔐","Question of the Day":"❓","QOTD quiz":"❓"};
+const G=window.MW_GRADED,TESTS=G.TESTS;
+let AREA="sci",ROWS=[],COLS=[],ROSTER=[],VIEW=null,PREF={},SEC="g";
 try{PREF=JSON.parse(localStorage.getItem("mwGB")||"{}")||{}}catch(e){}
-const savePref=()=>{try{localStorage.setItem("mwGB",JSON.stringify({a:$("fA").value,g:$("fG").value,h:$("fH").value,t:$("fT").value,d:$("fD").value,z:$("fZ").checked}))}catch(e){}};
+if(PREF.t!=="tests")PREF.t="all";if(PREF.s==="n")SEC="n";
+const savePref=()=>{try{localStorage.setItem("mwGB",JSON.stringify({a:$("fA").value,g:$("fG").value,h:$("fH").value,t:$("fT").value,d:$("fD").value,z:$("fZ").checked,s:SEC}))}catch(e){}};
+const setSec=s=>{SEC=s;savePref();draw()};
+let flashT=null;const flash=m=>{$("flash").textContent=m;clearTimeout(flashT);if(m)flashT=setTimeout(()=>{$("flash").textContent=""},9000)};
 TT.start(async()=>{
   const ar=TT.areas();$("fA").innerHTML=ar.map(a=>`<option value="${a}">${({ss:"Social Studies",ela:"ELA",math:"Math"})[a]||"Science"}</option>`).join("");
   $("fH").innerHTML=`<option value="">All hours</option>`+HOURS.map(h=>`<option>${h}</option>`).join("");
   if(PREF.a&&ar.includes(PREF.a))$("fA").value=PREF.a;["g","h","t","d"].forEach(k=>{if(PREF[k]!=null)$("f"+k.toUpperCase()).value=PREF[k]});$("fZ").checked=!!PREF.z;
   ["fG","fH","fT","fD","fZ"].forEach(id=>$(id).onchange=()=>{savePref();draw()});$("fS").oninput=draw;
-  $("fA").onchange=()=>{savePref();load()};$("rl").onclick=load;$("csv").onclick=csv;$("prt").onclick=()=>print();$("addCol").onclick=addCol;
+  $("fA").onchange=()=>{savePref();load()};$("rl").onclick=load;$("sG").onclick=()=>setSec("g");$("sN").onclick=()=>setSec("n");$("sortB").onclick=sortDlg;$("csv").onclick=csv;$("prt").onclick=()=>print();$("addCol").onclick=addCol;
   load();
 });
 async function load(){
   AREA=$("fA").value||"sci";$("out").innerHTML=`<p class="sub">Loading ${AREA==="ss"?"social studies":"science"} scores…</p>`;
-  try{const [g,r]=await Promise.all([TT.api({action:"gb",area:AREA}),TT.api({action:"roster"})]);
+  try{const [g,r]=await Promise.all([TT.api({action:"gb",area:AREA}),TT.api({action:"roster"}),G.load()]);
     if(!g.ok)throw new Error(g.error);ROWS=g.rows;COLS=g.cols||[];ROSTER=r.ok?r.roster:[];draw();}
   catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Could not load the gradebook</h2><p>${esc(e.message||e)}</p></section>`}
 }
@@ -109,27 +130,83 @@ function build(){
   let studs=Object.values(S).filter(s=>!q||s.name.toLowerCase().includes(q)).sort((a,b)=>(fh?0:HOURS.indexOf(a.hour)-HOURS.indexOf(b.hour))||a.name.split(" ").pop().localeCompare(b.name.split(" ").pop())||a.name.localeCompare(b.name));
   /* columns */
   const C={};
-  rows.forEach(r=>{const k=r.id||r.test,ty=X.typeOf(r.id);if(ft==="graded"&&!GRADED.includes(ty))return;if(ft==="tests"&&!TESTS.includes(ty))return;
+  rows.forEach(r=>{const k=r.id||r.test,ty=X.typeOf(r.id);if(ft==="tests"&&!TESTS.includes(ty))return;
     const c=C[k]||(C[k]={key:k,title:r.test,type:ty,first:r.at,std:r.standards,grade:gOf(r.grade)});if(String(r.at)<String(c.first))c.first=r.at});
   COLS.forEach(c=>{if(!gradeOk(c.grade))return;if(ft==="tests")return;if(!C[c.key])C[c.key]={key:c.key,title:c.title,type:"Grade",first:c.at||"",std:c.standards,grade:c.grade,manual:true};else C[c.key].manual=true});
-  let cols=Object.values(C).filter(c=>!from||String(c.first)>=from).sort((a,b)=>String(a.first).localeCompare(String(b.first)));
+  let all=Object.values(C).filter(c=>!from||String(c.first)>=from).sort((a,b)=>String(a.first).localeCompare(String(b.first)));
+  all.forEach(c=>{c.graded=G.isGraded(c.key,c.type,AREA);c.moved=G.own(AREA,c.key)!==null});
   studs.forEach(s=>{s.its=X.items(s.rows)});
-  return {studs,cols};
+  const gcols=all.filter(c=>c.graded),ncols=all.filter(c=>!c.graded);
+  return {studs,all,gcols,ncols,cols:SEC==="n"?ncols:gcols};
 }
 const fmt=v=>v==null?"–":v==="EX"?"EX":v==="P"?"⏳":String(Math.round(v));
+const fmtN=v=>v==null?"–":v==="EX"?"EX":v==="P"?"✓":typeof v==="number"?String(Math.round(v)):"✓";
 function cellOf(s,c){const it=s.its[c.key];if(!it)return{v:null,it:null};if(it.excused)return{v:"EX",it};if(it.pending)return{v:"P",it};return{v:it.best,it}}
 function avgOf(s,cols){const z=$("fZ").checked;let t=0,n=0;cols.forEach(c=>{const {v}=cellOf(s,c);if(v==="EX"||v==="P")return;if(v==null){if(z){n++}return}t+=v;n++});return n?Math.round(t/n):null}
 function draw(){
-  if(!ROWS)return;VIEW=build();const {studs,cols}=VIEW,showH=!$("fH").value;
-  $("cnt").textContent=`${studs.length} student${studs.length===1?"":"s"} · ${cols.length} assignment${cols.length===1?"":"s"}`;
-  if(!cols.length&&!studs.length){$("out").innerHTML=`<section class="card"><p>No scores match these filters yet.</p></section>`;return}
-  const head=`<tr><th class="nm">Student${showH?" · hour":""}</th>${cols.map((c,i)=>`<th class="it"><button data-col="${i}" title="${esc(c.title)}">${ICON[c.type]||"📌"} ${esc(c.title.replace(/ — Vocab Sheet$/," (sheet)"))}<small>${c.first?new Date(c.first).toLocaleDateString(undefined,{month:"short",day:"numeric"}):""}</small></button></th>`).join("")}<th class="avg">Avg</th></tr>`;
-  const body=studs.map((s,si)=>`<tr><th class="nm" scope="row" title="${esc(s.name)}">${esc(s.name)}${showH?` <span class="sub" style="font-weight:400">· ${esc(s.hour)}</span>`:""}</th>${cols.map((c,ci)=>{const {v,it}=cellOf(s,c),b=typeof v==="number"?X.band(v).k:"";
-    return `<td class="c ${v==null?"miss":b}${it&&it.adj!==""?" adj":""}"><button data-s="${si}" data-c="${ci}" aria-label="${esc(s.name)}, ${esc(c.title)}: ${v==null?"not turned in":v==="P"?"turned in, waiting for your grade":fmt(v)}">${fmt(v)}</button></td>`}).join("")}<td class="avg">${fmt(avgOf(s,cols))}</td></tr>`).join("");
-  const foot=`<tr><td class="nm">Class average</td>${cols.map(c=>{const vs=studs.map(s=>cellOf(s,c).v).filter(v=>typeof v==="number");return `<td>${vs.length?Math.round(vs.reduce((a,b)=>a+b,0)/vs.length):"–"}</td>`}).join("")}<td class="avg">${(()=>{const a=studs.map(s=>avgOf(s,cols)).filter(v=>v!=null);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):"–"})()}</td></tr>`;
-  $("out").innerHTML=`<div class="gbw"><table class="gb"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
-  $("out").querySelectorAll("td.c button").forEach(b=>b.onclick=()=>edit(VIEW.studs[b.dataset.s],VIEW.cols[b.dataset.c]));
+  if(!ROWS)return;VIEW=build();const {studs,cols,gcols,ncols}=VIEW,showH=!$("fH").value,ng=SEC==="n";
+  $("sG").setAttribute("aria-pressed",String(!ng));$("sN").setAttribute("aria-pressed",String(ng));
+  $("sGn").textContent=`${gcols.length} assignment${gcols.length===1?"":"s"} · count toward averages`;$("sNn").textContent=`${ncols.length} assignment${ncols.length===1?"":"s"} · don't count`;
+  $("legG").hidden=ng;$("legN").hidden=!ng;
+  $("cnt").textContent=`${studs.length} student${studs.length===1?"":"s"} · ${cols.length} ${ng?"not graded":"graded"} assignment${cols.length===1?"":"s"}`;
+  if(!cols.length){$("out").innerHTML=`<section class="card"><p>${ng?(gcols.length?"Nothing here yet. Everything that matches these filters is graded. Use “Choose what's graded” or click an assignment name in Graded to move one here.":"No work matches these filters yet."):(ncols.length?`No graded assignments match these filters. ${ncols.length} not graded assignment${ncols.length===1?" is":"s are"} in <button type="button" class="linkish" id="goN">Not graded</button>.`:"No scores match these filters yet.")}</p></section>`;
+    const b=$("goN");if(b){b.style.cssText="all:unset;cursor:pointer;color:var(--acc);text-decoration:underline;font-weight:600";b.onclick=()=>setSec("n")}return}
+  const head=`<tr><th class="nm">Student${showH?" · hour":""}</th>${cols.map((c,i)=>`<th class="it"><button data-col="${i}" title="${esc(c.title)}${ng?" (click to make graded)":" (click for details or to move to Not graded)"}">${ICON[c.type]||"📌"} ${esc(c.title.replace(/ — Vocab Sheet$/," (sheet)"))}<small>${c.first?new Date(c.first).toLocaleDateString(undefined,{month:"short",day:"numeric"}):""}</small></button></th>`).join("")}<th class="avg">${ng?"Done":"Avg"}</th></tr>`;
+  const body=studs.map((s,si)=>`<tr><th class="nm" scope="row" title="${esc(s.name)}">${esc(s.name)}${showH?` <span class="sub" style="font-weight:400">· ${esc(s.hour)}</span>`:""}</th>${cols.map((c,ci)=>{const {v,it}=cellOf(s,c);
+    if(ng)return `<td class="c ${v==null?"miss":"done"}"><button data-s="${si}" data-c="${ci}" aria-label="${esc(s.name)}, ${esc(c.title)}: ${v==null?"not turned in":v==="EX"?"excused":typeof v==="number"?"score "+fmt(v):"turned in"}. Not graded.">${fmtN(v)}</button></td>`;
+    const b=typeof v==="number"?X.band(v).k:"";
+    return `<td class="c ${v==null?"miss":b}${it&&it.adj!==""?" adj":""}"><button data-s="${si}" data-c="${ci}" aria-label="${esc(s.name)}, ${esc(c.title)}: ${v==null?"not turned in":v==="P"?"turned in, waiting for your grade":fmt(v)}">${fmt(v)}</button></td>`}).join("")}<td class="avg">${ng?doneOf(s,cols):fmt(avgOf(s,cols))}</td></tr>`).join("");
+  const foot=ng?`<tr><td class="nm">Turned in</td>${cols.map(c=>`<td>${studs.filter(s=>cellOf(s,c).v!=null).length}</td>`).join("")}<td class="avg"></td></tr>`
+   :`<tr><td class="nm">Class average</td>${cols.map(c=>{const vs=studs.map(s=>cellOf(s,c).v).filter(v=>typeof v==="number");return `<td>${vs.length?Math.round(vs.reduce((a,b)=>a+b,0)/vs.length):"–"}</td>`}).join("")}<td class="avg">${(()=>{const a=studs.map(s=>avgOf(s,cols)).filter(v=>v!=null);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):"–"})()}</td></tr>`;
+  $("out").innerHTML=`<div class="gbw"><table class="gb${ng?" ng":""}"><caption class="sr-only" style="position:absolute;left:-9999px">${ng?"Not graded assignments":"Graded assignments"}</caption><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
+  $("out").querySelectorAll("td.c button").forEach(b=>b.onclick=()=>(ng?ngCell:edit)(VIEW.studs[b.dataset.s],VIEW.cols[b.dataset.c]));
   $("out").querySelectorAll("th.it button").forEach(b=>b.onclick=()=>colInfo(VIEW.cols[b.dataset.col]));
+}
+function doneOf(s,cols){const n=cols.filter(c=>cellOf(s,c).v!=null).length;return `${n}/${cols.length}`}
+/* move assignments between Graded and Not graded. Scores are never touched: only the choice is saved. */
+async function move(list,graded,msgEl){
+  list=list.filter(c=>c.graded!==graded);if(!list.length)return true;
+  if(msgEl)msgEl.textContent="Saving…";
+  try{await G.set(AREA,list.map(c=>({key:c.key,type:c.type,graded})))}
+  catch(e){if(e.message!=="signin"){if(msgEl)msgEl.textContent="Could not save: "+e.message;else flash("Could not save: "+e.message)}return false}
+  flash(list.length===1?`“${list[0].title}” ${graded?"now counts as a grade. It's in Graded, and you can change any score there.":"no longer counts as a grade. It's in Not graded, and every score was kept."}`
+    :`${list.length} assignments ${graded?"now count as grades.":"no longer count as grades. Every score was kept."}`);
+  return true;
+}
+function ngCell(s,c){
+  const rs=s.rows.filter(r=>(r.id||r.test)===c.key).sort((a,b)=>String(a.at).localeCompare(String(b.at))),{v}=cellOf(s,c);
+  dlg(`<h2>${esc(s.name)}</h2><p class="sub" style="margin:0">${ICON[c.type]||""} ${esc(c.title)} · ${esc(c.type)} · <b>Not graded</b></p>
+   ${rs.length?`<table class="att"><thead><tr><th>Turned in</th><th>Score</th><th>Details</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${new Date(r.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</td><td>${r.score===""?"–":Math.round(r.score)+"%"}${r.adj!==""?` → <b>${esc(r.adj)}</b>`:""}</td><td style="white-space:normal">${esc(String(r.missed||"").slice(0,140))}</td></tr>`).join("")}</tbody></table>`:`<p>${esc(s.name.split(" ")[0])} has not turned this in.</p>`}
+   <p style="margin:0">This assignment doesn't count toward averages. Make it graded to give ${esc(s.name.split(" ")[0])} a grade. Every student's score moves with it.</p>
+   <p class="msg" id="gM" aria-live="polite"></p>
+   <div class="dr"><button class="pri" type="button" id="gGo">Make graded and enter a grade</button><button value="x">Close</button></div>`);
+  $("gGo").onclick=async()=>{if(!await move([c],true,$("gM")))return;$("dlg").close();SEC="g";savePref();draw();
+    const si=VIEW.studs.findIndex(x=>x.k===s.k),col=VIEW.cols.find(x=>x.key===c.key);if(si>=0&&col)edit(VIEW.studs[si],col)};
+}
+function sortDlg(){
+  if(!VIEW)return;const all=VIEW.all.slice().sort((a,b)=>String(b.first).localeCompare(String(a.first)));
+  if(!all.length){flash("No assignments match these filters yet.");return}
+  const st={};all.forEach(c=>st[c.key]=c.graded);
+  dlg(`<h2>Choose what's graded</h2><p class="sub" style="margin:0">Tick the assignments that count toward grades. Untick to move one to Not graded. Scores are never deleted, so you can switch back any time. This list uses the filters above (${all.length} assignment${all.length===1?"":"s"}).</p>
+   <div class="slq"><input id="slF" type="search" placeholder="Find an assignment" aria-label="Find an assignment"><button type="button" id="slAll">Tick all shown</button><button type="button" id="slNone">Untick all shown</button></div>
+   <div class="slw"><table class="sl"><thead><tr><th scope="col">Assignment</th><th scope="col">Type</th><th scope="col" style="text-align:center">Graded</th></tr></thead><tbody>${all.map((c,i)=>`<tr data-i="${i}" data-t="${esc((c.title+" "+c.type).toLowerCase())}"><td><label for="sl${i}">${ICON[c.type]||"📌"} ${esc(c.title)}</label>${c.moved?`<span class="mv">You moved this (${G.byType(c.type)?"usually graded":"usually not graded"})</span>`:""}</td><td>${esc(c.type)}<span class="mv">${c.first?new Date(c.first).toLocaleDateString(undefined,{month:"short",day:"numeric"}):""}</span></td><td class="sw"><label class="tg"><input type="checkbox" id="sl${i}" data-i="${i}"${c.graded?" checked":""}><span>${c.graded?"Yes":"No"}</span></label></td></tr>`).join("")}</tbody></table></div>
+   <p class="msg" id="slM" aria-live="polite"></p>
+   <div class="dr"><button class="pri" type="button" id="slOk">Save</button><button value="x">Cancel</button></div>`);
+  const boxes=[...$("dF").querySelectorAll(".sl input")];
+  const upd=()=>{boxes.forEach(b=>{b.nextElementSibling.textContent=b.checked?"Yes":"No"});const n=boxes.filter(b=>b.checked!==all[b.dataset.i].graded).length;$("slOk").textContent=n?`Save ${n} change${n===1?"":"s"}`:"Save"};
+  boxes.forEach(b=>b.onchange=upd);
+  const shown=()=>boxes.filter(b=>!b.closest("tr").hidden);
+  $("slAll").onclick=()=>{shown().forEach(b=>b.checked=true);upd()};$("slNone").onclick=()=>{shown().forEach(b=>b.checked=false);upd()};
+  $("slF").oninput=()=>{const q=$("slF").value.trim().toLowerCase();$("dF").querySelectorAll(".sl tbody tr").forEach(tr=>tr.hidden=!!q&&!tr.dataset.t.includes(q))};
+  $("slOk").onclick=async()=>{
+    const toG=boxes.filter(b=>b.checked&&!all[b.dataset.i].graded).map(b=>all[b.dataset.i]),toN=boxes.filter(b=>!b.checked&&all[b.dataset.i].graded).map(b=>all[b.dataset.i]);
+    if(!toG.length&&!toN.length){$("dlg").close();return}
+    $("slM").textContent="Saving…";
+    try{await G.set(AREA,[...toG.map(c=>({key:c.key,type:c.type,graded:true})),...toN.map(c=>({key:c.key,type:c.type,graded:false}))])}
+    catch(e){if(e.message!=="signin")$("slM").textContent="Could not save: "+e.message;return}
+    $("dlg").close();draw();
+    flash([toG.length?`${toG.length} moved to Graded`:"",toN.length?`${toN.length} moved to Not graded`:""].filter(Boolean).join(" and ")+". Every score was kept.");
+  };
 }
 function dlg(html){$("dF").innerHTML=html;$("dlg").showModal();const f=$("dF").querySelector("input,button");if(f)f.focus()}
 function edit(s,c){
@@ -137,7 +214,7 @@ function edit(s,c){
   dlg(`<h2>${esc(s.name)}</h2><p class="sub" style="margin:0">${ICON[c.type]||""} ${esc(c.title)} · ${esc(c.type)}</p>
    ${rs.length?`<table class="att"><thead><tr><th>Turned in</th><th>Score</th><th>Details</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${new Date(r.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</td><td>${r.score===""?"–":Math.round(r.score)}%${r.adj!==""?` → <b>${esc(r.adj)}</b>`:""}</td><td style="white-space:normal">${esc(String(r.missed||"").slice(0,140))}</td></tr>`).join("")}</tbody></table>`:`<p>${esc(s.name.split(" ")[0])} has not turned this in. You can enter a grade (for paper work, a makeup, or a zero).</p>`}
    <label style="font-weight:600">Score that counts (0–100, or EX to excuse)<input id="eS" inputmode="decimal" value="${it&&it.adj!==""?esc(it.adj):""}" placeholder="${it&&it.best!=null&&it.adj===""?Math.round(it.best)+" (best try)":"e.g. 85"}"></label>
-   <label style="font-weight:600">Note (optional, only you see it)<input id="eN" value="${esc(it&&it.note||"")}" maxlength="200"></label>
+   <label style="font-weight:600">Note (optional, students see it as feedback)<input id="eN" value="${esc(it&&it.note||"")}" maxlength="200"></label>
    <p class="msg" id="eM" aria-live="polite"></p>
    <div class="dr"><button class="pri" id="eOk" type="button">Save</button><button id="eEx" type="button">Excuse (EX)</button>${it&&it.adj!==""?`<button id="eCl" type="button">Go back to the student's score</button>`:""}<button value="x">Cancel</button></div>`);
   const save=async v=>{
@@ -159,10 +236,22 @@ function edit(s,c){
 }
 function colInfo(c){
   const sc=VIEW.studs.map(s=>cellOf(s,c).v),nums=sc.filter(v=>typeof v==="number"),miss=sc.filter(v=>v==null).length;
+  if(!c.graded){
+    dlg(`<h2>${ICON[c.type]||""} ${esc(c.title)}</h2><p class="sub" style="margin:0">${esc(c.type)}${c.std?" · "+esc(c.std):""} · <b>Not graded</b></p>
+     <p>Turned in: <b>${sc.length-miss}</b> · Not turned in: <b>${miss}</b>${nums.length?` · Average score: <b>${Math.round(nums.reduce((a,b)=>a+b,0)/nums.length)}</b>`:""}</p>
+     <p style="margin:0">Make it graded to count it toward averages and change scores. Every student's score moves with it, and you can move it back later.</p>
+     <p class="msg" id="cM" aria-live="polite"></p>
+     <div class="dr"><button class="pri" type="button" id="cMv">✅ Make graded</button>${c.manual?`<button type="button" id="cDel">Remove column</button>`:""}<button value="x">Close</button></div>`);
+    $("cMv").onclick=async()=>{if(!await move([c],true,$("cM")))return;$("dlg").close();draw()};
+    if($("cDel"))$("cDel").onclick=async()=>{COLS=COLS.filter(x=>x.key!==c.key);const j=await TT.api({action:"gbCols",area:AREA,cols:COLS});$("dlg").close();draw();if(!j.ok)alert("Could not save: "+j.error)};
+    return;
+  }
   dlg(`<h2>${ICON[c.type]||""} ${esc(c.title)}</h2><p class="sub" style="margin:0">${esc(c.type)}${c.std?" · "+esc(c.std):""}</p>
    <p>Turned in: <b>${nums.length+sc.filter(v=>v==="P").length}</b>${sc.some(v=>v==="P")?` (<a href="../review/">${sc.filter(v=>v==="P").length} waiting for your grade</a>)`:""} · Missing: <b>${miss}</b>${nums.length?` · Average: <b>${Math.round(nums.reduce((a,b)=>a+b,0)/nums.length)}</b> · High ${Math.round(Math.max(...nums))} · Low ${Math.round(Math.min(...nums))}`:""}</p>
    <label style="font-weight:600">Give every student without a score the same grade<input id="cS" placeholder="e.g. 0 or EX"></label><p class="msg" id="cM" aria-live="polite"></p>
-   <div class="dr"><button class="pri" type="button" id="cFill">Fill ${miss} missing</button>${c.manual?`<button type="button" id="cDel">Remove column</button>`:""}<button value="x">Close</button></div>`);
+   <div class="dr"><button class="pri" type="button" id="cFill">Fill ${miss} missing</button><button type="button" id="cMv">📝 Move to Not graded</button>${c.manual?`<button type="button" id="cDel">Remove column</button>`:""}<button value="x">Close</button></div>
+   <p class="sub" style="margin:0">Moving it to Not graded keeps every score and your changes. It just stops counting in averages.</p>`);
+  $("cMv").onclick=async()=>{if(!await move([c],false,$("cM")))return;$("dlg").close();draw()};
   $("cFill").onclick=async()=>{const v=$("cS").value.trim().toUpperCase();if(v!=="EX"&&!(v!==""&&isFinite(Number(v)))){$("cM").textContent="Type a number or EX.";return}
     const todo=VIEW.studs.filter(s=>cellOf(s,c).v==null);let n=0;
     for(const s of todo){$("cM").textContent=`Saving ${++n} of ${todo.length}…`;
@@ -184,13 +273,13 @@ function addCol(){
     const c={key:"gb:"+Math.random().toString(36).slice(2,9),title:t,grade:$("nG").value,standards:$("nS").value.trim(),at:($("nD").value||new Date().toISOString().slice(0,10))+"T08:00:00"};
     COLS.push(c);$("nM").textContent="Saving…";const j=await TT.api({action:"gbCols",area:AREA,cols:COLS}).catch(e=>({ok:false,error:e.message}));
     if(!j.ok){COLS.pop();$("nM").textContent="Could not save: "+j.error;return}$("dlg").close();
-    if($("fT").value==="tests")$("fT").value="graded";if(!gradeOk(c.grade))$("fG").value=c.grade;draw()};
+    if($("fT").value==="tests")$("fT").value="all";if(!gradeOk(c.grade))$("fG").value=c.grade;SEC="g";savePref();draw()};
 }
 function csv(){
   if(!VIEW)return;const {studs,cols}=VIEW,q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
-  const lines=[["Student","Hour","Grade",...cols.map(c=>c.title),"Average"].map(q).join(",")];
-  studs.forEach(s=>lines.push([s.name,s.hour,s.grade,...cols.map(c=>{const v=cellOf(s,c).v;return v==null||v==="P"?"":v==="EX"?"EX":Math.round(v)}),avgOf(s,cols)].map(q).join(",")));
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/csv"}));a.download=`Gradebook ${AREA==="ss"?"Social Studies":"Science"} ${$("fH").value||"all hours"} ${new Date().toISOString().slice(0,10)}.csv`;a.click();
+  const ng=SEC==="n",lines=[["Student","Hour","Grade",...cols.map(c=>c.title),ng?"Turned in":"Average"].map(q).join(",")];
+  studs.forEach(s=>lines.push([s.name,s.hour,s.grade,...cols.map(c=>{const v=cellOf(s,c).v;return ng?(v==null?"":v==="EX"?"EX":typeof v==="number"?Math.round(v):"Turned in"):v==null||v==="P"?"":v==="EX"?"EX":Math.round(v)}),ng?cols.filter(c=>cellOf(s,c).v!=null).length:avgOf(s,cols)].map(q).join(",")));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/csv"}));a.download=`Gradebook ${SEC==="n"?"(not graded) ":""}${AREA==="ss"?"Social Studies":"Science"} ${$("fH").value||"all hours"} ${new Date().toISOString().slice(0,10)}.csv`;a.click();
 }
 }
 </script>

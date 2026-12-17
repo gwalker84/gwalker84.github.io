@@ -79,13 +79,14 @@ dialog#stu::backdrop{background:#0008}
 <script src="../../shared/config.js"></script>
 <script src="../remember.js"></script>
 <script src="../tt.js"></script>
+<script src="../graded.js"></script>
 <script src="../class-data.js"></script>
 <script src="../assign.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
 const AN={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};
-const GRADED=new Set(CD.GRADED);
+
 const CAT={};(window.MW_CAT||[]).forEach(c=>{if(c.k)CAT[c.k]=c});
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const ago=iso=>{if(!iso)return"never";const d=Math.floor((Date.now()-new Date(iso))/864e5);return d<=0?"today":d===1?"yesterday":d+" days ago"};
@@ -129,7 +130,7 @@ function build(){
   const studs=CD.students(h,g);
   return studs.map(s=>{
     const all=CD.rowsOf(s).filter(areaOk),its=X.items(all),inR=all.filter(r=>!from||String(r.at)>=from);
-    const graded=Object.values(its).filter(it=>GRADED.has(it.type)&&it.best!==null&&(!from||String(it.last)>=from));
+    const graded=Object.values(its).filter(it=>CD.isGraded(it)&&it.best!==null&&(!from||String(it.last)>=from));
     const mm=X.mastery(its),mv=Object.values(mm).map(x=>x.pct);
     const miss=CD.missing(s).filter(a=>{const c=CAT[a.key];const ar=$("fA").value;return !ar||!c||(c.a||"sci")===ar}).filter(a=>!from||a.due>=from.slice(0,10));
     const last=all.reduce((m,r)=>String(r.at)>m?String(r.at):m,"");
@@ -222,7 +223,7 @@ function recent(){
   const rs=[];LIST.forEach(x=>x.rowsIn.forEach(r=>rs.push({r,x})));
   rs.sort((a,b)=>String(b.r.at).localeCompare(String(a.r.at)));
   if(!rs.length)return`<p class="empty">Nothing turned in yet for these students.</p>`;
-  return rs.slice(0,8).map(({r,x})=>{const v=X.scoreOf(r),ty=X.typeOf(r.id);return `<div class="it"><div><b>${esc(x.s.name)}</b> <span class="m">${esc(x.s.hour)}</span>${X.pending&&X.pending(r)?` <span class="pill">⏳ to grade</span>`:v==null?` <span class="pill">Excused</span>`:GRADED.has(ty)?` <span class="pill ${tone(v)}">${Math.round(v)}%</span>`:""}</div><div class="m">${esc(r.test)} · ${esc(ty)} · ${new Date(r.at).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"})}</div></div>`}).join("");
+  return rs.slice(0,8).map(({r,x})=>{const v=X.scoreOf(r),ty=X.typeOf(r.id);return `<div class="it"><div><b>${esc(x.s.name)}</b> <span class="m">${esc(x.s.hour)}</span>${X.pending&&X.pending(r)?` <span class="pill">⏳ to grade</span>`:v==null?` <span class="pill">Excused</span>`:CD.isGraded({id:r.id,title:r.test,type:ty,area:r.area})?` <span class="pill ${tone(v)}">${Math.round(v)}%</span>`:""}</div><div class="m">${esc(r.test)} · ${esc(ty)} · ${new Date(r.at).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"})}</div></div>`}).join("");
 }
 
 const COLS=[["name","Student"],["hour","Hour"],["grade","Grade"],["avg","Average"],["mastery","Mastery"],["turned","Turned in"],["miss","Missing"],["last","Last work"]];
@@ -258,7 +259,7 @@ function openStu(k){
     <h3>Standards</h3>${stds.length?`<div class="bandrow">${stds.map(([c,m])=>`<span style="background:${X.band(m.pct).c}" title="${esc(X.stdTitle(c))}">${esc(c)} · ${m.pct}%</span>`).join("")}</div>`:`<p class="empty">No standards scored yet.</p>`}
     ${weak.length&&x.s.grade?`<p><button class="pri" id="stuA">Assign practice for ${esc(weak[0][0])} to ${esc(x.s.name.split(" ")[0])}</button></p>`:""}
     <h3>Missing</h3>${x.miss.length?`<ul>${x.miss.map(a=>`<li>${esc(a.title)} <span class="m" style="color:var(--mut)">· due ${esc(new Date(a.due+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</span></li>`).join("")}</ul>`:`<p class="empty">Nothing missing. 🎉</p>`}
-    <h3>Work</h3>${items.length?`<div class="tw" style="max-height:40vh"><table class="st"><thead><tr><th scope="col">Assignment</th><th scope="col">Type</th><th scope="col">Score</th><th scope="col">Tries</th><th scope="col">Last</th></tr></thead><tbody>${items.slice(0,60).map(it=>`<tr><td>${esc(it.title)}${it.note?`<br><small style="color:var(--mut)">💬 ${esc(it.note)}</small>`:""}</td><td>${esc(it.type)}</td><td class="n">${it.excused?"EX":it.pending?"⏳ to grade":GRADED.has(it.type)?Math.round(it.best)+"%":"✓"}</td><td class="n">${it.tries}</td><td>${esc(new Date(it.last).toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">No work yet.</p>`}
+    <h3>Work</h3>${items.length?`<div class="tw" style="max-height:40vh"><table class="st"><thead><tr><th scope="col">Assignment</th><th scope="col">Type</th><th scope="col">Score</th><th scope="col">Tries</th><th scope="col">Last</th></tr></thead><tbody>${items.slice(0,60).map(it=>`<tr><td>${esc(it.title)}${it.note?`<br><small style="color:var(--mut)">💬 ${esc(it.note)}</small>`:""}</td><td>${esc(it.type)}</td><td class="n">${it.excused?"EX":it.pending?"⏳ to grade":CD.isGraded(it)&&it.best!=null?Math.round(it.best)+"%":"✓"}</td><td class="n">${it.tries}</td><td>${esc(new Date(it.last).toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">No work yet.</p>`}
     <p style="margin-top:14px"><a href="../report/">📄 Printable progress report →</a> · <a href="../gradebook/">📒 Change a score in the Gradebook →</a></p>`;
   const d=$("stu");d.showModal();$("stuX").onclick=()=>d.close();$("stuX").focus();
   const a=$("stuA");if(a)a.onclick=()=>{d.close();TA.open({choices:TA.forStandard(weak[0][0],null,x.s.grade),students:[{name:x.s.name,hour:x.s.hour}],heading:"Practice for "+x.s.name,note:"Practice to get stronger on "+weak[0][0]+"."})};

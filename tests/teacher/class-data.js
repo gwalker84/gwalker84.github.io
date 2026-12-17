@@ -5,14 +5,16 @@
 (function () {
   var X = window.MW_XP;
   var HOURS = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
-  var GRADED = ["Test", "Vocab test", "9 Weeks test", "Worksheet", "Vocab sheet", "Live quiz", "Grade", "Lesson sheet", "Question of the Day", "QOTD quiz", "Exit ticket"];
+  var GM = window.MW_GRADED; /* graded.js: default graded types + the assignments he moved in the Gradebook */
+  var GRADED = GM ? GM.TYPES : ["Test", "Vocab test", "9 Weeks test", "Worksheet", "Vocab sheet", "Live quiz", "Grade", "Lesson sheet", "Question of the Day", "QOTD quiz", "Exit ticket", "Choice board"];
+  function isGraded(it) { return GM ? GM.itemGraded(it) : GRADED.indexOf(it.type) >= 0; }
   function nk(n) { var p = String(n || "").toLowerCase().replace(/[^a-z' -]/g, " ").trim().split(/\s+/); return p.length > 1 ? p[0] + " " + p[p.length - 1] : p[0] || ""; }
   function gOf(v) { return (String(v || "").match(/[5-8]/) || [""])[0]; }
   function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   var D = null;
   async function load() {
     var areas = TT.areas(), calls = areas.map(function (a) { return TT.api({ action: "gb", area: a }); });
-    calls.push(TT.api({ action: "roster" }), TT.api({ action: "assignments" }), TT.api({ action: "ptList" }).catch(function () { return { ok: false }; }));
+    calls.push(TT.api({ action: "roster" }), TT.api({ action: "assignments" }), TT.api({ action: "ptList" }).catch(function () { return { ok: false }; }), GM ? GM.load().catch(function () { return null; }) : null);
     var r = await Promise.all(calls), rows = [];
     areas.forEach(function (a, i) { if (!r[i].ok) throw new Error(r[i].error); rows = rows.concat(r[i].rows); });
     var ro = r[areas.length], as = r[areas.length + 1], pt = r[areas.length + 2];
@@ -48,5 +50,5 @@
     return dueFor(s, until).filter(function (a) { return !its[a.key]; });
   }
   function points(s) { var list = D.pts.filter(function (p) { return nk(p.name) + "|" + p.hour === s.k; }); return { total: list.reduce(function (t, p) { return t + p.pts; }, 0), list: list }; }
-  window.CD = { eq: function (s) { return D && D.eqK[s.k] || null; }, load: load, students: students, rowsOf: rowsOf, missing: missing, dueFor: dueFor, points: points, nk: nk, gOf: gOf, today: today, HOURS: HOURS, GRADED: GRADED, data: function () { return D; } };
+  window.CD = { eq: function (s) { return D && D.eqK[s.k] || null; }, load: load, students: students, rowsOf: rowsOf, missing: missing, dueFor: dueFor, points: points, nk: nk, gOf: gOf, today: today, HOURS: HOURS, GRADED: GRADED, isGraded: isGraded, data: function () { return D; } };
 })();

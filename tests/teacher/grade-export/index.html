@@ -51,11 +51,12 @@ th small{display:block;font-weight:400;color:var(--mut)}th button{font-size:12px
 <script src="../../shared/config.js"></script>
 <script src="../remember.js"></script>
 <script src="../tt.js"></script>
+<script src="../graded.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
 const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],AN={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};
-const GRADED=["Test","Vocab test","9 Weeks test","Worksheet","Vocab sheet","Live quiz","Grade","Lesson sheet","Question of the Day","QOTD quiz","Exit ticket"],TESTS=["Test","Vocab test","9 Weeks test","Live quiz"];
+const G=window.MW_GRADED,TESTS=G.TESTS; /* graded = what the Gradebook shows under Graded (his moves included) */
 const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const loc=s=>{const d=new Date(s);return isNaN(d)?"":ymd(d)};
@@ -74,13 +75,13 @@ TT.start(async()=>{
   load();
 });
 async function load(){const A=$("fA").value||"sci";$("out").innerHTML=`<p class="sub">Loading ${AN[A].toLowerCase()} scores…</p>`;
-  try{const [g,r,s]=await Promise.all([DATA[A]?Promise.resolve(DATA[A]):TT.api({action:"gb",area:A}),TT.api({action:"roster"}),TT.api({action:"assignments"})]);
+  try{const [g,r,s]=await Promise.all([DATA[A]?Promise.resolve(DATA[A]):TT.api({action:"gb",area:A}),TT.api({action:"roster"}),TT.api({action:"assignments"}),G.load()]);
     if(!g.ok)throw new Error(g.error);DATA[A]=g;ROSTER=r.ok?r.roster:[];ASG=s.ok?s.items:[];
     if(!PREF.h&&!$("fH").dataset.set){$("fH").dataset.set="1";const h=HOURS.find(h=>ROSTER.some(x=>x.hour===h));if(h)$("fH").value=h}
     draw()}catch(e){if(e.message!=="signin")$("out").innerHTML=`<p>Couldn't load scores (${esc(e.message||e)}). Check the internet and try again.</p>`}}
 function build(){
   const A=$("fA").value,g=DATA[A];if(!g)return null;const fh=$("fH").value,ft=$("fT").value,[a,b]=span();
-  const okType=t=>ft==="all"||(ft==="tests"?TESTS:GRADED).includes(t);
+  const okType=(t,k)=>ft==="all"||(ft==="tests"?TESTS.includes(t):G.isGraded(k,t==="Other"?"Grade":t,A));
   const rows=g.rows.filter(r=>!fh||r.hour===fh);
   /* students: roster for the hour plus anyone with work */
   const S={},addS=(name,hour)=>{const k=nk(name)+"|"+hour;return S[k]||(S[k]={k,name,hour,rows:[]})};
@@ -88,9 +89,9 @@ function build(){
   const studs=Object.values(S).sort((x,y)=>(fh?0:HOURS.indexOf(x.hour)-HOURS.indexOf(y.hour))||x.name.split(" ").pop().localeCompare(y.name.split(" ").pop())||x.name.localeCompare(y.name));
   /* columns: turned in this week, teacher grade columns dated this week, and assignments due this week */
   const C={},col=(k,title,type,at)=>C[k]||(C[k]={key:k,title,type,at,asg:null});
-  rows.forEach(r=>{const d=loc(r.at),ty=X.typeOf(r.id);if(d<a||d>b||!okType(ty))return;const c=col(r.id||r.test,r.test,ty,d);if(d<c.at)c.at=d});
-  (g.cols||[]).forEach(c=>{const d=loc(c.at);if(ft!=="tests"&&d>=a&&d<=b)col(c.key,c.title,"Grade",d)});
-  ASG.forEach(x=>{if(x.area!==A||!x.key||!x.due||x.due<a||x.due>b)return;if(fh&&!(x.students.length||x.hours.includes(fh)))return;const ty=X.typeOf(x.key);if(!okType(ty)&&!(ft!=="tests"&&ty==="Other"))return;
+  rows.forEach(r=>{const d=loc(r.at),ty=X.typeOf(r.id);if(d<a||d>b||!okType(ty,r.id||r.test))return;const c=col(r.id||r.test,r.test,ty,d);if(d<c.at)c.at=d});
+  (g.cols||[]).forEach(c=>{const d=loc(c.at);if(ft!=="tests"&&d>=a&&d<=b&&okType("Grade",c.key))col(c.key,c.title,"Grade",d)});
+  ASG.forEach(x=>{if(x.area!==A||!x.key||!x.due||x.due<a||x.due>b)return;if(fh&&!(x.students.length||x.hours.includes(fh)))return;const ty=X.typeOf(x.key);if(!okType(ty,x.key))return;
     const c=col(x.key,x.title,ty,x.due);c.asg=x;c.at=x.due;c.title=x.title});
   const cols=Object.values(C).sort((x,y)=>x.at.localeCompare(y.at)||x.title.localeCompare(y.title));
   studs.forEach(s=>s.its=X.items(s.rows));

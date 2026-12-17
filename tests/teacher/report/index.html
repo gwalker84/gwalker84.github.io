@@ -66,6 +66,7 @@
 <script src="../../shared/config.js"></script>
 <script src="../remember.js"></script>
 <script src="../tt.js"></script>
+<script src="../graded.js"></script>
 <script src="../class-data.js"></script>
 <script>
 {
@@ -100,7 +101,7 @@ function report(s){
   const until=to<CD.today()?(()=>{const d=new Date(to+"T12:00");d.setDate(d.getDate()+1);return ymd(d)})():CD.today();
   const miss=CD.missing(s,until).filter(a=>a.due>=from);
   const subj={sci:{n:"Science",items:[]},ss:{n:"Social Studies",items:[]},ela:{n:"ELA",items:[]},math:{n:"Math",items:[]}},AR=["sci","ss","ela","math"],ar=x=>AR.includes(x)?x:"sci";
-  Object.values(its).forEach(i=>{if(CD.GRADED.includes(i.type)&&(i.best!==null||i.excused))(subj[ar(i.area)].items).push(i)});
+  Object.values(its).forEach(i=>{if(CD.isGraded(i)&&(i.best!==null||i.excused))(subj[ar(i.area)].items).push(i)});
   const avg=a=>{const sc=subj[a].items.filter(i=>!i.excused||i.best!==null).map(i=>i.best).filter(v=>v!=null),m=z?miss.filter(x=>ar(x.area)===a).length:0;const n=sc.length+m;return n?Math.round(sc.reduce((t,v)=>t+v,0)/n):null};
   const pt=CD.points(s),ptR=pt.list.filter(p=>String(p.at)>=from&&String(p.at)<=toEnd);
   const grade=s.grade||CD.gOf((all[0]||{}).grade),mm=X.mastery(allIts);

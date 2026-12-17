@@ -51,13 +51,16 @@
 <script src="/shared/nameplates.js"></script>
 <script>window.MWSignIn = window.MWSignIn || { parentPage: true }; /* no student PIN box on the parent page */</script>
 <script src="/tests/shared/config.js"></script>
+<script src="/tests/teacher/graded.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),X=window.MW_XP;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const dd=s=>new Date(String(s).length>10?s:s+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
-const GRADED=["Test","Vocab test","9 Weeks test","Worksheet","Vocab sheet","Live quiz","Grade","Lesson sheet","QOTD quiz","Exit ticket"];
+const GRADED=["Test","Vocab test","9 Weeks test","Worksheet","Vocab sheet","Live quiz","Grade","Lesson sheet","QOTD quiz","Exit ticket","Choice board"];
+/* assignments Mr. Walker moved in his Gradebook (graded.js): 1 = graded, 0 = not graded */
+const GM=window.MW_GRADED,own=(a,k)=>GM?GM.own(a,k):null,isG=i=>{const o=own(ar(i.area),i.id||i.title);return o===null?GRADED.includes(i.type):o===1};
 const NAMES={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"},AR=["sci","ss","ela","math"],ar=x=>AR.includes(x)?x:"sci";
 const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
 let D=null,CODE="",RANGE="63";
@@ -70,6 +73,7 @@ async function load(code){
   let j;try{j=await api({action:"parView",code:CODE})}catch(e){$("out").innerHTML=`<section class="card"><h2>Couldn't load</h2><p>Check your internet and try again.</p><button id="rt">Try again</button></section>`;$("rt").onclick=()=>load(CODE);return}
   if(!j.ok){askCode(j.error==="nocode"?"That code didn't work. Check the letters and try again, or ask Mr. Walker for a new one.":j.error==="off"||j.error==="action"?"Parent pages aren't turned on right now. Please contact Mr. Walker.":j.error==="busy"?"Too many tries. Wait 10 minutes and try again.":"Couldn't load ("+j.error+").");return}
   try{history.replaceState(null,"",location.pathname+"?c="+CODE)}catch(e){}
+  if(GM)await GM.load(api).catch(()=>null);
   D=j;draw();
 }
 function draw(){
@@ -80,8 +84,8 @@ function draw(){
   const done=X.items(all);
   const miss=D.asg.filter(a=>a.due<today&&a.due>=from&&(!a.start||a.start<=today)&&!done[a.key]);
   const subj={};AR.forEach(a=>subj[a]=[]);
-  Object.values(its).forEach(i=>{if(GRADED.includes(i.type)&&(i.best!==null||i.excused))subj[ar(i.area)].push(i)});
-  const avg=a=>{const sc=subj[a].map(i=>i.best).filter(v=>v!=null),m=miss.filter(x=>ar(x.area)===a).length,n=sc.length+m;return n?Math.round(sc.reduce((t,v)=>t+v,0)/n):null};
+  Object.values(its).forEach(i=>{if(isG(i)&&(i.best!==null||i.excused))subj[ar(i.area)].push(i)});
+  const avg=a=>{const sc=subj[a].map(i=>i.best).filter(v=>v!=null),m=miss.filter(x=>ar(x.area)===a&&own(a,x.key)!==0).length,n=sc.length+m;return n?Math.round(sc.reduce((t,v)=>t+v,0)/n):null};
   const ptT=D.pts.reduce((t,p)=>t+p.pts,0),ptR=D.pts.filter(p=>String(p.at)>=from),ptN=ptR.reduce((t,p)=>t+p.pts,0);
   const grade=String(s.grade||"").replace(/\D/g,"")||(String((all[0]||{}).grade).match(/[5-8]/)||[""])[0],mm=X.mastery(allIts);
   const stds=[];AR.forEach(a=>X.gradeStandards(grade,a).forEach(c=>{if(mm[c]&&!stds.includes(c))stds.push(c)}));
