@@ -15,7 +15,7 @@
   var SUBJ = { sci: "Science", ss: "Social Studies", ela: "ELA", math: "Math", cr: "Careers" };
   var SCOL = { sci: "#0b6e7a", ss: "#8a4b14", ela: "#7b2d8e", math: "#1f6f3a", cr: "#5b3a8c" };
   var PACE = { sci5: "5th Science", sci6: "6th Science", sci7: "7th Science", sci8: "8th Science", ss6: "6th Geography", careers: "7th & 8th Careers" };
-  var TYPES = ["Explorer", "Slides", "Lab", "Worksheet", "Vocab sheet", "Vocab test", "Review", "Unit test", "Escape room"];
+  var TYPES = ["Explorer", "Slides", "Lab", "Worksheet", "Vocab sheet", "Vocab test", "Review", "Real Life", "Unit test", "Escape room"];
   var STOP = { the: 1, and: 1, of: 1, a: 1, an: 1, to: 1, in: 1, on: 1, for: 1, with: 1, about: 1, how: 1, what: 1, is: 1, are: 1, standard: 1, standards: 1, grade: 1, th: 1 };
 
   function cfg() { return window.MW_STDSEARCH || {}; }
@@ -29,6 +29,7 @@
       var C = W.MW_CAT || [];
       if (!C.some(function (x) { return x.y === "Slides"; })) await load("/shared/catalog-slides.js");
       if (!(W.MW_CAT || []).some(function (x) { return /^CR\./.test(x.s || ""); })) await load("/shared/catalog-careers.js");
+      if (!(W.MW_CAT || []).some(function (x) { return x.y === "Real Life"; })) await load("/shared/catalog-reallife.js");
       if (!W.MW_STDT) await load("/shared/std-titles.js");
       if (!W.MW_OBJ) await load("/shared/objectives.js");
       if (!W.MW_PACE) await load("/shared/pacing-data.js");

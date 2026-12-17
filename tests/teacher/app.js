@@ -571,7 +571,7 @@ function drawBench(){
 let PG={list:[],loaded:false,cur:null,dirty:false},LP=null;
 Object.defineProperty(window,"mwPG",{get:()=>PG,configurable:true});
 const PG_AUTO={"Slides":1,"Lesson sheet":1,"Worksheet":1,"Vocab sheet":1,"Vocab test":1,"Escape room":1,"Unit test":1,"9 Weeks / Semester":1,"Explorer":1};
-const ICON={"Slides":"🖼️","Lesson sheet":"🗒️","Worksheet":"📄","Explorer":"🔭","Lab":"🔬","Review":"🔁","Vocab sheet":"📝","Vocab test":"📖","Escape room":"🔐","Unit test":"✅","9 Weeks / Semester":"🗓️","Link":"🔗"};
+const ICON={"Slides":"🖼️","Lesson sheet":"🗒️","Worksheet":"📄","Explorer":"🔭","Lab":"🔬","Review":"🔁","Vocab sheet":"📝","Vocab test":"📖","Escape room":"🔐","Unit test":"✅","9 Weeks / Semester":"🗓️","Link":"🔗","Real Life":"🌎"};
 const DAYS=["M","T","W","Th","F"],DAYN=["Monday","Tuesday","Wednesday","Thursday","Friday"];
 const SITE="https://gwalker84.github.io";
 const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
