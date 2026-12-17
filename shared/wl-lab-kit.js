@@ -16,7 +16,7 @@
   function start() {
     if (window.WL_NO_KIT) return;
     if (window.WL_LABS) return go(window.WL_LABS[path]);
-    var s = document.createElement('script'); s.src = '/shared/lab-info.js?v=1'; s.async = true;
+    var s = document.createElement('script'); s.src = '/shared/lab-info.js?v=2'; s.async = true;
     s.onload = function () { go((window.WL_LABS || {})[path]); }; document.head.appendChild(s);
   }
 
