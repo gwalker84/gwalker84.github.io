@@ -31,6 +31,7 @@ const HUBS = {
   '/labs/books/': ['Class Books', 'Science and history books to read or print'],
   '/encyclopedia/': ['Science Encyclopedia', 'Look up science words with definitions, labs, and practice'],
   '/labs/journal/': ['My Learning Journal', 'Saved lab explanations, words, and discoveries'],
+  '/challenges/': ['Challenges', 'Daily Challenge, Question of the Day, Lab of the Week, mystery challenges and badges'],
 };
 
 function walk(dir, out = []) {

@@ -22,7 +22,7 @@
   var NAV = [['/labs/', 'Home', 'house'], ['/assignments/', 'My Assignments', 'clipboard-list'], ['/labs/progress/', 'My Progress', 'chart-no-axes-column'],
     ['/virtual-labs/', 'Science', 'flask-conical'], ['/math/', 'Math', 'calculator'], ['/geography/', 'Social Studies', 'earth'], ['/ela/', 'ELA', 'book-open'],
     ['/games/', 'Games', 'gamepad-2'], ['/worksheets/', 'Worksheets', 'file-text']];
-  var MORE = [['/tests/', 'Test Center', 'list-checks'], ['/careers/', 'Careers', 'briefcase'], ['/play/', 'Live Quiz', 'play'], ['/encyclopedia/', 'Science Encyclopedia', 'book-open'], ['/labs/journal/', 'My Learning Journal', 'notebook-pen'], ['/labs/books/', 'Class Books', 'library'], ['/absent/', 'I Was Absent', 'calendar']];
+  var MORE = [['/tests/', 'Test Center', 'list-checks'], ['/careers/', 'Careers', 'briefcase'], ['/play/', 'Live Quiz', 'play'], ['/challenges/', 'Challenges', 'trophy'], ['/encyclopedia/', 'Science Encyclopedia', 'book-open'], ['/labs/journal/', 'My Learning Journal', 'notebook-pen'], ['/labs/books/', 'Class Books', 'library'], ['/absent/', 'I Was Absent', 'calendar']];
   var AREA = { sci: 'Science', ss: 'Social Studies', math: 'Math', ela: 'ELA', car: 'Careers', test: 'Test Center' };
   var TYPEICON = { Page: 'layout-dashboard', Game: 'gamepad-2', Lab: 'flask-conical', Explorer: 'flask-conical', 'Escape room': 'target', Worksheet: 'file-text', Worksheets: 'file-text',
     'Unit test': 'circle-check', Review: 'rotate-ccw', 'Vocab sheet': 'notebook-pen', 'Vocab test': 'notebook-pen', Vocab: 'notebook-pen', Slides: 'monitor' };
@@ -80,7 +80,7 @@
   function loadIndex() {
     if (W.WL_SEARCH) return Promise.resolve(W.WL_SEARCH);
     if (idxP) return idxP;
-    idxP = new Promise(function (ok, no) { var s = D.createElement('script'); s.src = '/shared/search-index.js?v=1'; s.onload = function () { ok(W.WL_SEARCH || []); }; s.onerror = function () { idxP = null; no(new Error('index')); }; D.head.appendChild(s); });
+    idxP = new Promise(function (ok, no) { var s = D.createElement('script'); s.src = '/shared/search-index.js?v=2'; s.onload = function () { ok(W.WL_SEARCH || []); }; s.onerror = function () { idxP = null; no(new Error('index')); }; D.head.appendChild(s); });
     return idxP;
   }
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9.]+/g, ' ').trim(); }
