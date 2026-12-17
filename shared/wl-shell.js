@@ -153,7 +153,7 @@
   var CSS =
     '.wln,.wln *,.wln-ov,.wln-ov *{box-sizing:border-box}' +
     '.wln{--n-bg:light-dark(#ffffff,#111b31);--n-ink:light-dark(#14203a,#e8eefc);--n-mut:light-dark(#526078,#a6b3cf);--n-line:light-dark(#dbe2ee,#2b3a5c);--n-hov:light-dark(#eef3fd,#1d2b4b);--n-pri:light-dark(#2f6fde,#7aa5f5);' +
-    'position:sticky;top:0;z-index:2147470000;background:var(--n-bg);color:var(--n-ink);border-bottom:1px solid var(--n-line);font:15px/1.4 Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 2px 10px rgba(16,24,48,.06)}' +
+    'margin:0;padding:0;text-align:left;width:auto;max-width:none;position:sticky;top:0;z-index:2147470000;background:var(--n-bg);color:var(--n-ink);border-bottom:1px solid var(--n-line);font:15px/1.4 Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 2px 10px rgba(16,24,48,.06)}' +
     '.wln-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px max(3vw,14px) 6px}' +
     '.wln a{color:inherit;text-decoration:none}' +
     '.wln-logo{display:flex;align-items:center;gap:10px;flex:none;border-radius:12px}.wln-logo img{width:38px;height:38px;display:block}' +
@@ -257,7 +257,7 @@
   function topBar() {
     if (D.getElementById('wlNav')) return;
     addCSS();
-    var h = D.createElement('header'); h.id = 'wlNav'; h.className = 'wln';
+    var h = D.createElement('div'); h.id = 'wlNav'; h.className = 'wln';
     h.innerHTML = '<a class="wln-sr" href="#wlMain" data-wln-skip>Skip to main content</a><div class="wln-in"><a class="wln-logo" href="/labs/" aria-label="Walker Labs home"><img src="/shared/wl-logo.svg" alt="" width="38" height="38"><span><b>Walker Labs</b><small>Explore. Experiment. Discover.</small></span></a>' +
       '<span data-wln-sbox style="display:contents"></span>' +
       '<button type="button" class="wln-ib" data-wln-theme></button>' +
