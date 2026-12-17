@@ -28,6 +28,13 @@
     }
   } catch (e) {}
 
+  /* worksheet helpers: progress and saved bar, review before turning in, read each question aloud */
+  try {
+    if (/^\/((virtual-labs|geography|math|ela)\/worksheets|careers\/lessons)\/ws\/$/.test(path) && !document.querySelector('script[src^="/shared/wl-sheet-kit.js"]')) {
+      var wk = document.createElement('script'); wk.src = '/shared/wl-sheet-kit.js?v=1'; wk.async = true; (document.head || document.documentElement).appendChild(wk);
+    }
+  } catch (e) {}
+
   var isTeacher = /^\/(teacher|tests\/teacher|careers\/teacher|ela\/teacher|math\/teacher|geography\/teacher|virtual-labs\/teacher)\//.test(path);
   var href = isTeacher ? '/teacher/' : '/labs/';
   var label = isTeacher ? 'Teacher Home' : 'Home';

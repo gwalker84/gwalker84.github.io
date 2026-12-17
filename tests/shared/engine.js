@@ -192,7 +192,7 @@ function test(){
     const used=new Set(FIB.map((f,i)=>norm($("fb"+i).value)).filter(Boolean));
     document.querySelectorAll("#bank .chip").forEach(c=>c.classList.toggle("used",used.has(c.dataset.w)));
     let n=0;MC.forEach((m,i)=>{if(radio("mc"+i))n++});FIB.forEach((f,i)=>{if($("fb"+i).value.trim())n++});if(radio("bonus"))n++;
-    $("count").textContent=`${n} of ${TOTAL} answered`;$("fill").style.width=(n/TOTAL*100)+"%";return TOTAL-n;
+    $("count").textContent=`${n} of ${TOTAL} answered`+(n?" · ✓ Saved":"");$("count").title=n?"Your answers save on this device as you work":"";$("fill").style.width=(n/TOTAL*100)+"%";return TOTAL-n;
   }
   function save(){if(done)return;try{const o={name:$("name").value,hour:$("hour").value,f:{},r:{}};
     FIB.forEach((f,i)=>o.f[i]=$("fb"+i).value);document.querySelectorAll("input[type=radio]:checked").forEach(r=>o.r[r.name]=r.value);
@@ -222,6 +222,7 @@ function test(){
       <p class="msg" id="smsg" style="font-size:16px;font-weight:600"></p><p class="msg" id="cmsg"></p><textarea id="ctext" rows="3" readonly>${esc(txt)}</textarea>`;
     if(U.words&&U.words.length){const mw=missedWords();if(mw.length){const W=U.words;
       r.insertAdjacentHTML("beforeend",`<div class="mwords"><h3>🎯 Words to practice</h3><p>You missed questions about these word${mw.length>1?"s":""}: ${mw.map(i=>`<b>${esc(W[i][0])}</b>`).join(", ")}.</p><a class="btnlink pri" href="?u=${encodeURIComponent(id)}&m=sheet&w=${mw.join(",")}">📝 Practice just these words</a></div>`);}}
+    {const codes=String(U.s||"").split(/[,;]\s*/).map(x=>x.trim()).filter(Boolean);if(codes.length&&base<85)r.insertAdjacentHTML("beforeend",`<div class="mwords"><h3>📚 Standards to practice</h3><p>This test covers ${codes.length>1?"these standards":"this standard"}. Practice ${codes.length>1?"them":"it"} with a worksheet, lab, or review, then check My Progress to see your mastery grow.</p><div class="row">${codes.map(c=>`<a class="btnlink" href="/search/?q=${encodeURIComponent(c)}">${esc(c)}${window.MW_STDT&&MW_STDT[c]?" · "+esc(MW_STDT[c]):""}</a>`).join("")}<a class="btnlink" href="/labs/progress/?tab=std">My standards</a></div></div>`);}
     $("copy").addEventListener("click",()=>{navigator.clipboard.writeText(txt).then(()=>{$("cmsg").className="msg ok";$("cmsg").textContent="Copied! Paste it where your teacher asked."}).catch(()=>{$("ctext").style.display="block";$("ctext").select();$("cmsg").textContent="Copy did not work here. Select the text below and copy it."})});
     $("submit").disabled=true;$("submit").textContent="Submitted";
     try{localStorage.removeItem(KEY)}catch(e){}
@@ -247,6 +248,10 @@ function test(){
     if(!$("name").value.trim()||!$("hour").value){$("ovT").textContent="Add your name and hour";$("ovMsg").textContent="Type your name and pick your class hour at the top before you submit.";$("yes").style.display="none";$("no").textContent="OK";ov.style.display="grid";return}
     const left=update();$("ovT").textContent="Submit your test?";$("yes").style.display="";$("no").textContent="Keep working";
     $("ovMsg").textContent=(left?`You still have ${left} unanswered question${left>1?"s":""}. Blank answers are marked wrong. `:"")+"Once you submit, you cannot change your answers.";
+    if(left){const blank=[];MC.forEach((m,i)=>{if(!radio("mc"+i))blank.push(["mcf"+i,i+1])});FIB.forEach((f,i)=>{if(!$("fb"+i).value.trim())blank.push(["fr"+i,i+11])});if(!radio("bonus"))blank.push(["bonf","Bonus"]);
+      const w=document.createElement("span");w.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center";w.innerHTML=`<b style="width:100%">Go to a blank question:</b>`+blank.map(b=>`<button type="button" data-go="${b[0]}" style="min-width:48px">${b[1]}</button>`).join("");
+      w.onclick=e=>{const b=e.target.closest("[data-go]");if(!b)return;ov.style.display="none";const el=$(b.dataset.go);el.scrollIntoView({block:"center",behavior:"smooth"});const f=el.querySelector("input");if(f)setTimeout(()=>f.focus({preventScroll:true}),300)};
+      $("ovMsg").appendChild(w)}
     ov.style.display="grid";$("yes").focus();
   });
   $("no").addEventListener("click",()=>{ov.style.display="none";if(!$("name").value.trim())$("name").focus()});
