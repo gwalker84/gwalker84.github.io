@@ -129,6 +129,7 @@
   var sid = 'lab-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   var t0 = Date.now(), right = 0, wrong = 0, lastAct = 0, sentOnce = false, timer = null, escSent = false;
   var seen = new WeakMap();
+  window.mwLabStats = function () { return { right: right, wrong: wrong, mins: mins() }; };
   function mins() { return Math.round((Date.now() - t0) / 60000); }
   function labRow() {
     var s = getS(); if (!s) return null; var tot = right + wrong;
@@ -148,6 +149,7 @@
     var key = (ok ? 'ok:' : 'bad:') + el.textContent.trim().slice(0, 120); if (seen.get(el) === key) return; seen.set(el, key);
     if (ok && !bad) right++; else wrong++;
     queue();
+    try { dispatchEvent(new CustomEvent('mwlabcheck', { detail: { right: right, wrong: wrong } })); } catch (e) {}
   }
   function escapeCheck(node) {
     if (escSent) return; var h = node.querySelector ? node.querySelector('h2') : null; if (!h || h.textContent.trim() !== 'You escaped!') return;

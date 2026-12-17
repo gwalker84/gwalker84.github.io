@@ -21,6 +21,13 @@
   var path = location.pathname.replace(/index\.html$/, '');
   if (!/\/$/.test(path) && !/\.[a-z0-9]+$/i.test(path)) path += '/';
 
+  /* lab guide on labs and explorers (the kit checks /shared/lab-info.js and shows only on listed labs) */
+  try {
+    if (/^\/(virtual-labs|explorers|geography|math|ela|cells-to-traits|body-systems-genetics|sun-and-stars|sun-moon-earth)\/([^/]+\/)?$/.test(path) && !/\/teacher\//.test(path) && !document.querySelector('script[src^="/shared/wl-lab-kit.js"]')) {
+      var lk = document.createElement('script'); lk.src = '/shared/wl-lab-kit.js?v=1'; lk.async = true; (document.head || document.documentElement).appendChild(lk);
+    }
+  } catch (e) {}
+
   var isTeacher = /^\/(teacher|tests\/teacher|careers\/teacher|ela\/teacher|math\/teacher|geography\/teacher|virtual-labs\/teacher)\//.test(path);
   var href = isTeacher ? '/teacher/' : '/labs/';
   var label = isTeacher ? 'Teacher Home' : 'Home';
