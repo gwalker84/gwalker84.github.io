@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fetal Pig Dissection · Walker Labs</title>
+<meta name="description" content="Virtual fetal pig dissection: label the outside, make the cuts, find the heart, lungs, diaphragm, liver, stomach, intestines, kidneys and umbilical blood vessels, sort organs into body systems, then take the quiz and turn in the lab sheet (6.LS1.3).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="../dissections/dissect.css">
+</head><body class="life">
+<header class="solo"><div class="top"><a class="back" href="../dissections/">← All virtual dissections</a>
+<h1>🐷 Fetal Pig Dissection</h1><p>A fetal pig is a mammal, like you. Open it up, find the organs, and compare its body systems to your own.</p></div></header>
+<main id="app"><p>Loading the dissection…</p></main>
+<footer><a href="../dissections/">All virtual dissections</a> · Mr. Walker's Virtual Labs</footer>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="../dissections/dissect.js"></script>
+<script>
+(function () {
+  var STD = '6.LS1.3';
+  function mirror(g) { return g + '<g transform="matrix(-1 0 0 1 600 0)">' + g + '</g>'; }
+  function line(x1, y1, x2, y2, n) { var p = []; for (var k = 0; k <= n; k++) p.push([Math.round(x1 + (x2 - x1) * k / n), Math.round(y1 + (y2 - y1) * k / n)]); return p; }
+  function circ(cx, cy, r, a0, a1, n) { var p = []; for (var k = 0; k <= n; k++) { var t = (a0 + (a1 - a0) * k / n) * Math.PI / 180; p.push([Math.round(cx + r * Math.cos(t)), Math.round(cy + r * Math.sin(t))]); } return p; }
+  var SK = '#f0b7b2', SL = '#b97a76';
+  /* 1. outside, lying on its side, head to the left */
+  function leg(x1, y1, x2, y2, c) { return '<path d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 + '" stroke="' + SL + '" stroke-width="38" stroke-linecap="round"/><path d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 + '" stroke="' + c + '" stroke-width="33" stroke-linecap="round"/>' +
+    '<path d="M' + (x2 - 16) + ' ' + (y2 + 4) + ' h32 l-3 22 h-11 l-2 -8 l-2 8 h-11Z" fill="#6a5550" stroke="#3e302d" stroke-width="2"/>'; }
+  var outside = '<g>' +
+    leg(250, 250, 258, 330, '#e3a6a1') + leg(440, 250, 456, 330, '#e3a6a1') +
+    '<path d="M492 184 C522 172 534 150 516 144 C500 140 498 162 516 160 C526 158 530 150 528 144" stroke="' + SL + '" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M492 184 C522 172 534 150 516 144 C500 140 498 162 516 160 C526 158 530 150 528 144" stroke="' + SK + '" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+    '<ellipse cx="330" cy="205" rx="168" ry="92" fill="' + SK + '" stroke="' + SL + '" stroke-width="3"/>' +
+    '<ellipse cx="168" cy="200" rx="80" ry="68" fill="' + SK + '" stroke="' + SL + '" stroke-width="3"/>' +
+    '<path d="M124 172 C100 174 80 182 66 184 L66 236 C82 236 102 242 126 246Z" fill="' + SK + '" stroke="' + SL + '" stroke-width="3"/>' +
+    '<ellipse cx="66" cy="210" rx="14" ry="26" fill="#e69a95" stroke="' + SL + '" stroke-width="3"/><ellipse cx="62" cy="201" rx="3" ry="5" fill="#8f4f4b"/><ellipse cx="62" cy="219" rx="3" ry="5" fill="#8f4f4b"/>' +
+    '<path d="M96 240 Q114 246 132 240" stroke="' + SL + '" stroke-width="3" fill="none"/>' +
+    '<path d="M138 182 q14 9 28 0" stroke="#5b3b38" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M142 188 l-3 5 M152 191 v6 M162 188 l3 5" stroke="#5b3b38" stroke-width="2"/>' +
+    '<path d="M178 150 C182 112 204 92 230 86 C230 116 220 142 200 158Z" fill="#eaa8a3" stroke="' + SL + '" stroke-width="3"/><path d="M190 146 C196 122 208 106 222 98" stroke="#d48c87" stroke-width="3" fill="none"/>' +
+    leg(232, 256, 236, 340, SK) + leg(420, 256, 432, 340, SK) +
+    '<path d="M250 150 q30 -10 60 0 M380 140 q30 -8 60 4 M300 250 q20 6 40 0" stroke="#dea19c" stroke-width="2.5" fill="none"/>' +
+    '<g fill="#d98c88" stroke="' + SL + '" stroke-width="1.5"><circle cx="276" cy="292" r="4.5"/><circle cx="304" cy="295" r="4.5"/><circle cx="372" cy="295" r="4.5"/><circle cx="400" cy="291" r="4.5"/></g>' +
+    '<path d="M336 292 C340 320 346 342 358 362" stroke="#b9956e" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M336 292 C340 320 346 342 358 362" stroke="#ecd2ad" stroke-width="16" fill="none" stroke-linecap="round"/><ellipse cx="359" cy="364" rx="9" ry="6" fill="#d8b48a" stroke="#9a7650" stroke-width="2"/>' +
+    '</g>';
+  /* 2. belly up, legs tied open */
+  var belly = '<g>' +
+    mirror('<path d="M150 136 L80 110 M156 400 L80 424" stroke="#d8cfb0" stroke-width="3"/>' +
+      '<path d="M218 168 L150 136" stroke="' + SL + '" stroke-width="38" stroke-linecap="round"/><path d="M218 168 L150 136" stroke="#e3a6a1" stroke-width="33" stroke-linecap="round"/><ellipse cx="142" cy="132" rx="14" ry="11" fill="#6a5550" stroke="#3e302d" stroke-width="2"/>' +
+      '<path d="M226 356 L156 400" stroke="' + SL + '" stroke-width="40" stroke-linecap="round"/><path d="M226 356 L156 400" stroke="#e3a6a1" stroke-width="35" stroke-linecap="round"/><ellipse cx="148" cy="405" rx="14" ry="11" fill="#6a5550" stroke="#3e302d" stroke-width="2"/>') +
+    '<ellipse cx="300" cy="252" rx="106" ry="142" fill="' + SK + '" stroke="' + SL + '" stroke-width="3"/>' +
+    '<ellipse cx="300" cy="102" rx="72" ry="58" fill="' + SK + '" stroke="' + SL + '" stroke-width="3"/><ellipse cx="300" cy="48" rx="26" ry="13" fill="#e69a95" stroke="' + SL + '" stroke-width="3"/>' +
+    '<path d="M278 120 Q300 134 322 120" stroke="' + SL + '" stroke-width="2.5" fill="none"/>' +
+    mirror('<g fill="#d98c88" stroke="' + SL + '" stroke-width="1.2"><circle cx="258" cy="200" r="4"/><circle cx="254" cy="238" r="4"/><circle cx="254" cy="276" r="4"/><circle cx="258" cy="314" r="4"/></g>') +
+    '<path d="M300 336 C306 366 316 394 326 418" stroke="#b9956e" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M300 336 C306 366 316 394 326 418" stroke="#ecd2ad" stroke-width="18" fill="none" stroke-linecap="round"/>' +
+    '</g>';
+  /* 3. opened up */
+  var flaps = mirror('<path d="M240 118 L200 128 C176 200 176 330 204 386 L222 388 C198 330 200 170 240 118Z" fill="#eaa8a3" stroke="' + SL + '" stroke-width="2.5"/>');
+  var cavity = belly + flaps + '<path d="M240 112 L360 112 C402 176 404 332 380 388 L220 388 C196 332 198 176 240 112Z" fill="#7d3b3b" stroke="#55231f" stroke-width="3"/>' +
+    '<path d="M288 386 C284 402 294 414 300 416 C306 414 316 402 312 386Z" fill="#eaa8a3" stroke="' + SL + '" stroke-width="2"/>';
+  var chest = '<path d="M300 112 V154" stroke="#c9b9a0" stroke-width="18" stroke-linecap="round"/><path d="M300 112 V154" stroke="#efe3d0" stroke-width="14" stroke-linecap="round"/>' + [118, 126, 134, 142, 150].map(function (y) { return '<path d="M293 ' + y + ' h14" stroke="#c9b9a0" stroke-width="2"/>'; }).join('') +
+    mirror('<g fill="#efd2c4" stroke="#c49a8a" stroke-width="1.5"><circle cx="276" cy="120" r="9"/><circle cx="270" cy="134" r="8"/><circle cx="280" cy="146" r="7"/></g>') +
+    mirror('<path d="M290 158 C262 152 228 164 224 192 C222 208 240 212 268 206 C288 200 292 182 290 158Z" fill="#eaa0ab" stroke="#b56c78" stroke-width="2"/><path d="M240 176 q16 6 34 -2 M236 194 q18 4 36 -4" stroke="#c97f8b" stroke-width="1.5" fill="none"/>') +
+    '<path d="M300 204 C278 190 268 172 276 160 C284 148 298 152 300 164 C302 152 316 148 324 160 C332 172 322 190 300 204Z" fill="#b8323a" stroke="#6e1a20" stroke-width="2.5"/>' +
+    '<path d="M218 214 Q300 194 382 214" stroke="#d29a92" stroke-width="9" fill="none"/>';
+  var abdomen = '<path d="M356 254 C392 258 400 296 380 310 C362 322 336 308 340 290 C344 276 338 266 330 262Z" fill="#ead2b4" stroke="#a88760" stroke-width="2.5"/>' +
+    '<path d="M386 262 C396 284 392 312 376 330" stroke="#5a1824" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M386 262 C396 284 392 312 376 330" stroke="#7d2533" stroke-width="8" fill="none" stroke-linecap="round"/>' +
+    '<path d="M232 296 C228 278 254 276 262 290 C270 304 248 312 246 300 C244 288 268 286 276 300 C284 316 260 330 248 322 C236 312 260 300 270 316 C280 332 300 336 300 320" stroke="#a88760" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M232 296 C228 278 254 276 262 290 C270 304 248 312 246 300 C244 288 268 286 276 300 C284 316 260 330 248 322 C236 312 260 300 270 316 C280 332 300 336 300 320" stroke="#f0d7ba" stroke-width="11" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="334" cy="326" r="26" fill="#d9b48e" stroke="#a37d57" stroke-width="2.5"/><path d="M334 326 m0 -20 a20 20 0 1 1 -0.1 0 m0 7 a13 13 0 1 0 0.1 0 m0 7 a6 6 0 1 1 -0.1 0" stroke="#a37d57" stroke-width="2.5" fill="none"/>' +
+    '<path d="M300 388 C302 340 298 300 300 262" stroke="#4b2a6b" stroke-width="6" fill="none"/>' +
+    '<ellipse cx="252" cy="240" rx="42" ry="24" fill="#7a2f22" stroke="#4a1a12" stroke-width="2.5"/><ellipse cx="348" cy="240" rx="42" ry="24" fill="#7a2f22" stroke="#4a1a12" stroke-width="2.5"/><ellipse cx="300" cy="236" rx="30" ry="22" fill="#86372a" stroke="#4a1a12" stroke-width="2.5"/><path d="M232 230 q16 -8 30 0 M334 230 q16 -8 30 0" stroke="#9c4a3a" stroke-width="3" fill="none"/>' +
+    '<circle cx="262" cy="266" r="9" fill="#4e9a3d" stroke="#2d5f22" stroke-width="2"/>';
+  var inside = cavity + '<g>' + chest + abdomen + '</g>';
+  var deep = cavity + '<g>' + chest +
+    '<path d="M300 222 V346" stroke="#8f2a2a" stroke-width="10"/>' +
+    mirror('<path d="M262 270 C244 272 240 316 260 330 C274 336 278 316 272 304 C268 292 278 282 262 270Z" fill="#7a2430" stroke="#4a1018" stroke-width="2.5"/>' +
+      '<path d="M272 310 C282 324 288 340 292 352" stroke="#efe3d0" stroke-width="3" fill="none"/>' +
+      '<path d="M300 300 C280 320 270 350 290 400" stroke="#8f2a2a" stroke-width="5" fill="none"/>') +
+    '<ellipse cx="300" cy="358" rx="14" ry="24" fill="#efe6d4" fill-opacity=".85" stroke="#b6a789" stroke-width="2"/>' + '</g>';
+
+  DISSECT({
+    key: 'fetal-pig', name: 'Fetal Pig Dissection', std: STD,
+    steps: [
+      { type: 'info', short: 'Why a fetal pig?', kind: 'Get ready', t: 'Why scientists study fetal pigs', std: STD,
+        html: '<p>A <b>fetal pig</b> is a pig that had not been born yet. Pigs are <b>mammals</b>, like people, so their organs and body systems are very much like ours.</p>' +
+          '<p>Fetal pigs used in real labs come from mother pigs that were being processed for food. They are a by-product of farming, not raised for dissection.</p>' +
+          '<p>A pig is pregnant for about <b>114 days</b>, a little under 4 months. Before birth, the piglet gets food and oxygen from its mother through the <b>umbilical cord</b>.</p>' +
+          '<p><b>Your mission:</b> find the pig\'s organs, sort them into body systems, and compare them to your own body.</p>' +
+          '<p class="dx-note">In this virtual lab no animal is used. Your progress saves on this device, so you can stop and come back later.</p>',
+        check: [{ q: 'Why is a fetal pig a good model for learning about the human body?', a: ['Pigs are mammals, so their organs are a lot like ours', 'Pigs have no bones', 'Pigs breathe through their skin', 'Pigs have three-chambered hearts like people'], why: 'Pigs and people are both mammals, with very similar organs.' }] },
+      DISSECT.toolsStep(),
+      { type: 'label', short: 'Outside', kind: 'Observe', t: 'Label the outside of the fetal pig', std: STD, view: '0 0 600 420', alt: 'A fetal pig lying on its side with its snout on the left, a curly tail on the right, and the umbilical cord hanging from its belly',
+        p: 'The pig is lying on its side with its head on the left. Find each part.',
+        art: outside,
+        parts: [
+          { n: 'Snout', x: 66, y: 210, f: 'The flat, flexible nose. Pigs dig in the dirt with it to find food, and they have a very strong sense of smell.', s: 'd' },
+          { n: 'Eyelid', x: 152, y: 186, f: 'The eyes of a fetal pig are still closed. The eyelids protect the eyes until after birth.', s: 'u', h: 'The eyes are closed. Look for the curved line.' },
+          { n: 'Ear (pinna)', x: 206, y: 120, f: 'The outer ear flap. It catches sound and directs it into the ear.', s: 'r' },
+          { n: 'Hoof', x: 236, y: 360, f: 'Hard covering on the toes. Pigs walk on two toes on each foot.', s: 'l' },
+          { n: 'Mammary papillae', x: 400, y: 291, f: 'Two rows of small bumps (nipples) on the belly. Every mammal has them, male or female. In adult females they make milk for babies.', s: 'r', h: 'Look for the row of small bumps on the belly.' },
+          { n: 'Umbilical cord', x: 356, y: 350, f: 'The cord that connected the piglet to its mother. It brought food and oxygen in and took wastes out.', s: 'r' },
+          { n: 'Tail', x: 518, y: 152, f: 'The short, curly tail. Pigs swish it to keep flies away.', s: 'u' }
+        ],
+        check: [
+          { q: 'Mammary papillae tell us the pig is a...', a: ['Mammal', 'Amphibian', 'Reptile', 'Fish'], why: 'Mammals feed their babies milk, and every mammal has mammary papillae.' },
+          { q: 'Before birth, how did the piglet get food and oxygen?', a: ['From its mother through the umbilical cord', 'By eating with its mouth', 'By breathing with its lungs', 'Through its hooves'], why: 'The umbilical cord carried food and oxygen from the mother.' }
+        ] },
+      { type: 'cut', short: 'Cuts', kind: 'Cut', t: 'Open the body cavity', std: STD, view: '0 0 600 440', alt: 'The fetal pig on its back with legs tied open and dashed cut lines on the belly',
+        p: 'The pig is on its back with its legs tied open. Make four cuts: up the middle, around the umbilical cord, and two across.',
+        art: belly, tool: 'Scissors', toolQ: 'Which tool is best for cutting through the skin and muscle of the belly?', toolWhy: 'Scissors make long, controlled cuts. Keep the points angled up so you do not poke the organs underneath.',
+        cuts: [
+          { n: 'Cut from the throat down to the umbilical cord', pts: line(300, 136, 300, 312, 8) },
+          { n: 'Cut around the umbilical cord', pts: circ(300, 336, 24, -90, 270, 10) },
+          { n: 'Cut across, just below the ribs', pts: line(212, 214, 388, 214, 7) },
+          { n: 'Cut across, just above the back legs', pts: line(222, 370, 378, 370, 6) }
+        ],
+        after: inside,
+        done: 'The flaps are pinned open, and the body cavity is showing. The thin wall of muscle across the middle is the diaphragm.',
+        check: [{ q: 'Why should you keep the scissor points pointed up while cutting?', a: ['So you do not cut the organs underneath', 'So the cut is crooked', 'So the scissors stay clean', 'So the pig stays warm'], why: 'Careful cutting protects the organs you want to study.' }] },
+      { type: 'label', short: 'Chest', kind: 'Observe', t: 'Label the chest and neck', std: STD, view: '0 0 600 440', alt: 'The opened fetal pig with the windpipe, thymus, heart, lungs and diaphragm in the chest',
+        p: 'The head is at the top. Look above the diaphragm, in the chest and neck.',
+        art: inside,
+        parts: [
+          { n: 'Trachea', x: 300, y: 140, f: 'The windpipe. Rings of cartilage keep it open so air can flow to the lungs.', s: 'l', h: 'It is the tube with rings in the neck.' },
+          { n: 'Thymus', x: 326, y: 122, f: 'Soft glands in the neck and chest. The thymus helps the immune system learn to fight germs. It is large in young animals.', s: 'r', h: 'Look for the soft lumps beside the windpipe.' },
+          { n: 'Lungs', x: 250, y: 182, f: 'Spongy organs for breathing. A fetal pig\'s lungs were not used yet. They fill with air at birth.', s: 'l' },
+          { n: 'Heart', x: 300, y: 180, f: 'The muscle that pumps blood. Like yours, a pig heart has four chambers.', s: 'r' },
+          { n: 'Diaphragm', x: 222, y: 214, f: 'A sheet of muscle under the lungs. When it tightens, air rushes into the lungs.', s: 'l', h: 'It is the thin band across the body, below the heart.' }
+        ],
+        check: [
+          { q: 'Which muscle helps mammals breathe in?', a: ['Diaphragm', 'Heart', 'Thymus', 'Trachea'], why: 'When the diaphragm tightens, the chest gets bigger and air flows in.' },
+          { q: 'Why hadn\'t the fetal pig used its lungs yet?', a: ['It got oxygen from its mother through the umbilical cord', 'Pigs do not have lungs', 'Its lungs were full of food', 'It breathed through its skin'], why: 'Before birth, oxygen came through the umbilical cord.' }
+        ] },
+      { type: 'label', short: 'Belly', kind: 'Observe', t: 'Label the abdomen', std: STD, view: '0 0 600 440', alt: 'The opened fetal pig with the liver, gallbladder, stomach, spleen, small intestine, spiral large intestine and umbilical vein in the abdomen',
+        p: 'Now look below the diaphragm. The pig is on its back, so the pig\'s left side is on YOUR right.',
+        art: inside,
+        parts: [
+          { n: 'Liver', x: 238, y: 240, f: 'The biggest organ in the abdomen. It makes bile, stores food energy, and cleans the blood.', s: 'l' },
+          { n: 'Gallbladder', x: 262, y: 266, f: 'A small green sac under the liver that stores bile.', s: 'l', h: 'It is small and green, tucked under the liver.' },
+          { n: 'Stomach', x: 354, y: 272, f: 'A bag on the pig\'s left side that stores food and starts to break it down.', s: 'r' },
+          { n: 'Spleen', x: 392, y: 296, f: 'A long, dark red organ along the stomach. It filters the blood and helps fight sickness.', s: 'r', h: 'It is a long dark strip next to the stomach.' },
+          { n: 'Small intestine', x: 250, y: 314, f: 'A long, coiled tube where most food is broken down and taken into the blood.', s: 'l' },
+          { n: 'Large intestine', x: 334, y: 334, f: 'In a pig it is coiled in a spiral. It takes water out of waste.', s: 'r', h: 'Look for the spiral.' },
+          { n: 'Umbilical vein', x: 300, y: 374, f: 'A blood vessel that carried food and oxygen from the umbilical cord to the liver.', s: 'r', h: 'It runs from the cord up to the liver.' }
+        ],
+        check: [
+          { q: 'Which organ is the largest in the abdomen?', a: ['Liver', 'Spleen', 'Gallbladder', 'Stomach'], why: 'The liver is the largest organ in the abdomen.' },
+          { q: 'Where is most food broken down and taken into the blood?', a: ['Small intestine', 'Large intestine', 'Gallbladder', 'Spleen'], why: 'The long small intestine does most of the work of digestion.' }
+        ] },
+      { type: 'label', short: 'Deeper', kind: 'Observe', t: 'Look deeper: the urinary system', std: STD, view: '0 0 600 440', alt: 'The fetal pig with the digestive organs removed, showing the kidneys, ureters, urinary bladder and umbilical arteries',
+        p: 'The liver, stomach and intestines have been moved out of the way. Now you can see the organs against the back.',
+        art: deep,
+        parts: [
+          { n: 'Kidneys', x: 340, y: 300, f: 'Two bean-shaped organs against the back. They filter wastes out of the blood and make urine.', s: 'r' },
+          { n: 'Ureters', x: 284, y: 336, f: 'Thin tubes that carry urine from each kidney to the urinary bladder.', s: 'l', h: 'They are thin white tubes leaving the kidneys.' },
+          { n: 'Urinary bladder', x: 300, y: 360, f: 'A long sac that stores urine. In a fetal pig it connects to the umbilical cord.', s: 'r' },
+          { n: 'Umbilical arteries', x: 288, y: 396, f: 'Two blood vessels beside the bladder. They carried wastes from the piglet back to its mother.', s: 'l', h: 'They run beside the bladder to the cord.' }
+        ],
+        check: [{ q: 'Which list shows the path of urine in order?', a: ['Kidney → ureter → urinary bladder', 'Urinary bladder → kidney → ureter', 'Ureter → liver → kidney', 'Kidney → stomach → bladder'], why: 'Kidneys make urine, ureters carry it, and the bladder stores it.' }] },
+      { type: 'sort', short: 'Body systems', kind: 'Think', t: 'Sort the organs into body systems', std: STD,
+        p: 'Organs work together in body systems. Put each part into the system it belongs to.',
+        bins: [{ n: 'Digestive', d: 'Breaks down food' }, { n: 'Respiratory', d: 'Brings in oxygen' }, { n: 'Circulatory', d: 'Moves blood' }, { n: 'Excretory', d: 'Removes wastes' }, { n: 'Immune', d: 'Fights germs' }],
+        items: [['Stomach', 'Digestive', 'It stores and breaks down food.'], ['Liver', 'Digestive', 'It makes bile for digesting fat.'], ['Small intestine', 'Digestive', 'Food is broken down and taken in here.'], ['Large intestine', 'Digestive', 'It takes water out of waste.'], ['Gallbladder', 'Digestive', 'It stores bile.'], ['Trachea', 'Respiratory', 'It carries air to the lungs.'], ['Lungs', 'Respiratory', 'Oxygen enters the blood here.'], ['Diaphragm', 'Respiratory', 'It pulls air into the lungs.'], ['Heart', 'Circulatory', 'It pumps blood.'], ['Umbilical vein', 'Circulatory', 'It carried blood from the cord.'], ['Kidneys', 'Excretory', 'They filter blood and make urine.'], ['Ureters', 'Excretory', 'They carry urine.'], ['Urinary bladder', 'Excretory', 'It stores urine.'], ['Thymus', 'Immune', 'It trains cells that fight germs.'], ['Spleen', 'Immune', 'It filters blood and helps fight sickness.']],
+        check: [{ q: 'When you run, which two systems work hardest together to get oxygen to your muscles?', a: ['Respiratory and circulatory', 'Digestive and excretory', 'Immune and digestive', 'Excretory and immune'], why: 'The lungs bring in oxygen and the heart and blood carry it to the muscles.' }] },
+      { type: 'quiz', short: 'Quiz', kind: 'Show what you know', t: 'Fetal pig quiz', std: STD,
+        p: 'One try for each question. You can take it again at the end.',
+        qs: [
+          { q: 'Which part separates the chest from the abdomen?', a: ['Diaphragm', 'Liver', 'Trachea', 'Spleen'], why: 'The diaphragm is a sheet of muscle between the chest and the abdomen.' },
+          { q: 'How many chambers does a pig heart have?', a: ['Four, like a human heart', 'Three, like a frog heart', 'Two', 'One'], why: 'Mammal hearts have four chambers.' },
+          { q: 'What did the umbilical cord do for the piglet before birth?', a: ['Brought food and oxygen and took away wastes', 'Helped it hear', 'Digested its food', 'Pumped its blood'], why: 'The cord connected the piglet to its mother.' },
+          { q: 'Which organ is found in the neck and helps the immune system?', a: ['Thymus', 'Gallbladder', 'Ureter', 'Diaphragm'], why: 'The thymus is a soft gland that helps the immune system grow.' },
+          { q: 'What do the ureters carry?', a: ['Urine from the kidneys to the bladder', 'Air to the lungs', 'Food to the stomach', 'Blood to the heart'], why: 'Ureters are the tubes between the kidneys and the bladder.' },
+          { q: 'Which pair of systems works together to get energy from food to every cell?', a: ['Digestive and circulatory', 'Excretory and immune', 'Skeletal and immune', 'Respiratory and excretory'], why: 'Digestion breaks food down, and the blood carries it to every cell.' },
+          { q: 'Which is one way a pig is DIFFERENT from a person?', a: ['A pig\'s large intestine is coiled in a spiral', 'A pig has a four-chambered heart', 'A pig has a liver and kidneys', 'A pig breathes with lungs and a diaphragm'], why: 'Most pig organs are like ours, but the spiral large intestine is different.' },
+          { q: 'Which organ stores bile made by the liver?', a: ['Gallbladder', 'Spleen', 'Urinary bladder', 'Thymus'], why: 'The gallbladder stores bile until food needs it.' }
+        ] },
+      { type: 'sheet', short: 'Lab sheet', kind: 'Lab sheet', t: 'Lab sheet', std: STD,
+        p: 'Answer each question in complete sentences, then turn in your lab sheet for Mr. Walker.',
+        prompts: [
+          'Pick two body systems you saw in the fetal pig. Name the organs in each and explain how the two systems work together.',
+          'How did the fetal pig get food and oxygen before it was born? Which parts did you find that helped with this?',
+          'Name three ways the pig\'s body is like your body and one way it is different.',
+          'Compare the fetal pig to the frog (or the cow\'s eye) if you did that dissection. What is one thing you noticed?'
+        ] }
+    ]
+  });
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

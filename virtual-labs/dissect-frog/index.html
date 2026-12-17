@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frog Dissection · Walker Labs</title>
+<meta name="description" content="Virtual frog dissection: label the outside and the mouth, cut through skin and muscle, find the heart, lungs, liver, stomach and kidneys, sort organs into body systems, then take the quiz and turn in the lab sheet (6.LS1.3).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="../dissections/dissect.css">
+</head><body class="life">
+<header class="solo"><div class="top"><a class="back" href="../dissections/">← All virtual dissections</a>
+<h1>🐸 Frog Dissection</h1><p>Open up a frog step by step, find its organs, and see how its body systems work together, a lot like yours.</p></div></header>
+<main id="app"><p>Loading the dissection…</p></main>
+<footer><a href="../dissections/">All virtual dissections</a> · Mr. Walker's Virtual Labs</footer>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="../dissections/dissect.js"></script>
+<script>
+(function () {
+  var STD = '6.LS1.3';
+  function mirror(g) { return g + '<g transform="matrix(-1 0 0 1 600 0)">' + g + '</g>'; }
+  function line(x1, y1, x2, y2, n) { var p = []; for (var k = 0; k <= n; k++) p.push([Math.round(x1 + (x2 - x1) * k / n), Math.round(y1 + (y2 - y1) * k / n)]); return p; }
+  /* legs (left side; mirrored for the right). c = skin color, w = web color */
+  function legs(c, w, line2) {
+    return mirror(
+      '<path d="M234 182 C206 186 184 196 178 214 C173 230 171 244 168 256" stroke="' + line2 + '" stroke-width="22" fill="none" stroke-linecap="round"/>' +
+      '<path d="M234 182 C206 186 184 196 178 214 C173 230 171 244 168 256" stroke="' + c + '" stroke-width="17" fill="none" stroke-linecap="round"/>' +
+      '<g stroke="' + c + '" stroke-width="6" stroke-linecap="round"><path d="M168 256 L148 268"/><path d="M168 256 L156 276"/><path d="M168 256 L170 280"/><path d="M168 256 L184 274"/></g>' +
+      '<path d="M146 306 C146 342 178 364 222 364 C240 364 248 356 246 346 C230 350 196 348 172 330 C162 322 160 312 158 304Z" fill="' + c + '" stroke="' + line2 + '" stroke-width="2.5"/>' +
+      '<path d="M252 318 C212 298 160 288 140 304 C126 320 142 340 172 342 C202 344 232 342 254 334Z" fill="' + c + '" stroke="' + line2 + '" stroke-width="2.5"/>' +
+      '<path d="M236 354 C220 372 198 386 174 394 L180 406 C206 400 232 388 248 366Z" fill="' + c + '" stroke="' + line2 + '" stroke-width="2.5"/>' +
+      '<path d="M180 394 L108 392 L114 408 L124 420 L140 426 L158 424 L182 406Z" fill="' + w + '" stroke="' + line2 + '" stroke-width="1.5" opacity=".9"/>' +
+      '<g stroke="' + c + '" stroke-width="5" stroke-linecap="round"><path d="M180 398 L108 392"/><path d="M180 400 L114 408"/><path d="M180 402 L124 420"/><path d="M180 402 L140 426"/><path d="M180 404 L158 424"/></g>');
+  }
+  var pins = mirror('<g><path d="M150 270 l-8 -14" stroke="#d9dee3" stroke-width="3"/><circle cx="142" cy="256" r="6" fill="#e84a5f"/><path d="M124 412 l-8 -14" stroke="#d9dee3" stroke-width="3"/><circle cx="116" cy="398" r="6" fill="#f2b632"/></g>');
+  var head = '<path d="M300 40 C350 40 388 80 392 130 C394 160 372 182 300 186 C228 182 206 160 208 130 C212 80 250 40 300 40Z"';
+
+  /* 1. outside, top view */
+  var outside = '<g>' + legs('#6f9e3f', '#93bd62', '#3f6b24') +
+    '<ellipse cx="300" cy="238" rx="90" ry="114" fill="#6f9e3f" stroke="#3f6b24" stroke-width="3"/>' + head + ' fill="#6f9e3f" stroke="#3f6b24" stroke-width="3"/>' +
+    mirror('<path d="M262 150 C252 200 250 270 262 330" stroke="#b6d48a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>') +
+    '<g fill="#36591f" opacity=".85"><ellipse cx="300" cy="210" rx="16" ry="11"/><ellipse cx="276" cy="262" rx="13" ry="10"/><ellipse cx="326" cy="250" rx="15" ry="10"/><ellipse cx="300" cy="310" rx="14" ry="9"/><ellipse cx="300" cy="150" rx="10" ry="7"/><ellipse cx="183" cy="318" rx="12" ry="7"/><ellipse cx="417" cy="318" rx="12" ry="7"/></g>' +
+    mirror('<circle cx="250" cy="98" r="21" fill="#6f9e3f" stroke="#3f6b24" stroke-width="3"/><circle cx="250" cy="96" r="14" fill="#d8b13a" stroke="#6b5414" stroke-width="2"/><ellipse cx="250" cy="96" rx="8" ry="4.5" fill="#111"/><circle cx="246" cy="92" r="3" fill="#fff" opacity=".8"/>' +
+      '<circle cx="288" cy="58" r="3.5" fill="#1d2b12"/><circle cx="226" cy="142" r="15" fill="#a98447" stroke="#6e5226" stroke-width="2.5"/><circle cx="222" cy="138" r="5" fill="#c9a66a" opacity=".7"/>') +
+    '</g>';
+  /* 2. mouth opened wide */
+  function tooth(t) { var x = Math.pow(1 - t, 3) * 90 + 3 * Math.pow(1 - t, 2) * t * 100 + 3 * (1 - t) * t * t * 500 + t * t * t * 510, y = Math.pow(1 - t, 3) * 200 + 3 * Math.pow(1 - t, 2) * t * 70 + 3 * (1 - t) * t * t * 70 + t * t * t * 200; return [x, y]; }
+  var teeth = ''; for (var k = 1; k < 40; k++) { var a = tooth(k / 40), b = tooth((k + 0.5) / 40), c2 = tooth((k + 0.25) / 40); teeth += '<path d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ' L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + ' L' + ((a[0] + b[0]) / 2 + (300 - c2[0]) * 0.03).toFixed(1) + ' ' + (c2[1] + 7).toFixed(1) + 'Z" fill="#fffbe9" stroke="#b9ad8a" stroke-width=".8"/>'; }
+  var mouth = '<g>' +
+    '<path d="M70 206 C78 40 522 40 530 206 Z" fill="#6f9e3f" stroke="#3f6b24" stroke-width="3"/><path d="M90 200 C100 70 500 70 510 200 Z" fill="#e7a4a0" stroke="#b5706c" stroke-width="2.5"/>' +
+    '<path d="M70 222 C78 378 522 378 530 222 Z" fill="#d8dca8" stroke="#8a9358" stroke-width="3"/><path d="M90 222 C100 352 500 352 510 222 Z" fill="#e9b3ac" stroke="#b5706c" stroke-width="2.5"/>' +
+    teeth +
+    mirror('<ellipse cx="252" cy="104" rx="9" ry="7" fill="#5a2b2b"/><g fill="#fffbe9" stroke="#b9ad8a" stroke-width=".8"><circle cx="280" cy="138" r="3"/><circle cx="287" cy="142" r="3"/><circle cx="276" cy="145" r="3"/><circle cx="284" cy="149" r="3"/></g><ellipse cx="172" cy="180" rx="18" ry="13" fill="#6b3434"/>') +
+    '<ellipse cx="300" cy="212" rx="34" ry="13" fill="#3a1c1c"/>' +
+    '<path d="M294 242 Q300 262 306 242" stroke="#7a3434" stroke-width="5" fill="#a54d4d"/>' +
+    '<path d="M262 342 C258 312 272 292 288 284 L300 296 L312 284 C328 292 342 312 338 342Z" fill="#d07a7a" stroke="#9c4b4b" stroke-width="2.5"/><path d="M300 300 V336" stroke="#b05f5f" stroke-width="2"/>' +
+    '</g>';
+  /* 3. belly up, pinned to the tray */
+  var belly = '<g>' + legs('#d9d6a8', '#e8e5bf', '#8a8a58') + pins +
+    '<ellipse cx="300" cy="238" rx="90" ry="114" fill="#ece7c2" stroke="#8a8a58" stroke-width="3"/>' + head + ' fill="#e4dfb4" stroke="#8a8a58" stroke-width="3"/>' +
+    '<g fill="#d4cf9f" opacity=".6"><circle cx="270" cy="230" r="4"/><circle cx="330" cy="260" r="4"/><circle cx="290" cy="300" r="3"/><circle cx="320" cy="200" r="3"/></g>' + '</g>';
+  var midCuts = [{ n: 'Lift the skin with forceps and cut up the middle', pts: line(300, 330, 300, 140, 7) }, { n: 'Cut across the top, below the front legs', pts: line(226, 150, 374, 150, 6) }, { n: 'Cut across the bottom, above the back legs', pts: line(228, 318, 372, 318, 6) }];
+  /* 4. skin pinned back: muscle layer with the abdominal vein */
+  var flaps = mirror('<path d="M300 150 L226 150 C200 170 196 300 228 318 L300 318 Z" fill="none"/><path d="M226 150 L170 168 C160 230 168 300 188 330 L228 318 C200 300 198 170 226 150Z" fill="#e9e4bd" stroke="#8a8a58" stroke-width="2.5"/>' +
+    '<path d="M182 176 l-10 -12" stroke="#d9dee3" stroke-width="3"/><circle cx="172" cy="164" r="6" fill="#4caf50"/><path d="M190 322 l-10 12" stroke="#d9dee3" stroke-width="3"/><circle cx="180" cy="334" r="6" fill="#3f7dd6"/>');
+  var muscle = belly + '<g>' + flaps + '<path d="M226 150 L374 150 C392 190 394 290 372 318 L228 318 C206 290 208 190 226 150Z" fill="#c76f68" stroke="#8d3f3a" stroke-width="2.5"/>' +
+    mirror('<path d="M236 170 C232 210 232 270 240 306 M256 160 C252 210 252 270 258 312 M276 156 C274 210 274 270 278 314" stroke="#a9524d" stroke-width="2" fill="none"/>') +
+    '<path d="M300 152 C298 200 302 260 300 316" stroke="#4b2a6b" stroke-width="7" fill="none"/></g>';
+  /* 5. organs */
+  var cavity = mirror('<path d="M226 150 L170 168 C160 230 168 300 188 330 L228 318 C200 300 198 170 226 150Z" fill="#e9e4bd" stroke="#8a8a58" stroke-width="2.5"/><path d="M182 176 l-10 -12" stroke="#d9dee3" stroke-width="3"/><circle cx="172" cy="164" r="6" fill="#4caf50"/><path d="M190 322 l-10 12" stroke="#d9dee3" stroke-width="3"/><circle cx="180" cy="334" r="6" fill="#3f7dd6"/>') +
+    '<path d="M226 128 L374 128 C396 180 398 296 372 340 L228 340 C204 296 204 180 226 128Z" fill="#7d3b3b" stroke="#55231f" stroke-width="3"/>';
+  var lungs = mirror('<ellipse cx="250" cy="152" rx="23" ry="31" fill="#eaa0ab" stroke="#b56c78" stroke-width="2"/><path d="M240 140 q10 8 0 16 q10 8 0 16 M256 136 q8 10 0 20 q8 10 0 20" stroke="#c97f8b" stroke-width="1.5" fill="none"/>');
+  var heart = '<path d="M300 172 C282 160 272 146 278 134 C284 122 298 124 300 136 C302 124 316 122 322 134 C328 146 318 160 300 172Z" fill="#b8323a" stroke="#6e1a20" stroke-width="2.5"/><path d="M290 132 q-4 -14 6 -18 M310 132 q4 -14 -6 -18" stroke="#c75b62" stroke-width="5" fill="none" stroke-linecap="round"/>';
+  var fat = mirror('<g fill="#f2b84a" stroke="#c48a22" stroke-width="1.5"><path d="M236 286 q-8 14 0 30 q6 4 8 -4 q-4 -12 2 -26Z"/><path d="M246 284 q-6 16 4 32 q6 2 6 -6 q-6 -12 0 -26Z"/><path d="M256 288 q-4 14 6 26 q5 0 4 -8 q-6 -8 -2 -18Z"/></g>');
+  var organs = belly + '<g>' + cavity + lungs + heart +
+    '<path d="M346 206 C372 214 376 246 356 266 C346 276 330 272 334 260 C348 246 348 226 336 214Z" fill="#ead2b4" stroke="#a88760" stroke-width="2.5"/>' +
+    '<path d="M300 300 C270 300 262 282 280 276 C300 270 318 288 334 276 C348 266 336 250 316 256 C296 262 278 254 286 244 C294 236 314 244 324 238" stroke="#a88760" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M300 300 C270 300 262 282 280 276 C300 270 318 288 334 276 C348 266 336 250 316 256 C296 262 278 254 286 244 C294 236 314 244 324 238" stroke="#f0d7ba" stroke-width="12" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="268" cy="258" r="9" fill="#6b1d2a" stroke="#3f0f18" stroke-width="2"/>' +
+    '<path d="M300 300 C304 312 296 318 300 330" stroke="#a37d57" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M300 300 C304 312 296 318 300 330" stroke="#d9b48e" stroke-width="22" fill="none" stroke-linecap="round"/>' + fat +
+    '<ellipse cx="262" cy="192" rx="38" ry="25" fill="#7a2f22" stroke="#4a1a12" stroke-width="2.5"/><ellipse cx="338" cy="192" rx="38" ry="25" fill="#7a2f22" stroke="#4a1a12" stroke-width="2.5"/><ellipse cx="300" cy="204" rx="22" ry="18" fill="#86372a" stroke="#4a1a12" stroke-width="2.5"/><path d="M246 182 q14 -8 26 0 M322 182 q14 -8 26 0" stroke="#9c4a3a" stroke-width="3" fill="none"/>' +
+    '<circle cx="300" cy="226" r="8" fill="#4e9a3d" stroke="#2d5f22" stroke-width="2"/>' + '</g>';
+  /* 6. digestive organs lifted out */
+  var deep = belly + '<g>' + cavity +
+    '<g fill="#e8dcc4" stroke="#a89878" stroke-width="2">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { return '<rect x="292" y="' + (176 + k * 19) + '" width="16" height="15" rx="4"/>'; }).join('') + '</g>' +
+    lungs.replace(/ry="31"/g, 'ry="36"') + heart +
+    mirror('<path d="M282 236 C268 244 266 296 282 306 C292 300 292 244 282 236Z" fill="#7a2430" stroke="#4a1018" stroke-width="2.5"/>') +
+    '<path d="M300 318 C276 312 266 330 278 340 C290 346 300 336 300 332 C300 336 310 346 322 340 C334 330 324 312 300 318Z" fill="#efe6d4" fill-opacity=".8" stroke="#b6a789" stroke-width="2"/>' + fat + '</g>';
+
+  DISSECT({
+    key: 'frog', name: 'Frog Dissection', std: STD,
+    steps: [
+      { type: 'info', short: 'Why a frog?', kind: 'Get ready', t: 'Why scientists study frogs', std: STD,
+        html: '<p>Frogs are <b>vertebrates</b>, animals with a backbone, just like you. A frog has a heart, lungs, liver, stomach, intestines and kidneys, so it is a good model for learning how body systems work together.</p>' +
+          '<p>Frogs are also <b>amphibians</b>. They live part of their life in water and part on land, and they can take in oxygen through their moist skin.</p>' +
+          '<p><b>Your mission:</b> find the frog\'s organs and figure out which body system each one belongs to.</p>' +
+          '<p class="dx-note">In this virtual lab no animal is used. Your progress saves on this device, so you can stop and come back later.</p>',
+        check: [{ q: 'Why is a frog a good model for learning about the human body?', a: ['It is a vertebrate with many of the same organs as people', 'It has no organs, so it is easy to study', 'It is a mammal like people', 'It has the exact same body as a person'], why: 'Frogs and people are both vertebrates, so many organs and systems are alike.' }] },
+      DISSECT.toolsStep(),
+      { type: 'label', short: 'Outside', kind: 'Observe', t: 'Label the outside of the frog', std: STD, view: '0 0 600 440', alt: 'A green frog seen from above with eyes on top of its head, round eardrums, short front legs and long webbed back legs',
+        p: 'Look at the top (dorsal) side of the frog. Find each part.',
+        art: outside,
+        parts: [
+          { n: 'Eye', x: 350, y: 96, f: 'Big eyes on top of the head let the frog see above the water while its body hides below.', s: 'r' },
+          { n: 'External nostril', x: 312, y: 58, f: 'Holes on the snout that let air in. They connect to the inside of the mouth.', s: 'r', h: 'Look for two tiny holes at the tip of the snout.' },
+          { n: 'Tympanum (eardrum)', x: 226, y: 142, f: 'The round eardrum behind the eye. It picks up sound vibrations. Frogs have no outer ear flap.', s: 'l', h: 'It is a round circle behind the eye.' },
+          { n: 'Front leg', x: 176, y: 224, f: 'Short front legs hold the body up and soften the landing after a jump.', s: 'l' },
+          { n: 'Back leg', x: 166, y: 318, f: 'Long, strong back legs with big muscles for jumping and swimming.', s: 'l' },
+          { n: 'Webbed foot', x: 134, y: 408, f: 'Skin between the toes acts like a paddle for swimming.', s: 'r', h: 'Look at the toes on a back foot.' },
+          { n: 'Skin', x: 326, y: 250, f: 'Thin, moist skin. Frogs take in oxygen through their skin. The spots help the frog blend in.', s: 'r' }
+        ],
+        check: [
+          { q: 'A frog sits in a pond with only the top of its head out of the water. Why is this a good hiding spot?', a: ['Its eyes and nostrils are on top of its head, so it can see and breathe', 'It can hear better under water', 'Its back legs are on its head', 'It cannot breathe on land'], why: 'Eyes and nostrils on top of the head let the frog watch and breathe while staying hidden.' },
+          { q: 'Which part of the frog helps it hear?', a: ['Tympanum', 'Webbed foot', 'Skin spots', 'Front leg'], why: 'The tympanum is the frog\'s eardrum.' }
+        ] },
+      { type: 'label', short: 'Mouth', kind: 'Observe', t: 'Label the inside of the mouth', std: STD, view: '0 0 600 420', alt: 'A frog mouth opened wide, with the roof of the mouth on top and the tongue on the bottom',
+        p: 'The mouth has been opened wide by cutting the corners of the jaw. The roof of the mouth is on top, and the floor with the tongue is on the bottom.',
+        art: mouth,
+        parts: [
+          { n: 'Upper jaw teeth', x: 110, y: 160, f: 'Tiny teeth along the edge of the upper jaw. They grip prey so it cannot escape. Frogs do not chew. They swallow food whole.', s: 'u', h: 'Look along the edge of the top jaw.' },
+          { n: 'Internal nostril', x: 348, y: 104, f: 'Openings in the roof of the mouth that connect to the nostrils, so air can flow from the nose into the mouth.', s: 'r' },
+          { n: 'Vomerine teeth', x: 320, y: 145, f: 'Two small patches of teeth on the roof of the mouth. They also help hold prey.', s: 'r', h: 'Look for two little groups of teeth in the middle of the roof.' },
+          { n: 'Eustachian tube opening', x: 428, y: 180, f: 'Openings at the back corners of the mouth that lead to the eardrums. They keep air pressure even on both sides of the eardrum.', s: 'd' },
+          { n: 'Esophagus', x: 300, y: 212, f: 'The opening at the back of the throat. Food goes down this tube to the stomach.', s: 'r' },
+          { n: 'Glottis', x: 300, y: 248, f: 'A slit in the floor of the mouth that opens to the lungs. Air goes through here.', s: 'r', h: 'It is a small slit behind the tongue.' },
+          { n: 'Tongue', x: 300, y: 318, f: 'A sticky tongue attached at the FRONT of the mouth. It flips out to catch insects.', s: 'r' }
+        ],
+        check: [
+          { q: 'The frog\'s tongue is attached at the front of the mouth. How does that help it?', a: ['The tongue can flip out far and fast to catch insects', 'It helps the frog chew', 'It keeps water out of the lungs', 'It helps the frog hear'], why: 'Attached at the front, the long sticky tongue flips out like a whip.' },
+          { q: 'Food and air both enter the mouth. Which opening leads to the lungs?', a: ['Glottis', 'Esophagus', 'Eustachian tube', 'Internal nostril'], why: 'The glottis opens to the lungs. The esophagus leads to the stomach.' }
+        ] },
+      { type: 'cut', short: 'Cut 1: skin', kind: 'Cut', t: 'Cut 1: open the skin', std: STD, view: '0 0 600 440', alt: 'The frog lying on its back, pinned to the tray, with dashed cut lines on its belly',
+        p: 'The frog is on its back with its legs pinned. Frog skin is loose, so it is cut first and pinned back. Make three cuts, like the letter I.',
+        art: belly, tool: 'Scissors', toolQ: 'You will lift the skin and cut through it. Which tool does the cutting?', toolWhy: 'Lift the skin with forceps and cut with scissors. Scissors make it easy to cut only the skin and not what is under it.',
+        cuts: midCuts, after: muscle,
+        done: 'The skin flaps are pinned back. Under the skin is a layer of muscle. The dark line down the middle is the abdominal vein, a blood vessel.',
+        check: [{ q: 'Why do you lift the skin with forceps before cutting?', a: ['So you only cut the skin and do not damage the organs underneath', 'So the skin grows back', 'To make the frog lighter', 'Forceps make the skin softer'], why: 'Lifting pulls the skin away from what is under it.' }] },
+      { type: 'cut', short: 'Cut 2: muscle', kind: 'Cut', t: 'Cut 2: open the muscle layer', std: STD, view: '0 0 600 440', alt: 'The muscle layer of the belly with a dark vein down the middle and dashed cut lines beside it',
+        p: 'Now cut through the belly muscle. Cut just beside the dark abdominal vein so you do not cut the blood vessel.',
+        art: muscle, tool: 'Forceps', cutIcon: 'Scissors', toolQ: 'The organs are right under this muscle. Which tool should you use FIRST, to lift the muscle away from them?', toolWhy: 'Lift the muscle with forceps, then snip with scissors. Lifting keeps the scissors from cutting into the organs.',
+        cuts: [{ n: 'Cut up beside the vein', pts: line(318, 316, 318, 154, 7) }, { n: 'Cut across the top', pts: line(232, 156, 368, 156, 6) }, { n: 'Cut across the bottom', pts: line(234, 312, 366, 312, 6) }],
+        after: organs,
+        done: 'The body cavity is open, and you can see the organs. Next you will name them.',
+        check: [{ q: 'Why should you cut beside the abdominal vein instead of on top of it?', a: ['So the blood vessel is not cut', 'Because veins are hard like bone', 'So the frog can still jump', 'There is no reason'], why: 'Careful scientists avoid cutting blood vessels and organs so they can study them.' }] },
+      { type: 'label', short: 'Organs', kind: 'Observe', t: 'Label the frog\'s organs', std: STD, view: '0 0 600 440', alt: 'The frog\'s open body cavity showing the heart, lungs, liver, stomach, intestines and fat bodies',
+        p: 'The frog\'s head is at the top. Because the frog is on its back, the frog\'s left side is on YOUR right.',
+        art: organs,
+        parts: [
+          { n: 'Heart', x: 300, y: 146, f: 'Pumps blood around the body. A frog heart has three chambers. A human heart has four.', s: 'u' },
+          { n: 'Lungs', x: 352, y: 150, f: 'Two spongy sacs that fill with air. Oxygen moves into the blood here.', s: 'r', h: 'They are pink and spongy, next to the heart.' },
+          { n: 'Liver', x: 248, y: 196, f: 'The biggest organ, with three lobes. It makes bile, which helps break down fat.', s: 'l', h: 'It is the large dark brown organ.' },
+          { n: 'Gallbladder', x: 300, y: 226, f: 'A small green sac under the liver that stores bile until food needs it.', s: 'r', h: 'Look for a small green sac.' },
+          { n: 'Stomach', x: 352, y: 260, f: 'A curved, J-shaped bag on the frog\'s left side. It stores food and starts breaking it down.', s: 'r' },
+          { n: 'Spleen', x: 268, y: 258, f: 'A small, round, dark red organ. It stores blood cells and helps fight sickness.', s: 'l', h: 'It is small, round and very dark.' },
+          { n: 'Small intestine', x: 312, y: 284, f: 'A long coiled tube where food is broken down and taken into the blood.', s: 'r' },
+          { n: 'Large intestine', x: 300, y: 326, f: 'A short, wide tube that takes water out of waste before it leaves the body.', s: 'r' },
+          { n: 'Fat bodies', x: 244, y: 306, f: 'Yellow, finger-shaped fat. The frog uses this stored energy while it hibernates in winter.', s: 'l', h: 'They are yellow and finger-shaped.' }
+        ],
+        check: [
+          { q: 'Food travels from the stomach next to the...', a: ['Small intestine', 'Large intestine', 'Liver', 'Heart'], why: 'Stomach → small intestine → large intestine.' },
+          { q: 'A frog hibernates all winter without eating. Which part gives it energy?', a: ['Fat bodies', 'Gallbladder', 'Lungs', 'Spleen'], why: 'The fat bodies store food energy for winter.' }
+        ] },
+      { type: 'label', short: 'Deeper', kind: 'Observe', t: 'Look deeper: lift out the digestive organs', std: STD, view: '0 0 600 440', alt: 'The frog\'s body cavity with the digestive organs removed, showing the lungs, kidneys, backbone and urinary bladder',
+        p: 'The liver, stomach and intestines have been lifted out with forceps. Now you can see what was hidden underneath.',
+        art: deep,
+        parts: [
+          { n: 'Lungs', x: 250, y: 150, f: 'Now you can see both lungs fully. The frog also breathes through its skin and the lining of its mouth.', s: 'l' },
+          { n: 'Backbone', x: 300, y: 196, f: 'The frog\'s spine. It protects the spinal cord, which carries messages between the brain and the body.', s: 'r', h: 'Look for the row of bones down the middle.' },
+          { n: 'Kidneys', x: 318, y: 272, f: 'Two long, dark red organs along the back. They clean wastes out of the blood and make urine.', s: 'r', h: 'They are long, dark red, and lie against the back.' },
+          { n: 'Urinary bladder', x: 300, y: 330, f: 'A thin sac that stores urine until it leaves the body.', s: 'r', h: 'It is a thin, see-through sac at the bottom.' }
+        ],
+        check: [{ q: 'Which organs clean wastes out of the blood?', a: ['Kidneys', 'Lungs', 'Fat bodies', 'Gallbladder'], why: 'The kidneys filter blood and make urine.' }] },
+      { type: 'sort', short: 'Body systems', kind: 'Think', t: 'Sort the organs into body systems', std: STD,
+        p: 'Organs work together in groups called body systems. Put each part into the system it belongs to.',
+        bins: [{ n: 'Digestive', d: 'Breaks down food' }, { n: 'Respiratory', d: 'Takes in oxygen' }, { n: 'Circulatory', d: 'Moves blood' }, { n: 'Excretory', d: 'Removes wastes' }, { n: 'Nervous', d: 'Senses and sends messages' }],
+        items: [['Stomach', 'Digestive', 'It stores and breaks down food.'], ['Small intestine', 'Digestive', 'Food is broken down and taken in here.'], ['Liver', 'Digestive', 'Its bile helps break down fat.'], ['Tongue', 'Digestive', 'It catches food.'], ['Esophagus', 'Digestive', 'It carries food to the stomach.'], ['Lungs', 'Respiratory', 'Oxygen enters the blood here.'], ['Glottis', 'Respiratory', 'It is the opening to the lungs.'], ['Heart', 'Circulatory', 'It pumps blood.'], ['Abdominal vein', 'Circulatory', 'It carries blood.'], ['Kidneys', 'Excretory', 'They filter wastes from blood.'], ['Urinary bladder', 'Excretory', 'It stores urine.'], ['Tympanum', 'Nervous', 'It senses sound for the brain.'], ['Eye', 'Nervous', 'It senses light for the brain.']],
+        check: [{ q: 'A frog catches a fly. Which systems work together to turn the fly into energy for its muscles?', a: ['Digestive, circulatory and respiratory', 'Only the nervous system', 'Only the excretory system', 'Only the skeleton'], why: 'Digestion breaks down food, the blood carries it, and oxygen from breathing helps release its energy.' }] },
+      { type: 'quiz', short: 'Quiz', kind: 'Show what you know', t: 'Frog quiz', std: STD,
+        p: 'One try for each question. You can take it again at the end.',
+        qs: [
+          { q: 'What is the largest organ in the frog\'s body cavity?', a: ['Liver', 'Heart', 'Spleen', 'Gallbladder'], why: 'The three-lobed liver is the biggest organ.' },
+          { q: 'How many chambers does a frog heart have?', a: ['Three', 'Two', 'Four', 'One'], why: 'Frogs have three chambers. People have four.' },
+          { q: 'Which list shows the path of food in order?', a: ['Mouth → esophagus → stomach → small intestine → large intestine', 'Mouth → stomach → esophagus → large intestine → small intestine', 'Mouth → lungs → stomach → kidneys', 'Esophagus → mouth → liver → heart'], why: 'Food moves down the esophagus to the stomach, then through the small and large intestines.' },
+          { q: 'Besides its lungs, how else can a frog take in oxygen?', a: ['Through its moist skin', 'Through its tympanum', 'Through its fat bodies', 'Through its kidneys'], why: 'Oxygen can pass through a frog\'s thin, moist skin.' },
+          { q: 'Which organ stores bile?', a: ['Gallbladder', 'Spleen', 'Urinary bladder', 'Stomach'], why: 'The liver makes bile and the gallbladder stores it.' },
+          { q: 'Which body system includes the kidneys and urinary bladder?', a: ['Excretory', 'Digestive', 'Respiratory', 'Nervous'], why: 'They remove wastes from the body.' },
+          { q: 'What do the heart and lungs do together?', a: ['The lungs bring in oxygen and the heart pumps oxygen-rich blood to the body', 'They break down food', 'They make urine', 'They help the frog hear'], why: 'The respiratory and circulatory systems work together to deliver oxygen.' },
+          { q: 'Why are a frog\'s back legs so long and strong?', a: ['For jumping and swimming', 'For catching insects with its feet', 'For hearing', 'For storing fat'], why: 'Big leg muscles push the frog through the air and water.' }
+        ] },
+      { type: 'sheet', short: 'Lab sheet', kind: 'Lab sheet', t: 'Lab sheet', std: STD,
+        p: 'Answer each question in complete sentences, then turn in your lab sheet for Mr. Walker.',
+        prompts: [
+          'Choose two body systems you saw in the frog. Name the organs in each and explain how the two systems work together.',
+          'Describe the path food takes through the frog\'s body. Name at least four organs in order.',
+          'Name two ways the frog\'s body is like a human body and one way it is different.',
+          'How do the frog\'s body parts help it live both in water and on land?'
+        ] }
+    ]
+  });
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

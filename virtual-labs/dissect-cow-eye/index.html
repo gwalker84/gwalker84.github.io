@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cow's Eye Dissection · Walker Labs</title>
+<meta name="description" content="Virtual cow's eye dissection: label the outside, make the cuts, find the iris, lens, retina and blind spot, then take the quiz and turn in the lab sheet (6.LS1.8).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="../dissections/dissect.css">
+</head><body class="life">
+<header class="solo"><div class="top"><a class="back" href="../dissections/">← All virtual dissections</a>
+<h1>👁️ Cow's Eye Dissection</h1><p>Cut open a cow's eye, find each part, and learn how the eye turns light into a message for the brain.</p></div></header>
+<main id="app" aria-live="off"><p>Loading the dissection…</p></main>
+<footer><a href="../dissections/">All virtual dissections</a> · Mr. Walker's Virtual Labs</footer>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="../dissections/dissect.js"></script>
+<script>
+(function () {
+  var STD = '6.LS1.8';
+  /* outside of the eye, seen from the side (front of the eye on the left) */
+  var outside =
+    '<g>' +
+    '<path d="M408 192 C450 186 500 184 538 190 Q552 210 538 230 C500 236 450 234 408 228Z" fill="#efe3c4" stroke="#b9a77d" stroke-width="3"/>' +
+    '<path d="M450 190 v40 M490 188 v44" stroke="#d6c69c" stroke-width="3"/>' +
+    '<ellipse cx="543" cy="210" rx="9" ry="20" fill="#e6d6ae" stroke="#b9a77d" stroke-width="3"/>' +
+    '<g fill="#f2d16b" stroke="#c9a23c" stroke-width="2.5"><circle cx="372" cy="112" r="34"/><circle cx="404" cy="140" r="30"/><circle cx="342" cy="96" r="24"/><circle cx="372" cy="308" r="34"/><circle cx="404" cy="282" r="30"/><circle cx="342" cy="324" r="22"/><circle cx="420" cy="176" r="20"/><circle cx="420" cy="246" r="20"/></g>' +
+    '<g fill="#fbe7a1" opacity=".7"><circle cx="362" cy="102" r="10"/><circle cx="396" cy="132" r="9"/><circle cx="364" cy="298" r="10"/></g>' +
+    '<defs><radialGradient id="sc" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eee8dc"/><stop offset="1" stop-color="#cfc5b3"/></radialGradient>' +
+    '<radialGradient id="co" cx=".35" cy=".4" r=".8"><stop offset="0" stop-color="#e9f1f5"/><stop offset="1" stop-color="#9eb3c2"/></radialGradient></defs>' +
+    '<circle cx="300" cy="210" r="120" fill="url(#sc)" stroke="#a99d88" stroke-width="3"/>' +
+    '<path d="M300 210 m-30 -112 q10 20 0 40 M318 120 q-8 30 6 60 M282 300 q10 -20 0 -40" stroke="#e3a1a1" stroke-width="2" fill="none" opacity=".7"/>' +
+    '<path d="M228 104 C262 82 320 74 360 92 L352 112 C318 98 270 104 238 124Z" fill="#a33b3b" stroke="#6f2222" stroke-width="2.5"/>' +
+    '<path d="M228 316 C262 338 320 346 360 328 L352 308 C318 322 270 316 238 296Z" fill="#a33b3b" stroke="#6f2222" stroke-width="2.5"/>' +
+    '<path d="M240 108 C270 92 312 88 350 100 M240 312 C270 328 312 332 350 320" stroke="#c75656" stroke-width="2" fill="none"/>' +
+    '<path d="M205 136 C150 160 150 260 205 284 A120 120 0 0 1 205 136Z" fill="url(#co)" stroke="#7c93a3" stroke-width="3"/>' +
+    '<path d="M186 160 C170 180 168 214 176 238" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75"/>' +
+    '</g>';
+  var cutArt = outside.replace(/<g fill="#f2d16b"[\s\S]*?<\/g><g fill="#fbe7a1"[\s\S]*?<\/g>/, '').replace(/<path d="M228 (104|316)[^>]*>/g, '').replace(/<path d="M240 108[^>]*>/, '');
+  /* the eye cut in two: front half (left) and back half (right) */
+  var halves =
+    '<g>' +
+    '<g transform="translate(160 210)"><circle r="112" fill="#efe9de" stroke="#a99d88" stroke-width="3"/><circle r="98" fill="#2b2320"/><circle r="74" fill="#3d2c24"/><circle r="52" fill="#5a3b2a"/><ellipse rx="26" ry="11" fill="#151313"/><circle cx="-34" cy="30" r="26" fill="#e7c879" opacity=".85" stroke="#b89a4e" stroke-width="2"/></g>' +
+    '<g transform="translate(440 210)"><circle r="112" fill="#efe9de" stroke="#a99d88" stroke-width="3"/><circle r="100" fill="#221a1a"/><path d="M-92 -10 C-70 -84 70 -84 92 -10 C60 -30 -60 -30 -92 -10Z" fill="#2f8f8f"/><circle r="96" fill="#d7d3c4" opacity=".55"/><circle cx="12" cy="18" r="9" fill="#f6efd9" stroke="#a99d88" stroke-width="2"/></g>' +
+    '<text x="160" y="360" text-anchor="middle" class="lbl" font-size="20">Front half</text><text x="440" y="360" text-anchor="middle" class="lbl" font-size="20">Back half</text>' +
+    '</g>';
+  /* front half, looking at it from the inside */
+  var front =
+    '<g>' +
+    '<circle cx="300" cy="210" r="132" fill="#eee8dc" stroke="#a99d88" stroke-width="3"/>' +
+    '<circle cx="300" cy="210" r="117" fill="#2a2221"/>' +
+    '<g stroke="#4a3a33" stroke-width="3">' + (function () { var s = ''; for (var a = 0; a < 360; a += 10) { var r = a * Math.PI / 180; s += '<path d="M' + (300 + 88 * Math.cos(r)).toFixed(1) + ' ' + (210 + 88 * Math.sin(r)).toFixed(1) + ' L' + (300 + 112 * Math.cos(r)).toFixed(1) + ' ' + (210 + 112 * Math.sin(r)).toFixed(1) + '"/>'; } return s; })() + '</g>' +
+    '<circle cx="300" cy="210" r="86" fill="#5c3c2a"/><circle cx="300" cy="210" r="86" fill="none" stroke="#3a261b" stroke-width="5"/>' +
+    '<g stroke="#7a5238" stroke-width="2" opacity=".8">' + (function () { var s = ''; for (var a = 0; a < 360; a += 15) { var r = a * Math.PI / 180; s += '<path d="M' + (300 + 48 * Math.cos(r)).toFixed(1) + ' ' + (210 + 26 * Math.sin(r)).toFixed(1) + ' L' + (300 + 82 * Math.cos(r)).toFixed(1) + ' ' + (210 + 82 * Math.sin(r)).toFixed(1) + '"/>'; } return s; })() + '</g>' +
+    '<ellipse cx="300" cy="210" rx="44" ry="18" fill="#9fb3bf" stroke="#1a1414" stroke-width="5"/><ellipse cx="290" cy="205" rx="12" ry="5" fill="#fff" opacity=".6"/>' +
+    '<ellipse cx="506" cy="330" rx="40" ry="32" fill="#e9c97a" stroke="#b08d3e" stroke-width="3" opacity=".95"/><ellipse cx="494" cy="318" rx="14" ry="8" fill="#fff6d6" opacity=".8"/>' +
+    '</g>';
+  /* back half, looking into the cup */
+  var back =
+    '<g>' +
+    '<circle cx="300" cy="210" r="132" fill="#eee8dc" stroke="#a99d88" stroke-width="3"/>' +
+    '<circle cx="300" cy="210" r="119" fill="#231b1b"/>' +
+    '<defs><linearGradient id="tp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46c3b5"/><stop offset=".5" stop-color="#3a7fd0"/><stop offset="1" stop-color="#7f6be0"/></linearGradient></defs>' +
+    '<path d="M196 168 C220 104 380 96 410 160 C392 196 330 214 300 214 C262 214 212 200 196 168Z" fill="url(#tp)" opacity=".95"/>' +
+    '<path d="M300 222 C240 222 214 250 220 286 C240 318 360 320 380 286 C388 252 356 222 300 222Z M300 222 C292 190 270 176 246 182" fill="#e8d8c8" stroke="#c4ad97" stroke-width="2.5" opacity=".92"/>' +
+    '<path d="M236 262 q20 -10 40 0 t40 0 t40 0 M244 290 q18 -8 36 0 t36 0 t36 0" stroke="#c9a995" stroke-width="2.5" fill="none"/>' +
+    '<g stroke="#c95c5c" stroke-width="2.2" fill="none" opacity=".9"><path d="M300 222 C280 240 262 250 244 270"/><path d="M300 222 C318 242 338 254 358 268"/><path d="M300 222 C300 250 300 272 296 300"/></g>' +
+    '<circle cx="300" cy="222" r="11" fill="#fff4dc" stroke="#b99f7c" stroke-width="2.5"/>' +
+    '<path d="M452 300 C470 270 548 270 566 300 C580 336 540 362 506 360 C470 358 440 330 452 300Z" fill="#dbe9ef" fill-opacity=".55" stroke="#9bb6c2" stroke-width="2.5"/><path d="M470 296 q16 -12 34 -6" stroke="#fff" stroke-width="4" fill="none" opacity=".8" stroke-linecap="round"/>' +
+    '</g>';
+  function ell(cx, cy, rx, ry, a0, a1, n) { var p = []; for (var k = 0; k <= n; k++) { var t = (a0 + (a1 - a0) * k / n) * Math.PI / 180; p.push([Math.round(cx + rx * Math.cos(t)), Math.round(cy + ry * Math.sin(t))]); } return p; }
+
+  DISSECT({
+    key: 'cow-eye', name: "Cow's Eye Dissection", std: STD,
+    steps: [
+      { type: 'info', short: 'Why a cow eye?', kind: 'Get ready', t: 'Why scientists study a cow\'s eye', std: STD,
+        html: '<p>A cow\'s eye is built a lot like yours. It is bigger, so the parts are easier to see. Cow eyes come from cattle raised for food, so no animal is harmed just for a science class.</p>' +
+          '<p><b>Your mission:</b> find the parts that let an eye collect light and send a message to the brain.</p>' +
+          '<ol><li>Learn the tools and safety rules.</li><li>Label the outside of the eye.</li><li>Make two cuts to open the eye.</li><li>Label the parts inside the front and back halves.</li><li>Look through the lens.</li><li>Take the quiz and turn in your lab sheet.</li></ol>' +
+          '<p class="dx-note">Tip: your progress saves on this device, so you can stop and come back later.</p>',
+        check: [{ q: 'What is the main job of an eye?', a: ['Collect light and send a message about it to the brain', 'Pump blood to the head', 'Make tears so the face stays wet', 'Hear sounds from far away'], why: 'The eye is a sense organ. It senses light and the optic nerve carries the message to the brain.' }] },
+      DISSECT.toolsStep(),
+      { type: 'label', short: 'Outside', kind: 'Observe', t: 'Label the outside of the eye', std: STD, view: '0 0 600 420', alt: 'A cow eye seen from the side, with the clear cornea on the left and the optic nerve on the right',
+        p: 'The front of the eye is on the left. Before cutting, scientists look closely at the outside. Find each part.',
+        art: outside,
+        parts: [
+          { n: 'Cornea', x: 172, y: 210, f: 'The clear dome on the front of the eye. Light enters here. It looks cloudy in a preserved eye, but it is clear in a living cow.', h: 'Light has to get in at the very front.' },
+          { n: 'Sclera', x: 286, y: 226, f: 'The tough white outer layer. It protects the eye and keeps its round shape. It is the "white of the eye."', h: 'It is the big white ball.' },
+          { n: 'Eye muscle', x: 300, y: 330, f: 'Muscles attached to the sclera move the eye up, down and side to side so the cow can look around.', h: 'Look for the red bands.' },
+          { n: 'Fat', x: 404, y: 282, f: 'Yellow fat cushions the eye in the bony eye socket and protects it from bumps.', h: 'It is yellow and lumpy.' },
+          { n: 'Optic nerve', x: 520, y: 210, f: 'A thick cord at the back. It carries messages from the eye to the brain.', h: 'It sticks out the back like a short cord.' }
+        ],
+        check: [
+          { q: 'Which part carries the message about what the eye sees to the brain?', a: ['Optic nerve', 'Cornea', 'Fat', 'Sclera'], why: 'The optic nerve is like a cable from the eye to the brain.' },
+          { q: 'Why is the sclera tough?', a: ['It protects the eye and holds its shape', 'It lets light in', 'It makes the eye see color', 'It stores fat for energy'], why: 'The sclera is the eye\'s tough protective wall.' }
+        ] },
+      { type: 'cut', short: 'Cut 1: slit', kind: 'Cut', t: 'Cut 1: make a small slit in the sclera', std: STD, view: '0 0 600 420', alt: 'The eye with fat trimmed away and a short dashed line on the top of the sclera',
+        p: 'The fat and muscle have been trimmed away. Now start the opening about 1 centimeter behind the cornea, where the sclera is easier to cut.',
+        art: cutArt, tool: 'Scalpel', toolQ: 'The sclera is very tough. Which tool makes the first small slit?', toolWhy: 'A scalpel has a sharp point that can start a slit in tough tissue. Hold the eye on the tray and cut away from your fingers.',
+        cuts: [{ n: 'Short slit through the sclera', pts: ell(300, 210, 110, 110, 234, 258, 4) }],
+        done: 'A little clear, watery liquid may leak out. That is aqueous humor and vitreous humor, the fluids that fill the eye.',
+        check: [{ q: 'Why does the first cut go behind the cornea instead of through it?', a: ['So the front parts like the cornea, iris and lens stay whole to study', 'Because the cornea is made of bone', 'Because the cornea is where the optic nerve is', 'There is no reason'], why: 'Cutting around the middle keeps the important front parts in one piece.' }] },
+      { type: 'cut', short: 'Cut 2: around', kind: 'Cut', t: 'Cut 2: cut around the middle of the eye', std: STD, view: '0 0 600 420', alt: 'The eye with a dashed line going all the way around its middle',
+        p: 'Now cut all the way around the eye, like cutting a ball into a front half and a back half.',
+        art: cutArt + '<path d="M300 90 A30 120 0 0 0 300 330" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 6" opacity=".35"/>',
+        tool: 'Scissors', toolQ: 'The slit is open. Which tool is best for cutting all the way around?', toolWhy: 'Slide one blade of the scissors into the slit and cut around. Scissors are safer and easier to control than a scalpel for a long cut.',
+        cuts: [{ n: 'Cut around the middle of the eye', pts: ell(300, 210, 30, 120, -90, 270, 16) }],
+        after: halves,
+        done: 'The eye is now in two halves. A clear jelly (vitreous humor) stays in the back half, and the lens may stick to it. Next you will look at each half.',
+        check: [{ q: 'What is the clear jelly that fills most of the eye?', a: ['Vitreous humor', 'Optic nerve', 'Fat', 'Iris'], why: 'Vitreous humor fills the eye and helps keep its round shape.' }] },
+      { type: 'label', short: 'Front half', kind: 'Observe', t: 'Label the front half of the eye', std: STD, view: '0 0 600 420', alt: 'The front half of the eye seen from the inside, with the brown iris, the oval pupil, and the lens lying beside it',
+        p: 'You are looking at the front half from the inside. The lens has been lifted out and set on the tray.',
+        art: front,
+        parts: [
+          { n: 'Iris', x: 300, y: 150, f: 'The colored ring of muscle. It makes the pupil bigger in dim light and smaller in bright light.', h: 'It is the colored ring around the hole.' },
+          { n: 'Pupil', x: 300, y: 210, f: 'The opening in the iris where light passes through. A cow\'s pupil is a wide oval, which helps it watch for danger all around.', h: 'It is the opening in the middle.' },
+          { n: 'Ciliary body', x: 233, y: 277, f: 'The dark ring of tiny muscles that holds the lens and changes its shape to focus.', h: 'It is the dark ring with lines, just outside the iris.' },
+          { n: 'Sclera', x: 410, y: 160, f: 'The tough white outer layer, seen here as the white rim of the cut eye.', s: 'r' },
+          { n: 'Lens', x: 506, y: 330, f: 'A clear, flexible bean shape behind the pupil. It bends (focuses) light onto the retina. In a preserved eye it turns yellow and hard.', s: 'l', h: 'It was lifted out and set on the tray.' }
+        ],
+        check: [
+          { q: 'You walk from a dark room into bright sun. What does the iris do?', a: ['Makes the pupil smaller to let in less light', 'Makes the pupil bigger to let in more light', 'Turns the eye a different color', 'Nothing changes'], why: 'The iris protects the retina from too much light by shrinking the pupil.' },
+          { q: 'Which part focuses light onto the back of the eye?', a: ['Lens', 'Iris', 'Sclera', 'Optic nerve'], why: 'The lens bends light so it lands sharply on the retina.' }
+        ] },
+      { type: 'lens', short: 'Use the lens', kind: 'Try it', t: 'Look through the lens', std: STD,
+        p: 'In a real dissection, students set the lens on a printed page. Drag the lens over these words and watch what happens.',
+        text: '<p><b>How do we see?</b> Light bounces off an object and enters the eye through the cornea. It passes through the pupil, the opening in the iris.</p><p>The lens bends the light so it focuses on the retina at the back of the eye. Cells in the retina sense the light and send a message through the optic nerve.</p><p>The brain reads the message, and you see the object. Your eyes are like a camera, and your brain is like the screen.</p>',
+        done: 'The lens is curved, so it bends light and makes the words look bigger. That bending is how the lens focuses light on the retina.',
+        check: [{ q: 'Why did the words look bigger under the lens?', a: ['The curved lens bends light', 'The lens is filled with ink', 'The lens glows', 'The words moved closer'], why: 'A curved, clear lens bends light rays. That is the same job it does inside the eye.' }] },
+      { type: 'label', short: 'Back half', kind: 'Observe', t: 'Label the back half of the eye', std: STD, view: '0 0 600 420', alt: 'The back half of the eye seen from inside, with a shiny blue green layer, the cream colored retina, the blind spot, and the jelly on the tray',
+        p: 'You are looking into the back half. The jelly has been poured out onto the tray so you can see the layers.',
+        art: back,
+        parts: [
+          { n: 'Retina', x: 254, y: 286, f: 'A thin cream-colored layer of light-sensing cells. It turns light into nerve messages. It pulls away easily but stays attached at one spot.', h: 'It is the thin cream layer that looks wrinkled.' },
+          { n: 'Blind spot (optic disc)', x: 300, y: 222, f: 'The spot where the retina joins the optic nerve. There are no light-sensing cells here, so this spot cannot see.', s: 'r', h: 'Find where the retina is held down.' },
+          { n: 'Tapetum lucidum', x: 330, y: 150, f: 'A shiny blue-green layer that reflects light back through the retina. It helps cows see in dim light. It is why animal eyes glow at night. People do not have one.', h: 'It is the shiny rainbow-colored layer.' },
+          { n: 'Choroid', x: 188, y: 236, f: 'A dark layer full of blood vessels between the retina and sclera. It brings food and oxygen to the eye.', s: 'l', h: 'It is the dark layer just inside the white wall.' },
+          { n: 'Vitreous humor', x: 510, y: 312, f: 'The clear jelly that filled the eye. It keeps the eye round and lets light pass through to the retina.', s: 'l', h: 'It was poured onto the tray.' }
+        ],
+        check: [
+          { q: 'Which part turns light into messages for the brain?', a: ['Retina', 'Vitreous humor', 'Choroid', 'Sclera'], why: 'Light-sensing cells in the retina send signals through the optic nerve.' },
+          { q: 'Cows have a tapetum lucidum. People do not. What can a cow do better?', a: ['See in dim light', 'See colors', 'Hear at night', 'Smell food'], why: 'The shiny layer reflects light back through the retina, giving it a second chance to be sensed.' }
+        ] },
+      { type: 'quiz', short: 'Quiz', kind: 'Show what you know', t: 'Cow\'s eye quiz', std: STD,
+        p: 'One try for each question. You can take it again at the end.',
+        qs: [
+          { q: 'Put the path of light in order. Which is right?', a: ['Cornea → pupil → lens → retina', 'Retina → lens → pupil → cornea', 'Lens → cornea → retina → pupil', 'Pupil → retina → cornea → lens'], why: 'Light enters at the cornea, passes the pupil, is focused by the lens, and lands on the retina.' },
+          { q: 'Which part protects the eye and gives it its shape?', a: ['Sclera', 'Pupil', 'Lens', 'Retina'], why: 'The sclera is the tough white wall.' },
+          { q: 'Why can\'t the blind spot sense light?', a: ['It has no light-sensing cells because the optic nerve leaves there', 'It is covered by the iris', 'It is full of fat', 'It is behind the lens'], why: 'Where the optic nerve leaves, there is no room for light-sensing cells.' },
+          { q: 'Which two parts work together to send a message to the brain?', a: ['Retina and optic nerve', 'Fat and muscle', 'Cornea and sclera', 'Iris and fat'], why: 'The retina senses the light and the optic nerve carries the message.' },
+          { q: 'What controls how much light enters the eye?', a: ['Iris', 'Lens', 'Vitreous humor', 'Optic nerve'], why: 'The iris changes the size of the pupil.' },
+          { q: 'Which part is found in a cow\'s eye but NOT in a human eye?', a: ['Tapetum lucidum', 'Retina', 'Lens', 'Cornea'], why: 'People do not have the shiny reflecting layer.' },
+          { q: 'A cow\'s pupil is a wide oval. How does this help the cow?', a: ['It helps the cow see a wide area to watch for danger', 'It lets the cow see in the dark with no light', 'It makes the cow\'s eye heavier', 'It makes tears'], why: 'Animals that are hunted often have wide pupils for a wide view.' },
+          { q: 'Which system does the eye send its messages to?', a: ['Nervous system (the brain)', 'Digestive system', 'Skeletal system', 'Respiratory system'], why: 'The eye is a sense organ of the nervous system.' }
+        ] },
+      { type: 'sheet', short: 'Lab sheet', kind: 'Lab sheet', t: 'Lab sheet', std: STD,
+        p: 'Answer each question in complete sentences, then turn in your lab sheet for Mr. Walker.',
+        prompts: [
+          'Describe the path light takes through the eye. Name at least four parts in order.',
+          'How do the retina and the optic nerve work together so you can see?',
+          'Name one way a cow\'s eye is different from a human eye. How does it help the cow survive?',
+          'Which part of the eye surprised you the most? Explain why.'
+        ] }
+    ]
+  });
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>
