@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Science Detective · Walker Labs</title>
+<meta name="description" content="Science Detective: examine clues, sort observations from inferences, and solve science mysteries with a claim, evidence, and reasoning.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--paper:light-dark(#fffbea,#2a2616)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#4a3a2a,#22354f);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1100px;margin:auto;padding:14px max(3vw,12px) 40px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:42px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}.cases button{text-align:left;min-height:130px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:6px solid #8a6a3a;border-radius:16px;font-weight:400}
+.cases b{font:700 20px Fredoka;display:block}.cases small{color:var(--mut)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.steps span{border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:14px;color:var(--mut)}.steps span.on{background:#4a3a2a;color:#fff;border-color:#4a3a2a}.steps span.done{color:#2e7d4f;border-color:#2e9d52}
+.scene{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}.clue{min-height:120px;display:grid;place-items:center;text-align:center;background:var(--paper);color:var(--ink);border:2px dashed var(--line);border-radius:16px;font-weight:600}
+.clue .e{font-size:44px;line-height:1}.clue.seen{border-style:solid;border-color:#2e9d52}.clue.seen::after{content:"✓ in notebook";font-size:12px;color:#2e7d4f}
+.brief{background:var(--paper);border-radius:14px;padding:12px 14px;border-left:6px solid #8a6a3a}
+.note{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}.note li{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:15px}.note li b{font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin-right:6px}
+.opts{display:grid;gap:8px;margin:10px 0}.opts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}.opts button.sel{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63266}.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.msg{font-weight:600;min-height:1.5em}.ok{color:#2e7d4f}.bad{color:#c92a2a}
+.ov{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:14px;z-index:50}.box{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;width:min(560px,100%);max-height:92vh;overflow:auto}
+.report{background:var(--paper);border-radius:14px;padding:14px;margin:10px 0}.report p{margin:6px 0}
+.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🔎 Science Detective</h1><p>Examine the clues, sort observations from inferences, and crack each case with a claim, evidence, and reasoning.</p></header>
+<main>
+<p class="save" id="save"></p>
+<section id="app"></section>
+</main>
+<div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<footer>Science Detective · Walker Labs · Mr. Walker's Science Lab</footer>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+/* clue: [emoji, name, statement, isObservation, isKeyEvidence] */
+const CASES=[
+{t:"The Mystery Powder",g:"5th",std:"5.PS1.3",i:"🧂",brief:"A white powder was spilled all over a lab table, and nobody will say whose it is. Four people had a white powder at school today: Chef Rosa (sugar), Coach Lee (salt), Ms. Patel's class (baking soda), and the art club (cornstarch). Test the powder to find out whose it is.",
+ clues:[["💧","Water test","When stirred into water, the powder dissolved and the water turned clear.",1,0],["🍶","Vinegar test","When vinegar was dropped on the powder, it fizzed and made bubbles.",1,1],["🟤","Iodine test","When iodine was dropped on the powder, it stayed orange-brown and did not turn black.",1,1],["🔬","Hand lens","Under a hand lens, the powder is very fine and has no shiny cube-shaped crystals.",1,0],["👃","Smell","The powder has no smell.",1,0],["🗣️","Janitor's guess","The janitor said, \"It's probably sugar. Kids always spill sugar.\"",0,0],["📝","Student note","A note says, \"I bet the art club did it because they're messy.\"",0,0]],
+ claims:["The powder is baking soda from Ms. Patel's class.","The powder is sugar from Chef Rosa.","The powder is salt from Coach Lee.","The powder is cornstarch from the art club."],c:0,
+ reasons:["Each substance has its own properties. Only baking soda fizzes with vinegar, and cornstarch is the powder that turns iodine black.","All white powders are the same substance, so any of them could be the answer.","A powder that dissolves in water must always be sugar.","The person who is messiest is most likely the one who spilled it."],r:0,
+ wrap:"Baking soda reacts with vinegar to make carbon dioxide gas, which makes the fizz. Cornstarch would have turned the iodine black, and salt and sugar don't fizz."},
+{t:"The Heavy Plant",g:"5th",std:"5.LS1.1",i:"🪴",brief:"Mr. Walker's class grew a bean plant in a pot of soil for three months. The plant got much heavier. Jaylen says the plant must have \"eaten\" the soil. Figure out where the plant's new mass really came from.",
+ clues:[["⚖️","Soil scale","The soil weighed 2,000 grams at the start and 1,995 grams at the end.",1,1],["🌱","Plant scale","The plant weighed 5 grams at the start and 310 grams at the end.",1,0],["🚿","Watering log","The class added only water to the pot, about 100 mL every other day.",1,1],["🫙","Jar test","In a sealed jar with a plant in sunlight, the carbon dioxide level went down.",1,1],["💡","Window","The plant sat by a sunny window the whole time.",1,0],["🗣️","Jaylen's idea","Jaylen said, \"The plant is definitely eating the dirt to grow.\"",0,0],["🗣️","Mia's idea","Mia said, \"I think sunlight turns into the plant's leaves.\"",0,0]],
+ claims:["The plant built most of its new mass from water and carbon dioxide from the air.","The plant built its new mass by eating up the soil.","The plant's new mass is made out of sunlight.","The plant's new mass came from the clay pot."],c:0,
+ reasons:["Plants use sunlight energy to make food from carbon dioxide and water. That food becomes the plant's body, while soil adds only small amounts of nutrients.","Anything that touches a plant becomes part of the plant.","Plants get heavier only when they are moved to a bigger pot.","Light is a kind of matter that plants can store as leaves."],r:0,
+ wrap:"The soil lost only 5 grams, but the plant gained over 300 grams. That mass came from water and carbon dioxide, which plants turn into food during photosynthesis."},
+{t:"The Frozen Pipe",g:"6th",std:"6.PS1.4",i:"🧊",brief:"On Monday morning, a water pipe in the school's outside storage room had burst. Was it a vandal, an old rusty pipe, a heavy truck shaking the ground, or something else?",
+ clues:[["🌡️","Weather report","The temperature on Sunday night dropped to 15°F, well below freezing.",1,1],["🔧","The pipe","The pipe is split along its length and bulges outward, like it was pushed from the inside.",1,1],["🧊","Inside the pipe","Workers found ice packed inside the pipe near the split.",1,1],["🏚️","The room","The storage room has no heater, and pipes in the heated hallway are fine.",1,0],["🔍","Tool marks","There are no tool or hammer marks on the pipe.",1,0],["🗣️","Coach's guess","The coach said, \"Somebody must have hit it with something.\"",0,0],["🗣️","Driver's guess","A driver said, \"My big truck probably shook it loose.\"",0,0]],
+ claims:["The water inside the pipe froze, expanded, and split the pipe.","A vandal broke the pipe with a tool.","A heavy truck shook the pipe until it broke.","The pipe was old and rusted through."],c:0,
+ reasons:["When water freezes, its particles lock into a pattern that takes up more space, so ice pushes outward with great force.","Cold air makes metal pipes softer, so they melt and leak.","Ice takes up less space than water, so the pipe was crushed.","Thermal energy moves from cold objects into warm objects."],r:0,
+ wrap:"As thermal energy left the water, its particles slowed and locked into ice crystals. Ice takes up about 9% more space than liquid water, so it pushed the pipe apart."},
+{t:"The Missing Fish",g:"5th",std:"5.LS2.1",i:"🐟",brief:"Goldfish keep disappearing from the school pond. The suspects are a raccoon, a snapping turtle, a great blue heron, and pollution in the water. Use the clues to find out what's happening to the fish.",
+ clues:[["👣","Mud tracks","Large three-toed tracks are pressed into the mud at the edge of the pond.",1,1],["🪶","Feathers","Long gray-blue feathers are caught on the cattails.",1,1],["📷","Trail camera","The camera shows the fish go missing during the day, not at night.",1,1],["🧪","Water test","The water test shows normal oxygen and no pollution.",1,0],["🐾","Paw prints","There are no paw prints with five toes anywhere near the pond.",1,0],["🗣️","Neighbor's guess","A neighbor said, \"Raccoons are sneaky, so it was probably a raccoon.\"",0,0],["🗣️","Student's guess","A student said, \"I think the fish just swam away through a pipe.\"",0,0]],
+ claims:["A great blue heron is catching the fish.","A raccoon is catching the fish.","A snapping turtle is catching the fish.","Pollution in the water is killing the fish."],c:0,
+ reasons:["A heron is a predator that wades in shallow water during the day and eats fish, so matter from the fish moves into the heron.","All animals that live near ponds eat fish.","Fish disappear only when the water is polluted.","Raccoons are the only animals that can catch fish."],r:0,
+ wrap:"Three-toed tracks, gray-blue feathers, and daytime hunting point to a heron. In the food web, matter and energy move from the fish to the heron."},
+{t:"The Rusty Bike",g:"7th/8th",std:"7.PS1.2",i:"🚲",brief:"Andre's shiny bike was left outside for two weeks. Now it is covered in an orange, flaky crust. Andre thinks someone painted it as a prank. Did the bike just get dirty, or did a new substance form?",
+ clues:[["🟠","The crust","The orange crust is flaky and crumbles when touched. It cannot be wiped or washed off.",1,1],["🧲","Magnet test","A magnet sticks to the bike's metal but not to the orange flakes.",1,1],["🌧️","Weather log","It rained on 8 of the 14 days the bike was outside.",1,1],["🔩","Under the crust","The metal under the crust is thinner and weaker in some spots.",1,0],["🎨","Paint check","There are no brush marks, drips, or paint smell on the bike.",1,0],["🗣️","Andre's guess","Andre said, \"Someone must have painted my bike as a prank.\"",0,0],["🗣️","Friend's guess","A friend said, \"It's probably just dried mud.\"",0,0]],
+ claims:["The iron in the bike reacted with water and oxygen to form rust, a new substance.","Someone painted the bike orange as a prank.","Dried mud is stuck to the bike.","The bike is just dirty and will wash clean."],c:0,
+ reasons:["A chemical reaction makes a new substance with different properties. Rust is not magnetic like iron and can't be washed off, so it is a new substance.","Any change in color is always just a physical change.","Metal melts when it gets wet in the rain.","Mud always turns orange after two weeks in the sun."],r:0,
+ wrap:"Iron, water, and oxygen react to form iron oxide (rust). The flakes have different properties than iron, like not sticking to a magnet, which is evidence of a chemical change."},
+{t:"The Runaway Cart",g:"7th/8th",std:"8.PS2.2",i:"🛒",brief:"Overnight, the library book cart rolled down the hallway and crashed into the trophy case. Did someone push it, did the wind blow it, or was it something else?",
+ clues:[["⚽","Marble test","A marble set on the hallway floor rolls by itself toward the trophy case.",1,1],["🛞","The brake","The cart's wheel brake is broken and does not lock.",1,1],["📏","Skid marks","Rubber marks on the floor get farther apart closer to the case, so the cart sped up.",1,1],["🚪","Doors","All hallway doors and windows were closed and locked all night.",1,0],["🖐️","Fingerprints","The only fingerprints on the handle belong to the librarian from that afternoon.",1,0],["🗣️","Custodian's guess","The custodian said, \"Some kid must have pushed it before going home.\"",0,0],["🗣️","Librarian's guess","The librarian said, \"Maybe a ghost moved it!\"",0,0]],
+ claims:["The hallway slopes, and with a broken brake, gravity pulled the cart down the hall.","A student pushed the cart into the case.","Wind from an open window blew the cart.","The cart's wheels were spinning by themselves."],c:0,
+ reasons:["An unbalanced force changes an object's motion. On a slope, gravity pulled the cart and nothing (no brake) balanced it, so it sped up.","Objects can start moving with no force acting on them at all.","Heavy objects never move unless a person pushes them.","Balanced forces always make an object speed up."],r:0,
+ wrap:"The slope let gravity act as an unbalanced force on the cart. With the brake broken, nothing balanced that force, so the cart sped up all the way to the case."}];
+const $=id=>document.getElementById(id),app=$("app");
+const GS=MWGame({name:"Science Detective",key:"det",area:"sci",site:"Science Lab",where:()=>K?K.c.t+", "+K.step:"Case files"});GS.box($("save"));
+let K=null;
+function solved(){try{return JSON.parse(localStorage.getItem("detSolved")||"{}")}catch(e){return{}}}
+function shuf(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
+function files(){K=null;const s=solved();app.innerHTML=`<div class="card"><h2>📁 Case files</h2><p style="margin:4px 0 0;color:var(--mut)">Every case has three parts: examine the clues, make a <b>claim</b>, then back it up with <b>evidence</b> and <b>reasoning</b>. Watch out: some statements are <b>observations</b> (what someone saw, heard, or measured) and some are <b>inferences</b> (a guess or explanation).</p>
+ <div class="cases">${CASES.map((c,i)=>`<button data-i="${i}"><b>${c.i} ${c.t}</b><small>${c.g} grade · ${c.std}</small><br><small>${s[i]!==undefined?"✅ Solved · best "+s[i]+" of 14 points":"Unsolved"}</small></button>`).join("")}</div></div>`;
+ app.querySelectorAll(".cases button").forEach(b=>b.onclick=()=>open(+b.dataset.i));}
+function steps(){const S=["Clues","Claim","Evidence","Reasoning","Report"],at=S.indexOf(K.step);return`<div class="steps">${S.map((x,i)=>`<span class="${i===at?"on":i<at?"done":""}">${i+1}. ${x}</span>`).join("")}</div>`;}
+function open(i){const c=CASES[i];K={i,c,step:"Clues",seen:{},note:[],pts:0,claim:null,ev:[],claimOrder:shuf(c.claims.map((x,j)=>j)),reasonOrder:shuf(c.reasons.map((x,j)=>j)),clueOrder:shuf(c.clues.map((x,j)=>j))};clues();}
+function clues(){const c=K.c,n=Object.keys(K.seen).length;
+ app.innerHTML=`<div class="card">${steps()}<h2>${c.i} ${c.t}</h2><div class="brief" style="margin-top:8px">${c.brief}</div>
+ <p style="margin:10px 0 0"><b>Examine every clue.</b> For each one, decide: is it an observation or an inference?</p>
+ <div class="scene">${K.clueOrder.map(j=>{const x=c.clues[j];return`<button class="clue ${K.seen[j]!==undefined?"seen":""}" data-j="${j}"><span><span class="e" aria-hidden="true">${x[0]}</span><br>${x[1]}</span></button>`}).join("")}</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="g" id="back">Case files</button><button id="toClaim" ${n<c.clues.length?"disabled":""}>Make a claim ▶</button><span style="color:var(--mut)">${n} of ${c.clues.length} clues examined</span></div></div>`;
+ app.querySelectorAll(".clue").forEach(b=>b.onclick=()=>examine(+b.dataset.j));$("back").onclick=files;$("toClaim").onclick=claim;}
+function examine(j){const x=K.c.clues[j];if(K.seen[j]!==undefined){$("box").innerHTML=`<h2>${x[0]} ${x[1]}</h2><p>${x[2]}</p><p><b>${x[3]?"Observation":"Inference"}</b></p><button id="cl">Close</button>`;$("ov").classList.remove("hide");$("cl").onclick=()=>$("ov").classList.add("hide");$("cl").focus();return;}
+ $("box").innerHTML=`<h2>${x[0]} ${x[1]}</h2><p style="font-size:18px">${x[2]}</p><p><b>Is this an observation or an inference?</b></p><div class="opts"><button data-o="1">👁️ Observation: something seen, heard, smelled, or measured</button><button data-o="0">💭 Inference: a guess or explanation about what happened</button></div><p class="msg" id="m"></p><button id="cl" class="hide">Add to my notebook</button>`;
+ $("ov").classList.remove("hide");$("box").querySelector("[data-o]").focus();
+ $("box").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const ok=+b.dataset.o===x[3];K.seen[j]=ok;if(ok)K.pts++;GS.answer("Observation vs. inference",ok);
+  $("box").querySelectorAll("[data-o]").forEach(y=>{y.disabled=true;if(+y.dataset.o===x[3])y.classList.add("ok")});if(!ok)b.classList.add("no");
+  $("m").className="msg "+(ok?"ok":"bad");$("m").textContent=x[3]?(ok?"✅ Right. It describes what was actually seen or measured.":"❌ This is an observation. It describes what was actually seen or measured."):(ok?"✅ Right. It's someone's guess, not something they saw happen.":"❌ This is an inference. It's someone's guess, not something they saw happen.");
+  $("cl").classList.remove("hide");$("cl").focus();$("cl").onclick=()=>{$("ov").classList.add("hide");clues();};});}
+function claim(){K.step="Claim";const c=K.c;
+ app.innerHTML=`<div class="card">${steps()}<h2>Make your claim</h2><p>Based on your clues, what happened?</p><div class="opts">${K.claimOrder.map(j=>`<button data-j="${j}">${c.claims[j]}</button>`).join("")}</div><p class="msg" id="m"></p><button id="nx" class="hide">Pick my evidence ▶</button>${notebook()}</div>`;
+ let tries=0;app.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const ok=+b.dataset.j===c.c;tries++;if(tries===1)GS.answer(c.std,ok);
+  if(ok){K.pts+=tries===1?3:tries===2?1:0;b.classList.add("ok");app.querySelectorAll("[data-j]").forEach(y=>y.disabled=true);$("m").className="msg ok";$("m").textContent=tries===1?"✅ Great claim! +3":"✅ That's it. +"+(tries===2?1:0);$("nx").classList.remove("hide");$("nx").focus();}
+  else{b.classList.add("no");b.disabled=true;$("m").className="msg bad";$("m").textContent="❌ The clues don't support that claim. Look at your notebook and try again.";}});
+ $("nx").onclick=evidence;}
+function notebook(){const c=K.c;return`<h3 style="margin-top:14px">📓 Notebook</h3><ul class="note">${K.clueOrder.map(j=>{const x=c.clues[j];return`<li><b style="color:${x[3]?"#2e7d4f":"#8a6a3a"}">${x[3]?"Observation":"Inference"}</b>${x[2]}</li>`}).join("")}</ul>`;}
+function evidence(){K.step="Evidence";const c=K.c;K.ev=[];
+ app.innerHTML=`<div class="card">${steps()}<h2>Pick your 2 best pieces of evidence</h2><p>Claim: <b>${c.claims[c.c]}</b></p><p style="color:var(--mut)">Strong evidence is an observation that directly supports the claim.</p>
+ <div class="opts" id="ev">${K.clueOrder.map(j=>`<button data-j="${j}">${c.clues[j][0]} ${c.clues[j][2]}</button>`).join("")}</div><p class="msg" id="m"></p><button id="chk" disabled>Check my evidence</button> <button id="nx" class="hide">Choose my reasoning ▶</button></div>`;
+ app.querySelectorAll("#ev [data-j]").forEach(b=>b.onclick=()=>{const j=+b.dataset.j,i=K.ev.indexOf(j);if(i>=0){K.ev.splice(i,1);b.classList.remove("sel");}else if(K.ev.length<2){K.ev.push(j);b.classList.add("sel");}$("chk").disabled=K.ev.length!==2;});
+ $("chk").onclick=()=>{let good=0;K.ev.forEach(j=>{const x=c.clues[j],ok=x[3]&&x[4];GS.answer("Evidence",!!ok);if(ok)good++;const b=app.querySelector(`#ev [data-j="${j}"]`);b.classList.remove("sel");b.classList.add(ok?"ok":"no");});
+  K.pts+=good;app.querySelectorAll("#ev [data-j]").forEach(b=>{b.disabled=true;const x=c.clues[+b.dataset.j];if(x[3]&&x[4]&&!b.classList.contains("ok"))b.style.borderColor="#2e9d52";});
+  $("m").className="msg "+(good===2?"ok":"bad");$("m").textContent=good===2?"✅ Both are strong evidence. +2":good===1?"One strong piece. +1. The green-outlined clues are also strong evidence.":"❌ Those don't support the claim well. The green-outlined clues are the strongest evidence. Inferences are never evidence.";
+  $("chk").classList.add("hide");$("nx").classList.remove("hide");$("nx").focus();};$("nx").onclick=reasoning;}
+function reasoning(){K.step="Reasoning";const c=K.c;
+ app.innerHTML=`<div class="card">${steps()}<h2>Choose your reasoning</h2><p>Which science idea explains <b>why</b> your evidence supports your claim?</p><div class="opts">${K.reasonOrder.map(j=>`<button data-j="${j}">${c.reasons[j]}</button>`).join("")}</div><p class="msg" id="m"></p><button id="nx" class="hide">Write my case report ▶</button></div>`;
+ let tries=0;app.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const ok=+b.dataset.j===c.r;tries++;if(tries===1)GS.answer(c.std,ok);
+  if(ok){K.pts+=tries===1?2:tries===2?1:0;b.classList.add("ok");app.querySelectorAll("[data-j]").forEach(y=>y.disabled=true);$("m").className="msg ok";$("m").textContent=tries===1?"✅ Strong reasoning! +2":"✅ That's the science idea. +"+(tries===2?1:0);$("nx").classList.remove("hide");$("nx").focus();}
+  else{b.classList.add("no");b.disabled=true;$("m").className="msg bad";$("m").textContent="❌ That isn't a true science idea that connects the evidence to the claim. Try again.";}});
+ $("nx").onclick=report;}
+function report(){K.step="Report";const c=K.c,s=solved(),best=s[K.i];if(best===undefined||K.pts>best){s[K.i]=K.pts;localStorage.setItem("detSolved",JSON.stringify(s));}
+ const key=c.clues.filter(x=>x[3]&&x[4]).slice(0,2);GS.run(c.t+": "+K.pts+"/14");const stars=K.pts>=13?"⭐⭐⭐":K.pts>=10?"⭐⭐":"⭐";
+ app.innerHTML=`<div class="card">${steps()}<h2>🗂️ Case closed: ${c.t} ${stars}</h2><p style="font-size:20px"><b>${K.pts} of 14 points</b>${best!==undefined?` · Best: ${Math.max(best,K.pts)}`:""}</p>
+ <div class="report"><p><b>Claim:</b> ${c.claims[c.c]}</p><p><b>Evidence:</b> ${key.map(x=>x[2]).join(" ")}</p><p><b>Reasoning:</b> ${c.reasons[c.r]}</p></div>
+ <p><b>The science behind it:</b> ${c.wrap}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="nxC">${K.i<CASES.length-1?"Next case ▶":"Back to case files"}</button><button class="g" id="again">Replay this case</button><button class="g" id="back">Case files</button></div></div>`;
+ $("nxC").onclick=()=>K.i<CASES.length-1?open(K.i+1):files();$("again").onclick=()=>open(K.i);$("back").onclick=files;$("nxC").focus();}
+files();
+</script>
+</body></html>
