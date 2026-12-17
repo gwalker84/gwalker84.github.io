@@ -1,7 +1,7 @@
 /* Walker Labs worksheet helpers, added by /shared/home-button.js to every worksheet page (…/worksheets/ws/ and /careers/lessons/ws/).
    - A progress bar that shows how many questions are answered and that answers are saved on this device.
    - A review page before turning in that lists blank questions, with buttons that jump to them.
-   - A "read aloud" button on every question (reads the question and its choices).
+   (Read aloud for every question already comes from /shared/accom.js: the 🔊 button.)
    - Bigger answer controls.
    - After turning in, the Print button prints your report (answers marked right and wrong).
    It works with the page's own parts (#main, #turn, #print, .q, .qt, mwLiveProgress) and does not change how answers are saved or sent. */
@@ -82,22 +82,6 @@
     $('wlsGo').focus();
   }
 
-  /* read a question aloud */
-  function say(q, btn) {
-    var sy = window.speechSynthesis; if (!sy) return;
-    if (btn.dataset.on) { sy.cancel(); return; }
-    sy.cancel();
-    var src = (q.querySelector('.qt span, .fib') || q).cloneNode(true);
-    src.querySelectorAll('select').forEach(function (x) { x.replaceWith(' blank '); }); src.querySelectorAll('button,b').forEach(function (x) { if (x.tagName === 'BUTTON' || /^\d+\.$/.test(x.textContent.trim())) x.remove(); });
-    var txt = src.textContent.replace(/_{2,}/g, ' blank ').replace(/\s+/g, ' ').trim();
-    var opts = [].map.call(q.querySelectorAll('.opt span'), function (s, i) { return String.fromCharCode(65 + i) + '. ' + s.textContent; });
-    var u = new SpeechSynthesisUtterance(txt + (opts.length ? '. ' + opts.join('. ') : ''));
-    var r = $('rate'); u.rate = r ? +r.value || 0.9 : 0.9; u.lang = 'en-US';
-    btn.dataset.on = 1; btn.textContent = '⏹'; btn.setAttribute('aria-label', 'Stop reading');
-    u.onend = u.onerror = function () { delete btn.dataset.on; btn.textContent = '🔊'; btn.setAttribute('aria-label', 'Read this question aloud'); };
-    sy.speak(u);
-  }
-
   function go() {
     css();
     var main = $('main');
@@ -110,10 +94,6 @@
     main.addEventListener('change', function () { update(true); });
     $('turn').addEventListener('click', review, true);
     $('turn').addEventListener('click', function () { setTimeout(function () { update(false); }, 1500); });
-    if (window.speechSynthesis) document.querySelectorAll('#main .q .qt, #main .q .fib').forEach(function (qt) {
-      var q = qt.closest('.q'), b = document.createElement('button'); b.type = 'button'; b.className = 'wls-say'; b.textContent = '🔊'; b.setAttribute('aria-label', 'Read this question aloud');
-      b.onclick = function () { say(q, b); }; qt.appendChild(b);
-    });
     update(false);
   }
 
