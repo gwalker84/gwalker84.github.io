@@ -30,7 +30,8 @@
 .dots .no{background:var(--wl-red-bg);border-color:var(--wl-red)}
 .dots .now{border-color:var(--wl-primary)}
 .done{text-align:center;padding:8px 0}
-.done .big{font:700 44px var(--wl-head);margin:0}
+.done .big{font:700 44px var(--wl-head);margin:0;outline:none}
+.wl-tile[hidden]{display:none}
 .miss{list-style:none;padding:0;margin:10px 0;text-align:left;display:grid;gap:8px}
 .miss li{padding:10px 12px;border:1px solid var(--wl-line);border-radius:var(--wl-r-sm)}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
@@ -60,7 +61,7 @@
     <a class="wl-tile" href="/virtual-labs/science-detective/" style="--c:#8a6a3a"><span class="i">🔎</span><b>Science Detective</b><small>Solve a mystery with a claim, evidence, and reasoning</small></a>
     <a class="wl-tile" href="/virtual-labs/mini-escapes/" style="--c:#6b3fa0"><span class="i">🔐</span><b>One-Lock Mini Escapes</b><small>Four puzzles, four digits, one lock, 15 minutes</small></a>
     <a class="wl-tile" id="esc" href="/virtual-labs/escape-rooms/" style="--c:#2e7d4f"><span class="i">🗝️</span><b>Escape Rooms</b><small>A multi-step escape room for every science unit</small></a>
-    <a class="wl-tile" href="/geography/map-mystery/" style="--c:#1d6fb8"><span class="i">🕵️</span><b>Map Mystery</b><small>Read the clues, then find the country on the map</small></a>
+    <a class="wl-tile" id="mm" href="/geography/map-mystery/" style="--c:#1d6fb8"><span class="i">🕵️</span><b>Map Mystery</b><small>Read the clues, then find the country on the map</small></a>
   </div>
 
   <div class="wl-sec"><h2>Your achievements</h2></div>
@@ -82,7 +83,7 @@ function slug(w){return 'w-'+w.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(
 function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 
 /* Lab of the Week, the same one the dashboard shows */
-if(window.WL_featNow){var f=WL_featNow(),l=$('low');l.href=f[2];l.querySelector('.i').textContent=f[0];l.querySelector('b').textContent=f[1];l.querySelector('small').textContent=f[3]}
+if(window.WL_featNow){var f=WL_featNow(),l=$('low');l.href=f[2];l.querySelector('.i').textContent=f[0];l.querySelector('b').textContent=f[1];l.querySelector('small').textContent=f[3];var mm=$('mm');if(mm&&f[2]===mm.getAttribute('href'))mm.hidden=true}
 
 /* Daily Challenge: five words picked by today's date and grade, so the whole grade gets the same five */
 var KEY='wlDaily',TODAY=dkey(new Date());
@@ -104,16 +105,16 @@ function streak(d){var n=0,t=new Date();if(!d.days[dkey(t)])t.setDate(t.getDate(
 function stats(){var d=data(),days=Object.keys(d.days),perfect=days.filter(function(k){return d.days[k].s===5}).length,sk=streak(d);
   $('stats').innerHTML='<span class="wl-pill orange">🔥 '+sk+' day'+(sk===1?'':'s')+' in a row</span><span class="wl-pill green">✓ '+days.length+' challenge'+(days.length===1?'':'s')+' done</span>'+(perfect?'<span class="wl-pill purple">⭐ '+perfect+' perfect</span>':'')}
 function chips(){$('grades').innerHTML=[5,6,7,8].map(function(g){return'<button type="button" data-g="'+g+'" aria-pressed="'+(g===G)+'">'+g+'th</button>'}).join('')}
-$('grades').addEventListener('click',function(ev){var b=ev.target.closest('[data-g]');if(!b)return;G=+b.dataset.g;ls('wlDailyG',G);chips();start()});
+$('grades').addEventListener('click',function(ev){var b=ev.target.closest('[data-g]');if(!b)return;G=+b.dataset.g;ls('wlDailyG',G);chips();FIRST=true;start();var nb=$('grades').querySelector('[data-g="'+G+'"]');if(nb)nb.focus()});
 
-var Q,I,ANS;
+var Q,I,ANS,FIRST=true;
 function start(){Q=build(G);I=0;ANS=[];var d=data(),done=d.days[TODAY];
   if(done&&done.g===G){finish(true);return}
   show()}
 function dots(){return'<div class="dots" aria-hidden="true">'+Q.map(function(q,i){var c=i<ANS.length?(ANS[i]?'ok':'no'):(i===I?'now':'');return'<span class="'+c+'">'+(i<ANS.length?(ANS[i]?'✓':'✗'):i+1)+'</span>'}).join('')+'</div>'}
 function show(){var q=Q[I];
   $('play').innerHTML=dots()+'<p class="qn">Question '+(I+1)+' of '+Q.length+' · Which word means…</p><p class="qd">'+esc(q.d)+'</p><div class="opts">'+q.o.map(function(o){return'<button type="button" data-o="'+esc(o)+'">'+esc(cap(o))+'</button>'}).join('')+'</div><p class="fb" id="fb"></p>';
-  $('play').querySelector('.opts button').focus({preventScroll:true});
+  if(!FIRST)$('play').querySelector('.opts button').focus({preventScroll:true});FIRST=false;
 }
 $('play').addEventListener('click',function(ev){
   var b=ev.target.closest('[data-o]');
@@ -127,11 +128,11 @@ $('play').addEventListener('click',function(ev){
 });
 function finish(already){var d=data(),r=d.days[TODAY],s=r?r.s:ANS.filter(Boolean).length,miss=ANS.length?Q.filter(function(q,i){return!ANS[i]}):[];
   var msg=s===5?'Perfect! Every word right.':s>=3?'Nice work. Come back tomorrow for five new words.':'Good try. Look up the words you missed, then come back tomorrow.';
-  $('play').innerHTML='<div class="done"><p class="big">'+s+' of 5</p><p style="margin:4px 0 0;font-weight:600">'+(already?'You already did today\'s challenge. ':'')+msg+'</p>'+
+  $('play').innerHTML='<div class="done"><p class="big" id="score" tabindex="-1">'+s+' of 5</p><p style="margin:4px 0 0;font-weight:600">'+(already?'You already did today\'s challenge. ':'')+msg+'</p>'+
     (miss.length?'<p style="margin:14px 0 0;font-weight:600">Words to review:</p><ul class="miss">'+miss.map(function(q){return'<li><b>'+esc(cap(q.w))+'</b>: '+esc(q.d)+' <a href="/encyclopedia/#'+slug(q.w)+'">Look it up</a></li>'}).join('')+'</ul>':'')+
     '<div class="row"><button type="button" class="wl-btn ghost" id="again">Practice these again</button><a class="wl-btn" href="/encyclopedia/">Open the encyclopedia</a></div>'+
     '<p class="wl-mut" style="margin:12px 0 0;font-size:14px">Your first try each day is the one that counts. It\'s saved on this device.</p></div>';
-  stats()}
+  stats();if(!already)$('score').focus()}
 chips();stats();start();
 })();
 </script>
