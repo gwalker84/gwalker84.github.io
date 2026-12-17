@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draw It! · Walker Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dg.css">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#1d1537;color:#fff;font:18px/1.5 Lexend,system-ui,sans-serif;display:flex;flex-direction:column}
+h1,h2{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.1}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:14px 16px;text-align:center}
+main>*:first-child{margin-top:auto}main>*:last-child{margin-bottom:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:#0003;font-size:15px}
+.top a{color:#fff}
+#cd{font:700 40px Fredoka,sans-serif;text-align:center;letter-spacing:.15em;width:min(280px,90vw);min-height:70px;border-radius:16px;border:0;padding:6px}
+button{font:700 20px Fredoka,sans-serif;min-height:52px;padding:10px 26px;border-radius:14px;border:0;background:#f2b632;color:#231a00;cursor:pointer}
+button:disabled{opacity:.5}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.big{font:700 clamp(28px,6vw,48px) Fredoka,sans-serif}
+.mut{color:#ffffffb0}
+a.btn{display:inline-block;background:#ffffff22;color:#fff;text-decoration:none;border-radius:12px;padding:10px 18px;font-weight:600}
+.word{background:#f2b632;color:#231a00;border-radius:16px;padding:8px 22px;font:700 clamp(26px,5vw,44px) Fredoka,sans-serif}
+.def{max-width:900px;font-size:16px;color:#ffffffd0}
+.gform{display:flex;gap:8px;width:min(620px,100%)}
+.gform input{flex:1;font:600 22px Lexend,sans-serif;border-radius:12px;border:0;padding:8px 14px;min-height:52px}
+#gm{min-height:1.5em;font-weight:600}
+.ok{color:#8ce99a}.close{color:#ffd43b}
+.res{border-radius:22px;padding:14px 28px;background:#26890c;font:700 clamp(24px,5vw,40px) Fredoka,sans-serif}
+.board{min-width:min(460px,92vw);max-width:96vw;text-align:left}
+.board>div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:6px 12px;border-radius:10px;margin:6px 0;background:#ffffff14;font-weight:600}
+.board>div.me{outline:3px solid #f2b632}
+.board .np .np-n{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.board>div>span:last-child{white-space:nowrap;flex:none}
+.np-wrap{font-size:clamp(20px,4vw,30px)}
+.mw-bar{color:#3d2e00}
+body.ingame .mw-bar{display:none}
+</style>
+</head>
+<body>
+<div class="top"><a href="/labs/">🧪 Walker Labs</a><span id="me"></span></div>
+<main id="m" aria-live="polite"></main>
+<script src="/shared/nameplates.js"></script>
+<script src="/tests/shared/config.js"></script>
+<script src="dg.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const who=()=>{try{return JSON.parse(localStorage.getItem("mwStudent")||"null")}catch(e){return null}};
+const post=d=>fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(r=>r.json());
+const plate=(n,eq)=>window.MW_NP?MW_NP.html(n,eq):esc(n);
+let J=null,ST=null,OFF=0,POLL=null,TICK=null,KEY="",ROUND=-1,BOARD=null,HAVE=0,MYEQ=null;
+let WORD="",DEF="",GOT=false,INIT=false,OUT=[],PEND=null,SENTN=0,SENDING=false,LASTG=0;
+try{J=JSON.parse(sessionStorage.getItem("mwDraw")||"null")}catch(e){}
+const now=()=>Date.now()+OFF;
+function header(){const s=who();document.body.classList.toggle("ingame",!!(J&&s&&J.name===s.name));$("me").innerHTML=s?plate(s.name,MYEQ):""}
+
+function start(){
+  const s=who(),M=$("m");header();
+  if(!s){M.innerHTML=`<h1 class="big">🎨 Draw It!</h1><p>Sign in first with your first and last name and your class hour.</p><button id="sin">Sign in</button>`;$("sin").onclick=()=>window.mwStudent&&window.mwStudent.signIn();return}
+  if(J&&J.name===s.name){poll();return}
+  const code=(new URLSearchParams(location.search).get("code")||"").replace(/\D/g,"");
+  M.innerHTML=`<h1 class="big">🎨 Draw It!</h1><p class="mut">One player draws a vocab word. Everyone else races to guess it.</p>
+   <label for="cd" class="mut">Type the game code on the board</label><input id="cd" inputmode="numeric" autocomplete="off" maxlength="6" value="${esc(code)}" aria-label="Game code">
+   <button id="jn">Join</button><p id="er" class="mut" role="alert"></p><a class="btn" href="/labs/progress/?tab=shop">🎨 Customize my nameplate</a>`;
+  const go=async()=>{const c=$("cd").value.replace(/\D/g,"");if(c.length<4){$("er").textContent="The code has 4 numbers.";return}
+    $("jn").disabled=true;$("er").textContent="Joining…";
+    try{const r=await post({action:"dgJoin",code:c,name:s.name,hour:s.hour,grade:s.grade});
+      if(!r.ok){$("jn").disabled=false;$("er").textContent=r.error==="nogame"?"No game with that code. Check the board.":r.error==="full"?"This game is full.":r.error==="pin"?"Sign in with your PIN first.":r.error==="action"?"Draw It! isn't turned on yet. Tell Mr. Walker.":"Could not join ("+r.error+").";return}
+      OFF=r.now-Date.now();J={code:c,slot:r.slot,name:s.name,at:Date.now()};sessionStorage.setItem("mwDraw",JSON.stringify(J));KEY="";ROUND=-1;header();poll()}
+    catch(e){$("jn").disabled=false;$("er").textContent="Could not reach the game. Check your internet."}};
+  $("jn").onclick=go;$("cd").onkeydown=e=>{if(e.key==="Enter")go()};$("cd").focus();
+}
+function leave(){document.body.classList.remove("ingame");clearInterval(POLL);clearInterval(TICK);J=null;ST=null;KEY="";ROUND=-1;sessionStorage.removeItem("mwDraw");start()}
+
+async function poll(){
+  clearInterval(POLL);let busy=false,fails=0;
+  const tick=async()=>{if(!J||busy)return;busy=true;
+    try{const drawer=ST&&ST.phase==="draw"&&ST.drawer===J.slot&&INIT;
+      const rq=ROUND,r=await post({action:"dgState",code:J.code,slot:J.slot,have:drawer?2999:HAVE});
+      if(!J){busy=false;return}
+      if(r.ok&&r.state&&r.state.round!==rq)delete r.chunks; /* chunks asked for with last round's count */
+      if(!r.ok){if(r.error==="nogame"){$("m").innerHTML=`<p class="big">This game has ended.</p><button id="lv">Join another game</button>`;$("lv").onclick=leave;clearInterval(POLL)}busy=false;return}
+      fails=0;OFF=r.now-Date.now();show(r)}
+    catch(e){if(++fails>3&&!$("net")){$("m").insertAdjacentHTML("beforeend",`<p id="net" class="mut">Reconnecting…</p>`)}}
+    busy=false};
+  tick();POLL=setInterval(tick,1200);
+}
+
+function newRound(st){ROUND=st.round;HAVE=0;WORD="";DEF="";GOT=false;INIT=false;OUT=[];PEND=null;SENTN=0;BOARD=null;LASTG=0}
+
+function show(r){
+  const st=r.state;ST=st;const s=who();
+  if(st.round!=null&&st.round!==ROUND)newRound(st);
+  const n=$("net");if(n)n.remove();
+  if(st.phase==="lobby"){const k="lobby";if(KEY===k)return;KEY=k;
+    $("m").innerHTML=`<p class="mut">Game ${esc(J.code)} · ${esc(st.title||"")}</p><p class="big">You're in!</p><div class="np-wrap">${plate(s.name,MYEQ)}</div><p>Watch the board. The game starts soon.</p><button id="lv" style="background:#ffffff22;color:#fff;font-size:16px;min-height:40px">Leave game</button>`;$("lv").onclick=leave;return}
+  if(st.phase==="draw"){
+    if(st.drawer===J.slot)return drawMe(st,r);
+    return guess(st,r)}
+  if(st.phase==="reveal"){
+    const k="rev"+st.round;if(KEY===k)return;KEY=k;
+    const me=(st.scores||[]).find(x=>x.n===s.name);
+    $("m").innerHTML=`<p class="mut">Round ${(st.rn||0)+1} of ${st.rounds}</p><p>The word was</p><div class="word">${esc(st.word)}</div><p class="def">${esc(st.def||"")}</p>
+      ${me&&me.add?`<div class="res">+${me.add} points</div>`:st.drawer===J.slot?`<p class="big">Nice drawing!</p>`:`<p class="mut">Better luck next round!</p>`}
+      ${scores(st.scores,s.name,5)}<p class="mut">Watch the board for the next round.</p>`;return}
+  if(st.phase==="end"){const k="end";if(KEY===k)return;KEY=k;clearInterval(TICK);
+    const list=st.scores||[],i=list.findIndex(x=>x.n===s.name);
+    $("m").innerHTML=`<h1 class="big">🏁 Game over!</h1>${i>=0?`<p class="big" style="color:#f2b632">You placed ${ord(i+1)} of ${list.length}</p><p>${list[i].s} points · +${5+(list.length>=3?([30,20,10][i]||0):0)} Lab Coins</p>`:""}
+      ${scores(list,s.name,10)}<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button id="lv">Join another game</button><a class="btn" href="/labs/progress/?tab=shop">🎨 Spend my Lab Coins</a></div>`;
+    $("lv").onclick=leave;clearInterval(POLL)}
+}
+const ord=n=>n+(["th","st","nd","rd"][(n%100-20)%10]||["th","st","nd","rd"][n%100]||"th");
+function scores(list,me,max){list=list||[];if(!list.length)return"";
+  return `<div class="board">${list.slice(0,max).map((x,i)=>`<div class="${x.n===me?"me":""}"><span>${i+1}. ${plate(x.n,x.eq)}</span><span>${x.s} pts${x.add?` <small class="ok">+${x.add}</small>`:""}</span></div>`).join("")}${(()=>{const i=list.findIndex(x=>x.n===me);return i>=max?`<div class="me"><span>${i+1}. ${plate(list[i].n,list[i].eq)}</span><span>${list[i].s} pts</span></div>`:""})()}</div>`}
+
+function timer(st){clearInterval(TICK);const t=()=>{const el=$("tm");if(!el){clearInterval(TICK);return}const left=Math.ceil((st.opens+st.limit*1000-now())/1000);
+  el.textContent=now()<st.opens?"Get ready…":"⏱ "+Math.max(0,left)+"s";if(BOARD&&BOARD.locked&&now()>=st.opens){BOARD.locked=false;const g=$("gl");if(g)g.textContent="Draw!"}};t();TICK=setInterval(t,250)}
+function feed(chunks){chunks.forEach(c=>{try{BOARD.feed(JSON.parse(c))}catch(e){}});HAVE+=chunks.length}
+
+/* ---------- I'm the drawer ---------- */
+function drawMe(st,r){
+  if(r.word&&!WORD){WORD=r.word;DEF=r.def||"";KEY=""}
+  const k="me"+st.round+(WORD?"w":"");
+  if(KEY!==k){KEY=k;
+    $("m").innerHTML=`<div class="dg-bar"><span class="dg-pill" id="tm"></span><span id="gl" class="dg-pill">Your turn to draw!</span><span class="dg-pill" id="gc"></span></div>
+      ${WORD?`<div class="word" aria-label="Your word">${esc(WORD)}</div><p class="def" style="margin:0">${esc(DEF)}</p>`:`<p>Getting your word…</p>`}
+      <p class="mut" style="margin:0;font-size:15px">Draw it so the class can guess. No letters, numbers, or words!</p>
+      <div class="dg-wrap"><canvas class="dg-cv" id="cv" aria-label="Your drawing"></canvas><div class="dg-tools" id="tools"></div></div>`;
+    BOARD=new DG.Board($("cv"),{draw:true,onOps:op=>OUT.push(op)});DG.tools($("tools"),BOARD);
+    BOARD.locked=now()<st.opens;timer(st)}
+  if(!INIT&&r.chunks&&BOARD){r.chunks.forEach(c=>{try{JSON.parse(c).forEach(op=>BOARD.apply(op))}catch(e){}});SENTN=r.chunks.length;INIT=true}
+  if(INIT)sender();
+  const gc=$("gc");if(gc){const g=(r.guessed||[]).length,of=Math.max(0,(st.players||1)-1);gc.textContent=`${g} of ${of} guessed it`}
+}
+function sender(){
+  if(SENDING)return;SENDING=true;const rd=ROUND;
+  const loop=async()=>{
+    if(!J||ROUND!==rd||!ST||ST.phase!=="draw"){SENDING=false;return}
+    if(!PEND&&OUT.length)PEND=JSON.stringify(OUT.splice(0,400));
+    if(PEND){try{const x=await post({action:"dgDraw",code:J.code,slot:J.slot,name:J.name,round:rd,n:SENTN,ops:PEND});
+        if(x.ok){PEND=null;SENTN++}else if(x.error==="closed"){SENDING=false;return}}catch(e){}}
+    setTimeout(loop,PEND||OUT.length?150:450)};
+  loop();
+}
+
+/* ---------- everyone else guesses ---------- */
+function guess(st,r){
+  const k="g"+st.round;
+  if(KEY!==k){KEY=k;
+    $("m").innerHTML=`<div class="dg-bar"><span class="dg-pill" id="tm"></span><span class="dg-pill">${plate(st.drawerName||"",st.drawerEq)} is drawing</span><span class="dg-pill" id="gc"></span></div>
+      <div class="dg-hint" aria-label="${st.len} letters">${esc(st.hint||"")}</div>
+      <div class="dg-wrap"><canvas class="dg-cv" id="cv" aria-label="The drawing"></canvas></div>
+      <form class="gform" id="gf"><input id="gi" autocomplete="off" maxlength="40" placeholder="Type your guess" aria-label="Your guess"><button>Guess</button></form><p id="gm" role="status"></p>`;
+    BOARD=new DG.Board($("cv"));timer(st);
+    $("gf").onsubmit=e=>{e.preventDefault();send()};
+    if(GOT)gotIt()}
+  const h=document.querySelector(".dg-hint");if(h&&h.textContent!==st.hint)h.textContent=st.hint||"";
+  if(r.chunks&&r.chunks.length)feed(r.chunks);
+  if(r.mine&&!GOT){GOT=true;gotIt()}
+  const gc=$("gc");if(gc){const g=(r.guessed||[]).length,of=Math.max(0,(st.players||1)-1);gc.textContent=`${g} of ${of} guessed it`}
+}
+function gotIt(){const f=$("gf");if(f)f.outerHTML=`<div class="res">✓ You got it!</div>`;const m=$("gm");if(m){m.className="mut";m.textContent="Keep watching. Don't tell anyone the word!"}}
+async function send(){
+  const i=$("gi"),m=$("gm");if(!i||GOT)return;const t=i.value.trim();if(!t)return;
+  if(Date.now()-LASTG<1200){m.className="";m.textContent="Wait a second between guesses.";return}LASTG=Date.now();
+  if(now()<ST.opens){m.textContent="Wait for the drawing to start.";return}
+  i.value="";m.className="";m.textContent="Checking…";
+  try{const x=await post({action:"dgGuess",code:J.code,slot:J.slot,name:J.name,round:ROUND,text:t});
+    if(!x.ok){m.textContent=x.error==="late"||x.error==="closed"?"Time's up for this round.":"Could not send that guess.";return}
+    if(x.correct){GOT=true;gotIt();return}
+    m.className=x.close?"close":"";m.textContent=x.close?`"${t}" is close! Keep trying.`:`"${t}" isn't it.`;i.focus()}
+  catch(e){m.textContent="Could not reach the game. Try again."}
+}
+
+async function loadEq(){const s=who();if(!s||!window.RESULTS_URL)return;try{const r=await post({action:"npGet",name:s.name,hour:s.hour});if(r.ok){MYEQ=r.eq;header();if(ST&&ST.phase==="lobby"){KEY="";show({state:ST})}}}catch(e){}}
+addEventListener("mwstudent",()=>{J=null;sessionStorage.removeItem("mwDraw");loadEq();start()});
+start();loadEq();
+}
+</script>
+<script src="/shared/tracker.js"></script>
+</body>
+</html>

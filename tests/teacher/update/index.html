@@ -83,6 +83,16 @@
     </ol>
     <p class="sub">This turns on daily expeditions and packs in My Progress → 🧭 Collections: the Deep Time parks (Ice Age, Dinosaurs, Ancient Seas, Cambrian), the Periodic Table, Space and Geodes. It needs version 26 (Lab Coins and loot boxes). Every find is saved on a new Collections tab, and you can change the settings on <a href="../collections/">🧭 Collections</a>.</p>
   </section>
+  <section class="card" id="dg">
+    <h2>🎨 Draw It! vocab drawing game (v31)</h2>
+    <p class="st" id="dgst">Checking…</p>
+    <ol>
+      <li><button class="pri" id="cp31">📋 Copy the version 31 code</button> <span id="cpm31" class="sub"></span><br>Add it as its own file named <code>Walker Labs v31</code> at the <b>very bottom</b>, below every other file, and click 💾 <b>Save</b>.</li>
+      <li>Deploy a new version (Deploy → Manage deployments → ✏️ → New version → Deploy).</li>
+      <li>Come back here and click <b>Check again</b>.</li>
+    </ol>
+    <p class="sub">This lets students join <a href="../draw/">Draw It!</a> with a code at gwalker84.github.io/play/draw. The drawings and guesses stay in the script cache for 6 hours, like the Live Quiz, so nothing is written to your sheet. At the end of a game it gives Lab Coins the same way the Live Quiz does.</p>
+  </section>
 </main>
 <footer>Mr. Walker's Test Center · Server update</footer>
 <script src="../../shared/config.js"></script>
@@ -105,19 +115,22 @@ async function check(){$("st").textContent="Checking…";
     const r=await ask({action:"ptMine",name:"Update Check",hour:"1st"}),o=r.ok?r:await ask({action:"npGet",name:"Update Check",hour:"1st"});
     $("st").textContent=o.ok?`⏳ You have an older add-on (version ${v.ok?v.v:r.ok?15:14}). Replace your add-on file with the latest add-on first. Ask Claude for help if you're not sure.`:"⏳ Not yet. Follow the steps below.";}
   catch(e){$("st").textContent="⚠️ Could not reach your Google Sheet. Check the internet."}}
-$("chk").onclick=()=>{check();qx();dx();cx()};check();
+$("chk").onclick=()=>{check();qx();dx();cx();dg()};check();
 async function qx(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"qotdState"})}).then(r=>r.json());
   const v2=j.ok&&j.max>=324&&j.bank!==undefined;$("qxst").textContent=v2?"✅ Version 2 is installed. Questions #181 and up and the editor are ready.":j.ok&&j.max>=324?"⏳ Version 1 is installed. Replace it with version 2 to use the Question of the Day editor.":"⏳ Not installed yet.";$("qx").style.opacity=v2?".6":"1"}catch(e){$("qxst").textContent="⚠️ Could not reach your Google Sheet."}}
 qx();
 async function dx(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ver"})}).then(r=>r.json());
   $("dxst").textContent=j.ok&&j.ds?"✅ Installed. Daily Dive streaks come from your sheet.":j.ok&&j.v>=23?"⏳ Not installed yet (it's optional).":"Needs version 23 (the Daily Dive) first.";$("dx").style.opacity=j.ok&&j.ds?".6":"1"}catch(e){$("dxst").textContent="⚠️ Could not reach your Google Sheet."}}
 dx();
+async function dg(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ver"})}).then(r=>r.json());
+  $("dgst").textContent=j.ok&&j.dg?"✅ Installed. Students can join Draw It! with a code.":j.ok&&j.v>=23?"⏳ Not installed yet. Draw It! on the board works without it.":"Needs version 23 first.";$("dg").style.opacity=j.ok&&j.dg?".6":"1"}catch(e){$("dgst").textContent="⚠️ Could not reach your Google Sheet."}}
+dg();
 async function cx(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ver"})}).then(r=>r.json());
   $("cxst").textContent=j.ok&&j.col?"✅ Installed. Collections expeditions and packs are on.":j.ok&&j.loot?"⏳ Not installed yet.":"Needs version 26 (Lab Coins and loot boxes) first.";$("cx").style.opacity=j.ok&&j.col?".6":"1"}catch(e){$("cxst").textContent="⚠️ Could not reach your Google Sheet."}}
 cx();
 const cp=(file,btn,msg)=>$(btn).onclick=async()=>{try{const t=await (await fetch("../"+file,{cache:"no-store"})).text();await navigator.clipboard.writeText(t);$(msg).textContent=`✓ Copied (${t.split("\n").length} lines). Now paste it in Apps Script.`}
   catch(e){$(msg).innerHTML=`Couldn't copy automatically. <a href="../${file}" target="_blank" rel="noopener">Open the code</a>, press Ctrl+A, then Ctrl+C.`}};
-cp("apps-script-v18.txt","cp18","cpm18");cp("apps-script-v19.txt","cp19","cpm19");cp("apps-script-v20.txt","cp20","cpm20");cp("apps-script-v21.txt","cp21","cpm21");cp("apps-script-v23.txt","cp23","cpm23");cp("apps-script-v24.txt","cp24","cpm24");cp("apps-script-v25.txt","cp25","cpm25");cp("apps-script-v26.txt","cp26","cpm26");cp("apps-script-v27.txt","cp27","cpm27");cp("apps-script-email.txt","cpE","cpmE");cp("apps-script-qotd.txt","cpQ","cpmQ");cp("apps-script-v28.txt","cp28","cpm28");cp("apps-script-v29.txt","cp29","cpm29");cp("apps-script-v30.txt","cp30","cpm30");
+cp("apps-script-v18.txt","cp18","cpm18");cp("apps-script-v19.txt","cp19","cpm19");cp("apps-script-v20.txt","cp20","cpm20");cp("apps-script-v21.txt","cp21","cpm21");cp("apps-script-v23.txt","cp23","cpm23");cp("apps-script-v24.txt","cp24","cpm24");cp("apps-script-v25.txt","cp25","cpm25");cp("apps-script-v26.txt","cp26","cpm26");cp("apps-script-v27.txt","cp27","cpm27");cp("apps-script-email.txt","cpE","cpmE");cp("apps-script-qotd.txt","cpQ","cpmQ");cp("apps-script-v28.txt","cp28","cpm28");cp("apps-script-v29.txt","cp29","cpm29");cp("apps-script-v30.txt","cp30","cpm30");cp("apps-script-v31.txt","cp31","cpm31");
 }
 </script>
 </body>

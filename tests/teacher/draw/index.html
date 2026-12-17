@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Draw It! · Host</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<link rel="stylesheet" href="/play/draw/dg.css">
+<style>
+.hd{background:#3a2f5c}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.setup label{display:grid;gap:4px;font-weight:600;font-size:14px}
+#units{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}
+#units label{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}#units input{width:20px;height:20px;min-height:0;flex:none;margin-top:2px}
+#units h4{grid-column:1/-1;margin:8px 0 0;font:600 15px Fredoka,sans-serif;color:var(--mut)}
+#srv{border-left:6px solid var(--gold)}
+/* game screen: big, for the projector */
+#stage{position:fixed;inset:0;background:#1d1537;color:#fff;z-index:50;display:flex;flex-direction:column;font-size:clamp(16px,1.8vw,22px)}
+#stage[hidden]{display:none}
+.st-top{display:flex;justify-content:space-between;align-items:center;padding:10px 24px;gap:12px;background:#0003;flex-wrap:wrap}
+.st-top b{font-family:Fredoka,sans-serif}
+.st-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:14px 3vw;gap:clamp(8px,1.6vh,16px);overflow:auto;text-align:center}
+.st-body>*:first-child{margin-top:auto}.st-body>*:last-child{margin-bottom:auto}
+.st-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.st-btns button{font-size:clamp(15px,1.5vw,20px);min-height:50px;padding:8px 22px;border:0;background:#ffffff22;color:#fff}
+.st-btns button.go{background:#f2b632;color:#231a00}
+.code{font:700 clamp(60px,12vw,170px)/1 Fredoka,sans-serif;letter-spacing:.08em;color:#f2b632}
+.join{font:600 clamp(22px,3vw,40px) Fredoka,sans-serif}
+.players{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1200px}
+.players>span{animation:pop .3s;font-size:1.1em}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,280px);gap:18px;width:100%;max-width:1500px;align-items:start}
+.side{background:#ffffff12;border-radius:14px;padding:12px;text-align:left;max-height:calc(100vh - 220px);overflow:auto}
+.side h3{margin:0 0 8px;font:600 18px Fredoka,sans-serif}
+.side .gl>div{padding:4px 8px;border-radius:8px;margin:4px 0;background:#26890c55;font-weight:600;font-size:16px}
+.side .np .np-n{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.timer{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font:700 40px Fredoka,sans-serif;background:#ffffff1f;flex:none}
+.word{background:#f2b632;color:#231a00;border-radius:16px;padding:8px 26px;font:700 clamp(34px,5vw,64px) Fredoka,sans-serif}
+.def{max-width:1100px;font-size:clamp(17px,1.8vw,24px);color:#ffffffd8}
+.board{min-width:min(560px,90vw);text-align:left}.board>div{display:flex;justify-content:space-between;gap:20px;padding:7px 16px;border-radius:10px;margin:5px 0;background:#ffffff14;font-weight:600}
+.board .np .np-n{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.board>div>span:last-child{white-space:nowrap;flex:none}.board small{color:#8ce99a}
+.peek{position:fixed;inset:auto 0 0 0;display:none}
+.mini{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+@media (max-width:800px){.play{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🎨 Draw It!</h1>
+  <p>A vocab drawing game for the projector. Students join at <b>gwalker84.github.io/play/draw</b> with the game code. Each round one student draws a vocab word on their device, and everyone else races to type the word. The word and its definition show on the board after each round. When the game ends, everyone gets +5 Lab Coins and the top 3 get bonus coins, like the Live Quiz.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card" id="srv" hidden></section>
+    <section class="card">
+      <h2>1. Pick the words</h2>
+      <p class="sub">Words come from your Test Center vocab lists: science, social studies, and ELA, grades 5–8. Pick one unit or mix several, or tap a group name to pick the whole group.</p>
+      <div class="row"><label style="font-weight:600">Show <select id="fg" style="width:auto"><option value="">All grades</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+        <label style="font-weight:600"><select id="fs" style="width:auto"><option value="">All subjects</option><option value="vocab">Science</option><option value="ssvocab">Social Studies</option><option value="elavocab">ELA</option></select></label></div>
+      <div id="units"></div>
+      <h2 style="margin-top:14px">2. Game settings</h2>
+      <div class="setup">
+        <label>Rounds<select id="nr"><option value="0">Everyone draws once</option><option>5</option><option selected>8</option><option>10</option><option>15</option><option>20</option></select></label>
+        <label>Seconds to draw<select id="sec"><option>45</option><option>60</option><option selected>80</option><option>100</option><option>120</option></select></label>
+        <label>Game name<input id="gname" placeholder="Uses the unit name"></label>
+      </div>
+      <p class="msg" id="sm" style="font-weight:600;min-height:1.3em" aria-live="polite"></p>
+      <div class="row"><button class="pri" id="open" style="font-size:18px">Open the game (students join on devices)</button>
+        <button id="bm" style="font-size:16px">Play on the board only (no devices)</button></div>
+      <p class="sub" style="margin-top:10px">Board only: a student draws on your board or smartboard while the class guesses out loud. Hold the 👁 button to peek at the word. Nothing is saved.</p>
+    </section>
+  </div>
+</main>
+<div id="stage" hidden role="region" aria-label="Draw It game screen">
+  <div class="st-top"><div id="st-l"></div><div id="st-r"></div></div>
+  <div class="st-body" id="st"></div>
+</div>
+<footer>Mr. Walker's Test Center · Draw It!</footer>
+<script src="../../data/vocab.js"></script><script src="../../data/ssvocab.js"></script><script src="../../data/elavocab.js"></script><script src="../../data/mathvocab.js"></script>
+<script src="/shared/nameplates.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/play/draw/dg.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const ALLW=DG.words();
+const U=(window.UNITS||[]).filter(u=>DG.SUBN[u.subj]&&ALLW.some(w=>w.u===u.id));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const NP=(n,eq)=>window.MW_NP?MW_NP.html(n,eq):esc(n);
+let G=null,OFF=0,TIMER=null,POLL=null,BUSY=false,BOARD=null;
+const snow=()=>Date.now()+OFF;
+TT.start(()=>{
+  $("fg").onchange=$("fs").onchange=units;units();
+  $("open").onclick=openGame;$("bm").onclick=boardOnly;
+  TT.api({action:"ver"}).then(v=>{if(v.ok&&!v.dg){const s=$("srv");s.hidden=false;s.innerHTML=`<h2>One small server step first</h2><p>Draw It! needs the version 31 add-on in your Apps Script so students can join with a code. It takes about 2 minutes on the <a href="../update/#dg">Server update page</a>. Until then, “Play on the board only” works.</p>`}}).catch(()=>{});
+});
+function units(){
+  const g=$("fg").value,s=$("fs").value;
+  const list=U.filter(u=>(!g||u.g===g)&&(!s||u.subj===s));
+  const groups={};list.forEach(u=>{const k=`${u.g}th Grade ${DG.SUBN[u.subj]}`;(groups[k]=groups[k]||[]).push(u)});
+  $("units").innerHTML=Object.keys(groups).sort().map(k=>`<h4><button type="button" class="grp" style="all:unset;cursor:pointer;text-decoration:underline dotted" title="Pick or clear this whole group">${esc(k)}</button></h4>`+groups[k].map(u=>`<label><input type="checkbox" value="${esc(u.id)}"> <span>${esc(u.t.replace(/ Vocabulary$/,""))} <span class="sub">${esc(u.s||"")} · ${ALLW.filter(w=>w.u===u.id).length} words</span></span></label>`).join("")).join("")||`<p>No units match.</p>`;
+  $("units").querySelectorAll(".grp").forEach(b=>b.onclick=()=>{const box=[];let el=b.parentNode.nextElementSibling;while(el&&el.tagName==="LABEL"){box.push(el.querySelector("input"));el=el.nextElementSibling}const on=!box.every(i=>i.checked);box.forEach(i=>i.checked=on)});
+}
+function picked(){
+  const ids=[...document.querySelectorAll("#units input:checked")].map(i=>i.value),us=U.filter(u=>ids.includes(u.id));
+  if(!us.length){$("sm").textContent="Pick at least one unit.";return null}
+  const words=shuf(ALLW.filter(w=>ids.includes(w.u)));
+  const title=$("gname").value.trim()||(us.length===1?us[0].t.replace(/ Vocabulary$/,""):us.map(u=>u.t.replace(/ Vocabulary$/,"")).slice(0,3).join(" + ")+(us.length>3?" + more":""));
+  return {words,title};
+}
+function stage(left,right){$("stage").hidden=false;document.body.style.overflow="hidden";$("st-l").innerHTML=left;$("st-r").innerHTML=right+` <button id="xq" style="margin-left:12px;background:#ffffff22;color:#fff;border:0;min-height:36px">✕ Close</button>`;
+  $("xq").onclick=()=>{if(G&&G.phase!=="end"&&!confirm("Leave this game?"))return;stop();G=null;$("stage").hidden=true;document.body.style.overflow=""}}
+function stop(){clearInterval(TIMER);clearInterval(POLL);TIMER=POLL=null;BUSY=false}
+
+/* ================= live game (students on devices) ================= */
+async function openGame(){
+  const p=picked();if(!p)return;$("sm").textContent="Opening…";
+  try{const j=await TT.api({action:"dgHost",state:{phase:"lobby",title:p.title}});if(!j.ok)throw new Error(j.error==="action"?"the server needs the version 31 add-on (see the note above)":j.error);
+    OFF=j.now-Date.now();
+    G={code:j.code,title:p.title,words:p.words,wi:0,limit:Number($("sec").value),nr:Number($("nr").value),round:-1,rounds:0,phase:"lobby",players:[],drawn:[],score:{},guessed:{},have:0};
+    $("sm").textContent="";
+    stage(`<b>🎨 ${esc(G.title)}</b>`,`Join at <b>gwalker84.github.io/play/draw</b> · code <b style="color:#f2b632">${esc(G.code)}</b>`);lobby()}
+  catch(e){if(e.message!=="signin")$("sm").textContent="Could not open the game: "+e.message}
+}
+async function host(state,o){o=o||{};const j=await TT.api(Object.assign({action:"dgHost",code:G.code,state},o));if(!j.ok)throw new Error(j.error);OFF=j.now-Date.now();return j}
+async function poll(round){const j=await TT.api({action:"dgPoll",code:G.code,round,have:G.have});if(j.ok){OFF=j.now-Date.now();G.players=j.players}return j}
+function lobby(){
+  stop();G.phase="lobby";
+  const draw=()=>{$("st").innerHTML=`<div class="join">Go to <u>gwalker84.github.io/play/draw</u> and enter</div><div class="code" aria-label="Game code ${G.code.split("").join(" ")}">${esc(G.code)}</div>
+    <div class="join" style="font-size:clamp(18px,2vw,28px)">${G.players.length} player${G.players.length===1?"":"s"} in${G.players.length===1?" (you need at least 2)":""}</div>
+    <div class="players">${G.players.map(p=>NP(p.name,p.eq)).join("")}</div>
+    <div class="st-btns"><button class="go" id="go" ${G.players.length>=2?"":"disabled"}>Start drawing ▶</button></div>`;
+    $("go").onclick=()=>{G.rounds=G.nr||G.players.length;G.rounds=Math.min(G.rounds,G.words.length);round(0)}};
+  draw();let last=-1;
+  POLL=setInterval(async()=>{if(BUSY)return;BUSY=true;try{await poll(-1);if(G.players.length!==last){last=G.players.length;draw()}}catch(e){}BUSY=false},2000);
+}
+function pickDrawer(){
+  const n=G.players.length;let left=G.players.map((p,i)=>i).filter(i=>!G.drawn.includes(i));
+  if(!left.length){G.drawn=[];left=G.players.map((p,i)=>i)}
+  return left[0];
+}
+async function round(r,sameDrawer){
+  stop();G.round=r;G.rid=(G.rid||0)+1;G.phase="draw";G.have=0;G.guessed={};G.shown=[];
+  if(!sameDrawer){G.drawer=pickDrawer();G.drawn.push(G.drawer)}
+  if(G.wi>=G.words.length){G.words=shuf(G.words);G.wi=0}
+  G.word=G.words[G.wi++];
+  const dp=G.players[G.drawer]||{name:"?"};
+  $("st").innerHTML=`<p class="join">Round ${r+1} of ${G.rounds}</p><p class="join">${NP(dp.name,dp.eq)} is drawing next…</p>`;
+  G.st={phase:"draw",title:G.title,round:G.rid,rn:r,rounds:G.rounds,drawer:G.drawer,drawerName:dp.name,drawerEq:dp.eq||null,hint:DG.hint(G.word.w),len:G.word.w.replace(/[^A-Za-z]/g,"").length,limit:G.limit,players:G.players.length};
+  let j;try{j=await host(G.st,{stamp:true,wait:3000,word:G.word.w,def:G.word.d})}
+  catch(e){$("st").innerHTML+=`<p>Could not start the round: ${esc(e.message)}</p><div class="st-btns"><button id="rt">Try again</button></div>`;$("rt").onclick=()=>round(r,true);return}
+  G.st.opens=j.opens;
+  $("st").innerHTML=`<div class="mini"><div class="timer" id="tm">${G.limit}</div><div><div class="join" style="font-size:clamp(18px,2vw,26px)">Round ${r+1} of ${G.rounds} · ${NP(dp.name,dp.eq)} is drawing</div>
+     <div class="dg-hint" id="hn">${esc(G.st.hint)}</div></div></div>
+    <div class="play"><div class="dg-wrap"><canvas class="dg-cv" id="cv" aria-label="The drawing"></canvas></div>
+      <div class="side"><h3 id="gc">0 of ${G.players.length-1} guessed it</h3><div class="gl" id="gl"></div></div></div>
+    <div class="st-btns"><button id="hb">💡 Show a letter</button><button id="sk">⏭ Skip this drawer</button><button id="nw">🔄 New word, same drawer</button><button class="go" id="er">Stop and show the word</button></div>`;
+  BOARD=new DG.Board($("cv"));
+  $("hb").onclick=()=>hintLetter();$("er").onclick=reveal;
+  $("sk").onclick=()=>{if(confirm("Skip this drawer and start the round over with the next student?"))round(r)};
+  $("nw").onclick=()=>{if(confirm("Give the drawer a new word? The drawing starts over."))round(r,true)};
+  let auto=0;
+  TIMER=setInterval(()=>{const left=Math.ceil((G.st.opens+G.limit*1000-snow())/1000),el=$("tm");if(!el)return;
+    el.textContent=left>G.limit?"…":Math.max(0,left);
+    const used=1-left/G.limit;if(auto===0&&used>=.5){auto=1;hintLetter()}else if(auto===1&&used>=.75){auto=2;hintLetter()}
+    if(left<=-1)reveal()},250);
+  const rid=G.rid;POLL=setInterval(async()=>{if(BUSY)return;BUSY=true;try{const p=await poll(rid);if(p.ok&&G&&G.rid===rid&&G.phase==="draw"){
+      (p.chunks||[]).forEach(c=>{try{BOARD.feed(JSON.parse(c))}catch(e){}});G.have+=(p.chunks||[]).length;
+      G.guessed=p.guessed||{};const ks=Object.keys(G.guessed).map(Number).filter(i=>i!==G.drawer).sort((a,b)=>G.guessed[a].t-G.guessed[b].t);
+      $("gc").textContent=`${ks.length} of ${G.players.length-1} guessed it`;
+      $("gl").innerHTML=ks.map(i=>{const pl=G.players[i]||{name:"?"};return `<div>✓ ${NP(pl.name,pl.eq)}</div>`}).join("");
+      if(ks.length>=G.players.length-1&&G.players.length>1&&snow()>G.st.opens)reveal()}}catch(e){}BUSY=false},1000);
+}
+async function hintLetter(){
+  const w=G.word.w,idx=[...w].map((c,i)=>/[A-Za-z]/.test(c)&&!G.shown.includes(i)?i:-1).filter(i=>i>=0);
+  if(idx.length<=2||G.phase!=="draw")return;
+  G.shown.push(idx[Math.floor(Math.random()*idx.length)]);G.st.hint=DG.hint(w,G.shown);
+  const h=$("hn");if(h)h.textContent=G.st.hint;
+  try{await host(G.st)}catch(e){}
+}
+async function reveal(){
+  if(!G||G.phase!=="draw")return;stop();G.phase="reveal";
+  try{const p=await poll(G.rid);if(p.ok){G.guessed=p.guessed||{};(p.chunks||[]).forEach(c=>{try{BOARD.feed(JSON.parse(c))}catch(e){}})}}catch(e){}
+  if(BOARD)BOARD.flush();
+  const add={},ks=Object.keys(G.guessed).map(Number).filter(i=>i!==G.drawer).sort((a,b)=>G.guessed[a].t-G.guessed[b].t);
+  ks.forEach((i,k)=>{add[i]=50+Math.round(50*Math.max(0,1-G.guessed[i].t/(G.limit*1000)))+(k===0?20:0)});
+  if(ks.length)add[G.drawer]=Math.min(150,20*ks.length);
+  Object.keys(add).forEach(i=>G.score[i]=(G.score[i]||0)+add[i]);
+  const list=G.players.map((p,i)=>({n:p.name,eq:p.eq||null,s:G.score[i]||0,add:add[i]||0})).sort((a,b)=>b.s-a.s);
+  const last=G.round+1>=G.rounds;
+  const img=$("cv")?$("cv").toDataURL("image/png"):"";
+  $("st").innerHTML=`<p class="join" style="margin:0">Round ${G.round+1} of ${G.rounds}: the word was</p><div class="word">${esc(G.word.w)}</div><p class="def" style="margin:0">${esc(G.word.d)}</p>
+    <div class="play" style="max-width:1300px"><div>${img?`<img src="${img}" alt="The drawing" style="width:100%;border-radius:14px">`:""}</div>
+    <div class="side"><h3>${ks.length} of ${G.players.length-1} got it</h3><div class="board" style="min-width:0">${list.slice(0,10).map((x,i)=>`<div><span>${i+1}. ${NP(x.n,x.eq)}</span><span>${x.s}${x.add?` <small>+${x.add}</small>`:""}</span></div>`).join("")}</div></div></div>
+    <div class="st-btns"><button class="go" id="nx">${last?"See final results 🏁":"Next round ▶"}</button>${last?"":`<button id="fin">End the game now</button>`}</div>`;
+  $("nx").onclick=()=>last?end():round(G.round+1);if(!last)$("fin").onclick=()=>{if(confirm("End the game and show the final results?"))end()};
+  try{await host(Object.assign({},G.st,{phase:"reveal",word:G.word.w,def:G.word.d,scores:list}))}catch(e){}
+}
+async function end(){
+  stop();G.phase="end";
+  const list=G.players.map((p,i)=>({n:p.name,h:p.hour,eq:p.eq||null,s:G.score[i]||0})).sort((a,b)=>b.s-a.s);
+  const m=["🥇","🥈","🥉"];
+  $("st").innerHTML=`<p class="join">🏁 Final results</p><div class="board">${list.slice(0,12).map((x,i)=>`<div><span>${m[i]||(i+1)+"."} ${NP(x.n,x.eq)}</span><span>${x.s} pts</span></div>`).join("")}</div>
+    <p id="sv" class="def">Giving out Lab Coins…</p><div class="st-btns"><button id="again">Play again with the same players</button></div>`;
+  $("again").onclick=()=>{G.score={};G.drawn=[];G.rounds=G.nr||G.players.length;round(0)};
+  try{await host({phase:"end",title:G.title,round:G.rid,rounds:G.rounds,scores:list.map(x=>({n:x.n,eq:x.eq,s:x.s}))});
+    const j=await TT.api({action:"dgSave",code:G.code,results:list.map((x,i)=>({name:x.n,hour:x.h,rank:i+1,of:list.length}))});
+    $("sv").textContent=j.ok?(j.again?"Lab Coins were already given for this game.":`Lab Coins given: +5 for everyone${list.length>=3?", and +30, +20, +10 for the top 3":""}.`):"Could not give Lab Coins: "+j.error}
+  catch(e){$("sv").textContent="Could not reach the server: "+e.message}
+}
+
+/* ================= board only (no devices) ================= */
+function boardOnly(){
+  const p=picked();if(!p)return;$("sm").textContent="";
+  G={phase:"board",words:p.words,wi:0,limit:Number($("sec").value),title:p.title};
+  stage(`<b>🎨 ${esc(G.title)}</b>`,`<span>Board only</span>`);nextBoard();
+}
+function nextBoard(){
+  stop();if(G.wi>=G.words.length){G.words=shuf(G.words);G.wi=0}G.word=G.words[G.wi++];G.end=0;
+  $("st").innerHTML=`<div class="mini"><div class="timer" id="tm">${G.limit}</div><div class="dg-hint">${esc(DG.hint(G.word.w))}</div>
+     <button id="pk" style="font:700 20px Fredoka,sans-serif;background:#f2b632;color:#231a00;border:0;border-radius:14px;min-height:56px;padding:8px 22px">👁 Hold to peek at the word</button></div>
+    <div class="word" id="pw" style="display:none" aria-live="polite"></div>
+    <div class="dg-wrap"><canvas class="dg-cv" id="cv" aria-label="Drawing board"></canvas><div class="dg-tools" id="tools"></div></div>
+    <div class="st-btns"><button class="go" id="ts">▶ Start the timer</button><button id="rv">Show the word</button><button id="nx">⏭ Next word</button></div>`;
+  BOARD=new DG.Board($("cv"),{draw:true});DG.tools($("tools"),BOARD);
+  const pk=$("pk"),pw=$("pw"),on=e=>{e.preventDefault();pw.textContent=G.word.w;pw.style.display="block"},off=()=>{pw.style.display="none"};
+  pk.addEventListener("pointerdown",on);pk.addEventListener("pointerup",off);pk.addEventListener("pointerleave",off);pk.addEventListener("pointercancel",off);
+  pk.onkeydown=e=>{if(e.key===" "||e.key==="Enter")on(e)};pk.onkeyup=off;
+  $("ts").onclick=()=>{G.end=Date.now()+G.limit*1000;clearInterval(TIMER);TIMER=setInterval(()=>{const l=Math.ceil((G.end-Date.now())/1000),el=$("tm");if(!el)return;el.textContent=Math.max(0,l);if(l<=0){clearInterval(TIMER);showBoard()}},250)};
+  $("rv").onclick=showBoard;$("nx").onclick=nextBoard;
+}
+function showBoard(){stop();const img=$("cv")?$("cv").toDataURL("image/png"):"";
+  $("st").innerHTML=`<p class="join" style="margin:0">The word was</p><div class="word">${esc(G.word.w)}</div><p class="def">${esc(G.word.d)}</p>
+    ${img?`<img src="${img}" alt="The drawing" style="width:min(900px,100%);border-radius:14px">`:""}<div class="st-btns"><button class="go" id="nx">⏭ Next word</button></div>`;$("nx").onclick=nextBoard}
+}
+</script>
+</body>
+</html>

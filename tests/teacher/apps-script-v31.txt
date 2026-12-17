@@ -1,0 +1,136 @@
+/**
+ * Walker Labs add-on — VERSION 31 (Draw It! vocab drawing game: one student draws a vocab word, everyone else guesses on their device).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v31"), at the VERY BOTTOM, below every other file.
+ * Do not change the other files. It needs version 23. It works with or without v24–v28 and Walker Labs QOTD.
+ *
+ * What it adds
+ * - Teacher Home → Draw It! opens a game with a 4-number code (like the Live Class Quiz). Students join at gwalker84.github.io/play/draw.
+ * - The drawing, the guesses and the scores live in the script cache for 6 hours, like the Live Quiz. Nothing is written to your sheet.
+ * - When the game ends, everyone who played gets +5 Lab Coins, and with 3 or more players 1st/2nd/3rd get +30/+20/+10 (same as the Live Quiz).
+ * - Guesses are checked on the server, so the word never goes to the guessers' devices. Wrong guesses are not shown to other students.
+ */
+/* ---------- version 31: Draw It! ---------- */
+const DG_TTL = 21600;
+function dgC_() { return CacheService.getScriptCache(); }
+function dgGet_(k) { const v = dgC_().get(k); return v ? JSON.parse(v) : null; }
+function dgPut_(k, v) { dgC_().put(k, JSON.stringify(v), DG_TTL); }
+function dgCode_(d) { return String(d.code || "").replace(/\D/g, "").slice(0, 6); }
+function dgNorm_(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+function dgStem_(s) { return s.replace(/(es|s)$/, ""); }
+function dgDist_(a, b) { /* edit distance, small words only */
+  if (Math.abs(a.length - b.length) > 3) return 9;
+  let p = []; for (let j = 0; j <= b.length; j++) p[j] = j;
+  for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; }
+  return p[b.length];
+}
+/* the drawing comes in numbered chunks; a viewer asks for the chunks it doesn't have yet */
+function dgChunks_(code, round, have) {
+  have = Math.max(0, Math.floor(Number(have) || 0)); const keys = [];
+  for (let i = have; i < have + 40; i++) keys.push("dg_" + code + "_r" + round + "_k" + i);
+  const got = dgC_().getAll(keys), out = [];
+  for (let i = 0; i < keys.length; i++) { if (!got[keys[i]]) break; out.push(got[keys[i]]); }
+  return out;
+}
+function dgGuessed_(code, round, ps) {
+  if (!ps.length) return {};
+  const keys = ps.map((p, i) => "dg_" + code + "_g" + round + "_" + i), got = dgC_().getAll(keys), out = {};
+  keys.forEach((k, i) => { if (got[k]) out[i] = JSON.parse(got[k]); });
+  return out;
+}
+function dgMe_(code, d) { /* the player in this slot, if the name matches */
+  const ps = dgGet_("dg_" + code + "_p") || [], slot = Number(d.slot);
+  if (!(slot >= 0) || !ps[slot]) return null;
+  if (d.name && nmz_(ps[slot].name) !== nmz_(cleanName_(d.name))) return null;
+  return { slot: slot, ps: ps };
+}
+function dgPublic_(d) {
+  const a = String(d.action), code = dgCode_(d), st = dgGet_("dg_" + code);
+  if (!st) return out_({ ok: false, error: "nogame" });
+  const now = Date.now();
+  if (a === "dgJoin") {
+    const name = cleanName_(d.name); if (name.length < 2) return out_({ ok: false, error: "name" });
+    const lk = LockService.getScriptLock(); if (!lk.tryLock(8000)) return out_({ ok: false, error: "busy" });
+    try {
+      const ps = dgGet_("dg_" + code + "_p") || [];
+      let slot = ps.findIndex(p => nmz_(p.name) === nmz_(name) && p.hour === String(d.hour || ""));
+      const np = typeof npOf_ === "function" ? npOf_(name, d.hour) : null, eq = np ? np.eq : null;
+      if (slot < 0) { if (ps.length >= 80) return out_({ ok: false, error: "full" }); ps.push({ name: name, hour: String(d.hour || ""), grade: gradeOf_(d.grade), eq: eq }); slot = ps.length - 1; }
+      else ps[slot].eq = eq;
+      dgPut_("dg_" + code + "_p", ps);
+      return out_({ ok: true, slot: slot, state: st, now: now });
+    } finally { lk.releaseLock(); }
+  }
+  if (a === "dgState") {
+    const slot = Number(d.slot), res = { ok: true, state: st, now: now };
+    if (st.phase === "draw" || st.phase === "reveal") {
+      const ps = dgGet_("dg_" + code + "_p") || [], g = dgGuessed_(code, st.round, ps);
+      res.guessed = Object.keys(g).map(Number);
+      res.mine = slot >= 0 && !!g[slot];
+      res.chunks = dgChunks_(code, st.round, d.have);
+      if (slot >= 0 && slot === st.drawer && st.phase === "draw") { const w = dgGet_("dg_" + code + "_w"); if (w && w.r === st.round) { res.word = w.w; res.def = w.d || ""; } }
+    }
+    return out_(res);
+  }
+  if (a === "dgDraw") {
+    const me = dgMe_(code, d); if (!me) return out_({ ok: false, error: "who" });
+    if (st.phase !== "draw" || Number(d.round) !== st.round || me.slot !== st.drawer) return out_({ ok: false, error: "closed" });
+    const n = Math.floor(Number(d.n)), ops = String(d.ops || "");
+    if (!(n >= 0 && n < 3000) || ops.length > 30000) return out_({ ok: false, error: "big" });
+    dgC_().put("dg_" + code + "_r" + st.round + "_k" + n, ops, DG_TTL);
+    return out_({ ok: true });
+  }
+  if (a === "dgGuess") {
+    const me = dgMe_(code, d); if (!me) return out_({ ok: false, error: "who" });
+    if (st.phase !== "draw" || Number(d.round) !== st.round) return out_({ ok: false, error: "closed" });
+    if (me.slot === st.drawer) return out_({ ok: false, error: "drawer" });
+    const t = now - (st.opens || now); if (t < -500) return out_({ ok: false, error: "early" });
+    if (t > (Number(st.limit) || 80) * 1000 + 2000) return out_({ ok: false, error: "late" });
+    const gk = "dg_" + code + "_g" + st.round + "_" + me.slot; if (dgGet_(gk)) return out_({ ok: true, correct: true, again: true });
+    const w = dgGet_("dg_" + code + "_w"); if (!w || w.r !== st.round) return out_({ ok: false, error: "closed" });
+    const g = dgNorm_(String(d.text || "").slice(0, 60)), ans = dgNorm_(w.w);
+    if (!g) return out_({ ok: false, error: "empty" });
+    if (g === ans || (g.length > 3 && dgStem_(g) === dgStem_(ans))) { dgPut_(gk, { t: Math.max(0, t) }); return out_({ ok: true, correct: true }); }
+    const close = g.length >= 3 && (dgDist_(g, ans) <= (ans.length > 6 ? 2 : 1) || (g.length >= 4 && ans.indexOf(g) >= 0));
+    return out_({ ok: true, correct: false, close: close });
+  }
+  return null;
+}
+function dgTeacher_(d, o) {
+  const a = String(d.action);
+  if (a === "dgHost") {
+    let code = dgCode_(d);
+    if (!code) { do { code = String(1000 + Math.floor(Math.random() * 9000)); } while (dgGet_("dg_" + code)); dgPut_("dg_" + code + "_p", []); }
+    const st = d.state || {}; st.code = code;
+    if (d.stamp) st.opens = Date.now() + (Number(d.wait) || 0);
+    if (d.word) dgPut_("dg_" + code + "_w", { r: st.round, w: String(d.word).slice(0, 40), d: String(d.def || "").slice(0, 300) });
+    dgPut_("dg_" + code, st);
+    return out_({ ok: true, code: code, opens: st.opens || 0, now: Date.now() });
+  }
+  if (a === "dgPoll") {
+    const code = dgCode_(d), ps = dgGet_("dg_" + code + "_p") || [], st = dgGet_("dg_" + code) || {}, r = Number(d.round);
+    const res = { ok: true, players: ps, now: Date.now() };
+    if (r >= 0) { res.guessed = dgGuessed_(code, r, ps); res.chunks = dgChunks_(code, r, d.have); }
+    return out_(res);
+  }
+  if (a === "dgSave") { /* Lab Coins: everyone who played +5; with 3 or more players, 1st +30, 2nd +20, 3rd +10 */
+    const code = dgCode_(d); if (dgC_().get("dgpaid_" + code)) return out_({ ok: true, again: true });
+    if (typeof npSave_ !== "function") return out_({ ok: true, saved: 0 });
+    const lk = LockService.getScriptLock(); lk.waitLock(15000); let n = 0;
+    try { (Array.isArray(d.results) ? d.results : []).slice(0, 80).forEach(p => { const nm = cleanName_(p.name); if (nm.length < 2) return;
+        const of = Number(p.of) || 0, r = Number(p.rank) || 99, add = 5 + (of >= 3 ? ({ 1: 30, 2: 20, 3: 10 })[r] || 0 : 0); npSave_(nm, text_(p.hour), { addBonus: add }); n++; });
+      dgC_().put("dgpaid_" + code, "1", DG_TTL); } finally { lk.releaseLock(); }
+    return out_({ ok: true, saved: n });
+  }
+  return null;
+}
+v23Api_ = (function (orig) {
+  return function (d) {
+    const a = String((d && d.action) || "");
+    if (/^dg(Join|State|Draw|Guess)$/.test(a)) return dgPublic_(d);
+    if (/^dg(Host|Poll|Save)$/.test(a)) { const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" }); return dgTeacher_(d, o); }
+    const res = orig(d);
+    if (a !== "ver" || !res || typeof res.getContent !== "function") return res;
+    try { const o = JSON.parse(res.getContent()); if (o.ok) { o.dg = true; return out_(o); } } catch (e) {}
+    return res;
+  };
+})(v23Api_);
