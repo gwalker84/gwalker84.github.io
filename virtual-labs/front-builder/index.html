@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather Front Builder · Walker Labs</title>
+<meta name="description" content="Push one air mass into another and watch the front pass over Marble City. Take weather readings, graph them, and predict the storm. 6th grade, 6.ESS2.5.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/quick.css">
+<style>
+:root{--hd1:#1d4f8a;--hd2:#5a2a6e}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:var(--card);color:var(--ink);border-color:var(--line)}.tabs button.on{background:#1d4f8a;color:#fff;border-color:#1d4f8a}
+canvas{width:100%;display:block;border-radius:16px;background:#bcd9ef;touch-action:none}
+.am{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 8px}.am button{text-align:left;min-height:54px;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;font-size:14px;line-height:1.25;border-left:8px solid var(--c)}.am button b{display:block;font-size:15px}.am button.on{border-color:#f2b632;border-left-color:var(--c);box-shadow:0 0 0 2px #f2b63266}
+.lbl{font-weight:600;font-size:14px;color:var(--mut);margin-top:6px}
+input[type=range]{width:100%}
+.stn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.stn div{background:var(--soft);border-radius:12px;padding:6px 8px;font-size:13px;color:var(--mut)}.stn b{display:block;font:700 20px Fredoka,Lexend,sans-serif;color:var(--ink)}
+@media (max-width:480px){.stn{grid-template-columns:repeat(2,minmax(0,1fr))}.am{grid-template-columns:1fr}}
+table.d{border-collapse:collapse;width:100%;font-size:14px}table.d th,table.d td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}table.d td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+.pred{display:grid;gap:6px;margin:4px 0 8px}.pred button{text-align:left;min-height:36px;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;font-size:14px}.pred button.sel{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63266}.pred button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.pred button.no{border-color:#c92a2a}
+.tip{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:10px}
+.prog{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.prog span{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:13px;border:1px solid var(--line);background:var(--card)}.prog span.ok{background:#2e9d52;color:#fff;border-color:#2e9d52}.prog span.no{background:#c92a2a;color:#fff;border-color:#c92a2a}.prog span.on{outline:3px solid #f2b632}
+.mcq{margin:12px 0}.mcq p{margin:0 0 4px;font-weight:600}
+.chk{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:15px}.chk input{width:20px;height:20px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><a href="../quick-tools/">Quick Tools</a><a href="../weather-climate/">Weather &amp; Climate Lab</a><h1>🌩️ Weather Front Builder</h1><p>An air mass is a huge body of air with about the same temperature and humidity all the way through. When two of them meet, the boundary is called a front. Push one into another and watch what happens to the weather in Marble City.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="chips" style="margin-bottom:8px"><span class="chip">6th grade</span><span class="chip std">6.ESS2.5</span><span class="chip">also 6.ESS2.6</span></div>
+<div class="tabs" id="tabs"><button data-t="build" class="on">1. Build a front</button><button data-t="cast">2. Forecast challenge</button><button data-t="quiz">3. Check yourself</button></div>
+
+<section id="build"><div class="grid2"><div class="card"><canvas id="cv" height="380" aria-label="Side view of two air masses meeting over Marble City"></canvas>
+<p class="lbl" id="plbl">Push the air mass: hour <span id="hr">0</span> of 24</p><input id="push" type="range" min="0" max="1000" value="0" aria-label="Push the air mass">
+<div class="row" style="margin-top:6px"><button id="play">▶ Play</button><button id="read">📋 Take a reading</button><button class="g" id="reset">↺ Start over</button></div>
+<div class="stn" id="stn"></div>
+<h3 style="margin-top:10px">Your weather data</h3><p class="muted" style="margin:0 0 4px">Take a reading every few hours, like a real weather station.</p>
+<div class="tw"><table class="d" id="tbl"><thead><tr><th>Hour</th><th>Temp °F</th><th>Dew point °F</th><th>Wind from</th><th>Pressure (mb)</th><th>Sky</th></tr></thead><tbody></tbody></table></div>
+<canvas id="gr" height="170" style="background:transparent;margin-top:8px" aria-label="Graph of your readings"></canvas></div>
+<div class="card"><h3>Choose two air masses</h3>
+<div class="lbl">Moving in from the west or north</div><div class="am" id="amA"></div>
+<div class="lbl">Already sitting over Marble City</div><div class="am" id="amB"></div>
+<label class="chk"><input type="checkbox" id="stall"> The front stalls (neither air mass wins)</label>
+<div id="pbox"><div class="lbl">Predict 1: when the front passes Marble City, the temperature will…</div><div class="pred" id="p1"></div>
+<div class="lbl">Predict 2: right at the front, the weather will be…</div><div class="pred" id="p2"></div></div>
+<p class="msg" id="pm"></p><div class="tip" id="info"></div></div></div></section>
+
+<section id="cast" class="hide"><div class="card"><h3>Forecast challenge</h3><p class="muted">Each table is three days of real-style readings from an Oklahoma weather station. Read the data and decide what happened.</p>
+<div class="prog" id="cprog"></div><div id="case"></div><div class="pred" id="copts"></div><div class="tip hide" id="cfb"></div><div class="row"><button id="cnext" class="hide">Next station →</button></div><p class="msg" id="cmsg"></p></div></section>
+
+<section id="quiz" class="hide"><div class="card"><h3>Check yourself</h3><div id="qz"></div><div class="row"><button id="qc">Check answers</button></div><p class="msg" id="qm"></p></div></section>
+</main>
+<footer><a href="../quick-tools/">Quick Tools</a> · <a href="/labs/">Walker Labs</a> · Mr. Walker · Marble City Schools</footer>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const GS=window.MWGame?MWGame({name:'Weather Front Builder',key:'frontbuilder',site:'Science Lab',where:()=>tab}):null;if(GS)GS.box($('save'));
+let tab='build';
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));['build','cast','quiz'].forEach(s=>$(s).classList.toggle('hide',s!==tab));fit();};
+/* air masses: id, name, from, temp F, dew F, color, pressure mb */
+const AM={cP:['Cold and dry','from Canada',28,12,'#3d7fd6',1030],mP:['Cool and damp','from the Pacific',50,42,'#3fa7a0',1018],mT:['Warm and humid','from the Gulf of Mexico',76,68,'#e07a2f',1012],cT:['Hot and dry','from the Desert Southwest',94,30,'#c9a227',1008]};
+let A='cP',B='mT',stall=false,p=0,playing=false,checked=false,p1=null,p2=null,rows=[];
+const amBtns=id=>Object.entries(AM).map(([k,a])=>`<button data-k="${k}" style="--c:${a[4]}"><b>${a[0]}</b>${a[1]} · ${a[2]}°F</button>`).join('');
+$('amA').innerHTML=amBtns();$('amB').innerHTML=amBtns();
+const pick=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===v));
+$('amA').onclick=e=>{const b=e.target.closest('button');if(!b)return;A=b.dataset.k;pick('amA',A);reset();};
+$('amB').onclick=e=>{const b=e.target.closest('button');if(!b)return;B=b.dataset.k;pick('amB',B);reset();};
+$('stall').onchange=()=>{stall=$('stall').checked;reset();};
+function ftype(){if(A===B)return'none';if(stall)return'stat';const a=AM[A],b=AM[B];if(Math.abs(a[2]-b[2])<=20&&Math.abs(a[3]-b[3])>=25)return'dry';return a[2]<b[2]?'cold':'warm';}
+const FN={cold:['Cold front','▲▲▲ blue triangles on a weather map','Cold air is heavy, so it plows under the warm air like a wedge and shoves it up fast. Rising air cools, and its water vapor condenses into tall clouds. The weather changes quickly: a short burst of storms, a wind shift, and then cooler, drier air.'],
+ warm:['Warm front','●●● red half circles on a weather map','Warm air is lighter, so it slides up and over the cold air on a gentle slope. The air rises slowly, making a wide sheet of layered clouds. You get hours of steady rain or drizzle before the warm, humid air arrives.'],
+ stat:['Stationary front','▲●▲● blue triangles and red half circles on opposite sides','Neither air mass is strong enough to push the other. The front sits in one place, so the same cloudy, rainy weather can last for days and cause flooding.'],
+ dry:['Dry line','brown half circles on a weather map','Air masses at about the same temperature but with very different humidity meet. Hot, dry desert air pushes into humid Gulf air and lifts it. In Oklahoma this is famous for setting off severe thunderstorms and tornadoes on spring afternoons.'],
+ none:['No front','','Both air masses are the same kind of air, so there is no boundary and the weather stays about the same. Pick two different air masses.']};
+const humid=k=>AM[k][3]>=40;
+function answers(){const t=ftype(),a=AM[A],b=AM[B];const after=stall?b:a;const d=after[2]-b[2];
+ const r1=stall||t==='none'||Math.abs(d)<8?2:(d<0?1:0);
+ let r2;if(t==='none')r2=3;else if(t==='stat')r2=1;else if(t==='warm')r2=humid(A)||humid(B)?1:2;else if(t==='cold')r2=humid(B)?0:2;else r2=0;return[r1,r2];}
+const P1=['Go up','Go down','Stay about the same'],P2=['Thunderstorms, gusty wind, maybe hail','Hours of clouds and steady rain','Wind and dust, but little or no rain','No real change'];
+function drawPred(){$('p1').innerHTML=P1.map((o,i)=>`<button data-i="${i}" class="${p1===i?'sel':''}">${o}</button>`).join('');$('p2').innerHTML=P2.map((o,i)=>`<button data-i="${i}" class="${p2===i?'sel':''}">${o}</button>`).join('');}
+$('p1').onclick=e=>{const b=e.target.closest('button');if(!b||checked)return;p1=+b.dataset.i;drawPred();};
+$('p2').onclick=e=>{const b=e.target.closest('button');if(!b||checked)return;p2=+b.dataset.i;drawPred();};
+function info(){const t=ftype(),f=FN[t];$('info').innerHTML=`<b>${f[0]}</b>${f[1]?' · <span class="muted">'+f[1]+'</span>':''}<p style="margin:4px 0">${f[2]}</p>`;$('info').classList.toggle('hide',!checked&&t!=='none');}
+function reset(){p=0;playing=false;checked=false;p1=null;p2=null;rows=[];$('push').value=0;$('play').textContent='▶ Play';$('pm').textContent='';$('plbl').firstChild.textContent=stall?'Time passes: hour ':'Push the air mass: hour ';drawPred();info();table();station();}
+/* weather at town for progress p. Front x (0..1) = .08+.84p; town at .5; d>0 means front has not arrived */
+function wx(){const t=ftype(),a=AM[A],b=AM[B];const fx=stall?0.5:0.08+0.84*p,d=0.5-fx;
+ let T,D,wind,P,sky,rain=0;const lerp=(u,v,k)=>u+(v-u)*k,sm=(e0,e1,v)=>{v=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return v*v*(3-2*v);};
+ if(t==='none'){return{T:b[2],D:b[3],wind:'S',P:b[5],sky:humid(B)?'Partly cloudy, muggy':'Clear',rain:0,fx};}
+ if(t==='stat'){const h=p*72;return{T:Math.round((a[2]+b[2])/2+3*Math.sin(h/4)),D:Math.round(Math.min((a[3]+b[3])/2+6,(a[2]+b[2])/2)),wind:'E, light',P:Math.round(Math.min(a[5],b[5])-3),sky:humid(A)||humid(B)?(Math.sin(h/3)>0?'Steady rain':'Drizzle and fog'):'Cloudy',rain:humid(A)||humid(B)?2:0,fx};}
+ const k=t==='warm'?sm(0.02,-0.03,d):sm(0.015,-0.04,d);T=lerp(b[2],a[2],k);D=lerp(b[3],a[3],k);
+ P=lerp(b[5],a[5],k)-(t==='warm'?6:9)*Math.exp(-Math.pow((d-(t==='warm'?0.05:0))/0.12,2));
+ if(t==='cold'){wind=d>0.02?'S':d>-0.03?'W, gusty':'NW';const s=d<0.05&&d>-0.02&&humid(B);rain=s?3:0;sky=s?'Thunderstorms':d>0.05&&d<0.2?'Clouds building':d>0?(humid(B)?'Warm and muggy':'Sunny and hot'):d>-0.12?'Clearing, windy':'Clear and '+(a[2]<45?'cold':'cooler');if(!humid(B)&&Math.abs(d)<0.05)sky='Windy and dusty';}
+ else if(t==='warm'){wind=d>0?'SE':'S';const wet=humid(A)||humid(B);rain=wet&&d>-0.01&&d<0.2?2:0;sky=d>0.32?'Thin high clouds':d>0.2?'Clouds thickening':d>-0.01?(wet?'Steady rain':'Gray and overcast'):humid(A)?'Warm and muggy':'Warm';}
+ else{const moist=a[3]<b[3]?'B':'A';wind=d>0?'S':'SW';rain=Math.abs(d)<0.06?3:0;sky=d>0.06?'Humid, hazy sunshine':Math.abs(d)<0.06?'Severe storms!':'Hot, dry, and windy';}
+ return{T:Math.round(T),D:Math.round(Math.min(D,T)),wind,P:Math.round(P),sky,rain,fx};}
+const rh=(T,D)=>{const c=v=>(v-32)*5/9,e=v=>Math.exp(17.27*c(v)/(237.7+c(v)));return Math.round(100*e(D)/e(T));};
+function station(){const w=wx();$('stn').innerHTML=`<div>Temperature<b>${w.T}°F</b></div><div>Dew point<b>${w.D}°F</b></div><div>Humidity<b>${rh(w.T,w.D)}%</b></div><div>Wind from<b>${w.wind}</b></div><div>Pressure<b>${w.P} mb</b></div><div>Sky<b style="font-size:16px">${w.sky}</b></div>`;}
+function table(){$('tbl').querySelector('tbody').innerHTML=rows.map(r=>`<tr><td class="n">${r.h}</td><td class="n">${r.T}</td><td class="n">${r.D}</td><td>${r.wind}</td><td class="n">${r.P}</td><td>${r.sky}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">No readings yet. Press 📋 Take a reading.</td></tr>';graph();}
+const hours=()=>Math.round(p*(stall?72:24));
+$('read').onclick=()=>{const w=wx(),h=hours();if(rows.some(r=>r.h===h)){$('pm').innerHTML='<span class="muted">You already have a reading for that hour. Move the slider first.</span>';return;}rows.push({h,...w});rows.sort((a,b)=>a.h-b.h);table();
+ if(rows.length===6&&GS)GS.run('Took 6 readings: '+FN[ftype()][0]);};
+/* canvas */
+let x,W,H,gx,gW,gH;
+function setup(c){const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1,h=+c.getAttribute('height');c.width=r.width*dpr;c.height=h*dpr;c.style.height=h+'px';const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[g,r.width,h];}
+function fit(){if(tab!=='build')return;$('cv').setAttribute('height',$('cv').getBoundingClientRect().width<480?320:380);[x,W,H]=setup($('cv'));[gx,gW,gH]=setup($('gr'));graph();}
+addEventListener('resize',fit);
+function tint(k,al){const c=AM[k][4];return c+al;}
+function cloud(cx,cy,w,h,dark){x.fillStyle=dark?'#6e7785':'#f4f6f8';for(let i=0;i<6;i++){x.beginPath();x.ellipse(cx-w/2+w*(i/5),cy+Math.sin(i*2)*h*0.15,w/4,h/2,0,0,7);x.fill();}}
+function draw(now){const t=ftype(),w=wx(),G=H-46,fx=w.fx*W;x.clearRect(0,0,W,H);
+ x.fillStyle=tint(B,'66');x.fillRect(0,0,W,G);
+ if(t!=='none'){x.fillStyle=tint(A,'99');x.beginPath();
+  if(t==='cold'){x.moveTo(0,G);x.lineTo(fx,G);x.bezierCurveTo(fx-20,G-60,fx-70,G-150,fx-150,G-200);x.lineTo(0,G-210);}
+  else if(t==='warm'){x.moveTo(0,G);x.lineTo(0,0);x.lineTo(Math.min(W,fx+W*0.5),0);x.lineTo(fx,G);}
+  else if(t==='stat'){x.moveTo(0,G);x.lineTo(fx,G);x.lineTo(fx-W*0.35,0);x.lineTo(0,0);}
+  else{x.moveTo(0,G);x.lineTo(fx,G);x.lineTo(fx-15,0);x.lineTo(0,0);}
+  x.closePath();x.fill();
+  x.strokeStyle=t==='cold'?'#1d4fd6':t==='warm'?'#d62a2a':t==='dry'?'#8a5a1a':'#7a3a9a';x.lineWidth=3;x.setLineDash([8,6]);x.beginPath();
+  if(t==='cold'){x.moveTo(fx,G);x.bezierCurveTo(fx-20,G-60,fx-70,G-150,fx-150,G-200);}else if(t==='warm'){x.moveTo(fx,G);x.lineTo(Math.min(W,fx+W*0.5),0);}else if(t==='stat'){x.moveTo(fx,G);x.lineTo(fx-W*0.35,0);}else{x.moveTo(fx,G);x.lineTo(fx-15,0);}x.stroke();x.setLineDash([]);
+  const k=(now/900)%1;x.fillStyle='#fff';x.font='bold 18px Lexend';
+  if(t==='cold'||t==='dry'){for(let i=0;i<3;i++){const yy=G-30-((k+i/3)%1)*170;x.fillText('↑',fx+14,yy);}x.fillText('→',fx-90,G-20);}
+  if(t==='warm'){for(let i=0;i<3;i++){const f=(k+i/3)%1;x.fillText('↗',fx+f*W*0.4,G-20-f*(G-30)*0.8);}}
+  /* clouds and rain */
+  const wetB=humid(B),wetA=humid(A);
+  if(t==='cold'&&wetB){cloud(fx+10,70,90,60,true);x.fillStyle='#6e7785';x.fillRect(fx-20,70,60,G-170);cloud(fx+20,40,160,40,false);}
+  if(t==='cold'&&!wetB){cloud(fx+20,110,70,26,false);x.fillStyle='#c9a22755';x.beginPath();x.ellipse(fx-10,G-20,80,24,0,0,7);x.fill();}
+  if(t==='warm'){for(let i=0;i<5;i++){const f=i/5,cx=fx+30+f*W*0.42,cy=G-50-f*(G-70);cloud(cx,cy,110,24,i<2&&(wetA||wetB));}}
+  if(t==='stat'&&(wetA||wetB)){for(let i=0;i<4;i++)cloud(fx-i*W*0.08+30,G-80-i*55,120,28,i<2);}
+  if(t==='dry'){cloud(fx+40,70,90,60,true);x.fillStyle='#6e7785';x.fillRect(fx+10,70,60,G-170);}
+  const rx0=t==='warm'?fx-10:t==='stat'?fx-120:fx-30,rx1=t==='warm'?fx+W*0.16:t==='stat'?fx+60:fx+70;
+  if((t==='cold'&&wetB)||t==='dry'||(t==='warm'&&(wetA||wetB))||(t==='stat'&&(wetA||wetB))){x.strokeStyle='#4a7fd6aa';x.lineWidth=2;for(let i=0;i<40;i++){const rx=rx0+((i*37)%Math.max(1,rx1-rx0)),ry=(G-150)+((now/(t==='warm'||t==='stat'?7:4)+i*29)%150);x.beginPath();x.moveTo(rx,ry);x.lineTo(rx-3,ry+10);x.stroke();}}
+  if((t==='cold'&&wetB)||t==='dry'){if(Math.floor(now/170)%23===0){x.strokeStyle='#fff7a0';x.lineWidth=3;x.beginPath();x.moveTo(fx+20,95);x.lineTo(fx+6,140);x.lineTo(fx+22,150);x.lineTo(fx+4,210);x.stroke();}}}
+ /* ground and town */
+ x.fillStyle='#5f8f3a';x.fillRect(0,G,W,H-G);const tx=W/2;x.fillStyle='#8a4a2a';x.fillRect(tx-14,G-18,28,18);x.fillStyle='#5a2a1a';x.beginPath();x.moveTo(tx-18,G-18);x.lineTo(tx,G-32);x.lineTo(tx+18,G-18);x.fill();
+ x.fillStyle='#fff';x.font='600 13px Lexend';x.textAlign='center';x.fillText('Marble City',tx,G+18);
+ x.font=(W<480?'600 11px':'600 12px')+' Lexend';x.textAlign='right';x.fillText(AM[B][0]+' air',W-8,G+36);x.textAlign='left';if(t!=='none')x.fillText(AM[A][0]+' air',8,G+36);x.textAlign='center';
+ if(t!=='none'){const f=FN[t];x.fillStyle='#000a';const s=f[0];x.font='600 14px Lexend';const ww=x.measureText(s).width+14;x.fillRect(Math.max(4,Math.min(W-ww-4,fx-ww/2)),32,ww,22);x.fillStyle='#fff';x.fillText(s,Math.max(4+ww/2,Math.min(W-ww/2-4,fx)),48);}
+ x.textAlign='left';x.fillStyle='#000a';x.fillRect(6,6,160,20);x.fillStyle='#fff';x.font='12px Lexend';x.fillText('← west / north     east →',12,20);}
+function graph(){if(!gx)return;gx.clearRect(0,0,gW,gH);const css=getComputedStyle(document.body),ink=css.color;if(rows.length<2){gx.fillStyle=ink;gx.font='13px Lexend';gx.fillText('Take 2 or more readings to see a graph.',8,20);return;}
+ const L=40,R=gW-44,T=12,Bm=gH-24,maxH=stall?72:24,X=h=>L+(R-L)*h/maxH;const tmin=Math.min(...rows.map(r=>r.D))-5,tmax=Math.max(...rows.map(r=>r.T))+5,pmin=Math.min(...rows.map(r=>r.P))-3,pmax=Math.max(...rows.map(r=>r.P))+3;
+ const Y=v=>Bm-(Bm-T)*(v-tmin)/(tmax-tmin),YP=v=>Bm-(Bm-T)*(v-pmin)/(pmax-pmin);
+ gx.strokeStyle='#8888';gx.lineWidth=1;gx.beginPath();gx.moveTo(L,T);gx.lineTo(L,Bm);gx.lineTo(R,Bm);gx.lineTo(R,T);gx.stroke();gx.fillStyle=ink;gx.font='11px Lexend';
+ gx.fillText(Math.round(tmax)+'°',4,T+8);gx.fillText(Math.round(tmin)+'°',4,Bm);gx.fillText(Math.round(pmax),R+4,T+8);gx.fillText(Math.round(pmin),R+4,Bm);gx.fillText('hour 0',L,gH-8);gx.fillText('hour '+maxH,R-44,gH-8);
+ [['T','#e0502f',Y,'temperature'],['D','#2e9d52',Y,'dew point'],['P','#6b3fa0',YP,'pressure (right scale)']].forEach(([k,c,f,n],i)=>{gx.strokeStyle=c;gx.fillStyle=c;gx.lineWidth=2.5;gx.beginPath();rows.forEach((r,j)=>{j?gx.lineTo(X(r.h),f(r[k])):gx.moveTo(X(r.h),f(r[k]));});gx.stroke();rows.forEach(r=>{gx.beginPath();gx.arc(X(r.h),f(r[k]),3,0,7);gx.fill();});gx.fillText('● '+n,L+8+i*110,T+10);});}
+let last=performance.now();
+function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;if(tab==='build'&&x){if(playing){p=Math.min(1,p+dt/16);$('push').value=Math.round(p*1000);if(p>=1){playing=false;$('play').textContent='▶ Play';}tick();}draw(now);}requestAnimationFrame(frame);}
+function tick(){$('hr').textContent=hours();$('plbl').lastChild.textContent=' of '+(stall?72:24);station();const w=wx();if(!checked&&(stall?p>0.3:w.fx>0.62))check();}
+function check(){checked=true;info();const [a1,a2]=answers();if(p1===null||p2===null){$('pm').innerHTML='<span class="muted">Make both predictions before you push next time.</span>';drawPred();return;}
+ const o1=p1===a1,o2=p2===a2;[[ 'p1',p1,a1],['p2',p2,a2]].forEach(([id,v,a])=>$(id).querySelectorAll('button').forEach((b,i)=>{b.classList.remove('sel');if(i===a)b.classList.add('ok');else if(i===v)b.classList.add('no');}));
+ $('pm').innerHTML=o1&&o2?'<span class="ok">Both predictions were right!</span>':`<span class="${o1||o2?'ok':'bad'}">${(o1?1:0)+(o2?1:0)} of 2 predictions right.</span> Green shows what happened.`;if(GS){GS.answer('6.ESS2.5',o1);GS.answer('6.ESS2.5',o2);}}
+$('push').oninput=()=>{p=$('push').value/1000;playing=false;$('play').textContent='▶ Play';tick();};
+$('play').onclick=()=>{if(p>=1){p=0;}playing=!playing;$('play').textContent=playing?'⏸ Pause':'▶ Play';};
+$('reset').onclick=reset;
+/* 2. forecast challenge: [title, rows [day, temp, dew, wind, pressure, sky], question, options, answer, explanation] */
+const FR=['Cold front','Warm front','Stationary front','Dry line'];
+const CS=[['Guymon to Tulsa, spring',[['Mon',80,66,'S',1008,'Muggy, clouds building'],['Tue',79,65,'S → NW',1003,'Thunderstorms, hail at 5 PM'],['Wed',52,30,'NW',1021,'Clear and breezy']],'Which kind of front passed?',FR,0,'Temperature and dew point dropped fast, the wind switched from south to northwest, and pressure dipped and then jumped up. Storms came right as it passed. That is a cold front.'],
+ ['Marble City, late winter',[['Mon',44,36,'E',1019,'Thin high clouds'],['Tue',47,44,'SE',1012,'Drizzle and rain all day'],['Wed',68,63,'S',1011,'Warm and muggy']],'Which kind of front passed?',FR,1,'High thin clouds came first, then a whole day of steady rain while the pressure fell. Afterward it was much warmer and more humid, with a south wind. That is a warm front.'],
+ ['Ada, fall',[['Mon',61,57,'E, light',1011,'Rain'],['Tue',60,58,'E, light',1011,'Rain, creeks rising'],['Wed',62,58,'E, light',1010,'Rain and fog']],'Which kind of front is causing this?',FR,2,'Three days with almost no change in temperature, wind, or pressure, and rain the whole time. A front is stuck in place, so it is a stationary front. Flooding is the big danger.'],
+ ['Woodward, May afternoon',[['10 AM',84,66,'SE',1006,'Humid, hazy'],['2 PM',93,48,'S → SW',1004,'Storms forming just to the east'],['6 PM',97,24,'SW',1005,'Hot, dry, and windy']],'Which kind of boundary moved through?',FR,3,'The temperature stayed hot, but the dew point crashed from 66 to 24 and the wind turned southwest. Desert air pushed out the humid Gulf air. That is a dry line, and storms formed on its humid side.'],
+ ['Enid, January',[['Mon',58,40,'S',1010,'Sunny and mild'],['Tue',30,14,'N, 35 mph',1027,'Blowing dust, then clear'],['Wed',18,2,'N',1036,'Clear and bitter cold']],'Where did the new air mass most likely come from?',['Canada','The Gulf of Mexico','The Desert Southwest','The Pacific Ocean'],0,'Very cold, very dry air with a strong north wind and high pressure came from the cold land of Canada. Oklahomans call this a blue norther.'],
+ ['Lawton, June',[['Mon',91,45,'W',1008,'Hot, dry, sunny'],['Tue',89,62,'SE',1011,'Muggy'],['Wed',90,70,'S',1010,'Very humid, pop-up storms']],'What changed most about the air over Lawton?',['It got much colder','It got much more humid','The air pressure crashed','The wind stopped'],1,'The temperature barely changed, but the dew point rose from 45 to 70. Humid Gulf air moved back in on a southeast wind. Humidity, not temperature, is what changed.']];
+let ci=0;const cres=[];
+function drawCase(){const c=CS[ci];$('cprog').innerHTML=CS.map((_,i)=>`<span class="${cres[i]===true?'ok':cres[i]===false?'no':''} ${i===ci?'on':''}">${i+1}</span>`).join('');
+ $('case').innerHTML=`<h3 style="margin:8px 0 4px">📍 ${c[0]}</h3><div class="tw"><table class="d"><thead><tr><th>When</th><th>Temp °F</th><th>Dew point °F</th><th>Wind from</th><th>Pressure (mb)</th><th>Sky</th></tr></thead><tbody>${c[1].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td><td class="n">${r[4]}</td><td>${r[5]}</td></tr>`).join('')}</tbody></table></div><p style="font-weight:600;margin:10px 0 0">${c[2]}</p>`;
+ $('copts').innerHTML=c[3].map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');$('cfb').classList.add('hide');$('cnext').classList.add('hide');}
+$('copts').onclick=e=>{const b=e.target.closest('button');if(!b||cres[ci]!==undefined)return;const c=CS[ci],ok=+b.dataset.i===c[4];cres[ci]=ok;if(GS)GS.answer('6.ESS2.5',ok);
+ $('copts').querySelectorAll('button').forEach((x,i)=>{if(i===c[4])x.classList.add('ok');else if(x===b)x.classList.add('no');});$('cfb').innerHTML=(ok?'✅ <b>Right.</b> ':'❌ <b>The answer is '+c[3][c[4]].toLowerCase()+'.</b> ')+c[5];$('cfb').classList.remove('hide');
+ if(ci<CS.length-1)$('cnext').classList.remove('hide');else{const n=cres.filter(Boolean).length;$('cmsg').innerHTML=`<span class="${n>=5?'ok':'bad'}">You read ${n} of ${CS.length} stations correctly.</span>`;if(GS)GS.run('Forecast challenge: '+n+'/'+CS.length);}
+ $('cprog').innerHTML=CS.map((_,i)=>`<span class="${cres[i]===true?'ok':cres[i]===false?'no':''} ${i===ci?'on':''}">${i+1}</span>`).join('');};
+$('cnext').onclick=()=>{ci++;drawCase();};drawCase();
+/* 3. quiz */
+const Q=[['What is an air mass?',['A cloud that is very heavy','A huge body of air with about the same temperature and humidity throughout','Wind that blows in a circle','The air inside a tornado'],1],
+ ['Why does a cold front often bring thunderstorms?',['Cold air is lighter and floats up','Cold air pushes under warm air and forces it to rise quickly, forming tall clouds','Cold fronts only happen at night','Cold air holds more water vapor'],1],
+ ['A station\'s pressure falls all morning, then rises fast after a storm. The wind switches from south to northwest. What passed?',['A warm front','A cold front','A stationary front','Nothing'],1],
+ ['Which air mass would bring humid, warm air to Oklahoma?',['Cold and dry, from Canada','Hot and dry, from the Desert Southwest','Warm and humid, from the Gulf of Mexico','Cool and damp, from the Pacific'],2],
+ ['Why is spring a big storm season in Oklahoma?',['The Sun is closest to Earth','Cold air from the north, humid air from the Gulf, and dry desert air all meet over Oklahoma','Oklahoma has many mountains','The oceans freeze in spring'],1]];
+const qa=[];$('qz').innerHTML=Q.map((q,i)=>`<div class="mcq"><p>${i+1}. ${q[0]}</p><div class="opts" data-q="${i}">${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div></div>`).join('');
+$('qz').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.closest('.opts'),i=+r.dataset.q;qa[i]=+b.dataset.j;r.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));};
+$('qc').onclick=()=>{if(qa.filter(v=>v!==undefined).length<Q.length){$('qm').innerHTML='<span class="bad">Answer every question.</span>';return;}let ok=0;
+ $('qz').querySelectorAll('.opts').forEach((r,i)=>{r.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;x.classList.remove('sel');if(j===Q[i][2])x.classList.add('ok');else if(j===qa[i])x.classList.add('no');});if(qa[i]===Q[i][2])ok++;if(GS)GS.answer('6.ESS2.5',qa[i]===Q[i][2]);});
+ $('qm').innerHTML=`<span class="${ok>=4?'ok':'bad'}">You got ${ok} of ${Q.length}.</span>`;if(GS)GS.run('Check yourself: '+ok+'/'+Q.length);$('qc').disabled=true;};
+pick('amA',A);pick('amB',B);reset();fit();tick();requestAnimationFrame(frame);
+}
+</script>
+</body></html>

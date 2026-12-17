@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water Drop Journey · Walker Labs</title>
+<meta name="description" content="Choose your own path as one drop of water travels the water cycle. Name each process, find what powers it, and collect all ten process badges. 5th and 6th grade, 6.ESS2.4 and 5.ESS2.2.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/quick.css">
+<style>
+:root{--hd1:#0f6e8c;--hd2:#1d4f8a}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:var(--card);color:var(--ink);border-color:var(--line)}.tabs button.on{background:#0f6e8c;color:#fff;border-color:#0f6e8c}
+canvas{width:100%;display:block;border-radius:16px;touch-action:none}
+.lbl{font-weight:600;font-size:14px;color:var(--mut);margin-top:6px}
+.here{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:10px 12px;margin:10px 0 6px}.here .em{font-size:34px;line-height:1}.here h3{margin:0 0 2px}.here p{margin:0;font-size:15px}
+.ch{display:grid;gap:6px;margin:6px 0}.ch button{text-align:left;min-height:44px;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600;font-size:15px}.ch button small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.ch button:hover{border-color:#0f6e8c}
+.qbox{background:var(--paper);border-radius:14px;padding:10px 12px;margin:8px 0}.qbox p{margin:0 0 6px}
+.pred{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 8px}.pred button{text-align:left;min-height:40px;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;font-size:15px}.pred button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.pred button.no{border-color:#c92a2a;background:light-dark(#fde8e8,#3a1717)}
+@media (max-width:480px){.pred{grid-template-columns:1fr}}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0 10px}.badges span{border:1px dashed var(--line);border-radius:12px;padding:6px 8px;font-size:14px;color:var(--mut);display:flex;gap:6px;align-items:center}.badges span.got{border-style:solid;border-color:#0f6e8c;background:light-dark(#e2f3f8,#13303a);color:var(--ink);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}.stats div{background:var(--soft);border-radius:12px;padding:6px 8px;font-size:13px;color:var(--mut)}.stats b{display:block;font:700 20px Fredoka,Lexend,sans-serif;color:var(--ink)}
+.log{max-height:300px;overflow-y:auto;font-size:14px;margin:0;padding-left:32px}.log li{margin:3px 0}
+.tip{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:10px}
+.mcq{margin:12px 0}.mcq p{margin:0 0 4px;font-weight:600}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:8px 0}.leg span{display:flex;align-items:center;gap:6px}.leg i{width:14px;height:14px;border-radius:3px;display:inline-block}
+input[type=range]{width:100%}
+.big{font:700 26px Fredoka,Lexend,sans-serif}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><a href="../quick-tools/">Quick Tools</a><a href="../water-cycle/">Water Cycle Lab</a><h1>💧 Water Drop Journey</h1><p>You are one drop of water in the ocean. Choose where to go next, name each process that moves you, and find out what powers it. Can you collect all ten process badges?</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="chips" style="margin-bottom:8px"><span class="chip">5th–6th grade</span><span class="chip std">6.ESS2.4</span><span class="chip std">5.ESS2.2</span></div>
+<div class="tabs" id="tabs"><button data-t="trip" class="on">1. The journey</button><button data-t="where">2. Where is Earth's water?</button><button data-t="quiz">3. Check yourself</button></div>
+
+<section id="trip"><div class="grid2"><div class="card"><canvas id="cv" height="340" aria-label="Map of the water cycle showing where your drop is"></canvas>
+<div class="here" id="here"></div>
+<div id="pick"><div class="lbl">Where will your drop go next?</div><div class="ch" id="ch"></div></div>
+<div class="qbox hide" id="qb"><p id="qt"></p><div class="pred" id="qo"></div><p class="msg" id="qf"></p><div class="row"><button id="qn" class="hide">Keep going →</button></div></div>
+</div>
+<div class="card"><h3>Process badges</h3><p class="muted" style="margin:0">Earn a badge by naming the process correctly.</p>
+<div class="badges" id="bd"></div>
+<div class="stats"><div>Moves<b id="mv">0</b></div><div>Time on the trip<b id="tm">0</b></div></div>
+<h3 style="margin-top:10px">Drop's journal</h3><ol class="log" id="log"></ol>
+<div class="row" style="margin-top:8px"><button class="g" id="new">↺ Start a new drop</button></div>
+<p class="msg" id="win"></p><p class="muted" id="best" style="font-size:14px"></p></div></div></section>
+
+<section id="where" class="hide"><div class="grid2"><div class="card"><h3>Predict first</h3>
+<p>Out of every 100 drops of water on Earth, how many do you think are <b>fresh water</b> (not salty)?</p>
+<p class="big" id="gv">50 drops</p><input type="range" id="gs" min="0" max="100" value="50" aria-label="Your guess">
+<div class="row" style="margin-top:6px"><button id="rev">Show me</button></div><p class="msg" id="gm"></p>
+<div id="grid" class="hide"><canvas id="wc" height="300" style="background:transparent" aria-label="1,000 squares showing where Earth's water is"></canvas>
+<div class="leg"><span><i style="background:#2f78c4"></i>Salty ocean water: 975</span><span><i style="background:#bfe3f7"></i>Ice and glaciers: 17</span><span><i style="background:#8a6d3b"></i>Groundwater: 8</span><span><i style="background:#2e9d52"></i>Lakes, rivers, air, living things: less than 1 square!</span></div>
+<p class="muted" style="font-size:13px">Each square is 1 out of 1,000 drops. Numbers are rounded, based on the U.S. Geological Survey's estimates of Earth's water.</p></div></div>
+<div class="card"><h3>What does it mean?</h3><div id="wq"></div><div class="row"><button id="wcbtn">Check answers</button></div><p class="msg" id="wm"></p>
+<div class="tip">Only about 1 drop in 40 is fresh, and most of that is frozen or underground. The lakes and rivers we use every day hold a tiny share, which is one reason saving water matters.</div></div></div></section>
+
+<section id="quiz" class="hide"><div class="card"><h3>Check yourself</h3><div id="qz"></div><div class="row"><button id="qc">Check answers</button></div><p class="msg" id="qm"></p></div></section>
+</main>
+<footer><a href="../quick-tools/">Quick Tools</a> · <a href="/labs/">Walker Labs</a> · Mr. Walker · Marble City Schools</footer>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+let tab='trip';
+const GS=window.MWGame?MWGame({name:'Water Drop Journey',key:'waterdrop',site:'Science Lab',where:()=>tab}):null;if(GS)GS.box($('save'));
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));['trip','where','quiz'].forEach(s=>$(s).classList.toggle('hide',s!==tab));fit();};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+// Stops: name, emoji, fact, typical stay (text), typical stay in days, map position
+const S={
+ ocean:['Ocean','🌊','About 97 of every 100 drops on Earth are in the ocean, and ocean water is salty.','about 3,000 years',3000*365,[.13,.8]],
+ air:['Water vapor in the air','💨','You are an invisible gas now, floating in the air. The salt stayed behind.','about 9 days',9,[.2,.4]],
+ cloud:['Cloud','☁️','You are one of billions of tiny liquid droplets in a cloud, high where the air is cold.','a few hours to a few days',2,[.52,.14]],
+ glacier:['Glacier','🏔️','You are frozen in a glacier high on the mountain. Most of Earth\'s fresh water is frozen like this.','20 to 100 years, and some Antarctic ice is far older',60*365,[.86,.22]],
+ lake:['Lake','🏞️','You are in a fresh water lake.','50 to 100 years',75*365,[.58,.64]],
+ river:['River','〰️','You are rushing downhill in a mountain river.','2 to 6 months',120,[.72,.47]],
+ soil:['Soil','🟫','You soaked into the top layer of soil in a field.','1 to 2 months',45,[.36,.7]],
+ plant:['Plant','🌳','A tree pulled you up through its roots. Now you are inside a leaf.','a few hours to a few days',2,[.42,.43]],
+ gw:['Groundwater','💧','You are underground, filling tiny spaces between grains of sand and cracks in rock.','100 to 10,000 years',500*365,[.66,.9]]
+};
+// Processes: name, what powers it, explanation, second question
+const P={
+ evap:['Evaporation','sun','Energy from the Sun heats liquid water until it turns into an invisible gas called water vapor that rises into the air.'],
+ cond:['Condensation','cool','As air rises it cools. Cool water vapor turns back into tiny liquid droplets around bits of dust. Billions of droplets make a cloud.'],
+ prec:['Precipitation','gravity','Cloud droplets bump together and grow. When they get too heavy to float, gravity pulls them down as rain, snow, sleet or hail.'],
+ run:['Runoff','gravity','Gravity pulls water downhill over the ground into streams and rivers, and rivers carry it to lakes and the ocean.'],
+ inf:['Infiltration','gravity','Gravity pulls water down into the ground, where it soaks through soil and cracks in rock.'],
+ gwf:['Groundwater flow','gravity','Underground water creeps through sand and rock, pulled by gravity, until it seeps out into a stream, a spring, a lake or the ocean.'],
+ tran:['Transpiration','sun','Plants let water vapor out through tiny holes in their leaves. The Sun\'s energy warms the leaves and drives it, a lot like plants sweating.'],
+ melt:['Melting','sun','Energy from the Sun warms the ice until it changes into liquid water.'],
+ sub:['Sublimation','sun','On dry, sunny, windy days, ice can turn straight into water vapor without melting first.'],
+ up:['Root uptake','roots','Plant roots soak up water from the ground and carry it up the stem to the leaves.']
+};
+const ORDER=['evap','cond','prec','run','inf','gwf','tran','melt','sub','up'];
+const SECOND={sun:['What gives this process its push?',['Energy from the Sun','Gravity'],0],gravity:['What gives this process its push?',['Energy from the Sun','Gravity'],1],
+ cool:['What makes the water vapor turn into droplets?',['The air cools as it rises','The air heats up as it sinks'],0],roots:['Where does the water go next inside the plant?',['Up the stem to the leaves','Back down into the soil'],0]};
+// Exits: destination, process, choice text, hint
+const E={
+ ocean:[['air','evap','Rise into the air','The Sun is warming the ocean surface.'],['ocean','stay','Stay in the ocean','Drift with the currents.']],
+ air:[['cloud','cond','Float up high where the air is cold','Way up there it is below freezing.']],
+ cloud:[['ocean','prec','Fall on the ocean','The cloud is over the sea.'],['glacier','prec','Fall as snow on the mountain','It is cold up on the peak.'],['lake','prec','Fall into the lake','A storm is over the valley.'],['soil','prec','Fall on a field','A spring shower over the farm.']],
+ glacier:[['river','melt','Drip into a mountain stream','Spring sunshine is warming the glacier.'],['air','sub','Escape straight into the dry air','It is sunny, dry and very windy.'],['glacier','stay','Stay frozen','Winter is coming back.']],
+ lake:[['air','evap','Rise from the warm lake surface','It is a hot summer afternoon.'],['gw','inf','Sink into the sandy lake bottom','The ground under the lake is sandy.'],['lake','stay','Stay in the lake','Swim with the fish for a while.']],
+ river:[['ocean','run','Flow all the way to the ocean','The river runs downhill to the sea.'],['lake','run','Flow into the lake','The river empties into the valley lake.'],['air','evap','Rise from the river into the air','The Sun is beating down on the water.']],
+ soil:[['gw','inf','Soak deeper into the ground','The soil is loose and full of tiny spaces.'],['plant','up','Get pulled into a tree root','A thirsty oak tree is nearby.'],['river','run','Run downhill over the field into the river','The ground is already soaked from rain.']],
+ plant:[['air','tran','Leave through a tiny hole in a leaf','The Sun is warming the leaves.']],
+ gw:[['river','gwf','Seep out into a stream','The stream bed is lower than you.'],['ocean','gwf','Creep slowly toward the ocean','The rock layers slope toward the coast.'],['plant','up','Get pulled up by a deep root','A tree has roots reaching down to you.'],['gw','stay','Stay underground','Rest in the rock for a few centuries.']]
+};
+
+let at,moves,days,got,log,trail=[],busy=false,pend=null,anim=null,second=null;
+function load(){try{const s=JSON.parse(localStorage.getItem('mwDrop')||'null');if(s&&S[s.at]){({at,moves,days,log}=s);trail=s.trail||[];got=new Set(s.got);return;}}catch(e){}fresh();}
+function fresh(){at='ocean';moves=0;days=0;got=new Set();log=[];trail=[];}
+function save(){localStorage.setItem('mwDrop',JSON.stringify({at,moves,days,got:[...got],log,trail:trail.slice(-12)}));}
+function fmtT(d){if(d<1)return'less than a day';if(d<60)return Math.round(d)+' days';if(d<730)return Math.round(d/30)+' months';const y=Math.round(d/365);return(y>=1000?y.toLocaleString():y)+' years';}
+
+function render(){const s=S[at];
+ $('here').innerHTML=`<div class="em">${s[1]}</div><div><h3>${s[0]}</h3><p>${s[2]}</p><p class="muted" style="font-size:13px;margin-top:4px">A drop usually stays here ${s[3]}.</p></div>`;
+ $('ch').innerHTML=E[at].map((x,i)=>`<button data-i="${i}">${x[2]}<small>${x[3]}</small></button>`).join('');
+ $('bd').innerHTML=ORDER.map(k=>`<span class="${got.has(k)?'got':''}">${got.has(k)?'🏅':'○'} ${P[k][0]}</span>`).join('');
+ $('mv').textContent=moves;$('tm').textContent=days?fmtT(days):'0';
+ $('log').innerHTML=log.map(l=>`<li>${l}</li>`).join('')||'<li class="muted">Your trip starts in the ocean.</li>';$('log').scrollTop=1e6;
+ const b=+(localStorage.getItem('mwDropBest')||0);$('best').textContent=b?`Your best: all ten badges in ${b} moves.`:'';
+ draw();}
+
+$('ch').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const x=E[at][+b.dataset.i];
+ if(x[1]==='stay'){moves++;days+=S[at][4];log.push(`Stayed in the ${S[at][0].toLowerCase()} for about ${fmtT(S[at][4])}.`);save();render();return;}
+ busy=true;pend={from:at,to:x[0],p:x[1]};$('pick').classList.add('hide');anim={t0:performance.now(),a:S[at][5],b:S[x[0]][5]};requestAnimationFrame(step);};
+function step(now){if(!anim)return;const k=Math.min(1,(now-anim.t0)/1300);anim.k=k;draw();if(k<1)requestAnimationFrame(step);else{anim=null;ask();}}
+function ask(){const p=pend.p,names=shuffle([P[p][0],...shuffle(ORDER.filter(k=>k!==p)).slice(0,3).map(k=>P[k][0])]);
+ $('qb').classList.remove('hide');$('qn').classList.add('hide');$('qf').innerHTML='';second=null;
+ $('qt').innerHTML=`Your drop moved from the <b>${S[pend.from][0].toLowerCase()}</b> to the <b>${S[pend.to][0].toLowerCase()}</b>. What is this process called?`;
+ $('qo').innerHTML=names.map(n=>`<button data-n="${n}">${n}</button>`).join('');}
+$('qo').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const p=pend.p;
+ if(second===null){const ok=b.dataset.n===P[p][0];$('qo').querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.n===P[p][0])x.classList.add('ok');else if(x===b)x.classList.add('no');});
+  if(GS)GS.answer('6.ESS2.4',ok);pend.ok=ok;const isNew=ok&&!got.has(p);
+  $('qf').innerHTML=`<span class="${ok?'ok':'bad'}">${ok?'Yes!':'Not quite.'}</span> It is <b>${P[p][0].toLowerCase()}</b>. ${P[p][2]}`+(ok||got.has(p)?'':' <span class="muted">You can earn this badge on a later move.</span>');
+  if(isNew){pend.stage2=1;$('qn').textContent='🏅 New badge! One more question →';}$('qn').classList.remove('hide');return;}
+ const ok=+b.dataset.i===second[2];$('qo').querySelectorAll('button').forEach((x,i)=>{x.disabled=true;if(i===second[2])x.classList.add('ok');else if(x===b)x.classList.add('no');});
+ if(GS&&(P[p][1]==='sun'||P[p][1]==='gravity'))GS.answer('6.ESS2.4',ok);
+ const why={sun:'Processes that lift water up or change it into a gas need energy, and that energy comes from the Sun.',gravity:'Processes that move water down or downhill are powered by gravity.',cool:'Cooling makes water vapor condense into liquid droplets.',roots:'Water travels up through tubes in the stem to the leaves, where it can leave as water vapor.'}[P[p][1]];
+ $('qf').innerHTML=`<span class="${ok?'ok':'bad'}">${ok?'Right!':'Not this time.'}</span> ${why}`;$('qn').classList.remove('hide');};
+$('qn').onclick=()=>{if(pend&&pend.stage2===1){pend.stage2=2;second=SECOND[P[pend.p][1]];$('qn').textContent='Keep going →';$('qn').classList.add('hide');$('qt').innerHTML=second[0];$('qf').innerHTML='';$('qo').innerHTML=second[1].map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');return;}
+ const p=pend.p;moves++;days+=S[pend.from][4];const isNew=pend.ok&&!got.has(p);if(pend.ok)got.add(p);trail.push([pend.from,pend.to]);
+ log.push(`${S[pend.from][1]} ${S[pend.from][0]} → ${S[pend.to][1]} ${S[pend.to][0]} by <b>${P[p][0].toLowerCase()}</b>${isNew?' 🏅':''}`);
+ at=pend.to;pend=null;busy=false;$('qb').classList.add('hide');$('pick').classList.remove('hide');save();render();
+ if(isNew&&got.size===ORDER.length){const b=+(localStorage.getItem('mwDropBest')||0);if(!b||moves<b)localStorage.setItem('mwDropBest',moves);
+  $('win').innerHTML=`<span class="ok">🎉 All ten badges in ${moves} moves! Your drop traveled for about ${fmtT(days)}.</span> Start a new drop and try to do it in fewer moves.`;if(GS)GS.run(`All 10 water cycle processes in ${moves} moves`);render();}};
+$('new').onclick=()=>{if(moves&&!confirm('Start over with a new drop in the ocean?'))return;fresh();busy=false;pend=null;anim=null;$('qb').classList.add('hide');$('pick').classList.remove('hide');$('win').innerHTML='';save();render();};
+
+// ---- map drawing ----
+let x,W,H,wx,wW,wH;
+function setup(c){const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1,h=+c.getAttribute('height');c.width=Math.max(1,r.width)*dpr;c.height=h*dpr;c.style.height=h+'px';const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[g,r.width,h];}
+function fit(){const c=$('cv');if(c.offsetParent){[x,W,H]=setup(c);draw();}const w=$('wc');if(w.offsetParent){w.setAttribute('height',Math.round(w.getBoundingClientRect().width*25/40)+2);[wx,wW,wH]=setup(w);grid();}}
+addEventListener('resize',fit);
+function cloud(g,cx,cy,s){g.fillStyle='#fff';[[0,0,1],[-.9,.25,.7],[.9,.25,.75],[-.4,-.35,.75],[.45,-.3,.7]].forEach(([dx,dy,r])=>{g.beginPath();g.arc(cx+dx*s,cy+dy*s,r*s,0,7);g.fill();});}
+function curve(a,b){const ax=a[0]*W,ay=a[1]*H,bx=b[0]*W,by=b[1]*H;return[ax,ay,(ax+bx)/2,Math.min(ay,by)-40,bx,by];}
+function draw(){if(!x)return;const g=x,sea=H*.62;g.clearRect(0,0,W,H);
+ let gr=g.createLinearGradient(0,0,0,sea);gr.addColorStop(0,'#8fc4ec');gr.addColorStop(1,'#d8eefb');g.fillStyle=gr;g.fillRect(0,0,W,sea+2);
+ // sun
+ g.fillStyle='#ffd23f';g.beginPath();g.arc(W*.07,H*.1,16,0,7);g.fill();g.strokeStyle='#ffd23f';g.lineWidth=2;for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(W*.07+Math.cos(a)*21,H*.1+Math.sin(a)*21);g.lineTo(W*.07+Math.cos(a)*28,H*.1+Math.sin(a)*28);g.stroke();}
+ // ground layers
+ g.fillStyle='#8a6d3b';g.fillRect(0,sea,W,H*.16);g.fillStyle='#5f5a52';g.fillRect(0,sea+H*.16,W,H);
+ g.fillStyle='#9ab6c9';for(let i=0;i<70;i++){const px=W*.3+((i*97)%100)/100*W*.7,py=sea+H*.18+((i*53)%100)/100*(H*.18);g.beginPath();g.arc(px,py,1.8,0,7);g.fill();}
+ // mountain + glacier
+ g.fillStyle='#7d8a6a';g.beginPath();g.moveTo(W*.6,sea);g.lineTo(W*.86,H*.15);g.lineTo(W*1.02,H*.32);g.lineTo(W,sea);g.closePath();g.fill();
+ g.fillStyle='#eef7ff';g.beginPath();g.moveTo(W*.8,H*.25);g.lineTo(W*.86,H*.15);g.lineTo(W*.95,H*.24);g.lineTo(W*.91,H*.29);g.lineTo(W*.86,H*.26);g.lineTo(W*.83,H*.29);g.closePath();g.fill();
+ // grass strip
+ g.fillStyle='#6fae4f';g.fillRect(W*.28,sea-3,W*.72,6);
+ // ocean
+ g.fillStyle='#2f78c4';g.beginPath();g.moveTo(0,sea);g.lineTo(W*.3,sea);g.lineTo(W*.22,H);g.lineTo(0,H);g.closePath();g.fill();
+ // river
+ g.strokeStyle='#3d8fd6';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(W*.85,H*.29);g.quadraticCurveTo(W*.74,H*.4,W*.7,H*.5);g.quadraticCurveTo(W*.67,H*.58,W*.64,sea);g.stroke();
+ g.beginPath();g.moveTo(W*.52,sea+1);g.lineTo(W*.29,sea+1);g.stroke();
+ // lake
+ g.fillStyle='#3d8fd6';g.beginPath();g.ellipse(W*.58,sea+4,W*.07,10,0,0,7);g.fill();
+ // tree
+ g.fillStyle='#6b4a2b';g.fillRect(W*.42-4,H*.47,8,sea-H*.47);g.fillStyle='#2e8b47';g.beginPath();g.arc(W*.42,H*.44,Math.min(W,H)*.065,0,7);g.fill();
+ g.strokeStyle='#6b4a2b';g.lineWidth=2;[-14,-5,6,15].forEach(d=>{g.beginPath();g.moveTo(W*.42,sea);g.lineTo(W*.42+d,sea+18);g.stroke();});
+ // vapor squiggles above ocean
+ g.strokeStyle='#ffffffaa';g.lineWidth=2;for(let i=0;i<3;i++){const bx=W*(.07+i*.07);g.beginPath();for(let k=0;k<=20;k++){const yy=H*.56-k*3,xx=bx+Math.sin(k*.8)*4;k?g.lineTo(xx,yy):g.moveTo(xx,yy);}g.stroke();}
+ cloud(g,W*.52,H*.14,Math.min(26,W*.05));
+ // labels
+ g.font='12px Lexend,sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#0008';g.fillStyle='#fff';
+ const lab=(t,px,py)=>{g.strokeText(t,px,py);g.fillText(t,px,py);};
+ lab('Ocean',W*.1,H*.97);lab('Groundwater',W*.66,H*.97);lab('Soil',W*.32,sea+H*.12);lab('Glacier',W*.88,H*.12);lab('Cloud',W*.52,H*.26);lab('River',W*.77,H*.5);lab('Lake',W*.58,sea+26);lab('Plant',W*.42,H*.33);lab('Vapor',W*.2,H*.31);
+ // trail
+ g.setLineDash([4,5]);g.lineWidth=2;g.strokeStyle='#ffffffcc';
+ trail.slice(-12).forEach(t=>{const c=curve(S[t[0]][5],S[t[1]][5]);g.beginPath();g.moveTo(c[0],c[1]);g.quadraticCurveTo(c[2],c[3],c[4],c[5]);g.stroke();});g.setLineDash([]);
+ // drop
+ let px,py,st=at;if(anim){const c=curve(anim.a,anim.b),k=anim.k,u=1-k;px=u*u*c[0]+2*u*k*c[2]+k*k*c[4];py=u*u*c[1]+2*u*k*c[3]+k*k*c[5];}else{[px,py]=[S[at][5][0]*W,S[at][5][1]*H];}
+ drop(g,px,py,anim?'#5fb0ff':(st==='glacier'?'#dff2ff':st==='air'?'#bfe3ffcc':'#5fb0ff'));}
+function drop(g,cx,cy,col){g.save();g.translate(cx,cy);g.fillStyle=col;g.strokeStyle='#0b3c66';g.lineWidth=2;g.beginPath();g.moveTo(0,-16);g.bezierCurveTo(6,-8,11,-1,11,5);g.arc(0,5,11,0,Math.PI);g.bezierCurveTo(-11,-1,-6,-8,0,-16);g.fill();g.stroke();
+ g.fillStyle='#0b3c66';g.beginPath();g.arc(-4,4,1.8,0,7);g.arc(4,4,1.8,0,7);g.fill();g.beginPath();g.arc(0,8,3,.2,Math.PI-.2);g.stroke();g.restore();}
+// ---- where is Earth's water ----
+$('gs').oninput=()=>{$('gv').textContent=$('gs').value+' drops';};
+$('rev').onclick=()=>{const v=+$('gs').value;$('grid').classList.remove('hide');fit();
+ $('gm').innerHTML=`You guessed ${v}. The real answer is only about <b>2 or 3</b> out of 100. `+(v<=5?'<span class="ok">Great estimate!</span>':'<span class="muted">Most people guess too high.</span>');if(GS)GS.run('Fresh water estimate: '+v+' of 100');};
+function grid(){if(!wx)return;const cols=40,rows=25,s=Math.min((wW-2)/cols,(wH-2)/rows),ox=(wW-s*cols)/2;wx.clearRect(0,0,wW,wH);
+ for(let i=0;i<1000;i++){const c=i%cols,r=Math.floor(i/cols);wx.fillStyle=i<975?'#2f78c4':i<992?'#bfe3f7':'#8a6d3b';wx.fillRect(ox+c*s+.5,r*s+.5,s-1,s-1);}
+ const c=39,r=24;wx.fillStyle='#2e9d52';wx.fillRect(ox+c*s+.5+s*.35,r*s+.5+s*.35,s*.3,s*.3);}
+const WQ=[['Where is most of Earth\'s water?',['In the salty ocean','In lakes and rivers','Frozen in glaciers','Underground'],0],
+ ['Where is most of Earth\'s fresh water?',['In lakes and rivers','Frozen in ice caps and glaciers','In the air as water vapor','Inside living things'],1],
+ ['Which holds more fresh water?',['All the lakes and rivers on Earth','Groundwater'],1],
+ ['Why can\'t people drink most of Earth\'s water?',['It is too cold','It is salty','It is too deep','It is all frozen'],1]];
+const wa=[];$('wq').innerHTML=WQ.map((q,i)=>`<div class="mcq"><p>${i+1}. ${q[0]}</p><div class="opts" data-q="${i}">${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div></div>`).join('');
+$('wq').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.closest('.opts'),i=+r.dataset.q;wa[i]=+b.dataset.j;r.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));};
+$('wcbtn').onclick=()=>{if(wa.filter(v=>v!==undefined).length<WQ.length){$('wm').innerHTML='<span class="bad">Answer every question.</span>';return;}let ok=0;
+ $('wq').querySelectorAll('.opts').forEach((r,i)=>{r.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;x.classList.remove('sel');if(j===WQ[i][2])x.classList.add('ok');else if(j===wa[i])x.classList.add('no');});if(wa[i]===WQ[i][2])ok++;if(GS)GS.answer('5.ESS2.2',wa[i]===WQ[i][2]);});
+ $('wm').innerHTML=`<span class="${ok>=3?'ok':'bad'}">You got ${ok} of ${WQ.length}.</span>`;$('wcbtn').disabled=true;};
+
+// ---- quiz ----
+const Q=[['What gives evaporation its energy?',['Gravity','The Sun','The Moon','Wind only'],1],
+ ['Which process brings water from clouds back down to the ground?',['Condensation','Transpiration','Precipitation','Infiltration'],2],
+ ['Water vapor leaving through tiny holes in leaves is called…',['Transpiration','Runoff','Melting','Condensation'],0],
+ ['When ocean water evaporates, what happens to the salt?',['It rises with the water vapor','It stays behind in the ocean','It turns into rain','It disappears'],1],
+ ['Rain falls on a parking lot instead of a grassy field. What changes?',['More water soaks into the ground','More runoff and less infiltration','The rain evaporates before it lands','Nothing changes'],1],
+ ['Which two things drive water through the water cycle?',['Energy from the Sun and gravity','Wind and the Moon','Plants and animals','Volcanoes and earthquakes'],0],
+ ['Clouds form when water vapor…',['heats up and expands','cools and condenses into droplets','freezes into hail right away','soaks into the soil'],1]];
+const qa=[];$('qz').innerHTML=Q.map((q,i)=>`<div class="mcq"><p>${i+1}. ${q[0]}</p><div class="opts" data-q="${i}">${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div></div>`).join('');
+$('qz').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.closest('.opts'),i=+r.dataset.q;qa[i]=+b.dataset.j;r.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));};
+$('qc').onclick=()=>{if(qa.filter(v=>v!==undefined).length<Q.length){$('qm').innerHTML='<span class="bad">Answer every question.</span>';return;}let ok=0;
+ $('qz').querySelectorAll('.opts').forEach((r,i)=>{r.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;x.classList.remove('sel');if(j===Q[i][2])x.classList.add('ok');else if(j===qa[i])x.classList.add('no');});if(qa[i]===Q[i][2])ok++;if(GS)GS.answer('6.ESS2.4',qa[i]===Q[i][2]);});
+ $('qm').innerHTML=`<span class="${ok>=5?'ok':'bad'}">You got ${ok} of ${Q.length}.</span>`;if(GS)GS.run('Check yourself: '+ok+'/'+Q.length);$('qc').disabled=true;};
+
+load();fit();render();
+}
+</script>
+</body></html>

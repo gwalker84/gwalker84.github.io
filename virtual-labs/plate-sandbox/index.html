@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plate Tectonics Sandbox · Walker Labs</title>
+<meta name="description" content="Pick two plates, push them together, pull them apart, or slide them past each other, and watch mountains, trenches, volcanoes, rift valleys, and earthquakes form. Grades 6-8, 6.ESS2.3, 6.ESS2.2, 6.ESS3.2.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/quick.css">
+<style>
+:root{--hd1:#7a3b12;--hd2:#2b3a67}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:var(--card);color:var(--ink);border-color:var(--line)}.tabs button.on{background:#7a3b12;color:#fff;border-color:#7a3b12}
+canvas{width:100%;display:block;border-radius:16px;background:#0e2235;touch-action:none}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 10px}.seg button{min-height:38px;padding:4px 12px;background:var(--card);color:var(--ink);border-color:var(--line)}.seg button.on{background:#7a3b12;border-color:#7a3b12;color:#fff}
+.lbl{font-weight:600;font-size:14px;color:var(--mut);margin-top:6px}
+input[type=range]{width:100%}
+.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:6px}.feat span{border:1px dashed var(--line);border-radius:10px;padding:4px 8px;font-size:14px;color:var(--mut)}.feat span.got{border-style:solid;border-color:#2e9d52;color:var(--ink);background:light-dark(#e3f6e8,#173a24)}
+.tip{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:10px}
+.pred{display:grid;gap:6px;margin:6px 0}.pred button{text-align:left;min-height:38px;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;font-size:14px}.pred button.sel{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63266}.pred button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.pred button.no{border-color:#c92a2a}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.place{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.clue{font-size:17px}.clue b{font-family:Fredoka,Lexend,sans-serif;font-size:24px;display:block;margin-bottom:4px}
+.prog{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.prog span{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:13px;border:1px solid var(--line);background:var(--card)}.prog span.ok{background:#2e9d52;color:#fff;border-color:#2e9d52}.prog span.no{background:#c92a2a;color:#fff;border-color:#c92a2a}.prog span.on{outline:3px solid #f2b632}
+.mcq{margin:12px 0}.mcq p{margin:0 0 4px;font-weight:600}
+table.d{border-collapse:collapse;margin:6px 0}table.d td,table.d th{border:1px solid var(--line);padding:4px 10px;text-align:center}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><a href="../quick-tools/">Quick Tools</a><a href="../plate-tectonics/">Pangaea &amp; Rock Layers</a><h1>🌋 Plate Tectonics Sandbox</h1><p>Earth's outer shell is broken into plates that move a few centimeters a year. Pick two plates, choose how they move, and fast-forward millions of years to see what forms where they meet.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="chips" style="margin-bottom:8px"><span class="chip">6th, 7th, 8th grade</span><span class="chip std">6.ESS2.3</span><span class="chip">also 6.ESS2.2, 6.ESS3.2</span></div>
+<div class="tabs" id="tabs"><button data-t="sand" class="on">1. Sandbox</button><button data-t="place">2. Name that boundary</button><button data-t="quiz">3. Check yourself</button></div>
+
+<section id="sand"><div class="grid2"><div class="card"><canvas id="cv" height="420" aria-label="Side view of two tectonic plates and what forms where they meet"></canvas>
+<div class="legend" id="legend"></div>
+<p class="lbl">Millions of years: <span id="yr">0</span></p><input id="time" type="range" min="0" max="1000" value="0" aria-label="Millions of years">
+<div class="row" style="margin-top:6px"><button id="play">▶ Play</button><button class="g" id="reset">↺ Start over</button></div></div>
+<div class="card"><h3>Set up your plates</h3>
+<div class="lbl">Left plate</div><div class="seg" id="lp"><button data-v="o" class="on">🌊 Ocean crust</button><button data-v="c">🏔️ Continent</button></div>
+<div class="lbl">Right plate</div><div class="seg" id="rp"><button data-v="o">🌊 Ocean crust</button><button data-v="c" class="on">🏔️ Continent</button></div>
+<div class="lbl">How do they move?</div><div class="seg" id="mv"><button data-v="t" class="on">→ ← Push together</button><button data-v="a">← → Pull apart</button><button data-v="s">⇅ Slide past</button></div>
+<div id="predbox"><div class="lbl">Predict first: what will form at this boundary?</div><div class="pred" id="pred"></div></div>
+<div class="tip" id="info"></div>
+<div class="lbl" style="margin-top:10px">Features you have made: <span id="fc">0</span> of 9</div><div class="feat" id="feat"></div>
+<p class="msg" id="pm"></p></div></div></section>
+
+<section id="place" class="hide"><div class="card"><h3>Name that boundary</h3><p class="muted">Each place is a real spot on Earth. Read the clues and decide what kind of plate boundary made it.</p>
+<div class="prog" id="pprog"></div><div class="place"><div class="clue" id="clue"></div><div class="pred" id="popts"></div><div class="tip hide" id="pfb"></div>
+<div class="row"><button id="pnext" class="hide">Next place →</button></div></div><p class="msg" id="pmsg"></p></div></section>
+
+<section id="quiz" class="hide"><div class="card"><h3>Check yourself</h3><div id="qz"></div><div class="row"><button id="qc">Check answers</button></div><p class="msg" id="qm"></p></div></section>
+</main>
+<footer><a href="../quick-tools/">Quick Tools</a> · <a href="/labs/">Walker Labs</a> · Mr. Walker · Marble City Schools</footer>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const GS=window.MWGame?MWGame({name:'Plate Tectonics Sandbox',key:'platesandbox',site:'Science Lab',where:()=>tab}):null;if(GS)GS.box($('save'));
+let tab='sand';
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));['sand','place','quiz'].forEach(s=>$(s).classList.toggle('hide',s!==tab));fit();};
+const seg=(id,cb)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v);};
+let L='o',R='c',M='t',t=0,playing=false,pred=null,checked=false;
+const FEAT=[['ridge','Mid-ocean ridge'],['rift','Rift valley'],['crust','New crust'],['trench','Ocean trench'],['volcano','Volcano'],['arc','Volcanic islands'],['mountains','Mountains'],['quake','Earthquake'],['fault','Fault offset']];
+const got=JSON.parse(localStorage.getItem('mwPlateFeat')||'{}');
+const KIND={ridge:['Divergent boundary: mid-ocean ridge','The plates pull apart. Hot magma rises into the crack, cools, and becomes brand-new ocean crust. The new rock pushes up a long underwater mountain range called a mid-ocean ridge.','Small, shallow earthquakes and underwater eruptions.','The Mid-Atlantic Ridge runs down the middle of the Atlantic Ocean. Iceland sits right on top of it.'],
+ rift:['Divergent boundary: rift valley','A continent is being pulled apart. The middle drops down to make a long rift valley, volcanoes erupt along its edges, and if it keeps going, the ocean floods in and a new sea is born.','Earthquakes and volcanic eruptions.','The East African Rift is splitting Africa. The Red Sea is a rift the ocean has already flooded.'],
+ oc:['Convergent boundary: ocean meets continent','Ocean crust is thinner and denser, so it sinks under the continent. This sinking is called subduction. A deep trench forms where it goes down. As the plate sinks it melts, and the magma rises to build tall volcanoes on the continent.','Strong earthquakes, some very deep, tsunamis, and explosive volcanoes.','The Andes Mountains of South America and the Cascade volcanoes like Mount St. Helens.'],
+ oo:['Convergent boundary: ocean meets ocean','Two ocean plates collide and the older, colder, denser one sinks under the other. A very deep trench forms, and magma from the sinking plate builds a curved chain of volcanic islands.','Strong earthquakes, tsunamis, and volcanic eruptions.','Japan and the Mariana Trench, the deepest place in the ocean.'],
+ cc:['Convergent boundary: continent meets continent','Continents are too thick and light to sink. Instead the crust crumples, folds, and stacks up into the tallest mountains on Earth. There are almost no volcanoes here.','Many strong, shallow earthquakes and landslides.','The Himalayas, where India is still crashing into Asia. Mount Everest grows a few millimeters each year.'],
+ tf:['Transform boundary','The plates grind past each other sideways. They lock, stress builds up, and then they slip all at once. That sudden slip is an earthquake. Roads, fences, and streams that cross the fault get shifted out of line.','Earthquakes, sometimes very strong. No volcanoes.','The San Andreas Fault in California.']};
+const PRED=[['ridge','An underwater mountain range with brand-new seafloor'],['rift','A sinking valley that splits the land'],['oc','A deep trench and a chain of volcanoes on land'],['oo','A deep trench and a curved chain of volcanic islands'],['cc','Tall, folded mountains with almost no volcanoes'],['tf','A long crack where the ground shifts sideways']];
+function kind(){if(M==='s')return'tf';if(M==='a')return(L==='c'&&R==='c')?'rift':'ridge';if(L==='c'&&R==='c')return'cc';if(L==='o'&&R==='o')return'oo';return'oc';}
+function setInfo(){const k=KIND[kind()];let note='';if(M==='a'&&L!==R)note='<p class="muted" style="margin:6px 0 0">Where plates pull apart, the new crust in the crack is always ocean crust, so this one builds a ridge.</p>';
+ $('info').innerHTML=`<b>${k[0]}</b><p style="margin:4px 0">${k[1]}</p><p style="margin:4px 0"><b>Hazards:</b> ${k[2]}</p><p style="margin:4px 0"><b>Real example:</b> ${k[3]}</p>${note}`;
+ $('info').classList.toggle('hide',t<0.999&&!checked);}
+function drawPred(){$('pred').innerHTML=PRED.map((p,i)=>`<button data-i="${i}" class="${pred===i?'sel':''}">${p[1]}</button>`).join('');}
+$('pred').onclick=e=>{const b=e.target.closest('button');if(!b||checked)return;pred=+b.dataset.i;drawPred();$('pm').textContent='';};
+function feats(){$('feat').innerHTML=FEAT.map(f=>`<span class="${got[f[0]]?'got':''}">${got[f[0]]?'✅':'⬜'} ${f[1]}</span>`).join('');$('fc').textContent=FEAT.filter(f=>got[f[0]]).length;}
+function gain(k){if(got[k])return;got[k]=1;localStorage.setItem('mwPlateFeat',JSON.stringify(got));feats();const n=FEAT.filter(f=>got[f[0]]).length;
+ $('pm').innerHTML=`<span class="ok">New feature: ${FEAT.find(f=>f[0]===k)[1]}!</span>`+(n===9?' You made all 9. 🎉':'');if(n===9&&GS)GS.run('Made all 9 features');}
+function changed(){t=0;playing=false;checked=false;pred=null;quakes=[];lastSlip=0;$('play').textContent='▶ Play';$('time').value=0;drawPred();setInfo();$('pm').textContent='';legend();}
+seg('lp',v=>{L=v;changed();});seg('rp',v=>{R=v;changed();});seg('mv',v=>{M=v;changed();});
+function legend(){const k=kind();$('legend').innerHTML=(k==='tf'?'<span>Top view: looking down at the ground</span><span><i style="background:#888"></i>road</span><span><i style="background:#3a8fd6"></i>stream</span><span>💥 earthquake</span>':
+ '<span>Side view: a slice through the Earth</span><span><i style="background:#4a5560"></i>ocean crust</span><span><i style="background:#9a7a4a"></i>continent</span><span><i style="background:#c8501e"></i>mantle</span><span><i style="background:#ffd25a"></i>shallow quake</span><span><i style="background:#ff4d6d"></i>deep quake</span>');}
+/* canvas */
+let x,W,H,cvs=$('cv');
+function fit(){if(tab!=='sand')return;const r=cvs.getBoundingClientRect(),dpr=devicePixelRatio||1;H=+cvs.getAttribute('height');W=r.width;cvs.width=W*dpr;cvs.height=H*dpr;cvs.style.height=H+'px';x=cvs.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);}
+addEventListener('resize',fit);
+let quakes=[],qTimer=0,lastSlip=0,last=performance.now(),labels=[];
+const ex=v=>Math.exp(-v*v);const sm=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v);};
+function poly(pts,fill,stroke){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fillStyle=fill;x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=1.5;x.stroke();}}
+function cone(cx,base,h,w,erupt){poly([[cx-w,base],[cx-w*0.18,base-h],[cx+w*0.18,base-h],[cx+w,base]],'#6b4a3a','#3d2a20');if(erupt){const k=performance.now()/300;x.fillStyle='#ff6a1a';x.beginPath();x.moveTo(cx-w*0.16,base-h);x.lineTo(cx+w*0.16,base-h);x.lineTo(cx+w*0.4,base-h*0.55);x.lineTo(cx+w*0.1,base-h*0.7);x.closePath();x.fill();for(let i=0;i<4;i++){x.fillStyle='rgba(120,120,120,'+(0.5-i*0.1)+')';x.beginPath();x.arc(cx+Math.sin(k+i)*6,base-h-12-i*12,6+i*4,0,7);x.fill();}}}
+function lab(px,py,s){labels.push([px,py,s]);}
+function mantle(top,dir){const g=x.createLinearGradient(0,top,0,H);g.addColorStop(0,'#d9642a');g.addColorStop(1,'#8a2a12');x.fillStyle=g;x.fillRect(0,top,W,H-top);
+ const k=performance.now()/1600;x.strokeStyle='#ffd0a055';x.lineWidth=3;x.setLineDash([10,12]);x.lineDashOffset=-k*40*dir;
+ const cy=(top+H)/2+10,rx=W*0.2,ry=(H-top)/2-14;[[W/2-rx,1],[W/2+rx,-1]].forEach(([cx,s])=>{x.beginPath();x.ellipse(cx,cy,rx-8,ry,0,0,7);x.stroke();});x.setLineDash([]);
+}
+function ocean(sea,depth){const g=x.createLinearGradient(0,sea,0,depth);g.addColorStop(0,'#2f7fc4');g.addColorStop(1,'#123c66');x.fillStyle=g;x.fillRect(0,sea,W,depth-sea);}
+function sky(sea){const g=x.createLinearGradient(0,0,0,sea);g.addColorStop(0,'#7fb8e8');g.addColorStop(1,'#cfe6f5');x.fillStyle=g;x.fillRect(0,0,W,sea);}
+function arrows(y,dirL,dirR){x.fillStyle='#fff';x.font='bold 22px Lexend';x.textAlign='center';x.fillText(dirL,W*0.2,y);x.fillText(dirR,W*0.8,y);x.textAlign='left';}
+function stripes(x0,x1,top,bot,cx,spread){const w=20;for(let d=0;d<spread;d+=w){const c=Math.floor(d/w)%2?'#5d6b78':'#3b4550';x.fillStyle=c;x.fillRect(cx+d,top,Math.min(w,spread-d),bot-top);x.fillRect(cx-d-Math.min(w,spread-d),top,Math.min(w,spread-d),bot-top);}}
+function quakeSpot(k){const r=Math.random;const sea=H*0.3,sf=sea+110;
+ if(k==='ridge')return[W/2+(r()-.5)*50,sf+10+r()*18,0];if(k==='rift')return[W/2+(r()-.5)*90,sea+r()*50,0];
+ if(k==='cc')return[W/2+(r()-.5)*160,sea+r()*70,0];
+ if(k==='tf')return[W/2,H*(0.2+r()*0.6),0];
+ const len=80+t*230,u=r()*Math.min(1,len/300);const s=slab(len);const p=s.pt(u*len);return[p[0]+(r()-.5)*10,p[1]+(r()-.5)*8,p[1]-sf>60?1:0];}
+let slab=len=>{const bx=W/2-40,sf=H*0.3+110,a=0.62;return{pt:d=>{const bend=Math.min(d,60),rest=Math.max(0,d-60);const ang=a*Math.min(1,bend/60);return[bx+bend*Math.cos(ang*0.5)+rest*Math.cos(a),sf+bend*Math.sin(ang*0.5)+rest*Math.sin(a)];},a};};
+function draw(){const k=kind();labels=[];x.clearRect(0,0,W,H);const sea=H*0.3,sf=sea+110,cx=W/2;
+ if(k==='tf')return drawTf();
+ const mirror=k==='oc'&&L==='c';x.save();if(mirror){x.translate(W,0);x.scale(-1,1);}
+ sky(sea);
+ if(k==='ridge'){ocean(sea,sf+40);mantle(sf+34,1);const rh=55,top=X=>sf-rh*ex((X-cx)/90),bot=X=>sf+34-14*ex((X-cx)/70);
+  const pts=[];for(let X=0;X<=W;X+=6)pts.push([X,top(X)]);for(let X=W;X>=0;X-=6)pts.push([X,bot(X)]);poly(pts,'#4a5560');
+  x.save();x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.clip();stripes(0,W,sf-rh,sf+40,cx,t*W*0.45);x.restore();
+  const g=x.createRadialGradient(cx,sf+44,4,cx,sf+44,40);g.addColorStop(0,'#ffcf4a');g.addColorStop(1,'#ff5a1a00');x.fillStyle=g;x.beginPath();x.ellipse(cx,sf+44,46,26,0,0,7);x.fill();
+  x.strokeStyle='#ff7a2a';x.lineWidth=3;x.beginPath();x.moveTo(cx,sf+30);x.lineTo(cx,top(cx));x.stroke();
+  arrows(sea+60,'⟵','⟶');lab(cx,sf-rh-12,'mid-ocean ridge');lab(cx,sf+80,'magma rises');if(t>0.15)gain('ridge');if(t>0.3){gain('crust');lab(cx+t*W*0.22,sf+26,'new crust');}
+ }else if(k==='rift'){mantle(sea+90,1);const land=sea-30,vw=24+t*W*0.17,dd=70*sm(0,0.6,t);
+  const top=X=>{const d=Math.abs(X-cx);const v=d<vw?1:d<vw+30?1-(d-vw)/30:0;return land+dd*v;};
+  const flood=t>0.7;if(flood){ocean(sea,land+dd+4);}
+  const pts=[];for(let X=0;X<=W;X+=4)pts.push([X,top(X)]);pts.push([W,sea+90],[0,sea+90]);poly(pts,'#9a7a4a','#6d5532');
+  x.fillStyle='#4f8a3a';for(let X=0;X<=W;X+=4){const y=top(X);if(y<land+4)x.fillRect(X,y-3,4,4);}
+  if(flood){x.fillStyle='#2f7fc4cc';x.fillRect(cx-vw,sea,vw*2,top(cx)-sea);gain('crust');poly([[cx-vw*0.6,land+dd],[cx+vw*0.6,land+dd],[cx+vw*0.6,land+dd+10],[cx-vw*0.6,land+dd+10]],'#4a5560');lab(cx,sea-8,'a new sea floods in');}
+  for(let i=0;i<5;i++){x.strokeStyle='#6d5532';x.lineWidth=2;const fx=vw+i*6;x.beginPath();x.moveTo(cx-fx,top(cx-fx));x.lineTo(cx-fx-10,sea+80);x.stroke();x.beginPath();x.moveTo(cx+fx,top(cx+fx));x.lineTo(cx+fx+10,sea+80);x.stroke();}
+  if(t>0.35){const h=Math.min(40,(t-0.35)*120);cone(cx-vw-60,land+1,h,28,t>0.45);cone(cx+vw+70,land+1,h*0.8,24,t>0.5);gain('volcano');}
+  if(t>0.2){gain('rift');lab(cx,flood?top(cx)+24:top(cx)-10,'rift valley');}arrows(sea+70,'⟵','⟶');
+ }else if(k==='oc'||k==='oo'){ocean(sea,sf+60);mantle(sf+34,-1);const bx=cx-40,len=80+t*230,s=slab(len),th=34,tr=40*sm(0,0.5,t);
+  const sp=[];for(let d=0;d<=len;d+=6)sp.push(s.pt(d));
+  const upper=[[0,sf]].concat(sp.map(p=>[p[0],p[1]])),lower=sp.map(p=>[p[0]-th*Math.sin(s.a*0.9),p[1]+th]).reverse().concat([[0,sf+th]]);
+  if(k==='oc'){const land=sea-22,mx=bx+200,mh=58*sm(0.1,1,t),c0=bx+14,c1=bx+95;
+   const mt=X=>mh*ex((X-mx)/70)+mh*0.45*ex((X-mx+80)/45)+mh*0.35*ex((X-mx-75)/40);
+   const top=X=>(X<c1?sf+(land-sf)*sm(c0,c1,X):land)-mt(X);
+   poly(upper.concat(lower),'#4a5560','#2e353c');
+   const cpts=[];for(let X=c0;X<=W;X+=4)cpts.push([X,top(X)]);cpts.push([W,sea+150],[bx+150,sea+150],[c0+4,sf+6]);poly(cpts,'#9a7a4a','#6d5532');
+   x.fillStyle='#4f8a3a';for(let X=c1;X<=W;X+=4){const y=top(X);if(y>land-mh*0.55)x.fillRect(X,y-2,4,4);}
+   poly([[bx-60,sf],[bx,sf+tr],[c0+2,sf]],'#123c66');
+   if(t>0.15){gain('trench');lab(bx-10,sf+tr+26,'trench');}if(t>0.35){gain('mountains');lab(mx+90,land-mh*0.4-14,'mountains');}
+   const vx=mx;if(t>0.45){cone(vx,top(vx)+4,26,22,true);gain('volcano');}
+   if(len>200){const p=s.pt(len*0.8);const k2=(performance.now()/2000)%1;for(let i=0;i<3;i++){const f=(k2+i/3)%1;x.fillStyle='#ff6a1a';x.beginPath();x.arc(p[0]+(vx-p[0])*f,p[1]+(top(vx)-p[1])*f,5,0,7);x.fill();}lab(p[0]+30,p[1]+22,'plate melts into magma');}
+   lab(bx+len*0.4,sf+len*0.35+50,'subduction');
+  }else{poly([[bx+20,sf],[W,sf],[W,sf+th],[bx+60,sf+th]],'#5a6570','#2e353c');poly(upper.concat(lower),'#4a5560','#2e353c');poly([[bx-60,sf],[bx,sf+tr],[bx+40,sf]],'#123c66');
+   if(t>0.15){gain('trench');lab(bx,sf+tr+26,'trench');}
+   const ix=bx+170,h=Math.max(0,(t-0.3)/0.7)*160;if(h>4){[[-34,0.7],[0,1],[40,0.8]].forEach(([dx,f])=>cone(ix+dx,sf+2,h*f,26,h*f>sf-sea&&t>0.6));gain('volcano');}
+   if(h*1>sf-sea){gain('arc');lab(ix,sea-h+(sf-sea)-34,'volcanic islands');}
+   if(len>200){const p=s.pt(len*0.75);const k2=(performance.now()/2000)%1;for(let i=0;i<3;i++){const f=(k2+i/3)%1;x.fillStyle='#ff6a1a';x.beginPath();x.arc(p[0]+(ix-p[0])*f,p[1]+(sf-p[1])*f,5,0,7);x.fill();}}
+   lab(bx+len*0.4,sf+len*0.35+50,'older, denser plate sinks');}
+  arrows(sea+60,'⟶','⟵');
+ }else if(k==='cc'){mantle(sea+78,-1);const land=sea-30,mh=Math.min(sea-74,20+t*150),mw=70+t*90;
+  const top=X=>land-mh*ex((X-cx)/mw)*(1+0.12*Math.sin(X/9));
+  const root=X=>sea+80+mh*0.6*ex((X-cx)/mw);
+  const pts=[];for(let X=0;X<=W;X+=4)pts.push([X,top(X)]);for(let X=W;X>=0;X-=4)pts.push([X,root(X)]);poly(pts,'#9a7a4a','#6d5532');
+  x.save();x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.clip();x.strokeStyle='#6d553288';x.lineWidth=2;
+  for(let j=0;j<7;j++){x.beginPath();for(let X=0;X<=W;X+=4){const e=ex((X-cx)/mw),y=land+10+j*14-mh*0.8*e+Math.sin(X/14)*10*e*t*2;X?x.lineTo(X,y):x.moveTo(X,y);}x.stroke();}x.restore();
+  x.fillStyle='#fff';for(let X=cx-mw*0.5;X<cx+mw*0.5;X+=3){const y=top(X);if(y<land-mh*0.7)x.fillRect(X,y,3,4);}
+  if(t>0.3){gain('mountains');lab(cx,top(cx)-12,t>0.8?'the tallest mountains on Earth':'mountains');}lab(cx,root(cx)-14,'mountain root');arrows(sea+60,'⟶','⟵');}
+ x.restore();
+ quakes.forEach(q=>{const a=q.age/40;x.strokeStyle=(q.deep?'#ff4d6d':'#ffd25a');x.globalAlpha=Math.max(0,1-a);x.lineWidth=3;x.beginPath();x.arc(mirror?W-q.x:q.x,q.y,4+a*22,0,7);x.stroke();x.beginPath();x.arc(mirror?W-q.x:q.x,q.y,4,0,7);x.fillStyle=x.strokeStyle;x.fill();x.globalAlpha=1;});
+ x.font='600 13px Lexend';x.textAlign='center';labels.forEach(([px,py,s])=>{py=Math.max(20,py);const w=x.measureText(s).width+10,X=Math.max(w/2+4,Math.min(W-w/2-4,mirror?W-px:px));x.fillStyle='#000a';x.fillRect(X-w/2,py-14,w,19);x.fillStyle='#fff';x.fillText(s,X,py);});x.textAlign='left';
+ x.fillStyle='#fff';x.font='12px Lexend';x.fillText('sea level',6,sea-4);x.fillStyle='#ffe0c0';x.fillText('mantle: slowly flowing hot rock',8,H-10);}
+function drawTf(){const cx=W/2,m=t*W*0.32,step=22,slip=Math.floor(m/step)*step,stress=(m%step)/step;
+ x.fillStyle='#6f9a4a';x.fillRect(0,0,W,H);for(let i=0;i<70;i++){x.fillStyle='#5c8a3a';x.fillRect((i*137)%W,(i*71)%H,6,6);}
+ const off=s=>(s<cx?-1:1)*slip/2;
+ x.fillStyle='#7a7a7a';[[0,cx],[cx,W]].forEach(([a,b])=>{const o=off(a+1);x.fillRect(a,H*0.42+o,b-a,34);x.fillStyle='#f2d24a';for(let X=a+6;X<b-10;X+=28)x.fillRect(X,H*0.42+16+o,14,3);x.fillStyle='#7a7a7a';});
+ x.strokeStyle='#3a8fd6';x.lineWidth=8;[[0,cx],[cx,W]].forEach(([a,b])=>{const o=off(a+1);x.beginPath();for(let X=a;X<=b;X+=4){const y=H*0.72+Math.sin(X/40)*14+o;X===a?x.moveTo(X,y):x.lineTo(X,y);}x.stroke();});
+ x.strokeStyle='#5a3a1a';x.lineWidth=3;[[0,cx],[cx,W]].forEach(([a,b])=>{const o=off(a+1);x.beginPath();x.moveTo(a,H*0.2+o);x.lineTo(b,H*0.2+o);x.stroke();for(let X=a+10;X<b;X+=24){x.beginPath();x.moveTo(X,H*0.2+o-8);x.lineTo(X,H*0.2+o+8);x.stroke();}});
+ x.strokeStyle='#3b2410';x.lineWidth=4;x.setLineDash([12,8]);x.beginPath();x.moveTo(cx,0);x.lineTo(cx,H);x.stroke();x.setLineDash([]);
+ x.fillStyle='#fff';x.font='bold 26px Lexend';x.textAlign='center';x.fillText('↑',cx-60,H*0.33);x.fillText('↓',cx+60,H*0.33);x.textAlign='left';
+ x.fillStyle='#000a';x.fillRect(8,8,200,46);x.fillStyle='#fff';x.font='600 13px Lexend';x.fillText('Stress building up',16,26);x.fillStyle='#333';x.fillRect(16,34,180,12);x.fillStyle=stress>0.8?'#ff4d6d':'#ffd25a';x.fillRect(16,34,180*stress,12);
+ x.font='600 13px Lexend';x.fillStyle='#000a';const s1='fault line';x.fillRect(cx+8,H-30,x.measureText(s1).width+10,20);x.fillStyle='#fff';x.fillText(s1,cx+13,H-15);
+ if(slip>lastSlip){lastSlip=slip;quakes.push({x:cx,y:H*(0.25+Math.random()*0.5),age:0,deep:0,big:1});gain('quake');if(slip>=step*2)gain('fault');}
+ quakes.forEach(q=>{const a=q.age/40;x.globalAlpha=Math.max(0,1-a);x.font=(30+a*30)+'px serif';x.textAlign='center';x.fillText('💥',q.x,q.y);x.textAlign='left';x.globalAlpha=1;});
+ if(slip>0){x.fillStyle='#000a';const s2=`Road shifted ${Math.round(slip/step*3)} meters`;x.font='600 13px Lexend';x.fillRect(W-x.measureText(s2).width-26,8,x.measureText(s2).width+16,22);x.fillStyle='#fff';x.fillText(s2,W-x.measureText(s2).width-18,24);}}
+function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
+ if(tab==='sand'&&x){if(playing){t=Math.min(1,t+dt/14);$('time').value=Math.round(t*1000);if(t>=1){playing=false;$('play').textContent='▶ Play';done();}
+   const k=kind();if(k!=='tf'){qTimer-=dt;if(qTimer<=0&&t>0.05){qTimer=0.5+Math.random()*0.9;const q=quakeSpot(k);quakes.push({x:q[0],y:q[1],deep:q[2],age:0});gain('quake');}}}
+  quakes.forEach(q=>q.age++);quakes=quakes.filter(q=>q.age<40);$('yr').textContent=Math.round(t*20);draw();}
+ requestAnimationFrame(frame);}
+function done(){setInfo();if(checked)return;checked=true;const k=kind();if(pred===null){$('pm').innerHTML+=' <span class="muted">Next time, make a prediction before you press Play.</span>';drawPred();return;}
+ const ok=PRED[pred][0]===k;$('pred').querySelectorAll('button').forEach((b,i)=>{b.classList.remove('sel');if(PRED[i][0]===k)b.classList.add('ok');else if(i===pred)b.classList.add('no');});
+ $('pm').innerHTML=ok?'<span class="ok">Your prediction was right!</span>':'<span class="bad">Not quite. The green answer shows what formed.</span>';if(GS)GS.answer('6.ESS2.3',ok);}
+$('play').onclick=()=>{if(t>=1){changed();}playing=!playing;$('play').textContent=playing?'⏸ Pause':'▶ Play';};
+$('reset').onclick=changed;
+$('time').oninput=()=>{t=$('time').value/1000;playing=false;$('play').textContent='▶ Play';if(t>=0.999)done();else setInfo();};
+/* 2. name that boundary */
+const PL=[['🇮🇸 Iceland','An island in the North Atlantic that is splitting in two. It has rows of cracks in the ground, lava flows, and hot springs. Rocks get older the farther you go from the middle.','ridge','Iceland sits on the Mid-Atlantic Ridge, where the North American and Eurasian plates pull apart. Hazard: eruptions and small earthquakes.'],
+ ['🌍 East African Rift','A long, deep valley through eastern Africa, lined with volcanoes like Mount Kilimanjaro. The land on either side is slowly moving apart.','rift','Africa is splitting along this rift. In millions of years, the sea may flood in, like it already has in the Red Sea.'],
+ ['🏔️ Andes Mountains','Tall mountains and explosive volcanoes run along the west coast of South America. Offshore there is a deep trench, and earthquakes happen deeper and deeper the farther inland you go.','oc','The ocean plate sinks under South America. That makes the trench, the volcanoes, and some of the strongest earthquakes ever recorded.'],
+ ['🗾 Japan','A curved chain of volcanic islands with a very deep trench along its east side. Earthquakes and tsunamis are common.','oo','The Pacific plate sinks under other ocean plates here. The magma it makes built the islands.'],
+ ['⛰️ Himalayas','The tallest mountains on Earth, with folded rock layers and sea fossils near the top of Mount Everest. Earthquakes are common, but there are almost no volcanoes.','cc','India is crashing into Asia. Neither continent sinks, so the crust crumples upward. The sea fossils come from an ocean that used to be between them.'],
+ ['🌉 San Andreas Fault','A long crack across California. Streams and fences that cross it are bent or shifted out of line. Earthquakes happen often, but there are no volcanoes along it.','tf','The Pacific plate slides northwest past the North American plate. Hazard: strong earthquakes, like San Francisco in 1906.'],
+ ['🌋 Mount St. Helens','A tall, explosive volcano near the coast of Washington State, part of a line of volcanoes called the Cascades. An ocean plate lies just offshore.','oc','A small ocean plate sinks under North America here. Mount St. Helens erupted violently in 1980.'],
+ ['🌊 Mariana Trench','The deepest place in the ocean, about 11 kilometers down, next to a curved line of volcanic islands in the western Pacific.','oo','An old, dense ocean plate sinks under a younger ocean plate. The islands are volcanoes built by the magma.']];
+const BNAMES={ridge:'Divergent: ocean ridge',rift:'Divergent: continental rift',oc:'Convergent: ocean meets continent',oo:'Convergent: ocean meets ocean',cc:'Convergent: continent meets continent',tf:'Transform: sliding past'};
+let pi=0;const pres=[];
+function place(){const p=PL[pi];$('pprog').innerHTML=PL.map((_,i)=>`<span class="${pres[i]===true?'ok':pres[i]===false?'no':''} ${i===pi?'on':''}">${i+1}</span>`).join('');
+ $('clue').innerHTML=`<b>${p[0]}</b>${p[1]}`;$('popts').innerHTML=Object.entries(BNAMES).map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');$('pfb').classList.add('hide');$('pnext').classList.add('hide');}
+$('popts').onclick=e=>{const b=e.target.closest('button');if(!b||pres[pi]!==undefined)return;const p=PL[pi],ok=b.dataset.k===p[2];pres[pi]=ok;if(GS)GS.answer('6.ESS2.3',ok);
+ $('popts').querySelectorAll('button').forEach(x=>{if(x.dataset.k===p[2])x.classList.add('ok');else if(x===b)x.classList.add('no');});
+ $('pfb').innerHTML=(ok?'✅ <b>Right!</b> ':'❌ <b>It is '+BNAMES[p[2]].toLowerCase()+'.</b> ')+p[3];$('pfb').classList.remove('hide');
+ if(pi<PL.length-1)$('pnext').classList.remove('hide');else{const n=pres.filter(Boolean).length;$('pmsg').innerHTML=`<span class="${n>=6?'ok':'bad'}">You named ${n} of ${PL.length} boundaries.</span>`;if(GS)GS.run('Name that boundary: '+n+'/'+PL.length);}
+ $('pprog').innerHTML=PL.map((_,i)=>`<span class="${pres[i]===true?'ok':pres[i]===false?'no':''} ${i===pi?'on':''}">${i+1}</span>`).join('');};
+$('pnext').onclick=()=>{pi++;place();};place();
+/* 3. quiz */
+const Q=[['Why does ocean crust sink when it meets a continent?',['It is thinner and denser','It is hotter and lighter','It is made of water','Continents are magnetic'],0],
+ ['Scientists drilled rock samples on both sides of a mid-ocean ridge. What pattern supports the idea that the seafloor is spreading?',['All the rock is the same age','Rock is youngest at the ridge and gets older farther away','Rock is oldest at the ridge','There is no rock near the ridge'],1,'<table class="d"><tr><th>Distance from ridge</th><td>10 km</td><td>50 km</td><td>100 km</td><td>200 km</td></tr><tr><th>Age of rock</th><td>0.5 million yr</td><td>2.5 million yr</td><td>5 million yr</td><td>10 million yr</td></tr></table>'],
+ ['Which boundary builds tall mountains but almost no volcanoes?',['Ocean meets ocean','Continent meets continent','A mid-ocean ridge','A rift valley'],1],
+ ['Sea fossils are found near the top of Mount Everest. What is the best explanation?',['A flood covered the mountain','Rock that formed under an old sea was pushed up when two continents collided','Birds carried them up','The ocean used to be that deep everywhere'],1],
+ ['A fence crosses a transform fault. After an earthquake, what most likely happened to it?',['It was pushed into a tall pile','It sank into a trench','The two halves shifted sideways out of line','Nothing; transform faults never move'],2],
+ ['Which hazard is most likely at a subduction zone like Japan?',['A tsunami after a strong earthquake','A hurricane','A drought','A sandstorm'],0]];
+const qa=[];$('qz').innerHTML=Q.map((q,i)=>`<div class="mcq"><p>${i+1}. ${q[0]}</p>${q[3]||''}<div class="opts" data-q="${i}">${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div></div>`).join('');
+$('qz').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.closest('.opts'),i=+r.dataset.q;qa[i]=+b.dataset.j;r.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));};
+$('qc').onclick=()=>{if(qa.filter(v=>v!==undefined).length<Q.length){$('qm').innerHTML='<span class="bad">Answer every question.</span>';return;}let ok=0;
+ $('qz').querySelectorAll('.opts').forEach((r,i)=>{r.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;x.classList.remove('sel');if(j===Q[i][2])x.classList.add('ok');else if(j===qa[i])x.classList.add('no');});const g=qa[i]===Q[i][2];if(g)ok++;if(GS)GS.answer(i===5?'6.ESS3.2':'6.ESS2.3',g);});
+ $('qm').innerHTML=`<span class="${ok>=5?'ok':'bad'}">You got ${ok} of ${Q.length}.</span>`;if(GS)GS.run('Check yourself: '+ok+'/'+Q.length);$('qc').disabled=true;};
+drawPred();feats();setInfo();legend();fit();requestAnimationFrame(frame);
+}
+</script>
+</body></html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graph Detective · Walker Labs</title>
+<meta name="description" content="Read a science graph, pick the claim the data really supports, choose the best evidence, and write your reasoning as a CER. Twelve cases for 5th to 8th grade.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/quick.css">
+<style>
+:root{--hd1:#3b3f8f;--hd2:#0f6e8c}
+canvas{width:100%;display:block;border-radius:12px}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:8px}.cases button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;font-size:14px;min-height:84px;line-height:1.3}.cases button b{display:block;font-size:16px;margin-bottom:2px}.cases button .tg{color:var(--mut);font-size:13px}.cases button.done{border-color:#2e9d52}.cases button.done b::after{content:' ✓';color:#2e9d52}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 10px}.steps span{padding:4px 10px;border-radius:999px;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--mut)}.steps span.on{background:#3b3f8f;border-color:#3b3f8f;color:#fff}.steps span.ok{background:#2e9d52;border-color:#2e9d52;color:#fff}
+.pred{display:grid;gap:6px;margin:6px 0}.pred button{text-align:left;min-height:42px;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;font-size:15px}.pred button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.pred button.no{border-color:#c92a2a;background:light-dark(#fde8e8,#3a1717);opacity:.8}
+.story{background:var(--soft);border-radius:12px;padding:8px 12px;font-size:15px;margin:6px 0}
+.src{font-size:13px;color:var(--mut);margin:4px 0 0}
+.fb{background:var(--paper);border-radius:12px;padding:8px 12px;font-size:15px;margin:6px 0}
+textarea{width:100%;min-height:110px;font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-sizing:border-box}
+.starters{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.starters button{font-size:13px;min-height:32px;padding:4px 10px;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}
+.cer{border:2px solid #3b3f8f;border-radius:16px;padding:12px 14px;margin-top:10px;background:var(--card)}.cer h3{margin:0 0 6px}.cer p{margin:4px 0}.cer b{color:#3b3f8f}
+.filt{display:flex;gap:6px;flex-wrap:wrap}.filt button{background:var(--card);color:var(--ink);border-color:var(--line);min-height:34px;font-size:14px}.filt button.on{background:#3b3f8f;color:#fff;border-color:#3b3f8f}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:4px 0}.leg span{display:flex;gap:6px;align-items:center}.leg i{width:14px;height:14px;border-radius:3px;display:inline-block}
+@media print{body *{visibility:hidden}#cer,#cer *{visibility:visible}#cer{position:absolute;left:0;top:0;width:100%;border-color:#000}#cer .row{display:none}}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><a href="../quick-tools/">Quick Tools</a><a href="../data-detective/">Data Detective</a><h1>🔎 Graph Detective</h1><p>Scientists do not just look at a graph. They read it closely, decide what it really shows, and explain why. Pick a case, read the graph, choose the claim the data supports, and write your CER.</p></header>
+<main>
+<p class="save" id="save"></p>
+<section id="list"><div class="card"><h3>Pick a case</h3><div class="filt" id="filt"><button data-g="0" class="on">All grades</button><button data-g="5">5th</button><button data-g="6">6th</button><button data-g="7">7th</button><button data-g="8">8th</button></div>
+<div class="cases" id="cases"></div><p class="muted" id="cnt" style="margin-top:8px;font-size:14px"></p></div></section>
+
+<section id="play" class="hide"><div class="grid2"><div class="card">
+<div class="row" style="justify-content:space-between;align-items:center"><button class="g" id="back">← All cases</button><span class="chips" id="tags"></span></div>
+<h2 id="ttl" style="margin:8px 0 4px"></h2><div class="story" id="story"></div>
+<canvas id="gr" height="300" style="background:transparent" aria-label="Graph for this case"></canvas><div class="leg" id="leg"></div><p class="src" id="src"></p></div>
+<div class="card"><div class="steps" id="steps"><span>1. Read it</span><span>2. Claim</span><span>3. Evidence</span><span>4. Reasoning</span></div>
+<div id="stepq"><p id="sq" style="font-weight:600;margin:0 0 4px"></p><div class="pred" id="so"></div><div class="fb hide" id="sf"></div><div class="row"><button id="snext" class="hide">Next step →</button></div></div>
+<div id="rs" class="hide"><p style="font-weight:600;margin:0 0 4px">Write your reasoning. Explain <i>why</i> the evidence supports the claim, using a science idea.</p>
+<div class="starters" id="st"></div><textarea id="rt" aria-label="Your reasoning"></textarea>
+<div class="row" style="margin-top:6px"><button class="g" id="hint">💡 Science idea to use</button><button id="build">Build my CER</button></div><div class="fb hide" id="hb"></div><p class="msg" id="rm"></p></div>
+<div class="cer hide" id="cer"><h3 id="ct"></h3><p><b>Claim:</b> <span id="cc"></span></p><p><b>Evidence:</b> <span id="ce"></span></p><p><b>Reasoning:</b> <span id="cr"></span></p><p class="muted" id="cs" style="font-size:13px"></p>
+<div class="row"><button id="copy">📋 Copy</button><button class="g" id="print">🖨️ Print</button><button class="g" id="next">Next case →</button></div><p class="msg" id="cm"></p></div>
+</div></div></section>
+</main>
+<footer><a href="../quick-tools/">Quick Tools</a> · <a href="/labs/">Walker Labs</a> · Mr. Walker · Marble City Schools</footer>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+let tab='list';
+const GS=window.MWGame?MWGame({name:'Graph Detective',key:'graphdetective',site:'Science Lab',where:()=>tab}):null;if(GS)GS.box($('save'));
+const C1='#3d7fd6',C2='#e07a2f',C3='#2e9d52';
+// claims: [text, kind] kind: ok, opp (data shows the opposite), over (goes beyond the data), off (graph does not show this)
+const CASES=[
+{id:'mass',t:'Does melting change mass?',g:5,std:'5.PS1.2',type:'bar',x:'Sample',y:'Mass (grams)',xs:['Ice, before','Water, after melting','Water + sugar, before','After stirring'],ser:[['Mass',C1,[120,120,220,220]]],
+ src:'Sample class data. Each sample was in a sealed bag on a digital scale.',story:'A 5th grade class weighed ice in a sealed bag before and after it melted. Then they weighed water and sugar before and after the sugar dissolved.',
+ read:['What was the mass of the water after the ice melted?',['100 g','120 g','220 g','240 g'],1],
+ claims:[['The total mass stayed the same when the ice melted and when the sugar dissolved.','ok'],['Melting made the water lighter than the ice.','opp'],['Every change to matter, even burning, keeps the same mass you can see on a scale.','over'],['Sugar dissolves faster in hot water.','off']],
+ evid:[['The ice weighed 120 g before melting and the water weighed 120 g after, and the sugar water stayed at 220 g.',1],['Ice is cold and water is not.',0],['The sugar disappeared when it was stirred.',0]],
+ hint:'Matter is made of particles too small to see. When ice melts or sugar dissolves, the particles move around or spread out, but none are added or taken away, so the total weight stays the same.',
+ starters:['This shows that…','The mass stayed the same because…','Even though the sugar seemed to disappear,…']},
+{id:'bean',t:'Where does a plant get its mass?',g:5,std:'5.LS1.1',type:'line',x:'Week',y:'Mass (grams)',xs:['0','1','2','3','4'],ser:[['Bean plant',C3,[2,4,9,16,25]],['Soil lost (grams)',C2,[0,0,1,1,1]]],
+ src:'Sample class data from one potted bean plant. Soil was dried and weighed at the start and end.',story:'A class grew a bean plant in a pot for four weeks, watering it and keeping it in sunlight. They tracked how much mass the plant gained and how much mass the soil lost.',
+ read:['How much did the bean plant weigh at week 4?',['9 g','16 g','25 g','1 g'],2],
+ claims:[['The plant gained far more mass than the soil lost, so most of its mass did not come from the soil.','ok'],['The plant got all of its mass by eating the soil.','opp'],['All plants everywhere grow exactly 23 grams in a month.','over'],['Bean plants grow taller in red light.','off']],
+ evid:[['The plant gained 23 grams in four weeks, but the soil lost only about 1 gram.',1],['The plant was green.',0],['The soil was brown at the start and at the end.',0]],
+ hint:'Plants make their own food in their leaves from carbon dioxide (a gas in the air) and water, using energy from sunlight. Most of a plant\'s mass is built from air and water, not soil.',
+ starters:['The soil could not explain the mass because…','Plants build their bodies from…','This supports the claim because…']},
+{id:'day',t:'Daylight in Marble City',g:5,std:'5.ESS1.2',type:'line',x:'Month (around the 21st)',y:'Hours of daylight',xs:['Jan','Mar','May','Jun','Jul','Sep','Nov','Dec'],ser:[['Daylight',C2,[10.1,12.1,14.1,14.6,14.3,12.2,10.2,9.7]]],
+ src:'Hours of daylight calculated for Marble City\'s latitude, rounded to the nearest tenth of an hour.',story:'How many hours is the Sun up in Marble City at different times of year?',
+ read:['About how many hours of daylight does Marble City get in late June?',['9.7 hours','12.1 hours','14.6 hours','24 hours'],2],
+ claims:[['Marble City gets the most daylight in June and the least in December.','ok'],['Daylight is longest in December.','opp'],['Every place on Earth gets exactly 14.6 hours of daylight in June.','over'],['It rains most in May.','off']],
+ evid:[['Daylight rises to about 14.6 hours in June and falls to about 9.7 hours in December.',1],['The graph has eight months on it.',0],['March and September are both about 12 hours.',0]],
+ hint:'Earth\'s axis is tilted. In June our half of Earth leans toward the Sun, so the Sun takes a longer, higher path across the sky and stays up longer. In December we lean away.',
+ starters:['Daylight changes because…','When our part of Earth tilts toward the Sun,…','The pattern repeats every year because…']},
+{id:'cool',t:'Which cup cools faster?',g:6,std:'6.PS3.4',type:'line',x:'Time (minutes)',y:'Temperature (°C)',xs:['0','5','10','15','20','25'],ser:[['100 g of water',C2,[80,66,56,48,42,38]],['300 g of water',C1,[80,74,69,64,60,57]]],
+ src:'Sample class data. Both cups were the same kind and sat in the same 22 °C room.',story:'Two cups started with hot water at 80 °C. One held 100 grams of water and the other held 300 grams.',
+ read:['What was the temperature of the 300 g cup at 10 minutes?',['56 °C','69 °C','74 °C','80 °C'],1],
+ claims:[['The smaller amount of water cooled faster than the larger amount.','ok'],['The 300 g cup cooled faster.','opp'],['Small things always cool faster than big things, even if they are made of different materials.','over'],['Cups with lids stay hot longer.','off']],
+ evid:[['After 25 minutes the 100 g cup dropped 42 degrees, to 38 °C, but the 300 g cup dropped only 23 degrees, to 57 °C.',1],['Both cups started at 80 °C.',0],['The room was 22 °C.',0]],
+ hint:'Thermal energy moves from hot water to the cooler room. The 300 g cup holds three times as much water, so it has more thermal energy to lose before its temperature drops the same amount.',
+ starters:['The bigger cup stayed warm longer because…','More mass means…','Thermal energy moves from…']},
+{id:'front',t:'What passed over the station?',g:6,std:'6.ESS2.5',type:'line',x:'Hour',y:'Degrees (°F)',xs:['0','4','8','12','16','20','24'],ser:[['Temperature',C2,[74,76,72,58,50,46,44]],['Dew point',C1,[66,67,65,40,32,30,28]]],
+ src:'Sample weather station readings in the style of an Oklahoma Mesonet station.',story:'A weather station in eastern Oklahoma recorded temperature and dew point every four hours for one day. Dew point tells you how much water vapor is in the air: higher means more humid.',
+ read:['What was the temperature at hour 12?',['72 °F','58 °F','50 °F','40 °F'],1],
+ claims:[['A colder, drier air mass moved in between hour 8 and hour 12.','ok'],['The air got warmer and more humid after hour 8.','opp'],['A tornado hit the station at hour 10.','over'],['The wind blew from the south all day.','off']],
+ evid:[['Between hour 8 and hour 12 the temperature fell from 72 °F to 58 °F and the dew point fell from 65 °F to 40 °F.',1],['The temperature was 74 °F at hour 0.',0],['Dew point is always lower than temperature.',0]],
+ hint:'When a cold front passes, a cold, dry air mass pushes out a warm, humid one. Temperature and dew point both drop quickly, often with a wind shift and storms right at the front.',
+ starters:['The sudden drop shows…','A cold front is…','Both lines fell because…']},
+{id:'quakes',t:'Oklahoma earthquakes',g:6,std:'6.ESS3.2',type:'bar',x:'Year',y:'Earthquakes magnitude 3 or larger',xs:['2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019'],ser:[['Earthquakes',C2,[20,41,63,34,109,585,903,623,304,194,62]]],
+ src:'About how many magnitude 3+ earthquakes Oklahoma had each year, rounded, from Oklahoma Geological Survey and U.S. Geological Survey counts.',story:'Oklahoma used to have only a few earthquakes people could feel each year. This graph counts earthquakes of magnitude 3 or larger, which most people notice.',
+ read:['About how many magnitude 3+ earthquakes did Oklahoma have in 2015?',['109','585','903','62'],2],
+ claims:[['Oklahoma\'s earthquakes peaked in 2015 and then went down every year through 2019.','ok'],['Earthquakes went up every year from 2009 to 2019.','opp'],['Oklahoma will never have another earthquake.','over'],['Most earthquakes happen at night.','off']],
+ evid:[['The count rose to about 903 in 2015, then fell to about 623, 304, 194 and 62 in the next four years.',1],['There were about 20 earthquakes in 2009.',0],['The bars are different heights.',0]],
+ hint:'Scientists linked the rise to wastewater from oil and gas wells being pumped deep underground, which can make old faults slip. In 2015 and 2016 the state limited that pumping. The graph shows the pattern, but you need other evidence to show the cause.',
+ starters:['The pattern shows…','Scientists can use this data to…','The graph alone does not prove the cause, but…']},
+{id:'ke',t:'Speed and kinetic energy',g:7,std:'7.PS3.1',type:'scatter',x:'Speed (meters per second)',y:'Kinetic energy (joules)',xs:['1','2','3','4','5'],ser:[['1 kg cart',C1,[0.5,2,4.5,8,12.5]]],
+ src:'Kinetic energy calculated for a 1 kilogram cart (KE = ½ × mass × speed²).',story:'A 1 kg cart rolls down a ramp at different speeds. How much kinetic energy does it have at each speed?',
+ read:['How much kinetic energy does the cart have at 4 m/s?',['4 J','8 J','12.5 J','2 J'],1],
+ claims:[['When the speed doubles, the kinetic energy becomes four times bigger.','ok'],['When the speed doubles, the kinetic energy doubles too.','opp'],['Heavier carts always go faster down a ramp.','off'],['Any object at 5 m/s has 12.5 joules of energy.','over']],
+ evid:[['At 2 m/s the cart has 2 J, and at 4 m/s it has 8 J, which is four times as much.',1],['The cart is red.',0],['At 1 m/s the cart has 0.5 J.',0]],
+ hint:'Kinetic energy depends on mass and on speed squared. Doubling the speed multiplies the energy by 2 × 2 = 4, which is why a car crash at 60 mph is far worse than one at 30 mph.',
+ starters:['The graph curves upward because…','Speed matters more than mass because…','Doubling the speed…']},
+{id:'lynx',t:'Hares and lynx',g:7,std:'7.LS2.1',type:'line',x:'Year',y:'Population (thousands)',xs:['1','2','3','4','5','6','7','8','9','10'],ser:[['Snowshoe hares',C2,[30,60,90,50,20,10,25,55,85,40]],['Lynx',C1,[4,6,10,14,9,4,3,5,9,12]]],
+ src:'Sample data based on the famous pattern seen in fur trading records from Canada.',story:'Lynx are wild cats that eat mostly snowshoe hares. Scientists tracked both populations in the same forest for ten years.',
+ read:['How many thousand hares were there in year 3?',['10','50','90','60'],2],
+ claims:[['When hares became plentiful, the lynx population rose soon after, and it fell after the hares crashed.','ok'],['Lynx numbers went down when there were the most hares.','opp'],['Lynx are the only thing that ever controls hare populations.','over'],['Hares turn white in winter.','off']],
+ evid:[['Hares peaked at 90 thousand in year 3, and lynx peaked at 14 thousand in year 4, the year after. Lynx fell to 4 thousand by year 6 after hares dropped.',1],['There were 30 thousand hares in year 1.',0],['There are always more hares than lynx.',0]],
+ hint:'Hares are the lynx\'s main food resource. More food means more lynx kits survive. When hares run out, lynx starve or have fewer young, so lynx numbers follow the hares with a delay.',
+ starters:['The lynx depend on…','When food is plentiful,…','The lynx line lags behind because…']},
+{id:'co2',t:'Carbon dioxide in the air',g:7,std:'7.ESS3.5',type:'line',x:'Year',y:'CO₂ (parts per million)',xs:['1960','1970','1980','1990','2000','2010','2020','2024'],ser:[['CO₂ at Mauna Loa',C2,[317,326,339,354,370,390,414,425]]],
+ src:'Yearly averages measured at Mauna Loa Observatory, Hawaii, by NOAA, rounded to the nearest whole number.',story:'Since 1958 scientists have measured carbon dioxide (CO₂) in the air high on a mountain in Hawaii, far from cities and factories.',
+ read:['About how much CO₂ was in the air in 2000?',['317 ppm','339 ppm','370 ppm','414 ppm'],2],
+ claims:[['The amount of carbon dioxide in the air has gone up every decade since 1960.','ok'],['Carbon dioxide has gone down since 1960.','opp'],['The carbon dioxide comes from the Mauna Loa volcano.','off'],['Carbon dioxide will be exactly 500 ppm in 2030.','over']],
+ evid:[['CO₂ rose from about 317 ppm in 1960 to about 425 ppm in 2024, higher in every reading.',1],['The measurements are taken in Hawaii.',0],['In 1970 the level was 326 ppm.',0]],
+ hint:'Burning coal, oil and gas releases carbon dioxide. CO₂ traps heat in the atmosphere (the greenhouse effect), which is one of the main factors scientists use to explain the rise in global temperatures. Scientists measure upwind of the volcano and remove volcano readings.',
+ starters:['The steady rise shows…','Carbon dioxide matters because…','Scientists think the rise comes from…']},
+{id:'cart',t:'Same push, different mass',g:8,std:'8.PS2.2',type:'bar',x:'Mass of the cart',y:'Acceleration (m/s²)',xs:['1 kg','2 kg','3 kg','4 kg'],ser:[['Acceleration',C1,[4.0,2.0,1.3,1.0]]],
+ src:'Sample class data. A spring launcher gave every cart the same 4-newton push.',story:'An 8th grade class used the same push on carts loaded with different masses and measured how quickly each one sped up.',
+ read:['What was the acceleration of the 2 kg cart?',['1.0 m/s²','1.3 m/s²','2.0 m/s²','4.0 m/s²'],2],
+ claims:[['With the same force, a cart with more mass speeds up less.','ok'],['Heavier carts sped up more.','opp'],['The 4 kg cart would stop moving forever.','over'],['Carts roll farther on tile than on carpet.','off']],
+ evid:[['The 1 kg cart accelerated at 4.0 m/s², but the 4 kg cart, with four times the mass, accelerated at only 1.0 m/s².',1],['All the carts were pushed.',0],['The 3 kg cart was blue.',0]],
+ hint:'An unbalanced force changes an object\'s motion. With the same force, more mass means less acceleration. Doubling the mass cuts the acceleration in half.',
+ starters:['More mass means…','The force was the same, so…','The pattern is that…']},
+{id:'moth',t:'The peppered moths',g:8,std:'8.LS4.6',type:'line',x:'Year',y:'Dark moths (percent of all moths)',xs:['1850','1870','1895','1950','1970','1990','2005'],ser:[['Dark moths',C1,[2,30,90,90,70,25,5]]],
+ src:'Sample data based on the famous peppered moth pattern recorded near Manchester, England.',story:'Peppered moths come in a light form and a dark form. Birds eat the moths they can see. During the 1800s, soot from factories darkened tree bark. Later, clean air laws cut the soot.',
+ read:['About what percent of the moths were dark in 1895?',['2%','30%','70%','90%'],3],
+ claims:[['Dark moths became much more common during the 1800s and then became rare again by 2005.','ok'],['Dark moths stayed about the same the whole time.','opp'],['The moths changed color on purpose to hide.','over'],['Moths are attracted to lights.','off']],
+ evid:[['Dark moths rose from about 2% in 1850 to about 90% in 1895, then dropped to about 5% by 2005.',1],['The graph starts in 1850.',0],['There were dark moths in 1970.',0]],
+ hint:'Natural selection: moths that blend in with the bark are eaten less, so they live to have more offspring and pass on their color. Which color blends in depends on whether the bark is sooty or clean. Individual moths do not choose their color.',
+ starters:['Birds could see…','The dark trait became more common because…','When the air got cleaner,…']},
+{id:'elodea',t:'Light and photosynthesis',g:7,std:'7.LS1.6',type:'scatter',x:'Distance from the lamp (cm)',y:'Oxygen bubbles per minute',xs:['10','20','30','40','50'],ser:[['Elodea plant',C3,[30,18,10,6,3]]],
+ src:'Sample class data. The same water plant was tested at each distance, with the water kept at the same temperature.',story:'A class put a water plant called elodea in a tube of water and counted the oxygen bubbles it gave off with a lamp at different distances.',
+ read:['How many bubbles per minute did the plant make with the lamp 30 cm away?',['18','10','6','30'],1],
+ claims:[['The closer the lamp, the more oxygen bubbles the plant made.','ok'],['The plant made more bubbles when the lamp was farther away.','opp'],['Every plant makes exactly 30 bubbles a minute in bright light.','over'],['Elodea grows best in salt water.','off']],
+ evid:[['At 10 cm the plant made 30 bubbles per minute, but at 50 cm it made only 3.',1],['The plant was in a tube of water.',0],['The lamp was turned on.',0]],
+ hint:'Plants use light energy in photosynthesis to turn carbon dioxide and water into sugar, giving off oxygen. More light reaching the leaves means faster photosynthesis and more oxygen bubbles.',
+ starters:['More light means…','The bubbles are oxygen, which…','Photosynthesis needs light because…']}
+];
+const done=JSON.parse(localStorage.getItem('mwGraphDone')||'{}');
+let grade=0,cur=null,step=0,first=true,opts=[],score=0,picked={};
+function list(){const L=CASES.filter(c=>!grade||c.g===grade);$('cases').innerHTML=L.map(c=>`<button data-id="${c.id}" class="${done[c.id]?'done':''}"><b>${c.t}</b><span class="tg">${c.g}th grade · ${c.std} · ${({bar:'bar graph',line:'line graph',scatter:'scatter plot'})[c.type]}</span></button>`).join('');
+ $('cnt').textContent=`${Object.keys(done).length} of ${CASES.length} cases solved.`;}
+$('filt').onclick=e=>{const b=e.target.closest('button');if(!b)return;grade=+b.dataset.g;$('filt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));list();};
+$('cases').onclick=e=>{const b=e.target.closest('button');if(b)open(CASES.find(c=>c.id===b.dataset.id));};
+$('back').onclick=()=>{tab='list';$('play').classList.add('hide');$('list').classList.remove('hide');list();scrollTo(0,0);};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function open(c){cur=c;tab=c.id;step=0;score=0;picked={};$('list').classList.add('hide');$('play').classList.remove('hide');
+ $('ttl').textContent=c.t;$('story').textContent=c.story;$('src').textContent=c.src;$('tags').innerHTML=`<span class="chip">${c.g}th grade</span><span class="chip std">${c.std}</span>`;
+ $('leg').innerHTML=c.ser.length>1?c.ser.map(s=>`<span><i style="background:${s[1]}"></i>${s[0]}</span>`).join(''):'';
+ $('rs').classList.add('hide');$('cer').classList.add('hide');$('stepq').classList.remove('hide');$('rt').value='';$('rm').innerHTML='';$('hb').classList.add('hide');$('cm').innerHTML='';
+ $('st').innerHTML=c.starters.map(s=>`<button>${s}</button>`).join('');scrollTo(0,0);fit();show();}
+const KIND={opp:'The graph shows the opposite of this. Look again at which way the data goes.',over:'This goes beyond the data. The graph does not show anything that big, that certain, or about the future.',off:'The graph does not give any information about this. A claim has to come from the data you can see.'};
+function show(){const c=cur;$('steps').querySelectorAll('span').forEach((s,i)=>{s.className=i<step?'ok':i===step?'on':'';});first=true;$('sf').classList.add('hide');$('snext').classList.add('hide');
+ if(step===3){$('stepq').classList.add('hide');$('rs').classList.remove('hide');return;}
+ if(step===0){$('sq').textContent=c.read[0];opts=c.read[1].map((t,i)=>[t,i===c.read[2]]);}
+ if(step===1){$('sq').textContent='Which claim does this graph support best?';opts=shuffle(c.claims.map(x=>[x[0],x[1]==='ok',x[1]]));}
+ if(step===2){$('sq').textContent='Which evidence from the graph best backs up that claim?';opts=shuffle(c.evid.map(x=>[x[0],!!x[1]]));}
+ $('so').innerHTML=opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('');}
+$('so').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const o=opts[+b.dataset.i],ok=o[1];
+ if(first){first=false;if(GS)GS.answer(cur.std,ok);if(ok)score++;}
+ let msg;if(ok){$('so').querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('ok');$('snext').classList.remove('hide');
+  msg=step===0?'Right. Reading values carefully is the first step.':step===1?'Yes. This claim matches what the data shows, and it does not go further than the data.':'Yes. Good evidence uses specific numbers from the graph that connect to the claim.';
+  picked[step]=o[0];}
+ else{b.disabled=true;b.classList.add('no');msg=step===0?'Not quite. Find that spot on the graph and read straight across to the scale.':step===1?KIND[o[2]]:'That is true, but it does not show the pattern the claim is about. Pick evidence with numbers that show the pattern.';}
+ $('sf').innerHTML=`<span class="${ok?'ok':'bad'}">${ok?'✓':'✗'}</span> ${msg}`;$('sf').classList.remove('hide');};
+$('snext').onclick=()=>{step++;show();};
+$('st').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=$('rt');t.value=(t.value.trim()?t.value.trim()+' ':'')+b.textContent+' ';t.focus();};
+$('hint').onclick=()=>{$('hb').innerHTML='💡 '+cur.hint;$('hb').classList.toggle('hide');};
+$('build').onclick=()=>{const r=$('rt').value.trim(),n=r.split(/\s+/).filter(Boolean).length;
+ if(n<12){$('rm').innerHTML='<span class="bad">Add a little more.</span> Explain <i>why</i> the evidence supports the claim, and use a science idea. Try the 💡 button if you are stuck.';return;}
+ $('rm').innerHTML='';$('steps').querySelectorAll('span').forEach(s=>s.className='ok');
+ $('ct').textContent='CER: '+cur.t;$('cc').textContent=picked[1];$('ce').textContent=picked[2];$('cr').textContent=r;
+ $('cs').textContent=`${cur.std} · ${score} of 3 right on the first try · ${new Date().toLocaleDateString()}`;$('cer').classList.remove('hide');
+ done[cur.id]=score;localStorage.setItem('mwGraphDone',JSON.stringify(done));if(GS)GS.run(`${cur.t}: CER written, ${score}/3`);$('cer').scrollIntoView({behavior:'smooth',block:'nearest'});};
+$('copy').onclick=()=>{const t=`${$('ct').textContent}\nClaim: ${picked[1]}\nEvidence: ${picked[2]}\nReasoning: ${$('cr').textContent}`;
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('cm').innerHTML='<span class="ok">Copied. Paste it into your assignment.</span>';},()=>{$('cm').innerHTML='Select the text above and copy it.';});};
+$('print').onclick=()=>print();
+$('next').onclick=()=>{const L=CASES.filter(c=>!grade||c.g===grade),i=L.indexOf(cur),nx=L.find((c,j)=>j>i&&!done[c.id])||L.find(c=>!done[c.id]);if(nx)open(nx);else $('back').onclick();};
+
+// ---- graph ----
+let gx,gW,gH;
+function setup(c){const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1,h=+c.getAttribute('height');c.width=Math.max(1,r.width)*dpr;c.height=h*dpr;c.style.height=h+'px';const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[g,r.width,h];}
+function fit(){const c=$('gr');if(c.offsetParent&&cur){[gx,gW,gH]=setup(c);graph();}}
+addEventListener('resize',fit);
+function nice(v){const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;const s=m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10;return s*p;}
+function graph(){const c=cur,g=gx,ink=getComputedStyle(document.body).color;g.clearRect(0,0,gW,gH);
+ const all=c.ser.flatMap(s=>s[2]),top=nice(Math.max(...all)*1.05),step=nice(top/5),max=Math.ceil(top/step)*step;
+ g.font='12px Lexend,sans-serif';const lw=Math.max(...[0,step,max].map(v=>g.measureText(fmt(v)).width));
+ const L=lw+30,R=gW-10,T=12,B=gH-(c.xs.length>7&&gW<520?58:44),X=i=>L+(R-L)*(i+.5)/c.xs.length,Y=v=>B-(B-T)*v/max;
+ g.strokeStyle='#8886';g.lineWidth=1;g.fillStyle=ink;g.textAlign='right';
+ for(let v=0;v<=max+1e-9;v+=step){g.beginPath();g.moveTo(L,Y(v));g.lineTo(R,Y(v));g.stroke();g.fillText(fmt(v),L-6,Y(v)+4);}
+ g.strokeStyle=ink;g.beginPath();g.moveTo(L,T);g.lineTo(L,B);g.lineTo(R,B);g.stroke();
+ const tilt=c.xs.length>7&&gW<520;c.xs.forEach((t,i)=>{g.save();g.translate(X(i),B+14);if(tilt){g.rotate(-.6);g.textAlign='right';}else g.textAlign='center';
+  const words=c.type==='bar'&&!tilt&&g.measureText(t).width>(R-L)/c.xs.length-4?wrap(t):[t];words.forEach((w,k)=>g.fillText(w,0,k*13));g.restore();});
+ g.textAlign='center';g.fillText(c.x,(L+R)/2,gH-4);g.save();g.translate(12,(T+B)/2);g.rotate(-Math.PI/2);g.fillText(c.y,0,0);g.restore();
+ const n=c.ser.length,bw=(R-L)/c.xs.length*.7;
+ c.ser.forEach((s,k)=>{g.fillStyle=s[1];g.strokeStyle=s[1];
+  if(c.type==='bar'){s[2].forEach((v,i)=>{const w=bw/n,x0=X(i)-bw/2+k*w;g.fillRect(x0,Y(v),w-2,B-Y(v));});}
+  else{if(c.type==='line'){g.lineWidth=3;g.beginPath();s[2].forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.stroke();}
+   s[2].forEach((v,i)=>{g.beginPath();g.arc(X(i),Y(v),c.type==='scatter'?6:4.5,0,7);g.fill();});}});}
+function fmt(v){return Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):v.toFixed(1);}
+function wrap(t){const w=t.split(' ');if(w.length<2)return[t];const h=Math.ceil(w.length/2);return[w.slice(0,h).join(' '),w.slice(h).join(' ')];}
+list();
+}
+</script>
+</body></html>

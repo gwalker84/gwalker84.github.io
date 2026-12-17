@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shadow Tracker · Walker Labs</title>
+<meta name="description" content="Move the Sun through a day and across the seasons at Marble City and watch a flagpole's shadow change length and direction. Record data, graph it, solve shadow puzzles, and see why some stars only show up in certain seasons. 5th grade, 5.ESS1.2.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/quick.css">
+<style>
+:root{--hd1:#b8620e;--hd2:#2b3a67}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:var(--card);color:var(--ink);border-color:var(--line)}.tabs button.on{background:#b8620e;color:#fff;border-color:#b8620e}
+canvas{width:100%;display:block;border-radius:16px;touch-action:none}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 8px}.seg button{min-height:38px;padding:4px 12px;background:var(--card);color:var(--ink);border-color:var(--line)}.seg button.on{background:#b8620e;border-color:#b8620e;color:#fff}
+.lbl{font-weight:600;font-size:14px;color:var(--mut);margin-top:6px}
+input[type=range]{width:100%}
+.stn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.stn div{background:var(--soft);border-radius:12px;padding:6px 8px;font-size:13px;color:var(--mut)}.stn b{display:block;font:700 20px Fredoka,Lexend,sans-serif;color:var(--ink)}
+table.d{border-collapse:collapse;width:100%;font-size:14px}table.d th,table.d td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}table.d td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto;max-height:260px;overflow-y:auto}
+.tip{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:10px}
+.pred{display:grid;gap:6px;margin:6px 0}.pred button{text-align:left;min-height:38px;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;font-size:15px}.pred button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.pred button.no{border-color:#c92a2a}
+.prog{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.prog span{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:13px;border:1px solid var(--line);background:var(--card)}.prog span.ok{background:#2e9d52;color:#fff;border-color:#2e9d52}.prog span.no{background:#c92a2a;color:#fff;border-color:#c92a2a}.prog span.on{outline:3px solid #f2b632}
+.mcq{margin:12px 0}.mcq p{margin:0 0 4px;font-weight:600}
+.key{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:4px}.key i{display:inline-block;width:14px;height:4px;vertical-align:3px;margin-right:4px;border-radius:2px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><a href="../quick-tools/">Quick Tools</a><a href="/sun-moon-earth/">Sun, Moon &amp; Earth</a><h1>☀️ Shadow Tracker</h1><p>A 3-meter flagpole stands in front of Marble City School. Move the Sun through the day and through the year, and watch what its shadow does. Then collect data and look for patterns.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="chips" style="margin-bottom:8px"><span class="chip">5th grade</span><span class="chip std">5.ESS1.2</span><span class="chip">also 8.ESS1.1</span></div>
+<div class="tabs" id="tabs"><button data-t="track" class="on">1. Track the shadow</button><button data-t="det">2. Shadow detective</button><button data-t="stars">3. Seasonal stars</button><button data-t="quiz">4. Check yourself</button></div>
+
+<section id="track"><div class="grid2"><div class="card"><canvas id="cv" height="400" aria-label="Flagpole and its shadow seen from above, with the Sun's position"></canvas>
+<p class="lbl">Time of day: <span id="tl"></span></p><input id="time" type="range" min="300" max="1260" step="5" value="540" aria-label="Time of day">
+<div class="lbl">Day of the year</div><div class="seg" id="season"><button data-d="355">❄️ Dec 21</button><button data-d="79">🌷 Mar 20</button><button data-d="172" class="on">☀️ Jun 21</button><button data-d="265">🍂 Sep 22</button></div>
+<div class="row"><button id="play">▶ Play the day</button><button id="rec">📋 Record</button><button class="g" id="auto">⏩ Record every hour</button></div>
+<div class="stn" id="stn"></div></div>
+<div class="card"><h3>Your shadow data</h3>
+<div class="tw"><table class="d" id="tbl"><thead><tr><th>Day</th><th>Time</th><th>Sun height</th><th>Shadow length</th><th>Points</th></tr></thead><tbody></tbody></table></div>
+<canvas id="gr" height="220" style="margin-top:8px" aria-label="Graph of shadow length during the day"></canvas><div class="key" id="key"></div>
+<div class="row" style="margin-top:6px"><button class="g" id="clr">Clear data</button></div>
+<div class="tip" id="pat"></div></div></div></section>
+
+<section id="det" class="hide"><div class="grid2"><div class="card"><canvas id="dc" height="320" aria-label="A shadow puzzle"></canvas></div>
+<div class="card"><h3>Shadow detective</h3><p class="muted">Each picture shows the flagpole's shadow from above. North is at the top. Use the shadow's length and direction to solve it.</p>
+<div class="prog" id="dprog"></div><p style="font-weight:600" id="dq"></p><div class="pred" id="dopts"></div><div class="tip hide" id="dfb"></div><div class="row"><button id="dnext" class="hide">Next puzzle →</button></div><p class="msg" id="dmsg"></p></div></div></section>
+
+<section id="stars" class="hide"><div class="grid2"><div class="card"><canvas id="sc" height="400" aria-label="Earth orbiting the Sun with constellations around it"></canvas></div>
+<div class="card"><h3>Why do the stars change with the seasons?</h3><p class="muted">At night, your side of Earth faces away from the Sun, out into space. As Earth travels around the Sun during the year, the night side points toward different stars.</p>
+<div class="seg" id="sseas"><button data-s="0" class="on">❄️ Winter</button><button data-s="1">🌷 Spring</button><button data-s="2">☀️ Summer</button><button data-s="3">🍂 Fall</button></div>
+<div class="tip" id="sinfo"></div>
+<h3 style="margin-top:12px">Try it</h3><p style="font-weight:600;margin:4px 0" id="sq"></p><div class="pred" id="sopts"></div><p class="msg" id="smsg"></p></div></div></section>
+
+<section id="quiz" class="hide"><div class="card"><h3>Check yourself</h3><div id="qz"></div><div class="row"><button id="qc">Check answers</button></div><p class="msg" id="qm"></p></div></section>
+</main>
+<footer><a href="../quick-tools/">Quick Tools</a> · <a href="/labs/">Walker Labs</a> · Mr. Walker · Marble City Schools</footer>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.PI/180,LAT=35.6;
+const GS=window.MWGame?MWGame({name:'Shadow Tracker',key:'shadowtracker',site:'Science Lab',where:()=>tab}):null;if(GS)GS.box($('save'));
+let tab='track';
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));['track','det','stars','quiz'].forEach(s=>$(s).classList.toggle('hide',s!==tab));fit();};
+const DAYS={355:['Dec 21','#3d7fd6'],79:['Mar 20','#2e9d52'],172:['Jun 21','#e0502f'],265:['Sep 22','#b8620e']};
+let day=172,min=540,playing=false,rows=JSON.parse(localStorage.getItem('mwShadowRows')||'[]');
+/* Sun position. Times are sun time: the Sun is highest at 12:00. */
+function sun(m,d){const dec=23.44*Math.sin(2*Math.PI*(d-81)/365)*R,h=(m/60-12)*15*R,p=LAT*R;
+ const alt=Math.asin(Math.sin(p)*Math.sin(dec)+Math.cos(p)*Math.cos(dec)*Math.cos(h));
+ let az=Math.atan2(-Math.sin(h),Math.tan(dec)*Math.cos(p)-Math.sin(p)*Math.cos(h));if(az<0)az+=2*Math.PI;return{alt,az,dec};}
+const shadowLen=a=>a>0?3/Math.tan(a):Infinity;
+const DIR=['north','northeast','east','southeast','south','southwest','west','northwest'];
+const dir=a=>DIR[Math.round(((a/R)%360)/45)%8];
+const clock=m=>{const h=Math.floor(m/60),mm=m%60,ap=h>=12?'PM':'AM',hh=h%12||12;return hh+':'+String(mm).padStart(2,'0')+' '+ap;};
+function riseSet(d){const dec=23.44*Math.sin(2*Math.PI*(d-81)/365)*R,c=-Math.tan(LAT*R)*Math.tan(dec),H0=Math.acos(Math.max(-1,Math.min(1,c)))/R/15;return[12-H0,12+H0];}
+/* draw a top-down scene into ctx */
+function scene(x,W,H,m,d,opt={}){const s=sun(m,d),cx=W/2,cy=H/2,r=Math.min(W,H)*0.42,night=s.alt<=0;
+ x.fillStyle=night?'#1f3324':'#7fb24a';x.fillRect(0,0,W,H);
+ x.fillStyle=night?'#2a3b2f':'#c9b27a';x.beginPath();x.arc(cx,cy,r*0.9,0,7);x.fill();
+ x.strokeStyle=night?'#ffffff22':'#ffffff55';x.lineWidth=1;for(let i=1;i<=4;i++){x.beginPath();x.arc(cx,cy,r*0.9*i/4,0,7);x.stroke();}
+ x.fillStyle=night?'#ffffff88':'#fff';x.font='bold 15px Lexend';x.textAlign='center';x.fillText('N',cx,16);x.fillText('S',cx,H-6);x.fillText('W',12,cy+5);x.fillText('E',W-12,cy+5);
+ const scale=r*0.9/12;
+ if(!night){const L=Math.min(shadowLen(s.alt),30),sa=s.az+Math.PI,ex=cx+Math.sin(sa)*L*scale,ey=cy-Math.cos(sa)*L*scale;
+  x.strokeStyle='#00000099';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(cx,cy);x.lineTo(ex,ey);x.stroke();x.lineCap='butt';
+  if(!opt.hideSun){const sx=cx+Math.sin(s.az)*r*1.05,sy=cy-Math.cos(s.az)*r*1.05;x.fillStyle='#ffd23a';x.beginPath();x.arc(sx,sy,12+6*Math.sin(s.alt),0,7);x.fill();x.strokeStyle='#ffd23a88';x.lineWidth=3;x.beginPath();x.moveTo(sx,sy);x.lineTo(cx,cy);x.setLineDash([4,6]);x.stroke();x.setLineDash([]);}}
+ if(!opt.hideMarks&&opt.marks)opt.marks.forEach(k=>{const q=sun(k,d);if(q.alt<=0)return;const L=Math.min(shadowLen(q.alt),30),sa=q.az+Math.PI;x.fillStyle='#ffffffcc';x.beginPath();x.arc(cx+Math.sin(sa)*L*scale,cy-Math.cos(sa)*L*scale,4,0,7);x.fill();});
+ x.fillStyle='#555';x.beginPath();x.arc(cx,cy,6,0,7);x.fill();x.fillStyle='#e0502f';x.fillRect(cx,cy-16,10,7);
+ if(!opt.hideScale){x.fillStyle='#000a';x.fillRect(8,H-26,104,20);x.fillStyle='#fff';x.fillRect(14,H-15,scale*3,3);x.font='11px Lexend';x.textAlign='left';x.fillText('3 meters',18+scale*3,H-11);}
+ if(night){x.fillStyle='#fff';x.font='600 15px Lexend';x.textAlign='center';x.fillText('Night: the Sun is below the horizon. No shadow.',cx,cy-r*0.95+24);}
+ x.textAlign='left';return s;}
+/* sky strip (side view looking south) */
+function sky(x,W,y0,h,m,d){const s=sun(m,d),g=x.createLinearGradient(0,y0,0,y0+h);g.addColorStop(0,s.alt>0?'#6db3ea':'#0d1b3a');g.addColorStop(1,s.alt>0?'#cfe8f8':'#2a3a66');x.fillStyle=g;x.fillRect(0,y0,W,h);
+ x.fillStyle='#5f8f3a';x.fillRect(0,y0+h-14,W,14);x.fillStyle='#fff';x.font='11px Lexend';x.fillText('E',4,y0+h-3);x.fillText('S',W/2-3,y0+h-3);x.fillText('W',W-12,y0+h-3);
+ x.strokeStyle='#ffffff66';x.lineWidth=2;x.beginPath();let first=true;for(let k=240;k<=1320;k+=10){const q=sun(k,d);if(q.alt<0){first=true;continue;}const px=W/2+(((q.az/R)-180)/120)*W/2,py=y0+h-14-(q.alt/R/90)*(h-20);if(first){x.moveTo(px,py);first=false;}else x.lineTo(px,py);}x.stroke();
+ if(s.alt>0){const px=W/2+(((s.az/R)-180)/120)*W/2,py=y0+h-14-(s.alt/R/90)*(h-20);x.fillStyle='#ffd23a';x.beginPath();x.arc(px,py,8,0,7);x.fill();}
+ x.fillStyle='#000a';x.fillRect(W-150,y0+4,146,18);x.fillStyle='#fff';x.fillText('Sky, looking south',W-142,y0+17);}
+let x,W,H,gx,gW,gH;
+function setup(c){const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1,h=+c.getAttribute('height');c.width=r.width*dpr;c.height=h*dpr;c.style.height=h+'px';const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[g,r.width,h];}
+function fit(){if(tab==='track'){[x,W,H]=setup($('cv'));[gx,gW,gH]=setup($('gr'));draw();graph();}if(tab==='det')drawDet();if(tab==='stars')drawStars();}
+addEventListener('resize',fit);
+function draw(){if(!x)return;x.clearRect(0,0,W,H);const top=H-90;x.save();x.beginPath();x.rect(0,0,W,top);x.clip();const marks=rows.filter(r=>r.d===day).map(r=>r.m);scene(x,W,top,min,day,{marks});x.restore();sky(x,W,top,90,min,day);
+ const s=sun(min,day),L=shadowLen(s.alt),[sr,ss]=riseSet(day);$('tl').textContent=clock(min);
+ $('stn').innerHTML=`<div>Sun height above the horizon<b>${s.alt>0?Math.round(s.alt/R)+'°':'below horizon'}</b></div><div>Shadow length<b>${s.alt>0?(L>60?'longer than 60 m':L.toFixed(1)+' m'):'no shadow'}</b></div><div>Sun is in the<b>${s.alt>0?dir(s.az):'(night)'}</b></div><div>Shadow points<b>${s.alt>0?dir(s.az+Math.PI):'(night)'}</b></div><div>Sunrise<b>${clock(Math.round(sr*60))}</b></div><div>Hours of daylight<b>${(ss-sr).toFixed(1)}</b></div>`;}
+function save(){localStorage.setItem('mwShadowRows',JSON.stringify(rows));}
+function table(){$('tbl').querySelector('tbody').innerHTML=rows.slice().sort((a,b)=>a.d-b.d||a.m-b.m).map(r=>{const s=sun(r.m,r.d);return`<tr><td>${DAYS[r.d][0]}</td><td>${clock(r.m)}</td><td class="n">${Math.round(s.alt/R)}°</td><td class="n">${Math.min(99,shadowLen(s.alt)).toFixed(1)} m</td><td>${dir(s.az+Math.PI)}</td></tr>`;}).join('')||'<tr><td colspan="5" class="muted">No data yet. Move the time and press 📋 Record.</td></tr>';graph();pattern();}
+function add(m,d){const s=sun(m,d);if(s.alt<=0.03)return false;if(rows.some(r=>r.m===m&&r.d===d))return false;rows.push({m,d});return true;}
+$('rec').onclick=()=>{if(!add(min,day)){$('pat').innerHTML=sun(min,day).alt<=0.03?'The Sun is down or too low to measure. Pick a daytime hour.':'You already recorded that time.';return;}save();table();draw();if(GS&&rows.length===8)GS.run('Recorded 8 shadows');};
+$('auto').onclick=()=>{let n=0;for(let h=6;h<=19;h++)if(add(h*60,day))n++;save();table();draw();if(GS)GS.run('Recorded every hour on '+DAYS[day][0]);};
+$('clr').onclick=()=>{if(!rows.length||!confirm('Clear all your shadow data?'))return;rows=[];save();table();draw();};
+function graph(){if(!gx)return;const ink=getComputedStyle(document.body).color;gx.clearRect(0,0,gW,gH);const L=40,Rr=gW-10,T=10,B=gH-28,X=m=>L+(Rr-L)*(m-300)/960,Y=v=>B-(B-T)*Math.min(v,16)/16;
+ gx.strokeStyle='#8888';gx.lineWidth=1;gx.beginPath();gx.moveTo(L,T);gx.lineTo(L,B);gx.lineTo(Rr,B);gx.stroke();gx.fillStyle=ink;gx.font='11px Lexend';
+ [0,4,8,12,16].forEach(v=>{gx.fillText(v+' m',4,Y(v)+4);});[6,9,12,15,18,21].forEach(h=>{gx.fillText(clock(h*60).replace(':00',''),X(h*60)-14,gH-12);});
+ const days=[...new Set(rows.map(r=>r.d))];days.forEach(d=>{const pts=rows.filter(r=>r.d===d).sort((a,b)=>a.m-b.m);gx.strokeStyle=DAYS[d][1];gx.fillStyle=DAYS[d][1];gx.lineWidth=2.5;gx.beginPath();pts.forEach((r,i)=>{const v=shadowLen(sun(r.m,d).alt);i?gx.lineTo(X(r.m),Y(v)):gx.moveTo(X(r.m),Y(v));});gx.stroke();pts.forEach(r=>{gx.beginPath();gx.arc(X(r.m),Y(shadowLen(sun(r.m,d).alt)),3.5,0,7);gx.fill();});});
+ if(!rows.length){gx.fillStyle=ink;gx.fillText('Your graph of shadow length will appear here.',L+8,T+20);}gx.fillStyle=ink;gx.textAlign='center';gx.fillText('Longer than 16 m goes off the top',X(750),T+12);gx.textAlign='left';
+ $('key').innerHTML=days.map(d=>`<span><i style="background:${DAYS[d][1]}"></i>${DAYS[d][0]}</span>`).join('');}
+function pattern(){const days=[...new Set(rows.map(r=>r.d))],n=rows.length;let t='';
+ if(n<3)t='<b>Look for patterns.</b> Record at least 3 times on the same day. Try morning, noon, and afternoon.';
+ else if(days.length<2)t='<b>Pattern found:</b> the shadow is longest in the early morning and late afternoon and shortest at noon, when the Sun is highest. It points west in the morning and east in the afternoon, always away from the Sun. <br><b>Next:</b> record the same times on a different day of the year.';
+ else t='<b>Compare the days.</b> In winter (Dec 21) the Sun stays lower in the sky, so noon shadows are much longer and days are shorter. In summer (Jun 21) the Sun climbs high, so noon shadows are short and the days are long. At noon, the shadow always points north here in Oklahoma.';$('pat').innerHTML=t;}
+$('time').oninput=()=>{min=+$('time').value;playing=false;$('play').textContent='▶ Play the day';draw();};
+$('season').onclick=e=>{const b=e.target.closest('button');if(!b)return;day=+b.dataset.d;$('season').querySelectorAll('button').forEach(q=>q.classList.toggle('on',q===b));draw();};
+$('play').onclick=()=>{playing=!playing;if(playing&&min>=1255)min=300;$('play').textContent=playing?'⏸ Pause':'▶ Play the day';};
+let last=performance.now();function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;if(playing&&tab==='track'){min=Math.min(1260,min+dt*80);$('time').value=Math.round(min/5)*5;if(min>=1260){playing=false;$('play').textContent='▶ Play the day';}min=Math.round(min);draw();}if(tab==='stars')drawStars(now);requestAnimationFrame(frame);}
+/* 2. detective */
+const DQ=[[480,172,'What time of day is it most likely?',['Early morning','Noon','Late afternoon'],0,'The shadow is long and points west, so the Sun is low in the east. That happens in the morning.'],
+ [720,172,'What time of day is it most likely?',['Early morning','Noon','Late afternoon'],1,'The shadow is very short and points north. The Sun is at its highest, in the south. That is noon.'],
+ [1050,265,'What time of day is it most likely?',['Morning','Noon','Late afternoon'],2,'The shadow points east, so the Sun is in the west. The Sun sets in the west, so it is afternoon.'],
+ [720,355,'It is noon, but this shadow is long. What season is it?',['Winter','Summer'],0,'At noon in winter, the Sun is low in the southern sky, so even the shortest shadow of the day is long.'],
+ [600,172,'Where is the Sun in the sky right now?',['In the east-southeast','In the west','In the north'],0,'Shadows point away from the Sun. This shadow points west-northwest, so the Sun is east-southeast.'],
+ [840,79,'Is the shadow getting longer or shorter as the afternoon goes on?',['Longer','Shorter','It stays the same'],0,'After noon the Sun gets lower and lower in the sky, so the shadow keeps growing until sunset.']];
+let di=0;const dres=[];let dx,dW,dH;
+function drawDet(){[dx,dW,dH]=setup($('dc'));const q=DQ[di];scene(dx,dW,dH,q[0],q[1],{hideSun:true});}
+function detQ(){const q=DQ[di];$('dprog').innerHTML=DQ.map((_,i)=>`<span class="${dres[i]===true?'ok':dres[i]===false?'no':''} ${i===di?'on':''}">${i+1}</span>`).join('');$('dq').textContent=q[2];
+ $('dopts').innerHTML=q[3].map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');$('dfb').classList.add('hide');$('dnext').classList.add('hide');if(tab==='det')drawDet();}
+$('dopts').onclick=e=>{const b=e.target.closest('button');if(!b||dres[di]!==undefined)return;const q=DQ[di],ok=+b.dataset.i===q[4];dres[di]=ok;if(GS)GS.answer('5.ESS1.2',ok);
+ $('dopts').querySelectorAll('button').forEach((y,i)=>{if(i===q[4])y.classList.add('ok');else if(y===b)y.classList.add('no');});$('dfb').innerHTML=(ok?'✅ ':'❌ ')+q[5];$('dfb').classList.remove('hide');
+ scene(dx,dW,dH,q[0],q[1],{});
+ if(di<DQ.length-1)$('dnext').classList.remove('hide');else{const n=dres.filter(Boolean).length;$('dmsg').innerHTML=`<span class="${n>=5?'ok':'bad'}">You solved ${n} of ${DQ.length}.</span>`;if(GS)GS.run('Shadow detective: '+n+'/'+DQ.length);}
+ $('dprog').innerHTML=DQ.map((_,i)=>`<span class="${dres[i]===true?'ok':dres[i]===false?'no':''} ${i===di?'on':''}">${i+1}</span>`).join('');};
+$('dnext').onclick=()=>{di++;detQ();};
+/* 3. seasonal stars: constellations at angles around the orbit (screen angle, 0 = right) */
+const CON=[['Orion',Math.PI,[[0,0],[10,-4],[20,-2],[4,14],[10,12],[16,10],[2,30],[20,30],[10,-16]]],
+ ['Leo',Math.PI/2,[[0,0],[8,-8],[18,-6],[24,2],[20,12],[6,10],[30,14],[-4,-12]]],
+ ['Scorpius',0,[[0,0],[6,6],[10,14],[12,24],[10,32],[4,38],[-4,36],[-8,30],[-6,-6]]],
+ ['Pegasus',-Math.PI/2,[[0,0],[20,0],[20,20],[0,20],[-12,26],[30,-8],[38,-14]]]];
+/* Earth position on orbit for each season: night side faces outward, toward the constellation */
+const SE=[['Winter',Math.PI,0,'In winter evenings, our night side faces <b>Orion</b>, the Hunter. Look for the three stars of his belt in a row.'],['Spring',Math.PI/2,1,'In spring evenings you can see <b>Leo</b>, the Lion. Its head looks like a backward question mark.'],['Summer',0,2,'On summer nights, <b>Scorpius</b> curls low in the southern sky, with the red star Antares at its heart.'],['Fall',-Math.PI/2,3,'In fall, look for the <b>Great Square of Pegasus</b>, four bright stars making a big box.']];
+let ss=0,sx,sW,sH,earthA=Math.PI;
+function drawStars(now){if(!sx||tab!=='stars'){[sx,sW,sH]=setup($('sc'));}const x=sx,W=sW,H=sH,cx=W/2,cy=H/2,r=Math.min(W,H)*0.24,rc=Math.min(W,H)*0.42;
+ const target=SE[ss][1];let dA=target-earthA;while(dA>Math.PI)dA-=2*Math.PI;while(dA<-Math.PI)dA+=2*Math.PI;earthA+=dA*0.08;
+ x.fillStyle='#071226';x.fillRect(0,0,W,H);for(let i=0;i<90;i++){x.fillStyle='#ffffff55';x.fillRect((i*131)%W,(i*67)%H,1.5,1.5);}
+ x.strokeStyle='#ffffff33';x.lineWidth=1.5;x.beginPath();x.ellipse(cx,cy,r,r,0,0,7);x.stroke();
+ const g=x.createRadialGradient(cx,cy,2,cx,cy,30);g.addColorStop(0,'#fff6b0');g.addColorStop(1,'#ffb02000');x.fillStyle=g;x.beginPath();x.arc(cx,cy,30,0,7);x.fill();x.fillStyle='#ffd23a';x.beginPath();x.arc(cx,cy,14,0,7);x.fill();
+ CON.forEach(([n,a,pts],i)=>{const px=cx+Math.cos(a)*rc,py=cy-Math.sin(a)*rc;const on=i===SE[ss][2];x.fillStyle=on?'#fff':'#ffffff66';pts.forEach(([u,v])=>{x.beginPath();x.arc(px+u-12,py+v-14,on?2.6:1.8,0,7);x.fill();});x.font=(on?'600 ':'')+'13px Lexend';x.textAlign='center';x.fillText(n,px,py+(a===-Math.PI/2?-24:34));});
+ const ex=cx+Math.cos(earthA)*r,ey=cy-Math.sin(earthA)*r;x.fillStyle='#2f7fc4';x.beginPath();x.arc(ex,ey,12,0,7);x.fill();
+ x.fillStyle='#000c';x.beginPath();x.arc(ex,ey,12,-earthA-Math.PI/2,-earthA+Math.PI/2);x.fill();
+ x.strokeStyle='#ffd23a';x.lineWidth=2;x.setLineDash([5,5]);x.beginPath();x.moveTo(ex+Math.cos(earthA)*14,ey-Math.sin(earthA)*14);x.lineTo(cx+Math.cos(earthA)*(rc-36),cy-Math.sin(earthA)*(rc-36));x.stroke();x.setLineDash([]);
+ x.fillStyle='#fff';x.font='12px Lexend';x.fillText('night side',ex+Math.cos(earthA)*40,ey-Math.sin(earthA)*40+(Math.abs(Math.sin(earthA))>0.5?0:-16));x.fillText('Sun',cx,cy+30);x.textAlign='left';x.fillText('Not to scale. The stars are much, much farther away.',8,H-8);}
+function sinfo(){$('sinfo').innerHTML=SE[ss][3]+' Stars are still up there in the daytime, but sunlight is so bright that we cannot see them.';}
+$('sseas').onclick=e=>{const b=e.target.closest('button');if(!b)return;ss=+b.dataset.s;$('sseas').querySelectorAll('button').forEach(q=>q.classList.toggle('on',q===b));sinfo();};
+const SQ=['It is a clear night in July. Which group of stars could you see in the evening?',['Orion','Scorpius','The Sun'],1];let sdone=false;
+$('sq').textContent=SQ[0];$('sopts').innerHTML=SQ[1].map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');
+$('sopts').onclick=e=>{const b=e.target.closest('button');if(!b||sdone)return;sdone=true;const ok=+b.dataset.i===SQ[2];if(GS)GS.answer('5.ESS1.2',ok);$('sopts').querySelectorAll('button').forEach((y,i)=>{if(i===SQ[2])y.classList.add('ok');else if(y===b)y.classList.add('no');});$('smsg').innerHTML=ok?'<span class="ok">Right! July is summer, so the night side faces Scorpius.</span>':'<span class="bad">July is summer. Tap Summer to see which stars our night side faces.</span>';};
+/* 4. quiz */
+const Q=[['At what time of day is a flagpole\'s shadow the shortest?',['Sunrise','Around noon','Sunset','Midnight'],1],
+ ['In the morning, the Sun is in the east. Which way does a shadow point?',['East','West','North','Up'],1],
+ ['Why are noon shadows longer in December than in June?',['The Sun is lower in the sky in winter','The Sun is closer to Earth in winter','The flagpole shrinks in summer','Clouds make shadows longer'],0],
+ ['What causes the Sun to seem to move across the sky each day?',['The Sun orbits Earth every day','Earth spins on its axis','The Moon pushes the Sun','Earth orbits the Sun every day'],1],
+ ['Why can we see Orion in winter but not in summer?',['Orion burns out in summer','In summer, Orion is in the daytime sky, where sunlight hides it','Orion moves to another galaxy','Summer clouds cover it every night'],1]];
+const qa=[];$('qz').innerHTML=Q.map((q,i)=>`<div class="mcq"><p>${i+1}. ${q[0]}</p><div class="opts" data-q="${i}">${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div></div>`).join('');
+$('qz').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const r=b.closest('.opts'),i=+r.dataset.q;qa[i]=+b.dataset.j;r.querySelectorAll('button').forEach(y=>y.classList.toggle('sel',y===b));};
+$('qc').onclick=()=>{if(qa.filter(v=>v!==undefined).length<Q.length){$('qm').innerHTML='<span class="bad">Answer every question.</span>';return;}let ok=0;
+ $('qz').querySelectorAll('.opts').forEach((r,i)=>{r.querySelectorAll('button').forEach((y,j)=>{y.disabled=true;y.classList.remove('sel');if(j===Q[i][2])y.classList.add('ok');else if(j===qa[i])y.classList.add('no');});if(qa[i]===Q[i][2])ok++;if(GS)GS.answer('5.ESS1.2',qa[i]===Q[i][2]);});
+ $('qm').innerHTML=`<span class="${ok>=4?'ok':'bad'}">You got ${ok} of ${Q.length}.</span>`;if(GS)GS.run('Check yourself: '+ok+'/'+Q.length);$('qc').disabled=true;};
+detQ();sinfo();table();fit();requestAnimationFrame(frame);
+}
+</script>
+</body></html>
