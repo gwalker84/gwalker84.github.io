@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Learning Journal · Walker Labs</title>
+<meta name="description" content="Your lab explanations, saved science words, and your own discoveries, all in one place.">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/wl.css?v=2">
+<style>
+.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:-30px;position:relative}
+.sum{display:flex;gap:18px;flex-wrap:wrap}
+.sum b{display:block;font:700 26px/1.1 var(--wl-head)}
+.sum span{color:var(--wl-mut);font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 12px}
+.chips button{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink);font:600 15px var(--wl-font);cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--wl-primary);background:var(--wl-blue-bg);color:var(--wl-primary)}
+.new{display:grid;gap:10px}
+.new input,.new textarea{width:100%;box-sizing:border-box;padding:10px 14px;border-radius:var(--wl-r-sm);border:2px solid var(--wl-line);background:var(--wl-bg);color:var(--wl-ink);font:16px/1.5 var(--wl-font)}
+.new textarea{min-height:110px;resize:vertical}
+.new label{font-weight:600;font-size:15px}
+.ent{background:var(--wl-card);border:1px solid var(--wl-line);border-left:6px solid var(--c,var(--wl-primary));border-radius:var(--wl-r-sm);padding:14px 16px;margin-bottom:12px;break-inside:avoid}
+.ent .h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.ent h2{font:700 19px/1.3 var(--wl-font);margin:0}
+.ent .d{font-size:14px;color:var(--wl-mut)}
+.ent .q{font-size:15px;color:var(--wl-mut);margin:8px 0 4px;font-style:italic}
+.ent .a{font-size:17px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}
+.ent .m{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.empty{padding:16px 0;color:var(--wl-mut)}
+.empty a{font-weight:600}
+@media print{.top .wl-btn,.chips,.new,.ent .m .wl-btn{display:none!important}.ent{border-left-width:3px}}
+</style></head><body class="wl">
+<section class="wl-hero"><div class="wl-hero-in" style="padding-bottom:34px"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1>📓 My Learning Journal</h1><p>Your lab explanations, the science words you saved, and your own discoveries.</p></div></section>
+<main class="wl-main">
+  <section class="wl-card top">
+    <div class="sum" id="sum" aria-live="polite"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="wl-btn" type="button" id="add">✏️ Write a discovery</button><button class="wl-btn ghost" type="button" id="print">🖨 Print</button></div>
+  </section>
+  <form class="wl-card new" id="form" hidden>
+    <div><label for="nt">What did you discover?</label></div>
+    <input id="nt" maxlength="120" placeholder="Give it a short title, like Ice melts faster on metal" required>
+    <div><label for="na">Tell what you saw and why you think it happened</label></div>
+    <textarea id="na" maxlength="4000" required></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="wl-btn" type="submit" id="save">Save</button><button class="wl-btn ghost" type="button" id="cancel">Cancel</button></div>
+  </form>
+  <div class="chips" role="group" aria-label="Show" id="f">
+    <button type="button" data-v="" aria-pressed="true">Everything</button>
+    <button type="button" data-v="lab" aria-pressed="false">🔬 Lab explanations</button>
+    <button type="button" data-v="word" aria-pressed="false">📚 Saved words</button>
+    <button type="button" data-v="note" aria-pressed="false">✏️ My discoveries</button>
+  </div>
+  <div id="out"></div>
+  <p class="wl-mut" style="font-size:14px;margin-top:18px">Your journal is saved on this device and browser. Print it to keep a copy or show Mr. Walker.</p>
+</main>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function get(){try{return JSON.parse(localStorage.getItem('wlJournal')||'{}')||{}}catch(e){return{}}}
+function put(j){try{localStorage.setItem('wlJournal',JSON.stringify(j))}catch(e){}}
+var F='',EDIT=null,ARM=null;
+function kind(k,v){return v.k||(k.indexOf('note:')===0?'note':k.indexOf('enc:')===0?'word':'lab')}
+var COL={lab:'var(--wl-blue)',word:'var(--wl-purple)',note:'var(--wl-teal)'},LBL={lab:'🔬 Lab explanation',word:'📚 Saved word',note:'✏️ My discovery'};
+function when(t){try{return new Date(t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}catch(e){return''}}
+function draw(){
+  var j=get(),all=Object.keys(j).map(function(k){return{k:k,v:j[k],t:kind(k,j[k])}}).sort(function(a,b){return(b.v.at||0)-(a.v.at||0)});
+  var n={lab:0,word:0,note:0};all.forEach(function(e){n[e.t]++});
+  var words=all.filter(function(e){return e.t!=='word'}).reduce(function(s,e){return s+String(e.v.a||'').split(/\s+/).filter(Boolean).length},0);
+  $('sum').innerHTML='<div><b>'+n.lab+'</b><span>lab explanations</span></div><div><b>'+n.word+'</b><span>saved words</span></div><div><b>'+n.note+'</b><span>discoveries</span></div><div><b>'+words+'</b><span>words written</span></div>';
+  var r=all.filter(function(e){return!F||e.t===F});
+  if(!r.length){
+    $('out').innerHTML='<p class="empty">'+(F==='word'?'No saved words yet. In the <a href="/encyclopedia/">Science Encyclopedia</a>, press Save to my journal on any word.':F==='note'?'No discoveries yet. Press Write a discovery to add one.':'Nothing here yet. Open any lab, press 🧭 Lab guide, and answer the Explain it question. It shows up here. You can also save words from the <a href="/encyclopedia/">Science Encyclopedia</a> or write your own discovery.')+'</p>';
+    return;
+  }
+  $('out').innerHTML=r.map(function(e){
+    var v=e.v,s=(v.s||[]).map(function(c){return'<a class="wl-pill" href="/search/?q='+encodeURIComponent(c)+'">'+esc(c)+'</a>'}).join('');
+    var open=e.t==='lab'?'<a class="wl-btn sm ghost" href="'+esc(e.k)+'">Open the lab</a>':e.t==='word'&&v.h?'<a class="wl-btn sm ghost" href="'+esc(v.h)+'">Look it up</a>':'<button class="wl-btn sm ghost" type="button" data-edit="'+esc(e.k)+'">Edit</button>';
+    return '<article class="ent" style="--c:'+COL[e.t]+'"><div class="h"><h2>'+esc(v.t||'Untitled')+'</h2><span class="d">'+LBL[e.t]+' · '+esc(when(v.at))+'</span></div>'+
+      (v.p?'<p class="q">'+esc(v.p)+'</p>':'')+'<p class="a">'+esc(v.a||'')+'</p>'+
+      '<div class="m">'+s+'<span style="flex:1"></span>'+open+'<button class="wl-btn sm ghost" type="button" data-del="'+esc(e.k)+'">'+(ARM===e.k?'Tap again to remove':'Remove')+'</button></div></article>';
+  }).join('');
+}
+$('f').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;F=b.dataset.v;[].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',String(x===b))});draw()});
+function openForm(k){var j=get(),v=k?j[k]:null;EDIT=k||null;$('form').hidden=false;$('nt').value=v?v.t||'':'';$('na').value=v?v.a||'':'';$('save').textContent=k?'Save changes':'Save';$('nt').focus()}
+$('add').addEventListener('click',function(){openForm(null)});
+$('cancel').addEventListener('click',function(){$('form').hidden=true;EDIT=null});
+$('form').addEventListener('submit',function(ev){ev.preventDefault();var t=$('nt').value.trim(),a=$('na').value.trim();if(!t||!a)return;var j=get(),k=EDIT||('note:'+Date.now());j[k]={t:t.slice(0,120),k:'note',a:a.slice(0,4000),at:EDIT&&j[k]?j[k].at:Date.now()};put(j);$('form').hidden=true;EDIT=null;draw()});
+$('print').addEventListener('click',function(){window.print()});
+$('out').addEventListener('click',function(ev){
+  var e=ev.target.closest('[data-edit]');if(e){openForm(e.dataset.edit);return}
+  var d=ev.target.closest('[data-del]');if(!d)return;var k=d.dataset.del;
+  if(ARM!==k){ARM=k;draw();setTimeout(function(){if(ARM===k){ARM=null;draw()}},4000);return}
+  var j=get();delete j[k];put(j);ARM=null;draw();
+});
+window.addEventListener('storage',function(e){if(e.key==='wlJournal')draw()});
+draw();
+})();
+</script>
+<script src="/shared/home-button.js"></script>
+</body></html>

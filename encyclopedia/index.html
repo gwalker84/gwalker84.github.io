@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Science Encyclopedia · Walker Labs</title>
+<meta name="description" content="Every science word from Mr. Walker's 5th to 8th grade units, with its meaning, its standard, and the labs where you can try it.">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/wl.css?v=2">
+<style>
+.tools{display:grid;gap:12px;margin-top:-30px;position:relative}
+.srch{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.srch input{flex:1 1 240px;min-height:48px;padding:10px 16px;border-radius:var(--wl-r-sm);border:2px solid var(--wl-line);background:var(--wl-bg);color:var(--wl-ink);font:16px var(--wl-font)}
+.srch input:focus-visible{outline:3px solid var(--wl-focus);outline-offset:2px}
+.srch select{min-height:48px;padding:8px 12px;border-radius:var(--wl-r-sm);border:2px solid var(--wl-line);background:var(--wl-bg);color:var(--wl-ink);font:16px var(--wl-font);max-width:100%}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:44px;min-width:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink);font:600 15px var(--wl-font);cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--wl-primary);background:var(--wl-blue-bg);color:var(--wl-primary)}
+.az{display:flex;flex-wrap:wrap;gap:4px}
+.az button{min-width:36px;min-height:36px;border-radius:10px;border:1px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink);font:600 14px var(--wl-font);cursor:pointer}
+.az button[aria-pressed=true]{background:var(--wl-primary);border-color:var(--wl-primary);color:var(--wl-on-primary)}
+.az button:disabled{opacity:.35;cursor:default}
+.count{color:var(--wl-mut);font-size:15px;margin:18px 0 8px}
+.list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+@media (max-width:420px){.list{grid-template-columns:1fr}}
+.ent{background:var(--wl-card);border:1px solid var(--wl-line);border-radius:var(--wl-r);padding:16px 18px;display:flex;flex-direction:column;gap:8px;scroll-margin-top:16px}
+.ent:target{border-color:var(--wl-primary);box-shadow:0 0 0 3px var(--wl-blue-bg)}
+.ent h2{font:700 22px/1.2 var(--wl-head);margin:0;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.ent h2 button{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--wl-line);background:var(--wl-gray-bg);cursor:pointer;font-size:18px}
+.ent p{margin:0;font-size:17px;line-height:1.5}
+.ent p+p{color:var(--wl-mut);font-size:15px}
+.ent .m{display:flex;gap:6px;flex-wrap:wrap}
+.ent .labs{display:flex;flex-direction:column;gap:4px;font-size:15px}
+.ent .labs a{text-decoration:none}
+.ent .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.empty{padding:20px 0;color:var(--wl-mut)}
+.more{display:flex;justify-content:center;margin:20px 0}
+.feat{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.feat .w{font:700 26px var(--wl-head)}
+mark{background:var(--wl-gold);color:#231a00;border-radius:3px;padding:0 2px}
+@media print{.tools,.act,.ent h2 button,.more{display:none!important}.ent{break-inside:avoid}}
+</style></head><body class="wl">
+<section class="wl-hero"><div class="wl-hero-in" style="padding-bottom:34px"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1>📚 Science Encyclopedia</h1><p>Every science word from our units: what it means, which standard it belongs to, and the labs where you can see it in action.</p></div></section>
+<main class="wl-main">
+  <section class="wl-card tools" aria-label="Find a word">
+    <div class="srch">
+      <label class="wl-sr" for="q">Search the encyclopedia</label>
+      <input id="q" type="search" placeholder="Search a word or idea, like energy or cell" autocomplete="off">
+      <label class="wl-sr" for="unit">Topic</label>
+      <select id="unit"><option value="">All topics</option></select>
+    </div>
+    <div class="chips" role="group" aria-label="Grade" id="grade">
+      <button type="button" data-v="" aria-pressed="true">All grades</button>
+      <button type="button" data-v="5" aria-pressed="false">5th</button>
+      <button type="button" data-v="6" aria-pressed="false">6th</button>
+      <button type="button" data-v="7" aria-pressed="false">7th</button>
+      <button type="button" data-v="8" aria-pressed="false">8th</button>
+    </div>
+    <div class="az" role="group" aria-label="Words that start with" id="az"></div>
+  </section>
+  <section class="wl-card" id="wotd" hidden aria-label="Word of the day"></section>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="list" id="list"></div>
+  <div class="more" id="moreWrap" hidden><button class="wl-btn ghost" id="more" type="button">Show more words</button></div>
+</main>
+<script src="/shared/encyclopedia.js?v=1"></script>
+<script>
+(function(){
+var E=window.WL_ENC||{e:[],units:[],labs:{},std:{}};
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function cap(w){return w.charAt(0).toUpperCase()+w.slice(1)}
+function slug(w){return 'w-'+w.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var P=new URLSearchParams(location.search);
+var S={q:P.get('q')||'',g:P.get('g')||'',u:P.get('u')||'',l:'',n:60};
+/* grades and standards per word */
+E.e.forEach(function(e){var g={},s={};e.u.forEach(function(ui){var u=E.units[ui];g[u.g]=1;u.s.forEach(function(c){s[c]=1})});e.g=Object.keys(g).sort();e.s=Object.keys(s);e.k=(e.w+' '+e.d.join(' ')).toLowerCase()});
+
+/* topic list */
+var us=$('unit');E.units.forEach(function(u,i){var o=document.createElement('option');o.value=u.id;o.textContent='Grade '+u.g+' · '+u.t;us.appendChild(o)});
+us.value=S.u;
+$('q').value=S.q;
+[].forEach.call($('grade').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.v===S.g))});
+
+/* A to Z */
+var AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),az=$('az');
+az.innerHTML='<button type="button" data-l="" aria-pressed="true">All</button>'+AZ.map(function(l){return'<button type="button" data-l="'+l+'" aria-pressed="false" aria-label="Words that start with '+l+'">'+l+'</button>'}).join('');
+
+function match(e){
+  if(S.g&&e.g.indexOf(S.g)<0)return false;
+  if(S.u){var ui=E.units.findIndex(function(u){return u.id===S.u});if(e.u.indexOf(ui)<0)return false}
+  if(S.l&&e.w.charAt(0).toUpperCase()!==S.l)return false;
+  if(S.q){var t=S.q.toLowerCase().split(/\s+/).filter(Boolean);for(var i=0;i<t.length;i++)if(e.k.indexOf(t[i])<0)return false}
+  return true;
+}
+function hl(s){s=esc(s);if(!S.q)return s;S.q.split(/\s+/).filter(function(x){return x.length>1}).forEach(function(t){s=s.replace(new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});return s}
+function saved(w){var j=ls('wlJournal',{});return !!j['enc:'+w.toLowerCase()]}
+function card(e){
+  var units=e.u.map(function(ui){var u=E.units[ui];return'<span class="wl-pill">Grade '+esc(u.g)+' · '+esc(u.t)+'</span>'}).join('');
+  var std=e.s.slice(0,4).map(function(c){return'<a class="wl-pill" href="/search/?q='+encodeURIComponent(c)+'" title="'+esc(E.std[c]||'')+'">'+esc(c)+'</a>'}).join('');
+  var labs=e.l.slice(0,3).map(function(p){return'<a href="'+esc(p)+'">🔬 '+esc(E.labs[p]||p)+'</a>'}).join('');
+  var u0=E.units[e.u[0]];
+  return '<article class="ent" id="'+slug(e.w)+'"><h2><span>'+hl(cap(e.w))+'</span><button type="button" data-say="'+esc(e.w)+'" aria-label="Read '+esc(e.w)+' aloud">🔊</button></h2>'+
+    e.d.map(function(d){return'<p>'+hl(d)+'</p>'}).join('')+
+    '<div class="m">'+units+std+'</div>'+
+    (labs?'<div class="labs"><b style="font-size:14px;color:var(--wl-mut)">See it in a lab</b>'+labs+'</div>':'')+
+    '<div class="act"><a class="wl-btn sm ghost" href="/tests/take/?u='+encodeURIComponent(u0.id)+'&m=sheet">📝 Practice these words</a>'+
+    '<button class="wl-btn sm ghost" type="button" data-save="'+esc(e.w)+'" aria-pressed="'+saved(e.w)+'">'+(saved(e.w)?'✓ In my journal':'📓 Save to my journal')+'</button></div></article>';
+}
+function draw(){
+  var r=E.e.filter(match);
+  $('count').textContent=r.length===E.e.length?E.e.length+' science words':'Showing '+Math.min(r.length,S.n)+' of '+r.length+' matching words';
+  $('list').innerHTML=r.length?r.slice(0,S.n).map(card).join(''):'<p class="empty">No words match. Try a shorter search, or pick All grades and All topics.</p>';
+  $('moreWrap').hidden=r.length<=S.n;
+  /* letters with no words are turned off */
+  var has={};E.e.forEach(function(e){var l=S.l;S.l='';if(match(e))has[e.w.charAt(0).toUpperCase()]=1;S.l=l});
+  [].forEach.call(az.children,function(b){b.setAttribute('aria-pressed',String(b.dataset.l===S.l));if(b.dataset.l)b.disabled=!has[b.dataset.l]});
+  var q=new URLSearchParams();if(S.q)q.set('q',S.q);if(S.g)q.set('g',S.g);if(S.u)q.set('u',S.u);
+  history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+}
+var tm;$('q').addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){S.q=$('q').value.trim();S.n=60;draw()},150)});
+us.addEventListener('change',function(){S.u=us.value;S.n=60;draw()});
+$('grade').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;S.g=b.dataset.v;S.n=60;[].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',String(x===b))});draw()});
+az.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b||b.disabled)return;S.l=b.dataset.l;S.n=60;draw()});
+$('more').addEventListener('click',function(){S.n+=60;draw()});
+document.addEventListener('click',function(ev){
+  var s=ev.target.closest('[data-say]');
+  if(s&&'speechSynthesis' in window){var e=E.e.find(function(x){return x.w===s.dataset.say});speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(cap(s.dataset.say)+'. '+(e?e.d[0]:''));u.rate=.95;speechSynthesis.speak(u);return}
+  var v=ev.target.closest('[data-save]');
+  if(v){var w=v.dataset.save,k='enc:'+w.toLowerCase(),j=ls('wlJournal',{});
+    if(j[k]){delete j[k];v.textContent='📓 Save to my journal';v.setAttribute('aria-pressed','false')}
+    else{var e2=E.e.find(function(x){return x.w===w});j[k]={t:cap(w),k:'word',a:e2?e2.d[0]:'',h:'/encyclopedia/#'+slug(w),s:e2?e2.s.slice(0,3):[],at:Date.now()};v.textContent='✓ In my journal';v.setAttribute('aria-pressed','true')}
+    put('wlJournal',j)}
+});
+
+/* word of the day: the same word for everyone on a school day */
+(function(){
+  if(S.q||S.g||S.u||!E.e.length)return;
+  var d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),e=E.e[(n*37)%E.e.length];
+  var w=$('wotd');w.hidden=false;
+  w.innerHTML='<div class="wl-sec" style="margin:0"><h2>⭐ Word of the day</h2><a href="/labs/journal/">My learning journal →</a></div><div class="feat"><span class="w">'+esc(cap(e.w))+'</span><span>'+esc(e.d[0])+'</span><a class="wl-btn sm" href="#'+slug(e.w)+'" data-jump="'+esc(e.w)+'">Read more</a></div>';
+  w.querySelector('[data-jump]').addEventListener('click',function(ev){ev.preventDefault();S.q=e.w;$('q').value=e.w;S.g='';S.u='';S.l='';draw();location.hash=slug(e.w)});
+})();
+draw();
+if(location.hash){var t=document.getElementById(location.hash.slice(1));if(!t){var w=location.hash.slice(3).replace(/-/g,' ');S.q=w;$('q').value=w;draw()}}
+})();
+</script>
+<script src="/shared/home-button.js"></script>
+</body></html>

@@ -29,6 +29,8 @@ const HUBS = {
   '/worksheets/': ['Worksheets', 'Science, social studies, math, and ELA worksheets'],
   '/absent/': ['I Was Absent', 'See what you missed and make it up'],
   '/labs/books/': ['Class Books', 'Science and history books to read or print'],
+  '/encyclopedia/': ['Science Encyclopedia', 'Look up science words with definitions, labs, and practice'],
+  '/labs/journal/': ['My Learning Journal', 'Saved lab explanations, words, and discoveries'],
 };
 
 function walk(dir, out = []) {
