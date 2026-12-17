@@ -121,7 +121,7 @@ function start(){
   const missed=[miss.mc.length?"MC "+miss.mc.join(","):"",miss.fib.length?"Blanks "+miss.fib.join(","):"",miss.v.length?"Vocab: "+miss.v.join(", "):""].filter(Boolean).join(" · ")||"none";
   const written=W.w.map((q,k)=>`${k+1}. ${q.replace(/<[^>]+>/g,"")}\n→ ${(o["w"+k]||"").trim()||"(blank)"}`).join("\n\n");
   const st=window.sendResult?await window.sendResult({area:"math",name,hour:o.hr,grade:String(W.g),test:`Worksheet ${W.n}: ${W.t}`,standards:W.std,mc:mOk,fib:fOk,lab:vOk,bonus:"",score:pct,total:pct,missed:"Multiple choice "+mOk+"/"+mc.length+" · Blanks "+fOk+"/"+W.fib.length+" · Vocab "+vOk+"/"+W.v.length+" · Missed: "+missed,id:"ws:"+W.id,written}):"off";
-  $("msg").innerHTML=st==="saved"?"✓ Turned in! Mr. Walker can see your work. Check the answers in green and red above.":st==="queued"?"Your work couldn't be sent right now. It will try again the next time you open a worksheet or test.":"Scored on this device only.";
+  $("msg").innerHTML=st==="saved"?"✓ Turned in! Mr. Walker can see your work. Check the answers in green and red above.":st==="queued"?"📶 No Wi-Fi right now. Your work is saved on this device and will send to Mr. Walker by itself when the Wi-Fi is back.":"Scored on this device only.";
   $("turn").disabled=false;$("turn").textContent="📤 Turn in again";
   $("res").scrollIntoView({block:"nearest"});
  };

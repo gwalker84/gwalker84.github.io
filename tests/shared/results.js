@@ -1,4 +1,5 @@
-/* Sends graded test results to the teacher's Google Sheet. Scores that fail to send are kept and retried on the next test page load. */
+/* Sends graded test results to the teacher's Google Sheet. When the Wi-Fi is down, the outbox in config.js keeps the score on this device
+   and sends it when the connection is back (the answer then says queued). Scores the server turns down are kept here and retried on the next page load. */
 {
 const Q = "sciTestQueue";
 const url = () => window.RESULTS_URL || "";
@@ -26,7 +27,7 @@ window.sendResult = async function (d) {
   if (!url()) return "off";
   d.area = d.area || (/ELA/.test(String(d.grade || "")) ? "ela" : / Math/.test(String(d.grade || "")) ? "math" : /Geography|U\.S\. History|SS Vocab/.test(String(d.grade || "")) ? "ss" : "sci");
   d.sid = d.sid || Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  try { const j = await post(d); window.MW_LAST_RESULT = j; if (j && j.fish) fishToast(j.fish); return "saved"; }
+  try { const j = await post(d); if (j && j.queued) return "queued"; window.MW_LAST_RESULT = j; if (j && j.fish) fishToast(j.fish); return "saved"; }
   catch (e) { const q = readQ(); q.push(d); writeQ(q); return "queued"; }
 };
 async function flush() {
@@ -37,9 +38,10 @@ async function flush() {
   writeQ(left);
 }
 window.addEventListener("load", () => setTimeout(flush, 1500));
+window.addEventListener("online", () => setTimeout(flush, 2000));
 window.resultStatusText = s => ({
   saved: "✓ Your score was saved for Mr. Walker.",
-  queued: "Your score could not be sent right now. It will try again the next time you open a test. Copy your results to be safe.",
+  queued: "📶 No Wi-Fi right now. Your score is saved on this device and will send to Mr. Walker by itself when the Wi-Fi is back.",
   off: ""
 }[s] || "");
 }

@@ -63,6 +63,7 @@ async function submit(){
   if(miss>=0){$("er").textContent=`Answer question ${miss+1} first.`;return}
   const s=who();$("sub").disabled=true;$("er").textContent="Turning in…";
   try{const r=await post({action:"etSubmit",code:CODE,name:s.name,hour:s.hour,grade:s.grade,answers:A});
+    if(r.queued){$("m").innerHTML=`<section class="card" style="text-align:center"><p class="big">📶 Saved!</p><p>There's no Wi-Fi right now, so your answers are saved on this device. They will turn in by themselves when the Wi-Fi is back. Don't close the lid until then if you can.</p></section>`;return}
     if(!r.ok){$("sub").disabled=false;$("er").textContent=r.error==="done"?"You already turned in this exit ticket. 👍":r.error==="nocode"?"This exit ticket just closed. Tell Mr. Walker.":"Could not turn in ("+r.error+").";return}
     if(r.preview){$("m").innerHTML=`<section class="card"><p class="big">👀 Preview</p><p>Nothing was saved.</p></section>`;return}
     const fb=r.feedback||[];

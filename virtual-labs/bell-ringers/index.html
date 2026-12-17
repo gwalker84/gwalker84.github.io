@@ -162,7 +162,8 @@ $("turn").onclick=async()=>{const txt=$("my").value.trim();if(!txt){$("sent").te
  const n=cur;if(!srvOk(n)){$("sent").textContent="This new question can't be turned in yet. Mr. Walker needs to finish a quick server update first.";return}
  $("turn").disabled=true;$("sent").textContent="Sending…";
  try{const j=await call({action:"qotdSubmit",day:n,q:B[n-1][1].replace(/<[^>]+>/g,""),answer:txt,name:S.name,grade:S.grade||"",hour:S.hour||""});
-  if(j.ok){const t=Date.now();store.set("bellSent"+n,t);turnedIn(n,S,txt);if(n===cur){$("sent").textContent="✓ Turned in "+new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("turn").textContent="📨 Turn in again"}if(j.unlocked&&!ST.unlocked.includes(n)){ST.unlocked.push(n);lockBtn()}runCheck(n,S)}
+  if(j.queued){$("sent").textContent="📶 No Wi-Fi right now. Your answer is saved on this device and will turn in by itself when the Wi-Fi is back."}
+  else if(j.ok){const t=Date.now();store.set("bellSent"+n,t);turnedIn(n,S,txt);if(n===cur){$("sent").textContent="✓ Turned in "+new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("turn").textContent="📨 Turn in again"}if(j.unlocked&&!ST.unlocked.includes(n)){ST.unlocked.push(n);lockBtn()}runCheck(n,S)}
   else $("sent").textContent="Couldn't turn it in ("+j.error+"). Try again.";}
  catch(e){$("sent").textContent="Couldn't reach the server. Check your internet and try again."}
  $("turn").disabled=false;};
@@ -196,6 +197,7 @@ async function runCheck(n,S){const box=$("chk");const E=t=>String(t).replace(/[&
   if(picks.some(p=>!p)){$("cMsg").textContent="Answer every question first.";return}
   $("cGo").disabled=true;$("cMsg").textContent="Checking…";
   try{const r=await call({action:"qotdCheckSubmit",day:n,picks,name:S.name,hour:S.hour||"",grade:S.grade||""});
+   if(r.queued){$("cMsg").textContent="📶 No Wi-Fi right now. Your answers are saved on this device and will turn in by themselves when the Wi-Fi is back. Come back later to see your score.";return}
    if(!r.ok){$("cMsg").textContent="Couldn't check ("+r.error+").";$("cGo").disabled=false;return}
    j.qs.forEach((x,i)=>box.querySelectorAll(`input[name=cq${i}]`).forEach(inp=>{const l=inp.closest("label");l.classList.toggle("ok",inp.value===r.key[i]);l.classList.toggle("no",inp.checked&&inp.value!==r.key[i]);inp.disabled=true}));
    $("cMsg").textContent=`${r.right} of ${r.total} right · ${r.score}% · saved for Mr. Walker`;$("cGo").hidden=true;
@@ -236,6 +238,7 @@ async function openQuiz(){const Q=$("quiz");Q.hidden=false;$("qban").hidden=true
   if(blank&&!confirm(`You left ${blank} question${blank===1?"":"s"} blank. Turn it in anyway?`))return;
   $("qS").disabled=true;$("qM").textContent="Checking…";
   try{const r=await call({action:"qotdQuizSubmit",week:j.week,match,vocab,name:S2.name,grade:S2.grade||"",hour:S2.hour||""});
+   if(r.queued){$("qM").textContent="📶 No Wi-Fi right now. Your quiz is saved on this device and will turn in by itself when the Wi-Fi is back. Come back later to see your score.";return}
    if(!r.ok){$("qM").textContent=r.error==="closed"?"The quiz is closed right now.":"Couldn't turn it in ("+r.error+").";$("qS").disabled=false;return}
    store.set("bellQuiz"+j.week,r.score);
    j.days.forEach(d=>{const k=r.key[d];const m=$("m"+d),v=$("v"+d);m.classList.add(match[d]===k.match?"right":"wrong");v.classList.add(vocab[d]===k.vocab?"right":"wrong");

@@ -289,7 +289,7 @@ async function finish(){
    <div class="row" style="justify-content:center"><button class="pri" id="again">Practice ${esc(c)} again</button><button id="back">Pick another standard</button></div></section>`;
   const done=PQ;PQ=null;$("again").onclick=()=>start(c);$("back").onclick=()=>practice();
   const st=window.sendResult?await window.sendResult({area:done.area,id:"pr:"+c+":"+day,name:D.s.name,hour:D.s.hour,grade:String(D.s.grade),test:"Practice: "+c+" "+X.stdTitle(c),standards:c,mc:done.right,fib:"",bonus:"",score:pct,total:pct,missed:done.missed.length?"Missed #"+done.missed.join(", #"):"none"}):"off";
-  $("sv").textContent=st==="saved"?"✓ Saved. Your mastery and XP are updated.":st==="queued"?"Couldn't save right now. It will try again later.":"";
+  $("sv").textContent=st==="saved"?"✓ Saved. Your mastery and XP are updated.":st==="queued"?"📶 No Wi-Fi right now. This is saved on this device and will send by itself when the Wi-Fi is back.":"";
   if(st==="saved"){try{localStorage.removeItem("mwXP")}catch(e){}const keep=V;await load(true);V=keep}
 }
 
@@ -505,6 +505,7 @@ async function diveEnd(){
   const O=$("out"),F=window.MW_FISH,n=DQ.qs.length,right=DQ.qs.filter((q,i)=>DQ.picks[i]===q.ok).length;
   O.innerHTML=`<section class="card" style="text-align:center"><h2 style="font-size:34px">🤿 ${right} of ${n} right</h2><p class="mut" id="dvS">Saving your rewards…</p></section>`;
   let r=null;try{r=await post({action:"diveSubmit",name:D.s.name,hour:D.s.hour,grade:String(D.s.grade||""),right:right,total:n,qs:DQ.qs.map((q,i)=>q.std+" "+(DQ.picks[i]===q.ok?"right":"missed")+": "+q.t.slice(0,60))})}catch(e){}
+  if(r&&r.queued){$("dvS").textContent="📶 No Wi-Fi right now. Your dive is saved on this device and will send by itself when the Wi-Fi is back. Open My Progress again later to see your rewards.";return}
   if(!r||!r.ok){$("dvS").innerHTML=`${r&&r.error==="action"?"Mr. Walker needs to finish the server update first.":"Couldn't reach the server."} Your answers are saved. <button class="pri" id="dvR">Try again</button>`;$("dvR").onclick=diveEnd;return}
   try{localStorage.removeItem(dvKey())}catch(e){}DQ=null;
   DV.done=r.done;if(r.owned)DV.owned=r.owned;ddLog(D.s,r.done);

@@ -33,6 +33,104 @@ window.RESULTS_URL = "https://script.google.com/macros/s/AKfycbw6iV9Dlg_DQlH2wE8
   if (document.body) banner(); else document.addEventListener("DOMContentLoaded", banner);
 })();
 
+/* Wi-Fi drop safety net ("outbox"): turned-in work and scores that can't reach the results server right now are kept on
+   this device (localStorage "mwOutbox") and sent by themselves when the connection comes back: on the next page load, when
+   the browser says it's back online, and every 30 seconds while anything is waiting. Kept: result rows (labs, games,
+   worksheets, tests, quizzes) and student turn-ins (exit tickets, Question of the Day, weekly quiz, Daily Dive).
+   Not kept: live monitor pings, reads, teacher pages, student preview. The server already ignores repeats (same Submission
+   ID, or one answer per student per day/ticket), so a resend never makes a second row. A small note near the bottom (above the Home and Menu
+   buttons; clicks go through it) tells the student what's happening. */
+(function () {
+  if (window.__mwOutbox || window.MW_PREVIEW || /\/teacher(\/|$)/.test(location.pathname)) return;
+  window.__mwOutbox = 1;
+  var K = "mwOutbox", LOCK = "mwOutboxLock", SHAKY = "mwOutboxShaky", MAXAGE = 10 * 864e5;
+  var TURNIN = /^(etSubmit|qotdSubmit|qotdCheckSubmit|qotdQuizSubmit|diveSubmit)$/;
+  var f = window.fetch && window.fetch.bind(window); if (!f) return;
+  function api(u) { return /script\.google\.com/.test(String(u)); }
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
+  function read() { var q; try { q = JSON.parse(ls(K) || "[]"); } catch (e) { q = []; } if (!Array.isArray(q)) q = []; var old = Date.now() - MAXAGE; return q.filter(function (x) { return x && x.b && x.t > old; }); }
+  function write(q) { ls(K, q.length ? JSON.stringify(q.slice(-200)) : null); }
+  function put(it) { var q = read().filter(function (x) { return x.k !== it.k; }); q.push(it); write(q); }
+  function drop(it) { write(read().filter(function (x) { return !(x.k === it.k && x.t === it.t); })); }
+  function shaky() { return Date.now() - (+ls(SHAKY) || 0) < 180000; }
+  function bad() { ls(SHAKY, String(Date.now())); }
+  function online() { return navigator.onLine !== false; }
+  /* what kind of send this is: null = not kept */
+  function kind(body) {
+    var d; try { d = JSON.parse(body); } catch (e) { return null; }
+    if (!d || typeof d !== "object" || Array.isArray(d) || d.live || d.token) return null;
+    if (d.action) return TURNIN.test(d.action) && d.name ? { d: d, t: 1, k: [d.action, d.name, d.hour, d.day, d.week, d.code].join("|") } : null;
+    if (typeof d.name !== "string" || !d.name.trim()) return null;
+    if (!d.sid) d.sid = "ob-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); /* so a resend is spotted as a repeat */
+    return { d: d, t: 0, k: "r|" + d.sid };
+  }
+  function fake(t) { return new Response(JSON.stringify(t ? { ok: false, error: "offline", queued: true } : { ok: true, queued: true }), { headers: { "Content-Type": "application/json" } }); }
+
+  window.fetch = function (u, o) {
+    if (!(o && o.method === "POST" && typeof o.body === "string" && api(u))) return f(u, o);
+    var k = kind(o.body);
+    if (!k) return online() ? f(u, o).catch(function (e) { bad(); throw e; }) : f(u, o);
+    var body = JSON.stringify(k.d), it = { k: k.k, t: Date.now(), b: body, u: String(u), n: 0 };
+    if (!online()) { put(it); paint(); return Promise.resolve(fake(k.t)); }
+    var early = shaky(); if (early) put(it); /* the connection has been failing: keep a copy first, in case the page closes mid-send */
+    return f(u, Object.assign({}, o, { body: body })).then(function (r) {
+      if (r.status >= 500) { if (!early) put(it); bad(); later(); return fake(k.t); }
+      ls(SHAKY, null); if (early) drop(it); if (read().length) later(); return r;
+    }, function () { if (!early) put(it); bad(); paint(); later(); return fake(k.t); });
+  };
+  /* a beacon can't be kept (its body can't be read back), so while offline the page's own fetch fallback is used instead */
+  if (navigator.sendBeacon) { var sb = navigator.sendBeacon.bind(navigator); navigator.sendBeacon = function (u, x) { if (api(u) && (!online() || shaky())) return false; return sb(u, x); }; }
+
+  var busy = false, sent = 0, timer = null;
+  function later(ms) { clearTimeout(timer); timer = setTimeout(flush, ms || 20000); }
+  function flush() {
+    if (busy || !online()) return paint();
+    var q = read(); if (!q.length) return paint();
+    if (Date.now() - (+ls(LOCK) || 0) < 25000) { later(30000); return; } /* another tab is sending */
+    busy = true; ls(LOCK, String(Date.now())); paint();
+    var i = 0;
+    (function next() {
+      if (i >= q.length) return done(true);
+      var it = q[i++]; ls(LOCK, String(Date.now()));
+      f(it.u, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: it.b }).then(function (r) {
+        if (r.status >= 500) throw new Error("server " + r.status);
+        return r.text().then(function (txt) { var j = null; try { j = JSON.parse(txt); } catch (e) {}
+          if (j && j.error === "busy") throw new Error("busy");
+          drop(it); sent++; ls(SHAKY, null); paint(); next(); });
+      }).catch(function () {
+        var cur = read().filter(function (x) { return x.k === it.k && x.t === it.t; })[0];
+        if (cur) { cur.n = (cur.n || 0) + 1; if (cur.n >= 12) drop(cur); else put(cur); }
+        bad(); done(false);
+      });
+    })();
+    function done(ok) { busy = false; ls(LOCK, null); if (read().length) later(ok ? 3000 : 20000); paint(); }
+  }
+
+  /* ---------- the note for students ---------- */
+  var hideT = null;
+  function paint() {
+    if (!document.body) return;
+    var el = document.getElementById("mw-outbox"), n = read().length, txt = "", bg = "#1f3a44";
+    if (!online()) txt = n ? "📶 No Wi-Fi. Your work is saved on this device (" + n + " waiting). It will send to Mr. Walker by itself when the Wi-Fi is back." : "📶 No Wi-Fi right now. Keep working. Anything you turn in waits on this device and sends when the Wi-Fi is back.";
+    else if (n && busy) txt = "📶 Sending your saved work to Mr. Walker (" + n + " left)…";
+    else if (n) txt = "📶 Your work is saved on this device (" + n + " waiting). It will send by itself when the connection works again.";
+    else if (sent) { txt = "✓ Back online. Your saved work was sent to Mr. Walker."; bg = "#1b7a3a"; }
+    if (!txt) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("div"); el.id = "mw-outbox"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
+    el.style.cssText = "position:fixed;left:50%;bottom:70px;transform:translateX(-50%);pointer-events:none;z-index:99998;width:max-content;max-width:min(460px,calc(100vw - 24px));box-sizing:border-box;padding:10px 14px;border-radius:14px;background:" + bg + ";color:#fff;font:600 14px/1.4 Lexend,system-ui,sans-serif;box-shadow:0 8px 24px #0005";
+    el.textContent = txt;
+    clearTimeout(hideT); if (!n && online() && sent) hideT = setTimeout(function () { sent = 0; paint(); }, 6000);
+  }
+  window.mwOutbox = { count: function () { return read().length; }, flush: flush };
+  addEventListener("online", function () { paint(); setTimeout(flush, 1500); });
+  addEventListener("offline", paint);
+  addEventListener("storage", function (e) { if (e.key === K) paint(); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") flush(); });
+  setInterval(function () { if (!busy && read().length) flush(); }, 30000);
+  function start() { paint(); setTimeout(flush, 2000); }
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+})();
+
 /* Student PINs (results server version 24): adds the student's sign-in key ("stok") to what a page sends about
    the signed-in student, so the server knows it's really them. Pages send beacons through fetch instead while a key
    is saved (a beacon can't carry it). In student preview, the teacher's sign-in goes along instead. Also loads the

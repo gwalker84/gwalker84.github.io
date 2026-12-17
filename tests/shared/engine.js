@@ -84,7 +84,7 @@ function vsheetWire(){
     const st=window.sendResult?await window.sendResult({id:"sheet:"+U.id,grade:U.g+({geo:" Geography",ush:" U.S. History",vocab:" Vocab",ssvocab:" SS Vocab",ela:" ELA",elavocab:" ELA Vocab",math:" Math",mathvocab:" Math Vocab"}[U.subj]||""),test:U.t+" — Vocab Sheet",standards:U.s,name:nm,hour:hr,
       mc:d,fib:n,score:Math.round(100*(d+o)/(2*n)),missed:`${d} of ${n} words written 3 times; ${o} of ${n} meanings in own words`}):"off";
     msg.className="msg "+(st==="saved"?"ok":"");
-    msg.textContent=st==="saved"?`✓ Your sheet was turned in for Mr. Walker (${d} of ${n} words, ${o} of ${n} meanings).`:st==="queued"?"Your sheet could not be sent right now. It will try again the next time you open a test or sheet.":"Turning in is off right now. Show your sheet to Mr. Walker.";
+    msg.textContent=st==="saved"?`✓ Your sheet was turned in for Mr. Walker (${d} of ${n} words, ${o} of ${n} meanings).`:st==="queued"?"📶 No Wi-Fi right now. Your sheet is saved on this device and will send to Mr. Walker by itself when the Wi-Fi is back.":"Turning in is off right now. Show your sheet to Mr. Walker.";
     $("vsend").disabled=false;$("vsend").textContent="📤 Turn in again";
   }
   $("vsend").addEventListener("click",()=>{
