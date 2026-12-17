@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Power Grid Tycoon · Walker Labs</title>
+<meta name="description" content="Power Grid Tycoon: build a town's energy grid with coal, gas, nuclear, solar, wind, hydro, and batteries. Balance cost, pollution, and outages.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f8,#0c141b);--card:light-dark(#fff,#142230);--ink:light-dark(#11202b,#e5eef5);--mut:light-dark(#4d6170,#9db1c0);--line:light-dark(#d2dde5,#26394a)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#1d3d6b,#c77d12);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1200px;margin:auto;padding:14px max(3vw,12px) 40px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:40px;padding:6px 12px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}.scen button{text-align:left;min-height:150px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:6px solid #c77d12;border-radius:16px;font-weight:400}.scen b{font:700 21px Fredoka;display:block}.scen small{color:var(--mut)}
+.wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:14px}@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-bottom:10px}.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 8px;font-size:13px;color:var(--mut)}.stats b{display:block;font:700 19px Fredoka;color:var(--ink)}
+.map{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;background:var(--line);padding:3px;border-radius:14px}
+.t{aspect-ratio:1;min-height:0;padding:0;border-radius:6px;border:2px solid transparent;font-size:clamp(14px,2.6vw,26px);display:grid;place-items:center;color:var(--ink);font-weight:400;position:relative}
+.t.grass{background:light-dark(#b9dd9a,#2c4a22)}.t.hill{background:light-dark(#d8c79a,#4a4126)}.t.water{background:light-dark(#8ec5ec,#1d4766)}.t.town{background:light-dark(#e9e3d8,#3a3630)}.t.dam{background:light-dark(#9fd4e9,#1f5470)}.t.spring{background:light-dark(#f3c9b5,#5a3426)}
+.t.sel{border-color:#f2b632}.t.ok{box-shadow:inset 0 0 0 3px #2e9d52aa}.t small{position:absolute;bottom:0;right:2px;font-size:10px;font-weight:700}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.pal button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;font-size:13px;line-height:1.3;padding:6px 8px}.pal button b{font-size:15px}.pal button.on{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63266}
+.info{font-size:14px;margin:8px 0;min-height:3em}.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%}
+.ov{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:14px;z-index:50}.box{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;width:min(620px,100%);max-height:92vh;overflow:auto}
+.opts{display:grid;gap:8px;margin:10px 0}.opts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.ok{color:#2e7d4f}.bad{color:#c92a2a}.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+canvas{width:100%;height:auto;display:block}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>⚡ Power Grid Tycoon</h1><p>Power a growing town for 15 years. Keep the lights on, stay out of debt, and keep the air clean.</p></header>
+<main>
+<p class="save" id="save"></p>
+<section id="app"></section>
+</main>
+<div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<footer>Power Grid Tycoon · Walker Labs · Mr. Walker's Science Lab</footer>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+/* Plant types. mw = most it can make in one time slot. fuel = $M per MW made. co2 = smog per MW made. */
+const P={
+ coal:{n:"Coal plant",e:"🏭",mw:100,cost:150,up:5,fuel:.15,co2:1,col:"#5b5b5b",kind:"Nonrenewable",d:"Steady power any time. Burns coal: cheap fuel, lots of pollution."},
+ gas:{n:"Natural gas plant",e:"🔥",mw:60,cost:80,up:3,fuel:.19,co2:.45,col:"#e07b22",kind:"Nonrenewable",d:"Can turn on whenever it's needed. About half the pollution of coal."},
+ nuke:{n:"Nuclear plant",e:"☢️",mw:200,cost:550,up:18,fuel:.03,co2:0,col:"#8a5cd6",kind:"Nonrenewable",d:"Huge steady power, no smoke. Expensive, runs all the time, takes 2 years to build, needs water next to it for cooling."},
+ solar:{n:"Solar farm",e:"🔆",mw:20,cost:35,up:1,fuel:0,co2:0,col:"#f2c12e",kind:"Renewable",d:"Free sunlight, no pollution. Only works in the daytime, weaker in winter."},
+ wind:{n:"Wind farm",e:"🌬️",mw:30,cost:50,up:2,fuel:0,co2:0,col:"#3fb6c9",kind:"Renewable",d:"Free wind, no pollution. Output changes with the weather. Hills are windier (+35%)."},
+ hydro:{n:"Hydro dam",e:"💧",mw:50,cost:140,up:3,fuel:0,co2:0,col:"#2f6fd6",kind:"Renewable",d:"Flowing water spins turbines day and night. Only on a dam site. Droughts lower it."},
+ geo:{n:"Geothermal plant",e:"♨️",mw:40,cost:110,up:3,fuel:0,co2:0,col:"#c2553a",kind:"Renewable",d:"Heat from inside Earth, day and night. Only on a hot spring."},
+ bat:{n:"Battery bank",e:"🔋",mw:40,cost:45,up:1,fuel:0,co2:0,col:"#2e9d52",kind:"Storage",d:"Stores extra daytime power from sun, wind, or water, then gives it back at night. Makes no energy itself."}};
+const ORDER=["solar","wind","hydro","geo","bat","gas","coal","nuke"];
+const SLOTS=[{n:"Summer day",k:"SD",dem:1.15,sun:1,day:1},{n:"Summer night",k:"SN",dem:.8,sun:0,day:0},{n:"Winter day",k:"WD",dem:1,sun:.6,day:1},{n:"Winter night",k:"WN",dem:1.12,sun:0,day:0}];
+const SC=[
+ {n:"Prairie Wind",i:"🌾",d:"An Oklahoma prairie town. Strong winds roll over the hills, the sun is good, but there are no rivers big enough for a dam.",sun:1,wind:[.15,.5,.85],ww:[.2,.4,.4],target:150,
+  map:["^^..^^^..^^^","^..hh....^^^","C.hhhh...~~^","..hhhh..~~~.","...hh.......","^^......^^..","^^^..^^^^^..","^^^^^^^^^..."]},
+ {n:"River Valley",i:"🏞️",d:"A town on a river with two good dam sites and one hot spring. The wind is gentle and the sun is a little weaker here.",sun:.9,wind:[.1,.4,.75],ww:[.35,.45,.2],target:155,
+  map:["..^^..r.....",".hh...r..^^.","Chhh..d..^^.",".hhh...r....","..h....r..o.","......rr....","..^^..d.....",".^^^..r....."]},
+ {n:"Sunny Mesa",i:"🌵",d:"A desert town with blazing sunshine and two hot springs, but the air is often still and water is scarce.",sun:1.3,wind:[.05,.3,.65],ww:[.45,.4,.15],target:160,
+  map:["....^^......",".hh.^^..o...","Chhh........",".hhh....~~..","..h.....~~..",".o..........","....^^^.....","...^^^^....."]}];
+const TER={".":"grass","^":"hill","~":"water","r":"water","h":"town","d":"dam","o":"spring","C":"grass"};
+const QS=[
+ {q:"Which energy source is renewable?",o:["Wind","Coal","Natural gas","Uranium for nuclear"],a:0,s:"7.ESS3.1",w:"Wind is renewable because it keeps blowing and won't run out. Coal, gas, and uranium are mined and will run out."},
+ {q:"Why does burning coal or gas add to global warming?",o:["It releases carbon dioxide, a greenhouse gas that traps heat","It makes the Sun shine brighter","It cools the oceans","It uses up oxygen in space"],a:0,s:"7.ESS3.5",w:"Burning fossil fuels releases carbon dioxide, which traps heat in the atmosphere."},
+ {q:"Why do solar farms need batteries or other power plants at night?",o:["Solar panels only make electricity when sunlight hits them","Solar panels break in the dark","Electricity can't flow at night","The Sun turns off in winter"],a:0,s:"7.PS3.5",w:"Solar panels change light energy into electrical energy, so no light means no power."},
+ {q:"Coal, oil, and natural gas are called fossil fuels because they formed from what?",o:["Remains of ancient plants and tiny sea life","Melted rock from volcanoes","Sunlight stored in the air","Salt from the ocean"],a:0,s:"7.ESS3.1",w:"Fossil fuels formed over millions of years from buried plants and tiny sea creatures."},
+ {q:"A growing town needs more electricity each year. What is the main reason?",o:["More people and businesses use more resources","The power lines get longer","The Sun gets weaker","Batteries wear out"],a:0,s:"7.ESS3.4",w:"As population grows, the demand for energy and other resources grows too."},
+ {q:"In a hydroelectric dam, what kind of energy turns the turbines?",o:["Energy of moving water","Heat from burning coal","Chemical energy in batteries","Sound energy"],a:0,s:"7.PS3.5",w:"Falling, moving water has kinetic energy that spins turbines, which turn generators."},
+ {q:"Which plan would best lower a town's air pollution and keep power steady?",o:["Replace coal with wind and solar plus batteries","Build more coal plants","Turn off all power at night","Burn trash in the streets"],a:0,s:"7.ESS3.3",w:"Clean sources lower pollution, and batteries store extra power for when the sun and wind aren't available."},
+ {q:"Where does geothermal energy come from?",o:["Heat from inside Earth","Wind blowing over hills","The Moon's gravity","Burning wood"],a:0,s:"7.ESS3.1",w:"Geothermal plants use heat from deep underground, often where hot springs are found."},
+ {q:"Why are energy resources like hot springs and big rivers found only in some places?",o:["Earth's processes put them in certain places","People moved them there","They appear wherever a town is built","They are spread evenly everywhere"],a:0,s:"7.ESS3.1",w:"Geologic and water processes decide where resources are, so they are spread unevenly."},
+ {q:"Nuclear power makes no smoke. What is one problem it does have?",o:["Its used fuel stays radioactive and must be stored safely","It only works on windy days","It only works in the daytime","It releases lots of carbon dioxide"],a:0,s:"7.ESS3.3",w:"Nuclear waste stays dangerous for thousands of years and must be stored carefully."}];
+const $=id=>document.getElementById(id),app=$("app");
+const GS=MWGame({name:"Power Grid Tycoon",key:"grid",area:"sci",site:"Science Lab",where:()=>G?SC[G.s].n+", year "+G.year:"Choosing a town"});GS.box($("save"));
+let G=null,tool="coal",sel=null;
+const fmt=x=>(x<0?"−$":"$")+Math.abs(Math.round(x))+"M";
+function best(){try{return JSON.parse(localStorage.getItem("gridBest")||"{}")}catch(e){return{}}}
+function shuf(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
+function menu(){G=null;const b=best();app.innerHTML=`<div class="card"><h2>Pick a town to power</h2><p style="margin:4px 0 0;color:var(--mut)">Every year, your town grows and needs more electricity. You'll run 15 years. Plan ahead: the town's old coal plant, Old Smoky, shuts down after year 8.</p>
+ <div class="scen">${SC.map((s,i)=>`<button data-i="${i}"><b>${s.i} ${s.n}</b><small>${s.d}</small><br><small><b style="display:inline;font:600 13px Lexend">Goal:</b> reach ${s.target},000 people with no outages in the last 2 years.</small><br><small>${b[i]?"Best: "+"⭐".repeat(b[i]):"Not finished yet"}</small></button>`).join("")}</div></div>`;
+ app.querySelectorAll(".scen button").forEach(x=>x.onclick=()=>start(+x.dataset.i));}
+function start(s){const m=SC[s].map;G={s,year:1,money:200,pop:80,happy:65,smog:60,clean:0,out:[],hist:[],q:shuf(QS.map((x,i)=>i)),grid:m.map((row,y)=>[...row].map((c,x)=>({t:TER[c],p:c==="C"?"coal":null,old:c==="C",built:0})))};
+ tool="wind";sel=null;draw();}
+function adjWater(x,y){return[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const r=G.grid[y+b],c=r&&r[x+a];return c&&(c.t==="water"||c.t==="dam")});}
+function canBuild(k,x,y){const c=G.grid[y][x];if(c.p||c.t==="town"||c.t==="water")return false;if(k==="hydro")return c.t==="dam";if(c.t==="dam")return false;if(k==="geo")return c.t==="spring";if(k==="nuke")return adjWater(x,y);return true;}
+function plants(){const o=[];G.grid.forEach((r,y)=>r.forEach((c,x)=>{if(c.p&&c.built<=0)o.push({k:c.p,c,x,y})}));return o;}
+function cap(k,c,slot,wf,ev){const p=P[k];if(k==="solar")return p.mw*slot.sun*SC[G.s].sun*(ev==="smoke"?.6:1);if(k==="wind")return p.mw*wf*(c.t==="hill"?1.35:1);if(k==="hydro")return p.mw*.9*(ev==="drought"?.4:1);if(k==="geo")return p.mw*.95;return p.mw;}
+function demand(slot,ev){let d=G.pop*slot.dem;if(ev==="heat"&&slot.k==="SD")d*=1.25;if(ev==="cold"&&slot.k==="WN")d*=1.25;return d;}
+function firm(){/* power you can count on during a still winter night */let f=0;plants().forEach(p=>{if(["coal","gas","nuke","hydro","geo"].includes(p.k))f+=cap(p.k,p.c,SLOTS[3],0,"");if(p.k==="bat")f+=P.bat.mw*.5;});return Math.round(f);}
+function simYear(ev,cheap){const S=SC[G.s],ps=plants(),res=[];let bat=0,batCap=0,money=0,co2=0,served=0,clean=0,out=0;ps.forEach(p=>{if(p.k==="bat")batCap+=P.bat.mw});
+ for(const slot of SLOTS){let r=Math.random(),wi=r<S.ww[0]?0:r<S.ww[0]+S.ww[1]?1:2;let wf=S.wind[wi];if(ev==="still")wf=Math.min(wf,S.wind[0]);
+  const dem=demand(slot,ev),gen={};let sup=0;
+  for(const p of ps)if(["solar","wind","hydro","geo","nuke"].includes(p.k)){const g=cap(p.k,p.c,slot,wf,ev);gen[p.k]=(gen[p.k]||0)+g;sup+=g;}
+  let need=dem-sup;
+  if(need<0){const ch=Math.min(-need,batCap-bat,batCap);bat+=ch;/* extra is wasted */let waste=-need-ch;const rn=["solar","wind","hydro","geo","nuke"];let tot=rn.reduce((a,k)=>a+(gen[k]||0),0);rn.forEach(k=>{if(gen[k])gen[k]-=waste*gen[k]/tot});need=0;}
+  if(need>0&&bat>0){const d=Math.min(bat,batCap,need);gen.bat=d;bat-=d;need-=d;}
+  for(const k of cheap?["coal","gas"]:["gas","coal"]){if(need<=0)break;let c=0;ps.forEach(p=>{if(p.k===k)c+=P[k].mw});const g=Math.min(c,need);if(g>0){gen[k]=g;need-=g;}}
+  const unmet=Math.max(0,need);if(unmet>0.5)out++;
+  let sv=dem-unmet;served+=sv;for(const k in gen){const g=gen[k];co2+=g*P[k].co2;money-=g*P[k].fuel*(k==="gas"&&ev==="gasspike"?1.6:1);if(P[k].co2===0&&k!=="bat")clean+=g;}
+  res.push({slot,dem,gen,unmet,wind:["calm","breezy","windy"][wi]});}
+ const cleanFromBat=res.reduce((a,r)=>a+(r.gen.bat||0),0);clean+=cleanFromBat;/* battery power came from clean sources */
+ const rev=served*.22,up=ps.reduce((a,p)=>a+P[p.k].up,0);return{res,rev,fuel:-money,up,co2,served,clean:Math.min(1,clean/Math.max(1,served)),out};}
+const EV=[["","A normal year."],["heat","🥵 Heat wave! Air conditioners push summer day demand up 25%."],["cold","🥶 Cold snap! Heaters push winter night demand up 25%."],["still","🍃 A very still year. The wind farms barely spin."],["drought","🏜️ Drought! River levels drop, so dams make 60% less."],["gasspike","💸 Natural gas prices jump 60% this year."],["smoke","🌫️ Wildfire smoke dims the sun. Solar makes 40% less."],["factory","🏗️ A new factory is moving to town! More jobs means more people next year."]];
+function draw(){const S=SC[G.s],need=Math.round(G.pop*Math.max(...SLOTS.map(s=>s.dem))),f=firm(),ps=plants();
+ app.innerHTML=`<div class="stats"><div>Year<b>${G.year} / 15</b></div><div>Money<b class="${G.money<0?"bad":""}">${fmt(G.money)}</b></div><div>Population<b>${G.pop.toFixed(0)},000</b></div><div>Happiness<b>${Math.round(G.happy)}%</b></div><div>Smog<b class="${G.smog>70?"bad":G.smog<40?"ok":""}">${Math.round(G.smog)}</b></div><div>Clean power<b>${Math.round(G.clean*100)}%</b></div></div>
+ <div class="wrap"><div><div class="map" id="map" role="grid" aria-label="Town map">${G.grid.map((r,y)=>r.map((c,x)=>{const can=tool&&canBuild(tool,x,y);return`<button class="t ${c.t} ${sel&&sel[0]===x&&sel[1]===y?"sel":""} ${can?"ok":""}" data-x="${x}" data-y="${y}" aria-label="${c.p?P[c.p].n+(c.built>0?" (building)":""):{grass:"Empty land",hill:"Windy hill",water:"Water",town:"Town",dam:"Dam site",spring:"Hot spring"}[c.t]}">${c.p?P[c.p].e:{town:"🏘️",water:"",dam:"🏞️",spring:"♨️",hill:"⛰️",grass:""}[c.t]}${c.built>0?"<small>🚧</small>":c.old?"<small>old</small>":""}</button>`}).join("")).join("")}</div>
+  <p class="legend" style="margin:6px 0 0"><span>⛰️ windy hill</span><span>🏞️ dam site</span><span>♨️ hot spring</span><span>🟩 outline = you can build the selected plant there</span></p></div>
+ <div class="card"><h3>Build</h3><div class="pal">${Object.keys(P).map(k=>`<button data-k="${k}" class="${tool===k?"on":""}"><b>${P[k].e} ${P[k].n}</b><br>${P[k].kind==="Storage"?"stores "+P[k].mw+" MW":P[k].mw+" MW"} · ${fmt(P[k].cost)}</button>`).join("")}<button data-k="" class="${!tool?"on":""}"><b>🔍 Inspect</b><br>tap a plant to see or demolish it</button></div>
+  <div class="info" id="info">${tool?`<b>${P[tool].e} ${P[tool].n}</b> (${P[tool].kind}): ${P[tool].d} Upkeep ${fmt(P[tool].up)}/yr${P[tool].fuel?", fuel "+fmt(P[tool].fuel*100)+" per 100 MW":""}.`:"Tap a plant on the map."}</div>
+  <p style="margin:6px 0;font-size:14px">Peak demand: <b>${need} MW</b>. Power you can count on during a still winter night: <b class="${f<need?"bad":"ok"}">${f} MW</b>.</p>
+  <div class="meter" title="Firm power vs peak demand"><i style="width:${Math.min(100,f/need*100)}%;background:${f<need?"#c92a2a":"#2e9d52"}"></i></div>
+  <label style="display:flex;gap:6px;align-items:center;font-size:14px;margin:10px 0"><input type="checkbox" id="cheap" ${G.cheap?"checked":""}> When fossil power is needed, use cheaper coal before cleaner gas</label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="run">Run year ${G.year} ▶</button><button class="g" id="quit">Towns</button></div>
+  ${G.year>=6&&G.year<=8?`<p class="bad" style="font-size:14px;margin:8px 0 0">⚠️ Old Smoky shuts down at the end of year 8. Build replacement power before then.</p>`:""}</div></div>`;
+ app.querySelectorAll(".pal button").forEach(b=>b.onclick=()=>{tool=b.dataset.k||null;sel=null;draw();});
+ app.querySelectorAll(".t").forEach(b=>b.onclick=()=>tile(+b.dataset.x,+b.dataset.y));
+ $("cheap").onchange=e=>G.cheap=e.target.checked;$("run").onclick=run;$("quit").onclick=menu;}
+function tile(x,y){const c=G.grid[y][x];
+ if(c.p){sel=[x,y];tool=null;draw();const p=P[c.p],refund=c.old?0:Math.round(p.cost*.3);$("info").innerHTML=`<b>${p.e} ${p.n}</b>${c.built>0?" (finishes next year)":""}${c.old?" (Old Smoky: shuts down after year 8)":""}. ${p.d}<br><button class="g" id="dem" style="margin-top:6px">Demolish${refund?" (get back "+fmt(refund)+")":""}</button>`;$("dem").onclick=()=>{G.money+=refund;c.p=null;c.old=false;c.built=0;sel=null;draw();};return;}
+ if(!tool){$("info").textContent="Nothing built here. Pick a plant to build.";return;}
+ if(!canBuild(tool,x,y)){$("info").innerHTML=`<span class="bad">Can't build a ${P[tool].n.toLowerCase()} there.</span> ${c.t==="water"?"You can't build on open water.":c.t==="town"?"That's where people live.":tool==="hydro"?"Dams go only on 🏞️ dam sites.":tool==="geo"?"Geothermal goes only on ♨️ hot springs.":tool==="nuke"?"Nuclear needs water right next to it for cooling.":c.t==="dam"?"Dam sites are saved for hydro dams.":"That spot is taken."}`;return;}
+ if(G.money-P[tool].cost<-150){$("info").innerHTML=`<span class="bad">Not enough money.</span> The bank won't lend more than ${fmt(150)}.`;return;}
+ G.money-=P[tool].cost;c.p=tool;c.built=tool==="nuke"?2:0;draw();}
+function run(){const S=SC[G.s];const ev=G.year<=1?"":EV[Math.floor(Math.random()*EV.length)][0];
+ const r=simYear(ev,G.cheap);const interest=G.money<0?-G.money*.1:0,profit=r.rev-r.fuel-r.up-interest;G.money+=profit;
+ G.smog=Math.min(100,G.smog*.4+r.co2/6.5);G.clean=r.clean;
+ let dh=0;if(r.out)dh-=12*r.out;else dh+=4;if(G.smog>70)dh-=4;else if(G.smog>40)dh-=1;else dh+=3;G.happy=Math.max(0,Math.min(100,G.happy+dh));
+ const gr=G.happy>=60?.05:G.happy>=40?.02:-.03;G.pop=G.pop*(1+gr)+(ev==="factory"?8:0);G.out.push(r.out);
+ let note="";if(G.year===8){G.grid.forEach(row=>row.forEach(c=>{if(c.old){c.p=null;c.old=false;}}));note="<p class='bad'><b>🏚️ Old Smoky shut down for good.</b> Its 100 MW is gone.</p>";}
+ G.grid.forEach(row=>row.forEach(c=>{if(c.built>0)c.built--;}));
+ const yr=G.year;G.year++;
+ $("box").innerHTML=`<h2>Year ${yr} report</h2><p>${EV.find(e=>e[0]===ev)[1]}</p><canvas id="ch" width="600" height="250" aria-label="Power made by each source in each season compared with demand"></canvas>
+ <p class="legend">${ORDER.map(k=>`<span><i style="background:${P[k].col}"></i>${P[k].n}</span>`).join("")}<span><i style="background:#c92a2a"></i>Outage</span><span>— demand</span></p>
+ <p>${r.out?`<b class="bad">⚠️ ${r.out} blackout${r.out>1?"s":""}!</b> ${r.res.filter(x=>x.unmet>.5).map(x=>x.slot.n+" ("+x.wind+" wind)").join(", ")} didn't have enough power.`:`<b class="ok">✅ The lights stayed on all year.</b>`}</p>
+ <p>Sales ${fmt(r.rev)} − fuel ${fmt(r.fuel)} − upkeep ${fmt(r.up)}${interest?" − loan interest "+fmt(interest):""} = <b class="${profit<0?"bad":"ok"}">${fmt(profit)}</b></p>
+ <p>Clean power: <b>${Math.round(r.clean*100)}%</b> · Smog: <b>${Math.round(G.smog)}</b> · Happiness: <b>${Math.round(G.happy)}%</b> (${dh>=0?"+":""}${dh}) · Population: <b>${G.pop.toFixed(0)},000</b></p>${note}
+ <button id="cl">${yr>=15?"See final results":"Continue"}</button>`;
+ $("ov").classList.remove("hide");chart(r.res);$("cl").focus();
+ $("cl").onclick=()=>{$("ov").classList.add("hide");if(G.money<-150)return end(true);if(yr>=15)return end(false);if(yr%3===0)return quiz();draw();};}
+function chart(res){const cv=$("ch"),x=cv.getContext("2d");if(!x)return;const W=600,H=250,top=Math.max(...res.map(r=>Math.max(r.dem,Object.values(r.gen).reduce((a,b)=>a+b,0))))*1.1;
+ x.clearRect(0,0,W,H);const dark=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;x.fillStyle=dark?"#c9d6e0":"#33424e";x.font="13px Lexend,sans-serif";x.textAlign="center";
+ res.forEach((r,i)=>{const bx=40+i*140,bw=80;let y=H-30;for(const k of ORDER){const g=r.gen[k]||0;if(g<=0)continue;const h=g/top*(H-50);x.fillStyle=P[k].col;x.fillRect(bx,y-h,bw,h);y-=h;}
+  if(r.unmet>.5){const h=r.unmet/top*(H-50);x.fillStyle="#c92a2a";x.fillRect(bx,y-h,bw,h);}
+  const dy=H-30-r.dem/top*(H-50);x.strokeStyle=dark?"#fff":"#111";x.lineWidth=3;x.beginPath();x.moveTo(bx-8,dy);x.lineTo(bx+bw+8,dy);x.stroke();
+  x.fillStyle=dark?"#c9d6e0":"#33424e";x.fillText(r.slot.n,bx+bw/2,H-12);x.fillText(Math.round(r.dem)+" MW",bx+bw/2,dy-6);});}
+function quiz(){const q=QS[G.q[(G.year/3|0)-1]%QS.length],ord=shuf([0,1,2,3]);
+ $("box").innerHTML=`<h2>📋 Town council question</h2><p>The council will give you a ${fmt(25)} science grant for a correct answer.</p><p style="font-size:18px"><b>${q.q}</b></p><div class="opts">${ord.map(i=>`<button data-i="${i}">${q.o[i]}</button>`).join("")}</div><p id="m"></p><button id="cl" class="hide">Back to the town</button>`;
+ $("ov").classList.remove("hide");$("box").querySelector("[data-i]").focus();
+ $("box").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===q.a;GS.answer(q.s,ok);if(ok)G.money+=25;$("box").querySelectorAll("[data-i]").forEach(y=>{y.disabled=true;if(+y.dataset.i===q.a)y.classList.add("ok")});if(!ok)b.classList.add("no");
+  $("m").innerHTML=(ok?"<b class='ok'>✅ Correct! +"+fmt(25)+".</b> ":"<b class='bad'>❌ Not quite.</b> ")+q.w;$("cl").classList.remove("hide");$("cl").focus();$("cl").onclick=()=>{$("ov").classList.add("hide");draw();};});}
+function end(broke){const S=SC[G.s],last=G.out.slice(-2).every(o=>o===0),pass=!broke&&G.pop>=S.target&&last;let stars=0;if(pass){stars=1;if(G.clean>=.5)stars=2;if(G.clean>=.8&&G.smog<20)stars=3;}
+ const b=best();if(stars>(b[G.s]||0)){b[G.s]=stars;localStorage.setItem("gridBest",JSON.stringify(b));}
+ GS.run(S.n+": "+(pass?stars+" star"+(stars>1?"s":""):"goal not met")+", "+Math.round(G.clean*100)+"% clean");
+ const why=broke?"The town ran out of money and the bank took over the power company.":!last?"There were blackouts in the last 2 years.":G.pop<S.target?`The town reached ${G.pop.toFixed(0)},000 people, short of ${S.target},000. Outages and smog slow growth.`:"";
+ app.innerHTML=`<div class="card"><h2>${pass?"🎉 You powered "+S.n+"! "+"⭐".repeat(stars):"🔌 Game over"}</h2><p>${pass?(stars<3?(stars<2?"Get to 50% clean power for ⭐⭐.":"Get to 80% clean power with smog under 20 for ⭐⭐⭐."):"Your grid is clean, reliable, and paid for. Amazing work!"):why}</p>
+ <p>Final population <b>${G.pop.toFixed(0)},000</b> · Money <b>${fmt(G.money)}</b> · Clean power <b>${Math.round(G.clean*100)}%</b> · Smog <b>${Math.round(G.smog)}</b></p>
+ <p style="color:var(--mut)">Real power companies juggle the same three things: reliability (keeping the lights on), cost, and pollution. Renewables are cheap to run and clean, but they depend on weather, so grids pair them with storage or steady sources.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="again">Play ${S.n} again</button><button class="g" id="m">Choose another town</button></div></div>`;
+ $("again").onclick=()=>start(G.s);$("m").onclick=menu;}
+menu();
+</script>
+</body></html>
