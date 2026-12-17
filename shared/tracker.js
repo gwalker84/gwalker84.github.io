@@ -19,7 +19,7 @@
   var site = SITES[parts[0]] || 'Science Lab';
   (function () { var s = document.createElement('script'); s.src = '/shared/live.js'; s.async = true; (document.head || document.documentElement).appendChild(s); })(); /* live class monitor */
   if (parts[0] === 'tests') return; /* the Test Center saves its own scores */
-  var SKIP = ['units', 'class-tools', 'shared', 'teacher', 'test-center', 'admin', 'progress'];
+  var SKIP = ['units', 'class-tools', 'shared', 'teacher', 'test-center', 'admin', 'progress', 'choice-board']; /* choice boards turn in their own row */
   var isHub = parts.length < 2 || SKIP.indexOf(parts[1]) >= 0 || (parts[1] === 'escape-rooms' && parts.length === 2) || (parts[1] === 'slides' && parts.length === 2);
   var isEscape = /escape/.test(path); /* escape rooms report escapes, not lab visits */
   var URL_ = '';

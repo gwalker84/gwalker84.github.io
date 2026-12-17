@@ -83,12 +83,13 @@ details.key div{font-size:14.5px;padding:4px 0 0}
 <script src="../tt.js"></script>
 <script src="../graded.js"></script>
 <script src="../reteach.js"></script>
+<script src="/shared/choice-board.js"></script>
 <script src="../comment-bank.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
 const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],AN={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};
-const ICON={"Test":"✅","Vocab test":"📖","9 Weeks test":"📝","Worksheet":"📄","Vocab sheet":"🗒️","Live quiz":"🎮","Exit ticket":"🎟️","Grade":"✏️","Lesson sheet":"🗒️","Lab":"🔬","Explorer":"🔭","Escape room":"🔐","Question of the Day":"❓","QOTD quiz":"❓","QOTD check":"❓","Practice":"🎯"};
+const ICON={"Test":"✅","Vocab test":"📖","9 Weeks test":"📝","Worksheet":"📄","Vocab sheet":"🗒️","Live quiz":"🎮","Exit ticket":"🎟️","Grade":"✏️","Lesson sheet":"🗒️","Lab":"🔬","Explorer":"🔭","Escape room":"🔐","Question of the Day":"❓","QOTD quiz":"❓","QOTD check":"❓","Practice":"🎯","Choice board":"🧩"};
 const GR=window.MW_GRADED; /* graded = what the Gradebook shows under Graded (his moves included) */
 const STATUS=[["todo","To review","need a grade or a check"],["grade","Need a grade","no score yet"],["check","Written answers","scored, written part to check"],["done","Reviewed","graded, checked or auto-scored"],["all","Everything","turned in"]];
 const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
@@ -114,6 +115,7 @@ TT.start(()=>{
   $("fA").onchange=()=>{savePref();load()};$("rl").onclick=load;$("bulk").onclick=bulk;$("cbEd").onclick=()=>window.CB&&CB.edit();
   load();
   if(window.RT)setTimeout(()=>RT.auto(),4000);
+  if(window.CBRD)setTimeout(()=>CBRD.auto(),6000);
 });
 
 async function load(){
@@ -201,7 +203,7 @@ function card(it,i){
     body=`${it.q?`<p class="qq">${esc(it.q)}</p>`:""}<div class="ans">${esc(it.answer)}</div><details class="key"><summary>Answer key</summary><div>Loading…</div></details>`;
     act=`<div class="act">${Object.keys(MK).map(m=>`<button type="button" class="mk ${m}" data-m="${m}" aria-pressed="${it.mark===m}" title="${MK[m][1]}: grade ${MK[m][2]}">${MK[m][0]} ${MK[m][1]} <span class="sub" style="font-size:12px">${MK[m][2]}</span></button>`).join("")}<input class="cm" value="${esc(it.comment)}" maxlength="500" placeholder="Comment for the student (optional)" aria-label="Comment for ${esc(it.name)}"></div>`;
   }else{
-    const L=it.last,s=autoScore(it),a=[...it.rows].reverse().find(x=>!blank(x.adj)),link=CAT[it.id];
+    const L=it.last,s=autoScore(it),a=[...it.rows].reverse().find(x=>!blank(x.adj)),link=CAT[it.id]||(window.CBRD&&CBRD.parseKey(it.id)?CBRD.link(CBRD.parseKey(it.id).k,CBRD.parseKey(it.id).n)+"&try=1":"");
     const lines=it.written?it.written.split(/\s\|\s/).map(x=>`<div>${esc(x)}</div>`).join(""):"";
     body=`<p class="det">${s==null?"No score yet":"Score: <b>"+s+"%</b>"+(tries>1?" (best try)":"")}${a?` · counts as <b>${esc(String(a.adj).toUpperCase()==="EX"?"EX":Math.round(a.adj))}</b>`:""}${L.missed?" · "+esc(String(L.missed).slice(0,200)):""}${link?` · <a href="${esc(link)}" target="_blank" rel="noopener">Open it ↗</a>`:""}</p>${lines?`<div class="wr" aria-label="Written answers">${lines}</div>`:""}`;
     const adjV=a?String(a.adj):"";

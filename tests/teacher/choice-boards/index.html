@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Choice Boards · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#2f4a7a}.hd .top{max-width:1100px}.wrap{max-width:1100px}
+.sw{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;cursor:pointer}
+.sw input{width:26px;height:26px;min-height:0;margin:0;flex:none}
+.state{display:inline-block;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;margin-left:6px}
+.state.on{background:#1a985033}.state.off{background:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}
+.grid>label{display:grid;gap:6px;font-weight:600}
+.grid select,.grid input{min-height:44px;font-size:16px;padding:6px 10px;width:100%;box-sizing:border-box}
+.cls{border:1px solid var(--line);border-left:6px solid var(--c,#2f4a7a);border-radius:14px;padding:10px 14px;margin:0 0 12px}
+.cls h3{margin:0 0 6px;font-size:18px}
+.hrs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.hrs label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:36px;font-weight:600;cursor:pointer}
+.hrs input{width:18px;height:18px;min-height:0;margin:0}
+.wk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px}
+.wk button{min-height:36px;padding:2px 12px}
+.msg{font-weight:600;min-height:1.3em;margin:8px 0 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{min-height:44px;border-radius:999px;padding:4px 16px}
+.tabs button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:0 0 12px}
+.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl select,.ctl input{min-height:44px;font-size:15px;padding:6px 8px}
+.ctl .grow{flex:1 1 260px}.ctl .grow input,.ctl .grow select{width:100%;box-sizing:border-box}
+.sqs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.sqs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.sqs{grid-template-columns:1fr}}
+.sqe{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:6px;align-content:start}
+.sqe .hdr{display:flex;gap:6px;align-items:center}
+.sqe .hdr b{font-size:15px;color:var(--mut)}
+.sqe input,.sqe select,.sqe textarea{width:100%;box-sizing:border-box;font-size:15px;padding:6px 8px;min-height:40px}
+.sqe textarea{min-height:70px;resize:vertical;font-family:inherit}
+.sqe .ic{width:56px;flex:none;text-align:center;font-size:20px}
+.sqe .lk{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;background:var(--soft);white-space:nowrap}
+.tag.saved{background:#1a985033}.tag.def{background:#f2b63240}
+.plan li{margin:4px 0}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:14px;text-align:center}
+.bar2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+@media(max-width:600px){.hd p{font-size:15px}.sw{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🧩 Choice Boards</h1>
+  <p>Each week, students get a board of 9 activities tied to that week's standards. They pick some, finish them, and turn in one board for a grade. It lands on Turned-In Work and in your Gradebook.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card" id="set"><p class="sub">Loading your settings…</p></section>
+    <section class="card">
+      <h2>✏️ See or change a week's board</h2>
+      <p class="sub">Every week starts with a board built from your pacing guide and the site's labs, explorers, escape rooms and vocab sheets, plus make-it-yourself activities. Change any square and save, and students see your version.</p>
+      <div class="tabs" id="tabs" role="group" aria-label="Class"></div>
+      <div class="ctl"><label>Week<select id="wkSel"></select></label><button id="wkThis">This week</button><span id="srcTag"></span></div>
+      <div id="ed"><p class="sub">Loading…</p></div>
+    </section>
+    <section class="card">
+      <h2>📥 Turned in</h2>
+      <p class="sub" id="tiSub">Boards students turned in for the week shown above. Grade them on Turned-In Work.</p>
+      <div id="ti"></div>
+      <div class="bar2"><a class="btnlink pri" href="/tests/teacher/review/?show=grade">Grade on Turned-In Work →</a><a class="btnlink" href="/tests/teacher/gradebook/">Gradebook</a></div>
+    </section>
+  </div>
+</main>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/pacing-data.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/choice-board.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const B=CBRD,KIND={site:"On the site",write:"Write",draw:"Draw",teach:"Teach"},ICON={Explorer:"🔭",Lab:"🔬",Worksheet:"📄","Vocab sheet":"📝","Escape room":"🔐",Review:"🔁",Game:"🎮"};
+let C=null,A=[],CUR={k:"sci6",n:1},BD=null,SAVED=false,DIRTY=false;
+const fmt=s=>B.pd(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+const mem=()=>{try{return JSON.parse(localStorage.getItem("mwWeekAssign")||"{}")}catch(e){return{}}};
+
+/* first time: hours and week numbers from Assign a Pacing Guide Week, if he used it on this device */
+function prefill(c){const M=mem();if(B.CLS.some(K=>(c.hours[K.k]||[]).length))return c; /* he has set it up before */
+  B.CLS.forEach(K=>{c.hours[K.k]=(M.hours&&M.hours[K.k]&&M.hours[K.k].length?M.hours[K.k]:[K.hour]).slice();
+    const L=M.last&&M.last[K.k],cw=L?B.calWeek(L.mon):null;c.shift[K.k]=cw&&L.n?L.n-cw:0});
+  if(!c.from)c.from=B.nextMon(B.add(B.curMon(),1));return c}
+
+TT.start(async()=>{
+  try{C=await B.cfg(true);if(!C.on)prefill(C);drawSet()}catch(e){if(e.message!=="signin")$("set").innerHTML=`<h2>Couldn't load settings</h2><p>${esc(e.message)}</p>`;return}
+  CUR.k=B.CLS[1].k;CUR.n=B.weekFor(CUR.k,B.curMon(),C)||1;drawTabs();loadWeek();loadAsg();
+  B.auto();
+});
+
+/* ---------- settings ---------- */
+function drawSet(){const c=C,m0=B.curMon(),m1=B.nextMon(B.add(m0,1));
+  $("set").innerHTML=`<h2>📅 Weekly boards in My Assignments</h2>
+  <label class="sw"><input type="checkbox" id="on" ${c.on?"checked":""}> Put each week's board in My Assignments by itself <span class="state ${c.on?"on":"off"}" id="onS">${c.on?"On":"Off"}</span></label>
+  <p class="sub" style="margin:6px 0 0">When this is on, the site adds the coming week's board for each class whenever you open Teacher Home, Today, Turned-In Work or this page. Students see it starting the first day of that week.</p>
+  <div class="grid">
+    <label>Students pick<select id="pick">${[2,3,4,5].map(n=>`<option value="${n}" ${n===c.pick?"selected":""}>${n} of the 9</option>`).join("")}</select></label>
+    <label>Due<select id="due"><option value="last" ${c.due==="last"?"selected":""}>Last school day of the week</option><option value="mon" ${c.due==="mon"?"selected":""}>The next Monday</option></select></label>
+    <label>Start with<select id="from"><option value="${m0}" ${c.from&&c.from<=m0?"selected":""}>This week (${fmt(B.firstDay(m0))})</option><option value="${m1}" ${!c.from||c.from>m0?"selected":""}>Next school week (${fmt(B.firstDay(m1))})</option></select></label>
+  </div>
+  <h3 style="margin:6px 0">Your classes</h3>
+  ${B.CLS.map(K=>{const n=B.weekFor(K.k,m0,c),w=n&&B.week(K.k,n);return`<div class="cls" style="--c:${K.c}"><h3>${esc(K.name)}</h3>
+    <div class="hrs" role="group" aria-label="${esc(K.name)} hours">${B.HOURS.map(h=>`<label><input type="checkbox" data-k="${K.k}" data-h="${h}" ${(c.hours[K.k]||[]).includes(h)?"checked":""}> ${h} hour</label>`).join("")}</div>
+    <div class="wk">This week is guide <b>Week <span id="n-${K.k}">${n||"–"}</span></b>${w?" · "+esc(w.t):""}<button data-sh="${K.k}" data-d="-1" aria-label="${esc(K.name)}: one week back">− 1 week</button><button data-sh="${K.k}" data-d="1" aria-label="${esc(K.name)}: one week ahead">+ 1 week</button></div></div>`}).join("")}
+  <div class="row"><button class="pri" id="saveSet">Save settings</button><button id="asgNow">Add the boards now</button></div>
+  <p class="msg" id="setM" aria-live="polite"></p>
+  <div id="plan"></div>`;
+  $("on").onchange=()=>{c.on=$("on").checked;$("onS").textContent=c.on?"On":"Off";$("onS").className="state "+(c.on?"on":"off");drawPlan()};
+  $("pick").onchange=()=>{c.pick=+$("pick").value;drawPlan()};$("due").onchange=()=>{c.due=$("due").value;drawPlan()};$("from").onchange=()=>{c.from=$("from").value;drawPlan()};
+  $("set").querySelectorAll("[data-h]").forEach(el=>el.onchange=()=>{const k=el.dataset.k,a=c.hours[k]||(c.hours[k]=[]);el.checked?a.includes(el.dataset.h)||a.push(el.dataset.h):a.splice(a.indexOf(el.dataset.h),1);drawPlan()});
+  $("set").querySelectorAll("[data-sh]").forEach(el=>el.onclick=()=>{const k=el.dataset.sh;c.shift[k]=(Number(c.shift[k])||0)+Number(el.dataset.d);
+    const n=B.weekFor(k,m0,c);if(!n){c.shift[k]-=Number(el.dataset.d);return}drawSet();if(k===CUR.k){CUR.n=n;loadWeek()}});
+  $("saveSet").onclick=saveSet;$("asgNow").onclick=asgNow;drawPlan()}
+async function saveSet(){$("setM").textContent="Saving…";try{C=await B.saveCfg(C);$("setM").textContent=C.on?"✓ Saved. Weekly boards are on.":"✓ Saved. Weekly boards are off, so nothing goes to students by itself.";drawPlan()}catch(e){$("setM").textContent="Couldn't save: "+e.message}}
+async function loadAsg(){try{const j=await TT.api({action:"assignments"});A=j.ok?j.items||[]:[]}catch(e){A=[]}drawPlan()}
+function drawPlan(){if(!$("plan"))return;const p=B.plan(Object.assign({},C,{from:C.from}),A);
+  const any=B.CLS.some(K=>(C.hours[K.k]||[]).length);
+  $("plan").innerHTML=!any?`<p class="empty">Pick at least one hour for a class to send its boards.</p>`
+    :p.length?`<p style="margin:10px 0 4px"><b>${C.on?"Next to go out":"Would go out when you turn this on"}:</b></p><ul class="plan">${p.map(x=>`<li>${esc(B.cls(x.k).short)} · ${esc(x.item.title)} · ${x.item.hours.join(", ")} hour · shows ${fmt(x.item.start)}, due ${fmt(x.item.due)}</li>`).join("")}</ul>`
+    :`<p class="sub" style="margin-top:10px">✓ The boards for ${C.from>B.curMon()?"the week of "+fmt(B.firstDay(C.from)):"this week and next week"} are already in My Assignments. Students see each one on the first day of its week.</p>`}
+async function asgNow(){const p=B.plan(C,A);if(!p.length){$("setM").textContent="Nothing new to add. Those boards are already in My Assignments.";return}
+  if(!confirm(`Add ${p.length} choice board${p.length>1?"s":""} to My Assignments?\n\n`+p.map(x=>"• "+x.item.title+" ("+x.item.hours.join(", ")+" hour)").join("\n")))return;
+  $("setM").textContent="Adding…";try{await B.saveCfg(C);const n=await B.assign(p);C=await B.cfg(true);$("setM").textContent=`✓ Added ${n} board${n>1?"s":""} to My Assignments.`;await loadAsg()}catch(e){$("setM").textContent="Couldn't add them: "+e.message}}
+
+/* ---------- edit a week ---------- */
+function drawTabs(){$("tabs").innerHTML=B.CLS.map(K=>`<button data-k="${K.k}" aria-pressed="${K.k===CUR.k}">${esc(K.short)}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!leave())return;CUR.k=b.dataset.k;CUR.n=B.weekFor(CUR.k,B.curMon(),C)||CUR.n;drawTabs();loadWeek()});
+  const ws=(window.MW_PACE_WEEKS&&MW_PACE_WEEKS(CUR.k))||[],now=B.weekFor(CUR.k,B.curMon(),C);
+  $("wkSel").innerHTML=ws.map(w=>`<option value="${w.n}" ${w.n===CUR.n?"selected":""}>Week ${w.n}${w.n===now?" (this week)":""} · ${esc(w.t)}</option>`).join("");
+  $("wkSel").onchange=()=>{if(!leave()){$("wkSel").value=CUR.n;return}CUR.n=+$("wkSel").value;loadWeek()};
+  $("wkThis").onclick=()=>{if(!leave())return;CUR.n=B.weekFor(CUR.k,B.curMon(),C)||1;drawTabs();loadWeek()}}
+function leave(){return!DIRTY||confirm("You have changes to this board that aren't saved. Leave without saving?")}
+addEventListener("beforeunload",e=>{if(DIRTY){e.preventDefault();e.returnValue=""}});
+async function loadWeek(){DIRTY=false;$("wkSel").value=CUR.n;$("ed").innerHTML=`<p class="sub">Loading Week ${CUR.n}…</p>`;
+  try{const d=await B.doc(CUR.k,CUR.n);SAVED=!!d;BD=d?Object.assign({k:CUR.k,n:CUR.n},d):B.def(CUR.k,CUR.n)}catch(e){SAVED=false;BD=B.def(CUR.k,CUR.n)}
+  drawEd();loadTurned()}
+function picker(){const K=B.cls(CUR.k),codes=String(BD.s||"").split(/,\s*/).filter(Boolean);
+  const all=(window.MW_CAT||[]).filter(x=>x.h&&K.grades.includes(String(x.g))&&(x.a||"sci")===K.area&&!/^(Unit test|Vocab test|Slides)$/.test(x.y));
+  const hit=x=>String(x.s||"").split(/,\s*/).some(c=>codes.some(w=>c===w||c.indexOf(w)===0||w.indexOf(c)===0))||(BD.unit&&x.u===BD.unit)||(x.us||[]).includes(BD.unit);
+  const top=all.filter(hit),rest=all.filter(x=>!hit(x)).slice(0,250);
+  const opt=x=>`<option value="${esc(x.h)}" data-k="${esc(x.k||"")}" data-t="${esc(x.y)}: ${esc(String(x.t).replace(/\s+—\s+(Unit Test|Escape Room|Vocab Sheet|Review \(practice\))$/,""))}">${esc(x.y)} · ${esc(x.t)}</option>`;
+  return`<option value="">Use something on the site…</option>`+(top.length?`<optgroup label="This week's standards">${top.map(opt).join("")}</optgroup>`:"")+`<optgroup label="More for this class">${rest.map(opt).join("")}</optgroup>`}
+function drawEd(){const b=BD,P=picker();
+  $("srcTag").innerHTML=SAVED?`<span class="tag saved">Your saved version</span>`:`<span class="tag def">Built from your pacing guide</span>`;
+  $("ed").innerHTML=`<div class="ctl"><label class="grow">Board title<input id="bT" value="${esc(b.title)}" maxlength="120"></label><label>Standards<input id="bS" value="${esc(b.s)}" maxlength="120"></label>
+    <label>Students pick<select id="bP"><option value="0">Same as settings (${C.pick})</option>${[2,3,4,5].map(n=>`<option value="${n}" ${Number(b.pick)===n?"selected":""}>${n} of the 9</option>`).join("")}</select></label></div>
+  <div class="ctl"><label class="grow">Note to students (optional)<input id="bN" value="${esc(b.note||"")}" maxlength="300" placeholder="Shown at the top of the board"></label></div>
+  <div class="sqs">${b.sq.map((q,i)=>`<div class="sqe" data-i="${i}"><div class="hdr"><b>${"ABCDEFGHI"[i]}</b><input class="ic" data-f="icon" value="${esc(q.icon)}" aria-label="Square ${"ABCDEFGHI"[i]} icon" maxlength="8">
+      <select data-f="kind" aria-label="Square ${"ABCDEFGHI"[i]} kind">${Object.keys(KIND).map(k=>`<option value="${k}" ${q.kind===k?"selected":""}>${KIND[k]}</option>`).join("")}</select></div>
+    <input data-f="t" value="${esc(q.t)}" aria-label="Square ${"ABCDEFGHI"[i]} title" maxlength="90" placeholder="Title">
+    <textarea data-f="how" aria-label="Square ${"ABCDEFGHI"[i]} directions" maxlength="400" placeholder="What students do">${esc(q.how)}</textarea>
+    <select data-f="pick" aria-label="Square ${"ABCDEFGHI"[i]}: use something on the site">${P}</select>
+    <div class="lk">${q.h?`Link: <a href="${esc(q.h)}" target="_blank" rel="noopener">${esc(q.h)}</a> <button data-clr="${i}" style="min-height:28px;padding:0 8px;font-size:13px">Remove link</button>`:"No link"}</div></div>`).join("")}</div>
+  <div class="bar2"><button class="pri" id="bSave">Save this week</button><a class="btnlink" id="bTry" href="${esc(B.link(CUR.k,CUR.n))}&try=1" target="_blank" rel="noopener">See it as a student ↗</a>${SAVED?`<button id="bReset">Go back to the built version</button>`:""}</div>
+  <p class="msg" id="edM" aria-live="polite"></p>`;
+  const mark=()=>{DIRTY=true;$("edM").textContent="Not saved yet.";$("bTry").title="Save first to preview your changes"};
+  [["bT","title"],["bS","s"],["bN","note"]].forEach(([id,f])=>$(id).oninput=()=>{b[f]=$(id).value;mark()});$("bP").onchange=()=>{b.pick=+$("bP").value;mark()};
+  $("ed").querySelectorAll(".sqe").forEach(el=>{const q=b.sq[+el.dataset.i];
+    el.querySelectorAll("[data-f]").forEach(f=>{const ev=f.tagName==="SELECT"?"onchange":"oninput";f[ev]=()=>{
+      if(f.dataset.f==="pick"){const o=f.selectedOptions[0];if(!o.value)return;const was=q.kind;q.h=o.value;q.k=o.dataset.k||"";q.kind="site";q.t=o.dataset.t.slice(0,90);if(!q.how||was!=="site")q.how="Finish it on the site, then write what you learned.";q.icon=ICON[o.dataset.t.split(":")[0]]||"🔗";drawEd();DIRTY=true;$("edM").textContent="Not saved yet.";return}
+      q[f.dataset.f]=f.value;if(f.dataset.f==="kind"&&f.value==="site"&&!q.h)$("edM").textContent="Pick something on the site for this square, or it saves as a Write square.";else mark()}})});
+  $("ed").querySelectorAll("[data-clr]").forEach(x=>x.onclick=()=>{const q=b.sq[+x.dataset.clr];q.h="";q.k="";if(q.kind==="site")q.kind="write";drawEd();DIRTY=true;$("edM").textContent="Not saved yet."});
+  $("bSave").onclick=async()=>{$("edM").textContent="Saving…";try{const o=await B.saveDoc(CUR.k,CUR.n,b);BD=Object.assign({k:CUR.k,n:CUR.n},o);SAVED=true;DIRTY=false;drawEd();$("edM").textContent="✓ Saved. Students see this version of Week "+CUR.n+"."}catch(e){$("edM").textContent="Couldn't save: "+e.message}};
+  if($("bReset"))$("bReset").onclick=async()=>{if(!confirm("Go back to the board built from your pacing guide? Your changes to this week will be removed."))return;
+    try{await B.delDoc(CUR.k,CUR.n);DIRTY=false;await loadWeek();$("edM").textContent="✓ This week uses the built board again."}catch(e){$("edM").textContent="Couldn't change it: "+e.message}}}
+
+/* ---------- turned in ---------- */
+async function loadTurned(){const K=B.cls(CUR.k),key=B.key(CUR.k,CUR.n);$("tiSub").textContent=`Boards students turned in for ${K.short} Week ${CUR.n}. Grade them on Turned-In Work.`;$("ti").innerHTML=`<p class="sub">Loading…</p>`;
+  try{const j=await TT.api({action:"gb",area:K.area});if(!j.ok)throw new Error(j.error);
+    const by={};(j.rows||[]).filter(r=>r.id===key).forEach(r=>{const k=String(r.name).toLowerCase()+"|"+r.hour;if(!by[k]||String(r.at)>String(by[k].at))by[k]=r});
+    const rs=Object.values(by).sort((a,b)=>String(a.hour).localeCompare(String(b.hour))||String(a.name).localeCompare(String(b.name)));
+    if(!rs.length){$("ti").innerHTML=`<p class="empty">No boards turned in for this week yet.</p>`;return}
+    const g=rs.filter(r=>!(r.adj===""||r.adj==null)||!(r.score===""||r.score==null)).length;
+    $("ti").innerHTML=`<p><b>${rs.length}</b> turned in · <b>${g}</b> graded · <b>${rs.length-g}</b> waiting for a grade</p><ul class="plan">${rs.map(r=>{const s=r.adj!==""&&r.adj!=null?r.adj:r.score;return`<li>${esc(r.name)} · ${esc(r.hour)} hour · ${s===""||s==null?"waiting for a grade":String(s).toUpperCase()==="EX"?"excused":"<b>"+Math.round(Number(s))+"%</b>"}</li>`}).join("")}</ul>`}
+  catch(e){if(e.message!=="signin")$("ti").innerHTML=`<p class="sub">Couldn't load turned-in boards: ${esc(e.message)}</p>`}}
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

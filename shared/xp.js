@@ -12,11 +12,11 @@
     return isFinite(n) ? Math.max(0, Math.min(110, n)) : 0;
   }
   /* turned in, waiting for the teacher's grade: a Question of the Day answer or a written-only exit ticket with no score yet */
-  function pending(r) { return (r.adj === "" || r.adj == null) && (r.score === "" || r.score == null) && (r.total === "" || r.total == null) && /^(qotd|et):/.test(String(r.id || "")); }
+  function pending(r) { return (r.adj === "" || r.adj == null) && (r.score === "" || r.score == null) && (r.total === "" || r.total == null) && /^(qotd|et|cb):/.test(String(r.id || "")); }
   function typeOf(id) {
     id = String(id || "");
     if (id.indexOf("lab:/explorers/") === 0) return "Explorer";
-    var P = [["lab:", "Lab"], ["esc:", "Escape room"], ["ws:", "Worksheet"], ["sheet:", "Vocab sheet"], ["qotdq:", "QOTD quiz"], ["qotd:", "Question of the Day"], ["lq:", "Live quiz"], ["bench:", "9 Weeks test"], ["ls:", "Lesson sheet"], ["gb:", "Grade"], ["pr:", "Practice"], ["et:", "Exit ticket"]];
+    var P = [["lab:", "Lab"], ["esc:", "Escape room"], ["ws:", "Worksheet"], ["sheet:", "Vocab sheet"], ["qotdq:", "QOTD quiz"], ["qotd:", "Question of the Day"], ["lq:", "Live quiz"], ["bench:", "9 Weeks test"], ["ls:", "Lesson sheet"], ["gb:", "Grade"], ["pr:", "Practice"], ["et:", "Exit ticket"], ["cb:", "Choice board"]];
     for (var i = 0; i < P.length; i++) if (id.indexOf(P[i][0]) === 0) return P[i][1];
     return /vocab/i.test(id) ? "Vocab test" : "Test";
   }
