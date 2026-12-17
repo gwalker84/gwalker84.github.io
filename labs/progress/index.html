@@ -72,7 +72,7 @@ tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
   <h1>⭐ My Progress</h1>
   <p>Your level, badges, and how you're doing on every standard.</p>
   <div class="lvl" id="lvl"></div>
-  <nav id="tabs" role="tablist" hidden><button data-v="std" class="on">🎯 Standards</button><button data-v="bdg">🏅 Badges</button><button data-v="goal">🏁 Goals</button><button data-v="prac">🎯 Practice</button><button data-v="aq">🧭 Collections</button><button data-v="shop">🎨 Customize (nameplate shop)</button><button data-v="candy">🍬 Candy</button><button data-v="lb">🏆 Leaderboard</button><button data-v="his">🕘 My work</button></nav>
+  <nav id="tabs" role="tablist" hidden><button data-v="wk" class="on">📅 This week</button><button data-v="std">🎯 Standards</button><button data-v="bdg">🏅 Badges</button><button data-v="goal">🏁 Goals</button><button data-v="prac">🎯 Practice</button><button data-v="aq">🧭 Collections</button><button data-v="shop">🎨 Customize (nameplate shop)</button><button data-v="candy">🍬 Candy</button><button data-v="lb">🏆 Leaderboard</button><button data-v="his">🕘 My work</button></nav>
 </div></header>
 <main><div id="out" aria-live="polite"></div></main>
 <script src="/shared/catalog.js"></script>
@@ -80,6 +80,7 @@ tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
 <script src="/shared/std-titles.js"></script>
 <script src="/shared/pacing-data.js"></script>
 <script src="/shared/xp.js"></script>
+<script src="/labs/progress/week.js?v=1"></script>
 <script src="/shared/alchemy-badges.js"></script>
 <script src="/shared/nameplates.js"></script>
 <script src="/shared/fish.js"></script>
@@ -92,8 +93,9 @@ tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
 const $=id=>document.getElementById(id), X=window.MW_XP;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const me=()=>{try{return JSON.parse(localStorage.getItem("mwStudent")||"null")}catch(e){return null}};
-const post=d=>fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(r=>r.json());
-let D=null,V=new URLSearchParams(location.search).get("tab")||"std",OPEN="",NPB=false;
+const DEMO=new URLSearchParams(location.search).has("demo");
+const post=d=>DEMO?Promise.resolve({ok:false,error:"sample"}):fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(r=>r.json());
+let D=null,V=new URLSearchParams(location.search).get("tab")||"wk",OPEN="",NPB=false;
 const NPI=x=>MW_NP.item(x);
 document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===V));
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{V=b.dataset.v;TVV=null;if(V==="aq"&&window.MW_COLUI)MW_COLUI.home();document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));draw()});
@@ -104,7 +106,7 @@ function header(){
    <small><b>${xp.toLocaleString()} XP</b> · ${(b-xp).toLocaleString()} XP to level ${L+1} (${esc(X.title(L+1))})</small></div>
    ${bd&&bd.me&&!bd.off?`<div class="rank"><b>#${bd.me.rank}</b>of ${bd.me.of} in ${esc(D.s.hour)} hour</div>`:""}
    <div class="rank"><b>${D.badges.filter(x=>x.got).length}</b>of ${D.badges.length} badges</div>${(()=>{const x=window.mwStreakGet&&window.mwStreakGet();return x&&x.streak?`<div class="rank"><b>🔥 ${x.streak}</b>day streak${x.best>x.streak?` (best ${x.best})`:""}</div>`:""})()}${(()=>{const di=diveInfo();return di.streak?`<div class="rank"><b>🤿 ${di.streak}</b>dive streak${di.best>di.streak?` (best ${di.best})`:""}</div>`:""})()}${D.pm?`<div class="rank"><b>🙌 ${D.pm.total}</b>class points</div>`:""}${D.np?`<div class="rank"><b>🪙 ${D.np.coins.toLocaleString()}</b>Lab Coins</div>`:""}`;
-  try{localStorage.setItem("mwXP",JSON.stringify({n:D.s.name,h:D.s.hour,xp:xp,lv:L,at:Date.now()}))}catch(e){}
+  if(!DEMO)try{localStorage.setItem("mwXP",JSON.stringify({n:D.s.name,h:D.s.hour,xp:xp,lv:L,at:Date.now()}))}catch(e){}
 }
 function stdSection(area,label){
   const g=D.s.grade,list=X.gradeStandards(g,area);if(!list.length)return"";
@@ -119,6 +121,7 @@ function detail(s){
 }
 function draw(){
   const O=$("out");
+  if(V==="wk"&&window.MW_WEEK){MW_WEEK.draw(O,D);return}
   if(V==="aq"){if(window.MW_COLUI&&MW_COLUI.draw())return;aquarium();return}
   if(V==="candy"){candy();return}
   if(V==="std"){
@@ -563,8 +566,21 @@ function badgeToast(list){const el=document.createElement("div");el.setAttribute
   el.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3a2f5c;color:#fff;border-radius:18px;padding:14px 22px;font:700 20px Fredoka,sans-serif;z-index:80;box-shadow:0 10px 30px #0005;text-align:center;max-width:92vw";
   el.innerHTML=`🏅 New badge${list.length>1?"s":""}!<br><span style="font-size:17px;font-weight:600">${list.slice(0,3).map(b=>b.icon+" "+esc(b.name)).join(" · ")}${list.length>3?" and more":""}</span>`;
   el.onclick=()=>el.remove();document.body.appendChild(el);setTimeout(()=>el.remove(),6000)}
+/* ?demo: made-up sample student, nothing sent or saved */
+function demoData(){
+  const s={name:"Sample Student",hour:"3rd",grade:"6"},rows=[],now=new Date();
+  const cat=(window.MW_CAT||[]).filter(c=>String(c.g)==="6"&&c.k&&/^(ws|lab):/.test(c.k)).slice(0,60);
+  let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  for(let d=55;d>=0;d--){const day=new Date(now.getTime()-d*864e5);if(day.getDay()===0||day.getDay()===6)continue;
+    const n=Math.floor(rnd()*3);for(let i=0;i<n;i++){const c=cat[Math.floor(rnd()*cat.length)]||{k:"ws:demo"+d,t:"Sample worksheet",s:"6.PS4.2"};
+      const sc=Math.round(45+rnd()*55);day.setHours(9+i,10,0,0);
+      rows.push({area:c.a||"sci",at:day.toISOString(),name:s.name,hour:s.hour,grade:"6",test:c.t,standards:c.s||"",mc:5,fib:0,score:sc,total:sc,missed:"",id:c.k,adj:"",note:""})}}
+  const its=X.items(rows);
+  return {s,its,rows,xp:X.totalXP(its),mm:X.mastery(its),badges:[],gl:null,pm:null,board:null,np:null,dv:null,fish:null};
+}
 async function load(quiet){
   const s=me(),O=$("out");
+  if(DEMO){const sd=demoData();D=sd;reBadges(true);$("tabs").hidden=false;header();draw();return}
   if(!s){$("lvl").innerHTML="";$("tabs").hidden=true;O.innerHTML=`<section class="card"><h2>Sign in first</h2><p>Sign in with your first and last name and your class hour, the same way you do on labs and tests.</p><button class="pri" id="sin">Sign in</button></section>`;
     $("sin").onclick=()=>window.mwStudent&&window.mwStudent.signIn();return}
   if(!window.RESULTS_URL){O.innerHTML=`<section class="card"><p>Progress is not connected yet.</p></section>`;return}
