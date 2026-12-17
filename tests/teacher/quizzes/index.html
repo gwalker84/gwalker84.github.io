@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quiz Builder · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#5b3d8a}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{border:0;border-radius:14px 14px 0 0;background:transparent;color:#eef;padding:10px 18px 12px;min-height:0}
+.tabs button.on{background:var(--bg);color:var(--ink)}
+.bar2{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.bar2 label{font-weight:600;display:flex;flex-direction:column;gap:4px}.bar2 select,.bar2 input{width:auto;min-height:44px}
+.wk{display:flex;gap:6px;align-items:center}.wk b{font:600 18px Fredoka,sans-serif;min-width:190px;text-align:center}
+.list{display:grid;gap:6px;margin:8px 0}
+.li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.li input[type=checkbox]{width:20px;height:20px;min-height:0;margin:3px 0 0;flex:none}
+.li .t{font-weight:600}.li .m{font-size:13px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.sc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.sc input{width:18px;height:18px;min-height:0;margin:0}.sc small{color:var(--mut)}
+.sc.none{opacity:.55}
+.q{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:grid;gap:8px}
+.qh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.qh b{font-family:Fredoka,sans-serif;font-size:18px}
+.qh .ty{font-size:13px;background:var(--soft);border-radius:999px;padding:2px 10px}.qh .sd{font-size:13px;color:var(--mut)}
+.qh .sp{flex:1}.qh button{min-height:36px;padding:4px 10px;font-size:14px}
+.q textarea{display:block;margin-top:4px;font:inherit;width:100%;min-height:60px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.ch{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 10px;align-items:center}.ch span{font-size:13px;font-weight:600;color:var(--mut)}.ch span.ok{color:var(--ok)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 40px;gap:6px}.pr button{min-height:40px;padding:2px}
+.msg{font-weight:600;min-height:1.4em}
+.sticky{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:5;border-radius:0 0 18px 18px}
+.qz{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 0}.qz .t{font-weight:600;flex:1;min-width:200px}.qz button,.qz a{min-height:38px;padding:4px 12px;font-size:14px}
+.btnlike{text-decoration:none;color:inherit;display:inline-grid;place-items:center;border-radius:12px;border:2px solid var(--line);font-weight:600}
+.note{background:var(--soft);border-radius:12px;padding:10px 14px;margin:8px 0}
+@media (max-width:640px){.ch{grid-template-columns:1fr}.pr{grid-template-columns:1fr 40px}.pr input:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>📝 Quiz Builder</h1>
+  <p>Make a weekly quiz from the work you assigned that week, or a vocab quiz from any vocab list. Check the questions, change anything you want, then assign it. Students take it like a test, and scores go to your results sheet.</p>
+  <nav class="tabs" role="tablist"><button id="tW" class="on" role="tab">🗓️ Weekly quiz</button><button id="tV" role="tab">📖 Vocab quiz</button><button id="tM" role="tab">📚 My quizzes</button></nav>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <!-- weekly -->
+    <section id="pW">
+      <section class="card">
+        <h2>1. Pick the class and week</h2>
+        <div class="bar2" style="margin-top:10px">
+          <label>Hour <select id="wH"></select></label>
+          <div class="wk"><button id="wPrev" aria-label="Week before">◀</button><b id="wT" aria-live="polite"></b><button id="wNext" aria-label="Week after">▶</button><button id="wThis">This week</button></div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>2. Work assigned that week</h2>
+        <p class="sub">Uncheck anything the quiz should skip. The quiz uses the standards of the work you leave checked.</p>
+        <div id="wList" class="list"><p class="sub">Loading your assignments…</p></div>
+      </section>
+      <section class="card">
+        <h2>3. Standards and size</h2>
+        <p class="sub">Questions come from the review question banks for these standards (not the unit tests, so those stay new) and, for science, from the Science Dash bank. The number after each standard is how many questions it has.</p>
+        <div id="wStd" class="chips"></div>
+        <div class="bar2"><label>Add a standard <input id="wAdd" list="stdList" placeholder="like 6.PS1.4 or 6.2" style="width:200px"></label><button id="wAddB">Add</button></div>
+        <datalist id="stdList"></datalist>
+        <div class="bar2" style="margin-top:14px">
+          <label>Questions <select id="wN"><option>5</option><option>8</option><option selected>10</option><option>12</option><option>15</option><option>20</option><option>25</option></select></label>
+          <label id="wVL" hidden>Vocab questions <select id="wV"><option value="0">None</option><option>3</option><option selected>5</option><option>8</option></select></label>
+          <button class="pri" id="wGo">Build the quiz</button>
+        </div>
+        <p class="sub" id="wVN" style="margin:8px 0 0"></p>
+        <p class="msg" id="wMsg" aria-live="polite"></p>
+      </section>
+    </section>
+    <!-- vocab -->
+    <section id="pV" hidden>
+      <section class="card">
+        <h2>1. Pick a vocab list</h2>
+        <div class="bar2" style="margin-top:10px"><label>Subject <select id="vA"></select></label><label>Grade <select id="vG"><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label></div>
+        <div id="vU" class="list"></div>
+      </section>
+      <section class="card">
+        <h2>2. Words</h2>
+        <p class="sub" id="vWN">Pick a list above.</p>
+        <div class="row" style="margin-bottom:8px"><button id="vAll">Check all</button><button id="vNone">Uncheck all</button></div>
+        <div id="vW" class="chips"></div>
+      </section>
+      <section class="card">
+        <h2>3. Kinds of questions</h2>
+        <div class="chips">
+          <label class="sc"><input type="checkbox" id="kMa" checked> Matching (word to meaning)</label>
+          <label class="sc"><input type="checkbox" id="kMw" checked> Multiple choice: pick the word for the meaning</label>
+          <label class="sc"><input type="checkbox" id="kMd"> Multiple choice: pick the meaning for the word</label>
+          <label class="sc"><input type="checkbox" id="kFb" checked> Fill in the word</label>
+        </div>
+        <div class="bar2"><label>How many <select id="vMode"><option value="once">Each word once (kinds mixed)</option><option value="all">Each word in every kind checked</option></select></label>
+          <button class="pri" id="vGo">Build the quiz</button></div>
+        <p class="msg" id="vMsg" aria-live="polite"></p>
+      </section>
+    </section>
+    <!-- editor -->
+    <section id="pE" hidden>
+      <section class="card">
+        <div class="row" style="justify-content:space-between"><h2 id="eH">Check your quiz</h2><button id="eBack">← Back</button></div>
+        <div class="bar2" style="margin-top:10px">
+          <label style="flex:1;min-width:240px">Quiz title <input id="eT" maxlength="140"></label>
+        </div>
+        <div class="chips">
+          <label class="sc"><input type="checkbox" id="eShow"> Show the right answers after students turn it in</label>
+          <label class="sc"><input type="checkbox" id="eBank" checked> Word bank for fill in the blank</label>
+        </div>
+        <p class="sub" style="margin:0">Students see multiple choice first, then matching, then fill in the blank. Every question (and every matching row) is worth the same. Type over anything to change it.</p>
+      </section>
+      <section class="card" style="padding-bottom:0">
+        <div id="eQ"></div>
+        <div class="row" style="margin:6px 0 14px"><button id="eAddMc">＋ Multiple choice</button><button id="eAddFb">＋ Fill in the blank</button><button id="eAddMa">＋ Matching</button><button id="eAddBank" hidden>＋ One more from the question bank</button></div>
+        <div class="sticky"><button class="pri" id="eSave">💾 Save quiz</button><button id="eAssign">📋 Save and assign</button><button id="ePrev">👀 Preview as a student</button><span class="msg" id="eMsg" aria-live="polite"></span></div>
+      </section>
+    </section>
+    <!-- my quizzes -->
+    <section id="pM" hidden>
+      <section class="card"><h2>My quizzes</h2><p class="sub">Every weekly and vocab quiz you saved. Scores show up in Results and the Gradebook under the quiz title.</p><div id="mL"><p class="sub">Loading…</p></div></section>
+    </section>
+  </div>
+</main>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/catalog-careers.js"></script>
+<script src="/shared/catalog-slides.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="../../data/g5.js"></script>
+<script src="../../data/g6.js"></script>
+<script src="../../data/g7.js"></script>
+<script src="../../data/g8.js"></script>
+<script src="../../data/geo6.js"></script>
+<script src="../../data/geo6-words.js"></script>
+<script src="../../data/us5.js"></script>
+<script src="../../data/east7.js"></script>
+<script src="../../data/us8.js"></script>
+<script src="../../data/ssvocab.js"></script>
+<script src="../../data/vocab.js"></script>
+<script src="../../data/ela.js"></script>
+<script src="../../data/elavocab.js"></script>
+<script src="../../data/math.js"></script>
+<script src="../../data/review/files.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="../assign.js"></script>
+<script src="quizzes.js"></script>
+</body>
+</html>

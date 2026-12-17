@@ -38,7 +38,7 @@
       var st = document.getElementById("ta-st").value, du = document.getElementById("ta-du").value;
       if (du && st && du < st) { m.textContent = "The due date is before the day it shows up."; return; }
       m.textContent = "Assigning…"; this.disabled = true;
-      var type = { "Unit test": "Unit test", "Vocab test": "Vocab test", "Worksheet": "Worksheet", "Vocab sheet": "Vocab sheet", "Escape room": "Escape room", "Lab": "Lab", "Explorer": "Explorer", "Review": "Review" }[c.y] || "Link";
+      var type = { "Unit test": "Unit test", "Vocab test": "Vocab test", "Worksheet": "Worksheet", "Vocab sheet": "Vocab sheet", "Escape room": "Escape room", "Lab": "Lab", "Explorer": "Explorer", "Review": "Review", "Weekly quiz": "Weekly quiz", "Vocab quiz": "Vocab quiz" }[c.y] || "Link";
       var item = { title: c.t, type: type, area: c.a || "sci", link: c.h, key: c.k || "", grade: String(c.g || ""), hours: studs.length ? who.map(function (s) { return s.hour; }).filter(function (h, i, a) { return a.indexOf(h) === i; }) : hours,
         students: studs.length ? who.map(function (s) { return s.name; }) : [], start: st, due: du, note: document.getElementById("ta-n").value.trim() };
       try { var j = await TT.api({ action: "addAssignments", items: [item] }); if (!j.ok) throw new Error(j.error);
