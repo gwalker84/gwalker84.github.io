@@ -64,11 +64,11 @@
   /* ---------- recent activities ---------- */
   function cleanTitle(t) { return String(t || '').replace(/\s+/g, ' ').replace(/^Walker Labs:\s*/i, '').replace(/\s*[|·—–]\s*(Mr\.? Walker'?s?.*|Walker Labs.*)$/i, '').replace(/^[^\p{L}\p{N}]+/u, '').trim().slice(0, 70); }
   function recentGet() { var r = ls('wlRecent'); return Array.isArray(r) ? r : []; }
-  function recordVisit() {
+  function recordVisit(n) {
     if (framed || isTeacher || isHub || path === '/' || /^\/(search|hidden-treasure-demo)\//.test(path)) return;
     var h1 = D.querySelector('header h1, main h1, h1');
     var t = cleanTitle((h1 && h1.textContent.length > 3 && h1.textContent.length < 90 ? h1.textContent : '') || D.title);
-    if (!t) return;
+    if (!t || /^loading/i.test(t)) { if ((n || 0) < 3) setTimeout(function () { recordVisit((n || 0) + 1); }, 2500); return; }
     var href = path + location.search, a = /^\/geography/.test(path) ? 'ss' : /^\/math/.test(path) ? 'math' : /^\/ela/.test(path) ? 'ela' : /^\/careers/.test(path) ? 'car' : /^\/tests/.test(path) ? 'test' : 'sci';
     var r = recentGet().filter(function (x) { return x && x.h !== href; });
     r.unshift({ h: href, t: t, a: a, at: Date.now() });
