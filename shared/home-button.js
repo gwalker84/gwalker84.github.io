@@ -24,7 +24,7 @@
   /* lab guide on labs and explorers (the kit checks /shared/lab-info.js and shows only on listed labs) */
   try {
     if (/^\/(virtual-labs|explorers|geography|math|ela|cells-to-traits|body-systems-genetics|sun-and-stars|sun-moon-earth)\/([^/]+\/)?$/.test(path) && !/\/teacher\//.test(path) && !document.querySelector('script[src^="/shared/wl-lab-kit.js"]')) {
-      var lk = document.createElement('script'); lk.src = '/shared/wl-lab-kit.js?v=2'; lk.async = true; (document.head || document.documentElement).appendChild(lk);
+      var lk = document.createElement('script'); lk.src = '/shared/wl-lab-kit.js?v=3'; lk.async = true; (document.head || document.documentElement).appendChild(lk);
     }
   } catch (e) {}
 
