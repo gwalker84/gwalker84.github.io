@@ -18,7 +18,7 @@
 .card h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.card h2 a{font:600 14px Lexend,sans-serif}
 .it{padding:9px 0;border-top:1px solid var(--line)}.it:first-of-type{border-top:0}.it .m{color:var(--mut);font-size:14px}
 .pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;background:var(--soft);margin:2px 4px 2px 0}
-.pill.bad{background:#e8603c33}.pill.ok{background:#1a985033}.pill.mid{background:#f2b63240}
+.pill{color:var(--ink)}.pill.bad{background:#e8603c40}.pill.ok{background:#1a985040}.pill.mid{background:#f2b63250}
 .short{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.short a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;text-decoration:none;color:inherit}
 .short a:hover{border-color:var(--acc)}
 .bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px}
@@ -31,7 +31,7 @@ table.st{border-collapse:collapse;width:100%;font-size:14.5px}
 .st th{position:sticky;top:0;background:var(--soft);z-index:1}
 .st th button{all:unset;cursor:pointer;font-weight:700}.st th button:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:4px}
 .st td.n{text-align:right;font-variant-numeric:tabular-nums}
-.st tr.row{cursor:pointer}.st tr.row:hover td{background:var(--soft)}
+.st tr.srow{cursor:pointer}.st tr.srow:hover td{background:var(--soft)}
 .st td button.lk{min-height:34px;padding:2px 12px;font-size:13.5px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
 dialog#stu{border:0;border-radius:18px;padding:0;width:min(760px,96vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
@@ -230,11 +230,11 @@ function val(x,k){return k==="name"?x.s.name.split(/\s+/).pop().toLowerCase():k=
 function table(){
   const L=LIST.slice().sort((a,b)=>{const va=val(a,SORT.k),vb=val(b,SORT.k);return (va<vb?-1:va>vb?1:0)*SORT.dir||a.s.name.localeCompare(b.s.name)});
   if(!L.length){$("tw").innerHTML=`<p class="empty" style="padding:12px">No students match these choices. Add rosters on the Teacher Page, or pick another hour or grade.</p>`;return}
-  $("tw").innerHTML=`<table class="st"><thead><tr>${COLS.map(([k,t])=>`<th scope="col" aria-sort="${SORT.k===k?(SORT.dir>0?"ascending":"descending"):"none"}"><button data-k="${k}">${t}${SORT.k===k?(SORT.dir>0?" ▲":" ▼"):""}</button></th>`).join("")}<th scope="col"><span class="wln-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Details</span></th></tr></thead><tbody>${L.map(x=>`<tr class="row" data-k="${esc(x.s.k)}"><td><b>${esc(x.s.name)}</b></td><td>${esc(x.s.hour)}</td><td>${esc(x.s.grade||"")}</td>
+  $("tw").innerHTML=`<table class="st"><thead><tr>${COLS.map(([k,t])=>`<th scope="col" aria-sort="${SORT.k===k?(SORT.dir>0?"ascending":"descending"):"none"}"><button data-k="${k}">${t}${SORT.k===k?(SORT.dir>0?" ▲":" ▼"):""}</button></th>`).join("")}<th scope="col"><span class="wln-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Details</span></th></tr></thead><tbody>${L.map(x=>`<tr class="srow" data-k="${esc(x.s.k)}"><td><b>${esc(x.s.name)}</b></td><td>${esc(x.s.hour)}</td><td>${esc(x.s.grade||"")}</td>
     <td class="n">${x.avg==null?"–":`<span class="dot" style="background:${X.band(x.avg).c}"></span>${x.avg}%`}</td><td class="n">${x.mastery==null?"–":`<span class="dot" style="background:${X.band(x.mastery).c}"></span>${x.mastery}%`}</td>
     <td class="n">${x.turned}</td><td class="n" style="${x.miss.length?"color:var(--bad);font-weight:700":""}">${x.miss.length}</td><td>${esc(ago(x.last))}</td><td><button class="lk" data-stu="${esc(x.s.k)}">Open</button></td></tr>`).join("")}</tbody></table>`;
   $("tw").querySelectorAll("th button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;SORT=SORT.k===k?{k,dir:-SORT.dir}:{k,dir:k==="name"||k==="hour"||k==="grade"?1:(k==="avg"||k==="mastery"?1:-1)};table();const nb=$("tw").querySelector(`th button[data-k="${k}"]`);if(nb)nb.focus()});
-  $("tw").querySelectorAll("tr.row").forEach(tr=>tr.onclick=e=>{if(e.target.closest("button"))return;openStu(tr.dataset.k)});
+  $("tw").querySelectorAll("tr.srow").forEach(tr=>tr.onclick=e=>{if(e.target.closest("button"))return;openStu(tr.dataset.k)});
   $("tw").querySelectorAll("[data-stu]").forEach(b=>b.onclick=e=>{e.stopPropagation();openStu(b.dataset.stu)});
 }
 
