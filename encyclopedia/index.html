@@ -33,7 +33,7 @@
 .ent .labs a{text-decoration:none}
 .ent .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
 .empty{padding:20px 0;color:var(--wl-mut)}
-.more{display:flex;justify-content:center;margin:20px 0}
+.more{display:flex;justify-content:center;margin:20px 0}.more[hidden]{display:none}
 .feat{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .feat .w{font:700 26px var(--wl-head)}
 mark{background:var(--wl-gold);color:#231a00;border-radius:3px;padding:0 2px}
@@ -110,6 +110,7 @@ function card(e){
 }
 function draw(){
   var r=E.e.filter(match);
+  if(S.q){var ql=S.q.toLowerCase(),rk=function(e){var w=e.w.toLowerCase();return w===ql?0:w.indexOf(ql)===0?1:w.indexOf(ql)>=0?2:3};r=r.map(function(e,i){return[rk(e),i,e]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(x){return x[2]})}
   $('count').textContent=r.length===E.e.length?E.e.length+' science words':'Showing '+Math.min(r.length,S.n)+' of '+r.length+' matching words';
   $('list').innerHTML=r.length?r.slice(0,S.n).map(card).join(''):'<p class="empty">No words match. Try a shorter search, or pick All grades and All topics.</p>';
   $('moreWrap').hidden=r.length<=S.n;
