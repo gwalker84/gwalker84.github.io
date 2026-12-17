@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Benchmark Review · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#4a2f86}.hd .top{max-width:1300px}.wrap{max-width:1300px}
+.hours{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.hours button{min-height:44px;padding:6px 14px;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;text-align:left}
+.hours button small{font-size:12px;color:var(--mut);font-weight:500}
+.hours button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#08191c)}.hours button.on small{color:inherit;opacity:.85}
+.ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.ed label{display:grid;gap:4px;font-size:14px;font-weight:600}.ed select,.ed input[type=date],.ed input[type=text]{min-height:42px;font-size:15px;padding:6px 8px;width:100%}
+.sw{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;min-height:44px}.sw input{width:24px;height:24px;min-height:0}
+.stds{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.stds label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:14px;font-weight:600;background:var(--soft);cursor:pointer}
+.stds label input{width:18px;height:18px;min-height:0}
+.stds label.off{opacity:.55;background:transparent}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+.pill.on{background:light-dark(#d9f2e3,#173a28);color:light-dark(#1d6b41,#9de0b6)}.pill.off{background:var(--soft);color:var(--mut)}
+.hw{overflow:auto;max-height:72vh;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table.hm{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
+.hm th,.hm td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:center;padding:4px 6px}
+.hm thead th{position:sticky;top:0;background:var(--soft);z-index:2;font-weight:600;vertical-align:bottom}
+.hm thead th.s{height:120px;width:54px;min-width:54px;padding:4px 2px}
+.hm thead th.s span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;max-height:112px;overflow:hidden;white-space:nowrap}
+.hm .nm{position:sticky;left:0;background:var(--card);z-index:1;text-align:left;min-width:170px;white-space:nowrap;font-weight:600}
+.hm thead .nm{z-index:3;background:var(--soft)}
+.hm td.c{font-weight:700;color:#111;font-variant-numeric:tabular-nums}
+.hm tfoot td{background:var(--soft);font-weight:700}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:6px 0 12px}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--c);margin-right:6px;vertical-align:-2px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 12px}.sum div{background:var(--soft);border-radius:12px;padding:10px 12px}.sum b{display:block;font:700 26px Fredoka,sans-serif}
+.msg{font-weight:600;margin:10px 0 0}.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}
+@media print{.hd,.hours,#edCard,footer,#tt-who,.acts{display:none!important}.hw{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🎯 Benchmark Review</h1>
+  <p>Before a 9 Weeks or Semester test, each student practices the test's standards they're weakest on, built from their own scores. Turn it on for each hour.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="hours" id="hours"></div>
+    <section class="card" id="edCard"><p class="sub">Loading…</p></section>
+    <section class="card" id="rdCard" hidden></section>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Benchmark Review</footer>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/catalog-careers.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="/shared/pacing-data.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../../shared/bench-build.js"></script>
+<script src="/shared/bench-review.js?v=1"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="../class-data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP,BR=MW_BR,HOURS=BR.HOURS;
+const SUBJ={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};
+const WSBASE=a=>({ss:"/geography/worksheets/data/g",ela:"/ela/worksheets/data/g",math:"/math/worksheets/data/g"})[a]||"/virtual-labs/worksheets/data/g";
+const ordStd=s=>String(s).replace(/[0-9]+/g,n=>n.padStart(3,"0"));
+let DOC=null,BEN=[],HOUR="",ED=null,CDD=null,LOADERR="";
+const counts=()=>{const c={};HOURS.forEach(h=>c[h]=0);(CDD?CD.students("",""):[]).forEach(s=>{if(c[s.hour]!=null)c[s.hour]++});return c};
+const benLabel=b=>`${b.grade}th ${SUBJ[b.area]||b.area} · ${b.title} (${b.kind})`;
+const fmt=d=>d?new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}):"";
+
+TT.start(async()=>{
+  $("edCard").innerHTML=`<p class="sub">Loading your tests and classes…</p>`;
+  try{
+    const [d,b]=await Promise.all([TT.api({action:"docGet",key:BR.KEY}),TT.api({action:"benchList"})]);
+    DOC=d.ok&&d.doc&&d.doc.hours?d.doc:{v:1,hours:{}};
+    BEN=b.ok?b.items.slice().sort((x,y)=>(x.area+x.grade).localeCompare(y.area+y.grade)||String(y.created).localeCompare(String(x.created))):[];
+  }catch(e){if(e.message==="signin")return;$("edCard").innerHTML=`<h2>Could not load</h2><p>Check your internet and try again.</p><button class="pri" onclick="location.reload()">Try again</button>`;return}
+  try{CDD=await CD.load()}catch(e){LOADERR=e.message||String(e)}
+  const c=counts();HOUR=HOURS.find(h=>DOC.hours[h]&&DOC.hours[h].on)||HOURS.find(h=>c[h])||"1st";
+  pickHour(HOUR);
+});
+function hourTabs(){
+  const c=counts();
+  $("hours").innerHTML=HOURS.map(h=>{const x=DOC.hours[h],on=x&&x.on&&!(x.date&&x.date<BR.day());return `<button data-h="${h}" class="${h===HOUR?"on":""}"><span>${h} hour</span><small>${on?"🟢 On"+(x.date?" until "+esc(fmt(x.date)):""):c[h]?c[h]+" students":"Off"}</small></button>`}).join("");
+  $("hours").querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>pickHour(b.dataset.h));
+}
+function pickHour(h){
+  HOUR=h;const x=DOC.hours[h];
+  ED=x?JSON.parse(JSON.stringify(x)):{on:false,bid:"",title:"",area:"sci",grade:"",stds:[],all:[],date:"",n:15};
+  if(!ED.all){const b=BEN.find(y=>y.id===ED.bid);ED.all=b?b.standards.slice():ED.stds.slice()}
+  if(!x){const g=guessGrade(h),b=BEN.find(y=>y.grade===g);if(b)useBench(b)}
+  hourTabs();editor();ready();
+}
+function guessGrade(h){const n={};(CDD?CD.students(h,""):[]).forEach(s=>{const g=CD.gOf(s.grade);if(g)n[g]=(n[g]||0)+1});return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||""}
+function useBench(b){ED.bid=b.id;ED.title=b.title;ED.area=b.area;ED.grade=b.grade;ED.all=b.standards.slice();ED.stds=b.standards.slice()}
+function editor(){
+  const E=$("edCard"),x=DOC.hours[HOUR],live=x&&x.on&&!(x.date&&x.date<BR.day());
+  const opts=BEN.map(b=>`<option value="${esc(b.id)}"${b.id===ED.bid?" selected":""}>${esc(benLabel(b))}${b.open?"":" (closed)"}</option>`).join("");
+  E.innerHTML=`<h2>${HOUR} hour <span class="pill ${live?"on":"off"}">${live?"On":"Off"}</span></h2>
+   <p class="sub" style="margin-top:0">${live?`Students in ${HOUR} hour see a Benchmark Review card on Walker Labs and My Progress until ${esc(fmt(x.date))||"you turn it off"}.`:x&&x.on&&x.date&&x.date<BR.day()?"The test day has passed, so it turned off by itself. Pick a new test and date to use it again.":"Pick the test, check the standards and date, then turn it on."}</p>
+   <div class="ed">
+     <label>Test${BEN.length?`<select id="eB"><option value="">Pick a 9 Weeks or Semester test…</option>${opts}<option value="__own"${ED.bid==="__own"?" selected":""}>No test yet: I'll type the standards</option></select>`:`<select id="eB"><option value="__own">No tests made yet: type the standards</option></select>`}</label>
+     <label>Test day<input type="date" id="eD" value="${esc(ED.date||"")}" min="${BR.day()}"></label>
+     <label>Questions in each round<select id="eN">${[10,15,20].map(n=>`<option value="${n}"${Number(ED.n||15)===n?" selected":""}>${n} questions (${n/5} standards)</option>`).join("")}</select></label>
+   </div>
+   <div id="own"></div>
+   <p style="margin:14px 0 0;font-weight:600">Standards in the review <span class="sub" style="font-weight:400">(uncheck any you haven't taught yet)</span></p>
+   <div class="stds" id="stds"></div>
+   <div class="acts">
+     <label class="sw"><input type="checkbox" id="eOn"${ED.on?" checked":""}> Turn on for ${HOUR} hour</label>
+     <button class="pri" id="save">Save</button>
+     <button id="copy">Use for other hours…</button>
+     <a class="btnlink" id="try" href="/labs/benchmark-review/?try=${encodeURIComponent(HOUR)}" target="_blank" rel="noopener">👀 See it as a student</a>
+   </div>
+   <p class="msg" id="msg" role="status"></p>`;
+  $("eB").onchange=()=>{const v=$("eB").value;if(v==="__own"){ED.bid="__own";ED.title=ED.title||"";}else{const b=BEN.find(y=>y.id===v);if(b)useBench(b);else{ED.bid="";ED.stds=[];ED.all=[]}}own();stds()};
+  $("eD").onchange=()=>ED.date=$("eD").value;$("eN").onchange=()=>ED.n=Number($("eN").value);$("eOn").onchange=()=>ED.on=$("eOn").checked;
+  $("save").onclick=()=>save([HOUR]);$("copy").onclick=copyDlg;
+  if(!BEN.length)ED.bid="__own";own();stds();
+}
+function own(){
+  const O=$("own");if(ED.bid!=="__own"){O.innerHTML="";return}
+  O.innerHTML=`<div class="ed" style="margin-top:12px"><label>Name for the review<input type="text" id="oT" value="${esc(ED.title||"")}" placeholder="Quarter 2 Science"></label>
+   <label>Subject<select id="oA">${Object.keys(SUBJ).filter(a=>TT.areas().includes(a)).map(a=>`<option value="${a}"${ED.area===a?" selected":""}>${SUBJ[a]}</option>`).join("")}</select></label>
+   <label>Grade<select id="oG">${["5","6","7","8"].map(g=>`<option${ED.grade===g?" selected":""}>${g}</option>`).join("")}</select></label>
+   <label style="grid-column:1/-1">Standards (codes, with commas)<input type="text" id="oS" value="${esc((ED.all||[]).join(", "))}" placeholder="6.PS1.4, 6.PS3.3, 6.PS3.4"></label></div>`;
+  if(!ED.grade)ED.grade=$("oG").value;if(!ED.area)ED.area=$("oA").value;
+  $("oT").oninput=()=>ED.title=$("oT").value;$("oA").onchange=()=>ED.area=$("oA").value;$("oG").onchange=()=>ED.grade=$("oG").value;
+  $("oS").onchange=()=>{const l=[...new Set($("oS").value.split(/[,;\s]+/).map(s=>s.trim().replace(/[^0-9A-Za-z.]/g,"")).filter(s=>/\./.test(s)))];ED.all=l;ED.stds=l.slice();stds()};
+}
+function stds(){
+  const S=$("stds"),all=(ED.all||[]).slice().sort((a,b)=>ordStd(a).localeCompare(ordStd(b)));
+  S.innerHTML=all.length?all.map(s=>{const on=ED.stds.includes(s);return `<label class="${on?"":"off"}" title="${esc(X.stdTitle(s))}"><input type="checkbox" data-s="${esc(s)}"${on?" checked":""}>${esc(s)}</label>`}).join(""):`<span class="sub">Pick a test to see its standards.</span>`;
+  S.querySelectorAll("[data-s]").forEach(c=>c.onchange=()=>{const s=c.dataset.s;ED.stds=c.checked?[...new Set(ED.stds.concat(s))]:ED.stds.filter(x=>x!==s);c.parentNode.classList.toggle("off",!c.checked);ready()});
+  ready();
+}
+/* the real test's questions, so review can leave them out */
+async function testHashes(){
+  const b=BEN.find(y=>y.id===ED.bid);if(!b)return [];
+  let qs=null;
+  if(b.custom){try{const j=await TT.api({action:"benchQGet",id:b.id});if(j.ok&&Array.isArray(j.qs)&&j.qs.length)qs=j.qs}catch(e){}}
+  if(!qs){const gs=[...new Set([b.grade].concat(b.standards.map(x=>String(x)[0])).filter(g=>/^[5-8]$/.test(g)))],box={};
+    for(const g of gs){const r=await fetch(WSBASE(b.area)+g+".js",{cache:"no-cache"});if(r.ok)new Function("window",await r.text())(box)}
+    qs=window.buildBench(b,box.WS||[],b.seed)}
+  return [...new Set(qs.map(q=>BR.hash(q.q)))];
+}
+async function save(hours){
+  const M=$("msg");M.className="msg";
+  if(ED.bid==="__own"&&!String(ED.title||"").trim())ED.title=(ED.grade?ED.grade+"th ":"")+SUBJ[ED.area||"sci"]+" review";
+  if(ED.on){
+    if(!ED.stds.length){M.className="msg no";M.textContent="Pick at least one standard first.";return}
+    if(!ED.date){M.className="msg no";M.textContent="Pick the test day. The review turns off by itself after that day.";return}
+    if(ED.date<BR.day()){M.className="msg no";M.textContent="The test day has already passed. Pick a day from today on.";return}
+  }
+  M.textContent="Saving…";
+  let skip=ED.skip||[];
+  if(ED.bid&&ED.bid!=="__own"){try{skip=await testHashes()}catch(e){skip=[]}}else skip=[];
+  const prev=DOC.hours[HOUR],keepSince=prev&&prev.on&&prev.bid===ED.bid&&prev.since;
+  const one={on:!!ED.on,bid:ED.bid,title:String(ED.title||"").slice(0,120),area:ED.area||"sci",grade:String(ED.grade||""),stds:ED.stds.slice(0,40),all:(ED.all||[]).slice(0,40),date:ED.date||"",n:Number(ED.n)||15,since:keepSince||new Date().toISOString(),skip:skip.slice(0,300)};
+  const doc=JSON.parse(JSON.stringify(DOC));hours.forEach(h=>{const p=doc.hours[h];doc.hours[h]=Object.assign({},one,{since:p&&p.on&&p.bid===one.bid&&p.since?p.since:one.since})});doc.v=1;doc.at=new Date().toISOString();
+  try{const j=await TT.api({action:"docSave",key:BR.KEY,title:"Benchmark review settings",doc});if(!j.ok)throw new Error(j.error==="big"?"the settings are too big to save":j.error);
+    DOC=doc;BR.clear();hourTabs();editor();ready();
+    const m=$("msg");m.className="msg ok";m.textContent=one.on?`✓ Saved. ${hours.join(", ")} hour${hours.length>1?"s":""} can start reviewing now.${skip.length?` The ${skip.length} questions on the real test are left out of review.`:""}`:"✓ Saved. It's off for "+hours.join(", ")+" hour"+(hours.length>1?"s":"")+".";
+  }catch(e){if(e.message==="signin")return;M.className="msg no";M.textContent="Could not save: "+(e.message||e)+". Try again."}
+}
+function copyDlg(){
+  const c=counts(),g=ED.grade,others=HOURS.filter(h=>h!==HOUR);
+  const M=$("msg");M.className="msg";
+  M.innerHTML=`<span>Also use these settings for:</span> ${others.map(h=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0;font-weight:600"><input type="checkbox" data-ch="${h}" style="width:20px;height:20px;min-height:0"${g&&guessGrade(h)===g&&c[h]?" checked":""}>${h}${c[h]?` <span class="sub">(${c[h]})</span>`:""}</label>`).join("")} <button class="pri" id="cpGo">Save for these hours</button>`;
+  $("cpGo").onclick=()=>{const hs=[HOUR].concat([...M.querySelectorAll("[data-ch]:checked")].map(x=>x.dataset.ch));save(hs)};
+}
+
+/* readiness: each student's mastery on the review standards, from all their scores */
+function ready(){
+  const C=$("rdCard"),list=(ED.stds||[]).slice().sort((a,b)=>ordStd(a).localeCompare(ordStd(b)));
+  if(!list.length){C.hidden=true;return}C.hidden=false;
+  if(!CDD){C.innerHTML=`<h2>Who's ready</h2><p class="sub">Could not load student scores${LOADERR?" ("+esc(LOADERR)+")":""}.</p>`;return}
+  const x=DOC.hours[HOUR],since=x&&x.on?x.since:"";
+  const studs=CD.students(HOUR,"").map(s=>{const rows=CD.rowsOf(s),its=X.items(rows),mm=X.mastery(its),rd=BR.ready(list,mm);
+    const br=rows.filter(r=>/^Benchmark review/.test(r.test||"")&&(!since||String(r.at)>=since));
+    const rounds=new Set(br.map(r=>String(r.sid||"").split("-")[0]).filter(Boolean)).size,lastAt=br.map(r=>String(r.at)).sort().pop()||"";
+    return {s,mm,rd,rounds,lastAt}}).sort((a,b)=>a.rd-b.rd||a.s.name.localeCompare(b.s.name));
+  const cell=p=>{const b=X.band(p);return `<td class="c" style="background:${p==null?"transparent":b.c+"cc"}">${p==null?"—":p}</td>`};
+  const n=studs.length,allReady=studs.filter(t=>t.rd===list.length).length,started=studs.filter(t=>t.rounds).length;
+  const perStd=list.map(s=>{const v=studs.map(t=>t.mm[s]?t.mm[s].pct:null).filter(v=>v!=null);return{s,avg:v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null,rdy:studs.filter(t=>t.mm[s]&&t.mm[s].pct>=70).length}});
+  const weak=perStd.slice().sort((a,b)=>a.rdy-b.rdy||(a.avg??-1)-(b.avg??-1)).slice(0,3);
+  C.innerHTML=`<h2>Who's ready · ${HOUR} hour</h2>
+   <p class="sub" style="margin-top:0">A standard counts as ready at 70% or higher (best scores, tests count double, review practice counts half). ${since?"Review rounds are counted from "+esc(new Date(since).toLocaleDateString())+".":"Rounds show once the review is on."}</p>
+   ${n?`<div class="sum"><div><b>${allReady} of ${n}</b>ready on every standard</div><div><b>${started} of ${n}</b>have done a review round</div><div><b>${weak.map(w=>esc(w.s)).join(", ")}</b>fewest students ready: worth a reteach</div></div>
+   <div class="key"><span style="--c:#1a9850">Mastered 85+</span><span style="--c:#66bd63">Proficient 70–84</span><span style="--c:#f2b632">Developing 50–69</span><span style="--c:#e8603c">Beginning under 50</span><span style="--c:#94a3b8">— no score yet</span></div>
+   <div class="hw"><table class="hm"><thead><tr><th class="nm">Student</th><th>Ready</th><th>Rounds</th><th>Last review</th>${list.map(s=>`<th class="s" title="${esc(X.stdTitle(s))}"><span>${esc(s)}</span></th>`).join("")}</tr></thead>
+   <tbody>${studs.map(t=>`<tr><td class="nm">${esc(t.s.name)}</td><td><b>${t.rd}/${list.length}</b></td><td>${t.rounds||"—"}</td><td>${t.lastAt?esc(new Date(t.lastAt).toLocaleDateString(undefined,{month:"short",day:"numeric"})):"—"}</td>${list.map(s=>cell(t.mm[s]?t.mm[s].pct:null)).join("")}</tr>`).join("")}</tbody>
+   <tfoot><tr><td class="nm">Class average</td><td></td><td></td><td></td>${perStd.map(p=>cell(p.avg)).join("")}</tr><tr><td class="nm">Students ready</td><td></td><td></td><td></td>${perStd.map(p=>`<td>${p.rdy}/${n}</td>`).join("")}</tr></tfoot></table></div>
+   <div class="acts"><button onclick="print()">🖨️ Print</button></div>`:`<p>No students found for ${HOUR} hour yet. Add them on the Rosters tab, or they show up here after they turn in work.</p>`}`;
+}
+}
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>
