@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Immune System Defense · Walker Labs</title>
+<meta name="description" content="Immune System Defense: place white blood cells and antibodies to stop germs before they reach the heart (6.LS1.3 body systems).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#b02a4a,#22354f);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1250px;margin:auto;padding:14px max(2vw,10px) 40px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:40px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;align-items:start}@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+canvas{width:100%;height:auto;display:block;border-radius:14px;cursor:crosshair;touch-action:manipulation}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;background:var(--card)}
+.tw{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:6px 8px;margin-bottom:6px;font-weight:400;min-height:58px}
+.tw.sel{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63255}.tw i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 16px Fredoka;color:#fff;font-style:normal}.tw small{display:block;color:var(--mut);font-size:12.5px;line-height:1.3}
+.info{font-size:14px;min-height:60px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.ov{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:14px;z-index:50}.box{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;width:min(540px,100%);max-height:90vh;overflow:auto}
+.opts{display:grid;gap:8px;margin:12px 0}.opts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🛡️ Immune System Defense</h1><p>Germs are flowing through the blood vessels toward the heart. Place white blood cells to stop them!</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="hud"><span class="pill" id="hWave">Wave 0 of 10</span><span class="pill" id="hHp">❤️ 20</span><span class="pill" id="hAtp">⚡ 120 energy</span>
+<button id="go">Start wave 1 ▶</button><button class="g" id="spd">Speed 1×</button><button class="g" id="fever">🌡️ Fever</button><button class="g" id="new">New game</button></div>
+<div class="wrap">
+<div class="card" style="padding:8px"><canvas id="cv" width="960" height="560" aria-label="Game board. Pick a cell type, then click an empty spot next to the blood vessel to place it."></canvas></div>
+<div class="card"><h3>Your immune cells</h3><p style="font-size:13px;color:var(--mut);margin:2px 0 8px">Pick one, then click an empty spot next to the blood vessel. Click a placed cell to upgrade or remove it.</p>
+<div id="pal"></div><div class="info" id="info">Tip: viruses are fast and hide inside cells. Antibodies from B cells and killer T cells stop them best.</div></div>
+</div>
+</main>
+<div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<footer>Immune System Defense · Walker Labs · Mr. Walker's Science Lab · 6.LS1.3</footer>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+const $=id=>document.getElementById(id),cv=$("cv"),g=cv.getContext("2d"),T=40,COLS=24,ROWS=14;
+const TW={
+ n:{n:"Neutrophil",l:"N",c:"#d4a017",cost:40,range:95,rate:.45,dmg:7,info:"First responder. Fast and cheap. Weak against viruses."},
+ m:{n:"Macrophage",l:"M",c:"#d9662b",cost:70,range:75,rate:1.2,dmg:26,splash:45,info:"\"Big eater.\" Engulfs germs, hitting everything close together."},
+ b:{n:"B cell",l:"B",c:"#2f6fd6",cost:60,range:135,rate:.9,dmg:3,tag:4,info:"Shoots antibodies that tag germs: tagged germs slow down and take 50% more damage."},
+ t:{n:"Killer T cell",l:"T",c:"#b02a4a",cost:90,range:110,rate:.7,dmg:12,vs:2.5,info:"Destroys infected cells. Extra strong against viruses."}};
+const GERM={bac:{n:"Bacteria",hp:34,sp:55,gold:5,hurt:1},vir:{n:"Virus",hp:18,sp:100,gold:4,hurt:1,res:.35},fun:{n:"Fungus spore",hp:110,sp:32,gold:10,hurt:2},boss:{n:"Superbug",hp:800,sp:30,gold:60,hurt:5}};
+const WAVES=[[["bac",8]],[["bac",12]],[["bac",8],["vir",6]],[["vir",14]],[["bac",10],["boss",1]],[["fun",6],["bac",10]],[["vir",16],["bac",6]],[["fun",10],["vir",8]],[["bac",20],["vir",12],["fun",4]],[["boss",2],["vir",10],["fun",6]]];
+const PATH=[[-1,2],[5,2],[5,10],[11,10],[11,3],[17,3],[17,11],[21,11],[21,6],[24,6]].map(([x,y])=>[x*T+T/2,y*T+T/2]);
+const QS=[
+["What is the main job of white blood cells?",["Find and destroy germs that get into the body","Carry oxygen from the lungs to the body","Help the blood clot when you get a cut","Carry digested food to the muscles"],0,"White blood cells are part of the immune system. They find and destroy germs."],
+["Which body system carries white blood cells all around the body?",["The circulatory system","The digestive system","The skeletal system","The respiratory system"],0,"Blood vessels of the circulatory system carry white blood cells everywhere they are needed."],
+["What are antibodies?",["Proteins that stick to germs and mark them","Tiny bones that protect the inner ear","Chemicals in the stomach that digest food","Signals that nerves send to the brain"],0,"B cells make antibodies, proteins that attach to germs so other immune cells can find and destroy them."],
+["Why is skin called the body's first line of defense?",["It is a barrier that keeps most germs out","It makes the red blood cells for the body","It pumps blood through the blood vessels","It breaks down food into nutrients"],0,"Unbroken skin keeps most germs from getting inside the body at all."],
+["How does a vaccine help the immune system?",["It trains the body to recognize a germ early","It kills every germ in the body for good","It replaces the white blood cells you have","It makes the heart pump blood much faster"],0,"A vaccine shows the immune system a harmless piece or copy of a germ, so memory cells can respond quickly later."],
+["Why does your body sometimes run a fever when you are sick?",["Higher heat helps slow germs and speed defenses","The heart stops working until you get better","The lungs stop taking in air for a while","The stomach is digesting food too fast"],0,"A fever raises body temperature, which slows many germs and helps immune cells work faster."],
+["Which system works with the immune system to bring oxygen to fighting cells?",["The respiratory system with the circulatory system","The skeletal system with the muscular system","The digestive system with the nervous system","The skeletal system with the digestive system"],0,"Lungs take in oxygen and the blood carries it to all cells, including immune cells."],
+["What do macrophages do?",["Swallow and break down germs and dead cells","Send messages from the brain to muscles","Carry oxygen to the body's tissues","Store fat for energy in the body"],0,"Macrophage means \"big eater.\" They engulf germs and old or dead cells."],
+["What does it mean that body systems work together?",["Each system needs help from the others to keep you alive","Every system does the exact same job as the others","Each system works alone and never affects others","Only one system is ever working at a time"],0,"Systems depend on each other. The immune system needs blood to travel and the lungs and gut for oxygen and food."],
+["Mucus in your nose helps defend the body by...",["Trapping dust and germs before they get in","Pumping blood back toward the heart","Breaking down food into small pieces","Sending signals to the brain about smells"],0,"Sticky mucus traps germs and dust so they can be sneezed or coughed out."],
+["Which cells are the body's 'memory' against germs it has seen before?",["Memory B and T cells","Red blood cells","Skin cells","Bone cells"],0,"After an infection or vaccine, memory B and T cells remember the germ and respond much faster next time."],
+["A cut on your finger lets germs in. What happens first nearby?",["White blood cells rush to the area to fight","Your bones grow to cover up the cut","Your stomach makes more acid to help","Your lungs breathe in much more slowly"],0,"Immune cells travel to injured tissue fast. That is part of why a cut can get red and swollen."]];
+let st,sel="n",pick=null,speed=1,last=0,hover=null,qOrder=[],qi=0;
+const GS=MWGame({name:"Immune System Defense",key:"imm",area:"sci",site:"Science Lab",where:()=>st?"Wave "+st.wave+" of 10, health "+st.hp:"Menu"});GS.box($("save"));
+const onPath=new Set();(function(){for(let i=0;i<PATH.length-1;i++){const[a,b]=[PATH[i],PATH[i+1]];const steps=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))/T;for(let s=0;s<=steps;s++){const x=a[0]+(b[0]-a[0])*s/steps,y=a[1]+(b[1]-a[1])*s/steps;onPath.add(Math.floor(x/T)+","+Math.floor(y/T));}}})();
+const segLen=[];let pathLen=0;for(let i=0;i<PATH.length-1;i++){const d=Math.hypot(PATH[i+1][0]-PATH[i][0],PATH[i+1][1]-PATH[i][1]);segLen.push(d);pathLen+=d;}
+function posAt(d){for(let i=0;i<segLen.length;i++){if(d<=segLen[i]){const f=d/segLen[i];return[PATH[i][0]+(PATH[i+1][0]-PATH[i][0])*f,PATH[i][1]+(PATH[i+1][1]-PATH[i][1])*f];}d-=segLen[i];}return PATH[PATH.length-1];}
+function reset(){st={wave:0,hp:20,atp:120,towers:[],germs:[],shots:[],fx:[],queue:[],spawnT:0,running:false,feverT:0,feverCd:0,over:false,qRight:0,qN:0};pick=null;qOrder=QS.map((q,i)=>i).sort(()=>Math.random()-.5);qi=0;hud();pal();info();}
+function pal(){$("pal").innerHTML=Object.entries(TW).map(([k,t])=>`<button class="tw ${sel===k?"sel":""}" data-k="${k}"><i style="background:${t.c}">${t.l}</i><span><b>${t.n}</b> · ⚡${t.cost}<small>${t.info}</small></span></button>`).join("");
+ $("pal").querySelectorAll(".tw").forEach(b=>b.onclick=()=>{sel=b.dataset.k;pick=null;pal();info();});}
+function hud(){$("hWave").textContent="Wave "+st.wave+" of 10";$("hHp").textContent="❤️ "+st.hp;$("hAtp").textContent="⚡ "+st.atp+" energy";
+ $("go").disabled=st.running||st.over;$("go").textContent=st.over?"Game over":st.running?"Wave "+st.wave+" in progress":"Start wave "+(st.wave+1)+" ▶";
+ $("fever").disabled=!st.running||st.feverCd>0;$("fever").textContent=st.feverCd>0?"🌡️ Fever ("+Math.ceil(st.feverCd)+"s)":"🌡️ Fever: slow all germs";
+ $("pal").querySelectorAll(".tw").forEach(b=>b.style.opacity=st.atp>=TW[b.dataset.k].cost?1:.55);}
+function stats(t){const b=TW[t.k],L=t.lv;return{range:b.range*(1+.1*(L-1)),dmg:b.dmg*(1+.45*(L-1)),rate:b.rate*(1-.08*(L-1))};}
+function info(){if(pick){const t=pick,b=TW[t.k],s=stats(t),up=Math.round(b.cost*.75*t.lv);
+ $("info").innerHTML=`<b>${b.n}</b> level ${t.lv}<br>Damage ${s.dmg.toFixed(0)} · Range ${s.range.toFixed(0)}<br><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button id="up" ${t.lv>=3||st.atp<up?"disabled":""}>${t.lv>=3?"Max level":"Upgrade ⚡"+up}</button><button class="g" id="sell">Remove (+⚡${Math.round(t.spent*.6)})</button></div>`;
+ $("up").onclick=()=>{if(t.lv<3&&st.atp>=up){st.atp-=up;t.spent+=up;t.lv++;hud();info();}};$("sell").onclick=()=>{st.atp+=Math.round(t.spent*.6);st.towers=st.towers.filter(x=>x!==t);pick=null;hud();info();};}
+ else $("info").innerHTML=`<b>${TW[sel].n}</b> selected. ${TW[sel].info}`;}
+function cell(e){const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;return[Math.floor(x/T),Math.floor(y/T)];}
+cv.addEventListener("mousemove",e=>hover=cell(e));cv.addEventListener("mouseleave",()=>hover=null);
+cv.addEventListener("click",e=>{if(st.over)return;const[cx,cy]=cell(e);const t=st.towers.find(t=>t.cx===cx&&t.cy===cy);
+ if(t){pick=t;info();return;}pick=null;
+ if(cx<0||cy<0||cx>=COLS||cy>=ROWS||onPath.has(cx+","+cy)||cx>=22&&cy>=4&&cy<=8)return info();
+ const b=TW[sel];if(st.atp<b.cost){$("info").innerHTML="Not enough energy for a "+b.n+". Beat germs to earn more.";return;}
+ st.atp-=b.cost;st.towers.push({k:sel,cx,cy,x:cx*T+T/2,y:cy*T+T/2,lv:1,cd:0,spent:b.cost});hud();info();});
+function startWave(){if(st.running||st.over||st.wave>=10)return;st.wave++;st.running=true;st.queue=[];
+ WAVES[st.wave-1].forEach(([k,n])=>{for(let i=0;i<n;i++)st.queue.push(k)});if(st.wave>4)st.queue.sort(()=>Math.random()-.5);st.spawnT=0;hud();}
+function spawn(k){const b=GERM[k],sc=1+.28*(st.wave-1);st.germs.push({k,d:0,hp:b.hp*sc,max:b.hp*sc,sp:b.sp,tag:0,id:Math.random()});}
+function damage(gm,amt,tk){const b=GERM[gm.k];let a=amt;if(b.res&&(tk==="n"||tk==="m"))a*=b.res;if(tk==="t"&&gm.k==="vir")a*=TW.t.vs;if(gm.tag>0)a*=1.5;gm.hp-=a;}
+function update(dt){if(!st.running)return;st.feverT=Math.max(0,st.feverT-dt);st.feverCd=Math.max(0,st.feverCd-dt);
+ if(st.queue.length){st.spawnT-=dt;if(st.spawnT<=0){const k=st.queue.shift();spawn(k);st.spawnT=k==="vir"?.5:k==="boss"?2:.8;}}
+ st.germs.forEach(gm=>{gm.tag=Math.max(0,gm.tag-dt);let sp=gm.sp;if(gm.tag>0)sp*=.6;if(st.feverT>0)sp*=.5;gm.d+=sp*dt;const p=posAt(gm.d);gm.x=p[0];gm.y=p[1];
+  if(gm.d>=pathLen){gm.hp=-1e9;gm.leak=true;st.hp-=GERM[gm.k].hurt;st.fx.push({x:gm.x,y:gm.y,t:.6,txt:"-"+GERM[gm.k].hurt+"❤️"});}});
+ st.towers.forEach(t=>{t.cd-=dt;if(t.cd>0)return;const s=stats(t),b=TW[t.k];let tg=null,best=-1;
+  st.germs.forEach(gm=>{if(gm.hp<=0)return;if(Math.hypot(gm.x-t.x,gm.y-t.y)<=s.range){const pri=gm.d+(t.k==="b"&&gm.tag<=0?1e4:0);if(pri>best){best=pri;tg=gm;}}});
+  if(!tg)return;t.cd=s.rate;
+  if(t.k==="m"){st.germs.forEach(gm=>{if(gm.hp>0&&Math.hypot(gm.x-tg.x,gm.y-tg.y)<=b.splash)damage(gm,s.dmg,"m");});st.fx.push({x:tg.x,y:tg.y,t:.25,ring:b.splash,c:b.c});}
+  else{damage(tg,s.dmg,t.k);if(t.k==="b")tg.tag=b.tag;st.shots.push({x1:t.x,y1:t.y,x2:tg.x,y2:tg.y,t:.12,c:b.c,y:t.k==="b"});}});
+ st.germs.forEach(gm=>{if(gm.hp<=0&&!gm.leak&&!gm.paid){gm.paid=1;st.atp+=GERM[gm.k].gold;}});st.germs=st.germs.filter(gm=>gm.hp>0);
+ st.shots.forEach(s=>s.t-=dt);st.shots=st.shots.filter(s=>s.t>0);st.fx.forEach(f=>f.t-=dt);st.fx=st.fx.filter(f=>f.t>0);
+ if(st.hp<=0){st.hp=0;return end(false);}
+ if(!st.queue.length&&!st.germs.length){st.running=false;const bonus=15+st.wave*3;st.atp+=bonus;if(st.wave>=10)return end(true);hud();quiz(bonus);}
+ hud();}
+function quiz(bonus){const q=QS[qOrder[qi++%QS.length]],ord=[0,1,2,3].sort(()=>Math.random()-.5);
+ $("box").innerHTML=`<h2>Wave ${st.wave} stopped! +⚡${bonus}</h2><p><b>🔬 Body systems check:</b> ${q[0]}</p><div class="opts">${ord.map(j=>`<button data-j="${j}">${q[1][j]}</button>`).join("")}</div><p id="why"></p><button id="qok" class="hide">Back to the fight</button>`;
+ $("ov").classList.remove("hide");$("box").querySelector("[data-j]").focus();
+ $("box").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const ok=+b.dataset.j===q[2];$("box").querySelectorAll("[data-j]").forEach(x=>{x.disabled=true;if(+x.dataset.j===q[2])x.classList.add("ok")});if(!ok)b.classList.add("no");
+  st.qN++;GS.answer("6.LS1.3",ok);if(ok){st.qRight++;st.atp+=25;}$("why").innerHTML=(ok?"✅ Right! +⚡25. ":"❌ Not quite. ")+q[3];$("qok").classList.remove("hide");$("qok").focus();$("qok").onclick=()=>$("ov").classList.add("hide");hud();});}
+function end(win){st.over=true;st.running=false;hud();const best=+localStorage.getItem("immBest")||0,score=st.wave*100+st.hp*10+st.qRight*20;if(score>best)localStorage.setItem("immBest",score);
+ GS.run(win?"Won with "+st.hp+" health":"Lost on wave "+st.wave);
+ $("box").innerHTML=`<h2>${win?"🎉 The body is safe!":"💔 The germs got through"}</h2><p>${win?"You stopped all 10 waves. Your immune system kept the heart safe with "+st.hp+" health left.":"The germs reached the heart on wave "+st.wave+". Try more B cells for viruses and macrophages where germs bunch up."}</p><p>Score: <b>${score}</b> ${score>best?"🏆 New best!":"· Best: "+best}<br>Body systems checks: ${st.qRight} of ${st.qN}</p><button id="again">Play again</button>`;
+ $("ov").classList.remove("hide");$("again").onclick=()=>{$("ov").classList.add("hide");reset();};$("again").focus();}
+function draw(){const dark=matchMedia("(prefers-color-scheme: dark)").matches;g.fillStyle=dark?"#2a1a20":"#fbe3e6";g.fillRect(0,0,cv.width,cv.height);
+ g.strokeStyle=dark?"#3a2830":"#f3cfd4";g.lineWidth=1;for(let x=0;x<=COLS;x++){g.beginPath();g.moveTo(x*T,0);g.lineTo(x*T,cv.height);g.stroke();}for(let y=0;y<=ROWS;y++){g.beginPath();g.moveTo(0,y*T);g.lineTo(cv.width,y*T);g.stroke();}
+ g.lineCap="round";g.lineJoin="round";[[38,"#8e1b2c"],[30,"#d9475c"],[8,"#f08a99"]].forEach(([w,c])=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();PATH.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();});
+ g.font="64px serif";g.textAlign="center";g.textBaseline="middle";g.fillText("❤️",915,260);g.font="600 14px Lexend";g.fillStyle=dark?"#f3cfd4":"#8e1b2c";g.fillText("Heart",915,305);g.fillText("Germs enter",56,50);
+ if(hover&&!st.over){const[cx,cy]=hover,bad=onPath.has(cx+","+cy)||cx>=22&&cy>=4&&cy<=8||st.towers.some(t=>t.cx===cx&&t.cy===cy);g.fillStyle=bad?"#c92a2a33":"#2e9d5233";g.fillRect(cx*T,cy*T,T,T);
+  if(!bad){g.strokeStyle="#2e9d5288";g.lineWidth=2;g.beginPath();g.arc(cx*T+T/2,cy*T+T/2,TW[sel].range,0,7);g.stroke();}}
+ st.towers.forEach(t=>{const b=TW[t.k];if(t===pick){g.strokeStyle="#f2b632";g.lineWidth=2;g.beginPath();g.arc(t.x,t.y,stats(t).range,0,7);g.stroke();}
+  g.fillStyle=b.c;g.beginPath();g.arc(t.x,t.y,15+t.lv,0,7);g.fill();g.strokeStyle="#fff";g.lineWidth=2;g.stroke();g.fillStyle="#fff";g.font="700 16px Fredoka, sans-serif";g.fillText(b.l,t.x,t.y+1);
+  for(let i=0;i<t.lv-1;i++){g.fillStyle="#f2b632";g.beginPath();g.arc(t.x-6+i*12,t.y+19,3.5,0,7);g.fill();}});
+ st.shots.forEach(s=>{g.strokeStyle=s.c;g.lineWidth=s.y?2:3;g.setLineDash(s.y?[4,4]:[]);g.beginPath();g.moveTo(s.x1,s.y1);g.lineTo(s.x2,s.y2);g.stroke();g.setLineDash([]);if(s.y){g.fillStyle=s.c;g.font="700 14px Lexend";g.fillText("Y",s.x2,s.y2-12);}});
+ st.germs.forEach(gm=>{const r=gm.k==="boss"?20:gm.k==="fun"?13:gm.k==="vir"?8:11;
+  if(gm.k==="vir"){g.fillStyle="#7d3cc8";g.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,rr=i%2?r:r+5;g.lineTo(gm.x+Math.cos(a)*rr,gm.y+Math.sin(a)*rr);}g.fill();}
+  else{g.font=(r*2.2)+"px serif";g.fillText(gm.k==="fun"?"🍄":"🦠",gm.x,gm.y);if(gm.k==="boss"){g.strokeStyle="#c92a2a";g.lineWidth=3;g.beginPath();g.arc(gm.x,gm.y,r+4,0,7);g.stroke();}}
+  if(gm.tag>0){g.strokeStyle="#2f6fd6";g.lineWidth=2;g.beginPath();g.arc(gm.x,gm.y,r+7,0,7);g.stroke();}
+  g.fillStyle="#0006";g.fillRect(gm.x-14,gm.y-r-12,28,4);g.fillStyle="#2e9d52";g.fillRect(gm.x-14,gm.y-r-12,28*Math.max(0,gm.hp/gm.max),4);});
+ st.fx.forEach(f=>{if(f.ring){g.strokeStyle=f.c;g.globalAlpha=f.t*3;g.lineWidth=3;g.beginPath();g.arc(f.x,f.y,f.ring,0,7);g.stroke();g.globalAlpha=1;}else{g.fillStyle="#c92a2a";g.font="700 16px Lexend";g.fillText(f.txt,f.x-30,f.y-20-(.6-f.t)*30);}});
+ if(st.feverT>0){g.fillStyle="#ff6a0022";g.fillRect(0,0,cv.width,cv.height);}
+ if(!st.running&&!st.over&&st.wave===0){g.fillStyle=dark?"#fff":"#22354f";g.font="600 20px Lexend";g.fillText("Place some immune cells, then press Start wave 1",480,530);}}
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0)*speed;last=t;if(!st.over)update(dt);draw();requestAnimationFrame(loop);}
+$("go").onclick=startWave;$("spd").onclick=()=>{speed=speed===1?2:1;$("spd").textContent="Speed "+speed+"×";};
+$("fever").onclick=()=>{if(st.running&&st.feverCd<=0){st.feverT=5;st.feverCd=30;hud();}};$("new").onclick=()=>{if(st.wave&&!st.over&&!confirm("Start a new game?"))return;reset();};
+reset();requestAnimationFrame(loop);
+</script>
+</body></html>
