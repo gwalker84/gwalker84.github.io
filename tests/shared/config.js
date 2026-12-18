@@ -158,3 +158,43 @@ window.RESULTS_URL = "https://script.google.com/macros/s/AKfycbw6iV9Dlg_DQlH2wE8
     var sc = document.createElement("script"); sc.src = "/shared/signin.js"; sc.async = true; (document.head || document.documentElement).appendChild(sc);
   }
 })();
+
+/* Separate teachers (results server version 33): a student from another teacher's classes sends "tch" (their teacher
+   group) so they only ever see their own classmates; Mr. Walker's master sign-in sends "view" while he looks at
+   another teacher's students, with a bar on teacher pages to switch back. ?school=CODE on any page picks the teacher. */
+(function () {
+  if (window.__mwTch) return; window.__mwTch = 1;
+  var ok = function (c) { return /^[a-z0-9]{2,20}$/.test(c || ""); };
+  try { var q = new URLSearchParams(location.search).get("school"); if (q != null) { q = q.toLowerCase().replace(/[^a-z0-9]/g, ""); if (ok(q) && q !== "walker" && q !== "mrwalker") localStorage.setItem("mwTch", q); else localStorage.setItem("mwTch", ""); } } catch (e) {}
+  function tch() { try { var t = localStorage.getItem("mwTch"); if (ok(t)) return t; var s = JSON.parse(localStorage.getItem("mwStudent") || "null"); return s && ok(s.tch) ? s.tch : ""; } catch (e) { return ""; } }
+  function view() { try { var v = JSON.parse(localStorage.getItem("mwView") || "null"); return v && ok(v.code) ? v : null; } catch (e) { return null; } }
+  function admin() { try { var m = JSON.parse(sessionStorage.getItem("mwTeacherToken_me") || "null") || (JSON.parse(localStorage.getItem("mwTeacherRemember") || "null") || {}).me; return !!(m && m.admin); } catch (e) { return false; } }
+  window.MWTch = { tch: tch, view: view, admin: admin, set: function (c) { try { localStorage.setItem("mwTch", ok(c) ? c : ""); } catch (e) {} },
+    setView: function (v) { try { if (v && ok(v.code)) localStorage.setItem("mwView", JSON.stringify({ code: v.code, label: String(v.label || v.code).slice(0, 60) })); else localStorage.removeItem("mwView"); sessionStorage.removeItem("wlOverview"); sessionStorage.removeItem("mwLQ"); } catch (e) {} } };
+  function add(body) {
+    var d; try { d = JSON.parse(body); } catch (e) { return body; }
+    if (!d || typeof d !== "object" || Array.isArray(d)) return body;
+    if (d.token) { var v = view(); if (!v || d.view !== undefined) return body; d.view = v.code; return JSON.stringify(d); }
+    if (window.MW_PREVIEW) { var pv = view(); if (pv && d.view === undefined) { d.view = pv.code; return JSON.stringify(d); } return body; } /* preview: the teacher's sign-in goes along */
+    var t = tch(); if (!t || d.tch !== undefined) return body; d.tch = t; return JSON.stringify(d);
+  }
+  var f = window.fetch && window.fetch.bind(window);
+  if (f) window.fetch = function (u, o) {
+    if (o && o.method === "POST" && typeof o.body === "string" && /script\.google\.com/.test(String(u))) o = Object.assign({}, o, { body: add(o.body) });
+    return f(u, o);
+  };
+  /* a beacon can't be changed, so pages send it through fetch instead while a teacher group is picked */
+  if (navigator.sendBeacon) { var sb = navigator.sendBeacon.bind(navigator); navigator.sendBeacon = function (u, x) { if (tch() && /script\.google\.com/.test(String(u))) return false; return sb(u, x); }; }
+  /* teacher pages: say whose students these are while looking at another teacher's */
+  function bar() {
+    var v = view(); if (!v || !admin() || !/\/teacher(\/|$)/.test(location.pathname) || document.getElementById("mw-view-bar")) return;
+    var b = document.createElement("div"); b.id = "mw-view-bar"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Whose students");
+    b.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 14px;background:#5b2a86;color:#fff;font:600 15px/1.4 Lexend,system-ui,sans-serif;position:sticky;top:0;z-index:1000;overflow-anchor:none";
+    var s = document.createElement("span"); s.textContent = "👀 You're looking at " + v.label + "'s students.";
+    var x = document.createElement("button"); x.type = "button"; x.textContent = "Back to my students";
+    x.style.cssText = "font:600 14px Lexend,sans-serif;min-height:36px;padding:4px 14px;border-radius:10px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer";
+    x.onclick = function () { window.MWTch.setView(null); location.reload(); };
+    b.appendChild(s); b.appendChild(x); document.documentElement.style.overflowAnchor = "none"; document.body.insertBefore(b, document.body.firstChild);
+  }
+  if (document.body) bar(); else document.addEventListener("DOMContentLoaded", bar);
+})();

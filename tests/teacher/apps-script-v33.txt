@@ -1,0 +1,250 @@
+/**
+ * Walker Labs add-on — VERSION 33 (separate students by teacher: another school or teacher can use Walker Labs
+ * without their classes and Mr. Walker's classes ever seeing each other).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v33"), at the VERY BOTTOM, below every other file.
+ * Do not change the other files. It needs version 24 (student PINs). It works with or without v25–v32 and Walker Labs QOTD.
+ *
+ * How it works
+ * - Nothing changes until you give a teacher their own students. Until then this file just passes everything through.
+ * - Teacher Page → Teachers: each teacher account has a "Students" setting. "Share mine" (the default, same as now)
+ *   means they see your classes. Typing a school or class name (for example "Hilltop School") gives that teacher their
+ *   own separate classes. Teachers with the same name typed share those classes with each other.
+ * - The "Teachers" tab gets a new column H, "Students", with that name. Blank = shares your students.
+ * - Students pick their teacher when they sign in (the list only shows up once a separate teacher exists).
+ *   A link with ?school=hilltopschool on the end picks it for them.
+ * - In your sheet, a separate teacher's students show their hour with the school after it, like "1st@hilltopschool".
+ *   Your own students stay exactly as they are ("1st"), so your data does not change.
+ * - Your master account sees your own students. Teacher Home → "Whose students" switches you to look at another
+ *   teacher's students, and back. Other teachers only ever see their own.
+ * - Leaderboards, tank visits, class challenges, Question of the Day, rosters, the gradebook, live monitor, parent links,
+ *   sub plans and every other list only show students from the same teacher group. Live Quiz and Draw It! codes only
+ *   let in students from the teacher who started the game.
+ * - Settings (leaderboard on/off, shop prices, Question of the Day, class challenges, PINs on/off, parent contact…)
+ *   and teacher edits of worksheets are kept separately for each teacher group. A separate group starts with your
+ *   worksheet edits until they save their own.
+ * - Still shared by everyone: tests and benchmarks, pacing guides, the question banks, and answer key passwords.
+ * - Automatic attendance and your attendance/lesson plan sheets stay yours only.
+ */
+/* ---------- version 33: separate students by teacher ---------- */
+var V33 = { T: "", on: false };
+const V33_COL = 8, V33_HEAD = "Students", V33_TOK = /^(?:[1-8](?:st|nd|rd|th))?(?:@([a-z0-9]{2,20}))?$/;
+const V33_DEF = { attendanceOn: "no", attendanceSheet: "-", lessonPlanSheet: "-", parentContact: "" };
+function v33Code_(s) { return String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20); }
+/* every teacher group: {list: [{code, label, active, names}], byUser: {username: code}} */
+function v33Groups_(fresh) {
+  const c = CacheService.getScriptCache();
+  if (!fresh) { const hit = c.get("v33groups"); if (hit) { try { return JSON.parse(hit); } catch (e) {} } }
+  const sh = tab_(T_TAB, T_HEAD), last = sh.getLastRow(), out = { list: [], byUser: {} };
+  if (last >= 2 && sh.getLastColumn() >= V33_COL) {
+    sh.getRange(2, 1, last - 1, V33_COL).getValues().forEach(r => {
+      const u = String(r[0]).trim().toLowerCase(), label = String(r[V33_COL - 1] || "").trim(), code = v33Code_(label);
+      if (!u || code.length < 2) return;
+      const active = r[6] !== false && String(r[6]).toUpperCase() !== "FALSE";
+      out.byUser[u] = code;
+      let gr = out.list.find(x => x.code === code);
+      if (!gr) { gr = { code: code, label: label.slice(0, 60), active: false, names: [] }; out.list.push(gr); }
+      if (active) { gr.active = true; gr.names.push(String(r[1] || u)); }
+    });
+  }
+  out.list.sort((a, b) => a.label.localeCompare(b.label));
+  try { c.put("v33groups", JSON.stringify(out), 300); } catch (e) {}
+  return out;
+}
+function v33Has_(g, t) { return !!t && g.list.some(x => x.code === t); }
+function v33TagOf_(s) { const m = V33_TOK.exec(String(s)); return m ? (m[1] || "") : null; } /* null = not an hour */
+function v33IsTok_(s) { return typeof s === "string" && s !== "" && V33_TOK.test(s); }
+
+/* which teacher group this request belongs to ("" = Mr. Walker's) */
+function v33Scope_(d, g) {
+  const a = String(d.action || "");
+  if (a === "subGet" || a === "subNote") { /* the sub's page: the group the plan was made in */
+    const code = String(d.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+    try { const p = JSON.parse(setting_("sub|" + code, "null")); const h = p && (p.hours || []).map(x => x.hour).find(x => v33TagOf_(x) !== null);
+      if (h) return v33TagOf_(h); } catch (e) {}
+    return "";
+  }
+  if (a === "parView" && typeof parAll_ === "function") { /* a parent link: the group the student is in */
+    const code = String(d.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    try { const p = parAll_().find(x => x.code === code); if (p) return v33TagOf_(p.hour) || ""; } catch (e) {}
+    return "";
+  }
+  if (d.token) {
+    let o = null; try { o = readToken_(d.token); } catch (e) {}
+    if (o) { if (o.admin) { const v = v33Code_(d.view); return v33Has_(g, v) ? v : ""; } return g.byUser[o.u] || ""; }
+  }
+  if (d.stok) { /* a PIN sign-in key already says the student's hour (the PIN check makes sure it's real) */
+    try { const o = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(String(d.stok).split(".")[0])).getDataAsString()); const t = v33TagOf_(o.h); if (t !== null) return t; } catch (e) {}
+  }
+  const t = v33Code_(d.tch);
+  return v33Has_(g, t) ? t : "";
+}
+
+/* ----- what comes in: "1st" → "1st@group" ----- */
+const V33_SKIPIN = { token: 1, stok: 1, pw: 1, view: 1, tch: 1, doc: 1, state: 1, qs: 1, questions: 1, answers: 1, written: 1, data: 1, word: 1, def: 1 };
+function v33TagIn_(v, T) { return typeof v === "string" && HOUR_LIST_BASE_.indexOf(v) >= 0 ? v + "@" + T : v; }
+function v33In_(x, T) {
+  if (Array.isArray(x)) { x.forEach(y => { if (y && typeof y === "object") v33In_(y, T); }); return; }
+  if (!x || typeof x !== "object") return;
+  Object.keys(x).forEach(k => {
+    if (V33_SKIPIN[k]) return;
+    const v = x[k];
+    if (k === "hour" || k === "oldHour") x[k] = v33TagIn_(v, T);
+    else if (k === "hours" && Array.isArray(v)) x[k] = v.map(h => h && typeof h === "object" ? (v33In_(h, T), h) : v33TagIn_(h, T));
+    else if (k === "hours" && typeof v === "string") x[k] = v.split(",").map(h => v33TagIn_(h.trim(), T)).join(", ");
+    else if (v && typeof v === "object") v33In_(v, T);
+  });
+}
+var HOUR_LIST_BASE_ = HOUR_LIST.slice();
+
+/* ----- what goes out: drop other groups' students, "1st@group" → "1st" ----- */
+function v33Strip_(s, T) {
+  if (!T || s.indexOf("@" + T) < 0) return s;
+  return s.replace(new RegExp("((?:^|[^a-z0-9])(?:[1-8](?:st|nd|rd|th))?)@" + T + "(?![a-z0-9._-])", "g"), "$1");
+}
+function v33KeyTag_(k) { /* a map key that is an hour, or "name|hour" */
+  const t = v33TagOf_(k); if (t !== null && k !== "") return t;
+  const i = String(k).lastIndexOf("|"); if (i < 0) return null; const rest = k.slice(i + 1); return rest && V33_TOK.test(rest) ? v33TagOf_(rest) : null;
+}
+function v33Foreign_(o, T) { /* true if this object is a student/row from another group */
+  let own = 0, other = 0;
+  ["hour", "oldHour", "fh", "th"].forEach(k => { const v = o[k]; if (typeof v !== "string") return;
+    if (v === "") { if (T && k === "hour") other++; return; }
+    const t = v33TagOf_(v); if (t === null) return; if (t === T) own++; else other++; });
+  if (typeof o.h === "string" && v33IsTok_(o.h)) { if (v33TagOf_(o.h) === T) own++; else other++; }
+  if (typeof o.k === "string" && o.k.indexOf("|") >= 0) { const t = v33KeyTag_(o.k); if (t !== null) { if (t === T) own++; else other++; } }
+  if (Array.isArray(o.hours)) { const tags = o.hours.filter(h => typeof h === "string").map(v33TagOf_).filter(t => t !== null);
+    if (tags.length) { if (tags.indexOf(T) >= 0) own++; else other++; } }
+  return other > 0; /* any sign of another group hides it */
+}
+function v33Out_(x, T, filter) {
+  if (typeof x === "string") return v33Strip_(x, T);
+  if (Array.isArray(x)) {
+    const out = [];
+    x.forEach(y => {
+      if (filter && y && typeof y === "object" && !Array.isArray(y) && v33Foreign_(y, T)) return;
+      if (filter && v33IsTok_(y) && v33TagOf_(y) !== T) return;
+      if (typeof y === "string" && T && y === "@" + T) return; /* "all hours" marker */
+      out.push(v33Out_(y, T, filter));
+    });
+    return out;
+  }
+  if (!x || typeof x !== "object") return x;
+  const o = {};
+  Object.keys(x).forEach(k => {
+    const kt = v33KeyTag_(k);
+    if (kt !== null && filter && kt !== T) return;
+    const nk = kt !== null ? v33Strip_(k, T) : k;
+    o[nk] = v33Out_(x[k], T, filter);
+  });
+  return o;
+}
+/* actions whose answers are not about students, or whose lists must keep their order (game slots) */
+const V33_NOFILTER = /^(docGet|ver|login|renew|keys|me|stState|stSignIn|qotd(State|Answer|BankAll|Bank|Edit|QuizSubmit|Submit)|bench|guide|lp|lq|dg|seat|v33)/;
+
+/* ----- the pieces that read and write settings, assignments and worksheet edits ----- */
+setting_ = (function (orig) {
+  return function (k, dflt) { const T = V33.T; k = String(k);
+    if (!T || k.indexOf("sub|") === 0 || k.indexOf("@" + T) >= 0) return orig(k, dflt);
+    return orig(k + "@" + T, Object.prototype.hasOwnProperty.call(V33_DEF, k) ? V33_DEF[k] : dflt); };
+})(setting_);
+setSetting_ = (function (orig) {
+  return function (k, val) { const T = V33.T; k = String(k);
+    if (!T || k.indexOf("sub|") === 0 || k.indexOf("@" + T) >= 0) return orig(k, val);
+    return orig(k + "@" + T, val); };
+})(setSetting_);
+atOn_ = (function (orig) { return function () { return V33.T ? false : orig(); }; })(atOn_);
+assignments_ = (function (orig) {
+  return function () { const list = orig(); if (!V33.on) return list; const T = V33.T;
+    return list.filter(a => { const t = a.hours.map(v33TagOf_).find(x => x !== null); return (t === undefined ? "" : t) === T; }); };
+})(assignments_);
+asgRow_ = (function (orig) {
+  return function (a, o, id, created) { const r = orig(a, o, id, created); if (V33.T && !r[7]) r[7] = "@" + V33.T; return r; };
+})(asgRow_);
+edKey_ = (function (orig) {
+  return function (k) { const key = orig(k); return key && V33.T ? key + "._" + V33.T : key; };
+})(edKey_);
+edGet_ = (function (orig) {
+  return function (key) { const doc = orig(key), T = V33.T, sfx = "._" + T;
+    if (doc || !T || key.slice(-sfx.length) !== sfx || key.indexOf("ws:") !== 0) return doc;
+    return orig(key.slice(0, -sfx.length)); }; /* a separate group starts with Mr. Walker's worksheet edits */
+})(edGet_);
+
+/* ----- teacher accounts: the "Students" setting ----- */
+function v33SaveTeacher_(d, r) {
+  if (d.group === undefined) return r;
+  let ok = false; try { ok = JSON.parse(r.getContent()).ok; } catch (e) {}
+  if (!ok) return r;
+  const sh = tab_(T_TAB, T_HEAD), t = findTeacher_(String(d.user || "").trim().toLowerCase()); if (!t) return r;
+  if (sh.getRange(1, V33_COL).getValue() !== V33_HEAD) sh.getRange(1, V33_COL).setValue(V33_HEAD).setFontWeight("bold");
+  sh.getRange(t.row, V33_COL).setValue(text_(String(d.group || "").trim().slice(0, 60)));
+  CacheService.getScriptCache().remove("v33groups");
+  return r;
+}
+
+/* the student's own Question of the Day answers (only from their own teacher group) */
+function v33QotdMine_(d) {
+  const name = cleanName_(d.name); if (name.length < 2) return out_({ ok: false, error: "name" });
+  const T = V33.T, sh = tab_(Q_TAB, Q_HEAD2), last = sh.getLastRow();
+  const rows = last < 2 ? [] : sh.getRange(2, 1, last - 1, 9).getValues().filter(r => sameName_(r[1], name) && (v33TagOf_(String(r[3])) || "") === T).slice(-60);
+  return out_({ ok: true, items: rows.map(r => ({ day: Number(r[4]), t: iso_(r[0]), answer: String(r[6]), mark: String(r[7] || ""), comment: String(r[8] || "") })) });
+}
+
+/* runs one request in its teacher group */
+function v33Run_(d, inner) {
+  const a = String(d.action || "");
+  const g = v33Groups_();
+  if (a === "v33Groups") {
+    let o = null; try { o = d.token ? readToken_(d.token) : null; } catch (e) {}
+    return out_({ ok: true, v33: true, mine: o && !o.admin ? g.byUser[o.u] || "" : "", groups: g.list.filter(x => x.active || (o && o.admin)).map(x => o && o.admin ? { code: x.code, label: x.label, active: x.active, names: x.names } : { code: x.code, label: x.label }) });
+  }
+  if (a === "saveTeacher" && d.group !== undefined && String(d.group).trim() && v33Code_(d.group).length < 2) return out_({ ok: false, error: "group" });
+  V33.on = g.list.length > 0;
+  const T = V33.on ? v33Scope_(d, g) : "";
+  /* a separate group can't join a game started by another group */
+  if (V33.on && (a === "lqJoin" || a === "dgJoin")) {
+    const code = String(d.code || "").replace(/\D/g, "").slice(0, 6), host = CacheService.getScriptCache().get((a === "lqJoin" ? "v33lq_" : "v33dg_") + code);
+    if ((host || "") !== T) return out_({ ok: false, error: "nogame" });
+  }
+  if (T && /^at[A-Z]/.test(a)) return out_({ ok: false, error: "Automatic attendance is only for Mr. Walker's classes." });
+  V33.T = T;
+  if (T) { HOUR_LIST.splice(0, HOUR_LIST.length, ...HOUR_LIST_BASE_.map(h => h + "@" + T)); if (!/^lp/.test(a)) v33In_(d, T); if (a === "etCreate" && !(d.hours || []).length) d.hours = ["@" + T]; }
+  if (V33.on && typeof cache14_ === "function" && typeof diveToday_ === "function") { try { cache14_().remove("sm_" + diveToday_()); } catch (e) {} } /* sub mode is kept per group */
+  let r;
+  try { r = V33.on && a === "qotdMine" ? v33QotdMine_(d) : inner(); }
+  finally { V33.T = ""; HOUR_LIST.splice(0, HOUR_LIST.length, ...HOUR_LIST_BASE_); }
+  if (a === "saveTeacher") r = v33SaveTeacher_(d, r);
+  let txt = ""; try { txt = r.getContent(); } catch (e) { return r; }
+  const extra = a === "ver" || a === "teachers" || a === "docList" || ((a === "lqHost" || a === "dgHost") && V33.on);
+  if (!V33.on && !extra) return r;
+  if (!T && !extra && txt.indexOf("@") < 0) return r;
+  let j; try { j = JSON.parse(txt); } catch (e) { return r; }
+  if (a === "ver" && j && j.ok) j.v33 = true;
+  if (a === "teachers" && j && Array.isArray(j.teachers)) { const all = tab_(T_TAB, T_HEAD), last = all.getLastRow(), lab = {};
+    if (last >= 2 && all.getLastColumn() >= V33_COL) all.getRange(2, 1, last - 1, V33_COL).getValues().forEach(x => { lab[String(x[0]).trim().toLowerCase()] = String(x[V33_COL - 1] || "").trim(); });
+    j.teachers.forEach(t => { t.group = lab[t.user] || ""; }); }
+  if (a === "docList" && j && Array.isArray(j.items)) { const sfx = T ? "._" + T : "";
+    j.items = j.items.filter(x => T ? x.key.slice(-sfx.length) === sfx : !/\._[a-z0-9]{2,20}$/.test(x.key)).map(x => { if (T) x.key = x.key.slice(0, -sfx.length); return x; }); }
+  if (a === "etList" && T && j && Array.isArray(j.items)) j.items = j.items.filter(x => (x.hours || []).length); /* no hours = made before, by Mr. Walker */
+  if ((a === "lqHost" || a === "dgHost") && j && j.ok && j.code) CacheService.getScriptCache().put((a === "lqHost" ? "v33lq_" : "v33dg_") + j.code, T, 21600);
+  if (V33.on) j = v33Out_(j, T, !V33_NOFILTER.test(a));
+  return out_(j);
+}
+
+/* same as the version 24 doPost, run inside the teacher group */
+function doPost(e) {
+  let d;
+  try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: "bad request" }); }
+  try { return v33Run_(d, () => v33Inner_(d)); } catch (err) { return out_({ ok: false, error: "v33: " + err }); }
+}
+function v33Inner_(d) {
+  if (typeof v24Gate_ === "function") { try { const g = v24Gate_(d); if (g) return g; } catch (err) { return out_({ ok: false, error: "pins: " + err }); } }
+  if (d.action) { try { return api_(d); } catch (err) { return out_({ ok: false, error: String(err) }); } }
+  if (d.live) { const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return out_({ ok: false, error: "busy" }); let res; try { res = recordLive_(d); } catch (err) { res = out_({ ok: false, error: String(err) }); } finally { lk.releaseLock(); } attend_(d); return res; }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  let res;
+  try { res = recordResult_(d); }
+  catch (err) { res = out_({ ok: false, error: String(err) }); }
+  finally { lock.releaseLock(); }
+  attend_(d); return res;
+}

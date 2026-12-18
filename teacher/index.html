@@ -43,6 +43,7 @@ dialog label{display:grid;gap:4px;font-weight:600}
   <div id="tt-app" hidden>
     <p class="sub" id="tt-who"></p>
     <input id="q" type="search" placeholder="🔎 Find a tool: gradebook, sub, print, points…" aria-label="Find a tool" autocomplete="off">
+    <section class="card none" id="vwBar" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"></section>
     <section class="card none" id="smBar" style="border:3px solid #f2b632;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"></section>
     <div class="two" id="top">
       <section class="card" id="setup"><h2>✅ Setup checklist</h2><ul class="ck" id="ck"><li><span class="s">⏳</span>Checking…</li></ul></section>
@@ -138,10 +139,23 @@ TT.start(async me=>{
   if(location.hash==="#mail")mail();if(location.hash==="#sub")subMode();
   addEventListener("hashchange",()=>{if(location.hash==="#mail")mail();if(location.hash==="#sub")subMode()});
   smBar();
+  whose(me);
   checklist();
   if(window.RT)RT.auto();
   if(window.CBRD)setTimeout(()=>CBRD.auto(),2500);
 });
+/* Whose students (server version 33): your master account can look at another teacher's separate classes */
+async function whose(me){
+  const b=$("vwBar");if(!b)return;
+  const j=await TT.api({action:"v33Groups"}).catch(()=>({}));if(!j.ok||!j.v33)return;
+  const site=location.origin;
+  if(!me||!me.admin){const g=j.mine&&j.groups.find(x=>x.code===j.mine);if(!g)return;b.classList.remove("none");
+    b.innerHTML=`<span>🏫 Your students sign in at <a href="${site}/labs/?school=${esc(g.code)}">${esc(site.replace(/^https?:\/\//,""))}/labs/?school=${esc(g.code)}</a> and pick <b>${esc(g.label)}</b>. Only you see them.</span>`;return}
+  if(!j.groups.length)return;
+  const cur=window.MWTch&&MWTch.view();b.classList.remove("none");
+  b.innerHTML=`<label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600;margin:0">👥 Whose students<select id="vwSel" style="min-height:44px;font-size:16px;max-width:100%"><option value="">My students (Mr. Walker)</option>${j.groups.map(g=>`<option value="${esc(g.code)}"${cur&&cur.code===g.code?" selected":""}>${esc(g.label)}${g.names&&g.names.length?" · "+esc(g.names.join(", ")):""}${g.active?"":" (turned off)"}</option>`).join("")}</select></label><span class="sub" style="margin:0">Every teacher tool shows the students you pick here until you switch back.</span>`;
+  $("vwSel").onchange=()=>{const v=$("vwSel").value,g=j.groups.find(x=>x.code===v);if(window.MWTch)MWTch.setView(g?{code:g.code,label:g.label}:null);location.reload()};
+}
 async function checklist(){
   const items=[],add=(ok,txt,link)=>items.push(`<li><span class="s">${ok===null?"➖":ok?"✅":"⬜"}</span><span>${txt}${!ok&&link?` <a href="${link}">Fix it →</a>`:""}</span></li>`);
   const [v,ro,lp,as,ml]=await Promise.all([TT.api({action:"ver"}).catch(()=>({})),TT.api({action:"roster"}).catch(()=>({})),TT.api({action:"lpInfo"}).catch(()=>({})),TT.api({action:"assignments"}).catch(()=>({})),TT.api({action:"mailGet"}).catch(()=>({}))]);

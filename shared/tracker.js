@@ -50,8 +50,9 @@
     if (s && window.MWSignIn && !MWSignIn.pinned(s) && !b.dataset.pin) { b.dataset.pin = 'checking'; MWSignIn.state(function (c) { b.dataset.pin = c.on ? 'on' : 'off'; if (c.on) bar(); }); }
     if (needPin) { b.innerHTML = (parts[0] === 'labs' ? '' : '<a href="/labs/" style="font-weight:700;color:inherit">🧪 Walker Labs</a>') + '<span>👤 <b>' + esc(s.name) + '</b>, sign in again with your PIN so Mr. Walker gets your work.</span><button id="mw-in">Sign in with PIN</button>'; document.getElementById('mw-in').onclick = dialog; return; }
     var home = parts[0] === 'labs' ? '' : '<a href="/labs/" style="font-weight:700;color:inherit">🧪 Walker Labs</a>';
-    b.innerHTML = home + (s ? '<span>👤 <b>' + esc(s.name) + '</b> · ' + esc(s.grade) + 'th grade · ' + esc(s.hour) + ' hour. Your work is saved for Mr. Walker.</span>' + (parts[0] === 'assignments' ? '' : '<a href="/assignments/" style="font-weight:600;color:inherit">📋 My assignments</a>') + '<button class="mw-g" id="mw-chg">Not you?</button>'
-      : '<span>Sign in so Mr. Walker can see your work.</span><button id="mw-in">Sign in</button>');
+    var tw = (s && s.tch) || (function () { try { return localStorage.getItem('mwTch') || ''; } catch (e) { return ''; } })() ? 'your teacher' : 'Mr. Walker';
+    b.innerHTML = home + (s ? '<span>👤 <b>' + esc(s.name) + '</b> · ' + esc(s.grade) + 'th grade · ' + esc(s.hour) + ' hour. Your work is saved for ' + tw + '.</span>' + (parts[0] === 'assignments' ? '' : '<a href="/assignments/" style="font-weight:600;color:inherit">📋 My assignments</a>') + '<button class="mw-g" id="mw-chg">Not you?</button>'
+      : '<span>Sign in so ' + tw + ' can see your work.</span><button id="mw-in">Sign in</button>');
     if (s) b.innerHTML += stkChip(s) + xpChip(s) + missChip(s);
     var x = document.getElementById('mw-chg') || document.getElementById('mw-in'); x.onclick = dialog;
     if (s) { stkPing(s); xpRefresh(s); missRefresh(s); }
