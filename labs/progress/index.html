@@ -90,7 +90,7 @@ tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
 <script src="/tests/shared/results.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id), X=window.MW_XP;
+const $=id=>document.getElementById(id);let X=window.MW_XP;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const me=()=>{try{return JSON.parse(localStorage.getItem("mwStudent")||"null")}catch(e){return null}};
 const DEMO=new URLSearchParams(location.search).has("demo");
@@ -144,6 +144,7 @@ function draw(){
   if(V==="prac"){practice();return}
   if(V==="goal"){goalsView();return}
   if(V==="shop"){
+    if(MW_NP.stub){O.innerHTML=`<section class="card"><h2>🎨 Nameplate shop</h2><p class="mut">The nameplate shop didn't download on this computer. Reload the page to try again.</p><button class="pri" onclick="location.reload()">Reload page</button></section>`;return}
     if(!D.np){O.innerHTML=`<section class="card"><h2>🎨 Nameplate shop</h2><p class="mut">The shop could not load. Try again in a minute.</p></section>`;return}
     const N=D.np,own=id=>NPI(id).price===0||N.owned.includes(id),on=id=>N.eq[NPI(id).kind]===id;
     const card=it=>{const eq=Object.assign({},N.eq,{[it.kind]:it.id});
@@ -579,8 +580,22 @@ function demoData(){
   const its=X.items(rows);
   return {s,its,rows,xp:X.totalXP(its),mm:X.mastery(its),badges:[],gl:null,pm:null,board:null,np:null,dv:null,fish:null};
 }
+/* Files this page needs. One can fail to download (Wi-Fi drop, web filter, browser shield or ad blocker).
+   Before showing progress, fetch a fresh copy of any file that didn't run. If the nameplates still won't come,
+   the rest of the page works with plain names and the shop says it didn't download. */
+const NEED=[["MW_CAT","/shared/catalog.js","assignment list"],["MW_STDT","/shared/std-titles.js","standard names"],["MW_PACE","/shared/pacing-data.js","pacing guide"],["MW_XP","/shared/xp.js","levels and XP"],["MW_WEEK","/labs/progress/week.js?v=1","This week tab"],["MW_NP","/shared/nameplates.js","nameplates"],["MW_FISH","/shared/fish.js","aquarium"],["MW_COL","/shared/collections.js?v=1","collections"],["MW_COLUI","/labs/progress/collections.js?v=1","Collections tab"],["RESULTS_URL","/tests/shared/config.js","server address"]];
+const CORE=["MW_XP","MW_CAT","RESULTS_URL"];
+const freshCopy=src=>new Promise(ok=>{const s=document.createElement("script");s.src=src+(src.includes("?")?"&":"?")+"r="+Date.now();const t=setTimeout(ok,10000);s.onload=s.onerror=()=>{clearTimeout(t);ok()};document.head.appendChild(s)});
+const npStub=()=>({stub:true,limited:[],badgeItems:[],animals:[],bgs:[],borders:[],def:{},season:()=>null,inSeason:()=>false,seasonsNow:()=>[],nextSeason:()=>null,endDate:()=>new Date(),item:()=>undefined,
+  html:(n,eq,extra)=>`<span class="np" style="display:inline-flex;align-items:center;border-radius:999px;padding:.25em .9em;font-weight:700;background:#ffffff1f"><span class="np-n">${esc(n)}</span>${extra||""}</span>`});
+async function needFiles(){
+  for(const [g,src] of NEED)if(!window[g]||(g==="MW_NP"&&window.MW_NP.stub)){if(g==="MW_NP")delete window.MW_NP;await freshCopy(src)}
+  X=window.MW_XP;if(!window.MW_NP)window.MW_NP=npStub();
+  return NEED.filter(([g])=>!window[g]||window[g].stub)}
 async function load(quiet){
   const s=me(),O=$("out");
+  const miss=await needFiles(),core=miss.filter(m=>CORE.includes(m[0]));
+  if(core.length){$("tabs").hidden=true;O.innerHTML=`<section class="card"><h2>Could not load your progress</h2><p>Part of this page didn't download: ${esc(core.map(m=>m[2]).join(", "))}. Check the Wi-Fi, then press Try again.</p><p class="mut">If it keeps happening on this computer, a browser shield or ad blocker may be blocking part of Walker Labs.</p><button class="pri" id="rt">Try again</button></section>`;$("rt").onclick=()=>load();return}
   if(DEMO){const sd=demoData();D=sd;reBadges(true);$("tabs").hidden=false;header();draw();return}
   if(!s){$("lvl").innerHTML="";$("tabs").hidden=true;O.innerHTML=`<section class="card"><h2>Sign in first</h2><p>Sign in with your first and last name and your class hour, the same way you do on labs and tests.</p><button class="pri" id="sin">Sign in</button></section>`;
     $("sin").onclick=()=>window.mwStudent&&window.mwStudent.signIn();return}
