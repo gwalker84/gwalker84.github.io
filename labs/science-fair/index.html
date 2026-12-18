@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Science Fair Planner · Walker Labs</title>
+<meta name="description" content="Plan your science fair project one step at a time: question, research, hypothesis, variables, procedure, data, conclusion and board.">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/wl.css?v=2">
+<style>
+.pv{background:#7a4419;color:#fff;text-align:center;font-weight:600;padding:8px 12px}
+.top{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:-30px;position:relative}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note{margin:16px 0 0;padding:12px 16px;border-radius:var(--wl-r-sm);background:var(--wl-blue-bg);font-size:16px}
+.steps{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps button{width:100%;height:100%;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start;background:var(--wl-card);border:2px solid var(--wl-line);border-radius:var(--wl-r-sm);padding:10px 12px;color:var(--wl-ink);font:inherit;cursor:pointer;box-shadow:var(--wl-shadow)}
+.steps button:hover{border-color:var(--wl-blue)}
+.steps button[aria-current=step]{border-color:var(--wl-primary);background:var(--wl-blue-bg)}
+.steps .ic{grid-row:span 3;font-size:26px;line-height:1.1}
+.steps .t{font:700 16px/1.25 var(--wl-head)}
+.steps .st{font-size:13px;font-weight:600}
+.steps .du{font-size:13px;color:var(--wl-mut)}
+.st.todo{color:var(--wl-mut)}.st.part{color:light-dark(#8a5a00,#ffd27a)}.st.in{color:light-dark(#1d6b3a,#8fe0aa)}.st.late{color:light-dark(#a51f1f,#ffadad)}
+.du.late{color:light-dark(#a51f1f,#ffadad);font-weight:600}
+.ed{margin-top:18px}
+.ed h2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 4px}
+.ed .lead{margin:0 0 6px;color:var(--wl-mut)}
+.fb{margin:12px 0;padding:12px 14px;border-radius:var(--wl-r-sm);background:var(--wl-green-bg)}
+.fb.wait{background:var(--wl-gray-bg)}
+.f{margin:16px 0 0}
+.f>label,.f>.lbl{display:block;font-weight:600;margin:0 0 4px}
+.f .hint{font-size:14px;color:var(--wl-mut);margin:0 0 6px}
+.ed textarea,.ed input[type=text],.ed input[type=number],.ed select{width:100%;box-sizing:border-box;border:2px solid var(--wl-line);border-radius:12px;padding:10px 12px;font:16px/1.5 var(--wl-font);background:var(--wl-card);color:var(--wl-ink)}
+.ed textarea{min-height:96px;resize:vertical}
+.ed input:focus,.ed textarea:focus,.ed select:focus{outline:3px solid var(--wl-focus);outline-offset:1px;border-color:var(--wl-primary)}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.two,.three{grid-template-columns:1fr}}
+.cnt{font-size:14px;color:var(--wl-mut);margin-top:4px}
+.cnt.low{color:light-dark(#a51f1f,#ffadad)}
+.tips{margin:8px 0 0;padding:10px 14px;border-radius:12px;background:var(--wl-orange-bg);font-size:15px}
+.tips.ok{background:var(--wl-green-bg)}
+.tips ul{margin:4px 0 0;padding-left:20px}
+.ideas{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ideas button{background:var(--wl-card-2);border:1px solid var(--wl-line);border-radius:12px;padding:8px 12px;text-align:left;font:15px/1.35 var(--wl-font);color:var(--wl-ink);cursor:pointer;min-height:44px;max-width:100%}
+.ideas button:hover{border-color:var(--wl-blue)}
+.ideas .tp{font-weight:700;color:var(--wl-primary);margin-right:6px}
+.prev{margin-top:10px;padding:12px 14px;border-left:5px solid var(--wl-primary);background:var(--wl-card-2);border-radius:0 12px 12px 0;font-size:17px}
+.tbl{overflow-x:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+.tbl table{border-collapse:collapse;min-width:100%}
+.tbl th,.tbl td{border:1px solid var(--wl-line);padding:6px;text-align:center;vertical-align:middle}
+.tbl th{background:var(--wl-card-2);font-size:14px}
+.tbl td input{min-width:70px;width:100%;text-align:center;padding:8px 6px!important}
+.tbl td.lv input{text-align:left;min-width:110px}
+.tbl td.av{font-weight:700;white-space:nowrap}
+.chart{margin-top:14px;background:var(--wl-card-2);border-radius:12px;padding:10px}
+.chart svg{display:block;width:100%;max-width:640px;margin:0 auto;height:auto}
+.chart text{fill:var(--wl-ink);font:13px var(--wl-font)}
+.chart .bar{fill:var(--wl-primary)}
+.chart .ax{stroke:var(--wl-mut)}
+.ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:6px}
+.ck label{display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--wl-line);border-radius:12px;min-height:44px;font-weight:600;cursor:pointer}
+.ck input{width:20px;height:20px;flex:none}
+.sum{margin-top:8px;padding:10px 14px;border-radius:12px;background:var(--wl-card-2)}
+.bar2{position:sticky;bottom:0;z-index:5;margin-top:20px;background:var(--wl-card);border-top:1px solid var(--wl-line);padding:12px 16px;border-radius:var(--wl-r-sm) var(--wl-r-sm) 0 0;box-shadow:var(--wl-shadow-up);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar2 .grow{flex:1 1 200px;min-width:0}
+.saved{font-size:14px;color:var(--wl-mut)}
+.msg{font-weight:600;min-height:1.3em}
+.move{margin-top:20px}
+.move summary{cursor:pointer;font-weight:700;font-size:17px;min-height:44px;display:flex;align-items:center}
+.move textarea{width:100%;box-sizing:border-box;min-height:80px;font:13px/1.4 ui-monospace,monospace;border:2px solid var(--wl-line);border-radius:12px;padding:8px;background:var(--wl-card);color:var(--wl-ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+body:has(.bar2) #wlDock{bottom:calc(var(--sfbar,72px) + 10px)}
+.over{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:80;padding:16px}
+.over.on{display:grid}
+.over .box{background:var(--wl-card);color:var(--wl-ink);border-radius:var(--wl-r);padding:20px;max-width:480px;width:100%}
+.over h2{margin:0 0 8px}
+@media (max-width:520px){.steps{gap:8px}.steps button{padding:8px 10px}.steps .ic{font-size:22px}.steps .t{font-size:15px}.bar2{padding:10px 12px}}
+@media print{.bar2,.steps,.move,.top,.pv,.wl-hero .wl-tagline,.ideas,.tips{display:none}.wl-card{box-shadow:none}}
+</style></head><body class="wl">
+<div class="pv" id="pv" hidden>Teacher preview: this is what students see. Nothing is saved or turned in.</div>
+<section class="wl-hero"><div class="wl-hero-in" style="padding-bottom:34px"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1 id="title">🔬 Science Fair Planner</h1><p id="sub">Plan your project one step at a time. Turn in each step for Mr. Walker to check.</p></div></section>
+<main class="wl-main">
+  <section class="wl-card top" id="who" aria-live="polite"></section>
+  <div id="out"><p class="wl-mut" style="margin-top:20px">Loading…</p></div>
+</main>
+<div class="over" id="over" role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <div class="box"><h2 id="ovT">Turn in this step?</h2><p id="ovMsg"></p>
+  <div class="row"><button type="button" class="wl-btn" id="yes">Yes, turn it in</button><button type="button" class="wl-btn ghost" id="no">Keep working</button></div></div>
+</div>
+<script src="/tests/shared/config.js"></script>
+<script src="/tests/shared/results.js"></script>
+<script src="/shared/science-fair.js"></script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ls(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function me(){var s=ls('mwStudent');return s&&s.name?s:null}
+function words(s){return String(s||'').trim().split(/\s+/).filter(Boolean).length}
+function nk(s){return String(s||'').toLowerCase().replace(/\s+/g,' ').trim()}
+var F=SFAIR,Q=new URLSearchParams(location.search),TRY=Q.get('try')==='1';
+var S={cfg:F.cleanCfg(null),C:null,cur:'q',P:null,rows:null,ok:false};
+if(TRY)$('pv').hidden=false;
+
+/* ---------- the project, saved on this device ---------- */
+function pkey(){var s=me();return s?'wlSciFair:'+F.YR+':'+nk(s.name)+'|'+s.hour:''}
+function blank(){return{v:1,a:{},d:{rows:[]},at:0}}
+function load(){if(TRY)return blank();var p=ls(pkey());return p&&p.v===1&&p.a?Object.assign(blank(),p,{d:Object.assign({rows:[]},p.d||{})}):blank()}
+var tSave=0;
+function save(){if(TRY){shown('Preview: nothing is saved.');return}S.P.at=Date.now();
+  clearTimeout(tSave);tSave=setTimeout(function(){shown(lsSet(pkey(),S.P)?'✓ Saved on this computer':'⚠ This computer is out of space. Use “Move to another computer” to keep a copy.')},250)}
+function shown(t){var e=$('saved');if(e)e.textContent=t}
+function A(k){return S.P.a[k]==null?'':S.P.a[k]}
+
+function signIn(){if(window.mwStudent&&mwStudent.signIn)mwStudent.signIn();else if(window.MWSignIn)MWSignIn.open(function(){start()})}
+addEventListener('mwstudent',function(){start()});
+function post(d){var s=me();if(s&&s.stok&&!d.stok)d.stok=s.stok;return fetch(window.RESULTS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(r){return r.json()})}
+
+function who(){var s=me();
+  $('who').innerHTML=TRY?'<div><b>Teacher preview</b><div class="wl-mut" style="font-size:14px">Type and click to try it. Nothing is saved and turning in is off.</div></div><a class="wl-btn ghost sm" href="/tests/teacher/science-fair/">← Science Fair</a>'
+   :s?'<div class="who"><span class="wl-card-ic" aria-hidden="true">👤</span><div><b>'+esc(s.name)+'</b><div class="wl-mut" style="font-size:14px">'+esc(s.grade)+'th grade · '+esc(s.hour)+' hour</div></div></div><div class="who"><a class="wl-btn ghost sm" href="/assignments/">My Assignments</a><button type="button" class="wl-btn ghost sm" id="chg">Not you?</button></div>'
+   :'<div><h2 style="margin:0 0 4px">Sign in first</h2><p class="wl-mut" style="margin:0">Sign in the same way you do on labs and tests, so your project is yours and your steps go to Mr. Walker.</p></div><button type="button" class="wl-btn" id="sin">Sign in</button>';
+  if($('sin'))$('sin').onclick=signIn;if($('chg'))$('chg').onclick=signIn}
+
+async function start(){who();
+  var s=me();if(!s&&!TRY){$('out').innerHTML='';return}
+  try{S.cfg=await F.cfg()}catch(e){}
+  S.C=TRY?(F.cls(Q.get('c'))||F.CLS[1]):F.clsFor(s.grade);
+  S.P=load();S.cur=F.step(Q.get('s'))?Q.get('s'):(S.P.cur&&F.step(S.P.cur)?S.P.cur:firstOpen());
+  $('title').textContent='🔬 '+S.cfg.title+' Planner';$('sub').textContent=S.C.name+' · plan your project one step at a time and turn in each step.';
+  render();loadRows()}
+function firstOpen(){var s=F.STEPS.find(function(x){return!turned(x.k)});return s?s.k:'q'}
+
+/* the student's own rows: which steps are turned in, grades and feedback */
+function loadRows(){var s=me();if(TRY||!s||!window.RESULTS_URL)return;
+  post({action:'mine',name:s.name,hour:s.hour}).then(function(j){if(!j||!j.ok)return;S.rows=(j.rows||[]).filter(function(r){return F.parseKey(r.id)});render()}).catch(function(){})}
+function rowFor(k){if(!S.rows)return null;var id=F.key(k);return S.rows.filter(function(r){return r.id===id}).sort(function(x,y){return String(y.at).localeCompare(String(x.at))})[0]||null}
+function turned(k){return rowFor(k)||(S.P&&S.P.turned&&S.P.turned[k]?{at:S.P.turned[k],score:'',adj:'',note:''}:null)}
+function dueOf(k){return(S.cfg.due[S.C.k]||{})[k]||''}
+function fmt(d,long){var p=String(d).slice(0,10).split('-').map(Number),t=new Date(p[0],p[1]-1,p[2]);return t.toLocaleDateString(undefined,long?{weekday:'long',month:'short',day:'numeric'}:{weekday:'short',month:'short',day:'numeric'})}
+function scoreOf(r){var sc=r.adj!==''&&r.adj!=null?r.adj:r.score;return String(sc).toUpperCase()==='EX'?'Excused':sc!==''&&sc!=null&&isFinite(Number(sc))?Math.round(Number(sc))+'%':''}
+
+/* ---------- what each step needs before it can be turned in ---------- */
+var LEVELS=function(){return String(A('v.levels')).split(/[,;\n]/).map(function(x){return x.trim()}).filter(Boolean).slice(0,8)};
+function trials(){var n=Math.round(Number(A('p.trials')));return n>=1&&n<=10?n:S.cfg.trials}
+function need(k){var m=[];
+  if(k==='q'){if(words(A('q.q'))<6)m.push('Write your question (6 or more words).');if(words(A('q.why'))<10)m.push('Tell why you picked it (10 or more words).')}
+  if(k==='r'){for(var i=1;i<=3;i++){if(words(A('r.f'+i))<5)m.push('Write fact '+i+'.');if(!String(A('r.s'+i)).trim())m.push('Tell where fact '+i+' came from.')}if(words(A('r.sum'))<10)m.push('Write what your research tells you (10 or more words).')}
+  if(k==='h'){if(!String(A('h.if')).trim()||!String(A('h.then')).trim())m.push('Fill in the If and Then parts.');if(words(A('h.bec'))<5)m.push('Finish the Because part.')}
+  if(k==='v'){if(!String(A('v.iv')).trim())m.push('Name what you change.');if(LEVELS().length<2)m.push('List at least 2 amounts or kinds you will test, with commas.');if(!String(A('v.dv')).trim())m.push('Name what you measure.');if(!String(A('v.unit')).trim())m.push('Give the unit you measure in.');
+    if(['v.c1','v.c2','v.c3'].filter(function(x){return String(A(x)).trim()}).length<3)m.push('List 3 things you keep the same.')}
+  if(k==='p'){if(lines(A('p.mat')).length<3)m.push('List at least 3 materials, one on each line.');if(lines(A('p.proc')).length<4)m.push('Write at least 4 steps, one on each line.');if(!String(A('p.safe')).trim())m.push('Write how you will stay safe.')}
+  if(k==='d'){var L=LEVELS();if(L.length<2)m.push('List what you tested on the Variables step first.');else{var n=trials(),miss=0;L.forEach(function(x,i){for(var j=0;j<n;j++)if(!num(cell(i,j)))miss++});if(miss)m.push('Fill in '+miss+' more box'+(miss>1?'es':'')+' in your data table (a number in each).')}
+    if(words(A('d.obs'))<10)m.push('Write what you noticed (10 or more words).')}
+  if(k==='c'){if(!A('c.sup'))m.push('Say if your data supports your hypothesis.');[['c.claim','your claim'],['c.ev','your evidence'],['c.re','your reasoning'],['c.err','what you would change']].forEach(function(x){if(words(A(x[0]))<8)m.push('Write '+x[1]+' (8 or more words).')})}
+  if(k==='b'){if(!String(A('b.title')).trim())m.push('Give your project a title.');var w=words(A('b.abs'));if(w<60)m.push('Write your abstract (60 or more words, you have '+w+').');if(w>250)m.push('Shorten your abstract to 250 words or fewer.')}
+  return m}
+function lines(s){return String(s||'').split(/\n/).map(function(x){return x.replace(/^\s*(\d+[.)]|[-•*])\s*/,'').trim()}).filter(Boolean)}
+function cell(i,j){var r=S.P.d.rows[i];return r?r[j]:''}
+function num(v){return v!==''&&v!=null&&isFinite(Number(v))}
+function avg(i){var r=S.P.d.rows[i]||[],v=[];for(var j=0;j<trials();j++)if(num(r[j]))v.push(Number(r[j]));return v.length?Math.round(v.reduce(function(a,b){return a+b},0)/v.length*100)/100:null}
+function started(k){return Object.keys(S.P.a).some(function(x){return x.indexOf(k+'.')===0&&String(S.P.a[x]).trim()})||(k==='d'&&S.P.d.rows.some(function(r){return r&&r.some(num)}))}
+
+/* ---------- drawing ---------- */
+function stepBtn(s){var r=turned(s.k),du=dueOf(s.k),late=du&&!r&&du<F.today(),st,cl;
+  if(r){var sc=scoreOf(r);st=sc?'✓ '+(sc==='Excused'?'Excused':'Grade '+sc):'✓ Turned in';cl='in';if(r.at&&du&&String(r.at).slice(0,10)>du){st+=' (late)'}}
+  else if(started(s.k)){st=need(s.k).length?'In progress':'Ready to turn in';cl='part'}else{st='Not started';cl='todo'}
+  if(late&&!r){cl='late';st=(started(s.k)?'In progress':'Not started')+' · past due'}
+  return'<li><button type="button" data-s="'+s.k+'"'+(s.k===S.cur?' aria-current="step"':'')+'><span class="ic" aria-hidden="true">'+s.icon+'</span><span class="t">'+s.n+'. '+esc(s.t)+'</span><span class="st '+cl+'">'+esc(st)+'</span>'+(du?'<span class="du'+(late?' late':'')+'">Due '+fmt(du)+'</span>':'<span class="du">&nbsp;</span>')+'</button></li>'}
+
+function fld(k,lbl,o){o=o||{};var v=A(k),id='f-'+k.replace('.','-');
+  var inp=o.big?'<textarea id="'+id+'" data-k="'+k+'" placeholder="'+esc(o.ph||'')+'"'+(o.rows?' rows="'+o.rows+'"':'')+'>'+esc(v)+'</textarea>'
+    :'<input type="'+(o.num?'number':'text')+'" id="'+id+'" data-k="'+k+'" placeholder="'+esc(o.ph||'')+'" value="'+esc(v)+'"'+(o.num?' min="1" max="10" inputmode="numeric"':' maxlength="'+(o.max||300)+'"')+'>';
+  return'<div class="f"><label for="'+id+'">'+lbl+'</label>'+(o.hint?'<p class="hint">'+o.hint+'</p>':'')+inp+(o.cnt?'<div class="cnt" data-cnt="'+k+'" data-min="'+(o.cnt||0)+'"></div>':'')+'</div>'}
+
+function body(k){var h='';
+  if(k==='q'){
+    h+=fld('q.q','Your testable question',{ph:'Does ___ change ___?',max:250,hint:'A good question changes one thing and measures one result, like “Does the height of a ramp change how far a car rolls?”'});
+    h+='<div id="tips"></div>';
+    if(S.cfg.ideas){var I=F.ideas(TRY?S.C.grades[0]:me().grade);h+='<div class="f"><span class="lbl">Need an idea? Tap one to use it, then make it your own.</span><div class="ideas">'+I.map(function(x,i){return'<button type="button" data-idea="'+i+'"><span class="tp">'+esc(x.topic)+'</span>'+esc(x.q)+'</button>'}).join('')+'</div></div>'}
+    h+=fld('q.why','Why did you pick this question?',{big:1,ph:'I want to know… because…',cnt:10})}
+  if(k==='r'){h+='<p class="hint" style="margin-top:12px">Look in your science book, Walker Labs, a library book or a trusted website (ending in .gov or .edu, or a museum). Write each fact in your own words.</p>';
+    for(var i=1;i<=3;i++)h+='<div class="two">'+fld('r.f'+i,'Fact '+i,{ph:'A fact about your topic, in your own words',max:400})+fld('r.s'+i,'Where you found it',{ph:'Book title or website name',max:200})+'</div>';
+    h+=fld('r.sum','What does your research tell you about what might happen?',{big:1,ph:'From my research, I think… because…',cnt:10})}
+  if(k==='h'){h+='<p class="hint" style="margin-top:12px">Use what you found in your research. Fill in each part and your hypothesis builds itself.</p>'+
+    fld('h.if','If I…',{ph:'increase the height of the ramp',max:200})+fld('h.then','then…',{ph:'the car will roll farther',max:200})+fld('h.bec','because…',{ph:'it will have more energy at the bottom',max:300})+
+    '<div class="prev" id="hprev" aria-live="polite"></div>'}
+  if(k==='v'){h+=fld('v.iv','What will you change? (independent variable)',{ph:'The height of the ramp',max:150})+
+    fld('v.levels','What amounts or kinds will you test? Separate them with commas.',{ph:'10 cm, 20 cm, 30 cm',max:200,hint:'These become the rows of your data table. Test at least 2, and 3 to 5 is even better.'})+
+    '<div class="two">'+fld('v.dv','What will you measure? (dependent variable)',{ph:'How far the car rolls',max:150})+fld('v.unit','In what unit?',{ph:'centimeters',max:40})+'</div>'+
+    '<div class="f"><span class="lbl">What will you keep the same every time? (controlled variables)</span><div class="three">'+['v.c1','v.c2','v.c3'].map(function(x,i){return'<input type="text" data-k="'+x+'" aria-label="Kept the same '+(i+1)+'" placeholder="'+['The same car','The same floor','The same push'][i]+'" value="'+esc(A(x))+'" maxlength="120">'}).join('')+'</div></div>'+
+    fld('v.ctrl','Is one of your tests a control (the normal or “nothing changed” one)? Which one? (optional)',{ph:'The flat ramp, 0 cm',max:150})}
+  if(k==='p'){h+=fld('p.mat','Materials: one on each line, with how much or how many',{big:1,rows:5,ph:'1 toy car\n3 books\nMeter stick'})+
+    fld('p.proc','Procedure: one step on each line, in order',{big:1,rows:7,ph:'Stack 1 book and lean the board on it.\nLet the car go from the top. Do not push it.\nMeasure how far it rolls from the end of the board.',hint:'Write it so a classmate could do your experiment exactly the same way.'})+
+    '<div class="two">'+fld('p.trials','How many times will you test each one? (trials)',{num:1,ph:String(S.cfg.trials),hint:'Mr. Walker suggests at least '+S.cfg.trials+'.'})+fld('p.safe','How will you stay safe?',{ph:'Goggles, an adult helps with hot water…',max:300})+'</div>'}
+  if(k==='d'){var L=LEVELS(),n=trials(),unit=String(A('v.unit')).trim();
+    if(L.length<2)h+='<div class="fb wait" style="margin-top:12px">First list what you will test on the <button type="button" class="wl-btn ghost sm" data-go="v">Variables step</button>. Those become the rows of your table.</div>';
+    else{h+='<div class="f"><span class="lbl">Data table: '+esc(A('v.dv')||'your results')+(unit?' ('+esc(unit)+')':'')+'</span><p class="hint">Type a number in each box. Your average works itself out. Run more trials on the Materials & Procedure step.</p>'+
+      '<div class="tbl"><table><thead><tr><th scope="col">'+esc(A('v.iv')||'What you changed')+'</th>'+Array.from({length:n},function(_,j){return'<th scope="col">Trial '+(j+1)+'</th>'}).join('')+'<th scope="col">Average</th></tr></thead><tbody>'+
+      L.map(function(x,i){return'<tr><th scope="row">'+esc(x)+'</th>'+Array.from({length:n},function(_,j){return'<td><input type="text" inputmode="decimal" data-c="'+i+'-'+j+'" aria-label="'+esc(x)+', trial '+(j+1)+'" value="'+esc(cell(i,j))+'"></td>'}).join('')+'<td class="av" data-av="'+i+'">'+(avg(i)==null?'–':avg(i))+'</td></tr>'}).join('')+
+      '</tbody></table></div><div class="chart" id="chart"></div></div>'}
+    h+=fld('d.obs','What did you notice while you tested? Anything surprising or anything that went wrong?',{big:1,ph:'The car went off course on trial 2, so I…',cnt:10})}
+  if(k==='c'){var L2=LEVELS();h+='<div class="sum"><b>Your averages:</b> '+(L2.length?L2.map(function(x,i){return esc(x)+': '+(avg(i)==null?'–':avg(i))+(A('v.unit')?' '+esc(A('v.unit')):'')}).join(' · '):'Fill in your data table first.')+'<br><b>Your hypothesis:</b> '+esc(hyp()||'not written yet')+'</div>'+
+    '<div class="f"><label for="f-c-sup">Does your data support your hypothesis?</label><select id="f-c-sup" data-k="c.sup"><option value="">Pick one…</option>'+['Yes, it supports it','Partly','No, it does not support it'].map(function(o){return'<option'+(A('c.sup')===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select><p class="hint">A hypothesis that turns out wrong is still good science. Say what you learned.</p></div>'+
+    fld('c.claim','Claim: what is the answer to your question?',{big:1,rows:3,ph:'The higher the ramp, the farther the car rolled.',cnt:8})+
+    fld('c.ev','Evidence: what numbers from your data show it?',{big:1,rows:3,ph:'At 10 cm it rolled 52 cm on average, and at 30 cm it rolled 140 cm.',cnt:8})+'<button type="button" class="wl-btn ghost sm" id="addAvg">Add my averages to my evidence</button>'+
+    fld('c.re','Reasoning: what science explains why?',{big:1,rows:3,ph:'A higher ramp gives the car more potential energy, which changes to…',cnt:8})+
+    fld('c.err','What could have changed your results, and what would you do differently next time?',{big:1,rows:3,cnt:8})+
+    fld('c.real','Where could this matter in real life? (optional)',{big:1,rows:2})}
+  if(k==='b'){h+=fld('b.title','Project title',{ph:'Ramp It Up: How Height Changes Distance',max:120,hint:'Short and catchy is good. It goes at the top of your board.'})+
+    fld('b.abs','Abstract: your whole project in one paragraph',{big:1,rows:8,cnt:60,hint:'Tell your question, your hypothesis, what you did, what you found (with a number), and your conclusion. 60 to 250 words.'})+'<button type="button" class="wl-btn ghost sm" id="draftAbs">Start it for me from my other steps</button>'+
+    '<div class="f"><span class="lbl">Board checklist: tick each part when it is on your board</span><div class="ck">'+BOARD.map(function(x,i){return'<label><input type="checkbox" data-ck="'+i+'"'+(A('b.ck'+i)?' checked':'')+'> '+esc(x)+'</label>'}).join('')+'</div></div>'+
+    fld('b.talk','What will you say when someone visits your board? (30 seconds)',{big:1,rows:3,ph:'Hi, I wanted to know… I found out…'})}
+  return h}
+var BOARD=['Title','Question','Hypothesis','Materials','Procedure','Data table','Graph','Photos or drawings','Conclusion','Abstract'];
+function hyp(){var i=String(A('h.if')).trim(),t=String(A('h.then')).trim(),b=String(A('h.bec')).trim();if(!i&&!t)return'';return'If I '+i.replace(/^(if\s+)?(i\s+)?/i,'')+', then '+t.replace(/^then\s+/i,'')+(b?', because '+b.replace(/^because\s+/i,''):'')+'.'}
+
+function render(){if(!S.P)return;var s=F.step(S.cur),r=turned(S.cur),du=dueOf(S.cur);S.P.cur=S.cur;
+  var h=(S.cfg.note?'<div class="note">📣 <b>Mr. Walker:</b> '+esc(S.cfg.note)+'</div>':'')+
+    '<ol class="steps" aria-label="Project steps">'+F.STEPS.map(stepBtn).join('')+'</ol>'+
+    '<section class="wl-card ed" aria-labelledby="edT"><h2 id="edT"><span aria-hidden="true">'+s.icon+'</span> Step '+s.n+': '+esc(s.t)+(du?' <span class="wl-pill'+(du<F.today()&&!r?' red':' blue')+'">Due '+fmt(du)+'</span>':'')+'</h2><p class="lead">'+esc(s.sub)+'.</p>';
+  if(r){var sc=scoreOf(r);h+='<div class="fb'+(sc||r.note?'':' wait')+'">✓ You turned in this step on '+fmt(r.at,1)+'. '+(sc?(sc==='Excused'?'Mr. Walker excused it.':'<b>Grade: '+sc+'</b>'):'Mr. Walker will check it.')+
+    (r.note?'<div style="margin-top:6px">💬 <b>Feedback:</b> '+esc(r.note)+'</div>':'')+'<div class="wl-mut" style="font-size:14px;margin-top:6px">You can still change this step and turn it in again. Mr. Walker sees your newest one.</div></div>'}
+  h+=body(S.cur)+'</section>'+
+    '<div class="bar2"><button type="button" class="wl-btn ghost sm" id="prev"'+(s.n===1?' disabled':'')+'>← Back</button><div class="grow"><div class="msg" id="msg" aria-live="polite"></div><div class="saved" id="saved">'+(TRY?'Preview: nothing is saved.':S.P.at?'✓ Saved on this computer':'Your work saves on this computer as you type.')+'</div></div>'+
+    '<button type="button" class="wl-btn" id="go"'+(TRY?' disabled':'')+'>'+(r?'Turn in again':'Turn in this step')+'</button><button type="button" class="wl-btn ghost sm" id="next"'+(s.n===8?' disabled':'')+'>Next →</button></div>'+
+    (TRY?'':moveHtml());
+  $('out').innerHTML=h;wire();live()}
+
+function wire(){var o=$('out');
+  o.querySelectorAll('.steps [data-s]').forEach(function(b){b.onclick=function(){go(b.dataset.s)}});
+  o.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
+  o.querySelectorAll('[data-k]').forEach(function(el){var ev=el.tagName==='SELECT'?'onchange':'oninput';el[ev]=function(){S.P.a[el.dataset.k]=el.value;save();live();if(/^(v\.levels|p\.trials)$/.test(el.dataset.k))stepsOnly();else stepsOnly()}});
+  o.querySelectorAll('[data-c]').forEach(function(el){el.oninput=function(){var p=el.dataset.c.split('-').map(Number),rows=S.P.d.rows;while(rows.length<=p[0])rows.push([]);rows[p[0]][p[1]]=el.value.trim();
+    el.setAttribute('aria-invalid',el.value.trim()&&!num(el.value.trim())?'true':'false');var a=o.querySelector('[data-av="'+p[0]+'"]');if(a)a.textContent=avg(p[0])==null?'–':avg(p[0]);save();chart();stepsOnly()}});
+  o.querySelectorAll('[data-ck]').forEach(function(el){el.onchange=function(){S.P.a['b.ck'+el.dataset.ck]=el.checked?1:'';save()}});
+  o.querySelectorAll('[data-idea]').forEach(function(b){b.onclick=function(){var x=F.ideas(TRY?S.C.grades[0]:me().grade)[+b.dataset.idea];if(!x)return;
+    if(String(A('q.q')).trim()&&A('q.q')!==x.q&&!confirm('Replace your question with this idea?'))return;S.P.a['q.q']=x.q;save();var f=$('f-q-q');f.value=x.q;f.focus();live();stepsOnly()}});
+  if($('addAvg'))$('addAvg').onclick=function(){var L=LEVELS(),u=String(A('v.unit')).trim(),t=L.map(function(x,i){return avg(i)==null?'':x+': '+avg(i)+(u?' '+u:'')}).filter(Boolean).join('; ');
+    if(!t){$('msg').textContent='Fill in your data table first.';return}var f=$('f-c-ev');S.P.a['c.ev']=(String(A('c.ev')).trim()?String(A('c.ev')).trim()+' ':'')+'My averages were '+t+'.';f.value=S.P.a['c.ev'];save();live()};
+  if($('draftAbs'))$('draftAbs').onclick=function(){if(String(A('b.abs')).trim()&&!confirm('Replace what you wrote in your abstract with a starter built from your other steps?'))return;
+    var L=LEVELS(),u=String(A('v.unit')).trim(),av=L.map(function(x,i){return avg(i)==null?'':x+' ('+avg(i)+(u?' '+u:'')+')'}).filter(Boolean).join(', ');
+    var t=[A('q.q')?'My question was: '+String(A('q.q')).trim():'',hyp()?'My hypothesis was: '+hyp():'',A('v.iv')?'I changed '+String(A('v.iv')).trim().toLowerCase()+' and measured '+String(A('v.dv')).trim().toLowerCase()+', testing each one '+trials()+' times.':'',
+      av?'My average results were '+av+'.':'',A('c.claim')?String(A('c.claim')).trim():'',A('c.sup')?'My data '+(/^Yes/.test(A('c.sup'))?'supported':/^Partly/.test(A('c.sup'))?'partly supported':'did not support')+' my hypothesis.':'',A('c.err')?'Next time, '+String(A('c.err')).trim().replace(/^next time,?\s*/i,''):''].filter(Boolean).join(' ');
+    S.P.a['b.abs']=t+'\n\n(Now rewrite this in your own words and add what it means.)';$('f-b-abs').value=S.P.a['b.abs'];save();live()};
+  $('prev').onclick=function(){var n=F.step(S.cur).n;if(n>1)go(F.STEPS[n-2].k)};
+  $('next').onclick=function(){var n=F.step(S.cur).n;if(n<8)go(F.STEPS[n].k)};
+  $('go').onclick=ask;
+  if(!TRY)wireMove()}
+function go(k){S.cur=k;if(!TRY)save();var u=new URL(location.href);u.searchParams.set('s',k);history.replaceState(null,'',u);render();var e=$('edT');if(e){e.setAttribute('tabindex','-1');e.focus({preventScroll:true});e.scrollIntoView({block:'start',behavior:'smooth'})}}
+function stepsOnly(){var ol=$('out').querySelector('.steps');if(ol)ol.innerHTML=F.STEPS.map(stepBtn).join('').replace(/^<li>|<\/li>$/g,function(m){return m});if(ol)ol.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){go(b.dataset.s)}})}
+/* live helpers: word counts, the question check, the hypothesis preview, the chart */
+function live(){var o=$('out');
+  o.querySelectorAll('[data-cnt]').forEach(function(c){var k=c.dataset.cnt,mn=+c.dataset.min,n=words(A(k));c.textContent=n+' words'+(n<mn?' · write at least '+mn:'');c.classList.toggle('low',n<mn)});
+  if($('tips')){var t=F.testable(A('q.q'));$('tips').innerHTML=!String(A('q.q')).trim()?'':'<div class="tips'+(t.ok?' ok':'')+'" aria-live="polite">'+(t.ok?'✓ That sounds like a question you can test.':'<b>Make it easier to test:</b><ul>'+t.tips.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>')+'</div>'}
+  if($('hprev')){var h=hyp();$('hprev').innerHTML=h?'<b>Your hypothesis:</b> '+esc(h):'<span class="wl-mut">Your hypothesis shows here as you type.</span>'}
+  chart()}
+function chart(){var el=$('chart');if(!el)return;var L=LEVELS(),av=L.map(function(_,i){return avg(i)});if(!av.some(function(x){return x!=null})){el.innerHTML='<p class="wl-mut" style="margin:4px">Your bar graph of averages shows here as you fill in the table.</p>';return}
+  var W=560,H=260,pl=48,pb=46,pt=24,mx=Math.max.apply(null,av.map(function(x){return x==null?0:x}))||1,bw=(W-pl-10)/L.length,u=String(A('v.unit')).trim();
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar graph of average '+esc(A('v.dv')||'results')+': '+esc(L.map(function(x,i){return x+' '+(av[i]==null?'no data':av[i])}).join(', '))+'"><line class="ax" x1="'+pl+'" y1="'+pt+'" x2="'+pl+'" y2="'+(H-pb)+'"/><line class="ax" x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-6)+'" y2="'+(H-pb)+'"/>'+
+    '<text x="4" y="14">'+esc(u||'average')+'</text><text x="'+(pl-6)+'" y="'+(pt+4)+'" text-anchor="end">'+mx+'</text><text x="'+(pl-6)+'" y="'+(H-pb)+'" text-anchor="end">0</text>';
+  L.forEach(function(x,i){var v=av[i]==null?0:av[i],bh=(H-pb-pt)*Math.max(0,v)/mx,bx=pl+i*bw+bw*.15;s+='<rect class="bar" x="'+bx+'" y="'+(H-pb-bh)+'" width="'+bw*.7+'" height="'+bh+'" rx="4"/>'+(av[i]!=null?'<text x="'+(bx+bw*.35)+'" y="'+(H-pb-bh-6)+'" text-anchor="middle">'+av[i]+'</text>':'')+'<text x="'+(bx+bw*.35)+'" y="'+(H-pb+18)+'" text-anchor="middle">'+esc(x.length>14?x.slice(0,13)+'…':x)+'</text>'});
+  el.innerHTML=s+'<text x="'+((W+pl)/2)+'" y="'+(H-6)+'" text-anchor="middle">'+esc(A('v.iv')||'')+'</text></svg>'}
+
+/* ---------- turn in ---------- */
+function answers(k){var L,out=[];
+  if(k==='q')out=['Question: '+A('q.q'),'Why: '+A('q.why')];
+  if(k==='r'){for(var i=1;i<=3;i++)out.push('Fact '+i+': '+A('r.f'+i)+' (source: '+A('r.s'+i)+')');out.push('What research says: '+A('r.sum'))}
+  if(k==='h')out=['Hypothesis: '+hyp()];
+  if(k==='v')out=['Changes (IV): '+A('v.iv'),'Tests: '+LEVELS().join(', '),'Measures (DV): '+A('v.dv')+' in '+A('v.unit'),'Kept the same: '+['v.c1','v.c2','v.c3'].map(A).filter(function(x){return String(x).trim()}).join('; ')].concat(String(A('v.ctrl')).trim()?['Control: '+A('v.ctrl')]:[]);
+  if(k==='p')out=['Materials: '+lines(A('p.mat')).join('; '),'Procedure: '+lines(A('p.proc')).map(function(x,i){return(i+1)+') '+x}).join(' '),'Trials: '+trials(),'Safety: '+A('p.safe')];
+  if(k==='d'){L=LEVELS();var u=String(A('v.unit')).trim();out=['Data ('+(A('v.dv')||'result')+(u?', '+u:'')+')'].concat(L.map(function(x,i){var v=[];for(var j=0;j<trials();j++)v.push(cell(i,j)||'–');return x+': '+v.join(', ')+' (average '+(avg(i)==null?'–':avg(i))+')'}));out.push('Noticed: '+A('d.obs'))}
+  if(k==='c')out=['Supports hypothesis: '+A('c.sup'),'Claim: '+A('c.claim'),'Evidence: '+A('c.ev'),'Reasoning: '+A('c.re'),'Would change: '+A('c.err')].concat(String(A('c.real')).trim()?['Real life: '+A('c.real')]:[]);
+  if(k==='b')out=['Title: '+A('b.title'),'Abstract: '+A('b.abs'),'Board has: '+BOARD.filter(function(_,i){return A('b.ck'+i)}).join(', ')+' ('+BOARD.filter(function(_,i){return A('b.ck'+i)}).length+' of '+BOARD.length+')'].concat(String(A('b.talk')).trim()?['Talk: '+A('b.talk')]:[]);
+  return out.map(function(x){return String(x).replace(/\s*\|\s*/g,' / ').replace(/\s+/g,' ').trim()})}
+function ask(){if(TRY)return;var s=me();if(!s){signIn();return}var m=need(S.cur);
+  if(m.length){$('msg').textContent=m[0]+(m.length>1?' ('+(m.length-1)+' more to finish)':'');var f=$('out').querySelector('.ed [data-k],.ed [data-c]');return}
+  var st=F.step(S.cur),past=F.STEPS.filter(function(x){return x.n<st.n&&!turned(x.k)});
+  $('ovMsg').textContent='Step '+st.n+': '+st.t+' goes to Mr. Walker to check.'+(past.length?' You haven\'t turned in '+past.map(function(x){return x.t}).join(', ')+' yet. You can still turn this one in.':'');
+  $('over').classList.add('on');$('yes').focus()}
+$('no').onclick=function(){$('over').classList.remove('on')};
+$('yes').onclick=function(){$('over').classList.remove('on');turnIn()};
+addEventListener('keydown',function(e){if(e.key==='Escape'&&$('over').classList.contains('on'))$('over').classList.remove('on')});
+function turnIn(){var s=me(),st=F.step(S.cur),k=S.cur;$('go').disabled=true;$('msg').textContent='Sending…';
+  var w=answers(k).join(' | ');if(w.length>3900)w=w.slice(0,3897)+'…';
+  var d={id:F.key(k),area:'sci',grade:String(s.grade||S.C.grades[0]),test:S.cfg.title+' Step '+st.n+': '+st.t,standards:'',name:s.name,hour:s.hour,mc:0,fib:0,bonus:0,score:'',total:'',
+    missed:k==='q'?String(A('q.q')).slice(0,190):k==='d'?LEVELS().length+' tests x '+trials()+' trials':'',written:w};
+  (window.sendResult?window.sendResult(d):Promise.resolve('off')).then(function(res){
+    if(res==='off'){$('msg').textContent='Turning in is not connected yet. Show Mr. Walker your work.';$('go').disabled=false;return}
+    S.P.turned=S.P.turned||{};S.P.turned[k]=new Date().toISOString();save();
+    if(S.rows)S.rows.push({id:F.key(k),at:S.P.turned[k],score:'',adj:'',note:''});
+    render();$('msg').textContent=res==='queued'?(window.resultStatusText?resultStatusText('queued'):'Saved on this device. It will send when the Wi-Fi is back.'):'✓ Step '+st.n+' turned in. Mr. Walker will check it.';
+    try{localStorage.removeItem('wlMyCache')}catch(e){}}).catch(function(){$('msg').textContent='That didn\'t send. Try again in a minute.';$('go').disabled=false})}
+
+/* ---------- move to another computer ---------- */
+function moveHtml(){return'<details class="wl-card move"><summary>💻 Move my project to another computer</summary>'+
+  '<p>Your project saves on this computer. To keep working somewhere else, copy your project code and paste it on the other computer, or save a file to your Google Drive.</p>'+
+  '<div class="row"><button type="button" class="wl-btn sm" id="mvCopy">Copy my project code</button><button type="button" class="wl-btn ghost sm" id="mvFile">Save a file</button></div>'+
+  '<div class="f"><label for="mvIn">Paste a project code here, or open a saved file</label><textarea id="mvIn" placeholder="SF1-…"></textarea></div>'+
+  '<div class="row"><button type="button" class="wl-btn sm" id="mvLoad">Use this code</button><label class="wl-btn ghost sm" style="cursor:pointer">Open a file<input type="file" id="mvPick" accept=".json,.txt,application/json,text/plain" hidden></label></div><p class="msg" id="mvMsg" aria-live="polite"></p></details>'}
+function code(){var j=JSON.stringify({v:1,n:me().name,a:S.P.a,d:S.P.d,turned:S.P.turned||{}});return'SF1-'+btoa(unescape(encodeURIComponent(j)))}
+function readCode(t){t=String(t||'').trim();if(/^\{/.test(t))return JSON.parse(t);var m=t.replace(/\s+/g,'').match(/^SF1-([A-Za-z0-9+/=]+)$/);if(!m)throw new Error('code');return JSON.parse(decodeURIComponent(escape(atob(m[1]))))}
+function useCode(t){var o;try{o=readCode(t)}catch(e){$('mvMsg').textContent='That doesn\'t look like a project code. Copy the whole code, starting with SF1-.';return}
+  if(!o||o.v!==1||!o.a||typeof o.a!=='object'){$('mvMsg').textContent='That code is missing its project.';return}
+  if(o.n&&nk(o.n)!==nk(me().name)&&!confirm('This project belongs to '+o.n+'. Use it anyway?'))return;
+  if(Object.keys(S.P.a).length&&!confirm('Replace the project on this computer with the one in the code?'))return;
+  var a={};Object.keys(o.a).slice(0,200).forEach(function(k){if(/^[a-z]\.[a-z0-9]{1,8}$/.test(k))a[k]=typeof o.a[k]==='number'?o.a[k]:String(o.a[k]).slice(0,4000)});
+  var rows=Array.isArray(o.d&&o.d.rows)?o.d.rows.slice(0,8).map(function(r){return Array.isArray(r)?r.slice(0,10).map(function(x){return String(x==null?'':x).slice(0,20)}):[]}):[];
+  S.P={v:1,a:a,d:{rows:rows},turned:o.turned&&typeof o.turned==='object'?o.turned:{},cur:S.cur,at:Date.now()};lsSet(pkey(),S.P);render();$('mvMsg').textContent='';shown('✓ Project moved to this computer.')}
+function wireMove(){
+  $('mvCopy').onclick=function(){var c=code();$('mvIn').value=c;(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(function(){$('mvMsg').textContent='✓ Copied. Paste it into a doc or email to yourself, then into this box on the other computer.'},function(){$('mvIn').select();$('mvMsg').textContent='Your code is in the box. Select it all and copy it.'})};
+  $('mvFile').onclick=function(){var b=new Blob([JSON.stringify({v:1,n:me().name,a:S.P.a,d:S.P.d,turned:S.P.turned||{}})],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='science-fair-'+nk(me().name).replace(/[^a-z0-9]+/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);$('mvMsg').textContent='✓ File saved to your Downloads. Move it to Google Drive to keep it safe.'};
+  $('mvLoad').onclick=function(){useCode($('mvIn').value)};
+  $('mvPick').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>200000){$('mvMsg').textContent='That file is too big to be a project.';return}var r=new FileReader();r.onload=function(){useCode(r.result)};r.readAsText(f)}}
+
+start();
+/* keep the Home and Menu buttons above the bottom bar so they never cover Turn in */
+(function(){var ro=window.ResizeObserver?new ResizeObserver(function(){var b=document.querySelector('.bar2');if(b)document.documentElement.style.setProperty('--sfbar',b.offsetHeight+'px')}):null;
+  function watchBar(){var b=document.querySelector('.bar2');if(b&&ro&&!b.__sfro){b.__sfro=1;ro.observe(b)}}
+  new MutationObserver(watchBar).observe(document.getElementById('out')||document.body,{childList:true,subtree:true});watchBar()})();
+})();
+</script>
+<script src="/shared/wl-icons.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

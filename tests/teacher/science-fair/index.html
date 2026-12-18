@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Science Fair · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#1f6f5c}.hd .top{max-width:1100px}.wrap{max-width:1100px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:10px 0}
+.grid>label{display:grid;gap:6px;font-weight:600}
+.grid select,.grid input{min-height:44px;font-size:16px;padding:6px 10px;width:100%;box-sizing:border-box}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;min-height:44px}
+.sw input{width:22px;height:22px;min-height:0;margin:0;flex:none}
+.cls{border:1px solid var(--line);border-left:6px solid var(--c,#1f6f5c);border-radius:14px;padding:10px 14px;margin:0 0 12px}
+.cls h3{margin:0 0 6px;font-size:18px}
+.hrs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.hrs label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:36px;font-weight:600;cursor:pointer}
+.hrs input{width:18px;height:18px;min-height:0;margin:0}
+.dues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+@media(max-width:900px){.dues{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.dues{grid-template-columns:1fr}}
+.dues label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.dues input{min-height:44px;font-size:15px;padding:4px 8px;width:100%;box-sizing:border-box}
+.fill{display:flex;gap:8px;flex-wrap:wrap;align-items:end;font-size:14px;margin:4px 0 2px}
+.fill label{display:grid;gap:4px;font-weight:600}.fill input,.fill select{min-height:40px;font-size:15px;padding:4px 8px}
+.fill button{min-height:40px}
+.msg{font-weight:600;min-height:1.3em;margin:8px 0 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{min-height:44px;border-radius:999px;padding:4px 16px}
+.tabs button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:0 0 12px}
+.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl select{min-height:44px;font-size:15px;padding:6px 8px}
+.plan li{margin:4px 0}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:14px;text-align:center}
+.bar2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table.pg{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+.pg th,.pg td{border-bottom:1px solid var(--line);padding:6px;text-align:center}
+.pg thead th{background:var(--soft);position:sticky;top:0;font-size:13px}
+.pg th.nm{text-align:left;position:sticky;left:0;background:var(--bg,#fff);z-index:1;white-space:nowrap}
+.pg thead th.nm{background:var(--soft);z-index:2}
+.pg td button{min-height:40px;width:100%;padding:2px 4px;font-size:13px;border-radius:10px;line-height:1.2}
+.c-in{background:#1a985022}.c-gr{background:#1a985044}.c-late{background:#e8701a33}.c-miss{background:#c0392b33}.c-no{background:transparent;color:var(--mut)}
+.sumrow td{font-weight:700;background:var(--soft)}
+.key{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:8px 0 0}
+.key span{display:inline-flex;gap:6px;align-items:center}.key i{display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid var(--line)}
+dialog{border:0;border-radius:16px;padding:20px;max-width:680px;width:calc(100vw - 32px);box-sizing:border-box}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 6px}
+.wr div{padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.wr div:last-child{border-bottom:0}
+@media(max-width:600px){.hd p{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🔬 Science Fair</h1>
+  <p>Students plan their project in 8 steps: question, research, hypothesis, variables, materials and procedure, data, conclusion, and board. You set a due date for each step. Each step they turn in waits for your grade on Turned-In Work and in your Gradebook.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card" id="set"><p class="sub">Loading your settings…</p></section>
+    <section class="card">
+      <h2>📈 Who's where</h2>
+      <p class="sub">Each student's steps. Tap a box to read what they turned in.</p>
+      <div class="tabs" id="tabs" role="group" aria-label="Class"></div>
+      <div class="ctl"><label>Hour<select id="hr"></select></label><button id="rl">Refresh</button><a class="btnlink" id="try" target="_blank" rel="noopener" href="/labs/science-fair/?try=1">See it as a student ↗</a></div>
+      <div id="pg"><p class="sub">Loading…</p></div>
+      <div class="key" aria-hidden="true"><span><i class="c-gr"></i>Graded</span><span><i class="c-in"></i>Turned in, waiting for a grade</span><span><i class="c-late"></i>Turned in late</span><span><i class="c-miss"></i>Past due, not turned in</span></div>
+      <div class="bar2"><a class="btnlink pri" href="/tests/teacher/review/?show=grade">Grade on Turned-In Work →</a><a class="btnlink" href="/tests/teacher/gradebook/">Gradebook</a></div>
+    </section>
+  </div>
+</main>
+<dialog id="dlg" aria-labelledby="dT"><h2 id="dT"></h2><p class="sub" id="dS"></p><div class="wr" id="dW"></div><div class="bar2"><a class="btnlink pri" href="/tests/teacher/review/?show=grade">Grade it on Turned-In Work</a><button id="dX">Close</button></div></dialog>
+<script src="/shared/xp.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/science-fair.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const F=SFAIR;
+let C=null,A=[],CUR="sci6",HR="",GB=[],RES=[],ROS=[];
+const pd=s=>{const p=String(s).slice(0,10).split("-").map(Number);return new Date(p[0],p[1]-1,p[2],12)};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fmt=s=>pd(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+const sh=s=>pd(s).toLocaleDateString(undefined,{month:"numeric",day:"numeric"});
+const nk=n=>String(n||"").toLowerCase().replace(/\s+/g," ").trim();
+/* add school days (Mon–Fri) to a date */
+function addSchool(s,n){const d=pd(s);let k=0;while(k<n){d.setDate(d.getDate()+1);const w=d.getDay();if(w&&w<6)k++}return ymd(d)}
+
+TT.start(async()=>{
+  try{C=await F.cfg(true);if(!F.CLS.some(K=>(C.hours[K.k]||[]).length))F.CLS.forEach(K=>C.hours[K.k]=[K.hour]);drawSet()}catch(e){if(e.message!=="signin")$("set").innerHTML=`<h2>Couldn't load settings</h2><p>${esc(e.message)}</p>`;return}
+  drawTabs();loadAsg();loadProg();
+});
+
+/* ---------- settings ---------- */
+function drawSet(){const c=C;
+  $("set").innerHTML=`<h2>📅 Steps and due dates</h2>
+  <div class="grid">
+    <label>Project name<input id="ti" value="${esc(c.title)}" maxlength="80"></label>
+    <label>Trials students should run<select id="tr">${[1,2,3,4,5,6,8,10].map(n=>`<option ${n===c.trials?"selected":""}>${n}</option>`).join("")}</select></label>
+    <label class="sw" style="align-self:end"><input type="checkbox" id="id" ${c.ideas?"checked":""}> Show question ideas to students</label>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr"><label>Note to students (optional, shown at the top of the planner)<input id="nt" value="${esc(c.note)}" maxlength="300" placeholder="Science fair night is Thursday, February 25 in the gym."></label></div>
+  ${F.CLS.map(K=>`<div class="cls" style="--c:${K.c}"><h3>${esc(K.name)}</h3>
+    <div class="hrs" role="group" aria-label="${esc(K.name)} hours">${F.HOURS.map(h=>`<label><input type="checkbox" data-k="${K.k}" data-h="${h}" ${(c.hours[K.k]||[]).includes(h)?"checked":""}> ${h} hour</label>`).join("")}</div>
+    <div class="dues">${F.STEPS.map(s=>`<label>${s.icon} ${s.n}. ${esc(s.t)}<input type="date" data-k="${K.k}" data-s="${s.k}" value="${esc(c.due[K.k][s.k]||"")}"></label>`).join("")}</div>
+    <div class="fill"><label>Step 1 due<input type="date" data-f1="${K.k}" value="${esc(c.due[K.k].q||"")}"></label><label>Then every<select data-gap="${K.k}">${[2,3,5,10].map(n=>`<option value="${n}" ${n===5?"selected":""}>${n===5?"week (5 school days)":n===10?"2 weeks":n+" school days"}</option>`).join("")}</select></label><button data-fill="${K.k}">Fill all 8 dates</button>${F.CLS.length&&K.k!=="sci5"?`<button data-copy="${K.k}">Same dates as 5th</button>`:""}</div></div>`).join("")}
+  <div class="row"><button class="pri" id="save">Save settings</button><button id="asg">Add the steps to My Assignments</button></div>
+  <p class="msg" id="setM" aria-live="polite"></p><div id="plan"></div>`;
+  const mark=()=>{$("setM").textContent="Not saved yet.";drawPlan()};
+  $("ti").oninput=()=>{c.title=$("ti").value;mark()};$("nt").oninput=()=>{c.note=$("nt").value;mark()};$("tr").onchange=()=>{c.trials=+$("tr").value;mark()};$("id").onchange=()=>{c.ideas=$("id").checked;mark()};
+  $("set").querySelectorAll("[data-h]").forEach(el=>el.onchange=()=>{const a=c.hours[el.dataset.k]||(c.hours[el.dataset.k]=[]);el.checked?a.includes(el.dataset.h)||a.push(el.dataset.h):a.splice(a.indexOf(el.dataset.h),1);mark()});
+  $("set").querySelectorAll("input[data-s]").forEach(el=>el.onchange=()=>{const d=c.due[el.dataset.k];if(el.value)d[el.dataset.s]=el.value;else delete d[el.dataset.s];mark()});
+  $("set").querySelectorAll("[data-fill]").forEach(b=>b.onclick=()=>{const k=b.dataset.fill,f=$("set").querySelector(`[data-f1="${k}"]`).value,g=+$("set").querySelector(`[data-gap="${k}"]`).value;
+    if(!f){$("setM").textContent="Pick the Step 1 due date first.";return}let d=f;F.STEPS.forEach((s,i)=>{if(i)d=addSchool(d,g);c.due[k][s.k]=d});drawSet();$("setM").textContent="Dates filled for "+F.cls(k).short+". Check them, then save."});
+  $("set").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{c.due[b.dataset.copy]=Object.assign({},c.due.sci5);drawSet();$("setM").textContent="Copied 5th grade's dates. Save to keep them."});
+  $("save").onclick=saveSet;$("asg").onclick=asgNow;drawPlan()}
+function order(c){const bad=[];F.CLS.forEach(K=>{let last="";F.STEPS.forEach(s=>{const d=c.due[K.k][s.k];if(d&&last&&d<last)bad.push(K.short+" Step "+s.n);if(d)last=d})});return bad}
+async function saveSet(){const bad=order(C);if(bad.length&&!confirm("These steps are due before the step ahead of them: "+bad.join(", ")+". Save anyway?"))return;
+  $("setM").textContent="Saving…";try{C=await F.saveCfg(C);$("setM").textContent="✓ Saved. Students see your due dates and note in the planner.";drawPlan();loadProg()}catch(e){$("setM").textContent="Couldn't save: "+e.message}}
+async function loadAsg(){try{const j=await TT.api({action:"assignments"});A=j.ok?j.items||[]:[]}catch(e){A=[]}drawPlan()}
+function drawPlan(){if(!$("plan"))return;const p=F.plan(C,A),any=F.CLS.some(K=>(C.hours[K.k]||[]).length&&Object.keys(C.due[K.k]).length);
+  $("plan").innerHTML=!any?`<p class="empty">Pick hours and due dates for a class, then add the steps to My Assignments.</p>`
+    :p.length?`<p style="margin:10px 0 4px"><b>“Add the steps” would add:</b></p><ul class="plan">${p.map(x=>`<li>${esc(F.cls(x.k).short)} · ${esc(x.item.title)} · ${x.item.hours.join(", ")} hour · due ${fmt(x.item.due)}</li>`).join("")}</ul>`
+    :`<p class="sub" style="margin-top:10px">✓ Every step with a due date is already in My Assignments for the hours you picked.</p>`}
+async function asgNow(){if($("setM").textContent==="Not saved yet."){await saveSet();if(!C)return}
+  const p=F.plan(C,A);if(!p.length){$("setM").textContent="Nothing new to add. Give a step a due date and pick an hour first, or they're already added.";return}
+  if(!confirm(`Add ${p.length} science fair step${p.length>1?"s":""} to My Assignments?\n\n`+p.map(x=>"• "+F.cls(x.k).short+": "+x.item.title+" (due "+fmt(x.item.due)+")").join("\n")))return;
+  $("setM").textContent="Adding…";try{const n=await F.assign(p);C=await F.cfg(true);$("setM").textContent=`✓ Added ${n} step${n>1?"s":""} to My Assignments.`;await loadAsg()}catch(e){$("setM").textContent="Couldn't add them: "+e.message}}
+
+/* ---------- progress ---------- */
+function drawTabs(){$("tabs").innerHTML=F.CLS.map(K=>`<button data-k="${K.k}" aria-pressed="${K.k===CUR}">${esc(K.short)}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{CUR=b.dataset.k;HR="";drawTabs();drawProg()});
+  $("try").href="/labs/science-fair/?try=1&c="+CUR;$("rl").onclick=loadProg;$("hr").onchange=()=>{HR=$("hr").value;drawProg()}}
+async function loadProg(){$("pg").innerHTML=`<p class="sub">Loading…</p>`;
+  try{const [g,r,ro]=await Promise.all([TT.api({action:"gb",area:"sci"}),TT.api({action:"results",area:"sci"}),TT.api({action:"roster"}).catch(()=>({ok:false}))]);
+    if(!g.ok)throw new Error(g.error);GB=(g.rows||[]).filter(x=>F.parseKey(x.id));RES=r.ok?(r.rows||[]).filter(x=>F.parseKey(x.id)):[];ROS=ro.ok?ro.roster||[]:[];drawProg()}
+  catch(e){if(e.message!=="signin")$("pg").innerHTML=`<p class="sub">Couldn't load students' work: ${esc(e.message)}</p>`}}
+function drawProg(){const K=F.cls(CUR),hrs=C.hours[CUR]||[],inG=g=>K.grades.includes(String(g).replace(/\D/g,""));
+  /* students: roster in this class's grade (and hour picked), plus anyone who turned in a step from those hours */
+  const st={};const put=(n,h,g)=>{const k=nk(n)+"|"+h;if(!st[k])st[k]={name:n,hour:h,grade:g,rows:{}};return st[k]};
+  ROS.forEach(x=>{if(inG(x.grade)&&(!hrs.length||hrs.includes(x.hour)))put(x.name,x.hour,x.grade)});
+  GB.forEach(x=>{if(inG(x.grade)||st[nk(x.name)+"|"+x.hour]){const o=put(x.name,x.hour,x.grade),p=F.parseKey(x.id).s;if(!o.rows[p]||String(x.at)>String(o.rows[p].at))o.rows[p]=x}});
+  let list=Object.values(st);const allH=[...new Set(list.map(x=>x.hour))].sort();
+  $("hr").innerHTML=`<option value="">All ${esc(K.short)} hours</option>`+allH.map(h=>`<option ${h===HR?"selected":""}>${esc(h)}</option>`).join("");
+  if(HR)list=list.filter(x=>x.hour===HR);list.sort((a,b)=>a.hour.localeCompare(b.hour)||a.name.localeCompare(b.name));
+  if(!list.length){$("pg").innerHTML=`<p class="empty">No ${esc(K.short)} students yet. Students show here from your roster, or once they turn in a step.</p>`;return}
+  const due=C.due[CUR]||{},t=F.today(),cnt=F.STEPS.map(()=>0);
+  const cell=(o,s,i)=>{const r=o.rows[s.k],d=due[s.k];if(!r){const miss=d&&d<t;return`<td><button class="${miss?"c-miss":"c-no"}" data-n="${esc(o.name)}" data-h="${esc(o.hour)}" data-s="${s.k}" aria-label="${esc(o.name)}, step ${s.n}: ${miss?"past due, not turned in":"not turned in"}">${miss?"Missing":"–"}</button></td>`}
+    cnt[i]++;const sc=r.adj!==""&&r.adj!=null?r.adj:r.score,late=d&&String(r.at).slice(0,10)>d,gr=sc!==""&&sc!=null;
+    const lab=gr?(String(sc).toUpperCase()==="EX"?"EX":Math.round(Number(sc))+"%"):"⏳ "+sh(r.at);
+    return`<td><button class="${gr?"c-gr":late?"c-late":"c-in"}" data-n="${esc(o.name)}" data-h="${esc(o.hour)}" data-s="${s.k}" aria-label="${esc(o.name)}, step ${s.n}: ${gr?"graded "+lab:"turned in "+fmt(r.at)+", waiting for a grade"}${late?", late":""}">${lab}${late?" · late":""}</button></td>`};
+  const body=list.map(o=>`<tr><th class="nm" scope="row">${esc(o.name)} <span class="sub" style="font-size:12px">${esc(o.hour)}</span></th>${F.STEPS.map((s,i)=>cell(o,s,i)).join("")}</tr>`).join("");
+  $("pg").innerHTML=`<div class="tw"><table class="pg"><thead><tr><th class="nm" scope="col">Student</th>${F.STEPS.map(s=>`<th scope="col">${s.icon} ${s.n}. ${esc(s.t)}${due[s.k]?`<br><span style="font-weight:500">due ${sh(due[s.k])}</span>`:""}</th>`).join("")}</tr></thead>
+    <tbody>${body}<tr class="sumrow"><th class="nm" scope="row">Turned in</th>${cnt.map(n=>`<td>${n} of ${list.length}</td>`).join("")}</tr></tbody></table></div>`;
+  $("pg").querySelectorAll("button[data-s]").forEach(b=>b.onclick=()=>show(b.dataset.n,b.dataset.h,b.dataset.s))}
+function show(name,hour,sk){const s=F.step(sk),rs=RES.filter(x=>nk(x.name)===nk(name)&&x.hour===hour&&x.id===F.key(sk)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const g=GB.filter(x=>nk(x.name)===nk(name)&&x.hour===hour&&x.id===F.key(sk)).sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0];
+  $("dT").textContent=`${name}: Step ${s.n}, ${s.t}`;
+  if(!rs.length&&!g){$("dS").textContent="Not turned in yet."+(C.due[CUR][sk]?" Due "+fmt(C.due[CUR][sk])+".":"");$("dW").innerHTML=""}
+  else{const L=rs[0]||g,sc=g?(g.adj!==""&&g.adj!=null?g.adj:g.score):"";
+    $("dS").innerHTML=`Turned in ${esc(new Date(L.at).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}${rs.length>1?` · turned in ${rs.length} times, newest shown`:""} · ${sc===""||sc==null?"waiting for a grade":"grade <b>"+esc(String(sc).toUpperCase()==="EX"?"EX":Math.round(Number(sc))+"%")+"</b>"}${g&&g.note?" · 💬 "+esc(g.note):""}`;
+    $("dW").innerHTML=rs[0]&&rs[0].written?String(rs[0].written).split(/\s\|\s/).map(x=>`<div>${esc(x)}</div>`).join(""):`<p class="sub">No written answers came with this one.</p>`}
+  $("dlg").showModal()}
+$("dX").onclick=()=>$("dlg").close();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

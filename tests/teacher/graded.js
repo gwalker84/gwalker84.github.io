@@ -5,7 +5,7 @@
    Only assignment keys are saved, never names, because docGet is public (the parent page reads it).
    Moving an assignment changes nothing in the score rows: every score and every teacher change stays. */
 (function () {
-  var TYPES = ["Test", "Vocab test", "9 Weeks test", "Worksheet", "Vocab sheet", "Live quiz", "Grade", "Lesson sheet", "Question of the Day", "QOTD quiz", "Exit ticket", "Choice board"];
+  var TYPES = ["Test", "Vocab test", "9 Weeks test", "Worksheet", "Vocab sheet", "Live quiz", "Grade", "Lesson sheet", "Question of the Day", "QOTD quiz", "Exit ticket", "Choice board", "Science fair"];
   var TESTS = ["Test", "Vocab test", "9 Weeks test", "Live quiz"];
   var KEY = "unit:gb-graded", DOC = { v: 1 }, LOADED = false;
   function apiOf(api) { return api || (window.TT && TT.api); }

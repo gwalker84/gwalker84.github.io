@@ -68,15 +68,16 @@ var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function ls(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function me(){var s=ls('mwStudent');return s&&s.name?s:null}
-var ICON={'Weekly quiz':'📝','Vocab quiz':'📖','Worksheet':'📄','Unit test':'✅','Vocab test':'📖','Vocab sheet':'📝','Escape room':'🔐','Lab':'🔬','Explorer':'🔭','Review':'🔁','Link':'🔗','Game':'🎮','Choice board':'🧩'};
+var ICON={'Weekly quiz':'📝','Vocab quiz':'📖','Worksheet':'📄','Unit test':'✅','Vocab test':'📖','Vocab sheet':'📝','Escape room':'🔐','Lab':'🔬','Explorer':'🔭','Review':'🔁','Link':'🔗','Game':'🎮','Choice board':'🧩','Science fair':'🔬'};
 /* about how long each kind of work takes, in minutes */
-var MIN={'Weekly quiz':15,'Vocab quiz':10,'Worksheet':20,'Unit test':30,'Vocab test':10,'Vocab sheet':15,'Escape room':25,'Lab':30,'Explorer':20,'Review':20,'Game':15,'Choice board':45};
+var MIN={'Weekly quiz':15,'Vocab quiz':10,'Worksheet':20,'Unit test':30,'Vocab test':10,'Vocab sheet':15,'Escape room':25,'Lab':30,'Explorer':20,'Review':20,'Game':15,'Choice board':45,'Science fair':30};
 var SUBJ={sci:['Science','blue','var(--wl-blue)'],ss:['Social Studies','teal','var(--wl-teal)'],math:['Math','purple','var(--wl-purple)'],ela:['ELA','orange','var(--wl-orange)'],car:['Careers','green','var(--wl-green)'],other:['Other','','var(--wl-mut)']};
 var S={status:'todo',view:'list',sub:'',week:0,items:[],rows:null,cat:null};
 
 var CATI=null;function catFor(l){if(!S.cat)return null;if(!CATI){CATI={};S.cat.forEach(function(c){CATI[c.h]=c})}return CATI[l]||null}
 function path(a){return String(a.link||'').replace(/^https?:\/\/[^/]+/,'')}
 function areaOf(a){var l=path(a),c=catFor(l);if(c&&c.a)return c.a;
+  if(/^\/labs\/science-fair\//.test(l))return'sci';
   if(/^\/labs\/choice-board\//.test(l))return /[?&]c=ss/.test(l)?'ss':'sci';
   if(/^\/(virtual-labs|explorers|labs|sun-|cells|body-)/.test(l))return'sci';if(/^\/(geography|citizens|christmas)/.test(l))return'ss';if(/^\/math/.test(l))return'math';if(/^\/ela/.test(l))return'ela';if(/^\/careers/.test(l))return'car';
   var u=(l.match(/[?&]u=([^&]+)/)||[])[1]||'';if(/^(v-)?g[5-8]/.test(u))return'sci';if(/geo|us5|us8|east|ss/.test(u))return'ss';if(/math/.test(u))return'math';if(/ela/.test(u))return'ela';return'other'}
@@ -87,7 +88,9 @@ function started(a){var l=path(a);return!!l&&recent().some(function(x){return x.
 /* the result for an assignment, from the student's own submissions */
 /* a weekly choice board's result id comes from its link (?c=class&w=week), same as shared/choice-board.js */
 function cbKey(l){var m=l.match(/^\/labs\/choice-board\/\?c=([a-z0-9]+)&w=(\d+)/);return m?'cb:26-'+m[1]+'-w'+m[2]:''}
-function resultFor(a){if(!S.rows)return null;var c=catFor(path(a)),k=(c&&c.k)||cbKey(path(a));
+/* a science fair step's result id comes from its link (?s=step), same as shared/science-fair.js */
+function sfKey(l){var m=l.match(/^\/labs\/science-fair\/\?s=([a-z])\b/);return m?'sf:26-'+m[1]:''}
+function resultFor(a){if(!S.rows)return null;var c=catFor(path(a)),k=(c&&c.k)||cbKey(path(a))||sfKey(path(a));
   var list=S.rows.filter(function(r){return(k&&r.id===k)||(!k&&r.test&&r.test===a.title)});if(!list.length)return null;
   list.sort(function(x,y){return String(y.at).localeCompare(String(x.at))});var r=list[0],hasAdj=r.adj!==''&&r.adj!=null;
   var sc=hasAdj?r.adj:r.score;return{score:sc,note:r.note||'',graded:hasAdj||(sc!==''&&sc!=null&&!/^(lab|esc):/.test(r.id))}}
