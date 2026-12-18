@@ -31,6 +31,7 @@ const HUBS = {
   '/labs/books/': ['Class Books', 'Science and history books to read or print'],
   '/encyclopedia/': ['Science Encyclopedia', 'Look up science words with definitions, labs, and practice'],
   '/labs/journal/': ['My Learning Journal', 'Saved lab explanations, words, and discoveries'],
+  '/labs/portfolio/': ['My Portfolio', 'Pick your best work, tell why, and show your family at conferences'],
   '/labs/real-life/': ['Science in Real Life', 'A true science story every week with two quick questions'],
   '/challenges/': ['Challenges', 'Daily Challenge, Question of the Day, Lab of the Week, mystery challenges and badges'],
 };

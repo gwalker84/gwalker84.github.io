@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Portfolio · Walker Labs</title>
+<meta name="description" content="Pick your best work, tell why you're proud of it, and show it to your family.">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/wl.css?v=2">
+<style>
+.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:-30px;position:relative}
+.sum{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.sum b{display:block;font:700 26px/1.1 var(--wl-head)}
+.sum span{color:var(--wl-mut);font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.saved{font-size:14px;color:var(--wl-mut);margin:10px 2px 0;min-height:1.4em}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 10px}
+.sec-h h2{font:700 24px/1.2 var(--wl-head);margin:0}
+.sec-h p{margin:0;color:var(--wl-mut);font-size:15px}
+.fld{display:grid;gap:6px;margin-bottom:14px}
+.fld label{font-weight:600;font-size:15px}
+.fld small{color:var(--wl-mut);font-size:13.5px}
+textarea,input[type=search]{width:100%;box-sizing:border-box;padding:10px 14px;border-radius:var(--wl-r-sm);border:2px solid var(--wl-line);background:var(--wl-bg);color:var(--wl-ink);font:16px/1.5 var(--wl-font)}
+textarea{min-height:76px;resize:vertical}
+textarea:focus,input[type=search]:focus{outline:3px solid var(--wl-focus);outline-offset:1px;border-color:var(--wl-primary)}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:15px}.ck input{width:22px;height:22px;margin:2px 0 0;flex:none}
+.note{border-left:6px solid var(--wl-gold)}
+.note h2{font:700 19px var(--wl-head);margin:0 0 4px}.note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.pick{background:var(--wl-card);border:1px solid var(--wl-line);border-left:6px solid var(--c,var(--wl-primary));border-radius:var(--wl-r-sm);padding:14px 16px;margin-bottom:14px}
+.pick .h{display:flex;gap:12px;align-items:flex-start}
+.pick .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--wl-blue-bg);color:var(--wl-primary);display:grid;place-items:center;font:700 17px var(--wl-head)}
+.pick h3{font:700 19px/1.3 var(--wl-font);margin:0;overflow-wrap:anywhere}
+.pick .d{font-size:14px;color:var(--wl-mut);margin-top:2px}
+.pick .pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pick .fb{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--wl-gray-bg);font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pick .jt{margin:10px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:9.5em;overflow:auto}
+.pick .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.pick .two .fld{margin:0}
+.pick .m{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;justify-content:flex-end}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chips button{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink);font:600 15px var(--wl-font);cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--wl-primary);background:var(--wl-blue-bg);color:var(--wl-primary)}
+.row{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--wl-line)}
+.row:last-child{border-bottom:0}
+.row .i{font-size:24px;flex:none;width:32px;text-align:center}
+.row .t{flex:1}.row .t b{display:block;font-weight:600;overflow-wrap:anywhere}.row .t small{color:var(--wl-mut);font-size:13.5px}
+.row .sc{font:700 18px var(--wl-head);flex:none;min-width:52px;text-align:right}
+.list{background:var(--wl-card);border:1px solid var(--wl-line);border-radius:var(--wl-r-sm);overflow:hidden}
+.empty{padding:16px;color:var(--wl-mut)}
+.empty a{font-weight:600}
+.find{margin-bottom:10px}
+/* show mode */
+#show{position:fixed;inset:0;z-index:2147482000;background:var(--wl-bg);display:flex;flex-direction:column}
+#show[hidden]{display:none}
+#show .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px max(3vw,12px);background:linear-gradient(115deg,#1f56b8,#4a4fd0 55%,#0b8a8f);color:#fff}
+#show .bar b{font:600 17px var(--wl-head)}
+#show .bar .wl-btn{background:#ffffff26;border-color:#ffffff55;color:#fff!important}
+#show .pg{flex:1;overflow:auto;padding:24px max(4vw,14px)}
+#show .slide{max-width:860px;margin:0 auto;background:var(--wl-card);border:1px solid var(--wl-line);border-radius:var(--wl-r);box-shadow:var(--wl-shadow-up);padding:clamp(18px,4vw,40px)}
+#show .nav{display:flex;gap:10px;align-items:center;justify-content:center;padding:12px;border-top:1px solid var(--wl-line);background:var(--wl-card)}
+#show .nav span{min-width:90px;text-align:center;color:var(--wl-mut);font-weight:600}
+.sl h2{font:700 clamp(26px,4.5vw,40px)/1.15 var(--wl-head);margin:0 0 6px;overflow-wrap:anywhere}
+.sl .k{font-size:15px;color:var(--wl-mut);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin:0 0 6px}
+.sl .big{font-size:clamp(17px,2.3vw,21px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.sl h3{font:700 19px var(--wl-head);margin:20px 0 4px;color:var(--wl-primary)}
+.sl .score{display:inline-block;font:700 clamp(30px,5vw,44px) var(--wl-head);color:var(--wl-green);margin:8px 0}
+.sl .cover{text-align:center}
+.sl .cover .em{font-size:64px;line-height:1}
+.sl .toc{columns:2;gap:24px;padding-left:20px;font-size:17px;margin:8px 0 0}
+#pv{display:none}
+@media(max-width:640px){.pick .two{grid-template-columns:1fr}.sl .toc{columns:1}.top{margin-top:-24px}}
+@media print{
+  body.wl{background:#fff}
+  .wl-hero,.wl-main,#show,#home-btn,#wlNav,.mw-home,#mw-bar{display:none!important}
+  #pv{display:block;color:#111;font:14px/1.45 Lexend,sans-serif}
+  #pv .slide{break-inside:avoid;border:1.5px solid #ccd;border-radius:12px;padding:18px 22px;margin:0 0 14px;background:#fff}
+  #pv .slide.first{break-after:page;border:0}
+  #pv .sl h2{font-size:24px}#pv .sl .big{font-size:15px}#pv .sl .score{font-size:26px;color:#1f6b41}#pv .sl h3{color:#1f4fa8;font-size:16px;margin-top:10px}
+}
+</style></head><body class="wl">
+<section class="wl-hero"><div class="wl-hero-in" style="padding-bottom:34px"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1>🌟 My Portfolio</h1><p>Pick your best work, tell why you're proud of it, and show it to your family.</p></div></section>
+<main class="wl-main" id="main">
+  <p class="wl-mut">Loading…</p>
+</main>
+<div id="show" hidden role="dialog" aria-modal="true" aria-labelledby="showT">
+  <div class="bar"><b id="showT">🌟 Portfolio</b><button class="wl-btn sm" type="button" id="showX">✕ Close</button></div>
+  <div class="pg" id="showPg" tabindex="-1"></div>
+  <div class="nav"><button class="wl-btn ghost" type="button" id="prev">← Back</button><span id="cnt" aria-live="polite"></span><button class="wl-btn" type="button" id="next">Next →</button></div>
+</div>
+<div id="pv" aria-hidden="true"></div>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="/tests/shared/config.js"></script>
+<script src="/shared/portfolio.js?v=1"></script>
+<script>
+window.MW_NO_LAB_ROW=1; /* the portfolio is not a lab: no lab row in the results sheet */
+(function(){
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var P=window.MW_PF,X=window.MW_XP,DEMO=new URLSearchParams(location.search).has('demo');
+var S=null,DOC=null,ON=false,NOTE='',ITEMS=[],F='',Q='',MORE=false,ARM=null,TIMER=null,SLIDE=0,LASTFOCUS=null;
+var COL={sci:'var(--wl-blue)',ss:'var(--wl-orange)',ela:'var(--wl-red)',math:'var(--wl-purple)',car:'var(--wl-teal)'},PILL={sci:'blue',ss:'orange',ela:'red',math:'purple',car:'teal'};
+var CAT={};(window.MW_CAT||[]).forEach(function(c){CAT[c.k]=c});
+function me(){try{var s=JSON.parse(localStorage.getItem('mwStudent')||'null');return s&&s.name?s:null}catch(e){return null}}
+function first(n){return String(n||'').trim().split(/\s+/)[0]}
+function when(t){if(!t)return'';try{var d=new Date(String(t).length>10?t:t+'T12:00');return isNaN(d)?'':d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}catch(e){return''}}
+function journal(){try{return JSON.parse(localStorage.getItem('wlJournal')||'{}')||{}}catch(e){return{}}}
+function kindOf(t){return /test|quiz|exit/i.test(t)&&!/question of the day/i.test(t)?'test':/worksheet|sheet|choice board|question of the day/i.test(t)?'ws':'lab'}
+
+/* ---------- sample data for ?demo (nothing is saved) ---------- */
+function demo(){
+  S={name:'Sample Student',hour:'2nd',grade:'6'};
+  var c=(window.MW_CAT||[]).filter(function(x){return /^(ws|lab|sheet|esc):/.test(x.k)&&String(x.g).indexOf('6')>=0}).slice(0,14),rows=[],n=Date.now();
+  c.forEach(function(x,i){rows.push({area:x.a||'sci',at:new Date(n-(i+1)*3*864e5).toISOString(),name:S.name,hour:S.hour,grade:'6',test:x.t,standards:x.s||'',mc:5,fib:0,score:60+((i*13)%41),total:60+((i*13)%41),missed:'',id:x.k,adj:'',note:i===1?'Great job explaining your thinking!':''})});
+  rows.push({area:'sci',at:new Date(n-2*864e5).toISOString(),name:S.name,hour:S.hour,grade:'6',test:'Waves Unit Test',standards:'6.PS4.2',mc:20,fib:5,score:96,total:96,missed:'',id:'6-waves-unit',adj:'',note:''});
+  ITEMS=list(rows);
+  DOC=P.blank();DOC.about='I like doing labs where things change color. I want to be a vet someday.';DOC.proud='I got a lot better at explaining why waves bounce off some things.';DOC.goal='Turn in every worksheet on time next 9 weeks.';
+  var top=ITEMS.filter(function(x){return x.src==='work'}).slice(0,2);top.forEach(function(x){var p=JSON.parse(JSON.stringify(x));p.why='This was my best score this year.';p.learned='Waves can be reflected, absorbed, or transmitted.';DOC.picks.push(p)});
+  NOTE='Sample comment from Mr. Walker: proud of how hard you worked this 9 weeks!';ON=false;
+}
+/* everything the student could pick: scored work (best first) and journal entries */
+function list(rows){
+  var out=[],its=X.items(rows||[]),fb={};
+  /* Mr. Walker's newest written feedback on each piece (Gradebook or Turned-In Work comment) */
+  (rows||[]).slice().sort(function(a,b){return String(a.at).localeCompare(String(b.at))}).forEach(function(r){if(r.note)fb[r.id||r.test]=r.note});
+  Object.keys(its).forEach(function(k){var it=its[k];if(it.excused||!it.id)return;var p=P.fromItem(it);if(!p.tnote&&fb[k])p.tnote=fb[k];var c=CAT[it.id];if(c&&c.h)p.h=c.h;out.push(p)});
+  out.sort(function(a,b){return(b.score===''?-1:b.score)-(a.score===''?-1:a.score)||String(b.date).localeCompare(String(a.date))});
+  var j=journal();Object.keys(j).sort(function(a,b){return(j[b].at||0)-(j[a].at||0)}).forEach(function(k){if(j[k]&&j[k].t)out.push(P.fromJournal(k,j[k]))});
+  return out;
+}
+
+/* ---------- saving ---------- */
+function status(t){var e=$('saved');if(e)e.textContent=t}
+function saveSoon(){clearTimeout(TIMER);status('Saving…');TIMER=setTimeout(saveNow,900)}
+function saveNow(){clearTimeout(TIMER);TIMER=null;
+  if(DEMO){status('Sample mode: nothing is saved.');return Promise.resolve()}
+  return P.save(S,DOC).then(function(r){
+    status(r.server?'✓ Saved to Mr. Walker\'s class sheet. It follows you to any device.':r.server===false?'✓ Saved on this device. Couldn\'t reach Mr. Walker\'s sheet just now'+(r.error==='pin'?' (sign in with your PIN to save it there)':'')+'; it will try again next time you save.':'✓ Saved on this device and browser.');
+  });
+}
+window.addEventListener('pagehide',function(){if(TIMER)saveNow()});document.addEventListener('visibilitychange',function(){if(document.hidden&&TIMER)saveNow()});
+
+/* ---------- page ---------- */
+function gate(){
+  $('main').innerHTML='<section class="wl-card top"><div><h2 style="font:700 22px var(--wl-head);margin:0 0 6px">Sign in first</h2><p style="margin:0">Sign in with your name and class hour, the same way you do on labs and tests. Then pick your best work.</p></div><div class="acts"><button class="wl-btn" type="button" id="sin">Sign in</button><a class="wl-btn ghost" href="?demo">See a sample</a></div></section>';
+  $('sin').onclick=function(){if(window.MWSignIn)MWSignIn.open(function(){start()});else if(window.mwStudent&&mwStudent.signIn)mwStudent.signIn()};
+}
+function draw(){
+  var n=DOC.picks.length;
+  var h='<section class="wl-card top"><div class="sum" aria-live="polite"><div><b>'+n+' of '+P.MAX+'</b><span>pieces picked</span></div><div><b>'+esc(first(S.name))+'</b><span>'+esc(S.hour)+' hour'+(DEMO?' · sample':'')+'</span></div></div>'+
+    '<div class="acts"><button class="wl-btn gold" type="button" id="showB"'+(n?'':' disabled')+'>👀 Show my portfolio</button><button class="wl-btn ghost" type="button" id="printB"'+(n?'':' disabled')+'>🖨 Print</button></div></section>'+
+    '<p class="saved" id="saved" aria-live="polite">'+(DEMO?'Sample mode: nothing is saved.':ON?'Your portfolio is saved to Mr. Walker\'s class sheet, so it follows you to any device.':'Your portfolio is saved on this device and browser.')+'</p>';
+  if(NOTE)h+='<section class="wl-card note"><h2>💬 Mr. Walker\'s comment</h2><p>'+esc(NOTE)+'</p></section>';
+  h+='<div class="sec-h"><h2>About me</h2><p>Your family sees this first.</p></div><section class="wl-card">'+
+    fld('about','Tell your family a little about you as a learner','What do you like learning about? What do you want to be?',DOC.about,600)+
+    fld('proud','What I\'m most proud of this year','A skill you got better at, a lab you loved, a time you didn\'t give up…',DOC.proud,600)+
+    fld('goal','My goal for next time','Something you want to do better or learn next.',DOC.goal,300)+
+    (ON||DEMO?'<label class="ck"><input type="checkbox" id="share"'+(DOC.share?' checked':'')+'> <span>Show my portfolio on my family page (the private progress page Mr. Walker gives your family)</span></label>':'')+'</section>';
+  h+='<div class="sec-h"><h2>My best work</h2><p>Up to '+P.MAX+' pieces. Tell why you picked each one.</p></div><div id="picks">'+picksHtml()+'</div>';
+  h+='<div class="sec-h"><h2>Add your best work</h2><p>Your highest scores are at the top.</p></div>'+
+    '<div class="chips" role="group" aria-label="Show"><button type="button" data-f="" aria-pressed="'+(F==='')+'">Everything</button><button type="button" data-f="test" aria-pressed="'+(F==='test')+'">✅ Tests and quizzes</button><button type="button" data-f="ws" aria-pressed="'+(F==='ws')+'">📄 Worksheets</button><button type="button" data-f="lab" aria-pressed="'+(F==='lab')+'">🔬 Labs and games</button><button type="button" data-f="journal" aria-pressed="'+(F==='journal')+'">📓 My journal</button></div>'+
+    '<div class="find"><label class="wl-sr" for="q" style="position:absolute;left:-9999px">Find your work</label><input type="search" id="q" placeholder="Find your work by name" value="'+esc(Q)+'"></div><div class="list" id="add">'+addHtml()+'</div>';
+  $('main').innerHTML=h;wire();
+}
+function fld(id,label,hint,val,max){return '<div class="fld"><label for="'+id+'">'+label+'</label><small id="'+id+'H">'+hint+'</small><textarea id="'+id+'" data-doc="'+id+'" maxlength="'+max+'" aria-describedby="'+id+'H">'+esc(val||'')+'</textarea></div>'}
+function pills(p){var a=[];a.push('<span class="wl-pill '+(PILL[p.area]||'blue')+'">'+esc(P.AREA[p.area]||'Science')+'</span>');(p.std||[]).slice(0,3).forEach(function(s){a.push('<span class="wl-pill">'+esc(s)+'</span>')});if(p.score!=='')a.push('<span class="wl-pill green">'+esc(p.score)+'%</span>');return a.join('')}
+function picksHtml(){
+  if(!DOC.picks.length)return '<p class="empty wl-card">Nothing picked yet. Add a piece of work you\'re proud of from the list below.</p>';
+  return DOC.picks.map(function(p,i){var last=i===DOC.picks.length-1;
+    return '<article class="pick" style="--c:'+(COL[p.area]||COL.sci)+'"><div class="h"><span class="n" aria-hidden="true">'+(i+1)+'</span><div style="flex:1"><h3>'+P.icon(p.type)+' '+esc(p.title)+'</h3><div class="d">'+esc(p.type)+(p.date?' · '+esc(when(p.date)):'')+'</div><div class="pills">'+pills(p)+'</div></div></div>'+
+      (p.tnote?'<p class="fb">💬 Mr. Walker: '+esc(p.tnote)+'</p>':'')+(p.a?'<p class="jt">'+esc(p.a)+'</p>':'')+
+      '<div class="two"><div class="fld"><label for="why'+i+'">Why I picked this</label><textarea id="why'+i+'" data-i="'+i+'" data-f="why" maxlength="600" placeholder="I\'m proud of this because…">'+esc(p.why)+'</textarea></div>'+
+      '<div class="fld"><label for="lrn'+i+'">What I learned</label><textarea id="lrn'+i+'" data-i="'+i+'" data-f="learned" maxlength="600" placeholder="I learned that…">'+esc(p.learned)+'</textarea></div></div>'+
+      '<div class="m">'+(p.h?'<a class="wl-btn sm ghost" href="'+esc(p.h)+'">Open it</a>':'')+'<button class="wl-btn sm ghost" type="button" data-mv="'+i+'" data-d="-1"'+(i?'':' disabled')+' aria-label="Move '+esc(p.title)+' up">↑ Up</button><button class="wl-btn sm ghost" type="button" data-mv="'+i+'" data-d="1"'+(last?' disabled':'')+' aria-label="Move '+esc(p.title)+' down">↓ Down</button><button class="wl-btn sm ghost" type="button" data-rm="'+i+'">'+(ARM===i?'Tap again to remove':'Remove')+'</button></div></article>';
+  }).join('');
+}
+function addHtml(){
+  var have={};DOC.picks.forEach(function(p){have[p.k]=1});
+  var q=Q.toLowerCase().trim(),r=ITEMS.filter(function(x){if(have[x.k])return false;if(F==='journal'?x.src!=='journal':F&&(x.src==='journal'||kindOf(x.type)!==F))return false;return!q||x.title.toLowerCase().indexOf(q)>=0});
+  if(!ITEMS.length)return '<p class="empty">No turned-in work yet. When you turn in worksheets, labs and tests on Walker Labs, they show up here. You can also add entries from your <a href="/labs/journal/">Learning Journal</a>.</p>';
+  if(!r.length)return '<p class="empty">'+(F==='journal'?'No journal entries on this device yet. Write one in your <a href="/labs/journal/">Learning Journal</a>.':'Nothing matches. Try another filter or word.')+'</p>';
+  var full=DOC.picks.length>=P.MAX,show=MORE?r:r.slice(0,25);
+  return show.map(function(x){var i=ITEMS.indexOf(x);return '<div class="row"><span class="i" aria-hidden="true">'+P.icon(x.type)+'</span><div class="t"><b>'+esc(x.title)+'</b><small>'+esc(x.type)+' · '+esc(P.AREA[x.area]||'Science')+(x.date?' · '+esc(when(x.date)):'')+'</small></div><span class="sc">'+(x.score!==''?esc(x.score)+'%':'')+'</span><button class="wl-btn sm" type="button" data-add="'+i+'"'+(full?' disabled title="You picked '+P.MAX+' already. Remove one first."':'')+' aria-label="Add '+esc(x.title)+'">＋ Add</button></div>'}).join('')+
+    (r.length>show.length?'<div class="row"><button class="wl-btn sm ghost" type="button" id="more">Show all '+r.length+'</button></div>':'')+(full?'<p class="empty">You picked '+P.MAX+' pieces, the most a portfolio holds. Remove one to add another.</p>':'');
+}
+function redrawPicks(){$('picks').innerHTML=picksHtml();$('add').innerHTML=addHtml();var n=DOC.picks.length;document.querySelector('.sum b').textContent=n+' of '+P.MAX;$('showB').disabled=!n;$('printB').disabled=!n}
+var WIRED=false;
+function wire(){if(WIRED)return;WIRED=true;
+  $('main').addEventListener('input',function(e){var t=e.target;
+    if(t.dataset.doc){DOC[t.dataset.doc]=t.value;saveSoon();return}
+    if(t.dataset.i!=null&&t.dataset.f){var p=DOC.picks[+t.dataset.i];if(p){p[t.dataset.f]=t.value;saveSoon()}return}
+    if(t.id==='q'){Q=t.value;MORE=false;$('add').innerHTML=addHtml()}});
+  $('main').addEventListener('change',function(e){if(e.target.id==='share'){DOC.share=e.target.checked;saveSoon()}});
+  $('main').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.f!=null&&b.parentNode.classList.contains('chips')){F=b.dataset.f;MORE=false;[].forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed',String(x===b))});$('add').innerHTML=addHtml();return}
+    if(b.id==='more'){MORE=true;$('add').innerHTML=addHtml();return}
+    if(b.dataset.add!=null){var x=ITEMS[+b.dataset.add];if(!x||DOC.picks.length>=P.MAX)return;DOC.picks.push(JSON.parse(JSON.stringify(x)));ARM=null;redrawPicks();saveSoon();var w=$('why'+(DOC.picks.length-1));if(w){w.scrollIntoView({block:'center'});w.focus()}return}
+    if(b.dataset.mv!=null){var i=+b.dataset.mv,j=i+(+b.dataset.d);if(j<0||j>=DOC.picks.length)return;var t=DOC.picks[i];DOC.picks[i]=DOC.picks[j];DOC.picks[j]=t;ARM=null;redrawPicks();saveSoon();var nb=document.querySelector('[data-mv="'+j+'"][data-d="'+b.dataset.d+'"]');(nb&&!nb.disabled?nb:document.querySelector('[data-mv="'+j+'"]')).focus();return}
+    if(b.dataset.rm!=null){var k=+b.dataset.rm;if(ARM!==k){ARM=k;redrawPicks();var rb=document.querySelector('[data-rm="'+k+'"]');if(rb)rb.focus();setTimeout(function(){if(ARM===k){ARM=null;if($('picks'))redrawPicks()}},4000);return}
+      DOC.picks.splice(k,1);ARM=null;redrawPicks();saveSoon();return}
+    if(b.id==='showB'){openShow();return}
+    if(b.id==='printB'){if(TIMER)saveNow();$('pv').innerHTML=slides().map(function(s,i){return '<div class="slide'+(i===0?' first':'')+'"><div class="sl">'+s+'</div></div>'}).join('');print();return}
+  });
+}
+
+/* ---------- show mode: one page at a time, for conferences ---------- */
+function slides(){
+  var d=DOC,out=[];
+  out.push('<div class="cover"><div class="em" aria-hidden="true">🌟</div><p class="k">Walker Labs Portfolio</p><h2>'+esc(S.name)+'</h2><p class="big" style="color:var(--wl-mut)">'+(S.grade?esc(S.grade)+'th grade · ':'')+esc(S.hour)+' hour · Mr. Walker\'s class</p></div>'+
+    (d.about?'<h3>About me</h3><p class="big">'+esc(d.about)+'</p>':'')+(d.proud?'<h3>What I\'m most proud of</h3><p class="big">'+esc(d.proud)+'</p>':'')+
+    (d.picks.length?'<h3>My best work</h3><ol class="toc">'+d.picks.map(function(p){return '<li>'+esc(p.title)+'</li>'}).join('')+'</ol>':''));
+  d.picks.forEach(function(p,i){
+    out.push('<p class="k">'+(i+1)+' of '+d.picks.length+' · '+esc(p.type)+' · '+esc(P.AREA[p.area]||'Science')+'</p><h2>'+P.icon(p.type)+' '+esc(p.title)+'</h2>'+
+      (p.date?'<p style="margin:0;color:var(--wl-mut)">'+esc(when(p.date))+'</p>':'')+(p.score!==''?'<div class="score">'+esc(p.score)+'%</div>':'')+
+      ((p.std||[]).length?'<p style="margin:0;color:var(--wl-mut)">Standards: '+esc(p.std.join(', '))+'</p>':'')+
+      (p.a?'<h3>What I wrote</h3><p class="big">'+esc(p.a)+'</p>':'')+
+      '<h3>Why I picked this</h3><p class="big">'+(p.why?esc(p.why):'<span style="color:var(--wl-mut)">(not written yet)</span>')+'</p>'+
+      (p.learned?'<h3>What I learned</h3><p class="big">'+esc(p.learned)+'</p>':'')+
+      (p.tnote?'<h3>Mr. Walker said</h3><p class="big">'+esc(p.tnote)+'</p>':''));
+  });
+  out.push('<div class="cover"><div class="em" aria-hidden="true">🎯</div><h2>What\'s next</h2></div>'+(d.goal?'<h3>My goal</h3><p class="big">'+esc(d.goal)+'</p>':'')+(NOTE?'<h3>Mr. Walker\'s comment</h3><p class="big">'+esc(NOTE)+'</p>':'')+'<p class="big" style="text-align:center;margin-top:24px">Thanks for looking at my work! 💙</p>');
+  return out;
+}
+function openShow(){if(TIMER)saveNow();LASTFOCUS=document.activeElement;SLIDE=0;$('showT').textContent='🌟 '+first(S.name)+'\'s Portfolio';$('show').hidden=false;document.body.style.overflow='hidden';paint();$('next').focus()}
+function closeShow(){$('show').hidden=true;document.body.style.overflow='';if(LASTFOCUS&&LASTFOCUS.focus)LASTFOCUS.focus()}
+function paint(){var s=slides();SLIDE=Math.max(0,Math.min(s.length-1,SLIDE));$('showPg').innerHTML='<div class="slide sl">'+s[SLIDE]+'</div>';$('showPg').scrollTop=0;$('cnt').textContent=(SLIDE+1)+' / '+s.length;$('prev').disabled=SLIDE===0;$('next').textContent=SLIDE===s.length-1?'Done ✓':'Next →'}
+$('prev').onclick=function(){SLIDE--;paint()};
+$('next').onclick=function(){if(SLIDE>=slides().length-1){closeShow();return}SLIDE++;paint()};
+$('showX').onclick=closeShow;
+document.addEventListener('keydown',function(e){if($('show').hidden)return;
+  if(e.key==='Escape'){closeShow();return}
+  if(e.key==='ArrowRight'&&!/TEXTAREA|INPUT/.test(e.target.tagName)){$('next').click();e.preventDefault()}
+  if(e.key==='ArrowLeft'&&!/TEXTAREA|INPUT/.test(e.target.tagName)&&SLIDE>0){$('prev').click();e.preventDefault()}
+  if(e.key==='Tab'){var f=[$('showX'),$('prev'),$('next')].filter(function(x){return!x.disabled}),i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){f[f.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&i===f.length-1){f[0].focus();e.preventDefault()}}
+});
+
+/* ---------- start ---------- */
+function start(){
+  if(DEMO){demo();draw();return}
+  S=me();if(!S){gate();return}
+  $('main').innerHTML='<p class="wl-mut">Loading your work…</p>';
+  var rows=Promise.resolve([]);
+  if(window.RESULTS_URL)rows=fetch(window.RESULTS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'mine',name:S.name,hour:S.hour})}).then(function(r){return r.json()}).then(function(j){return j&&j.ok?j.rows||[]:[]}).catch(function(){return[]});
+  Promise.all([rows,P.load(S)]).then(function(r){
+    ITEMS=list(r[0]);DOC=r[1].doc;ON=r[1].on;NOTE=r[1].note||'';
+    /* the student's own score and Mr. Walker's feedback can change after a pick: show the newest */
+    var byK={};ITEMS.forEach(function(x){byK[x.k]=x});DOC.picks.forEach(function(p){var x=byK[p.k];if(x&&x.src==='work'){p.score=x.score;p.tnote=x.tnote;if(x.h)p.h=x.h}});
+    draw();
+    if(ON&&r[1].behind&&DOC.at)saveNow();
+  });
+}
+addEventListener('mwstudent',function(){if(!DEMO)start()});
+start();
+})();
+</script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

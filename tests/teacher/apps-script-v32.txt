@@ -1,0 +1,80 @@
+/**
+ * Walker Labs add-on — VERSION 32 (Student Portfolios: each student's best-work page, saved in your sheet).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v32"), at the VERY BOTTOM, below every other file.
+ * Do not change the other files. It needs version 23. It works with or without v24–v31.
+ *
+ * What it adds
+ * - A "Portfolios" tab in your sheet: one row per student with the work they picked, why they picked it, what they learned,
+ *   an "about me" line and a goal. Students fill it in at gwalker84.github.io/labs/portfolio.
+ * - Without this file, portfolios still work, but they stay on the device the student used, and Teacher Home → Portfolios
+ *   can only show "suggested best work" from scores. With it, a portfolio follows the student to any device,
+ *   you see every student's picks on the Portfolios page, and you can leave a comment the student and family see.
+ * - Family pages (Parent Links) show the student's portfolio too, unless the student turned "Show on my family page" off.
+ * - When student PINs are on, only a PIN-signed-in student can open or change their own portfolio (same as goals and Lab Coins).
+ */
+/* ---------- version 32: Student Portfolios ---------- */
+const PF_TAB = "Portfolios", PF_HEAD = ["Student", "Hour", "Grade", "Portfolio", "Updated", "Teacher note", "Note updated"], PF_MAX = 10;
+function pfRows_() {
+  const c = CacheService.getScriptCache(), hit = c.get("pf_rows"); if (hit) return JSON.parse(hit);
+  const sh = tab_(PF_TAB, PF_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  const out = sh.getRange(2, 1, last - 1, 7).getValues().map((r, i) => {
+    let doc = null; try { doc = JSON.parse(String(r[3] || "null")); } catch (e) {}
+    return { row: i + 2, name: String(r[0]), hour: String(r[1]), grade: String(r[2]), doc: doc, at: iso_(r[4]), note: String(r[5] || ""), noteAt: iso_(r[6]) };
+  }).filter(x => x.name);
+  try { c.put("pf_rows", JSON.stringify(out), 120); } catch (e) {}
+  return out;
+}
+function pfOf_(name, hour) { return pfRows_().find(x => x.hour === hour && sameName_(x.name, name)) || null; }
+function pfStr_(v, n) { return String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, n); }
+function pfClean_(d) { /* keep only the fields the portfolio page uses, each with a length limit */
+  d = d && typeof d === "object" ? d : {};
+  const picks = (Array.isArray(d.picks) ? d.picks : []).slice(0, PF_MAX).map(p => ({
+    k: pfStr_(p.k, 300), src: p.src === "journal" ? "journal" : "work", title: pfStr_(p.title, 150), type: pfStr_(p.type, 40), area: pfStr_(p.area, 10),
+    score: p.score === "" || p.score == null || !isFinite(Number(p.score)) ? "" : Math.max(0, Math.min(110, Math.round(Number(p.score)))),
+    date: pfStr_(p.date, 30), std: (Array.isArray(p.std) ? p.std : []).slice(0, 6).map(s => pfStr_(s, 30)), a: pfStr_(p.a, 1200),
+    why: pfStr_(p.why, 600), learned: pfStr_(p.learned, 600), tnote: pfStr_(p.tnote, 400), h: pfStr_(p.h, 300) })).filter(p => p.k && p.title);
+  return { v: 1, about: pfStr_(d.about, 600), goal: pfStr_(d.goal, 300), proud: pfStr_(d.proud, 600), share: d.share !== false, at: Number(d.at) || Date.now(), picks: picks };
+}
+function pfPublic_(d, a) {
+  const name = cleanName_(d.name), hour = HOUR_LIST.indexOf(d.hour) >= 0 ? d.hour : "";
+  if (name.length < 2 || !hour) return out_({ ok: false, error: "name" });
+  if (a === "pfGet") { const p = pfOf_(name, hour); return out_({ ok: true, v: 32, doc: p ? p.doc : null, at: p ? p.at : "", note: p ? p.note : "", noteAt: p ? p.noteAt : "" }); }
+  const doc = pfClean_(d.doc), txt = JSON.stringify(doc); if (txt.length > 30000) return out_({ ok: false, error: "big" });
+  const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return out_({ ok: false, error: "busy" });
+  try {
+    CacheService.getScriptCache().remove("pf_rows");
+    const sh = tab_(PF_TAB, PF_HEAD), p = pfOf_(name, hour);
+    if (p) sh.getRange(p.row, 3, 1, 3).setValues([[text_(String(d.grade || p.grade || "")), txt, new Date()]]);
+    else sh.appendRow([name, hour, text_(String(d.grade || "")), txt, new Date(), "", ""]);
+    CacheService.getScriptCache().remove("pf_rows");
+  } finally { lk.releaseLock(); }
+  return out_({ ok: true, v: 32, at: doc.at });
+}
+function pfTeacher_(d, o, a) {
+  if (a === "pfAll") return out_({ ok: true, v: 32, items: pfRows_().map(x => { const y = Object.assign({}, x); delete y.row; return y; }) });
+  const name = cleanName_(d.name), hour = HOUR_LIST.indexOf(d.hour) >= 0 ? d.hour : ""; if (name.length < 2 || !hour) return out_({ ok: false, error: "name" });
+  const lk = LockService.getScriptLock(); lk.waitLock(15000);
+  try {
+    CacheService.getScriptCache().remove("pf_rows");
+    const sh = tab_(PF_TAB, PF_HEAD), p = pfOf_(name, hour), n0 = pfStr_(d.note, 600), note = /^[=+\-@]/.test(n0) ? "'" + n0 : n0;
+    if (p) sh.getRange(p.row, 6, 1, 2).setValues([[note, new Date()]]);
+    else sh.appendRow([name, hour, text_(String(d.grade || "")), "", "", note, new Date()]);
+    CacheService.getScriptCache().remove("pf_rows");
+  } finally { lk.releaseLock(); }
+  return out_({ ok: true, v: 32 });
+}
+v23Api_ = (function (orig) {
+  return function (d) {
+    const a = String((d && d.action) || "");
+    if (a === "pfGet" || a === "pfSave") return pfPublic_(d, a);
+    if (a === "pfAll" || a === "pfNote") { const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" }); return pfTeacher_(d, o, a); }
+    const res = orig(d);
+    if ((a !== "ver" && a !== "parView") || !res || typeof res.getContent !== "function") return res;
+    try {
+      const o = JSON.parse(res.getContent()); if (!o.ok) return res;
+      if (a === "ver") o.pf = true;
+      if (a === "parView" && o.student) { const p = pfOf_(o.student.name, o.student.hour); if (p && p.doc && p.doc.share !== false && p.doc.picks && p.doc.picks.length) o.pf = { doc: p.doc, at: p.at, note: p.note }; }
+      return out_(o);
+    } catch (e) { return res; }
+  };
+})(v23Api_);

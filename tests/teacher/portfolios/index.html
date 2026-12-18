@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Student Portfolios · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#7a4b12}.hd .top{max-width:1100px}.wrap{max-width:1100px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-bottom:12px}
+.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl select,.ctl input{min-height:40px;font-size:15px;padding:6px 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.srv{border-left:6px solid var(--gold)}.srv.on{border-left-color:#1a9850}
+.tally{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.tally span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:600;font-size:14px}
+/* one portfolio page per student */
+.pf{background:#fff;color:#111;border-radius:14px;padding:24px 28px;margin:0 0 22px;font:14px/1.5 Lexend,sans-serif;box-shadow:0 4px 18px #0002}
+.pf h1{font:700 24px Fredoka,sans-serif;margin:0;color:#111}.pf h2{font:600 17px Fredoka,sans-serif;margin:16px 0 4px;color:#7a4b12}
+.pf .top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:3px solid #c27a1e;padding-bottom:8px;flex-wrap:wrap}
+.pf .meta{font-size:12.5px;color:#333;text-align:right}
+.pf .tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;background:#fdf0dc;color:#7a4b12;margin-left:6px;vertical-align:middle}
+.pf .tag.sug{background:#eef1f6;color:#333}
+.pf p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pf .it{border:1.5px solid #e3d6c3;border-radius:10px;padding:8px 12px;margin:8px 0;break-inside:avoid}
+.pf .it b{font-weight:600}.pf .it .d{font-size:12.5px;color:#555}.pf .it .sc{float:right;font:700 18px Fredoka,sans-serif;color:#1f6b41}
+.pf .it .q{font-size:12.5px;color:#7a4b12;font-weight:600;margin-top:4px}
+.pf table{border-collapse:collapse;width:100%;font-size:13px}.pf td,.pf th{border-bottom:1px solid #ddd;padding:3px 6px;text-align:left}.pf td.n{text-align:right}
+.pf textarea{display:block;margin:0;width:100%;box-sizing:border-box;min-height:64px;border:1.5px dashed #999;border-radius:8px;padding:8px 10px;font:14px/1.45 Lexend,sans-serif;background:#fff;color:#111;resize:vertical}
+.pf textarea:focus{outline:3px solid #f2b632;border-color:#c27a1e}
+.pf .cmrow{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}.pf .cmrow button{min-height:36px;padding:4px 14px;font-size:14px;background:#fff;color:#111;border-color:#bbb}
+.pf .cmrow small{color:#555}
+.pf .empty{color:#555}
+@media print{body{background:#fff}.hd,.ctl,footer,#tt-who,.noprint{display:none!important}.wrap{padding:0;max-width:none}.pf{box-shadow:none;border-radius:0;padding:0;margin:0;break-after:page}.pf:last-child{break-after:auto}.pf textarea{border-color:transparent;resize:none}.pf .cmrow{display:none}}
+@media(max-width:600px){.pf{padding:16px 14px}.pf .meta{text-align:left}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🌟 Student Portfolios</h1>
+  <p>Each student picks their best work at Walker Labs → My Portfolio and tells why. See every portfolio here, leave a comment, and print one page per student for conferences.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card srv noprint" id="srv"><p class="sub" style="margin:0">Checking your results sheet…</p></section>
+    <div class="ctl">
+      <label>Hour<select id="fH"></select></label>
+      <label>Student<select id="fS"></select></label>
+      <label>Show<select id="fW"><option value="">Everyone</option><option value="has">Started a portfolio</option><option value="none">Not started yet</option></select></label>
+    </div>
+    <div class="row noprint" style="margin-bottom:12px"><button class="pri" id="pr">🖨 Print</button><button id="rl">↻ Reload</button><a href="/labs/portfolio/?demo" target="_blank" rel="noopener">See the student page (sample)</a></div>
+    <div class="tally noprint" id="tally"></div>
+    <div id="out"><p class="sub">Loading…</p></div>
+  </div>
+</main>
+<footer>Walker Labs · Student Portfolios</footer>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/catalog-careers.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="/shared/pacing-data.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="/shared/nameplates.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="../graded.js"></script>
+<script src="../class-data.js"></script>
+<script src="/shared/portfolio.js?v=1"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP,P=MW_PF;
+const dd=s=>{if(!s)return"";const d=new Date(String(s).length>10?s:s+"T12:00");return isNaN(d)?"":d.toLocaleDateString(undefined,{month:"short",day:"numeric"})};
+let ON=false,PF={},CM={};try{CM=JSON.parse(localStorage.getItem("mwPfCm")||"{}")||{}}catch(e){}
+TT.start(async()=>{
+  $("fH").innerHTML=`<option value="">All hours</option>`+CD.HOURS.map(h=>`<option>${h}</option>`).join("");
+  let saved={};try{saved=JSON.parse(localStorage.getItem("mwPfView")||"{}")||{}}catch(e){}
+  if(saved.h!=null)$("fH").value=saved.h;if(saved.w!=null)$("fW").value=saved.w;
+  const keep=()=>{try{localStorage.setItem("mwPfView",JSON.stringify({h:$("fH").value,w:$("fW").value}))}catch(e){}};
+  $("fH").onchange=()=>{keep();fillStu();draw()};$("fS").onchange=draw;$("fW").onchange=()=>{keep();fillStu();draw()};
+  $("pr").onclick=()=>print();$("rl").onclick=load;load();
+});
+async function load(){
+  $("out").innerHTML=`<p class="sub">Loading…</p>`;
+  try{
+    const [_,pf]=await Promise.all([CD.load(),TT.api({action:"pfAll"}).catch(()=>({ok:false}))]);
+    ON=!!(pf&&pf.ok);PF={};
+    if(ON)(pf.items||[]).forEach(x=>{PF[P.nk(x.name)+"|"+x.hour]=x});
+    $("srv").className="card srv noprint"+(ON?" on":"");
+    $("srv").innerHTML=ON?`<p class="sub" style="margin:0">✅ Portfolios save to the <b>Portfolios</b> tab of your results sheet, so you see every student's picks here. Your comments show on the student's portfolio and their family page.</p>`
+      :`<h2 style="font-size:19px">Portfolios work now, on each student's device</h2><p class="sub" style="margin:0">Students can already build and show their portfolio at <b>Walker Labs → 🌟 My Portfolio</b>; it stays on the Chromebook they used. Until the <b>version 32</b> server file is added (Teacher Home → Server update), this page can't see their picks, so each student shows <b>suggested best work</b> from their scores. Comments you type here stay in this browser.</p>`;
+    fillStu();draw();
+  }catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Could not load</h2><p>${esc(e.message)}</p></section>`}
+}
+function stuList(){
+  const h=$("fH").value,list=CD.students(h,""),have={};list.forEach(s=>have[s.k]=1);
+  Object.keys(PF).forEach(k=>{const x=PF[k];if(!have[k]&&(!h||x.hour===h))list.push({k,name:x.name,hour:x.hour,grade:CD.gOf(x.grade)})});
+  const w=$("fW").value,has=s=>{const x=PF[s.k];return!!(x&&x.doc&&x.doc.picks&&x.doc.picks.length)};
+  return list.filter(s=>!w||(w==="has"?has(s):!has(s)));
+}
+function fillStu(){const v=$("fS").value,list=stuList();
+  $("fS").innerHTML=`<option value="">All students (${list.length})</option>`+list.map(s=>`<option value="${esc(s.k)}">${esc(s.name)}${$("fH").value?"":" · "+esc(s.hour)}</option>`).join("");
+  if([...$("fS").options].some(o=>o.value===v))$("fS").value=v}
+function draw(){
+  const all=stuList(),list=all.filter(s=>!$("fS").value||s.k===$("fS").value);
+  if(ON){const n=all.filter(s=>{const x=PF[s.k];return x&&x.doc&&x.doc.picks&&x.doc.picks.length}).length;
+    $("tally").innerHTML=`<span>🌟 ${n} of ${all.length} started</span><span>📝 ${all.filter(s=>{const x=PF[s.k];return x&&x.doc&&x.doc.picks&&x.doc.picks.length&&x.doc.picks.every(p=>String(p.why||"").trim())}).length} wrote why for every piece</span>`}else $("tally").innerHTML="";
+  if(!list.length){$("out").innerHTML=`<section class="card"><p>No students here yet.</p></section>`;return}
+  if(list.length>60){$("out").innerHTML=`<section class="card"><p>That's ${list.length} students. Pick one hour at a time.</p></section>`;return}
+  $("out").innerHTML=list.map(page).join("");
+}
+function best(s){ /* no picks: the student's best graded scores, and anything with written feedback */
+  const its=Object.values(X.items(CD.rowsOf(s))).filter(i=>!i.excused&&i.best!=null&&CD.isGraded(i));
+  return its.sort((a,b)=>b.best-a.best||String(b.last).localeCompare(String(a.last))).slice(0,6);
+}
+function page(s){
+  const x=PF[s.k],d=x&&x.doc&&x.doc.picks&&x.doc.picks.length?P.norm(x.doc):null,note=ON?(x?x.note:""):(CM[s.k]||"");
+  let body="";
+  if(d){
+    body+=(d.about?`<h2>About me</h2><p>${esc(d.about)}</p>`:"")+(d.proud?`<h2>Most proud of</h2><p>${esc(d.proud)}</p>`:"")+
+      `<h2>Best work (${d.picks.length})</h2>`+d.picks.map((p,i)=>`<div class="it">${p.score!==""?`<span class="sc">${esc(p.score)}%</span>`:""}<b>${i+1}. ${P.icon(p.type)} ${esc(p.title)}</b><div class="d">${esc(p.type)} · ${esc(P.AREA[p.area]||"Science")}${p.date?" · "+dd(p.date):""}${(p.std||[]).length?" · "+esc(p.std.join(", ")):""}</div>
+        ${p.a?`<p style="margin-top:4px">${esc(p.a.length>400?p.a.slice(0,400)+"…":p.a)}</p>`:""}
+        <div class="q">Why I picked this</div><p>${p.why?esc(p.why):`<span class="empty">(not written yet)</span>`}</p>${p.learned?`<div class="q">What I learned</div><p>${esc(p.learned)}</p>`:""}</div>`).join("")+
+      (d.goal?`<h2>My goal</h2><p>${esc(d.goal)}</p>`:"");
+  }else{
+    const b=best(s);
+    body+=`<h2>Suggested best work <span class="tag sug">from scores</span></h2>`+(ON?`<p class="empty">${esc(s.name.split(" ")[0])} hasn't picked any work yet.</p>`:"")+
+      (b.length?`<table><thead><tr><th>Work</th><th>Type</th><th>Date</th><th style="text-align:right">Score</th></tr></thead><tbody>${b.map(i=>`<tr><td>${esc(i.title)}${i.note?`<br><span style="color:#555;font-size:12px">💬 ${esc(i.note)}</span>`:""}</td><td>${esc(i.type)}</td><td>${dd(i.last)}</td><td class="n">${Math.round(i.best)}%</td></tr>`).join("")}</tbody></table>`:`<p class="empty">No graded work yet.</p>`);
+  }
+  return `<article class="pf"><div class="top"><div><h1>🌟 Walker Labs Portfolio${d?"":`<span class="tag sug">not started</span>`}</h1><div style="margin-top:6px">${MW_NP.html(s.name,CD.eq(s))}</div><div style="margin-top:2px">${s.grade?esc(s.grade)+"th grade · ":""}${esc(s.hour)} hour</div></div>
+    <div class="meta">${x&&x.at&&d?"Updated "+dd(x.at)+"<br>":""}Printed ${dd(CD.today())}<br>Mr. Walker · Marble City Schools</div></div>${body}
+    <h2>Teacher comment</h2><textarea data-k="${esc(s.k)}" data-n="${esc(s.name)}" data-h="${esc(s.hour)}" data-g="${esc(s.grade||"")}" maxlength="600" aria-label="Teacher comment for ${esc(s.name)}">${esc(note)}</textarea>
+    <div class="cmrow">${ON?`<button type="button" data-save="${esc(s.k)}">Save comment</button><small data-st="${esc(s.k)}">${x&&x.noteAt&&x.note?"Saved "+dd(x.noteAt)+". The student and family see it.":"The student and family see this after you save."}</small>`:`<small>Saved in this browser only.</small>`}</div></article>`;
+}
+$("out").addEventListener("input",e=>{const t=e.target;if(t.tagName!=="TEXTAREA")return;
+  if(!ON){CM[t.dataset.k]=t.value.trim();try{localStorage.setItem("mwPfCm",JSON.stringify(CM))}catch(x){}return}
+  const st=document.querySelector(`[data-st="${CSS.escape(t.dataset.k)}"]`);if(st)st.textContent="Not saved yet.";});
+$("out").addEventListener("click",async e=>{const b=e.target.closest("[data-save]");if(!b)return;
+  const k=b.dataset.save,t=document.querySelector(`textarea[data-k="${CSS.escape(k)}"]`),st=document.querySelector(`[data-st="${CSS.escape(k)}"]`);
+  b.disabled=true;st.textContent="Saving…";
+  try{const j=await TT.api({action:"pfNote",name:t.dataset.n,hour:t.dataset.h,grade:t.dataset.g,note:t.value.trim()});
+    if(!j.ok)throw new Error(j.error);const x=PF[k]||(PF[k]={name:t.dataset.n,hour:t.dataset.h,doc:null});x.note=t.value.trim();x.noteAt=new Date().toISOString();
+    st.textContent="Saved. The student and family see it."}catch(err){if(err.message!=="signin")st.textContent="Couldn't save ("+err.message+"). Try again."}
+  b.disabled=false;});
+}
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

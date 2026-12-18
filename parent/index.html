@@ -27,6 +27,7 @@
 .note{border-left:4px solid #0b6e7a;background:#f1f8f8;padding:8px 12px;border-radius:6px;white-space:pre-wrap}
 @media print{body{background:#fff}.hd,footer,.noprint{display:none!important}.wrap{padding:0;max-width:none}.rp{box-shadow:none;border-radius:0;padding:0;margin:0}}
 @media(max-width:700px){.rp{padding:16px}.rp .cols{grid-template-columns:1fr}.rp .meta{text-align:left}}
+.pfl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pfi{border:1.5px solid #e3d6c3;border-radius:10px;padding:8px 10px;break-inside:avoid;overflow-wrap:anywhere}@media(max-width:640px){.pfl{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -76,6 +77,15 @@ async function load(code){
   if(GM)await GM.load(api).catch(()=>null);
   D=j;draw();
 }
+/* the student's portfolio (results server version 32): the work they picked and why */
+function pfHtml(pf,s){
+  if(!pf||!pf.doc||!Array.isArray(pf.doc.picks)||!pf.doc.picks.length)return"";
+  const d=pf.doc,AN={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math",car:"Careers"};
+  return `<h2 style="margin-top:20px">🌟 ${esc(String(s.name).split(" ")[0])}'s portfolio</h2><p style="margin:0 0 6px;font-size:12.5px;color:#555">The work ${esc(String(s.name).split(" ")[0])} picked as their best, in their own words${pf.at?" · updated "+dd(pf.at):""}.</p>
+   ${d.about?`<p style="margin:0 0 6px;white-space:pre-wrap"><b>About me:</b> ${esc(d.about)}</p>`:""}${d.proud?`<p style="margin:0 0 6px;white-space:pre-wrap"><b>Most proud of:</b> ${esc(d.proud)}</p>`:""}
+   <div class="pfl">${d.picks.slice(0,10).map(p=>`<div class="pfi"><b>${esc(p.title)}</b>${p.score!==""&&p.score!=null?` <span style="float:right;font-weight:700;color:#1f6b41">${esc(p.score)}%</span>`:""}<div style="font-size:12px;color:#555">${esc(p.type||"")} · ${esc(AN[p.area]||"Science")}${p.date?" · "+dd(p.date):""}</div>${p.why?`<div style="margin-top:4px;white-space:pre-wrap"><i>Why I picked this:</i> ${esc(p.why)}</div>`:""}${p.learned?`<div style="margin-top:2px;white-space:pre-wrap"><i>What I learned:</i> ${esc(p.learned)}</div>`:""}</div>`).join("")}</div>
+   ${d.goal?`<p style="margin:6px 0 0;white-space:pre-wrap"><b>My goal:</b> ${esc(d.goal)}</p>`:""}${pf.note?`<p style="margin:6px 0 0;white-space:pre-wrap"><b>Mr. Walker:</b> ${esc(pf.note)}</p>`:""}`;
+}
 function draw(){
   const s=D.student,all=D.rows,today=D.today||ymd(new Date());
   let from="0000";if(RANGE!=="all"){const f=new Date(today+"T12:00");f.setDate(f.getDate()-Number(RANGE));from=ymd(f)}
@@ -108,6 +118,7 @@ function draw(){
      <h2>Skills (standards)</h2>${stds.length?`<div class="stds">${stds.map(c=>{const b=X.band(mm[c].pct);return `<span style="background:${b.c}55" title="${esc(X.stdTitle(c))}">${esc(c)} · ${mm[c].pct}% ${b.t}</span>`}).join("")}</div><p style="margin:4px 0 0;font-size:12px;color:#555">Mastered 85%+ · Proficient 70–84% · Developing 50–69% · Beginning below 50%. Each code is a state standard; tap or point at it to see what it means.</p>`:`<p style="margin:0">No skills scored yet.</p>`}
      <h2>Badges earned (${badges.length})</h2><p style="margin:0">${badges.length?badges.map(b=>`${b.icon} ${esc(b.name)}`).join(" · "):"None yet."}</p>
      ${D.ptOn&&ptR.length?`<h2>Class points</h2><p style="margin:0">${Object.entries(ptR.reduce((m,p)=>(m[p.reason]=(m[p.reason]||0)+p.pts,m),{})).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`${esc(r)} ${n>0?"+":""}${n}`).join(" · ")}</p>`:""}</div></div>
+   ${pfHtml(D.pf,s)}
    <p style="margin:14px 0 0;font-size:12px;color:#555">Scores update as soon as work is turned in. This page is private to your child, so please don't share the link. Questions? Contact Mr. Walker.</p></article>`;
   $("rg").value=RANGE;$("rg").onchange=()=>{RANGE=$("rg").value;draw()};$("pr").onclick=()=>print();$("rl").onclick=()=>load(CODE);
 }
