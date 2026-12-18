@@ -27,6 +27,10 @@ dialog label{display:grid;gap:4px;font-weight:600}
 @media(max-width:800px){.two{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.tile{min-height:0;padding:10px 12px}.tile small{display:none}}
 @media(max-width:380px){.tiles{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
 </head>
 <body>
 <header class="hd"><div class="top">
@@ -130,7 +134,9 @@ TT.start(async me=>{
   $("q").onkeydown=e=>{if(e.key==="Enter"){const t=[...document.querySelectorAll(".tile")].find(x=>!x.classList.contains("none"));if(t)t.click()}};
   document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>b.dataset.act==="mail"?mail():b.dataset.act==="sub"?subMode():b.dataset.act==="std"?MWStdSearch.open(""):preview());
   $("stdGo").onclick=()=>MWStdSearch.open($("q").value.trim());
+  {const pq=new URLSearchParams(location.search).get("q");if(pq){$("q").value=pq;$("q").oninput();$("q").focus()}}
   if(location.hash==="#mail")mail();if(location.hash==="#sub")subMode();
+  addEventListener("hashchange",()=>{if(location.hash==="#mail")mail();if(location.hash==="#sub")subMode()});
   smBar();
   checklist();
   if(window.RT)RT.auto();

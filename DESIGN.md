@@ -40,7 +40,12 @@ Everything new on Walker Labs uses one look, so students always know where they 
 
 - Hub pages (dashboard, subjects, Games, Worksheets, Search) get the top menu.
 - Labs, games and worksheets keep their own full-screen layout and get a small Home + Menu button in the bottom-left corner.
-- Teacher pages get only a Teacher Home button.
+- Teacher pages get the teacher top bar instead of the student menu. Add these four lines before `</head>` on any new teacher page:
+  `<link rel="stylesheet" href="/shared/wl.css?v=1">`, `<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">`,
+  `<script src="/shared/wl-icons.js?v=1" defer></script>`, `<script src="/shared/wl-teacher.js?v=1" defer></script>`.
+  The bar (Walker Labs logo, Find a tool search, theme, sign-in name, and tabs for the everyday tools) goes inside `header.hd`, so projector and print views hide it with the header. The floating Teacher Home button is left off those pages.
+- `wl-teacher.css` restyles the old `tests.css` teacher pages (header, cards, buttons, fields, tabs) without changing any page's tools.
+- After adding or renaming a Teacher Home tile, run `node tools/build-teacher-tools.mjs` so the top bar's Find a tool search knows it.
 - A page can turn the top menu off with `window.WL_NO_TOPNAV = true`.
 
 ## Rules

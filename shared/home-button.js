@@ -41,6 +41,8 @@
   var title = isTeacher ? 'Back to Teacher Home' : 'Back to your Walker Labs dashboard';
 
   if (path === href || path === '/') return;
+  /* teacher pages with the teacher top bar (/shared/wl-teacher.js) already have Teacher Home at the top */
+  if (isTeacher && (window.WLT || document.querySelector('script[src^="/shared/wl-teacher.js"]'))) return;
 
   function add() {
     if (document.getElementById('wlDock')) return;
