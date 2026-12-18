@@ -19,7 +19,7 @@
     g.innerHTML = '<section class="card" style="max-width:440px;margin:30px auto"><h2>Teacher sign in</h2><p class="sub">Use your Teacher Page username and password.</p>' +
       '<form id="tt-f" style="display:grid;gap:10px"><label style="font-weight:600">Username<input id="tt-u" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>' +
       '<label style="font-weight:600">Password<input id="tt-p" type="password" autocomplete="current-password" required></label>' + (window.MWREM ? MWREM.box("tt-rem") : "") + '<button class="pri" type="submit">Sign in</button>' +
-      '<p id="tt-e" style="color:var(--bad);font-weight:600;min-height:1.4em;margin:0" aria-live="polite">' + esc(msg || "") + '</p></form></section>';
+      '<p id="tt-e" style="color:var(--bad);font-weight:600;min-height:1.4em;margin:0" aria-live="polite">' + esc(msg || "") + '</p></form><p class="sub" style="margin:10px 0 0">New to Walker Labs? <a href="/teacher/welcome/">Read the new teacher guide</a>.</p></section>';
     $("tt-u").focus();
     $("tt-f").onsubmit = async function (e) {
       e.preventDefault(); $("tt-e").textContent = "Signing in…";
