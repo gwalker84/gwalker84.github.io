@@ -37,6 +37,9 @@ button:focus-visible,header .home:focus-visible{outline:3px solid #f2b632;outlin
 .big .it{font-size:19px}.big .it .e{font-size:30px}
 @media print{html,body{height:auto;overflow:visible}body>*{display:none!important}body.pb #pk{display:block!important;columns:2;font-size:12px}body.pc #cert{display:flex!important;flex-direction:column;align-items:center;text-align:center;padding:60px;border:6px double #333}}
 .it:focus-visible{outline:3px solid #f2b632;outline-offset:2px}#mod>div.wide{max-width:760px}#mod>div.big2{max-width:96vw;font-size:22px}#mod>div.big2 .bk{font-size:22px}.tnav{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.tw{overflow-x:auto}.tt{border-collapse:collapse;width:100%;font-size:14px}.tt th,.tt td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left}.qc{display:grid;gap:8px}.qc button{font-size:15px;padding:10px 12px;text-align:left}.qbad{color:#b3261e}@media (prefers-color-scheme:dark){.qbad{color:#ff9d94}}.card .ce{font-size:56px;line-height:1.1}.card h2{margin:4px 0 0}.cu{margin:0;color:var(--mut);font-size:14px}.card h3{font-size:16px}[data-card]{cursor:pointer;border-radius:6px}[data-card]:hover{background:var(--bg)}[data-card]:focus-visible{outline:3px solid #f2b632}.hb{white-space:nowrap}#mod select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+/* keep the Walker Labs Home/Menu buttons beside the item bar, not on top of it */
+#bar{margin-left:var(--wlDockW,0px);box-shadow:calc(-1*var(--wlDockW,0px)) 1px 0 var(--panel),calc(-1*var(--wlDockW,0px)) 0 0 var(--bd)}
+body:has(#mod[style*="flex"]) #wlDock{display:none!important}
 </style>
 <script src="/tests/shared/config.js"></script>
 </head><body>
@@ -856,6 +859,14 @@ function vAsg(){$("#tv").innerHTML=`<p><small>This adds it to Assignments. It co
 useStudent();
 api({action:"docGet",key:DOCKEY}).then(j=>{if(FORCE||!j||!j.ok||!j.doc)return;const d=j.doc,a=(ME&&d.hours&&d.hours[ME.hour])||d.act;
   if(Array.isArray(a)&&a.length){S.act=a.filter(i=>C[i]);if(tab>=0&&!S.act.includes(tab))tab=-1;saveS();render()}});
+</script>
+<script>/* make room for the Walker Labs Home/Menu buttons in the bottom-left corner */
+(function(){var b=document.getElementById("bar"),m=document.getElementById("mod"),seen=null,ro=window.ResizeObserver?new ResizeObserver(fit):null;
+function fit(){if(m&&m.style.display==="flex")return;var d=document.getElementById("wlDock"),w=0;
+if(d&&ro&&d!==seen){seen=d;ro.observe(d)}
+if(d&&d.offsetWidth){var r=d.getBoundingClientRect(),br=b.getBoundingClientRect();if(r.bottom>br.top&&r.top<br.bottom)w=Math.ceil(r.right)+8}
+document.documentElement.style.setProperty("--wlDockW",w+"px")}
+new MutationObserver(fit).observe(document.body,{childList:true});addEventListener("resize",fit);addEventListener("load",fit);document.addEventListener("fullscreenchange",function(){setTimeout(fit,50)});fit()})();
 </script>
 <script src="/shared/tracker.js"></script>
 <script src="/shared/home-button.js" defer></script>
