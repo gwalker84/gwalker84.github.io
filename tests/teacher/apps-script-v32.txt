@@ -1,7 +1,7 @@
 /**
  * Walker Labs add-on — VERSION 32 (Student Portfolios: each student's best-work page, saved in your sheet).
  * Put this in its OWN script file (＋ → Script, name it "Walker Labs v32"), at the VERY BOTTOM, below every other file.
- * Do not change the other files. It needs version 23. It works with or without v24–v31.
+ * Do not change the other files. It needs version 23. It works with or without v24–v31, and with v33 below it.
  *
  * What it adds
  * - A "Portfolios" tab in your sheet: one row per student with the work they picked, why they picked it, what they learned,
@@ -69,12 +69,24 @@ v23Api_ = (function (orig) {
     if (a === "pfGet" || a === "pfSave") return pfPublic_(d, a);
     if (a === "pfAll" || a === "pfNote") { const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" }); return pfTeacher_(d, o, a); }
     const res = orig(d);
-    if ((a !== "ver" && a !== "parView") || !res || typeof res.getContent !== "function") return res;
+    if (a !== "ver" || !res || typeof res.getContent !== "function") return res;
     try {
       const o = JSON.parse(res.getContent()); if (!o.ok) return res;
       if (a === "ver") o.pf = true;
-      if (a === "parView" && o.student) { const p = pfOf_(o.student.name, o.student.hour); if (p && p.doc && p.doc.share !== false && p.doc.picks && p.doc.picks.length) o.pf = { doc: p.doc, at: p.at, note: p.note }; }
       return out_(o);
     } catch (e) { return res; }
   };
 })(v23Api_);
+/* Family pages (parView) are answered by version 29 before v23Api_ runs, so add the portfolio there. */
+v14Api_ = (function (orig) {
+  return function (d) {
+    const res = orig(d);
+    if (String((d && d.action) || "") !== "parView" || !res || typeof res.getContent !== "function") return res;
+    try {
+      const o = JSON.parse(res.getContent()); if (!o.ok || !o.student) return res;
+      const p = pfOf_(o.student.name, o.student.hour);
+      if (p && p.doc && p.doc.share !== false && p.doc.picks && p.doc.picks.length) o.pf = { doc: p.doc, at: p.at, note: p.note };
+      return out_(o);
+    } catch (e) { return res; }
+  };
+})(v14Api_);
