@@ -52,6 +52,7 @@ button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#
 table{border-collapse:collapse;width:100%}td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
 .sec{margin:18px 0 8px;font:600 20px Fredoka,sans-serif}
+.dvtag{display:inline-block;margin:0 0 8px;padding:4px 12px;border-radius:999px;background:light-dark(#eaf1ff,#1e2a44);color:light-dark(#1f4fae,#a9c4ff);font-weight:600;font-size:15px}
 .ddstk{margin:0 0 10px;padding:8px 14px;border-radius:12px;background:#fff1e0;color:#7a3a00;font-weight:600}
 .btnlink{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);color:var(--acc);font-weight:600;text-decoration:none;background:var(--card)}
 .lboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.lbox{border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--soft)}
@@ -268,7 +269,7 @@ async function practice(){
 }
 function start(c){
   const us=unitsFor(c),pool=[];us.forEach(u=>u.mc.concat(u.bonus?[u.bonus]:[]).forEach(m=>{if(m&&m.length>=5)pool.push({m,ss:/^(geo|ush|ssvocab)$/.test(u.subj||"")})}));
-  const qs=shuf(pool).slice(0,10).map(({m,ss})=>{const o=shuf([0,1,2,3]);return{t:m[0],ch:o.map(i=>m[1+i]),ok:o.indexOf(0),why:m[5]||"",ss}});
+  const qs=shuf(pool).slice(0,10).map(({m,ss})=>{const o=shuf([0,1,2,3]);return{t:m[0],ch:o.map(i=>m[1+i]),ok:o.indexOf(0),why:m[5]||"",ss,m}});
   PQ={c,qs,i:0,right:0,picked:null,missed:[],area:qs.some(q=>q.ss)?"ss":"sci"};quiz();
 }
 function quiz(){
@@ -279,8 +280,8 @@ function quiz(){
    <div class="bar" style="height:10px;background:var(--soft);border-radius:9px;margin:8px 0 16px"><i style="display:block;height:100%;width:${100*PQ.i/PQ.qs.length}%;background:var(--gold);border-radius:9px"></i></div>
    <h2 style="font-size:24px;line-height:1.3">${esc(q.t)}</h2>
    <div style="display:grid;gap:10px;margin-top:14px">${q.ch.map((c,i)=>`<button data-c="${i}" style="text-align:left;justify-content:flex-start;${p==null?"":i===q.ok?"background:#1a985022;border-color:#1a9850;":i===p?"background:#e8603c22;border-color:#e8603c;":"opacity:.6;"}" ${p==null?"":"disabled"}>${p!=null&&i===q.ok?"✔ ":p===i?"✘ ":""}${esc(c)}</button>`).join("")}</div>
-   ${p!=null?`<p style="margin:14px 0 0;font-weight:600;color:${p===q.ok?"#1a9850":"#c0392b"}">${p===q.ok?"Correct!":"Not quite."}</p>${q.why?`<p style="margin:4px 0 0">💡 ${esc(q.why)}</p>`:""}<div class="row" style="margin-top:14px"><button class="pri" id="nx">${PQ.i+1<PQ.qs.length?"Next question ▶":"See my score"}</button></div>`:`<div class="row" style="margin-top:14px"><button id="qx">Quit practice</button></div>`}</section>`;
-  O.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(PQ.picked!=null)return;PQ.picked=Number(b.dataset.c);if(PQ.picked===q.ok)PQ.right++;else PQ.missed.push(PQ.i+1);quiz();const n=$("nx");if(n)n.focus()});
+   ${p!=null?`<p style="margin:14px 0 0;font-weight:600;color:${p===q.ok?"#1a9850":"#c0392b"}">${p===q.ok?"Correct!":"Not quite."}</p>${p!==q.ok&&window.MWExplain?MWExplain.card({q:q.t,answer:q.ch[q.ok],why:q.why,std:PQ.c,area:q.ss?"ss":"sci",added:q.added}):q.why?`<p style="margin:4px 0 0">💡 ${esc(q.why)}</p>`:""}<div class="row" style="margin-top:14px"><button class="pri" id="nx">${PQ.i+1<PQ.qs.length?"Next question ▶":"See my score"}</button></div>`:`<div class="row" style="margin-top:14px"><button id="qx">Quit practice</button></div>`}</section>`;
+  O.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(PQ.picked!=null)return;PQ.picked=Number(b.dataset.c);if(PQ.picked===q.ok)PQ.right++;else{PQ.missed.push(PQ.i+1);if(window.MWExplain)q.added=MWExplain.miss({t:q.t,ch:q.m.slice(1,5),why:q.why,std:PQ.c,from:"Practice "+PQ.c},D.s)}quiz();const n=$("nx");if(n)n.focus()});
   if($("nx"))$("nx").onclick=()=>{PQ.i++;PQ.picked=null;quiz();scrollTo(0,$("out").offsetTop-10)};
   if($("qx"))$("qx").onclick=()=>{PQ=null;practice()};
 }
@@ -308,7 +309,7 @@ function diveCard(){
   if(d){const fi=d.fish&&MW_FISH.info(d.fish),p=d.prize&&MW_FISH.deco(d.prize);
     return `<section class="card" style="border:3px solid var(--acc)"><h2>🤿 Today's Daily Dive is done!</h2>${ddLine(true)}<p style="margin:0">You got <b>${d.right} of ${d.total}</b> right and earned <b>🪙 ${d.coins} Lab Coins</b>${fi?`, a <b>${esc(fi.name)}</b>`:""}${p?` and the <b>${esc(p.name)}</b>`:""}. Come back tomorrow for a new dive.</p><p style="margin:10px 0 0"><a class="btnlink" href="/virtual-labs/bell-ringers/">🎣 Go fishing: Question of the Day</a></p></section>`}
   const saved=dvLoad();
-  return `<section class="card" style="border:3px solid var(--acc)"><h2>🤿 Daily Dive</h2>${ddLine(false)}<p style="margin:0 0 6px">Answer ${R.n} science questions on what you&#39;ve learned this year. You don&#39;t need a worksheet. You get one dive a day.</p>
+  return `<section class="card" style="border:3px solid var(--acc)"><h2>🤿 Daily Dive</h2>${ddLine(false)}<p style="margin:0 0 6px">Answer ${R.n} quick questions picked just for you: ones you missed before, your weak spots, and one to keep sharp. You don&#39;t need a worksheet. You get one dive a day.</p>
     <ul style="margin:0 0 12px;padding-left:22px"><li>🪙 <b>${R.coin} Lab Coins</b> for each right answer, plus ${R.perfect} more for all ${R.n} right</li><li>🐟 <b>${R.fishAt} or more right:</b> catch a fish</li><li>🎁 <b>${R.prizeAt} or more right:</b> win a tank decoration or a new tank style</li></ul>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="pri" id="dvGo" style="font-size:18px;padding:12px 24px">${saved?"▶ Finish today's dive":"🤿 Start today's dive"}</button><a class="btnlink" href="/virtual-labs/bell-ringers/">🎣 Go fishing: Question of the Day</a></div><span class="mut" id="dvMsg" aria-live="polite"></span></section>`;
 }
@@ -481,6 +482,11 @@ async function diveStart(){
   const pool=await divePool(g),R=DV.rules||{n:5};
   if(pool.length<R.n){$("dvMsg").textContent="Couldn't load the questions. Try again in a minute.";$("dvGo").disabled=false;return}
   /* standards you've already done work on come first, so the questions are on things you've learned */
+  /* daily review mix: questions you missed before, then weak spots (shared/review-mix.js); the old random pick stays as the backup */
+  if(window.MWReview&&window.MWExplain){try{const X=window.MW_XP,mix=await MWReview.pick({s:D.s,its:D.its,mm:D.mm,pool:pool,n:R.n,seed:DV.today+"|"+D.s.name.toLowerCase()+"|"+D.s.hour,title:c=>X&&X.stdTitle?X.stdTitle(c):c});
+    if(mix.length>=R.n){const r=seeded(DV.today+"|mix|"+D.s.name.toLowerCase());
+      DQ={date:DV.today,i:0,picks:[],qs:mix.map(q=>{const o=sshuf(q.ch.map((c,i)=>i),r);return{id:q.id,std:q.std,t:q.t,ch:o.map(i=>q.ch[i]),ok:o.indexOf(0),why:q.why||"",from:q.from,tag:q.tag,rv:q.rv||""}})};
+      dvSave();dive();return}}catch(e){console.warn("review mix",e)}}
   const done=new Set(Object.keys(D.mm||{}).filter(c=>pool.some(q=>q.std.includes(c))));let use=pool;
   if(done.size>=2){const w=pool.filter(q=>q.std.some(c=>done.has(c)));if(w.length>=15)use=w}
   const r=seeded(DV.today+"|"+D.s.name.toLowerCase()+"|"+D.s.hour),mix=sshuf(use,r),pick=[],seen=new Set();
@@ -494,11 +500,13 @@ function dive(){
   const p=DQ.picks[DQ.i],right=DQ.qs.filter((x,i)=>DQ.picks[i]!=null&&DQ.picks[i]===x.ok).length,n=DQ.qs.length;
   O.innerHTML=`<section class="card"><p class="mut" style="margin:0">🤿 Daily Dive · Question ${DQ.i+1} of ${n} · ${right} right · <span title="Where this question comes from">${esc(q.std)}</span></p>
    <div class="bar" style="height:10px;background:var(--soft);border-radius:9px;margin:8px 0 16px"><i style="display:block;height:100%;width:${100*DQ.i/n}%;background:var(--acc);border-radius:9px"></i></div>
-   <h2 style="font-size:24px;line-height:1.3">${esc(q.t)}</h2>
+   ${q.tag?`<p class="dvtag">${esc(q.tag)}</p>`:""}<h2 style="font-size:24px;line-height:1.3">${esc(q.t)}</h2>
    <div style="display:grid;gap:10px;margin-top:14px">${q.ch.map((c,i)=>`<button data-c="${i}" style="text-align:left;justify-content:flex-start;${p==null?"":i===q.ok?"background:#1a985022;border-color:#1a9850;":i===p?"background:#e8603c22;border-color:#e8603c;":"opacity:.6;"}" ${p==null?"":"disabled"}>${p!=null&&i===q.ok?"✔ ":p===i?"✘ ":""}${esc(c)}</button>`).join("")}</div>
-   ${p!=null?`<p style="margin:14px 0 0;font-weight:600;color:${p===q.ok?"#1a9850":"#c0392b"}">${p===q.ok?"Correct! +"+((DV.rules&&DV.rules.coin)||2)+" Lab Coins":"Not quite. The answer is: "+esc(q.ch[q.ok])}</p>${q.why?`<p style="margin:4px 0 0">💡 ${esc(q.why)}</p>`:""}<p class="mut" style="margin:6px 0 0;font-size:14px">From: ${esc(q.from)}</p><div style="margin-top:14px"><button class="pri" id="nx">${DQ.i+1<n?"Next question ▶":"🎁 See my rewards"}</button></div>`
+   ${p!=null?`<p style="margin:14px 0 0;font-weight:600;color:${p===q.ok?"#1a9850":"#c0392b"}">${p===q.ok?"Correct! +"+((DV.rules&&DV.rules.coin)||2)+" Lab Coins":"Not quite. The answer is: "+esc(q.ch[q.ok])}</p>${p!==q.ok&&window.MWExplain?MWExplain.card({q:q.t,answer:q.ch[q.ok],why:q.why,std:q.std,added:q.added}):q.why?`<p style="margin:4px 0 0">💡 ${esc(q.why)}</p>`:""}${p===q.ok&&q.rv?`<p class="mut" style="margin:6px 0 0">🔁 Nice fix! You got one you missed before.</p>`:""}<p class="mut" style="margin:6px 0 0;font-size:14px">From: ${esc(q.from)}</p><div style="margin-top:14px"><button class="pri" id="nx">${DQ.i+1<n?"Next question ▶":"🎁 See my rewards"}</button></div>`
    :`<div style="margin-top:14px"><button id="qx">Back to my aquarium</button> <span class="mut">Your answers are saved. You can finish later today.</span></div>`}</section>`;
-  O.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(DQ.picks[DQ.i]!=null)return;DQ.picks[DQ.i]=Number(b.dataset.c);dvSave();dive();const x=$("nx");if(x)x.focus()});
+  O.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(DQ.picks[DQ.i]!=null)return;DQ.picks[DQ.i]=Number(b.dataset.c);
+    const E=window.MWExplain,ok=DQ.picks[DQ.i]===q.ok;if(E){if(q.rv){E.mark(q.rv,ok,D.s);if(!ok)q.added=true}else if(!ok)q.added=E.miss({t:q.t,ch:[q.ch[q.ok]].concat(q.ch.filter((c,i)=>i!==q.ok)),why:q.why,std:q.std,from:"the Daily Dive"},D.s)}
+    dvSave();dive();const x=$("nx");if(x)x.focus()});
   if($("nx"))$("nx").onclick=()=>{DQ.i++;dvSave();dive();scrollTo(0,$("out").offsetTop-10)};
   if($("qx"))$("qx").onclick=()=>{DQ=null;aquarium()};
 }
@@ -615,6 +623,10 @@ addEventListener("mwstudent",()=>load());addEventListener("mwbadges",()=>{if(D&&
 }
 </script>
 <script src="/shared/bench-review-banner.js?v=1" defer></script>
+<script src="/shared/review-banner.js?v=1" defer></script>
+<script src="/shared/explain-pics.js?v=1" defer></script>
+<script src="/shared/explain.js?v=1" defer></script>
+<script src="/shared/review-mix.js?v=1" defer></script>
 <script src="/shared/tracker.js"></script>
 <script src="/shared/home-button.js" defer></script>
 </body>

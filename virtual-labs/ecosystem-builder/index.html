@@ -52,7 +52,7 @@ canvas{width:100%;height:190px;display:block;margin-top:6px}.legend{display:flex
 </main>
 <div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
 <footer>Ecosystem Builder · Walker Labs · Mr. Walker's Science Lab · 5.LS2.1</footer>
-<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=1"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
 <script>
 const S=[
 {k:"grass",n:"Grass",e:"🌾",role:"p",m:1,r:.9,K:500,av:.3,pack:50,info:"Producer. Grows fast."},
@@ -138,10 +138,10 @@ function next(){if(over)return;if(has(st,"p"))hadP=true;season++;event=null;
  if(season>=C.n){return end(C.win(st));}
  if(season%3===0)quiz();}
 function quiz(){const q=QS[qorder[checks%QS.length]];checks++;const ord=[0,1,2,3].sort(()=>Math.random()-.5);
- $("box").innerHTML=`<h2>🔬 Science check</h2><p>${q[0]}</p><div class="opts">${ord.map(j=>`<button data-j="${j}">${q[1][j]}</button>`).join("")}</div><p id="why" style="min-height:1.5em"></p><button id="qok" class="hide">Back to my habitat</button>`;
+ $("box").innerHTML=`<h2>🔬 Science check</h2><p>${q[0]}</p><div class="opts">${ord.map(j=>`<button data-j="${j}">${q[1][j]}</button>`).join("")}</div><div id="why" style="min-height:1.5em"></div><button id="qok" class="hide">Back to my habitat</button>`;
  $("ov").classList.remove("hide");$("box").querySelector("button").focus();
  $("box").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const ok=+b.dataset.j===q[2];$("box").querySelectorAll("[data-j]").forEach(x=>{x.disabled=true;if(+x.dataset.j===q[2])x.classList.add("ok")});if(!ok)b.classList.add("no");
-  GS.answer("5.LS2.1",ok);if(ok){checksRight++;pts+=4;}$("why").innerHTML=(ok?"✅ Right! +4 eco points. ":"❌ Not quite. ")+q[3];$("qok").classList.remove("hide");$("qok").focus();render();});
+  GS.answer("5.LS2.1",ok);if(ok){checksRight++;pts+=4;}$("why").innerHTML=ok||!window.MWExplain?(ok?"✅ Right! +4 eco points. ":"❌ Not quite. ")+q[3]:"❌ Not quite. "+MWExplain.wrong({q:q[0],answer:q[1][q[2]],wrong:q[1].filter((x,j)=>j!==q[2]),why:q[3],std:"5.LS2.1",from:"Ecosystem Builder"});$("qok").classList.remove("hide");$("qok").focus();render();});
  $("box").addEventListener("click",e=>{if(e.target.id==="qok")$("ov").classList.add("hide");});}
 function end(win,why){over=true;render();const w=stars();if(win){w[ci]=1;localStorage.setItem("ecoWins",JSON.stringify(w));}
  GS.run(C.t.replace(/^\d+\. /,"")+": "+(win?"goal met":"not yet")+", health "+health(st));

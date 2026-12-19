@@ -289,14 +289,14 @@ function review(){
       const bs=app.querySelectorAll(".choices button");
       bs.forEach(b=>b.addEventListener("click",()=>{const ok=b.dataset.i==="0";
         bs.forEach(x=>{x.disabled=true;if(x.dataset.i==="0")x.classList.add("right")});if(!ok)b.classList.add("wrong");
-        feedback(ok,(ok?"":`The correct answer is “${it.o[0]}.” `)+it.ex)}));
+        feedback(ok,(ok?"":`The correct answer is “${it.o[0]}.” `)+it.ex,ok||!window.MWExplain?"":MWExplain.wrong({q:it.q,answer:it.o[0],wrong:it.o.slice(1),why:it.ex,std:U.s,area:/^(geo|ush|ssvocab)$/.test(U.subj||"")?"ss":/^ela/.test(U.subj||"")?"ela":/^math/.test(U.subj||"")?"math":"sci",from:U.t+" review"}))}));
       bs[0].focus();
     }
   }
-  function feedback(ok,text){
+  function feedback(ok,text,box){
     const it=list[pos];if(ok)right++;else missed.push(it);
     const f=$("fb");f.className="fb show "+(ok?"ok":"no");
-    f.innerHTML=`<b>${ok?"Correct!":"Not quite."}</b>${esc(text)}<div class="row" style="margin-top:12px"><button class="pri" id="nx">${pos+1<list.length?"Next question":"See my results"}</button></div>`;
+    f.innerHTML=`<b>${ok?"Correct!":"Not quite."}</b>${box||esc(text)}<div class="row" style="margin-top:12px"><button class="pri" id="nx">${pos+1<list.length?"Next question":"See my results"}</button></div>`;
     $("nx").focus();$("nx").addEventListener("click",()=>{pos++;pos<list.length?show():end()});
   }
   function end(){

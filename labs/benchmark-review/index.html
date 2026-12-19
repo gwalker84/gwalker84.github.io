@@ -54,6 +54,8 @@
 <script src="/tests/shared/config.js"></script>
 <script src="/tests/shared/results.js"></script>
 <script src="/shared/bench-review.js?v=1"></script>
+<script src="/shared/explain-pics.js?v=1"></script>
+<script src="/shared/explain.js?v=1"></script>
 <script>
 {
 const $=id=>document.getElementById(id),X=MW_XP,BR=MW_BR;
@@ -119,8 +121,8 @@ function ask(){
     <div class="wl-bar" style="height:10px;margin:8px 0 4px"><i style="--p:${Math.round(100*R.i/R.qs.length)}%"></i></div>
     <h2>${esc(q.t)}</h2>
     <div class="ch">${q.ch.map((c,i)=>`<button data-c="${i}" class="${p==null?"":i===q.ok?"ok":i===p?"no":"dim"}" ${p==null?"":"disabled"}>${p!=null&&i===q.ok?"✔":p===i?"✘":String.fromCharCode(65+i)+"."} ${esc(c)}</button>`).join("")}</div>
-    ${p!=null?`<p class="fb ${p===q.ok?"ok":"no"}" role="status">${p===q.ok?"Correct!":"Not quite. The answer is: "+esc(q.ch[q.ok])}</p>${q.why?`<p class="why">💡 ${esc(q.why)}</p>`:""}<div class="go"><button class="wl-btn" id="nx">${R.i+1<R.qs.length?"Next question ▶":"See my results"}</button></div>`:`<div class="go"><button class="wl-btn ghost sm" id="qx">Stop this round</button></div>`}</div>`);
-  O.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(R.picked!=null)return;R.picked=Number(b.dataset.c);const r=R.res[q.std];r.n++;if(R.picked===q.ok)r.right++;else r.missed.push(R.i+1);ask();const n=$("nx");if(n)n.focus()});
+    ${p!=null?`<p class="fb ${p===q.ok?"ok":"no"}" role="status">${p===q.ok?"Correct!":"Not quite. The answer is: "+esc(q.ch[q.ok])}</p>${p!==q.ok&&window.MWExplain?MWExplain.card({q:q.t,answer:q.ch[q.ok],why:q.why,std:q.std,added:q.added}):q.why?`<p class="why">💡 ${esc(q.why)}</p>`:""}<div class="go"><button class="wl-btn" id="nx">${R.i+1<R.qs.length?"Next question ▶":"See my results"}</button></div>`:`<div class="go"><button class="wl-btn ghost sm" id="qx">Stop this round</button></div>`}</div>`);
+  O.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(R.picked!=null)return;R.picked=Number(b.dataset.c);const r=R.res[q.std];r.n++;if(R.picked===q.ok)r.right++;else{r.missed.push(R.i+1);if(window.MWExplain&&!TRY)q.added=MWExplain.miss({t:q.t,ch:[q.ch[q.ok]].concat(q.ch.filter((c,i)=>i!==q.ok)),why:q.why,std:q.std,from:"Benchmark Review"},S)}ask();const n=$("nx");if(n)n.focus()});
   if($("nx"))$("nx").onclick=()=>{R.i++;R.picked=null;ask();scrollTo(0,0)};
   if($("qx"))$("qx").onclick=()=>{if(R.i===0||confirm("Stop this round? Questions you already answered still count."))finish(true)};
 }

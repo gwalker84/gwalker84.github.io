@@ -34,7 +34,7 @@ canvas{width:100%;height:auto;display:block}
 </main>
 <div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
 <footer>Power Grid Tycoon · Walker Labs · Mr. Walker's Science Lab</footer>
-<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=1"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
 <script>
 /* Plant types. mw = most it can make in one time slot. fuel = $M per MW made. co2 = smog per MW made. */
 const P={
@@ -141,10 +141,10 @@ function chart(res){const cv=$("ch"),x=cv.getContext("2d");if(!x)return;const W=
   const dy=H-30-r.dem/top*(H-50);x.strokeStyle=dark?"#fff":"#111";x.lineWidth=3;x.beginPath();x.moveTo(bx-8,dy);x.lineTo(bx+bw+8,dy);x.stroke();
   x.fillStyle=dark?"#c9d6e0":"#33424e";x.fillText(r.slot.n,bx+bw/2,H-12);x.fillText(Math.round(r.dem)+" MW",bx+bw/2,dy-6);});}
 function quiz(){const q=QS[G.q[(G.year/3|0)-1]%QS.length],ord=shuf([0,1,2,3]);
- $("box").innerHTML=`<h2>📋 Town council question</h2><p>The council will give you a ${fmt(25)} science grant for a correct answer.</p><p style="font-size:18px"><b>${q.q}</b></p><div class="opts">${ord.map(i=>`<button data-i="${i}">${q.o[i]}</button>`).join("")}</div><p id="m"></p><button id="cl" class="hide">Back to the town</button>`;
+ $("box").innerHTML=`<h2>📋 Town council question</h2><p>The council will give you a ${fmt(25)} science grant for a correct answer.</p><p style="font-size:18px"><b>${q.q}</b></p><div class="opts">${ord.map(i=>`<button data-i="${i}">${q.o[i]}</button>`).join("")}</div><div id="m"></div><button id="cl" class="hide">Back to the town</button>`;
  $("ov").classList.remove("hide");$("box").querySelector("[data-i]").focus();
  $("box").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===q.a;GS.answer(q.s,ok);if(ok)G.money+=25;$("box").querySelectorAll("[data-i]").forEach(y=>{y.disabled=true;if(+y.dataset.i===q.a)y.classList.add("ok")});if(!ok)b.classList.add("no");
-  $("m").innerHTML=(ok?"<b class='ok'>✅ Correct! +"+fmt(25)+".</b> ":"<b class='bad'>❌ Not quite.</b> ")+q.w;$("cl").classList.remove("hide");$("cl").focus();$("cl").onclick=()=>{$("ov").classList.add("hide");draw();};});}
+  $("m").innerHTML=ok||!window.MWExplain?(ok?"<b class='ok'>✅ Correct! +"+fmt(25)+".</b> ":"<b class='bad'>❌ Not quite.</b> ")+q.w:"<b class='bad'>❌ Not quite.</b>"+MWExplain.wrong({q:q.q,answer:q.o[q.a],wrong:q.o.filter((x,j)=>j!==q.a),why:q.w,std:q.s,from:"Power Grid Tycoon"});$("cl").classList.remove("hide");$("cl").focus();$("cl").onclick=()=>{$("ov").classList.add("hide");draw();};});}
 function end(broke){const S=SC[G.s],last=G.out.slice(-2).every(o=>o===0),pass=!broke&&G.pop>=S.target&&last;let stars=0;if(pass){stars=1;if(G.clean>=.5)stars=2;if(G.clean>=.8&&G.smog<20)stars=3;}
  const b=best();if(stars>(b[G.s]||0)){b[G.s]=stars;localStorage.setItem("gridBest",JSON.stringify(b));}
  GS.run(S.n+": "+(pass?stars+" star"+(stars>1?"s":""):"goal not met")+", "+Math.round(G.clean*100)+"% clean");

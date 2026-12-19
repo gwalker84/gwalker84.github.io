@@ -45,7 +45,7 @@ label.ck{display:flex;gap:8px;align-items:center;font-size:15px;margin:8px 0}lab
 </main>
 <div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
 <footer>Element Card Battles · Walker Labs · Mr. Walker's Science Lab · 7.PS1.1, 5.PS1.3</footer>
-<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=1"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
 <script>
 /* Z, symbol, name, atomic mass, melting point (°C), density (g/cm³), state at room temp, family, reactivity (game score 0-10), period, group */
 const E=[
@@ -120,9 +120,9 @@ function question(){const sh=a=>a.sort(()=>Math.random()-.5),pick4=(f,good)=>{co
  if(t===4){const four=sh(E.slice()).slice(0,4),best=four.slice().sort((a,b)=>b.mp-a.mp)[0];return{q:"Which element has the highest melting point?",o:four.map(x=>x.n),a:best.n,why:`${best.n} melts at ${best.mp} °C, the highest of these four.`,std:"5.PS1.3"};}
  const four=sh(E.filter(x=>x.state!=="gas")).slice(0,4),best=four.slice().sort((a,b)=>b.den-a.den)[0];return{q:"Which element is the most dense (heaviest for its size)?",o:four.map(x=>x.n),a:best.n,why:`${best.n} has a density of ${best.den} g/cm³, the highest of these four.`,std:"5.PS1.3"};}
 function pack(n,tier){const q=question();
- $("box").innerHTML=`<h2>🎁 Bonus question</h2><p>Answer right to add 1 bonus card to your pack.</p><p><b>${q.q}</b></p><div class="opts">${q.o.map(x=>`<button data-v="${x}">${x}</button>`).join("")}</div><p id="why"></p><button id="rev" class="hide">Open the pack</button>`;$("ov").classList.remove("hide");$("box").querySelector("[data-v]").focus();
+ $("box").innerHTML=`<h2>🎁 Bonus question</h2><p>Answer right to add 1 bonus card to your pack.</p><p><b>${q.q}</b></p><div class="opts">${q.o.map(x=>`<button data-v="${x}">${x}</button>`).join("")}</div><div id="why"></div><button id="rev" class="hide">Open the pack</button>`;$("ov").classList.remove("hide");$("box").querySelector("[data-v]").focus();
  $("box").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const ok=b.dataset.v===q.a;$("box").querySelectorAll("[data-v]").forEach(x=>{x.disabled=true;if(x.dataset.v===q.a)x.classList.add("ok")});if(!ok)b.classList.add("no");GS.answer(q.std,ok);if(ok)n++;
-  $("why").innerHTML=(ok?"✅ Right! +1 card. ":"❌ Not quite. ")+q.why;$("rev").classList.remove("hide");$("rev").focus();
+  $("why").innerHTML=ok||!window.MWExplain?(ok?"✅ Right! +1 card. ":"❌ Not quite. ")+q.why:"❌ Not quite. "+MWExplain.wrong({q:q.q,answer:q.a,wrong:q.o.filter(x=>x!==q.a),why:q.why,std:q.std,from:"Element Battles"});$("rev").classList.remove("hide");$("rev").focus();
   $("rev").onclick=()=>{const got=[];for(let i=0;i<n;i++){const e=rollCard(tier);got.push(e);if(!SAVE.col.includes(e.s))SAVE.col.push(e.s);}store();
    $("box").innerHTML=`<h2>Your new cards</h2><div class="hand">${got.map(e=>card(e,{dis:true})).join("")}</div><p style="text-align:center">${SAVE.col.length} of ${E.length} elements collected.</p><div style="text-align:center"><button id="cl">Keep battling</button></div>`;$("cl").onclick=()=>{$("ov").classList.add("hide");menu();};$("cl").focus();};});}
 menu();

@@ -35,7 +35,7 @@ canvas{width:100%;height:auto;display:block;border-radius:14px;cursor:crosshair;
 </main>
 <div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
 <footer>Immune System Defense · Walker Labs · Mr. Walker's Science Lab · 6.LS1.3</footer>
-<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=1"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
 <script>
 const $=id=>document.getElementById(id),cv=$("cv"),g=cv.getContext("2d"),T=40,COLS=24,ROWS=14;
 const TW={
@@ -102,10 +102,10 @@ function update(dt){if(!st.running)return;st.feverT=Math.max(0,st.feverT-dt);st.
  if(!st.queue.length&&!st.germs.length){st.running=false;const bonus=15+st.wave*3;st.atp+=bonus;if(st.wave>=10)return end(true);hud();quiz(bonus);}
  hud();}
 function quiz(bonus){const q=QS[qOrder[qi++%QS.length]],ord=[0,1,2,3].sort(()=>Math.random()-.5);
- $("box").innerHTML=`<h2>Wave ${st.wave} stopped! +⚡${bonus}</h2><p><b>🔬 Body systems check:</b> ${q[0]}</p><div class="opts">${ord.map(j=>`<button data-j="${j}">${q[1][j]}</button>`).join("")}</div><p id="why"></p><button id="qok" class="hide">Back to the fight</button>`;
+ $("box").innerHTML=`<h2>Wave ${st.wave} stopped! +⚡${bonus}</h2><p><b>🔬 Body systems check:</b> ${q[0]}</p><div class="opts">${ord.map(j=>`<button data-j="${j}">${q[1][j]}</button>`).join("")}</div><div id="why"></div><button id="qok" class="hide">Back to the fight</button>`;
  $("ov").classList.remove("hide");$("box").querySelector("[data-j]").focus();
  $("box").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const ok=+b.dataset.j===q[2];$("box").querySelectorAll("[data-j]").forEach(x=>{x.disabled=true;if(+x.dataset.j===q[2])x.classList.add("ok")});if(!ok)b.classList.add("no");
-  st.qN++;GS.answer("6.LS1.3",ok);if(ok){st.qRight++;st.atp+=25;}$("why").innerHTML=(ok?"✅ Right! +⚡25. ":"❌ Not quite. ")+q[3];$("qok").classList.remove("hide");$("qok").focus();$("qok").onclick=()=>$("ov").classList.add("hide");hud();});}
+  st.qN++;GS.answer("6.LS1.3",ok);if(ok){st.qRight++;st.atp+=25;}$("why").innerHTML=ok||!window.MWExplain?(ok?"✅ Right! +⚡25. ":"❌ Not quite. ")+q[3]:"❌ Not quite. "+MWExplain.wrong({q:q[0],answer:q[1][q[2]],wrong:q[1].filter((x,j)=>j!==q[2]),why:q[3],std:"6.LS1.3",from:"Immune Defense"});$("qok").classList.remove("hide");$("qok").focus();$("qok").onclick=()=>$("ov").classList.add("hide");hud();});}
 function end(win){st.over=true;st.running=false;hud();const best=+localStorage.getItem("immBest")||0,score=st.wave*100+st.hp*10+st.qRight*20;if(score>best)localStorage.setItem("immBest",score);
  GS.run(win?"Won with "+st.hp+" health":"Lost on wave "+st.wave);
  $("box").innerHTML=`<h2>${win?"🎉 The body is safe!":"💔 The germs got through"}</h2><p>${win?"You stopped all 10 waves. Your immune system kept the heart safe with "+st.hp+" health left.":"The germs reached the heart on wave "+st.wave+". Try more B cells for viruses and macrophages where germs bunch up."}</p><p>Score: <b>${score}</b> ${score>best?"🏆 New best!":"· Best: "+best}<br>Body systems checks: ${st.qRight} of ${st.qN}</p><button id="again">Play again</button>`;

@@ -3059,7 +3059,8 @@ const ss=curSession(p);ss.n++;if(ok)ss.c++;ss.e=Date.now();labAnswer(curQ.s,ok);
  checkAnswerBadges();saveDB();
  $("hintBtn").classList.add("hidden");
  const fb=$("qFeedback");fb.className="feedback "+(ok?"ok":"no");fb.innerHTML="";
- const m=el("div","",msg);m.style.fontWeight="800";fb.append(m,el("div","","💡 "+curQ.e));fb.lastChild.style.marginTop="4px";
+ const m=el("div","",msg);m.style.fontWeight="800";if(!ok&&window.MWExplain){fb.append(m);fb.insertAdjacentHTML("beforeend",MWExplain.wrong({q:curQ.q,answer:curQ.c[0],wrong:curQ.c.slice(1),why:curQ.e,std:curQ.s,from:"Science Dash"}));}
+ else{fb.append(m,el("div","","💡 "+curQ.e));fb.lastChild.style.marginTop="4px";}
  if(extra){const d=el("div","",extra);d.style.cssText="margin-top:6px;font-weight:800;color:#c99bff";fb.appendChild(d);}
  if(dmsg){const d=el("div","",dmsg);d.style.cssText="margin-top:6px;font-weight:800;color:"+DTIERS[G.tier].col;fb.appendChild(d);}
  if(unlocked.length){setTimeout(sfx.unlock,250);fb.appendChild(el("div","unlock","🔓 NEW SKIN UNLOCKED: "+unlocked.map(x=>x.name+" "+x.kind).join(", ")+"! Equip it in the Skin Locker."));}
@@ -3228,6 +3229,8 @@ function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;if(state==="
 syncAudioBtns();fitCanvas();renderProfiles();requestAnimationFrame(loop);
 
 </script>
+<script src="/shared/explain-pics.js?v=1"></script>
+<script src="/shared/explain.js?v=1"></script>
 <script src="/shared/tracker.js"></script>
 <script src="/shared/home-button.js" defer></script>
 </body>
