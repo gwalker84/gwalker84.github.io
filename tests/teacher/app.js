@@ -349,6 +349,8 @@ function targets(a){if(a.students.length)return a.students.map(n=>{const r=RO.ro
   return RO.roster.filter(x=>a.hours.includes(x.hour)).map(x=>({name:x.name,hour:x.hour}))}
 function doneRow(a,st){if(!a.key)return null;return ROWS.filter(x=>x.id===a.key&&sameName(x.name,st.name)).sort((p,q)=>new Date(q.at)-new Date(p.at))[0]||null}
 function dueTxt(d){if(!d)return"";const [y,m,dd]=d.split("-").map(Number),t=new Date(y,m-1,dd),now=new Date();now.setHours(0,0,0,0);const lbl=t.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});return t<now?`<span class="no">Due ${lbl}</span>`:`Due ${lbl}`}
+/* Google Classroom: load the share tool the first time it's needed (tests/teacher/classroom.js) */
+function gcOpen(items){if(window.WLGC)return WLGC.open(items);const s=document.createElement("script");s.src="/tests/teacher/classroom.js?v=1";s.onload=()=>WLGC.open(items);s.onerror=()=>alert("Could not load the Google Classroom tool. Check your internet and try again.");document.head.appendChild(s)}
 function drawAsg(){
   const BENCAT=(BN.items||[]).filter(b=>b.open).map(b=>({k:"bench:"+b.id,y:"9 Weeks / Semester",a:AREA,g:+b.grade,t:b.kind+": "+b.title,s:b.standards.join(", "),h:BENCH_PAGE+"?b="+encodeURIComponent(b.id)+"&m=test"})),ALLC=CAT.concat(BENCAT);
   const A=$("asg"),q=AF.q.toLowerCase().replace(/\s+/g," ").trim();
@@ -379,7 +381,7 @@ function drawAsg(){
     return `<div class="asg" data-id="${esc(a.id)}" style="border-top:1px solid var(--line);padding:12px 0">
      <div class="row" style="justify-content:space-between;align-items:flex-start"><div><b><a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.title)}</a></b>${a.open?"":` <span class="mini">(closed)</span>`}<br>
      <span class="mini">${esc(a.type)} · ${a.students.length?a.students.length+" student"+(a.students.length===1?"":"s"):"Hours: "+esc(a.hours.join(", ")||"none")}${a.start&&a.start>isoD(new Date())?` · <b>Starts ${parseD(a.start).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}</b>`:""}${a.guide?" · from pacing guide":""}${a.due?" · ":""}</span>${a.due?`<span class="mini">${dueTxt(a.due)}</span>`:""}${a.note?`<br><span class="mini">Note: ${esc(a.note)}</span>`:""}</div>
-     <div class="row">${a.key?`<span><b>${D.length}</b> of ${T.length} done</span>`:`<span class="mini">Not tracked</span>`}<button class="xW">${AF.open===a.id?"Hide":"Who's done?"}</button><button class="xO">${a.open?"Close":"Reopen"}</button><button class="xR">Delete</button></div></div>
+     <div class="row">${a.key?`<span><b>${D.length}</b> of ${T.length} done</span>`:`<span class="mini">Not tracked</span>`}<button class="xW">${AF.open===a.id?"Hide":"Who's done?"}</button><button class="xG" title="Post to Google Classroom" aria-label="Post ${esc(a.title)} to Google Classroom">Classroom</button><button class="xO">${a.open?"Close":"Reopen"}</button><button class="xR">Delete</button></div></div>
      ${a.key&&T.length?`<div class="meter" aria-hidden="true" style="margin-top:8px"><i style="width:${pct}%"></i></div>`:""}
      ${AF.open===a.id?`<div class="tbl" style="margin-top:10px"><table><thead><tr><th>Student</th><th>Hour</th><th>Status</th><th>Turned in</th><th class="n">Score</th></tr></thead><tbody>${T.map(t=>({t,r:doneRow(a,t)})).sort((p,q)=>(p.r?1:0)-(q.r?1:0)||p.t.name.localeCompare(q.t.name)).map(({t,r})=>`<tr><td>${esc(t.name)}</td><td>${esc(t.hour)}</td><td>${a.key?r?`<span class="yes">✓ Done</span>`:`<span class="no">✗ Not yet</span>`:"—"}</td><td>${r?fmt(r.at):""}</td><td class="n">${r?scoreCell(r):""}</td></tr>`).join("")||`<tr><td colspan="5">No roster students in ${esc(a.hours.join(", ")||"these hours")} yet. Add them on the Roster tab.</td></tr>`}</tbody></table></div>`:""}</div>`}).join(""):`<p class="mini">${AS.items.length?"Nothing here. Change Open to All.":"No assignments yet."}</p>`}</section>`;
   const keep=(id)=>{const el=$(id),p=el.selectionStart;drawAsg();const n=$(id);n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
@@ -403,9 +405,11 @@ function drawAsg(){
     $("cGo").disabled=true;msg.textContent="Assigning…";
     const r=await api({action:"addAssignments",items:items.map(x=>Object.assign(x,who,{area:AREA,due,note}))});
     if(!r.ok){msg.textContent="Could not assign: "+r.error;$("cGo").disabled=false;return}
-    AF.sel.clear();AF.stu.clear();AF.kt=AF.ku="";await asgView(true);$("cMsg").textContent=`✓ Assigned ${r.added} item${r.added===1?"":"s"}.`};
+    AF.sel.clear();AF.stu.clear();AF.kt=AF.ku="";await asgView(true);const gc=items.map(x=>({title:x.title,link:x.link,note,due}));
+    $("cMsg").innerHTML=`✓ Assigned ${r.added} item${r.added===1?"":"s"}. <button type="button" id="cGC" style="min-height:32px;padding:2px 12px;margin-left:6px">Also post to Google Classroom</button>`;$("cGC").onclick=()=>gcOpen(gc)};
   A.querySelectorAll(".asg").forEach(d=>{const a=AS.items.find(x=>x.id===d.dataset.id),q=c=>d.querySelector(c);
     q(".xW").onclick=()=>{AF.open=AF.open===a.id?null:a.id;drawAsg()};
+    q(".xG").onclick=()=>gcOpen([{title:a.title,link:a.link,note:a.note,due:a.due}]);
     q(".xO").onclick=async()=>{q(".xO").disabled=true;const r=await api({action:"updateAssignment",id:a.id,changes:{open:!a.open}});if(!r.ok)alert("Could not save: "+r.error);asgView(true)};
     q(".xR").onclick=async()=>{if(!confirm("Delete \""+a.title+"\"? Students will no longer see it. Their turned-in work stays in your results."))return;q(".xR").disabled=true;const r=await api({action:"removeAssignment",id:a.id});if(!r.ok)alert("Could not delete: "+r.error);asgView(true)};});
 }
