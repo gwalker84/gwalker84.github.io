@@ -182,16 +182,24 @@ function makeQuestions(e,before,after){const S=cur.sp,qs=[],Pl=k=>plural(S[k].n)
  else if(e.k==="return"&&e.t)changed=[[e.t,1]];
  else if(e.k==="return")changed=Object.keys(S).filter(k=>S[k].kind==="p").map(k=>[k,1]);
  const cand=[];
- changed.forEach(([c,cd])=>{
-  Object.keys(S).forEach(k=>{if(k===c||!(after[k]>0)||S[k].kind==="i")return;const d=dir(before[k],after[k]);if(!d)return;
+ for(const th of [.1,.05,.02]){changed.forEach(([c,cd])=>{
+  Object.keys(S).forEach(k=>{if(k===c||!(after[k]>0)||S[k].kind==="i")return;const d=dir(before[k],after[k],th);if(!d)return;
    let why=null;
    if((S[k].eats||[]).includes(c)&&d===cd)why=cd<0?Pl(k)+" eat "+pl(c)+". With "+(e.k==="remove"?"no":"fewer")+" "+pl(c)+", they have less food, so fewer survive and have young.":Pl(k)+" eat "+pl(c)+". More food means more of them survive and have young.";
    else if((S[c].eats||[]).includes(k)&&d===-cd){if(S[c].kind==="i")why="The new "+pl(c)+" eat "+pl(k)+", so fewer "+pl(k)+" are left.";else why=cd<0?Pl(c)+" ate "+pl(k)+". With "+(e.k==="remove"?"none":"fewer")+" of them around, more "+pl(k)+" survive.":Pl(c)+" eat "+pl(k)+". More of them means fewer "+pl(k)+".";}
    else if(c==="decomp"&&S[k].kind==="p"&&d<0)why="Decomposers return nutrients that plants need. With fewer decomposers, matter stops cycling and the plants can't grow as well.";
    else if(S[c].kind==="i"&&S[k].kind==="a"&&d<0&&(S[k].eats||[]).some(f=>(S[c].eats||[]).includes(f)))why="The "+pl(c)+" compete with "+pl(k)+" for the same food, so there is less to go around.";
-   if(why)cand.push({k,d,why,near:k===me?0:predsOfMe().includes(k)||foodsOfMe().includes(k)?1:2,c});});});
+   if(why)cand.push({k,d,why,near:k===me?0:predsOfMe().includes(k)||foodsOfMe().includes(k)?1:2,c});});});if(cand.length)break;}
  if(e.k==="habitat")Object.keys(S).forEach(k=>{if(after[k]>0&&S[k].kind==="a"&&dir(before[k],after[k])<0)cand.push({k,d:-1,why:"Less habitat means less food, water, and shelter, so fewer "+pl(k)+" can live there.",near:k===me?0:1});});
  cand.sort((a,b)=>a.near-b.near||Math.random()-.5);
+ if(!cand[0]&&after[me]>0){/* nothing next to the change moved much: ask about the player's own animal */
+  const d=dir(before[me],after[me],.05),rel=k=>((after[k]||0)-(before[k]||0))/Math.max(before[k]||0,10);let why;
+  if(!d)why="This change wasn't connected to your "+lc(S[me].n)+"'s food or predators in a big way, so its numbers stayed about the same.";
+  else{const nb=foodsOfMe().filter(j=>dir(before[j],after[j],.02)===d).map(j=>[j,"f"]).concat(eatersOf(me).filter(j=>dir(before[j],after[j],.02)===-d).map(j=>[j,"p"])).sort((a,b)=>Math.abs(rel(b[0]))-Math.abs(rel(a[0])))[0];
+   if(nb&&nb[1]==="f")why="Your "+pl(me)+" eat "+pl(nb[0])+", and the "+pl(nb[0])+" went "+(d>0?"up":"down")+", so there was "+(d>0?"more":"less")+" food for them.";
+   else if(nb)why="The "+pl(nb[0])+" hunt "+pl(me)+", and there were "+(d>0?"fewer":"more")+" of them, so "+(d>0?"more":"fewer")+" "+pl(me)+" survived.";
+   else why="Changes spread through the whole food web, even to animals that aren't directly connected to what changed.";}
+  cand.push({k:me,d,why,near:0});}
  if(cand[0])qs.push(cand[0]);
  // 7th/8th: one more step down the chain
  if(band==="78"&&cand[0]){const two=[];
