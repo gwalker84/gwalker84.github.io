@@ -122,6 +122,9 @@ footer .tl:hover,footer .tl:focus-visible{color:var(--wl-ink);border-color:var(-
 <script src="/tests/shared/config.js"></script>
 <script src="/shared/wl-icons.js?v=1"></script>
 <script src="/shared/lab-of-week.js?v=1"></script>
+<script src="/shared/pacing-data.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="/shared/game-match.js?v=1"></script>
 <script>
 (function(){
 var $=function(id){return document.getElementById(id)};
@@ -182,8 +185,8 @@ function loadAs(){var s=me(),my=++asTok;
 
 /* continue learning + recent */
 function showRecent(){var r=recent();
-  if(!r.length){$('cont').innerHTML='<p class="empty" style="padding-top:0">When you open a lab, game, or worksheet, it shows up here so you can jump back in.</p><a class="wl-btn sec" href="/games/">Find something to try</a>';$('recentWrap').hidden=true;return}
-  var x=r[0];$('cont').innerHTML='<div class="cont"><div style="flex:1;min-width:0"><div class="big">'+esc(x.t)+'</div><div class="wl-mut" style="font-size:14px">'+esc(AREA[x.a]||'')+' · opened '+ago(x.at)+'</div></div></div><p style="margin:12px 0 0"><a class="wl-btn" href="'+esc(x.h)+'">'+ic('play',18)+'Resume<span class="wl-sr">: '+esc(x.t)+'</span></a></p>';
+  if(!r.length){$('cont').innerHTML='<p class="empty" style="padding-top:0">When you open a lab, game, or worksheet, it shows up here so you can jump back in.</p><a class="wl-btn sec" href="/games/">Find something to try</a>'+weekBlock();$('recentWrap').hidden=true;return}
+  var x=r[0];$('cont').innerHTML='<div class="cont"><div style="flex:1;min-width:0"><div class="big">'+esc(x.t)+'</div><div class="wl-mut" style="font-size:14px">'+esc(AREA[x.a]||'')+' · opened '+ago(x.at)+'</div></div></div><p style="margin:12px 0 0"><a class="wl-btn" href="'+esc(x.h)+'">'+ic('play',18)+'Resume<span class="wl-sr">: '+esc(x.t)+'</span></a></p>'+weekBlock();
   var rest=r.slice(1,9);$('recentWrap').hidden=!rest.length;
   $('recent').innerHTML=rest.map(function(y){return'<a href="'+esc(y.h)+'"><b>'+esc(y.t)+'</b><small>'+esc(AREA[y.a]||'')+' · '+ago(y.at)+'</small></a>'}).join('');
 }
@@ -203,15 +206,28 @@ function showProg(){var s=me();
   }
 }
 
-/* featured game: changes each week */
+/* this week in class: games matched to the student's pacing guide week (6th graders also get one for geography) */
+function week(){var s=me(),G=window.MWGames;if(!s||!G)return null;var k=G.classFor(s.grade,'sci'),r=k&&G.thisWeek(k,{max:3});if(!r||!r.games.length)return null;
+  var ss=String(s.grade).replace(/\D/g,'')==='6'?G.thisWeek('ss6',{max:1,escape:false,skip:r.games.map(function(x){return x.h})}):null;
+  return{r:r,ss:ss&&ss.games[0]?ss:null}}
+/* game of the week: a game made for this week's standard first, then Science Dash on that standard, then anything else */
+function topGame(W){var g=W.r.games,f=function(t){return g.filter(t)[0]};return f(function(x){return x.k==='Game'&&!/^(esc|dash|alchemy|treasure)$/.test(x.id)})||f(function(x){return x.id==='dash'})||f(function(x){return x.k==='Game'})||g[0]}
+function weekBlock(){var W=week();if(!W)return'';var top=topGame(W),r0=recent()[0],list=W.r.games.filter(function(x){return x!==top&&!(r0&&r0.h===x.h)});if(W.ss)list.push(W.ss.games[0]);if(!list.length)return'';
+  return'<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--wl-line)"><b style="font-size:15px">Also for this week in class</b>'+MWGames.html(list)+'</div>'}
+
+/* featured game: the game that fits this week's science, or the site's Lab of the Week */
 var FEAT=window.WL_FEAT;
-function feat(){var d=new Date(),wk=Math.floor((d-new Date(d.getFullYear(),0,1))/6048e5),f=FEAT[wk%FEAT.length];$('feat').href=f[2];
+function feat(){var W=week();
+  if(W){var g=topGame(W);$('feat').href=g.h;
+    $('feat').innerHTML='<span class="e" aria-hidden="true">'+g.i+'</span><span><span class="wl-pill purple" style="margin-bottom:4px">Game of the week</span><br><b style="font:700 19px var(--wl-head)">'+esc(g.n)+'</b><br><small class="wl-mut">'+esc(g.d)+'</small><br><small class="wl-mut" style="font-weight:600">Week '+W.r.n+' in class: '+esc(W.r.w.t)+'</small></span>';return}
+  var d=new Date(),wk=Math.floor((d-new Date(d.getFullYear(),0,1))/6048e5),f=FEAT[wk%FEAT.length];$('feat').href=f[2];
   $('feat').innerHTML='<span class="e" aria-hidden="true">'+f[0]+'</span><span><span class="wl-pill purple" style="margin-bottom:4px">Lab of the Week</span><br><b style="font:700 19px var(--wl-head)">'+esc(f[1])+'</b><br><small class="wl-mut">'+esc(f[3])+'</small></span>'}
 
-function render(){hello();loadAs();showRecent();showProg()}
+function render(){hello();loadAs();showRecent();showProg();feat()}
 addEventListener('mwstudent',render);addEventListener('mwstreak',function(){hello();showProg()});
 addEventListener('pageshow',function(e){if(e.persisted)render()});
-feat();render();
+render();
+if(window.MWGames)MWGames.loadShift().then(function(ch){if(ch){feat();showRecent()}});
 })();
 </script>
 <script src="/shared/bench-review-banner.js?v=1" defer></script>

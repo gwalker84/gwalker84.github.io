@@ -93,6 +93,14 @@
     document.head.appendChild(s);
   }
 
+  /* games that fit this week in class (pacing guide week for the student's grade; 6th grade also gets geography) */
+  function classWeek(D) {
+    var G = window.MWGames, g = D && D.s && String(D.s.grade || "").replace(/\D/g, ""); if (!G || !g) return "";
+    var r = G.thisWeek("sci" + g, { max: 3 }); if (!r || !r.games.length) return "";
+    var ss = g === "6" ? G.thisWeek("ss6", { max: 2 }) : null;
+    return '<section class="card" style="margin-top:18px"><h2>🎮 Games for this week in class</h2><p class="mut" style="margin:0">Week ' + r.n + " in science: " + esc(r.w.t) + (r.codes.length && (r.w.s || []).length ? " (" + esc(r.w.s.join(", ")) + ")" : "") + "</p>" + G.html(r.games, { two: true }) +
+      (ss && ss.games.length ? '<p class="mut" style="margin:14px 0 0">Week ' + ss.n + " in geography: " + esc(ss.w.t) + "</p>" + G.html(ss.games, { two: true }) : "") + "</section>";
+  }
   function draw(O, D) {
     css();
     var rows = D.rows || [], hist = history(rows), w = hist[0], today = startOf(new Date()).getTime();
@@ -115,7 +123,7 @@
         '<div class="pb" role="progressbar" aria-valuenow="' + Math.min(w.chNow, ch.goal) + '" aria-valuemin="0" aria-valuemax="' + ch.goal + '" aria-label="Weekly challenge"><i style="width:' + cpct + '%"></i></div>' +
         "<p style=\"margin:0\">" + (w.chDone ? '<span class="chk">✓ Done!</span> A new challenge starts Monday.' : Math.min(w.chNow, ch.goal) + " of " + ch.goal + " so far. It ends Friday.") + "</p>" +
         '<p class="mut" style="margin:8px 0 0;font-size:14px">You\'ve finished ' + done + " weekly challenge" + (done === 1 ? "" : "s") + ". Finishing them earns badges.</p></section>" +
-      "</div>" +
+      "</div>" + classWeek(D) +
       '<section class="card" style="margin-top:18px"><h2>🏅 Personal bests</h2>' + (bs.length ? '<div class="bests">' + bs.map(function (b) { return '<div><span aria-hidden="true">' + b[0] + "</span> " + esc(b[1]) + "<b>" + esc(b[2]) + "</b><small title=\"" + esc(b[3]) + "\">" + esc(b[3]) + "</small></div>"; }).join("") + "</div>" : '<p class="mut">Turn in some work and your best results show up here.</p>') + "</section>" +
       '<section class="card"><h2>📚 Learning history</h2><p class="mut" style="margin:0">XP you earned each week. Green weeks are weeks you finished the challenge.</p>' +
         '<div class="wbars" role="img" aria-label="XP per week for the last ' + h8.length + ' weeks">' + h8.map(function (x) { return "<div><b>" + x.xp + "</b><i class=\"" + (x.chDone ? "c" : "") + "\" style=\"height:" + Math.round(100 * x.xp / mx) + '%"></i>' + short(x.mon) + "</div>"; }).join("") + "</div>" +

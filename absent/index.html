@@ -34,6 +34,9 @@ input[type=date]{font:inherit;min-height:44px;padding:6px 10px;border-radius:10p
   <div id="out" aria-live="polite"></div>
 </main>
 <script src="/tests/shared/config.js"></script>
+<script src="/shared/pacing-data.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="/shared/game-match.js?v=1"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -60,6 +63,11 @@ function item(a){const done=a.done;
   return `<div class="it${done?" done":""}"><div><div class="t">${ICON[a.type]||"📌"} ${esc(a.title)}</div>
   <div class="m">${esc(a.type)}${a.due?` · due ${new Date(a.due+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}`:""}${done?` · <span class="ok">✓ You turned this in</span>`:""}</div>
   ${a.note?`<div style="font-size:15px">📣 ${esc(a.note)}</div>`:""}</div>${a.link?`<a class="go" href="${esc(a.link)}">${done?"Open again":"Start"}</a>`:""}</div>`}
+/* games that go with the topic the class had that week (from /shared/game-match.js) */
+function missed(s){const G=window.MWGames,g=String(s.grade||"").replace(/\D/g,"");if(!G||!g)return"";
+  const n=G.weekNo("sci"+g,DAY),r=n&&G.forWeek("sci"+g,n,{max:2,escape:false});if(!r||!r.games.length)return"";
+  const ss=g==="6"&&G.weekNo("ss6",DAY)?G.forWeek("ss6",G.weekNo("ss6",DAY),{max:1,escape:false}):null,list=r.games.concat(ss?ss.games:[]);
+  return G.html(list,{head:`🎮 Catch up on Week ${r.n} with a game`})}
 async function load(){
   const s=me(),O=$("out");if(!s)return;
   if(!window.RESULTS_URL){O.innerHTML=`<section class="card"><p>This page is not connected yet.</p></section>`;return}
@@ -77,7 +85,7 @@ async function load(){
       <li>Read <b>What we did in class</b> above.</li>
       <li>Do each assignment in <b>Work to make up</b>. It checks off when you turn it in.</li>
       <li>Ask Mr. Walker for any papers or hands-on lab you missed.</li>
-      <li>Check <a href="/assignments/">My Assignments</a> for everything else that's due.</li></ol></section>`;
+      <li>Check <a href="/assignments/">My Assignments</a> for everything else that's due.</li></ol>${missed(s)}</section>`;
   }catch(e){O.innerHTML=`<section class="card"><h2>Could not load that day</h2><p>${esc(e.message||e)}</p><button class="on" id="rt">Try again</button></section>`;$("rt").onclick=load}
 }
 addEventListener("mwstudent",()=>{picker();load()});

@@ -50,6 +50,7 @@
 <script src="/shared/catalog-careers.js"></script>
 <script src="/shared/std-titles.js"></script>
 <script src="/shared/pacing-data.js"></script>
+<script src="/shared/game-match.js?v=1"></script>
 <script src="/shared/xp.js"></script>
 <script src="/tests/shared/config.js"></script>
 <script src="/tests/shared/results.js"></script>
@@ -126,6 +127,9 @@ function ask(){
   if($("nx"))$("nx").onclick=()=>{R.i++;R.picked=null;ask();scrollTo(0,0)};
   if($("qx"))$("qx").onclick=()=>{if(R.i===0||confirm("Stop this round? Questions you already answered still count."))finish(true)};
 }
+/* games for the standards missed most this round (from /shared/game-match.js) */
+function games(done){if(!window.MWGames)return"";const weak=done.filter(s=>R.res[s].right/R.res[s].n<.7).sort((a,b)=>R.res[a].right/R.res[a].n-R.res[b].right/R.res[b].n);
+  return MWGames.html(MWGames.forCodes(weak.length?weak:done,{max:3,escape:false}),{head:weak.length?"🎮 Games for the standards you missed most":"🎮 Keep these standards sharp with a game"})}
 async function finish(early){
   const O=$("out"),day=BR.day(),done=Object.keys(R.res).filter(s=>R.res[s].n);
   BR.markSeen(S.name,R.qs.slice(0,R.i+(R.picked!=null?1:0)).map(q=>q.h));
@@ -134,7 +138,7 @@ async function finish(early){
   O.innerHTML=card(`<h2 style="font-size:30px">${pct>=90?"🌟":pct>=70?"👍":"💪"} ${right} of ${tot} right (${pct}%)</h2>
     <table class="res"><thead><tr><th>Standard</th><th class="n">This round</th></tr></thead><tbody>${done.map(s=>{const r=R.res[s];return `<tr><td><b>${esc(s)}</b> ${esc(title(s))}</td><td class="n">${r.right} of ${r.n}</td></tr>`}).join("")}</tbody></table>
     <p class="note" id="sv">${TRY?"Preview: nothing was saved.":"Saving…"}</p>
-    <div class="go"><button class="wl-btn" id="again">▶ ${R.one?"Practice "+esc(R.one)+" again":"Next round"}</button><button class="wl-btn ghost" id="bk">Back to my review</button></div>`);
+    <div class="go"><button class="wl-btn" id="again">▶ ${R.one?"Practice "+esc(R.one)+" again":"Next round"}</button><button class="wl-btn ghost" id="bk">Back to my review</button></div>${games(done)}`);
   const was=R;LAST=was.one?LAST:done;R=null;
   $("again").onclick=()=>start(was.one);$("bk").onclick=()=>home();
   const at=new Date().toISOString(),add=[];let saved=0,queued=0;

@@ -45,6 +45,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
 <main><section id="g5"></section><section id="g6"></section><section id="g7"></section><section id="g8"></section><section id="explorers"></section><section id="all"></section><section id="tools"></section></main>
 <footer>Mr. Walker · Science · Marble City Schools</footer>
 <script src="../explorers/list.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="/shared/game-match.js?v=1"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -151,10 +153,12 @@ const G={
  ['Earth, Moon & Solar System','8.ESS1.1, 8.ESS1.2, 8.ESS1.3','g8-space','earth',['moon-phases','gravity-orbits','scale-explorer','sun-moon-earth']]]};
 const EVERY=['quick-tools','whos-right','mini-escapes','science-dash','worksheets','bell-ringers','escape-rooms','data-detective','graph-detective','graph-builder','predict-test','card-sorts','vocab-wall','exit-tickets'];
 const card=k=>{const l=L[k];return `<a class="lab" href="${l[0]}" style="--c:${C[l[3]]}">${l[4]?'<span class="new">New</span>':''}<h4>${l[1].replace(/&/g,'&amp;')}</h4><p>${l[2]}</p></a>`};
+/* games that fit the unit's standards (from /shared/game-match.js), skipping labs already on the card */
+const unitGames=u=>window.MWGames?MWGames.html(MWGames.forCodes(MWGames.unitCodes(u[2]),{max:4,area:'sci',escape:false,skip:u[4].map(k=>L[k][0])}),{head:'🎮 Games that fit this unit',two:true}):'';
 const xFor=id=>(window.EXPLORERS||[]).filter(x=>x.unit===id).sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));
 Object.entries(G).forEach(([g,units])=>{const n=new Set(units.flatMap(u=>u[4])).size;
  $('g'+g).innerHTML=`<div class="intro"><div><h2>${g}th Grade Science</h2><p>${units.length} units · ${n} labs · Oklahoma Academic Standards for Science</p></div></div>`+
- units.map(u=>`<div class="unit" style="--c:${C[u[3]]}"><div class="uh"><h3>${u[0].replace(/&/g,'&amp;')}</h3><span class="std">${u[1]}</span></div><div class="cards">${u[4].map(card).join('')}</div>
+ units.map(u=>`<div class="unit" style="--c:${C[u[3]]}"><div class="uh"><h3>${u[0].replace(/&/g,'&amp;')}</h3><span class="std">${u[1]}</span></div><div class="cards">${u[4].map(card).join('')}</div>${unitGames(u)}
  <div class="ux"><a href="escape-rooms/room/?u=${u[2]}">🔐 Escape room</a><a href="../tests/take/?u=${u[2]}&amp;m=review">📝 Review</a><a href="../tests/take/?u=${u[2]}&amp;m=test">✅ Unit test</a><a href="../tests/take/?u=v-${u[2]}&amp;m=test">📖 Vocab test</a>${xFor(u[2]).map(x=>`<a href="../explorers/${x.href}">🔭 ${x.code}</a>`).join('')}</div></div>`).join('')+
  `<div class="every"><h3>Use with any unit</h3><div class="cards">${EVERY.map(card).join('')}</div></div>`;});
 const CAT=[['life','Life Science'],['phys','Physical Science'],['earth','Earth & Space Science'],['explore','Explore'],['data','Data & Graphs'],['puzzle','Puzzles & Challenges'],['review','Review & Practice']];

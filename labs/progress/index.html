@@ -80,8 +80,9 @@ tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
 <script src="/shared/catalog-careers.js"></script>
 <script src="/shared/std-titles.js"></script>
 <script src="/shared/pacing-data.js"></script>
+<script src="/shared/game-match.js?v=1"></script>
 <script src="/shared/xp.js"></script>
-<script src="/labs/progress/week.js?v=1"></script>
+<script src="/labs/progress/week.js?v=2"></script>
 <script src="/shared/alchemy-badges.js"></script>
 <script src="/shared/nameplates.js"></script>
 <script src="/shared/fish.js"></script>
@@ -118,7 +119,8 @@ function detail(s){
   const m=D.mm[s],pr=X.practice(s,D.s.grade);
   return `<div class="det" id="det"><h3>${esc(s)} · ${esc(X.stdTitle(s))}</h3>
    ${m?`<p class="mut" style="margin:4px 0">${X.band(m.pct).t} · ${m.pct}% from ${m.n} item${m.n===1?"":"s"} (tests count double):</p><ul>${m.items.map(i=>`<li>${esc(i.title)} — <b>${Math.round(i.best)}%</b> <span class="mut">(${esc(i.type)})</span></li>`).join("")}</ul>`:`<p class="mut">You have not turned in anything for this standard yet.</p>`}
-   ${pr.length?`<p style="margin:12px 0 0;font-weight:600">${m&&m.pct>=85?"Keep it sharp:":"Practice to raise it:"}</p><div class="prac">${pr.slice(0,8).map(c=>`<a href="${esc(c.h)}">${({"Worksheet":"📄","Explorer":"🔭","Lab":"🔬","Review":"🔁","Escape room":"🔐"})[c.y]||"🔗"} ${esc(c.t.replace(/^[\w.]+ (?=Worksheet)/,""))}</a>`).join("")}</div>`:""}</div>`;
+   ${pr.length?`<p style="margin:12px 0 0;font-weight:600">${m&&m.pct>=85?"Keep it sharp:":"Practice to raise it:"}</p><div class="prac">${pr.slice(0,8).map(c=>`<a href="${esc(c.h)}">${({"Worksheet":"📄","Explorer":"🔭","Lab":"🔬","Review":"🔁","Escape room":"🔐"})[c.y]||"🔗"} ${esc(c.t.replace(/^[\w.]+ (?=Worksheet)/,""))}</a>`).join("")}</div>`:""}
+   ${window.MWGames?MWGames.html(MWGames.forCodes([s],{max:3,escape:false}),{head:"🎮 Games that practice it:"}):""}</div>`;
 }
 function draw(){
   const O=$("out");
@@ -288,7 +290,7 @@ function quiz(){
 async function finish(){
   const O=$("out"),n=PQ.qs.length,pct=Math.round(100*PQ.right/n),c=PQ.c,day=lday();
   O.innerHTML=`<section class="card" style="text-align:center"><h2 style="font-size:34px">${pct>=90?"🌟":pct>=70?"👍":"💪"} ${PQ.right} of ${n} right (${pct}%)</h2><p>${esc(c)} · ${esc(X.stdTitle(c))}</p><p class="mut" id="sv">Saving…</p>
-   <div class="row" style="justify-content:center"><button class="pri" id="again">Practice ${esc(c)} again</button><button id="back">Pick another standard</button></div></section>`;
+   <div class="row" style="justify-content:center"><button class="pri" id="again">Practice ${esc(c)} again</button><button id="back">Pick another standard</button></div>${window.MWGames?`<div style="text-align:left;max-width:640px;margin:8px auto 0">${MWGames.html(MWGames.forCodes([c],{max:2,escape:false}),{head:"🎮 Keep practicing "+esc(c)+" with a game"})}</div>`:""}</section>`;
   const done=PQ;PQ=null;$("again").onclick=()=>start(c);$("back").onclick=()=>practice();
   const st=window.sendResult?await window.sendResult({area:done.area,id:"pr:"+c+":"+day,name:D.s.name,hour:D.s.hour,grade:String(D.s.grade),test:"Practice: "+c+" "+X.stdTitle(c),standards:c,mc:done.right,fib:"",bonus:"",score:pct,total:pct,missed:done.missed.length?"Missed #"+done.missed.join(", #"):"none"}):"off";
   $("sv").textContent=st==="saved"?"✓ Saved. Your mastery and XP are updated.":st==="queued"?"📶 No Wi-Fi right now. This is saved on this device and will send by itself when the Wi-Fi is back.":"";

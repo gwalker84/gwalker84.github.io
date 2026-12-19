@@ -2555,7 +2555,7 @@ const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=
 async function copyText(ta,msgEl){try{await navigator.clipboard.writeText(ta.value);msgEl.textContent="Copied!";}catch(e){ta.classList.remove("hidden");ta.focus();ta.select();msgEl.textContent="Selected — press Ctrl+C (or ⌘+C) to copy.";}}
 
 // ---- Profiles ----
-let newGrade=6;
+let newGrade=(()=>{const f=new URLSearchParams(location.search).get("focus");return f&&/^[5-8]\./.test(f)?+f[0]:6})();
 function renderGradeSeg(box,cur,onPick,disabled){box.innerHTML="";GRADES.forEach(g=>{const b=el("button",g.id===cur?"on":"",g.label);b.disabled=!!disabled;b.onclick=()=>onPick(g.id);box.appendChild(b);});}
 function renderProfiles(){
  state="menu";G=null;show("profileScreen");$("pauseBtn").classList.add("hidden");
@@ -2596,9 +2596,14 @@ function fillFocusSelect(sel,grade,val){
 function missCount(){const p=P(),g=effGrade();return Q.filter(q=>p.miss[q.q]&&(!g||q.g===g)).length;}
 function todayStr(){return new Date().toLocaleDateString("en-CA");}
 let delArmed=false;
+/* a Walker Labs suggestion can open Dash on one standard: /virtual-labs/science-dash/?focus=6.PS4.2 (once per visit; a teacher lock still wins) */
+function linkFocus(p){if(linkFocus.done)return;const f=new URLSearchParams(location.search).get("focus");if(!f||!STD[f])return;linkFocus.done=1;
+ const t=T(),g=+f[0];if(t.lockGrade!=null&&t.lockGrade!==g)return;if(t.lockGrade!=null&&t.lockFocus&&t.lockFocus!=="all")return;
+ if(t.lockGrade==null)p.grade=g;p.focus=f;saveDB();}
 function renderHub(){
  renderLabSave();
  const p=P();if(!p){renderProfiles();return;}
+ linkFocus(p);
  state="menu";show("hubScreen");$("pauseBtn").classList.add("hidden");G=null;
  const t=T(),g=effGrade();
  $("hubName").textContent="Hi, "+p.name+"!";

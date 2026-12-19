@@ -36,6 +36,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <script src="/tests/shared/config.js"></script>
 <script src="/tests/shared/results.js"></script>
 <script src="/shared/pacing-data.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="/shared/game-match.js?v=1"></script>
 <script src="/shared/objectives.js"></script>
 <script src="/shared/careers-pace.js"></script>
 <script src="/shared/lesson-content.js"></script>
@@ -95,6 +97,8 @@ else{
   const ci=Q.findIndex(x=>x[0]==="claim");if(i>=ci&&i<=ci+2){if(i===ci)H.push(head);H.push(`<label class="q" for="${id}">${h}: ${esc(q)}</label><textarea id="${id}">${esc(saved[id]||"")}</textarea>`);if(i===ci+2)H.push(`</section>`);return}
   H.push(`<section class="card"><h2>${h}</h2><p class="sub">${esc(sub)}</p><label class="q" for="${id}">${esc(q)}</label><textarea id="${id}"${big?' class="big"':""}>${esc(saved[id]||"")}</textarea></section>`)});
  H.push(`<div class="res" id="res"><div><b id="cnt"></b><div id="msg" class="mut">Fill in every box, then press Turn in.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="print">🖨 Print</button><button class="pri" id="turn">📤 Turn in</button></div></div>`);
+ /* games that fit this week (from /shared/game-match.js); hidden when printed */
+ if(window.MWGames&&/^(sci|ss)\d/.test(key)){const r=MWGames.forWeek(key,wn,{max:3});if(r&&r.games.length)H.push(`<section class="card mwg-wrap" style="margin-top:18px"><h2>🎮 When you're done</h2><p class="sub">Games that practice this week's topic.</p>${MWGames.html(r.games,{two:true})}</section>`)}
  $("main").innerHTML=H.join("");
  const collect=()=>{const o={nm:$("nm").value,hr:$("hr").value};Q.forEach(q=>o[q[0]]=$(q[0]).value);return o};
  const count=()=>{const o=collect();return Q.filter(q=>(o[q[0]]||"").trim().length>2).length};

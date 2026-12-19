@@ -56,6 +56,8 @@
 <footer>Mr. Walker's Test Center · Assign a Pacing Guide Week</footer>
 <script src="/shared/catalog.js"></script>
 <script src="/shared/pacing-data.js"></script>
+<script src="/shared/std-titles.js"></script>
+<script src="/shared/game-match.js?v=1"></script>
 <script src="/virtual-labs/bell-ringers/questions.js"></script>
 <script src="../../shared/config.js"></script>
 <script src="../remember.js"></script>
@@ -64,7 +66,7 @@
 {
 const $=id=>document.getElementById(id),esc=TT.esc;
 const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],DAYN=["Mon","Tue","Wed","Thu","Fri"];
-const ICON={"Worksheet":"📄","Unit test":"✅","Vocab test":"📖","Vocab sheet":"📝","Escape room":"🔐","Review":"🔁","Lesson sheet":"🗒️","Link":"❓"};
+const ICON={"Worksheet":"📄","Unit test":"✅","Vocab test":"📖","Vocab sheet":"📝","Escape room":"🔐","Review":"🔁","Lesson sheet":"🗒️","Link":"❓","Lab":"🎮"};
 /* his classes: pacing guide, default hour (from his lesson plan sheet), and where its Questions of the Day start (#181–216 5th, …) */
 const CLS=[
   {k:"sci5",name:"5th Grade Science",area:"sci",grades:["5"],hour:"6th",q0:180,c:"#2d6a4f"},
@@ -139,6 +141,8 @@ function plan(C,n,m){
   (p.d||[]).forEach((f,i)=>{if(dOff(m)[i]||used.has(i))return;out.push({t:"Lesson Sheet: "+String(f||"").split(" — ")[0].replace(/^(Introduce|Maps and data|Sources|Apply|Assessment): /,"").slice(0,90),y:"Lesson sheet",k:`ls:${C.k}-${n}-${i}`,h:`/assignments/lesson/?p=${C.k}&w=${n}&d=${i}`,g:C.grades[0],d:i,on:true,why:"No site worksheet that day"})});
   /* Question of the Day for this class and week */
   const q=C.q0+n;if(q>180&&q<=C.q0+36)out.push({t:`Question of the Day #${q}`+(qText(q)?": "+qText(q):""),y:"Link",k:`qotd:${q}`,h:`/virtual-labs/bell-ringers/?d=${q}`,g:C.grades.length>1?"":C.grades[0],d:freeDay(m,0),on:true,why:"",qotd:true});
+  /* games that fit the week's standards (from /shared/game-match.js): listed on Friday, off until you tick one */
+  if(window.MWGames){const r=MWGames.forWeek(C.k,n,{max:2,escape:false,skip:out.map(x=>x.h)});(r?r.games:[]).filter(g=>g.id!=="treasure").forEach(g=>out.push({t:(g.k==="Lab"?"Lab: ":"Game: ")+g.n,y:"Lab",k:"lab:"+g.h.split("?")[0],h:g.h,g:C.grades.length>1?"":C.grades[0],d:freeDay(m,4),on:false,why:"Optional, fits "+(g.c||"this week")+". "+g.d}))}
   out.sort((a,b)=>a.d-b.d||(a.qotd?-1:0)-(b.qotd?-1:0));
   return out;
 }

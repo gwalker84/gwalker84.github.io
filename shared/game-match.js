@@ -1,0 +1,259 @@
+/* Games that fit what class is learning. One list for every place Walker Labs suggests what to do next:
+   the student home (/labs), unit cards, Unit Hubs, Standard Explorers, My Progress, Benchmark Review,
+   I Was Absent, lesson sheets and the teacher's Assign a Pacing Guide Week.
+   Each game lists the standards it really practices, with one line on what the student does for that standard.
+   To add a game: add one entry to G below. To retire one: delete its entry. No server change.
+   window.MWGames = { list, forCodes, forWeek, thisWeek, classFor, weekNo, html, css } */
+(function () {
+  if (window.MWGames) return;
+  var DASH = "5.PS1.1 5.PS1.2 5.PS1.3 5.PS1.4 5.PS2.1 5.PS3.1 5.LS1.1 5.LS2.1 5.ESS1.1 5.ESS1.2 5.ESS2.1 5.ESS2.2 5.ESS3.1 6.PS1.4 6.PS3.3 6.PS3.4 6.PS4.2 6.LS1.1 6.LS1.2 6.LS1.3 6.LS1.8 6.ESS1.4 6.ESS2.1 6.ESS2.2 6.ESS2.3 6.ESS2.4 6.ESS2.5 6.ESS2.6 6.ESS3.2 7.PS1.1 7.PS1.2 7.PS1.3 7.PS1.5 7.PS1.6 7.PS3.1 7.PS3.2 7.PS3.5 7.LS1.6 7.LS1.7 7.LS2.1 7.LS2.2 7.LS2.3 7.LS2.4 7.LS2.5 7.ESS3.1 7.ESS3.3 7.ESS3.4 7.ESS3.5 8.PS2.1 8.PS2.2 8.PS2.3 8.PS2.4 8.PS2.5 8.PS4.1 8.PS4.3 8.LS1.4 8.LS1.5 8.LS3.1 8.LS3.2 8.LS4.1 8.LS4.2 8.LS4.3 8.LS4.4 8.LS4.5 8.LS4.6 8.ESS1.1 8.ESS1.2 8.ESS1.3".split(" ");
+
+  /* [id, icon, name, link, area, kind, {standard: what you do for it}] */
+  var G = [
+    ["fws", "🦊", "Food Web Survival", "/virtual-labs/food-web-survival/", "sci", "Game", {
+      "5.LS2.1": "Play as an animal and follow the matter in your food from plants to animals to decomposers.",
+      "5.LS2.2": "Watch the food web shift when one species disappears, then predict what happens next.",
+      "7.LS2.1": "Find out how much food and space a habitat has, and what happens when it runs short.",
+      "7.LS2.2": "Meet your predators, prey and competitors and name each kind of interaction.",
+      "7.LS2.3": "Trace energy and matter as they pass along the food web each time you eat.",
+      "7.LS2.4": "Remove a species and predict how every other population changes." }],
+    ["eco", "🌿", "Ecosystem Builder", "/virtual-labs/ecosystem-builder/", "sci", "Game", {
+      "5.LS2.1": "Add plants, animals and decomposers and keep matter cycling so your habitat thrives.",
+      "5.LS2.2": "Balance the populations so your ecosystem stays stable instead of crashing.",
+      "7.LS2.1": "See what happens to populations when there isn't enough food or space.",
+      "7.LS2.3": "Keep energy flowing and matter cycling through every level of your habitat.",
+      "7.LS2.4": "Change one part of the habitat and watch how the rest responds.",
+      "7.LS2.5": "Try different designs and find the one that keeps the most kinds of living things." }],
+    ["pond", "🐟", "Mystery of the Dying Fish", "/virtual-labs/mystery-pond/", "sci", "Game", {
+      "5.LS2.1": "Collect evidence from the pond and figure out why the fish are dying.",
+      "7.LS2.4": "Follow the clues to see how one change in the pond spread through the ecosystem." }],
+    ["owl", "🦉", "Owl Pellet Dissection", "/virtual-labs/dissect-owl-pellet/", "sci", "Lab", {
+      "5.LS2.1": "Pull apart an owl pellet, name the bones, and build the food web they came from." }],
+    ["detective", "🔎", "Science Detective", "/virtual-labs/science-detective/", "sci", "Game", {
+      "5.PS1.3": "Solve The Mystery Powder by testing each material's properties.",
+      "5.LS1.1": "Solve The Heavy Plant: find out where a plant's extra mass came from.",
+      "5.LS2.1": "Solve The Missing Fish using food web clues.",
+      "6.PS1.4": "Solve The Frozen Pipe by thinking about how particles move as water freezes.",
+      "7.PS1.2": "Solve The Rusty Bike: decide whether a chemical reaction happened.",
+      "8.PS2.2": "Solve The Runaway Cart using forces, mass and motion." }],
+    ["elements", "⚛️", "Element Card Battles", "/virtual-labs/element-battles/", "sci", "Game", {
+      "5.PS1.3": "Win battles by comparing real properties like melting point and density.",
+      "7.PS1.1": "Collect element cards and learn what makes each kind of atom different.",
+      "7.PS1.3": "Compare the properties of real elements that materials are made from." }],
+    ["immune", "🛡️", "Immune System Defense", "/virtual-labs/immune-defense/", "sci", "Game", {
+      "6.LS1.3": "Defend the body and see how the circulatory and immune systems work together." }],
+    ["eye", "👁️", "Cow's Eye Dissection", "/virtual-labs/dissect-cow-eye/", "sci", "Lab", {
+      "6.LS1.8": "Cut open a cow's eye and trace how light becomes a message sent to the brain." }],
+    ["frog", "🐸", "Frog Dissection", "/virtual-labs/dissect-frog/", "sci", "Lab", {
+      "6.LS1.3": "Open the frog and sort its organs into the body systems that work together." }],
+    ["flower", "🌸", "Flower Dissection", "/virtual-labs/dissect-flower/", "sci", "Lab", {
+      "8.LS1.4": "Cut a flower in half and find the parts that help it make seeds." }],
+    ["wing", "🍗", "Chicken Wing Dissection", "/virtual-labs/dissect-chicken-wing/", "sci", "Lab", {
+      "8.LS4.2": "Find the bones in a wing and compare them with your own arm." }],
+    ["grid", "⚡", "Power Grid Tycoon", "/virtual-labs/power-grid/", "sci", "Game", {
+      "7.PS3.5": "Follow energy as it changes form on its way from power plants to the town.",
+      "7.ESS3.1": "See why wind, sun, water and fuel resources are found in some places and not others.",
+      "7.ESS3.3": "Keep the lights on while cutting the pollution your power plants make.",
+      "7.ESS3.4": "Keep up as the town grows and needs more and more energy.",
+      "7.ESS3.5": "Balance cost against the carbon dioxide your plants add to the air.",
+      "5.ESS3.1": "Pick power sources that protect the town's air, water and land.",
+      "6.2.4": "Power a town with renewable and nonrenewable resources and compare them.",
+      "6.4.4": "Weigh a town's energy needs against the pollution they cause." }],
+    ["ecotown", "🏘️", "Eco Town Planner", "/virtual-labs/eco-town/", "sci", "Game", {
+      "5.ESS3.1": "Run a town for 20 years and see what your choices do to air, water and habitat.",
+      "7.ESS3.3": "Test ways to lower your town's harm to the environment.",
+      "7.ESS3.4": "Watch resource use climb as your town's population grows." }],
+    ["wx", "📺", "Weather Forecaster", "/virtual-labs/weather-forecaster/", "sci", "Game", {
+      "6.ESS2.5": "Read fronts, highs and lows on the map, forecast tomorrow, then see if you were right.",
+      "5.ESS2.1": "See how the atmosphere and water work together to make tomorrow's weather." }],
+    ["drop", "💧", "Water Drop Journey", "/virtual-labs/water-drop/", "sci", "Game", {
+      "6.ESS2.4": "Travel as one drop of water and collect a badge for every water cycle process.",
+      "5.ESS2.2": "Follow one drop through oceans, ice and groundwater to see where Earth's water is.",
+      "5.ESS2.1": "Ride the water cycle through the ocean, air, land and living things." }],
+    ["bugs", "🐞", "Natural Selection: Bug Hunt", "/virtual-labs/natural-selection/", "sci", "Game", {
+      "8.LS4.6": "Be the bird and watch the best-hidden bugs take over the population.",
+      "8.LS4.5": "Be the bird and see which bug traits get passed on over many generations.",
+      "8.LS4.4": "See how one helpful trait helps bugs survive and have more young." }],
+    ["rocks", "🪨", "Rock Cycle Lab", "/virtual-labs/rock-cycle/", "sci", "Lab", {
+      "6.ESS2.1": "Use heat, pressure, weathering and melting to turn one kind of rock into another.",
+      "5.ESS2.1": "See how water, air and heat inside Earth change rocks over time." }],
+    ["glorps", "🧬", "Traits & Heredity", "/virtual-labs/heredity/", "sci", "Lab", {
+      "8.LS3.2": "Breed Glorps with Punnett squares and solve the mystery-parent challenge." }],
+    ["egg", "🥚", "Egg Drop Design Challenge", "/virtual-labs/egg-drop/", "sci", "Game", {
+      "8.PS2.1": "Design a carrier on a budget that keeps the egg safe in a crash.",
+      "5.PS2.1": "Drop your design and see gravity pull it straight down every time." }],
+    ["skate", "🛹", "Energy Skate Park", "/virtual-labs/energy-skate-park/", "sci", "Lab", {
+      "7.PS3.1": "Change the skater's mass and speed and watch kinetic energy change.",
+      "7.PS3.2": "Move the skater higher and see stored potential energy grow." }],
+    ["solar", "☀️", "Solar Cooker Challenge", "/virtual-labs/solar-cooker/", "sci", "Game", {
+      "6.PS3.3": "Design a solar oven that holds in heat, then test how hot it gets.",
+      "7.PS3.5": "Design an oven that turns the most sunlight into thermal energy." }],
+    /* social studies */
+    ["mapmystery", "🕵️", "Map Mystery", "/geography/map-mystery/", "ss", "Game", {
+      "6.1.1": "Use map clues to find each mystery country.",
+      "6.1.2": "Read clues about climate, landmarks and flags, then find the country on the map.",
+      "6.1.4": "Build your mental map of where each country is.",
+      "6.2.1": "Use landform and river clues to track down the country.",
+      "6.2.2": "Match climate clues to the right country.",
+      "6.5.1": "Use clues about each region to find the country." }],
+    ["where", "🧭", "Where in the Americas?", "/geography/where-am-i/", "ss", "Game", {
+      "6.1.3": "Use location clues to name the mystery country.",
+      "6.1.4": "Test your mental map of the Americas, one clue at a time.",
+      "6.1.5": "Use clues about each region to find where you are." }],
+    ["capitals", "🏛️", "Capital Finder", "/geography/capital-finder/", "ss", "Game", {
+      "6.1.4": "Find the capitals of the Americas on the map as fast as you can.",
+      "6.3.5": "Find each capital, the city where that country's government meets." }],
+    ["city", "🏙️", "Build a City Challenge", "/geography/build-a-city/", "ss", "Game", {
+      "6.2.3": "Pick the best town site, near water and the resources people need.",
+      "6.3.3": "See why people settle in some places and not others.",
+      "6.4.1": "Plan farms and industry around the land you have.",
+      "6.4.2": "See how building a city changes the land around it." }],
+    ["trade", "🚢", "Trade Game: Chile", "/geography/trade-game/", "ss", "Game", {
+      "6.3.8": "Trade to get what Chile needs and can't make itself.",
+      "6.3.9": "Trade goods and see how markets help countries get what they need.",
+      "6.5.3": "Trade with other countries and see why they depend on each other.",
+      "6.5.4": "Find out why countries buy goods made far away." }],
+    ["migration", "🧳", "Migration Lab", "/geography/migration/", "ss", "Lab", {
+      "6.3.4": "Sort push and pull factors and follow families during the Dust Bowl.",
+      "6.3.3": "See what makes people move to a new place." }],
+    ["landforms", "⛰️", "Landforms Lab", "/geography/landforms/", "ss", "Lab", {
+      "6.2.1": "Label landforms and water features and see how they shape a place." }],
+    ["ssdata", "📊", "Geography Data Detective", "/geography/data-detective/", "ss", "Lab", {
+      "6.1.3": "Read population and density data and decide what it shows.",
+      "6.3.1": "Compare population and density with real Oklahoma census numbers.",
+      "6.3.10": "Use data to compare how people live in different places." }],
+    ["fieldtrip", "🌎", "Americas Field Trip", "/geography/field-trip/", "ss", "Lab", {
+      "6.3.2": "Visit ten wonders of the Americas and see the cultures that live there.",
+      "6.2.1": "Tour mountains, rivers and rainforests across the Americas." }],
+    ["mapskills", "🗺️", "Map Skills Lab", "/geography/map-skills/", "ss", "Lab", {
+      "6.1.2": "Practice latitude and longitude, map scale and directions." }]
+  ];
+  /* broad games: they fit a whole subject area, so they come after the games made for a standard */
+  var ALCH = { LS: ["life", "🧬 Life Science"], PS1: ["matter", "🧪 Energy & Matter"], PS3: ["matter", "🧪 Energy & Matter"], PS2: ["forces", "⚙️ Forces & Engineering"], PS4: ["waves", "🔊 Waves, Light & Sound"], ESS1: ["space", "🪐 Space Science"], ESS2: ["earth", "🌍 Earth Systems & Weather"], ESS3: ["earth", "🌍 Earth Systems & Weather"] };
+  /* science escape rooms by unit (same units as the Test Center) */
+  var ESC = [["g5-matter", "5.PS1.1 5.PS1.2 5.PS1.3 5.PS1.4"], ["g5-forces", "5.PS2.1"], ["g5-energy", "5.PS3.1 5.LS1.1"], ["g5-eco", "5.LS2.1 5.LS2.2"], ["g5-space", "5.ESS1.1 5.ESS1.2"], ["g5-spheres", "5.ESS2.1"], ["g5-water", "5.ESS2.2"], ["g5-impact", "5.ESS3.1"],
+    ["g6-thermal", "6.PS1.4 6.PS3.3 6.PS3.4"], ["g6-waves", "6.PS4.2"], ["g6-cells", "6.LS1.1 6.LS1.2"], ["g6-body", "6.LS1.3 6.LS1.8"], ["g6-history", "6.ESS1.4 6.ESS2.3"], ["g6-earth", "6.ESS2.1 6.ESS2.2 6.ESS3.2"], ["g6-weather", "6.ESS2.4 6.ESS2.5 6.ESS2.6"],
+    ["g7-atoms", "7.PS1.1 7.PS1.3"], ["g7-reactions", "7.PS1.2 7.PS1.5 7.PS1.6"], ["g7-energy", "7.PS3.1 7.PS3.2 7.PS3.5"], ["g7-photo", "7.LS1.6 7.LS1.7"], ["g7-eco", "7.LS2.1 7.LS2.2 7.LS2.3 7.LS2.4 7.LS2.5"], ["g7-resources", "7.ESS3.1 7.ESS3.3 7.ESS3.4 7.ESS3.5"],
+    ["g8-newton", "8.PS2.1 8.PS2.2"], ["g8-fields", "8.PS2.3 8.PS2.4 8.PS2.5"], ["g8-waves", "8.PS4.1 8.PS4.2 8.PS4.3"], ["g8-growth", "8.LS1.4 8.LS1.5"], ["g8-heredity", "8.LS3.1 8.LS3.2"], ["g8-evolution", "8.LS4.1 8.LS4.2 8.LS4.3 8.LS4.4 8.LS4.5 8.LS4.6"], ["g8-space", "8.ESS1.1 8.ESS1.2 8.ESS1.3"]];
+  var ESCN = { "g5-matter": "Matter & Chemical Changes", "g5-forces": "Forces & Gravity", "g5-energy": "Energy in Living Systems", "g5-eco": "Ecosystems & Matter Cycling", "g5-space": "Sun, Moon & Stars", "g5-spheres": "Earth's Interacting Systems", "g5-water": "Earth's Water", "g5-impact": "Human Impacts",
+    "g6-thermal": "Particle Motion & Thermal Energy", "g6-waves": "Waves", "g6-cells": "Cells", "g6-body": "Body Systems & Senses", "g6-history": "Geologic Time & Plate Tectonics", "g6-earth": "Earth's Materials & Hazards", "g6-weather": "Water Cycle, Weather & Climate",
+    "g7-atoms": "Atoms, Molecules & Materials", "g7-reactions": "Chemical Reactions", "g7-energy": "Kinetic & Potential Energy", "g7-photo": "Photosynthesis & Respiration", "g7-eco": "Ecosystems & Interactions", "g7-resources": "Earth's Resources & Human Impact",
+    "g8-newton": "Newton's Laws & Collisions", "g8-fields": "Electric, Magnetic & Gravitational Forces", "g8-waves": "Waves & Digital Signals", "g8-growth": "Growth & Reproduction", "g8-heredity": "Heredity & Genetics", "g8-evolution": "Fossils, Evolution & Selection", "g8-space": "Earth, Moon & Solar System" };
+  /* 6th geography escape rooms: matched by the week's topic, or by the state code */
+  var SSESC = [[/south america/i, "geo6-south", "South America"], [/mexico|central america|caribbean/i, "geo6-mexico-ca", "Mexico, Central America & the Caribbean"], [/canada|united states|north america/i, "geo6-canada-us", "Canada & the United States"],
+    [/govern|citizen/i, "geo6-gov", "Government & Citizens"], [/econom|trade|interdepend|globaliz|outsourc|development/i, "geo6-econ", "Economics & Trade"], [/climate|vegetation|environment|disaster|ecotourism|conservation|agricultur/i, "geo6-climate", "Climate & Environment"],
+    [/landform|physical|resource/i, "geo6-land", "Land & Water"], [/population|migration|culture|settlement/i, "geo6-people", "People & Culture"], [/indigenous|histor|conflict/i, "geo6-history", "History of the Americas"], [/map|geograph|region|data/i, "geo6-maps", "Maps & Regions"]];
+  var SSCODE = { "6.1": "geo6-maps", "6.2.1": "geo6-land", "6.2.2": "geo6-climate", "6.2.3": "geo6-land", "6.2.4": "geo6-land", "6.3.1": "geo6-people", "6.3.2": "geo6-people", "6.3.3": "geo6-people", "6.3.4": "geo6-people", "6.3.5": "geo6-gov", "6.3.6": "geo6-gov", "6.3.7": "geo6-history",
+    "6.3.8": "geo6-econ", "6.3.9": "geo6-econ", "6.3.10": "geo6-econ", "6.4.1": "geo6-econ", "6.4": "geo6-climate", "6.5": "geo6-history" };
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; }); }
+  function codesOf(s) { return (Array.isArray(s) ? s : String(s || "").split(/[,\s]+/)).map(function (x) { return String(x).trim(); }).filter(Boolean); }
+  function isSS(c) { return /^\d\.\d+(\.\d+)?$/.test(c); }
+  function dom(c) { var m = String(c).match(/\.(PS|LS|ESS)(\d)/); return m ? (m[1] === "LS" ? "LS" : m[1] + m[2]) : ""; }
+  function title(c) { var T = window.MW_STDT || {}; return T[c] || ""; }
+
+  /* games for a set of standards. o: {max (3), area, skip: [links], escape (true), broad (true), topic (6th geography week topic), review (true on review weeks)} */
+  function forCodes(codes, o) {
+    o = o || {}; codes = codesOf(codes); var max = o.max || 3, out = [], seen = {};
+    /* a social studies strand like "6.2" stands for every standard in it */
+    codes.slice().forEach(function (c) { if (/^\d\.\d+$/.test(c)) G.forEach(function (g) { Object.keys(g[6]).forEach(function (k) { if (k.indexOf(c + ".") === 0 && codes.indexOf(k) < 0) codes.push(k); }); }); });
+    (o.skip || []).forEach(function (h) { try { seen[new URL(h, location.href).pathname + (String(h).split("?")[1] ? "?" + String(h).split("?")[1] : "")] = 1; } catch (e) { seen[h] = 1; } });
+    function add(x) { if (out.length >= max || seen[x.h]) return; seen[x.h] = 1; out.push(x); }
+    var hits = G.map(function (g, i) { var m = codes.filter(function (c) { return g[6][c]; }); return { g: g, i: i, m: m }; })
+      .filter(function (x) { return x.m.length; })
+      .sort(function (a, b) { return (b.g[5] === "Game") - (a.g[5] === "Game") || b.m.length - a.m.length || codes.indexOf(a.m[0]) - codes.indexOf(b.m[0]) || a.i - b.i; });
+    /* spread across the week's standards first: one game per standard, then the rest */
+    var used = {};
+    hits.forEach(function (x) { if (!used[x.m[0]]) { used[x.m[0]] = 1; add(one(x.g, x.m[0])); } });
+    hits.forEach(function (x) { add(one(x.g, x.m[0])); });
+    if (o.escape !== false) { var e = escFor(codes, o.topic); if (e) add(e); }
+    if (o.broad !== false) {
+      var sci = codes.filter(function (c) { return DASH.indexOf(c) >= 0; });
+      if (sci.length && (!o.area || o.area === "sci")) add({ id: "dash", i: "🏃", n: "Science Dash", h: "/virtual-labs/science-dash/?focus=" + encodeURIComponent(sci[0]), k: "Game", c: sci[0], d: "Jump and dash through levels with questions only from " + sci[0] + (title(sci[0]) ? " (" + title(sci[0]) + ")" : "") + "." });
+      var a = ALCH[dom(codes.filter(function (c) { return dom(c); })[0] || "")];
+      if (a && (!o.area || o.area === "sci")) add({ id: "alchemy", i: "⚗️", n: "Science Alchemy", h: "/virtual-labs/science-alchemy/", k: "Game", c: "", d: "Combine elements to discover the " + a[1].replace(/^\S+ /, "") + " items, like a science recipe book." });
+      if (o.review || out.length < 2) add({ id: "treasure", i: "💎", n: "Hidden Treasure Quest", h: "/hidden-treasure/", k: "Game", c: "", d: "Answer review questions to beat dungeon bosses and find the treasure." });
+    }
+    return out;
+  }
+  function one(g, c) { return { id: g[0], i: g[1], n: g[2], h: g[3], a: g[4], k: g[5], c: c, d: g[6][c] }; }
+  function escFor(codes, topic) {
+    var sci = ESC.filter(function (u) { var uc = u[1].split(" "); return codes.some(function (c) { return uc.indexOf(c) >= 0; }); })
+      .sort(function (a, b) { var f = function (u) { var uc = u[1].split(" "); return codes.filter(function (c) { return uc.indexOf(c) >= 0; }).length; }; return f(b) - f(a); })[0];
+    if (sci) return { id: "esc", i: "🔐", n: "Escape Room: " + ESCN[sci[0]], h: "/virtual-labs/escape-rooms/room/?u=" + sci[0], k: "Game", c: "", d: "Five locks and one clock. Solve this unit's puzzles to break out." };
+    var ss = codes.filter(isSS); if (!ss.length && !topic) return null;
+    var u = null, nm = "";
+    /* the week's topic first, then its unit name */
+    String(topic || "").split("|").some(function (t) { for (var i = 0; i < SSESC.length; i++) if (t && SSESC[i][0].test(t)) { u = SSESC[i][1]; nm = SSESC[i][2]; return true; } return false; });
+    if (!u && ss.length) { var c = ss[0]; u = SSCODE[c] || SSCODE[c.split(".").slice(0, 2).join(".")]; SSESC.forEach(function (r) { if (r[1] === u) nm = r[2]; }); }
+    return u ? { id: "esc", i: "🗝️", n: "Escape Room: " + nm, h: "/geography/escape-rooms/room/?u=" + u, k: "Game", c: "", d: "Solve geography puzzles to open every lock before time runs out." } : null;
+  }
+
+  /* ---------- this week in class (same 2026–2027 calendar as the choice boards and Assign a Pacing Guide Week) ---------- */
+  var CAL = { start: "2026-08-10", weeks: 36, off: ["2026-12-21", "2026-12-28"] };
+  function pd(s) { var p = String(s).split("-"); return new Date(+p[0], p[1] - 1, +p[2], 12); }
+  function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function add(s, n) { var d = pd(s); d.setDate(d.getDate() + n); return ymd(d); }
+  function monOf(s) { var d = pd(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); }
+  /* the school week a date belongs to: weekends and break weeks roll forward to the next school Monday */
+  function schoolMon(s) { var d = pd(s), m = monOf(s); if (d.getDay() === 6 || d.getDay() === 0) m = add(m, 7); var g = 0; while (CAL.off.indexOf(m) >= 0 && g++ < 10) m = add(m, 7); return m; }
+  function calWeek(m) { if (m < CAL.start || CAL.off.indexOf(m) >= 0) return null; var n = 0; for (var s = CAL.start; s <= m; s = add(s, 7)) if (CAL.off.indexOf(s) < 0) n++; return n <= CAL.weeks ? n : null; }
+  function shifts() { try { var c = JSON.parse(localStorage.getItem("mwGmShift") || "null"); return c && c.s ? c.s : {}; } catch (e) { return {}; } }
+  /* the guide week a class is on for a date (yyyy-mm-dd, default today), using Mr. Walker's choice board shift when this device has it */
+  function weekNo(key, day) {
+    var m = schoolMon(day || ymd(new Date())), cw = calWeek(m); if (!cw) return null;
+    var base = key === "sci7" || key === "sci8" ? "sci78" : key, sh = Number(shifts()[base]) || 0, n = cw + sh;
+    return n >= 1 && n <= CAL.weeks ? n : null;
+  }
+  /* refresh the shift from the choice board settings now and then (students can read it; it holds no names) */
+  function loadShift() {
+    try { var c = JSON.parse(localStorage.getItem("mwGmShift") || "null"); if (c && Date.now() - c.at < 6 * 36e5) return Promise.resolve(false); } catch (e) { }
+    if (!window.RESULTS_URL || !window.fetch) return Promise.resolve(false);
+    return fetch(window.RESULTS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "docGet", key: "unit:cb-cfg" }) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        var s = j && j.ok && j.doc && j.doc.shift || {}, old = JSON.stringify(shifts());
+        localStorage.setItem("mwGmShift", JSON.stringify({ at: Date.now(), s: s })); return old !== JSON.stringify(s);
+      }).catch(function () { return false; });
+  }
+  function weeks(key) { return (window.MW_PACE_WEEKS && window.MW_PACE_WEEKS(key)) || []; }
+  /* the class a student is in, from their grade: "sci6", "ss6" ... (7th and 8th use their own grade's guide) */
+  function classFor(grade, area) { grade = String(grade || "").replace(/\D/g, ""); if (!grade) return null; return area === "ss" ? (grade === "6" ? "ss6" : null) : "sci" + grade; }
+  /* games for one pacing guide week: {w, n, codes, games} */
+  function forWeek(key, n, o) {
+    o = o || {}; var ws = weeks(key), w = ws.filter(function (x) { return x.n === n; })[0]; if (!w) return null;
+    var codes = (w.s || []).slice();
+    /* a capstone week with no standards: review the whole year */
+    if (!codes.length) ws.forEach(function (x) { (x.s || []).forEach(function (c) { if (codes.indexOf(c) < 0) codes.push(c); }); });
+    var area = key.indexOf("ss") === 0 ? "ss" : "sci";
+    return { w: w, n: n, key: key, codes: codes, games: forCodes(codes, { max: o.max || 3, area: area, topic: area === "ss" ? w.t + "|" + w.u : "", review: !!w.r || !(w.s || []).length, skip: o.skip, escape: o.escape }) };
+  }
+  /* the standards in one Test Center unit, like "g6-earth" */
+  function unitCodes(id) { var u = ESC.filter(function (x) { return x[0] === id; })[0]; return u ? u[1].split(" ") : []; }
+  function thisWeek(key, o) { var n = weekNo(key); return n ? forWeek(key, n, o) : null; }
+
+  /* ---------- drawing ---------- */
+  function css() {
+    if (document.getElementById("mwg-css")) return;
+    var st = document.createElement("style"); st.id = "mwg-css";
+    st.textContent = ".mwg{display:grid;gap:8px;margin:8px 0 0}" +
+      ".mwg a.mwg-a{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin:0;border-radius:14px;background:var(--wl-gray-bg,var(--soft,light-dark(#eef2f8,#1b2436)));color:inherit !important;text-decoration:none;border:1px solid transparent;line-height:1.35;font-weight:400;white-space:normal}" +
+      ".mwg a.mwg-a:hover,.mwg a.mwg-a:focus-visible{border-color:var(--wl-blue,#2f6fde);outline:none}" +
+      ".mwg a.mwg-a span{margin:0;white-space:normal;font-size:inherit;color:inherit;font-weight:inherit}" +
+      ".mwg a.mwg-a .e{font-size:26px;line-height:1;flex:none;width:32px;text-align:center}" +
+      ".mwg a.mwg-a b{font-weight:700}.mwg a.mwg-a .k{display:inline-block;margin-left:6px;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:light-dark(#dfe7f6,#2a3a5c);color:light-dark(#22406f,#c9d8f5);vertical-align:1px}" +
+      ".mwg a.mwg-a .d{display:block;font-size:14px;color:var(--wl-mut,var(--mut,inherit));margin-top:2px}" +
+      ".mwg-h{margin:14px 0 0;font-weight:700;font-size:16px}" +
+      "@media (min-width:900px){.mwg.two{grid-template-columns:1fr 1fr}}" +
+      "@media print{.mwg,.mwg-h,.mwg-wrap{display:none !important}}";
+    document.head.appendChild(st);
+  }
+  /* rows: icon, name, Game/Lab label, and the one line on what you do */
+  function html(list, o) {
+    o = o || {}; if (!list || !list.length) return ""; css();
+    return (o.head ? '<p class="mwg-h">' + o.head + "</p>" : "") + '<div class="mwg' + (o.two ? " two" : "") + '">' + list.map(function (x) {
+      return '<a class="mwg-a" href="' + esc(x.h) + '"><span class="e" aria-hidden="true">' + x.i + '</span><span><b>' + esc(x.n) + '</b><span class="k">' + esc(x.k) + (x.c ? " · " + esc(x.c) : "") + '</span><span class="d">' + esc(x.d) + "</span></span></a>";
+    }).join("") + "</div>";
+  }
+
+  window.MWGames = { list: G, forCodes: forCodes, forWeek: forWeek, thisWeek: thisWeek, unitCodes: unitCodes, classFor: classFor, weekNo: weekNo, loadShift: loadShift, html: html, css: css, title: title, cal: CAL };
+})();
