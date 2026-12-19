@@ -90,6 +90,7 @@ details.key div{font-size:14.5px;padding:4px 0 0}
 <script src="/shared/choice-board.js"></script>
 <script src="/shared/science-fair.js"></script>
 <script src="../comment-bank.js"></script>
+<script src="/shared/rubric.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
@@ -195,9 +196,10 @@ const MK={ok:["✓","Got it","100"],almost:["◐","Almost","50"],no:["✗","Not 
 function label(it){
   if(it.st==="grade")return "Needs a grade";if(it.st==="check")return "Written answers to check";
   if(it.src==="q")return MK[it.mark]?MK[it.mark][0]+" "+MK[it.mark][1]+" ("+MK[it.mark][2]+")":"Graded";
-  const a=[...it.rows].reverse().find(x=>!blank(x.adj));if(a)return String(a.adj).toUpperCase()==="EX"?"Excused":"✓ Your score "+Math.round(a.adj);
+  const a=[...it.rows].reverse().find(x=>!blank(x.adj));if(a){if(String(a.adj).toUpperCase()==="EX")return "Excused";const rp=window.RB&&RB.parse(a.note);return "✓ "+(rp?"Rubric "+RB.fmt(rp.got)+"/"+RB.fmt(rp.of)+" · ":"Your score ")+Math.round(a.adj)+(rp?"%":"")}
   if(!blank(it.last.note))return "✓ Checked";const s=autoScore(it);return s==null?"✓ Turned in":"Scored "+s+"%";
 }
+const rbLabel=n=>{const p=window.RB&&RB.parse(n);return p?"Rubric "+RB.fmt(p.got)+"/"+RB.fmt(p.of):"Rubric"};
 function autoScore(it){let b=null;it.rows.forEach(r=>{if(X.pending(r)||blank(r.score)&&blank(r.total))return;const n=Number(!blank(r.score)?r.score:r.total);if(isFinite(n)&&(b===null||n>b))b=n});return b==null?null:Math.round(b)}
 function card(it,i){
   const multi=AREAS.length>1,tries=it.rows?it.rows.length:1;
@@ -212,7 +214,7 @@ function card(it,i){
     const lines=it.written?it.written.split(/\s\|\s/).map(x=>`<div>${esc(x)}</div>`).join(""):"";
     body=`<p class="det">${s==null?"No score yet":"Score: <b>"+s+"%</b>"+(tries>1?" (best try)":"")}${a?` · counts as <b>${esc(String(a.adj).toUpperCase()==="EX"?"EX":Math.round(a.adj))}</b>`:""}${L.missed?" · "+esc(String(L.missed).slice(0,200)):""}${link?` · <a href="${esc(link)}" target="_blank" rel="noopener">Open it ↗</a>`:""}</p>${lines?`<div class="wr" aria-label="Written answers">${lines}</div>`:""}`;
     const adjV=a?String(a.adj):"";
-    act=`<div class="act"><input class="sc" inputmode="decimal" value="${esc(adjV)}" placeholder="${s==null?"0–100":s}" aria-label="Score for ${esc(it.name)}"><button type="button" class="pri sv">Save score</button>${s!=null&&!a?`<button type="button" class="ok">✓ Looks good</button>`:""}<button type="button" class="ex" title="Excuse it: it won't count">EX</button><input class="cm nt" value="${esc(L.note||"")}" maxlength="200" placeholder="Feedback for the student (optional)" aria-label="Feedback for ${esc(it.name)}" title="Students see this as Feedback on My Assignments"></div>`;
+    act=`<div class="act"><input class="sc" inputmode="decimal" value="${esc(adjV)}" placeholder="${s==null?"0–100":s}" aria-label="Score for ${esc(it.name)}"><button type="button" class="pri sv">Save score</button>${s!=null&&!a?`<button type="button" class="ok">✓ Looks good</button>`:""}<button type="button" class="ex" title="Excuse it: it won't count">EX</button><button type="button" class="rbb" title="Score it with a rubric">📋 ${esc(rbLabel(L.note))}</button><input class="cm nt" value="${esc(L.note||"")}" maxlength="200" placeholder="Feedback for the student (optional)" aria-label="Feedback for ${esc(it.name)}" title="Students see this as Feedback on My Assignments"></div>`;
   }
   return `<article class="itm st-${it.st}" data-i="${i}">${head}${body}${act}<p class="msg" aria-live="polite"></p></article>`;
 }
@@ -249,6 +251,9 @@ function wire(el,it){
   sc.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();el.querySelector(".sv").click()}};
   el.querySelector(".ex").onclick=()=>save("EX",nt.value.trim(),"✓ Excused. It won't count.");
   const ok=el.querySelector(".ok");if(ok)ok.onclick=()=>save("",nt.value.trim()||"✓ Checked","✓ Checked. The site's score still counts.");
+  const rb=el.querySelector(".rbb");if(rb){if(!window.RB)rb.hidden=true;else rb.onclick=()=>RB.score({area:it.area,key:it.id||it.title,title:it.title,who:it.name,note:nt.value,
+    onSave:async(pct,note)=>{sc.value=String(pct);nt.value=note;await save(String(pct),note,"✓ Saved. Rubric score "+pct+"% counts in the Gradebook, and "+it.name.split(" ")[0]+" sees each part on My Assignments.");
+      if(String(msg.textContent).indexOf("Couldn't")===0)throw new Error(msg.textContent.replace(/^Couldn't save: /,""));rb.textContent="📋 "+rbLabel(note)}})}
   nt.onchange=()=>{if(!blank(L.adj)||nt.value.trim()!==String(L.note||""))save(blank(L.adj)?"":String(L.adj),nt.value.trim(),nt.value.trim()?"✓ Feedback saved. "+it.name.split(" ")[0]+" sees it on My Assignments.":"✓ Feedback cleared.")};
   bankOn(el,msg);
 }

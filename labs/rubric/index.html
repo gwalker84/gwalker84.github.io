@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rubric · Walker Labs</title>
+<meta name="description" content="How your project will be scored: each part, its points, and what each level looks like.">
+<meta name="robots" content="noindex">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/wl.css?v=2">
+<style>
+.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:-30px;position:relative}
+.top p{margin:0}
+#rb{margin-top:16px;overflow-x:auto}
+.rb-cap{display:none}
+@media print{.wl-hero,.top .wl-btn,#mw-home,.wl-dock{display:none!important}body.wl{background:#fff}.wl-card{box-shadow:none;border:0;padding:0}}
+</style></head><body class="wl">
+<section class="wl-hero"><div class="wl-hero-in" style="padding-bottom:34px"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1 id="h">📋 Rubric</h1><p>How your work will be scored. Aim for the first column.</p></div></section>
+<main class="wl-main">
+  <section class="wl-card top"><p id="sum" class="wl-mut">Loading the rubric…</p><button type="button" class="wl-btn ghost sm" id="pr" hidden>🖨 Print</button></section>
+  <section class="wl-card" id="rb" hidden></section>
+</main>
+<script src="/tests/shared/config.js"></script>
+<script src="/shared/rubric.js"></script>
+<script>
+(function(){
+var q=new URLSearchParams(location.search),id=q.get('id')||'',p=(q.get('p')||'').split('.').filter(function(x){return x!==''}).map(Number);
+var $=function(i){return document.getElementById(i)};
+function fail(t){$('sum').textContent=t}
+if(!window.RESULTS_URL){fail('Rubrics are not connected yet.');return}
+if(!/^[a-z0-9]{4,12}$/.test(id)){fail('This rubric link is missing part of its address. Ask your teacher for the link again.');return}
+RB.get(id).then(function(r){
+  if(!r){fail('This rubric is not available anymore. Ask your teacher for the new link.');return}
+  var picks=p.length===r.cr.length&&p.every(function(x){return x===-1||(x>=0&&x<r.lv.length)})?p:[];
+  document.title=r.t+' · Rubric · Walker Labs';$('h').textContent='📋 '+r.t;
+  $('sum').innerHTML=picks.length?'Your score: <b>'+RB.fmt(RB.total(r,picks))+' of '+RB.fmt(RB.max(r))+' points</b>. The boxes with a ✓ are the level you got for each part.':
+    '<b>'+r.cr.length+' part'+(r.cr.length===1?'':'s')+' · '+RB.fmt(RB.max(r))+' points</b>'+(r.g?' · '+r.g+'th grade':'');
+  $('rb').innerHTML=RB.table(r,picks,{sc:!!picks.length});$('rb').hidden=false;$('pr').hidden=false;$('pr').onclick=function(){print()};
+},function(){fail('Couldn\'t load the rubric. Check your internet, then refresh the page.')});
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

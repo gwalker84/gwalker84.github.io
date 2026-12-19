@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rubrics · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd .top{max-width:1100px}.wrap{max-width:1100px}
+.how{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:10px 14px;border-radius:14px;background:var(--soft);font-size:15px}
+.how b{white-space:nowrap}
+.tpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0 0}
+.tpl button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:72px;padding:10px 14px;border-radius:14px}
+.tpl button .i{font-size:22px;line-height:1.1}.tpl button b{font-size:15px}.tpl button small{color:var(--mut);font-size:13px;font-weight:500}
+.rl{display:grid;gap:10px}
+.rr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.rr .t{flex:1;min-width:200px}.rr .t b{font-size:17px;overflow-wrap:anywhere}.rr .t small{display:block;color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.rr .a{display:flex;gap:6px;flex-wrap:wrap}.rr .a button{min-height:40px;padding:2px 12px;font-size:14px}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:16px;text-align:center;margin:0}
+.msg{font-weight:600;min-height:1.3em;margin:8px 0 0}
+.msg:empty{min-height:0;margin:0}
+/* editor */
+.ef{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:10px;margin:0 0 14px}
+.ef label,.lvl label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.ef input,.ef select{min-height:44px;font-size:16px;padding:6px 10px;width:100%;box-sizing:border-box}
+.lvl{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:0 0 6px}
+.lvl .lv{display:grid;grid-template-columns:minmax(0,1fr) 72px 40px;gap:6px;align-items:end;border:1px solid var(--line);border-radius:12px;padding:6px 8px;flex:1 1 230px;max-width:300px}
+.lvl input{min-height:40px;font-size:15px;padding:4px 8px;width:100%;box-sizing:border-box}
+.lvl .lv button{min-height:40px;min-width:40px;padding:0}
+.grid-h,.cr{display:grid;grid-template-columns:200px repeat(var(--n),minmax(120px,1fr)) 44px;gap:6px;align-items:stretch}
+.grid-h{font-weight:700;font-size:13.5px;color:var(--mut);margin:12px 0 4px}
+.grid-h span{padding:0 4px}
+.cr{border:1px solid var(--line);border-radius:14px;padding:8px;margin:0 0 8px;background:var(--card)}
+.cr .nm{display:grid;gap:6px;align-content:start}
+.cr input,.cr textarea{font-size:14.5px;padding:6px 8px;width:100%;box-sizing:border-box;font-family:var(--wl-font)}
+.cr input{min-height:40px}
+.cr textarea{display:block;margin:0;min-height:86px;resize:vertical;line-height:1.35}
+.cr .pt{display:flex;gap:6px;align-items:center;font-size:13.5px;color:var(--mut)}.cr .pt input{width:76px;flex:none}
+.cr .lb{display:none}
+.cr .mv{display:grid;gap:4px;align-content:start}.cr .mv button{min-height:40px;min-width:40px;padding:0}
+.etot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 0}
+.etot b{font:700 20px Fredoka,sans-serif}
+.ebar{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px -4px 0;padding:10px 4px;background:var(--card);border-top:1px solid var(--line)}
+.ebar button{min-height:44px;padding:4px 16px}.ebar .msg{margin:0 0 0 6px}
+.prev{margin-top:14px}
+#print{display:none}
+@media(max-width:760px){
+  .ef{grid-template-columns:1fr}
+  .grid-h{display:none}
+  .cr{grid-template-columns:1fr 44px}
+  .cr .nm{grid-column:1}.cr .mv{grid-column:2;grid-row:1}
+  .cr .lc{grid-column:1/-1}.cr .lb{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:0 0 2px}
+  .lvl .lv{max-width:none}
+  .rr .a{width:100%}.rr .a button{flex:1 1 auto}
+}
+@media print{
+  body>*:not(#print){display:none!important}
+  #print{display:block!important;padding:0;color:#000;background:#fff}
+  #print .nm{display:flex;gap:30px;margin:0 0 14px;font-size:14px}
+}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>📋 Rubrics</h1>
+  <p>Make a rubric once, then score projects with a few clicks. The score goes in the Gradebook, and students see each part of the rubric with their work.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div id="out"><p class="sub">Loading your rubrics…</p></div>
+  </div>
+</main>
+<div id="print"></div>
+<footer>Walker Labs · Rubrics</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/rubric.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,F=RB.fmt;
+let IDX=null,ED=null,DIRTY=false;
+addEventListener("beforeunload",e=>{if(DIRTY){e.preventDefault();e.returnValue=""}});
+TT.start(()=>{const q=new URLSearchParams(location.search);if(q.get("new")){list().then(()=>{const c=$("make");if(c)c.scrollIntoView({block:"start"})})}else list()});
+
+/* ---------- list ---------- */
+async function list(m){
+  ED=null;DIRTY=false;$("out").oninput=$("out").onchange=null;
+  try{IDX=await RB.index(true)}catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Couldn't load your rubrics</h2><p>${esc(e.message)}</p><button id="rt">Try again</button></section>`;if($("rt"))$("rt").onclick=()=>list();return}
+  const rs=IDX.list.slice().sort((a,b)=>b.at-a.at),used={};Object.keys(IDX.use).forEach(k=>{const u=IDX.use[k];(used[u.id]=used[u.id]||[]).push(u.t||k.split("|").slice(1).join("|"))});
+  $("out").innerHTML=`<p class="how"><span aria-hidden="true">💡</span><span><b>To score:</b> open <a href="../review/">📥 Turned-In Work</a> or the <a href="../gradebook/">📒 Gradebook</a> and click <b>📋 Rubric</b> on a student's work. Pick the rubric once for each assignment.</span></p>
+   <section class="card"><h2>Your rubrics</h2>
+    ${rs.length?`<div class="rl">${rs.map(r=>`<div class="rr"><div class="t"><b>${esc(r.t)}</b><small>${r.n} part${r.n===1?"":"s"} · ${F(r.max)} points${r.g?" · "+r.g+"th grade":""}${used[r.id]?" · Used for "+esc(used[r.id].slice(0,3).join(", "))+(used[r.id].length>3?` and ${used[r.id].length-3} more`:""):""}</small></div>
+      <div class="a"><button type="button" data-ed="${r.id}">Edit</button><button type="button" data-pr="${r.id}">🖨 Print</button><button type="button" data-ln="${r.id}" title="A page students can open to see the rubric before they start">🔗 Student link</button><button type="button" data-cp="${r.id}">Copy</button><button type="button" data-dl="${r.id}">Delete</button></div></div>`).join("")}</div>`
+     :`<p class="empty">No rubrics yet. Pick a starting point below.</p>`}
+    <p class="msg" id="lM" aria-live="polite">${m?esc(m):""}</p>
+   </section>
+   <section class="card" id="make"><h2>＋ Make a rubric</h2><p class="sub" style="margin:0">Start blank or from a starter rubric, then change anything.</p>
+    <div class="tpl"><button type="button" data-t=""><span class="i" aria-hidden="true">📄</span><b>Blank rubric</b><small>4 levels, 1 part</small></button>${RB.TEMPLATES.map(t=>`<button type="button" data-t="${t.k}"><span class="i" aria-hidden="true">${t.i}</span><b>${esc(t.t)}</b><small>${t.cr.length} parts · ${F(t.cr.reduce((a,c)=>a+c.p,0))} points</small></button>`).join("")}</div>
+   </section>`;
+  $("out").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>edit(RB.fromTemplate(b.dataset.t),true));
+  $("out").querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>open(b.dataset.ed,r=>edit(r,false)));
+  $("out").querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>open(b.dataset.pr,printIt));
+  $("out").querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>open(b.dataset.cp,r=>{const c=RB.clean(Object.assign({},r,{id:RB.newId(),t:("Copy of "+r.t).slice(0,80)}));edit(c,true)}));
+  $("out").querySelectorAll("[data-ln]").forEach(b=>b.onclick=async()=>{const u=location.origin+"/labs/rubric/?id="+b.dataset.ln;try{await navigator.clipboard.writeText(u);$("lM").textContent="✓ Copied the student link: "+u}catch(e){$("lM").textContent="Student link: "+u}});
+  $("out").querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{const r=IDX.list.find(x=>x.id===b.dataset.dl);if(!r||!confirm(`Delete “${r.t}”? Scores you already gave with it stay in the Gradebook, and students still see that feedback.`))return;
+    $("lM").textContent="Deleting…";try{await RB.remove(r.id);list("✓ Deleted “"+r.t+"”.")}catch(e){if(e.message!=="signin")$("lM").textContent="Couldn't delete: "+e.message}});
+}
+async function open(id,fn){$("lM").textContent="Opening…";try{const r=await RB.get(id);if(!r)throw new Error("That rubric isn't saved anymore.");$("lM").textContent="";fn(r)}catch(e){if(e.message!=="signin")$("lM").textContent="Couldn't open it: "+e.message}}
+function printIt(r){$("print").innerHTML=`<div class="nm"><span>Name: ________________________</span><span>Hour: ______</span><span>Date: __________</span></div>${RB.table(r,[],{sc:true})}`;print()}
+
+/* ---------- editor ---------- */
+function edit(r,isNew){
+  ED={r:JSON.parse(JSON.stringify(r)),isNew};DIRTY=!!isNew;drawEd();scrollTo({top:0});const t=$("eT");if(t){t.focus();if(isNew)t.select()}
+}
+function readEd(){
+  const r=ED.r;r.t=$("eT").value;r.g=$("eG").value;
+  r.lv=[...$("out").querySelectorAll(".lv")].map(x=>({n:x.querySelector(".ln").value,f:Number(x.querySelector(".lf").value)}));
+  r.cr=[...$("out").querySelectorAll(".cr")].map(x=>({n:x.querySelector(".cn").value,p:Number(x.querySelector(".cp").value),d:[...x.querySelectorAll("textarea")].map(t=>t.value)}));
+}
+function drawEd(msg){
+  const r=ED.r,n=r.lv.length;
+  $("out").innerHTML=`<section class="card"><h2>${ED.isNew?"New rubric":"Edit rubric"}</h2>
+   <div class="ef"><label>Name<input id="eT" maxlength="80" value="${esc(r.t)}" placeholder="e.g. Adopt an Element"></label>
+    <label>Grade<select id="eG"><option value="">Any grade</option>${["5","6","7","8"].map(g=>`<option value="${g}"${r.g===g?" selected":""}>${g}th</option>`).join("")}</select></label></div>
+   <h3 style="margin:0 0 4px;font-size:17px">Levels</h3>
+   <p class="sub" style="margin:0 0 8px;font-size:14px">Best first. Each level gives that percent of a part's points.</p>
+   <div class="lvl">${r.lv.map((l,i)=>`<div class="lv"><label>Level ${i+1}<input class="ln" maxlength="24" value="${esc(l.n)}"></label><label>Percent<input class="lf" type="number" min="0" max="100" step="5" inputmode="numeric" value="${l.f}"></label><button type="button" data-rl="${i}" aria-label="Remove level ${esc(l.n)}"${n<=RB.MINL?" disabled":""}>✕</button></div>`).join("")}
+    ${n<RB.MAXL?`<button type="button" id="aL" style="min-height:44px">＋ Level</button>`:""}</div>
+   <h3 style="margin:16px 0 0;font-size:17px">Parts</h3>
+   <div class="grid-h" style="--n:${n}" aria-hidden="true"><span>Part and points</span>${r.lv.map(l=>`<span>${esc(l.n)} (${l.f}%)</span>`).join("")}<span></span></div>
+   <div id="crs">${r.cr.map((c,i)=>`<div class="cr" style="--n:${n}"><div class="nm"><input class="cn" maxlength="40" value="${esc(c.n)}" aria-label="Part ${i+1} name" placeholder="Part name"><label class="pt"><input class="cp" type="number" min="0.5" max="100" step="0.5" inputmode="decimal" value="${c.p}" aria-label="Points for part ${i+1}"> points</label></div>
+     ${r.lv.map((l,k)=>`<div class="lc"><label class="lb" for="d${i}_${k}">${esc(l.n)} · ${F(RB.pts(c,l))} pts</label><textarea id="d${i}_${k}" maxlength="200" aria-label="${esc(c.n||"Part "+(i+1))}, ${esc(l.n)}" placeholder="What ${esc(l.n.toLowerCase())} looks like (optional)">${esc(c.d[k]||"")}</textarea></div>`).join("")}
+     <div class="mv"><button type="button" data-up="${i}" aria-label="Move part up"${i?"":" disabled"}>↑</button><button type="button" data-dn="${i}" aria-label="Move part down"${i<r.cr.length-1?"":" disabled"}>↓</button><button type="button" data-rc="${i}" aria-label="Remove part"${r.cr.length>1?"":" disabled"}>✕</button></div></div>`).join("")}</div>
+   <div class="etot">${r.cr.length<RB.MAXC?`<button type="button" id="aC" style="min-height:44px">＋ Part</button>`:`<span class="sub">${RB.MAXC} parts is the most.</span>`}<span>Total: <b id="eTot">${F(RB.max(RB.clean(r)))}</b> points</span></div>
+   <div class="ebar"><button type="button" class="pri" id="eSv">Save rubric</button><button type="button" id="ePv">Preview</button><button type="button" id="eCx">${ED.isNew?"Cancel":"Back to rubrics"}</button><p class="msg" id="eM" aria-live="polite">${msg?esc(msg):""}</p></div>
+   <div class="prev" id="pv"></div></section>`;
+  const re=fn=>()=>{readEd();fn();DIRTY=true;drawEd()};
+  $("out").querySelectorAll("[data-rl]").forEach(b=>b.onclick=re(()=>{const i=+b.dataset.rl;ED.r.lv.splice(i,1);ED.r.cr.forEach(c=>c.d.splice(i,1))}));
+  $("out").querySelectorAll("[data-rc]").forEach(b=>b.onclick=re(()=>ED.r.cr.splice(+b.dataset.rc,1)));
+  $("out").querySelectorAll("[data-up]").forEach(b=>b.onclick=re(()=>{const i=+b.dataset.up;ED.r.cr.splice(i-1,0,ED.r.cr.splice(i,1)[0])}));
+  $("out").querySelectorAll("[data-dn]").forEach(b=>b.onclick=re(()=>{const i=+b.dataset.dn;ED.r.cr.splice(i+1,0,ED.r.cr.splice(i,1)[0])}));
+  if($("aL"))$("aL").onclick=re(()=>{const lv=ED.r.lv,last=lv[lv.length-1];lv.push({n:"Level "+(lv.length+1),f:Math.max(0,(last?last.f:50)-25)});ED.r.cr.forEach(c=>c.d.push(""))});
+  if($("aC"))$("aC").onclick=()=>{readEd();ED.r.cr.push({n:"",p:10,d:ED.r.lv.map(()=>"")});DIRTY=true;drawEd();const all=$("out").querySelectorAll(".cn");all[all.length-1].focus()};
+  $("out").oninput=e=>{DIRTY=true;if(e.target.matches(".cp,.lf")){readEd();$("eTot").textContent=F(RB.max(RB.clean(ED.r)))}};
+  /* level names and points show in the headers and labels, so draw again and keep the cursor where it was */
+  $("out").onchange=e=>{if(!e.target.matches(".lf,.cp,.ln"))return;readEd();const els=()=>[...$("out").querySelectorAll("input,select,textarea,button")],pos=els().indexOf(document.activeElement);drawEd();const el=els()[pos];if(el)el.focus()};
+  $("ePv").onclick=()=>{readEd();const c=RB.clean(ED.r);$("pv").innerHTML=`<h3 style="font-size:17px;margin:0 0 8px">Preview</h3>${RB.table(c,[],{sc:true})}`;$("pv").scrollIntoView({block:"start",behavior:"smooth"})};
+  $("eCx").onclick=()=>{if(DIRTY&&!confirm("Leave without saving your changes?"))return;list()};
+  $("eSv").onclick=async()=>{readEd();const r=ED.r;
+    if(!r.t.trim()){$("eM").textContent="Give the rubric a name.";$("eT").focus();return}
+    if(r.cr.some(c=>!c.n.trim())){$("eM").textContent="Give every part a name.";const e=[...$("out").querySelectorAll(".cn")].find(x=>!x.value.trim());if(e)e.focus();return}
+    if(r.cr.some(c=>!(c.p>0))){$("eM").textContent="Give every part some points.";return}
+    if(r.lv.some(l=>!l.n.trim())){$("eM").textContent="Give every level a name.";return}
+    if(r.lv.some(l=>!(l.f>=0&&l.f<=100))){$("eM").textContent="Each level's percent goes from 0 to 100.";return}
+    const names=r.cr.map(c=>c.n.trim().toLowerCase());if(new Set(names).size!==names.length){$("eM").textContent="Two parts have the same name. Give each part its own name.";return}
+    $("eM").textContent="Saving…";$("eSv").disabled=true;
+    try{const s=await RB.save(r);DIRTY=false;list(`✓ Saved “${s.t}”. Score with it from Turned-In Work or the Gradebook.`)}
+    catch(e){$("eSv").disabled=false;if(e.message!=="signin")$("eM").textContent="Couldn't save: "+e.message}};
+}
+}
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

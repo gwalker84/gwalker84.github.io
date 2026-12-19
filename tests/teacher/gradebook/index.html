@@ -94,6 +94,8 @@ dialog h2{font-size:22px}.att{font-size:14px;border-collapse:collapse;width:100%
 <script src="../remember.js"></script>
 <script src="../tt.js"></script>
 <script src="../graded.js"></script>
+<script src="../comment-bank.js"></script>
+<script src="/shared/rubric.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
@@ -220,7 +222,7 @@ function edit(s,c){
    <label style="font-weight:600">Score that counts (0–100, or EX to excuse)<input id="eS" inputmode="decimal" value="${it&&it.adj!==""?esc(it.adj):""}" placeholder="${it&&it.best!=null&&it.adj===""?Math.round(it.best)+" (best try)":"e.g. 85"}"></label>
    <label style="font-weight:600">Note (optional, students see it as feedback)<input id="eN" value="${esc(it&&it.note||"")}" maxlength="200"></label>
    <p class="msg" id="eM" aria-live="polite"></p>
-   <div class="dr"><button class="pri" id="eOk" type="button">Save</button><button id="eEx" type="button">Excuse (EX)</button>${it&&it.adj!==""?`<button id="eCl" type="button">Go back to the student's score</button>`:""}<button value="x">Cancel</button></div>`);
+   <div class="dr"><button class="pri" id="eOk" type="button">Save</button><button id="eEx" type="button">Excuse (EX)</button>${window.RB?`<button id="eRb" type="button">📋 Score with rubric</button>`:""}${it&&it.adj!==""?`<button id="eCl" type="button">Go back to the student's score</button>`:""}<button value="x">Cancel</button></div>`);
   const save=async v=>{
     const val=String(v).trim().toUpperCase();if(val!==""&&val!=="EX"&&!(isFinite(Number(val))&&Number(val)>=0&&Number(val)<=200)){$("eM").textContent="Type a number from 0 to 100, or EX.";return}
     $("eM").textContent="Saving…";const note=$("eN").value.trim();
@@ -235,6 +237,8 @@ function edit(s,c){
         ROWS.push({row:j.row,area:AREA,at:new Date().toISOString(),name:s.name,hour:s.hour,grade:s.grade||c.grade,test:c.title,standards:c.std||"",mc:"",fib:"",score:val==="EX"?"":Number(val),total:val==="EX"?"":Number(val),missed:"Entered by teacher",id:c.key,sid:j.sid,adj:val==="EX"?"EX":Number(val),note});}
       $("dlg").close();draw();
     }catch(e){if(e.message!=="signin")$("eM").textContent="Could not save: "+e.message}};
+  if($("eRb"))$("eRb").onclick=()=>RB.score({area:AREA,key:c.key,title:c.title,who:s.name,note:$("eN").value,
+    onSave:async(pct,note)=>{$("eS").value=String(pct);$("eN").value=note;await save(String(pct));const m=$("eM")&&$("eM").textContent||"";if($("dlg").open&&/^(Could not|Type a)/.test(m))throw new Error(m.replace(/^Could not save: /,""))}});
   $("eOk").onclick=()=>save($("eS").value);$("eEx").onclick=()=>save("EX");if($("eCl"))$("eCl").onclick=()=>save("");
   $("eS").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();save($("eS").value)}};
 }

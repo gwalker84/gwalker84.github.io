@@ -27,6 +27,11 @@
 .as .note{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--wl-blue-bg);font-size:15px}
 .as .fb{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--wl-green-bg);font-size:15px}
 .as .go{flex:none;align-self:center}
+.rbh{margin:0 0 6px}.rbl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rbl li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(60px,1fr) auto;gap:10px;align-items:center;font-size:14.5px}
+.rbl .rbn{overflow-wrap:anywhere}.rbl .rbn small{color:var(--wl-mut);font-size:13px}.rbl .wl-bar{height:9px}.rbl b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rbc{margin-top:8px}.rba{display:inline-block;margin-top:6px;font-size:14px;font-weight:600}
+@media (max-width:560px){.rbl li{grid-template-columns:minmax(0,1fr) auto}.rbl .wl-bar{grid-column:1/-1;grid-row:2}}
 @media (max-width:560px){.as{flex-wrap:wrap}.as .go{width:100%}.as .go .wl-btn{width:100%}}
 .late{color:light-dark(#a51f1f,#ffadad);font-weight:600}
 .cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -62,6 +67,7 @@
   <p class="hint" id="hint" hidden>Don't see an assignment? Make sure your name and hour match what Mr. Walker has. Work checks off after you turn it in while signed in.</p>
 </main>
 <script src="/tests/shared/config.js"></script>
+<script src="/shared/rubric.js"></script>
 <script>
 (function(){
 var $=function(id){return document.getElementById(id)};
@@ -93,7 +99,7 @@ function sfKey(l){var m=l.match(/^\/labs\/science-fair\/\?s=([a-z])\b/);return m
 function resultFor(a){if(!S.rows)return null;var c=catFor(path(a)),k=(c&&c.k)||cbKey(path(a))||sfKey(path(a));
   var list=S.rows.filter(function(r){return(k&&r.id===k)||(!k&&r.test&&r.test===a.title)});if(!list.length)return null;
   list.sort(function(x,y){return String(y.at).localeCompare(String(x.at))});var r=list[0],hasAdj=r.adj!==''&&r.adj!=null;
-  var sc=hasAdj?r.adj:r.score;return{score:sc,note:r.note||'',graded:hasAdj||(sc!==''&&sc!=null&&!/^(lab|esc):/.test(r.id))}}
+  var sc=hasAdj?r.adj:r.score;return{id:r.id||'',score:sc,note:r.note||'',graded:hasAdj||(sc!==''&&sc!=null&&!/^(lab|esc):/.test(r.id))}}
 function status(a){var d=dueInfo(a.due),r=a.done?resultFor(a):null;
   if(a.done){if(r&&String(r.score).toUpperCase()==='EX')return{k:'graded',lbl:'Excused',c:'green',r:r};
     if(r&&r.graded&&r.score!==''&&isFinite(Number(r.score)))return{k:'graded',lbl:'Graded · '+Math.round(Number(r.score))+'%',c:'green',r:r};
@@ -109,6 +115,20 @@ function who(){var s=me();
     :'<div><h2 style="margin:0 0 4px">Sign in first</h2><p class="wl-mut" style="margin:0">Sign in the same way you do on labs and tests.</p></div><button type="button" class="wl-btn" id="sin">Sign in</button>';
   if($('sin'))$('sin').onclick=signIn;if($('chg'))$('chg').onclick=signIn;if($('ref'))$('ref').onclick=load}
 
+/* feedback: a rubric score shows each part (see /shared/rubric.js), anything else shows as it was written */
+var RUB={},RUBT={},RUBW=false;
+function fb(r,a){var p=window.RB&&RB.parse(r.note);if(!p)return'<div class="fb">💬 <b>Feedback:</b> '+esc(r.note)+'</div>';
+  var R=RUB[(a.area||'sci')+'|'+r.id],picks=R?RB.picksFrom(R,p):null;if(!R&&r.id)RUBW=true;
+  var pct=p.of?Math.round(p.got/p.of*100):0;
+  return'<div class="fb rbf"><div class="rbh">📋 <b>Rubric: '+RB.fmt(p.got)+' of '+RB.fmt(p.of)+' points</b> <span class="wl-mut">('+pct+'%)</span></div><ul class="rbl">'+p.items.map(function(it,i){
+    var name=R&&R.cr[i]?R.cr[i].n:(it.l||'Part '+(i+1)),lv=picks&&picks[i]!=null?(picks[i]<0?'Not done':R.lv[picks[i]].n):'';
+    return'<li><span class="rbn">'+esc(name)+(lv?' <small>'+esc(lv)+'</small>':'')+'</span><span class="wl-bar" aria-hidden="true" style="--p:'+(it.o?Math.round(it.g/it.o*100):0)+'%"><i></i></span><b>'+RB.fmt(it.g)+'/'+RB.fmt(it.o)+'</b></li>'}).join('')+'</ul>'+
+    (p.c?'<div class="rbc">💬 '+esc(p.c)+'</div>':'')+(R?'<a class="rba" href="/labs/rubric/?id='+R.id+(picks&&picks.every(function(x){return x!=null})?'&p='+picks.join('.'):'')+'">See the whole rubric</a>':'')+'</div>'}
+/* rubric names and levels, once, after the first draw */
+function loadRubrics(){if(!RUBW||!window.RB||loadRubrics.busy)return;loadRubrics.busy=1;RUBW=false;
+  RB.index().then(function(x){var need={};S.items.forEach(function(a){var r=a.done&&resultFor(a);if(r&&r.id&&RB.parse(r.note)){var k=(a.area||'sci')+'|'+r.id,u=x.use[k];if(u&&!RUB[k]&&!RUBT[k]){need[k]=u.id;RUBT[k]=1}}});
+    var ks=Object.keys(need);if(!ks.length)return;return Promise.all(ks.map(function(k){return RB.get(need[k]).then(function(R){if(R)RUB[k]=R},function(){})})).then(function(){render()})}).catch(function(){}).then(function(){loadRubrics.busy=0})}
+
 function item(a){var st=status(a),d=dueInfo(a.due),ar=SUBJ[a.area]||SUBJ.other,m=MIN[a.type];
   var btn=a.done?'Review':st.k==='prog'?'Resume':'Start';
   return '<div class="as"><div class="ic" aria-hidden="true">'+(ICON[a.type]||'📌')+'</div><div class="grow"><div class="t">'+esc(a.title)+'</div>'+
@@ -116,7 +136,7 @@ function item(a){var st=status(a),d=dueInfo(a.due),ar=SUBJ[a.area]||SUBJ.other,m
     (d?'<span>· <span class="'+(d.days<0&&!a.done&&a.tracked?'late':'')+'">'+d.txt+'</span></span>':'')+(m&&!a.done?'<span>· about '+m+' min</span>':'')+
     (a.done?'<span>· turned in '+new Date(a.done).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</span>':(a.tracked?'':'<span>· Mr. Walker checks this one</span>'))+'</div>'+
     (a.note?'<div class="note">📣 <b>Mr. Walker:</b> '+esc(a.note)+'</div>':'')+
-    (st.r&&st.r.note?'<div class="fb">💬 <b>Feedback:</b> '+esc(st.r.note)+'</div>':'')+
+    (st.r&&st.r.note?fb(st.r,a):'')+
     '</div><div class="go"><a class="wl-btn'+(a.done?' ghost':'')+'" href="'+esc(a.link)+'">'+btn+'<span class="wl-sr">: '+esc(a.title)+'</span></a></div></div>'}
 
 function monday(off){var d=new Date();d.setHours(0,0,0,0);var w=(d.getDay()+6)%7;d.setDate(d.getDate()-w+off*7);return d}
@@ -142,7 +162,7 @@ function render(){var all=S.items.slice();
   var shown=list.filter(function(a){return S.status==='all'||(S.status==='done'?!!a.done:!a.done)}).sort(function(x,y){return S.status==='done'?String(y.done).localeCompare(String(x.done)):prio(x)-prio(y)});
   if(!shown.length){$('out').innerHTML='<section class="wl-card"><p class="empty" style="padding:4px 0 12px">'+(S.status==='todo'?'🎉 You\'re all caught up! Nothing left to do'+(S.sub?' in '+SUBJ[S.sub][0]:'')+'.':'Nothing here yet.')+'</p>'+(S.status==='todo'?'<a class="wl-btn sec" href="/games/">Find something to try</a>':'')+'</section>';return}
   var groups=S.status==='todo'?[['Late',shown.filter(function(a){return status(a).k==='late'})],['Due soon',shown.filter(function(a){var d=dueInfo(a.due);return status(a).k!=='late'&&d&&d.days<=6})],['Later',shown.filter(function(a){var d=dueInfo(a.due);return status(a).k!=='late'&&(!d||d.days>6)})]]:[[S.status==='done'?'Turned in':'Everything',shown]];
-  $('out').innerHTML=groups.filter(function(g){return g[1].length}).map(function(g){return'<div class="wl-sec"><h2>'+g[0]+' <span class="wl-mut" style="font:600 16px var(--wl-font)">('+g[1].length+')</span></h2></div><section class="wl-card" style="padding-top:6px;padding-bottom:6px">'+g[1].map(item).join('')+'</section>'}).join('')}
+  $('out').innerHTML=groups.filter(function(g){return g[1].length}).map(function(g){return'<div class="wl-sec"><h2>'+g[0]+' <span class="wl-mut" style="font:600 16px var(--wl-font)">('+g[1].length+')</span></h2></div><section class="wl-card" style="padding-top:6px;padding-bottom:6px">'+g[1].map(item).join('')+'</section>'}).join('');loadRubrics()}
 
 function chips(id,key){$(id).addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(!b)return;S[key]=b.getAttribute('data-v');[].forEach.call($(id).querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b)});render()})}
 chips('fStatus','status');chips('fView','view');chips('fSub','sub');
