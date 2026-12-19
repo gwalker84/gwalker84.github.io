@@ -46,6 +46,7 @@
     ".mw-ex .mw-exp figcaption{font-size:13px;opacity:.85;margin-top:4px;text-align:center}" +
     ".mw-ex .mw-ext{flex:1 1 220px;min-width:0}.mw-ex .mw-exh{font-weight:700;font-size:17px;margin:0 0 4px}.mw-ex .mw-exa{margin:0 0 6px}.mw-ex .mw-exw{margin:0}" +
     ".mw-ex .mw-exn{margin:8px 0 0;font-size:14px;opacity:.9}" +
+    ".mw-ex b{display:inline;margin:0;font-weight:700}" +
     "@media (max-width:520px){.mw-ex .mw-exp{flex:1 1 100%;max-width:340px;margin:0 auto}}";
   function css() { if (document.getElementById("mw-ex-css")) return; var st = document.createElement("style"); st.id = "mw-ex-css"; st.textContent = CSS; (document.head || document.documentElement).appendChild(st); }
   function card(o) {
