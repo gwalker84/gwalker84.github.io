@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rock Cycle Run · Walker Labs</title>
+<meta name="description" content="Rock Cycle Run: guide a rock through weathering, erosion, deposition, compaction, heat and pressure, melting and cooling to turn it into a target rock. Missions and a timed run (6.ESS2.1, 6.ESS2.2, 5.ESS2.1).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f3ef,#15130f);--card:light-dark(#fff,#221e18);--ink:light-dark(#231d14,#f0e9de);--mut:light-dark(#62584a,#b5a995);--line:light-dark(#e0d8cb,#3b342a);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#8a4b14,#5b3a8c);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1250px;margin:auto;padding:14px max(2vw,10px) 40px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:40px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+canvas{width:100%;max-width:max(520px,calc((100vh - 290px)*1.6));margin:0 auto;height:auto;display:block;border-radius:14px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;background:var(--card)}
+.pill b{font-weight:600}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}@media(max-width:640px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.acts button{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:8px 10px;min-height:64px}
+.acts button .e{font-size:26px;line-height:1;grid-row:span 2}.acts button b{font:600 15.5px Lexend}.acts button small{color:var(--mut);font-size:12px;line-height:1.25}
+.acts button.hint{border-color:#f2b632;box-shadow:0 0 0 3px #f2b63288;animation:pulse 1s infinite alternate}@keyframes pulse{to{box-shadow:0 0 0 6px #f2b63233}}
+.acts button.bad{animation:shake .35s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.lanes{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}.lanes button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;display:flex;gap:10px;align-items:center}
+.lanes button .e{font-size:22px}.lanes button.sel{border-color:#f2b632;box-shadow:0 0 0 3px #f2b63288;font-weight:600}
+.say{min-height:48px;margin:8px 2px 0;font-size:15px}.say b{font-weight:600}
+.side h3{font-size:18px;margin:10px 0 4px}.side h3:first-child{margin-top:0}.side .k{color:var(--mut);font-size:13.5px}
+.rk{display:flex;gap:10px;align-items:center}.rk canvas{width:64px;height:52px;flex:none;border-radius:0}.rk b{font:600 17px Lexend;display:block}.tag{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;border:1px solid var(--line)}
+.t-Igneous{background:light-dark(#ffe2cf,#4a2a16)}.t-Sedimentary{background:light-dark(#f6ecc9,#40361a)}.t-Metamorphic{background:light-dark(#e6defa,#2f2650)}
+.en{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:14px}.en i{display:block;height:10px;border-radius:999px;background:light-dark(#ece6dc,#332d24);overflow:hidden}.en i s{display:block;height:100%;text-decoration:none}
+.log{max-height:200px;overflow:auto;margin:4px 0;padding-left:22px;font-size:14px}.log li{margin:2px 0}
+.ov{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:12px;z-index:50}
+.box{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;width:min(780px,100%);max-height:92vh;overflow:auto}
+.box h2{font-size:clamp(22px,4vw,28px);margin-bottom:6px}.box p{margin:6px 0}
+.opts{display:grid;gap:8px;margin:12px 0}.opts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.opts button small{display:block;color:var(--mut);font-size:13px}
+.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:10px 0}
+.ms button{display:grid;gap:2px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:8px 10px}
+.ms button b{font:600 15px Lexend}.ms button small{color:var(--mut);font-size:12.5px;line-height:1.3}.ms .st{color:#d99a00;letter-spacing:1px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.seg button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}.seg button.sel{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63266;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.big{font-size:30px;letter-spacing:2px;color:#d99a00}
+.path{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px;margin:4px 0}.path span{border:1px solid var(--line);border-radius:8px;padding:1px 7px}
+.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🪨 Rock Cycle Run</h1><p>Guide your rock through weathering, erosion, deposition, heat, pressure, melting and cooling until it becomes the target rock.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="hud"><span class="pill" id="hMode">Missions</span><span class="pill" id="hGoal"></span><span class="pill" id="hA"></span><span class="pill" id="hB"></span>
+<button class="g hide" id="bPause">⏸ Pause</button><button class="g" id="bMenu">☰ Menu</button></div>
+<div class="wrap">
+<div class="card" style="padding:8px"><canvas id="cv" width="960" height="600" aria-label="Rock cycle scene. Your rock moves between Earth's surface, rivers and seas, underground layers, deep underground and the magma chamber."></canvas>
+<div class="say" id="say" aria-live="polite"></div>
+<div class="acts" id="acts"></div>
+<div class="lanes hide" id="lanes"></div>
+<p class="k hide" id="runHelp" style="font-size:13.5px;color:var(--mut);margin:6px 4px 0">Pick a lane before your rock reaches the gate: arrow keys or W and S, keys 1 2 3, tap a lane on the picture, or tap a button.</p>
+</div>
+<div class="card side" id="side">
+<h3>Your rock</h3><div class="rk"><canvas id="cCur" width="128" height="104"></canvas><div id="cur"></div></div>
+<h3>Target rock</h3><div class="rk"><canvas id="cTg" width="128" height="104"></canvas><div id="tgt"></div></div>
+<h3>What moved your rock</h3><div class="en" id="en"></div>
+<p class="k" style="margin:4px 0 0">The Sun drives weather and moving water. Gravity pulls sediment down. Earth's inner heat drives melting, heat and pressure, and moving plates.</p>
+<h3>Rock journey</h3><ol class="log" id="log"></ol>
+<div class="row" id="mBtns"><button class="g" id="bHint">💡 Hint</button><button class="g" id="bRestart">↺ Restart</button></div>
+</div>
+</div>
+</main>
+<div class="ov" id="ov"><div class="box" id="box" role="dialog" aria-modal="true" aria-labelledby="bt"></div></div>
+<footer>Rock Cycle Run · Mr. Walker's Walker Labs</footer>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+/* ---------- rocks and rules ---------- */
+const R={
+ magma:{n:"Magma",t:"Melted rock",c:"#ff7a1a",p:"lava",a:"Melted rock below Earth's surface. When it reaches the surface it is called lava."},
+ granite:{n:"Granite",t:"Igneous",c:"#dcbcab",p:"speck",a:"Magma cooled slowly underground, so it has large crystals you can see."},
+ basalt:{n:"Basalt",t:"Igneous",c:"#4a4d54",p:"dots",a:"Lava cooled quickly at the surface, so its crystals are tiny."},
+ obsidian:{n:"Obsidian",t:"Igneous",c:"#1b1b22",p:"glass",a:"Lava cooled so fast that no crystals formed. It looks like black glass."},
+ sediment:{n:"Sediment",t:"Loose pieces",c:"#c9a36a",p:"bits",loose:1,a:"Weathering broke the rock into pieces, and erosion is carrying them away."},
+ gravel:{n:"Gravel",t:"Loose sediment",c:"#a3927e",p:"pebble",loose:1,a:"Big rounded pieces that a fast stream dropped."},
+ sand:{n:"Sand",t:"Loose sediment",c:"#e3c98e",p:"grain",loose:1,a:"Small grains that settled where the river slowed down."},
+ mud:{n:"Mud",t:"Loose sediment",c:"#8b7b6b",p:"fine",loose:1,a:"Tiny clay bits that settled slowly in calm, deep water."},
+ limemud:{n:"Lime mud & shells",t:"Loose sediment",c:"#ece3cf",p:"shell",loose:1,a:"Shells of sea life pile up with your tiny bits in a warm, shallow sea."},
+ conglomerate:{n:"Conglomerate",t:"Sedimentary",c:"#ad9f8a",p:"pebble",a:"Rounded pebbles cemented together."},
+ sandstone:{n:"Sandstone",t:"Sedimentary",c:"#d8b47a",p:"grain",a:"Sand grains pressed and cemented together, often in layers."},
+ shale:{n:"Shale",t:"Sedimentary",c:"#706a66",p:"layers",a:"Mud and clay pressed into thin layers."},
+ limestone:{n:"Limestone",t:"Sedimentary",c:"#e2d6b8",p:"shell",a:"Made mostly from shells of sea life. Oklahoma has lots of it."},
+ slate:{n:"Slate",t:"Metamorphic",c:"#4f5663",p:"flat",a:"Shale changed by heat and pressure into hard, flat sheets."},
+ schist:{n:"Schist",t:"Metamorphic",c:"#8d938b",p:"sparkle",a:"Heat and pressure lined up shiny mica crystals in wavy layers."},
+ gneiss:{n:"Gneiss",t:"Metamorphic",c:"#c9bdae",p:"bands",a:"Strong heat and pressure squeezed its minerals into light and dark bands."},
+ marble:{n:"Marble",t:"Metamorphic",c:"#f2f0ea",p:"veins",a:"Limestone changed by heat and pressure. Statues are carved from it."},
+ quartzite:{n:"Quartzite",t:"Metamorphic",c:"#e9d3cc",p:"sugar",a:"Sandstone changed by heat and pressure into a very hard rock."}
+};
+const HP={granite:"gneiss",basalt:"schist",obsidian:"schist",conglomerate:"quartzite",sandstone:"quartzite",shale:"slate",limestone:"marble",slate:"schist",schist:"gneiss",gneiss:"gneiss",marble:"marble",quartzite:"quartzite"};
+const ENV={stream:{n:"Fast mountain stream",s:"gravel",p:[312,180],d:"Fast water drops only the biggest pieces: gravel."},
+ beach:{n:"Beach or river mouth",s:"sand",p:[624,230],d:"The river slows down and drops sand."},
+ shallow:{n:"Warm shallow sea",s:"limemud",p:[704,264],d:"Shells and lime mud pile up with the tiny bits."},
+ deep:{n:"Calm deep ocean",s:"mud",p:[880,320],d:"Only tiny clay bits drift this far: mud."}};
+const COMPACT={gravel:"conglomerate",sand:"sandstone",mud:"shale",limemud:"limestone"};
+const COOL={slow:{m:"granite",n:"Cool slowly underground",d:"Magma stays deep and cools over a very long time: big crystals."},
+ fast:{m:"basalt",n:"Erupt and cool fast",d:"Lava pours out of the volcano and cools quickly: tiny crystals."},
+ glass:{m:"obsidian",n:"Cool super fast",d:"Lava cools almost instantly: no crystals, like glass."}};
+const ACT=[
+ {id:"erode",e:"🌧️",n:"Weather & erode",k:"Rain, wind, ice and roots break surface rock; water carries the pieces",en:"sun",tm:"thousands to millions of years"},
+ {id:"deposit",e:"🏖️",n:"Deposit",k:"Water slows down and drops its sediment",en:"grav",sub:ENV,tm:"days to years for each layer"},
+ {id:"compact",e:"🧱",n:"Compact & cement",k:"Layers press down; minerals glue the pieces into rock",en:"grav",tm:"millions of years"},
+ {id:"bury",e:"⬇️",n:"Bury deep",k:"Moving plates push rock far underground",en:"inner",tm:"millions of years"},
+ {id:"hp",e:"🔥",n:"Heat & pressure",k:"Deep heat and squeezing change rock without melting it",en:"inner",tm:"millions of years"},
+ {id:"melt",e:"🌋",n:"Melt",k:"Rock gets hot enough to melt into magma",en:"inner",tm:"thousands to millions of years"},
+ {id:"cool",e:"❄️",n:"Cool & harden",k:"Magma or lava loses heat and forms crystals",en:"inner",sub:COOL},
+ {id:"uplift",e:"⬆️",n:"Uplift",k:"Plates push rock up; erosion strips away the rock above",en:"inner",tm:"millions of years"}];
+const AC={};ACT.forEach(a=>AC[a.id]=a);
+const COOLTM={slow:"thousands to millions of years",fast:"days to weeks",glass:"seconds to hours"};
+const KEYS=[];ACT.forEach(a=>{if(a.sub)Object.keys(a.sub).forEach(s=>KEYS.push(a.id+":"+s));else KEYS.push(a.id);});
+const LOCN={surface:"Earth's surface",river:"Carried by a river",floor:"Settled in a layer",buried:"Underground",deep:"Deep underground",molten:"Magma chamber"};
+const EN={sun:["☀️","Sun","#f2b632"],grav:["🌍","Gravity","#3f8fd2"],inner:["🌋","Earth's inner heat","#e0562a"]};
+function keyName(k){const [a,s]=k.split(":");if(a==="deposit")return "Deposit: "+ENV[s].n.toLowerCase();if(a==="cool")return COOL[s].n;return AC[a].n;}
+function keyEmoji(k){return AC[k.split(":")[0]].e;}
+function skey(s){return s.m+"|"+s.loc+(s.loc==="floor"?"|"+s.env:"");}
+function step(st,key){
+ const [a,sub]=key.split(":"),m=st.m,M=R[m],no=h=>({ok:0,h});
+ switch(a){
+ case"erode":
+  if(st.loc==="molten")return no("Magma has to cool and harden into rock first.");
+  if(M.loose)return no(st.loc==="river"?"It is already in pieces. Let the water drop it somewhere (Deposit).":"These pieces are already loose and settled. Compact & cement them into rock first.");
+  if(st.loc!=="surface")return no("Weathering only happens at Earth's surface, where rain, wind and ice can reach the rock. Uplift it first.");
+  return {ok:1,st:{m:"sediment",loc:"river",src:m}};
+ case"deposit":
+  if(m!=="sediment")return no(M.loose?"It has already settled in a layer. Next the layers need to be pressed and glued.":"Only loose pieces carried by water, wind or ice can be deposited. Weather & erode a rock at the surface first.");
+  return {ok:1,st:{m:ENV[sub].s,loc:"floor",env:sub}};
+ case"compact":
+  if(st.loc!=="floor")return no(m==="sediment"?"The pieces are still moving. Deposit them first so they pile up in layers.":"Compaction and cementation work on loose sediment that has settled in layers.");
+  return {ok:1,st:{m:COMPACT[m],loc:"buried",env:st.env}};
+ case"bury":
+  if(st.loc==="molten")return no("Magma has to cool and harden first.");
+  if(st.loc==="deep")return no("It is already deep underground.");
+  if(M.loose)return no(st.loc==="river"?"Moving pieces can't be buried. Deposit them first.":"Compact & cement the loose layers into rock first.");
+  return {ok:1,st:{m,loc:"deep"}};
+ case"hp":case"melt":
+  if(st.loc==="molten")return no(a==="melt"?"It is already melted.":"Magma has to cool into rock first.");
+  if(M.loose)return no("Loose sediment needs to become solid rock first (Deposit, then Compact & cement).");
+  if(st.loc!=="deep")return no("Not deep enough. Only deep underground is it this hot. Bury it deep first.");
+  return a==="melt"?{ok:1,st:{m:"magma",loc:"molten"}}:{ok:1,st:{m:HP[m],loc:"deep"},same:HP[m]===m};
+ case"cool":
+  if(m!=="magma")return no("Only magma or lava can cool and harden. Melt a rock first.");
+  return {ok:1,st:{m:COOL[sub].m,loc:sub==="slow"?"buried":"surface",vol:sub!=="slow"}};
+ case"uplift":
+  if(st.loc==="molten")return no("Magma has to cool and harden first.");
+  if(st.loc==="surface"||st.loc==="river")return no("It is already at the surface.");
+  if(M.loose)return no("Loose layers get pressed into rock before they are lifted. Compact & cement first.");
+  return {ok:1,st:{m,loc:"surface"}};
+ }
+ return no("");
+}
+/* shortest paths */
+function bfs(st,tm){
+ if(st.m===tm)return [];const seen=new Set([skey(st)]);let q=[[st,[]]];
+ while(q.length){const nq=[];for(const [s,p] of q){for(const k of KEYS){const r=step(s,k);if(!r.ok)continue;const ks=skey(r.st);if(seen.has(ks))continue;seen.add(ks);const np=p.concat(k);if(r.st.m===tm)return np;nq.push([r.st,np]);}}q=nq;}
+ return null;
+}
+function reach(st){const out={},seen=new Set([skey(st)]);let q=[st],d=0;while(q.length&&d<7){d++;const nq=[];for(const s of q)for(const k of KEYS){const r=step(s,k);if(!r.ok)continue;const ks=skey(r.st);if(seen.has(ks))continue;seen.add(ks);if(!(r.st.m in out))out[r.st.m]=d;nq.push(r.st);}q=nq;}return out;}
+/* ---------- missions ---------- */
+const MIS=[
+ {s:{m:"magma",loc:"molten"},t:"granite",n:"Slow and steady",d:"Magma sits deep under a volcano. Make granite with big crystals."},
+ {s:{m:"magma",loc:"molten"},t:"basalt",n:"Volcano!",d:"The volcano is rumbling. Make basalt with tiny crystals."},
+ {s:{m:"granite",loc:"surface"},t:"sandstone",n:"Beach day",d:"Granite sits on a mountaintop. Turn it into sandstone."},
+ {s:{m:"basalt",loc:"surface",vol:1},t:"shale",n:"Deep sea mud",d:"Basalt cooled on the side of the volcano. Turn it into shale."},
+ {s:{m:"shale",loc:"buried",env:"deep"},t:"slate",n:"Under pressure",d:"Shale is buried under the ocean floor. Turn it into slate."},
+ {s:{m:"limestone",loc:"buried",env:"shallow"},t:"marble",n:"Statue stone",d:"Limestone made of old shells is underground. Turn it into marble."},
+ {s:{m:"granite",loc:"surface"},t:"gneiss",n:"Banded rock",d:"Turn mountaintop granite into gneiss with light and dark bands."},
+ {s:{m:"sandstone",loc:"buried",env:"beach"},t:"basalt",n:"Full circle",d:"Sandstone is underground. Turn it into basalt from a volcano."},
+ {s:{m:"gneiss",loc:"deep"},t:"conglomerate",n:"Mountain stream",d:"Gneiss is deep underground. Turn it into conglomerate full of pebbles."},
+ {s:{m:"obsidian",loc:"surface",vol:1},t:"limestone",n:"Shell sea",d:"Obsidian sits on the volcano. Get its bits into limestone."},
+ {s:{m:"shale",loc:"buried",env:"deep"},t:"schist",n:"Squeeze twice",d:"Shale is underground. Turn it into sparkly schist."},
+ {s:{m:"marble",loc:"buried"},t:"obsidian",n:"Black glass",d:"Marble is underground. Turn it into obsidian."},
+ {s:{m:"limestone",loc:"surface"},t:"quartzite",n:"Oklahoma hills",d:"Limestone sits at the surface, like in the Arbuckle Mountains. Turn it into quartzite."},
+ {s:{m:"granite",loc:"buried"},t:"slate",n:"Wichita granite",d:"Oklahoma's Wichita Mountains are granite that cooled underground. Take this granite all the way to slate."}
+];
+MIS.forEach(m=>{m.par=bfs(m.s,m.t).length;});
+/* ---------- questions ---------- */
+const Q68=[
+ ["6.ESS2.1","What energy melts rock deep underground?","Heat from Earth's interior","Energy from the Sun","Energy from the Moon","Wind energy","Earth's inside is very hot. That inner heat melts rock and drives heat and pressure."],
+ ["6.ESS2.1","Rain and wind weather rocks at the surface. Which energy source mostly drives them?","The Sun","Earth's core","Magma","The Moon","The Sun heats air and water, which makes wind, rain and the water cycle. Gravity then pulls the water downhill."],
+ ["6.ESS2.1","Why does granite have large crystals?","Its magma cooled slowly underground","Its lava cooled fast at the surface","It was squeezed by pressure","Minerals glued it together","Slow cooling gives crystals time to grow big."],
+ ["6.ESS2.1","Why does basalt have tiny crystals?","Its lava cooled quickly at the surface","Its magma cooled slowly underground","It formed from shells","Rain weathered it","Fast cooling leaves little time for crystals to grow."],
+ ["6.ESS2.1","Which processes turn sediment into sedimentary rock?","Compaction and cementation","Melting and cooling","Heat and pressure","Weathering and erosion","Layers press the sediment together (compaction) and minerals glue it (cementation)."],
+ ["6.ESS2.1","A metamorphic rock forms when…","Heat and pressure change a rock without melting it","Lava cools at the surface","Sediment is glued together","Rock is broken into pieces","Metamorphic means changed form. The rock stays solid the whole time."],
+ ["6.ESS2.1","Shale gets buried deep, heated and squeezed. It becomes…","Slate","Granite","Sandstone","Basalt","Shale becomes slate. More heat and pressure can turn slate into schist."],
+ ["6.ESS2.1","Limestone changed by heat and pressure becomes…","Marble","Obsidian","Shale","Conglomerate","Marble is limestone that was changed by heat and pressure."],
+ ["6.ESS2.1","Can an igneous rock become a sedimentary rock?","Yes, by weathering, erosion, deposition, compaction and cementation","No, igneous rocks never change","Only by melting","Only in outer space","Any rock at the surface can be broken down and rebuilt as sedimentary rock."],
+ ["6.ESS2.1","In the rock cycle, the matter in rocks is…","Recycled into new rocks, not used up","Destroyed when rocks melt","Made new by the Sun","Lost into space","The same matter keeps cycling. It only changes form."],
+ ["6.ESS2.1","Oklahoma's Wichita Mountains are granite that cooled deep underground. How did it get to the surface?","Uplift raised it and erosion wore away the rock above","It fell from space","Rain made it","It cooled on the surface","Plate forces lifted the land, and millions of years of erosion uncovered the granite."],
+ ["6.ESS2.1","What is magma called once it reaches Earth's surface?","Lava","Sediment","Gneiss","Cement","Lava is magma at the surface. It cools fast into rocks like basalt."],
+ ["6.ESS2.2","What is the difference between weathering and erosion?","Weathering breaks rock down; erosion moves the pieces","They mean the same thing","Erosion breaks rock; weathering moves it","Weathering only happens underground","Break it down = weathering. Carry it away = erosion."],
+ ["6.ESS2.2","A river slows down where it enters the ocean. What happens to its sand?","It is deposited","It melts","It turns into magma","It speeds up","Slower water can't carry as much, so it drops (deposits) sediment."],
+ ["6.ESS2.2","Where do the biggest rock pieces usually settle?","Near the mountains, where a fast stream first slows","Far out in calm, deep ocean","High in the air","At the top of a volcano","Heavy gravel drops first. Only tiny clay bits travel far into deep water."],
+ ["6.ESS2.2","Which change happens fastest?","Lava erupting and cooling","Mountains being uplifted","A canyon being carved","Sand becoming sandstone","Eruptions take hours or days. Most rock cycle changes take thousands to millions of years."],
+ ["6.ESS2.2","Which can carry huge boulders and grind rock into sediment?","A glacier","A gentle breeze","Calm lake water","Sunlight","Glaciers are moving masses of ice that scrape and carry giant rocks."],
+ ["6.ESS2.2","Plant roots grow into cracks and split a rock apart. This is…","Weathering","Deposition","Cementation","Melting","Roots, ice and water all break rock down. That is weathering."],
+ ["6.ESS2.2","Most rock cycle changes take…","Thousands to millions of years","A few seconds","One school year","About a week","Rock changes are usually very slow. A few, like eruptions, are fast."]
+];
+const Q5=[
+ ["5.ESS2.1","Rain falls on a mountain and breaks off pieces of rock. Which two spheres are interacting?","Hydrosphere and geosphere","Atmosphere and biosphere","Biosphere and hydrosphere","Only the atmosphere","Water (hydrosphere) is changing rock (geosphere)."],
+ ["5.ESS2.1","Tree roots crack a rock. Which two spheres are interacting?","Biosphere and geosphere","Hydrosphere and atmosphere","Atmosphere and geosphere","Only the hydrosphere","Living things (biosphere) are changing rock (geosphere)."],
+ ["5.ESS2.1","Wind blows sand across a desert. Which two spheres are interacting?","Atmosphere and geosphere","Biosphere and hydrosphere","Hydrosphere and geosphere","Only the biosphere","Air (atmosphere) moves bits of rock (geosphere)."],
+ ["5.ESS2.1","A volcano blasts ash into the sky. Which two spheres are interacting?","Geosphere and atmosphere","Biosphere and hydrosphere","Hydrosphere and atmosphere","Only the biosphere","Rock and ash from the geosphere go into the air (atmosphere)."],
+ ["5.ESS2.1","Shells from sea animals pile up and become limestone. Which two spheres are interacting?","Biosphere and geosphere","Atmosphere and hydrosphere","Only the atmosphere","Atmosphere and biosphere","Living things (biosphere) become part of rock (geosphere)."],
+ ["5.ESS2.1","A river carries sand to the ocean. Which sphere is moving pieces of the geosphere?","Hydrosphere","Atmosphere","Biosphere","None of them","Moving water is part of the hydrosphere."],
+ ["5.ESS2.1","Which part of Earth is the geosphere?","Rock, soil and Earth's inside","All the water","All living things","The air","The geosphere is the solid Earth."],
+ ["5.ESS2.1","A glacier scrapes rock as it slides downhill. Which two spheres are interacting?","Hydrosphere and geosphere","Biosphere and atmosphere","Only the atmosphere","Biosphere and hydrosphere","Ice is frozen water, part of the hydrosphere, and it grinds rock."]
+];
+/* ---------- state ---------- */
+const cv=$("cv"),ctx=cv.getContext("2d"),W=960,H=600;
+let mode="mis",band="68",mi=0,st=null,steps=0,mist=0,hinted=false,log=[],enc={sun:0,grav:0,inner:0},taken=[],busy=false,paused=false,deck=[];
+let anim=null,parts=[],flash=0,curPos=[170,60];
+let run=null;
+const store=(()=>{try{return JSON.parse(localStorage.getItem("rcr1")||"{}");}catch(e){return {};}})();
+store.stars=store.stars||{};function saveStore(){try{localStorage.setItem("rcr1",JSON.stringify(store));}catch(e){}}
+function grade(){try{const s=window.mwStudent&&window.mwStudent.get();return s&&s.grade?String(s.grade):"";}catch(e){return "";}}
+function bandAuto(){return grade()==="5"?"5":"68";}
+band=store.band||bandAuto();
+const GS=MWGame({name:"Rock Cycle Run",key:"rcr",area:"sci",site:"Science Lab",
+ where:()=>mode==="run"?"Rock Run":"Mission "+(mi+1)+": "+R[MIS[mi].s.m].n+" to "+R[MIS[mi].t].n});
+GS.box($("save"));
+function stdMain(){return band==="5"?"5.ESS2.1":"6.ESS2.1";}
+function nextQ(){if(!deck.length){deck=(band==="5"?Q5:Q68).slice();for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]];}}return deck.pop();}
+/* ---------- scene ---------- */
+const GROUND=[[0,215],[40,190],[90,125],[130,150],[170,82],[215,140],[250,120],[290,182],[312,200],[340,202],[372,150],[396,104],[424,104],[448,150],[478,203],[505,212],[545,218],[590,228],[612,238],[640,258],[704,286],[760,300],[840,322],[900,342],[960,350]];
+const SEA=232;
+function groundY(x){for(let i=1;i<GROUND.length;i++){const [x1,y1]=GROUND[i],[x0,y0]=GROUND[i-1];if(x<=x1)return y0+(y1-y0)*(x-x0)/(x1-x0);}return 350;}
+const scene=document.createElement("canvas");scene.width=W;scene.height=H;
+function drawScene(){
+ const g=scene.getContext("2d");
+ let gr=g.createLinearGradient(0,0,0,240);gr.addColorStop(0,"#7cc3f0");gr.addColorStop(1,"#d5eefb");g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.fillStyle="#ffd34d";g.beginPath();g.arc(890,52,26,0,7);g.fill();g.strokeStyle="#ffd34d";g.lineWidth=4;for(let i=0;i<10;i++){const a=i*Math.PI/5;g.beginPath();g.moveTo(890+Math.cos(a)*34,52+Math.sin(a)*34);g.lineTo(890+Math.cos(a)*46,52+Math.sin(a)*46);g.stroke();}
+ g.fillStyle="#fff";[[110,40],[560,60],[700,36]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,34,12,0,0,7);g.ellipse(x+26,y-6,24,12,0,0,7);g.fill();});
+ // sea
+ g.fillStyle="#3d8fd0";g.fillRect(600,SEA,W-600,140);
+ // ground
+ g.beginPath();g.moveTo(0,H);GROUND.forEach(([x,y])=>g.lineTo(x,y));g.lineTo(W,H);g.closePath();
+ gr=g.createLinearGradient(0,150,0,H);gr.addColorStop(0,"#a7835a");gr.addColorStop(.42,"#8a6744");gr.addColorStop(.7,"#7a4a33");gr.addColorStop(1,"#b7411f");g.fillStyle=gr;g.fill();
+ // grass and snow
+ g.save();g.beginPath();GROUND.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.lineWidth=8;g.strokeStyle="#5e9e43";g.stroke();g.restore();
+ g.fillStyle="#fff";g.beginPath();g.moveTo(150,105);g.lineTo(170,82);g.lineTo(190,108);g.lineTo(178,100);g.lineTo(168,110);g.lineTo(160,100);g.closePath();g.fill();
+ // sea floor
+ g.beginPath();for(let x=600;x<=W;x+=8)g.lineTo(x,groundY(x));g.lineWidth=6;g.strokeStyle="#c9b07a";g.stroke();
+ // sediment layers under sea
+ const lc=["#c7a873","#a8916e","#cbbd98","#8f7a62"];for(let L=0;L<4;L++){g.beginPath();for(let x=612;x<=W;x+=8){g.lineTo(x,groundY(x)+14+L*16+Math.sin(x/40+L)*2);}g.lineWidth=12;g.strokeStyle=lc[L]+"aa";g.stroke();}
+ // river
+ g.beginPath();g.moveTo(262,140);g.quadraticCurveTo(300,190,330,201);g.lineTo(350,201);g.moveTo(478,206);g.quadraticCurveTo(560,222,612,236);g.lineWidth=7;g.strokeStyle="#4aa3e0";g.stroke();
+ // deep glow, magma chamber, conduit
+ gr=g.createRadialGradient(400,535,10,400,535,180);gr.addColorStop(0,"#ff9a2e");gr.addColorStop(.5,"#e0562a55");gr.addColorStop(1,"#e0562a00");g.fillStyle=gr;g.fillRect(150,380,500,220);
+ g.strokeStyle="#ff7a1a";g.lineWidth=12;g.beginPath();g.moveTo(404,490);g.bezierCurveTo(395,380,418,250,410,108);g.stroke();
+ g.fillStyle="#ff7a1a";g.beginPath();g.ellipse(400,532,118,46,0,0,7);g.fill();g.fillStyle="#ffc14d";g.beginPath();g.ellipse(390,526,70,22,0,0,7);g.fill();
+ g.fillStyle="#ff7a1a";g.beginPath();g.ellipse(410,104,15,6,0,0,7);g.fill();
+ // labels
+ g.font="600 17px Lexend, sans-serif";g.textAlign="center";g.textBaseline="middle";
+ const tag=(t,x,y,dark)=>{const w=g.measureText(t).width+16;g.fillStyle=dark?"#0008":"#ffffffd0";g.beginPath();g.roundRect(x-w/2,y-12,w,24,8);g.fill();g.fillStyle=dark?"#fff":"#2b2116";g.fillText(t,x,y+1);};
+ tag("Mountains",80,100);tag("Volcano",410,72);tag("Mountain stream",300,236);tag("River",545,246);tag("Beach",634,206);tag("Shallow sea",720,226);tag("Deep ocean",880,270);
+ tag("Layers of sediment",830,410,1);tag("Deep underground: heat & pressure",690,515,1);tag("Magma chamber",400,585,1);tag("Underground",250,330,1);
+}
+/* ---------- rock drawing ---------- */
+function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h;}
+function rnd(seed){let x=seed*9301+49297;return ()=>{x=(x*9301+49297)%233280;return x/233280;};}
+function blobPath(c,x,y,r,seed){c.beginPath();for(let i=0;i<12;i++){const a=i/12*Math.PI*2,k=1+.11*Math.sin(seed*3+i*1.7)+.06*Math.cos(seed+i*2.3),px=x+Math.cos(a)*r*k*1.12,py=y+Math.sin(a)*r*k*.9;i?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();}
+function drawRock(c,x,y,r,m,o){
+ o=o||{};const M=R[m],seed=hash(m),rn=rnd(seed),t=performance.now()/1000;
+ if(M.p==="bits"){[[-.55,.25,.5],[.5,.3,.45],[.05,-.35,.42],[.0,.25,.62]].forEach(([dx,dy,s],i)=>{blobPath(c,x+dx*r,y+dy*r,r*s,seed+i);c.fillStyle=M.c;c.fill();c.lineWidth=2;c.strokeStyle="#3a2a1a";c.stroke();});eyes(c,x,y+r*.18,r*.62,o);return;}
+ c.save();blobPath(c,x,y,r,seed);
+ if(M.p==="lava"){const gr=c.createRadialGradient(x,y,2,x,y,r*1.3);gr.addColorStop(0,"#fff3a0");gr.addColorStop(.5,"#ff9a2e");gr.addColorStop(1,"#d9381e");c.fillStyle=gr;c.shadowColor="#ff7a1a";c.shadowBlur=18+6*Math.sin(t*5);c.fill();c.shadowBlur=0;}
+ else{c.fillStyle=M.c;c.fill();}
+ c.save();c.clip();
+ const dots=(n,cols,r0,r1)=>{for(let i=0;i<n;i++){c.fillStyle=cols[i%cols.length];c.beginPath();c.arc(x+(rn()-.5)*2.3*r,y+(rn()-.5)*2*r,r0+rn()*(r1-r0),0,7);c.fill();}};
+ const lines=(n,col,w,wave)=>{c.strokeStyle=col;c.lineWidth=w;for(let i=0;i<n;i++){const yy=y-r+(i+.5)*2*r/n;c.beginPath();for(let xx=x-r*1.3;xx<=x+r*1.3;xx+=4)c.lineTo(xx,yy+(wave?Math.sin(xx/(r*.25)+i)*wave:0));c.stroke();}};
+ switch(M.p){
+  case"speck":dots(28,["#222","#fff","#b97a6a","#f4e3da"],r*.06,r*.16);break;
+  case"dots":dots(40,["#6a6d74","#33353a"],r*.03,r*.06);break;
+  case"glass":c.strokeStyle="#ffffff88";c.lineWidth=r*.12;c.beginPath();c.arc(x-r*.2,y-r*.15,r*.55,3.6,4.6);c.stroke();break;
+  case"pebble":for(let i=0;i<11;i++){c.fillStyle=["#c8b9a2","#7d6d5c","#e0d3bd","#958373"][i%4];c.beginPath();c.ellipse(x+(rn()-.5)*2.1*r,y+(rn()-.5)*1.8*r,r*(.13+rn()*.12),r*(.1+rn()*.08),rn()*3,0,7);c.fill();}break;
+  case"grain":dots(70,["#b98f55","#f2dfb0"],r*.025,r*.05);if(M.t==="Sedimentary")lines(4,"#b0894f66",2,0);break;
+  case"fine":dots(30,["#76675a","#9c8c7c"],r*.03,r*.05);break;
+  case"shell":for(let i=0;i<7;i++){const sx=x+(rn()-.5)*1.9*r,sy=y+(rn()-.5)*1.6*r;c.strokeStyle="#a8987a";c.lineWidth=2;c.beginPath();c.arc(sx,sy,r*.13,3.3,6.1);c.stroke();c.beginPath();c.moveTo(sx,sy);c.lineTo(sx,sy-r*.12);c.stroke();}break;
+  case"layers":lines(7,"#57524e",2.5,0);break;
+  case"flat":lines(5,"#3c424d",2,0);c.strokeStyle="#ffffff22";c.lineWidth=3;c.beginPath();c.moveTo(x-r,y-r*.4);c.lineTo(x+r,y-r*.5);c.stroke();break;
+  case"sparkle":lines(5,"#6b716a",2,r*.12);for(let i=0;i<10;i++){c.fillStyle="#fff";const sx=x+(rn()-.5)*2*r,sy=y+(rn()-.5)*1.7*r,k=.5+.5*Math.sin(t*4+i);c.globalAlpha=k;c.fillRect(sx,sy,3,3);}c.globalAlpha=1;break;
+  case"bands":c.strokeStyle="#5b524a";c.lineWidth=r*.18;for(let i=0;i<4;i++){const yy=y-r*.75+i*r*.5;c.beginPath();for(let xx=x-r*1.3;xx<=x+r*1.3;xx+=4)c.lineTo(xx,yy+Math.sin(xx/(r*.3))*r*.12);c.stroke();}break;
+  case"veins":c.strokeStyle="#9aa0a8";c.lineWidth=1.5;for(let i=0;i<3;i++){c.beginPath();let xx=x-r*1.1,yy=y+(rn()-.5)*r;c.moveTo(xx,yy);for(let k=0;k<6;k++){xx+=r*.4;yy+=(rn()-.5)*r*.5;c.lineTo(xx,yy);}c.stroke();}break;
+  case"sugar":dots(60,["#fff7f4","#d7b9b0"],r*.025,r*.05);break;
+ }
+ c.restore();blobPath(c,x,y,r,seed);c.lineWidth=Math.max(2,r*.08);c.strokeStyle=M.p==="lava"?"#a52a12":"#2e2418";c.stroke();c.restore();
+ eyes(c,x,y,r,o);
+}
+function eyes(c,x,y,r,o){
+ if(o.noEyes)return;const lx=o.look?o.look[0]:0,ly=o.look?o.look[1]:0;
+ [[-.32,-.12],[.32,-.12]].forEach(([dx,dy])=>{c.fillStyle="#fff";c.beginPath();c.ellipse(x+dx*r,y+dy*r,r*.19,r*.22,0,0,7);c.fill();c.lineWidth=1.5;c.strokeStyle="#0006";c.stroke();
+  c.fillStyle="#111";c.beginPath();c.arc(x+dx*r+lx*r*.07,y+dy*r+ly*r*.08,r*.09,0,7);c.fill();});
+ c.strokeStyle="#111";c.lineWidth=Math.max(1.5,r*.06);c.beginPath();if(o.sad)c.arc(x,y+r*.42,r*.18,3.6,5.8);else c.arc(x,y+r*.2,r*.2,.4,2.7);c.stroke();
+}
+function mini(cid,m){const c=$(cid).getContext("2d");c.clearRect(0,0,128,104);drawRock(c,64,52,34,m);}
+/* ---------- positions and effects ---------- */
+function pos(s){switch(s.loc){
+ case"surface":return s.vol?[482,182]:[170,62];
+ case"river":return [545,198];
+ case"floor":return ENV[s.env].p;
+ case"buried":return s.env?[ENV[s.env].p[0],ENV[s.env].p[1]+(s.env==="stream"?95:80)]:[262,440];
+ case"deep":return [650,470];
+ case"molten":return [400,526];}return [480,300];}
+function burst(x,y,kind){
+ const P={erode:["#4aa3e0",18,0,-1],deposit:["#e3c98e",14,0,1],compact:["#8a6744",14,0,0],bury:["#5a3d28",14,0,1],hp:["#ff5a2a",22,0,0],melt:["#ffb020",26,0,-1],cool:["#9fd8ff",22,0,-1],uplift:["#ffffff",16,0,-1],bad:["#ff4040",12,0,0],goal:["#ffd34d",50,0,-1]}[kind]||["#fff",10,0,0];
+ for(let i=0;i<P[1];i++){const a=Math.random()*7,v=60+Math.random()*160;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v+P[3]*60,life:.8+Math.random()*.6,c:P[0],r:2+Math.random()*4});}
+}
+/* ---------- missions UI ---------- */
+function buildActs(){
+ $("acts").innerHTML=ACT.map((a,i)=>`<button data-a="${a.id}" title="Key ${i+1}"><span class="e">${a.e}</span><b>${a.n}</b><small>${a.k}</small></button>`).join("");
+ $("acts").querySelectorAll("button").forEach(b=>b.onclick=()=>pickAct(b.dataset.a,b));
+}
+function startMission(i){
+ mode="mis";mi=i;const M=MIS[i];st=Object.assign({},M.s);steps=0;mist=0;hinted=false;log=[];taken=[];enc={sun:0,grav:0,inner:0};busy=false;anim=null;run=null;
+ curPos=pos(st);clearHint();
+ log.push("Start: "+R[st.m].n+" ("+LOCN[st.loc].toLowerCase()+")");
+ say(`<b>Mission ${i+1}: ${M.n}.</b> ${M.d} Fewest steps: ${M.par}.`);
+ showMode();paint();closeOv();
+}
+function pickAct(a,btn){
+ if(busy||mode!=="mis"||paused)return;
+ const A=AC[a];
+ if(A.sub){const probe=step(st,a+":"+Object.keys(A.sub)[0]);if(!probe.ok)return bad(probe.h,btn,a);
+  const opts=Object.entries(A.sub).map(([k,v])=>`<button data-k="${a}:${k}"><b>${a==="deposit"?v.n:v.n}</b><small>${v.d}</small></button>`).join("");
+  openOv(`<h2 id="bt">${A.e} ${a==="deposit"?"Where does the sediment settle?":"How does the magma cool?"}</h2><p>${a==="deposit"?"Moving water drops different sizes of pieces in different places.":"How fast it cools decides the crystal size."}</p><div class="opts">${opts}</div><div class="row"><button class="g" id="bx">Cancel</button></div>`);
+  $("box").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{closeOv();doKey(b.dataset.k);});$("bx").onclick=closeOv;return;}
+ const r=step(st,a);if(!r.ok)return bad(r.h,btn,a);doKey(a);
+}
+function bad(h,btn,a){mist++;say("🚫 <b>"+AC[a].n+" can't happen yet.</b> "+h);burst(curPos[0],curPos[1],"bad");flash=.4;
+ if(btn){btn.classList.remove("bad");void btn.offsetWidth;btn.classList.add("bad");}paint();}
+function doKey(k){
+ const r=step(st,k);if(!r.ok)return;const [a,s]=k.split(":"),A=AC[a];clearHint();
+ const from=st,to=r.st;steps++;taken.push(k);enc[A.en]++;
+ const p0=pos(from),p1=pos(to);anim={p0,p1,t0:performance.now(),dur:1000,kind:a};busy=true;burst(p0[0],p0[1],a);
+ st=to;
+ const tm=a==="cool"?COOLTM[s]:A.tm;
+ let msg=`${A.e} <b>${keyName(k)}:</b> `;
+ if(a==="erode")msg+=`Weathering broke the ${R[from.m].n.toLowerCase()} into pieces, and a river is carrying them away (erosion).`;
+ else if(a==="deposit")msg+=`${ENV[s].d} Your rock is now ${R[to.m].n.toLowerCase()}.`;
+ else if(a==="compact")msg+=`Layers piled on top pressed the ${R[from.m].n.toLowerCase()} together, and minerals cemented it into <b>${R[to.m].n}</b>, a sedimentary rock.`;
+ else if(a==="bury")msg+=`Moving plates pushed the ${R[from.m].n.toLowerCase()} deep underground, where it is hot and the pressure is huge.`;
+ else if(a==="hp")msg+=r.same?`The ${R[from.m].n.toLowerCase()} stayed about the same. Heat and pressure can't change it much more here. That step didn't help.`:`Heat and pressure changed ${R[from.m].n.toLowerCase()} into <b>${R[to.m].n}</b>, a metamorphic rock. It never melted.`;
+ else if(a==="melt")msg+=`Earth's inner heat melted the ${R[from.m].n.toLowerCase()} into magma.`;
+ else if(a==="cool")msg+=`${COOL[s].d} You made <b>${R[to.m].n}</b>, an igneous rock.`;
+ else if(a==="uplift")msg+=`Plates pushed the land up and erosion wore away the rock above, so the ${R[from.m].n.toLowerCase()} is at the surface now.`;
+ msg+=` <span style="color:var(--mut)">(Takes ${tm}.)</span>`;
+ log.push(keyName(k)+" → "+R[to.m].n);say(msg);paint();
+ setTimeout(()=>{busy=false;if(mode==="mis"&&st.m===MIS[mi].t)win();},1050);
+}
+function win(){
+ const M=MIS[mi],best=M.par;let stars=steps<=best?3:steps<=best+2?2:1;if(hinted)stars=Math.min(stars,2);
+ burst(curPos[0],curPos[1],"goal");
+ GS.answer(stdMain(),steps<=best&&!hinted);
+ const prev=store.stars[mi]||0;if(stars>prev){store.stars[mi]=stars;saveStore();}
+ GS.run("Mission "+(mi+1)+" "+R[M.s.m].n+" to "+R[M.t].n+": "+steps+" steps (fewest "+best+") "+"★".repeat(stars));
+ askQ(()=>{
+  const sp=bfs(M.s,M.t);
+  const path=ks=>`<div class="path"><span>${R[M.s.m].n}</span>${ks.map(k=>"→ <span>"+keyEmoji(k)+" "+keyName(k)+"</span>").join(" ")}</div>`;
+  openOv(`<h2 id="bt">🎉 You made ${R[M.t].n}!</h2><div class="big" aria-label="${stars} of 3 stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>
+  <p>You took <b>${steps}</b> step${steps===1?"":"s"}. The fewest possible is <b>${best}</b>.${hinted?" You used a hint, so the most is 2 stars.":""}${mist?" You tried "+mist+" change"+(mist===1?"":"s")+" that couldn't happen yet.":""}</p>
+  <p class="k" style="margin-bottom:0">Your path:</p>${path(taken)}${steps>best?`<p class="k" style="margin-bottom:0">A shortest path:</p>${path(sp)}`:""}
+  <div class="row">${mi<MIS.length-1?'<button id="bn">Next mission →</button>':''}<button class="g" id="br">↺ Try again</button><button class="g" id="bm">All missions</button></div>`);
+  if($("bn"))$("bn").onclick=()=>startMission(mi+1);$("br").onclick=()=>startMission(mi);$("bm").onclick=menu;
+ });
+}
+function hint(){
+ if(mode!=="mis"||busy)return;const p=bfs(st,MIS[mi].t);if(!p||!p.length)return;hinted=true;clearHint();
+ const k=p[0],a=k.split(":")[0];const b=$("acts").querySelector(`[data-a="${a}"]`);if(b)b.classList.add("hint");
+ say("💡 <b>Hint:</b> try <b>"+keyName(k)+"</b> next. ("+p.length+" step"+(p.length===1?"":"s")+" left on the shortest path.)");
+}
+function clearHint(){$("acts").querySelectorAll(".hint").forEach(b=>b.classList.remove("hint"));}
+/* ---------- check questions ---------- */
+function askQ(done){
+ const q=nextQ(),opts=[q[2],q[3],q[4],q[5]].map((t,i)=>({t,ok:i===0})).sort(()=>Math.random()-.5);
+ openOv(`<h2 id="bt">🧠 Rock check</h2><p>${q[1]}</p><div class="opts">${opts.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join("")}</div><p id="qf" aria-live="polite"></p><div class="row"><button id="qc" class="hide">Continue</button></div>`);
+ let answered=false;
+ $("box").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const o=opts[+b.dataset.i];
+  GS.answer(q[0],o.ok);if(run&&o.ok)run.score+=50;
+  $("box").querySelectorAll("[data-i]").forEach(x=>{x.disabled=true;if(opts[+x.dataset.i].ok)x.classList.add("ok");});if(!o.ok)b.classList.add("no");
+  $("qf").innerHTML=(o.ok?"✅ <b>Right!</b> ":"❌ <b>Not quite.</b> ")+q[6]+(run&&o.ok?" +50 points.":"");$("qc").classList.remove("hide");$("qc").focus();
+  $("qc").onclick=()=>{closeOv();done();};});
+}
+/* ---------- Rock Run ---------- */
+const LY=[180,300,420],RX=170;
+function pickTarget(s){const r=reach(s),c=Object.keys(r).filter(m=>!R[m].loose&&m!=="magma"&&m!==s.m&&r[m]>=2&&r[m]<=4);return c[Math.random()*c.length|0]||"granite";}
+function startRun(){
+ mode="run";run={st:{m:"granite",loc:"surface"},score:0,hearts:3,time:120,speed:200,gate:null,lane:1,ly:LY[1],made:0,mist:0,over:false,shake:0,scroll:0,best:store.runBest||0,last:performance.now()};
+ const starts=[{m:"granite",loc:"surface"},{m:"basalt",loc:"surface",vol:1},{m:"limestone",loc:"buried",env:"shallow"},{m:"shale",loc:"buried",env:"deep"},{m:"magma",loc:"molten"}];
+ run.st=starts[Math.random()*starts.length|0];run.tg=pickTarget(run.st);st=run.st;log=["Start: "+R[st.m].n];enc={sun:0,grav:0,inner:0};
+ newGate();showMode();paint();closeOv();paused=false;
+ say(`<b>Rock Run!</b> Make <b>${R[run.tg].n}</b>. Pick the lane with the right change before each gate. 2 minutes, 3 hearts.`);
+}
+function newGate(){
+ const s=run.st,d0=bfs(s,run.tg).length,valid=[],invalid=[];
+ for(const k of KEYS){const r=step(s,k);if(r.ok&&!r.same&&skey(r.st)!==skey(s)){const p=bfs(r.st,run.tg);valid.push({k,d:p?p.length:99});}else if(!r.ok)invalid.push({k,h:r.h});}
+ valid.sort((a,b)=>a.d-b.d);const best=valid.filter(v=>v.d===valid[0].d);const pick=[best[Math.random()*best.length|0]];
+ const others=valid.filter(v=>v!==pick[0]);if(others.length)pick.push(others[Math.random()*others.length|0]);
+ const inv=invalid.sort(()=>Math.random()-.5);while(pick.length<3&&inv.length)pick.push(inv.pop());
+ pick.sort(()=>Math.random()-.5);
+ run.gate={x:W+140,lanes:pick.map(p=>({k:p.k,d:p.d==null?99:p.d}))};
+ run.gate.d0=d0;renderLanes();
+}
+function renderLanes(){
+ if(!run||!run.gate)return;$("lanes").innerHTML=run.gate.lanes.map((l,i)=>`<button data-l="${i}" class="${i===run.lane?"sel":""}"><span class="e">${keyEmoji(l.k)}</span><span>Lane ${i+1}: ${keyName(l.k)}</span></button>`).join("");
+ $("lanes").querySelectorAll("button").forEach(b=>b.onclick=()=>setLane(+b.dataset.l));
+}
+function setLane(i){if(!run||run.over||paused)return;run.lane=Math.max(0,Math.min(2,i));$("lanes").querySelectorAll("button").forEach((b,j)=>b.classList.toggle("sel",j===run.lane));}
+function resolveGate(){
+ const l=run.gate.lanes[run.lane],r=step(run.st,l.k),a=l.k.split(":")[0];run.gate=null;
+ if(!r.ok){run.hearts--;run.mist++;run.shake=.4;burst(RX,run.ly,"bad");say("💥 <b>"+keyName(l.k)+" can't happen.</b> "+r.h);
+  GS.answer(stdMain(),false);if(run.hearts<=0)return endRun("Out of hearts");}
+ else{const from=run.st;run.st=r.st;st=run.st;enc[AC[a].en]++;run.score+=10;burst(RX,run.ly,a);log.push(keyName(l.k)+" → "+R[st.m].n);if(log.length>14)log.shift();
+  say(`${keyEmoji(l.k)} <b>${keyName(l.k)}:</b> ${R[from.m].n} → ${R[st.m].n}${R[st.m].t?" ("+R[st.m].t.toLowerCase()+")":""}. ${R[st.m].a}`);
+  if(st.m===run.tg){run.made++;const bonus=Math.round(run.speed/2);run.score+=100+bonus;burst(RX,run.ly,"goal");GS.answer(stdMain(),true);
+   say(`🎉 <b>You made ${R[st.m].n}!</b> +${100+bonus} points. ${R[st.m].a}`);
+   run.speed=Math.min(380,run.speed+22);run.tg=pickTarget(run.st);log.push("New target: "+R[run.tg].n);
+   if(run.made%3===0){paused=true;askQ(()=>{paused=false;run.last=performance.now();});}}}
+ newGate();paint();
+}
+function endRun(why){
+ run.over=true;const best=Math.max(run.best,run.score);store.runBest=best;saveStore();
+ GS.run("Rock Run: "+run.made+" rocks, "+run.score+" points");
+ openOv(`<h2 id="bt">${why==="time"?"⏱ Time's up!":"💔 Out of hearts"}</h2><p>You made <b>${run.made}</b> target rock${run.made===1?"":"s"} and scored <b>${run.score}</b> points.${run.score>=run.best&&run.score>0?" That's your best yet!":" Your best: "+best+"."}</p>
+ <p class="k">Changes that couldn't happen: ${run.mist}. Remember: weathering needs the surface, heat and pressure need deep underground, and only magma can cool into igneous rock.</p>
+ <div class="row"><button id="ra">Run again</button><button class="g" id="rm">Menu</button></div>`);
+ $("ra").onclick=startRun;$("rm").onclick=menu;
+}
+/* ---------- loop ---------- */
+let lastT=performance.now();
+function loop(now){
+ const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ if(mode==="run"&&run&&!run.over&&!paused&&$("ov").classList.contains("hide")){
+  run.time-=dt;if(run.time<=0){run.time=0;endRun("time");}
+  else if(run.gate){run.gate.x-=run.speed*dt;if(run.gate.x<=RX+40)resolveGate();}
+  run.scroll+=run.speed*dt;run.ly+=(LY[run.lane]-run.ly)*Math.min(1,dt*12);run.shake=Math.max(0,run.shake-dt);
+  if(Math.floor(run.time*4)!==Math.floor((run.time+dt)*4))hud();
+ }
+ parts=parts.filter(p=>(p.life-=dt)>0);parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=120*dt;});flash=Math.max(0,flash-dt);
+ if(mode==="mis")drawMis(now);else drawRun(now);
+ requestAnimationFrame(loop);
+}
+function drawMis(now){
+ ctx.drawImage(scene,0,0);
+ // highlight current zone
+ if(st){const p=pos(st);
+  if(anim){const k=Math.min(1,(now-anim.t0)/anim.dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+   const x=anim.p0[0]+(anim.p1[0]-anim.p0[0])*e,y=anim.p0[1]+(anim.p1[1]-anim.p0[1])*e-Math.sin(Math.PI*e)*60;curPos=[x,y];
+   if(Math.random()<.5)parts.push({x,y,vx:(Math.random()-.5)*40,vy:(Math.random()-.5)*40,life:.5,c:{hp:"#ff5a2a",melt:"#ffb020",cool:"#9fd8ff",erode:"#4aa3e0"}[anim.kind]||"#fff",r:3});
+   if(k>=1){anim=null;curPos=p;burst(p[0],p[1],"deposit");}}
+  else curPos=p;
+  ctx.strokeStyle="#ffd34d";ctx.lineWidth=3;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(p[0],p[1],34+3*Math.sin(now/300),0,7);ctx.stroke();ctx.setLineDash([]);
+ }
+ parts.forEach(p=>{ctx.globalAlpha=Math.min(1,p.life*1.5);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();});ctx.globalAlpha=1;
+ if(st){const bob=anim?0:Math.sin(now/400)*2;drawRock(ctx,curPos[0],curPos[1]+bob,24,st.m,{look:[1,0],sad:flash>0});
+  ctx.font="600 16px Lexend, sans-serif";ctx.textAlign="center";const t=R[st.m].n,w=ctx.measureText(t).width+14;ctx.fillStyle="#000a";ctx.beginPath();ctx.roundRect(curPos[0]-w/2,curPos[1]-58,w,22,7);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(t,curPos[0],curPos[1]-46);}
+ if(paused)veil("Paused");
+}
+const BG={surface:["#7cc3f0","#d5eefb","#8a6744"],river:["#7cc3f0","#4aa3e0","#3d8fd0"],floor:["#2f6fa8","#1d4a78","#c9b07a"],buried:["#8a6744","#6d4f35","#5a3d28"],deep:["#5a2d1f","#7a2a18","#3a1a10"],molten:["#d9381e","#ff7a1a","#ffb020"]};
+function drawRun(now){
+ if(!run){ctx.drawImage(scene,0,0);return;}
+ const b=BG[run.st.loc]||BG.surface,sc=run.scroll;ctx.save();if(run.shake>0)ctx.translate((Math.random()-.5)*12,(Math.random()-.5)*8);
+ let gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,b[0]);gr.addColorStop(1,b[1]);ctx.fillStyle=gr;ctx.fillRect(-10,-10,W+20,H+20);
+ // scrolling decor
+ ctx.fillStyle=b[2];
+ if(run.st.loc==="surface"){ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W+40;x+=40){const X=x-(sc*.3%40);ctx.lineTo(X,130+40*Math.sin((X+sc*.3)/90));}ctx.lineTo(W,H);ctx.fill();ctx.fillStyle="#5e9e43";ctx.fillRect(0,H-46,W,46);}
+ else if(run.st.loc==="river"||run.st.loc==="floor"){ctx.strokeStyle="#ffffff44";ctx.lineWidth=3;for(let i=0;i<6;i++){ctx.beginPath();for(let x=0;x<=W;x+=10)ctx.lineTo(x,90+i*90+8*Math.sin((x+sc)/60+i));ctx.stroke();}ctx.fillRect(0,H-40,W,40);}
+ else if(run.st.loc==="buried"){ctx.strokeStyle="#00000033";ctx.lineWidth=10;for(let i=0;i<8;i++){ctx.beginPath();for(let x=0;x<=W;x+=10)ctx.lineTo(x,40+i*75+6*Math.sin((x+sc*.6)/120+i));ctx.stroke();}}
+ else if(run.st.loc==="deep"){ctx.strokeStyle="#ff7a1a66";ctx.lineWidth=3;for(let i=0;i<9;i++){const x0=((i*130-sc*.8)%(W+130)+W+130)%(W+130)-60;ctx.beginPath();ctx.moveTo(x0,40+i*60%520);ctx.lineTo(x0+30,80+i*60%520);ctx.lineTo(x0+10,120+i*60%520);ctx.stroke();}}
+ else{for(let i=0;i<10;i++){const x0=((i*120-sc*.5)%(W+120)+W+120)%(W+120)-60;ctx.fillStyle="#fff3a066";ctx.beginPath();ctx.arc(x0,60+((i*97)%500),18+8*Math.sin(now/300+i),0,7);ctx.fill();}}
+ // lanes
+ LY.forEach((y,i)=>{ctx.strokeStyle=i===run.lane?"#ffd34daa":"#ffffff55";ctx.lineWidth=i===run.lane?4:2;ctx.setLineDash([18,14]);ctx.lineDashOffset=sc%32;ctx.beginPath();ctx.moveTo(0,y+38);ctx.lineTo(W,y+38);ctx.stroke();});ctx.setLineDash([]);
+ // gate
+ if(run.gate){const gx=run.gate.x;ctx.fillStyle="#00000055";ctx.fillRect(gx-6,110,12,370);
+  run.gate.lanes.forEach((l,i)=>{const y=LY[i],w=270,h=78;ctx.fillStyle=i===run.lane?"#fff7d6":"#ffffffe6";ctx.strokeStyle=i===run.lane?"#f2b632":"#0004";ctx.lineWidth=i===run.lane?5:2;ctx.beginPath();ctx.roundRect(gx,y-h/2,w,h,14);ctx.fill();ctx.stroke();
+   ctx.fillStyle="#231d14";ctx.textAlign="left";ctx.textBaseline="middle";ctx.font="30px sans-serif";ctx.fillText(keyEmoji(l.k),gx+12,y);
+   ctx.font="600 21px Lexend, sans-serif";wrap(keyName(l.k),gx+56,y,w-66,24);
+   ctx.font="600 15px Lexend, sans-serif";ctx.fillStyle="#62584a";ctx.fillText(String(i+1),gx+w-20,y-h/2+14);});}
+ parts.forEach(p=>{ctx.globalAlpha=Math.min(1,p.life*1.5);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();});ctx.globalAlpha=1;
+ // rock
+ const bob=Math.sin(now/120)*3;if(run.st.loc==="surface"||run.st.loc==="buried"){ctx.fillStyle="#0003";ctx.beginPath();ctx.ellipse(RX,run.ly+34,26,7,0,0,7);ctx.fill();}
+ drawRock(ctx,RX,run.ly+bob,30,run.st.m,{look:[1,0],sad:run.shake>0});
+ // banner
+ ctx.restore();ctx.fillStyle="#000a";ctx.beginPath();ctx.roundRect(12,10,W-24,70,14);ctx.fill();
+ drawRock(ctx,60,45,22,run.st.m,{noEyes:true});drawRock(ctx,W-60,45,22,run.tg,{noEyes:true});
+ ctx.fillStyle="#fff";ctx.textAlign="left";ctx.textBaseline="middle";ctx.font="600 22px Lexend, sans-serif";ctx.fillText(R[run.st.m].n,96,34);ctx.font="15px Lexend, sans-serif";ctx.fillStyle="#ffffffcc";ctx.fillText(LOCN[run.st.loc],96,60);
+ ctx.textAlign="right";ctx.fillStyle="#ffd34d";ctx.font="600 22px Lexend, sans-serif";ctx.fillText("Make: "+R[run.tg].n,W-96,34);ctx.font="15px Lexend, sans-serif";ctx.fillStyle="#ffffffcc";ctx.fillText(R[run.tg].t,W-96,60);
+ ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="600 26px Lexend, sans-serif";ctx.fillText("➜",W/2,45);
+ if(paused&&$("ov").classList.contains("hide"))veil("Paused");
+}
+function wrap(t,x,y,w,lh){const words=t.split(" "),lines=[];let cur="";words.forEach(wd=>{const tt=cur?cur+" "+wd:wd;if(ctx.measureText(tt).width>w&&cur){lines.push(cur);cur=wd;}else cur=tt;});lines.push(cur);const y0=y-(lines.length-1)*lh/2;lines.forEach((l,i)=>ctx.fillText(l,x,y0+i*lh));}
+function veil(t){ctx.fillStyle="#0008";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="600 40px Fredoka, Lexend, sans-serif";ctx.fillText(t,W/2,H/2);}
+/* ---------- panel ---------- */
+function say(h){$("say").innerHTML=h;}
+function rockInfo(m,where){const M=R[m];return `<b>${M.n}</b><span class="tag t-${M.t}">${M.t}</span>${where?`<div class="k">${where}</div>`:""}<div class="k">${M.a}</div>`;}
+function hud(){
+ if(mode==="mis"){const M=MIS[mi];$("hMode").innerHTML="Mission <b>"+(mi+1)+"</b> of "+MIS.length;$("hGoal").innerHTML="🎯 "+R[M.s.m].n+" → <b>"+R[M.t].n+"</b>";$("hA").innerHTML="Steps <b>"+steps+"</b> · fewest "+M.par;$("hB").textContent="⭐ "+Object.values(store.stars).reduce((a,b)=>a+b,0)+" / "+MIS.length*3;}
+ else if(run){$("hMode").innerHTML="<b>Rock Run</b>";$("hGoal").innerHTML="🎯 Make <b>"+R[run.tg].n+"</b>";$("hA").innerHTML="⏱ <b>"+Math.ceil(run.time)+"</b> · "+"❤️".repeat(Math.max(0,run.hearts))+"🖤".repeat(3-Math.max(0,run.hearts));$("hB").innerHTML="Score <b>"+run.score+"</b> · rocks "+run.made;}
+}
+function paint(){
+ hud();if(!st)return;
+ $("cur").innerHTML=rockInfo(st.m,LOCN[st.loc]);mini("cCur",st.m);
+ const tg=mode==="mis"?MIS[mi].t:run&&run.tg;if(tg){$("tgt").innerHTML=rockInfo(tg);mini("cTg",tg);}
+ const mx=Math.max(3,enc.sun,enc.grav,enc.inner);
+ $("en").innerHTML=Object.entries(EN).map(([k,v])=>`<span>${v[0]} ${v[1]}</span><i><s style="width:${100*enc[k]/mx}%;background:${v[2]}"></s></i><b>${enc[k]}</b>`).join("");
+ $("log").innerHTML=log.map(t=>`<li>${t}</li>`).join("");$("log").scrollTop=1e5;
+}
+function showMode(){
+ const r=mode==="run";$("acts").classList.toggle("hide",r);$("lanes").classList.toggle("hide",!r);$("runHelp").classList.toggle("hide",!r);$("mBtns").classList.toggle("hide",r);
+ $("bPause").classList.toggle("hide",!r);$("bPause").textContent="⏸ Pause";
+}
+/* ---------- overlays ---------- */
+function openOv(h){$("box").innerHTML=h;$("ov").classList.remove("hide");const f=$("box").querySelector(".row button:not(.g),.opts button,.ms button")||$("box").querySelector("button");if(f)f.focus();}
+function closeOv(){$("ov").classList.add("hide");if(run)run.last=performance.now();}
+function menu(){
+ if(run&&!run.over&&mode==="run")paused=true;
+ const tot=Object.values(store.stars).reduce((a,b)=>a+b,0);
+ openOv(`<h2 id="bt">🪨 Rock Cycle Run</h2>
+ <p>Every rock can become any other rock. Your job: pick the right Earth processes, in the right order, to turn your rock into the target.</p>
+ <h3 style="font-size:18px;margin-top:10px">Class</h3><div class="seg" id="segB"><button data-b="5" class="${band==="5"?"sel":""}">5th grade</button><button data-b="68" class="${band==="68"?"sel":""}">6th–8th grade</button></div>
+ <h3 style="font-size:18px">⏱ Rock Run</h3><p class="k" style="margin:2px 0 6px">Your rock races forward. Switch lanes to pick the right change before each gate. Two minutes, three hearts.${store.runBest?" Your best: "+store.runBest+".":""}</p>
+ <div class="row" style="margin-top:0"><button id="goRun">Play Rock Run</button>${run&&!run.over&&mode==="run"?'<button class="g" id="goBack">Keep running</button>':''}</div>
+ <h3 style="font-size:18px;margin-top:14px">🗺️ Missions <span class="k" style="font-weight:400">· ⭐ ${tot} of ${MIS.length*3}</span></h3>
+ <div class="ms">${MIS.map((m,i)=>{const s=store.stars[i]||0;return `<button data-m="${i}"><b>${i+1}. ${m.n}</b><small>${R[m.s.m].n} → ${R[m.t].n} · fewest ${m.par}</small><span class="st">${"★".repeat(s)}${"☆".repeat(3-s)}</span></button>`;}).join("")}</div>
+ <p class="k">Standards: ${band==="5"?"5.ESS2.1 (Earth's systems interact)":"6.ESS2.1 (rock cycle and the energy that drives it), 6.ESS2.2 (weathering, erosion, deposition)"}.</p>`);
+ $("box").querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{paused=false;startMission(+b.dataset.m);});
+ $("goRun").onclick=startRun;if($("goBack"))$("goBack").onclick=()=>{paused=false;closeOv();};
+ $("segB").querySelectorAll("button").forEach(b=>b.onclick=()=>{band=b.dataset.b;store.band=band;saveStore();deck=[];menu();});
+}
+/* ---------- input ---------- */
+document.addEventListener("keydown",e=>{
+ if(!$("ov").classList.contains("hide")){if(e.key==="Escape"&&$("bx"))closeOv();return;}
+ if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(mode==="run"&&run&&!run.over){
+  if(["ArrowUp","w","W"].includes(e.key)){setLane(run.lane-1);e.preventDefault();}
+  else if(["ArrowDown","s","S"].includes(e.key)){setLane(run.lane+1);e.preventDefault();}
+  else if(["1","2","3"].includes(e.key))setLane(+e.key-1);
+  else if(e.key==="p"||e.key==="P"||e.key==="Escape")togglePause();
+ }else if(mode==="mis"){const n=+e.key;if(n>=1&&n<=8){const b=$("acts").children[n-1];pickAct(ACT[n-1].id,b);}}
+});
+cv.addEventListener("pointerdown",e=>{if(mode!=="run"||!run||run.over)return;const r=cv.getBoundingClientRect(),y=(e.clientY-r.top)*H/r.height;let best=0;LY.forEach((ly,i)=>{if(Math.abs(y-ly)<Math.abs(y-LY[best]))best=i;});setLane(best);});
+function togglePause(){if(mode!=="run"||!run||run.over)return;paused=!paused;$("bPause").textContent=paused?"▶ Resume":"⏸ Pause";if(!paused)run.last=performance.now();}
+$("bPause").onclick=togglePause;$("bMenu").onclick=menu;$("bHint").onclick=hint;$("bRestart").onclick=()=>startMission(mi);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&mode==="run"&&run&&!run.over&&!paused)togglePause();});
+/* ---------- start ---------- */
+drawScene();buildActs();
+const first=MIS.findIndex((m,i)=>!store.stars[i]);startMission(first<0?0:first);menu();
+addEventListener("mwstudent",()=>{if(!store.band){band=bandAuto();deck=[];}});
+requestAnimationFrame(loop);
+</script>
+</body></html>
