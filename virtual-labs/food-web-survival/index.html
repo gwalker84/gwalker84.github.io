@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food Web Survival · Walker Labs</title>
+<meta name="description" content="Food Web Survival: play as an animal on an Oklahoma prairie or pond, find food, hide from predators, and watch the food web shift when a species disappears (5.LS2.1, 5.LS2.2, 7.LS2.1, 7.LS2.2, 7.LS2.4).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#4d7c2a,#1f5d6b);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1250px;margin:auto;padding:14px max(2vw,10px) 40px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:40px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+canvas{width:100%;max-width:calc((100vh - 70px)*1.5);margin:0 auto;height:auto;display:block;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;background:var(--card)}
+.bar{height:14px;border-radius:999px;background:light-dark(#e3ebe9,#22363b);overflow:hidden;min-width:120px;flex:1;max-width:260px}.bar i{display:block;height:100%;background:#2e9d52;transition:width .2s}
+.side h3{font-size:18px;margin-bottom:4px}.side ul{margin:4px 0 10px;padding-left:0;list-style:none;font-size:14.5px}.side li{margin:2px 0}.side .k{color:var(--mut);font-size:13px}
+.ov{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:12px;z-index:50}
+.box{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;width:min(760px,100%);max-height:92vh;overflow:auto}
+.box h2{font-size:clamp(22px,4vw,28px);margin-bottom:6px}.box p{margin:6px 0}
+.opts{display:grid;gap:8px;margin:12px 0}.opts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
+.pick button{display:grid;gap:2px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:8px 10px;min-height:64px}
+.pick button b{font:600 16px Lexend}.pick button small{color:var(--mut);font-size:12.5px;line-height:1.3}.pick button .e{font-size:28px;line-height:1}
+.pick button.sel{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63266}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.seg button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}.seg button.sel{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63266;font-weight:600}
+.ev{display:flex;gap:12px;align-items:center;background:light-dark(#fff6df,#3a2f12);border:1px solid light-dark(#f0d48a,#6b5a22);border-radius:14px;padding:10px 12px;margin:8px 0}.ev .e{font-size:38px;line-height:1}
+svg.web{width:100%;height:auto;display:block;background:light-dark(#f6faf9,#0f1d20);border:1px solid var(--line);border-radius:14px}
+svg.web text{font-family:Lexend,sans-serif}
+.chg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0;font-size:14px}.chg span{border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+.up{color:var(--ok);font-weight:600}.dn{color:var(--no);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+.sr{position:absolute;left:-9999px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🦊 Food Web Survival</h1><p>Be one animal in an Oklahoma food web. Find food, hide from predators, and see what happens to your world when a species disappears.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="hud"><span class="pill" id="hSeason">Season 1 of 4</span><span class="pill" id="hTime">⏱ 35</span><span class="pill" id="hLives">❤️❤️❤️</span>
+<span class="pill" style="display:flex;gap:8px;align-items:center;min-width:200px">⚡<span class="bar"><i id="hEnergy" style="width:60%"></i></span></span>
+<span class="pill" id="hYoung">🐣 0 young</span><button class="g" id="pause">⏸ Pause</button><button class="g" id="new">New game</button></div>
+<div class="wrap">
+<div class="card" style="padding:8px"><canvas id="cv" width="960" height="640" aria-label="Game area. Move with the arrow keys or W A S D, or press and hold where you want to go. Space to dash."></canvas>
+<p class="k" style="font-size:13.5px;color:var(--mut);margin:6px 4px 0">Move: arrow keys or W A S D, or press and hold where you want to go. Dash: Space or the Dash button. Hide in the <span id="coverName">tall grass</span> so predators lose you.</p>
+<div class="row" style="margin-top:6px;justify-content:flex-end"><span id="say" aria-live="polite" style="font-size:14.5px"></span><button id="dash">💨 Dash</button></div></div>
+<div class="card side" id="side"></div>
+</div>
+</main>
+<div class="ov" id="ov"><div class="box" id="box" role="dialog" aria-modal="true" aria-labelledby="bt"></div></div>
+<footer>Food Web Survival · Mr. Walker's Walker Labs</footer>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+/* ---------- habitats ----------
+   kind: p producer, d decomposer, a animal, i invasive (shows up only through an event)
+   eats: what it eats. size: food value when eaten. x,y: spot on the food web picture (0-100). */
+const H={
+prairie:{n:"Oklahoma Tallgrass Prairie",e:"🌾",bg:["#c9d98a","#b5c972"],cover:"tall grass",coverC:"#6f8f2f",
+ blurb:"Big bluestem grass, wildflowers, and the animals that live in them.",
+ sp:{
+  grass:{n:"Big bluestem grass",e:"🌾",kind:"p",x:22,y:88,size:6},
+  flower:{n:"Wildflowers and seeds",e:"🌻",kind:"p",x:52,y:88,size:6},
+  decomp:{n:"Decomposers",e:"🍄",kind:"d",x:84,y:88,d:"Fungi, bacteria, and worms break down dead plants and animals and return nutrients to the soil."},
+  hopper:{n:"Grasshopper",e:"🦗",kind:"a",eats:["grass","flower"],x:12,y:64,size:9,sp:150,d:"Small and quick. Eats grass and flowers."},
+  rabbit:{n:"Cottontail rabbit",e:"🐇",kind:"a",eats:["grass","flower"],x:37,y:64,size:22,sp:160,d:"Eats grass and wildflowers. Lots of animals hunt it."},
+  mouse:{n:"Deer mouse",e:"🐭",kind:"a",eats:["flower","hopper"],x:62,y:64,size:14,sp:130},
+  hog:{n:"Feral hogs (invasive)",e:"🐗",kind:"i",eats:["grass","flower","hopper"],x:88,y:64,size:30,sp:110},
+  bird:{n:"Meadowlark",e:"🐦",kind:"a",eats:["hopper","flower"],x:18,y:40,size:14,sp:140},
+  snake:{n:"Bull snake",e:"🐍",kind:"a",eats:["mouse","rabbit","bird"],x:44,y:40,size:22,sp:145,d:"Hunts mice, young rabbits, and birds. Hawks hunt it."},
+  fox:{n:"Red fox",e:"🦊",kind:"a",eats:["rabbit","mouse","hopper","bird"],x:70,y:40,size:30,sp:165,d:"Hunts many animals. Nothing here hunts it, but hawks and snakes want the same food."},
+  hawk:{n:"Red-tailed hawk",e:"🦅",kind:"a",eats:["mouse","rabbit","snake"],x:46,y:14,size:30,sp:170}
+ },
+ play:["hopper","rabbit","snake","fox"],
+ invasive:{k:"hog",t:"Feral hogs move in",e:"🐗",d:"Wild hogs (an invasive species in Oklahoma) move onto the prairie. They root up grass and flowers and eat insects."}
+},
+pond:{n:"Oklahoma Farm Pond",e:"🐸",bg:["#7fc0cf","#5ea8ba"],cover:"reeds",coverC:"#3f7d4f",
+ blurb:"Algae, pond plants, and the animals in and around the water.",
+ sp:{
+  algae:{n:"Algae",e:"🟢",kind:"p",x:22,y:88,size:6},
+  plant:{n:"Pond plants",e:"🌿",kind:"p",x:52,y:88,size:6},
+  decomp:{n:"Decomposers",e:"🦠",kind:"d",x:84,y:88,d:"Bacteria and other decomposers break down dead plants and animals on the bottom and return nutrients to the water."},
+  insect:{n:"Water insects",e:"🦟",kind:"a",eats:["algae","plant"],x:10,y:64,size:9,sp:130},
+  snail:{n:"Pond snail",e:"🐌",kind:"a",eats:["algae","plant"],x:30,y:64,size:9,sp:60},
+  mussel:{n:"Zebra mussels (invasive)",e:"🦪",kind:"i",eats:["algae"],x:52,y:64,size:5,sp:0},
+  crayfish:{n:"Crayfish",e:"🦞",kind:"a",eats:["plant","snail","insect"],x:72,y:64,size:16,sp:130,d:"Eats plants, snails, and insects. Fish, turtles, and raccoons hunt it."},
+  frog:{n:"Bullfrog",e:"🐸",kind:"a",eats:["insect","snail"],x:12,y:40,size:16,sp:150,d:"Eats insects and snails. Bass, turtles, and raccoons hunt it."},
+  bluegill:{n:"Bluegill",e:"🐠",kind:"a",eats:["insect","snail"],x:34,y:40,size:16,sp:155,d:"A small sunfish. Eats insects and snails. Bass, turtles, and eagles hunt it."},
+  raccoon:{n:"Raccoon",e:"🦝",kind:"a",eats:["frog","crayfish"],x:90,y:40,size:30,sp:140},
+  turtle:{n:"Snapping turtle",e:"🐢",kind:"a",eats:["bluegill","frog","crayfish","plant"],x:66,y:40,size:30,sp:120},
+  bass:{n:"Largemouth bass",e:"🐟",kind:"a",eats:["bluegill","frog","crayfish"],x:46,y:18,size:24,sp:165,d:"A big fish that hunts bluegill, frogs, and crayfish. Eagles hunt it."},
+  eagle:{n:"Bald eagle",e:"🦅",kind:"a",eats:["bass","bluegill"],x:76,y:10,size:30,sp:175}
+ },
+ play:["frog","bluegill","crayfish","bass"],
+ invasive:{k:"mussel",t:"Zebra mussels arrive",e:"🦪",d:"Zebra mussels (an invasive species found in Oklahoma lakes) ride in on a boat. Millions of them filter algae out of the water."}
+}};
+const SEASONS=4,SEC=35,W=960,HGT=640;
+const PROD=k=>["p"].includes(cur.sp[k].kind);
+/* ---------- state ---------- */
+let cur=null,habK="prairie",me="rabbit",band=null,pop={},gone={},round=0,lives=3,young=0,energy=60,timer=SEC,paused=true,playing=false;
+let A=[],cover=[],P={x:480,y:320,vx:0,vy:0,inv:0,dash:0,dcd:0},keys={},touch=null,log=[],predN=0,predOK=0,eaten=0,fx=[],caught=0,starved=0,last=0,hiddenNow=false;
+let GS=null,Z=1;
+function grade(){try{const s=window.mwStudent&&window.mwStudent.get();return s&&s.grade?String(s.grade):"";}catch(e){return "";}}
+function bandAuto(){const g=grade();return g==="7"||g==="8"?"78":"56";}
+GS=MWGame({name:"Food Web Survival",key:"fws",area:"sci",site:"Science Lab",
+ where:()=>cur?cur.n.replace("Oklahoma ","")+" · "+cur.sp[me].n+" · season "+Math.max(1,round)+" of "+SEASONS:"Menu",
+ notes:()=>log.length?"Predictions:\n"+log.join("\n"):""});
+GS.box($("save"));
+/* ---------- food web helpers ---------- */
+function eatersOf(k){return Object.keys(cur.sp).filter(j=>(cur.sp[j].eats||[]).includes(k));}
+function live(k){return !gone[k]&&pop[k]>0;}
+function present(k){const s=cur.sp[k];return s.kind!=="i"||pop[k]>0;}
+function predsOfMe(){return eatersOf(me).filter(present);}
+function foodsOfMe(){return cur.sp[me].eats.slice();}
+function competitors(){const f=foodsOfMe();return Object.keys(cur.sp).filter(j=>j!==me&&cur.sp[j].eats&&present(j)&&!predsOfMe().includes(j)&&!f.includes(j)&&cur.sp[j].eats.some(x=>f.includes(x)));}
+/* one season of population change. Normal is 100 for every living thing. */
+function step(p){const n={},S=cur.sp,ks=Object.keys(S);
+ const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:1;
+ ks.forEach(k=>{const s=S[k];if(gone[k]||p[k]<=0){n[k]=0;return;}
+  const all=eatersOf(k),w=j=>1/S[j].eats.length;
+  const base=all.filter(j=>S[j].kind!=="i").reduce((t,j)=>t+w(j),0),now=all.filter(j=>p[j]>0).reduce((t,j)=>t+w(j)*p[j]/100,0);
+  const predEff=base>0?now/base:1+now;
+  let food;
+  if(s.kind==="p")food=Math.min(1.2,p.decomp/100*.6+.4);
+  else if(s.kind==="d")food=avg(ks.filter(j=>S[j].kind!=="d"&&p[j]>0).map(j=>p[j]/100));
+  else food=Math.min(1.6,avg(s.eats.map(j=>p[j]/100)));
+  let v=p[k]*(1+.5*(food-1)-.4*(predEff-1));
+  if(s.kind==="p")v=Math.min(v,170);
+  n[k]=Math.round(Math.max(6,Math.min(240,v)));});
+ return n;}
+/* ---------- events ---------- */
+function pickEvents(){const S=cur.sp,ev=[],used=new Set([me]);
+ const animals=Object.keys(S).filter(k=>S[k].kind==="a");
+ const preds=eatersOf(me).filter(k=>S[k].kind==="a"),foods=foodsOfMe().filter(k=>S[k].kind==="a");
+ const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+ // 1: one of your predators disappears (or a competitor, if nothing hunts you)
+ let t=sh(preds)[0]||sh(competitors().filter(k=>S[k].kind==="a"))[0]||sh(animals.filter(k=>k!==me))[0];
+ used.add(t);ev.push(eventFor(t,sh(["disease","people"])[0]));
+ // 2: your food changes
+ if(foods.length&&Math.random()<.6){const f=sh(foods.filter(k=>!used.has(k)))[0];if(f){used.add(f);ev.push(eventFor(f,"disease"));}}
+ if(ev.length<2)ev.push({k:"drought"});
+ // 3: something bigger
+ const big=sh(["invasive","decomp","habitat","return"]);
+ ev.push({k:big[0]});
+ return ev;}
+function eventFor(t,how){return {k:"remove",t:t,how:how};}
+function eventCard(e){const S=cur.sp;
+ if(e.k==="remove"){const s=S[e.t];
+  if(e.how==="people")return {e:s.e,t:"No more "+lc(plural(s.n)),d:"People trapped and moved all the "+plural(s.n).toLowerCase()+" out of the area, so they are gone from this "+(habK==="pond"?"pond":"prairie")+"."};
+  return {e:"🦠",t:"A disease wipes out the "+plural(s.n).toLowerCase(),d:"A sickness spread through the "+plural(s.n).toLowerCase()+". None are left here."};}
+ if(e.k==="drought")return {e:"🌵",t:"Drought",d:habK==="pond"?"A dry summer drops the water level. More than half of the algae and pond plants die.":"No rain for months. More than half of the grass and wildflowers dry up."};
+ if(e.k==="invasive")return cur.invasive;
+ if(e.k==="decomp")return {e:S.decomp.e,t:"The decomposers are poisoned",d:"A chemical spill kills most of the "+(habK==="pond"?"bacteria on the pond bottom":"fungi, bacteria, and worms in the soil")+". Dead things stop breaking down, so fewer nutrients go back to the "+(habK==="pond"?"water":"soil")+"."};
+ if(e.k==="habitat")return {e:"🚜",t:"Habitat loss",d:habK==="pond"?"Part of the pond is filled in for a road. There is less water, fewer plants, and fewer reeds to hide in.":"Part of the prairie is plowed up for a new road. There is less grass and less tall grass to hide in."};
+ if(e.k==="return"){const r=e.t?S[e.t]:null;return r?{e:r.e,t:"The "+plural(r.n).toLowerCase()+" come back",d:"A few "+plural(r.n).toLowerCase()+" move back in from nearby. Watch what happens now."}:{e:"🌧️",t:"A rainy year",d:"Plenty of rain falls. The producers grow well."};}
+ return {e:"❓",t:"",d:""};}
+function plural(n){n=n.replace(" (invasive)","");if(/x$/.test(n))return n+"es";if(/s$|fish$|grass$|algae$|seeds$/i.test(n))return n;if(/mouse$/i.test(n))return n.replace(/mouse$/i,"mice");if(/y$/.test(n))return n.replace(/y$/,"ies");return n+"s";}
+function applyEvent(e){const S=cur.sp;
+ if(e.k==="remove"){gone[e.t]=true;pop[e.t]=0;}
+ else if(e.k==="drought"){Object.keys(S).filter(k=>S[k].kind==="p").forEach(k=>pop[k]=Math.round(pop[k]*.45));}
+ else if(e.k==="invasive"){pop[cur.invasive.k]=120;}
+ else if(e.k==="decomp"){pop.decomp=15;}
+ else if(e.k==="habitat"){Object.keys(S).forEach(k=>{if(pop[k]>0)pop[k]=Math.round(pop[k]*.7);});cut=true;}
+ else if(e.k==="return"){if(e.t){gone[e.t]=false;pop[e.t]=60;}else Object.keys(S).filter(k=>S[k].kind==="p").forEach(k=>pop[k]=Math.min(170,Math.round(pop[k]*1.5)));}}
+let cut=false;
+/* ---------- questions ---------- */
+const STD=e=>band==="78"?(e.k==="decomp"?"7.LS2.3":(e.k==="drought"||e.k==="habitat")?"7.LS2.1":"7.LS2.4"):(e.k==="decomp"?"5.LS2.1":"5.LS2.2");
+function dir(a,b,th){th=th||.1;const d=b-a,base=Math.max(a,10);return d/base>th?1:d/base<-th?-1:0;}
+const WORD={1:"It will go up",0:"It will stay about the same","-1":"It will go down"};
+function makeQuestions(e,before,after){const S=cur.sp,qs=[],Pl=k=>plural(S[k].n).replace(" (invasive)",""),pl=k=>lc(Pl(k));
+ // species right next to what changed
+ let changed=[];
+ if(e.k==="remove")changed=[[e.t,-1]];
+ else if(e.k==="drought")changed=Object.keys(S).filter(k=>S[k].kind==="p").map(k=>[k,-1]);
+ else if(e.k==="invasive")changed=[[cur.invasive.k,1]];
+ else if(e.k==="decomp")changed=[["decomp",-1]];
+ else if(e.k==="habitat")changed=[];
+ else if(e.k==="return"&&e.t)changed=[[e.t,1]];
+ else if(e.k==="return")changed=Object.keys(S).filter(k=>S[k].kind==="p").map(k=>[k,1]);
+ const cand=[];
+ changed.forEach(([c,cd])=>{
+  Object.keys(S).forEach(k=>{if(k===c||!(after[k]>0)||S[k].kind==="i")return;const d=dir(before[k],after[k]);if(!d)return;
+   let why=null;
+   if((S[k].eats||[]).includes(c)&&d===cd)why=cd<0?Pl(k)+" eat "+pl(c)+". With "+(e.k==="remove"?"no":"fewer")+" "+pl(c)+", they have less food, so fewer survive and have young.":Pl(k)+" eat "+pl(c)+". More food means more of them survive and have young.";
+   else if((S[c].eats||[]).includes(k)&&d===-cd){if(S[c].kind==="i")why="The new "+pl(c)+" eat "+pl(k)+", so fewer "+pl(k)+" are left.";else why=cd<0?Pl(c)+" ate "+pl(k)+". With "+(e.k==="remove"?"none":"fewer")+" of them around, more "+pl(k)+" survive.":Pl(c)+" eat "+pl(k)+". More of them means fewer "+pl(k)+".";}
+   else if(c==="decomp"&&S[k].kind==="p"&&d<0)why="Decomposers return nutrients that plants need. With fewer decomposers, matter stops cycling and the plants can't grow as well.";
+   else if(S[c].kind==="i"&&S[k].kind==="a"&&d<0&&(S[k].eats||[]).some(f=>(S[c].eats||[]).includes(f)))why="The "+pl(c)+" compete with "+pl(k)+" for the same food, so there is less to go around.";
+   if(why)cand.push({k,d,why,near:k===me?0:predsOfMe().includes(k)||foodsOfMe().includes(k)?1:2,c});});});
+ if(e.k==="habitat")Object.keys(S).forEach(k=>{if(after[k]>0&&S[k].kind==="a"&&dir(before[k],after[k])<0)cand.push({k,d:-1,why:"Less habitat means less food, water, and shelter, so fewer "+pl(k)+" can live there.",near:k===me?0:1});});
+ cand.sort((a,b)=>a.near-b.near||Math.random()-.5);
+ if(cand[0])qs.push(cand[0]);
+ // 7th/8th: one more step down the chain
+ if(band==="78"&&cand[0]){const two=[];
+  cand.slice(0,6).forEach(m=>{const md=m.d;
+  Object.keys(S).forEach(k=>{if(k===m.k||k===m.c||!(after[k]>0)||S[k].kind==="i"||qs.some(q=>q.k===k)||changed.some(c=>c[0]===k))return;const d=dir(before[k],after[k],.05);if(!d)return;
+   if((S[k].eats||[]).includes(m.k)&&d===md)two.push({k,d,why:"This is a chain reaction. "+Pl(k)+" eat "+pl(m.k)+", and the "+pl(m.k)+" went "+(md>0?"up":"down")+", so "+pl(k)+" have "+(md>0?"more":"less")+" food.",near:(m===cand[0]?0:2)+(k===me||predsOfMe().includes(k)||foodsOfMe().includes(k)?0:1),chain:m.k});
+   else if((S[m.k].eats||[]).includes(k)&&d===-md)two.push({k,d,why:"This is a chain reaction. "+Pl(m.k)+" eat "+pl(k)+". When the "+pl(m.k)+" went "+(md>0?"up":"down")+", "+(md>0?"more":"fewer")+" "+pl(k)+" were eaten.",near:(m===cand[0]?0:2)+(k===me||predsOfMe().includes(k)||foodsOfMe().includes(k)?0:1),chain:m.k});});});
+  two.sort((a,b)=>a.near-b.near||Math.random()-.5);if(two[0])qs.push(two[0]);}
+ return qs;}
+function lc(s){return s.charAt(0).toLowerCase()+s.slice(1);}
+const CHECK={
+"56":[["In a food web, which way do the arrows point?",["From the food to the animal that eats it","From the animal to the food it eats","From the biggest animal to the smallest","From the top of the page to the bottom"],0,"The arrow shows energy and matter moving from the food into the eater.","5.LS2.1"],
+ ["Where do producers like grass and algae get the energy to make their food?",["Sunlight","The soil","Animals that eat them","Decomposers"],0,"Producers use energy from sunlight to make food from air (carbon dioxide) and water.","5.LS2.1"],
+ ["What do decomposers do for an ecosystem?",["Break down dead things and return nutrients to the soil and water","Make food from sunlight","Hunt the top predators","Keep animals from getting sick"],0,"Decomposers recycle matter. Plants take the nutrients back in, and the cycle starts again.","5.LS2.1"],
+ ["A fox eats a rabbit that ate grass. Where did the matter in the fox's body first come from?",["The grass, which built itself mostly from air and water","The fox's den","Sunlight turning into meat","The rabbit's fur only"],0,"Matter moves from plants to animals that eat them. Plants build their bodies mostly from air and water.","5.LS2.1"],
+ ["Which living thing is a producer?",["Algae","Bullfrog","Crayfish","Mushroom"],0,"Algae make their own food from sunlight, so they are producers. A mushroom is a decomposer.","5.LS2.1"]],
+"78":[["Red-tailed hawks and red foxes both hunt mice. What kind of interaction is this between hawks and foxes?",["Competition","Mutualism","Predation","Parasitism"],0,"They compete because they need the same limited resource, the mice.","7.LS2.2"],
+ ["A bass eating a bluegill is an example of what?",["Predation","Competition","Mutualism","Decomposition"],0,"One organism (the predator) kills and eats another (the prey).","7.LS2.2"],
+ ["About how much of the energy at one level of a food chain passes to the next level?",["About 10%","About 50%","About 90%","All of it"],0,"Most energy is used for living or lost as heat, so only about 10% passes on. That is why there are fewer top predators.","7.LS2.3"],
+ ["Bees get nectar from wildflowers, and the flowers get pollinated. What kind of interaction is this?",["Mutualism","Competition","Predation","Parasitism"],0,"Both living things benefit, so it is mutualism.","7.LS2.2"],
+ ["A dead snapping turtle sinks to the bottom of the pond. What happens to the matter in its body?",["Decomposers break it down and return it to the water and air","It disappears","It turns into energy","It stays there forever"],0,"Matter is not lost. Decomposers break it down so producers can use it again.","7.LS2.3"]]};
+/* ---------- arena ---------- */
+function rnd(a,b){return a+Math.random()*(b-a);}
+function makeCover(){cover=[];const n=cut?4:7;for(let i=0;i<n;i++)cover.push({x:rnd(80,W-80),y:rnd(80,HGT-80),r:rnd(46,70)});}
+function inCover(x,y){return cover.some(c=>Math.hypot(c.x-x,c.y-y)<c.r-6);}
+function count(k,base){return pop[k]>0?Math.max(pop[k]>=12?1:0,Math.round(base*pop[k]/100)):0;}
+function spawnSpot(away){for(let t=0;t<30;t++){const x=rnd(30,W-30),y=rnd(30,HGT-30);if(!away||Math.hypot(x-P.x,y-P.y)>260)return {x,y};}return {x:rnd(30,W-30),y:rnd(30,HGT-30)};}
+function buildArena(){A=[];const S=cur.sp;
+ foodsOfMe().forEach(k=>{const n=count(k,S[k].kind==="p"?9:k==="hopper"||k==="insect"||k==="snail"?6:4);for(let i=0;i<n;i++)A.push(agent(k,"food"));});
+ predsOfMe().forEach(k=>{const n=Math.min(3,count(k,S[k].kind==="i"?2:1.3));for(let i=0;i<n;i++)A.push(agent(k,"pred",true));});
+ competitors().forEach(k=>{const n=Math.min(4,count(k,1.6));for(let i=0;i<n;i++)A.push(agent(k,"comp",true));});}
+function agent(k,role,away){const p=spawnSpot(away),s=cur.sp[k];return {k,role,x:p.x,y:p.y,vx:0,vy:0,wt:0,chase:0,eatCd:0,e:s.e,sp:s.sp||0,still:s.kind==="p"||!s.sp,dead:0};}
+function startSeason(){round++;timer=SEC;P.x=W/2;P.y=HGT/2;P.inv=1.5;P.dash=0;P.dcd=0;keys={};touch=null;makeCover();buildArena();
+ const c=cover[0];if(c){P.x=c.x;P.y=c.y;}
+ playing=true;paused=false;hud();side();const r=cv.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)cv.scrollIntoView({block:innerWidth<700?"start":"center",behavior:"smooth"});say(round===1?"Find food before your energy runs out!":"Season "+round+". Your food web has changed. Look around!");}
+function endSeason(){playing=false;paused=true;const y=lives<=0?0:energy>=80?2:energy>=50?1:0;young+=y;hud();
+ const fin=round>=SEASONS||lives<=0;
+ open(`<h2 id="bt">${lives<=0?"😵 Out of lives":"🌙 Season "+round+" is over"}</h2>
+ <p>${lives<=0?"Your "+lc(cur.sp[me].n)+" didn't make it through the season.":"You ate <b>"+eaten+"</b> things this season and ended with <b>"+Math.round(energy)+"</b> energy."}</p>
+ ${lives>0?`<p>${y===2?"🐣🐣 Plenty of energy! Your "+lc(cur.sp[me].n)+" raised 2 young.":y===1?"🐣 Enough energy to raise 1 young.":"Not enough energy left to raise young this season. Animals need to store energy to reproduce."}</p>`:""}
+ <div class="row"><button id="nx">${fin?"See how you did":"What happens next? ▶"}</button></div>`);
+ eaten=0;$("nx").onclick=()=>fin?finish():round===1?checkQ():showEvent();$("nx").focus();}
+/* ---------- between seasons ---------- */
+let EV=[],evI=0;
+function checkQ(){const bank=CHECK[band],q=bank[Math.floor(Math.random()*bank.length)];
+ const ord=[0,1,2,3].sort(()=>Math.random()-.5);
+ open(`<h2 id="bt">🔬 Food web check</h2><p>${q[0]}</p><div class="opts">${ord.map(j=>`<button data-j="${j}">${q[1][j]}</button>`).join("")}</div><p id="why" aria-live="polite"></p><div class="row"><button id="qok" class="hide">Next ▶</button></div>`);
+ document.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{const j=+b.dataset.j,ok=j===q[2];
+  document.querySelectorAll(".opts button").forEach(x=>{x.disabled=true;if(+x.dataset.j===q[2])x.classList.add("ok");});if(!ok)b.classList.add("no");
+  GS.answer(q[4],ok);if(ok)energy=Math.min(100,energy+10);log.push("Check ("+q[4]+"): "+(ok?"right":"missed")+" · "+q[0].slice(0,60));
+  $("why").innerHTML=(ok?"✅ Right! +10 energy to start next season. ":"❌ Not quite. ")+q[3];$("qok").classList.remove("hide");$("qok").focus();$("qok").onclick=showEvent;});
+ document.querySelector(".opts button").focus();}
+function showEvent(){const e=EV[evI++];
+ if(e.k==="return"){const back=Object.keys(gone).filter(k=>gone[k]);e.t=back[0]||null;}
+ const before={...pop};applyEvent(e);const mid={...pop};let after=step(step(mid));pop=after;
+ const card=eventCard(e),qs=makeQuestions(e,before,after);
+ let qi=0;
+ const head=`<h2 id="bt">📰 Between seasons ${round} and ${round+1}</h2><div class="ev"><span class="e" aria-hidden="true">${card.e}</span><div><b>${card.t}</b><br>${card.d}</div></div>`;
+ function ask(){const q=qs[qi];if(!q){reveal();return;}
+  const s=cur.sp[q.k],who=q.k===me?"your "+lc(s.n)+" population":"the "+lc(plural(s.n));
+  open(head+webSVG(before,mid,null)+`<h3 style="margin-top:10px">${qi?"🔗 Think one more step":"🤔 Predict"}</h3><p>Over the next season, what will happen to <b>${who}</b>${qi?" (follow the chain)":""}?</p>
+  <div class="opts">${[1,-1,0].map(d=>`<button data-d="${d}">${d>0?"⬆️":d<0?"⬇️":"➡️"} ${WORD[d]}</button>`).join("")}</div><p id="why" aria-live="polite"></p><div class="row"><button id="qok" class="hide">${qs[qi+1]?"Next question ▶":"See what happened ▶"}</button></div>`);
+  document.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{const d=+b.dataset.d,ok=d===q.d;predN++;if(ok)predOK++;
+   document.querySelectorAll(".opts button").forEach(x=>{x.disabled=true;if(+x.dataset.d===q.d)x.classList.add("ok");});if(!ok)b.classList.add("no");
+   const std=STD(e);GS.answer(std,ok);if(ok)energy=Math.min(100,energy+10);
+   log.push("Season "+round+" "+card.t+": "+plural(s.n)+" "+WORD[q.d].replace("It will ","")+" · "+(ok?"right":"guessed "+WORD[d].replace("It will ",""))+" ("+std+")");
+   $("why").innerHTML=(ok?"✅ Good prediction! +10 energy. ":"❌ Not this time. ")+q.why;$("qok").classList.remove("hide");$("qok").focus();$("qok").onclick=()=>{qi++;ask();};});
+  document.querySelector(".opts button").focus();}
+ function reveal(){const S=cur.sp,rows=Object.keys(S).filter(k=>S[k].kind!=="i"||after[k]>0||before[k]>0).map(k=>{const a=before[k],b=after[k];
+   if(gone[k])return `<span><b>${S[k].e} ${S[k].n}</b><br><span class="dn">Gone</span></span>`;
+   const d=b-a,pct=a?Math.round(100*d/a):0;return `<span${k===me?' style="border-color:#f2b632;border-width:2px"':""}><b>${S[k].e} ${S[k].n}</b><br>${a?(d>0?`<span class="up">▲ up ${pct}%</span>`:d<0?`<span class="dn">▼ down ${-pct}%</span>`:"same"):(b?`<span class="up">New: ${b}</span>`:"")}</span>`;}).join("");
+  const mine=dir(before[me],after[me]),fd=foodsOfMe().reduce((t,k)=>t+(after[k]||0)-(before[k]||0),0),pd=predsOfMe().reduce((t,k)=>t+(after[k]||0),0)-eatersOf(me).reduce((t,k)=>t+(before[k]||0),0);
+  open(head+webSVG(before,after,true)+`<h3 style="margin-top:10px">How the food web shifted</h3><div class="chg">${rows}</div>
+  <p>For your ${lc(S[me].n)} next season: <b>${fd>15?"more food 🍽️":fd<-15?"less food 😟":"about the same food"}</b> and <b>${pd>15?"more predators ⚠️":pd<-15?"fewer predators 😌":predsOfMe().length?"about the same predators":"no predators"}</b>.</p>
+  <div class="row"><button id="go">Start season ${round+1} ▶</button></div>`);
+  $("go").onclick=()=>{close();startSeason();};$("go").focus();}
+ ask();}
+function webSVG(before,now,showChg){const S=cur.sp,ks=Object.keys(S).filter(k=>S[k].kind!=="i"||now[k]>0),X=k=>S[k].x*7.2+20,Y=k=>S[k].y*3.6+18;
+ let s=`<svg class="web" viewBox="0 0 760 380" role="img" aria-label="Food web for ${cur.n}. Arrows point from the food to the eater."><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d8f92"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5a9a6a"/></marker></defs>`;
+ const R=k=>now[k]>0?Math.max(12,Math.min(32,20*Math.sqrt(now[k]/100))):16;
+ ks.forEach(k=>(S[k].eats||[]).forEach(f=>{if(!ks.includes(f))return;const x1=X(f),y1=Y(f),x2=X(k),y2=Y(k),L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,r1=R(f),r2=R(k)+3;
+  const off=gone[k]||gone[f]||!(now[k]>0)||!(now[f]>0),mine=k===me||f===me;
+  s+=`<line x1="${(x1+ux*r1).toFixed(1)}" y1="${(y1+uy*r1).toFixed(1)}" x2="${(x2-ux*r2).toFixed(1)}" y2="${(y2-uy*r2).toFixed(1)}" stroke="${mine?"#d89a14":"#7d8f92"}" stroke-width="${mine?2.6:1.4}" ${off?'stroke-dasharray="4 5" opacity=".35"':'opacity=".8"'} marker-end="url(#ah)"/>`;}));
+ if(S.decomp)ks.filter(k=>S[k].kind==="p").forEach(k=>{s+=`<line x1="${X("decomp")-R("decomp")}" y1="${Y("decomp")+6}" x2="${X(k)+R(k)+3}" y2="${Y(k)+6}" stroke="#5a9a6a" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ahg)" opacity=".8"/>`;});
+ ks.forEach(k=>{const g=gone[k]||!(now[k]>0),r=R(k),x=X(k),y=Y(k);
+  s+=`<g${g?' opacity=".45"':""}><circle cx="${x}" cy="${y}" r="${r}" style="fill:${g?"#9aa":"light-dark(#fff,#1e3338)"}" stroke="${k===me?"#f2b632":"#7d8f92"}" stroke-width="${k===me?4:1.5}"/><text x="${x}" y="${y+r*.36}" text-anchor="middle" font-size="${(r*1.05).toFixed(0)}">${S[k].e}</text>`;
+  if(g)s+=`<text x="${x}" y="${y+8}" text-anchor="middle" font-size="30" fill="#c92a2a" font-weight="700">✕</text>`;
+  const lab=(k===me?"You: ":"")+S[k].n.replace(" (invasive)","*").replace("Wildflowers and seeds","Flowers/seeds");
+  s+=`<text x="${x}" y="${y+r+14}" text-anchor="middle" font-size="12.5" fill="currentColor" style="fill:light-dark(#1d3236,#dce9e8)" font-weight="${k===me?700:400}">${lab}</text>`;
+  if(showChg&&!g&&before[k]>0){const d=dir(before[k],now[k]);if(d)s+=`<text x="${x+r+3}" y="${y-r+10}" font-size="15" font-weight="700" fill="${d>0?"#2e9d52":"#c92a2a"}">${d>0?"▲":"▼"}</text>`;}
+  if(showChg&&!g&&!(before[k]>0))s+=`<text x="${x+r+3}" y="${y-r+10}" font-size="12" font-weight="700" fill="#d27a00">NEW</text>`;
+  s+=`</g>`;});
+ s+=`<text x="8" y="16" font-size="11.5" style="fill:light-dark(#4f6467,#9fb4b6)">Arrows: food → eater. Green dashes: nutrients back to producers.${ks.some(k=>S[k].kind==="i")?" * invasive":""}</text></svg>`;
+ return s;}
+function finish(){playing=false;paused=true;const S=cur.sp,stars=(lives>0?1:0)+(young>=4?1:0)+(predN&&predOK/predN>=.7?1:0);
+ GS.run(cur.n.replace("Oklahoma ","")+" "+S[me].n+": "+(lives>0?"survived":"out in season "+round)+", "+young+" young, predictions "+predOK+"/"+predN);
+ open(`<h2 id="bt">${lives>0?"🏆 You survived the year!":"Game over"}</h2>
+ <p style="font-size:26px;margin:4px 0">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</p>
+ <p>Animal: <b>${S[me].e} ${S[me].n}</b> · Young raised: <b>${young}</b> · Predictions right: <b>${predOK} of ${predN}</b> · Times caught: <b>${caught}</b> · Times you ran out of energy: <b>${starved}</b></p>
+ ${webSVG(pop,pop,false)}
+ <p style="color:var(--mut)">Stars: one for surviving, one for raising 4 or more young, one for getting most predictions right.</p>
+ <h3>Think about it</h3><ol style="margin:4px 0 0;padding-left:22px"><li>Which change to the food web made life hardest for your animal? Why?</li><li>When a species disappeared, which other living thing changed the most, even though it wasn't connected to the missing one directly?</li><li>Why does a food web with many connections stay more stable than a simple food chain?</li></ol>
+ <div class="row"><button id="again">Play again</button><button class="g" id="menu">Pick a different animal</button></div>`);
+ $("again").onclick=()=>newGame(true);$("menu").onclick=menu;$("again").focus();}
+/* ---------- menu ---------- */
+function menu(){playing=false;paused=true;if(!band)band=bandAuto();cur=H[habK];
+ const S=cur.sp;if(!cur.play.includes(me))me=cur.play[0];
+ open(`<h2 id="bt">🦊 Food Web Survival</h2><p>Play as one animal for four seasons. Eat to keep your energy up, hide from predators, and raise young. Between seasons something changes in the food web. Predict what will happen, then live with it!</p>
+ <h3>Class</h3><div class="seg" id="segB"><button data-b="56" class="${band==="56"?"sel":""}">5th / 6th grade</button><button data-b="78" class="${band==="78"?"sel":""}">7th / 8th grade</button></div>
+ <h3>Habitat</h3><div class="seg" id="segH">${Object.keys(H).map(h=>`<button data-h="${h}" class="${h===habK?"sel":""}">${H[h].e} ${H[h].n.replace("Oklahoma ","")}</button>`).join("")}</div>
+ <h3>Your animal</h3><div class="pick" id="pick">${cur.play.map(k=>{const s=S[k],pr=eatersOf(k).filter(j=>S[j].kind==="a");return `<button data-k="${k}" class="${k===me?"sel":""}"><span class="e" aria-hidden="true">${s.e}</span><b>${s.n}</b><small>Eats ${s.eats.map(j=>lc(plural(S[j].n))).join(", ")}.<br>${pr.length?"Hunted by "+pr.map(j=>lc(plural(S[j].n))).join(", ")+".":"Nothing hunts it here."}</small></button>`;}).join("")}</div>
+ <div class="row"><button id="start">Start season 1 ▶</button></div>`);
+ document.querySelectorAll("#segB button").forEach(b=>b.onclick=()=>{band=b.dataset.b;menu();});
+ document.querySelectorAll("#segH button").forEach(b=>b.onclick=()=>{habK=b.dataset.h;menu();});
+ document.querySelectorAll("#pick button").forEach(b=>b.onclick=()=>{me=b.dataset.k;menu();});
+ $("start").onclick=()=>newGame(false);$("start").focus();}
+function newGame(same){cur=H[habK];pop={};gone={};cut=false;Object.keys(cur.sp).forEach(k=>pop[k]=cur.sp[k].kind==="i"?0:100);
+ round=0;lives=3;young=0;energy=60;predN=0;predOK=0;caught=0;starved=0;eaten=0;log=[];EV=pickEvents();evI=0;
+ close();startSeason();}
+/* ---------- dialogs ---------- */
+function open(h){$("box").innerHTML=h;$("ov").classList.remove("hide");}
+function close(){$("ov").classList.add("hide");}
+function say(t){$("say").textContent=t;}
+function hud(){$("hSeason").textContent="Season "+Math.max(1,Math.min(round,SEASONS))+" of "+SEASONS;$("hTime").textContent="⏱ "+Math.ceil(timer);
+ $("hLives").textContent="❤️".repeat(Math.max(0,lives))+"🤍".repeat(Math.max(0,3-lives));$("hEnergy").style.width=Math.max(0,energy)+"%";
+ $("hEnergy").style.background=energy<25?"#c92a2a":energy<50?"#d89a14":"#2e9d52";$("hYoung").textContent="🐣 "+young+" young";$("pause").textContent=paused&&playing?"▶ Resume":"⏸ Pause";}
+function side(){if(!cur)return;const S=cur.sp,s=S[me],f=foodsOfMe(),pr=predsOfMe(),co=competitors();$("coverName").textContent=cur.cover;
+ const li=k=>`<li>${S[k].e} ${S[k].n}${gone[k]?' <span class="dn">(gone)</span>':pop[k]>0?` <span class="k">(${pop[k]>115?"lots":pop[k]<70?"few":"normal"})</span>`:""}</li>`;
+ $("side").innerHTML=`<h3>${s.e} You are a ${lc(s.n)}</h3><p class="k" style="margin:0 0 8px">${cur.n}</p>
+ <b>Your food</b><ul>${f.map(li).join("")}</ul><b>Watch out for</b><ul>${pr.length?pr.map(li).join(""):"<li>Nothing hunts you here</li>"}</ul>
+ ${co.length?`<b>Competitors</b> <span class="k">(eat your food)</span><ul>${co.map(li).join("")}</ul>`:""}
+ <p class="k" style="margin:0">Energy goes down as you move and live. End a season with 50+ energy to raise young.</p>`;}
+/* ---------- game loop ---------- */
+function update(dt){if(!playing||paused)return;timer-=dt;
+ const s=cur.sp[me];let ax=0,ay=0;
+ if(keys.ArrowLeft||keys.a)ax--;if(keys.ArrowRight||keys.d)ax++;if(keys.ArrowUp||keys.w)ay--;if(keys.ArrowDown||keys.s)ay++;
+ if(touch){const dx=touch.x-P.x,dy=touch.y-P.y,L=Math.hypot(dx,dy);if(L>8){ax=dx/L;ay=dy/L;}}
+ const L=Math.hypot(ax,ay)||1;P.dcd=Math.max(0,P.dcd-dt);P.dash=Math.max(0,P.dash-dt);P.inv=Math.max(0,P.inv-dt);
+ const spd=s.sp*(P.dash>0?2:1)*(inCover(P.x,P.y)?.8:1);
+ P.x=Math.max(16,Math.min(W-16,P.x+ax/L*spd*dt));P.y=Math.max(16,Math.min(HGT-16,P.y+ay/L*spd*dt));
+ const moving=ax||ay;energy-=dt*(1.7+(moving?.9:0)+(P.dash>0?3:0));
+ hiddenNow=inCover(P.x,P.y);
+ A.forEach(a=>{if(a.dead>0){a.dead-=dt;if(a.dead<=0){const p=spawnSpot(true);a.x=p.x;a.y=p.y;a.chase=0;}return;}
+  a.eatCd=Math.max(0,a.eatCd-dt);
+  if(a.still){if(a.role==="comp"&&a.eatCd<=0){const b=A.find(b=>b.role==="food"&&!b.dead&&cur.sp[a.k].eats.includes(b.k)&&Math.hypot(b.x-a.x,b.y-a.y)<110);if(b){b.dead=rnd(5,9);a.eatCd=2.5;fx.push({x:b.x,y:b.y,t:.8,txt:"filtered!",c:"#8a5a00"});}}return;}
+  const dx=P.x-a.x,dy=P.y-a.y,d=Math.hypot(dx,dy)||1;let tx=0,ty=0,sp=a.sp*.45;
+  if(a.role==="pred"){const sees=d<200&&(!hiddenNow||d<55)&&P.inv<=0;if(sees)a.chase=1.6;else a.chase=Math.max(0,a.chase-dt*(hiddenNow?2:1));
+   if(a.chase>0&&!(hiddenNow&&d>55)){tx=dx/d;ty=dy/d;sp=a.sp*.86;}
+   if(d<26*(1+(Z-1)*.6)&&P.inv<=0){lifeLost("caught",a);}}
+  else if(a.role==="food"){if(d<150){tx=-dx/d;ty=-dy/d;sp=a.sp*.72;}}
+  else if(a.role==="comp"){let best=null,bd=1e9;A.forEach(b=>{if(b.role==="food"&&!b.dead&&cur.sp[a.k].eats.includes(b.k)){const q=Math.hypot(b.x-a.x,b.y-a.y);if(q<bd){bd=q;best=b;}}});
+   if(best&&bd<260){tx=(best.x-a.x)/bd;ty=(best.y-a.y)/bd;sp=a.sp*.6;if(bd<20&&a.eatCd<=0){best.dead=rnd(5,9);a.eatCd=3;fx.push({x:best.x,y:best.y,t:.8,txt:"eaten!",c:"#8a5a00"});}}}
+  if(!tx&&!ty){a.wt-=dt;if(a.wt<=0){const g=rnd(0,6.28);a.vx=Math.cos(g);a.vy=Math.sin(g);a.wt=rnd(1,2.5);}tx=a.vx;ty=a.vy;}
+  a.x+=tx*sp*dt;a.y+=ty*sp*dt;if(a.x<14||a.x>W-14)a.vx*=-1;if(a.y<14||a.y>HGT-14)a.vy*=-1;a.x=Math.max(14,Math.min(W-14,a.x));a.y=Math.max(14,Math.min(HGT-14,a.y));});
+ A.forEach(a=>{if(a.role==="food"&&!a.dead&&Math.hypot(a.x-P.x,a.y-P.y)<26*(1+(Z-1)*.6)){const v=cur.sp[a.k].size;energy=Math.min(100,energy+v);eaten++;a.dead=rnd(4,8);fx.push({x:a.x,y:a.y,t:.8,txt:"+"+v,c:"#1f7a3d"});}});
+ if(energy<=0)lifeLost("starved");
+ fx.forEach(f=>f.t-=dt);fx=fx.filter(f=>f.t>0);
+ if(timer<=0&&playing){timer=0;endSeason();}
+ if(Math.random()<dt*2)hud();}
+function lifeLost(why,a){if(!playing)return;lives--;if(why==="caught"){caught++;fx.push({x:P.x,y:P.y,t:1.2,txt:"Caught!",c:"#c92a2a"});say("😱 A "+lc(cur.sp[a.k].n)+" caught you! Use the "+cur.cover+" to hide.");}
+ else{starved++;say("😩 Out of energy! Eat more often, and don't waste energy dashing.");}
+ energy=Math.max(energy,45);P.inv=2.2;const c=cover[Math.floor(Math.random()*cover.length)];if(c){P.x=c.x;P.y=c.y;}
+ if(a)a.chase=0;hud();if(lives<=0){endSeason();}}
+const cv=$("cv"),g=cv.getContext("2d");
+function draw(){const B=cur?cur.bg:H.prairie.bg;const gr=g.createLinearGradient(0,0,0,HGT);gr.addColorStop(0,B[0]);gr.addColorStop(1,B[1]);g.fillStyle=gr;g.fillRect(0,0,W,HGT);
+ if(!cur)return;
+ if(habK==="pond"){g.fillStyle="#ffffff22";for(let i=0;i<6;i++){g.beginPath();g.ellipse((i*173+round*40)%W,(i*97)%HGT,90,18,0,0,7);g.fill();}}
+ cover.forEach(c=>{g.fillStyle=cur.coverC+"cc";g.beginPath();g.arc(c.x,c.y,c.r,0,7);g.fill();g.strokeStyle=cur.coverC;g.lineWidth=3;
+  for(let i=0;i<14;i++){const an=i/14*6.28,rx=c.x+Math.cos(an)*c.r*.6,ry=c.y+Math.sin(an)*c.r*.6;g.beginPath();g.moveTo(rx,ry+10);g.lineTo(rx+Math.cos(an*3)*5,ry-14);g.stroke();}});
+ g.textAlign="center";g.textBaseline="middle";
+ A.forEach(a=>{if(a.dead>0)return;const big=Z*(a.role==="pred"?40:a.role==="comp"?32:cur.sp[a.k].kind==="p"?26:28);
+  if(a.role==="pred"&&a.chase>0){g.strokeStyle="#c92a2a";g.lineWidth=3;g.beginPath();g.arc(a.x,a.y,big*.7,0,7);g.stroke();}
+  if(a.role==="comp"){g.strokeStyle="#8a5a00";g.setLineDash([4,4]);g.lineWidth=2;g.beginPath();g.arc(a.x,a.y,big*.65,0,7);g.stroke();g.setLineDash([]);}
+  if(a.k==="algae"){g.fillStyle="#2e8b3a";g.beginPath();g.arc(a.x,a.y,10*Z,0,7);g.fill();g.fillStyle="#58c26a";g.beginPath();g.arc(a.x-4*Z,a.y-3*Z,5*Z,0,7);g.arc(a.x+5*Z,a.y+2*Z,4*Z,0,7);g.fill();return;}
+  g.font=big+"px serif";g.fillText(a.e,a.x,a.y);});
+ const s=cur.sp[me];if(!(P.inv>0&&Math.floor(P.inv*8)%2)){g.fillStyle=hiddenNow?"#ffffff55":"#f2b63299";g.beginPath();g.arc(P.x,P.y,25*Z,0,7);g.fill();g.strokeStyle="#f2b632";g.lineWidth=3;g.stroke();
+  g.globalAlpha=hiddenNow?.6:1;g.font=(34*Z)+"px serif";g.fillText(s.e,P.x,P.y+1);g.globalAlpha=1;}
+ if(hiddenNow){g.font="600 "+(14*Z)+"px Lexend";g.fillStyle="#fff";g.fillText("hidden",P.x,P.y-34*Z);}
+ fx.forEach(f=>{g.globalAlpha=Math.min(1,f.t*2);g.font="700 "+(20*Z)+"px Lexend";g.fillStyle=f.c;g.fillText(f.txt,f.x,f.y-30-(1-f.t)*24);g.globalAlpha=1;});
+ if(paused&&playing&&$("ov").classList.contains("hide")){g.fillStyle="#0008";g.fillRect(0,0,W,HGT);g.fillStyle="#fff";g.font="600 34px Lexend";g.fillText("Paused",W/2,HGT/2);}}
+function loop(t){const cw=cv.clientWidth;Z=cw&&cw<640?Math.min(1.6,640/cw):1;const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop);}
+/* ---------- input ---------- */
+const KEYMAP={ArrowLeft:1,ArrowRight:1,ArrowUp:1,ArrowDown:1,a:1,d:1,w:1,s:1};
+addEventListener("keydown",e=>{if(!$("ov").classList.contains("hide"))return;const k=e.key.length===1?e.key.toLowerCase():e.key;
+ if(KEYMAP[k]&&playing){keys[k]=true;e.preventDefault();}
+ if(k===" "&&playing){e.preventDefault();dash();}
+ if(k==="p"||k==="Escape")togglePause();});
+addEventListener("keyup",e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;});
+addEventListener("blur",()=>{keys={};touch=null;if(playing&&!paused)togglePause();});
+function pt(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*HGT};}
+cv.addEventListener("pointerdown",e=>{if(!playing)return;if(paused){togglePause();return;}touch=pt(e);try{cv.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
+cv.addEventListener("pointermove",e=>{if(touch)touch=pt(e);});
+["pointerup","pointercancel","lostpointercapture"].forEach(n=>cv.addEventListener(n,()=>touch=null));
+function dash(){if(!playing||paused||P.dcd>0)return;P.dash=.6;P.dcd=3;say("💨 Dash! (uses extra energy)");}
+function togglePause(){if(!playing)return;paused=!paused;if(paused){keys={};touch=null;}hud();}
+$("dash").onclick=dash;$("pause").onclick=togglePause;
+$("new").onclick=()=>{if(playing&&round>0&&!confirm("Start over with a new game?"))return;menu();};
+addEventListener("mwstudent",()=>{if(!playing&&!round)band=bandAuto();});
+menu();requestAnimationFrame(loop);
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>
