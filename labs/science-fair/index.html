@@ -41,10 +41,18 @@
 .tips{margin:8px 0 0;padding:10px 14px;border-radius:12px;background:var(--wl-orange-bg);font-size:15px}
 .tips.ok{background:var(--wl-green-bg)}
 .tips ul{margin:4px 0 0;padding-left:20px}
-.ideas{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.ideas button{background:var(--wl-card-2);border:1px solid var(--wl-line);border-radius:12px;padding:8px 12px;text-align:left;font:15px/1.35 var(--wl-font);color:var(--wl-ink);cursor:pointer;min-height:44px;max-width:100%}
+.idg{display:grid;gap:8px;margin-top:8px}
+.idc{border:1px solid var(--wl-line);border-radius:12px;background:var(--wl-card)}
+.idc>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 12px;font-weight:700;list-style:none}
+.idc>summary::-webkit-details-marker{display:none}
+.idc>summary::after{content:"▸";margin-left:auto;color:var(--wl-mut);transition:transform .15s}
+.idc[open]>summary::after{transform:rotate(90deg)}
+.idc>summary .n{font-size:13px;font-weight:600;color:var(--wl-mut);background:var(--wl-card-2);border-radius:999px;padding:2px 8px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;padding:0 10px 10px}
+.ideas button{display:flex;flex-direction:column;gap:3px;background:var(--wl-card-2);border:1px solid var(--wl-line);border-radius:12px;padding:8px 12px;text-align:left;font:15px/1.35 var(--wl-font);color:var(--wl-ink);cursor:pointer;min-height:44px;min-width:0}
 .ideas button:hover{border-color:var(--wl-blue)}
-.ideas .tp{font-weight:700;color:var(--wl-primary);margin-right:6px}
+.ideas .tp{font-weight:700;color:var(--wl-primary)}
+.ideas .sf{font-size:13px;color:var(--wl-mut)}
 .prev{margin-top:10px;padding:12px 14px;border-left:5px solid var(--wl-primary);background:var(--wl-card-2);border-radius:0 12px 12px 0;font-size:17px}
 .tbl{overflow-x:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
 .tbl table{border-collapse:collapse;min-width:100%}
@@ -76,7 +84,7 @@ body:has(.bar2) #wlDock{bottom:calc(var(--sfbar,72px) + 10px)}
 .over .box{background:var(--wl-card);color:var(--wl-ink);border-radius:var(--wl-r);padding:20px;max-width:480px;width:100%}
 .over h2{margin:0 0 8px}
 @media (max-width:520px){.steps{gap:8px}.steps button{padding:8px 10px}.steps .ic{font-size:22px}.steps .t{font-size:15px}.bar2{padding:10px 12px}}
-@media print{.bar2,.steps,.move,.top,.pv,.wl-hero .wl-tagline,.ideas,.tips{display:none}.wl-card{box-shadow:none}}
+@media print{.bar2,.steps,.move,.top,.pv,.wl-hero .wl-tagline,.ideas,.idg,.tips{display:none}.wl-card{box-shadow:none}}
 </style></head><body class="wl">
 <div class="pv" id="pv" hidden>Teacher preview: this is what students see. Nothing is saved or turned in.</div>
 <section class="wl-hero"><div class="wl-hero-in" style="padding-bottom:34px"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1 id="title">🔬 Science Fair Planner</h1><p id="sub">Plan your project one step at a time. Turn in each step for Mr. Walker to check.</p></div></section>
@@ -179,7 +187,8 @@ function body(k){var h='';
   if(k==='q'){
     h+=fld('q.q','Your testable question',{ph:'Does ___ change ___?',max:250,hint:'A good question changes one thing and measures one result, like “Does the height of a ramp change how far a car rolls?”'});
     h+='<div id="tips"></div>';
-    if(S.cfg.ideas){var I=F.ideas(TRY?S.C.grades[0]:me().grade);h+='<div class="f"><span class="lbl">Need an idea? Tap one to use it, then make it your own.</span><div class="ideas">'+I.map(function(x,i){return'<button type="button" data-idea="'+i+'"><span class="tp">'+esc(x.topic)+'</span>'+esc(x.q)+'</button>'}).join('')+'</div></div>'}
+    if(S.cfg.ideas){var I=F.ideas(TRY?S.C.grades[0]:me().grade);h+='<div class="f"><span class="lbl">Need an idea? Open a topic and tap an idea to use it, then make it your own.</span><p class="hint">★ means a student tried it at our school\'s science fair.</p><div class="idg">'+F.CATS.map(function(c){var n=0,b=I.map(function(x,i){if(x.cat!==c.k)return'';n++;return'<button type="button" data-idea="'+i+'"><span class="tp">'+(x.from==='fair'?'★ ':'')+esc(x.title)+'</span><span>'+esc(x.q)+'</span>'+(x.safe?'<span class="sf">Safety: '+esc(x.safe)+'</span>':'')+'</button>'}).join('');
+      return n?'<details class="idc"><summary><span aria-hidden="true">'+c.icon+'</span> '+esc(c.t)+' <span class="n">'+n+' ideas</span></summary><div class="ideas">'+b+'</div></details>':''}).join('')+'</div></div>'}
     h+=fld('q.why','Why did you pick this question?',{big:1,ph:'I want to know… because…',cnt:10})}
   if(k==='r'){h+='<p class="hint" style="margin-top:12px">Look in your science book, Walker Labs, a library book or a trusted website (ending in .gov or .edu, or a museum). Write each fact in your own words.</p>';
     for(var i=1;i<=3;i++)h+='<div class="two">'+fld('r.f'+i,'Fact '+i,{ph:'A fact about your topic, in your own words',max:400})+fld('r.s'+i,'Where you found it',{ph:'Book title or website name',max:200})+'</div>';
