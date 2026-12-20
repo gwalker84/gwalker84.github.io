@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weather Forecaster · Walker Labs</title>
-<meta name="description" content="Weather Forecaster: read a weather map with highs, lows, fronts, radar and station readings, make tomorrow's forecast for Marble City, then watch the map play forward to see if you were right. 6th grade, 6.ESS2.5.">
+<meta name="description" content="Weather Forecaster: read a weather map with highs, lows, fronts, radar and station readings, pick a city, make tomorrow's forecast, then watch the map play forward to see if you were right. 6th grade, 6.ESS2.5.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/quick.css">
 <style>
@@ -45,8 +45,9 @@ table.d{border-collapse:collapse;width:100%;font-size:14px;margin-top:4px}table.
 .ms-ico{background:#f4f2e8;border-radius:12px;display:block;margin:6px 0;max-width:100%}
 .prog{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 8px}.prog span{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:13px;border:1px solid var(--line);background:var(--card)}.prog span.ok{background:#2e9d52;color:#fff;border-color:#2e9d52}.prog span.no{background:#c92a2a;color:#fff;border-color:#c92a2a}.prog span.on{border-color:#f2b632;border-width:2px}
 .sr{position:absolute;left:-9999px}
+.cpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.cpick select{font:600 15px Lexend,sans-serif;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:40px}
 </style></head><body>
-<header><a href="/labs/">← Walker Labs</a><a href="../weather-climate/">Weather &amp; Climate Lab</a><a href="../front-builder/">Front Builder</a><h1>📺 Weather Forecaster</h1><p>You're the new forecaster at the Marble City weather desk. Read the weather map, make tomorrow's forecast, then play the map forward to see if you were right.</p></header>
+<header><a href="/labs/">← Walker Labs</a><a href="../weather-climate/">Weather &amp; Climate Lab</a><a href="../front-builder/">Front Builder</a><h1>📺 Weather Forecaster</h1><p>You're the new TV weather forecaster. Read the weather map, pick your city, make tomorrow's forecast, then play the map forward to see if you were right.</p></header>
 <main>
 <p class="save" id="save"></p>
 
@@ -123,8 +124,8 @@ const DAYS=[
  ex:{temp:'Thick clouds and rain blocked the sunshine, so it was 7 degrees cooler than today.',pcp:'Lows have rising air that makes clouds and rain, and this one was heading our way from the west.',wind:'Air spins counterclockwise into a low. East of the low, the wind came from the southeast.',hum:'The air was already humid and stayed that way.'},
  why:['How could you tell the rain would reach Marble City?','Weather here usually moves from west to east, and the low and its rain were west of us.',['The rain on the map was already over Arkansas.','High pressure always pulls rain toward it.','Rain always falls on Tuesdays in April.']]},
 {t:'Here comes a cold front',when:'a warm, windy day in November',
- t0:{H:[[-102.5,39.3,1034]],L:[[-93.5,40.4,996]],F:[{k:'cold',p:[[-93.5,40.4],[-95.6,39.2],[-97.2,37.3],[-99.0,35.8],[-101.0,34.4],[-104,32.6]],to:[-94,34],l:'SE 25 mph'}],R:[[-96.4,38.2,0.5,0.9,'t',40],[-98.1,36.6,0.5,0.9,'t',40]],S:{ICT:[41,30,'N',1,''],AMA:[44,25,'N',0,''],OKC:[74,60,'S',1,''],DFW:[78,64,'S',1,''],MKC:[70,58,'S',2,'']}},
- t1:{H:[[-99.0,37.8,1036]],L:[[-90.3,40.5,1000]],F:[{k:'cold',p:[[-90.3,40.5],[-91.0,39.0],[-92.6,37.2],[-93.8,35.7],[-95.2,34.3],[-97.5,33.0],[-100.5,32.0],[-104,31.3]]}],R:[[-93.4,36.0,0.5,0.9,'t',40],[-94.9,34.3,0.5,0.9,'t',40],[-96.8,33.2,0.5,0.8,'t',60]],S:{ICT:[38,22,'N',0,''],AMA:[45,20,'NE',0,''],OKC:[48,30,'N',0,''],DFW:[76,63,'S',1,''],MKC:[40,26,'NW',0,'']}},
+ t0:{H:[[-102.5,39.3,1034]],L:[[-93.5,40.4,996]],F:[{k:'cold',p:[[-93.5,40.4],[-95.6,39.2],[-97.2,37.3],[-99.0,35.8],[-101.0,34.4],[-104,32.6]],to:[-94,34],l:'SE 25 mph'}],R:[[-96.4,38.2,0.5,0.9,'t',40],[-98.1,36.6,0.5,0.9,'t',40]],S:{ICT:[41,30,'N',1,''],AMA:[44,25,'N',0,''],OKC:[74,60,'S',1,''],DFW:[78,64,'S',1,''],MKC:[70,58,'S',2,'t']}},
+ t1:{H:[[-99.0,37.8,1036]],L:[[-90.3,40.5,1000]],F:[{k:'cold',p:[[-90.3,40.5],[-91.0,39.0],[-92.6,37.2],[-93.8,35.7],[-95.2,34.3],[-97.5,33.0],[-100.5,32.0],[-104,31.3]]}],R:[[-93.4,36.0,0.5,0.9,'t',40],[-94.9,34.3,0.5,0.9,'t',40],[-96.8,33.2,0.5,0.8,'t',60]],S:{ICT:[38,22,'N',0,''],AMA:[45,20,'NE',0,''],OKC:[48,30,'N',0,''],DFW:[76,63,'S',2,'t'],MKC:[40,26,'NW',0,'']}},
  mc:[[68,58,'S',1,''],[47,33,'NW',0,'']],a:{pcp:'rain',pop:90},
  st:'The cold front raced southeast and passed Marble City late tonight with a line of storms. Cold air from Canada poured in behind it.',
  ex:{temp:'Look at the stations behind the front: Wichita and Amarillo were in the 40s. That cold air reached us, so it dropped from 68°F to 47°F.',pcp:'Cold fronts shove warm, moist air up fast, which builds storms right along the front.',wind:'Behind a cold front the wind swings around to come from the north or northwest.',hum:'Drier air came in behind the front, so the dew point fell from 58 to 33.'},
@@ -153,7 +154,7 @@ const DAYS=[
  why:['How could you tell the front would reach Marble City before tomorrow?','It was about 240 miles away moving 25 mph, so it needed only about 10 hours.',['Fronts always arrive in exactly one day.','It was moving away from Marble City.','The radar showed rain over Marble City already.']]},
 {t:'Not yet!',when:'a sunny, windy day in April',
  t0:{H:[[-90.0,34.0,1024]],L:[[-103.0,38.0,994]],F:[{k:'cold',p:[[-103.0,38.0],[-103.4,36.4],[-103.7,34.8],[-104,33.5]],to:[-99,36],l:'E 12 mph'},{k:'warm',p:[[-103.0,38.0],[-100.0,38.6],[-97.0,39.0],[-94.0,39.6],[-90.5,39.9]],to:[-97,40.6],l:'N 10 mph'}],R:[[-102.0,37.2,0.5,0.6,'t']],S:{AMA:[70,40,'SW',0,''],OKC:[74,52,'S',0,''],ICT:[72,50,'S',1,''],DFW:[76,58,'S',0,''],MKC:[68,55,'S',1,'']}},
- t1:{H:[[-89.6,33.8,1024]],L:[[-99.5,39.2,992]],F:[{k:'cold',p:[[-99.5,39.2],[-98.7,37.4],[-98.3,35.6],[-98.6,33.8],[-99.6,32.0],[-100.8,30.5]]},{k:'warm',p:[[-99.5,39.2],[-96.5,39.9],[-93.5,40.4],[-90.5,40.7]]}],R:[[-98.5,37.8,0.45,0.9,'t',20],[-98.1,35.9,0.45,0.9,'t',10],[-98.3,34.2,0.4,0.8,'t',0]],S:{AMA:[58,28,'NW',0,''],OKC:[80,58,'S',1,''],ICT:[78,56,'S',1,''],DFW:[82,62,'S',0,''],MKC:[75,58,'S',1,'']}},
+ t1:{H:[[-89.6,33.8,1024]],L:[[-99.5,39.2,992]],F:[{k:'cold',p:[[-99.5,39.2],[-98.7,37.4],[-98.3,35.6],[-98.6,33.8],[-99.6,32.0],[-100.8,30.5]]},{k:'warm',p:[[-99.5,39.2],[-96.5,39.9],[-93.5,40.4],[-90.5,40.7]]}],R:[[-98.5,37.8,0.45,0.9,'t',20],[-98.1,35.9,0.45,0.9,'t',10],[-98.3,34.2,0.4,0.8,'t',0]],S:{AMA:[58,28,'NW',0,''],OKC:[80,58,'S',2,'t'],ICT:[78,56,'S',1,''],DFW:[82,62,'S',0,''],MKC:[75,58,'S',1,'']}},
  mc:[[64,50,'S',0,''],[72,56,'S',1,'']],a:{pcp:'none',pop:10},
  st:'The cold front was almost 500 miles away and only moving 12 mph, about 290 miles a day. By tomorrow afternoon it was still west of Oklahoma City. Its storms reached Marble City the night after.',
  ex:{temp:'We stayed in the warm air ahead of the low all day, with south winds pumping in warmth: 64°F, then 72°F.',pcp:'The storms stayed with the front, and the front didn\'t get here in time. Measure it: about 500 miles away at 290 miles a day.',wind:'Between the high to the east and the low to the west, the wind blew from the south.',hum:'South winds brought a little more Gulf moisture.'},
@@ -209,8 +210,8 @@ const DAYS=[
  ex:{temp:'South winds brought warmer air: 61°F, then 69°F.',pcp:'Humid air alone doesn\'t make rain. With no front or low nearby to lift the air, it stayed dry.',wind:'Air spins clockwise out of the high to our east and counterclockwise into the low to our west. Both push the wind from the south.',hum:'Gulf air raised the dew point a lot, from 42 to 58. Storms could come in a day or two once a front arrives.'},
  why:['What brought the humid air?','South winds between a high to the east and a low to the west carried Gulf air north.',['A cold front from Canada.','North winds from the Arctic.','The dryline passing Marble City.']]},
 {t:'Storm line by morning',when:'a warm, windy afternoon in April',
- t0:{H:[],L:[[-97.0,39.3,992]],F:[{k:'cold',p:[[-97.0,39.3],[-98.3,37.5],[-99.6,35.6],[-100.8,33.6],[-102.0,31.5],[-102.8,30.0]],to:[-95,35],l:'E 15 mph'},{k:'warm',p:[[-97,39.3],[-94.0,39.5],[-91.0,39.1],[-89,38.9]],to:[-93,40.6],l:'N 10 mph'}],R:[[-98.3,37.4,0.4,1.0,'t',35],[-99.6,35.5,0.4,1.0,'t',30],[-100.7,33.6,0.4,1.0,'t',25]],S:{OKC:[80,66,'S',1,''],ICT:[76,64,'S',2,''],AMA:[64,30,'W',0,''],DFW:[84,68,'S',1,''],MKC:[72,62,'SE',2,'']}},
- t1:{H:[[-101.0,38.0,1022]],L:[[-91.5,40.4,996]],F:[{k:'cold',p:[[-91.5,40.4],[-92.5,38.4],[-93.4,36.4],[-94.2,34.4],[-95.2,32.4],[-96.3,30.4],[-96.6,30.0]]},{k:'warm',p:[[-91.5,40.4],[-89,40.2]]}],R:[[-92.6,38.0,0.4,1.0,'t',25],[-93.5,36.0,0.4,1.0,'t',20],[-94.4,34.0,0.4,1.0,'t',20]],S:{OKC:[62,40,'NW',0,''],ICT:[58,36,'NW',0,''],AMA:[60,28,'N',0,''],DFW:[64,46,'W',0,''],MKC:[52,40,'NW',1,'']}},
+ t0:{H:[],L:[[-97.0,39.3,992]],F:[{k:'cold',p:[[-97.0,39.3],[-98.3,37.5],[-99.6,35.6],[-100.8,33.6],[-102.0,31.5],[-102.8,30.0]],to:[-95,35],l:'E 15 mph'},{k:'warm',p:[[-97,39.3],[-94.0,39.5],[-91.0,39.1],[-89,38.9]],to:[-93,40.6],l:'N 10 mph'}],R:[[-98.3,37.4,0.4,1.3,'t',35],[-99.6,35.5,0.4,1.0,'t',30],[-100.7,33.6,0.4,1.3,'t',25],[-101.7,31.6,0.4,1.0,'t',20]],S:{OKC:[80,66,'S',1,''],ICT:[76,64,'S',2,''],AMA:[64,30,'W',0,''],DFW:[84,68,'S',1,''],MKC:[72,62,'SE',2,'']}},
+ t1:{H:[[-101.0,38.0,1022]],L:[[-91.5,40.4,996]],F:[{k:'cold',p:[[-91.5,40.4],[-92.5,38.4],[-93.4,36.4],[-94.2,34.4],[-95.2,32.4],[-96.3,30.4],[-96.6,30.0]]},{k:'warm',p:[[-91.5,40.4],[-89,40.2]]}],R:[[-92.6,38.0,0.4,1.3,'t',25],[-93.5,36.0,0.4,1.0,'t',20],[-94.4,34.0,0.4,1.3,'t',20],[-95.6,32.2,0.4,1.0,'t',15]],S:{OKC:[62,40,'NW',0,''],ICT:[58,36,'NW',0,''],AMA:[60,28,'N',0,''],DFW:[64,46,'W',0,''],MKC:[52,40,'NW',1,'']}},
  mc:[[74,63,'S',1,''],[56,40,'NW',0,'']],a:{pcp:'rain',pop:90},
  st:'The front was about 270 miles away moving 15 mph, so its line of storms reached Marble City around 9 AM. By the afternoon it was cooler, drier and breezy from the northwest.',
  ex:{temp:'Cooler air behind the front arrived: 74°F, then 56°F.',pcp:'A line of storms (a squall line) rode along the front, and the front passed us in the morning.',wind:'Behind the cold front, the wind came from the northwest.',hum:'Drier air dropped the dew point from 63 to 40.'},
@@ -221,8 +222,8 @@ const LV=[
  {id:'staff',name:'Staff Forecaster',e:'🌦️',c:'#1b5fa8',g:'6th grade',d:'Cold, warm and stationary fronts. Add the wind, and measure how far away a front is.',q:['temp','pcp','wind','pop'],days:[5,6,7,8,9]},
  {id:'chief',name:'Chief Meteorologist',e:'⛈️',c:'#7a3fa0',g:'6th–8th grade',d:'Drylines, ice storms, occluded fronts and humidity. Every part of the forecast.',q:['temp','pcp','wind','hum','pop'],days:[10,11,12,13,14]}];
 const QS={
- temp:{q:'Tomorrow at 3 PM, compared to today, Marble City will be…',o:[['warmer','Warmer'],['same','About the same'],['colder','Colder']]},
- pcp:{q:'In the next 24 hours, Marble City will get…',o:[['none','No rain or snow'],['rain','Rain or storms'],['snow','Snow or ice']]},
+ temp:{q:'Tomorrow at 3 PM, compared to today, {C} will be…',o:[['warmer','Warmer'],['same','About the same'],['colder','Colder']]},
+ pcp:{q:'In the next 24 hours, {C} will get…',o:[['none','No rain or snow'],['rain','Rain or storms'],['snow','Snow or ice']]},
  wind:{q:'Tomorrow at 3 PM, the wind will blow FROM the…'},
  hum:{q:'Tomorrow\'s dew point (how humid the air feels) will be…',o:[['up','Higher (more humid)'],['same','About the same'],['down','Lower (drier)']]},
  pop:{q:'How sure are you? Chance of rain or snow in the next 24 hours:',o:[[10,'10%'],[30,'30%'],[60,'60%'],[90,'90%']]}};
@@ -231,8 +232,35 @@ const DIRS=['N','NE','E','SE','S','SW','W','NW'];
 const DV={N:[0,-1],NE:[.707,-.707],E:[1,0],SE:[.707,.707],S:[0,1],SW:[-.707,.707],W:[-1,0],NW:[-.707,-.707]};
 const DNAME={N:'north',NE:'northeast',E:'east',SE:'southeast',S:'south',SW:'southwest',W:'west',NW:'northwest','':'calm'};
 const SKY=['Clear','Partly cloudy','Cloudy'],WX={'':'',r:'Rain',t:'Storms',s:'Snow',i:'Ice',d:'Drizzle'},WXE={r:'🌧️',t:'⛈️',s:'❄️',i:'🧊',d:'🌦️'};
-/* the answers come straight from Marble City's readings */
-function ans(D){const [a,b]=D.mc,dt=b[0]-a[0],dd=b[1]-a[1];return {temp:dt>=6?'warmer':dt<=-6?'colder':'same',hum:dd>=6?'up':dd<=-6?'down':'same',wind:b[2],pcp:D.a.pcp,pop:D.a.pop,rain:D.a.pcp!=='none'};}
+/* readings for any city: Marble City has its own, the rest come from the station plots */
+function rd(D,c,w){return c==='MC'?D.mc[w]:D[w?'t1':'t0'].S[c];}
+function cities(D){return ['MC'].concat(Object.keys(D.t0.S).filter(c=>D.t1.S[c]&&D.t1.S[c][2]&&D.t0.S[c]));}
+function inEll(R,x,y){const cx=X(R[0]),cy=Y(R[1]),a=-(R[5]||0)*Math.PI/180,dx=x-cx,dy=y-cy,u=dx*Math.cos(a)-dy*Math.sin(a),v=dx*Math.sin(a)+dy*Math.cos(a);return (u/(R[2]*K))**2+(v/(R[3]*K))**2<0.8;}
+/* rain or snow in the next 24 hours: it is falling now or tomorrow, or the radar passes over the city as the map plays */
+function pcpFor(D,c){if(c==='MC')return D.a.pcp;const ty={r:'rain',t:'rain',d:'rain',s:'snow',i:'snow'};let got='none';const add=t=>{if(t==='snow'||got==='none')got=t;};
+ [rd(D,c,0)[4],rd(D,c,1)[4]].forEach(w=>{if(w)add(ty[w]);});
+ const x=X(CITY[c][1]),y=Y(CITY[c][2]);
+ for(let h=0;h<=24;h++){const f=h/24,e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;pairs(D.t0.R,D.t1.R).forEach(([a,b])=>{if(!a&&!b)return;if(!(a&&b)&&((a&&f>.5)||(b&&f<.5)))return;const r=a&&b?a.map((v,i)=>typeof v==='number'?lerp(v,b[i],e):v):(a||b);if(inEll(r,x,y))add(ty[r[4]]);});}
+ return got;}
+/* did a cold or warm front pass the city? */
+function crossed(D,c){const o={cold:false,warm:false};const pt=[CITY[c][1],CITY[c][2]];
+ pairs(D.t0.F,D.t1.F).forEach(([a,b])=>{if(!a||!b)return;const k=a.k==='occ'?'cold':a.k;if(k!=='cold'&&k!=='warm')return;const P0=resample(proj(a.p),60),P1=resample(proj(b.p),60),ref=sideOf(P0,a.to);const T=[X(pt[0]),Y(pt[1])],end=P=>{let k=0,d=1e9;P.forEach((q,i)=>{const e=Math.hypot(q[0]-T[0],q[1]-T[1]);if(e<d){d=e;k=i;}});return k===0||k===P.length-1;};if(end(P0)||end(P1))return;
+  if(sideOf(P0,pt)===ref&&sideOf(P1,pt)!==ref)o[k]=true;});return o;}
+function ans(D,c){c=c||'MC';const a=rd(D,c,0),b=rd(D,c,1),dt=b[0]-a[0],dd=b[1]-a[1],p=pcpFor(D,c);return {temp:dt>=6?'warmer':dt<=-6?'colder':'same',hum:dd>=6?'up':dd<=-6?'down':'same',wind:b[2],pcp:p,pop:D.a.pop,rain:p!=='none'};}
+/* explanations for cities other than Marble City */
+function exFor(D,c,A){const n=cname(c),a=rd(D,c,0),b=rd(D,c,1),X2=crossed(D,c),tt=`${a[0]}°F, then ${b[0]}°F`,hasN=/N/.test(b[2]),hasS=/S/.test(b[2]);
+ const temp=X2.cold?`The cold front passed ${n}, and colder air moved in behind it: ${tt}.`:X2.warm?`The warm front passed ${n}, and warmer air moved in: ${tt}.`:
+  A.temp==='same'?`${n} stayed in the same air both days: ${tt}.`:A.temp==='warmer'?(hasS?`South winds brought warmer air to ${n}: ${tt}.`:`Warmer air moved over ${n}: ${tt}.`):(A.rain?`Clouds and rain kept ${n} cooler: ${tt}.`:hasN?`North winds brought cooler air to ${n}: ${tt}.`:`${n} cooled off: ${tt}.`);
+ const pcp=A.pcp==='snow'?`Snow or ice fell in ${n}. On the radar, blue is snow and pink is ice.`:A.pcp==='rain'?(a[4]?`It was already wet in ${n}, so rain fell in the next 24 hours.`:`Rain or storms on the radar moved over ${n} as the map played forward.`):((D.t0.R||[]).some(r=>r)?`The rain and storms on the map never reached ${n}.`:`There was no rain or snow anywhere near ${n}.`);
+ const wind=`Tomorrow the wind in ${n} came from the ${DNAME[b[2]]}.`+(X2.cold?' Behind a cold front the wind usually comes from the north or northwest.':X2.warm?' After a warm front passes, the wind comes from the south.':` Air spins clockwise out of a high and counterclockwise into a low, so look where ${n} sits compared to the H and L.`);
+ const hum=A.hum==='up'?`More humid air arrived: the dew point went from ${a[1]} to ${b[1]}.`:A.hum==='down'?`Drier air arrived: the dew point went from ${a[1]} to ${b[1]}.`:`The dew point barely changed: ${a[1]}, then ${b[1]}.`;
+ const st=(X2.cold?`A cold front passed ${n} before tomorrow afternoon.`:X2.warm?`A warm front passed ${n} before tomorrow afternoon.`:`No front passed ${n} in these 24 hours.`)+(A.rain?` ${n} got ${A.pcp==='snow'?'snow or ice':'rain'}.`:` ${n} stayed dry.`);
+ return {temp,pcp,wind,hum,st,X2};}
+function whyFor(c,A,X2){const n=cname(c);
+ if(X2.cold)return [`Why did ${n} turn colder with a north wind?`,'A cold front passed, and cold air behind it flows in from the north.',['A warm front brought air from the Gulf.','High pressure always makes it colder.','The dryline brought snow.']];
+ if(X2.warm)return [`What changed when the warm front passed ${n}?`,'Warm, humid air replaced cooler air, and the wind turned to come from the south.',['Cold air from Canada moved in.','The wind stopped completely.','The air got much drier.']];
+ if(A.rain)return [`Why did ${n} get ${A.pcp==='snow'?'snow or ice':'rain'}?`,'Rising air near a low or a front made clouds, and the radar showed it moving over the city.',['High pressure pushed rain clouds over the city.','Rain only falls where the H is.','The temperature stayed exactly the same.']];
+ return [`Why did ${n} stay dry?`,'No front or low reached it, so nothing lifted the air into rain clouds.',['It was too cold for any weather.','The H on the map stands for Humid.','Rain only falls on Marble City.']];}
 
 /* ---------- geometry ---------- */
 function proj(p){return p.map(q=>[X(q[0]),Y(q[1])]);}
@@ -306,14 +334,14 @@ function draw(D,f){layer.innerHTML='';const A=D.t0,B=D.t1,ease=f<.5?2*f*f:1-Math
   const side=sideOf(pa||pb,(a||b).to||((a&&a.to)||[-94,30]));let P,op=1;if(pa&&pb)P=pa.map((p,i)=>[lerp(p[0],pb[i][0],ease),lerp(p[1],pb[i][1],ease)]);else{P=pa||pb;op=pa?1-ease:ease;}
   frontSVG(layer,P,k,side,op,f<.02&&a?a.l:'');});
  ['H','L'].forEach(kk=>pairs(A[kk],B[kk]).forEach(([a,b])=>{if(!a&&!b)return;if(a&&b)center(layer,[lerp(a[0],b[0],ease),lerp(a[1],b[1],ease),Math.round(lerp(a[2],b[2],ease))],kk,1);else center(layer,a||b,kk,a?1-ease:ease);}));
- const S=f<.02?A.S:f>.98?B.S:null,mcv=f<.02?D.mc[0]:f>.98?D.mc[1]:null;
- Object.keys(CITY).forEach(code=>{if(code==='MC')return;station(layer,code,S?S[code]:null,false);});
- station(layer,'MC',mcv,true);
+ const w=f<.02?0:f>.98?1:-1;
+ Object.keys(CITY).forEach(code=>{if(code===fc)return;station(layer,code,w<0?null:code==='MC'?D.mc[w]:(w?B:A).S[code],false);});
+ station(layer,fc,w<0?null:rd(D,fc,w),true);
  if(meas.length){meas.forEach(p=>el('circle',{cx:p[0],cy:p[1],r:5,fill:'#f2b632',stroke:'#222'},layer));if(meas.length===2){el('line',{x1:meas[0][0],y1:meas[0][1],x2:meas[1][0],y2:meas[1][1],stroke:'#222','stroke-width':2.5,'stroke-dasharray':'8 5'},layer);
   const mi=Math.round(miles(LL(...meas[0]),LL(...meas[1])));el('text',{x:(meas[0][0]+meas[1][0])/2,y:(meas[0][1]+meas[1][1])/2-8,'text-anchor':'middle','font-size':17,'font-weight':700,fill:'#222',stroke:'#fff','stroke-width':4,'paint-order':'stroke','font-family':'Lexend,sans-serif'},layer,mi+' miles');}}
  const hr=Math.round(f*24),h=(15+hr)%24;$('clock').textContent=(f<.02?'Today ':f>.98?'Tomorrow ':(15+hr<18?'Today ':15+hr<24?'Tonight ':'Tomorrow '))+(h===0?'12 AM':h<12?h+' AM':h===12?'12 PM':(h-12)+' PM');
  table(D,f>.98?1:0);}
-function table(D,w){const S=w?D.t1.S:D.t0.S,m=D.mc[w];const rows=[['★ Marble City',m]].concat(Object.keys(S).map(k=>[CITY[k][0],S[k]]));
+function table(D,w){const S=w?D.t1.S:D.t0.S;const ks=['MC'].concat(Object.keys(S));ks.sort((a,b)=>(b===fc)-(a===fc));const rows=ks.map(k=>[(k===fc?'★ ':'')+(k==='OKC'?'Oklahoma City':CITY[k][0]),rd(D,k,w)]);
  $('stTbl').innerHTML='<caption class="sr">Station readings</caption><thead><tr><th>City ('+(w?'tomorrow':'today')+' 3 PM)</th><th>Temp °F</th><th>Dew pt °F</th><th>Wind from</th><th>Sky</th><th>Weather</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r[1][0]}</td><td class="n">${r[1][1]}</td><td>${DNAME[r[1][2]]}</td><td>${SKY[r[1][3]]}</td><td>${WX[r[1][4]]||'—'}</td></tr>`).join('')+'</tbody>';}
 
 /* legend */
@@ -330,7 +358,7 @@ function legend(){const L=$('legend');L.innerHTML='';
 /* ---------- game state ---------- */
 const GS=window.MWGame?MWGame({name:'Weather Forecaster',key:'forecaster',site:'Science Lab',where:()=>lv?lv.name+', day '+(di+1):'Menu',notes:()=>log.join('\n')}):null;if(GS)GS.box($('save'));
 const STARS=(()=>{try{return JSON.parse(localStorage.getItem('wf-stars')||'{}');}catch(e){return {};}})();
-let lv=null,di=0,pick={},dayPts=[],phase='fc',meas=[],measuring=false,cur=null,log=[],anim=0;
+let city=(()=>{try{return localStorage.getItem('wf-city')||'MC';}catch(e){return 'MC';}})(),fc='MC',lv=null,di=0,pick={},dayPts=[],phase='fc',meas=[],measuring=false,cur=null,log=[],anim=0;
 function grade(){try{const s=window.mwStudent&&mwStudent.get();return s?String(s.grade||''):'';}catch(e){return '';}}
 function std(){return lv&&lv.id==='rookie'&&grade().indexOf('5')===0?'5.ESS2.1':'6.ESS2.5';}
 function show(id){['menu','school','game','done'].forEach(s=>$(s).classList.toggle('hide',s!==id));window.scrollTo(0,0);}
@@ -339,41 +367,47 @@ function menu(){lv=null;show('menu');const L=$('levels');L.innerHTML='';
  LV.forEach(v=>{const b=document.createElement('button');b.style.setProperty('--c',v.c);const s=STARS[v.id]||0;b.innerHTML=`<span style="font-size:28px">${v.e}</span><b>${v.name}</b><small>${v.g} · 5 days</small><span>${v.d}</span><span class="stars" aria-label="${s} of 3 stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`;b.onclick=()=>start(v);L.appendChild(b);});}
 function start(v){lv=v;di=0;dayPts=[];show('game');$('gLv').textContent=v.e+' '+v.name;day();}
 function trust(){const t=dayPts.length?dayPts.reduce((a,b)=>a+b.pct,0)/dayPts.length:50;$('gTrust').style.width=Math.round(t)+'%';}
-function day(){cur=DAYS[lv.days[di]];pick={};phase='fc';meas=[];measuring=false;$('mMeasure').classList.remove('on');svg.classList.remove('measuring');$('measureMsg').textContent='';
+function day(){cur=DAYS[lv.days[di]];pick={};fc=cities(cur).includes(city)?city:'MC';phase='fc';meas=[];measuring=false;$('mMeasure').classList.remove('on');svg.classList.remove('measuring');$('measureMsg').textContent='';
  $('gDay').textContent='Day '+(di+1)+' of '+lv.days.length;['mPlay','mToday','mTom'].forEach(i=>$(i).classList.add('hide'));trust();draw(cur,0);panel();}
 function m(v){return `${v[0]}°F, dew point ${v[1]}°F, wind from the ${DNAME[v[2]]}, ${SKY[v[3]].toLowerCase()}${v[4]?', '+WX[v[4]].toLowerCase():''}`;}
-function panel(){const P=$('panel'),D=cur,mc=D.mc[0];
- let h=`<div class="brief"><b>${esc(D.t)}</b><br>It's 3 PM on ${esc(D.when)}. Right now in Marble City: ${m(mc)}.</div><h3>Your forecast for Marble City</h3>`;
- lv.q.forEach(k=>{const Q=QS[k];h+=`<p class="q">${Q.q}</p>`;
-  if(k==='wind'){h+='<div class="compass" data-k="wind">';['NW','N','NE','W','','E','SW','S','SE'].forEach(d=>{h+=d?`<button data-v="${d}" aria-label="from the ${DNAME[d]}">${d}</button>`:'<span class="mid">★ Marble<br>City</span>';});h+='</div>';}
+function cname(c){return c==='OKC'?'Oklahoma City':CITY[c][0];}
+function panel(){const P=$('panel'),D=cur,n=cname(fc),list=cities(D);
+ let h=`<div class="brief"><b>${esc(D.t)}</b><br>It's 3 PM on ${esc(D.when)}. Right now in ${esc(n)}: ${m(rd(D,fc,0))}.
+ <div class="cpick"><label for="citySel"><b>Forecast city:</b></label><select id="citySel">${list.map(c=>`<option value="${c}"${c===fc?' selected':''}>${esc(cname(c))}</option>`).join('')}</select></div>${city!==fc?`<p class="muted" style="margin:6px 0 0;font-size:14px">${esc(cname(city))} has no weather station on today's map, so today you're forecasting for Marble City.</p>`:''}</div><h3>Your forecast for ${esc(n)}</h3>`;
+ lv.q.forEach(k=>{const Q=QS[k];h+=`<p class="q">${Q.q.replace('{C}',esc(n))}</p>`;
+  if(k==='wind'){h+='<div class="compass" data-k="wind">';['NW','N','NE','W','','E','SW','S','SE'].forEach(d=>{h+=d?`<button data-v="${d}" aria-label="from the ${DNAME[d]}">${d}</button>`:`<span class="mid">★ ${esc(n)}</span>`;});h+='</div>';}
   else h+=`<div class="ch" data-k="${k}">`+Q.o.map(o=>`<button data-v="${o[0]}">${o[1]}</button>`).join('')+'</div>';});
  h+=`<div class="row" style="margin-top:14px"><button id="air" disabled>📺 Air my forecast</button></div><p class="muted" style="font-size:14px;margin:6px 0 0">Tip: use 📏 Measure miles and the speed on each front to see if it will get here in 24 hours.</p>`;
  P.innerHTML=h;
  P.querySelectorAll('[data-k]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b||phase!=='fc')return;const k=g.dataset.k;pick[k]=k==='pop'?+b.dataset.v:b.dataset.v;g.querySelectorAll('button').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);});$('air').disabled=!lv.q.every(q=>pick[q]!=null);});
- $('air').onclick=air;}
+ $('air').onclick=air;
+ $('citySel').onchange=e=>{city=fc=e.target.value;try{localStorage.setItem('wf-city',city);}catch(x){}draw(cur,0);const keep=Object.assign({},pick);panel();
+  for(const k in keep){const b=P.querySelector(`[data-k="${k}"] button[data-v="${keep[k]}"]`);if(b)b.click();}};
+ for(const k in pick){const b=P.querySelector(`[data-k="${k}"] button[data-v="${pick[k]}"]`);if(b){b.classList.add('sel');b.setAttribute('aria-pressed',true);}}
+ $('air').disabled=!lv.q.every(q=>pick[q]!=null);}
 function score(k,A){const p=pick[k];if(k==='pop'){const o=A.rain?1:0,q=p/100;const s=Math.round(20*(1-(q-o)*(q-o)));return {s,ok:s>=15};}
  if(k==='wind'){if(p===A.wind)return {s:20,ok:true};const i=DIRS.indexOf(p),j=DIRS.indexOf(A.wind);if(j>=0&&(Math.abs(i-j)===1||Math.abs(i-j)===7))return {s:10,ok:false,half:true};return {s:0,ok:false};}
  return p===A[k]?{s:20,ok:true}:{s:0,ok:false};}
-function air(){phase='anim';const mw=$('mapwrap');if(mw.getBoundingClientRect().top<0||mw.getBoundingClientRect().bottom>innerHeight)mw.scrollIntoView({behavior:'smooth',block:'start'});$('panel').querySelectorAll('button').forEach(b=>b.disabled=true);meas=[];
+function air(){phase='anim';const mw=$('mapwrap');if(mw.getBoundingClientRect().top<0||mw.getBoundingClientRect().bottom>innerHeight)mw.scrollIntoView({behavior:'smooth',block:'start'});$('panel').querySelectorAll('button,select').forEach(b=>b.disabled=true);meas=[];
  const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?10:4200;cancelAnimationFrame(anim);
  const step=t=>{const f=Math.min(1,(t-t0)/dur);draw(cur,f);if(f<1)anim=requestAnimationFrame(step);else reveal();};anim=requestAnimationFrame(step);}
 function lab(k,v){if(k==='wind')return 'from the '+DNAME[v];if(k==='pop')return v+'%';return (QS[k].o.find(o=>o[0]===v)||[0,v])[1];}
-function reveal(){phase='done';const D=cur,A=ans(D);let tot=0;const rows=lv.q.map(k=>{const r=score(k,A);tot+=r.s;if(GS)GS.answer(std(),r.ok);return [k,r];});
+function reveal(){phase='done';const D=cur,A=ans(D,fc),isMC=fc==='MC',E=isMC?null:exFor(D,fc,A),n=cname(fc),r0=rd(D,fc,0),r1=rd(D,fc,1);let tot=0;const rows=lv.q.map(k=>{const r=score(k,A);tot+=r.s;if(GS)GS.answer(std(),r.ok);return [k,r];});
  const max=20*lv.q.length,pct=Math.round(100*tot/max);
  ['mPlay','mToday','mTom'].forEach(i=>$(i).classList.remove('hide'));
  const actual={temp:lab('temp',A.temp),pcp:lab('pcp',A.pcp),wind:'from the '+DNAME[A.wind],hum:lab('hum',A.hum),pop:A.rain?'It did rain or snow':'It stayed dry'};
- let h=`<h3>What really happened</h3><div class="now"><div>Today 3 PM<b>${D.mc[0][0]}°F · dew ${D.mc[0][1]}°F</b>wind from the ${DNAME[D.mc[0][2]]}</div><div>Tomorrow 3 PM<b>${D.mc[1][0]}°F · dew ${D.mc[1][1]}°F</b>wind from the ${DNAME[D.mc[1][2]]}</div></div>
- <p style="margin:6px 0">${esc(D.st)}</p><div class="res">`;
+ let h=`<h3>What really happened in ${esc(n)}</h3><div class="now"><div>Today 3 PM<b>${r0[0]}°F · dew ${r0[1]}°F</b>wind from the ${DNAME[r0[2]]}</div><div>Tomorrow 3 PM<b>${r1[0]}°F · dew ${r1[1]}°F</b>wind from the ${DNAME[r1[2]]}</div></div>
+ <p style="margin:6px 0">${isMC?esc(D.st):esc(E.st)}</p>${isMC?'':`<p class="muted" style="margin:6px 0;font-size:14.5px">Meanwhile in Marble City: ${esc(D.st)}</p>`}<div class="res">`;
  rows.forEach(([k,r])=>{const col=r.ok?'#2e9d52':r.half||(k==='pop'&&r.s>=8)?'#e0a100':'#c92a2a';
-  const ex=k==='pop'?(A.rain?'The more sure you were that it would rain or snow, the more points you got.':'The less chance you gave for rain or snow, the more points you got.')+(D.a.pop===60?' Storms like these are scattered, so real forecasters would say about 60%.':''):D.ex[k];
+  const ex=k==='pop'?(A.rain?'The more sure you were that it would rain or snow, the more points you got.':'The less chance you gave for rain or snow, the more points you got.')+(D.a.pop===60?' Storms like these are scattered, so real forecasters would say about 60%.':''):(isMC?D.ex[k]:E[k]);
   h+=`<div style="--c:${col}"><span class="pts">+${r.s}</span><b>${r.ok?'✅':r.half?'🟡':k==='pop'&&r.s>=8?'🟡':'❌'} ${QN[k]}</b><br>You said: ${esc(lab(k,pick[k]))}. Actual: ${esc(actual[k])}.<br><span class="muted">${esc(ex)}</span></div>`;});
  h+=`</div><p class="big">${tot} / ${max} <span style="font-size:18px">(${pct}%)</span></p>`;
- const W=D.why,opts=[W[1]].concat(W[2]).map((t,i)=>[t,i===0]).sort(()=>Math.random()-.5);
+ const W=isMC?D.why:whyFor(fc,A,E.X2),opts=[W[1]].concat(W[2]).map((t,i)=>[t,i===0]).sort(()=>Math.random()-.5);
  h+=`<h3>Bonus: explain it</h3><p class="q">${esc(W[0])}</p><div class="opts" id="whyO">${opts.map(o=>`<button data-ok="${o[1]?1:0}">${esc(o[0])}</button>`).join('')}</div><p class="msg" id="whyM"></p>
  <div class="row"><button id="next" class="hide">${di<lv.days.length-1?'Next day →':'See my results →'}</button></div>`;
  $('panel').innerHTML=h;$('panel').scrollIntoView({behavior:'smooth',block:'start'});
  const rec={pct,pts:tot,max,bonus:0};dayPts.push(rec);trust();
- log.push(`${lv.name} day ${di+1} (${D.t}): `+lv.q.map(k=>QN[k]+' '+lab(k,pick[k])).join(', ')+` → ${tot}/${max}`);
+ log.push(`${lv.name} day ${di+1} (${D.t}, ${n}): `+lv.q.map(k=>QN[k]+' '+lab(k,pick[k])).join(', ')+` → ${tot}/${max}`);
  $('whyO').onclick=e=>{const b=e.target.closest('button');if(!b||$('whyO').dataset.done)return;$('whyO').dataset.done=1;const ok=b.dataset.ok==='1';
   $('whyO').querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.ok==='1')x.classList.add('ok');});if(!ok)b.classList.add('no');
   if(GS)GS.answer(std(),ok);if(ok)rec.bonus=10;$('whyM').innerHTML=ok?'<span class="ok">✅ Right! +10 bonus points.</span>':'<span class="bad">❌ Not quite. The green answer is the reason.</span>';
@@ -443,7 +477,7 @@ $('msNext').onclick=()=>{if(mi<ms.length-1){mi++;msQ();return;}
 $('msBack').onclick=menu;
 
 buildBase();legend();if(innerWidth<700)$('keyBox').open=false;menu();
-window.__wf={DAYS,LV,ans,CITY,X,Y,sideOf,resample,proj};
+window.__wf={DAYS,LV,ans,CITY,X,Y,sideOf,resample,proj,cities,crossed,pcpFor,exFor,rd};
 }
 </script>
 </body></html>
