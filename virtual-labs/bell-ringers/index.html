@@ -87,7 +87,7 @@ body.present .ans p{font-size:clamp(20px,2.3vw,32px)}
 <section class="today" id="today" aria-live="polite">
  <div class="bar"><div class="day"><button id="prev" aria-label="Previous question">◀</button><label for="dn" class="num">Day</label><input id="dn" type="number" min="1" max="324" inputmode="numeric"><span class="num" id="of">of 324</span><button id="next" aria-label="Next question">▶</button><button id="rand">🎲 Random</button></div>
  <span><span class="chip" id="cat"></span> <span class="chip" id="std" hidden style="background:var(--soft);color:var(--ink)"></span></span></div>
- <div class="tbar" id="tbar" hidden><b>Teacher:</b><button id="tToday">⭐ Make this today's question</button><button id="tLock">🔓 Unlock the answer for students</button><button id="tWall">🧱 Show class answers</button><button id="tQuiz">📝 Open the weekly quiz now</button><a href="../../tests/teacher/" target="_blank" rel="noopener">📋 Answers &amp; feedback ↗</a><span id="tMsg" aria-live="polite"></span><a href="#" id="tOut" style="margin-left:auto;font-weight:400">Sign out</a></div>
+ <div class="tbar" id="tbar" hidden><b>Teacher:</b><button id="tToday">⭐ Make this today's question</button><a href="/teacher/#qotd" id="tRand" hidden title="On days students have work due, each class gets its own random question. Your pick is used on other days.">🎲 Random question on days with work due</a><button id="tLock">🔓 Unlock the answer for students</button><button id="tWall">🧱 Show class answers</button><button id="tQuiz">📝 Open the weekly quiz now</button><a href="../../tests/teacher/" target="_blank" rel="noopener">📋 Answers &amp; feedback ↗</a><span id="tMsg" aria-live="polite"></span><a href="#" id="tOut" style="margin-left:auto;font-weight:400">Sign out</a></div>
  <h2 class="q" id="q"></h2>
  <p class="vline" id="vl"></p>
  <div class="acts"><button class="pri" id="show">Show the answer</button><button id="say">🔊 Read aloud</button><button id="tbtn">⏱ 2-minute think time</button><span class="timer" id="timer" hidden>2:00</span><button id="pres">📽 Present full screen</button><button id="print">🖨 Print</button></div>
@@ -114,6 +114,7 @@ body.present .ans p{font-size:clamp(20px,2.3vw,32px)}
 <footer>Mr. Walker · Science · Marble City Schools</footer>
 <script src="questions.js"></script>
 <script src="/shared/fish.js"></script>
+<script src="/shared/qotd-today.js?v=1"></script>
 <script>
 {
 const $=id=>document.getElementById(id),B=window.BELL;
@@ -124,7 +125,9 @@ const catOf=n=>{const x=B[n-1];return x&&x[3]&&TRK[x[3]]!==undefined?TRK[x[3]]:M
 const srvOk=n=>n<=180||(ST.max||180)>=n;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const urlDay=+new URLSearchParams(location.search).get("d");
-let cur=urlDay||store.get("bellDay",1),seen=new Set(store.get("bellSeen",[])),filt="all",tm=null,ST={today:0,unlocked:[]},ANS={};
+let cur=urlDay||store.get("bellDay",1),seen=new Set(store.get("bellSeen",[])),filt="all",tm=null,ST={today:0,unlocked:[]},ANS={},RT=null,moved=false;
+/* today's question for this student: the random one (shared/qotd-today.js) on a day with assigned work, else the one Mr. Walker picked */
+const TD=()=>RT?RT.day:ST.today;
 const TT=()=>{try{return sessionStorage.getItem("mwTeacherToken")||""}catch(e){return ""}};
 async function call(o){if(!window.RESULTS_URL)throw new Error("offline");if(o.name&&!o.stok){try{const s=window.mwStudent&&mwStudent.get();if(s&&s.stok)o.stok=s.stok}catch(e){}}const r=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});return r.json()}
 /* a turned-in answer also counts as turned-in work (Gradebook, My Assignments, Missing Work, Turned-In Work), waiting for Mr. Walker's grade.
@@ -132,9 +135,9 @@ async function call(o){if(!window.RESULTS_URL)throw new Error("offline");if(o.na
 const nmzKey=v=>String(v||"").toLowerCase().replace(/[^a-z' -]/g," ").replace(/\s+/g," ").trim().replace(/\W/g,"");
 function turnedIn(n,S,txt){const x=B[n-1]||[];return call({area:"sci",name:S.name,hour:S.hour||"",grade:S.grade||"",test:"Question of the Day #"+n,standards:x[4]||"",mc:"",fib:"",bonus:"",score:"",total:"",missed:"Waiting for Mr. Walker's grade",id:"qotd:"+n,sid:"qotdp-"+n+"-"+nmzKey(S.name),written:txt}).catch(()=>{})}
 const isOpen=n=>ST.unlocked.includes(n)||!!TT();
-function go(n,push){cur=Math.min(B.length,Math.max(1,n|0||1));const x=B[cur-1],c=catOf(cur);
+function go(n,push){if(push)moved=true;cur=Math.min(B.length,Math.max(1,n|0||1));const x=B[cur-1],c=catOf(cur);
  document.documentElement.style.setProperty("--k",CATS[c][1]);
- $("dn").value=cur;$("dn").max=B.length;$("of").textContent="of "+B.length;$("cat").textContent=CATS[c][0];$("std").hidden=!x[4];$("std").textContent=x[4]?"Standard "+x[4]:"";$("q").innerHTML=`<span class="num">#${cur}</span> ${x[1]}${cur===ST.today?' <span class="tday">Today\'s question</span>':""}`;
+ $("dn").value=cur;$("dn").max=B.length;$("of").textContent="of "+B.length;$("cat").textContent=CATS[c][0];$("std").hidden=!x[4];$("std").textContent=x[4]?"Standard "+x[4]:"";$("q").innerHTML=`<span class="num">#${cur}</span> ${x[1]}${cur===TD()?' <span class="tday">Today\'s question'+(RT?' · '+RT.name:'')+'</span>':""}`;
  $("vl").innerHTML="Key vocabulary: "+x[2].split(/,\s*/).map(w=>`<span>${w}</span>`).join("");
  $("ans").hidden=true;$("lock").hidden=true;$("my").value=store.get("bellMy"+cur,"");
  const st=store.get("bellSent"+cur,null);$("sent").textContent=st?"✓ Turned in "+new Date(st).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}):"";
@@ -142,13 +145,14 @@ function go(n,push){cur=Math.min(B.length,Math.max(1,n|0||1));const x=B[cur-1],c
  lockBtn();showFb();store.set("bellDay",cur);stopT();grid();
  if(push)history.replaceState(null,"","?d="+cur);document.title="#"+cur+" "+x[1].replace(/<[^>]+>/g,"")+" · Question of the Day";}
 function tbar(){const on=!!TT();$("tbar").hidden=!on;$("tSign").hidden=on;if(!on)return;
+ if(window.MWQOTD&&window.RESULTS_URL)MWQOTD.cfg().then(q=>{$("tRand").hidden=!(q&&q.on)}).catch(()=>{});
  const isT=cur===ST.today,open=ST.unlocked.includes(cur);$("tToday").textContent=isT?"⭐ This is today's question":"⭐ Make this today's question";$("tToday").disabled=isT||!srvOk(cur);if(!srvOk(cur))$("tToday").textContent="⭐ Needs the server update (Teacher Page → Server update)";
  $("tLock").textContent=open?"🔒 Lock the answer again":"🔓 Unlock the answer for students";
  const dow=new Date().getDay();$("tQuiz").hidden=dow===5||dow===6||dow===0;$("tQuiz").textContent=ST.quizForced?"📝 Close the weekly quiz":"📝 Open the weekly quiz now";}
 function lockBtn(){tbar();if($("ans").hidden)$("show").textContent=isOpen(cur)?"🔓 Show the answer":"🔒 Answer locked";}
 function grid(){const q=$("s").value.trim().toLowerCase();
  $("grid").innerHTML=B.filter(x=>(filt==="all"||catOf(x[0])===+filt)&&(!q||(x[1]+" "+x[2]).toLowerCase().includes(q)))
-  .map(x=>`<button class="it${seen.has(x[0])?" seen":""}${x[0]===cur?" cur":""}" data-n="${x[0]}" style="--c:${CATS[catOf(x[0])][1]}"><b>${x[0]}</b><span>${x[1]}${x[0]===ST.today?" ⭐":""}</span></button>`).join("")||`<p>No questions match “${q.replace(/</g,"&lt;")}”.</p>`;}
+  .map(x=>`<button class="it${seen.has(x[0])?" seen":""}${x[0]===cur?" cur":""}" data-n="${x[0]}" style="--c:${CATS[catOf(x[0])][1]}"><b>${x[0]}</b><span>${x[1]}${x[0]===TD()?" ⭐":""}</span></button>`).join("")||`<p>No questions match “${q.replace(/</g,"&lt;")}”.</p>`;}
 
 $("show").onclick=async()=>{
  if(!$("ans").hidden){$("ans").hidden=true;lockBtn();return}
@@ -249,8 +253,16 @@ async function openQuiz(){const Q=$("quiz");Q.hidden=false;$("qban").hidden=true
 function closeQuiz(){$("quiz").hidden=true;qBanner()}
 if(document.readyState==="complete")loadMine();else addEventListener("load",loadMine);
 
-async function poll(){try{const j=await call({action:"qotdState"});if(j.ok){const first=!ST.loaded,old=ST.today,chg=window.BELL_MERGE&&j.bank?BELL_MERGE(j.bank):false;ST={today:j.today,unlocked:j.unlocked,quizOpen:j.quizOpen,quizForced:j.quizForced,week:j.week||[],max:j.max||180,loaded:1};qBanner();if(first&&!urlDay&&j.today)go(j.today,false);else if((chg||old!==ST.today)&&$("ans").hidden)go(cur,false);else{lockBtn();if(chg)grid()}}}catch(e){}}
-(function cfg(){if(window.RESULTS_URL!==undefined){poll();setInterval(()=>{if(!document.hidden)poll()},30000);return}const sc=document.createElement("script");sc.src="/tests/shared/config.js";sc.onload=cfg;sc.onerror=()=>{window.RESULTS_URL=""};document.head.appendChild(sc)})();
+/* random Question of the Day: on a day with assigned work (and the switch on), students start on their class's random question */
+function stu(){try{const s=window.mwStudent&&mwStudent.get?mwStudent.get():JSON.parse(localStorage.getItem("mwStudent")||"null");return s&&s.name?s:null}catch(e){return null}}
+async function rnd(){const S=stu();if(!S||!window.MWQOTD||!window.RESULTS_URL)return;
+ const c=await MWQOTD.cfg().catch(()=>null);if(!c||!c.on)return;
+ let items=null;try{const k=JSON.parse(localStorage.getItem("wlMyCache")||"null");if(k&&k.n===S.name&&k.h===S.hour&&Date.now()-k.at<15*60000&&new Date(k.at).toDateString()===new Date().toDateString())items=k.items}catch(e){}
+ if(!items){try{const j=await call({action:"my",name:S.name,hour:S.hour||"",grade:S.grade||""});if(j&&j.ok){items=j.items||[];try{localStorage.setItem("wlMyCache",JSON.stringify({n:S.name,h:S.hour,at:Date.now(),items:items}))}catch(e){}}}catch(e){}}
+ const r=MWQOTD.today(S,items||[],c);if(!r)return;RT=r;
+ if(!moved&&(!urlDay||urlDay===r.day))go(r.day,false);else go(cur,false);grid()}
+async function poll(){try{const j=await call({action:"qotdState"});if(j.ok){const first=!ST.loaded,old=ST.today,chg=window.BELL_MERGE&&j.bank?BELL_MERGE(j.bank):false;ST={today:j.today,unlocked:j.unlocked,quizOpen:j.quizOpen,quizForced:j.quizForced,week:j.week||[],max:j.max||180,loaded:1};qBanner();if(first&&!urlDay&&j.today&&!RT)go(j.today,false);else if((chg||old!==ST.today)&&$("ans").hidden)go(cur,false);else{lockBtn();if(chg)grid()}}}catch(e){}}
+(function cfg(){if(window.RESULTS_URL!==undefined){poll();rnd();addEventListener("mwstudent",()=>{RT=null;rnd()});setInterval(()=>{if(!document.hidden)poll()},30000);return}const sc=document.createElement("script");sc.src="/tests/shared/config.js";sc.onload=cfg;sc.onerror=()=>{window.RESULTS_URL=""};document.head.appendChild(sc)})();
 $("prev").onclick=()=>go(cur-1,1);$("next").onclick=()=>go(cur+1,1);$("dn").onchange=()=>go(+$("dn").value,1);
 $("rand").onclick=()=>{const L=B.filter(x=>filt==="all"||catOf(x[0])===+filt);go(L.length?L[Math.floor(Math.random()*L.length)][0]:1+Math.floor(Math.random()*B.length),1)};
 $("my").oninput=()=>store.set("bellMy"+cur,$("my").value);

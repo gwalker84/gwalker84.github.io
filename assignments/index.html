@@ -67,6 +67,7 @@
   <p class="hint" id="hint" hidden>Don't see an assignment? Make sure your name and hour match what Mr. Walker has. Work checks off after you turn it in while signed in.</p>
 </main>
 <script src="/tests/shared/config.js"></script>
+<script src="/shared/qotd-today.js?v=1"></script>
 <script src="/shared/rubric.js"></script>
 <script>
 (function(){
@@ -74,9 +75,9 @@ var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function ls(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function me(){var s=ls('mwStudent');return s&&s.name?s:null}
-var ICON={'Weekly quiz':'📝','Vocab quiz':'📖','Worksheet':'📄','Unit test':'✅','Vocab test':'📖','Vocab sheet':'📝','Escape room':'🔐','Lab':'🔬','Explorer':'🔭','Review':'🔁','Link':'🔗','Game':'🎮','Choice board':'🧩','Science fair':'🔬'};
+var ICON={'Weekly quiz':'📝','Vocab quiz':'📖','Worksheet':'📄','Unit test':'✅','Vocab test':'📖','Vocab sheet':'📝','Escape room':'🔐','Lab':'🔬','Explorer':'🔭','Review':'🔁','Link':'🔗','Game':'🎮','Choice board':'🧩','Science fair':'🔬','Question of the Day':'💡'};
 /* about how long each kind of work takes, in minutes */
-var MIN={'Weekly quiz':15,'Vocab quiz':10,'Worksheet':20,'Unit test':30,'Vocab test':10,'Vocab sheet':15,'Escape room':25,'Lab':30,'Explorer':20,'Review':20,'Game':15,'Choice board':45,'Science fair':30};
+var MIN={'Weekly quiz':15,'Vocab quiz':10,'Worksheet':20,'Unit test':30,'Vocab test':10,'Vocab sheet':15,'Escape room':25,'Lab':30,'Explorer':20,'Review':20,'Game':15,'Choice board':45,'Science fair':30,'Question of the Day':5};
 var SUBJ={sci:['Science','blue','var(--wl-blue)'],ss:['Social Studies','teal','var(--wl-teal)'],math:['Math','purple','var(--wl-purple)'],ela:['ELA','orange','var(--wl-orange)'],car:['Careers','green','var(--wl-green)'],other:['Other','','var(--wl-mut)']};
 var S={status:'todo',view:'list',sub:'',week:0,items:[],rows:null,cat:null};
 
@@ -148,8 +149,8 @@ function week(list){var m=monday(S.week),t=ymd(new Date()),days=[];for(var i=0;i
       (its.length?its.map(function(a){var st=status(a),ar=SUBJ[a.area]||SUBJ.other;return'<a href="'+esc(a.link)+'" style="--c:'+ar[2]+'">'+(ICON[a.type]||'📌')+' '+esc(a.title)+'<small>'+st.lbl+'</small></a>'}).join(''):'<div class="none">Nothing due</div>')+'</div>'});
   h+='</div>';var nd=list.filter(function(a){return!a.due&&!a.done});if(nd.length&&S.week===0)h+='<div class="wl-sec"><h2>No due date</h2></div><section class="wl-card">'+nd.map(item).join('')+'</section>';return h}
 
-function render(){var all=S.items.slice();
-  all.forEach(function(a){a.area=areaOf(a)});
+function render(){var all=window.MWQOTD&&!DEMO?MWQOTD.add(S.items.slice(),me()):S.items.slice();
+  all.forEach(function(a){a.area=a.qr&&a.area?a.area:areaOf(a)});
   var subs={};all.forEach(function(a){subs[a.area]=1});var keys=['sci','ss','math','ela','car','other'].filter(function(k){return subs[k]});
   if(S.sub&&!subs[S.sub])S.sub='';
   $('fSub').hidden=keys.length<2;$('fSub').innerHTML='<button type="button" data-v="" aria-pressed="'+(!S.sub)+'">All subjects</button>'+keys.map(function(k){return'<button type="button" data-v="'+k+'" aria-pressed="'+(S.sub===k)+'">'+SUBJ[k][0]+'</button>'}).join('');
@@ -196,6 +197,7 @@ function load(){if(DEMO){var dd=demoData();$('who').innerHTML='<div><b>Sample st
   }).catch(function(){if(my!==busy)return;if(S.items.length){render();return}
     $('out').innerHTML='<section class="wl-card"><h2>Couldn\'t load your assignments</h2><p>Check your internet, then try again.</p><button type="button" class="wl-btn" id="rt">Try again</button></section>';$('rt').onclick=load})}
 addEventListener('mwstudent',load);
+addEventListener('mwqotd',function(){if(S.items&&S.items.length&&$('out').innerHTML)render()});
 addEventListener('pageshow',function(e){if(e.persisted)load()});
 load();
 })();
