@@ -79,6 +79,10 @@
       "8.LS4.6": "Be the bird and watch the best-hidden bugs take over the population.",
       "8.LS4.5": "Be the bird and see which bug traits get passed on over many generations.",
       "8.LS4.4": "See how one helpful trait helps bugs survive and have more young." }],
+    ["rcr", "🪨", "Rock Cycle Run", "/virtual-labs/rock-cycle-run/", "sci", "Game", {
+      "6.ESS2.1": "Pick weathering, compaction, heat and pressure, melting or cooling in the right order to turn your rock into the target rock.",
+      "6.ESS2.2": "Weather and erode a rock, then choose where the river deposits it: gravel, sand or mud.",
+      "5.ESS2.1": "See how water, air, living things and Earth's heat change rocks, and name which spheres interact." }],
     ["rocks", "🪨", "Rock Cycle Lab", "/virtual-labs/rock-cycle/", "sci", "Lab", {
       "6.ESS2.1": "Use heat, pressure, weathering and melting to turn one kind of rock into another.",
       "5.ESS2.1": "See how water, air and heat inside Earth change rocks over time." }],
