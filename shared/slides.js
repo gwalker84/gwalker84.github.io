@@ -5,12 +5,12 @@
   const S = window.SLIDE || {}, $ = id => document.getElementById(id);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const SUBJ = { cr: { 7: "Careers", 8: "Careers" }, ela: { 5: "ELA", 6: "ELA", 7: "ELA", 8: "ELA" }, math: { 5: "Math", 6: "Math", 7: "Math", 8: "Pre-Algebra" }, sci: { 5: "Science", 6: "Science", 7: "Science", 8: "Science" }, ss: { 5: "U.S. History", 6: "Geography", 7: "Geography", 8: "U.S. History" } };
-  const COL = S.area === "ela" ? ["#7b2d8e", "#f1e4f6", "#3a1d5c"] : S.area === "math" ? ["#1f6f3a", "#e0f2e6", "#0f3a20"] : S.area === "cr" ? ["#5b3a8c", "#ece4f7", "#2a1745"] : S.area === "ss" ? ["#8a4b14", "#f5e6d6", "#3b2208"] : ["#0b6e7a", "#dff1f2", "#08353a"];
+  const COL = S.area === "ela" ? ["#7b2d8e", "#f1e4f6", "#3a1d5c", "#dcaef0"] : S.area === "math" ? ["#1f6f3a", "#e0f2e6", "#0f3a20", "#8fdba8"] : S.area === "cr" ? ["#5b3a8c", "#ece4f7", "#2a1745", "#cbb3f3"] : S.area === "ss" ? ["#8a4b14", "#f5e6d6", "#3b2208", "#f2b27c"] : ["#0b6e7a", "#dff1f2", "#08353a", "#7fd6df"];
   const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   function rng(seed) { let h = 1779033703 ^ seed.length; for (const c of seed) { h = Math.imul(h ^ c.charCodeAt(0), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
   const shuf = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const css = `
-  :root{color-scheme:light dark;--k:${COL[0]};--soft:light-dark(${COL[1]},#1a2b2e);--ink:light-dark(#14212a,#e8f0ef);--bg:light-dark(#eef3f3,#0c1517);--card:light-dark(#fff,#14232a);--line:light-dark(#d3dfdd,#2a3e43);--mut:light-dark(#53666a,#9fb4b6)}
+  :root{color-scheme:light dark;--k:${COL[0]};--kt:light-dark(${COL[0]},${COL[3]});--soft:light-dark(${COL[1]},#1a2b2e);--ink:light-dark(#14212a,#e8f0ef);--bg:light-dark(#eef3f3,#0c1517);--card:light-dark(#fff,#14232a);--line:light-dark(#d3dfdd,#2a3e43);--mut:light-dark(#53666a,#9fb4b6)}
   *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
   .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px max(3vw,12px);background:var(--k);color:#fff}
   .top a{color:#fff;font-weight:600}.top h1{font:700 clamp(18px,2.4vw,26px) Fredoka,Lexend,sans-serif;margin:0}
@@ -23,7 +23,7 @@
   .wrap{padding:14px max(3vw,12px) 30px;max-width:1300px;margin:auto}
   .stage{container-type:inline-size;aspect-ratio:16/9;width:100%;background:var(--card);border-radius:20px;border:1px solid var(--line);box-shadow:0 8px 30px #0002;position:relative;overflow:hidden}
   .sl{position:absolute;inset:0;padding:5.5cqw 6cqw 6cqw;display:flex;flex-direction:column;gap:1.6cqw;overflow:hidden}
-  .sl h2{font:700 4.2cqw/1.12 Fredoka,Lexend,sans-serif;margin:0;color:var(--k)}
+  .sl h2{font:700 4.2cqw/1.12 Fredoka,Lexend,sans-serif;margin:0;color:var(--kt)}
   .sl h3{font:600 2.2cqw/1.25 Lexend,sans-serif;margin:0;color:var(--mut)}
   .sl p,.sl li{font-size:2.35cqw;line-height:1.45;margin:0}
   .sl ul,.sl ol{margin:0;padding-left:3cqw;display:grid;gap:1cqw}
@@ -32,21 +32,21 @@
   .goal{font:600 3.1cqw/1.35 Lexend,sans-serif!important;background:var(--soft);border-left:1.2cqw solid var(--k);border-radius:1.4cqw;padding:2.4cqw 3cqw}
   .voc{display:grid;grid-template-columns:repeat(auto-fit,minmax(24cqw,1fr));gap:1.4cqw}
   .vc{border:.25cqw solid var(--line);border-radius:1.6cqw;padding:1.4cqw 1.8cqw;background:var(--soft);cursor:pointer;text-align:left;min-height:0;font:inherit;color:inherit}
-  .vc b{display:block;font:700 2.6cqw Fredoka,Lexend,sans-serif;color:var(--k)}.vc span{font-size:1.9cqw;line-height:1.35}
+  .vc b{display:block;font:700 2.6cqw Fredoka,Lexend,sans-serif;color:var(--kt)}.vc span{font-size:1.9cqw;line-height:1.35}
   .hid{visibility:hidden}.vc .hid{visibility:hidden}
-  .read{display:grid;gap:1.3cqw}.read p{font-size:2.25cqw;line-height:1.55}.read b{color:var(--k)}
+  .read{display:grid;gap:1.3cqw}.read p{font-size:2.25cqw;line-height:1.55}.read b{color:var(--kt)}
   .opts{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw}
   .op{border:.3cqw solid var(--line);border-radius:1.4cqw;padding:1.3cqw 1.8cqw;font-size:2.3cqw;background:var(--card)}
   .op.ok.show{border-color:#2e7d4f;background:#2e7d4f;color:#fff;font-weight:700}
   .q{font:600 3cqw/1.3 Lexend,sans-serif!important}
-  .fb li{font-size:2.5cqw}.blank{display:inline-block;min-width:14cqw;border-bottom:.3cqw solid currentColor;text-align:center;font-weight:700;color:var(--k)}
+  .fb li{font-size:2.5cqw}.blank{display:inline-block;min-width:14cqw;border-bottom:.3cqw solid currentColor;text-align:center;font-weight:700;color:var(--kt)}
   .num{position:absolute;right:2.4cqw;bottom:1.6cqw;font-size:1.5cqw;color:var(--mut)}
   .bar{height:.7cqw;background:var(--soft);position:absolute;left:0;right:0;bottom:0}.bar i{display:block;height:100%;background:var(--k)}
   .hint{color:var(--mut);font-size:14px;margin:10px 2px 0}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
   .th{border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left;background:var(--card);min-height:70px;font-weight:400}
-  .th b{color:var(--k)}.th.on{border-color:#f2b632}
-  .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.links a{font-weight:600;color:var(--k)}
+  .th b{color:var(--kt)}.th.on{border-color:#f2b632}
+  .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.links a{font-weight:600;color:var(--kt)}
   body.present .top,body.present .hint,body.present .links,body.present #mw-bar,body.present .grid{display:none}
   body.present .wrap{max-width:none;padding:0;height:100vh;display:grid;place-items:center;background:#000}
   body.present .stage{width:min(100vw,177.78vh);border-radius:0;border:0}

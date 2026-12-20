@@ -75,6 +75,25 @@
     dock.appendChild(a);
     document.body.appendChild(dock);
     if (window.WLShell && window.WLShell.dock) window.WLShell.dock();
+    roomBelow(dock);
+  }
+
+  /* room at the bottom of long pages, so the last links and buttons can scroll up past the dock */
+  function roomBelow(dock) {
+    var sp = null;
+    function fit() {
+      var lifted = parseFloat(getComputedStyle(dock).bottom) > 20; /* a page bar already sits under the dock */
+      var se = document.scrollingElement || document.documentElement;
+      var long = se.scrollHeight - (sp ? sp.offsetHeight : 0) > innerHeight + 4;
+      var want = !lifted && long && getComputedStyle(document.body).display === 'block';
+      if (want && !sp) { sp = document.createElement('div'); sp.id = 'wlDockRoom'; sp.setAttribute('aria-hidden', 'true'); sp.style.cssText = 'height:60px;clear:both;pointer-events:none'; }
+      if (sp) { if (want && sp.parentNode !== document.body) document.body.appendChild(sp); else if (want && document.body.lastElementChild !== sp) document.body.appendChild(sp); else if (!want && sp.parentNode) sp.parentNode.removeChild(sp); }
+    }
+    var queued = false;
+    function soon() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; fit(); }); }
+    fit(); setTimeout(fit, 1200);
+    addEventListener('resize', soon);
+    try { new ResizeObserver(soon).observe(document.body); } catch (e) { setTimeout(fit, 4000); }
   }
 
   if (document.body) add();
