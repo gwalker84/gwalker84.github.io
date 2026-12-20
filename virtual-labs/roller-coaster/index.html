@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roller Coaster Engineer · Walker Labs</title>
+<meta name="description" content="Roller Coaster Engineer: build a coaster track, run the cart, and watch potential and kinetic energy trade off. Fix stalls, fly-offs, and loops that fail. Grades 7–8 energy and forces, with a 5th/6th mode.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f8,#0c141b);--card:light-dark(#fff,#142230);--ink:light-dark(#11202b,#e5eef5);--mut:light-dark(#4d6170,#9db1c0);--line:light-dark(#d2dde5,#26394a);--sky1:light-dark(#bfe0fb,#0b1828);--sky2:light-dark(#f2f8ff,#1b2d47);--gnd:light-dark(#8fc46c,#264620);--rail:light-dark(#243444,#d5dee6);--sup:light-dark(#8a9aa7,#5d7283);--wood:light-dark(#a8743f,#8a6236);--post:light-dark(#ffffff,#0c141b);--ke:#2e9d52;--pe:#2f6fde;--th:#e0502f;--br:#9b59b6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#3b1f6e,#d6452f);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+h3{font-size:19px;margin-bottom:6px}
+main{max-width:1240px;margin:auto;padding:14px max(3vw,12px) 40px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign,select{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+select{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}
+.jobs button{text-align:left;min-height:140px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:6px solid #d6452f;border-radius:16px;font-weight:400;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.jobs b{font:700 20px Fredoka}.jobs small{color:var(--mut)}.jobs .st{color:#b98418;font-size:18px;letter-spacing:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}.seg button.sel{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63266;font-weight:600}
+.wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr);gap:14px;align-items:start}@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.col{display:grid;gap:12px;min-width:0}
+.cvw{padding:8px;position:relative}canvas{width:100%;display:block;touch-action:none;border-radius:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row.end{justify-content:flex-end}
+.goal ul{margin:6px 0 0;padding-left:0;list-style:none}.goal li{margin:2px 0}.goal p{margin:4px 0;color:var(--mut);font-size:15px}
+.ed{display:grid;gap:8px}.ed .nm{font:700 18px Fredoka}.ed label{font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;margin-top:8px}.stats div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 8px;font-size:13px;color:var(--mut)}.stats b{display:block;font:700 19px Fredoka;color:var(--ink)}
+.bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:118px 1fr 70px;gap:8px;align-items:center;font-size:14px}.bar .m{height:16px;border-radius:8px;background:var(--line);overflow:hidden}.bar .m i{display:block;height:100%;border-radius:8px}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ov{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:14px;z-index:50}.box{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;width:min(640px,100%);max-height:92vh;overflow:auto}
+.opts{display:grid;gap:8px;margin:10px 0}.opts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.ok{color:#2e7d4f}.bad{color:#c92a2a}@media(prefers-color-scheme:dark){.ok{color:#5fd08a}.bad{color:#ff8080}}
+.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+.res h3{display:flex;gap:8px;align-items:center}.res p{margin:6px 0}.tip{background:var(--bg);border-left:4px solid #f2b632;border-radius:8px;padding:8px 10px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}th,td{border:1px solid var(--line);padding:4px 6px;text-align:center}th{background:var(--bg)}
+.note{font-size:13px;color:var(--mut);margin:4px 2px 0}.help{font-size:15px}.help li{margin:4px 0}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🎢 Roller Coaster Engineer</h1><p>Design the track, run the cart, and watch potential and kinetic energy trade places. Fix it if it stalls or flies off.</p></header>
+<main>
+<p class="save" id="save"></p>
+<section id="app"></section>
+<p class="sr" aria-live="polite" id="live"></p>
+</main>
+<div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true" aria-labelledby="bt"></div></div>
+<footer>Roller Coaster Engineer · Walker Labs · Mr. Walker's Science Lab</footer>
+<script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=2"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const G=9.8,SP=50,NP=9,DS=0.1,CARM=700,BRAKE=12,FLY=-1,GMAX=6;
+const CURVE={t:[15,"Tight"],m:[30,"Medium"],w:[50,"Wide"]};
+const LOOPS={s:{rt:6,rb:14,n:"Small"},m:{rt:7,rb:20,n:"Medium"},l:{rt:9,rb:26,n:"Large"}};
+const TRACK={steel:{mu:.015,k:.0004,n:"Steel"},wood:{mu:.025,k:.0006,n:"Wood"}};
+const HMIN=[15,2,2,2,2,2,2,2,4],HMAX=[55,50,50,50,50,50,50,50,4];
+const PNAME=i=>i===0?"Lift hill":i===8?"Station":"Post "+i;
+
+/* ---------- the jobs ---------- */
+const mk=(h,c,lp,o)=>Object.assign({h:h.slice(),c:c?c.slice():Array(NP).fill("m"),loop:lp?lp.slice():Array(NP).fill(""),cars:2,track:"steel"},o||{});
+const hills=(D,min)=>{let n=0;for(let i=1;i<8;i++)if(D.h[i]>D.h[i-1]&&D.h[i]>D.h[i+1]&&D.h[i]>=min)n++;return n;};
+const cost=D=>4*D.h[0]+D.h.slice(1,8).reduce((a,b)=>a+b,0)+30*D.loop.filter(x=>x).length;
+const JOBS=[
+ {id:"home",n:"Bring It Home",ic:"🏠",sum:"The cart keeps rolling backward. Find out why and fix the track.",
+  story:"A new coaster keeps stalling before it reaches the station. Change the hills so the cart makes it all the way home.",
+  D:mk([30,8,20,34,10,16,6,10,4]),goals:[["Reach the station and stop safely",(R)=>R.ok]]},
+ {id:"air",n:"Airtime, Not Flight",ic:"🪶",sum:"Riders love floating over hills, but this cart flies off. Keep the float, lose the flight.",
+  story:"Riders want to float out of their seats over the hills (that is called airtime). This design throws the cart right off the track. Keep some airtime but keep the cart on the rails.",
+  D:mk([45,3,30,4,28,6,12,8,4],["m","m","t","m","t","m","m","m","m"]),
+  goals:[["Reach the station and stop safely",R=>R.ok],["At least 2 hills 20 m or taller",(R,D)=>hills(D,20)>=2,1],["Riders float at least once (under 0.3 g)",R=>R.minG<0.3]]},
+ {id:"speed",n:"Speed Record",ic:"🚀",sum:"Break 28 m/s (about 63 mph) without hurting anyone.",
+  story:"The park wants the fastest coaster in Oklahoma. Get the cart going at least 28 m/s at some point, and still bring it safely into the station. Careful: right after a big drop the cart is very fast, so the next hill top needs a wide curve or needs to be tall enough to slow the cart down.",
+  D:mk([30,10,22,8,18,6,14,9,4]),goals:[["Top speed of 28 m/s or more",R=>R.maxV>=28],["Reach the station and stop safely",R=>R.ok]]},
+ {id:"loop",n:"Loop the Loop",ic:"🌀",sum:"The loop is in, but the cart can't make it around. Get it over the top.",
+  story:"Marketing already printed the posters with a loop on them. Get the cart all the way around the loop and into the station.",
+  D:mk([32,3,14,6,18,8,10,6,4],null,["","l","","","","","","",""]),
+  goals:[["Get all the way around a loop",R=>R.loops>0],["Reach the station and stop safely",R=>R.ok]]},
+ {id:"lab",n:"Data Lab: What Makes KE Grow?",ic:"📈",sum:"Test the same drop with more cars and from new heights. Graph what happens to kinetic energy.",lab:true},
+ {id:"wood",n:"Wooden Classic",ic:"🪵",sum:"Wood tracks have more friction. Build 4 hills on a tight budget.",
+  story:"Build an old-time wooden coaster. Wood has more friction than steel, so the cart loses energy faster. The park can spend at most $300K.",
+  D:mk([40,6,36,8,33,10,31,12,4],null,null,{track:"wood"}),
+  goals:[["Reach the station and stop safely",R=>R.ok],["At least 4 hills 10 m or taller",(R,D)=>hills(D,10)>=4,1],["Cost $300K or less",(R,D)=>cost(D)<=300,1]]},
+ {id:"family",n:"Family Coaster",ic:"👨‍👩‍👧",sum:"A ride gentle enough for little kids, but still with 4 hills.",
+  story:"Build a kiddie coaster. Little riders can handle at most 20 m/s and 3.5 g, and they still want at least 4 fun hills.",
+  D:mk([42,5,30,6,26,8,20,7,4]),
+  goals:[["Reach the station and stop safely",R=>R.ok],["Top speed 20 m/s or less",R=>R.maxV<=20],["Never more than 3.5 g",R=>R.maxG<=3.5],["At least 4 hills 8 m or taller",(R,D)=>hills(D,8)>=4,1]]},
+ {id:"free",n:"Free Build",ic:"🛠️",sum:"No rules. Pick steel or wood, add loops, and build your dream coaster.",
+  story:"Build anything you like. Try steel or wood, up to 2 loops, and up to 4 cars.",free:true,D:mk([40,6,28,8,24,10,18,8,4],null,null),goals:[]}
+];
+
+/* ---------- questions (s = standard; s5 = standard for 5th graders; b = all / 78 / 56) ---------- */
+const QB={
+ home:(R,D)=>[
+  {b:"all",s:"7.PS3.2",q:`Your lift hill is ${D.h[0]} m tall. Even with no friction at all, which hill could the cart NOT get over?`,o:[`A ${D.h[0]+3} m hill`,`A ${D.h[0]-3} m hill`,`A ${Math.round(D.h[0]/2)} m hill`,"A 5 m hill"],w:"The cart starts with potential energy from the height of the lift hill. It can trade that energy for kinetic energy and back, but it can never end up with more than it started with, so it can never climb higher than the lift hill."},
+  {b:"78",s:"7.PS3.2",q:"Where does your cart have the most potential energy?",o:["At the top of the lift hill","At the bottom of the first drop","Rolling into the station","Halfway down the first drop"],w:"Here potential energy depends on how high the cart is above the ground. The farther apart the cart and Earth are, the more energy is stored between them."},
+  {b:"56",s:"7.PS3.2",s5:"5.PS2.1",q:"What makes the cart speed up as it rolls down a hill?",o:["Gravity pulling it down toward the center of Earth","The chain lift pushing it","The wind pushing it","The riders leaning forward"],w:"Earth's gravity pulls everything down toward the center of Earth. On a slope, part of that pull points along the track, so the cart speeds up."}],
+ air:(R,D)=>[
+  {b:"all",s:"8.PS2.2",q:"A cart flies off the top of a tight hill. Which change fixes it best?",o:["Make the hill top a wider curve, or lower the hill so the cart comes in slower","Add more cars so it is heavier","Make the hill taller","Make the lift hill taller"],w:"To follow the track over a hill top, the cart has to be pulled down hard enough to turn. Gravity can only pull so hard. A wider curve or a slower cart needs less pull to turn."},
+  {b:"78",s:"8.PS2.2",q:"At the bottom of a valley, riders feel pushed into their seats. Why?",o:["The seat pushes up harder than gravity pulls down, so the net force points up and turns them upward","Gravity gets stronger at the bottom","The riders gain mass when they go fast","There is no force on the riders at the bottom"],w:"To change from going down to going up, there must be an unbalanced force pointing up. The seat pushes up harder than the rider's weight, so they feel heavy."},
+  {b:"56",s:"8.PS2.2",s5:"5.PS2.1",q:"Riders float out of their seats a little at the top of a hill. What is still pulling them down?",o:["Gravity","Nothing at all","The brakes","The chain lift"],w:"Gravity never turns off. Riders only feel light because they and the cart are both falling over the hill top together."}],
+ speed:(R,D)=>[
+  {b:"all",s:"7.PS3.2",q:"As the cart goes down the big drop, what happens to its energy?",o:["Potential energy changes into kinetic energy","Kinetic energy changes into potential energy","The track makes new energy","The energy disappears"],w:"Going down, the cart loses height, so stored (potential) energy goes down. It speeds up, so its energy of motion (kinetic) goes up by about the same amount."},
+  {b:"78",s:"7.PS3.1",q:`Your cart's top speed was ${R.maxV.toFixed(1)} m/s. If it went twice as fast, its kinetic energy would be…`,o:["4 times as much","2 times as much","the same","half as much"],w:"KE = ½ × mass × speed². Speed is squared, so doubling the speed makes KE 2 × 2 = 4 times bigger."},
+  {b:"56",s:"7.PS3.2",q:"To make the cart go faster at the bottom of the first drop, what should you change?",o:["Make the first drop taller","Make the station lower","Use fewer cars","Make the last hill taller"],w:"A taller drop stores more potential energy at the top, and that turns into more kinetic energy (more speed) at the bottom."}],
+ loop:(R,D)=>[
+  {b:"all",s:"8.PS2.2",q:"At the top of the loop the cart is upside down. What happens if it is moving too slowly there?",o:["Gravity pulls it down faster than the loop curves, so it falls away from the track","It floats in place","It speeds up on its own","Nothing, speed does not matter in a loop"],w:"At the top, gravity pulls the cart down toward the center of the loop. If the cart is fast, that pull just bends its path around the loop. If it is slow, gravity bends its path more tightly than the loop, so it falls inward."},
+  {b:"78",s:"8.PS2.2",q:"Which loop needs the least speed at the top?",o:["The small loop","The large loop","They all need the same speed","It depends on the number of cars"],w:"A tighter curve at the top needs less speed for gravity to bend the path along it, and a smaller loop's top is also lower, so the cart keeps more of its energy."},
+  {b:"56",s:"7.PS3.2",q:"To get the cart around a loop, it helps to…",o:["start from a taller lift hill so it has more energy","start lower so it goes slower","take riders off","put the brakes on"],w:"A taller lift hill gives the cart more potential energy, so it is still moving fast at the top of the loop."}],
+ lab:(R,D)=>[
+  {b:"all",s:"7.PS3.1",q:"In your mass test, when the number of cars (the mass) doubled, the kinetic energy at the bottom…",o:["doubled","stayed the same","was 4 times as much","was cut in half"],w:"KE = ½ × mass × speed². The speed at the bottom stayed the same, so doubling the mass doubled the KE. KE is proportional to mass."},
+  {b:"78",s:"7.PS3.1",q:"In your height test, when the speed at the bottom doubled, the kinetic energy…",o:["was about 4 times as much","doubled","stayed the same","was cut in half"],w:"Speed is squared in KE = ½mv², so twice the speed gives about 4 times the KE. That is why the KE vs. speed graph curves upward."},
+  {b:"78",s:"7.PS3.1",q:"What does your graph of kinetic energy vs. mass look like?",o:["A straight line going up from zero (proportional)","A curve that bends upward","A flat line","A line going down"],w:"Each extra car adds the same amount of KE, so the points fall on a straight line through zero. That means KE is proportional to mass."},
+  {b:"56",s:"7.PS3.1",q:"Did adding more cars make the coaster faster at the bottom?",o:["No, the speed stayed about the same, but the kinetic energy went up","Yes, much faster","No, it got much slower","Yes, about twice as fast"],w:"Gravity speeds up light and heavy carts the same way, so speed stayed the same. But a heavier train moving at the same speed has more kinetic energy."}],
+ wood:(R,D)=>[
+  {b:"all",s:"7.PS3.5",q:"On the wooden coaster, the cart could not climb as high on later hills. Where did that energy go?",o:["Friction and air turned it into thermal energy (heat) and sound","It was destroyed","It went back into the lift hill","It turned into mass"],w:"Energy is never destroyed. Rubbing between wheels and track and pushing through air transfer energy out of the cart, mostly as heat and sound."},
+  {b:"78",s:"7.PS3.5",q:`Your cart lost about ${R.lossPct}% of its starting energy to friction and air. Which claim fits the evidence?`,o:["When the cart slowed down, energy was transferred out of it to the track and the air","The cart's energy was used up and is gone","Friction created new energy","Friction added energy to the cart"],w:"When kinetic energy goes down (other than turning into height), energy has been transferred from the cart to something else, here the track and the air as thermal energy."},
+  {b:"56",s:"7.PS3.5",q:"Why do the hills on a coaster usually get lower toward the end?",o:["Friction takes away some of the cart's energy, so it can't climb as high","Gravity gets weaker","The cart gets lighter","The riders get tired"],w:"A little energy leaves the cart as heat and sound all along the ride, so later hills have to be lower."}],
+ family:(R,D)=>[
+  {b:"all",s:"7.PS3.5",q:"The brakes stopped your cart in the station. Where did its kinetic energy go?",o:["Into the brakes and track as heat (thermal energy)","It disappeared","Back into potential energy","Into the riders' muscles"],w:"Brakes rub on the cart and slow it down. That transfers its kinetic energy into thermal energy, so brakes get hot."},
+  {b:"78",s:"7.PS3.1",q:"A 4-car train and a 2-car train roll down the same drop at the same speed. Which has more kinetic energy?",o:["The 4-car train, about twice as much","The 2-car train","They have the same","The 4-car train, about 4 times as much"],w:"At the same speed, KE is proportional to mass. Twice the mass means twice the kinetic energy."},
+  {b:"56",s:"7.PS3.2",q:"You lowered the lift hill to make a gentle ride. Why does that work?",o:["A lower hill stores less potential energy, so the cart can't go as fast","Lower hills have no gravity","Lower hills make the cart heavier","It does not change the speed"],w:"Less height means less stored energy at the top, so less kinetic energy (speed) at the bottom."}]
+};
+
+/* ---------- state ---------- */
+let band=null,job=null,D=null,sel=0,P=null,R=null,running=false,mult=1,tries=0,last=null,drag=null,labData=null;
+const store=(()=>{try{return JSON.parse(localStorage.getItem("mwCoaster")||"{}")}catch(e){return{}}})();
+const saveStore=()=>{try{localStorage.setItem("mwCoaster",JSON.stringify(store))}catch(e){}};
+function grade(){try{const s=window.mwStudent&&window.mwStudent.get();return s&&s.grade?String(s.grade):"";}catch(e){return"";}}
+const bandAuto=()=>{const g=grade();return g==="5"||g==="6"?"56":"78";};
+const GS=MWGame({name:"Roller Coaster Engineer",key:"coaster",area:"sci",site:"Science Lab",where:()=>job!=null?JOBS[job].n:"Choosing a job",
+ notes:()=>last?("Last ride: "+last):""});
+GS.box($("save"));
+const say=t=>{$("live").textContent=t;};
+
+/* ---------- track geometry: posts joined by straight track, rounded with curves at each post ---------- */
+function buildPath(D){
+ const V=[[-55,2]];for(let i=0;i<NP;i++)V.push([i*SP,D.h[i]]);V.push([8*SP+40,D.h[8]]);
+ const fil=()=>{const arcs=[];
+  for(let j=1;j<V.length-1;j++){const A=V[j-1],B=V[j],C=V[j+1],post=j-1;
+   const l1=Math.hypot(B[0]-A[0],B[1]-A[1]),l2=Math.hypot(C[0]-B[0],C[1]-B[1]);
+   const u1=[(B[0]-A[0])/l1,(B[1]-A[1])/l1],u2=[(C[0]-B[0])/l2,(C[1]-B[1])/l2];
+   const cr=u1[0]*u2[1]-u1[1]*u2[0],al=Math.atan2(Math.abs(cr),u1[0]*u2[0]+u1[1]*u2[1]),rw=CURVE[D.c[post]||"m"][0];
+   if(al<1e-4){arcs.push({S:B,E:B,none:1,post,r:rw,rw});continue;}
+   const t=Math.tan(al/2),dmax=.48*Math.min(l1,l2);let r=rw,d=r*t;if(d>dmax){d=dmax;r=d/t;}
+   const sg=cr>0?1:-1,S=[B[0]-u1[0]*d,B[1]-u1[1]*d],E=[B[0]+u2[0]*d,B[1]+u2[1]*d],n=sg>0?[-u1[1],u1[0]]:[u1[1],-u1[0]];
+   arcs.push({S,E,C:[S[0]+n[0]*r,S[1]+n[1]*r],r,rw,sg,th1:Math.atan2(u1[1],u1[0]),al,post});}
+  return arcs;};
+ // move each hill top and valley bottom's corner point so the rounded track still passes through the post's height
+ let arcs=fil();
+ for(let it=0;it<10;it++){let moved=0;arcs.forEach(A=>{if(A.none||A.post===8)return;const p0=A.th1,p1=A.th1+A.sg*A.al;
+   if(A.sg<0&&p0>0&&p1<0){const e=D.h[A.post]-(A.C[1]+A.r);V[A.post+1][1]+=e;moved+=Math.abs(e);}
+   else if(A.sg>0&&p0<0&&p1>0){const e=D.h[A.post]-(A.C[1]-A.r);V[A.post+1][1]+=e;moved+=Math.abs(e);}});
+  arcs=fil();if(moved<.01)break;}
+ const pts=[];let sh=0;const postX=[],loopAt={};
+ const push=(x,y,th,k,tag)=>pts.push([x,y,th,k,tag]);
+ const line=(a,b,tag)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-6)return;const th=Math.atan2(b[1]-a[1],b[0]-a[0]),n=Math.ceil(L/.05);for(let i=0;i<=n;i++){const f=i/n;push(a[0]+(b[0]-a[0])*f+sh,a[1]+(b[1]-a[1])*f,th,0,tag);}};
+ const arcPart=(A,p0,p1,tag)=>{const n=Math.max(2,Math.ceil(Math.abs(p1-p0)*A.r/.05));for(let i=0;i<=n;i++){const p=p0+(p1-p0)*i/n;push(A.C[0]+A.sg*A.r*Math.sin(p)+sh,A.C[1]-A.sg*A.r*Math.cos(p),p,A.sg/A.r,tag);}};
+ let prev=V[0];
+ arcs.forEach((A,ai)=>{line(prev,A.S,-1);postX[A.post]=V[ai+1][0]+sh;
+  if(!A.none){const p0=A.th1,p1=A.th1+A.sg*A.al,lk=D.loop[A.post];
+   if(lk&&A.sg>0&&p0<0&&p1>0){arcPart(A,p0,0,A.post);const L=LOOPS[lk],a=(L.rb+L.rt)/2,b=(L.rb-L.rt)/2;
+    let x=A.C[0]+sh,y=A.C[1]-A.r,ph=0;const x0=x;loopAt[A.post]={x0,y0:y,h:2*a,L};
+    while(ph<2*Math.PI){const rho=a+b*Math.cos(ph),dp=Math.min(.05/rho,2*Math.PI-ph),pm=ph+dp/2,rm=a+b*Math.cos(pm);x+=Math.cos(pm)*rm*dp;y+=Math.sin(pm)*rm*dp;ph+=dp;pts.push([x,y,ph,1/(a+b*Math.cos(ph)),100+A.post]);}
+    sh+=b*Math.PI;arcPart(A,0,p1,A.post);}
+   else arcPart(A,p0,p1,A.post);}
+  prev=A.E;});
+ line(prev,V[V.length-1],99);
+ // unwrap angle, then resample every DS meters
+ for(let i=1;i<pts.length;i++){let d=pts[i][2]-pts[i-1][2];pts[i][2]-=2*Math.PI*Math.round(d/(2*Math.PI));}
+ const cs=[0];for(let i=1;i<pts.length;i++)cs.push(cs[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+ const tot=cs[cs.length-1],n=Math.floor(tot/DS)+1,X=new Float64Array(n),Y=new Float64Array(n),T=new Float64Array(n),K=new Float64Array(n),TG=new Int16Array(n);
+ let j=0;for(let i=0;i<n;i++){const s=i*DS;while(j<cs.length-2&&cs[j+1]<s)j++;const f=cs[j+1]>cs[j]?(s-cs[j])/(cs[j+1]-cs[j]):0,a=pts[j],b=pts[j+1];
+  X[i]=a[0]+(b[0]-a[0])*f;Y[i]=a[1]+(b[1]-a[1])*f;T[i]=a[2]+(b[2]-a[2])*f;K[i]=f<.5?a[3]:b[3];TG[i]=f<.5?a[4]:b[4];}
+ let s0=0;for(let i=0;i<n;i++){if(TG[i]===0){s0=i;if(T[i]<=0.01)break;}else if(s0&&TG[i]!==0)break;}
+ const endX=X[n-1],brakeX=endX-36;
+ const ex={};arcs.forEach(A=>ex[A.post]={r:A.r,rw:A.rw,none:!!A.none});
+ return {n,X,Y,T,K,TG,s0:s0*DS,len:(n-1)*DS,endX,brakeX,postX,loopAt,ex,shift:sh};
+}
+
+/* ---------- ride physics ---------- */
+function look(s){let f=s/DS,i=Math.floor(f);if(i<0){i=0;f=0}if(i>=P.n-1){i=P.n-2;f=P.n-1}const a=f-i;
+ return {i,x:P.X[i]+(P.X[i+1]-P.X[i])*a,y:P.Y[i]+(P.Y[i+1]-P.Y[i])*a,th:P.T[i]+(P.T[i+1]-P.T[i])*a,k:a<.5?P.K[i]:P.K[i+1],tag:a<.5?P.TG[i]:P.TG[i+1]};}
+function newRide(){const L=look(P.s0),v0=2;
+ return {s:P.s0,v:v0,t:0,eth:0,ebr:0,E0:G*L.y+v0*v0/2,phase:"ride",maxV:v0,maxG:1,minG:1,loops:0,inLoop:-1,arrive:null,fail:null,hist:[],fly:null,top:{},ok:false};}
+function step(R,dt){
+ const tr=TRACK[D.track];
+ if(R.phase==="fly"){const f=R.fly;f.vy-=G*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.t+=dt;R.t+=dt;if(f.t>1.6||f.y<-5)R.phase="over";return;}
+ const L=look(R.s),c=Math.cos(L.th),sn=Math.sin(L.th),N=R.v*R.v*L.k+G*c,gf=N/G;
+ if(R.phase==="ride"){
+  const lp=L.tag>=100&&L.tag<199?L.tag-100:-1;
+  if(lp>=0&&R.inLoop<0)R.inLoop=lp;
+  if(lp<0&&R.inLoop>=0){R.loops++;R.inLoop=-1;}
+  if(Math.abs(R.v)>R.maxV)R.maxV=Math.abs(R.v);
+  if(gf>R.maxG)R.maxG=gf;if(gf<R.minG)R.minG=gf;
+  if(lp>=0&&N<0)return failFly(R,L,"loop",L.tag,gf);
+  if(lp<0&&gf<FLY)return failFly(R,L,"fly",L.tag,gf);
+  if(gf>GMAX){R.fail={type:"g",tag:L.tag,g:gf,v:R.v,x:L.x,y:L.y};R.phase="over";return;}
+ }
+ const inB=L.x>=P.brakeX;
+ if(inB&&R.arrive==null)R.arrive=R.v;
+ let a=-G*sn;const fr=tr.mu*Math.abs(N)+tr.k*R.v*R.v;
+ if(Math.abs(R.v)>1e-3)a-=Math.sign(R.v)*fr;
+ if(inB&&R.v>0)a-=BRAKE;
+ const v1=R.v+a*dt;
+ R.eth+=fr*Math.abs(R.v)*dt;if(inB&&R.v>0)R.ebr+=BRAKE*R.v*dt;
+ if(R.phase==="ride"&&R.v>0&&v1<=0){
+  if(inB){R.v=0;R.phase="over";R.ok=true;return;}
+  R.phase="back";R.fail={type:"stall",tag:L.tag,x:L.x,y:L.y,s:R.s,eth:R.eth};R.backT=0;}
+ R.v=v1;R.s+=R.v*dt;R.t+=dt;
+ if(R.phase==="back"){R.backT+=dt;if(R.s<=P.s0){R.s=P.s0;R.v=0;}if(R.backT>3.2)R.phase="over";return;}
+ // keep the energy books exact (no drift from the time steps)
+ const L2=look(R.s),need=2*(R.E0-G*L2.y-R.eth-R.ebr);if(Math.abs(R.v)>.6&&need>0)R.v=Math.sign(R.v)*Math.sqrt(need);
+ if(R.s>=P.len-.05){R.fail={type:"overrun",v:R.v,arrive:R.arrive};R.phase="over";}
+}
+function failFly(R,L,type,tag,gf){R.fail={type,tag,g:gf,v:R.v,x:L.x,y:L.y};R.phase="fly";
+ R.fly={x:L.x,y:L.y,vx:R.v*Math.cos(L.th),vy:R.v*Math.sin(L.th),t:0,th:L.th};}
+function ke(R){return .5*D.cars*CARM*R.v*R.v;}
+function pe(R){const y=R.phase==="fly"?R.fly.y:look(R.s).y;return D.cars*CARM*G*Math.max(0,y);}
+
+/* ---------- drawing ---------- */
+const probe=document.createElement("i");probe.style.display="none";document.body.appendChild(probe);
+const col=v=>{probe.style.color="var("+v+")";return getComputedStyle(probe).color;};
+let cv,cx,W=0,H=0,view=null;
+function fitCanvas(){if(!cv)return;const w=cv.parentElement.clientWidth-16;const h=Math.round(Math.max(210,Math.min(w*(w<600?.8:.46),520)));
+ const dpr=window.devicePixelRatio||1;cv.style.height=h+"px";cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);W=w;H=h;cx=cv.getContext("2d");cx.setTransform(dpr,0,0,dpr,0,0);draw();}
+function mkView(){let ymax=60;for(let i=0;i<P.n;i+=10)ymax=Math.max(ymax,P.Y[i]+6);const x0=-62,x1=P.endX+6,padB=26,padT=14,padL=34;
+ const kx=(W-padL-6)/(x1-x0),ky=(H-padB-padT)/ymax;return {x0,kx,ky,padL,padB,ymax,sx:x=>padL+(x-x0)*kx,sy:y=>H-padB-y*ky,ex:ky/kx};}
+function draw(){if(!cx||!P)return;view=mkView();const V=view,C={ink:col("--ink"),mut:col("--mut"),rail:col("--rail"),sup:col("--sup"),wood:col("--wood"),gnd:col("--gnd"),s1:col("--sky1"),s2:col("--sky2"),post:col("--post"),line:col("--line")};
+ const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,C.s1);g.addColorStop(1,C.s2);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.fillStyle=C.gnd;cx.fillRect(0,V.sy(0),W,H-V.sy(0));
+ cx.font="11px Lexend,sans-serif";cx.textAlign="right";cx.fillStyle=C.mut;cx.strokeStyle=C.mut;cx.globalAlpha=.35;cx.lineWidth=1;
+ for(let y=10;y<=V.ymax;y+=10){cx.beginPath();cx.moveTo(V.padL,V.sy(y));cx.lineTo(W,V.sy(y));cx.stroke();}
+ cx.globalAlpha=1;for(let y=0;y<=V.ymax;y+=10)cx.fillText(y+" m",V.padL-4,V.sy(y)+4);
+ // energy line: no hill can ever be higher than this
+ const eh=D.h[0];cx.setLineDash([6,5]);cx.strokeStyle="#e8701a";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(V.sx(-10),V.sy(eh));cx.lineTo(W-4,V.sy(eh));cx.stroke();cx.setLineDash([]);
+ cx.textAlign="right";cx.fillStyle="#c75a10";cx.font="600 11px Lexend,sans-serif";cx.fillText(W<600?"energy line":"energy line: the cart can never climb above this",W-8,V.sy(eh)-4);
+ // supports
+ const wood=D.track==="wood";cx.strokeStyle=wood?C.wood:C.sup;cx.lineWidth=wood?2:1.5;
+ let lastX=-1e9;for(let i=0;i<P.n;i+=5){const x=P.X[i];if(P.TG[i]>=100&&P.TG[i]<199)continue;if(x-lastX<(wood?4:7))continue;lastX=x;const px=V.sx(x),py=V.sy(P.Y[i]);
+  cx.beginPath();cx.moveTo(px,py);cx.lineTo(px,V.sy(0));cx.stroke();}
+ if(wood){cx.globalAlpha=.5;lastX=-1e9;let pp=null;for(let i=0;i<P.n;i+=5){const x=P.X[i];if(x-lastX<8)continue;lastX=x;const p=[V.sx(x),V.sy(P.Y[i])];if(pp){cx.beginPath();cx.moveTo(pp[0],pp[1]);cx.lineTo(p[0],V.sy(0));cx.moveTo(pp[0],V.sy(0));cx.lineTo(p[0],p[1]);cx.stroke();}pp=p;}cx.globalAlpha=1;}
+ // loop legs
+ Object.values(P.loopAt).forEach(L=>{cx.strokeStyle=C.sup;cx.lineWidth=2;cx.beginPath();cx.moveTo(V.sx(L.x0+L.L.rb*.9),V.sy(L.y0+L.h*.5));cx.lineTo(V.sx(L.x0+L.L.rb*.9),V.sy(0));cx.stroke();});
+ // control lines + track
+ if(!running){cx.setLineDash([3,4]);cx.strokeStyle=C.mut;cx.globalAlpha=.6;cx.lineWidth=1;cx.beginPath();for(let i=0;i<NP;i++){const p=[V.sx(P.postX[i]),V.sy(D.h[i])];i?cx.lineTo(...p):cx.moveTo(...p);}cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;}
+ cx.strokeStyle=C.rail;cx.lineWidth=4;cx.lineJoin="round";cx.beginPath();for(let i=0;i<P.n;i+=3){const p=[V.sx(P.X[i]),V.sy(P.Y[i])];i?cx.lineTo(...p):cx.moveTo(...p);}cx.stroke();
+ cx.strokeStyle="#d6452f";cx.lineWidth=1.5;cx.beginPath();for(let i=0;i<P.n;i+=3){const p=[V.sx(P.X[i]),V.sy(P.Y[i])];i?cx.lineTo(...p):cx.moveTo(...p);}cx.stroke();
+ // lift chain + station + brakes
+ cx.strokeStyle="#f2b632";cx.lineWidth=2;cx.setLineDash([2,3]);cx.beginPath();for(let i=0;i<P.n&&P.X[i]<-6;i+=5){const p=[V.sx(P.X[i])+3,V.sy(P.Y[i])+3];i?cx.lineTo(...p):cx.moveTo(...p);}cx.stroke();cx.setLineDash([]);
+ const bx=V.sx(P.brakeX),ex=V.sx(P.endX),gy=V.sy(D.h[8]);cx.fillStyle="#c92a2a";for(let x=bx;x<ex;x+=10)cx.fillRect(x,gy+3,5,4);
+ cx.fillStyle=C.line;cx.fillRect(ex-34,gy+7,34,Math.max(6,V.sy(0)-gy-7));cx.fillStyle=C.ink;cx.font="600 11px Lexend,sans-serif";cx.textAlign="right";cx.fillText("Station",ex-2,gy-24);cx.fillText("brakes",bx+40,gy+20);
+ // post handles
+ if(!running){for(let i=0;i<NP;i++){if(i===8)continue;const px=V.sx(P.postX[i]),py=V.sy(D.h[i]),on=i===sel,rr=W<600?11:9;
+  cx.beginPath();cx.arc(px,py,rr,0,7);cx.fillStyle=on?"#f2b632":C.post;cx.fill();cx.lineWidth=2.5;cx.strokeStyle=on?"#8a5a00":C.rail;cx.stroke();
+  cx.fillStyle=C.ink;cx.font=(on?"700 ":"600 ")+"12px Lexend,sans-serif";cx.textAlign="center";cx.fillText(i===0?"Lift "+D.h[i]+"m":D.h[i]+" m",px,py-rr-5);
+  if(D.loop[i]){cx.fillText("🌀",px,py+rr+14);}}}
+ // trail of the ride
+ if(R&&R.hist.length>1){cx.lineWidth=3;for(let i=1;i<R.hist.length;i++){const a=R.hist[i-1],b=R.hist[i],f=Math.min(1,Math.abs(b.v)/30);cx.strokeStyle=`hsl(${210-210*f},85%,50%)`;cx.globalAlpha=.55;cx.beginPath();cx.moveTo(V.sx(a.x),V.sy(a.y)-6);cx.lineTo(V.sx(b.x),V.sy(b.y)-6);cx.stroke();}cx.globalAlpha=1;}
+ if(R&&R.fail&&R.fail.x!=null&&R.phase==="over"&&!R.ok){const px=V.sx(R.fail.x),py=V.sy(R.fail.y);cx.strokeStyle="#c92a2a";cx.lineWidth=4;cx.beginPath();cx.moveTo(px-9,py-9);cx.lineTo(px+9,py+9);cx.moveTo(px+9,py-9);cx.lineTo(px-9,py+9);cx.stroke();}
+ drawCart(V);
+ if(R&&running&&R.phase!=="fly"){const L=look(R.s),gN=(R.v*R.v*L.k+G*Math.cos(L.th))/G;cx.fillStyle=C.ink;cx.font="700 14px Lexend,sans-serif";cx.textAlign="left";cx.fillText(Math.abs(R.v).toFixed(1)+" m/s · "+gN.toFixed(1)+" g",V.padL+6,18);}
+ cx.fillStyle=C.mut;cx.font="10px Lexend,sans-serif";cx.textAlign="right";cx.fillText("heights drawn "+V.ex.toFixed(1)+"× taller",W-6,H-8);}
+function drawCart(V){if(!R&&running)return;const colrs=["#d6452f","#2f6fde","#2e9d52","#b98418"];
+ for(let j=D.cars-1;j>=0;j--){let x,y,ang;
+  if(R&&R.phase==="fly"||(R&&R.fly&&R.phase==="over")){const f=R.fly,tt=f.t;x=f.x-Math.cos(f.th)*3.4*j;y=f.y-Math.sin(f.th)*3.4*j+(j?0:0);ang=Math.atan2(f.vy*V.ky,f.vx*V.kx)+tt*1.5;}
+  else{const s=R?R.s:P.s0,L=look(s-3.4*j);x=L.x;y=L.y;ang=Math.atan2(Math.sin(L.th)*V.ky,Math.cos(L.th)*V.kx);}
+  const px=V.sx(x),py=V.sy(y),sc=W<600?.8:1;cx.save();cx.translate(px,py);cx.rotate(-ang);cx.scale(sc,sc);
+  cx.fillStyle=colrs[j%4];cx.beginPath();if(cx.roundRect)cx.roundRect(-11,-16,22,12,4);else cx.rect(-11,-16,22,12);cx.fill();
+  cx.fillStyle="#ffe0b8";cx.beginPath();cx.arc(-4,-19,3.2,0,7);cx.arc(5,-19,3.2,0,7);cx.fill();
+  cx.fillStyle="#222";cx.beginPath();cx.arc(-6,-3,3,0,7);cx.arc(6,-3,3,0,7);cx.fill();cx.restore();}}
+
+/* ---------- energy panel ---------- */
+function panel(){if(!$("bars"))return;const r=R||newRide();const k=ke(r),p=pe(r),th=D.cars*CARM*(r.eth),br=D.cars*CARM*r.ebr,tot=k+p+th+br,mx=Math.max(tot,D.cars*CARM*G*(D.h[0]+1));
+ const B=[["Potential",p,"--pe"],["Kinetic",k,"--ke"],["Heat: friction",th,"--th"],["Heat: brakes",br,"--br"],["Total",tot,"--ink"]];
+ $("bars").innerHTML=B.map(b=>`<div class="bar"><span>${b[0]}</span><span class="m"><i style="width:${Math.max(0,100*b[1]/mx).toFixed(1)}%;background:var(${b[2]})"></i></span><span>${(b[1]/1000).toFixed(0)} kJ</span></div>`).join("");
+ const L=r.phase==="fly"?{y:r.fly.y}:look(r.s),v=Math.abs(r.v),gN=r.phase==="fly"?0:(r.v*r.v*look(r.s).k+G*Math.cos(look(r.s).th))/G;
+ $("stats").innerHTML=`<div><b>${v.toFixed(1)}</b>m/s (${(v*2.237).toFixed(0)} mph)</div><div><b>${Math.max(0,L.y).toFixed(1)}</b>m high</div><div><b>${gN.toFixed(1)} g</b>${gN<.3?"floating!":gN>3?"heavy":"riders feel"}</div><div><b>${(D.cars*CARM/1000).toFixed(1)}</b>t train (${D.cars} car${D.cars>1?"s":""})</div>`;}
+
+/* ---------- screens ---------- */
+function menu(){stop();job=null;if(!band)band=bandAuto();
+ $("app").innerHTML=`<div class="card"><h2>Pick a job</h2><p style="margin:4px 0 10px">Drag the posts to shape your track, then press <b>Test ride</b>. The orange <b>energy line</b> shows the highest the cart could ever climb. Do the jobs in order or jump around.</p>
+ <div class="row"><span>Class:</span><div class="seg" id="segB"><button data-b="56" class="${band==="56"?"sel":""}" aria-pressed="${band==="56"}">5th / 6th grade</button><button data-b="78" class="${band==="78"?"sel":""}" aria-pressed="${band==="78"}">7th / 8th grade</button></div><button class="g" id="hlp">How it works</button></div></div>
+ <div class="jobs">${JOBS.map((J,i)=>`<button data-j="${i}"><span style="font-size:28px">${J.ic}</span><b>${i+1}. ${esc(J.n)}</b><small>${esc(J.sum)}</small><span class="st" aria-label="${store[J.id]||0} of 3 stars">${J.free?"":"★".repeat(store[J.id]||0)+"☆".repeat(3-(store[J.id]||0))}</span></button>`).join("")}</div>`;
+ document.querySelectorAll("#segB button").forEach(b=>b.onclick=()=>{band=b.dataset.b;menu();});
+ document.querySelectorAll(".jobs button").forEach(b=>b.onclick=()=>{const i=+b.dataset.j;JOBS[i].lab?lab(i):build(i);});
+ $("hlp").onclick=help;cv=null;}
+function help(){showBox(`<h2 id="bt">How Roller Coaster Engineer works</h2><ul class="help">
+<li><b>Shape the track:</b> drag a post up or down, or tap it and use the buttons. With a keyboard, click the track, then use ← → to pick a post and ↑ ↓ to change its height.</li>
+<li><b>Curves:</b> each post can have a tight, medium, or wide curve. Wide curves are smoother but need room.</li>
+<li><b>Stalls:</b> the cart can never climb above the orange energy line. Friction and air also take a little energy all along the ride.</li>
+<li><b>Flying off:</b> wheels hook under the rail, but if the cart goes over a tight hill top too fast, it gets thrown off (more than 1 g of lift).</li>
+<li><b>Too many g's:</b> over 6 g in a valley is unsafe for riders.</li>
+<li><b>Loops:</b> loops go at the bottom of a valley. The cart must still be fast enough at the top.</li>
+<li><b>Brakes:</b> the station brakes can stop a cart going up to about 29 m/s.</li></ul><div class="row end"><button id="cl">Got it</button></div>`);$("cl").onclick=hideBox;}
+function showBox(h){$("box").innerHTML=h;$("ov").classList.remove("hide");const f=$("box").querySelector("button");if(f)f.focus();}
+function hideBox(){$("ov").classList.add("hide");const b=$("run")||$("cv");if(b)b.focus();}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.contains("hide")&&!$("box").querySelector(".opts button:not([disabled])"))hideBox();});
+
+function build(i){stop();job=i;const J=JOBS[i];D=JSON.parse(JSON.stringify(J.D));sel=1;R=null;tries=0;
+ $("app").innerHTML=`<div class="row" style="margin-bottom:10px"><button class="g" id="back">← All jobs</button><h2 style="flex:1">${J.ic} ${esc(J.n)}</h2><button class="g" id="hlp">How it works</button></div>
+ <div class="wrap"><div class="col">
+  <div class="card goal" id="goal"></div>
+  <div class="card cvw"><canvas id="cv" tabindex="0" aria-label="Coaster track editor. Use the left and right arrow keys to pick a post and the up and down arrow keys to change its height. Press Enter to test ride."></canvas>
+   <div class="row" style="margin-top:8px"><button id="run">▶ Test ride</button><button class="g" id="spd" aria-label="Ride speed">Speed: 1×</button><button class="g" id="rst">Reset track</button><span class="note" id="cst"></span></div></div>
+  <div class="card ed" id="ed"></div>
+ </div><div class="col">
+  <div class="card"><h3>Energy</h3><div class="bars" id="bars"></div><div class="stats" id="stats"></div></div>
+  <div class="card res" id="res"><h3>Ride report</h3><p class="note">Press Test ride to see how your coaster does.</p></div>
+ </div></div>`;
+ $("back").onclick=menu;$("hlp").onclick=help;
+ $("run").onclick=()=>running?stop(true):ride();
+ $("spd").onclick=()=>{mult=mult===1?2:mult===2?.5:1;$("spd").textContent="Speed: "+(mult===.5?"½":mult)+"×";};
+ $("rst").onclick=()=>{if(running)return;D=JSON.parse(JSON.stringify(J.D));R=null;rebuild();};
+ cv=$("cv");setupCanvas();rebuild();fitCanvas();}
+function rebuild(){P=buildPath(D);goalBox();editor();panel();draw();
+ const J=JOBS[job];$("cst").textContent=(J.id==="wood"||J.free?"Cost: $"+cost(D)+"K · ":"")+"Track: "+TRACK[D.track].n;}
+function goalBox(){const J=JOBS[job],done=R&&R.phase==="over",S=done?sum(R):null;
+ $("goal").innerHTML=`<p>${esc(J.story)}</p>`+(J.goals.length?`<ul>${J.goals.map(g=>{const known=done||g[2],ok=known&&g[1](S||{},D);return`<li>${known?(ok?"✅":"❌"):"⬜"} ${esc(g[0])}</li>`;}).join("")}</ul>`:"")+
+ `<p class="note">Your design: ${hills(D,8)} hill${hills(D,8)===1?"":"s"} (8 m or taller)${J.id==="wood"||J.free?", cost $"+cost(D)+"K":""}. A hill is a post higher than the posts on both sides.</p>`;}
+function editor(){const J=JOBS[job],i=sel,ex=P.ex[i]||{},canLoop=i>0&&i<8,valley=canLoop&&D.h[i]<D.h[i-1]&&D.h[i]<D.h[i+1];
+ const nl=D.loop.filter(x=>x).length,maxLoops=J.free?2:(J.id==="loop"?2:1);
+ $("ed").innerHTML=`<div class="row"><button class="g" id="pv" aria-label="Previous post">◀</button><span class="nm" style="flex:1;text-align:center">${PNAME(i)}: ${D.h[i]} m</span><button class="g" id="nx" aria-label="Next post">▶</button></div>
+ <div class="row" role="group" aria-label="Change height of ${PNAME(i)}"><button class="g" data-d="-5">−5 m</button><button class="g" data-d="-1">−1 m</button><button class="g" data-d="1">+1 m</button><button class="g" data-d="5">+5 m</button></div>
+ <div class="row"><label>Curve at this post<select id="crv">${Object.entries(CURVE).map(([k,v])=>`<option value="${k}" ${D.c[i]===k?"selected":""}>${v[1]} (${v[0]} m)</option>`).join("")}</select></label>
+ ${canLoop?`<label>Loop<select id="lp">${[["","No loop"]].concat(Object.entries(LOOPS).map(([k,v])=>[k,v.n+" ("+(v.rb+v.rt)+" m tall)"])).map(([k,n])=>`<option value="${k}" ${D.loop[i]===k?"selected":""} ${k&&!D.loop[i]&&nl>=maxLoops?"disabled":""}>${n}</option>`).join("")}</select></label>`:""}
+ ${J.free||J.id==="family"||J.id==="speed"?`<label>Cars<select id="cars">${[1,2,3,4].map(n=>`<option ${D.cars===n?"selected":""}>${n}</option>`).join("")}</select></label>`:""}
+ ${J.free?`<label>Track<select id="trk">${Object.entries(TRACK).map(([k,v])=>`<option value="${k}" ${D.track===k?"selected":""}>${v.n}</option>`).join("")}</select></label>`:""}</div>
+ <p class="note">${ex.none?"This post is in a straight line, so there is no curve.":"Curve radius here: "+Math.round(ex.r||0)+" m"+(ex.r<ex.rw-.5?" (not enough room for "+ex.rw+" m; move the posts beside it)":"")+"."}
+ ${canLoop&&D.loop[i]&&!valley?" <b class='bad'>A loop only works at the bottom of a valley (lower than both posts beside it).</b>":""}${i===0?" The lift chain pulls the cart up to here.":""}</p>`;
+ $("pv").onclick=()=>{sel=(sel+7)%8;editor();draw();};$("nx").onclick=()=>{sel=(sel+1)%8;editor();draw();};
+ $("ed").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>setH(sel,D.h[sel]+ +b.dataset.d));
+ $("crv").onchange=e=>{D.c[sel]=e.target.value;R=null;rebuild();};
+ if($("lp"))$("lp").onchange=e=>{D.loop[sel]=e.target.value;R=null;rebuild();};
+ if($("cars"))$("cars").onchange=e=>{D.cars=+e.target.value;R=null;rebuild();};
+ if($("trk"))$("trk").onchange=e=>{D.track=e.target.value;R=null;rebuild();};
+ $("ed").querySelectorAll("button,select").forEach(b=>b.disabled=running);}
+function setH(i,h){if(running)return;h=Math.round(Math.max(HMIN[i],Math.min(HMAX[i],h)));if(h===D.h[i])return;D.h[i]=h;R=null;rebuild();say(PNAME(i)+" "+h+" meters");}
+
+function setupCanvas(){
+ const hit=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;for(let i=0;i<8;i++){const d=Math.hypot(view.sx(P.postX[i])-x,view.sy(D.h[i])-y);if(d<bd){bd=d;best=i;}}return{best,bd,y};};
+ cv.addEventListener("pointerdown",e=>{if(running||!view)return;const h=hit(e);if(h.bd<(e.pointerType==="touch"?34:24)){sel=h.best;drag={i:h.best};cv.setPointerCapture(e.pointerId);editor();draw();e.preventDefault();}});
+ cv.addEventListener("pointermove",e=>{if(!drag)return;const r=cv.getBoundingClientRect(),y=e.clientY-r.top,h=(H-view.padB-y)/view.ky;setH(drag.i,h);});
+ const up=()=>{if(drag){drag=null;editor();}};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+ cv.addEventListener("keydown",e=>{if(running)return;const k=e.key;
+  if(k==="ArrowLeft"){sel=(sel+7)%8;editor();draw();say(PNAME(sel)+", "+D.h[sel]+" meters");}else if(k==="ArrowRight"){sel=(sel+1)%8;editor();draw();say(PNAME(sel)+", "+D.h[sel]+" meters");}
+  else if(k==="ArrowUp")setH(sel,D.h[sel]+(e.shiftKey?5:1));else if(k==="ArrowDown")setH(sel,D.h[sel]-(e.shiftKey?5:1));else if(k==="Enter")ride();else return;e.preventDefault();});}
+let ro=null;addEventListener("resize",()=>{clearTimeout(ro);ro=setTimeout(fitCanvas,120);});
+
+/* ---------- running a ride ---------- */
+let raf=0,lt=0,hk=0;
+function ride(opts){if(running)return;opts=opts||{};P=buildPath(D);R=newRide();R.opts=opts;running=true;hk=0;if(!opts.lab)tries++;
+ if($("run"))$("run").textContent="■ Stop";if($("ed"))editor();goalBox&&$("goal")&&goalBox();lt=performance.now();say("Ride started");
+ const fr=now=>{const dt=Math.min(.05,(now-lt)/1000)*(opts.speed||mult);lt=now;const n=Math.ceil(dt/.002);
+  for(let k=0;k<n&&R.phase!=="over";k++){const sp=R.s;step(R,dt/n);if(opts.lab&&R.phase==="ride")opts.lab(R,sp);}
+  if(++hk%3===0&&R.phase!=="fly"){const L=look(R.s);R.hist.push({x:L.x,y:L.y,v:R.v,s:R.s,ke:ke(R),pe:pe(R),th:D.cars*CARM*(R.eth+R.ebr)});}
+  draw();panel();
+  if(R.phase==="over"||(opts.until&&opts.until(R))){running=false;R.phase="over";finish();return;}
+  raf=requestAnimationFrame(fr);};
+ raf=requestAnimationFrame(fr);}
+function stop(user){cancelAnimationFrame(raf);if(running&&user&&R){R.phase="over";R.stopped=true;running=false;finish();return;}running=false;}
+function sum(R){const tot=R.E0;return {ok:R.ok&&!R.stopped,maxV:R.maxV,maxG:R.maxG,minG:R.minG,loops:R.loops,arrive:R.arrive,lossPct:Math.round(100*R.eth/tot)};}
+function where(tag,x){if(tag<0&&x!=null&&P){for(let i=1;i<8;i++)if(P.postX[i]>=x)return"the climb up to "+PNAME(i).toLowerCase();}if(tag>=100&&tag<199)return"the loop at "+PNAME(tag-100).toLowerCase();if(tag===0)return"the top of the lift hill";if(tag>0&&tag<8)return PNAME(tag).toLowerCase();if(tag===8||tag===99)return"the station";return"the track between posts";}
+function finish(){if($("run"))$("run").textContent="▶ Test ride";if(R.opts&&R.opts.lab){R.opts.done&&R.opts.done(R);return;}
+ const S=sum(R),J=JOBS[job],f=R.fail;let title,why,tip="";
+ if(R.stopped){title="⏹ Ride stopped";why="You stopped the ride early.";}
+ else if(S.ok){title="✅ Made it to the station!";why=`The cart reached the station at ${(R.arrive||0).toFixed(1)} m/s and the brakes stopped it. The brakes turned ${(D.cars*CARM*R.ebr/1000).toFixed(0)} kJ of kinetic energy into heat.`;}
+ else if(f.type==="stall"){const hm=f.y,lost=f.eth/G;title="🛑 Stalled on "+where(f.tag,f.x);
+  why=`The cart started with enough energy to climb about ${D.h[0]} m. By then, friction and air had already turned about ${lost.toFixed(1)} m worth of that energy into heat, so it ran out of kinetic energy at ${hm.toFixed(1)} m and rolled back.`;
+  tip="Make that hill lower than the energy line (leave room for friction), or make the lift hill taller.";}
+ else if(f.type==="fly"){title="💥 Flew off at "+where(f.tag);why=`The cart came over the top at ${Math.abs(f.v).toFixed(1)} m/s. The curve there is so tight that gravity could not pull the cart down fast enough to follow the track. Riders would feel ${f.g.toFixed(1)} g, more than the wheels can hold.`;
+  tip="Give that hill top a wider curve, or lower the hill so the cart is slower over it. Raising it closer to the energy line also slows the cart at the top.";}
+ else if(f.type==="loop"){title="🌀 Fell out of "+where(f.tag);why=`At the top of the loop the cart was going only ${Math.abs(f.v).toFixed(1)} m/s. It needed to be fast enough that gravity just bends its path around the loop. Too slow, and it falls inward.`;
+  tip="Make the lift hill taller, put the loop in a lower valley, or use a smaller loop.";}
+ else if(f.type==="g"){title="🤕 Too many g's at "+where(f.tag);why=`Riders felt ${f.g.toFixed(1)} g (more than 6 times their weight) while going ${Math.abs(f.v).toFixed(1)} m/s through a tight curve. The seat had to push very hard to turn them.`;
+  tip="Use a wider curve in that valley, or make the drop before it smaller so the cart is slower.";}
+ else if(f.type==="overrun"){title="🚧 Too fast for the brakes";why=`The cart came into the station at ${(f.arrive||0).toFixed(1)} m/s. The brakes can only stop a cart going about 29 m/s or less.`;tip="Lower the lift hill so the cart has less energy, or use more friction (a wooden track).";}
+ const goalsOk=J.goals.length&&J.goals.every(g=>g[1](S,D));
+ last=`${J.n}: ${S.ok?"reached station":(R.stopped?"stopped":f.type)}; top ${S.maxV.toFixed(1)} m/s; max ${S.maxG.toFixed(1)} g; lift ${D.h[0]} m`;
+ const st=`<div class="stats"><div><b>${S.maxV.toFixed(1)}</b>top speed m/s</div><div><b>${S.maxG.toFixed(1)} g</b>most</div><div><b>${S.minG.toFixed(1)} g</b>least</div><div><b>${S.lossPct}%</b>energy lost to friction and air</div></div>`;
+ $("res").innerHTML=`<h3>${title}</h3><p>${why}</p>${tip?`<p class="tip">💡 ${tip}</p>`:""}${st}<h3 style="margin-top:10px;font-size:16px">Energy along the ride</h3><canvas id="gc" aria-label="Line graph of potential, kinetic, and heat energy during the ride"></canvas><p class="note">Blue = potential, green = kinetic, red = heat. Total stays the same.</p>`;
+ goalBox();editor();graph($("gc"),R.hist);draw();say(title+". "+why);
+ if(J.free&&S.ok){GS.run(`Free build: top ${S.maxV.toFixed(1)} m/s, ${S.maxG.toFixed(1)} g, ${S.loops} loop${S.loops===1?"":"s"}`);}
+ if(goalsOk)setTimeout(()=>quiz(S),700);}
+function graph(c,h){if(!c||h.length<2)return;const w=c.parentElement.clientWidth-28,hh=150,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=hh*dpr;c.style.height=hh+"px";const g=c.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+ const mx=Math.max(...h.map(p=>p.ke+p.pe+p.th))*1.05||1,t0=h[0].s,t1=h[h.length-1].s,L=36,B=hh-18,sx=s=>L+(s-t0)/Math.max(1,t1-t0)*(w-L-6),sy=v=>B-v/mx*(B-6);
+ g.fillStyle=col("--mut");g.font="10px Lexend";g.textAlign="right";g.strokeStyle=col("--line");g.lineWidth=1;for(let i=0;i<=4;i++){const v=mx*i/4;g.beginPath();g.moveTo(L,sy(v));g.lineTo(w,sy(v));g.stroke();g.fillText((v/1000).toFixed(0)+"k",L-3,sy(v)+3);}
+ g.textAlign="center";g.fillText("distance along the track →",w/2,hh-3);
+ [["pe","#2f6fde"],["ke","#2e9d52"],["th","#e0502f"]].forEach(([k,cl])=>{g.strokeStyle=cl;g.lineWidth=2.2;g.beginPath();h.forEach((p,i)=>{const P2=[sx(p.s),sy(p[k])];i?g.lineTo(...P2):g.moveTo(...P2);});g.stroke();});
+ g.strokeStyle=col("--ink");g.setLineDash([4,3]);g.lineWidth=1.2;g.beginPath();h.forEach((p,i)=>{const P2=[sx(p.s),sy(p.ke+p.pe+p.th)];i?g.lineTo(...P2):g.moveTo(...P2);});g.stroke();g.setLineDash([]);}
+
+/* ---------- questions after a finished job ---------- */
+function pick(id,S){const all=QB[id](S,D).filter(q=>q.b==="all"||q.b===band);const g5=grade()==="5";
+ const a=all.filter(q=>q.b==="all"),b=all.filter(q=>q.b!=="all");const out=[a[Math.floor(Math.random()*a.length)]];if(b.length)out.push(b[Math.floor(Math.random()*b.length)]);
+ return out.filter(Boolean).map(q=>{const o=q.o.map((t,i)=>({t,ok:i===0}));for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}return Object.assign({},q,{o,std:g5&&q.s5?q.s5:q.s});});}
+function quiz(S,qs,k,right){const J=JOBS[job];qs=qs||pick(J.id,S);k=k||0;right=right||0;
+ if(k>=qs.length){const stars=1+right;const was=store[J.id]||0;if(stars>was){store[J.id]=stars;saveStore();}
+  GS.run(`${J.n}: done, ${stars} star${stars>1?"s":""}, ${tries} test ride${tries>1?"s":""}`);
+  showBox(`<h2 id="bt">${J.ic} Job complete!</h2><p style="font-size:30px;color:#b98418;margin:6px 0" aria-label="${stars} of 3 stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</p><p>You met every goal and got ${right} of ${qs.length} questions right.</p>
+  <div class="row end"><button class="g" id="stay">Keep building</button><button id="nextj">${job+1<JOBS.length?"Next job →":"All jobs"}</button></div>`);
+  $("stay").onclick=hideBox;$("nextj").onclick=()=>{hideBox();const n=job+1;if(n>=JOBS.length)menu();else JOBS[n].lab?lab(n):build(n);};return;}
+ const q=qs[k];
+ showBox(`<p class="note">${k===0?"🎉 Goals met! Answer to earn stars.":""} Question ${k+1} of ${qs.length}</p><h3 id="bt">${esc(q.q)}</h3><div class="opts">${q.o.map((o,i)=>`<button data-i="${i}">${esc(o.t)}</button>`).join("")}</div><div id="m" aria-live="polite"></div><div class="row end"><button id="cl" class="hide">Next</button></div>`);
+ $("box").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const o=q.o[+b.dataset.i],ok=o.ok;GS.answer(q.std,ok);
+  $("box").querySelectorAll("[data-i]").forEach(y=>{y.disabled=true;if(q.o[+y.dataset.i].ok)y.classList.add("ok");});if(!ok)b.classList.add("no");
+  const ans=q.o.find(x=>x.ok).t;
+  $("m").innerHTML=ok||!window.MWExplain?(ok?"<b class='ok'>✅ Correct!</b> ":"<b class='bad'>❌ Not quite.</b> ")+esc(q.w):"<b class='bad'>❌ Not quite.</b>"+MWExplain.wrong({q:q.q,answer:ans,wrong:q.o.filter(x=>!x.ok).map(x=>x.t),why:q.w,std:q.std,from:"Roller Coaster Engineer"});
+  $("cl").classList.remove("hide");$("cl").focus();$("cl").onclick=()=>quiz(S,qs,k+1,right+(ok?1:0));});}
+
+/* ---------- Data Lab ---------- */
+const LABD=h=>mk([h+2,2,8,5,10,6,8,5,4],Array(NP).fill("w"));
+function lab(i){stop();job=i;const J=JOBS[i];D=LABD(30);R=null;sel=0;labData=labData||{m:{},h:{}};
+ $("app").innerHTML=`<div class="row" style="margin-bottom:10px"><button class="g" id="back">← All jobs</button><h2 style="flex:1">${J.ic} ${esc(J.n)}</h2></div>
+ <div class="wrap"><div class="col"><div class="card goal"><p>Scientists change one thing at a time. Run each test. The game measures the speed and kinetic energy (KE) at the very bottom of the first drop.</p></div>
+ <div class="card cvw"><canvas id="cv" tabindex="-1" aria-label="Test track with one big drop"></canvas><p class="note" id="lnow">Pick a test below.</p></div>
+ <div class="card"><h3>Test A: change the mass (30 m drop)</h3><div class="row" id="tA">${[1,2,3,4].map(n=>`<button class="g" data-m="${n}">${n} car${n>1?"s":""} (${(n*CARM).toLocaleString()} kg)</button>`).join("")}</div>
+ <h3 style="margin-top:12px">Test B: change the drop height (2 cars)</h3><div class="row" id="tB">${[10,20,30,40].map(h=>`<button class="g" data-h="${h}">${h} m drop</button>`).join("")}</div></div>
+ </div><div class="col"><div class="card"><h3>Energy</h3><div class="bars" id="bars"></div><div class="stats" id="stats"></div></div>
+ <div class="card" id="ltab"></div></div></div>`;
+ $("back").onclick=menu;cv=$("cv");P=buildPath(D);fitCanvas();panel();labTable();
+ $("tA").querySelectorAll("button").forEach(b=>b.onclick=()=>labRun(+b.dataset.m,30,"m"));
+ $("tB").querySelectorAll("button").forEach(b=>b.onclick=()=>labRun(2,+b.dataset.h,"h"));}
+function labRun(cars,h,kind){if(running)return;D=LABD(h);D.cars=cars;P=buildPath(D);
+ let iMin=0;for(let i=1;i<P.n&&P.X[i]<SP*1.5;i++)if(P.Y[i]<P.Y[iMin]||P.X[iMin]<5)iMin=i;const sMin=iMin*DS;let got=null;
+ $("lnow").textContent=`Running: ${cars} car${cars>1?"s":""}, ${h} m drop…`;
+ document.querySelectorAll("#tA button,#tB button").forEach(b=>b.disabled=true);
+ ride({speed:1.5,lab:(R2,sp)=>{if(got==null&&sp<sMin&&R2.s>=sMin){got={v:R2.v,ke:ke(R2)};}},until:R2=>got&&R2.s>sMin+25,
+  done:()=>{document.querySelectorAll("#tA button,#tB button").forEach(b=>b.disabled=false);if(!got)return;
+   const key=kind==="m"?cars:h;labData[kind][key]={cars,h,v:got.v,ke:got.ke};
+   $("lnow").textContent=`Bottom of the drop: ${got.v.toFixed(1)} m/s, KE = ${(got.ke/1000).toFixed(0)} kJ.`;say($("lnow").textContent);labTable();}});}
+function labTable(){const m=labData.m,h=labData.h,mk2=Object.keys(m).length,hk2=Object.keys(h).length;
+ $("ltab").innerHTML=`<h3>Data table</h3><table><caption class="sr">Test A</caption><tr><th>Cars</th><th>Mass (kg)</th><th>Speed (m/s)</th><th>KE (kJ)</th></tr>${[1,2,3,4].map(n=>m[n]?`<tr><td>${n}</td><td>${(n*CARM).toLocaleString()}</td><td>${m[n].v.toFixed(1)}</td><td>${(m[n].ke/1000).toFixed(0)}</td></tr>`:`<tr><td>${n}</td><td>${(n*CARM).toLocaleString()}</td><td>–</td><td>–</td></tr>`).join("")}</table>
+ <canvas id="gA" aria-label="Graph of kinetic energy versus mass"></canvas>
+ <table><caption class="sr">Test B</caption><tr><th>Drop (m)</th><th>Speed (m/s)</th><th>KE (kJ)</th></tr>${[10,20,30,40].map(d=>h[d]?`<tr><td>${d}</td><td>${h[d].v.toFixed(1)}</td><td>${(h[d].ke/1000).toFixed(0)}</td></tr>`:`<tr><td>${d}</td><td>–</td><td>–</td></tr>`).join("")}</table>
+ <canvas id="gB" aria-label="Graph of kinetic energy versus speed"></canvas>
+ ${mk2>=4&&hk2>=4?`<div class="row end"><button id="lq">Answer the questions</button></div>`:`<p class="note">Run all 8 tests to unlock the questions (${mk2+hk2} of 8 done).</p>`}`;
+ scatter($("gA"),[1,2,3,4].filter(n=>m[n]).map(n=>[n*CARM,m[n].ke]),"Kinetic energy vs. mass (kg)",4*CARM,true,[0,700,1400,2100,2800]);
+ const pts=[10,20,30,40].filter(d=>h[d]).map(d=>[h[d].v,h[d].ke]);scatter($("gB"),pts,"Kinetic energy vs. speed (m/s)",30,false,[0,10,20,30]);
+ if($("lq"))$("lq").onclick=()=>{tries=8;quiz({maxV:0,lossPct:0});};}
+function scatter(c,pts,xl,xmax,line,ticks){const w=c.parentElement.clientWidth-28,hh=150,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=hh*dpr;c.style.height=hh+"px";const g=c.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+ const ymax=Math.max(400000,...pts.map(p=>p[1]))*1.1,L=44,B=hh-18,sx=x=>L+x/xmax*(w-L-22),sy=y=>B-y/ymax*(B-22);
+ g.strokeStyle=col("--line");g.fillStyle=col("--mut");g.font="10px Lexend";g.textAlign="right";for(let i=0;i<=4;i++){const v=ymax*i/4;g.beginPath();g.moveTo(L,sy(v));g.lineTo(w,sy(v));g.stroke();g.fillText((v/1000).toFixed(0)+" kJ",L-3,sy(v)+3);}
+ g.textAlign="left";g.font="600 12px Lexend";g.fillStyle=col("--ink");g.fillText(xl,L,12);g.font="10px Lexend";g.fillStyle=col("--mut");g.textAlign="center";ticks.forEach(t=>g.fillText(t.toLocaleString(),sx(t),B+12));
+ if(pts.length>1){g.strokeStyle="#2e9d5288";g.lineWidth=1.5;g.beginPath();if(line){const kk=pts.reduce((a,p)=>a+p[1]*p[0],0)/pts.reduce((a,p)=>a+p[0]*p[0],0);g.moveTo(sx(0),sy(0));g.lineTo(sx(xmax),sy(kk*xmax));}
+  else{const kk=pts.reduce((a,p)=>a+p[1]*p[0]*p[0],0)/pts.reduce((a,p)=>a+p[0]**4,0);for(let x=0;x<=xmax;x+=xmax/40){const y=kk*x*x;if(y>ymax)break;x?g.lineTo(sx(x),sy(y)):g.moveTo(sx(0),sy(0));}}g.stroke();}
+ g.fillStyle="#2e9d52";pts.forEach(p=>{g.beginPath();g.arc(sx(p[0]),sy(p[1]),5,0,7);g.fill();});}
+
+addEventListener("mwstudent",()=>{if(job==null){band=bandAuto();menu();}});
+menu();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

@@ -50,6 +50,11 @@
       "8.LS1.4": "Cut a flower in half and find the parts that help it make seeds." }],
     ["wing", "🍗", "Chicken Wing Dissection", "/virtual-labs/dissect-chicken-wing/", "sci", "Lab", {
       "8.LS4.2": "Find the bones in a wing and compare them with your own arm." }],
+    ["coaster", "🎢", "Roller Coaster Engineer", "/virtual-labs/roller-coaster/", "sci", "Game", {
+      "7.PS3.1": "Run the Data Lab and graph how kinetic energy grows with mass and with speed.",
+      "7.PS3.2": "Raise and lower hills and see how height sets the potential energy your cart can use.",
+      "7.PS3.5": "Track the energy friction, air and brakes take out of the cart as it slows down.",
+      "8.PS2.2": "Fix a cart that flies off a hill or falls out of a loop by changing speed and curves." }],
     ["grid", "⚡", "Power Grid Tycoon", "/virtual-labs/power-grid/", "sci", "Game", {
       "7.PS3.5": "Follow energy as it changes form on its way from power plants to the town.",
       "7.ESS3.1": "See why wind, sun, water and fuel resources are found in some places and not others.",
