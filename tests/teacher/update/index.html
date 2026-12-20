@@ -106,6 +106,7 @@
       <li>Come back here and click <b>Check again</b>.</li>
     </ol>
     <p class="sub">This saves each student's <a href="/labs/portfolio/?demo">portfolio</a> to a new Portfolios tab, so it follows them to any device. Then <a href="../portfolios/">Student Portfolios</a> shows every student's picks, your comments reach the student and their family page, and family pages show the portfolio. Without it, portfolios still work on the device the student used.</p>
+  </section>
   <section class="card" id="sep">
     <h2>👥 Separate students by teacher (v33)</h2>
     <p class="st" id="sepst">Checking…</p>
@@ -115,6 +116,16 @@
       <li>Come back here and click <b>Check again</b>.</li>
     </ol>
     <p class="sub">Nothing changes until you give a teacher their own students on the Teacher Page → Teachers (“Students” column). Then that teacher's students and yours never see each other: leaderboards, tank visits, class challenges, live games, Question of the Day and every list stay apart. Your master account switches between your students and theirs on Teacher Home → “Whose students.” It needs version 24 (student PINs).</p>
+  </section>
+  <section class="card" id="nt">
+    <h2>🗒️ Private student notes (v34)</h2>
+    <p class="st" id="ntst">Checking…</p>
+    <ol>
+      <li><button class="pri" id="cp34">📋 Copy the version 34 code</button> <span id="cpm34" class="sub"></span><br>Add it as its own file named <code>Walker Labs v34</code> at the <b>very bottom</b>, below every other file (below v33 too), and click 💾 <b>Save</b>.</li>
+      <li>Deploy a new version (Deploy → Manage deployments → ✏️ → New version → Deploy).</li>
+      <li>Come back here and click <b>Check again</b>.</li>
+    </ol>
+    <p class="sub">This turns on <a href="../notes/?demo">Student Notes</a>: a private, dated log for each student. Notes go in a new “Private Student Notes” tab in your sheet, never on the website. Only the teacher account that wrote a note can see it on Walker Labs; other teachers, students and families can't.</p>
   </section>
 </main>
 <footer>Mr. Walker's Test Center · Server update</footer>
@@ -138,7 +149,7 @@ async function check(){$("st").textContent="Checking…";
     const r=await ask({action:"ptMine",name:"Update Check",hour:"1st"}),o=r.ok?r:await ask({action:"npGet",name:"Update Check",hour:"1st"});
     $("st").textContent=o.ok?`⏳ You have an older add-on (version ${v.ok?v.v:r.ok?15:14}). Replace your add-on file with the latest add-on first. Ask Claude for help if you're not sure.`:"⏳ Not yet. Follow the steps below.";}
   catch(e){$("st").textContent="⚠️ Could not reach your Google Sheet. Check the internet."}}
-$("chk").onclick=()=>{check();qx();dx();cx();dg();pfc();sep()};check();
+$("chk").onclick=()=>{check();qx();dx();cx();dg();pfc();sep();ntc()};check();
 async function qx(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"qotdState"})}).then(r=>r.json());
   const v2=j.ok&&j.max>=324&&j.bank!==undefined;$("qxst").textContent=v2?"✅ Version 2 is installed. Questions #181 and up and the editor are ready.":j.ok&&j.max>=324?"⏳ Version 1 is installed. Replace it with version 2 to use the Question of the Day editor.":"⏳ Not installed yet.";$("qx").style.opacity=v2?".6":"1"}catch(e){$("qxst").textContent="⚠️ Could not reach your Google Sheet."}}
 qx();
@@ -154,12 +165,15 @@ pfc();
 async function sep(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ver"})}).then(r=>r.json());
   $("sepst").textContent=j.ok&&j.v33?"✅ Installed. Give a teacher their own students on the Teacher Page → Teachers.":j.ok&&j.pins?"⏳ Not installed yet. You only need it if another teacher or school uses Walker Labs.":"Needs version 24 (student PINs) first.";$("sep").style.opacity=j.ok&&j.v33?".6":"1"}catch(e){$("sepst").textContent="⚠️ Could not reach your Google Sheet."}}
 sep();
+async function ntc(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ver"})}).then(r=>r.json());
+  $("ntst").textContent=j.ok&&j.notes?"✅ Installed. Student Notes is ready on Teacher Home.":j.ok&&j.v>=23?"⏳ Not installed yet. Student Notes needs it.":"Needs version 23 first.";$("nt").style.opacity=j.ok&&j.notes?".6":"1"}catch(e){$("ntst").textContent="⚠️ Could not reach your Google Sheet."}}
+ntc();
 async function cx(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ver"})}).then(r=>r.json());
   $("cxst").textContent=j.ok&&j.col?"✅ Installed. Collections expeditions and packs are on.":j.ok&&j.loot?"⏳ Not installed yet.":"Needs version 26 (Lab Coins and loot boxes) first.";$("cx").style.opacity=j.ok&&j.col?".6":"1"}catch(e){$("cxst").textContent="⚠️ Could not reach your Google Sheet."}}
 cx();
 const cp=(file,btn,msg)=>$(btn).onclick=async()=>{try{const t=await (await fetch("../"+file,{cache:"no-store"})).text();await navigator.clipboard.writeText(t);$(msg).textContent=`✓ Copied (${t.split("\n").length} lines). Now paste it in Apps Script.`}
   catch(e){$(msg).innerHTML=`Couldn't copy automatically. <a href="../${file}" target="_blank" rel="noopener">Open the code</a>, press Ctrl+A, then Ctrl+C.`}};
-cp("apps-script-v18.txt","cp18","cpm18");cp("apps-script-v19.txt","cp19","cpm19");cp("apps-script-v20.txt","cp20","cpm20");cp("apps-script-v21.txt","cp21","cpm21");cp("apps-script-v23.txt","cp23","cpm23");cp("apps-script-v24.txt","cp24","cpm24");cp("apps-script-v25.txt","cp25","cpm25");cp("apps-script-v26.txt","cp26","cpm26");cp("apps-script-v27.txt","cp27","cpm27");cp("apps-script-email.txt","cpE","cpmE");cp("apps-script-qotd.txt","cpQ","cpmQ");cp("apps-script-v28.txt","cp28","cpm28");cp("apps-script-v29.txt","cp29","cpm29");cp("apps-script-v30.txt","cp30","cpm30");cp("apps-script-v31.txt","cp31","cpm31");cp("apps-script-v32.txt","cp32","cpm32");cp("apps-script-v33.txt","cp33","cpm33");
+cp("apps-script-v18.txt","cp18","cpm18");cp("apps-script-v19.txt","cp19","cpm19");cp("apps-script-v20.txt","cp20","cpm20");cp("apps-script-v21.txt","cp21","cpm21");cp("apps-script-v23.txt","cp23","cpm23");cp("apps-script-v24.txt","cp24","cpm24");cp("apps-script-v25.txt","cp25","cpm25");cp("apps-script-v26.txt","cp26","cpm26");cp("apps-script-v27.txt","cp27","cpm27");cp("apps-script-email.txt","cpE","cpmE");cp("apps-script-qotd.txt","cpQ","cpmQ");cp("apps-script-v28.txt","cp28","cpm28");cp("apps-script-v29.txt","cp29","cpm29");cp("apps-script-v30.txt","cp30","cpm30");cp("apps-script-v31.txt","cp31","cpm31");cp("apps-script-v32.txt","cp32","cpm32");cp("apps-script-v33.txt","cp33","cpm33");cp("apps-script-v34.txt","cp34","cpm34");
 }
 </script>
 <script src="/shared/home-button.js" defer></script>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Student Notes · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3b4a5c}.hd .top,.wrap{max-width:1200px}
+.lock{display:flex;gap:10px;align-items:flex-start;border:2px solid #3b4a5c;border-radius:14px;padding:10px 14px;margin:0 0 14px;background:light-dark(#eef2f7,#1d2530);font-size:14.5px;line-height:1.5}
+.lock b{white-space:nowrap}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.ctl label{display:grid;gap:3px;font-weight:600;font-size:14px}
+.ctl select,.ctl input{width:auto;min-height:44px}
+.ctl input[type=search]{min-width:200px}
+.cols{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.people{max-height:72vh;overflow:auto;padding:6px}
+.people button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:8px;width:100%;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:15px}
+.people button:hover{background:var(--soft)}
+.people button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.people button[aria-current=true]{background:#3b4a5c;color:#fff}
+.people .ct{font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--ink);align-self:center}
+.people button[aria-current=true] .ct{background:#fff3;color:#fff}
+.people .hr{font-size:12px;font-weight:700;color:var(--mut);margin:10px 10px 2px;text-transform:uppercase;letter-spacing:.04em}
+.people .all{font-weight:700}
+form.add{display:grid;gap:10px;background:var(--soft);border-radius:14px;padding:12px 14px;margin:8px 0 14px}
+form.add .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+form.add label{display:grid;gap:3px;font-weight:600;font-size:14px}
+form.add input,form.add select{width:auto;min-height:44px}
+form.add textarea{display:block;width:100%;min-height:96px;resize:vertical;font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-sizing:border-box}
+.cnt{font-size:12.5px;color:var(--mut)}
+.ntc{border:1px solid var(--line);border-left:6px solid var(--tc,#3b4a5c);border-radius:12px;padding:10px 14px;margin:0 0 10px;background:var(--card)}
+.ntc .nt-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.ntc .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+.ntc .when{font-weight:700}
+.ntc .tag{border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;background:var(--tc,#3b4a5c);color:#fff}
+.ntc .who{font-weight:600}
+.ntc .txt{white-space:pre-wrap;margin:6px 0 0;font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.ntc .act{display:flex;gap:6px}
+.ntc .act button{min-height:36px;padding:2px 12px;font-size:13.5px}
+.ntc .ed{display:grid;gap:8px;margin-top:8px}
+.empty{color:var(--mut);margin:6px 0}
+.ph{display:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#122326;color:#fff;border-radius:14px;padding:10px 18px;box-shadow:0 6px 24px #0005;z-index:9}
+#toast[hidden]{display:none}
+@media(max-width:820px){.cols{grid-template-columns:1fr}.people{max-height:40vh}}
+@media print{
+  .hd,.ctl,.lock,.people-card,form.add,.act,footer,#tt-who,.noprint,#toast{display:none!important}
+  .cols{display:block}.wrap{max-width:none}
+  .ph{display:block;margin:0 0 10px}.ntc-h{display:none}.ph h1{font-size:20px;margin:0}.ph p{margin:2px 0;font-size:12px}
+  .ntc{break-inside:avoid;border-color:#999;border-left-color:#555}.ntc .tag{background:none;color:#000;border:1px solid #555}
+  body{background:#fff;color:#000}
+}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🗒️ Student Notes</h1>
+  <p>A private, dated log for each student: calls and emails home, meetings, behavior, IEP progress. Print one student's notes for a meeting.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div class="lock" role="note"><span aria-hidden="true">🔒</span><span><b>Only you see these notes.</b> They are saved in your Google Sheet (the “Private Student Notes” tab), never on the website. Other teacher accounts can't see them, even if they share the student, and students and families never do.</span></div>
+    <div class="ctl">
+      <label>Hour<select id="fH"><option value="">All hours</option></select></label>
+      <label>Find a student<input id="fQ" type="search" placeholder="Name…" autocomplete="off"></label>
+      <label>Kind of note<select id="fT"><option value="">All kinds</option></select></label>
+      <button id="print">🖨 Print</button>
+    </div>
+    <div class="cols">
+      <section class="card people-card" aria-label="Students"><div class="people" id="people"><p class="sub">Loading…</p></div></section>
+      <section class="card" id="main" aria-live="polite"><p class="sub">Loading…</p></section>
+    </div>
+  </div>
+</main>
+<div id="toast" hidden role="status" aria-live="polite"></div>
+<footer>Mr. Walker's Test Center · Student Notes</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+const TYPES=[["call","📞","Call home","#1f6f78"],["email","✉️","Email or message home","#2b6cb0"],["meeting","🤝","Meeting or conference","#5b2a86"],["behavior","⚠️","Behavior","#c0392b"],["positive","🌟","Positive note","#2d7a3d"],["iep","🧩","IEP / 504 progress","#a5521b"],["other","📝","Other","#555"]];
+const TY={};TYPES.forEach(t=>TY[t[0]]={i:t[1],n:t[2],c:t[3]});
+const MAX=2000;
+const nk=n=>String(n||"").trim().toLowerCase().replace(/\s+/g," ");
+const key=(n,h)=>nk(n)+"|"+(h||"");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmt=s=>{if(!s)return"";const d=new Date(s+"T12:00");return isNaN(d)?s:d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"})};
+let STU=[],NOTES=[],SEL=null,EDIT=null,DEL=null,READY=false;
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2800)}
+$("fH").insertAdjacentHTML("beforeend",HOURS.map(h=>`<option>${h}</option>`).join(""));
+$("fT").insertAdjacentHTML("beforeend",TYPES.map(t=>`<option value="${t[0]}">${t[1]} ${t[2]}</option>`).join(""));
+
+/* ?demo: made-up students so the page can be tried without signing in. Nothing is read or saved. */
+if(/[?&]demo\b/.test(location.search)){
+  const R=[["Ava Lee","2nd"],["Ben Ortiz","2nd"],["Cara Smith","2nd"],["Dane Fox","3rd"],["Ella Ruiz","3rd"],["Finn Hall","3rd"]];
+  const N=[{id:"d1",date:"2026-12-18",name:"Ben Ortiz",hour:"2nd",type:"call",text:"Called his mom about three missing worksheets. She said he has been sick and will finish them this weekend. Follow up Monday."},
+    {id:"d2",date:"2026-12-15",name:"Ben Ortiz",hour:"2nd",type:"positive",text:"Helped two classmates with the waves lab without being asked."},
+    {id:"d3",date:"2026-12-11",name:"Ella Ruiz",hour:"3rd",type:"iep",text:"Reading goal: read the passage aloud with 2 or fewer errors. Met 3 of 4 times this week with read aloud on."}];
+  let n=10;
+  TT.start=f=>{$("tt-gate").hidden=true;$("tt-app").hidden=false;$("tt-who").innerHTML="<b>Sample class.</b> These students and notes are made up and nothing is saved.";setTimeout(()=>f({name:"Sample"}),0)};
+  TT.api=async d=>{await new Promise(r=>setTimeout(r,60));
+    if(d.action==="roster")return{ok:true,roster:R.map(([name,hour])=>({name,hour,grade:"6"}))};
+    if(d.action==="noteList")return{ok:true,v34:true,items:N.slice()};
+    if(d.action==="noteSave"){if(d.id){const x=N.find(o=>o.id===d.id);Object.assign(x,{date:d.date,type:d.type,text:d.text});return{ok:true,item:Object.assign({},x)}}
+      const x={id:"d"+(n++),date:d.date,name:d.name,hour:d.hour,type:d.type,text:d.text};N.push(x);return{ok:true,item:Object.assign({},x)}}
+    if(d.action==="noteDel"){const i=N.findIndex(o=>o.id===d.id);if(i>=0)N.splice(i,1);return{ok:true}}
+    return{ok:false,error:"action"}};
+}
+
+function counts(){const c={};NOTES.forEach(x=>{const k=key(x.name,x.hour);c[k]=(c[k]||0)+1});return c}
+function sortNotes(a){return a.sort((p,q)=>String(q.date).localeCompare(String(p.date))||String(q.at||q.id).localeCompare(String(p.at||p.id)))}
+function drawPeople(){
+  const h=$("fH").value,q=nk($("fQ").value),c=counts();
+  const list=STU.filter(s=>(!h||s.hour===h)&&(!q||nk(s.name).includes(q)));
+  let html=`<button class="all" data-k="" aria-current="${SEL?"false":"true"}"><span>🗂️ All my notes</span><span class="ct">${NOTES.filter(x=>(!h||x.hour===h)).length}</span></button>`,last="";
+  list.forEach(s=>{if(s.hour!==last){last=s.hour;html+=`<div class="hr">${esc(s.hour||"No hour")} hour</div>`}
+    const k=key(s.name,s.hour);html+=`<button data-k="${esc(k)}" aria-current="${SEL&&key(SEL.name,SEL.hour)===k?"true":"false"}"><span>${esc(s.name)}</span>${c[k]?`<span class="ct" aria-label="${c[k]} notes">${c[k]}</span>`:""}</button>`});
+  if(!list.length)html+=`<p class="empty" style="padding:0 10px">No students match.</p>`;
+  $("people").innerHTML=html;
+}
+function noteCard(x,withName){
+  const t=TY[x.type]||TY.other;
+  if(EDIT===x.id)return `<article class="ntc" style="--tc:${t.c}" data-id="${esc(x.id)}"><form class="ed" data-edit="${esc(x.id)}">
+    <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><label style="display:grid;gap:3px;font-weight:600;font-size:14px">Date<input type="date" name="date" value="${esc(x.date)}" required style="width:auto;min-height:44px"></label>
+    <label style="display:grid;gap:3px;font-weight:600;font-size:14px">Kind<select name="type" style="width:auto;min-height:44px">${TYPES.map(o=>`<option value="${o[0]}" ${o[0]===x.type?"selected":""}>${o[1]} ${o[2]}</option>`).join("")}</select></label></div>
+    <label style="font-weight:600;font-size:14px">Note<textarea name="text" maxlength="${MAX}" required style="display:block;width:100%;min-height:96px;font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-sizing:border-box">${esc(x.text)}</textarea></label>
+    <div style="display:flex;gap:8px"><button class="pri" type="submit">💾 Save</button><button type="button" data-cancel>Cancel</button></div></form></article>`;
+  return `<article class="ntc" style="--tc:${t.c}" data-id="${esc(x.id)}"><div class="nt-top"><div class="meta"><span class="when">${esc(fmt(x.date))}</span><span class="tag">${t.i} ${esc(t.n)}</span>${withName?`<span class="who">${esc(x.name)} <span class="sub">${esc(x.hour)}</span></span>`:""}</div>
+    <div class="act noprint">${DEL===x.id?`<span style="align-self:center;font-weight:600">Delete this note?</span><button class="bad" data-delyes="${esc(x.id)}" style="background:var(--bad);border-color:var(--bad);color:#fff">Delete</button><button data-delno>Keep</button>`:`<button data-edit-open="${esc(x.id)}" aria-label="Edit note from ${esc(fmt(x.date))}">✏️ Edit</button><button data-del="${esc(x.id)}" aria-label="Delete note from ${esc(fmt(x.date))}">🗑 Delete</button>`}</div></div>
+    <p class="txt">${esc(x.text)}</p></article>`;
+}
+function drawMain(){
+  const t=$("fT").value,h=$("fH").value,pd=new Date().toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
+  if(!SEL){
+    const list=sortNotes(NOTES.filter(x=>(!t||x.type===t)&&(!h||x.hour===h)));
+    $("main").innerHTML=`<div class="ph"><h1>Student notes${h?" · "+esc(h)+" hour":""}</h1><p>Confidential. Printed ${esc(pd)}.</p></div>
+      <h2 class="ntc-h" style="margin-top:0">All my notes${h?" · "+esc(h)+" hour":""}</h2><p class="sub noprint" style="margin-top:-4px">Pick a student on the left to add a note.</p>
+      ${list.length?list.map(x=>noteCard(x,true)).join(""):`<p class="empty">${NOTES.length?"No notes match.":"No notes yet. Pick a student to write the first one."}</p>`}`;
+    return;
+  }
+  const mine=sortNotes(NOTES.filter(x=>key(x.name,x.hour)===key(SEL.name,SEL.hour)&&(!t||x.type===t)));
+  const draft=drawMain.draft&&drawMain.draft.k===key(SEL.name,SEL.hour)?drawMain.draft:{date:today(),type:"call",text:""};
+  $("main").innerHTML=`<div class="ph"><h1>Notes for ${esc(SEL.name)}</h1><p>${esc(SEL.hour)} hour · Confidential · Printed ${esc(pd)}</p></div>
+    <h2 class="ntc-h" style="margin-top:0">${esc(SEL.name)} <span class="sub" style="font-size:15px">${esc(SEL.hour)} hour</span></h2>
+    <form class="add" id="add"><div class="row"><label>Date<input type="date" id="aD" value="${esc(draft.date)}" required></label>
+      <label>Kind<select id="aT">${TYPES.map(o=>`<option value="${o[0]}" ${o[0]===draft.type?"selected":""}>${o[1]} ${o[2]}</option>`).join("")}</select></label></div>
+      <label>Note<textarea id="aX" maxlength="${MAX}" required placeholder="What happened, who you talked to, what you agreed on, and any follow-up.">${esc(draft.text)}</textarea></label>
+      <div class="row" style="justify-content:space-between"><span class="cnt" id="aC">${draft.text.length} / ${MAX}</span><button class="pri" type="submit" id="aS">💾 Save note</button></div></form>
+    <h3>${mine.length} note${mine.length===1?"":"s"}${t?" · "+esc(TY[t].n):""}</h3>
+    ${mine.length?mine.map(x=>noteCard(x,false)).join(""):`<p class="empty">No notes${t?" of this kind":""} for ${esc(SEL.name.split(" ")[0])} yet.</p>`}`;
+  const keep=()=>{drawMain.draft={k:key(SEL.name,SEL.hour),date:$("aD").value,type:$("aT").value,text:$("aX").value}};
+  ["aD","aT"].forEach(id=>$(id).addEventListener("input",keep));
+  $("aX").addEventListener("input",()=>{$("aC").textContent=$("aX").value.length+" / "+MAX;keep()});
+  $("add").onsubmit=async e=>{e.preventDefault();const text=$("aX").value.trim();if(!text){$("aX").focus();return}
+    const b=$("aS");b.disabled=true;b.textContent="Saving…";
+    try{const j=await TT.api({action:"noteSave",name:SEL.name,hour:SEL.hour,date:$("aD").value,type:$("aT").value,text});
+      if(!j.ok)throw new Error(errText(j.error));NOTES.push(j.item);drawMain.draft=null;drawPeople();drawMain();toast("Note saved.");$("aX").focus()}
+    catch(x){b.disabled=false;b.textContent="💾 Save note";if(x.message!=="signin")toast("Not saved: "+x.message)}};
+}
+function errText(e){return e==="empty"?"the note is empty":e==="missing"?"that note isn't there anymore":e==="group"?"that student is in another teacher's classes":/version 21|^action$/.test(String(e))?"the server needs file v34 (Teacher Home → Server update)":String(e||"try again")}
+function select(k){
+  SEL=k?STU.find(s=>key(s.name,s.hour)===k)||null:null;EDIT=null;DEL=null;drawPeople();drawMain();
+  const u=new URL(location.href);if(SEL){u.searchParams.set("s",SEL.name);u.searchParams.set("h",SEL.hour)}else{u.searchParams.delete("s");u.searchParams.delete("h")}history.replaceState(null,"",u);
+  if(SEL&&matchMedia("(max-width:820px)").matches)$("main").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("people").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b)select(b.dataset.k)});
+$("main").addEventListener("click",async e=>{
+  const o=e.target.closest("[data-edit-open]"),d=e.target.closest("[data-del]"),y=e.target.closest("[data-delyes]");
+  if(o){EDIT=o.dataset.editOpen;DEL=null;drawMain();const ta=$("main").querySelector("form.ed textarea");if(ta)ta.focus();return}
+  if(e.target.closest("[data-cancel]")){EDIT=null;drawMain();return}
+  if(d){DEL=d.dataset.del;EDIT=null;drawMain();const k=$("main").querySelector("[data-delno]");if(k)k.focus();return}
+  if(e.target.closest("[data-delno]")){DEL=null;drawMain();return}
+  if(y){y.disabled=true;try{const j=await TT.api({action:"noteDel",id:y.dataset.delyes});if(!j.ok)throw new Error(errText(j.error));
+      NOTES=NOTES.filter(x=>x.id!==y.dataset.delyes);DEL=null;drawPeople();drawMain();toast("Note deleted.")}
+    catch(x){y.disabled=false;if(x.message!=="signin")toast("Not deleted: "+x.message)}}
+});
+$("main").addEventListener("submit",async e=>{const f=e.target.closest("form.ed");if(!f)return;e.preventDefault();
+  const id=f.dataset.edit,text=f.text.value.trim();if(!text)return;const b=f.querySelector("button[type=submit]");b.disabled=true;b.textContent="Saving…";
+  try{const j=await TT.api({action:"noteSave",id,date:f.date.value,type:f.type.value,text});if(!j.ok)throw new Error(errText(j.error));
+    const i=NOTES.findIndex(x=>x.id===id);if(i>=0)NOTES[i]=Object.assign({},NOTES[i],j.item);EDIT=null;drawMain();toast("Note updated.")}
+  catch(x){b.disabled=false;b.textContent="💾 Save";if(x.message!=="signin")toast("Not saved: "+x.message)}});
+["fH","fQ"].forEach(id=>$(id).addEventListener("input",()=>{drawPeople();if(!SEL&&id==="fH")drawMain()}));
+$("fT").addEventListener("input",drawMain);
+$("print").onclick=()=>{EDIT=null;DEL=null;drawMain();setTimeout(()=>print(),60)};
+addEventListener("beforeunload",e=>{const t=$("aX");if(t&&t.value.trim()){e.preventDefault();e.returnValue=""}});
+
+TT.start(async()=>{
+  try{const [r,n]=await Promise.all([TT.api({action:"roster"}),TT.api({action:"noteList"})]);
+    if(!n.ok)throw new Error(n.error==="signin"?"signin":/version 21|^action$/.test(String(n.error))?"NEEDS34":n.error);
+    NOTES=n.items||[];
+    const map={};(r.ok?r.roster||[]:[]).forEach(s=>{if(s&&s.name)map[key(s.name,s.hour)]={name:s.name,hour:s.hour||""}});
+    NOTES.forEach(x=>{const k=key(x.name,x.hour);if(!map[k])map[k]={name:x.name,hour:x.hour||""}}); /* a student who left the roster keeps their notes */
+    const hi=h=>{const i=HOURS.indexOf(h);return i<0?99:i};
+    STU=Object.values(map).sort((x,y)=>hi(x.hour)-hi(y.hour)||x.name.localeCompare(y.name));
+    READY=true;
+    const p=new URLSearchParams(location.search),ps=p.get("s");
+    if(ps){const k=key(ps,p.get("h")||"");const hit=STU.find(s=>key(s.name,s.hour)===k)||STU.find(s=>nk(s.name)===nk(ps));if(hit){select(key(hit.name,hit.hour));return}}
+    drawPeople();drawMain();
+  }catch(e){if(e.message==="signin")return;
+    $("people").innerHTML="";
+    $("main").innerHTML=e.message==="NEEDS34"?`<h2 style="margin-top:0">One server step first</h2><p>Student Notes needs the new server file <b>v34</b> in your Google Apps Script. It adds the private “Private Student Notes” tab to your sheet.</p><p><a class="btnlike" href="../update/">⬆️ Open Server update</a></p>`:`<p>Could not load notes: ${esc(e.message)}</p>`}
+});
+}
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>
