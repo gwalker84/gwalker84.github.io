@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trade Route Tycoon · Walker Labs</title>
+<meta name="description" content="Trade Route Tycoon: run a shipping company for one year. Buy goods where they are made, sell them where they are needed, and see how natural resources, distance, climate, canals, and trade agreements shape trade.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--soft:light-dark(#eef4f3,#1b2f34);--ac:#0b8a8f;--ok:light-dark(#2e7d4f,#5fd08a);--bad:light-dark(#c92a2a,#ff8a8a);--warn:light-dark(#9a5b00,#f2b632);--sea:light-dark(#cfe6f2,#10303f);--land:light-dark(#efe3c8,#3b3a2a);--coast:light-dark(#a98a52,#7d7350)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#0b6e7a,#22354f);color:#fff;padding:14px max(4vw,14px) 16px}
+header a{color:#fff;font-size:14px}h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9;max-width:900px}
+main{max-width:1250px;margin:auto;padding:16px max(3vw,12px) 40px}
+.save{font-size:14px;color:var(--mut);margin:0 0 12px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button.sm{min-height:38px;padding:4px 10px;font-size:14px}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.card h3{font-size:20px;margin-bottom:6px}
+.hide{display:none!important}.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+.modes button{min-height:120px;text-align:left;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:6px solid var(--c);padding:12px 16px}
+.modes b{font:700 22px Fredoka,sans-serif;display:block}.modes small{color:var(--mut);font-weight:400;display:block}.modes .rec{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;background:#f2b632;color:#231a00;border-radius:99px;padding:1px 10px}
+.how{margin-top:12px}.how summary{cursor:pointer;font-weight:600}.how ul{margin:6px 0 0;padding-left:20px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px;font-weight:600;font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:start}
+.mapc{padding:8px;position:sticky;top:8px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.mapc{position:static}}
+#map{display:block;width:100%;height:auto;max-height:calc(100vh - 90px);margin:auto;border-radius:12px;background:var(--sea);touch-action:manipulation}
+.land{fill:var(--land);stroke:var(--coast);stroke-width:1.5;stroke-linejoin:round}.water{fill:var(--sea)}
+.zone{fill:light-dark(#d9480f22,#ff922b26);stroke:light-dark(#d9480f88,#ff922b99);stroke-width:2;stroke-dasharray:8 6}
+.zt{font:600 20px Lexend,sans-serif;fill:light-dark(#9c3600,#ffb070);paint-order:stroke;stroke:var(--sea);stroke-width:5px;stroke-linejoin:round}
+.rt{fill:none;stroke:#0b6e7a;stroke-width:4;stroke-dasharray:10 7;stroke-linecap:round;stroke-linejoin:round}.rt.alt{stroke:light-dark(#7a6200,#f2b632);stroke-width:3;opacity:.8}
+.port{cursor:pointer}.port circle{fill:#22354f;stroke:#fff;stroke-width:2.5}.port text{font:600 var(--fs,24px) Lexend,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:6px;stroke-linejoin:round}
+.port:hover circle,.port:focus circle{fill:#f2b632}.port:focus{outline:none}.port:focus text{text-decoration:underline}
+.port.here circle{fill:#0b8a8f;r:13}.port.sel circle{fill:#f2b632;stroke:#231a00}.port.shut circle{fill:#8a9aa0}
+.ship{font-size:40px;pointer-events:none}
+.cap{margin:6px 4px 0;font-size:13px;color:var(--mut)}
+.side{display:grid;gap:12px}
+.mk{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(170px,1fr) minmax(190px,1.2fr);gap:6px 10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.mk:first-of-type{border-top:0}
+@media(max-width:560px){.mk{grid-template-columns:1fr}}
+.gname{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.em{font-size:26px;line-height:1}.tag{font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px;border:1px solid var(--line)}
+.tag.made{background:light-dark(#e3f4ea,#173826);border-color:light-dark(#9fd3b1,#2f6b47)}.tag.need{background:light-dark(#fff1d6,#3a2c0e);border-color:light-dark(#e8c27a,#7a5a1a)}
+.pr{font-weight:700;font-size:17px}.mk small{color:var(--mut);display:block;font-size:13px}
+.lot{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:6px 0;flex-wrap:wrap}.lot:first-child{border-top:0}
+.opt{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;display:block;cursor:pointer}.opt.on{border-color:#0b8a8f;background:var(--soft)}
+.opt input{margin-right:6px;transform:scale(1.2)}.opt ul{margin:4px 0 0;padding-left:20px;font-size:14px}
+select{font:16px Lexend,sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:4px 8px;width:100%}
+.news{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}.news li{background:var(--soft);border-radius:12px;padding:8px 10px;font-size:14px}
+.up{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0;flex-wrap:wrap}.up:first-child{border-top:0}
+details.card summary{cursor:pointer;font:600 18px Fredoka,sans-serif}
+.log{margin:8px 0 0;padding-left:20px;font-size:14px;max-height:260px;overflow:auto}
+.ov{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.box{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;max-width:600px;width:100%;max-height:92vh;overflow:auto;border:1px solid var(--line)}
+.box h2{font-size:26px;margin-bottom:6px}.qopts{display:grid;gap:8px;margin:12px 0}.qopts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}
+.qopts button:disabled{opacity:1}.qopts button.right{border-color:#2e9d52;background:light-dark(#e3f4ea,#173826)}.qopts button.wrong{border-color:#c92a2a;background:light-dark(#fde8e8,#3a1616)}
+.fb{margin:8px 0;font-size:15px}.big{font:700 34px Fredoka,sans-serif}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;font-size:15px}
+textarea{width:100%;min-height:80px;font:16px Lexend,sans-serif;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🚢 Trade Route Tycoon</h1><p>Run a shipping company for one year. Buy goods where they are made, sell them where people need them, and plan around distance, storms, ice, canals, and tariffs.</p></header>
+<main>
+<p class="save" id="save"></p>
+<section id="menu">
+<div class="card"><h2>Pick a map</h2>
+<p class="mut" style="margin:4px 0 0">You start with $1,000 and a ship that holds 10 crates. You have 12 months to grow your company. Every port you visit for the first time asks one geography question. Get it right for a $100 bonus and a market tip.</p>
+<div class="modes">
+<button data-m="am" style="--c:#0b6e7a"><b>🌎 The Americas</b><small>11 ports from Canada to Chile. USMCA, Mercosur, the Panama Canal, hurricanes, and Hudson Bay ice. (6th grade)</small><small id="hs-am"></small><span class="rec hide" id="rec-am">Your class map</span></button>
+<button data-m="east" style="--c:#8a4b14"><b>🌍 Eastern Hemisphere</b><small>10 ports from Rotterdam to Japan. The Suez Canal, monsoons, typhoons, RCEP, and AfCFTA. (7th grade)</small><small id="hs-east"></small><span class="rec hide" id="rec-east">Your class map</span></button>
+</div>
+<details class="how"><summary>How to play</summary><ul>
+<li><b>Buy low:</b> each port sells the goods it makes (marked <i>Made here</i>), because its land and climate are good for them.</li>
+<li><b>Sell high:</b> ports pay the most for goods they need (marked <i>Needed here</i>).</li>
+<li><b>Distance costs time and fuel.</b> Long trips take more months. A canal is a shortcut, but it charges a toll.</li>
+<li><b>Climate matters.</b> Storm seasons can delay your ship and damage cargo. Some ports freeze. Seasons are opposite south of the equator.</li>
+<li><b>Tariffs:</b> selling goods from another country costs a 10% tax, unless both countries are in the same trade agreement.</li>
+<li><b>Supply and demand:</b> selling lots of one good in one port lowers its price there. Buying lots raises the price.</li>
+<li>Fruit, bananas, and beef spoil on long trips unless you buy refrigerated containers.</li>
+</ul></details>
+</div>
+</section>
+
+<section id="game" class="hide">
+<div class="bar" id="bar"></div>
+<div class="wrap" id="wrap">
+<div class="card mapc"><svg id="map" role="group" aria-label="Map of ports. Tap a port to plan a trip there."></svg><p class="cap" id="mapcap">Simplified map for learning. Routes are drawn as straight lines between waypoints.</p></div>
+<div class="side">
+<div class="card" id="portCard"></div>
+<div class="card"><h3>🏪 Market</h3><div id="market"></div></div>
+<div class="card"><h3>📦 Your cargo</h3><div id="hold"></div></div>
+<div class="card" id="sailCard"></div>
+<div class="card"><h3>🛠️ Shipyard</h3><div id="yard"></div></div>
+<details class="card"><summary>📜 Trade log</summary><ol class="log" id="log"></ol></details>
+</div></div>
+</section>
+
+<section id="done" class="hide"></section>
+</main>
+<div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true" aria-labelledby="boxh"></div></div>
+<footer>Trade Route Tycoon · Walker Labs · Mr. Walker's Social Studies Lab · Prices and events are simplified for learning.</footer>
+<script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=2"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+const LAND={"land":[[[-168,66],[-162,70],[-156,71.3],[-141,69.6],[-128,70],[-115,68.5],[-95,72],[-82,73],[-78,68],[-62,60],[-56,52],[-60,47],[-66,44.5],[-70,42],[-74,40.5],[-76,37],[-75.5,35.2],[-81,31.5],[-80,26.5],[-81.5,25],[-82.8,28],[-84,30],[-89,30.2],[-94,29.5],[-97.4,27.5],[-97.5,22],[-95,18.5],[-91,18.7],[-90.4,21.2],[-87,21.5],[-88,16],[-84,15.8],[-83.2,11],[-79.5,9.5],[-77.4,8.6],[-75.5,10.5],[-71.5,12.4],[-66,10.6],[-61,10.6],[-57,6],[-52,5],[-50,1.7],[-48,-1],[-44,-2.5],[-38.5,-3.7],[-35,-5.5],[-35,-9],[-39,-13.5],[-39,-17.5],[-41,-22],[-44,-23],[-48.5,-26],[-50,-30],[-53,-34],[-57,-34.8],[-57.5,-38],[-62,-39],[-65,-42],[-67.5,-46.5],[-66,-48],[-69,-51.5],[-68.5,-54.5],[-71,-54],[-74.5,-52],[-75.5,-46.5],[-73.5,-42.5],[-73.5,-37],[-71.5,-32],[-71.5,-25],[-70.2,-18.5],[-75,-15.5],[-77,-12],[-79.5,-7],[-81,-4.5],[-80,-1],[-80,1],[-77.5,4],[-77.5,7.5],[-80,7.3],[-83,8.3],[-85.7,10.5],[-87.5,13],[-91.5,14],[-94.5,16],[-96.5,15.7],[-100,17],[-105.5,20],[-105.7,22.7],[-108,25.5],[-111,28.5],[-114.8,31.5],[-113,29],[-110.5,25],[-109.4,23.2],[-112,25],[-114.5,28],[-117,32.5],[-120.6,34.5],[-122.5,37.5],[-124,40.5],[-124.5,43],[-124,46.5],[-124.7,48.4],[-123,49],[-127,50.5],[-131,54],[-135,57.5],[-140,59.8],[-146,60.5],[-152,59],[-156.5,57.5],[-162,55],[-158,58.5],[-162,59.8],[-165,62],[-165,64.5]],[[-73,78],[-55,82],[-30,83.5],[-20,80],[-20,72],[-24,70],[-32,68],[-40,65],[-43,60],[-48,61],[-53,66],[-54,70],[-58,75]],[[-84.9,21.9],[-82,23.1],[-78,22.3],[-74.2,20.2],[-77.7,19.9],[-80,21.8]],[[-74.4,19.8],[-68.4,19],[-68.7,18.2],[-71.5,17.6],[-74.4,18.3]],[[-78.3,18.4],[-76.2,18],[-77,17.7]],[[-84,73],[-75,73.5],[-68,70],[-62,66.5],[-66,63],[-75,62.5],[-80,64],[-90,68]],[[-17,21],[-16,28],[-10,30],[-6,35.8],[10,37],[11,33],[20,31],[32,31.5],[34,28],[43,12],[51,12],[51,10],[44,0],[40,-10],[40,-15],[35,-24],[32,-29],[27,-34],[20,-35],[18,-32],[14,-23],[12,-17],[13,-8],[9,-1],[9,4],[4,6],[-8,4.5],[-13,8],[-17,14]],[[-9,39],[-9,43],[-2,43.5],[-1,46],[-5,48],[2,51],[5,53],[8,55],[10,57.5],[5,62],[14,68],[25,71],[40,68],[60,70],[70,73],[80,73],[100,78],[115,74],[140,73],[160,70],[180,68],[180,65],[170,60],[162,56],[156,51],[150,59],[140,54],[135,43],[129,35],[127,38],[121,40],[122,31],[117,24],[108,21],[106,11],[101,13],[103,1.5],[98,8],[98,16],[94,17],[89,22],[80,15],[77,8],[73,20],[67,25],[57,25.5],[56,22],[59,22.5],[52,16],[43,13],[39,21],[35,28],[34,31.5],[36,36],[30,36.5],[26,40],[23,37],[20,40],[15,45],[19,42],[16,38],[12,44],[8,44],[3,43],[-1,37],[-6,36],[-9,37]],[[-5,50],[1.5,51],[0,53],[-3,58.5],[-6,56],[-5,54],[-3,53.5]],[[-10,52],[-6,52.2],[-6,55],[-10,54]],[[114,-22],[122,-18],[130,-12],[137,-12],[142,-11],[146,-19],[153,-26],[151,-34],[147,-38],[140,-38],[131,-31.5],[116,-35],[115,-30]],[[130,31],[135,34],[140,35.5],[142,40],[141,45.5],[139,40],[136,36],[131,34]],[[95,5],[106,-6],[102,-4]],[[109,1],[117,7],[119,1],[116,-4],[110,-3]],[[44,-25],[47,-25],[50,-15],[49,-12],[44,-17]],[[172.7,-34.5],[178.5,-37.7],[175,-41.6],[174,-41.3]],[[172,-40.5],[174,-41.5],[171,-44.5],[167,-46.2],[166.5,-45.5],[170.5,-43]]],"water":[[[-95,60],[-94,58.7],[-92.5,57],[-88,56.5],[-82.5,55],[-79.5,54.5],[-79,51.5],[-80.5,51.5],[-82,53],[-78,58],[-77,60.5],[-78,62.5],[-85,64],[-88,64],[-91,62.5],[-94,61]]]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>(n<0?"−$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US");
+const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+let rnd=Math.random;
+function seeded(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* goods: [name, icon, base price, perishable] */
+const GOOD={lumber:["Lumber","🪵",60,0],wheat:["Wheat","🌾",50,0],oil:["Oil","🛢️",120,0],cars:["Cars","🚗",200,0],tech:["Electronics","📱",220,0],coffee:["Coffee","☕",110,0],bananas:["Bananas","🍌",45,1],grapes:["Grapes","🍇",90,1],copper:["Copper","🔶",150,0],soy:["Soybeans","🫘",70,0],beef:["Beef","🥩",130,1],sugar:["Sugar","🍬",55,0],
+ machinery:["Machinery","⚙️",180,0],cocoa:["Cocoa beans","🍫",140,0],iron:["Iron ore","⛏️",80,0],rice:["Rice","🍚",60,0],cloth:["Cotton cloth","🧵",90,0],citrus:["Oranges","🍊",70,1]};
+
+const MAPS={
+am:{name:"The Americas",short:"Americas",grade:6,box:[-136,-28,-58,64],fs:24,start:"hou",speed:6500,fuel:.03,tall:1,
+ countries:{CA:"Canada",US:"the United States",MX:"Mexico",JM:"Jamaica",CR:"Costa Rica",CO:"Colombia",BR:"Brazil",AR:"Argentina",CL:"Chile"},
+ blocs:[["USMCA",["CA","US","MX"],"United States–Mexico–Canada Agreement"],["Mercosur",["BR","AR"],"Southern Common Market"],["CAFTA-DR",["US","CR"],"Central America Free Trade Agreement"]],
+ ports:{
+  van:{n:"Vancouver",c:"CA",ll:[49.3,-123.1],e:["lumber","wheat"],need:["coffee","bananas","grapes","sugar"],cl:"Marine west coast: mild and rainy all year, so giant evergreen forests grow. Wheat arrives by train from the prairies.",lp:[14,-8,"start"]},
+  chu:{n:"Churchill",c:"CA",ll:[58.8,-94.2],e:["wheat"],need:["oil","beef"],cl:"Subarctic: long, freezing winters. Hudson Bay is frozen from about November to July, so ships can only reach Churchill from August to October.",open:[7,8,9],lp:[0,-18,"middle"]},
+  hou:{n:"Houston",c:"US",ll:[29.3,-94.8],e:["oil","soy"],need:["cars","coffee","grapes","bananas"],cl:"Humid subtropical: hot, wet summers. Hurricanes can strike from June to November. Soybeans come from Midwest farms.",lp:[-14,-6,"end"]},
+  nyc:{n:"New York",c:"US",ll:[40.6,-73.9],e:["tech"],need:["coffee","bananas","copper","beef","sugar","lumber","grapes"],cl:"Humid continental: cold winters and hot summers. A huge city that buys goods from all over the world.",lp:[14,6,"start"]},
+  ver:{n:"Veracruz",c:"MX",ll:[19.2,-96.1],e:["cars","sugar"],need:["wheat","soy","lumber","copper"],cl:"Tropical wet and dry: hot all year with a rainy summer. Hurricanes can strike June to November. Car factories are nearby.",lp:[-14,12,"end"]},
+  kin:{n:"Kingston",c:"JM",ll:[18.0,-76.8],e:["sugar"],need:["wheat","oil","cars","soy","beef"],cl:"Tropical: warm all year, great for sugarcane and beach tourism. Jamaica is in the path of hurricanes June to November.",lp:[14,-4,"start"]},
+  lim:{n:"Puerto Limón",c:"CR",ll:[10.0,-83.0],e:["bananas","coffee"],need:["wheat","oil","tech"],cl:"Tropical rain forest: hot and rainy all year, perfect for bananas. Coffee grows in the cooler mountains inland.",lp:[-14,8,"end"]},
+  car:{n:"Cartagena",c:"CO",ll:[10.4,-75.5],e:["coffee","oil"],need:["wheat","cars","tech","soy"],cl:"Hot tropical coast. Colombia's coffee grows high in the Andes Mountains, where it is cooler even near the equator.",lp:[14,16,"start"]},
+  san:{n:"Santos",c:"BR",ll:[-23.96,-46.3],e:["coffee","soy","sugar"],need:["wheat","tech"],cl:"Humid subtropical in the Southern Hemisphere, so the seasons are opposite of ours. Summer is December to February.",south:1,lp:[14,6,"start"]},
+  bue:{n:"Buenos Aires",c:"AR",ll:[-34.6,-58.4],e:["beef","wheat"],need:["tech","bananas","coffee"],cl:"Humid subtropical, next to the Pampas: wide, flat grasslands with rich soil for cattle and wheat. Seasons are opposite of ours.",south:1,lp:[14,14,"start"]},
+  val:{n:"Valparaíso",c:"CL",ll:[-33.0,-71.6],e:["copper","grapes"],need:["oil","cars","tech","sugar"],cl:"Mediterranean: warm, dry summers and mild, wet winters. Copper comes from mines in the dry Atacama Desert to the north.",south:1,lp:[-14,-4,"end"]}
+ },
+ nodes:{JDF:[48.4,-125.6],ORE:[42,-126.5],CAL:[33,-121.6],MXP:[14.5,-101],PA1:[6.5,-87],PA2:[6.5,-81],CAP:[8.7,-79.5],COL:[9.5,-79.9],ECU:[-4,-82.6],PER:[-14,-77.8],CHS:[-45,-77],HORN:[-57.2,-66.5],PAT:[-48,-63],RPL:[-36,-55.3],SBR:[-30.5,-48.6],CF:[-23.4,-41.6],BAH:[-15,-37.8],NEB:[-6,-34],TRIN:[11.6,-60.5],WIND:[20.2,-73.9],YUC:[21.9,-85.9],GULF:[25,-90],FLA:[24.1,-82],FLE:[26,-79.3],ATL:[25,-70.5],HAT:[34.2,-74.8],NS:[42.6,-65],NFL:[46.3,-50],LAB:[55.5,-56.5],HUDS:[61.8,-65],HB1:[62.2,-75],HB2:[60.8,-84]},
+ edges:[["van","JDF"],["JDF","ORE"],["ORE","CAL"],["CAL","MXP"],["MXP","PA1"],["PA1","PA2"],["PA2","CAP"],["CAP","COL"],["CAP","ECU"],["ECU","PER"],["PER","val"],["val","CHS"],["CHS","HORN"],["HORN","PAT"],["PAT","RPL"],["RPL","bue"],["RPL","SBR"],["SBR","san"],["san","CF"],["CF","BAH"],["BAH","NEB"],["NEB","TRIN"],["TRIN","car"],["TRIN","kin"],["COL","car"],["COL","lim"],["COL","kin"],["lim","kin"],["car","kin"],["kin","YUC"],["kin","WIND"],["YUC","GULF"],["GULF","hou"],["GULF","ver"],["GULF","FLA"],["FLA","FLE"],["FLE","HAT"],["WIND","ATL"],["ATL","HAT"],["HAT","nyc"],["nyc","NS"],["NS","NFL"],["NFL","LAB"],["LAB","HUDS"],["HUDS","HB1"],["HB1","HB2"],["HB2","chu"]],
+ canals:{"CAP-COL":["Panama Canal",150]},
+ alt:"Around Cape Horn",
+ zones:[
+  {n:"Atlantic hurricane season",ic:"🌀",what:"A hurricane",nodes:["GULF","YUC","FLA","FLE","WIND","ATL","hou","ver","kin"],risk:[0,0,0,0,0,.06,.1,.18,.22,.14,.06,0],c:[23,-82,11]},
+  {n:"Pacific hurricane season",ic:"🌀",what:"A Pacific hurricane",nodes:["MXP"],risk:[0,0,0,0,0,.05,.08,.1,.1,.06,0,0],c:[15,-104,6]},
+  {n:"Cape Horn winter storms",ic:"🌊",what:"Huge waves near Cape Horn",nodes:["HORN","CHS","PAT"],risk:[.08,.08,.08,.1,.15,.25,.25,.25,.15,.1,.08,.08],c:[-55,-67,6],show:[4,5,6,7,8]}
+ ],
+ sea:[
+  {g:"grapes",ports:["val"],avail:[11,0,1,2,3]},
+  {g:"grapes",ports:["val"],months:[0,1,2],buy:.85},
+  {g:"grapes",ports:"north",months:[11,0,1,2,3,4],sell:1.3,why:"Grapes sell for more up north in winter, when local farms have none."},
+  {g:"grapes",ports:"north",months:[6,7,8],sell:.8},
+  {g:"wheat",ports:["bue"],months:[11,0,1],buy:.8,why:"Argentina harvests wheat in December and January (summer there)."},
+  {g:"wheat",ports:["van","chu"],months:[7,8,9],buy:.8,why:"Canada harvests wheat in August to October."},
+  {g:"coffee",ports:["san"],months:[4,5,6,7,8],buy:.85,why:"Brazil harvests coffee from May to September."}
+ ],
+ events:[
+  {id:"frost",t:"Frost hits Brazil's coffee farms",d:"A rare cold snap damaged coffee trees in Brazil's highlands. Less coffee means higher coffee prices everywhere.",s:"6.2.2",fx:{coffee:1.35},mo:3,months:[5,6,7]},
+  {id:"elnino",t:"El Niño warms the Pacific Ocean",d:"Warmer water off South America changes where rain falls. Floods hit Peru, and dry weather shrinks Colombia's coffee harvest.",s:"6.2.2",fx:{coffee:1.2},mo:3},
+  {id:"pampas",t:"Drought in Argentina's Pampas",d:"Little rain fell on the grasslands, so there is less wheat and fewer cattle. Wheat and beef cost more in Buenos Aires.",s:"6.4.3",fx:{wheat:1.25,beef:1.25},only:["bue"],mo:2},
+  {id:"oil",t:"Oil prices jump",d:"The world is using oil faster than wells can pump it. Oil is a nonrenewable resource, so supply can't grow quickly.",s:"6.2.4",fx:{oil:1.3},mo:3},
+  {id:"factory",t:"New car factory opens in Mexico",d:"A car company moved work to Mexico, where it costs less to build cars. This is called outsourcing. Cars are cheaper in Veracruz.",s:"6.5.4",fx:{cars:.85},only:["ver"],mo:4},
+  {id:"canaldry",t:"Drought lowers the Panama Canal",d:"The canal's locks use fresh water from Gatun Lake. With little rain, fewer ships can pass, so the toll is doubled.",s:"6.4.3",toll:2,mo:2},
+  {id:"housing",t:"Housing boom in the United States",d:"Builders need lots of wood for new homes. Houston and New York pay more for lumber.",s:"6.3.8",fx:{lumber:1.3},only:["hou","nyc"],mo:3},
+  {id:"copper",t:"Electric cars need more copper",d:"Electric cars, wind turbines, and power lines use lots of copper wire. Copper prices rise.",s:"6.2.3",fx:{copper:1.25},mo:3},
+  {id:"banana",t:"Plant disease hits banana farms",d:"A fungus spread through banana farms in Central America. Fewer bananas means higher prices.",s:"6.4.4",fx:{bananas:1.35},mo:2},
+  {id:"lumberwar",t:"U.S. adds a tariff on Canadian lumber",d:"The United States and Canada have argued about lumber for years. Now Canadian lumber pays an extra 20% tariff in U.S. ports, even with USMCA.",s:"6.5.5",tariff:{g:"lumber",from:"CA",to:"US",r:.2},mo:4},
+  {id:"strike",t:"Dock workers strike in Santos",d:"Workers stopped work to ask for better pay. Ships can't unload in Santos this month.",s:"6.3.8",closed:"san",mo:1},
+  {id:"tourism",t:"Record tourist season in Jamaica",d:"Hotels are full of visitors who need food. Kingston pays more for beef and wheat.",s:"6.3.8",fx:{beef:1.2,wheat:1.2},only:["kin"],mo:2,months:[11,0,1,2]}
+ ],
+ qs:{
+  van:[{q:"Why does British Columbia have so much lumber to sell?",a:"Its mild, rainy climate grows huge evergreen forests.",w:["It is a desert, so trees are cheap to cut.","It is near the equator, where trees grow fastest.","It buys trees from Brazil and resells them."],why:"The Pacific Ocean brings rain all year to Canada's west coast. All that rain grows giant forests, a natural resource Canada can sell.",s:"6.2.3"},
+       {q:"Canada sells lumber and wheat but buys coffee and bananas. Why?",a:"Coffee and bananas need a hot tropical climate that Canada doesn't have.",w:["Canada has no farms at all.","Coffee and bananas are illegal to grow in Canada.","Canada is too far south for those crops."],why:"Each region grows what its climate allows. Canada is cold, so it trades for tropical crops.",s:"6.5.3"}],
+  chu:[{q:"Why can ships reach Churchill only from about August to October?",a:"Hudson Bay freezes during the long subarctic winter.",w:["Hurricanes block the bay the rest of the year.","The port is closed for holidays.","The tide is too low in winter and spring."],why:"Churchill is far north. Sea ice covers Hudson Bay most of the year, so the shipping season is short.",s:"6.2.2"}],
+  hou:[{q:"Houston ships a lot of oil. What kind of resource is oil?",a:"Nonrenewable: it took millions of years to form and can run out.",w:["Renewable: it grows back every year.","Renewable: the sun makes more each day.","A service, not a resource."],why:"Oil, coal, and natural gas are fossil fuels. Once we use them up, they are gone for a very long time.",s:"6.2.4"},
+       {q:"Why are hurricanes most common in the Gulf of Mexico from August to October?",a:"The ocean water is warmest in late summer and fall.",w:["The water is coldest then.","There is no wind in the fall.","The days are shortest then."],why:"Hurricanes get their energy from warm ocean water, which is warmest at the end of summer.",s:"6.2.2"}],
+  nyc:[{q:"New York sells electronics but buys coffee, bananas, and copper. Which idea is this?",a:"Specialization: places make what they do best and trade for the rest.",w:["Isolation: places make everything for themselves.","Migration: people move to new places.","Erosion: wind and water wear land away."],why:"When regions specialize, they trade for what they don't make. That trade makes them depend on each other.",s:"6.5.3"},
+       {q:"Most jobs in a big city like New York are in which economic sector?",a:"Tertiary (services), like banking, stores, and health care",w:["Primary, like farming and mining","Secondary, like steel mills","Quaternary only, like scientists"],why:"Big cities have many service jobs. Farming and mining (primary) happen mostly outside cities.",s:"6.3.8"}],
+  ver:[{q:"Car companies build factories in Mexico and ship cars to the U.S. and Canada. Moving work to another country to lower costs is called…",a:"Outsourcing",w:["Importing","Recycling","Urbanization"],why:"Companies outsource when another country can do the work for less money, often because wages are lower.",s:"6.5.4"},
+       {q:"Mexico, the United States, and Canada trade with few tariffs under which agreement?",a:"USMCA",w:["Mercosur","The European Union","OPEC"],why:"The United States–Mexico–Canada Agreement (USMCA) lowers trade barriers between the three countries.",s:"6.5.3"}],
+  kin:[{q:"Jamaica earns money from tourists at hotels and beaches. That is part of which economic sector?",a:"Tertiary (services)",w:["Primary (raw materials)","Secondary (factories)","None, tourism isn't part of the economy"],why:"Tourism is a service: people pay for hotels, food, and tours, not for raw materials or factory goods.",s:"6.3.8"},
+       {q:"Why does Jamaica import most of its wheat?",a:"Its hot, wet tropical climate suits sugarcane and fruit better than wheat.",w:["Wheat is against the law there.","Jamaica is covered in ice.","Jamaica has no ships."],why:"Wheat grows best in cooler, drier places with long summers, like the Great Plains and the Pampas.",s:"6.2.3"}],
+  lim:[{q:"Why do bananas grow so well in Costa Rica?",a:"It is hot and rainy all year.",w:["It has cold, snowy winters.","It is a dry desert.","It is far from the equator."],why:"Bananas need warm temperatures and lots of rain, which the tropical rain forest climate gives all year.",s:"6.2.2"},
+       {q:"Bananas spoil quickly. How do shipping companies keep them fresh on long trips?",a:"They use refrigerated containers that keep them cold.",w:["They dry them in the sun first.","They ship only in winter.","They paint the bananas."],why:"New technology like refrigerated containers lets farmers sell fresh food to faraway markets.",s:"6.4.1"}],
+  car:[{q:"Colombia's best coffee grows high in the Andes Mountains. Why does height help?",a:"Higher elevation is cooler, even near the equator.",w:["Mountains get less sunlight.","There is no rain in the mountains.","Mountains are warmer than the coast."],why:"Temperature drops as elevation rises. Coffee likes mild weather, so it grows well in tropical mountains.",s:"6.2.2"},
+       {q:"Colombia sells coffee and buys cars and electronics. When countries depend on each other for goods, it is called…",a:"Interdependence",w:["Independence","Isolation","Deforestation"],why:"Trade links countries together. Each one needs goods that the others make.",s:"6.5.3"}],
+  san:[{q:"It is January in Santos, Brazil. What season is it there?",a:"Summer, because Brazil is in the Southern Hemisphere",w:["Winter, the same as in Oklahoma","Spring, because Brazil is on the equator","Brazil has no seasons at all"],why:"When the Northern Hemisphere tilts away from the sun (our winter), the Southern Hemisphere tilts toward it (their summer).",s:"6.2.2"},
+       {q:"Farms in Brazil have cleared rain forest to grow soybeans. What is one cost of this?",a:"Animals lose their habitat, and fewer trees take in carbon dioxide.",w:["It makes the rain forest grow back faster.","It makes soybeans impossible to grow.","There is no cost at all."],why:"Clearing forest for farms gives jobs and food but destroys habitats and changes the climate.",s:"6.4.2"}],
+  bue:[{q:"Why are Argentina's Pampas so good for cattle and wheat?",a:"They are wide, flat grasslands with rich soil.",w:["They are steep, rocky mountains.","They are a frozen tundra.","They are a thick rain forest."],why:"The Pampas are like the Great Plains: flat land, good soil, and enough rain for grass and grain.",s:"6.2.3"},
+       {q:"Brazil and Argentina trade with fewer tariffs as members of which group?",a:"Mercosur",w:["USMCA","NATO","The European Union"],why:"Mercosur, the Southern Common Market, lowers trade barriers between its South American members.",s:"6.5.3"}],
+  val:[{q:"Chile is the world's top copper producer. Where are most of its copper mines?",a:"In the Atacama Desert in the north",w:["In the Amazon rain forest","On Easter Island","Under Antarctica's ice"],why:"The Atacama, one of the driest places on Earth, sits on top of huge copper deposits.",s:"6.2.3"},
+       {q:"Chile sells grapes to Canada in January. Why do they sell for more then?",a:"It is winter in Canada, so local farms have no fresh grapes.",w:["Grapes taste better in January.","Canada grows too many grapes in January.","Chile is in the Northern Hemisphere."],why:"Opposite seasons let the Southern Hemisphere sell summer fruit to the north during its winter.",s:"6.2.2"}]
+ },
+ review:[
+  {q:"What is a tariff?",a:"A tax on goods brought in from another country",w:["A kind of cargo ship","A trade agreement between neighbors","A canal that shortens a trip"],why:"Tariffs make imported goods cost more. Trade agreements like USMCA lower or remove them.",s:"6.5.3"},
+  {q:"Why does the Panama Canal save ships so much time?",a:"Ships cross the narrow isthmus instead of sailing around South America.",w:["It has faster water than the ocean.","It goes under North America.","It connects the Arctic and the Atlantic."],why:"People dug the canal across Panama, the narrowest part of the Americas. It changed the environment and world trade.",s:"6.4.2"},
+  {q:"Canada sells lumber and buys bananas. Costa Rica sells bananas and buys wheat. This shows…",a:"Interdependence: regions need goods from each other.",w:["Isolation: each country makes everything itself.","Erosion: wind wears down the land.","Urbanization: people move to cities."],why:"Trade connects regions with different resources and climates, so they depend on each other.",s:"6.5.3"},
+  {q:"The U.S. and Canada argued for years over lumber, and the U.S. added extra tariffs. This is an example of…",a:"A trade conflict",w:["A natural disaster","A new trade agreement","Cultural diffusion"],why:"Countries sometimes disagree about trade. They can raise tariffs, or cooperate by making agreements.",s:"6.5.5"},
+  {q:"Which is a nonrenewable resource that the Americas trade?",a:"Oil",w:["Lumber from replanted forests","Wind","Sunlight"],why:"Oil forms over millions of years, so it can run out. Forests can be replanted.",s:"6.2.4"},
+  {q:"Why can fresh bananas from Costa Rica cost more in Buenos Aires than in Houston?",a:"Buenos Aires is much farther, so shipping takes longer and costs more.",w:["Bananas are illegal in Houston.","Buenos Aires is closer to Costa Rica.","Bananas grow in Buenos Aires in winter."],why:"Distance adds fuel costs and time, and perishable goods can spoil on long trips.",s:"6.5.3"}
+ ]
+},
+east:{name:"the Eastern Hemisphere",short:"Eastern Hemisphere",grade:7,box:[-22,148,-40,62],fs:22,start:"sin",speed:7500,fuel:.03,
+ countries:{NL:"the Netherlands",CI:"Côte d'Ivoire",NG:"Nigeria",ZA:"South Africa",SA:"Saudi Arabia",IN:"India",SG:"Singapore",CN:"China",JP:"Japan",AU:"Australia"},
+ blocs:[["RCEP",["CN","JP","AU","SG"],"Regional Comprehensive Economic Partnership"],["AfCFTA",["CI","NG","ZA"],"African Continental Free Trade Area"]],
+ ports:{
+  rot:{n:"Rotterdam",c:"NL",ll:[51.9,4.5],e:["machinery"],need:["oil","cocoa","citrus","cloth","tech"],cl:"Marine west coast: cool and rainy. Europe's busiest port, where the Rhine River meets the North Sea.",lp:[12,-8,"start"]},
+  abi:{n:"Abidjan",c:"CI",ll:[5.3,-4.0],e:["cocoa"],need:["machinery","rice","cloth","wheat"],cl:"Tropical wet: hot and rainy, perfect for cocoa trees. Côte d'Ivoire grows more cocoa than any other country.",lp:[-12,4,"end"]},
+  lag:{n:"Lagos",c:"NG",ll:[6.45,3.4],e:["oil"],need:["wheat","cars","tech","rice","machinery"],cl:"Tropical wet and dry: hot all year. Nigeria earns most of its export money from oil.",lp:[12,-6,"start"]},
+  dur:{n:"Durban",c:"ZA",ll:[-29.9,31.0],e:["citrus","cars"],need:["oil","tech","rice","machinery"],cl:"Humid subtropical in the Southern Hemisphere. Orange season runs April to October. Car factories build cars for export.",south:1,lp:[12,6,"start"]},
+  dam:{n:"Dammam",c:"SA",ll:[26.4,50.1],e:["oil"],need:["cars","rice","wheat","citrus","machinery"],cl:"Hot desert: very little rain, so most food is imported. Huge oil fields lie under the sand.",lp:[-10,-10,"end"]},
+  mum:{n:"Mumbai",c:"IN",ll:[19.0,72.8],e:["cloth","rice"],need:["oil","machinery","tech"],cl:"Tropical wet and dry: the summer monsoon brings heavy rain from June to September and waters India's rice.",lp:[-12,4,"end"]},
+  sin:{n:"Singapore",c:"SG",ll:[1.3,103.8],e:["tech"],need:["rice","oil","citrus"],cl:"Tropical rain forest. A tiny island country on the Strait of Malacca, one of the busiest shipping lanes on Earth.",lp:[-12,14,"end"]},
+  sha:{n:"Shanghai",c:"CN",ll:[31.2,121.5],e:["tech","cloth"],need:["iron","oil","wheat","citrus"],cl:"Humid subtropical: hot, wet summers, with typhoons from July to October. The world's busiest container port.",lp:[-12,-6,"end"]},
+  yok:{n:"Yokohama",c:"JP",ll:[35.4,139.6],e:["cars","machinery"],need:["oil","iron","wheat","citrus","cocoa"],cl:"Humid subtropical. Japan has few natural resources, so it imports raw materials and builds cars and machines.",lp:[-6,-14,"end"]},
+  hed:{n:"Port Hedland",c:"AU",ll:[-20.3,118.6],e:["iron","wheat"],need:["cars","tech","machinery","cloth"],cl:"Hot desert in the Southern Hemisphere. Iron ore comes from nearby mines. Wheat comes from farms to the south.",south:1,lp:[10,16,"start"]}
+ },
+ nodes:{CH:[49.6,-5],BIS:[44,-11],GIB:[36,-9],STR:[35.95,-5.5],MED1:[38,5],SIC:[37.6,11.8],MED2:[34.3,20],PS:[31.8,32.4],SUE:[29.5,32.6],RED:[20,38.6],BAB:[12.6,43.3],ADEN:[12.5,48],ARAB:[14.5,60],OMN:[23,61],HORM:[26.4,56.6],PG:[27,52],CAN:[30,-14],DAK:[14.7,-18.6],LIB:[4.3,-10],GOG:[3.4,0],ANG:[-12,9.5],GH:[-36,19],MADS:[-28,46],MADE:[-18,57],IO:[-10,85],KER:[9,74.5],SRI:[5.4,80.5],MAL:[6.3,95.5],HEDW:[-19,112],SCS:[10,111],TW:[23,119.4],SJ1:[30.5,128],SJ2:[32.4,134.5],PHS:[18,130],CEL:[2,127],TIM:[-11.6,122],JAV:[-6,111],KAR:[-2,106.4]},
+ edges:[["rot","CH"],["CH","BIS"],["BIS","GIB"],["GIB","STR"],["STR","MED1"],["MED1","SIC"],["SIC","MED2"],["MED2","PS"],["PS","SUE"],["SUE","RED"],["RED","BAB"],["BAB","ADEN"],["ADEN","ARAB"],["ARAB","mum"],["ARAB","OMN"],["OMN","HORM"],["HORM","PG"],["PG","dam"],["ARAB","KER"],["GIB","CAN"],["CAN","DAK"],["DAK","LIB"],["LIB","abi"],["abi","GOG"],["GOG","lag"],["GOG","ANG"],["ANG","GH"],["GH","dur"],["dur","MADS"],["MADS","MADE"],["MADE","ARAB"],["MADE","IO"],["mum","KER"],["KER","SRI"],["SRI","IO"],["SRI","MAL"],["MAL","sin"],["IO","HEDW"],["HEDW","hed"],["sin","SCS"],["SCS","TW"],["TW","sha"],["sha","SJ1"],["SJ1","SJ2"],["SJ2","yok"],["sha","PHS"],["yok","PHS"],["PHS","CEL"],["CEL","TIM"],["TIM","hed"],["sin","KAR"],["KAR","JAV"],["JAV","TIM"]],
+ canals:{"PS-SUE":["Suez Canal",200]},
+ alt:"Around Africa",
+ zones:[
+  {n:"Summer monsoon",ic:"🌧️",what:"Monsoon storms",nodes:["ARAB","KER","mum","OMN"],risk:[0,0,0,0,.05,.15,.2,.18,.12,0,0,0],c:[16,66,8]},
+  {n:"Typhoon season",ic:"🌀",what:"A typhoon",nodes:["SCS","TW","sha","SJ1","SJ2","yok","PHS"],risk:[0,0,0,0,.03,.06,.12,.18,.2,.12,.04,0],c:[22,126,10]},
+  {n:"Cape of Good Hope winter storms",ic:"🌊",what:"Huge waves off southern Africa",nodes:["GH"],risk:[.05,.05,.05,.08,.12,.2,.22,.2,.12,.08,.05,.05],c:[-36,20,6],show:[4,5,6,7,8]}
+ ],
+ sea:[
+  {g:"citrus",ports:["dur"],avail:[3,4,5,6,7,8,9]},
+  {g:"citrus",ports:"north",months:[4,5,6,7,8,9],sell:1.3,why:"Oranges sell for more in the north from May to October, when local orange season is over."},
+  {g:"citrus",ports:"north",months:[11,0,1,2],sell:.8},
+  {g:"cocoa",ports:["abi"],months:[9,10,11,0,1,2],buy:.85,why:"Côte d'Ivoire's main cocoa harvest runs from October to March."},
+  {g:"rice",ports:["mum"],months:[9,10,11],buy:.8,why:"India harvests its big monsoon rice crop in October to December."},
+  {g:"wheat",ports:["hed"],months:[10,11,0],buy:.8,why:"Australia harvests wheat from November to January (summer there)."}
+ ],
+ events:[
+  {id:"suez",t:"Giant ship stuck in the Suez Canal",d:"In 2021 a huge container ship got stuck sideways in the canal for six days, and hundreds of ships had to wait. The canal is closed this month.",s:"7.8",shut:1,mo:1},
+  {id:"redsea",t:"Danger near the Red Sea",d:"Conflict near the Red Sea makes the Suez route risky, so shipping companies charge much more to use it. The Suez toll is doubled.",s:"7.8",toll:2,mo:2},
+  {id:"cocoa",t:"Dry winds and disease hit cocoa farms",d:"Dry harmattan winds and a tree disease shrank West Africa's cocoa harvest. Cocoa prices soar.",s:"7.2",fx:{cocoa:1.45},mo:3},
+  {id:"monsoon",t:"Strong monsoon rains in India",d:"Good monsoon rains watered the rice fields, so India has a big rice harvest. Rice is cheaper in Mumbai.",s:"7.2",fx:{rice:.8},only:["mum"],mo:3,months:[7,8,9]},
+  {id:"opec",t:"Oil producers pump less oil",d:"Oil-exporting countries agreed to pump less, so oil prices rise around the world.",s:"7.7",fx:{oil:1.3},mo:3},
+  {id:"chips",t:"The world wants more computer chips",d:"New phones, cars, and computers all need chips. Electronics sell for more everywhere.",s:"7.7",fx:{tech:1.2},mo:3},
+  {id:"drought",t:"Drought in Australia's wheat belt",d:"Little rain fell on Western Australia's farms. Australian wheat costs more.",s:"7.2",fx:{wheat:1.3},only:["hed"],mo:2},
+  {id:"steel",t:"China builds new cities and railways",d:"New buildings and railways need steel, and steel is made from iron ore. Shanghai pays more for iron ore.",s:"7.7",fx:{iron:1.3},only:["sha"],mo:3},
+  {id:"typhoonport",t:"Typhoon closes Shanghai's port",d:"A strong typhoon hit eastern China, so the port is closed this month for safety.",s:"7.2",closed:"sha",mo:1,months:[6,7,8,9]},
+  {id:"factory",t:"Clothing companies move factories to India",d:"Companies are outsourcing clothing work to places where wages are lower. More cotton cloth is made in Mumbai, so it costs less.",s:"7.7",fx:{cloth:.85},only:["mum"],mo:4}
+ ],
+ qs:{
+  rot:[{q:"Why is Rotterdam such a busy port?",a:"It sits where the Rhine River meets the North Sea, linking ships to the rest of Europe.",w:["It is in the middle of the Sahara Desert.","It is the only port in Europe.","It is frozen most of the year, so ships wait there."],why:"Rivers carry goods inland. Rotterdam connects ocean ships to barges and trains that reach Germany and beyond.",s:"7.8"},
+       {q:"The Netherlands imports cocoa beans and makes chocolate. Turning raw materials into products is which sector?",a:"Secondary (manufacturing)",w:["Primary (raw materials)","Tertiary (services)","None of these"],why:"Primary jobs take resources from the earth. Secondary jobs turn them into finished goods.",s:"7.7"}],
+  abi:[{q:"Why does cocoa grow so well in Côte d'Ivoire?",a:"It is hot and rainy near the equator.",w:["It has cold, snowy winters.","It is a dry desert.","It is high in the Himalayas."],why:"Cocoa trees need warmth and steady rain all year, which tropical West Africa has.",s:"7.2"},
+       {q:"Côte d'Ivoire grows the cocoa, but chocolate companies earn more. Why?",a:"It sells raw beans, and the chocolate is made (value added) in other countries.",w:["Cocoa beans are worth more than chocolate.","Côte d'Ivoire gives its cocoa away.","Chocolate is made from wheat."],why:"Finished goods sell for more than raw materials. Countries that only export raw materials earn less.",s:"7.7"}],
+  lag:[{q:"Nigeria earns most of its export money from oil. What is a risk of depending on one export?",a:"If oil prices fall, the whole economy suffers.",w:["Oil never changes price.","There is no risk at all.","It makes the country too rich to trade."],why:"Countries that sell many different goods are less hurt when the price of one good drops.",s:"7.7"}],
+  dur:[{q:"South Africa sells oranges to Europe in July. Why do they sell well then?",a:"Seasons are opposite, so South Africa harvests when Europe's orange season is over.",w:["Oranges only grow in July.","Europe grows too many oranges in July.","South Africa is in the Northern Hemisphere."],why:"The Southern Hemisphere's growing season fills the gap when northern farms have no fresh fruit.",s:"7.2"},
+       {q:"South Africa, Nigeria, and Côte d'Ivoire are in the African Continental Free Trade Area. What is its goal?",a:"To lower tariffs so African countries trade more with each other",w:["To stop all trade in Africa","To build one big army","To share one language"],why:"Free trade areas remove taxes on trade between members, which makes goods cheaper and trade easier.",s:"7.8"}],
+  dam:[{q:"Saudi Arabia has huge oil reserves but imports most of its food. Why?",a:"Its hot desert climate has very little water for farming.",w:["Farming is against the law there.","It is covered in rain forest.","It has too much rain for crops."],why:"Deserts get very little rain, so countries there trade oil money for food grown elsewhere.",s:"7.2"},
+       {q:"Oil tankers leaving the Persian Gulf must pass through which narrow waterway?",a:"The Strait of Hormuz",w:["The Panama Canal","The Strait of Gibraltar","The English Channel"],why:"About one-fifth of the world's oil passes through the Strait of Hormuz, so it matters to the whole world.",s:"7.8"}],
+  mum:[{q:"How does the summer monsoon affect farming in India?",a:"Its heavy rains water the rice crop, so a good monsoon means a big harvest.",w:["It brings snow that kills crops.","It stops all rain for the year.","It has nothing to do with farming."],why:"Monsoon winds bring moist ocean air over India from June to September. Farmers depend on that rain.",s:"7.2"},
+       {q:"Why have many clothing companies moved factories to South Asia?",a:"Wages are lower, so making clothes costs less. This is outsourcing.",w:["South Asia has no cotton.","It is closer to every store in the world.","Clothes can only be sewn in the monsoon."],why:"Companies outsource work to places where labor costs less, then ship the goods around the world.",s:"7.7"}],
+  sin:[{q:"Singapore is tiny and has few natural resources, yet it is wealthy. How?",a:"It is a trade hub on the Strait of Malacca, one of the world's busiest shipping lanes.",w:["It has the world's biggest oil fields.","It grows most of the world's rice.","It is the largest country in Asia."],why:"Location can be a resource. Ships between the Indian Ocean and the Pacific pass right by Singapore.",s:"7.8"}],
+  sha:[{q:"China buys huge amounts of iron ore from Australia. What does it use it for?",a:"Making steel for buildings, cars, and machines",w:["Growing rice","Making cotton cloth","Fueling ships"],why:"Iron ore is a raw material. China turns it into steel, a secondary (manufactured) product.",s:"7.7"},
+       {q:"Why do typhoons hit East Asia mostly from July to October?",a:"The Pacific Ocean is warmest then, and warm water fuels the storms.",w:["The ocean is coldest then.","There is no wind in winter.","Typhoons only form over land."],why:"Typhoons and hurricanes are the same kind of storm. Both need warm ocean water.",s:"7.2"}],
+  yok:[{q:"Japan has few natural resources but is a top car maker. How?",a:"It imports raw materials like iron ore and oil and builds high-value products.",w:["It mines all the iron it needs.","It doesn't actually make cars.","It grows cars on farms."],why:"Countries without many resources can still grow rich by importing raw materials and adding value with skill and technology.",s:"7.7"},
+       {q:"Japan, China, Australia, and Singapore are all part of RCEP. What does RCEP do?",a:"It lowers tariffs between member countries in Asia and the Pacific.",w:["It stops trade between them.","It is a military alliance in Europe.","It is a shipping company."],why:"The Regional Comprehensive Economic Partnership is one of the world's biggest trade agreements.",s:"7.8"}],
+  hed:[{q:"Port Hedland ships more iron ore than almost any port on Earth. Mining is part of which sector?",a:"Primary (taking resources from the earth)",w:["Secondary (factories)","Tertiary (services)","Quaternary (research)"],why:"Primary jobs collect natural resources: farming, fishing, forestry, and mining.",s:"7.7"},
+       {q:"Why is Australia's wheat harvest from November to January?",a:"Australia is in the Southern Hemisphere, so summer comes in December.",w:["Australia has winter in December.","Wheat only grows in the dark.","Australia is on the equator."],why:"Seasons are opposite on each side of the equator.",s:"7.2"}]
+ },
+ review:[
+  {q:"Why does the Suez Canal save ships so much time?",a:"Ships between Europe and Asia skip the long trip around Africa.",w:["It is a faster river than the Nile.","It goes under the Alps.","It connects the Arctic and the Pacific."],why:"The canal cuts across Egypt to join the Mediterranean and Red Seas. People changed the land to shorten trade routes.",s:"7.3"},
+  {q:"In 2021 a giant ship got stuck in the Suez Canal for six days. What happened?",a:"Hundreds of ships waited, and goods were late all over the world.",w:["Nothing changed at all.","Ships flew over the canal.","All trade moved to trains instantly."],why:"Global trade depends on a few narrow chokepoints, so one blockage can affect the whole world.",s:"7.8"},
+  {q:"What is a tariff?",a:"A tax on goods brought in from another country",w:["A kind of cargo ship","A storm in the Indian Ocean","A free trade agreement"],why:"Tariffs make imports cost more. Agreements like RCEP and AfCFTA lower them.",s:"7.8"},
+  {q:"Australia sells iron ore to Japan, and Japan sells cars to Australia. This shows…",a:"Interdependence: countries need goods from each other.",w:["Isolation","Desertification","Cultural diffusion only"],why:"Trade links places with different resources and skills.",s:"7.8"},
+  {q:"Which job is in the secondary sector?",a:"Working in a car factory",w:["Mining iron ore","Teaching school","Growing cocoa"],why:"Secondary jobs make finished goods from raw materials.",s:"7.7"},
+  {q:"Why do ships avoid the Arabian Sea's roughest waters from June to September?",a:"The summer monsoon brings strong winds and heavy storms.",w:["The sea freezes over.","There are no winds then.","The water is too shallow in summer."],why:"Monsoon winds blow from the ocean toward South Asia in summer, bringing rain and rough seas.",s:"7.2"}
+ ]
+}};
+const ZONE_GEN={am:"6.2.2",east:"7.2"};
+const UPG={hold:{n:"Bigger cargo hold",d:"+6 crates of space",ic:"📦",cost:[900,1600]},reefer:{n:"Refrigerated containers",d:"Bananas, grapes, beef, and oranges stay fresh on long trips",ic:"❄️",cost:[700]},engine:{n:"Faster engine",d:"Sail about 30% farther each month",ic:"⚙️",cost:[1200]}};
+const RANKS=[[0,"Deckhand","🧽"],[2500,"Trader","🧭"],[5000,"Merchant","⚓"],[8500,"Shipping Tycoon","🏆"]];
+
+let MK=null,M=null,S=null,PJ=null,SEL=null,OPT=0,INS=false,busy=false;
+const GS=window.MWGame?MWGame({name:"Trade Route Tycoon",key:"trt",area:"ss",site:"Social Studies Lab",where:()=>S?("Trade Route Tycoon, "+M.short+", "+monthName()+" at "+M.ports[S.at].n):"Menu",notes:()=>journalText()}):{answer(){},run(){},box(){},student(){return null}};
+GS.box($("save"));
+
+/* ---------- helpers ---------- */
+const cname=c=>M.countries[c];
+const pname=p=>{const c=cname(M.ports[p].c).replace(/^the /,"");return M.ports[p].n===c?c:M.ports[p].n+", "+c;};
+const mi=()=>Math.min(S.m,11);
+function monthName(m){m=m==null?S.m:m;return m>=12?"December 31 (last day)":MON[m%12];}
+function bloc(a,b){if(a===b)return"same";for(const x of M.blocs)if(x[1].includes(a)&&x[1].includes(b))return x[0];return null;}
+function tariffRate(from,to,g){if(from===to)return 0;let r=bloc(from,to)?0:.1;for(const e of S.ev)if(e.tariff&&e.tariff.g===g&&e.tariff.from===from&&e.tariff.to===to)r+=e.tariff.r;return r;}
+function portIn(s,p){return s.ports==="north"?!M.ports[p].south:s.ports.includes(p);}
+function sea(p,g,k){let m=1;for(const s of M.sea)if(s.g===g&&s[k]&&s.months&&portIn(s,p)&&s.months.includes(mi()))m*=s[k];return m;}
+function evx(p,g){let m=1;for(const e of S.ev)if(e.fx&&e.fx[g]&&(!e.only||e.only.includes(p)))m*=e.fx[g];return m;}
+function canBuy(p,g){const P=M.ports[p];if(!P.e.includes(g))return false;for(const s of M.sea)if(s.g===g&&s.avail&&portIn(s,p)&&!s.avail.includes(mi()))return false;return true;}
+function buyPrice(p,g){return Math.max(1,Math.round(GOOD[g][2]*.55*sea(p,g,"buy")*evx(p,g)*S.sd[p][g]));}
+function role(p,g){const P=M.ports[p];return P.need.includes(g)?"need":P.e.includes(g)?"made":"other";}
+let SRC={};
+function sources(){SRC={};Object.keys(M.ports).forEach(p=>{SRC[p]={};M.ports[p].need.forEach(g=>{let best=null;Object.keys(M.ports).forEach(q=>{if(q===p||!M.ports[q].e.includes(g))return;const r=route(q,p,true);if(r&&(!best||r.km<best.km))best={q,km:r.km};});SRC[p][g]=best;});});}
+function needK(p,g){const s=SRC[p]&&SRC[p][g];return s?Math.min(1.9,1.2+.05*s.km/1000):1.5;}
+function sellPrice(p,g){const r=role(p,g),k=r==="need"?needK(p,g):r==="made"?.45:.85;return Math.max(1,Math.round(GOOD[g][2]*k*sea(p,g,"sell")*evx(p,g)*S.sd[p][g]));}
+function fresh(l){if(!GOOD[l.g][3]||S.up.reefer)return 1;return Math.max(.4,1-.25*Math.max(0,l.age-1));}
+function lotNet(l,p){const v=sellPrice(p,l.g)*fresh(l),t=v*tariffRate(l.from,M.ports[p].c,l.g);return{v,t,net:v-t};}
+function holdN(){return S.lots.reduce((a,l)=>a+l.n,0);}
+function cap(){return 10+6*S.up.hold;}
+function cargoCost(){return S.lots.reduce((a,l)=>a+l.n*l.cost,0);}
+function worth(){return S.cash+cargoCost();}
+function isOpen(p,m){const P=M.ports[p];if(P.open&&!P.open.includes(m%12))return false;return true;}
+function closedNow(p){return S.ev.some(e=>e.closed===p);}
+function canalShut(){return S.ev.some(e=>e.shut);}
+function tollX(){return S.ev.reduce((a,e)=>a*(e.toll||1),1);}
+function hav(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+const LL=id=>M.ports[id]?M.ports[id].ll:M.nodes[id];
+function canalOf(a,b){return M.canals[a+"-"+b]||M.canals[b+"-"+a]||null;}
+function route(a,b,useCanal){
+ const G={};M.edges.forEach(([x,y])=>{const c=canalOf(x,y);if(c&&!useCanal)return;const d=hav(LL(x),LL(y));(G[x]=G[x]||[]).push([y,d]);(G[y]=G[y]||[]).push([x,d]);});
+ const D={},P={},Q=new Set(Object.keys(G));Object.keys(G).forEach(k=>D[k]=Infinity);D[a]=0;
+ while(Q.size){let u=null;Q.forEach(k=>{if(u===null||D[k]<D[u])u=k;});if(D[u]===Infinity)break;Q.delete(u);if(u===b)break;
+  /* other ports are not pass-through stops except as junctions on the sea lanes */
+  for(const[v,d]of G[u]||[]){if(D[u]+d<D[v]){D[v]=D[u]+d;P[v]=u;}}}
+ if(D[b]===Infinity)return null;const path=[b];while(path[0]!==a)path.unshift(P[path[0]]);
+ let canal=null;for(let i=1;i<path.length;i++){const c=canalOf(path[i-1],path[i]);if(c)canal=c;}
+ return{path,km:Math.round(D[b]),canal};
+}
+function options(dest){
+ const shut=canalShut(),rC=route(S.at,dest,true),list=[];
+ if(rC&&rC.canal){if(!shut)list.push(rC);const r2=route(S.at,dest,false);if(r2){r2.alt=1;list.push(r2);}}else if(rC)list.push(rC);
+ return list.map(r=>{const months=Math.max(1,Math.ceil(r.km/(M.speed*(S.up.engine?1.3:1))));const toll=r.canal?Math.round(r.canal[1]*tollX()):0;
+  const risks=[];M.zones.forEach(z=>{if(r.path.some(n=>z.nodes.includes(n))){const p=z.risk[mi()];if(p>0)risks.push({z,p});}});
+  const risk=1-risks.reduce((a,x)=>a*(1-x.p),1);
+  return Object.assign(r,{months,arrive:S.m+months,fuel:Math.round(r.km*M.fuel),toll,risks,risk,label:r.canal?"Through the "+r.canal[0]:r.alt?M.alt+(shut?" (the canal is closed)":""):"Direct route"});});
+}
+function insCost(){return Math.round(cargoCost()*.06)+20;}
+
+/* ---------- game ---------- */
+function newState(){
+ const sd={};Object.keys(M.ports).forEach(p=>{sd[p]={};Object.keys(GOOD).forEach(g=>sd[p][g]=.94+rnd()*.12);});
+ return{m:0,at:M.start,cash:1000,lots:[],sd,ev:[],up:{hold:0,reefer:0,engine:0},seen:{[M.start]:1},asked:{},log:[],news:[],
+  st:{sales:0,profit:0,best:null,tariff:0,fuel:0,toll:0,storms:0,canal:0,qR:0,qN:0,miles:0,voy:0,spoil:0},done:false};
+}
+function start(k){
+ MK=k;M=MAPS[k];sources();S=newState();SEL=null;OPT=0;INS=false;
+ $("menu").classList.add("hide");$("done").classList.add("hide");$("game").classList.remove("hide");
+ $("wrap").classList.toggle("tall",!!M.tall);
+ drawMap();render();
+ const P=M.ports[M.start];
+ showBox(`<h2 id="boxh">⚓ Welcome, captain!</h2><p>Your company starts in <b>${esc(pname(M.start))}</b> in <b>January</b> with <b>$1,000</b> and a ship that holds <b>10 crates</b>.</p>
+ <p>${esc(P.n)} makes <b>${P.e.map(g=>GOOD[g][1]+" "+GOOD[g][0].toLowerCase()).join(" and ")}</b>. Buy goods where they are cheap, sail to a port that needs them, and sell.</p>
+ <p class="mut">The year ends on December 31. Unsold cargo then counts at only half of what you paid.</p>
+ <div class="row"><button id="bx1">Start trading</button></div>`,()=>$("bx1").onclick=()=>{hideBox();focusMain();});
+}
+function buy(g,n){
+ if(S.m>=12||busy)return;const p=S.at;let k=0;
+ while(k<n&&canBuy(p,g)&&holdN()<cap()){const pr=buyPrice(p,g);if(S.cash<pr)break;S.cash-=pr;S.sd[p][g]*=1.03;
+  const last=S.lots[S.lots.length-1];if(last&&last.g===g&&last.from===M.ports[p].c&&last.age===0&&last.port===p){last.cost=(last.cost*last.n+pr)/(last.n+1);last.n++;}else S.lots.push({g,n:1,cost:pr,from:M.ports[p].c,age:0,port:p});k++;}
+ if(k){const l=S.lots.filter(x=>x.g===g&&x.port===p&&x.age===0)[0];addLog(`Bought ${k} ${GOOD[g][0].toLowerCase()} in ${M.ports[p].n} (about ${money(l?l.cost:0)} each).`);}
+ render();
+}
+function sell(g,n){
+ if(busy)return;const p=S.at;let k=0,got=0,tax=0,prof=0;
+ const lots=S.lots.filter(l=>l.g===g).sort((a,b)=>b.age-a.age);
+ for(const l of lots){while(l.n>0&&k<n){const x=lotNet(l,p);S.cash+=x.net;got+=x.net;tax+=x.t;prof+=x.net-l.cost;l.n--;k++;S.sd[p][g]*=.96;}}
+ S.lots=S.lots.filter(l=>l.n>0);
+ if(k){S.st.sales+=k;S.st.tariff+=tax;S.st.profit+=prof;
+  const txt=`Sold ${k} ${GOOD[g][0].toLowerCase()} in ${M.ports[p].n} for ${money(got)}${tax>=1?" (tariff "+money(tax)+")":""}. Profit: ${money(prof)}.`;
+  if(!S.st.best||prof>S.st.best.p)S.st.best={p:prof,t:txt,m:monthName()};addLog(txt);}
+ render();
+}
+function addLog(t){S.log.unshift(monthName().replace(/ \(.*/,"")+": "+t);}
+function ageLots(){S.lots.forEach(l=>l.age++);}
+function drift(){Object.keys(S.sd).forEach(p=>Object.keys(S.sd[p]).forEach(g=>{let v=1+(S.sd[p][g]-1)*.6+(rnd()-.5)*.1;S.sd[p][g]=Math.min(1.5,Math.max(.6,v));}));}
+function tickEvents(){const nu=[];S.ev.forEach(e=>e.left--);S.ev=S.ev.filter(e=>e.left>0);
+ if(rnd()<.42&&S.m<12){const pool=M.events.filter(e=>!S.ev.some(x=>x.id===e.id)&&(!e.months||e.months.includes(S.m%12))&&S.lastEv!==e.id);
+  if(pool.length){const e=Object.assign({},pick(pool),{left:0});e.left=e.mo;S.ev.push(e);S.lastEv=e.id;nu.push(e);}}
+ return nu;}
+function passMonth(){S.m=Math.min(12,S.m+1);ageLots();drift();return tickEvents();}
+
+function sail(dest,o,ins){
+ if(busy||S.m>=12)return;busy=true;
+ const cost=o.fuel+o.toll+(ins?insCost():0);S.cash-=cost;S.st.fuel+=o.fuel;S.st.toll+=o.toll;if(o.canal)S.st.canal++;S.st.miles+=o.km;S.st.voy++;
+ let t=o.months,hit=null;for(const r of o.risks)if(rnd()<r.p){hit=r;break;}
+ let lost=0,refund=0;
+ if(hit){t+=1;S.st.storms++;const tot=holdN();lost=Math.ceil(tot*.3);let left=lost;
+  S.lots.sort((a,b)=>b.n-a.n);for(const l of S.lots){const k=Math.min(l.n,left);l.n-=k;left-=k;refund+=k*l.cost;if(!left)break;}S.lots=S.lots.filter(l=>l.n>0);if(!ins)refund=0;S.cash+=refund;}
+ const from=S.at,news=[];
+ for(let i=0;i<t&&S.m<12;i++)news.push(...passMonth());
+ S.at=dest;const first=!S.seen[dest];S.seen[dest]=1;
+ addLog(`Sailed from ${M.ports[from].n} to ${M.ports[dest].n}${o.canal?" through the "+o.canal[0]:""}: ${o.km.toLocaleString()} km, ${t} month${t>1?"s":""}, fuel ${money(o.fuel)}${o.toll?", toll "+money(o.toll):""}.`);
+ if(hit)addLog(`${hit.z.what} delayed the ship 1 month${lost?" and damaged "+lost+" crate"+(lost>1?"s":""):""}${ins&&refund?" (insurance paid "+money(refund)+")":""}.`);
+ SEL=null;OPT=0;INS=false;
+ animate(o.path,()=>{busy=false;render();arrive(dest,{hit,lost,refund,ins,news,first});});
+}
+function wait(){
+ if(busy||S.m>=12)return;S.cash-=20;const news=passMonth();addLog(`Waited a month in ${M.ports[S.at].n} ($20 port fee).`);render();
+ arrive(S.at,{news,first:false,waited:true});
+}
+function arrive(p,r){
+ const steps=[];
+ const spoil=S.lots.filter(l=>fresh(l)<1);
+ let h="";
+ if(r.hit)h+=`<p><b>${r.hit.z.ic} ${esc(r.hit.z.what)} hit your route!</b> (${esc(r.hit.z.n)}) Your ship waited in a safe harbor for 1 extra month${r.lost?" and "+r.lost+" crate"+(r.lost>1?"s were":" was")+" damaged":""}.${r.ins&&r.refund?" Insurance paid you back "+money(r.refund)+".":r.lost?" You had no insurance, so that cargo is lost.":""}</p>`;
+ if(r.news.length)h+=`<h3>📰 News</h3><ul class="news">${r.news.map(e=>`<li><b>${esc(e.t)}.</b> ${esc(e.d)}</li>`).join("")}</ul>`;
+ if(spoil.length&&!r.waited)h+=`<p class="warn">⚠ Some of your ${[...new Set(spoil.map(l=>GOOD[l.g][0].toLowerCase()))].join(" and ")} ${spoil.length>1?"are":"is"} starting to spoil. Sell soon!</p>`;
+ if(S.m>=12)h+=`<p><b>🎆 It's December 31, the last day of the year.</b> Sell your cargo now, then press <b>Finish the year</b>.</p>`;
+ if(h)steps.push(()=>showBox(`<h2 id="boxh">${r.waited?"📅 "+monthName():"⚓ Arrived in "+esc(M.ports[p].n)}</h2>${h}<div class="row" style="margin-top:12px"><button id="bx1">OK</button></div>`,()=>$("bx1").onclick=next));
+ if(r.first){const pool=(M.qs[p]||[]).filter(q=>!S.asked[q.q]);if(pool.length)steps.push(()=>ask(pick(pool),"port",next));}
+ let i=0;function next(){if(i<steps.length)steps[i++]();else{hideBox();focusMain();}}
+ next();
+}
+function ask(q,kind,done){
+ S.asked[q.q]=1;const opts=shuffle([q.a].concat(q.w));
+ const title=kind==="port"?"🗺️ Port briefing: "+esc(M.ports[S.at].n):"📝 Trade review";
+ showBox(`<h2 id="boxh">${title}</h2><p>${kind==="port"?"Answer correctly for a <b>$100 bonus</b> and a market tip.":"Each right answer adds <b>$150</b> to your final score."}</p><p style="font-size:18px"><b>${esc(q.q)}</b></p>
+ <div class="qopts" role="group" aria-label="Answer choices">${opts.map((o,j)=>`<button data-j="${j}">${esc(o)}</button>`).join("")}</div><div id="fb" class="fb" role="status" aria-live="polite"></div><div class="row"><button id="bxn" class="hide">Continue</button></div>`,()=>{
+  document.querySelectorAll(".qopts button").forEach(b=>b.onclick=()=>{
+   const o=opts[+b.dataset.j],ok=o===q.a;S.st.qN++;if(ok)S.st.qR++;GS.answer(q.s,ok);
+   document.querySelectorAll(".qopts button").forEach(x=>{x.disabled=true;if(opts[+x.dataset.j]===q.a)x.classList.add("right");});if(!ok)b.classList.add("wrong");
+   let f="";const bonus=kind==="port"?100:150;
+   if(ok){S.cash+=bonus;if(kind!=="port")S.bonus=(S.bonus||0)+bonus;f=`<p class="ok"><b>✅ Correct! +${money(bonus)}.</b> ${esc(q.why)}</p>`;if(kind==="port")f+=tipHtml();}
+   else f=window.MWExplain?`<p class="bad"><b>❌ Not quite.</b></p>`+MWExplain.wrong({q:q.q,answer:q.a,wrong:q.w,why:q.why,std:q.s,area:"ss",from:"Trade Route Tycoon"}):`<p class="bad"><b>❌ Not quite.</b> The answer is: ${esc(q.a)}. ${esc(q.why)}</p>`;
+   $("fb").innerHTML=f;$("bxn").classList.remove("hide");$("bxn").focus();render();});
+  $("bxn").onclick=done;
+ });
+}
+function tipHtml(){
+ const p=S.at,goods=M.ports[p].e.filter(g=>canBuy(p,g));let best=null;
+ goods.forEach(g=>Object.keys(M.ports).forEach(q=>{if(q===p)return;const v=sellPrice(q,g)*(1-tariffRate(M.ports[p].c,M.ports[q].c,g));if(!best||v>best.v)best={g,q,v};}));
+ if(!best)return"";const t=tariffRate(M.ports[p].c,M.ports[best.q].c,best.g);
+ return`<p>💡 <b>Market tip:</b> ${GOOD[best.g][1]} ${esc(GOOD[best.g][0])} from here sells for about <b>${money(sellPrice(best.q,best.g))}</b> in ${esc(pname(best.q))} right now${t?" (minus a "+Math.round(t*100)+"% tariff)":", with no tariff"}. It costs ${money(buyPrice(p,best.g))} here.</p>`;
+}
+
+/* ---------- end of year ---------- */
+function finish(){
+ if(busy)return;
+ const qs=shuffle(M.review).slice(0,3);let i=0;S.bonus=0;
+ const next=()=>{if(i<qs.length)ask(qs[i++],"review",next);else results();};
+ showBox(`<h2 id="boxh">🎆 Year over!</h2><p>Before you close the books, answer 3 trade review questions. Each right answer adds $150.</p><div class="row"><button id="bx1">Start the review</button></div>`,()=>$("bx1").onclick=next);
+}
+function results(){
+ hideBox();const unsold=cargoCost(),final=Math.round(S.cash+unsold*.5);S.done=true;
+ const rk=RANKS.filter(r=>final>=r[0]).pop(),key="trtBest-"+MK,prev=+localStorage.getItem(key)||0;if(final>prev)localStorage.setItem(key,final);
+ GS.run(M.short+": "+money(final)+" ("+rk[1]+")");
+ $("game").classList.add("hide");const d=$("done");d.classList.remove("hide");
+ const st=S.st;
+ d.innerHTML=`<div class="card"><h2>${rk[2]} ${rk[1]}!</h2><p class="big">${money(final)}</p><p class="mut">${final>prev?"🏆 New best score on this map!":"Your best on this map: "+money(Math.max(prev,final))+"."} You started with $1,000.</p>
+ <table><tr><th>Your year</th><th></th></tr>
+ <tr><td>Cash on December 31</td><td>${money(S.cash)}</td></tr>
+ ${unsold?`<tr><td>Unsold cargo (counts at half price)</td><td>${money(unsold*.5)}</td></tr>`:""}
+ <tr><td>Crates sold</td><td>${st.sales}</td></tr><tr><td>Trips</td><td>${st.voy} (${st.miles.toLocaleString()} km)</td></tr>
+ <tr><td>Fuel</td><td>${money(st.fuel)}</td></tr><tr><td>Canal tolls</td><td>${money(st.toll)}${st.canal?" ("+st.canal+" trip"+(st.canal>1?"s":"")+")":""}</td></tr>
+ <tr><td>Tariffs paid</td><td>${money(st.tariff)}</td></tr><tr><td>Storm delays</td><td>${st.storms}</td></tr>
+ <tr><td>Geography questions right</td><td>${st.qR} of ${st.qN}</td></tr></table>
+ ${st.best?`<p><b>Best sale:</b> ${esc(st.best.m.replace(/ \(.*/,""))}: ${esc(st.best.t)}</p>`:""}
+ <p class="mut" style="font-size:14px">Ranks: Trader at $2,500, Merchant at $5,000, Shipping Tycoon at $8,500.</p></div>
+ <div class="card" style="margin-top:12px"><h3>✍️ Trade journal</h3><p class="mut" style="margin:0 0 6px">Your answers go to Mr. Walker with your score.</p>
+ <label for="j1"><b>1.</b> Which trade made you the most money? Why was that good cheap where you bought it and valuable where you sold it?</label><textarea id="j1"></textarea>
+ <label for="j2" style="display:block;margin-top:8px"><b>2.</b> How did distance, climate, a canal, or a trade agreement change one of your choices?</label><textarea id="j2"></textarea>
+ <div class="row" style="margin-top:8px"><button id="jsave">Save my answers</button><span id="jmsg" role="status" aria-live="polite"></span></div></div>
+ <div class="card" style="margin-top:12px"><details><summary><b>📜 Your trade log</b></summary><ol class="log">${S.log.map(t=>`<li>${esc(t)}</li>`).join("")}</ol></details>
+ <div class="row" style="margin-top:12px"><button id="again">Play again</button><button class="g" id="toMenu">Pick another map</button></div></div>`;
+ $("jsave").onclick=()=>{if(!$("j1").value.trim()&&!$("j2").value.trim()){$("jmsg").textContent="Write an answer first.";return;}GS.run(M.short+": "+money(final)+" journal");$("jmsg").textContent=GS.student()?"✅ Saved.":"Saved on this page. Sign in so Mr. Walker can see it.";};
+ $("again").onclick=()=>start(MK);$("toMenu").onclick=menu;
+ d.querySelector("h2").setAttribute("tabindex","-1");d.querySelector("h2").focus();paintBest();
+}
+function journalText(){const a=$("j1"),b=$("j2");if(!a)return"";const x=a.value.trim(),y=b.value.trim();return x||y?"Trade journal\n1. "+x+"\n2. "+y:"";}
+function menu(){$("done").classList.add("hide");$("game").classList.add("hide");$("menu").classList.remove("hide");paintBest();}
+function paintBest(){["am","east"].forEach(k=>{const b=+localStorage.getItem("trtBest-"+k)||0;$("hs-"+k).textContent=b?"Your best: "+money(b):"";});
+ let g=0;try{const s=window.mwStudent&&mwStudent.get();g=s&&parseInt(s.grade);}catch(e){}
+ $("rec-am").classList.toggle("hide",g!==6);$("rec-east").classList.toggle("hide",!(g===7||g===8));}
+
+/* ---------- drawing ---------- */
+function proj(b){const W=900,H=Math.round(W*(b[3]-b[2])/(b[1]-b[0])*1.15),sx=W/(b[1]-b[0]),sy=H/(b[3]-b[2]);return{W,H,x:l=>(l-b[0])*sx,y:t=>(b[3]-t)*sy};}
+const XY=id=>{const l=LL(id);return[PJ.x(l[1]),PJ.y(l[0])];};
+function drawMap(){
+ PJ=proj(M.box);const svg=$("map");svg.setAttribute("viewBox",`0 0 ${PJ.W} ${PJ.H}`);svg.style.setProperty("--fs",M.fs+"px");
+ const pts=p=>p.map(([lo,la])=>PJ.x(lo).toFixed(1)+","+PJ.y(la).toFixed(1)).join(" ");
+ svg.innerHTML=LAND.land.map(p=>`<polygon class="land" points="${pts(p)}"/>`).join("")+LAND.water.map(p=>`<polygon class="water" points="${pts(p)}"/>`).join("")+`<g id="zones"></g><g id="routes"></g><g id="ports"></g><text id="ship" class="ship" text-anchor="middle" aria-hidden="true">🚢</text>`;
+ $("ports").innerHTML=Object.keys(M.ports).map(id=>{const P=M.ports[id],[x,y]=XY(id),lp=P.lp||[12,0,"start"];
+  return`<g class="port" data-p="${id}" tabindex="0" role="button" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="10"/><text x="${lp[0]}" y="${lp[1]+8}" text-anchor="${lp[2]}">${esc(P.n)}</text></g>`;}).join("");
+ document.querySelectorAll(".port").forEach(g=>{g.onclick=()=>choose(g.dataset.p);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(g.dataset.p);}};});
+ placeShip(...XY(S.at));
+}
+function placeShip(x,y){const s=$("ship");s.setAttribute("x",x.toFixed(1));s.setAttribute("y",(y-16).toFixed(1));}
+function paintMap(){
+ const m=mi();
+ $("zones").innerHTML=M.zones.filter(z=>z.risk[m]>=.05&&(!z.show||z.show.includes(m))).map(z=>{const[x,y]=[PJ.x(z.c[1]),PJ.y(z.c[0])],r=PJ.x(z.c[1]+z.c[2])-x;return`<circle class="zone" cx="${x}" cy="${y}" r="${r}"/><text class="zt" x="${x}" y="${y+r+22}" text-anchor="middle">${z.ic} ${esc(z.n)}</text>`;}).join("");
+ let rt="";if(SEL){const os=options(SEL);os.forEach((o,i)=>{if(i!==OPT)rt+=`<polyline class="rt alt" points="${o.path.map(n=>XY(n).map(v=>v.toFixed(1)).join(",")).join(" ")}"/>`;});const o=os[OPT];if(o)rt+=`<polyline class="rt" points="${o.path.map(n=>XY(n).map(v=>v.toFixed(1)).join(",")).join(" ")}"/>`;}
+ $("routes").innerHTML=rt;
+ document.querySelectorAll(".port").forEach(g=>{const p=g.dataset.p,P=M.ports[p];g.classList.toggle("here",p===S.at);g.classList.toggle("sel",p===SEL);const shut=!isOpen(p,m)||closedNow(p);g.classList.toggle("shut",shut);
+  g.setAttribute("aria-label",pname(p)+(p===S.at?". You are here.":shut?". Closed now.":". Plan a trip here.")+" Makes "+P.e.map(x=>GOOD[x][0]).join(", ")+". Needs "+P.need.map(x=>GOOD[x][0]).join(", ")+".");
+  g.querySelector("text").textContent=(shut?(P.open?"❄️ ":"⛔ "):"")+P.n;});
+ if(!busy)placeShip(...XY(S.at));
+}
+function animate(path,done){
+ const pts=path.map(XY);if(RM||pts.length<2){placeShip(...pts[pts.length-1]);done();return;}
+ const seg=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);tot+=d;}
+ const dur=Math.min(2600,700+tot*1.6),t0=performance.now();
+ (function step(now){const f=Math.min(1,(now-t0)/dur);let d=f*tot,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++;}const k=seg[i]?d/seg[i]:1;
+  placeShip(pts[i][0]+(pts[i+1][0]-pts[i][0])*k,pts[i][1]+(pts[i+1][1]-pts[i][1])*k);if(f<1)requestAnimationFrame(step);else done();})(t0);
+}
+
+/* ---------- panels ---------- */
+function render(){
+ if(!S)return;const p=S.at,P=M.ports[p];
+ $("bar").innerHTML=`<span class="pill">📅 ${monthName()}</span><span class="pill">💰 ${money(S.cash)}</span><span class="pill">📦 ${holdN()} / ${cap()} crates</span><span class="pill">📈 Worth ${money(worth())}</span><span class="pill">🗺️ ${esc(M.short)}</span>`;
+ const blocs=M.blocs.filter(b=>b[1].includes(P.c)).map(b=>b[0]);
+ const sznote=P.south?`<p class="mut" style="margin:4px 0 0;font-size:14px">🌏 Southern Hemisphere: it's ${seasonOf(mi(),1)} here now.</p>`:"";
+ const active=S.ev.map(e=>`<li><b>${esc(e.t)}</b> <span class="mut">(${e.left} month${e.left>1?"s":""} left)</span></li>`).join("");
+ $("portCard").innerHTML=`<h2>⚓ ${esc(pname(p))}</h2><p style="margin:6px 0 0">${esc(P.cl)}</p>${sznote}
+  <p style="margin:6px 0 0;font-size:14px"><b>Trade agreement:</b> ${blocs.length?blocs.map(b=>esc(b)).join(", ")+" (no tariff with "+esc(M.blocs.filter(b=>blocs.includes(b[0])).map(b=>b[1].filter(c=>c!==P.c).map(cname).join(", ")).join("; "))+")":"none in this game, so most imports pay a 10% tariff"}</p>
+  ${active?`<h3 style="font-size:17px;margin-top:10px">📰 In the news</h3><ul class="news">${active}</ul>`:""}`;
+ renderMarket();renderHold();renderSail();renderYard();
+ $("log").innerHTML=S.log.map(t=>`<li>${esc(t)}</li>`).join("")||"<li>Nothing yet.</li>";
+ paintMap();
+}
+function seasonOf(m,south){const n=[0,0,1,1,1,2,2,2,3,3,3,0][m];return(south?["summer","fall","winter","spring"]:["winter","spring","summer","fall"])[n];}
+function renderMarket(){
+ const p=S.at,P=M.ports[p],last=S.m>=12;
+ const goods=[...new Set(P.e.concat(P.need,S.lots.map(l=>l.g)))];
+ $("market").innerHTML=goods.map(g=>{const G=GOOD[g],r=role(p,g),have=S.lots.filter(l=>l.g===g).reduce((a,l)=>a+l.n,0);
+  let b="";if(r==="made"){if(canBuy(p,g)){const pr=buyPrice(p,g),room=cap()-holdN(),aff=Math.floor(S.cash/pr);const why=seaWhy(p,g,"buy");
+    b=`<div><span class="pr">${money(pr)}</span> <small style="display:inline">to buy</small>${why?`<small>${esc(why)}</small>`:""}<div class="row" style="margin-top:4px"><button class="sm" data-b="${g}" data-n="1" ${last||!room||!aff?"disabled":""} aria-label="Buy 1 ${G[0]} for ${money(pr)}">Buy 1</button><button class="sm g" data-b="${g}" data-n="5" ${last||!room||!aff?"disabled":""} aria-label="Buy up to 5 ${G[0]}">Buy 5</button></div></div>`;}
+   else b=`<div><small>Out of season. ${esc(availWhy(p,g))}</small></div>`;}
+  else b=`<div><small>Not sold here</small></div>`;
+  const sp=sellPrice(p,g);let s;
+  if(have){const lots=S.lots.filter(l=>l.g===g);const nets=lots.map(l=>lotNet(l,p));const avg=nets.reduce((a,x,i)=>a+x.net*lots[i].n,0)/have;const tx=Math.max(...lots.map(l=>tariffRate(l.from,P.c,g)));
+   s=`<div><span class="pr">${money(sp)}</span> <small style="display:inline">each here</small><small>You'd get about ${money(avg)} each${tx?" after a "+Math.round(tx*100)+"% tariff":""}${lots.some(l=>fresh(l)<1)?", less for spoiling crates":""}.</small><div class="row" style="margin-top:4px"><button class="sm" data-s="${g}" data-n="1" aria-label="Sell 1 ${G[0]}">Sell 1</button><button class="sm g" data-s="${g}" data-n="999" aria-label="Sell all ${G[0]}">Sell all ${have}</button></div></div>`;}
+  else{const why=seaWhy(p,g,"sell")||srcWhy(p,g);s=`<div><span class="pr">${money(sp)}</span> <small style="display:inline">if you sell here</small>${why?`<small>${esc(why)}</small>`:""}</div>`;}
+  return`<div class="mk"><div class="gname"><span class="em" aria-hidden="true">${G[1]}</span><b>${G[0]}</b>${r==="made"?'<span class="tag made">Made here</span>':r==="need"?'<span class="tag need">Needed here</span>':""}${have?`<span class="tag">You have ${have}</span>`:""}</div>${b}${s}</div>`;}).join("");
+ document.querySelectorAll("[data-b]").forEach(x=>x.onclick=()=>buy(x.dataset.b,+x.dataset.n));
+ document.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>sell(x.dataset.s,+x.dataset.n));
+}
+function seaWhy(p,g,k){for(const s of M.sea)if(s.g===g&&s[k]&&s.months&&s.why&&portIn(s,p)&&s.months.includes(mi()))return s.why;return"";}
+function srcWhy(p,g){const x=SRC[p]&&SRC[p][g];if(role(p,g)!=="need"||!x)return"";return"Nearest source: "+M.ports[x.q].n+", "+(Math.round(x.km/100)*100).toLocaleString()+" km away"+(x.km>7000?", so it pays extra here.":".");}
+function availWhy(p,g){const s=M.sea.find(s=>s.g===g&&s.avail&&portIn(s,p));if(!s)return"";return"Harvest is "+MON[s.avail[0]]+" to "+MON[s.avail[s.avail.length-1]]+".";}
+function renderHold(){
+ if(!S.lots.length){$("hold").innerHTML=`<p class="mut" style="margin:0">Your hold is empty. ${S.m<12?"Buy goods that are made here, then sail to a port that needs them.":""}</p>`;return;}
+ $("hold").innerHTML=S.lots.map(l=>{const G=GOOD[l.g],f=fresh(l);return`<div class="lot"><span>${G[1]} <b>${l.n} ${esc(G[0].toLowerCase())}</b> from ${esc(cname(l.from).replace(/^the /,""))}</span><span class="mut">paid ${money(l.cost)} each${G[3]?(S.up.reefer?" · ❄️ kept cold":f<1?` · <span class="bad">spoiling (${Math.round(f*100)}% value)</span>`:" · fresh"):""}</span></div>`;}).join("")+`<p class="mut" style="margin:6px 0 0;font-size:14px">Cargo cost: ${money(cargoCost())}</p>`;
+}
+function renderSail(){
+ const c=$("sailCard");
+ if(S.m>=12){c.innerHTML=`<h3>🎆 The year is over</h3><p>Sell what you can here first. Unsold cargo counts at half of what you paid.</p><button id="finBtn">Finish the year</button>`;$("finBtn").onclick=finish;return;}
+ const others=Object.keys(M.ports).filter(p=>p!==S.at);
+ let h=`<h3>⛵ Set sail</h3><label for="dest" class="mut" style="font-size:14px">Pick a port here or tap one on the map.</label><select id="dest"><option value="">Choose a port…</option>${others.map(p=>`<option value="${p}" ${p===SEL?"selected":""}>${esc(pname(p))}</option>`).join("")}</select>`;
+ if(SEL){const os=options(SEL);if(OPT>=os.length)OPT=0;const P=M.ports[SEL];
+  h+=`<p style="margin:8px 0 0;font-size:14px"><b>${esc(P.n)}</b> makes ${P.e.map(g=>GOOD[g][1]+" "+esc(GOOD[g][0].toLowerCase())).join(", ")} and needs ${P.need.map(g=>GOOD[g][1]+" "+esc(GOOD[g][0].toLowerCase())).join(", ")}.</p>`;
+  if(canalShut())h+=`<p class="warn" style="margin:6px 0 0">⛔ The ${esc(Object.values(M.canals)[0][0])} is closed this month.</p>`;
+  h+=os.map((o,i)=>{const prob=o.reason=reason(o);return`<label class="opt ${i===OPT?"on":""}"><input type="radio" name="opt" value="${i}" ${i===OPT?"checked":""}><b>${esc(o.label)}</b>
+   <ul><li>${o.km.toLocaleString()} km · ${o.months} month${o.months>1?"s":""} · arrive ${o.arrive>=12?"December 31":MON[o.arrive%12]}</li><li>Fuel ${money(o.fuel)}${o.toll?` · ${esc(o.canal[0])} toll ${money(o.toll)}`:""}</li>
+   ${o.risks.map(r=>`<li class="warn">${r.z.ic} ${esc(r.z.n)}: ${Math.round(r.p*100)}% chance of a 1-month delay and damaged cargo</li>`).join("")}${prob?`<li class="bad"><b>${esc(prob)}</b></li>`:""}</ul></label>`;}).join("");
+  const o=os[OPT];
+  if(o){const showIns=o.risk>0&&holdN()>0;if(!showIns)INS=false;const tot=o.fuel+o.toll+(INS?insCost():0);
+   if(showIns)h+=`<label class="opt" style="border-style:dashed"><input type="checkbox" id="ins" ${INS?"checked":""}> Buy cargo insurance for ${money(insCost())}. If a storm damages cargo, you get back what you paid for it.</label>`;
+   h+=`<div class="row" style="margin-top:8px"><button id="sailBtn" ${o.reason?"disabled":""}>Sail for ${money(tot)}</button>${S.cash<tot&&!o.reason?'<span class="warn" style="font-size:14px">You will go into debt.</span>':""}</div>`;}
+ }
+ const freeze=M.ports[S.at].open&&!isOpen(S.at,S.m+1)&&S.m<11;
+ h+=`<div class="row" style="margin-top:10px"><button class="g" id="waitBtn" ${freeze?"disabled":""}>Wait here 1 month ($20)</button>${freeze?'<span class="warn" style="font-size:14px">❄️ The bay freezes next month. Leave now!</span>':""}</div>`;
+ c.innerHTML=h;
+ $("dest").onchange=e=>{SEL=e.target.value||null;OPT=0;render();};
+ document.querySelectorAll('input[name="opt"]').forEach(x=>x.onchange=()=>{OPT=+x.value;render();});
+ if($("ins"))$("ins").onchange=e=>{INS=e.target.checked;render();};
+ if($("sailBtn"))$("sailBtn").onclick=()=>{const o=options(SEL)[OPT];if(o&&!reason(o))sail(SEL,o,INS);};
+ $("waitBtn").onclick=wait;
+}
+function reason(o){
+ const d=o.path[o.path.length-1];
+ if(o.arrive>12)return"Too far: you would arrive after the year ends.";
+ if(closedNow(d))return M.ports[d].n+" is closed this month.";
+ if(!isOpen(d,Math.min(o.arrive,11)))return"Hudson Bay will be frozen when you arrive. Ships can reach Churchill only August to October.";
+ return"";
+}
+function renderYard(){
+ $("yard").innerHTML=Object.keys(UPG).map(k=>{const u=UPG[k],lv=S.up[k],cost=u.cost[lv];
+  return`<div class="up"><span>${u.ic} <b>${u.n}</b><br><small class="mut">${esc(u.d)}${k==="hold"?" (now "+cap()+")":""}</small></span>${cost==null?'<span class="tag made">Owned</span>':`<button class="sm" data-u="${k}" ${S.cash<cost||S.m>=12?"disabled":""}>Buy ${money(cost)}</button>`}</div>`;}).join("");
+ document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const k=b.dataset.u,cost=UPG[k].cost[S.up[k]];if(cost==null||S.cash<cost)return;S.cash-=cost;S.up[k]++;addLog(`Bought ${UPG[k].n.toLowerCase()} for ${money(cost)}.`);render();});
+}
+function choose(p){if(!S||busy||S.m>=12)return;if(p===S.at){SEL=null;render();return;}SEL=p;OPT=0;render();const c=$("sailCard");if(innerWidth<860)c.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});}
+
+/* ---------- dialog ---------- */
+let lastFocus=null;
+function showBox(html,wire){lastFocus=lastFocus||document.activeElement;$("box").innerHTML=html;$("ov").classList.remove("hide");wire&&wire();const f=$("box").querySelector("button:not([disabled])");f&&f.focus();}
+function hideBox(){$("ov").classList.add("hide");$("box").innerHTML="";}
+function focusMain(){const t=$("portCard").querySelector("h2");if(t){t.setAttribute("tabindex","-1");t.focus({preventScroll:true});}lastFocus=null;}
+$("ov").addEventListener("keydown",e=>{if(e.key!=="Tab")return;const f=[...$("box").querySelectorAll("button:not([disabled]),textarea,input,[tabindex]")];if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}});
+
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>start(b.dataset.m));
+addEventListener("mwstudent",paintBest);paintBest();
+/* test hook */
+window.__TRT={state:()=>S,map:()=>M,options,buy,sell,sail,wait,finish,buyPrice,sellPrice,canBuy,lotNet,cap,holdN,seed:n=>{rnd=seeded(n);},route,start,results,needK};
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

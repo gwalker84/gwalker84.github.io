@@ -122,6 +122,15 @@
       "6.3.9": "Trade goods and see how markets help countries get what they need.",
       "6.5.3": "Trade with other countries and see why they depend on each other.",
       "6.5.4": "Find out why countries buy goods made far away." }],
+    ["tycoon", "🚢", "Trade Route Tycoon", "/geography/trade-route-tycoon/", "ss", "Game", {
+      "6.2.2": "Plan trips around hurricane season, Hudson Bay ice and opposite seasons south of the equator.",
+      "6.2.3": "Buy each region's natural resources where they are made and sell them where they are needed.",
+      "6.2.4": "Trade oil and copper and see why nonrenewable resources change in price.",
+      "6.3.8": "Run a shipping company and see primary, secondary and service jobs at each port.",
+      "6.4.1": "Ship farm crops and factory goods, and keep bananas fresh with refrigerated containers.",
+      "6.5.3": "Pay tariffs or skip them with USMCA and Mercosur, and see how trade makes regions depend on each other.",
+      "6.5.4": "See car factories move to Mexico to cut costs (outsourcing).",
+      "6.5.5": "Deal with a lumber tariff fight between the United States and Canada." }],
     ["migration", "🧳", "Migration Lab", "/geography/migration/", "ss", "Lab", {
       "6.3.4": "Sort push and pull factors and follow families during the Dust Bowl.",
       "6.3.3": "See what makes people move to a new place." }],

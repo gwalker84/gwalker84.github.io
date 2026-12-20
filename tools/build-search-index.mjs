@@ -11,7 +11,7 @@ const SKIP_PATH = /\/(teacher|admin|class-tools|test-center)\//;
 // Curated games (also used by /games/). Keep in step with games/index.html.
 export const GAMES = [
   '/play/', '/play/draw/', '/hidden-treasure/', '/virtual-labs/science-dash/', '/virtual-labs/science-alchemy/',
-  '/geography/map-mystery/', '/virtual-labs/ecosystem-builder/', '/virtual-labs/food-web-survival/', '/virtual-labs/rock-cycle-run/', '/virtual-labs/immune-defense/',
+  '/geography/map-mystery/', '/geography/trade-route-tycoon/', '/virtual-labs/ecosystem-builder/', '/virtual-labs/food-web-survival/', '/virtual-labs/rock-cycle-run/', '/virtual-labs/immune-defense/',
   '/virtual-labs/element-battles/', '/virtual-labs/science-detective/', '/virtual-labs/power-grid/', '/virtual-labs/roller-coaster/',
   '/virtual-labs/quick-tools/', '/virtual-labs/escape-rooms/', '/labs/vocab-wordle/', '/virtual-labs/mini-escapes/', '/geography/escape-rooms/', '/geography/capital-finder/', '/geography/build-a-city/', '/ela/sentence-fixer/'
 ];
