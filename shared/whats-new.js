@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-21', i: '🌋', n: 'Volcano Watch', k: 'game', h: '/virtual-labs/volcano-watch/',
+    t: 'Run a volcano observatory. Read earthquakes, gas and ground swelling day by day at five real volcanoes, set the alert level, and decide when the town should evacuate. Then design your own warning system.' },
   { d: '2026-12-21', i: '🍳', n: 'Kitchen Chemistry', k: 'game', h: '/virtual-labs/kitchen-chemistry/',
     t: 'Cook six meals, from pancakes and lemonade to birthday cake and pizza, and sort every step as a physical or chemical change. Pick the clue that proves it, then take the Chef\'s challenge and earn your chef rank.' },
   { d: '2026-12-21', i: '🧑‍🚀', n: 'Mars Colony', k: 'game', h: '/virtual-labs/mars-colony/',

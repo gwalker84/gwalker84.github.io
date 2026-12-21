@@ -106,6 +106,11 @@
       "6.PS1.4": "Describe what the particles do when butter melts, lemonade freezes and soup boils.",
       "7.PS1.2": "Read before-and-after property data for caramel, curds and more to decide if a chemical reaction happened.",
       "7.PS1.5": "Count atoms in the baking soda and vinegar reaction and compare an open cup with a sealed bag on a scale." }],
+    ["volc", "🌋", "Volcano Watch", "/virtual-labs/volcano-watch/", "sci", "Game", {
+      "6.ESS3.2": "Read earthquakes, quake depth, gas and ground swelling day by day to forecast eruptions, set the alert level, and design a warning system with sensors, sirens and lahar barriers.",
+      "6.ESS2.2": "See a volcano change the land in hours, while the same process built Hawaiʻi over hundreds of thousands of years.",
+      "6.ESS2.3": "Find out why so many volcanoes ring the Pacific where one plate sinks under another.",
+      "5.ESS2.1": "See eruptions change all four spheres: ash in the air, melted ice in mudflows, and gas that kills trees." }],
     ["mcol", "🧑‍🚀", "Mars Colony", "/virtual-labs/mars-colony/", "sci", "Game", {
       "8.ESS1.3": "Use Mars data (distance from the Sun, sunlight, air, gravity, radiation, radio delay) to plan a colony and survive dust storms and solar flares.",
       "8.ESS1.2": "Find out why ships can leave for Mars only about every 26 months as Earth and Mars orbit the Sun.",

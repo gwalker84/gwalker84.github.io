@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volcano Watch · Walker Labs</title>
+<meta name="description" content="Volcano Watch: run a volcano observatory. Read earthquakes, quake depth, gas and ground swelling day by day, set the alert level, and decide when a town should evacuate. Based on Kīlauea, Mount St. Helens, Pinatubo, Long Valley and Nevado del Ruiz, then design your own warning system (6.ESS3.2, 6.ESS2.2, 6.ESS2.3, 5.ESS2.1).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f2ef,#140f0e);--card:light-dark(#fff,#211917);--ink:light-dark(#2b1a14,#f3e8e2);--mut:light-dark(#68534a,#c0aca2);--line:light-dark(#e6d6cd,#46342e);--soft:light-dark(#f8eee8,#2c211e);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--acc:light-dark(#b3361b,#ff9a6b);--grid:light-dark(#0000001a,#ffffff1f);--plot:light-dark(#b3361b,#ff8a5c);--plot2:light-dark(#6b4bd6,#b9a6ff);--plot3:light-dark(#0b6e7a,#5fd0da);--plot4:light-dark(#9a5b13,#f2b25c)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#3b1410,#9c2a14 50%,#e0641c);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1200px;margin:auto;padding:14px max(2vw,10px) 120px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;align-items:start}@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.side{display:grid;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;background:var(--card)}
+.stage h2{font-size:clamp(22px,3.6vw,28px);margin-bottom:6px}.stage p{margin:6px 0}
+.k{color:var(--mut);font-size:14px}.stars{color:#d99a00;letter-spacing:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.stage .row.end{justify-content:flex-end}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.chaps button{display:grid;gap:3px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:12px}
+.chaps button .e{font-size:34px;line-height:1}.chaps button b{font:600 18px Fredoka,Lexend,system-ui,sans-serif}.chaps button small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.chaps button.next{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63255}
+.note{border-left:6px solid var(--acc);background:var(--soft);border-radius:12px;padding:8px 12px;margin:8px 0}
+.note b{font-family:Fredoka,Lexend,sans-serif;font-weight:600}
+/* charts */
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}@media(max-width:560px){.charts{grid-template-columns:1fr}}
+.ch{border:1px solid var(--line);border-radius:14px;padding:8px 10px 6px;background:var(--card)}
+.ch h3{font:600 15.5px Lexend,sans-serif;margin:0}.ch .now{font-size:14px;color:var(--mut);margin:0 0 2px}.ch .now b{color:var(--ink);font-size:16px}
+.ch svg{width:100%;height:auto;display:block}
+.ch svg text{fill:var(--mut);font:11px Lexend,sans-serif}
+.ch .ax{stroke:var(--grid);stroke-width:1}.ch .base{stroke:var(--mut);stroke-dasharray:4 4;stroke-width:1.5}
+.ch .bar{fill:var(--plot)}.ch .bar.today{fill:var(--plot4)}
+.ch .ln{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.ch .ln.g{stroke:var(--plot2)}.ch .ln.u{stroke:var(--plot3)}.ch .dot.g{fill:var(--plot2)}.ch .dot.u{fill:var(--plot3)}
+.ch .dep{fill:var(--plot)}.ch .surf{stroke:var(--ok);stroke-width:2}
+.up,.dn{color:var(--acc);font-weight:600}.fl{color:var(--mut);font-weight:600}
+/* alert chooser */
+.alerts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}@media(max-width:620px){.alerts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.alerts button{display:grid;gap:2px;justify-items:center;text-align:center;background:var(--card);color:var(--ink);border:3px solid var(--line);font-weight:600;padding:8px 6px}
+.alerts button .e{font-size:26px;line-height:1}.alerts button small{font-weight:400;font-size:12.5px;color:var(--mut);line-height:1.3}
+.alerts button[aria-pressed="true"]:disabled{opacity:1}.alerts button[aria-pressed="true"]{border-color:#f2b632;background:light-dark(#fff4d6,#3a2f12);box-shadow:0 0 0 3px #f2b63255}
+.lvl{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 10px;font-weight:600;border:2px solid var(--line)}
+.lvl.green{border-color:#2e9d52}.lvl.yellow{border-color:#d4a800}.lvl.orange{border-color:#e8701a}.lvl.red{border-color:#c92a2a}
+.guide{display:grid;gap:6px;margin:6px 0 0;padding:0;list-style:none}.guide li{font-size:14px;line-height:1.35}
+.meter{height:16px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:4px 0 2px}.meter i{display:block;height:100%;width:var(--p);background:linear-gradient(90deg,#2e9d52,#6fd08f);transition:width .4s}
+.meter.trust i{background:linear-gradient(90deg,#2f6fde,#6ea0ff)}.meter.low i{background:linear-gradient(90deg,#c92a2a,#ff8a80)}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+.fb{border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}
+.fb b.okt{color:var(--ok)}.fb b.not{color:var(--no)}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.opts button.ok:disabled{opacity:1}
+.map svg{width:100%;height:auto;display:block;border-radius:12px}
+.scene{border-radius:16px;overflow:hidden;margin:8px 0;border:1px solid var(--line)}.scene svg{display:block;width:100%;height:auto}
+.plume{animation:rise 1.6s ease-out both;transform-origin:50% 100%}.flow{animation:flowin 1.8s ease-out both}
+@keyframes rise{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes flowin{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.plume,.flow{animation:none}}
+.real{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;background:var(--soft);margin:8px 0}
+.calls{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.calls span{font-size:13px;border:1px solid var(--line);border-radius:8px;padding:2px 6px}
+.calls span.ok{border-color:#2e9d52}.calls span.no{border-color:#c92a2a}
+/* design chapter */
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:8px 0}
+.tools button{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:start;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:400;padding:8px 10px}
+.tools button .e{font-size:24px;line-height:1.1}.tools button b{font-weight:600;display:block}.tools button small{color:var(--mut);font-size:13px;line-height:1.3;display:block}.tools button .c{font-weight:600;white-space:nowrap}
+.tools button[aria-pressed="true"]{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}
+.tl{display:grid;gap:4px;margin:8px 0}.tl div{display:grid;grid-template-columns:64px 1fr;gap:8px;font-size:14.5px;border-bottom:1px solid var(--line);padding:3px 0}.tl div b{font-weight:600}
+table.sum{border-collapse:collapse;width:100%;font-size:14.5px;margin:6px 0}table.sum td,table.sum th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🌋 Volcano Watch</h1><p>Run a volcano observatory. Read the warning signs day by day and decide when the town should evacuate.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div id="app"></div>
+</main>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>
