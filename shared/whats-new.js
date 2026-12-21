@@ -4,6 +4,9 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-21', i: '🌎', n: 'Science in Real Life: the rest of the year', k: 'upgrade', h: '/labs/real-life/',
+    t: 'There is now a true science story for every week through the end of the school year, each with two quick questions.' },
+
   { d: '2026-12-20', i: '🚢', n: 'Trade Route Tycoon', k: 'game', h: '/geography/trade-route-tycoon/',
     t: 'Run your own shipping company. Choose what to ship and where, then see how distance, climate and tariffs change your profits.' },
   { d: '2026-12-20', i: '🎢', n: 'Roller Coaster Engineer', k: 'game', h: '/virtual-labs/roller-coaster/',
