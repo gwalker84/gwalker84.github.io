@@ -1,0 +1,30 @@
+/**
+ * Walker Labs add-on — VERSION 35 (new nameplate animals your classes asked for: hamster, rabbit, guinea pig,
+ * ferret, chinchilla, snake, otter, sugar glider, kangaroo, African wild dog and maned wolf).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v35"), at the VERY BOTTOM, below every other file
+ * (below v34 too). Do not change the other files. It does not change doPost, so it works with or without v33.
+ *
+ * What it does
+ * - Lets the Nameplate shop sell these animals, at the prices on the website. Coins are still checked here.
+ * - The new animals can also come out of loot boxes that give nameplate items in their price range.
+ * - Tells the website it is installed, so the shop shows Buy buttons instead of "Coming soon".
+ * Nothing else changes, and no tab is added to your sheet.
+ */
+/* ---------- version 35: new nameplate animals ---------- */
+const NP35 = {"a-hamster":75,"a-rabbit":75,"a-guinea":75,"a-ferret":100,"a-chinchilla":100,"a-snake":150,"a-otter":150,"a-glider":150,"a-kangaroo":200,"a-wilddog":200,"a-manedwolf":250};
+Object.keys(NP35).forEach(function (id) { if (NP_PRICES[id] == null) NP_PRICES[id] = NP35[id]; });
+
+/* the shop data says "the new animals are on sale" */
+npInfo_ = (function (orig) {
+  return function (name, hour) { const r = orig(name, hour); if (r && typeof r === "object") r.np35 = true; return r; };
+})(npInfo_);
+
+/* and the version check says "v35 is installed" */
+api_ = (function (orig) {
+  return function (d) {
+    const res = orig(d);
+    if (String(d && d.action || "") !== "ver") return res;
+    try { const j = JSON.parse(res.getContent()); if (j && j.ok) { j.np35 = true; return out_(j); } } catch (e) {}
+    return res;
+  };
+})(api_);

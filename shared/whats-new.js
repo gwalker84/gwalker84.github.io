@@ -4,6 +4,10 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-21', i: '🐹', n: '11 new nameplate animals', k: 'upgrade', h: '/labs/progress/?tab=shop',
+    t: 'Your class asked, so the Nameplate shop now has a hamster, rabbit, guinea pig, ferret, chinchilla, snake, otter, sugar glider, kangaroo, African wild dog and maned wolf.' },
+  { d: '2026-12-21', i: '🐸', n: 'Unlock a frog for your aquarium', k: 'upgrade', h: '/labs/progress/?tab=aq',
+    t: 'Catch 10 different kinds of fish to earn the Fish Collector badge, and a frog moves onto a lily pad in your tank.' },
   { d: '2026-12-21', i: '🌋', n: 'Volcano Watch', k: 'game', h: '/virtual-labs/volcano-watch/',
     t: 'Run a volcano observatory. Read earthquakes, gas and ground swelling day by day at five real volcanoes, set the alert level, and decide when the town should evacuate. Then design your own warning system.' },
   { d: '2026-12-21', i: '🍳', n: 'Kitchen Chemistry', k: 'game', h: '/virtual-labs/kitchen-chemistry/',

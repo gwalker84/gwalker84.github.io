@@ -127,6 +127,16 @@
     </ol>
     <p class="sub">This turns on <a href="../notes/?demo">Student Notes</a>: a private, dated log for each student. Notes go in a new “Private Student Notes” tab in your sheet, never on the website. Only the teacher account that wrote a note can see it on Walker Labs; other teachers, students and families can't.</p>
   </section>
+  <section class="card" id="n35">
+    <h2>🐹 New nameplate animals (v35)</h2>
+    <p class="st" id="n35st">Checking…</p>
+    <ol>
+      <li><button class="pri" id="cp35">📋 Copy the version 35 code</button> <span id="cpm35" class="sub"></span><br>Add it as its own file named <code>Walker Labs v35</code> at the <b>very bottom</b>, below every other file (below v34 too), and click 💾 <b>Save</b>.</li>
+      <li>Deploy a new version (Deploy → Manage deployments → ✏️ → New version → Deploy).</li>
+      <li>Come back here and click <b>Check again</b>.</li>
+    </ol>
+    <p class="sub">This puts the 11 animals your classes asked for in the Nameplate shop: hamster, rabbit, guinea pig, ferret, chinchilla, snake, otter, sugar glider, kangaroo, African wild dog and maned wolf. Until it's in, students see them marked “Coming soon.” The aquarium frog doesn't need it.</p>
+  </section>
 </main>
 <footer>Mr. Walker's Test Center · Server update</footer>
 <script src="../../shared/config.js"></script>
@@ -149,7 +159,7 @@ async function check(){$("st").textContent="Checking…";
     const r=await ask({action:"ptMine",name:"Update Check",hour:"1st"}),o=r.ok?r:await ask({action:"npGet",name:"Update Check",hour:"1st"});
     $("st").textContent=o.ok?`⏳ You have an older add-on (version ${v.ok?v.v:r.ok?15:14}). Replace your add-on file with the latest add-on first. Ask Claude for help if you're not sure.`:"⏳ Not yet. Follow the steps below.";}
   catch(e){$("st").textContent="⚠️ Could not reach your Google Sheet. Check the internet."}}
-$("chk").onclick=()=>{check();qx();dx();cx();dg();pfc();sep();ntc()};check();
+$("chk").onclick=()=>{check();qx();dx();cx();dg();pfc();sep();ntc();n35()};check();
 async function qx(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"qotdState"})}).then(r=>r.json());
   const v2=j.ok&&j.max>=324&&j.bank!==undefined;$("qxst").textContent=v2?"✅ Version 2 is installed. Questions #181 and up and the editor are ready.":j.ok&&j.max>=324?"⏳ Version 1 is installed. Replace it with version 2 to use the Question of the Day editor.":"⏳ Not installed yet.";$("qx").style.opacity=v2?".6":"1"}catch(e){$("qxst").textContent="⚠️ Could not reach your Google Sheet."}}
 qx();
@@ -168,12 +178,15 @@ sep();
 async function ntc(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ver"})}).then(r=>r.json());
   $("ntst").textContent=j.ok&&j.notes?"✅ Installed. Student Notes is ready on Teacher Home.":j.ok&&j.v>=23?"⏳ Not installed yet. Student Notes needs it.":"Needs version 23 first.";$("nt").style.opacity=j.ok&&j.notes?".6":"1"}catch(e){$("ntst").textContent="⚠️ Could not reach your Google Sheet."}}
 ntc();
+async function n35(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ver"})}).then(r=>r.json());
+  $("n35st").textContent=j.ok&&j.np35?"✅ Installed. The new animals are on sale in the Nameplate shop.":j.ok?"⏳ Not installed yet. The new animals show as “Coming soon” until it is.":"⚠️ Could not reach your Google Sheet.";$("n35").style.opacity=j.ok&&j.np35?".6":"1"}catch(e){$("n35st").textContent="⚠️ Could not reach your Google Sheet."}}
+n35();
 async function cx(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ver"})}).then(r=>r.json());
   $("cxst").textContent=j.ok&&j.col?"✅ Installed. Collections expeditions and packs are on.":j.ok&&j.loot?"⏳ Not installed yet.":"Needs version 26 (Lab Coins and loot boxes) first.";$("cx").style.opacity=j.ok&&j.col?".6":"1"}catch(e){$("cxst").textContent="⚠️ Could not reach your Google Sheet."}}
 cx();
 const cp=(file,btn,msg)=>$(btn).onclick=async()=>{try{const t=await (await fetch("../"+file,{cache:"no-store"})).text();await navigator.clipboard.writeText(t);$(msg).textContent=`✓ Copied (${t.split("\n").length} lines). Now paste it in Apps Script.`}
   catch(e){$(msg).innerHTML=`Couldn't copy automatically. <a href="../${file}" target="_blank" rel="noopener">Open the code</a>, press Ctrl+A, then Ctrl+C.`}};
-cp("apps-script-v18.txt","cp18","cpm18");cp("apps-script-v19.txt","cp19","cpm19");cp("apps-script-v20.txt","cp20","cpm20");cp("apps-script-v21.txt","cp21","cpm21");cp("apps-script-v23.txt","cp23","cpm23");cp("apps-script-v24.txt","cp24","cpm24");cp("apps-script-v25.txt","cp25","cpm25");cp("apps-script-v26.txt","cp26","cpm26");cp("apps-script-v27.txt","cp27","cpm27");cp("apps-script-email.txt","cpE","cpmE");cp("apps-script-qotd.txt","cpQ","cpmQ");cp("apps-script-v28.txt","cp28","cpm28");cp("apps-script-v29.txt","cp29","cpm29");cp("apps-script-v30.txt","cp30","cpm30");cp("apps-script-v31.txt","cp31","cpm31");cp("apps-script-v32.txt","cp32","cpm32");cp("apps-script-v33.txt","cp33","cpm33");cp("apps-script-v34.txt","cp34","cpm34");
+cp("apps-script-v18.txt","cp18","cpm18");cp("apps-script-v19.txt","cp19","cpm19");cp("apps-script-v20.txt","cp20","cpm20");cp("apps-script-v21.txt","cp21","cpm21");cp("apps-script-v23.txt","cp23","cpm23");cp("apps-script-v24.txt","cp24","cpm24");cp("apps-script-v25.txt","cp25","cpm25");cp("apps-script-v26.txt","cp26","cpm26");cp("apps-script-v27.txt","cp27","cpm27");cp("apps-script-email.txt","cpE","cpmE");cp("apps-script-qotd.txt","cpQ","cpmQ");cp("apps-script-v28.txt","cp28","cpm28");cp("apps-script-v29.txt","cp29","cpm29");cp("apps-script-v30.txt","cp30","cpm30");cp("apps-script-v31.txt","cp31","cpm31");cp("apps-script-v32.txt","cp32","cpm32");cp("apps-script-v33.txt","cp33","cpm33");cp("apps-script-v34.txt","cp34","cpm34");cp("apps-script-v35.txt","cp35","cpm35");
 }
 </script>
 <script src="/shared/home-button.js" defer></script>

@@ -181,7 +181,7 @@
       ["☄️", "Blazing Diver", "Do the Daily Dive 10 school days in a row.", dBest >= 10],
       ["🌋", "Unstoppable Diver", "Do the Daily Dive 20 school days in a row.", dBest >= 20],
       ["🎣", "First Catch", "Catch your first fish.", n(E.fish) >= 1],
-      ["🐠", "Fish Collector", "Catch 10 different kinds of fish.", n(E.fishKinds) >= 10],
+      ["🐠", "Fish Collector", "Catch 10 different kinds of fish. It unlocks a frog for your tank.", n(E.fishKinds) >= 10],
       ["🦈", "Legendary Angler", "Catch a legendary fish.", n(E.legendary) >= 1],
       ["🪸", "Tank Decorator", "Win 5 tank decorations.", n(E.decos) >= 5]
     ].forEach(function (b) { list.push({ icon: b[0], name: b[1], how: b[2], got: !!b[3], group: "Daily Dive & aquarium" }); });
