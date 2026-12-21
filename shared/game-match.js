@@ -89,6 +89,9 @@
     ["rocks", "🪨", "Rock Cycle Lab", "/virtual-labs/rock-cycle/", "sci", "Lab", {
       "6.ESS2.1": "Use heat, pressure, weathering and melting to turn one kind of rock into another.",
       "5.ESS2.1": "See how water, air and heat inside Earth change rocks over time." }],
+    ["pets", "🐾", "Pet Genetics Lab", "/virtual-labs/pet-genetics/", "sci", "Game", {
+      "8.LS3.1": "See how changing one DNA letter changes a protein and a pet's coat, and sort mutations as helpful, harmful or neutral.",
+      "8.LS3.2": "Fill in Punnett squares to fill pet orders, and compare budding copies with bred babies." }],
     ["glorps", "🧬", "Traits & Heredity", "/virtual-labs/heredity/", "sci", "Lab", {
       "8.LS3.2": "Breed Glorps with Punnett squares and solve the mystery-parent challenge." }],
     ["egg", "🥚", "Egg Drop Design Challenge", "/virtual-labs/egg-drop/", "sci", "Game", {

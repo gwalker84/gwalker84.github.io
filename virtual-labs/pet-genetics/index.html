@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pet Genetics Lab · Walker Labs</title>
+<meta name="description" content="Pet Genetics Lab: run a pet shop's genetics lab. Fill Punnett squares, predict the chance of each trait, breed Fuzzlings to fill customer orders, solve mystery parents, and explore asexual reproduction and mutations (8.LS3.1, 8.LS3.2).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3fa,#141020);--card:light-dark(#fff,#1f1830);--ink:light-dark(#1f1630,#efe9f8);--mut:light-dark(#5d5270,#b3a8c6);--line:light-dark(#ddd3ea,#3a2f52);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--soft:light-dark(#f3eefa,#2a2140)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#6b3fbf,#c2417f);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1200px;margin:auto;padding:14px max(2vw,10px) 80px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}.pun button:disabled,.opts button.ok:disabled,button.pet[aria-pressed="true"]:disabled{opacity:1}button.pet:disabled{opacity:.6}button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;align-items:start}@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;background:var(--card)}
+.stage h2{font-size:clamp(22px,3.6vw,28px);margin-bottom:6px}.stage p{margin:6px 0}
+.order{display:flex;gap:10px;align-items:center;background:light-dark(#fff6df,#3a2f12);border:1px solid light-dark(#f0d48a,#6b5a22);border-radius:14px;padding:10px 12px;margin:6px 0 12px}.order .e{font-size:30px;line-height:1}
+.pets{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:8px 0}
+.pet{display:grid;justify-items:center;gap:0;text-align:center;background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:6px 10px 8px;min-width:128px}
+.pet b{font:600 16px Lexend,system-ui,sans-serif}.pet small{color:var(--mut);font-size:13px;line-height:1.3}.pet code,.gt{font:700 17px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px}
+button.pet{color:var(--ink);font-weight:400;cursor:pointer}button.pet[aria-pressed="true"]{border-color:#f2b632;box-shadow:0 0 0 3px #f2b63266;background:light-dark(#fff8e4,#33290f)}
+.x{font-size:28px;color:var(--mut)}
+.step{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.pun{border-collapse:separate;border-spacing:6px;margin:6px auto}
+.pun th,.pun td{width:76px;height:64px;text-align:center;padding:0}
+.pun th{font:700 22px ui-monospace,Menlo,Consolas,monospace;color:light-dark(#6b3fbf,#c9a8ff)}
+.pun .corner{font:600 12px Lexend,system-ui,sans-serif;color:var(--mut);line-height:1.2}
+.pun button{width:100%;height:100%;font:700 22px ui-monospace,Menlo,Consolas,monospace;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:0}
+.pun th button{color:light-dark(#6b3fbf,#c9a8ff);border-style:dashed}
+.pun button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.pun button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.pun .tw{font:600 11px Lexend,system-ui,sans-serif;display:block;color:var(--mut);margin-top:-2px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.opts.col{display:grid}
+.opts button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.fb{border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}
+.fb b.okt{color:var(--ok)}.fb b.not{color:var(--no)}
+.litter{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0}
+.baby{display:grid;justify-items:center;text-align:center;background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:4px;font-size:13px;position:relative;animation:pop .35s ease-out both}
+.baby.hit{border-color:#2e9d52}.baby .tag{position:absolute;top:2px;right:6px;font-size:16px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.baby{animation:none}}
+.tally{display:grid;gap:6px;margin:8px 0}.tally div{display:grid;grid-template-columns:150px 1fr 70px;gap:8px;align-items:center;font-size:14.5px}
+.tbar{height:16px;border-radius:999px;background:light-dark(#e9e2f3,#2d2442);overflow:hidden}.tbar i{display:block;height:100%;background:#8a5cf0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.chaps button{display:grid;gap:3px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:12px}
+.chaps button .e{font-size:34px;line-height:1}.chaps button b{font:600 18px Fredoka,Lexend,system-ui,sans-serif}.chaps button small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.chaps button.next{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63255}
+.side h3{font-size:18px;margin:4px 0}.side p,.side li{font-size:14.5px}.side ul{padding-left:18px;margin:4px 0 10px}
+.side details{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}.side summary{cursor:pointer;font-weight:600}
+.dna{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}.dna button{min-width:40px;padding:4px;font:700 18px ui-monospace,Menlo,monospace;background:var(--card);color:var(--ink);border-color:var(--line)}
+.dna button.cut{margin-right:10px}.dna button.chg{border-color:#c2417f;background:light-dark(#fde7f1,#3d1a2b)}
+svg.prot{width:100%;max-width:420px;height:auto;display:block;margin:4px auto;background:var(--soft);border-radius:12px}
+.stars{color:#d99a00;letter-spacing:2px}
+.k{color:var(--mut);font-size:14px}
+.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+.sr{position:absolute;left:-9999px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🐾 Pet Genetics Lab</h1><p>Run the genetics lab at a pet shop. Breed Fuzzlings, fill in Punnett squares, and predict the babies before they're born.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="hud"><span class="pill" id="hCh">Choose a chapter</span><span class="pill" id="hJob"></span><span class="pill">⭐ <span id="hStars">0</span> stars</span><button class="g" id="menuBtn">📚 Chapters</button></div>
+<div class="wrap">
+<div class="card stage" id="stage" aria-live="polite"></div>
+<div class="card side" id="side"></div>
+</div>
+</main>
+<footer>Pet Genetics Lab · Mr. Walker's Walker Labs</footer>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- genes ----------
+   dom: complete dominance (first letter dominant). inc: incomplete dominance (the mix shows a blend). */
+const GENES={
+ c:{n:"Fur color",a:["B","b"],k:"dom",dom:"blue",rec:"gold",note:"<b>B</b> = blue (dominant), <b>b</b> = gold (recessive)"},
+ e:{n:"Ears",a:["E","e"],k:"dom",dom:"pointy",rec:"floppy",note:"<b>E</b> = pointy ears (dominant), <b>e</b> = floppy ears (recessive)"},
+ s:{n:"Spots",a:["S","P"],k:"inc",ph:{SS:"lots of spots",SP:"a few spots",PP:"no spots"},note:"<b>S</b> = spots, <b>P</b> = plain. Neither is dominant, so <b>SP</b> is a blend: a few spots."}
+};
+const DEF={c:"BB",e:"EE",s:"PP"};
+const full=g=>Object.assign({},DEF,g||{});
+function sortG(k,x,y){const A=GENES[k].a;return A.indexOf(x)<=A.indexOf(y)?x+y:y+x;}
+function norm(k,g){return sortG(k,g[0],g[1]);}
+function phen(k,g){const G=GENES[k];g=norm(k,g);return G.k==="dom"?(g[0]===G.a[0]?G.dom:G.rec):G.ph[g];}
+function genoOpts(k){const A=GENES[k].a;return [A[0]+A[0],A[0]+A[1],A[1]+A[1]];}
+function boxes(k,g1,g2){const r=[];for(const a of g2)for(const b of g1)r.push(sortG(k,b,a));return r;} /* rows = parent 2, columns = parent 1 */
+function prob(k,g1,g2,ph){return boxes(k,g1,g2).filter(x=>phen(k,x)===ph).length/4;}
+function baby(G1,G2){const a=full(G1),b=full(G2),o={};for(const k in GENES)o[k]=sortG(k,rnd([...a[k]]),rnd([...b[k]]));return o;}
+function frac(p){const m={0:"0",0.0625:"1/16",0.125:"2/16 = 1/8",0.1875:"3/16",0.25:"1/4",0.375:"6/16 = 3/8",0.5:"1/2",0.5625:"9/16",0.75:"3/4",1:"1 (every baby)"};return m[p]||String(p);}
+const pct=p=>Math.round(p*100)+"%";
+
+/* ---------- the Fuzzling picture ---------- */
+const SPOTS=[[30,52,4.5],[68,50,5],[36,79,3.5],[71,73,4],[58,41,3.5],[24,66,3],[44,45,3]];
+function art(g,sz,fluffy){g=full(g);const blue=phen("c",g.c)==="blue";const fur=blue?"#5b8def":"#eab53b",dk=blue?"#2f5fbf":"#a8700f",belly=blue?"#c3d7ff":"#fbe6ad";
+ const pointy=phen("e",g.e)==="pointy",sp=phen("s",g.s);
+ let s=`<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true" focusable="false">`;
+ s+=`<path d="M78 68 q18 -4 14 -20 q-3 -8 -9 -4" fill="none" stroke="${dk}" stroke-width="6" stroke-linecap="round"/>`;
+ if(fluffy){const p=[];for(let i=0;i<40;i++){const a=i/40*Math.PI*2,r=i%2?1:1.14;p.push((50+Math.cos(a)*35*r).toFixed(1)+","+(62+Math.sin(a)*31*r).toFixed(1));}s+=`<polygon points="${p.join(" ")}" fill="${fur}" stroke="${dk}" stroke-width="1.5"/>`;}
+ if(pointy)s+=`<polygon points="24,44 30,12 46,36" fill="${fur}" stroke="${dk}" stroke-width="2"/><polygon points="76,44 70,12 54,36" fill="${fur}" stroke="${dk}" stroke-width="2"/><polygon points="29,38 31,22 40,35" fill="#ff9fb6"/><polygon points="71,38 69,22 60,35" fill="#ff9fb6"/>`;
+ s+=`<ellipse cx="50" cy="62" rx="33" ry="29" fill="${fur}" stroke="${dk}" stroke-width="2"/><ellipse cx="50" cy="73" rx="19" ry="14" fill="${belly}"/>`;
+ const n=sp==="lots of spots"?7:sp==="a few spots"?3:0;for(let i=0;i<n;i++){const p=SPOTS[i];s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="${dk}" opacity=".85"/>`;}
+ if(!pointy)s+=`<ellipse cx="22" cy="53" rx="8" ry="17" transform="rotate(18 22 53)" fill="${dk}"/><ellipse cx="78" cy="53" rx="8" ry="17" transform="rotate(-18 78 53)" fill="${dk}"/>`;
+ s+=`<circle cx="40" cy="58" r="6" fill="#fff"/><circle cx="60" cy="58" r="6" fill="#fff"/><circle cx="41" cy="59" r="3.3" fill="#1d1d2b"/><circle cx="61" cy="59" r="3.3" fill="#1d1d2b"/><circle cx="42.2" cy="57.6" r="1.1" fill="#fff"/><circle cx="62.2" cy="57.6" r="1.1" fill="#fff"/>`;
+ s+=`<path d="M45 67 q5 5 10 0" fill="none" stroke="#1d1d2b" stroke-width="2" stroke-linecap="round"/><ellipse cx="38" cy="90" rx="7" ry="4" fill="${dk}"/><ellipse cx="62" cy="90" rx="7" ry="4" fill="${dk}"/></svg>`;
+ return s;}
+function describe(g,keys){g=full(g);return keys.map(k=>k==="e"?phen(k,g[k])+" ears":phen(k,g[k])+(k==="c"?" fur":"")).join(", ");}
+function genoTxt(g,keys,hide){g=full(g);return keys.map(k=>hide&&hide[k]?"??":norm(k,g[k])).join(" ");}
+function petCard(p,keys,opt){opt=opt||{};const tag=opt.btn?"button":"div";
+ return `<${tag} class="pet"${opt.btn?` type="button" data-pet="${opt.btn}" aria-pressed="false"`:""}>${art(p.g,opt.sz||96,p.fluffy)}<b>${esc(p.n)}</b><small>${describe(p.g,keys)}</small><code>${opt.noGeno?"":genoTxt(p.g,keys,opt.hide)}</code></${tag}>`;}
+
+/* ---------- chapters ----------
+   Job types: cross (fill a Punnett square, predict, breed), pick (choose 2 parents from the kennel for an order),
+   mystery (test cross to find a hidden genotype), quiz (questions with pictures). Every job is worth 3 stars. */
+const CH=[
+{t:"First Litters",e:"🐣",std:"8.LS3.2",keys:["c"],learn:"Dominant and recessive alleles, Punnett squares, and chance.",
+ intro:`<p>Welcome to the lab! Our pets are called <b>Fuzzlings</b>. Every Fuzzling has <b>two alleles</b> (versions) of each gene: one from its mom and one from its dad.</p><p>For fur color, <b>B</b> (blue) is <b>dominant</b> and <b>b</b> (gold) is <b>recessive</b>. BB and Bb Fuzzlings are blue. Only <b>bb</b> Fuzzlings are gold.</p><p>Customers order pets. Your job: fill in the Punnett square, predict the chance of the trait they want, then breed a litter.</p>`,
+ jobs:[
+ {t:"cross",k:"c",who:"Ms. Ortiz",want:"gold",pre:1,p1:{n:"Blueberry",g:{c:"Bb"}},p2:{n:"Honey",g:{c:"bb"}}},
+ {t:"cross",k:"c",who:"Coach Ray",want:"gold",pre:1,p1:{n:"Skye",g:{c:"Bb"}},p2:{n:"Bolt",g:{c:"Bb"}}},
+ {t:"cross",k:"c",who:"The Nguyen family",want:"blue",pre:0,p1:{n:"Navy",g:{c:"BB"}},p2:{n:"Sunny",g:{c:"bb"}}}]},
+{t:"Two Genes",e:"👂",std:"8.LS3.2",keys:["c","e"],learn:"A second trait, and picking the right parents to fill an order.",
+ intro:`<p>Fuzzlings have an ear gene too. ${"<b>E</b> (pointy) is dominant and <b>e</b> (floppy) is recessive."}</p><p>Each gene is passed on <b>separately</b>, like flipping two different coins. To find the chance of two traits together, multiply: ½ × ½ = ¼.</p>`,
+ jobs:[
+ {t:"cross",k:"e",who:"Mr. Begay",want:"floppy",pre:0,p1:{n:"Pip",g:{c:"bb",e:"Ee"}},p2:{n:"Ruffle",g:{c:"BB",e:"Ee"}}},
+ {t:"pick",who:"Dr. Kim",want:{c:"gold",e:"floppy"},need:"for sure, every baby",kennel:[{n:"Maple",g:{c:"bb",e:"Ee"}},{n:"Cocoa",g:{c:"bb",e:"ee"}},{n:"Denim",g:{c:"Bb",e:"ee"}},{n:"Butter",g:{c:"bb",e:"ee"}}]},
+ {t:"pick",who:"Grandpa Lou",want:{c:"blue",e:"pointy"},need:"with the best chance you can get",kennel:[{n:"Indigo",g:{c:"BB",e:"ee"}},{n:"Goldie",g:{c:"bb",e:"EE"}},{n:"Pebble",g:{c:"Bb",e:"Ee"}},{n:"Mopsy",g:{c:"bb",e:"ee"}}]}]},
+{t:"Mystery Parents",e:"🔍",std:"8.LS3.2",keys:["c","e"],learn:"Use a test cross and the babies to figure out hidden genotypes.",
+ intro:`<p>Some pets come to the lab with <b>hidden genes</b>. A blue Fuzzling could be <b>BB</b> or <b>Bb</b>. You can't tell by looking!</p><p>Scientists solve this with a <b>test cross</b>: breed the mystery pet and look at the babies for clues.</p>`,
+ jobs:[
+ {t:"mystery",k:"c",who:"The animal shelter",pet:{n:"Comet"},mates:[{n:"Goldie",g:{c:"bb"}},{n:"Sky",g:{c:"BB"}}]},
+ {t:"mystery",k:"e",who:"A Fuzzling show judge",pet:{n:"Ziggy"},mates:[{n:"Spike",g:{c:"bb",e:"EE"}},{n:"Flop",g:{c:"bb",e:"ee"}}]},
+ {t:"quiz",name:"Surprise baby",qs:[
+  {q:"Two <b>blue</b> Fuzzlings, Rocket and Rosie, just had a <b>gold</b> baby. What are Rocket's and Rosie's genotypes?",pic:()=>`<div class="pets">${petCard({n:"Rocket",g:{c:"Bb"}},["c"],{noGeno:1})}<span class="x">✖</span>${petCard({n:"Rosie",g:{c:"Bb"}},["c"],{noGeno:1})}<span class="x">➜</span>${petCard({n:"Baby",g:{c:"bb"}},["c"],{noGeno:1})}</div>`,
+   o:["Both are Bb","Both are BB","One is BB and one is Bb","Both are bb"],a:0,why:"A gold baby is bb, so it got one <b>b</b> from each parent. Both parents are blue, so each also has a B. Both must be <b>Bb</b>. Blue parents that carry a hidden recessive allele are called <b>carriers</b>."},
+  {q:"Rocket and Rosie (both Bb) have another baby. What is the chance it is gold?",o:["0%","25%","50%","75%","100%"],a:1,why:"Bb × Bb gives BB, Bb, Bb, bb. Only 1 of the 4 boxes is bb, so the chance is <b>25%</b> (1 in 4)."},
+  {q:"Out of 12 babies from Rocket and Rosie, about how many should be gold?",o:["About 1","About 3","About 6","All 12"],a:1,why:"25% of 12 is <b>3</b>. The real number could be 2 or 4. A Punnett square predicts chances, not exact counts."}]}]},
+{t:"Blended Spots",e:"🟣",std:"8.LS3.2",keys:["s"],learn:"Incomplete dominance: when neither allele is dominant, you get a blend.",
+ intro:`<p>Not every gene has a dominant allele. The spot gene has <b>S</b> (spots) and <b>P</b> (plain), and <b>neither one is dominant</b>.</p><p><b>SS</b> = lots of spots. <b>PP</b> = no spots. <b>SP</b> = a blend in between: a few spots. This is called <b>incomplete dominance</b>, and it means the genotype always shows in the phenotype.</p>`,
+ jobs:[
+ {t:"cross",k:"s",who:"Ms. Haney's art class",want:"a few spots",pre:0,p1:{n:"Dot",g:{s:"SP"}},p2:{n:"Freckle",g:{s:"SP"}}},
+ {t:"cross",k:"s",who:"Officer Long",want:"a few spots",pre:0,p1:{n:"Speckle",g:{s:"SS",c:"bb"}},p2:{n:"Plain Jane",g:{s:"PP",c:"bb"}}},
+ {t:"pick",who:"The fair's petting zoo",want:{s:"lots of spots"},need:"for sure, every baby",kennel:[{n:"Pepper",g:{s:"SP"}},{n:"Domino",g:{s:"SS"}},{n:"Snow",g:{s:"PP"}},{n:"Sprinkle",g:{s:"SS"}}]}]},
+{t:"Copies or Combinations?",e:"🧫",std:"8.LS3.2",keys:["c","e","s"],learn:"Asexual reproduction (copies) vs. sexual reproduction (new combinations).",
+ intro:`<p>Big news: Fuzzlings can reproduce two ways!</p><p><b>Budding (asexual reproduction):</b> one parent grows a bud that becomes a baby. The baby gets <b>all</b> of its genes from that one parent.</p><p><b>Breeding (sexual reproduction):</b> two parents each give <b>one allele of every gene</b>, so babies get <b>new combinations</b>.</p>`,
+ jobs:[
+ {t:"quiz",name:"Budding vs. breeding",qs:[
+  {q:"Champion Fuzzling <b>Ziggy</b> (Bb Ee SP) wins every show. A customer wants 4 babies with <b>exactly</b> Ziggy's genes. Which way should you make them?",pic:()=>`<div class="pets">${petCard({n:"Ziggy",g:{c:"Bb",e:"Ee",s:"SP"}},["c","e","s"])}</div>`,
+   o:["Budding (asexual): one parent, babies are copies","Breeding Ziggy with another Ziggy-type pet (sexual)","Either way gives exact copies"],a:0,why:"Buds get all their genes from one parent, so they are genetic <b>copies (clones)</b>. Breeding shuffles the alleles, so babies can come out different."},
+  {q:"Look at the two litters. Which sentence is true?",pic:()=>{const z={c:"Bb",e:"Ee",s:"SP"};let a=[],b=[];for(let i=0;i<4;i++){a.push(z);}b=varied(z,4);return `<p class="k">Budding from Ziggy:</p>${litterHTML(a.map(g=>({g})),["c","e","s"])}<p class="k">Breeding Ziggy × Ziggy-type mate (Bb Ee SP):</p>${litterHTML(b.map(g=>({g})),["c","e","s"])}`;},
+   o:["Budded babies are all the same; bred babies are different from each other","Bred babies are all the same; budded babies are different","Both litters are all the same"],a:0,why:"Budding makes copies. Breeding gives each baby a random mix of one allele from each parent for every gene, so you get <b>variation</b>."},
+  {q:"Why are the bred babies different from each other?",o:["Each parent randomly passes one of its two alleles for each gene, so babies get different combinations","The babies ate different food","The parents changed their genes on purpose"],a:0,why:"Every egg and sperm cell carries a random <b>half</b> of the parent's alleles. Joining them makes a new combination each time."}]},
+ {t:"quiz",name:"The Fuzz Flu",qs:[
+  {q:"A new illness, Fuzz Flu, arrives. Only Fuzzlings with two copies of a rare allele (<b>rr</b>) can fight it off. Ziggy is <b>Rr</b>. Which herd is more likely to have pets that survive?",pic:()=>fluHTML(),
+   o:["Herd B, the bred herd, because it has more variation","Herd A, the budded herd, because they are all champions","Both herds are the same"],a:0,why:"Every budded pet is an Rr copy of Ziggy, so they all get sick. Breeding made some <b>rr</b> babies, and they survive. <b>Variation</b> helps a population survive changes."},
+  {q:"What is one advantage of budding (asexual reproduction)?",o:["It is fast and needs only one parent","It makes lots of variation","It needs two parents"],a:0,why:"Asexual reproduction is quick, needs only one parent, and keeps good traits exactly. The trade-off is no variation."},
+  {q:"What is one advantage of breeding (sexual reproduction)?",o:["It makes variation, so some babies may survive changes in the environment","Every baby is an exact copy","It only needs one parent"],a:0,why:"Sexual reproduction mixes genes from two parents. The variation it makes can help a species survive diseases and other changes."}]}]},
+{t:"When the Code Changes",e:"🧬",std:"8.LS3.1",keys:["c","e"],learn:"Mutations change genes, which change proteins, which change traits.",
+ intro:`<p>A gene is a stretch of <b>DNA</b>. The order of its letters (A, T, C, G) is a code for building a <b>protein</b>. Proteins build the body and do its jobs, so they make your traits.</p><p>Sometimes a letter in the DNA changes. That's a <b>mutation</b>.</p>`,
+ jobs:[
+ {t:"quiz",name:"Frost's fluffy coat",qs:[
+  {q:"A baby named <b>Frost</b> was born with a long, thick, fluffy coat. Neither parent has a coat like that. What is the most likely cause?",pic:()=>`<div class="pets">${petCard({n:"Mom",g:{c:"Bb",e:"Ee"}},["c","e"],{noGeno:1,sz:80})}<span class="x">✖</span>${petCard({n:"Dad",g:{c:"bb",e:"Ee"}},["c","e"],{noGeno:1,sz:80})}<span class="x">➜</span>${petCard({n:"Frost",g:{c:"Bb",e:"Ee"},fluffy:1},["c","e"],{noGeno:1})}</div>`,
+   o:["A mutation: a change in the DNA of a fur gene","Frost ate more food than the other babies","Frost caught it from another pet","The parents learned how to grow fluffy fur"],a:0,why:"A brand-new trait that neither parent has is a clue that a gene changed. A change in DNA is a <b>mutation</b>."},
+  {q:"Try it: tap any DNA letter to change it, then look at the protein and the coat. What does a change in a gene do?",pic:()=>dnaHTML(),after:dnaWire,
+   o:["It can change the protein the gene codes for, which can change the trait","It always kills the animal","It never changes anything"],a:0,why:"DNA → protein → trait. If the change swaps a part of the protein, the protein's shape and job can change, and so can the trait. Some changes don't swap any part, so nothing changes."},
+  {q:"Can Frost pass the fluffy coat on to its own babies?",o:["Yes. The changed gene is in Frost's DNA, so it can be passed to offspring","No. Mutations can never be passed on","Only if Frost is brushed every day"],a:0,why:"Frost got the changed gene from a sex cell (egg or sperm), so it is in every cell of Frost, including its own sex cells. It can be <b>inherited</b>."}]},
+ {t:"quiz",name:"Helpful, harmful, or neutral?",qs:[
+  {q:"Frost's fluffy coat in a shop that sends pets to snowy <b>Alaska</b>. The mutation is…",pic:()=>`<div class="pets">${petCard({n:"Frost",g:{c:"Bb",e:"Ee"},fluffy:1},["c","e"],{noGeno:1})}<span style="font-size:48px">❄️</span></div>`,o:["Beneficial (helpful)","Harmful","Neutral"],a:0,why:"A thick coat keeps Frost warm in the cold, so here it is <b>beneficial</b>."},
+  {q:"The same fluffy coat on a Fuzzling living through an Oklahoma summer at 105°F. The mutation is…",pic:()=>`<div class="pets">${petCard({n:"Frost",g:{c:"Bb",e:"Ee"},fluffy:1},["c","e"],{noGeno:1})}<span style="font-size:48px">☀️</span></div>`,o:["Beneficial (helpful)","Harmful","Neutral"],a:1,why:"In the heat, a thick coat can make Frost overheat, so here it is <b>harmful</b>. The same mutation can help or hurt depending on the environment."},
+  {q:"A mutation changes one DNA letter, but the protein comes out exactly the same. The mutation is…",o:["Beneficial (helpful)","Harmful","Neutral"],a:2,why:"If the protein doesn't change, the trait doesn't change. That's a <b>neutral</b> mutation."},
+  {q:"A mutation breaks the protein that digests food, so the Fuzzling can't get energy from what it eats. The mutation is…",o:["Beneficial (helpful)","Harmful","Neutral"],a:1,why:"A protein that can't do its job hurts the animal's body functions, so this mutation is <b>harmful</b>."}]}]}
+];
+
+/* ---------- saving and progress ---------- */
+let cur=null; /* {ch,j,got:stars this job,first:{}} */
+const GS=MWGame({name:"Pet Genetics Lab",key:"pgl",area:"sci",site:"Science Lab",where:()=>cur?`Chapter ${cur.ch+1}, job ${cur.j+1}`:"Chapters"});
+GS.box($("save"));
+let P={stars:{}};try{P=JSON.parse(localStorage.getItem("pgl1"))||P;}catch(e){}
+function saveP(){try{localStorage.setItem("pgl1",JSON.stringify(P));}catch(e){}}
+function totalStars(){return Object.values(P.stars).reduce((a,b)=>a+b,0);}
+function chStars(i){return CH[i].jobs.reduce((a,_,j)=>a+(P.stars[i+"-"+j]||0),0);}
+
+function hud(){$("hStars").textContent=totalStars();
+ if(!cur){$("hCh").textContent="Choose a chapter";$("hJob").classList.add("hide");return;}
+ $("hCh").textContent=CH[cur.ch].e+" "+CH[cur.ch].t;$("hJob").classList.remove("hide");$("hJob").textContent=cur.j<0?"Intro":`Job ${cur.j+1} of ${CH[cur.ch].jobs.length}`;}
+
+function side(){const ch=cur?CH[cur.ch]:null;const keys=ch?ch.keys:["c","e","s"];
+ $("side").innerHTML=`<h3>🧬 Gene key</h3><ul>${keys.map(k=>`<li><b>${GENES[k].n}:</b> ${GENES[k].note}</li>`).join("")}</ul>
+ <details open><summary>Reading a Punnett square</summary><p>Put one parent's two alleles across the top and the other parent's down the side. Each box gets one letter from its column and one from its row. Each box is a <b>1 in 4 (25%)</b> chance for every baby.</p></details>
+ <details><summary>Words to know</summary><ul><li><b>Gene:</b> a piece of DNA that codes for a trait.</li><li><b>Allele:</b> one version of a gene (B or b).</li><li><b>Genotype:</b> the two letters (Bb).</li><li><b>Phenotype:</b> what you see (blue fur).</li><li><b>Dominant:</b> shows up even with one copy.</li><li><b>Recessive:</b> shows up only with two copies.</li><li><b>Homozygous:</b> two of the same (BB, bb).</li><li><b>Heterozygous:</b> two different (Bb).</li><li><b>Incomplete dominance:</b> the mix is a blend.</li><li><b>Asexual reproduction:</b> one parent, offspring are copies.</li><li><b>Sexual reproduction:</b> two parents, new combinations.</li><li><b>Mutation:</b> a change in DNA.</li></ul></details>
+ <p class="k">Standards: 8.LS3.2 (Punnett squares, asexual vs. sexual reproduction) and 8.LS3.1 (mutations).</p>`;}
+
+/* ---------- menu ---------- */
+function menu(){cur=null;hud();side();
+ const next=CH.findIndex((c,i)=>chStars(i)<c.jobs.length*3);
+ $("stage").innerHTML=`<h2>Choose a chapter</h2><p>Start with Chapter 1 if you're new. Each job is worth up to 3 stars, and you can replay any job to earn more.</p>
+ <div class="chaps">${CH.map((c,i)=>`<button type="button" data-ch="${i}" class="${i===next?"next":""}"><span class="e">${c.e}</span><b>${i+1}. ${c.t}</b><small>${c.learn}</small><small>${c.std} · <span class="stars">${"★".repeat(chStars(i))}${"☆".repeat(c.jobs.length*3-chStars(i))}</span>${i===next?" · Start here":""}</small></button>`).join("")}</div>`;
+ $("stage").querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>startCh(+b.dataset.ch));}
+function startCh(i){cur={ch:i,j:-1};hud();side();const c=CH[i];
+ $("stage").innerHTML=`<h2>${c.e} Chapter ${i+1}: ${c.t}</h2>${c.intro}<div class="row"><button type="button" id="go">Start job 1</button>${c.jobs.length>1?`<label class="k">or jump to job <select id="jj">${c.jobs.map((_,j)=>`<option value="${j}">${j+1}</option>`).join("")}</select></label>`:""}</div>`;
+ $("go").onclick=()=>startJob($("jj")?+$("jj").value:0);$("go").focus();}
+function startJob(j){cur.j=j;cur.got=0;cur.first={};hud();const job=CH[cur.ch].jobs[j];({cross:runCross,pick:runPick,mystery:runMystery,quiz:runQuiz})[job.t](job);window.scrollTo({top:0,behavior:"smooth"});}
+function grade(tag,ok){if(cur.first[tag]!==undefined)return false;cur.first[tag]=ok;GS.answer(CH[cur.ch].std,ok);if(ok)cur.got++;return true;}
+function finishJob(extraHTML){const key=cur.ch+"-"+cur.j,got=Math.min(3,cur.got);if(got>(P.stars[key]||0)){P.stars[key]=got;saveP();}hud();
+ const c=CH[cur.ch],last=cur.j>=c.jobs.length-1;
+ const box=document.createElement("div");box.className="step";
+ box.innerHTML=`${extraHTML||""}<h3>Job done! <span class="stars" aria-label="${got} of 3 stars">${"★".repeat(got)}${"☆".repeat(3-got)}</span></h3><div class="row">${last?`<button type="button" id="nx">Finish chapter</button>`:`<button type="button" id="nx">Next job ➜</button>`}<button type="button" class="g" id="again">Replay this job</button></div>`;
+ $("stage").appendChild(box);
+ $("again").onclick=()=>startJob(cur.j);
+ $("nx").onclick=()=>{if(!last)return startJob(cur.j+1);
+  const s=chStars(cur.ch),m=c.jobs.length*3;GS.run(`Ch ${cur.ch+1} ${c.t}: ${s}/${m} stars`);
+  $("stage").innerHTML=`<h2>${c.e} Chapter ${cur.ch+1} complete!</h2><p class="stars" style="font-size:28px">${"★".repeat(s)}${"☆".repeat(m-s)}</p><p>You earned ${s} of ${m} stars in ${c.t}.</p><div class="row">${cur.ch<CH.length-1?`<button type="button" id="nc">Chapter ${cur.ch+2}: ${CH[cur.ch+1].t} ➜</button>`:""}<button type="button" class="g" id="mc">All chapters</button></div>`+(cur.ch===CH.length-1?`<p>🎉 You finished every chapter of the Pet Genetics Lab. Replay any job to collect missing stars.</p>`:"");
+  if($("nc"))$("nc").onclick=()=>startCh(cur.ch+1);$("mc").onclick=menu;};
+ $("nx").focus();box.scrollIntoView({behavior:"smooth",block:"nearest"});}
+
+/* ---------- litters ---------- */
+function litterHTML(list,keys,hit){return `<div class="litter">${list.map(b=>{const h=hit&&hit(b.g);return `<div class="baby${h?" hit":""}">${h?'<span class="tag" aria-label="matches the order">✅</span>':""}${art(b.g,70,b.fluffy)}<span>${describe(b.g,keys)}</span><span class="gt" style="font-size:14px">${genoTxt(b.g,keys)}</span></div>`;}).join("")}</div>`;}
+function varied(g,n){let out;do{out=[];for(let i=0;i<n;i++)out.push(baby(g,g));}while(new Set(out.map(o=>o.c+o.e+o.s)).size<3);return out;}
+function tallyHTML(k,g1,g2,n){const cnt={};for(let i=0;i<n;i++){const b=baby(g1,g2),p=phen(k,b[k]);cnt[p]=(cnt[p]||0)+1;}
+ const phs=GENES[k].k==="dom"?[GENES[k].dom,GENES[k].rec]:Object.values(GENES[k].ph);
+ return `<div class="tally">${phs.map(p=>{const c=cnt[p]||0,pp=prob(k,full(g1)[k],full(g2)[k],p);return `<div><span>${p}</span><span class="tbar"><i style="width:${100*c/n}%"></i></span><span>${c} of ${n}<br><small class="k">predicted ${pct(pp)}</small></span></div>`;}).join("")}</div>`;}
+function fluHTML(){const z={c:"Bb",e:"Ee",s:"SP"};let herdB;do{herdB=[];for(let i=0;i<8;i++){const b=baby(z,z);b.r=rnd("Rr")+rnd("Rr");herdB.push(b);}}while(!(herdB.filter(b=>b.r==="rr").length>=1&&herdB.filter(b=>b.r==="rr").length<=4));
+ const cell=(g,ok,r)=>`<div class="baby${ok?" hit":""}"><span class="tag">${ok?"🛡️":"🤒"}</span>${art(g,58)}<span class="gt" style="font-size:13px">${r}</span><span>${ok?"fights it off":"gets sick"}</span></div>`;
+ return `<p class="k"><b>Herd A</b> (8 buds of Ziggy):</p><div class="litter">${Array(8).fill(0).map(()=>cell(z,false,"Rr")).join("")}</div><p class="k"><b>Herd B</b> (8 bred babies):</p><div class="litter">${herdB.map(b=>cell(b,b.r==="rr",b.r[0]==="r"&&b.r[1]==="R"?"Rr":b.r)).join("")}</div>`;}
+
+/* ---------- job: cross ---------- */
+function runCross(job){const k=job.k,G=GENES[k],keys=[k];const g1=norm(k,full(job.p1.g)[k]),g2=norm(k,full(job.p2.g)[k]);
+ const st=$("stage");
+ st.innerHTML=`<h2>Job ${cur.j+1}: An order for ${esc(job.who)}</h2>
+ <div class="order"><span class="e">🧾</span><span><b>${esc(job.who)}</b> wants a Fuzzling with <b>${job.want}${k==="e"?" ears":k==="c"?" fur":""}</b>. You'll breed <b>${esc(job.p1.n)}</b> and <b>${esc(job.p2.n)}</b>.</span></div>
+ <div class="pets">${petCard(job.p1,keys)}<span class="x" aria-label="bred with">✖</span>${petCard(job.p2,keys)}</div>
+ <div class="step" id="s1"><h3>Step 1: Fill in the Punnett square</h3>
+ <p>${job.pre?`${esc(job.p1.n)}'s alleles are across the top and ${esc(job.p2.n)}'s are down the side.`:`First tap the dashed boxes to put <b>${esc(job.p1.n)}'s</b> two alleles across the top and <b>${esc(job.p2.n)}'s</b> two alleles down the side.`} Then tap each box to choose the baby's genotype.</p>
+ <table class="pun" aria-label="Punnett square"><tr><th class="corner">${esc(job.p2.n)} ↓<br>${esc(job.p1.n)} →</th>${[0,1].map(c=>`<th>${job.pre?g1[c]:`<button type="button" data-ax="t${c}" aria-label="Top allele ${c+1}">?</button>`}</th>`).join("")}</tr>
+ ${[0,1].map(r=>`<tr><th>${job.pre?g2[r]:`<button type="button" data-ax="l${r}" aria-label="Side allele ${r+1}">?</button>`}</th>${[0,1].map(c=>`<td><button type="button" data-bx="${r*2+c}" aria-label="Box row ${r+1} column ${c+1}">?</button></td>`).join("")}</tr>`).join("")}</table>
+ <div class="row" style="justify-content:center"><button type="button" id="chk">Check my Punnett square</button></div><div id="f1"></div></div>
+ <div class="step hide" id="s2"><h3>Step 2: Predict</h3><p>What is the chance that each baby has <b>${job.want}${k==="e"?" ears":k==="c"?" fur":""}</b>?</p><div class="opts" id="pr">${[0,.25,.5,.75,1].map(p=>`<button type="button" data-p="${p}">${pct(p)}</button>`).join("")}</div><div id="f2"></div></div>
+ <div class="step hide" id="s3"><h3>Step 3: Breed a litter</h3><div class="row"><button type="button" id="br">🐣 Breed a litter of 4</button></div><div id="lit"></div><div id="f3"></div></div>`;
+ const ax={t:job.pre?[g1[0],g1[1]]:[null,null],l:job.pre?[g2[0],g2[1]]:[null,null]};const bx=[null,null,null,null];
+ st.querySelectorAll("[data-ax]").forEach(b=>b.onclick=()=>{const s=b.dataset.ax[0],i=+b.dataset.ax[1];const cyc=[...G.a];const nv=ax[s][i]===null?cyc[0]:cyc[(cyc.indexOf(ax[s][i])+1)%2];ax[s][i]=nv;b.textContent=nv;b.className="";});
+ const opts=genoOpts(k);
+ st.querySelectorAll("[data-bx]").forEach(b=>b.onclick=()=>{const i=+b.dataset.bx;bx[i]=bx[i]===null?opts[0]:opts[(opts.indexOf(bx[i])+1)%3];b.innerHTML=`${bx[i]}<span class="tw">${phen(k,bx[i])}</span>`;b.className="";b.setAttribute("aria-label",`Box row ${Math.floor(i/2)+1} column ${i%2+1}: ${bx[i]}, ${phen(k,bx[i])}`);});
+ $("chk").onclick=()=>{let ok=true,msg=[];
+  if(!job.pre){const tOk=ax.t[0]&&ax.t[1]&&norm(k,ax.t.join(""))===g1,lOk=ax.l[0]&&ax.l[1]&&norm(k,ax.l.join(""))===g2;
+   st.querySelectorAll('[data-ax^="t"]').forEach(b=>b.className=tOk?"ok":"no");st.querySelectorAll('[data-ax^="l"]').forEach(b=>b.className=lOk?"ok":"no");
+   if(!tOk){ok=false;msg.push(`${esc(job.p1.n)} is <b>${g1}</b>, so the top should be ${g1[0]} and ${g1[1]}.`);}if(!lOk){ok=false;msg.push(`${esc(job.p2.n)} is <b>${g2}</b>, so the side should be ${g2[0]} and ${g2[1]}.`);}}
+  if(ok){let bad=0;for(let i=0;i<4;i++){const want=sortG(k,ax.t[i%2],ax.l[Math.floor(i/2)]);const b=st.querySelector(`[data-bx="${i}"]`);const good=bx[i]===want;b.className=good?"ok":"no";if(!good)bad++;}
+   if(bad){ok=false;msg.push(`${bad} box${bad>1?"es need":" needs"} fixing. Each box takes the letter at the top of its column and the letter at the start of its row.${G.k==="dom"?" Write the capital letter first.":""}`);}}
+  else st.querySelectorAll("[data-bx]").forEach(b=>b.className="");
+  grade("sq",ok);
+  $("f1").innerHTML=ok?`<div class="fb ok"><b class="okt">✔ Correct!</b> ${cur.first.sq?"First try: ⭐":"Nice fix."}</div>`:`<div class="fb no"><b class="not">Not yet.</b> ${msg.join(" ")}</div>`;
+  if(ok){$("chk").disabled=true;st.querySelectorAll("[data-ax],[data-bx]").forEach(b=>b.disabled=true);$("s2").classList.remove("hide");$("pr").querySelector("button").focus();}};
+ const wl=job.want+(k==="e"?" ears":k==="c"?" fur":"");const right=prob(k,g1,g2,job.want);const all=boxes(k,g1,g2);const n=all.filter(x=>phen(k,x)===job.want).length;
+ st.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=+b.dataset.p,ok=Math.abs(p-right)<1e-9;grade("pr",ok);b.className=ok?"ok":"no";
+  $("f2").innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?`<b class="okt">✔ Yes!</b>`:`<b class="not">Try again.</b>`} ${ok?`${n} of the 4 boxes ${n===1?"gives":"give"} ${wl} (${all.filter(x=>phen(k,x)===job.want).join(", ")||"none"}), so each baby has a <b>${pct(right)}</b> chance.`:"Count how many of the 4 boxes would give that trait. Each box is 25%."}</div>`;
+  if(ok){st.querySelectorAll("[data-p]").forEach(x=>x.disabled=true);$("s3").classList.remove("hide");$("br").focus();}});
+ let litters=0;
+ $("br").onclick=()=>{litters++;const L=[];for(let i=0;i<4;i++)L.push({g:baby(job.p1.g,job.p2.g)});const hits=L.filter(b=>phen(k,b.g[k])===job.want).length;
+  $("lit").innerHTML=litterHTML(L,keys,g=>phen(k,g[k])===job.want);
+  if(hits){$("br").disabled=true;if(cur.first.done===undefined){cur.first.done=true;cur.got++;}
+   $("f3").innerHTML=`<div class="fb ok"><b class="okt">Order filled!</b> ${hits} of 4 babies ${hits===1?"has":"have"} ${job.want}${k==="e"?" ears":k==="c"?" fur":""}. You predicted ${pct(right)}, which is ${4*right} of 4.${hits!==4*right?" The litter didn't match the prediction exactly. That's normal: each baby is a new chance, like a coin flip.":" Right on the prediction!"}</div>
+   <div class="row"><button type="button" class="g" id="b20">Breed 40 more to test the prediction</button></div><div id="t20"></div>`;
+   $("b20").onclick=()=>{$("t20").innerHTML=tallyHTML(k,job.p1.g,job.p2.g,40)+`<p class="k">With more babies, the results usually get closer to the Punnett square's prediction.</p>`;};
+   finishJob();}
+  else $("f3").innerHTML=`<div class="fb no"><b class="not">No ${job.want} babies this time.</b> A ${pct(right)} chance doesn't promise one in every litter. Each baby is a new chance. Breed again!</div>`;
+ };}
+
+/* ---------- job: pick parents ---------- */
+function wantTxt(w){return Object.keys(w).map(k=>k==="e"?w[k]+" ears":w[k]+(k==="c"?" fur":"")).join(" and ");}
+function pairProb(a,b,w){return Object.keys(w).reduce((p,k)=>p*prob(k,full(a.g)[k],full(b.g)[k],w[k]),1);}
+function miniPun(k,g1,g2,want){const bb=boxes(k,g1,g2);return `<table class="pun" style="border-spacing:3px"><tr><th class="corner">${GENES[k].n}</th><th>${g1[0]}</th><th>${g1[1]}</th></tr>${[0,1].map(r=>`<tr><th>${g2[r]}</th>${[0,1].map(c=>{const x=bb[r*2+c];return `<td><button type="button" disabled class="${phen(k,x)===want?"ok":""}" style="opacity:1">${x}</button></td>`;}).join("")}</tr>`).join("")}</table>`;}
+function runPick(job){const keys=CH[cur.ch].keys,K=job.kennel,w=job.want;let best=0;
+ for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++)best=Math.max(best,pairProb(K[i],K[j],w));
+ const st=$("stage");
+ st.innerHTML=`<h2>Job ${cur.j+1}: Pick the parents</h2>
+ <div class="order"><span class="e">🧾</span><span><b>${esc(job.who)}</b> wants a Fuzzling with <b>${wantTxt(w)}</b>, ${job.need}.</span></div>
+ <p>Tap <b>two</b> pets in the kennel to be the parents. Use their genotypes to find the pair with the best chance.</p>
+ <div class="pets" id="ken">${K.map((p,i)=>petCard(p,keys.filter(k=>k in w||p.g[k]),{btn:String(i)})).join("")}</div>
+ <div class="row" style="justify-content:center"><button type="button" id="go" disabled>Breed these two</button></div><div id="f1"></div><div id="lit"></div>`;
+ let sel=[];
+ st.querySelectorAll("[data-pet]").forEach(b=>b.onclick=()=>{const i=+b.dataset.pet;if(sel.includes(i))sel=sel.filter(x=>x!==i);else{sel.push(i);if(sel.length>2)sel.shift();}
+  st.querySelectorAll("[data-pet]").forEach(x=>x.setAttribute("aria-pressed",sel.includes(+x.dataset.pet)?"true":"false"));$("go").disabled=sel.length!==2;});
+ $("go").onclick=()=>{const a=K[sel[0]],b=K[sel[1]],p=pairProb(a,b,w),ok=Math.abs(p-best)<1e-9,first=grade("pk",ok);
+  const parts=Object.keys(w).map(k=>{const pk=prob(k,full(a.g)[k],full(b.g)[k],w[k]);return `<div style="display:inline-block;margin:0 8px;vertical-align:top;text-align:center">${miniPun(k,norm(k,full(a.g)[k]),norm(k,full(b.g)[k]),w[k])}<small>${w[k]}${k==="e"?" ears":""}: <b>${frac(pk)}</b></small></div>`;}).join("");
+  const math=Object.keys(w).length>1?`<p>Chance of both: ${Object.keys(w).map(k=>frac(prob(k,full(a.g)[k],full(b.g)[k],w[k])).split(" ")[0]).join(" × ")} = <b>${pct(p)}</b></p>`:`<p>Chance: <b>${pct(p)}</b></p>`;
+  if(ok){cur.got=first?3:1;
+   st.querySelectorAll("[data-pet]").forEach(x=>x.disabled=true);$("go").disabled=true;
+   $("f1").innerHTML=`<div class="fb ok"><b class="okt">✔ Great pair: ${esc(a.n)} and ${esc(b.n)}!</b> ${best===1?"Every baby will match the order.":"That's the best chance in the kennel."}<div>${parts}</div>${math}</div>`;
+   const L=[];for(let i=0;i<4;i++)L.push({g:baby(a.g,b.g)});const hit=g=>Object.keys(w).every(k=>phen(k,g[k])===w[k]);
+   $("lit").innerHTML=`<h3>Their litter</h3>${litterHTML(L,keys.filter(k=>k in w||a.g[k]),hit)}`;
+   if(!L.some(x=>hit(x.g))){const extra=[];do{extra.length=0;extra.push({g:baby(a.g,b.g)});}while(!hit(extra[0].g));$("lit").innerHTML+=`<p class="k">No match in the first litter, so you bred once more:</p>${litterHTML(extra,keys.filter(k=>k in w||a.g[k]),hit)}`;}
+   finishJob();}
+  else $("f1").innerHTML=`<div class="fb no"><b class="not">There's a better pair.</b> ${esc(a.n)} and ${esc(b.n)} give a ${pct(p)} chance.<div>${parts}</div>${math}<p>Look for parents whose alleles can only make the trait the customer wants. Pick two and try again.</p></div>`;};}
+
+/* ---------- job: mystery parent (test cross) ---------- */
+function runMystery(job){const k=job.k,G=GENES[k],keys=[k],D=G.a[0],r=G.a[1];const hidden=Math.random()<.5?D+D:D+r;const pet={n:job.pet.n,g:{[k]:hidden}};
+ const domPh=G.dom,recPh=G.rec;const recMate=job.mates.findIndex(m=>norm(k,full(m.g)[k])===r+r);
+ const st=$("stage");let seen=[],mate=null,solved=false;
+ st.innerHTML=`<h2>Job ${cur.j+1}: The mystery of ${esc(pet.n)}</h2>
+ <div class="order"><span class="e">🔍</span><span><b>${esc(job.who)}</b> needs to know ${esc(pet.n)}'s genotype. ${esc(pet.n)} has ${domPh}${k==="e"?" ears":" fur"}, so ${esc(pet.n)} could be <b>${D+D}</b> or <b>${D+r}</b>.</span></div>
+ <div class="pets">${petCard(pet,keys,{hide:{[k]:1}})}</div>
+ <div class="step"><h3>Step 1: Choose a mate for the test cross</h3><p>Which mate will tell you the most about ${esc(pet.n)}'s hidden alleles?</p><div class="pets">${job.mates.map((m,i)=>petCard(m,keys,{btn:String(i)})).join("")}</div><div id="f1"></div></div>
+ <div class="step hide" id="s2"><h3>Step 2: Breed and look for clues</h3><div class="row"><button type="button" id="br">🐣 Breed 4 babies</button><button type="button" class="g" id="sw">Switch mates</button></div><div id="lit"></div><p id="sum" class="k"></p>
+ <p><b>What is ${esc(pet.n)}'s genotype?</b></p><div class="opts"><button type="button" data-c="${D+D}">${esc(pet.n)} is ${D+D}</button><button type="button" data-c="${D+r}">${esc(pet.n)} is ${D+r}</button></div><div id="f2"></div></div>`;
+ const pickMate=i=>{mate=job.mates[i];seen=[];$("lit").innerHTML="";$("sum").textContent="";$("s2").classList.remove("hide");
+  st.querySelectorAll("[data-pet]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.pet===i?"true":"false"));
+  const ok=i===recMate,first=grade("mate",ok),mg=norm(k,full(mate.g)[k]);
+  $("f1").innerHTML=ok?`<div class="fb ok"><b class="okt">✔ Smart choice${first?": ⭐":""}!</b> ${esc(mate.n)} is <b>${mg}</b> and can only pass on <b>${r}</b>. So if ${esc(pet.n)} carries a hidden <b>${r}</b>, some babies will be <b>${r+r}</b> and show ${recPh}${k==="e"?" ears":" fur"}.</div>`
+   :`<div class="fb no"><b class="not">Hmm.</b> ${esc(mate.n)} is <b>${mg}</b>, so every baby gets a <b>${D}</b> from ${esc(mate.n)} and will show ${domPh}${k==="e"?" ears":" fur"} no matter what. Those babies can't reveal anything. Try breeding anyway, then switch mates.</div>`;};
+ st.querySelectorAll("[data-pet]").forEach(b=>b.onclick=()=>{if(!solved)pickMate(+b.dataset.pet);});
+ $("sw").onclick=()=>{const i=job.mates.indexOf(mate);pickMate((i+1)%job.mates.length);};
+ $("br").onclick=()=>{const L=[];for(let i=0;i<4;i++)L.push({g:baby(pet.g,mate.g)});seen=seen.concat(L.map(b=>({b:b.g,m:mate.n})));
+  $("lit").innerHTML+=`<p class="k">Litter with ${esc(mate.n)}:</p>`+litterHTML(L,keys,g=>phen(k,g[k])===recPh);
+  const withRec=seen.filter(s=>norm(k,full(job.mates.find(m=>m.n===s.m).g)[k])===r+r);const recKids=withRec.filter(s=>phen(k,s.b[k])===recPh).length;
+  $("sum").textContent=withRec.length?`So far with a ${r+r} mate: ${withRec.length} babies, ${recKids} with ${recPh}${k==="e"?" ears":" fur"}.`:`So far: ${seen.length} babies, all ${domPh}. A ${D+D} mate can't reveal anything.`;};
+ st.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(solved)return;const claim=b.dataset.c,ok=claim===hidden;
+  const withRec=seen.filter(s=>norm(k,full(job.mates.find(m=>m.n===s.m).g)[k])===r+r);const recKids=withRec.filter(s=>phen(k,s.b[k])===recPh).length;
+  if(!withRec.length){$("f2").innerHTML=`<div class="fb no"><b class="not">You don't have evidence yet.</b> Breed ${esc(pet.n)} with ${esc(job.mates[recMate].n)} (${r+r}) and look at the babies first.</div>`;return;}
+  if(claim===D+D&&recKids===0&&!ok){ /* unlucky: Dr but no recessive babies yet. Don't count it wrong. */
+   $("f2").innerHTML=`<div class="fb no"><b class="not">Not enough proof yet.</b> ${withRec.length} babies is a small sample. A ${D+r} parent can have 4 ${domPh} babies in a row about 1 time in 16. Breed another litter to be more sure.</div>`;return;}
+  if(!ok&&claim===D+r&&recKids===0){$("f2").innerHTML=`<div class="fb no"><b class="not">Check the evidence.</b> If ${esc(pet.n)} were ${D+r}, about half the babies with a ${r+r} mate would show ${recPh}${k==="e"?" ears":" fur"}. None have. Breed more if you're unsure.</div>`;grade("gt",false);return;}
+  grade("gt",ok);b.className=ok?"ok":"no";
+  if(!ok){$("f2").innerHTML=`<div class="fb no"><b class="not">Look again.</b> A baby with ${recPh}${k==="e"?" ears":" fur"} is <b>${r+r}</b>. It had to get one <b>${r}</b> from each parent, including ${esc(pet.n)}.</div>`;return;}
+  solved=true;cur.got++;st.querySelectorAll("[data-c],[data-pet]").forEach(x=>x.disabled=true);$("br").disabled=true;$("sw").disabled=true;
+  $("f2").innerHTML=`<div class="fb ok"><b class="okt">✔ Solved! ${esc(pet.n)} is ${hidden}.</b> ${hidden===D+r?`A ${recPh} baby (${r+r}) needs a <b>${r}</b> from both parents, so ${esc(pet.n)} must carry one.`:`${withRec.length} babies with a ${r+r} mate and not one showed ${recPh}${k==="e"?" ears":" fur"}. If ${esc(pet.n)} carried a ${r}, about half would. ${esc(pet.n)} is almost surely ${D+D}.`} This is called a <b>test cross</b>.</div>`;
+  st.querySelector(".pets .pet code").textContent=hidden;finishJob();});}
+
+/* ---------- job: quiz ---------- */
+function runQuiz(job){const st=$("stage");let qi=0,right=0;
+ const show=()=>{const q=job.qs[qi];let done=false;
+  st.innerHTML=`<h2>Job ${cur.j+1}: ${esc(job.name)}</h2><p class="k">Question ${qi+1} of ${job.qs.length}</p>${q.pic?`<div id="pic">${q.pic()}</div>`:""}<p style="font-size:17px">${q.q}</p><div class="opts col" id="op">${q.o.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join("")}</div><div id="fb"></div>`;
+  if(q.after)q.after();
+  st.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{if(done)return;const ok=+b.dataset.i===q.a;const first=grade("q"+qi,ok);if(ok&&first)right++;b.className=ok?"ok":"no";
+   if(!ok){$("fb").innerHTML=`<div class="fb no"><b class="not">Not quite.</b> Think about it and try another answer.</div>`;return;}
+   done=true;st.querySelectorAll("[data-i]").forEach(x=>x.disabled=true);
+   $("fb").innerHTML=`<div class="fb ok"><b class="okt">✔ Correct!</b> ${q.why}</div><div class="row"><button type="button" id="nq">${qi<job.qs.length-1?"Next question ➜":"See your stars"}</button></div>`;
+   $("nq").onclick=()=>{qi++;if(qi<job.qs.length){show();window.scrollTo({top:0,behavior:"smooth"});}else{cur.got=Math.round(3*right/job.qs.length);$("nq").remove();finishJob(`<p>You got ${right} of ${job.qs.length} right on the first try.</p>`);}};$("nq").focus();});};
+ show();}
+
+/* ---------- DNA → protein → trait ---------- */
+const DNA0="TACGGATTCAAGCTA";
+const CODON={TAC:["Met","#6b3fbf"],GGA:["Pro","#c2417f"],TTC:["Lys","#1b8a5a"],AAG:["Phe","#e8701a"],CTA:["Asp","#2f6fde"]};
+function aa(c){if(CODON[c])return CODON[c];const h=[...c].reduce((a,x)=>a*7+x.charCodeAt(0),3);const n=["Ser","Gly","Val","Trp","Cys","His","Arg"],col=["#8a6a3a","#0b8a8f","#b02a4a","#3b4fa0","#d6336c","#4d7c2a","#b98418"];
+ /* third letter changes in these codons keep the same part (a silent change) */
+ const base=Object.keys(CODON).find(k=>k.slice(0,2)===c.slice(0,2));if(base)return CODON[base];return [n[h%n.length],col[h%col.length]];}
+let dnaNow=DNA0;
+function dnaHTML(){dnaNow=DNA0;return `<div class="card" style="background:var(--soft)"><p class="k" style="margin-top:0">Fur gene DNA (tap a letter to change it):</p><div class="dna" id="dna"></div><p class="k">Protein built from the code:</p><svg class="prot" id="prot" viewBox="0 0 420 120" role="img" aria-label="Protein chain"></svg><div style="display:flex;gap:12px;align-items:center" id="coat"></div><div class="row"><button type="button" class="g" id="dnaReset">Undo my changes</button></div></div>`;}
+function dnaDraw(){const d=$("dna");if(!d)return;const cod=[];for(let i=0;i<dnaNow.length;i+=3)cod.push(dnaNow.slice(i,i+3));
+ d.innerHTML=[...dnaNow].map((ch,i)=>`<button type="button" data-n="${i}" class="${(i%3===2?"cut ":"")+(ch!==DNA0[i]?"chg":"")}" aria-label="Letter ${i+1}: ${ch}">${ch}</button>`).join("");
+ d.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const i=+b.dataset.n,ord="ATCG",nv=ord[(ord.indexOf(dnaNow[i])+1)%4];dnaNow=dnaNow.slice(0,i)+nv+dnaNow.slice(i+1);dnaDraw();const nb=$("dna").querySelector(`[data-n="${i}"]`);if(nb)nb.focus();});
+ const parts=cod.map(aa),orig=[];for(let i=0;i<DNA0.length;i+=3)orig.push(aa(DNA0.slice(i,i+3))[0]);
+ const changed=parts.some((p,i)=>p[0]!==orig[i]);const letterChanged=dnaNow!==DNA0;
+ const first=parts.findIndex((p,i)=>p[0]!==orig[i]);let s="";const pts=parts.map((p,i)=>{const x=50+i*80;let y=60+(i%2?-18:18);if(first>=0&&i>=first)y=60+(i%2?34:-34)+(i-first)*6;return [x,Math.max(20,Math.min(104,y))];});
+ s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="5" stroke-linejoin="round"/>`;
+ parts.forEach((p,i)=>{const [px,py]=pts[i];s+=`<circle cx="${px}" cy="${py}" r="18" fill="${p[1]}" stroke="${p[0]!==orig[i]?"#f2b632":"none"}" stroke-width="4"/><text x="${px}" y="${py+4}" text-anchor="middle" font-size="12" fill="#fff" font-family="Lexend,system-ui,sans-serif">${p[0]}</text>`;});
+ $("prot").innerHTML=s;$("prot").setAttribute("aria-label","Protein chain: "+parts.map(p=>p[0]).join(", "));
+ $("coat").innerHTML=`${art({c:"Bb",e:"Ee"},80,changed)}<p style="margin:0">${!letterChanged?"Normal DNA → normal fur protein → <b>regular coat</b>.":changed?"The change swapped a part of the protein (gold ring), so it folds into a <b>different shape</b>. The fur grows <b>long and fluffy</b>. That's a mutation that changed a trait.":"You changed a letter, but the protein came out <b>exactly the same</b>. Some codes mean the same part. The coat doesn't change: a <b>neutral</b> mutation."}</p>`;}
+function dnaWire(){dnaDraw();$("dnaReset").onclick=()=>{dnaNow=DNA0;dnaDraw();};}
+
+$("menuBtn").onclick=menu;
+menu();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>
