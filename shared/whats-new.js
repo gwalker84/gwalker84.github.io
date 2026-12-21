@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-21', i: '🚀', n: 'Mars Rover Mission', k: 'game', h: '/virtual-labs/mars-rover/',
+    t: 'Your team designs a Mars rover on a budget, picks a parachute, rockets and a landing system, and lands it without crashing. Then plan each sol\'s drive and use the right instrument at each science target.' },
   { d: '2026-12-21', i: '🔬', n: 'Microscope Simulator', k: 'lab', h: '/virtual-labs/microscope/',
     t: 'Learn the parts of a microscope, make your own wet-mount slides, and focus from 40× to 400×. Find the cells in onion, cheek, pond water and more, sketch them, and earn your Microscope Driver\'s License.' },
   { d: '2026-12-21', i: '⛏️', n: 'Fossil Dig', k: 'game', h: '/virtual-labs/fossil-dig/',

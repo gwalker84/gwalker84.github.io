@@ -79,6 +79,14 @@
       "8.LS4.6": "Be the bird and watch the best-hidden bugs take over the population.",
       "8.LS4.5": "Be the bird and see which bug traits get passed on over many generations.",
       "8.LS4.4": "See how one helpful trait helps bugs survive and have more young." }],
+    ["rover", "🚀", "Mars Rover Mission", "/virtual-labs/mars-rover/", "sci", "Game", {
+      "5.PS2.1": "Learn that gravity pulls your lander down toward the center of Mars, then land it safely.",
+      "7.PS3.1": "Read your touchdown kinetic energy from mass and speed and keep it under what your landing system can absorb.",
+      "8.PS2.1": "Pick airbags, legs or a sky crane so the ground's equal and opposite push doesn't wreck the rover.",
+      "8.PS2.2": "Balance parachute and rocket forces against weight, and see why the same rockets slow a heavier lander less.",
+      "8.PS2.4": "Compare your rover's mass and weight on Earth and on Mars, where gravity is weaker.",
+      "8.ESS1.3": "Use Mars's size, distance and year, including the radio delay that makes you plan a whole sol of moves.",
+      "6.ESS1.4": "Read the rock layers of Mount Sharp and the Jezero delta with superposition and cross-cutting." }],
     ["fdig", "⛏️", "Fossil Dig", "/virtual-labs/fossil-dig/", "sci", "Game", {
       "6.ESS1.4": "Dig rock layers one at a time, then use superposition, cross-cutting dikes and faults, erosion gaps and index fossils to order and date them.",
       "8.LS4.1": "Find where ammonites and mosasaurs disappear, compare horse teeth through time, and read the fossil record graph in the Museum of Deep Time." }],
