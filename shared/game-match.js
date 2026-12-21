@@ -92,6 +92,10 @@
     ["rocks", "🪨", "Rock Cycle Lab", "/virtual-labs/rock-cycle/", "sci", "Lab", {
       "6.ESS2.1": "Use heat, pressure, weathering and melting to turn one kind of rock into another.",
       "5.ESS2.1": "See how water, air and heat inside Earth change rocks over time." }],
+    ["scope", "🔬", "Microscope Simulator", "/virtual-labs/microscope/", "sci", "Lab", {
+      "6.LS1.1": "Make slides and use a microscope to find evidence that onion, cheek, pond water and blood are made of cells, and that salt is not.",
+      "6.LS1.2": "Focus to 400× and find cell walls, nuclei and chloroplasts, then answer how each part helps the cell.",
+      "6.LS1.3": "Look at muscle tissue: many cells working together, the step between cells and organs." }],
     ["pets", "🐾", "Pet Genetics Lab", "/virtual-labs/pet-genetics/", "sci", "Game", {
       "8.LS3.1": "See how changing one DNA letter changes a protein and a pet's coat, and sort mutations as helpful, harmful or neutral.",
       "8.LS3.2": "Fill in Punnett squares to fill pet orders, and compare budding copies with bred babies." }],

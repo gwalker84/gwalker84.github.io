@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Microscope Simulator · Walker Labs</title>
+<meta name="description" content="Microscope Simulator: learn the parts of a compound microscope, make wet-mount slides, focus with the coarse and fine knobs, switch objective lenses, then sketch and identify cells. Onion, Elodea, cheek, cork, pond water, blood, muscle and salt slides, a Microscope Driver's License, and Mystery Slides (6.LS1.1, 6.LS1.2, 6.LS1.3).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f6f8,#0f161c);--card:light-dark(#fff,#17222b);--ink:light-dark(#14212b,#e8f0f5);--mut:light-dark(#526370,#a3b4c0);--line:light-dark(#d3dde4,#2c3b47);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--soft:light-dark(#eef4f7,#1d2b36);--acc:light-dark(#0b6e8a,#6cc8e0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#0b5f7a,#1f8a6f);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1240px;margin:auto;padding:14px max(2vw,10px) 80px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible,[tabindex]:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;background:var(--card)}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px}
+.modes button{display:grid;gap:4px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:14px}
+.modes button .e{font-size:38px;line-height:1}.modes button b{font:600 20px Fredoka,Lexend,system-ui,sans-serif}.modes button small{color:var(--mut);font-size:14px;line-height:1.35}
+.modes button .st{font-size:13.5px;color:var(--acc);font-weight:600}
+.slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.slides button{display:grid;gap:2px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:10px 12px}
+.slides button .e{font-size:28px;line-height:1}.slides button b{font:600 17px Fredoka,Lexend,sans-serif}.slides button small{color:var(--mut);font-size:13px;line-height:1.3}
+.slides button.done{border-color:#2e9d52}
+/* workspace */
+.work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(250px,.8fr) minmax(260px,.9fr);gap:12px;align-items:start}
+@media(max-width:1100px){.work{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.work .side{grid-column:1/-1}}
+@media(max-width:720px){.work{grid-template-columns:1fr}}
+.eyewrap{display:grid;justify-items:center;gap:8px}
+.eye{position:relative;width:min(100%,500px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#000;box-shadow:0 0 0 10px #10171d,0 0 0 13px #33414c;margin:12px}
+.eye canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.eye .vig{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 62%,#0008 86%,#000 100%);pointer-events:none}
+.eye .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18%;color:#e9f2f7;font-weight:600;font-size:17px;pointer-events:none;text-shadow:0 1px 3px #000}
+.read{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:14px}.read span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--soft)}
+.read .good{border-color:#2e9d52;color:var(--ok)}.read .bad{border-color:#c9822a}
+.ctrl h3{font-size:16px;margin:10px 0 4px}.ctrl h3:first-child{margin-top:0}
+.cg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cg button{min-width:52px}.cg button.on{background:#0b6e8a;border-color:#0b6e8a;color:#fff}
+.hold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,46px);gap:4px}
+.pad button{padding:0;min-width:0;min-height:0;font-size:18px}.pad .c{display:grid;place-items:center;font-size:11px;color:var(--mut);text-align:center;line-height:1.1}
+.knobs{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}.knobs span{font-size:14px}
+.zbar{height:10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin-top:6px}.zbar i{display:block;height:100%;background:#4aa3c0}
+.scopefig svg{width:100%;max-width:190px;display:block;margin:0 auto}
+.scopefig [data-part]{cursor:pointer}
+.k{color:var(--mut);font-size:14px}
+.side h2{font-size:22px;margin-bottom:6px}.side h3{font-size:17px;margin:10px 0 4px}.side p{margin:6px 0}
+.steps{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}.steps li{border:1px solid var(--line);border-radius:12px;padding:7px 10px;font-size:15px;background:var(--soft)}
+.steps li.now{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63255}.steps li.done{border-color:#2e9d52}.steps li.done::before{content:"✅ "}.steps li.todo{opacity:.6}
+.steps li small{display:block;color:var(--mut);font-size:13.5px}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.opts button.ok:disabled,.opts button.no:disabled{opacity:1}
+.fb{border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}
+.good{color:var(--ok)}.bad{color:var(--no)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.warn{border:2px solid #e08a1e;background:light-dark(#fff4e2,#3a2a12);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}
+.checks{display:grid;gap:6px;margin:6px 0}.checks label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px;cursor:pointer;background:var(--card)}
+.checks input{width:20px;height:20px;margin-top:2px;flex:none}.checks label.ok{border-color:#2e9d52}.checks label.no{border-color:#c92a2a}
+.sketch{display:grid;justify-items:center;gap:6px}.sketch canvas{width:min(100%,280px);aspect-ratio:1;border-radius:50%;background:#fff;border:3px solid #33414c;touch-action:none;cursor:crosshair}
+.pens{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pens button{min-width:44px;padding:4px 10px}.pens button[aria-pressed="true"]{box-shadow:0 0 0 3px #f2b632}
+.prep{max-width:820px;margin:auto}.prep .bench{font-size:38px;letter-spacing:6px;text-align:center;margin:6px 0}
+.prep .stepn{color:var(--mut);font-size:14px}
+.partsw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}@media(max-width:760px){.partsw{grid-template-columns:1fr}}
+.partsw .scopefig svg{max-width:360px}
+.plist{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.plist button{font-weight:400;background:var(--card);color:var(--ink);border-color:var(--line);font-size:14px;min-height:40px;padding:4px 10px}
+.plist button.seen{border-color:#2e9d52}.plist button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.plist button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.stars{color:#d99a00;letter-spacing:2px}
+.cert{border:6px double #0b6e8a;border-radius:16px;padding:18px;text-align:center;background:light-dark(#fbfdfe,#13212a);margin:10px 0}.cert h2{font-size:28px}.cert .nm{font:600 26px Fredoka,sans-serif;border-bottom:2px solid var(--line);display:inline-block;min-width:60%;margin:8px 0}
+details{border-top:1px solid var(--line);padding-top:6px;margin-top:8px}summary{cursor:pointer;font-weight:600}
+.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+.sr{position:absolute;left:-9999px}
+#printSheet{display:none}
+@media(max-width:720px){.eyewrap{position:sticky;top:0;z-index:5;padding:6px;gap:4px;box-shadow:0 6px 14px #0003}.eye{width:min(56vw,250px);margin:8px}.scopefig svg{max-width:130px}.read{font-size:12.5px;gap:4px}.read span{padding:1px 8px}}
+@media(pointer:coarse){.ktip{display:none}}
+@media print{body>*:not(#printSheet){display:none!important}#printSheet{display:block;color:#000;font:13px Lexend,sans-serif}
+ #printSheet .rec{display:grid;grid-template-columns:200px 1fr;gap:12px;border:1px solid #999;border-radius:8px;padding:8px;margin:8px 0;break-inside:avoid}#printSheet img{width:190px;height:190px;border-radius:50%;border:2px solid #333}
+ #printSheet .cert{border:6px double #0b6e8a;background:#fff}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🔬 Microscope Simulator</h1><p>Learn the parts, make your own slides, focus like a scientist, and find the cells hiding in everyday things.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="hud"><span class="pill" id="hMode">Choose a mode</span><span class="pill hide" id="hSlide"></span><span class="pill">⭐ <span id="hStars">0</span> stars</span><button class="g" id="menuBtn">🏠 Modes</button></div>
+
+<section id="vMenu"></section>
+<section id="vParts" class="hide"></section>
+<section id="vPrep" class="hide"></section>
+<section id="vLab" class="hide">
+ <div class="work">
+  <div class="card eyewrap">
+   <div class="eye" id="eye" tabindex="0" role="img" aria-label="View through the eyepiece"><canvas id="cv"></canvas><div class="vig"></div><div class="msg" id="eyeMsg"></div></div>
+   <div class="read" id="read" aria-live="polite"></div>
+   <p class="k ktip" style="margin:0;text-align:center">Tip: click the view, then use the arrow keys to move the slide.</p>
+  </div>
+  <div class="card ctrl" id="ctrl">
+   <div class="scopefig" id="fig"></div>
+   <h3>Light</h3>
+   <div class="cg"><button id="bLamp" class="g">💡 Turn on</button></div>
+   <div class="cg" style="margin-top:6px"><span class="k">Diaphragm</span><button class="g" id="bDiaM" aria-label="Less light">−</button><span id="diaV" class="k">3 of 5</span><button class="g" id="bDiaP" aria-label="More light">+</button></div>
+   <h3>Objective lens <span class="k">(turn the nosepiece)</span></h3>
+   <div class="cg" id="objs"></div>
+   <h3>Focus <span class="k">(press and hold)</span></h3>
+   <div class="knobs">
+    <span>Coarse</span><div class="cg"><button class="g hold" id="bCU" aria-label="Coarse focus: raise stage">▲</button><button class="g hold" id="bCD" aria-label="Coarse focus: lower stage">▼</button></div>
+    <span>Fine</span><div class="cg"><button class="g hold" id="bFU" aria-label="Fine focus: raise stage a little">▲</button><button class="g hold" id="bFD" aria-label="Fine focus: lower stage a little">▼</button></div>
+   </div>
+   <div class="zbar" title="Stage height"><i id="zbar"></i></div>
+   <h3>Stage <span class="k">(move the slide)</span></h3>
+   <div class="cg"><div class="pad">
+    <span></span><button class="g hold" id="bMU" aria-label="Move slide away from you">↑</button><span></span>
+    <button class="g hold" id="bML" aria-label="Move slide left">←</button><span class="c">move<br>slide</span><button class="g hold" id="bMR" aria-label="Move slide right">→</button>
+    <span></span><button class="g hold" id="bMD" aria-label="Move slide toward you">↓</button><span></span></div>
+    <button class="g" id="bClip">📎 Clip slide</button></div>
+  </div>
+  <div class="card side" id="side" aria-live="polite"></div>
+ </div>
+</section>
+</main>
+<div id="printSheet"></div>
+<footer>Microscope Simulator · Mr. Walker's Walker Labs · pairs with <a href="/virtual-labs/cell-explorer/">Cell Explorer</a></footer>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="/shared/explain-pics.js?v=1"></script>
+<script src="/shared/explain.js?v=2"></script>
+<script src="app.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>
