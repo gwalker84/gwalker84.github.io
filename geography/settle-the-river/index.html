@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settle the River · Walker Labs</title>
+<meta name="description" content="Settle the River: pick where to build a town in a river valley by weighing fresh water, farmland, flood safety, trade and building materials, then lead it through 100 years of floods, droughts and trade booms.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--soft:light-dark(#eef4f3,#1b2f34);--ac:#0b8a8f;--ok:light-dark(#2e7d4f,#5fd08a);--bad:light-dark(#c92a2a,#ff8a8a);--warn:light-dark(#9a5b00,#f2b632);
+--t-g:light-dark(#cfe3a0,#4d5d30);--t-F:light-dark(#a6d98a,#2f5f37);--t-B:light-dark(#dcc28e,#6e5b38);--t-H:light-dark(#c4ab80,#5c4c35);--t-M:light-dark(#9a9a9a,#4b4e55);--t-W:light-dark(#6aa964,#24482b);--t-S:light-dark(#8fb39a,#2d4c43);--t-D:light-dark(#f2e1ab,#6b5e3f);--t-w:light-dark(#5aa6dc,#2a6f9f);--t-O:light-dark(#3f86c4,#1d4e78);--riv:light-dark(#3d8fd0,#4aa3e0);--deco:light-dark(#0000002e,#ffffff30);--halo:light-dark(#ffffffd9,#0d1719e0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#0b6e7a,#2d5a2a);color:#fff;padding:14px max(4vw,14px) 16px}
+header a{color:#fff;font-size:14px}h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9;max-width:900px}
+main{max-width:1250px;margin:auto;padding:16px max(3vw,12px) 40px}
+.save{font-size:14px;color:var(--mut);margin:0 0 12px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button.sm{min-height:38px;padding:4px 10px;font-size:14px}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,summary:focus-visible,#map:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.card h3{font-size:20px;margin-bottom:6px}
+.hide{display:none!important}.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grp{margin-top:14px}.grp h3{font-size:19px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:8px}
+.modes button{min-height:118px;text-align:left;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:6px solid var(--c);padding:12px 16px;font-weight:400}
+.modes b{font:700 21px Fredoka,sans-serif;display:block}.modes small{color:var(--mut);display:block;font-size:14px}.modes .st{color:var(--warn);font-weight:600}
+.rec{display:inline-block;margin-left:6px;font-size:13px;font-weight:600;background:#f2b632;color:#231a00;border-radius:99px;padding:1px 10px;vertical-align:middle}
+.how{margin-top:12px}.how summary{cursor:pointer;font-weight:600}.how ul{margin:6px 0 0;padding-left:20px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px;font-weight:600;font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.mapc{padding:8px;position:sticky;top:8px}
+@media(max-width:880px){.wrap{grid-template-columns:1fr}.mapc{position:static}}
+#map{display:block;width:100%;height:auto;max-height:calc(100vh - 120px);margin:auto;border-radius:12px;touch-action:manipulation;cursor:pointer}
+.t-g{fill:var(--t-g)}.t-F{fill:var(--t-F)}.t-B{fill:var(--t-B)}.t-H{fill:var(--t-H)}.t-M{fill:var(--t-M)}.t-W{fill:var(--t-W)}.t-S{fill:var(--t-S)}.t-D{fill:var(--t-D)}.t-w{fill:var(--t-w)}.t-O{fill:var(--t-O)}
+.deco{stroke:var(--deco);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none}.decof{fill:var(--deco);pointer-events:none}
+.riv{stroke:var(--riv);fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.rap{stroke:#fff;stroke-width:3;stroke-dasharray:4 6;fill:none;opacity:.85;pointer-events:none}
+.rl{font:600 15px Lexend,sans-serif;fill:light-dark(#0d4a7a,#cfe8ff);paint-order:stroke;stroke:var(--halo);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+.grid{stroke:light-dark(#00000014,#ffffff12);stroke-width:1;fill:none;pointer-events:none}
+.cur{fill:none;stroke:#f2b632;stroke-width:4;pointer-events:none}.cur.kb{stroke-dasharray:6 4}
+.pin{fill:none;stroke:light-dark(#22354f,#e6f0ef);stroke-width:2.5;stroke-dasharray:5 4;pointer-events:none}
+.farm{fill:url(#farm);pointer-events:none}.town{font-size:34px;pointer-events:none}
+.heat{pointer-events:none}.hl{font:700 22px sans-serif;pointer-events:none}
+.cap{margin:6px 4px 0;font-size:14px;color:var(--mut)}
+.quick{margin:8px 4px 0;font-size:15px}
+.side{display:grid;gap:12px}
+.fac{display:grid;grid-template-columns:28px minmax(110px,1fr) minmax(90px,1.4fr) 54px;gap:6px;align-items:center;padding:3px 0;font-size:15px}
+.fac .em{font-size:20px;text-align:center}.meter{height:12px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--c,#0b8a8f);border-radius:99px}
+.fac b{font-size:14px;text-align:right}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:1px 9px;border:1px solid var(--line);margin:2px 4px 2px 0}
+.tag.p{background:light-dark(#e3f4ea,#173826);border-color:light-dark(#9fd3b1,#2f6b47)}.tag.m{background:light-dark(#fde8e8,#3a1616);border-color:light-dark(#efaaaa,#7a2f2f)}
+.notes{margin:8px 0 0;padding-left:20px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chips button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;min-height:40px;font-size:14px}.chips button[aria-pressed=true]{border-color:#0b8a8f;background:light-dark(#dff3f2,#123a3c);font-weight:600}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;font-size:14px}th{font-weight:600}
+.cmp td.best{font-weight:700;color:var(--ok)}
+.proj{display:grid;gap:8px;margin:8px 0}
+.pj{text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:400;border-radius:14px;padding:8px 12px;display:grid;grid-template-columns:34px 1fr;gap:4px 8px;align-items:start}
+.pj .i{font-size:24px;line-height:1.2}.pj b{font-weight:600}.pj small{display:block;color:var(--mut);font-size:14px}
+.pj[aria-pressed=true]{border-color:#0b8a8f;background:light-dark(#dff3f2,#123a3c)}.pj:disabled{opacity:.55}
+.built{font-size:14px;margin:4px 0 0}
+.ov{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;z-index:2147483000}
+.box{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;max-width:600px;width:100%;max-height:92vh;overflow:auto;border:1px solid var(--line)}
+.box h2{font-size:26px;margin-bottom:6px}.qopts{display:grid;gap:8px;margin:12px 0}.qopts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}
+.qopts button:disabled{opacity:1}.qopts button.right{border-color:#2e9d52;background:light-dark(#e3f4ea,#173826)}.qopts button.wrong{border-color:#c92a2a;background:light-dark(#fde8e8,#3a1616)}
+.fb{margin:8px 0;font-size:15px}.big{font:700 34px Fredoka,sans-serif}
+.msg{background:var(--soft);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:15px}.msg.bad{border-left:5px solid #c92a2a;color:var(--ink)}
+.chart{width:100%;max-width:620px;height:auto;display:block;margin:6px auto 0}.chart text{font:13px Lexend,sans-serif;fill:var(--mut)}.chart .v{fill:var(--ink);font-weight:600}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 4px 0}.legend span{display:inline-flex;align-items:center;gap:4px}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid var(--line)}
+textarea{width:100%;min-height:80px;font:16px Lexend,sans-serif;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🏞️ Settle the River</h1><p>Pick the spot for a new town in a river valley. Weigh fresh water, farmland, flood safety, trade and building materials, then lead your town through 100 years of floods, droughts and trade booms.</p></header>
+<main>
+<p class="save" id="save"></p>
+<section id="menu">
+<div class="card"><h2>Pick a river valley</h2>
+<p class="mut" style="margin:4px 0 0">Every valley is a simplified map of a real place. Tap any square to see what a town there would have. When you find your spot, found your town and watch it grow for 100 years, 20 years at a time.</p>
+<div class="grp"><h3>🌎 Western Hemisphere <small class="mut">(6th grade)</small><span class="rec hide" id="rec-west">Your class</span></h3><div class="modes" id="m-west"></div></div>
+<div class="grp"><h3>🌍 Eastern Hemisphere <small class="mut">(7th grade)</small><span class="rec hide" id="rec-east">Your class</span></h3><div class="modes" id="m-east"></div></div>
+<details class="how"><summary>How to play</summary><ul>
+<li><b>Look before you build.</b> Tap squares on the map. Each spot is rated for fresh water, farmland, flood safety, trade, building materials and health.</li>
+<li><b>No spot is perfect.</b> The richest soil floods. High ground is safe but may be far from fields. A spot where two rivers meet gets the most traders.</li>
+<li><b>Lead for 100 years.</b> Every 20 years you pick one project, like a levee, canals or docks. Most projects help the town but change the land and river around it.</li>
+<li><b>Then the valley acts.</b> Floods, droughts, sickness and trade booms come. Your site and your projects decide how your town handles them.</li>
+<li><b>Council questions:</b> answer one geography question every 20 years. Right answers bring new settlers.</li>
+<li><b>Stars:</b> grow your town close to the best spot's size, and keep the environment healthy (50 or more) for 3 stars.</li>
+</ul></details>
+</div>
+</section>
+
+<section id="game" class="hide">
+<div class="bar" id="bar"></div>
+<div class="wrap">
+<div class="card mapc"><svg id="map" viewBox="0 0 720 480" tabindex="0" role="application" aria-label="Valley map. Use the arrow keys to move and Enter to pick a square."></svg>
+<p class="quick" id="quick" aria-live="polite"></p>
+<div class="legend" id="legend"></div>
+<p class="cap" id="mapcap">Simplified map for learning. North is up. Each square is a possible town site.</p></div>
+<div class="side" id="side"></div>
+</div>
+</section>
+
+<section id="done" class="hide"></section>
+</main>
+<div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true" aria-labelledby="boxh"></div></div>
+<footer>Settle the River · Walker Labs · Mr. Walker's Social Studies Lab · Maps, numbers and events are simplified for learning.</footer>
+<script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=2"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script src="engine.js?v=1"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=n=>Math.round(n).toLocaleString("en-US");
+const T=48,K="mwSettleRiver";
+const FC={water:"#2f7fd0",food:"#6a9a1f",safety:"#7a5bd0",trade:"#0b8a8f",mat:"#a0662a",health:"#d0476a"};
+const REASONS=[["water","💧 Fresh water"],["food","🌾 Farmland"],["safety","🛡️ Safe from floods"],["trade","⛵ Trade"],["mat","🪵 Building materials"],["health","❤️ Healthy place"]];
+let M=null,S=null,cur=null,sel=null,kb=false,short=[],reason=null,proj=null,Qs=[],heat=false,R=Math.random;
+const prog=()=>{try{return JSON.parse(localStorage.getItem(K)||"{}")}catch(e){return{}}};
+const saveProg=p=>{try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}};
+const GS=window.MWGame?MWGame({name:"Settle the River",key:"str",area:"ss",site:"Social Studies Lab",where:()=>M?("Settle the River, "+M.name+(S?", years "+(S.era*20+1)+"-"+(S.era*20+20):", choosing a site")):"Menu",notes:()=>journal()}):{answer(){},run(){},box(){},student(){return null}};
+GS.box($("save"));
+
+/* ---------- menu ---------- */
+function menu(){
+ const p=prog();
+ ["west","east"].forEach(h=>{
+  $("m-"+h).innerHTML=STR.MAPS.filter(m=>m.hemi===h).map(m=>{const r=p[m.id];return `<button data-m="${m.id}" style="--c:${h==="west"?"#0b6e7a":"#8a4b14"}"><b>${m.icon} ${esc(m.name)}</b><small>${esc(m.place)}</small><small>${esc(m.intro.split(". ")[0])}.</small>${r?`<small class="st">${"★".repeat(r.stars)}${"☆".repeat(3-r.stars)} · Best: ${num(r.best)} people</small>`:""}</button>`}).join("");
+ });
+ document.querySelectorAll(".modes button").forEach(b=>b.onclick=()=>start(b.dataset.m));
+ let g="";try{const s=GS.student();g=s&&String(s.grade||"").replace(/\D/g,"")}catch(e){}
+ $("rec-west").classList.toggle("hide",g!=="6");$("rec-east").classList.toggle("hide",g!=="7");
+ show("menu");
+}
+function show(id){["menu","game","done"].forEach(s=>$(s).classList.toggle("hide",s!==id));if(id==="done")$("game").classList.remove("hide");}
+
+function start(id){
+ M=STR.MAPS.find(m=>m.id===id);S=null;sel=null;short=[];reason=null;proj=null;heat=false;
+ const seed=(Date.now()^Math.floor(Math.random()*1e9))>>>0;R=STR.rng(seed);M._seed=seed;
+ Qs=STR.questions(M,R);
+ cur=firstLegal();
+ show("game");$("done").innerHTML="";draw();side();bar();scrollTo({top:0});
+}
+function firstLegal(){for(let y=4;y<STR.H;y++)for(let x=0;x<STR.W;x++)if(STR.legal(M,x,y))return{x,y};return{x:0,y:0}}
+
+/* ---------- map ---------- */
+const cls=c=>c==="."?"g":STR.isRiv(c)||c==="L"?"w":c;
+function riverLines(){
+ const out=[];const g=M.grid,W=STR.W,H=STR.H;
+ const riv=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&STR.isRiv(g[y][x]);
+ const cx=x=>x*T+T/2,cy=y=>y*T+T/2;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=g[y][x];if(!STR.isRiv(c))continue;
+  const w=c==="c"?9:c==="x"?16:22;
+  [[1,0],[0,1],[1,1],[-1,1]].forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy;if(!riv(nx,ny))return;
+   if(dx&&dy&&(riv(x+dx,y)||riv(x,y+dy)))return;
+   const n=g[ny][nx],ww=Math.min(w,n==="c"?9:n==="x"?16:22);
+   out.push(`<line class="riv" x1="${cx(x)}" y1="${cy(y)}" x2="${cx(nx)}" y2="${cy(ny)}" stroke-width="${ww}"/>`);
+   if(c==="x"||n==="x")out.push(`<line class="rap" x1="${cx(x)}" y1="${cy(y)}" x2="${cx(nx)}" y2="${cy(ny)}"/>`);
+  });
+  /* run off the map edge or into sea/lake */
+  [[-1,0],[1,0],[0,-1],[0,1]].forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy,off=nx<0||ny<0||nx>=W||ny>=H,n=off?"":g[ny][nx];
+   if(off||n==="O"||n==="L"){const ex=off?cx(x)+dx*T/2:cx(nx),ey=off?cy(y)+dy*T/2:cy(ny);out.push(`<line class="riv" x1="${cx(x)}" y1="${cy(y)}" x2="${ex}" y2="${ey}" stroke-width="${w}"/>`);}});
+  out.push(`<circle cx="${cx(x)}" cy="${cy(y)}" r="${w/2}" fill="var(--riv)" class="riv" stroke="none"/>`);
+ }
+ return out.join("");
+}
+function deco(c,x,y){const X=x*T,Y=y*T;
+ switch(c){
+  case "W":return `<path class="decof" d="M${X+14} ${Y+30}l7-15 7 15z M${X+27} ${Y+40}l7-15 7 15z"/>`;
+  case "H":return `<path class="deco" d="M${X+8} ${Y+32}q8-12 16 0 M${X+22} ${Y+38}q8-12 16 0"/>`;
+  case "M":return `<path class="decof" d="M${X+6} ${Y+40}l13-26 13 26z M${X+22} ${Y+40}l10-19 10 19z"/>`;
+  case "S":return `<path class="deco" d="M${X+12} ${Y+34}v-10 M${X+18} ${Y+36}v-14 M${X+24} ${Y+34}v-9 M${X+30} ${Y+37}v-13 M${X+36} ${Y+34}v-8"/>`;
+  case "D":return `<g class="decof"><circle cx="${X+12}" cy="${Y+14}" r="1.8"/><circle cx="${X+30}" cy="${Y+20}" r="1.8"/><circle cx="${X+20}" cy="${Y+33}" r="1.8"/><circle cx="${X+38}" cy="${Y+38}" r="1.8"/></g>`;
+  case "F":return `<path class="deco" d="M${X+8} ${Y+16}h12 M${X+26} ${Y+24}h14 M${X+10} ${Y+34}h14"/>`;
+  case "B":return `<path class="deco" d="M${X+6} ${Y+40}l8-8 8 8 8-8 8 8 6-6"/>`;
+  case ".":return `<path class="deco" d="M${X+14} ${Y+28}v-6 M${X+32} ${Y+36}v-6" />`;
+  case "O":return `<path class="deco" d="M${X+10} ${Y+20}q5-5 10 0t10 0 M${X+16} ${Y+34}q5-5 10 0t10 0" style="stroke:#ffffff40"/>`;
+ }return "";}
+function farmed(){
+ if(!S)return[];const n=Math.min(14,Math.floor(S.pop/900));if(!n)return[];
+ const c=[];for(let y=0;y<STR.H;y++)for(let x=0;x<STR.W;x++){if(x===S.x&&y===S.y)continue;const t=M.grid[y][x];if(!STR.legal(M,x,y)||t==="H"||t==="D"&&!STR.site(M,x,y).adjRiver)continue;if(t==="W"&&!S.built.clear)continue;c.push({x,y,d:Math.hypot(x-S.x,y-S.y)})}
+ return c.sort((a,b)=>a.d-b.d).slice(0,n);
+}
+/* a river square takes the color of the land around it, so the river reads as a line */
+function bank(x,y){const n={};[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].forEach(([dx,dy])=>{const c=STR.cell(M,x+dx,y+dy);if(c&&!STR.isWater(c))n[c]=(n[c]||0)+1});let b="F",bn=0;for(const k in n)if(n[k]>bn){b=k;bn=n[k]}return cls(b)}
+function draw(){
+ const g=M.grid,o=[`<defs><pattern id="farm" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="10" height="10" fill="#e8c94a55"/><line x1="0" y1="0" x2="0" y2="10" stroke="#b88a1a88" stroke-width="4"/></pattern></defs>`];
+ for(let y=0;y<STR.H;y++)for(let x=0;x<STR.W;x++){const c=g[y][x];o.push(`<rect class="t-${STR.isRiv(c)?bank(x,y):cls(c)}" x="${x*T}" y="${y*T}" width="${T}" height="${T}"/>`);}
+ for(let y=0;y<STR.H;y++)for(let x=0;x<STR.W;x++){const c=g[y][x];if(!STR.isWater(c)||c==="O")o.push(deco(c,x,y));}
+ farmed().forEach(f=>o.push(`<rect class="farm" x="${f.x*T+3}" y="${f.y*T+3}" width="${T-6}" height="${T-6}" rx="6"/>`));
+ o.push(riverLines());
+ for(let i=1;i<STR.W;i++)o.push(`<line class="grid" x1="${i*T}" y1="0" x2="${i*T}" y2="480"/>`);for(let i=1;i<STR.H;i++)o.push(`<line class="grid" x1="0" y1="${i*T}" x2="720" y2="${i*T}"/>`);
+ /* river names */
+ const seen={};for(let y=0;y<STR.H;y++)for(let x=0;x<STR.W;x++){const c=g[y][x];if(STR.isNav(c)){(seen[c]=seen[c]||[]).push([x,y]);}}
+ Object.keys(seen).forEach(id=>{const a=seen[id],p=a[Math.min(a.length-1,Math.floor(a.length*(id==="1"?0.15:0.3)))];let tx=p[0]*T+T/2,ty=p[1]*T+T/2-16;tx=Math.max(80,Math.min(640,tx));ty=Math.max(16,ty);o.push(`<text class="rl" x="${tx}" y="${ty}" text-anchor="middle">${esc(M.rivers[id]||"")}</text>`)});
+ if(heat&&S){const b=STR.baseline(M),best=b.best.pop;
+  for(const k in b.pops){const[x,y]=k.split(",").map(Number),r=b.pops[k]/best;o.push(`<rect class="heat" x="${x*T+2}" y="${y*T+2}" width="${T-4}" height="${T-4}" rx="6" fill="hsl(${Math.round(r*120)} 75% 45%)" fill-opacity=".62"/>`)}
+  o.push(`<text class="hl" x="${b.best.x*T+T/2}" y="${b.best.y*T+T/2+8}" text-anchor="middle">⭐</text>`);
+  if(!(M.real.x===b.best.x&&M.real.y===b.best.y))o.push(`<text class="hl" x="${M.real.x*T+T/2}" y="${M.real.y*T+T/2+8}" text-anchor="middle">🏛️</text>`);
+ }
+ short.forEach(p=>{if(!S&&!(sel&&p.x===sel.x&&p.y===sel.y))o.push(`<rect class="pin" x="${p.x*T+5}" y="${p.y*T+5}" width="${T-10}" height="${T-10}" rx="6"/>`)});
+ if(S){const rk=STR.rank(S.pop),fs=heat?22:Math.min(44,26+S.era*4);o.push(heat?`<text class="town" x="${S.x*T+11}" y="${S.y*T+20}" text-anchor="middle" style="font-size:${fs}px">📍</text>`:`<text class="town" x="${S.x*T+T/2}" y="${S.y*T+T/2+fs/3}" text-anchor="middle" style="font-size:${fs}px">${rk[0]}</text>`);}
+ if(!S&&cur)o.push(`<rect class="cur${kb?" kb":""}" x="${cur.x*T+2}" y="${cur.y*T+2}" width="${T-4}" height="${T-4}" rx="6"/>`);
+ if(!S&&sel&&(!cur||sel.x!==cur.x||sel.y!==cur.y))o.push(`<rect class="cur" x="${sel.x*T+2}" y="${sel.y*T+2}" width="${T-4}" height="${T-4}" rx="6"/>`);
+ $("map").innerHTML=o.join("");
+ legend();
+}
+function legend(){
+ const used={};M.grid.join("").split("").forEach(c=>used[cls(c)==="w"?(c==="O"?"O":"w"):cls(c)]=c);
+ const L=[["g","."],["F","F"],["B","B"],["H","H"],["M","M"],["W","W"],["S","S"],["D","D"],["w","L"],["O","O"]].filter(([k])=>used[k]!==undefined);
+ $("legend").innerHTML=L.map(([k,c])=>`<span><i style="background:var(--t-${k})"></i>${esc(k==="w"?"River or lake":STR.tname(M,c))}</span>`).join("")+(heat?`<span><i style="background:hsl(120 75% 45%)"></i>Best growth</span><span><i style="background:hsl(0 75% 45%)"></i>Worst</span><span>⭐ best spot</span><span>🏛️ real city</span><span>📍 your town</span>`:"");
+}
+function tileAt(ev){const r=$("map").getBoundingClientRect(),x=Math.floor((ev.clientX-r.left)/r.width*STR.W),y=Math.floor((ev.clientY-r.top)/r.height*STR.H);return{x:Math.max(0,Math.min(STR.W-1,x)),y:Math.max(0,Math.min(STR.H-1,y))}}
+$("map").addEventListener("click",ev=>{if(S||!M)return;kb=false;choose(tileAt(ev))});
+$("map").addEventListener("keydown",ev=>{if(S||!M)return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];
+ if(d){ev.preventDefault();kb=true;cur={x:Math.max(0,Math.min(STR.W-1,cur.x+d[0])),y:Math.max(0,Math.min(STR.H-1,cur.y+d[1]))};draw();quick(cur);}
+ else if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();choose(cur);}});
+function quick(p){
+ const c=STR.cell(M,p.x,p.y);
+ if(!STR.legal(M,p.x,p.y)){$("quick").innerHTML=`<b>${esc(c==="M"?"Mountains":STR.isNav(c)?(M.rivers[c]||"River"):STR.tname(M,c))}</b>: ${c==="M"?"too steep to build on.":"you can't build a town on the water."}`;return}
+ const s=STR.site(M,p.x,p.y);
+ $("quick").innerHTML=`<b>${esc(STR.tname(M,c))}</b>: `+STR.FACT.map(f=>`${f[1]} ${STR.word(s[f[0]])}`).join(" · ");
+}
+function choose(p){
+ cur=p;quick(p);
+ if(STR.legal(M,p.x,p.y)){sel=p;short=short.filter(q=>q.x!==p.x||q.y!==p.y);short.unshift(p);short=short.slice(0,3);}
+ draw();side();
+}
+
+/* ---------- side panels ---------- */
+function bar(){
+ const items=[`${M.icon} ${esc(M.name)}`];
+ if(!S)items.push("Step 1: choose a site");
+ else{const rk=STR.rank(S.pop);items.push(S.era>=5?"100 years later":`Years ${S.era*20+1} to ${S.era*20+20}`,`👥 ${num(S.pop)} people`,`${rk[0]} ${rk[1]}`,`🌳 Environment ${S.env}`);}
+ $("bar").innerHTML=items.map(t=>`<span class="pill">${t}</span>`).join("")+`<button class="g sm" id="back">← Valleys</button>`;
+ $("back").onclick=()=>{if(S&&S.era<5&&!confirm("Leave this valley? Your town will not be saved."))return;menu()};
+}
+function facRows(f,base){return STR.FACT.map(([k,em,lab])=>{const v=f[k],d=base?Math.round((v-base[k])*10)/10:0;return `<div class="fac"><span class="em" aria-hidden="true">${em}</span><span>${lab}</span><span class="meter" role="img" aria-label="${lab} ${v} out of 5"><i style="width:${v*20}%;--c:${FC[k]}"></i></span><b>${STR.word(v)}${d?` <span class="${d>0?"ok":"bad"}">${d>0?"+":""}${d}</span>`:""}</b></div>`}).join("")}
+function side(){
+ if(S)return eraPanel();
+ let h=`<div class="card"><h3>📜 Your mission</h3><p style="margin:0">${esc(M.intro)}</p><p class="mut" style="margin:6px 0 0">Tap squares on the map to compare spots. Your last three spots stay outlined so you can compare them.</p></div>`;
+ if(!sel){h+=`<div class="card"><h3>🔎 Site report</h3><p class="mut" style="margin:0">Tap a land square to see what a town there would have.</p></div>`;$("side").innerHTML=h;return}
+ const s=STR.site(M,sel.x,sel.y);
+ h+=`<div class="card"><h3>🔎 Site report: ${esc(STR.tname(M,s.t))}</h3><p style="margin:0 0 6px">${esc(STR.tdesc(M,s.t))}</p>${facRows(s)}<ul class="notes">${STR.notes(M,s).map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`;
+ if(short.length>1){const ss=short.map(p=>STR.site(M,p.x,p.y));
+  h+=`<div class="card"><h3>⚖️ Compare spots</h3><div style="overflow-x:auto"><table class="cmp"><tr><th></th>${ss.map((s,i)=>`<th>${i===0?"This spot":"Spot "+(i+1)}<br><small class="mut">${esc(STR.tname(M,s.t))}</small></th>`).join("")}</tr>${STR.FACT.map(([k,em,lab])=>{const mx=Math.max(...ss.map(s=>s[k]));return `<tr><td>${em} ${lab}</td>${ss.map(s=>`<td class="${s[k]===mx&&ss.some(o=>o[k]<mx)?"best":""}">${STR.word(s[k])}</td>`).join("")}</tr>`}).join("")}</table></div></div>`;}
+ h+=`<div class="card"><h3>🏗️ Found your town</h3><p style="margin:0">What is the main reason you picked this spot?</p><div class="chips" role="group" aria-label="Main reason">${REASONS.map(([k,l])=>`<button type="button" data-r="${k}" aria-pressed="${reason===k}">${l}</button>`).join("")}</div><button id="found" ${reason?"":"disabled"}>Found the town here</button> <span class="mut" style="font-size:14px">${reason?"":"Pick a reason first."}</span></div>`;
+ $("side").innerHTML=h;
+ document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{reason=b.dataset.r;side()});
+ $("found").onclick=found;
+}
+function found(){
+ S=STR.newTown(M,sel.x,sel.y,M._seed);S.reason=reason;S.qi=0;proj=null;
+ draw();bar();side();
+ const s=S.s,rs=REASONS.find(r=>r[0]===reason);
+ GS.answer("",true);
+ modal(`<h2 id="boxh">${STR.rank(S.pop)[0]} Your town is founded!</h2><p>150 settlers arrive at the ${esc(STR.tname(M,s.t).toLowerCase())}${s.adjNav?" beside the "+esc(STR.riverNear(M,s.x,s.y)):""}.</p><p>You chose it for <b>${esc(rs[1].slice(2).toLowerCase())}</b>, rated <b>${STR.word(s[reason])}</b> here.</p><p class="mut">Now you have 100 years. Every 20 years, pick one project, then see what the valley brings.</p><div class="row"><button id="go">Start the first 20 years</button></div>`,()=>{$("go").onclick=closeModal;$("go").focus()});
+}
+function eraPanel(){
+ const f=STR.eff(S),opts=STR.projectsFor(S),yr=`Years ${S.era*20+1} to ${S.era*20+20}`;
+ let h=`<div class="card"><h3>${STR.rank(S.pop)[0]} Your town · ${yr}</h3>${facRows(f,S.s)}
+ <div class="fac"><span class="em" aria-hidden="true">🌳</span><span>Environment</span><span class="meter" role="img" aria-label="Environment ${S.env} out of 100"><i style="width:${S.env}%;--c:${S.env>=50?"#2e9d52":S.env>=35?"#e8a21a":"#c92a2a"}"></i></span><b>${S.env}</b></div>
+ <p class="built">${Object.keys(S.built).length?"Built: "+Object.keys(S.built).map(id=>{const p=STR.projById(id);return p.icon+" "+esc(p.n)}).join(", "):"<span class='mut'>No projects built yet.</span>"}</p></div>`;
+ h+=`<div class="card"><h3>🛠️ Pick one project for these 20 years</h3><p class="mut" style="margin:0">Green tags help your town. Red tags are the costs, often to the land and river.</p><div class="proj" role="group" aria-label="Projects">${opts.filter(o=>o.ok).map(o=>`<button class="pj" data-p="${o.p.id}" aria-pressed="${proj===o.p.id}" ${o.ok?"":"disabled"}><span class="i" aria-hidden="true">${o.p.icon}</span><span><b>${esc(o.p.n)}</b><small>${esc(o.ok?o.p.d:o.why)}</small>${o.ok?o.p.plus.map(t=>`<span class="tag p">+ ${esc(t)}</span>`).join("")+o.p.minus.map(t=>`<span class="tag m">− ${esc(t)}</span>`).join(""):""}</span></button>`).join("")}
+ <button class="pj" data-p="" aria-pressed="${proj===""}"><span class="i" aria-hidden="true">🌾</span><span><b>No project</b><small>Let the town grow on its own and leave the land as it is.</small></span></button></div>
+ ${opts.some(o=>!o.ok)?`<details><summary class="mut" style="cursor:pointer">Not possible right now (${opts.filter(o=>!o.ok).length})</summary><ul class="notes">${opts.filter(o=>!o.ok).map(o=>`<li>${o.p.icon} <b>${esc(o.p.n)}</b>: ${esc(o.why)}</li>`).join("")}</ul></details>`:""}
+ <button id="live" style="margin-top:10px" ${proj===null?"disabled":""}>Live the next 20 years</button></div>`;
+ $("side").innerHTML=h;
+ document.querySelectorAll(".pj").forEach(b=>b.onclick=()=>{proj=b.dataset.p;eraPanel();const n=document.querySelector(`.pj[data-p="${proj}"]`);if(n)n.focus()});
+ $("live").onclick=live;
+}
+function live(){
+ const yr=`Years ${S.era*20+1} to ${S.era*20+20}`,p=proj?STR.projById(proj):null;
+ const r=STR.runEra(S,proj||null);proj=null;
+ const ch=r.pop-r.pop0;
+ let h=`<p class="mut" style="margin:0">${yr}${p?` · You built: ${p.icon} ${esc(p.n)}`:""}</p><h2 id="boxh">${esc(r.title)}</h2><p>${esc(r.desc)}</p><p><b>${esc(r.why)}</b></p>`;
+ h+=`<p class="big">${num(r.pop0)} → ${num(r.pop)} <span style="font-size:20px" class="${ch>=0?"ok":"bad"}">${ch>=0?"+":""}${num(ch)}</span></p>`;
+ if(r.lost>0)h+=`<p class="bad">${num(r.lost)} people were lost or left because of the ${esc(r.title.toLowerCase())}.</p>`;
+ if(r.capped)h+=`<p class="warn">⚠ Your town grew as big as its land, water and trade could support. To grow more, it needs more farmland or trade.</p>`;
+ r.msgs.forEach(m=>h+=`<div class="msg ${m.k}"><b>${esc(m.t)}</b><br>${esc(m.d)}</div>`);
+ h+=`<div class="row"><button id="nx">Town council question →</button></div>`;
+ draw();bar();
+ modal(h,()=>{$("nx").onclick=()=>ask();$("nx").focus()});
+}
+function ask(){
+ const q=Qs[S.qi++%Qs.length],opts=[q.a].concat(q.w).sort(()=>R()-.5);
+ modal(`<p class="mut" style="margin:0">🏛️ Town council question · ${esc(q.s)}</p><h2 id="boxh" style="font-size:22px">${esc(q.q)}</h2><div class="qopts">${opts.map((o,j)=>`<button data-j="${j}">${esc(o)}</button>`).join("")}</div><div id="qfb" aria-live="polite"></div>`,()=>{
+  const bs=[...document.querySelectorAll(".qopts button")];bs[0].focus();
+  bs.forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.j],ok=o===q.a;bs.forEach(x=>{x.disabled=true;if(opts[+x.dataset.j]===q.a)x.classList.add("right")});if(!ok)b.classList.add("wrong");
+   GS.answer(q.s,ok);STR.questionBonus(S,ok);
+   let f=ok?`<p class="ok"><b>✅ Right!</b> ${esc(q.why)}</p><p>Word spread that your council plans well. New settlers arrived (+6%).</p>`:(window.MWExplain&&MWExplain.wrong?`<p class="bad"><b>❌ Not quite.</b></p>`+MWExplain.wrong({q:q.q,answer:q.a,wrong:o,why:q.why,std:q.s,area:"ss",from:"Settle the River"}):`<p class="bad"><b>❌ Not quite.</b> The answer is: ${esc(q.a)}. ${esc(q.why)}</p>`);
+   $("qfb").innerHTML=f+`<div class="row"><button id="qc">${S.era>=5?"See your town after 100 years":"Next 20 years →"}</button></div>`;
+   $("qc").onclick=()=>{closeModal();bar();draw();if(S.era>=5)end();else side();};$("qc").focus();});
+ });
+}
+
+/* ---------- end ---------- */
+function chart(){
+ const h=S.hist,mx=Math.max(...h,1),w=560,ht=180,bw=w/h.length;
+ return `<svg class="chart" viewBox="0 0 ${w} ${ht+40}" role="img" aria-label="Population every 20 years: ${h.map(num).join(", ")}">${h.map((v,i)=>{const bh=Math.max(2,v/mx*ht);return `<rect x="${i*bw+10}" y="${ht-bh+18}" width="${bw-20}" height="${bh}" rx="6" fill="#0b8a8f"/><text class="v" x="${i*bw+bw/2}" y="${ht-bh+12}" text-anchor="middle">${num(v)}</text><text x="${i*bw+bw/2}" y="${ht+36}" text-anchor="middle">${i===0?"Start":"Year "+i*20}</text>`}).join("")}</svg>`;
+}
+function end(){
+ const st=STR.stars(M,S),rk=STR.rank(S.pop),sr=STR.siteRank(M,S.x,S.y),b=STR.baseline(M);
+ const p=prog(),old=p[M.id]||{stars:0,best:0};p[M.id]={stars:Math.max(old.stars,st),best:Math.max(old.best,S.pop)};saveProg(p);
+ GS.run(`${M.name}: ${num(S.pop)} people, env ${S.env}, ${st} stars`);
+ heat=true;draw();bar();
+ const best=STR.site(M,b.best.x,b.best.y),mine=S.s;
+ const diff=STR.FACT.filter(([k])=>best[k]-mine[k]>=1).map(f=>f[2].toLowerCase());
+ $("side").innerHTML=`<div class="card"><h3>🗺️ The heat map</h3><p style="margin:0">Each square is colored by how big a town there would grow in the same 100 years with no projects. Green grows biggest, red the least.</p><p style="margin:6px 0 0">Your spot ranked <b>#${sr.n} of ${sr.of}</b>. ${sr.n===1?"You found the best spot in the valley!":diff.length?"The ⭐ spot had better "+esc(diff.join(", "))+".":"Your spot was close to the best."}</p></div>`;
+ const done=$("done");done.classList.remove("hide");
+ done.innerHTML=`<div class="card" style="margin-top:14px"><h2>${rk[0]} 100 years later: ${num(S.pop)} people</h2>
+ <p style="font-size:24px;margin:4px 0" aria-label="${st} of 3 stars">${"★".repeat(st)}${"☆".repeat(3-st)}</p>
+ <p style="margin:0">Your town became a <b>${rk[1].toLowerCase()}</b>. Environment: <b>${S.env} of 100</b>${S.env<50?" (below 50, so no third star)":""}. Council questions: <b>${S.qRight} of ${S.qN}</b> right.</p>
+ ${chart()}
+ <h3 style="margin-top:8px">What happened</h3><ol style="margin:4px 0 0;padding-left:22px">${S.log.map((l,i)=>`<li>Years ${i*20+1} to ${i*20+20}: <b>${esc(l.title)}</b>. ${esc(l.why)}</li>`).join("")}</ol></div>
+ <div class="card" style="margin-top:14px"><h3>🏛️ In real life: ${esc(M.real.city)}</h3><p style="margin:0">${esc(M.real.t)}</p><p class="mut" style="margin:6px 0 0">The 🏛️ or ⭐ on the map shows where it is.</p></div>
+ <div class="card" style="margin-top:14px"><h3>📓 Settler's journal</h3>
+ <label for="j1"><b>1.</b> Which factor helped or hurt your town the most? Use something that happened in your 100 years as evidence.</label><textarea id="j1"></textarea>
+ <label for="j2"><b>2.</b> How did your town change the land and river around it? Was it worth it? Explain.</label><textarea id="j2"></textarea>
+ <div class="row" style="margin-top:8px"><button id="jsave">Save my journal</button><span id="jmsg" class="mut" aria-live="polite"></span></div></div>
+ <div class="row" style="margin-top:14px"><button id="again">Try this valley again</button><button class="g" id="other">Pick another valley</button></div>`;
+ $("jsave").onclick=()=>{if(!$("j1").value.trim()&&!$("j2").value.trim()){$("jmsg").textContent="Write an answer first.";return}GS.run(M.name+": journal");$("jmsg").textContent=GS.student()?"✅ Saved.":"Saved on this page. Sign in so Mr. Walker can see it."};
+ $("again").onclick=()=>start(M.id);$("other").onclick=menu;
+ done.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
+function journal(){
+ if(!S)return"";const a=$("j1"),b=$("j2"),rs=REASONS.find(r=>r[0]===S.reason);
+ let t=`Valley: ${M.name}. Site: ${STR.tname(M,S.s.t)} (square ${S.x+1},${S.y+1}). Main reason: ${rs?rs[1].slice(2):""}. Projects: ${Object.keys(S.built).map(id=>STR.projById(id).n).join(", ")||"none"}. Population: ${S.pop}. Environment: ${S.env}.`;
+ if(a&&a.value.trim())t+="\nJournal 1: "+a.value.trim();if(b&&b.value.trim())t+="\nJournal 2: "+b.value.trim();return t;
+}
+
+/* ---------- modal ---------- */
+let lastFocus=null;
+function modal(h,after){lastFocus=document.activeElement;$("box").innerHTML=h;$("ov").classList.remove("hide");if(after)after();}
+function closeModal(){$("ov").classList.add("hide");$("box").innerHTML="";const t=document.querySelector("#live,#map");if(t)t.focus({preventScroll:true});}
+document.addEventListener("keydown",e=>{if(e.key==="Tab"&&!$("ov").classList.contains("hide")){const f=[...$("box").querySelectorAll("button:not(:disabled),textarea,a[href]")];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
+menu();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

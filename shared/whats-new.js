@@ -8,6 +8,8 @@ window.WL_NEW = [
     t: 'Run a pet shop\'s genetics lab. Fill in Punnett squares, breed Fuzzlings to fill customer orders, solve mystery parents, and see how mutations change traits.' },
   { d: '2026-12-21', i: '🧩', n: 'Pangaea Puzzle', k: 'game', h: '/virtual-labs/pangaea-puzzle/',
     t: 'Drag the continents back together by matching fossils, mountains, rocks and glacier scratches. Then run a time machine to watch Pangaea break apart.' },
+  { d: '2026-12-21', i: '🏞️', n: 'Settle the River', k: 'game', h: '/geography/settle-the-river/',
+    t: 'Pick where to build a town on a real river, from the Arkansas to the Nile, then lead it through 100 years of floods, droughts and trade.' },
   { d: '2026-12-21', i: '🌎', n: 'Science in Real Life: the rest of the year', k: 'upgrade', h: '/labs/real-life/',
     t: 'There is now a true science story for every week through the end of the school year, each with two quick questions.' },
 

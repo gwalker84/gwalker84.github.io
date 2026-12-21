@@ -142,6 +142,18 @@
       "6.5.3": "Pay tariffs or skip them with USMCA and Mercosur, and see how trade makes regions depend on each other.",
       "6.5.4": "See car factories move to Mexico to cut costs (outsourcing).",
       "6.5.5": "Deal with a lumber tariff fight between the United States and Canada." }],
+    ["settle", "🏞️", "Settle the River", "/geography/settle-the-river/", "ss", "Game", {
+      "6.2.1": "Read a river valley map of floodplains, bluffs, hills and confluences before you pick a town site.",
+      "6.2.3": "Weigh water, farmland, forests and stone when you choose where your town will grow.",
+      "6.3.3": "See why towns beside rivers and where two rivers meet grow bigger than towns far from water.",
+      "6.3.4": "Answer why settlers chose rivers and coasts, and see drought and floods push people away.",
+      "6.4.1": "Turn your valley into farms with canals and cleared land, and trade crops on the river.",
+      "6.4.2": "Build levees, canals and dams and watch how they change the river and the land.",
+      "6.4.3": "Lead your town through floods and droughts and see how high ground keeps people safe.",
+      "7.2": "Found a town on the Nile, the Tigris and Euphrates, or the Yangtze and read their landforms.",
+      "7.3": "Irrigate Mesopotamia, dam the Nile and survive Yangtze floods, then see what each choice costs.",
+      "7.4": "See why people crowd into river valleys and deltas and leave the deserts nearly empty.",
+      "7.5": "Find out why the first civilizations grew in river valleys." }],
     ["migration", "🧳", "Migration Lab", "/geography/migration/", "ss", "Lab", {
       "6.3.4": "Sort push and pull factors and follow families during the Dust Bowl.",
       "6.3.3": "See what makes people move to a new place." }],
