@@ -100,6 +100,12 @@
     ["rocks", "🪨", "Rock Cycle Lab", "/virtual-labs/rock-cycle/", "sci", "Lab", {
       "6.ESS2.1": "Use heat, pressure, weathering and melting to turn one kind of rock into another.",
       "5.ESS2.1": "See how water, air and heat inside Earth change rocks over time." }],
+    ["kchem", "🍳", "Kitchen Chemistry", "/virtual-labs/kitchen-chemistry/", "sci", "Game", {
+      "5.PS1.4": "Cook meals and test mixtures to decide when mixing only makes a mixture and when it makes a new substance.",
+      "5.PS1.2": "Weigh the batter and the sugar water and find that the total weight stays the same when you mix, dissolve or react.",
+      "6.PS1.4": "Describe what the particles do when butter melts, lemonade freezes and soup boils.",
+      "7.PS1.2": "Read before-and-after property data for caramel, curds and more to decide if a chemical reaction happened.",
+      "7.PS1.5": "Count atoms in the baking soda and vinegar reaction and compare an open cup with a sealed bag on a scale." }],
     ["mcol", "🧑‍🚀", "Mars Colony", "/virtual-labs/mars-colony/", "sci", "Game", {
       "8.ESS1.3": "Use Mars data (distance from the Sun, sunlight, air, gravity, radiation, radio delay) to plan a colony and survive dust storms and solar flares.",
       "8.ESS1.2": "Find out why ships can leave for Mars only about every 26 months as Earth and Mars orbit the Sun.",

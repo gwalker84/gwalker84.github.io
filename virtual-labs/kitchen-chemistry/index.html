@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kitchen Chemistry · Walker Labs</title>
+<meta name="description" content="Kitchen Chemistry: cook six meals, from pancakes to pizza, and sort every step as a physical or chemical change. Pick the clue that proves it, watch the particles, weigh the batter, read before-and-after data and count atoms.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf4ec,#15100c);--card2:light-dark(#fff,#221912);--ink:light-dark(#2a1a0e,#f5e9dd);--mut:light-dark(#6b5444,#c7b2a2);--line:light-dark(#ecd9c6,#4a3627);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--soft:light-dark(#fcf1e6,#2c2017);--phys:light-dark(#1d5fd1,#7fb0ff);--chem:light-dark(#b8420d,#ffa36b)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#7a1f0c,#c2410c 55%,#e8892a);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1200px;margin:auto;padding:14px max(2vw,10px) 120px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible,textarea:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;align-items:start}@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.hud{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14.5px;background:var(--soft)}
+.stage h2{font-size:clamp(22px,3.6vw,28px);margin-bottom:6px}.stage p{margin:6px 0}.stage h3{margin-top:12px;font-size:19px}
+.k{color:var(--mut);font-size:14px}.stars{color:#d99a00;letter-spacing:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.fb{border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}.fb.tip{border-color:#d99a00}
+.fb b.okt{color:var(--ok)}.fb b.not{color:var(--no)}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts button{background:var(--card2);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.opts button.ok:disabled,.opts button.no:disabled{opacity:1}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.shake{animation:shake .3s}
+@keyframes pop{from{transform:scale(.6);opacity:.2}to{transform:none;opacity:1}}.pop{animation:pop .45s ease-out}
+@keyframes steam{0%{transform:translateY(0);opacity:.0}30%{opacity:.8}100%{transform:translateY(-26px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.shake,.pop,.stove .fx{animation:none!important}}
+/* meals menu */
+.meals{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.meals button{display:grid;gap:4px;justify-items:start;align-content:start;text-align:left;background:var(--card2);color:var(--ink);border-color:var(--line);border-top:6px solid var(--c,#c2410c);font-weight:400;padding:12px}
+.meals button .e{font-size:40px;line-height:1}.meals button b{font:600 19px Fredoka,Lexend,sans-serif}.meals button small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.tag{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--mut)}
+/* stove */
+.stove{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;background:light-dark(linear-gradient(#fff7ee,#f6e3cf),linear-gradient(#2a1e15,#1c140e));border:1px solid var(--line);border-radius:18px;padding:14px 10px 10px;margin:8px 0;text-align:center}
+.stove .side{display:grid;gap:2px;justify-items:center}.stove .em{font-size:clamp(46px,9vw,64px);line-height:1.05}.stove small{color:var(--mut);font-size:13px}
+.stove .arrow{display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--mut);max-width:150px}.stove .arrow b{font-size:28px;color:var(--ink)}
+.stove .fx{position:absolute;top:6px;font-size:20px;animation:steam 1.6s ease-out infinite}
+.obs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.obs span{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:3px 11px;font-size:14.5px}
+.act{font:600 21px Fredoka,Lexend,sans-serif;margin:4px 0}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.bins button{display:grid;gap:2px;justify-items:center;padding:12px 8px;font-size:17px;background:var(--card2);color:var(--ink);border-width:3px}
+.bins button small{font-weight:400;font-size:13px;color:var(--mut)}
+.bins .bp{border-color:var(--phys)}.bins .bc{border-color:var(--chem)}
+.bins button.pick{box-shadow:0 0 0 4px #f2b63299}
+@media(max-width:420px){.bins{grid-template-columns:1fr}}
+.ch-p{color:var(--phys);font-weight:600}.ch-c{color:var(--chem);font-weight:600}
+table.dt{width:100%;border-collapse:collapse;font-size:14.5px;margin:8px 0}table.dt th,table.dt td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}table.dt th{font-weight:600}
+table.dt td:first-child{font-weight:600}.tw{overflow-x:auto}
+.eq{font-size:15px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+.recipe{list-style:none;padding:0;margin:6px 0;display:grid;gap:4px}.recipe li{display:grid;grid-template-columns:28px 1fr auto;gap:6px;align-items:center;font-size:14.5px;border-bottom:1px dashed var(--line);padding:3px 0}
+.recipe li.now{font-weight:600}.recipe li.todo{color:var(--mut)}
+.scale{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.scale span{border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--soft);font-size:14.5px}
+textarea{width:100%;min-height:90px;font:15px Lexend,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:8px}
+.big{font-size:52px;line-height:1}
+.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+.sr{position:absolute;left:-9999px}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600}
+.side ul{padding-left:20px;margin:6px 0}.side li{margin:3px 0}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🍳 Kitchen Chemistry</h1><p>Cook six meals and sort every step: is it a physical change or a chemical change?</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="wrap"><section class="card stage" id="stage" aria-live="polite"></section><aside class="card side" id="side"></aside></div>
+<footer>Walker Labs · Kitchen Chemistry · 5.PS1.2 · 5.PS1.4 · 6.PS1.4 · 7.PS1.2 · 7.PS1.5</footer>
+</main>
+<p class="sr" id="say" aria-live="assertive"></p>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const say=t=>{$("say").textContent="";setTimeout(()=>{$("say").textContent=t;},30);};
+
+/* ---------- Clues: the evidence for each kind of change ---------- */
+const CLUE={
+ shape:{k:"p",t:"Only its size or shape changed. It is still the same stuff."},
+ state:{k:"p",t:"It changed state (solid, liquid or gas), but it is still the same substance."},
+ dissolve:{k:"p",t:"It dissolved into the liquid. You could get it back by letting the water evaporate."},
+ mix:{k:"p",t:"Things were mixed together, but each one is still there and has not changed."},
+ temp:{k:"p",t:"It only got warmer or colder. It is still the same substance."},
+ separate:{k:"p",t:"A mixture was separated into its parts. Nothing new was made."},
+ gas:{k:"c",t:"Bubbles of a new gas formed that were not there before."},
+ color:{k:"c",t:"A new color appeared because new substances formed."},
+ smell:{k:"c",t:"A new smell and flavor formed."},
+ burn:{k:"c",t:"It gave off heat and light as it burned."},
+ solid:{k:"c",t:"A new solid formed when two liquids were mixed."},
+ noundo:{k:"c",t:"New substances formed, and you can't change it back by heating or cooling."}};
+
+/* ---------- Meals ----------
+ step: a action, e0/e1 before/after emoji, n0/n1 before/after labels, obs observations, k p|c, ck correct clue, cx two wrong clues,
+ why explanation, std standard, tip optional "watch out", fx optional steam emoji, data optional [[property,before,after],...], eq optional equation,
+ q optional extra question {q,o,a,why,std} (o[a] is right) */
+const MEALS=[
+{id:"pancakes",e:"🥞",t:"Pancake Breakfast",c:"#d9822b",g:"Grades 5–6",sub:"Mix, melt, bubble and brown your way to a stack of pancakes.",
+ intro:"Good morning, chef! Pancakes are a great first meal because they have both kinds of change. Watch each step closely and decide: did the stuff just change size, shape or state, or did a brand-new substance form?",
+ steps:[
+ {a:"Crack two eggs into the bowl",e0:"🥚",e1:"🥣",n0:"Whole eggs",n1:"Eggs in the bowl",obs:["Shell breaks","Yolk and white look the same as before"],k:"p",ck:"shape",cx:["mix","noundo"],std:"5.PS1.4",
+  why:"Cracking the shell only breaks it apart. The yolk and white inside are the same substances they were a second ago."},
+ {a:"Whisk flour, sugar, milk and eggs into batter",e0:"🌾",e1:"🥣",n0:"Separate ingredients",n1:"Smooth batter",obs:["Becomes one smooth mixture","No bubbles, no new smell"],k:"p",ck:"mix",cx:["dissolve","gas"],std:"5.PS1.4",
+  why:"The batter is a mixture. The flour, sugar, milk and egg are all still there. Whisking spreads them evenly but does not make anything new."},
+ {a:"Melt butter in the hot pan",e0:"🧈",e1:"💧",n0:"Solid butter",n1:"Liquid butter",obs:["Solid turns to liquid","Still smells and tastes like butter","Turns solid again if it cools"],k:"p",ck:"state",cx:["shape","color"],std:"6.PS1.4",
+  why:"Melting is a change of state. It is still butter, and if it cools it turns back into solid butter.",
+  q:{q:"What happens to the butter's particles as it melts?",o:["They gain energy, move faster and slide past each other.","They change into new kinds of particles called oil.","They lose energy and stop moving completely.","They each get bigger, so the butter takes up more room."],a:0,std:"6.PS1.4",
+   why:"Adding thermal energy makes particles move faster. In a solid they only vibrate in place. In a liquid they move fast enough to slide past each other. The particles themselves do not change."}},
+ {a:"Pour batter in the pan. Bubbles pop up all over it.",e0:"🥣",e1:"🫧",n0:"Wet batter",n1:"Bubbly batter",obs:["Tiny bubbles rise and pop","The batter puffs up","Baking powder was stirred in last"],k:"c",ck:"gas",cx:["state","mix"],std:"5.PS1.4",
+  why:"Baking powder reacts when it gets wet and warm and makes carbon dioxide gas. That gas was not in the batter before, so a new substance formed.",
+  tip:"Watch out: boiling water also makes bubbles, but those bubbles are just water as a gas. These bubbles are a new gas, carbon dioxide."},
+ {a:"Flip it. The pancake is golden brown and smells toasty.",e0:"🫓",e1:"🥞",n0:"Pale and wet",n1:"Golden brown",obs:["New brown color","New toasty smell","Can't turn it back into batter"],k:"c",ck:"color",cx:["state","temp"],std:"5.PS1.4",
+  why:"Heat makes the sugars and proteins in the batter react into new brown substances with new flavors. You can't cool a pancake back into batter."},
+ {a:"Pour syrup on top. It soaks into the pancake.",e0:"🍯",e1:"🥞",n0:"Syrup in a bottle",n1:"Syrup on pancakes",obs:["Syrup spreads into the pancake","Still tastes like syrup"],k:"p",ck:"mix",cx:["dissolve","smell"],std:"5.PS1.4",
+  why:"The syrup just mixes into the spaces in the pancake. Both are still the same substances."}],
+ chal:[
+ {q:"Before mixing, you weighed each ingredient: flour 120 g, milk 240 g, eggs 100 g, sugar 25 g, melted butter 15 g. What will the bowl of batter weigh (not counting the bowl)?",scale:["🌾 flour 120 g","🥛 milk 240 g","🥚 eggs 100 g","🍬 sugar 25 g","🧈 butter 15 g"],o:["500 g","480 g","more than 500 g, because batter is thicker","less than 500 g, because the sugar disappears"],a:0,std:"5.PS1.2",
+  why:"120 + 240 + 100 + 25 + 15 = 500 g. When you mix things, nothing is lost and nothing is added, so the total weight stays the same."},
+ {q:"You put batter with baking powder in a sealed jar on a scale. Bubbles form inside. What happens to the weight?",o:["It stays the same, because the gas is trapped in the jar.","It goes down, because gas does not weigh anything.","It goes up, because new bubbles were added to it.","It drops a lot, because the batter is used up."],a:0,std:"5.PS1.2",
+  why:"The gas is made from the matter that was already in the jar. In a sealed jar it can't escape, so the total weight stays the same, even though a new substance formed."},
+ {q:"Which step in this meal made a new substance?",o:["The batter bubbling","Melting the butter","Cracking the eggs","Pouring the syrup"],a:0,std:"5.PS1.4",
+  why:"The bubbles were carbon dioxide, a new gas. The other steps only changed shape, state or mixed things."}],
+ note:"Pick one chemical change from the pancakes. What evidence shows a new substance formed?"},
+
+{id:"lemonade",e:"🍋",t:"Lemonade Stand",c:"#c9a400",g:"Grades 5–6",sub:"Squeeze, stir, fizz and freeze. Does mixing ever make something new?",
+ intro:"It's a hot day and you're running a lemonade stand. Lots of these steps are mixing. Your job: figure out when mixing only makes a mixture, and when mixing makes a new substance.",
+ steps:[
+ {a:"Squeeze the lemons",e0:"🍋",e1:"🧃",n0:"Whole lemons",n1:"Lemon juice",obs:["Juice comes out","Still sour lemon juice"],k:"p",ck:"shape",cx:["separate","solid"],std:"5.PS1.4",
+  why:"The juice was already inside the lemon. Squeezing only breaks the lemon apart and lets the juice out."},
+ {a:"Stir sugar into the water until you can't see it",e0:"🍬",e1:"🥤",n0:"Sugar + water",n1:"Clear sweet water",obs:["Sugar seems to disappear","Water tastes sweet","Leave it in the sun and sugar crystals come back"],k:"p",ck:"dissolve",cx:["state","noundo"],std:"5.PS1.4",
+  why:"The sugar dissolved. It broke into pieces too small to see, but it is still sugar. You can taste it, and if the water evaporates the sugar is left behind.",
+  q:{q:"You stir 200 g of sugar into 1,000 g of water. What does the sugar water weigh?",o:["1,200 g","1,000 g, because the sugar disappeared","Less than 1,000 g","It can't be weighed"],a:0,std:"5.PS1.2",
+   why:"Dissolved sugar is still there, so its weight is still there: 1,000 + 200 = 1,200 g."}},
+ {a:"Add ice cubes. They melt in the lemonade.",e0:"🧊",e1:"💧",n0:"Ice",n1:"Water",obs:["Solid ice turns to liquid water","Lemonade gets colder"],k:"p",ck:"state",cx:["dissolve","gas"],std:"6.PS1.4",
+  why:"Melting ice is water changing from solid to liquid. It is still water the whole time."},
+ {a:"Make fizzy lemonade: stir baking soda into lemon juice",e0:"🧂",e1:"🫧",n0:"Baking soda + lemon juice",n1:"Fizzing foam",obs:["Foams and fizzes right away","Gets a little colder","Tastes less sour"],k:"c",ck:"gas",cx:["dissolve","mix"],std:"5.PS1.4",
+  why:"Baking soda reacts with the acid in lemon juice and makes carbon dioxide gas. Mixing these two made a new substance."},
+ {a:"Pour leftovers in molds and freeze them into popsicles",e0:"🥤",e1:"🍭",n0:"Liquid lemonade",n1:"Frozen popsicle",obs:["Liquid turns solid","Melts back into lemonade"],k:"p",ck:"state",cx:["shape","noundo"],std:"6.PS1.4",
+  why:"Freezing is a change of state. Let the popsicle melt and you have lemonade again.",
+  q:{q:"What happens to the lemonade's particles as it freezes?",o:["They lose energy, slow down and lock into place, only vibrating.","They speed up and spread apart.","They disappear.","They turn into ice particles that are a new substance."],a:0,std:"6.PS1.4",
+   why:"Taking away thermal energy slows particles down. In a solid they are held in place and only vibrate."}},
+ {a:"Wipe up a spill and let it dry. A sticky sugar crust is left.",e0:"💦",e1:"✨",n0:"Lemonade spill",n1:"Sticky crust",obs:["Water goes away","Sugar is left behind"],k:"p",ck:"separate",cx:["burn","shape"],std:"5.PS1.4",
+  why:"The water evaporated and left the sugar behind. Evaporating separates a dissolved mixture back into its parts."}],
+ chal:[
+ {q:"Mixing test 1: salt + water. The salt disappears and the water tastes salty. Did mixing make a new substance?",o:["No, the salt dissolved and is still salt","Yes, a new substance formed"],a:0,std:"5.PS1.4",why:"Evaporate the water and the salt comes back. Dissolving is a physical change."},
+ {q:"Mixing test 2: baking soda + vinegar. It fizzes and foams. Did mixing make a new substance?",o:["Yes, a new gas formed","No, it is only a mixture"],a:0,std:"5.PS1.4",why:"The fizz is carbon dioxide, a gas that was not there before. That is evidence of a new substance."},
+ {q:"Mixing test 3: sugar + sand. Did mixing make a new substance?",o:["No, you could still pick them apart","Yes, a new substance formed"],a:0,std:"5.PS1.4",why:"Each grain is still sugar or sand. Add water and the sugar dissolves away from the sand."},
+ {q:"Mixing test 4: milk + vinegar. White lumps form in the milk. Did mixing make a new substance?",o:["Yes, a new solid formed","No, it is only a mixture"],a:0,std:"5.PS1.4",why:"The vinegar makes proteins in the milk clump into curds, a new solid. Stirring will not turn it back into milk."}],
+ note:"How can you tell a mixture (like sugar water) from mixing that makes a new substance (like baking soda and lemon juice)?"},
+
+{id:"grilled",e:"🥪",t:"Grilled Cheese & Soup",c:"#b5432a",g:"Grade 6",sub:"Melt, boil, toast and (oops) burn. Watch what the particles are doing.",
+ intro:"Lunch time! This meal has lots of heating. Heat can cause physical changes (melting, boiling) and chemical changes (toasting, burning). Watch for the difference.",
+ steps:[
+ {a:"Slice the bread and tomatoes",e0:"🍅",e1:"🔪",n0:"Whole tomato",n1:"Tomato slices",obs:["Smaller pieces","Still tomato"],k:"p",ck:"shape",cx:["separate","color"],std:"5.PS1.4",
+  why:"Cutting only changes size and shape. Every slice is still tomato."},
+ {a:"Heat the sandwich. The cheese melts and gets gooey.",e0:"🧀",e1:"🫠",n0:"Solid cheese",n1:"Melted cheese",obs:["Solid becomes soft and runny","Still tastes like cheese","Firms up again when it cools"],k:"p",ck:"state",cx:["noundo","mix"],std:"6.PS1.4",
+  why:"Melting cheese is a change of state. When it cools, it gets firm again, and it is still cheese."},
+ {a:"The bread toasts golden brown",e0:"🍞",e1:"🥪",n0:"Soft white bread",n1:"Crispy brown toast",obs:["New brown color","New toasty smell","Crunchy","Can't untoast it"],k:"c",ck:"color",cx:["state","temp"],std:"6.PS1.4",
+  why:"Heat makes sugars and proteins in the bread react into new brown substances. Cooling the toast will never turn it back into soft bread."},
+ {a:"Heat the soup until it boils. Steam rises.",e0:"🍲",e1:"♨️",n0:"Warm soup",n1:"Boiling soup",obs:["Big bubbles","Steam rises","Steam turns back to drops on a cold lid"],k:"p",ck:"state",cx:["gas","burn"],std:"6.PS1.4",fx:"♨️",
+  why:"Boiling turns liquid water into water vapor, a gas. The bubbles and steam are still water. They turn back into water drops on a cold lid.",
+  tip:"Watch out: bubbles alone do not prove a chemical change. Ask what the gas is. Here it is just water.",
+  q:{q:"What are the water particles doing when the soup boils?",o:["Moving fast enough to escape the liquid and spread out as a gas","Slowing down and locking into place in rows","Breaking apart into hydrogen and oxygen atoms","Shrinking so they can float up out of the pot"],a:0,std:"6.PS1.4",
+   why:"At the boiling point, particles have enough energy to escape the liquid and spread far apart as a gas. They are still water particles."}},
+ {a:"Stir a pinch of salt into the soup",e0:"🧂",e1:"🥄",n0:"Salt crystals",n1:"Salty soup",obs:["Salt disappears","Soup tastes saltier"],k:"p",ck:"dissolve",cx:["solid","state"],std:"5.PS1.4",
+  why:"The salt dissolved in the soup's water. It is still salt, and it would be left behind if all the water boiled away."},
+ {a:"Oops! The second sandwich is left too long. It turns black and smoky.",e0:"🥪",e1:"⬛",n0:"Golden toast",n1:"Burnt black",obs:["Black color","Smoke and a burnt smell","Bitter taste"],k:"c",ck:"noundo",cx:["state","shape"],std:"6.PS1.4",
+  why:"Burning breaks the bread down into new substances: black carbon, smoke and gases. There is no way to turn it back into bread."}],
+ chal:[
+ {q:"Which picture of particles shows the cheese after it melts?",o:["Particles close together, sliding past each other","Particles locked in neat rows, only vibrating","Particles far apart, zooming around the room","No particles, because melted cheese is a liquid"],a:0,std:"6.PS1.4",
+  why:"A liquid's particles are still close together, but they have enough energy to slide past each other. That's why melted cheese flows."},
+ {q:"You turn the stove down and the soup stops boiling. What did you change?",o:["You added less thermal energy, so particles slowed down","You made new particles that cannot boil anymore","You took all of the water out of the soup","You made each of the particles a lot heavier"],a:0,std:"6.PS1.4",
+  why:"Less thermal energy means slower particles. When they slow down enough, they can't escape as a gas, so the boiling stops."},
+ {q:"Melting cheese and toasting bread both use heat. Why is only one a chemical change?",o:["Toasting makes new substances; melting only changes state","Melting is faster, and fast changes are physical","Toasting uses more heat, and more heat is chemical","Cheese is already a liquid, so it cannot change"],a:0,std:"6.PS1.4",
+  why:"Heat can cause either kind of change. What matters is whether new substances form. Melted cheese is still cheese. Toast is not bread anymore."}],
+ note:"Explain how boiling soup and burning toast are different, even though both happen on the stove."},
+
+{id:"cake",e:"🎂",t:"Birthday Cake",c:"#c2417a",g:"Grades 6–7",sub:"Bake, caramelize and light the candles. Some steps are tricky!",
+ intro:"It's someone's birthday! A cake has some of the trickiest steps in the kitchen. Look at more than one clue before you decide.",
+ steps:[
+ {a:"Beat butter and sugar together until fluffy",e0:"🧈",e1:"🥣",n0:"Butter + sugar",n1:"Fluffy mixture",obs:["Light and fluffy","Still sweet and buttery"],k:"p",ck:"mix",cx:["gas","dissolve"],std:"5.PS1.4",
+  why:"Beating mixes the butter and sugar and whips in air. Both ingredients are unchanged."},
+ {a:"Bake it. The batter rises and fills with tiny holes.",e0:"🥣",e1:"🍰",n0:"Flat batter",n1:"Tall, airy cake",obs:["Rises up","Tiny holes all through it","Baking soda and buttermilk were in the batter"],k:"c",ck:"gas",cx:["state","shape"],std:"7.PS1.2",
+  why:"Baking soda reacts with the acid in buttermilk and makes carbon dioxide gas. The gas bubbles make the holes and push the cake up."},
+ {a:"The runny batter turns into a firm, spongy cake",e0:"🫗",e1:"🍰",n0:"Runny liquid",n1:"Spongy solid",obs:["Liquid becomes solid","Heating it more does not melt it back","Cooling it does not turn it back either"],k:"c",ck:"noundo",cx:["state","temp"],std:"7.PS1.2",
+  why:"Heat changes the egg and flour proteins into new structures that hold the cake together. It went from liquid to solid, but not by freezing. You can't melt it back into batter.",
+  tip:"Watch out: liquid to solid is usually freezing, a physical change. Test it: can you change it back? A cake can't go back to batter."},
+ {a:"Mix powdered sugar and butter into frosting",e0:"🍚",e1:"🧁",n0:"Powdered sugar + butter",n1:"Smooth frosting",obs:["Smooth and creamy","Still sweet and buttery"],k:"p",ck:"mix",cx:["solid","color"],std:"5.PS1.4",
+  why:"Frosting is a mixture of sugar and butter. Nothing new is made."},
+ {a:"Heat sugar in a pan. It melts, then turns brown and smells like caramel.",e0:"🍬",e1:"🍮",n0:"White sugar crystals",n1:"Brown caramel",obs:["Turns brown","New caramel smell","New flavor, less sweet","Cools into a glassy candy, not crystals"],k:"c",ck:"color",cx:["state","dissolve"],std:"7.PS1.2",
+  why:"Sugar first melts (physical), but as it keeps heating, the sugar molecules break apart and form new brown substances with new smells and flavors. That's caramel, a new substance.",
+  data:[["Property","Sugar","Caramel"],["Color","White","Brown"],["Taste","Sweet","Toasty, less sweet"],["Cools into","Crystals","Glassy candy"]]},
+ {a:"Light the candles. The wicks burn with a bright flame.",e0:"🕯️",e1:"🔥",n0:"Unlit candle",n1:"Burning flame",obs:["Heat and light","Wax gets used up","Smoke when blown out"],k:"c",ck:"burn",cx:["state","shape"],std:"7.PS1.2",
+  why:"In the flame, wax reacts with oxygen in the air and makes carbon dioxide and water vapor, giving off heat and light. That's burning, a chemical change."},
+ {a:"Wax drips down the candle and hardens on the cake",e0:"🫗",e1:"🕯️",n0:"Liquid wax drip",n1:"Hard wax",obs:["Liquid wax turns solid","Still wax"],k:"p",ck:"state",cx:["burn","noundo"],std:"6.PS1.4",
+  why:"The dripping wax only melted and then froze again as it cooled. It's the same wax, so this is a physical change."}],
+ chal:[
+ {q:"A student says, \"Candles only make a physical change, because wax just melts.\" What is the best answer?",o:["Both: melting wax is physical, burning wax is chemical.","The student is right: candles only melt and drip.","Both melting and burning wax are chemical changes.","Neither one is a change, because wax stays wax."],a:0,std:"7.PS1.2",
+  why:"A candle shows both. Wax melts and hardens again (physical). In the flame, wax reacts with oxygen to make carbon dioxide and water (chemical), and the candle gets shorter."},
+ {q:"Look at the sugar and caramel data. Which property is the strongest evidence that a new substance formed?",table:[["Property","Sugar","Caramel"],["Color","White","Brown"],["Taste","Sweet","Toasty, less sweet"],["Cools into","Crystals","Glassy candy"]],o:["Its properties all changed, not just its state","It got very hot while it was cooking","It was heated in a pan on the stove","It is sticky, just like the sugar was"],a:0,std:"7.PS1.2",
+  why:"A new substance has new characteristic properties. Caramel's color, taste and the way it cools are all different from sugar, so the atoms were rearranged into new substances."}],
+ note:"The cake went from liquid to solid. Explain why that is a chemical change and not freezing."},
+
+{id:"pizza",e:"🍕",t:"Pizza Night",c:"#a8311c",g:"Grades 6–7",sub:"Wake up the yeast, knead, grate and bake the perfect pizza.",
+ intro:"Pizza night! The dough uses living yeast, and the oven does a lot of chemistry. Look for clues and don't let bubbles fool you.",
+ steps:[
+ {a:"Stir yeast and sugar into warm water. After 10 minutes it is foamy.",e0:"🥄",e1:"🫧",n0:"Yeast + sugar + warm water",n1:"Foamy, smells like bread",obs:["Foam on top","New bready smell","Sugar gets used up"],k:"c",ck:"gas",cx:["dissolve","temp"],std:"7.PS1.2",
+  why:"Yeast are tiny living things. They break down the sugar and make carbon dioxide gas, a new substance. That gas is what makes dough rise."},
+ {a:"Knead the dough and stretch it into a circle",e0:"🫓",e1:"⭕",n0:"Ball of dough",n1:"Flat circle",obs:["New shape","Still dough"],k:"p",ck:"shape",cx:["mix","gas"],std:"5.PS1.4",
+  why:"Kneading and stretching only change the dough's shape."},
+ {a:"Grate the cheese",e0:"🧀",e1:"🧀",n0:"Block of cheese",n1:"Shredded cheese",obs:["Tiny shreds","Still cheese"],k:"p",ck:"shape",cx:["state","noundo"],std:"5.PS1.4",
+  why:"Grating makes lots of small pieces, but every shred is still cheese."},
+ {a:"Bake it. The crust browns and the cheese gets brown spots.",e0:"🫓",e1:"🍕",n0:"Pale crust",n1:"Golden crust",obs:["Brown color","Delicious new smell","Crust gets crispy"],k:"c",ck:"smell",cx:["state","mix"],std:"7.PS1.2",
+  why:"In the hot oven, sugars and proteins react and make new substances with new colors, smells and flavors. That's a chemical change."},
+ {a:"Grease melts out of the pepperoni",e0:"🍖",e1:"💧",n0:"Solid fat in pepperoni",n1:"Liquid grease",obs:["Solid fat turns liquid","Turns solid again in the fridge"],k:"p",ck:"state",cx:["burn","color"],std:"6.PS1.4",
+  why:"The fat in pepperoni melts from solid to liquid in the heat. In the fridge it turns solid again. Same fat, so it's physical."},
+ {a:"Put a leftover slice in the fridge. The cheese gets firm and cold.",e0:"🍕",e1:"❄️",n0:"Warm slice",n1:"Cold slice",obs:["Colder","Cheese firms up","Warms up soft again"],k:"p",ck:"temp",cx:["noundo","solid"],std:"6.PS1.4",
+  why:"Cooling slows the particles down, so the cheese gets firm. Warm it up and it softens again. No new substance formed."}],
+ chal:[
+ {q:"The yeast are alive. Is the foam still a chemical change?",o:["Yes. The yeast turned the sugar into new substances.","No. Only things in a lab can make chemical changes.","No. Foam is always a physical change, like soap suds.","Only if the foam smells bad or turns a new color."],a:0,std:"7.PS1.2",
+  why:"Living things run on chemical reactions. Yeast break sugar down into carbon dioxide and other substances, the same kind of change your own cells make."},
+ {q:"Which pair has one physical change and one chemical change?",o:["Grating cheese and browning crust","Grating cheese and kneading dough","Browning crust and foaming yeast","Melting grease and cooling cheese"],a:0,std:"7.PS1.2",
+  why:"Grating cheese only changes shape (physical). Browning crust makes new substances (chemical)."},
+ {q:"The cheese melts first, then gets brown spots. Which part is chemical?",o:["The brown spots","The melting","Both parts","Neither part"],a:0,std:"6.PS1.4",
+  why:"Melting is a change of state. The brown spots are new substances made by heat, so that part is chemical."}],
+ note:"Which step in pizza night surprised you? Was it physical or chemical, and what clue proves it?"},
+
+{id:"test",e:"🧪",t:"Test Kitchen",c:"#5b3fb0",g:"Grades 7–8",sub:"Use property data, equations and atom counts like a food scientist.",
+ intro:"Welcome to the Test Kitchen, where food scientists measure everything. Read the before-and-after data in each test. If the characteristic properties change, a new substance formed. Then count atoms to see why mass is conserved.",
+ steps:[
+ {a:"Heat butter from fridge-cold to 40 °C",e0:"🧈",e1:"💧",n0:"Solid butter",n1:"Liquid butter",obs:["Melts at about 32 to 35 °C","Cools back to solid butter"],k:"p",ck:"state",cx:["noundo","color"],std:"7.PS1.2",
+  data:[["Property","Before","After"],["State","Solid","Liquid"],["Melting point","About 32 to 35 °C","About 32 to 35 °C"],["Smell","Butter","Butter"],["Mixes with water?","No","No"]],
+  why:"The state changed, but the characteristic properties (melting point, smell, not mixing with water) stayed the same. It's still butter."},
+ {a:"Dissolve sugar in hot tea, then let a spoonful dry",e0:"🍵",e1:"🍬",n0:"Sugar + tea",n1:"Crystals left on the spoon",obs:["Sugar disappears in the tea","Dry spoon has sugar crystals"],k:"p",ck:"dissolve",cx:["solid","gas"],std:"7.PS1.2",
+  data:[["Property","Sugar before","Crystals after drying"],["Color","White","White"],["Taste","Sweet","Sweet"],["Melting point","About 186 °C","About 186 °C"]],
+  why:"The crystals left behind have the same properties as the sugar you started with. Dissolving did not make a new substance."},
+ {a:"Pour vinegar into warm milk. White curds form.",e0:"🥛",e1:"🧀",n0:"Milk + vinegar",n1:"Curds + clear whey",obs:["Solid curds appear","Liquid turns clear-yellow","Stirring does not undo it"],k:"c",ck:"solid",cx:["mix","state"],std:"7.PS1.2",
+  data:[["Property","Milk + vinegar","Curds"],["State","Liquids","Rubbery solid"],["Mixes with water?","Yes","No"],["Stirring brings back milk?","—","No"]],
+  why:"The acid changes the milk's proteins so they clump into curds. The curds have new properties: they're a solid that won't mix back into water. That is a new substance."},
+ {a:"Mix baking soda and vinegar",e0:"🧂",e1:"🫧",n0:"Baking soda + vinegar",n1:"Fizz",obs:["Fast bubbling","Gets colder","Baking soda disappears"],k:"c",ck:"gas",cx:["dissolve","temp"],std:"7.PS1.5",
+  eq:"NaHCO₃ + CH₃COOH → NaCH₃COO + H₂O + CO₂",
+  why:"The atoms in baking soda and vinegar rearrange into three new substances: sodium acetate, water and carbon dioxide gas.",
+  q:{q:"Count the oxygen (O) atoms. NaHCO₃ + CH₃COOH has 5 oxygen atoms. How many oxygen atoms are in NaCH₃COO + H₂O + CO₂?",eq:"NaHCO₃ + CH₃COOH → NaCH₃COO + H₂O + CO₂",o:["5","3","2","8"],a:0,std:"7.PS1.5",
+   why:"2 in sodium acetate + 1 in water + 2 in carbon dioxide = 5. The same atoms are there before and after. They are just arranged into new molecules."}},
+ {a:"Heat sugar far past caramel. It turns into a black solid and steam.",e0:"🍬",e1:"⬛",n0:"Sugar",n1:"Black carbon + steam",obs:["Turns black","Water vapor rises","Black solid does not taste sweet"],k:"c",ck:"noundo",cx:["state","separate"],std:"7.PS1.5",fx:"♨️",
+  eq:"C₁₂H₂₂O₁₁ → 12 C + 11 H₂O",
+  why:"Strong heat breaks sugar molecules apart into carbon (the black solid) and water. New substances with completely different properties formed.",
+  q:{q:"Sugar (C₁₂H₂₂O₁₁) has 12 carbon atoms. How many carbon atoms are in the products?",eq:"C₁₂H₂₂O₁₁ → 12 C + 11 H₂O",o:["12","0, they burned away","1","11"],a:0,std:"7.PS1.5",
+   why:"All 12 carbon atoms are still there, in the black carbon. Atoms are never created or destroyed in a chemical reaction."}},
+ {a:"Leave cut apple slices out. They turn brown.",e0:"🍏",e1:"🍂",n0:"Fresh white apple",n1:"Brown apple",obs:["Brown color","Only where air touched it","Lemon juice slows it down"],k:"c",ck:"color",cx:["temp","shape"],std:"7.PS1.2",
+  why:"Substances in the apple react with oxygen in the air and form new brown substances. Lemon juice slows that reaction."}],
+ chal:[
+ {q:"Two tests on a scale. Test A: baking soda and vinegar in an open cup. Test B: the same amounts sealed in a zip bag. What will the scales show?",
+  table:[["","Before","After"],["Test A (open cup)","250.0 g","247.8 g"],["Test B (sealed bag)","250.0 g","?"]],
+  o:["Test B stays at 250.0 g, because no gas can escape","Test B also drops to 247.8 g, the same as Test A","Test B goes up, because the bag fills with gas","Test B drops even more, because the bag traps heat"],a:0,std:"7.PS1.5",
+  why:"In the open cup, carbon dioxide gas escaped into the air, so the scale dropped. In the sealed bag, every atom stays inside, so the mass stays at 250.0 g."},
+ {q:"Why is mass conserved in a chemical reaction?",o:["Atoms rearrange, but the number of each kind stays the same.","New atoms are made to replace the ones that get used up.","Gases have no mass, so they never change the total.","Mass is only conserved in physical changes, not reactions."],a:0,std:"7.PS1.5",
+  why:"A chemical reaction breaks and makes bonds, so atoms join in new ways. No atoms are created or destroyed, so the total mass stays the same."},
+ {q:"A food scientist heats a white powder. Afterward it has a new melting point, a new color and it no longer dissolves in water. What can you conclude?",o:["A reaction happened, because its properties changed","It only melted, because it was heated","It is the same powder, just in a new color","Nothing, because powders can't change"],a:0,std:"7.PS1.2",
+  why:"Melting point, color and solubility are characteristic properties. When they all change, the atoms have rearranged into a new substance."}],
+ note:"Use the zip bag test to explain why mass is conserved in a chemical reaction."}];
+
+/* ---------- Mixed review: quick kitchen sorting cards ---------- */
+const REV=[
+ {e:"🍦",t:"Ice cream melts in a bowl",k:"p",why:"Melting is a change of state."},
+ {e:"🥛",t:"Milk left out too long turns sour and lumpy",k:"c",why:"Bacteria make new substances that change the taste and form lumps."},
+ {e:"🥕",t:"Chop carrots for a salad",k:"p",why:"Only the size and shape change."},
+ {e:"🍳",t:"An egg fries in a pan",k:"c",why:"Heat changes the egg's proteins into new solid substances. It can't go back."},
+ {e:"🍫",t:"Chocolate melts in your hand",k:"p",why:"It's still chocolate and hardens again when cool."},
+ {e:"🍌",t:"A banana peel turns brown",k:"c",why:"Substances in the peel react and form new brown substances."},
+ {e:"🧊",t:"Water freezes into ice cubes",k:"p",why:"Freezing is a change of state."},
+ {e:"🍡",t:"A marshmallow toasts golden brown over a campfire",k:"c",why:"Heat makes new brown substances with a new flavor."},
+ {e:"🥤",t:"Kool-Aid powder dissolves in water",k:"p",why:"Dissolving is physical. The powder is still there."},
+ {e:"🥫",t:"Soda goes flat after the can is open",k:"p",why:"The carbon dioxide that was dissolved in the soda escapes. No new substance forms."},
+ {e:"🍞",t:"Bread gets moldy",k:"c",why:"Mold is a living thing that breaks the bread down into new substances."},
+ {e:"🥜",t:"Mix nuts and raisins into trail mix",k:"p",why:"It's a mixture. Each piece is still what it was."},
+ {e:"🍳",t:"A cast iron pan gets rusty",k:"c",why:"Iron reacts with oxygen and water to make rust, a new substance."},
+ {e:"🔥",t:"Charcoal burns in the grill",k:"c",why:"Burning makes carbon dioxide and ash and gives off heat and light."},
+ {e:"🍝",t:"Drain the pasta in a strainer",k:"p",why:"Straining separates a mixture. Nothing new forms."},
+ {e:"🧈",t:"Butter softens on the counter",k:"p",why:"It only warms up. It's still butter."},
+ {e:"🍖",t:"A steak turns brown on the grill",k:"c",why:"Heat makes proteins and sugars react into new brown substances."},
+ {e:"🫖",t:"Water in a kettle boils into steam",k:"p",why:"Boiling is a change of state. Steam is water as a gas."}];
+</script>
+<script src="game.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

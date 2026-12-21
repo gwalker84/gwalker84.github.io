@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-21', i: '🍳', n: 'Kitchen Chemistry', k: 'game', h: '/virtual-labs/kitchen-chemistry/',
+    t: 'Cook six meals, from pancakes and lemonade to birthday cake and pizza, and sort every step as a physical or chemical change. Pick the clue that proves it, then take the Chef\'s challenge and earn your chef rank.' },
   { d: '2026-12-21', i: '🧑‍🚀', n: 'Mars Colony', k: 'game', h: '/virtual-labs/mars-colony/',
     t: 'Plan what it takes to start a colony on Mars: learn the planet, pick a landing site with ice and sunlight, and pack 100 tons of cargo. Then keep six colonists alive for 24 months through dust storms, solar flares and a Mars winter.' },
   { d: '2026-12-21', i: '🚀', n: 'Mars Rover Mission', k: 'game', h: '/virtual-labs/mars-rover/',
