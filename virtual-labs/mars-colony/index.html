@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mars Colony · Walker Labs</title>
+<meta name="description" content="Mars Colony: plan what it takes to start a colony on Mars (learn the planet, pick a landing site with ice and sunlight, pack 100 tons of cargo), then keep six colonists alive for 24 months by balancing oxygen, water, food, power and heat, growing crops, recycling with decomposers and surviving dust storms and solar flares.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8f1ec,#170f0c);--card:light-dark(#fff,#24171262);--card2:light-dark(#fff,#241712);--ink:light-dark(#2b1710,#f4e6de);--mut:light-dark(#6d5246,#c4ab9f);--line:light-dark(#ebd5ca,#4a3128);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--warn:light-dark(#9a5b00,#ffc266);--soft:light-dark(#fbf1eb,#2e1e17);--o2:#2f6fde;--h2o:#0b8a8f;--food:#3f8f2f;--pwr:#d99a00;--heat:#d4561e;--mor:#8a3fbf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#6e1d0c,#c4471b 55%,#e88a3a);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1200px;margin:auto;padding:14px max(2vw,10px) 120px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;align-items:start}@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.hud{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14.5px;background:var(--soft)}
+.stage h2{font-size:clamp(22px,3.6vw,28px);margin-bottom:6px}.stage p{margin:6px 0}.stage h3{margin-top:12px;font-size:19px}
+.k{color:var(--mut);font-size:14px}.stars{color:#d99a00;letter-spacing:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.stage .row.end{justify-content:flex-end}
+.big{font-size:44px;line-height:1}
+.fb{border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}.fb.warn{border-color:#d99a00}
+.fb b.okt{color:var(--ok)}.fb b.not{color:var(--no)}.fb b.wt{color:var(--warn)}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts button{background:var(--card2);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.opts button.ok:disabled{opacity:1}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.shake{animation:shake .3s}
+@keyframes rise{from{transform:translateY(30px);opacity:.2}to{transform:none;opacity:1}}.rise{animation:rise .8s ease-out}
+@media (prefers-reduced-motion:reduce){.shake,.rise{animation:none}}
+/* data table */
+table.dt{width:100%;border-collapse:collapse;font-size:14.5px;margin:8px 0}table.dt th,table.dt td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}table.dt th{font-weight:600}
+table.dt td:first-child{font-weight:600}.tw{overflow-x:auto}
+/* sites */
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.sites button{display:grid;gap:4px;justify-items:start;text-align:left;background:var(--card2);color:var(--ink);border-color:var(--line);font-weight:400;padding:12px}
+.sites button b{font:600 18px Fredoka,Lexend,sans-serif}.sites button small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.sites button[aria-pressed="true"]{border-color:#f2b632;box-shadow:0 0 0 3px #f2b63266}
+.rate{display:grid;grid-template-columns:auto 1fr;gap:0 8px;font-size:13.5px;width:100%}.rate span:nth-child(odd){color:var(--mut)}
+svg.map{width:100%;max-width:640px;margin:0 auto;height:auto;display:block;border-radius:14px;background:#7a2e16}
+svg.map text{font:600 12px Lexend,system-ui,sans-serif;fill:#fff}
+svg.map .pin{cursor:pointer}svg.map .pin circle{stroke:#fff;stroke-width:2}svg.map .pin.on circle{fill:#f2b632;stroke:#231a00;stroke-width:3}
+/* cargo */
+.cargo{display:grid;gap:6px;margin:8px 0}
+.it{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--soft)}
+.it .e{font-size:28px;text-align:center}.it b{font-weight:600}.it small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.it .ctl{display:flex;align-items:center;gap:6px}.it .ctl button{min-width:44px;padding:4px 0;background:var(--card2);color:var(--ink);border-color:var(--line);font-size:20px;line-height:1}
+.it .ctl output{min-width:26px;text-align:center;font-weight:600}
+.it.req{border-color:#c4471b}
+@media(max-width:520px){.it{grid-template-columns:32px 1fr}.it .ctl{grid-column:1/-1;justify-content:flex-end}.it .e{font-size:24px}}
+.mass{position:sticky;top:0;z-index:2;background:var(--card2);padding:8px 0}
+.bar{height:16px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--c,#2f6fde);width:var(--p,0%)}
+.needs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.needs span{border-radius:999px;padding:2px 10px;font-size:14px;border:1px solid var(--line)}
+.needs .y{border-color:#2e9d52;color:var(--ok)}.needs .n{border-color:#c92a2a;color:var(--no)}
+/* colony */
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.r{border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--soft)}.r b{display:block;font:600 22px Fredoka,Lexend,sans-serif}.r small{color:var(--mut);font-size:13px;display:block;line-height:1.3}
+.r .t{font-size:14px}.r .d{font-size:13.5px;font-weight:600}.d.up{color:var(--ok)}.d.dn{color:var(--no)}.r.low{border-color:#c92a2a;box-shadow:0 0 0 2px #c92a2a33}
+.sw{display:grid;gap:8px;margin:8px 0}
+.swr{display:grid;grid-template-columns:minmax(130px,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.swr small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}.seg button{border:0;border-radius:0;background:var(--card2);color:var(--ink);min-width:58px;font-weight:600;padding:6px 8px}
+.seg button[aria-pressed="true"]{background:#f2b632;color:#231a00}
+@media(max-width:520px){.swr{grid-template-columns:1fr}.seg{justify-self:stretch}.seg button{flex:1}}
+.pbar{display:grid;gap:4px;margin:8px 0;font-size:14px}.pbar .l{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.builds{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:8px 0}
+.builds button{display:grid;gap:2px;justify-items:start;align-content:start;text-align:left;background:var(--card2);color:var(--ink);border-color:var(--line);font-weight:400;padding:10px}
+.builds button b{font-weight:600}.builds button small{color:var(--mut);font-size:13px;line-height:1.3}
+.builds button[aria-pressed="true"]{border-color:#f2b632;box-shadow:0 0 0 3px #f2b63266;background:light-dark(#fff4d6,#3a2f12)}
+.log{margin:6px 0;padding-left:20px}.log li{margin:3px 0}
+.ev{display:grid;grid-template-columns:60px 1fr;gap:10px;align-items:start}.ev .big{text-align:center}
+svg.cyc{width:100%;height:auto;display:block}svg.cyc text{fill:var(--ink);font:12px Lexend,system-ui,sans-serif}svg.cyc .lab{font-weight:600;font-size:13px}
+.months{display:flex;gap:3px;flex-wrap:wrap;margin:6px 0}.months i{width:14px;height:14px;border-radius:4px;background:var(--soft);border:1px solid var(--line)}.months i.d{background:#c4471b;border-color:#c4471b}.months i.c{background:#f2b632;border-color:#b98418}
+.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+.sr{position:absolute;left:-9999px}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🧑‍🚀 Mars Colony</h1><p>Plan what it takes to start a colony on Mars, then keep six colonists alive until the next ship arrives.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="wrap"><section class="card stage" id="stage" aria-live="polite"></section><aside class="card side" id="side"></aside></div>
+<footer>Walker Labs · Mars Colony · 8.ESS1.3 · 7.ESS3.1 · 7.LS1.6 · 5.LS2.1 · 6.PS3.3</footer>
+</main>
+<p class="sr" id="say" aria-live="assertive"></p>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const say=t=>{$("say").textContent="";setTimeout(()=>{$("say").textContent=t;},30);};
+
+/* ---------- Mars vs Earth (NASA fact sheets, rounded) ---------- */
+const FACTS=[
+ ["Distance from the Sun","150 million km","228 million km (about 1.5 times farther)"],
+ ["Sunlight on a solar panel","100%","about 43%"],
+ ["Average temperature","15 °C","−63 °C (from about 20 °C at noon to −110 °C at night)"],
+ ["Air","78% nitrogen, 21% oxygen","95% carbon dioxide, almost no oxygen, about 1% as thick as Earth's"],
+ ["Gravity","100%","38% (a 40 kg backpack feels like 15 kg)"],
+ ["Length of a day","24 hours","24 hours 37 minutes (a Mars day is called a sol)"],
+ ["Length of a year","365 days","687 Earth days, so each season is about twice as long"],
+ ["Magnetic field","Strong, all around the planet","None around the whole planet, so more space radiation reaches the ground"],
+ ["Water","Oceans, rivers, rain","Ice in the polar caps and buried under the soil, no liquid water at the surface"],
+ ["Trip from Earth","","6 to 9 months, and ships can only leave about every 26 months"],
+ ["Radio message to Earth","","4 to 24 minutes one way"]];
+
+/* Mission briefing questions (what it takes to start) */
+const BRIEF=[
+ {q:"Mars is about 1.5 times as far from the Sun as Earth. What does that mean for your solar panels?",o:["They make less than half the power they would make on Earth.","They make more power because Mars is red.","They make exactly the same power.","Solar panels do not work at all on Mars."],a:0,std:"8.ESS1.3",
+  why:"Sunlight spreads out as it travels. At Mars's distance a panel gets only about 43% of the sunlight it gets on Earth, so you need more than twice as many panels for the same power."},
+ {q:"The air on Mars is 95% carbon dioxide and about 1% as thick as Earth's. What does that mean for the crew?",o:["They need a sealed habitat and a way to make their own oxygen.","They can breathe it if they take slow breaths.","They only need oxygen at night.","They need nothing, because plants already grow there."],a:0,std:"8.ESS1.3",
+  why:"No one can breathe Mars air. The crew lives in a sealed, pressurized habitat and makes oxygen from the carbon dioxide in the air and from plants."},
+ {q:"The average temperature on Mars is −63 °C. Which part of the colony will use the most power just to keep everyone safe?",o:["Heaters and insulation for the habitat","The radio","The 3D printer","The hallway lights"],a:0,std:"6.PS3.3",
+  why:"Heat always flows from warm things to cold things. A warm habitat on a frozen planet loses heat all the time, so it needs heaters, and insulation slows how fast that heat escapes."},
+ {q:"A rocket can only leave Earth for Mars about every 26 months. Why?",o:["Earth and Mars orbit the Sun at different speeds, so they line up for the shortest trip only every 26 months.","Rockets need 26 months to cool down.","Mars stops moving every 26 months.","The Moon blocks the way the rest of the time."],a:0,std:"8.ESS1.2",
+  why:"Gravity keeps both planets in orbit around the Sun, but Earth goes around faster. The best line-up for a trip comes back about every 26 months, so whatever you pack has to last until the next ship."},
+ {q:"The trip takes 6 to 9 months. If a machine breaks on Mars, what is the best plan?",o:["Bring spare parts and a way to make new ones, like a 3D printer.","Call Earth and wait for a new part tomorrow.","Throw it away and stop using it.","Ask the rover to fix it."],a:0,std:"8.ESS1.3",
+  why:"Mars is so far away that help from Earth takes months or years. A colony has to fix things itself with spare parts and tools that make parts from Mars materials."}];
+
+/* ---------- Landing sites ---------- */
+/* sun: solar factor, ice: water drill factor, cold: extra heat need (kW), land: landing risk text */
+const SITES=[
+ {id:"arcadia",n:"Arcadia Planitia",e:"🏜️",x:170,y:54,lat:"40° N",sun:.95,ice:1,cold:0,
+  d:"Wide, flat plains in the northern middle latitudes. Radar shows a thick sheet of ice about 1 meter under the dust.",
+  r:{Ice:"Lots, 1 m down",Sunlight:"Good",Landing:"Smooth and flat, low ground (thicker air for parachutes)",Science:"Ice layers"}},
+ {id:"jezero",n:"Jezero Crater",e:"🏞️",x:330,y:74,lat:"18° N",sun:1,ice:.55,cold:0,
+  d:"An old lake bed with a river delta, where the Perseverance rover explores. Clay minerals hold some water, but ice is deep.",
+  r:{Ice:"Some, in deeper ground and minerals",Sunlight:"Very good",Landing:"Some rocks and cliffs",Science:"Ancient lake, signs of past water"}},
+ {id:"valles",n:"Valles Marineris",e:"🏔️",x:250,y:98,lat:"8° S",sun:1.05,ice:.3,cold:0,land:"rough",
+  d:"A giant canyon 4,000 km long near the equator. Amazing rock layers, but the equator is too warm for ice to stay near the surface.",
+  r:{Ice:"Very little near the surface",Sunlight:"Best",Landing:"Rough, steep walls",Science:"Billions of years of rock layers"}},
+ {id:"polar",n:"North Polar Cap",e:"🧊",x:260,y:30,lat:"80° N",sun:.6,ice:1.25,cold:2,
+  d:"The edge of the north polar ice cap. Ice everywhere, but the Sun stays low and disappears for months in winter.",
+  r:{Ice:"Huge amounts at the surface",Sunlight:"Poor, months of darkness",Landing:"Flat ice",Science:"Climate history in the ice"}},
+ {id:"olympus",n:"Olympus Mons",e:"🌋",x:85,y:74,lat:"18° N",sun:.9,ice:.1,cold:3,land:"thin",
+  d:"The tallest volcano in the solar system, 22 km high. Amazing view, but the air at the top is even thinner than the rest of Mars.",
+  r:{Ice:"Almost none",Sunlight:"Good but dusty",Landing:"Dangerous: air too thin for parachutes",Science:"Giant volcano"}}];
+const SITEQ={q:"Radar finds buried ice at Arcadia Planitia (40° N) but very little near the surface at the equator. Why?",
+ o:["Farther from the equator the ground stays cold enough all year for ice to stay frozen under the soil.","Ice only forms where volcanoes are.","The equator has more ice, it is just hiding.","Wind blew all the ice to the north."],a:0,std:"7.ESS3.1",
+ why:"Resources are spread unevenly because of a planet's past and its climate. Near the equator the sunlight is strongest, so buried ice slowly turns into gas and escapes. Farther north it stays cold enough for ice sheets to last under the dust."};
+
+/* ---------- Cargo (100 metric tons on the ship) ---------- */
+/* need: which colony need it covers */
+const CAP=100;
+const ITEMS=[
+ {id:"hab",e:"🏠",n:"Habitat module",m:25,max:1,min:1,need:["shelter","heat"],d:"Sealed home for 6. Has air scrubbers, a water recycler, heaters, 200 kg of oxygen, 300 L of water and a small battery. Required."},
+ {id:"solar",e:"☀️",n:"Solar array",m:4,max:5,need:["power"],d:"About 12 kW on Mars (it would make 28 kW on Earth). Dust and dust storms cut its power."},
+ {id:"nuke",e:"⚛️",n:"Small nuclear power unit",m:15,max:1,need:["power"],d:"10 kW day and night, even in dust storms. Heavy."},
+ {id:"batt",e:"🔋",n:"Battery bank",m:3,max:3,need:["power"],d:"Stores extra power for nights, dust storms and busy months."},
+ {id:"oxy",e:"🫧",n:"Oxygen maker",m:5,max:1,need:["air"],d:"Pulls in Mars air and splits carbon dioxide (CO₂) into oxygen (O₂), like NASA's MOXIE test on the Perseverance rover."},
+ {id:"drill",e:"⛏️",n:"Ice drill and water extractor",m:6,max:1,need:["water"],d:"Digs up buried ice and melts it into water. Works best where ice is close to the surface."},
+ {id:"recy",e:"♻️",n:"Water recycler upgrade",m:4,max:1,need:["water"],d:"Recycles 95% of used water instead of 85%, so you need much less new water."},
+ {id:"gh",e:"🌱",n:"Greenhouse kit",m:6,max:3,need:["food","air"],d:"Inflatable dome with grow lights and seeds. Plants need 3 months to grow, then make food and oxygen."},
+ {id:"food",e:"🥫",n:"Food crate",m:2,max:12,need:["food"],d:"12 meal packs. One meal pack feeds one person for one month."},
+ {id:"tank",e:"🛢️",n:"Reserve tanks",m:3,max:2,need:["air","water"],d:"300 kg of oxygen and 1,000 L of water for emergencies."},
+ {id:"parts",e:"🧰",n:"Spare parts crate",m:2,max:4,need:[],d:"10 spare parts for building and repairs."},
+ {id:"printer",e:"🖨️",n:"3D printer for Mars soil",m:5,max:1,need:[],d:"Makes 2 spare parts a month from Mars soil and recycled plastic, and makes building shields cheaper."},
+ {id:"med",e:"🩺",n:"Medical bay",m:4,max:1,need:[],d:"Cuts the harm from accidents and radiation in half."},
+ {id:"rover",e:"🚙",n:"Pressurized rover",m:8,max:1,need:[],d:"Lets the crew explore to find more ice and minerals, and lifts everyone's spirits."}];
+const NEEDS=[["air","🫧 Air"],["water","💧 Water"],["food","🥫 Food"],["power","⚡ Power"],["shelter","🏠 Shelter"],["heat","🔥 Heat"]];
+
+/* ---------- One-a-month builds (cost in spare parts) ---------- */
+const BUILDS=[
+ {id:"gh",e:"🌱",n:"New greenhouse",c:4,d:"More food and oxygen after 3 months of growing.",max:6},
+ {id:"solar",e:"☀️",n:"Set up a spare solar array",c:3,d:"+12 kW of solar power.",max:8},
+ {id:"ins",e:"🧱",n:"Cover the habitat with Mars soil",c:5,cp:2,d:"A thick layer of soil bricks slows heat loss (heaters need 3 kW less) and blocks radiation. Up to 2 layers.",max:2},
+ {id:"compost",e:"🪱",n:"Compost bioreactor",c:2,d:"Decomposers turn food scraps and plant waste into nutrients: greenhouses grow 25% more.",max:1},
+ {id:"recy",e:"♻️",n:"Water recycler upgrade",c:4,d:"Recycle 95% of used water instead of 85%.",max:1},
+ {id:"batt",e:"🔋",n:"Extra battery bank",c:3,d:"Store 10 more units of power.",max:4},
+ {id:"robot",e:"🤖",n:"Dust-cleaning robot",c:2,d:"Keeps the solar panels clean every month.",max:1},
+ {id:"fix",e:"🔧",n:"Repair the ice drill",c:2,d:"Get the broken drill running again.",max:1}];
+const ACTS=[
+ {id:"clean",e:"🧹",n:"Clean the solar panels",d:"Free. Wipes off the dust so panels make full power again."},
+ {id:"rest",e:"📞",n:"Rest day and video call home",d:"Free. The crew's spirits go up."},
+ {id:"explore",e:"🚙",n:"Explore with the rover",d:"Free. Look for minerals to make parts, or a better ice patch."}];
+
+/* ---------- Events: something happens, answer a question, the answer changes the outcome ---------- */
+const EVENTS=[
+ {id:"soil",e:"🧪",t:"Toxic salts in the soil",min:2,max:4,need:s=>s.gh.length>0,
+  txt:"The soil test is back. Mars soil has perchlorate salts that are poisonous to plants and people.",
+  q:{q:"Plants need some things from soil to grow. What should the crew do with Mars soil before planting?",o:["Wash the salts out with water, then mix in nutrients from compost.","Plant straight into the soil and hope.","Melt the soil into glass.","Skip the soil and plant in pure ice."],a:0,std:"5.LS1.1",
+   why:"Plants get a few nutrients and water from soil, so the soil must be safe. Washing removes the salts and compost adds nutrients back."},
+  ok:(s,m)=>{s.water-=30;return "The crew washes the soil (30 L of water) and the young plants are safe.";},
+  no:(s,m)=>{m.ghX*=.5;return "Some plants struggle in the salty soil. Greenhouses grow half as much this month.";}},
+ {id:"mass",e:"🥔",t:"Where does the potato come from?",min:5,need:s=>s.gh.some(g=>g.age>=3),
+  txt:"Your first potato plant gained 2 kg, but the soil in its pot weighs almost the same as before.",
+  q:{q:"Where did most of the potato plant's new mass come from?",o:["Carbon dioxide from the air and water","The soil","The grow lights","The plant's seed"],a:0,std:"5.LS1.1",
+   why:"Plants build their bodies mostly from carbon dioxide in the air and from water. Soil gives only a small amount of nutrients."},
+  ok:s=>{s.food+=1;return "The crew feeds the greenhouse extra CO₂ from the habitat's air scrubbers. +1 meal pack.";},
+  no:s=>"The crew keeps watering the soil but the extra CO₂ goes to waste."},
+ {id:"photo",e:"🌿",t:"Plants turning yellow",min:5,need:s=>s.gh.some(g=>g.age>=3),
+  txt:"Some greenhouse plants have pale, yellow leaves and are not growing well.",
+  q:{q:"What do plants take in to make their food (sugar) in photosynthesis?",o:["Carbon dioxide, water and light energy","Oxygen and soil","Sugar and oxygen","Heat and nitrogen only"],a:0,std:"7.LS1.6",
+   why:"Photosynthesis: carbon dioxide + water + light energy → sugar + oxygen. The crew finds a broken light panel and a clogged water line."},
+  ok:(s,m)=>{m.ghX*=.85;return "The crew fixes the light and water line fast. Only a small drop in harvest.";},
+  no:(s,m)=>{m.ghX*=.45;return "It takes all month to find the problem. Greenhouses make less than half this month.";}},
+ {id:"resp",e:"🫁",t:"CO₂ scrubbers are full",min:3,
+  txt:"The habitat's air scrubbers are packed with carbon dioxide that the crew breathed out.",
+  q:{q:"The crew breathe in oxygen. What do their cells use it for?",o:["Cellular respiration, to release energy from food","Making carbon dioxide on purpose","Photosynthesis","Keeping their bones strong"],a:0,std:"7.LS1.7",
+   why:"Cells use oxygen to break down sugar from food and release energy. Carbon dioxide and water are the leftovers, and plants can use that CO₂."},
+  ok:(s,m)=>{m.ghX*=1.15;return "The crew pipes the CO₂ into the greenhouse. Plants grow 15% more this month.";},
+  no:s=>"The scrubbers are emptied outside and the CO₂ is wasted."},
+ {id:"compost",e:"🪱",t:"Waste is piling up",min:3,
+  txt:"Food scraps, old leaves and roots are piling up and starting to smell.",
+  q:{q:"Which living things can turn this waste back into nutrients for the plants?",o:["Decomposers like bacteria, fungi and worms","Predators","The 3D printer","The plants themselves"],a:0,std:"5.LS2.1",
+   why:"Decomposers break down dead plants and waste and return the matter to the soil as nutrients. That keeps matter cycling between plants, animals and the environment."},
+  ok:s=>{if(s.b.compost){s.parts+=1;return "Your bioreactor already does this. The crew makes extra fertilizer and saves 1 part.";}s.b.compost=1;return "The crew starts a worm and bacteria compost bin for free. Greenhouses grow 25% more from now on.";},
+  no:s=>{s.morale-=5;return "The smell gets worse and spirits drop a little. You can still build a compost bioreactor.";}},
+ {id:"energy",e:"💡",t:"Where does food energy start?",min:6,need:s=>s.gh.some(g=>g.age>=3),
+  txt:"A crew member asks where the energy in tonight's potato soup really came from.",
+  q:{q:"Where did the energy in the potatoes come from?",o:["Light energy that the plants captured and stored in sugar","The soil","The water","The cooking pot"],a:0,std:"5.PS3.1",
+   why:"Plants capture light energy (from the Sun or grow lights powered by solar panels) and store it in sugar. Animals and people get that energy when they eat."},
+  ok:s=>{s.morale+=4;return "A great dinner talk. Spirits go up.";},
+  no:s=>"Dinner is quiet."},
+ {id:"dust",e:"🌪️",t:"Dust storm!",min:4,
+  txt:"A huge dust storm is spreading across Mars. It could block most of the sunlight for weeks.",
+  q:{q:"Which power source keeps working at full power during a dust storm?",o:["The nuclear power unit","Solar panels","Wind turbines in the thin air","Batteries, forever"],a:0,std:"8.ESS1.3",
+   why:"Dust blocks sunlight, so solar panels drop to about a third of their power. A nuclear unit does not need sunlight, and batteries only last until they run empty."},
+  ok:(s,m)=>{m.solarX*=.3;s.batt=Math.min(s.battCap,s.batt+8);return "The crew charges the batteries fully before the storm arrives (+8 stored power). Solar power drops to 30% this month.";},
+  no:(s,m)=>{m.solarX*=.3;s.dust=Math.max(.5,s.dust-.1);return "The storm catches the crew by surprise. Solar power drops to 30% this month and extra dust settles on the panels.";}},
+ {id:"flare",e:"☢️",t:"Solar flare warning",min:3,
+  txt:"Satellites see a huge burst of radiation leaving the Sun. It will reach Mars in a few hours.",
+  q:{q:"Why is space radiation more dangerous on Mars than on Earth?",o:["Mars has no planet-wide magnetic field and only a thin atmosphere to block it.","Mars is closer to the Sun.","Mars has more oxygen.","Red planets attract radiation."],a:0,std:"8.ESS1.3",
+   why:"Earth's magnetic field and thick air shield us. Mars lost most of both, so the crew must hide behind soil, water tanks or thick walls."},
+  ok:s=>{if(s.b.ins>0)return "The crew moves to the soil-covered habitat. The thick soil blocks the radiation. Nobody is harmed.";s.morale-=hurt(s,6);return "The crew hides behind the water tanks for two days. Cramped, but safe.";},
+  no:s=>{if(s.b.ins>0)return "The soil cover protects everyone, even though the crew moved slowly.";s.morale-=hurt(s,16);return "The crew is slow to take cover. Some get a radiation dose and spirits drop.";}},
+ {id:"leak",e:"☄️",t:"Air leak!",min:2,
+  txt:"A tiny space rock punches a hole in a habitat wall. Air is hissing out.",
+  q:{q:"Why do more small space rocks reach the ground on Mars than on Earth?",o:["Mars's thin atmosphere does not burn them up.","Mars has stronger gravity.","Mars has more space rocks nearby, and nothing else matters.","Space rocks like red planets."],a:0,std:"8.ESS1.3",
+   why:"On Earth most small meteoroids burn up in the thick air. Mars's air is so thin that small ones reach the ground."},
+  ok:s=>{s.o2-=20;s.parts-=1;return "The crew finds the hole fast and patches it. Lost 20 kg of oxygen and 1 part.";},
+  no:s=>{s.o2-=60;s.parts-=2;return "It takes hours to find the hole. Lost 60 kg of oxygen and 2 parts.";}},
+ {id:"cold",e:"🥶",t:"Winter cold snap",min:7,max:11,
+  txt:"The coldest nights of the Mars winter are coming. Temperatures will drop below −100 °C.",
+  q:{q:"Which design keeps the most heat inside the habitat?",o:["Thick soil bricks and insulating blankets with trapped air","Thin metal walls that are good at carrying heat","More windows","Open the airlock to let the cold out"],a:0,std:"6.PS3.3",
+   why:"Insulators like trapped air, foam and thick soil slow heat transfer. Metal is a conductor, so heat flows through it quickly."},
+  ok:(s,m)=>{m.heatNeed-=2;return "The crew hangs insulating blankets. Heaters need 2 kW less this month.";},
+  no:(s,m)=>{m.heatNeed+=2;return "Heat pours out through metal frames. Heaters need 2 kW more this month.";}},
+ {id:"cond",e:"💧",t:"Water dripping on the walls",min:3,need:s=>s.gh.length>0,
+  txt:"Water droplets are forming on the cold greenhouse walls every morning.",
+  q:{q:"Plants give off water vapor. What is happening when it turns into droplets on cold walls?",o:["Condensation: water vapor cools and becomes liquid","Evaporation: liquid becomes gas","Freezing","Melting"],a:0,std:"6.ESS2.4",
+   why:"Water vapor that touches a cold surface loses energy and condenses into liquid, just like dew or clouds in Earth's water cycle."},
+  ok:s=>{s.water+=60;return "The crew adds gutters to collect the drips. +60 L of water.";},
+  no:s=>{s.water-=40;return "The drips leak into the floor and are lost. −40 L of water.";}},
+ {id:"drill",e:"⛏️",t:"The ice drill broke!",min:3,need:s=>s.b.drill>0&&!s.broken,
+  txt:"The ice drill hit a rock and snapped its bit. The scout wants to try a new spot.",
+  q:{q:"Where on Mars is ice most likely to be found close to the surface?",o:["At higher latitudes, away from the equator, and in shady crater walls","On top of volcanoes","Near the equator in the sunniest spots","In the middle of dust storms"],a:0,std:"7.ESS3.1",
+   why:"Ice lasts where it stays cold: toward the poles and in shady spots. That is why your landing site's latitude matters so much."},
+  ok:(s,m)=>{m.drillX*=.5;return "The scout finds a better ice patch nearby. The drill works at half speed this month while it moves.";},
+  no:s=>{s.broken=1;return "The drill is stuck in rock. Build 🔧 Repair the ice drill to get water flowing again.";}},
+ {id:"call",e:"📡",t:"Message from Earth",min:2,
+  txt:"Mission control sends a video message. The crew wants to answer right away.",
+  q:{q:"Why does a radio message take 4 to 24 minutes to reach Earth?",o:["Radio travels at the speed of light, but Mars is very far away, and the distance changes as both planets orbit.","Radio is slow in space.","The message waits in line at the Moon.","Mars's red dust slows it down."],a:0,std:"8.ESS1.3",
+   why:"Light and radio travel about 300,000 km every second, but Mars is 55 to 400 million km away. That is why Earth cannot drive your rovers or fix problems in real time."},
+  ok:s=>{s.morale+=8;return "The crew records a great reply and family messages arrive. Spirits go up.";},
+  no:s=>{s.morale+=2;return "The crew waits by the radio, confused about the delay.";}},
+ {id:"grav",e:"🏋️",t:"Weak muscles",min:4,
+  txt:"The doctor says crew muscles and bones are getting weaker in the low gravity.",
+  q:{q:"Gravity on Mars is 38% of Earth's because Mars has less mass. An astronaut weighs 700 newtons on Earth. About how much on Mars?",o:["About 266 newtons, and their mass stays the same","700 newtons, nothing changes","About 1,840 newtons","Zero, Mars has no gravity"],a:0,std:"8.PS2.4",
+   why:"Gravity depends on mass. Mars has much less mass than Earth, so it pulls with about 38% of the force: 700 × 0.38 ≈ 266 N. The astronaut's mass does not change."},
+  ok:s=>{s.morale+=3;return "The doctor starts a daily exercise plan with weighted vests.";},
+  no:s=>{s.morale-=hurt(s,6);return "Without a plan, a crew member strains a back lifting cargo.";}},
+ {id:"moxie",e:"🫧",t:"Oxygen maker check-up",min:3,need:s=>s.b.oxy>0,
+  txt:"Engineers on Earth ask how your oxygen maker is doing.",
+  q:{q:"The oxygen maker splits carbon dioxide (CO₂) into oxygen (O₂) and carbon monoxide (CO). What happens to the atoms?",o:["They are rearranged into new molecules, and no atoms are lost.","Some atoms disappear.","New atoms are created.","The atoms turn into energy."],a:0,std:"7.PS1.5",
+   why:"In a chemical reaction atoms are rearranged, never created or destroyed: 2 CO₂ → 2 CO + O₂ has 2 carbon and 4 oxygen atoms on each side."},
+  ok:s=>{s.o2+=25;return "The crew tunes the oxygen maker perfectly. +25 kg of oxygen.";},
+  no:s=>"The oxygen maker keeps running as normal."},
+ {id:"trash",e:"🗑️",t:"Trash and Mars",min:6,
+  txt:"Packing foam, broken tools and plastic wrappers are filling a storage room.",
+  q:{q:"What is the best way to keep the colony's trash from harming Mars?",o:["Reduce, reuse and recycle it, like printing old plastic into new parts","Dump it outside, Mars is empty","Bury it next to the ice drill","Burn it in the habitat"],a:0,std:"7.ESS3.3",
+   why:"People change every place they live. Reducing waste, reusing and recycling protects Mars and keeps the ice and soil clean for science."},
+  ok:s=>{s.parts+=2;return "The crew grinds up old plastic for the 3D printer. +2 spare parts.";},
+  no:s=>{s.morale-=4;return "A messy trash pile near the drill site worries the scientists.";}}];
+
+/* ---------- Matter cycle diagram ---------- */
+const CYCLE=`<svg class="cyc" viewBox="0 0 330 230" role="img" aria-label="The colony's matter cycle: crew breathe out carbon dioxide, plants use it to make oxygen and food, decomposers turn waste into nutrients for plants, and water is recycled.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c4471b"/></marker></defs>
+<rect x="4" y="92" width="100" height="46" rx="12" fill="#2f6fde22" stroke="#2f6fde"/><text class="lab" x="54" y="112" text-anchor="middle">👩‍🚀 Crew</text><text x="54" y="129" text-anchor="middle">breathe, eat</text>
+<rect x="216" y="92" width="110" height="46" rx="12" fill="#3f8f2f22" stroke="#3f8f2f"/><text class="lab" x="271" y="112" text-anchor="middle">🌱 Plants</text><text x="271" y="129" text-anchor="middle" style="font-size:11px">photosynthesis</text>
+<rect x="105" y="178" width="120" height="46" rx="12" fill="#8a5a2a22" stroke="#8a5a2a"/><text class="lab" x="165" y="198" text-anchor="middle">🪱 Decomposers</text><text x="165" y="215" text-anchor="middle">compost</text>
+<rect x="115" y="4" width="100" height="40" rx="12" fill="#0b8a8f22" stroke="#0b8a8f"/><text class="lab" x="165" y="29" text-anchor="middle">💧 Recycler</text>
+<path d="M106 100 Q165 74 214 100" fill="none" stroke="#c4471b" stroke-width="2" marker-end="url(#ar)"/><text x="165" y="80" text-anchor="middle">CO₂</text>
+<path d="M214 130 Q165 156 106 130" fill="none" stroke="#c4471b" stroke-width="2" marker-end="url(#ar)"/><text x="165" y="162" text-anchor="middle">O₂ + food</text>
+<path d="M40 140 Q48 196 102 200" fill="none" stroke="#8a5a2a" stroke-width="2" marker-end="url(#ar)"/><text x="10" y="178">waste</text>
+<path d="M228 200 Q282 196 286 142" fill="none" stroke="#8a5a2a" stroke-width="2" marker-end="url(#ar)"/><text x="268" y="178">nutrients</text>
+<path d="M40 90 Q44 30 112 24" fill="none" stroke="#0b8a8f" stroke-width="2" marker-end="url(#ar)"/><path d="M218 24 Q286 30 290 90" fill="none" stroke="#0b8a8f" stroke-width="2" marker-end="url(#ar)"/><text x="4" y="22">used water</text><text x="326" y="22" text-anchor="end">clean water</text>
+</svg>`;
+</script>
+<script src="game.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

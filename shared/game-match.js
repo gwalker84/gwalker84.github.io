@@ -100,6 +100,15 @@
     ["rocks", "🪨", "Rock Cycle Lab", "/virtual-labs/rock-cycle/", "sci", "Lab", {
       "6.ESS2.1": "Use heat, pressure, weathering and melting to turn one kind of rock into another.",
       "5.ESS2.1": "See how water, air and heat inside Earth change rocks over time." }],
+    ["mcol", "🧑‍🚀", "Mars Colony", "/virtual-labs/mars-colony/", "sci", "Game", {
+      "8.ESS1.3": "Use Mars data (distance from the Sun, sunlight, air, gravity, radiation, radio delay) to plan a colony and survive dust storms and solar flares.",
+      "8.ESS1.2": "Find out why ships can leave for Mars only about every 26 months as Earth and Mars orbit the Sun.",
+      "7.ESS3.1": "Pick a landing site by where buried ice and sunlight are found on Mars, and see why resources are spread unevenly.",
+      "7.LS1.6": "Grow greenhouse crops that turn the crew's carbon dioxide, water and light into food and oxygen.",
+      "7.LS1.7": "Track how the crew's cells use oxygen and breathe out carbon dioxide for the plants.",
+      "5.LS2.1": "Close the colony's matter cycle: crew, plants and decomposers in a compost bioreactor.",
+      "5.LS1.1": "Find out that a potato plant's mass comes mostly from air and water, not soil.",
+      "6.PS3.3": "Keep the habitat warm with heaters and soil insulation through a Mars winter." }],
     ["scope", "🔬", "Microscope Simulator", "/virtual-labs/microscope/", "sci", "Lab", {
       "6.LS1.1": "Make slides and use a microscope to find evidence that onion, cheek, pond water and blood are made of cells, and that salt is not.",
       "6.LS1.2": "Focus to 400× and find cell walls, nuclei and chloroplasts, then answer how each part helps the cell.",

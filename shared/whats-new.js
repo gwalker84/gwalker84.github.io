@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-21', i: '🧑‍🚀', n: 'Mars Colony', k: 'game', h: '/virtual-labs/mars-colony/',
+    t: 'Plan what it takes to start a colony on Mars: learn the planet, pick a landing site with ice and sunlight, and pack 100 tons of cargo. Then keep six colonists alive for 24 months through dust storms, solar flares and a Mars winter.' },
   { d: '2026-12-21', i: '🚀', n: 'Mars Rover Mission', k: 'game', h: '/virtual-labs/mars-rover/',
     t: 'Your team designs a Mars rover on a budget, picks a parachute, rockets and a landing system, and lands it without crashing. Then plan each sol\'s drive and use the right instrument at each science target.' },
   { d: '2026-12-21', i: '🔬', n: 'Microscope Simulator', k: 'lab', h: '/virtual-labs/microscope/',
