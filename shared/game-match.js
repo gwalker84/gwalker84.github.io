@@ -79,6 +79,9 @@
       "8.LS4.6": "Be the bird and watch the best-hidden bugs take over the population.",
       "8.LS4.5": "Be the bird and see which bug traits get passed on over many generations.",
       "8.LS4.4": "See how one helpful trait helps bugs survive and have more young." }],
+    ["pang", "🧩", "Pangaea Puzzle", "/virtual-labs/pangaea-puzzle/", "sci", "Game", {
+      "6.ESS2.3": "Drag the continents back together by matching fossils, mountain belts, rocks and glacier scratches, then read the seafloor ages.",
+      "6.ESS1.4": "Match rock layers across two continents and run a time machine from Pangaea 250 million years ago to today." }],
     ["rcr", "🪨", "Rock Cycle Run", "/virtual-labs/rock-cycle-run/", "sci", "Game", {
       "6.ESS2.1": "Pick weathering, compaction, heat and pressure, melting or cooling in the right order to turn your rock into the target rock.",
       "6.ESS2.2": "Weather and erode a rock, then choose where the river deposits it: gravel, sand or mud.",

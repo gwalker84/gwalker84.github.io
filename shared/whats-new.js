@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-21', i: '🧩', n: 'Pangaea Puzzle', k: 'game', h: '/virtual-labs/pangaea-puzzle/',
+    t: 'Drag the continents back together by matching fossils, mountains, rocks and glacier scratches. Then run a time machine to watch Pangaea break apart.' },
   { d: '2026-12-21', i: '🌎', n: 'Science in Real Life: the rest of the year', k: 'upgrade', h: '/labs/real-life/',
     t: 'There is now a true science story for every week through the end of the school year, each with two quick questions.' },
 
