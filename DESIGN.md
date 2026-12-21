@@ -47,6 +47,7 @@ Everything new on Walker Labs uses one look, so students always know where they 
 - `wl-teacher.css` restyles the old `tests.css` teacher pages (header, cards, buttons, fields, tabs) without changing any page's tools.
 - After adding or renaming a Teacher Home tile, run `node tools/build-teacher-tools.mjs` so the top bar's Find a tool search knows it.
 - A page can turn the top menu off with `window.WL_NO_TOPNAV = true`.
+- When you add a student game, lab or feature, add it to the top of `shared/whats-new.js` so it shows on the student What's new page (`/labs/new/`) and in the home page count. Teacher-only tools go in the teacher NEW list instead.
 
 ## Rules
 

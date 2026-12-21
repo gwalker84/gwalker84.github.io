@@ -124,6 +124,7 @@ footer .tl:hover,footer .tl:focus-visible{color:var(--wl-ink);border-color:var(-
 <footer>Walker Labs · Mr. Walker · Marble City Schools<br><a class="tl" href="/teacher/">🔒 Teacher login</a></footer>
 <script src="/tests/shared/config.js"></script>
 <script src="/shared/qotd-today.js?v=1"></script>
+<script src="/shared/whats-new.js?v=1"></script>
 <script src="/shared/wl-icons.js?v=1"></script>
 <script src="/shared/lab-of-week.js?v=1"></script>
 <script src="/shared/pacing-data.js"></script>
@@ -144,10 +145,13 @@ function ago(t){var m=Math.round((Date.now()-t)/60000);if(m<2)return'just now';i
 function recent(){var r=ls('wlRecent');return Array.isArray(r)?r:[]}
 function signIn(){if(window.mwStudent&&mwStudent.signIn)mwStudent.signIn();else if(window.MWSignIn)MWSignIn.open(function(){render()})}
 
+/* What's new chip: counts what was added since this device last opened /labs/new/ */
+function newChip(){var L=window.WL_NEW||[],seen=ls('wlNewSeen'),n=seen?L.filter(function(x){return x.d>seen}).length:0;
+  return'<a href="/labs/new/"'+(n?' aria-label="What\'s new: '+n+' new since your last look"':'')+'>✨ What\'s new'+(n?' <b style="background:var(--wl-gold);color:#2a1700;border-radius:999px;padding:0 8px;font-size:13px">'+n+'</b>':'')+'</a>'}
 /* greeting */
 function hello(){var h=new Date().getHours(),part=h<12?'morning':h<17?'afternoon':'evening',s=me();
   $('hello').textContent='Good '+part+', '+(s?first(s.name):'Scientist')+'!';
-  var c='';
+  var c=newChip();
   if(s){var x=ls('mwXP'),st=ls('mwStreak');
     if(x&&x.n===s.name)c+='<a href="/labs/progress/">⭐ Level '+esc(x.lv)+'</a>';
     if(st&&st.n===s.name&&st.streak>0)c+='<a href="/labs/progress/?tab=bdg">🔥 '+esc(st.streak)+'-day streak</a>';

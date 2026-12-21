@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What's new · Walker Labs</title>
+<meta name="description" content="The newest games, labs and features on Walker Labs, newest first.">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/wl.css?v=2">
+<style>
+.wn{margin-top:-30px;position:relative}
+.wn-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.wn-top h2{margin:0;font:700 22px var(--wl-head)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.chips button{min-height:44px;padding:6px 14px;border-radius:var(--wl-r-pill);border:2px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink);font:600 15px var(--wl-font);cursor:pointer}
+.chips button[aria-pressed="true"]{border-color:var(--wl-primary);background:var(--wl-blue-bg)}
+.chips button:focus-visible{outline:3px solid var(--wl-gold);outline-offset:2px}
+.day{margin:26px 0 10px;font:700 20px var(--wl-head);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.day small{font:600 14px var(--wl-font);color:var(--wl-mut)}
+.list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.item{display:flex;gap:14px;align-items:flex-start;background:var(--wl-card);border:1px solid var(--wl-line);border-radius:var(--wl-r);padding:16px;box-shadow:var(--wl-shadow);min-width:0}
+.item.fresh{border-color:var(--wl-primary);box-shadow:0 0 0 1px var(--wl-primary),var(--wl-shadow)}
+.item .e{font-size:34px;line-height:1;flex:none;width:44px;text-align:center}
+.item .b{flex:1;min-width:0}
+.item h3{margin:0 0 4px;font:700 18px/1.25 var(--wl-head)}
+.item p{margin:6px 0 0;line-height:1.5}
+.item .tags{display:flex;gap:6px;flex-wrap:wrap}
+.item .go{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.item .more{margin:10px 0 0;padding:0;list-style:none;display:flex;gap:6px;flex-wrap:wrap}
+.item .more a{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;border:1px solid var(--wl-line);border-radius:var(--wl-r-pill);font-size:14.5px;font-weight:600;text-decoration:none}
+.item .more a:hover,.item .more a:focus-visible{border-color:var(--wl-primary)}
+.empty{color:var(--wl-mut);padding:12px 0}
+footer{text-align:center;color:var(--wl-mut);font-size:14px;padding:30px 16px 40px}
+</style></head><body class="wl">
+<section class="wl-hero"><div class="wl-hero-in" style="padding-bottom:34px"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1>✨ What's new</h1><p>The newest games, labs and features on Walker Labs, newest first.</p></div></section>
+<main class="wl-main">
+  <section class="wl-card wn" aria-labelledby="wnH">
+    <div class="wn-top"><h2 id="wnH">Fresh on Walker Labs</h2><span class="wl-pill blue" id="cnt" aria-live="polite"></span></div>
+    <p class="wl-mut" style="margin:6px 0 0" id="intro">Tap any one to try it.</p>
+    <div class="chips" role="group" aria-label="Show" id="chips">
+      <button type="button" data-k="all" aria-pressed="true">All</button>
+      <button type="button" data-k="game" aria-pressed="false">🎮 Games</button>
+      <button type="button" data-k="lab" aria-pressed="false">🔬 Labs and tools</button>
+      <button type="button" data-k="feature" aria-pressed="false">⭐ New features</button>
+      <button type="button" data-k="upgrade" aria-pressed="false">🔧 Upgrades</button>
+    </div>
+  </section>
+  <div id="out"></div>
+</main>
+<footer>Walker Labs · Mr. Walker · Marble City Schools</footer>
+<script src="/shared/whats-new.js?v=1"></script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var ls=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+var ALL=(window.WL_NEW||[]).slice(),KIND={game:['Game','purple'],lab:['Lab or tool','teal'],feature:['New feature','blue'],upgrade:['Upgrade','orange']};
+var GO={game:'Play',lab:'Open',feature:'Open',upgrade:'Try it'};
+/* "New for you": anything added after this device last opened this page */
+var seen=ls('wlNewSeen'),newest=ALL.length?ALL[0].d:'';
+function fresh(x){return !!seen&&x.d>seen}
+var nFresh=ALL.filter(fresh).length;
+if(newest&&(!seen||newest>seen))ls('wlNewSeen',newest);
+function dayName(d){var p=d.split('-').map(Number),t=new Date(p[0],p[1]-1,p[2]),n=new Date();n.setHours(0,0,0,0);var days=Math.round((n-t)/864e5);
+  var full=t.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  return{full:full,rel:days===0?'Today':days===1?'Yesterday':days>1&&days<7?days+' days ago':''}}
+var K='all';
+function card(x){var kk=KIND[x.k]||KIND.feature,f=fresh(x);
+  return'<article class="item'+(f?' fresh':'')+'"><span class="e" aria-hidden="true">'+esc(x.i)+'</span><div class="b">'+
+    '<div class="tags">'+(f?'<span class="wl-pill green">New for you</span>':'')+'<span class="wl-pill '+kk[1]+'">'+kk[0]+'</span></div>'+
+    '<h3 style="margin-top:8px">'+esc(x.n)+'</h3><p>'+esc(x.t)+'</p>'+
+    (x.more&&x.more.length?'<ul class="more">'+x.more.map(function(m){return'<li><a href="'+esc(m[1])+'">'+esc(m[0])+'</a></li>'}).join('')+'</ul>':
+      '<div class="go"><a class="wl-btn sm" href="'+esc(x.h)+'">'+(GO[x.k]||'Open')+'<span class="wl-sr">: '+esc(x.n)+'</span></a></div>')+
+    '</div></article>'}
+function draw(){var list=ALL.filter(function(x){return K==='all'||x.k===K});
+  $('cnt').textContent=nFresh?nFresh+' new since your last visit':list.length+(list.length===1?' thing':' things')+' added';
+  if(!list.length){$('out').innerHTML='<p class="empty">Nothing here yet.</p>';return}
+  var h='',cur='';list.forEach(function(x){if(x.d!==cur){if(cur)h+='</div>';cur=x.d;var dn=dayName(x.d);h+='<h2 class="day">'+esc(dn.full)+(dn.rel?' <small>'+dn.rel+'</small>':'')+'</h2><div class="list">'}h+=card(x)});
+  $('out').innerHTML=h+'</div>'}
+[].forEach.call($('chips').querySelectorAll('button'),function(b){b.onclick=function(){K=b.getAttribute('data-k');
+  [].forEach.call($('chips').querySelectorAll('button'),function(o){o.setAttribute('aria-pressed',String(o===b))});draw()}});
+if(nFresh)$('intro').textContent='Anything marked New for you was added since you last looked. Tap any one to try it.';
+draw();
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

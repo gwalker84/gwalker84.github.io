@@ -16,13 +16,13 @@
   var isTeacher = TEACHER.test(path);
   var HUBS = ['/labs/', '/assignments/', '/labs/progress/', '/virtual-labs/', '/geography/', '/math/', '/ela/', '/careers/', '/tests/',
     '/games/', '/worksheets/', '/search/', '/virtual-labs/worksheets/', '/geography/worksheets/', '/math/worksheets/', '/ela/worksheets/',
-    '/labs/books/', '/absent/', '/labs/journal/', '/labs/portfolio/', '/encyclopedia/', '/challenges/'];
+    '/labs/books/', '/absent/', '/labs/journal/', '/labs/portfolio/', '/encyclopedia/', '/challenges/', '/labs/new/'];
   var isHub = HUBS.indexOf(path) >= 0 && !W.WL_NO_TOPNAV;
 
   var NAV = [['/labs/', 'Home', 'house'], ['/assignments/', 'My Assignments', 'clipboard-list'], ['/labs/progress/', 'My Progress', 'chart-no-axes-column'],
     ['/virtual-labs/', 'Science', 'flask-conical'], ['/math/', 'Math', 'calculator'], ['/geography/', 'Social Studies', 'earth'], ['/ela/', 'ELA', 'book-open'],
     ['/games/', 'Games', 'gamepad-2'], ['/worksheets/', 'Worksheets', 'file-text']];
-  var MORE = [['/tests/', 'Test Center', 'list-checks'], ['/careers/', 'Careers', 'briefcase'], ['/play/', 'Live Quiz', 'play'], ['/challenges/', 'Challenges', 'trophy'], ['/encyclopedia/', 'Science Encyclopedia', 'book-open'], ['/labs/journal/', 'My Learning Journal', 'notebook-pen'], ['/labs/portfolio/', 'My Portfolio', 'star'], ['/labs/books/', 'Class Books', 'library'], ['/absent/', 'I Was Absent', 'calendar']];
+  var MORE = [['/tests/', 'Test Center', 'list-checks'], ['/careers/', 'Careers', 'briefcase'], ['/play/', 'Live Quiz', 'play'], ['/challenges/', 'Challenges', 'trophy'], ['/labs/new/', "What's new", 'sparkles'], ['/encyclopedia/', 'Science Encyclopedia', 'book-open'], ['/labs/journal/', 'My Learning Journal', 'notebook-pen'], ['/labs/portfolio/', 'My Portfolio', 'star'], ['/labs/books/', 'Class Books', 'library'], ['/absent/', 'I Was Absent', 'calendar']];
   var AREA = { sci: 'Science', ss: 'Social Studies', math: 'Math', ela: 'ELA', car: 'Careers', test: 'Test Center' };
   var TYPEICON = { Page: 'layout-dashboard', Game: 'gamepad-2', Lab: 'flask-conical', Explorer: 'flask-conical', 'Escape room': 'target', Worksheet: 'file-text', Worksheets: 'file-text',
     'Unit test': 'circle-check', Review: 'rotate-ccw', 'Vocab sheet': 'notebook-pen', 'Vocab test': 'notebook-pen', Vocab: 'notebook-pen', Slides: 'monitor' };

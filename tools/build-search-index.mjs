@@ -34,6 +34,7 @@ const HUBS = {
   '/labs/portfolio/': ['My Portfolio', 'Pick your best work, tell why, and show your family at conferences'],
   '/labs/real-life/': ['Science in Real Life', 'A true science story every week with two quick questions'],
   '/labs/science-fair/': ['Science Fair Planner', 'Plan your science fair project step by step: question, experiment, data and board'],
+  '/labs/new/': ["What's new", 'The newest games, labs and features on Walker Labs'],
   '/challenges/': ['Challenges', 'Daily Challenge, Question of the Day, Lab of the Week, mystery challenges and badges'],
 };
 
