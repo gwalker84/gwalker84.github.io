@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oklahoma Tribal Nations · Walker Labs</title>
+<meta name="description" content="Oklahoma Tribal Nations: the 38 tribal nations of Oklahoma today, a map of their capitals, removal of the Five Tribes, a timeline, the Cherokee Nation near Marble City, and a short challenge game.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&family=Noto+Sans+Cherokee:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f6,#0d1719);--card:light-dark(#fff,#15252a);--ink:light-dark(#122326,#e6f0ef);--mut:light-dark(#4f6467,#9fb4b6);--line:light-dark(#d3dfdd,#2a3e43);--ac:#8a4b14;--acx:light-dark(#8a4b14,#e3a467);--tl:light-dark(#0b6e7a,#5cc8cf);--land:light-dark(#efe3c8,#34372a);--cn:light-dark(#f6c98f,#6b4a20);--coast:light-dark(#b49764,#6d6a4c);--sea:light-dark(#dcecf3,#10262f);--hl:light-dark(#2e7d4f,#5fd08a);--bad:light-dark(#c92a2a,#ff8a8a)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#8a4b14,#5a2d0c 45%,#1d5c63);color:#fff;padding:14px max(4vw,14px) 0}
+header a.back{color:#fff;font-size:14px}h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,44px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9;max-width:68ch}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:14px;scrollbar-width:thin}
+nav.tabs button{flex:none;font:600 15px Lexend,sans-serif;color:#fff;background:transparent;border:0;padding:10px 16px 12px;border-radius:14px 14px 0 0;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}nav.tabs button:focus-visible{outline:3px solid #f2b632;outline-offset:-3px}
+main{max-width:1150px;margin:auto;padding:16px max(3vw,12px) 40px}
+section.pane{display:none}section.pane.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:clamp(22px,3vw,28px);margin-bottom:6px}.card h3{font-size:20px;margin:0 0 4px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.mini{border:1px solid var(--line);border-top:5px solid var(--c,#8a4b14);border-radius:14px;padding:12px 14px;background:var(--card)}
+.mini b{font:700 19px Fredoka,sans-serif;display:block;margin-bottom:2px}.mini p{margin:0;font-size:15px;color:var(--mut)}
+.big{font:700 clamp(40px,7vw,64px)/1 Fredoka,sans-serif;color:var(--acx)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.stat small{display:block;color:var(--mut);font-size:14px}
+button,.btn{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 16px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.g,.btn.g{background:transparent;color:inherit;border-color:var(--line)}button.g[aria-pressed=true]{background:var(--acx);border-color:var(--acx);color:light-dark(#fff,#1a0e02)}
+button:disabled{opacity:.5;cursor:default}.opts button:disabled,.ord button:disabled{opacity:1}button:focus-visible,.btn:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:14px;align-items:start}@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+svg.map{width:100%;height:auto;display:block;background:var(--sea);border-radius:14px;touch-action:manipulation}
+.cty{fill:var(--land);stroke:var(--coast);stroke-width:.6}.cty.cn{fill:var(--cn)}.okout{fill:none;stroke:var(--ink);stroke-width:1.6}
+.town{cursor:pointer}.town circle.v{fill:#1d5c63;stroke:#fff;stroke-width:1.6}.town circle.hit{fill:transparent;stroke:none}.town text{font:600 11px Lexend,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px;pointer-events:none}
+.town.five circle.v{fill:#8a4b14}.town:hover circle.v,.town:focus circle.v,.town.sel circle.v{fill:#f2b632;stroke:#231a00}.town:focus{outline:none}
+.town text{display:none}.town.five text,.town.sel text,.town:hover text,.town:focus text{display:block}.town.sel,.town:hover,.town:focus{position:relative}.town.dim{opacity:.25}.town.yes circle.v{fill:#2e9d52}.town.no circle.v{fill:#c92a2a}.town.ans circle.v{fill:#2e9d52;stroke:#fff}
+.mc text,.ref text{font:700 12px Lexend,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px}.mc path{fill:#d6336c;stroke:#fff;stroke-width:1}.ref circle{fill:var(--ink)}
+.st{fill:var(--land);stroke:var(--coast);stroke-width:.8}.st.home{fill:light-dark(#f1d3a6,#5a4420)}.st.ok{fill:var(--cn)}
+.stl{font:600 11px Lexend,sans-serif;fill:var(--mut);text-anchor:middle;pointer-events:none}
+.arr{fill:none;stroke-width:3.5;stroke-linecap:round}.arr.dim{opacity:.15}
+.legend{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.legend li{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:8px 12px;cursor:pointer}
+.legend li:focus-visible{outline:3px solid #f2b632}.legend li.sel{background:light-dark(#fff6e8,#2a2214)}.legend b{font-family:Fredoka,sans-serif;font-size:18px}
+.panel h3{font-size:22px}.nation{border-top:1px solid var(--line);padding:8px 0}.nation:first-of-type{border-top:0}.nation b{display:block}.nation p{margin:2px 0 0;font-size:15px;color:var(--mut)}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--mut)}
+.list{columns:3 220px;column-gap:18px;padding:0;margin:8px 0 0;list-style:none}.list li{break-inside:avoid;padding:3px 0;font-size:15px}.list li button{all:unset;cursor:pointer;color:var(--tl);font-weight:600}.list li button:focus-visible{outline:3px solid #f2b632}
+.tl{position:relative;margin:10px 0 0;padding:0 0 0 22px;list-style:none}.tl:before{content:"";position:absolute;left:7px;top:4px;bottom:4px;width:3px;background:var(--line);border-radius:3px}
+.tl li{position:relative;margin:0 0 12px}.tl li:before{content:"";position:absolute;left:-21px;top:16px;width:13px;height:13px;border-radius:50%;background:var(--card);border:3px solid var(--acx)}
+.tl li.c:before{background:#8a4b14;border-color:#8a4b14}.tl li.hide{display:none}
+.tl .ev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}.tl .yr{font:700 15px Lexend,sans-serif;color:var(--acx)}.tl h3{font-size:19px;margin:2px 0}.tl p{margin:0;font-size:15px}
+.syl{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.syl span{border:1px solid var(--line);border-radius:12px;padding:6px 12px;text-align:center;min-width:64px}.syl span>b{display:block;font:500 34px/1.2 "Noto Sans Cherokee",system-ui,sans-serif}.syl small{color:var(--mut)}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.words div{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card)}.words b{font-family:Fredoka,sans-serif;font-size:19px;display:block}.words p{margin:2px 0 0;font-size:15px;color:var(--mut)}
+.save{font-size:14px;color:var(--mut);margin:0 0 10px}.mwg-sign{font:600 14px Lexend,sans-serif;min-height:36px;padding:4px 12px;border-radius:10px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+.prog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--acx);width:0;transition:width .3s}
+.opts{display:grid;gap:8px;margin-top:10px}.opts button{justify-content:flex-start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);min-height:52px;padding:8px 14px}
+.opts button.right{border-color:#2e9d52;background:light-dark(#e7f6ec,#163626)}.opts button.wrong{border-color:#c92a2a;background:light-dark(#fdeaea,#3a1a1a)}
+.ord{display:grid;gap:8px;margin-top:10px}.ord button{justify-content:flex-start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);min-height:52px;padding:8px 14px}
+.ord button .small{font-weight:400}.ord button .n{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px dashed var(--line);font-weight:700}.ord button.picked .n{background:var(--acx);border:0;color:light-dark(#fff,#1a0e02)}
+.ord button.right{border-color:#2e9d52}.ord button.wrong{border-color:#c92a2a}
+.msg{min-height:1.5em;font-weight:600;margin:10px 0 0}.msg.ok{color:var(--hl)}.msg.bad{color:var(--bad)}
+.note{border-left:5px solid var(--tl);background:light-dark(#eef7f7,#11272b);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:15px}
+a{color:var(--tl)}.src li{margin:4px 0;font-size:14px}
+.hide{display:none!important}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 16px 60px}
+@media(max-width:600px){.town circle.v{r:11px}.mc path{transform-box:fill-box;transform-origin:center;transform:scale(1.4)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{header nav,footer,.noprint{display:none}section.pane{display:block!important}}
+</style></head><body>
+<header><a class="back" href="/geography/#g6">← Social Studies</a><h1>Oklahoma Tribal Nations</h1><p>Oklahoma is home to 38 tribal nations. Meet them today, find their capitals on the map, follow their history, and get to know our neighbor, the Cherokee Nation.</p>
+<nav class="tabs" role="tablist" aria-label="Hub sections">
+<button role="tab" id="t-today" aria-controls="today" aria-selected="true">Nations Today</button>
+<button role="tab" id="t-map" aria-controls="map" aria-selected="false">Map</button>
+<button role="tab" id="t-time" aria-controls="time" aria-selected="false">Timeline</button>
+<button role="tab" id="t-cherokee" aria-controls="cherokee" aria-selected="false">Cherokee Nation</button>
+<button role="tab" id="t-words" aria-controls="words" aria-selected="false">Words</button>
+<button role="tab" id="t-game" aria-controls="game" aria-selected="false">🎯 Challenge</button>
+</nav></header>
+<main>
+
+<!-- NATIONS TODAY -->
+<section class="pane on" id="today" role="tabpanel" aria-labelledby="t-today">
+<div class="card"><h2>Nations with their own governments</h2>
+<div class="stats"><div class="stat"><span class="big">38</span><small>federally recognized tribal nations headquartered in Oklahoma</small></div><div class="stat"><span class="big">14</span><small>counties all or partly inside the Cherokee Nation Reservation, including ours</small></div><div class="stat"><span class="big">3</span><small>branches in the Cherokee Nation government, like the U.S. government</small></div></div>
+<p>A <b>tribal nation</b> is a Native people with its own government, citizens, land, history and culture. Tribal nations in Oklahoma are <b>sovereign</b>. That means they govern themselves. The United States works with them government to government, the same way it works with other governments.</p>
+<p>Tribal citizens are citizens of their nation, of the United States and of Oklahoma, all at the same time.</p></div>
+<div class="card"><h2>What do tribal governments do?</h2><p class="mut" style="margin-top:0">Tribal nations in Oklahoma provide services for their citizens and their communities. Here are some of them.</p>
+<div class="grid">
+<div class="mini" style="--c:#2f6fde"><b>⚖️ Make laws and run courts</b><p>Tribal councils pass laws. Tribal courts decide cases. Tribal police and marshals keep people safe.</p></div>
+<div class="mini" style="--c:#0b8a8f"><b>🏥 Health care</b><p>Many nations run hospitals and health clinics.</p></div>
+<div class="mini" style="--c:#6b4bd6"><b>🏫 Schools and language</b><p>Nations run schools, scholarships and programs that teach their languages, such as Cherokee, Choctaw and Muscogee.</p></div>
+<div class="mini" style="--c:#e8701a"><b>🛣️ Roads and car tags</b><p>Nations build roads and bridges, and many issue their own car tags.</p></div>
+<div class="mini" style="--c:#2e7d4f"><b>💼 Jobs and business</b><p>Tribal nations are some of the largest employers in Oklahoma.</p></div>
+<div class="mini" style="--c:#8a4b14"><b>🗳️ Elections</b><p>Citizens elect their leaders, such as a Principal Chief, Governor or Chairman, and council members.</p></div>
+</div></div>
+<div class="card"><h2>How they came to Oklahoma</h2>
+<p>Some nations, like the <b>Caddo</b>, <b>Wichita</b>, <b>Osage</b> and <b>Kiowa</b>, have homelands in or near present-day Oklahoma. Many others were forced to move here by the U.S. government in the 1800s. The best-known removal is the <b>Trail of Tears</b>, when the Cherokee, Choctaw, Chickasaw, Muscogee (Creek) and Seminole, often called the <b>Five Tribes</b>, lost their homelands in the Southeast. Nations from Ohio, Indiana, Kansas, Nebraska and other places were moved here too.</p>
+<div class="row noprint"><button type="button" data-go="map">See the removal map →</button><button type="button" class="g" data-go="time">Open the timeline →</button></div></div>
+<div class="note"><b>Talking about tribal nations with respect.</b> Each nation has its own name, language, history and government. When you can, use the nation's own name, like <i>Muscogee (Creek) Nation</i> or <i>Chickasaw Nation</i>. Native cultures are living cultures, so talk about them in the present, not only the past.</div>
+<div class="card small" style="margin-top:24px"><h3>For teachers</h3>
+<p style="margin:4px 0">Oklahoma Academic Standards for Social Studies, Grade 6: <b>6.3.7</b> topics related to indigenous sovereignty; <b>6.3.4</b> push and pull factors of migration; <b>6.3.2</b> cultural traits; <b>6.5.2</b> voluntary and forced cultural diffusion. Pairs with the NPS lesson <i>Discover the Trail of Tears</i>. Challenge scores save to your results sheet when students are signed in.</p>
+<p style="margin:8px 0 2px"><b>Sources</b></p><ul class="src">
+<li><a href="https://www.okhistory.org/research/tribalnations" target="_blank" rel="noopener">Oklahoma Historical Society: Tribal Nations</a> and <a href="https://www.okhistory.org/research/airemoval" target="_blank" rel="noopener">Timeline of American Indian Removal</a></li>
+<li><a href="https://oklahoma.gov/libraries/digital-resources/oklahoma-native-american-tribes.html" target="_blank" rel="noopener">Oklahoma Department of Libraries: Tribal Nations in Oklahoma</a></li>
+<li><a href="https://www.cherokee.gov/our-government/" target="_blank" rel="noopener">Cherokee Nation: Our Government</a> and <a href="https://www.cherokee.gov/about-the-nation/maps" target="_blank" rel="noopener">Maps</a></li>
+<li><a href="https://www.nps.gov/trte/learn/historyculture/what-happened-on-the-trail-of-tears.htm" target="_blank" rel="noopener">National Park Service: What Happened on the Trail of Tears?</a></li>
+<li>Encyclopedia of Oklahoma History and Culture (Oklahoma Historical Society): Trail of Tears, Sequoyah, Cherokee Phoenix, Spiro Mounds, Oklahoma Indian Welfare Act</li></ul>
+<p class="mut" style="margin:6px 0 0">Map shapes from U.S. Census Bureau boundaries. Town dots show headquarters locations, not reservation borders.</p></div>
+</section>
+
+<!-- MAP -->
+<section class="pane" id="map" role="tabpanel" aria-labelledby="t-map">
+<div class="card"><div class="row" role="group" aria-label="Which map"><button type="button" class="g" id="mv-now" aria-pressed="true">Nations today</button><button type="button" class="g" id="mv-rem" aria-pressed="false">Removal of the Five Tribes</button></div></div>
+<div id="mapNow"><div class="wrap">
+<div class="card"><h2>Tribal nation capitals</h2><p class="mut small" style="margin-top:0">Each dot is a town where at least one nation has its headquarters. Click or tap a dot. Brown dots are the Five Tribes.</p>
+<div class="row" style="margin:6px 0 10px" role="group" aria-label="Show"><button type="button" class="g" data-f="all" aria-pressed="true">All 38</button><button type="button" class="g" data-f="five" aria-pressed="false">Five Tribes</button><button type="button" class="g" data-f="near" aria-pressed="false">Near Marble City</button><label class="row small" style="gap:6px;margin-left:4px"><input type="checkbox" id="cnShow" checked style="width:20px;height:20px"> Cherokee Nation Reservation counties</label></div>
+<svg class="map" id="okmap" role="group" aria-label="Map of Oklahoma with tribal nation headquarters"></svg>
+<p class="small mut">Shaded counties are all or partly inside the Cherokee Nation Reservation. The pink star is Marble City.</p></div>
+<div class="card panel" id="panel" aria-live="polite"><h3>Pick a town</h3><p class="mut">Click a dot on the map, or pick a nation from the list below.</p></div>
+</div>
+<div class="card"><h2>All 38 nations</h2><p class="mut small" style="margin-top:0">From the Oklahoma Historical Society and the Oklahoma Department of Libraries. Click a name to find it on the map.</p><ul class="list" id="nlist"></ul></div></div>
+<div id="mapRem" class="hide"><div class="wrap">
+<div class="card"><h2>Removal of the Five Tribes</h2><p class="mut small" style="margin-top:0">Arrows run from each nation's homeland to its capital in Oklahoma today. They are simplified: real journeys took many land and river routes and were often more than 1,000 miles.</p>
+<svg class="map" id="remmap" role="img" aria-label="Map of the southeastern United States with arrows from the homelands of the Five Tribes to Oklahoma"></svg></div>
+<div class="card"><h3>Pick a nation</h3><ul class="legend" id="remleg"></ul></div></div></div>
+</section>
+
+<!-- TIMELINE -->
+<section class="pane" id="time" role="tabpanel" aria-labelledby="t-time">
+<div class="card"><h2>Timeline</h2><p class="mut small" style="margin-top:0">From Spiro Mounds to today. Pick a story to follow.</p>
+<div class="row" role="group" aria-label="Show events"><button type="button" class="g" data-t="" aria-pressed="true">All</button><button type="button" class="g" data-t="c" aria-pressed="false">Cherokee story</button><button type="button" class="g" data-t="r" aria-pressed="false">Removal</button><button type="button" class="g" data-t="t" aria-pressed="false">Nations today</button></div>
+<ol class="tl" id="tl"></ol></div>
+</section>
+
+<!-- CHEROKEE -->
+<section class="pane" id="cherokee" role="tabpanel" aria-labelledby="t-cherokee">
+<div class="card"><h2>Our neighbor: the Cherokee Nation</h2>
+<p>Marble City is in Sequoyah County, inside the <b>Cherokee Nation Reservation</b>. The reservation covers all or part of 14 counties in northeastern Oklahoma. The Cherokee Nation is the <b>largest tribal nation in the United States</b>, and its capital, <b>Tahlequah</b>, is less than an hour's drive from Marble City.</p>
+<div class="syl" aria-label="The word Cherokee in the Cherokee syllabary"><span><b lang="chr">Ꮳ</b><small>tsa</small></span><span><b lang="chr">Ꮃ</b><small>la</small></span><span><b lang="chr">Ꭹ</b><small>gi</small></span><span style="text-align:left;display:flex;align-items:center;border:0"><small style="font-size:15px">ᏣᎳᎩ (Tsalagi) means <b>Cherokee</b>, written in Sequoyah's syllabary.</small></span></div></div>
+<div class="grid">
+<div class="mini" style="--c:#2f6fde"><b>🏛️ Government</b><p>Three branches. The Principal Chief and Deputy Principal Chief lead the executive branch. A 17-member Tribal Council makes laws. Courts decide cases. Leaders are elected by citizens for four-year terms.</p></div>
+<div class="mini" style="--c:#6b4bd6"><b>✍️ Sequoyah's syllabary</b><p>In 1821 Sequoyah showed the Cherokee Council a writing system of 85 characters, one for each syllable. In 1829 he settled near present-day Sallisaw. His cabin is owned by the Cherokee Nation and open to visitors.</p></div>
+<div class="mini" style="--c:#0b8a8f"><b>📰 Cherokee Phoenix</b><p>In 1828 the Cherokee Nation printed the first newspaper published by an American Indian tribe, in English and Cherokee.</p></div>
+<div class="mini" style="--c:#e8701a"><b>🏙️ Tahlequah</b><p>The capital since the 1840s. The Cherokee National Capitol building there is on the National Register of Historic Places.</p></div>
+<div class="mini" style="--c:#2e7d4f"><b>👩‍⚖️ Wilma Mankiller</b><p>The first woman to serve as Principal Chief, from 1985 to 1995.</p></div>
+<div class="mini" style="--c:#8a4b14"><b>🗣️ Language today</b><p>The Cherokee Nation works to keep the Cherokee language strong, with classes and programs for children and adults.</p></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>Connect: Major Ridge and the Trail of Tears</h2>
+<p>In our Trail of Tears lesson we met <b>Major Ridge</b>, a Cherokee leader who served on the Cherokee Council. In December 1835, he and a small group signed the <b>Treaty of New Echota</b>. None of the signers were elected leaders of the Cherokee Nation. The treaty gave up the Cherokee homeland in exchange for land in Indian Territory.</p>
+<p>More than 15,000 Cherokees, led by Principal Chief <b>John Ross</b>, protested the treaty. The U.S. Senate approved it in 1836 by just one vote. In 1838, soldiers rounded up about 16,000 Cherokees and forced them west on the <b>Trail of Tears</b>. An estimated 4,000 or more died.</p>
+<p>In June 1839, Major Ridge was killed by Cherokees who opposed the treaty. That August, the Cherokee people in Indian Territory came together under one government with John Ross as Principal Chief, and they rebuilt their Nation, with Tahlequah as its capital.</p>
+<div class="note"><b>Think about it:</b> Major Ridge believed signing was the only way to keep the Cherokee people alive. John Ross and most Cherokees believed the Nation should not give up its homeland. Why might leaders of the same nation disagree about how to protect their people?</div>
+<p class="small"><a href="https://home.nps.gov/subjects/teachingwithhistoricplaces/lightning-lesson-006_trail-of-tears-major-ridge.htm" target="_blank" rel="noopener">Discover the Trail of Tears (National Park Service lesson) ↗</a></p></div>
+</section>
+
+<!-- WORDS -->
+<section class="pane" id="words" role="tabpanel" aria-labelledby="t-words">
+<div class="card"><h2>Words to know</h2><div class="words" id="wordlist"></div></div>
+</section>
+
+<!-- GAME -->
+<section class="pane" id="game" role="tabpanel" aria-labelledby="t-game">
+<p class="save" id="save"></p>
+<div class="card" id="gStart"><h2>🎯 Tribal Nations Challenge</h2><p>10 rounds: find nations' capitals on the map, put events in order, and answer questions about tribal nations today and in history. Use the other tabs to study first.</p><p class="mut" id="gBest"></p><button type="button" id="gGo">Start the challenge</button></div>
+<div class="card hide" id="gPlay"><div class="row" style="justify-content:space-between"><span class="pill" id="gNum">Round 1 of 10</span><span class="pill" id="gScore">Score: 0</span></div><div class="prog" aria-hidden="true"><i id="gBar"></i></div>
+<h2 id="gQ" style="font-size:22px;margin-top:8px"></h2><div id="gBody"></div><p class="msg" id="gMsg" aria-live="polite"></p><div class="row"><button type="button" id="gNext" class="hide">Next →</button></div></div>
+<div class="card hide" id="gEnd"><h2>Challenge complete!</h2><p class="big" id="gFinal"></p><p id="gStars" style="font-size:30px;margin:4px 0"></p><p id="gTip" class="mut"></p><div class="row"><button type="button" id="gAgain">Play again</button><button type="button" class="g" data-go="time">Review the timeline</button></div></div>
+</section>
+
+
+</main>
+<footer>Mr. Walker · Social Studies · Marble City Schools</footer>
+<script src="map-data.js"></script><script src="nations.js"></script>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const NS="http://www.w3.org/2000/svg",M=window.TN_MAP,RT=window.TN_ROUTE,N=window.TN_NATIONS,TW=window.TN_TOWNS;
+const first=s=>{const m=String(s).match(/^(.*?[^.](?<!U\.S))\.(\s|$)/);return (m?m[1]:s).replace(/\.$/,"")+".";};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+function miles(a,b){const R=3959,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+const byTown={};N.forEach(n=>(byTown[n[1]]=byTown[n[1]]||[]).push(n));
+const townMi={};Object.keys(TW).forEach(t=>townMi[t]=Math.round(miles(window.TN_MC,TW[t])));
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll("nav.tabs [role=tab]")];
+function show(id,push){tabs.forEach(t=>{const on=t.getAttribute("aria-controls")===id;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1;$(t.getAttribute("aria-controls")).classList.toggle("on",on);});if(push!==false)history.replaceState(null,"","#"+id);window.scrollTo({top:0});}
+tabs.forEach((t,i)=>{t.onclick=()=>show(t.getAttribute("aria-controls"));t.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];n.focus();n.click();}};});
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{show(b.dataset.go);if(b.dataset.go==="map"&&b.textContent.includes("removal"))mapView("rem");});
+const h=location.hash.slice(1);if(h&&$(h)&&$(h).classList.contains("pane"))show(h,false);
+
+/* ---------- Oklahoma map ---------- */
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function star(x,y,r){let d="";for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;d+=(i?"L":"M")+(x+rr*Math.cos(a)).toFixed(1)+" "+(y+rr*Math.sin(a)).toFixed(1);}return d+"Z";}
+function drawOK(svg,opts){
+  svg.setAttribute("viewBox","0 0 "+M.W+" "+M.H);svg.innerHTML="";
+  const g=el("g",{},svg);M.counties.forEach(c=>{const p=el("path",{d:c[1],class:"cty"+(c[2]&&opts.cn?" cn":"")},g);const t=el("title",{},p);t.textContent=c[0]+" County"+(c[2]?" (all or part in the Cherokee Nation Reservation)":"");});
+  el("path",{d:M.ok,class:"okout"},svg);
+  if(opts.refs){[["Oklahoma City",1],["Tulsa",1]].forEach(([n])=>{const [x,y]=M.towns[n];const r=el("g",{class:"ref","aria-hidden":"true"},svg);el("circle",{cx:x,cy:y,r:3},r);const t=el("text",{x:x+6,y:y-6},r);t.textContent=n;});}
+  const mc=el("g",{class:"mc"},svg),[mx,my]=M.towns["Marble City"];el("path",{d:star(mx,my,9)},mc);const mt=el("text",{x:mx-6,y:my+20,"text-anchor":"end"},mc);mt.textContent="Marble City";
+  const towns={};Object.keys(TW).forEach(t=>{const [x,y]=M.towns[t],ns=byTown[t]||[];const five=ns.some(n=>n[2]==="five");
+    const g2=el("g",{class:"town"+(five&&opts.labels?" five":""),tabindex:0,role:"button","data-t":t,"aria-label":opts.labels?t+": "+ns.map(n=>n[0]).join(", "):"Town dot"},svg);
+    el("circle",{cx:x,cy:y,r:14,class:"hit"},g2);el("circle",{cx:x,cy:y,r:ns.length>1?8.5:7,class:"v"},g2);
+    if(opts.labels){const tx=el("text",{x:x+(x>M.W-90?-10:10),y:y+4,"text-anchor":x>M.W-90?"end":"start"},g2);tx.textContent=t;}
+    towns[t]=g2;g2.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();opts.pick(t);}});});
+  svg.onclick=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svg.getScreenCTM();if(!m)return;const q=pt.matrixTransform(m.inverse());let best=null,bd=1e9;Object.keys(towns).forEach(t=>{const [x,y]=M.towns[t],d=Math.hypot(x-q.x,y-q.y);if(d<bd){bd=d;best=t;}});if(best&&bd<(innerWidth<600?34:22))opts.pick(best);};
+  return towns;}
+let filt="all",selT=null;
+const TOK=drawOK($("okmap"),{cn:true,labels:true,pick:pickTown});
+/* move label text overlaps: small nudges for towns that share space */
+const NUDGE={"Wyandotte":[0,-10],"Quapaw":[0,-6],"Miami":[0,8],"Grove":[0,8],"Apache":[0,10],"Binger":[0,-8],"Carnegie":[0,4],"Anadarko":[0,4],"Wetumka":[0,10],"Okemah":[0,-6],"Shawnee":[0,10],"McLoud":[0,-6],"Ponca City":[0,-4],"Kaw City":[0,-8],"Tonkawa":[0,8],"Red Rock":[0,6],"Perkins":[0,8],"Concho":[0,-6]};
+Object.keys(NUDGE).forEach(t=>{const tx=TOK[t]&&TOK[t].querySelector("text");if(tx){tx.setAttribute("y",+tx.getAttribute("y")+NUDGE[t][1]);}});
+function townOn(t){const ns=byTown[t]||[];if(filt==="five")return ns.some(n=>n[2]==="five");if(filt==="near")return townMi[t]<=75;return true;}
+function paintFilter(){Object.keys(TOK).forEach(t=>TOK[t].classList.toggle("dim",!townOn(t)));}
+function pickTown(t){selT=t;Object.keys(TOK).forEach(k=>TOK[k].classList.toggle("sel",k===t));const ns=byTown[t]||[];
+  $("panel").innerHTML=`<h3>${esc(t)}</h3><p class="mut small" style="margin:2px 0 8px">About ${townMi[t]} miles from Marble City, as the crow flies · ${ns.length} nation${ns.length>1?"s":""} headquartered here</p>`+ns.map(n=>`<div class="nation"><b>${esc(n[0])}${n[2]==="five"?' <span class="pill">Five Tribes</span>':""}</b><p>${esc(n[3])}</p></div>`).join("");}
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));paintFilter();
+  if(filt==="near"){const near=Object.keys(TW).filter(t=>townMi[t]<=75).sort((a,b)=>townMi[a]-townMi[b]);$("panel").innerHTML=`<h3>Near Marble City</h3><p class="mut small" style="margin:2px 0 8px">Nation capitals within about 75 miles, as the crow flies.</p>`+near.map(t=>`<div class="nation"><b>${esc(t)} · ${townMi[t]} miles</b><p>${(byTown[t]||[]).map(n=>esc(n[0])).join(", ")}</p></div>`).join("");}
+  else if(filt==="five"){$("panel").innerHTML=`<h3>The Five Tribes</h3><p class="mut small" style="margin:2px 0 8px">Removed from the Southeast in the 1830s. Today each has its capital in eastern Oklahoma.</p>`+N.filter(n=>n[2]==="five").map(n=>`<div class="nation"><b>${esc(n[0])} · ${esc(n[1])}</b><p>${esc(n[3])}</p></div>`).join("");}
+  else if(selT)pickTown(selT);});
+$("cnShow").onchange=e=>document.querySelectorAll("#okmap .cty").forEach((p,i)=>p.classList.toggle("cn",e.target.checked&&!!M.counties[i][2]));
+$("nlist").innerHTML=N.map((n,i)=>`<li><button type="button" data-i="${i}">${esc(n[0])}</button> <span class="mut">· ${esc(n[1])}</span></li>`).join("");
+$("nlist").onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=N[+b.dataset.i][1];pickTown(t);$("okmap").scrollIntoView({behavior:"smooth",block:"center"});TOK[t].focus({preventScroll:true});};
+
+/* ---------- removal map ---------- */
+const RC={Cherokee:"#8a4b14",Choctaw:"#2f6fde",Chickasaw:"#6b4bd6",Muscogee:"#0b8a8f",Seminole:"#d6336c"};
+const HOME={Cherokee:["Georgia","Tennessee","North Carolina","Alabama"],Choctaw:["Mississippi"],Chickasaw:["Mississippi","Alabama","Tennessee"],Muscogee:["Alabama","Georgia"],Seminole:["Florida"]};
+let remSel=null;
+function drawRem(){const s=$("remmap");s.setAttribute("viewBox","0 0 "+RT.W+" "+RT.H);s.innerHTML="";
+  const defs=el("defs",{},s);Object.keys(RC).forEach(k=>{const m=el("marker",{id:"ah-"+k,viewBox:"0 0 10 10",refX:7,refY:5,markerWidth:3.4,markerHeight:3.4,orient:"auto-start-reverse"},defs);el("path",{d:"M0 0L10 5L0 10z",fill:RC[k]},m);});
+  const hs=remSel?HOME[remSel]:[];
+  RT.states.forEach(st=>{el("path",{d:st[1],class:"st"+(st[0]==="Oklahoma"?" ok":hs.includes(st[0])?" home":"")},s);});
+  RT.states.forEach(st=>{if(st[0]==="Texas"||st[0]==="Virginia"||st[0]==="Kansas")return;const t=el("text",{x:st[2],y:st[3],class:"stl"},s);t.textContent=st[0]==="North Carolina"?"N. Carolina":st[0]==="South Carolina"?"S. Carolina":st[0];});
+  Object.keys(RC).forEach(k=>{const a=RT.home[k],b=RT.cap[k],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.abs(a[0]-b[0])*0.18;
+    el("path",{d:`M${a[0]} ${a[1]} Q${mx} ${my} ${b[0]} ${b[1]}`,class:"arr"+(remSel&&remSel!==k?" dim":""),stroke:RC[k],"marker-end":"url(#ah-"+k+")"},s);
+    el("circle",{cx:a[0],cy:a[1],r:5,fill:RC[k],stroke:"#fff","stroke-width":1.5,class:remSel&&remSel!==k?"arr dim":""},s);});
+  const [x,y]=RT.mc;el("path",{d:star(x,y,8),fill:"#d6336c",stroke:"#fff","stroke-width":1},s);}
+function legend(){$("remleg").innerHTML=window.TN_REMOVAL.map(r=>`<li tabindex="0" role="button" aria-pressed="${remSel===r[0]}" data-k="${r[0]}" style="--c:${RC[r[0]]}" class="${remSel===r[0]?"sel":""}"><b>${esc(r[3])}</b> <span class="pill">${esc(r[2])}</span><br><span class="small mut">Homeland: ${esc(r[1])}</span>${remSel===r[0]?`<p class="small" style="margin:6px 0 0">${esc(r[4])}</p>`:""}</li>`).join("");}
+$("remleg").onclick=e=>{const li=e.target.closest("li");if(!li)return;remSel=remSel===li.dataset.k?null:li.dataset.k;drawRem();legend();const n=$("remleg").querySelector(`[data-k="${li.dataset.k}"]`);n&&n.focus();};
+$("remleg").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest("li")){e.preventDefault();e.target.click();}};
+function mapView(v){$("mv-now").setAttribute("aria-pressed",v==="now");$("mv-rem").setAttribute("aria-pressed",v==="rem");$("mapNow").classList.toggle("hide",v!=="now");$("mapRem").classList.toggle("hide",v!=="rem");}
+$("mv-now").onclick=()=>mapView("now");$("mv-rem").onclick=()=>mapView("rem");
+drawRem();legend();
+
+/* ---------- timeline + words ---------- */
+$("tl").innerHTML=window.TN_TIMELINE.map(e=>`<li class="${e[4].includes("c")?"c":""}" data-tags="${e[4]}"><div class="ev"><span class="yr">${esc(e[1])}</span><h3>${esc(e[2])}</h3><p>${esc(e[3])}</p></div></li>`).join("");
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=b.dataset.t;document.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b));document.querySelectorAll("#tl li").forEach(li=>li.classList.toggle("hide",!!t&&!li.dataset.tags.includes(t)));});
+$("wordlist").innerHTML=window.TN_WORDS.map(w=>`<div><b>${esc(w[0])}</b><p>${esc(w[1])}</p></div>`).join("");
+
+/* ---------- Challenge ---------- */
+let rounds=[],ri=0,score=0,locked=false,picks=[];const missed={};
+const GS=window.MWGame?MWGame({name:"Tribal Nations Challenge",key:"tn",area:"ss",site:"Social Studies Lab",where:()=>$("gPlay").classList.contains("hide")?"Oklahoma Tribal Nations hub":"Tribal Nations Challenge, round "+(ri+1)+" of 10"}):{answer(){},run(){},box(){}};
+GS.box($("save"));
+const best=()=>+localStorage.getItem("tnBest")||0;
+function paintBest(){const b=best();$("gBest").textContent=b?"Your best: "+b+" of 10":"";}paintBest();
+function build(){const mq=shuffle(window.TN_MAPQ).slice(0,3).map(x=>({k:"map",n:x[0],t:x[1]}));
+  const qq=shuffle(window.TN_QUIZ).slice(0,5).map(q=>({k:"mc",q}));
+  const ev=window.TN_TIMELINE.filter(e=>e[0]<2026);const oq=[0,1].map(()=>{let s;do{s=shuffle(ev).slice(0,4);}while(new Set(s.map(e=>e[0])).size<4);return {k:"ord",e:s};});
+  const all=shuffle(mq.concat(qq)).slice(0);all.splice(3,0,oq[0]);all.splice(7,0,oq[1]);return all.slice(0,10);}
+function start(){rounds=build();ri=0;score=0;Object.keys(missed).forEach(k=>delete missed[k]);$("gStart").classList.add("hide");$("gEnd").classList.add("hide");$("gPlay").classList.remove("hide");round();}
+function round(){locked=false;picks=[];const r=rounds[ri];$("gNum").textContent="Round "+(ri+1)+" of 10";$("gScore").textContent="Score: "+score;$("gBar").style.width=(ri*10)+"%";$("gMsg").textContent="";$("gMsg").className="msg";$("gNext").classList.add("hide");const B=$("gBody");B.innerHTML="";
+  if(r.k==="map"){$("gQ").textContent="Find the capital of the "+r.n+" on the map.";B.innerHTML=`<p class="mut small" style="margin:4px 0 8px">Click or tap the dot for its headquarters town. Oklahoma City, Tulsa and Marble City are marked to help you.</p><svg class="map" id="gmap" role="group" aria-label="Map of Oklahoma with unlabeled town dots"></svg>`;
+    const T=drawOK($("gmap"),{cn:false,labels:false,refs:true,pick:t=>{if(locked)return;locked=true;const ok=t===r.t;T[t].classList.add(ok?"yes":"no");if(!ok)T[r.t].classList.add("ans");done(ok,ok?"✅ Yes! The "+r.n+" is headquartered in "+r.t+".":"❌ That dot is "+t+". The "+r.n+" is headquartered in "+r.t+" (shown in green).","6.3.7");}});
+    Object.keys(T).forEach((t,i)=>T[t].setAttribute("aria-label","Town dot "+(i+1)));}
+  else if(r.k==="mc"){const q=r.q;$("gQ").textContent=q[0];const opts=shuffle(q.slice(1,5));B.innerHTML=`<div class="opts">${opts.map(o=>`<button type="button">${esc(o)}</button>`).join("")}</div>`;
+    B.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(locked)return;locked=true;const ok=b.textContent===q[1];B.querySelectorAll("button").forEach(x=>{x.disabled=true;if(x.textContent===q[1])x.classList.add("right");});if(!ok)b.classList.add("wrong");done(ok,(ok?"✅ Right! ":"❌ Not quite. ")+q[5],q[6]);});}
+  else{$("gQ").textContent="Put these events in order, from earliest to latest.";const ev=r.e;B.innerHTML=`<p class="mut small" style="margin:4px 0 0">Tap the earliest event first. Tap a numbered event again to undo it.</p><div class="ord">${ev.map((e,i)=>`<button type="button" data-i="${i}"><span class="n"></span><span><b>${esc(e[2])}</b><br><span class="small mut">${esc(first(e[3]).replace(/\b1[0-9]{3}\b/g,"____"))}</span></span></button>`).join("")}</div><div class="row" style="margin-top:10px"><button type="button" id="oChk" disabled>Check order</button></div>`;
+    const bs=[...B.querySelectorAll(".ord button")];const paint=()=>{bs.forEach(b=>{const p=picks.indexOf(+b.dataset.i);b.classList.toggle("picked",p>=0);b.querySelector(".n").textContent=p>=0?p+1:"";b.setAttribute("aria-label",b.querySelector("b").textContent+(p>=0?", number "+(p+1):""));});$("oChk").disabled=picks.length<4;};
+    bs.forEach(b=>b.onclick=()=>{if(locked)return;const i=+b.dataset.i,p=picks.indexOf(i);if(p>=0)picks.splice(p,1);else picks.push(i);paint();});paint();
+    $("oChk").onclick=()=>{if(locked)return;locked=true;const right=ev.map((e,i)=>i).sort((a,b)=>ev[a][0]-ev[b][0]);const ok=right.every((v,k)=>picks[k]===v);
+      bs.forEach(b=>{const i=+b.dataset.i;b.disabled=true;b.classList.add(picks.indexOf(i)===right.indexOf(i)?"right":"wrong");b.querySelector(".n").textContent=right.indexOf(i)+1;b.querySelector(".small").textContent=ev[i][1]+": "+first(ev[i][3]);});
+      $("oChk").classList.add("hide");done(ok,ok?"✅ Perfect order!":"❌ Not quite. The numbers now show the right order, with each year.",ev.some(e=>e[4].includes("r"))?"6.3.4":"6.3.7");};}}
+function done(ok,txt,std){if(ok)score++;else missed[std]=(missed[std]||0)+1;GS.answer(std,ok);$("gScore").textContent="Score: "+score;$("gMsg").textContent=txt;$("gMsg").className="msg "+(ok?"ok":"bad");$("gNext").textContent=ri<9?"Next →":"See my score →";$("gNext").classList.remove("hide");$("gNext").focus({preventScroll:true});}
+$("gNext").onclick=()=>{ri++;if(ri<10){round();$("gPlay").scrollIntoView({block:"start",behavior:"smooth"});}else finish();};
+function finish(){$("gBar").style.width="100%";$("gPlay").classList.add("hide");$("gEnd").classList.remove("hide");$("gFinal").textContent=score+" / 10";
+  $("gStars").textContent=score>=9?"⭐⭐⭐":score>=7?"⭐⭐":score>=5?"⭐":"";$("gStars").setAttribute("aria-label",(score>=9?3:score>=7?2:score>=5?1:0)+" stars");
+  const tips={"6.3.7":"Review the Nations Today and Map tabs.","6.3.4":"Review the removal map and the timeline.","6.3.2":"Review the Cherokee Nation tab.","6.5.2":"Review the timeline from 1887 on."};
+  const w=Object.keys(missed).sort((a,b)=>missed[b]-missed[a])[0];$("gTip").textContent=score===10?"A perfect score!":w?"Tip: "+tips[w]:"";
+  if(score>best())localStorage.setItem("tnBest",score);paintBest();GS.run("Tribal Nations Challenge: "+score+"/10");$("gEnd").scrollIntoView({block:"start",behavior:"smooth"});}
+$("gGo").onclick=start;$("gAgain").onclick=start;
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

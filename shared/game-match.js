@@ -105,6 +105,11 @@
       "6.2.1": "Use landform and river clues to track down the country.",
       "6.2.2": "Match climate clues to the right country.",
       "6.5.1": "Use clues about each region to find the country." }],
+    ["tribal", "🏛️", "Oklahoma Tribal Nations", "/geography/tribal-nations/", "ss", "Game", {
+      "6.3.2": "Learn about Sequoyah's syllabary and the Cherokee Nation's language and culture today.",
+      "6.3.4": "Follow the forced removal of the Five Tribes to Indian Territory on the map and timeline.",
+      "6.3.7": "Find out what tribal sovereignty means and map the capitals of Oklahoma's 38 tribal nations.",
+      "6.5.2": "See how removal and allotment changed tribal nations' lands and cultures." }],
     ["where", "🧭", "Where in the Americas?", "/geography/where-am-i/", "ss", "Game", {
       "6.1.3": "Use location clues to name the mystery country.",
       "6.1.4": "Test your mental map of the Americas, one clue at a time.",

@@ -130,7 +130,7 @@ mc:[
 ["Why do most people in South America speak Spanish but Brazilians speak Portuguese?","Spain and Portugal colonized different parts of South America","Brazil was colonized by France, which later sold it to Portugal","Portuguese is the native language of the Inca","It was chosen by a vote of Brazil's people in the year 2000","A 1494 treaty divided the lands between Spain and Portugal."],
 ["In what year did Oklahoma become a state?","1907","1776","1865","1950","Oklahoma became the 46th state on November 16, 1907."],
 ["The forced removal of the Cherokee and other nations to Indian Territory is called the:","Trail of Tears","Oregon Trail","Land Run of 1889","Dust Bowl","Thousands were forced to move to present-day Oklahoma in the 1830s."],
-["How many federally recognized tribal nations are headquartered in Oklahoma?","39","5","100","12","Oklahoma is home to 39 tribal nations, including the Cherokee Nation."],
+["How many federally recognized tribal nations are headquartered in Oklahoma?","38","5","100","12","Oklahoma is home to 38 federally recognized tribal nations, including the Cherokee Nation."],
 ["Which river forms most of the border between Oklahoma and Texas?","Red River","Arkansas River","Rio Grande","Canadian River","The Red River gets its color from red soil."],
 ["Eastern Oklahoma near Marble City is part of which hilly region?","The Ozark Plateau","The Great Plains","The Rocky Mountains","The Gulf Coastal Plain","The Ozarks extend from Missouri and Arkansas into northeastern Oklahoma."]],
 fib:[
