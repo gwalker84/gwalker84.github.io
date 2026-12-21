@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-21', i: '⛏️', n: 'Fossil Dig', k: 'game', h: '/virtual-labs/fossil-dig/',
+    t: 'Dig down through rock layers one at a time, identify the fossils you find, then put the layers in order and date them with index fossils. Finish in the Museum of Deep Time.' },
   { d: '2026-12-21', i: '🐾', n: 'Pet Genetics Lab', k: 'game', h: '/virtual-labs/pet-genetics/',
     t: 'Run a pet shop\'s genetics lab. Fill in Punnett squares, breed Fuzzlings to fill customer orders, solve mystery parents, and see how mutations change traits.' },
   { d: '2026-12-21', i: '🧩', n: 'Pangaea Puzzle', k: 'game', h: '/virtual-labs/pangaea-puzzle/',

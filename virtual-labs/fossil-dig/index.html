@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fossil Dig · Walker Labs</title>
+<meta name="description" content="Fossil Dig: dig down through rock layers one at a time, uncover and identify fossils, then use superposition, index fossils, dikes, faults and erosion gaps to put the layers in order and date them on the geologic time scale. Finish in the Museum of Deep Time with patterns in the fossil record (6.ESS1.4, 8.LS4.1).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ec,#15120d);--card:light-dark(#fff,#221d16);--ink:light-dark(#2a1f12,#f1e9dc);--mut:light-dark(#655744,#bcae98);--line:light-dark(#e2d6c2,#43392b);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--soft:light-dark(#f6efe3,#2c251c);--acc:light-dark(#9a5b13,#f2b25c)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#7a4a12,#b8742a 55%,#5e7a3a);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1200px;margin:auto;padding:14px max(2vw,10px) 120px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;background:var(--card)}
+.stage h2{font-size:clamp(22px,3.6vw,28px);margin-bottom:6px}.stage p{margin:6px 0}
+.k{color:var(--mut);font-size:14px}.stars{color:#d99a00;letter-spacing:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.stage .row{justify-content:flex-end}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.chaps button{display:grid;gap:3px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:12px}
+.chaps button .e{font-size:34px;line-height:1}.chaps button b{font:600 18px Fredoka,Lexend,system-ui,sans-serif}.chaps button small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.chaps button.next{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63255}
+/* dig grid */
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.tools button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600}
+.tools button[aria-pressed="true"]{border-color:#f2b632;background:light-dark(#fff4d6,#3a2f12);box-shadow:0 0 0 3px #f2b63255}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;max-width:460px;margin:8px auto;padding:8px;border-radius:16px;background:light-dark(#5a4630,#0d0a06)}
+.sq{aspect-ratio:1/1;min-height:0;height:auto;padding:0;border-radius:9px;border:2px solid #0004;background-color:var(--rk);position:relative;color:var(--rki);font:700 20px Fredoka,Lexend,sans-serif;display:grid;place-items:center;overflow:hidden}
+.sq.pat-dots{background-image:radial-gradient(#0003 1.4px,transparent 1.6px),radial-gradient(#fff3 1.2px,transparent 1.4px);background-size:11px 11px,13px 13px;background-position:0 0,5px 6px}
+.sq.pat-lines{background-image:repeating-linear-gradient(0deg,#0003 0 2px,transparent 2px 9px)}
+.sq.pat-bricks{background-image:repeating-linear-gradient(0deg,#0003 0 2px,transparent 2px 14px),repeating-linear-gradient(90deg,#0002 0 2px,transparent 2px 22px)}
+.sq.pat-pebbles{background-image:radial-gradient(circle at 30% 30%,#0003 0 4px,transparent 5px),radial-gradient(circle at 70% 65%,#fff3 0 5px,transparent 6px);background-size:18px 18px,22px 22px}
+.sq.dug{box-shadow:inset 0 0 0 200px #000b;border:2px dashed #fff3;cursor:default}
+.sq.dug.fos{box-shadow:none;border:2px solid #f2b632;background:radial-gradient(circle at 40% 35%,#b59a74,#7a6244)}
+.sq.dug.fos:disabled,.sq.dug:disabled{opacity:1}
+.sq .hn{font-size:clamp(15px,3.6vw,22px);color:#fff;text-shadow:0 1px 2px #000}
+.sq svg{width:86%;height:86%}
+.sq.newf{animation:pop .4s ease-out}
+@keyframes pop{from{transform:scale(.6)}to{transform:none}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.shake{animation:shake .3s}
+@media (prefers-reduced-motion:reduce){.sq.newf,.shake{animation:none}}
+.fb{border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}
+.fb b.okt{color:var(--ok)}.fb b.not{color:var(--no)}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.opts button.ok:disabled{opacity:1}
+.idbox{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}@media(max-width:480px){.idbox{grid-template-columns:90px 1fr}}
+.fossil{background:radial-gradient(circle at 40% 35%,#b59a74,#7a6244);border-radius:16px;padding:8px;aspect-ratio:1/1;display:grid;place-items:center}
+.fossil svg{width:100%;height:100%}
+.gcard{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--soft);margin:8px 0}
+.gcard .fossil{padding:4px;border-radius:12px}.gcard b{font-weight:600}.gcard small{display:block;color:var(--mut);font-size:13.5px;line-height:1.35}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;border:1px solid var(--line);margin-left:4px;vertical-align:1px}.tag.ix{border-color:#2e9d52;color:var(--ok)}
+.found{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.found .fossil{width:64px}
+/* range chart */
+.rc{display:grid;gap:4px;margin:8px 0;font-size:14px}
+.rc .rw{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:6px;align-items:center}
+.rc .hd{display:grid;gap:0}.rc .hd span{font-size:12px;text-align:center;color:var(--mut);line-height:1.15;padding:2px 0;border-left:1px solid var(--line);white-space:nowrap;overflow:hidden}
+.rc .tr{position:relative;height:22px;border-radius:6px;background:var(--soft)}
+.rc .tr i{position:absolute;top:4px;bottom:4px;border-radius:999px;background:#b8742a}
+.rc .tr i.l{border-top-left-radius:0;border-bottom-left-radius:0}.rc .tr i.r{border-top-right-radius:0;border-bottom-right-radius:0}
+.rc .tr i.ov{background:#2e9d52}
+.rc .nm{font-size:13.5px;line-height:1.2}
+.rc .ar{font-size:11px;color:var(--mut)}
+/* order */
+.seq{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:44px;padding:6px;border:2px dashed var(--line);border-radius:12px;margin:8px 0}
+.seq span{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:3px 10px;font-weight:600}
+.toks{display:flex;gap:8px;flex-wrap:wrap}.toks button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600}
+.colwrap{max-width:360px;margin:6px auto}
+svg.col{width:100%;height:auto;display:block}
+.side h3{font-size:18px;margin:4px 0}.side p,.side li{font-size:14.5px}.side ul{padding-left:18px;margin:4px 0 10px}
+.side details{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}.side summary{cursor:pointer;font-weight:600}
+/* museum */
+.eras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.eras button{display:grid;gap:4px;align-content:start;justify-items:center;min-height:150px;background:var(--soft);color:var(--ink);border-color:var(--line);font-weight:600;padding:8px 4px}
+.eras button small{font-weight:400;color:var(--mut);font-size:12.5px;line-height:1.2}
+.eras .slot{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.eras .slot .fossil{width:44px;padding:3px;border-radius:10px}
+svg.chart{width:100%;height:auto;display:block;background:var(--soft);border-radius:12px}
+svg.chart text{fill:var(--ink);font:13px Lexend,system-ui,sans-serif}svg.chart .mt{fill:var(--mut);font-size:12px}
+.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+.sr{position:absolute;left:-9999px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<pattern id="p-dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1.2" fill="#0004"/><circle cx="7" cy="8" r="1" fill="#fff4"/></pattern>
+<pattern id="p-lines" width="12" height="8" patternUnits="userSpaceOnUse"><path d="M0 7h12" stroke="#0004" stroke-width="1.5"/></pattern>
+<pattern id="p-bricks" width="24" height="14" patternUnits="userSpaceOnUse"><path d="M0 13.5h24M12 0v7M0 7h24M24 7v7" stroke="#0003" stroke-width="1.3" fill="none"/></pattern>
+<pattern id="p-pebbles" width="18" height="16" patternUnits="userSpaceOnUse"><ellipse cx="5" cy="5" rx="3.5" ry="2.6" fill="#0003"/><ellipse cx="13" cy="11" rx="4" ry="3" fill="#fff4"/></pattern>
+<pattern id="p-plain" width="10" height="10" patternUnits="userSpaceOnUse"></pattern>
+</defs></svg>
+<header><a href="/labs/">← Walker Labs</a><h1>⛏️ Fossil Dig</h1><p>Dig down one rock layer at a time, uncover fossils, and use them to read the story in the rocks.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="wrap"><section class="card stage" id="stage" aria-live="polite"></section><aside class="card side" id="side"></aside></div>
+<footer>Walker Labs · Fossil Dig · 6.ESS1.4 · 8.LS4.1</footer>
+</main>
+<p class="sr" id="say" aria-live="assertive"></p>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const say=t=>{$("say").textContent="";setTimeout(()=>{$("say").textContent=t;},30);};
+
+/* ---------- Geologic time ---------- */
+const PER=[["Cambrian",541,485,"Paleozoic"],["Ordovician",485,444,"Paleozoic"],["Silurian",444,419,"Paleozoic"],["Devonian",419,359,"Paleozoic"],["Carboniferous",359,299,"Paleozoic"],["Permian",299,252,"Paleozoic"],
+ ["Triassic",252,201,"Mesozoic"],["Jurassic",201,145,"Mesozoic"],["Cretaceous",145,66,"Mesozoic"],["Paleogene",66,23,"Cenozoic"],["Neogene",23,2.6,"Cenozoic"],["Quaternary",2.6,0,"Cenozoic"]];
+const SHORT=["Cam","Ord","Sil","Dev","Carb","Perm","Tri","Jur","Cret","Pal","Neo","Quat"];
+const perOf=ma=>{for(let i=0;i<PER.length;i++)if(ma<=PER[i][1]&&ma>PER[i][2])return i;return ma<=0?11:0;};
+const myr=m=>m>=1?`${m%1?m.toFixed(1):m} million years ago`:m>0?`${Math.round(m*1000)} thousand years ago`:"today";
+
+/* ---------- Rocks ---------- */
+const ROCK={
+ soil:{n:"Sandy soil",c:"#7a5a3c",ink:"#fff",p:"dots",d:"Loose sand, dirt and roots. Soil forms on land."},
+ shale:{n:"Gray shale",c:"#7d7f86",ink:"#fff",p:"lines",d:"Mud pressed into thin, flaky sheets. Mud settles out in quiet water."},
+ limestone:{n:"Tan limestone",c:"#d6c9a2",ink:"#2b2118",p:"bricks",d:"Rock made of shells and lime mud. Most limestone forms in warm, shallow seas."},
+ graylime:{n:"Gray limestone",c:"#a9aaa0",ink:"#1f1f1a",p:"bricks",d:"Limestone made of shells and lime mud on a sea floor."},
+ sandstone:{n:"Brown sandstone",c:"#c9955a",ink:"#2b2118",p:"dots",d:"Sand grains cemented together. Sand collects on beaches, in rivers and in dunes."},
+ yellowsand:{n:"Yellow sandstone",c:"#e2c16b",ink:"#2b2118",p:"dots",d:"Sandstone with ripple marks and mud cracks, from sandy riverbanks."},
+ mudstone:{n:"Green-gray mudstone",c:"#8f9a7e",ink:"#1d2216",p:"plain",d:"Hardened mud from river floodplains."},
+ redsand:{n:"Red sandstone",c:"#c0603f",ink:"#fff",p:"dots",d:"Sandstone colored red by iron. It forms on land, where air rusts the iron."},
+ redshale:{n:"Red shale",c:"#9c4a35",ink:"#fff",p:"lines",d:"Red mud rock from streams and coastal plains. Much of central Oklahoma sits on red beds like this."},
+ chalk:{n:"White chalk",c:"#eeebe0",ink:"#2b2118",p:"plain",d:"Soft white rock made of trillions of tiny shells from the open sea."},
+ clay:{n:"Thin clay",c:"#3d3a36",ink:"#fff",p:"plain",d:"A thin, dark clay band."},
+ tansand:{n:"Tan sandstone",c:"#d8b98a",ink:"#2b2118",p:"dots",d:"Sandstone with bits of plants and charcoal, from land."},
+ gravel:{n:"River gravel",c:"#a08d74",ink:"#1f1810",p:"pebbles",d:"Rounded pebbles. Only fast-moving water can carry stones this big."},
+ sand:{n:"Pale sand",c:"#e8d6a8",ink:"#2b2118",p:"dots",d:"Loose sand and silt spread by rivers across wide plains."}
+};
+
+/* ---------- Fossils ---------- */
+const F={
+ snail:{n:"Land snail shell",clue:"A small coiled shell, like a garden snail's",r:[300,0],w:"Snails that live on land. Their kind has been around a very long time, so a snail is a poor clock."},
+ fish:{n:"Fossil fish",clue:"A body with ribs, fins and a tail",r:[420,0],w:"Fish have lived for over 400 million years, so a fish by itself can't date a layer."},
+ crinoid:{n:"Crinoid stem",clue:"A stack of round discs, like a roll of coins",r:[485,0],w:"Part of a sea lily, an animal related to sea stars that grew anchored to the sea floor. Crinoids lived from 485 million years ago to today."},
+ brachiopod:{n:"Brachiopod shell",clue:"A fan-shaped shell with ribs, a bit like a clam",r:[541,0],w:"A lamp shell from the sea floor. Brachiopods have lived from 541 million years ago to today."},
+ olenellus:{n:"Olenellus trilobite",clue:"A trilobite with long, sharp spines on its head",r:[521,509],ix:1,w:"One of the first trilobites. It is found in North America, Greenland and Scotland, but only in Cambrian rock."},
+ isotelus:{n:"Isotelus trilobite",clue:"A big, smooth trilobite with a rounded head and tail",r:[470,445],ix:1,w:"A large trilobite of Ordovician seas, found across North America."},
+ graptolite:{n:"Graptolite",clue:"A thin line with tiny teeth, like a saw blade",r:[470,419],ix:1,w:"A colony of tiny animals that floated in the open ocean. They spread fast and changed often."},
+ phacops:{n:"Phacops trilobite",clue:"A bumpy trilobite with huge eyes",r:[419,359],ix:1,w:"A Devonian trilobite that could roll up into a ball. Oklahoma's Devonian rocks are famous for trilobites like it."},
+ coral:{n:"Horn coral",clue:"A cone shaped like a cow's horn, with rings",r:[485,252],w:"A coral that lived alone on warm sea floors. Horn corals died out at the end of the Permian."},
+ seedfern:{n:"Seed fern leaf",clue:"A frond with rows of small, round leaflets",r:[359,299],ix:1,w:"Leaves of a plant from the coal swamps of the Carboniferous."},
+ dimetrodon:{n:"Dimetrodon sail spine",clue:"A long, thin spine sticking up from a backbone",r:[295,272],ix:1,w:"A spine from the sail of Dimetrodon, a Permian animal found in Oklahoma and Texas red beds. It lived before the first dinosaurs."},
+ phytosaur:{n:"Phytosaur tooth",clue:"A cone-shaped tooth with ridges",r:[230,201],ix:1,w:"A tooth from a crocodile-like reptile that lived in Triassic rivers."},
+ petwood:{n:"Petrified wood",clue:"A log turned to stone, with tree rings",r:[385,0],w:"Wood replaced by minerals. Trees have grown for about 385 million years, so wood can't date a layer by itself."},
+ sauropod:{n:"Sauropod leg bone",clue:"A huge bone with knobs on both ends",r:[155,145],ix:1,w:"A leg bone from a long-necked dinosaur like Apatosaurus. Bones like it have been dug up in the Oklahoma Panhandle near Kenton."},
+ saurophaganax:{n:"Saurophaganax tooth",clue:"A curved, flat tooth with tiny saw edges",r:[151,148],ix:1,w:"A tooth from Saurophaganax, a meat-eating dinosaur found in Oklahoma. It is Oklahoma's state fossil."},
+ footprint:{n:"Dinosaur footprint",clue:"A three-toed print pressed into the rock",r:[230,66],w:"A trace fossil: a sign of an animal's activity, not part of its body. Dinosaurs left tracks for about 165 million years."},
+ leaf:{n:"Flowering plant leaf",clue:"A leaf with a center vein and side veins",r:[130,0],w:"Flowering plants appeared in the Cretaceous and still grow today, so a leaf only tells you a layer is younger than about 130 million years."},
+ mortoniceras:{n:"Mortoniceras ammonite",clue:"A flat coiled shell with strong ribs, like a rolled-up ram's horn",r:[105,99],ix:1,w:"An ammonite, a relative of squid with a coiled shell. This kind lived for only a few million years in the Cretaceous, and it is common in rocks along the Red River."},
+ inoceramus:{n:"Inoceramus clam",clue:"A big, flat clam shell with rings like a tree stump",r:[200,66],w:"A giant clam from Jurassic and Cretaceous seas."},
+ cretoxyrhina:{n:"Cretoxyrhina shark tooth",clue:"A smooth, sharp triangle tooth with a root",r:[107,73],ix:1,w:"A tooth from a big shark that hunted in the Cretaceous sea that once split North America."},
+ mosasaur:{n:"Mosasaur tooth",clue:"A thick, cone-shaped tooth with a ridged base",r:[98,66],ix:1,w:"A tooth from a mosasaur, a giant sea lizard. Mosasaurs died out 66 million years ago."},
+ eohippus:{n:"Dawn horse tooth",clue:"A small, low tooth with round bumps",r:[56,48],ix:1,w:"A tooth from Eohippus, a horse about the size of a fox with four toes on its front feet."},
+ threetoe:{n:"Three-toed horse tooth",clue:"A taller tooth with folds of enamel",r:[20,5],ix:1,w:"A tooth from a pony-sized horse that still had three toes. Horses like it lived in the sands of the Oklahoma Panhandle."},
+ equus:{n:"Modern horse tooth",clue:"A very tall tooth with twisty enamel ridges on top",r:[4,0],ix:1,w:"A tooth from Equus, the one-toed horse, built for grinding tough grass."},
+ mammoth:{n:"Mammoth tooth",clue:"A wide, heavy tooth made of many flat plates",r:[2.6,0.01],ix:1,w:"A grinding tooth from a Columbian mammoth. A mammoth was dug up at the Domebo site in Caddo County, Oklahoma."},
+ bison:{n:"Bison skull",clue:"A skull with two short, curved horns",r:[0.2,0],ix:1,w:"Bison like today's reached North America during the Ice Age and still live here."}
+};
+const FIDS=Object.keys(F);
+
+/* ---------- Fossil drawings ---------- */
+const ST='fill="#efe3c4" stroke="#4d3d24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+const segs=(y0,y1,step,x0,x1)=>{let s="";for(let y=y0;y<=y1;y+=step)s+=`M${x0} ${y}L${x1} ${y}`;return s;};
+const TRI=(extra,wide)=>`<g ${ST}><path d="M32 8C${wide?16:20} 8 ${wide?10:14} 15 ${wide?10:14} 24L${wide?14:18} 52C24 58 40 58 ${wide?50:46} 52L${wide?54:50} 24C${wide?54:50} 15 ${wide?48:44} 8 32 8Z"/><path d="M${wide?11:15} 23C24 27 40 27 ${wide?53:49} 23M26 22L27 54M38 22L37 54" fill="none"/>${extra}</g>`;
+const D={
+ olenellus:TRI(`<path d="${segs(30,50,4,17,47)}" fill="none"/><path d="M15 20L6 44M49 20L58 44M22 16q3-4 6 0M36 16q3-4 6 0" fill="none"/>`),
+ isotelus:TRI(`<path d="${segs(32,46,7,15,49)}" fill="none" opacity=".6"/><circle cx="22" cy="17" r="2.5"/><circle cx="42" cy="17" r="2.5"/>`,1),
+ phacops:TRI(`<path d="${segs(30,50,3.5,17,47)}" fill="none"/><circle cx="21" cy="16" r="5.5"/><circle cx="43" cy="16" r="5.5"/><g fill="#4d3d24" stroke="none"><circle cx="19.5" cy="15" r="1"/><circle cx="22.5" cy="15" r="1"/><circle cx="21" cy="18" r="1"/><circle cx="41.5" cy="15" r="1"/><circle cx="44.5" cy="15" r="1"/><circle cx="43" cy="18" r="1"/><circle cx="32" cy="14" r="1.2"/><circle cx="29" cy="18" r="1.2"/><circle cx="35" cy="18" r="1.2"/></g>`),
+ crinoid:`<g ${ST}>${[0,1,2,3,4].map(i=>`<rect x="19" y="${7+i*10}" width="26" height="9" rx="4"/>`).join("")}<path d="M32 9v47" stroke-dasharray="2 4" fill="none"/></g>`,
+ brachiopod:`<g ${ST}><path d="M32 55C15 51 8 33 12 19C20 9 44 9 52 19C56 33 49 51 32 55Z"/><path d="M32 53L14 22M32 53L21 14M32 53L32 11M32 53L43 14M32 53L50 22M32 53L26 12M32 53L38 12" fill="none"/></g>`,
+ graptolite:`<g ${ST}><path d="M8 54L56 12" fill="none" stroke-width="3"/>${[0,1,2,3,4,5,6,7].map(i=>{const x=12+i*5.6,y=50.5-i*4.9;return `<path d="M${x} ${y}l4 -8l2 3z"/>`;}).join("")}</g>`,
+ coral:`<g ${ST}><path d="M16 12C26 8 40 8 48 12C47 30 40 48 28 58C24 44 16 28 16 12Z"/><ellipse cx="32" cy="12" rx="16" ry="4"/><path d="M19 22q13 5 27 0M21 32q11 5 22 0M23 42q8 4 16 0M32 8v8M24 9l3 6M40 9l-3 6" fill="none"/></g>`,
+ seedfern:`<g ${ST}><path d="M32 60V6" fill="none"/>${[0,1,2,3,4,5].map(i=>{const y=12+i*8;return `<ellipse cx="25" cy="${y}" rx="7" ry="4" transform="rotate(-20 25 ${y})"/><ellipse cx="39" cy="${y+3}" rx="7" ry="4" transform="rotate(20 39 ${y+3})"/>`;}).join("")}</g>`,
+ fish:`<g ${ST}><path d="M6 32C18 16 42 16 52 32C42 48 18 48 6 32Z"/><path d="M52 32L61 21L61 43Z"/><path d="M12 32H50M20 24L22 40M27 21L29 43M34 21L36 43M41 23L43 41" fill="none"/><circle cx="13" cy="29" r="2" fill="#4d3d24"/><path d="M30 18l6 -8l4 9M30 46l6 7l4-8" fill="none"/></g>`,
+ snail:`<g ${ST}><circle cx="30" cy="32" r="20"/><path d="M30 32m-4 0a4 4 0 1 1 8 0a8 8 0 1 1 -16 0a12 12 0 1 1 24 0a16 16 0 0 1 -14 16" fill="none"/><path d="M46 44q8 4 10 12q-10 0 -16 -6" /></g>`,
+ dimetrodon:`<g ${ST}><path d="M20 48h24v10h-24z"/><path d="M28 48L29 8C30 4 34 4 35 8L36 48Z"/><path d="M29.5 18h5M29.4 28h5.4M29.2 38h5.8" fill="none"/><path d="M20 53h-8M44 53h8" fill="none" stroke-width="3"/></g>`,
+ phytosaur:`<g ${ST}><path d="M24 58C22 40 27 20 37 6C40 22 41 42 40 58Z"/><path d="M28 52C28 38 31 24 36 14M33 56C33 42 35 28 37 18" fill="none"/></g>`,
+ petwood:`<g ${ST}><circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="19" fill="none"/><circle cx="32" cy="32" r="13" fill="none"/><circle cx="32" cy="32" r="7" fill="none"/><circle cx="32" cy="32" r="2" fill="#4d3d24"/><path d="M32 7v8M48 18l-5 5" fill="none"/></g>`,
+ sauropod:`<g ${ST}><path d="M20 6C11 6 9 16 17 20L23 44C14 47 16 59 26 57C30 55 35 55 39 57C49 59 50 47 42 44L36 20C44 16 42 6 34 6C30 9 25 9 20 6Z"/><path d="M26 22L30 42" fill="none" opacity=".6"/></g>`,
+ saurophaganax:`<g ${ST}><path d="M20 58C18 40 23 20 40 5C38 22 43 40 44 58Z"/><path d="M40 8l2 2l-1 2l3 2l-1 2l3 2l-1 2l2 3l-1 2l2 3l-1 2l2 3" fill="none" stroke-width="1.4"/><path d="M20 58h24" fill="none"/></g>`,
+ footprint:`<g><circle cx="32" cy="32" r="28" fill="#cdbb94" stroke="#4d3d24" stroke-width="2"/><g stroke="#5b4526" stroke-width="7" stroke-linecap="round" fill="none"><path d="M32 50L17 21M32 50L32 12M32 50L47 21"/></g><ellipse cx="32" cy="50" rx="8" ry="6" fill="#5b4526"/></g>`,
+ leaf:`<g ${ST}><path d="M32 59C13 43 12 20 32 5C52 20 51 43 32 59Z"/><path d="M32 60V9M32 20L22 14M32 20L42 14M32 31L19 24M32 31L45 24M32 42L20 36M32 42L44 36" fill="none"/></g>`,
+ mortoniceras:`<g ${ST}><circle cx="32" cy="32" r="26"/><path d="M32 32m-3 0a3 3 0 1 1 6 0a7 7 0 1 1 -14 0a11 11 0 1 1 22 0a15 15 0 1 1 -30 0a19 19 0 1 1 38 0" fill="none"/>${Array.from({length:18},(_,i)=>{const a=i*20*Math.PI/180;return `<path d="M${(32+Math.cos(a)*19).toFixed(1)} ${(32+Math.sin(a)*19).toFixed(1)}L${(32+Math.cos(a)*25).toFixed(1)} ${(32+Math.sin(a)*25).toFixed(1)}" fill="none"/>`;}).join("")}</g>`,
+ inoceramus:`<g ${ST}><path d="M10 40C8 20 26 6 44 10C58 14 60 34 50 48C40 58 14 56 10 40Z"/><path d="M16 40C15 26 28 15 42 17C52 20 53 34 46 44M22 40C22 30 31 23 41 25C47 27 48 35 44 41M28 40C29 34 34 31 39 32" fill="none"/></g>`,
+ cretoxyrhina:`<g ${ST}><path d="M13 42C20 30 26 14 32 5C38 14 44 30 51 42C44 47 20 47 13 42Z"/><path d="M13 42C17 56 25 49 32 52C39 49 47 56 51 42" /></g>`,
+ mosasaur:`<g ${ST}><path d="M22 44C21 28 26 14 34 5C40 16 43 30 42 44Z"/><path d="M18 44h28l-3 12H21Z"/><path d="M27 40C27 28 30 18 34 10M37 40C37 30 36 20 35 12M18 50h28" fill="none"/></g>`,
+ eohippus:`<g ${ST}><path d="M16 26h32v16H16z"/><circle cx="21" cy="25" r="4"/><circle cx="29" cy="24" r="4"/><circle cx="37" cy="24" r="4"/><circle cx="45" cy="25" r="3.5"/><path d="M19 42l2 12M30 42v14M43 42l-2 12" fill="none" stroke-width="4"/></g>`,
+ threetoe:`<g ${ST}><path d="M18 12h28v34H18z"/><path d="M22 18c6 4 6 10 0 14M30 16c6 6 0 12 6 16M40 18c-5 4-5 10 2 14" fill="none"/><path d="M22 46l2 10M42 46l-2 10" fill="none" stroke-width="4"/></g>`,
+ equus:`<g ${ST}><path d="M20 4h24v52H20z"/><path d="M23 8c5 3-3 6 3 9s-4 6 2 9M33 7c4 4-4 7 1 10s-3 7 2 10M40 8c-3 4 3 6-1 10s3 6 0 9" fill="none"/><path d="M20 40h24" fill="none" opacity=".5"/></g>`,
+ mammoth:`<g ${ST}><path d="M6 18C6 12 58 12 58 18V48C58 54 6 54 6 48Z"/><path d="${Array.from({length:11},(_,i)=>`M${11+i*4.4} 15V51`).join("")}" fill="none"/></g>`,
+ bison:`<g ${ST}><path d="M22 18C22 12 42 12 42 18L44 34C44 46 38 56 32 58C26 56 20 46 20 34Z"/><path d="M22 20C14 20 8 14 6 6C12 12 18 14 24 13M42 20C50 20 56 14 58 6C52 12 46 14 40 13"/><ellipse cx="26" cy="30" rx="3" ry="4" fill="#4d3d24"/><ellipse cx="38" cy="30" rx="3" ry="4" fill="#4d3d24"/><path d="M28 50h8" fill="none"/></g>`
+};
+const CRACK=`<path d="M18 8L30 26L23 34L37 56" fill="none" stroke="#2b1d0c" stroke-width="3" stroke-linecap="round"/><path d="M30 26L42 24" fill="none" stroke="#2b1d0c" stroke-width="2"/>`;
+const ico=(id,cr)=>`<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">${D[id]}${cr?CRACK:""}</svg>`;
+const fbox=(id,cr)=>`<div class="fossil">${ico(id,cr)}</div>`;
+const gcard=(id,cr)=>{const f=F[id];return `<div class="gcard">${fbox(id,cr)}<div><b>${esc(f.n)}</b>${f.ix?'<span class="tag ix">index fossil</span>':'<span class="tag">long-lived</span>'}<small>${esc(f.w)}</small><small><b>Lived:</b> ${f.r[1]>0?`${myr(f.r[0]).replace(" ago","")} to ${myr(f.r[1])}`:`${myr(f.r[0])} to today`}${cr?" · cracked by the pick":""}</small></div></div>`;};
+
+/* ---------- Dig sites ---------- */
+const Q=(q,o,a,why,std)=>({q,o,a,why,std});
+const CH=[
+{e:"🪣",t:"Practice Pit",where:"A creek bank behind the school",learn:"Dig your first layers and find out which layer is oldest.",w:null,date:false,
+ intro:"Students spotted shells sticking out of the creek bank behind the school. Dig down one layer at a time, identify each fossil, and work out which layer formed first.",
+ L:[{r:"soil",f:["snail"],env:Q("Layer A is soil with land snails. Where did it form?",["On dry land","In a warm, shallow sea","On the deep ocean floor"],0,"Soil forms on land, and these snails lived on land.")},
+    {r:"shale",f:["fish","petwood"],env:Q("Layer B is shale with fish and petrified wood. Where did it form?",["In a quiet lake with trees on the shore","In a hot desert","On a glacier"],0,"Shale is hardened mud that settled in still water. Fish swam in it, and logs washed in from the shore.")},
+    {r:"limestone",f:["crinoid","brachiopod"],env:Q("Layer C is limestone with crinoids and brachiopods. Where did it form?",["In a warm, shallow sea","In a forest","In a river of fast water"],0,"Limestone forms from shells and lime mud on warm sea floors, where crinoids and brachiopods lived.")}],
+ feats:[],sol:["C","B","A"],
+ ex:[Q("Why is layer C the oldest?",["It was laid down first, and the layers above settled on top of it later","It is the hardest rock","It is closest to Earth's hot core"],0,"This is the law of superposition: in layers that haven't been flipped over, the bottom layer is the oldest and the top is the youngest."),
+     Q("Layer C has sea animals, but layer A has land snails. What does that tell you?",["This place was under a sea long ago and is dry land now","The snails crawled down to the sea floor","Sea animals can live in soil"],0,"Rock layers record how a place changed. Sea fossils below land fossils show the sea came first.")]},
+{e:"⏱️",t:"Trilobite Hills",where:"A road cut through hills like Oklahoma's Arbuckle Mountains",learn:"Use index fossils and a range chart to date each layer.",w:[0,5],date:true,
+ intro:"The highway crew cut a slice through a hill and found trilobites. This time you'll date each layer. Some fossils make great clocks and some don't.",
+ L:[{r:"shale",f:["seedfern","fish"],env:Q("Layer A is shale with seed fern leaves and fish. Where did it form?",["In a swampy river delta","In the open ocean","In a dry desert"],0,"Seed ferns grew in the swamps where coal formed, and mud settled in the quiet water.")},
+    {r:"limestone",f:["phacops","coral"],env:Q("Layer B is limestone with trilobites and horn corals. Where did it form?",["In a warm, shallow sea","In a swamp","On dry land"],0,"Corals and trilobites lived on warm, shallow sea floors where limestone forms.")},
+    {r:"graylime",f:["isotelus","graptolite"],env:Q("Layer C has a big trilobite and graptolites. Where did it form?",["In the sea","In a forest","On sand dunes"],0,"Trilobites crawled on the sea floor and graptolites floated in the water above.")},
+    {r:"sandstone",f:["olenellus","brachiopod"],env:Q("Layer D is sandstone with trilobites and brachiopods. Where did it form?",["On a sandy shore of a shallow sea","In a coal swamp","In a desert far from water"],0,"The sand plus sea animals point to a sandy sea shore.")}],
+ feats:[],sol:["D","C","B","A"],
+ pre:[Q("Before you date the layers: which fossil makes a better clock?",["Phacops trilobite: it lived for about 60 million years","Crinoid stem: it lived from 485 million years ago to today"],0,"A good index fossil lived for a short time but over a wide area. If you find it, you know the layer formed during that short time. Crinoids lived so long that they could be in almost any layer.")],
+ ex:[Q("Olenellus has been found in Oklahoma, Greenland and Scotland, always in Cambrian rock. How does that help geologists?",["Rock with Olenellus in all three places formed at about the same time, so the layers can be matched","It proves the three places are the same country","It shows trilobites could swim across oceans in a day"],0,"Matching layers by their index fossils is called correlation. It lets geologists line up rock layers that are far apart."),
+     Q("Layer A has seed ferns from swamps, but layers B, C and D have sea animals. What changed?",["The sea pulled back, and swamps grew where the sea had been","Swamp plants sank to the bottom of the sea","Nothing changed"],0,"The change from sea fossils to swamp fossils records the sea leaving this area.")]},
+{e:"🦕",t:"Dinosaur Quarry",where:"A canyon like those near Kenton in the Oklahoma Panhandle",learn:"Add a lava dike. Something that cuts across layers is younger than the layers it cuts.",w:[4,8],date:true,
+ intro:"Dinosaur bones are weathering out of a canyon wall. Dig the layers, date them, and figure out where a wall of old lava fits in the story.",
+ L:[{r:"yellowsand",f:["leaf","footprint"],env:Q("Layer A is sandstone with leaves and a dinosaur track. Where did it form?",["On sandy riverbanks where animals walked","On the deep ocean floor","Under a glacier"],0,"Tracks are only made where animals walk, so this was land next to water, soft enough to hold a print.")},
+    {r:"mudstone",f:["sauropod","saurophaganax"],env:Q("Layer B has a long-necked dinosaur bone and a meat-eater's tooth. Where did it form?",["On river plains with big plant-eating and meat-eating dinosaurs","On a coral reef","On a frozen tundra"],0,"Floodplain mud buried dinosaurs that lived and hunted along the rivers.")},
+    {r:"redsand",f:["phytosaur","petwood"],env:Q("Layer C has a phytosaur tooth and petrified wood. Where did it form?",["Near rivers with crocodile-like reptiles and trees","In the open ocean","Under an ice sheet"],0,"Phytosaurs lived in rivers, and the logs came from trees on the banks.")},
+    {r:"redshale",f:["dimetrodon","petwood"],env:Q("Layer D is red shale with a Dimetrodon spine. Where did it form?",["On muddy coastal plains with streams","In a deep ocean trench","On a coral reef"],0,"Red beds form on land, and Dimetrodon lived along streams on warm coastal plains.")}],
+ feats:[{k:"dike",top:1}],sol:["D","C","B","dike","A"],
+ ex:[Q("The lava dike cuts through layers B, C and D but not layer A. What does that tell you?",["The dike is younger than B, C and D, but older than A","The dike is older than every layer","The dike is younger than every layer"],0,"This is the rule of cross-cutting relationships: anything that cuts across rock layers formed after them. The lava stopped below layer A, so layer A came later."),
+     Q("The footprint in layer A is a trace fossil. What is a trace fossil?",["A sign of an animal's activity, like a track or a burrow, not part of its body","A fossil that has been traced with a pencil","A very tiny bone"],0,"Tracks, burrows and even dung can become trace fossils. They show how animals moved and lived.")]},
+{e:"🦈",t:"Red River Bluffs",where:"Bluffs along the Red River in southern Oklahoma",learn:"Find an erosion gap and clues to the extinction that ended the dinosaurs.",w:[4,9],date:true,
+ intro:"The river has cut a tall bluff. Near the top there's a thin, dark band. Dig down, date the layers, and look for a place where time is missing.",
+ L:[{r:"tansand",f:["eohippus","leaf"],env:Q("Layer A has a small horse tooth and leaves. Where did it form?",["In a forest on land","In the open sea","On desert dunes"],0,"Leaves and a land animal's tooth mean this layer formed on land.")},
+    {r:"clay",thin:1,f:[],card:"Layer B is a thin clay, only as thick as your finger, with no fossils at all. Lab tests find lots of iridium, a metal that is rare in Earth's crust but common in asteroids.",
+     env:Q("What could layer B be evidence of?",["A huge asteroid impact","A long, quiet swamp","A desert sandstorm"],0,"The same iridium-rich clay is found around the world at the 66 million year line. Scientists think a giant asteroid hit Earth then, near Mexico's Yucatán Peninsula.")},
+    {r:"chalk",f:["mosasaur","cretoxyrhina","inoceramus"],env:Q("Layer C is white chalk with sea reptile and shark teeth. Where did it form?",["In the open sea","In a river delta","On dry land"],0,"Chalk is made of tiny shells from the open sea, the same sea where mosasaurs and sharks hunted.")},
+    {r:"limestone",f:["mortoniceras","inoceramus"],env:Q("Layer D is limestone with an ammonite and clams. Where did it form?",["In a warm, shallow sea","In a forest","Under a glacier"],0,"Ammonites and clams lived in the shallow sea that once covered southern Oklahoma.")},
+    {r:"shale",f:["seedfern","fish"],env:Q("Layer E is shale with seed ferns and fish. Where did it form?",["In a coal swamp","In the open ocean","On a sand dune"],0,"Seed ferns grew in swamps, and fish swam in the swampy water.")}],
+ feats:[{k:"gap",at:4}],sol:["E","gap","D","C","B","A"],
+ ex:[Q("The wavy line between layers D and E is an erosion surface. What does it tell you?",["Rock was worn away, so millions of years are missing from the record here","Layer E is younger than layer D","An earthquake flipped the layers over"],0,"A gap like this is called an unconformity. Layer E is Carboniferous and layer D is Cretaceous, so about 200 million years of rock are missing."),
+     Q("Ammonites and mosasaurs are in layers C and D but never above layer B. What is the best explanation?",["They died out around the time layer B formed","They moved into the top layer","They turned into horses"],0,"Fossils that stop at the same layer everywhere on Earth record an extinction. Ammonites, mosasaurs and the dinosaurs all disappear at the 66 million year line.","8.LS4.1")]},
+{e:"🦣",t:"Ice Age Gravel Pit",where:"A gravel pit like the Domebo mammoth site in Caddo County",learn:"Sort out a fault and an erosion gap, and see how horses changed over time.",w:[5,11],date:true,
+ intro:"A gravel crew hit something huge: a mammoth tooth! Dig carefully, date the layers, and sort out a crack in the deepest rock.",
+ L:[{r:"soil",f:["bison","snail"],env:Q("Layer A is soil with a bison skull. Where did it form?",["On a grassland","In the open sea","In a coal swamp"],0,"Bison graze on grasslands, and soil forms on land.")},
+    {r:"gravel",f:["mammoth","equus"],env:Q("Layer B is river gravel with mammoth and horse teeth. Where did it form?",["In a fast river on an Ice Age grassland","In a deep, still lake","On a coral reef"],0,"Only fast water can move pebbles this big, and mammoths and horses grazed nearby.")},
+    {r:"sand",f:["threetoe","petwood"],env:Q("Layer C is pale sand with a three-toed horse tooth. Where did it form?",["On sandy plains with rivers and trees","On the deep ocean floor","Under a glacier"],0,"Rivers spread sand across wide plains where early horses grazed.")},
+    {r:"redshale",f:["dimetrodon","fish"],env:Q("Layer D is red shale with a Dimetrodon spine and fish. Where did it form?",["Along muddy streams on a warm coastal plain","On an Ice Age grassland","On a sandy ocean beach"],0,"Red beds form on land, and fish lived in the streams where Dimetrodon hunted.")}],
+ feats:[{k:"fault",top:3},{k:"gap",at:3}],sol:["D","fault","gap","C","B","A"],
+ ex:[Q("The fault breaks layer D but stops at the erosion surface, and layer C isn't broken. What is the order of events?",["Layer D formed, the fault moved it, erosion wore the top flat, and then layer C was laid down","Layer C formed first, then layer D","The fault happened last"],0,"The fault cuts layer D, so it is younger than D. It doesn't cut the erosion surface or layer C, so both of those came after the fault."),
+     Q("Layer C has three-toed horse teeth. Layer B has modern horse teeth that are much taller. What does this show?",["Horses changed over time, and later horses had taller teeth for grinding tough grass","Horse teeth grow taller when they sit in gravel","Modern horses lived before three-toed horses"],0,"Fossils in order of age show change over time. Horse teeth got taller as grasslands spread.","8.LS4.1")]},
+{e:"🏛️",t:"Museum of Deep Time",museum:1,where:"Your fossil museum",learn:"Build a timeline from your fossils and find patterns in the fossil record.",w:null,
+ intro:"Your fossils are going on display. Put them in the right part of Earth's history, read the fossil record graph, and explain what the patterns mean."}
+];
+const FEAT={dike:{n:"Lava dike",e:"🟥"},fault:{n:"Fault",e:"⚡"},gap:{n:"Erosion gap",e:"〰️"}};
+const LET="ABCDEFG";
+</script>
+<script src="game.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

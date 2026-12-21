@@ -79,6 +79,9 @@
       "8.LS4.6": "Be the bird and watch the best-hidden bugs take over the population.",
       "8.LS4.5": "Be the bird and see which bug traits get passed on over many generations.",
       "8.LS4.4": "See how one helpful trait helps bugs survive and have more young." }],
+    ["fdig", "⛏️", "Fossil Dig", "/virtual-labs/fossil-dig/", "sci", "Game", {
+      "6.ESS1.4": "Dig rock layers one at a time, then use superposition, cross-cutting dikes and faults, erosion gaps and index fossils to order and date them.",
+      "8.LS4.1": "Find where ammonites and mosasaurs disappear, compare horse teeth through time, and read the fossil record graph in the Museum of Deep Time." }],
     ["pang", "🧩", "Pangaea Puzzle", "/virtual-labs/pangaea-puzzle/", "sci", "Game", {
       "6.ESS2.3": "Drag the continents back together by matching fossils, mountain belts, rocks and glacier scratches, then read the seafloor ages.",
       "6.ESS1.4": "Match rock layers across two continents and run a time machine from Pangaea 250 million years ago to today." }],
