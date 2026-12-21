@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deep Sea Dive · Walker Labs</title>
+<meta name="description" content="Deep Sea Dive: pilot a research submarine down through the ocean zones. Watch light fade color by color, use sonar echoes to find the seafloor and a hydrothermal vent, pick a hull for the pressure, and log the animals and food webs at each depth (6.PS4.2, 5.LS2.1, 7.LS1.6, 7.LS2.1, 7.LS2.2, 7.LS2.3, 8.LS4.4, 7.ESS3.3).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef6fb,#08131f);--card:light-dark(#fff,#0f2133);--ink:light-dark(#0f2233,#e3f0fa);--mut:light-dark(#4b6476,#9fb8ca);--line:light-dark(#cfe0ec,#24425c);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--soft:light-dark(#eaf3f9,#13293f);--acc:light-dark(#0b5f8a,#7cc8f2)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(180deg,#3aa6dd,#0f4f8a 55%,#04142b);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1200px;margin:auto;padding:14px max(2vw,10px) 120px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+button.danger{background:light-dark(#fde6e6,#3d1a1a);border-color:#c92a2a;color:var(--no)}
+button[aria-pressed="true"].g{border-color:#f2b632;background:light-dark(#fff4d6,#3a2f12)}
+textarea,select{font:16px Lexend,sans-serif;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+textarea{width:100%;min-height:90px;resize:vertical}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;align-items:start}@media(max-width:900px){.wrap{grid-template-columns:1fr}}@media(min-width:901px){.side{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}}
+.hud.stick{position:sticky;top:0;z-index:3;background:var(--card);padding:4px 0}.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;background:var(--card)}
+.pill.warn{border-color:#c92a2a;color:var(--no)}.pill.zone{border-color:var(--z);box-shadow:inset 6px 0 0 var(--z)}
+.zt{display:inline-block;border-radius:999px;padding:1px 10px;margin:2px 0;font-size:14px;color:#fff;background:var(--z)}
+.stage h2{font-size:clamp(22px,3.6vw,28px);margin-bottom:6px}.stage p{margin:6px 0}.stage h3{font-size:19px;margin:12px 0 4px}
+.k{color:var(--mut);font-size:14px}.stars{color:#d99a00;letter-spacing:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.stage .row.end{justify-content:flex-end}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.chaps button{display:grid;gap:3px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:12px}
+.chaps button .e{font-size:34px;line-height:1}.chaps button b{font:600 18px Fredoka,Lexend,system-ui,sans-serif}.chaps button small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.chaps button.next{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63255}
+.opts2{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.opts2 button{display:grid;gap:2px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:8px 10px}
+.opts2 button b{font-weight:600}.opts2 button small{color:var(--mut);font-size:13px;line-height:1.3}.opts2 button .nums{font-size:13px;font-weight:600;color:var(--acc)}
+.opts2 button[aria-pressed="true"]{border-color:#f2b632;background:light-dark(#fff4d6,#3a2f12);box-shadow:0 0 0 3px #f2b63255}
+.fb{border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}
+.fb b.okt{color:var(--ok)}.fb b.not{color:var(--no)}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.opts button.ok:disabled{opacity:1}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.shake{animation:shake .3s}
+.view svg{width:100%;height:auto;display:block;border-radius:14px;border:3px solid #7a5600}
+.view g.an{cursor:pointer}
+.gauges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0}
+.gauges div{border:1px solid var(--line);border-radius:12px;padding:4px 10px;background:var(--soft)}.gauges span{display:block;font-size:12.5px;color:var(--mut)}.gauges b{font-size:16px}
+.cols{display:flex;gap:4px;padding-top:3px}.cols i{display:inline-block;width:20px;height:16px;border-radius:4px;background:var(--c);position:relative}
+.cols i.gone{background:transparent;border:2px dashed var(--line)}.cols i.gone::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;border-top:2px solid var(--mut);transform:rotate(-30deg)}
+.bat{display:inline-block;width:70px;height:14px;border:2px solid currentColor;border-radius:4px;vertical-align:-2px;position:relative;overflow:hidden}.bat i{position:absolute;left:0;top:0;bottom:0;background:#2e9d52}.bat i.low{background:#c92a2a}
+.nar{font-size:17px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#logs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}#logs button{background:light-dark(#e7f5ff,#123049);color:var(--ink);border-color:#1c7ed6}
+.hint{font-size:15px;color:var(--mut);margin:4px 0}.hint.ok{color:var(--ok)}
+.echo{font-size:16px}.stl{padding-left:0;list-style:none}.stl li{margin:4px 0}
+.zchart{display:grid;gap:8px;margin:10px 0}.zr{display:grid;grid-template-columns:40px minmax(0,1fr) 200px 90px;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.zr .e{font-size:28px}.zr small{display:block;color:var(--mut);font-size:13.5px;line-height:1.35}.zr.ok{border-color:#2e9d52}.zr.no{border-color:#c92a2a}.zr .mk{font-size:14px}
+@media(max-width:600px){.zr{grid-template-columns:36px minmax(0,1fr)}.zr select{grid-column:1/-1}.zr .mk{grid-column:1/-1}}
+.side h3{font-size:18px;margin:4px 0}.side p,.side li{font-size:14.5px}.side ul{padding-left:18px;margin:4px 0 10px}
+.side details{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}.side summary{cursor:pointer;font-weight:600}
+.side table{width:100%;border-collapse:collapse;font-size:14px}.side td{padding:2px 0;border-bottom:1px solid var(--line)}.side td:last-child{text-align:right;font-weight:600}
+.dbar{width:100%;max-width:300px;margin:auto;height:auto;display:block;color:var(--ink);border-radius:10px}.fg li{margin-bottom:6px}
+.big{font:700 clamp(28px,6vw,40px) Fredoka,Lexend,sans-serif}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+.sr{position:absolute;left:-9999px}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🌊 Deep Sea Dive</h1><p>Pilot a submarine down through the ocean zones. Light fades, pressure builds, and strange animals appear.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="wrap"><section class="card stage" id="stage"></section><aside class="card side" id="side"></aside></div>
+<footer>Walker Labs · Deep Sea Dive · 6.PS4.2 · 5.LS2.1 · 7.LS1.6 · 7.LS2.1 · 7.LS2.2 · 7.LS2.3 · 8.LS4.4 · 7.ESS3.3</footer>
+</main>
+<p class="sr" id="say" aria-live="assertive"></p>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

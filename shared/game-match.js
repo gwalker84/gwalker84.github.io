@@ -100,6 +100,15 @@
     ["rocks", "🪨", "Rock Cycle Lab", "/virtual-labs/rock-cycle/", "sci", "Lab", {
       "6.ESS2.1": "Use heat, pressure, weathering and melting to turn one kind of rock into another.",
       "5.ESS2.1": "See how water, air and heat inside Earth change rocks over time." }],
+    ["dsd", "🌊", "Deep Sea Dive", "/virtual-labs/deep-sea-dive/", "sci", "Game", {
+      "6.PS4.2": "Watch sunlight lose red, then orange, yellow and green as you sink, and use sonar echoes to find the seafloor and a hidden vent.",
+      "5.LS2.1": "Follow marine snow, scavengers and decomposers as they move matter from the surface to the deep seafloor and a whale fall.",
+      "7.LS1.6": "See why phytoplankton can only make food in the sunlight zone.",
+      "7.LS2.1": "Find out how scarce food shapes the lives of gulper eels, tripod fish and vent crabs.",
+      "7.LS2.2": "Spot predators and prey, and the partnership between an anglerfish and the bacteria that light its lure.",
+      "7.LS2.3": "Discover a vent food web that runs on chemicals instead of sunlight.",
+      "8.LS4.4": "Explain how traits like belly lights, red color and soft bodies help deep-sea animals survive.",
+      "7.ESS3.3": "Find plastic in the deepest trench and decide how to keep it out of the ocean." }],
     ["kchem", "🍳", "Kitchen Chemistry", "/virtual-labs/kitchen-chemistry/", "sci", "Game", {
       "5.PS1.4": "Cook meals and test mixtures to decide when mixing only makes a mixture and when it makes a new substance.",
       "5.PS1.2": "Weigh the batter and the sugar water and find that the total weight stays the same when you mix, dissolve or react.",
