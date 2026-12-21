@@ -5,7 +5,7 @@
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
   { d: '2026-12-21', i: '🌊', n: 'Deep Sea Dive', k: 'game', h: '/virtual-labs/deep-sea-dive/',
-    t: 'Pilot a submarine down through the ocean zones, all the way to the deepest place on Earth. Watch the light fade color by color, pick a hull for the pressure, use sonar to find a hidden vent, and log 30 deep-sea animals.' },
+    t: 'Pilot a submarine down through the ocean zones, all the way to the deepest place on Earth. Watch the light fade color by color, pick a hull for the pressure, use sonar to find a hidden vent, and log 29 deep-sea animals and other finds.' },
   { d: '2026-12-21', i: '🐹', n: '11 new nameplate animals', k: 'upgrade', h: '/labs/progress/?tab=shop',
     t: 'Your class asked, so the Nameplate shop now has a hamster, rabbit, guinea pig, ferret, chinchilla, snake, otter, sugar glider, kangaroo, African wild dog and maned wolf.' },
   { d: '2026-12-21', i: '🐸', n: 'Unlock a frog for your aquarium', k: 'upgrade', h: '/labs/progress/?tab=aq',

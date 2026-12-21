@@ -320,7 +320,7 @@ function depthBar(){
 function side(){
   const g=Object.keys(P.guide).filter(k=>A[k]),tot=Object.keys(A).length;
   $("side").innerHTML=`<h3>Ocean zones</h3>${depthBar()}
-   <p class="k">⭐ ${totalStars()} of ${D.length*3} stars · 📗 ${g.length} of ${tot} animals logged</p>
+   <p class="k">⭐ ${totalStars()} of ${D.length*3} stars · 📗 ${g.length} of ${tot} in your field guide</p>
    <details ${cur&&cur.phase==="dive"?"":"open"}><summary>How to play</summary><ul>
     <li>Pick a hull that is safe for your deepest stop. The lightest safe hull earns a star.</li>
     <li>At each stop, read the gauges and answer the science check before you dive deeper.</li>
