@@ -317,6 +317,490 @@ window.WL_RL = {
           { q: "What does this story show about science?", o: ["Scientists never change their minds", "Old ideas are always correct", "Fossils cannot tell us anything", "Scientists update ideas with new evidence"], a: 3, w: "When a closer look gave new evidence, scientists changed their explanation. That is how science improves." }
         ]
       }
+    },
+    26: {
+      "5": {
+        t: "The Hidden Lake Under the Panhandle", k: "Oklahoma connection", s: "5.ESS2.2", top: "Graphing Earth's Water",
+        p: [
+          "Farmers in the Oklahoma Panhandle grow wheat, corn and other crops in a dry place that gets little rain. So where does their water come from? Most of it comes from deep underground, from the Ogallala Aquifer.",
+          "An aquifer is not an underground lake. It is a thick layer of sand, gravel and rock with water filling the tiny spaces between the grains. The Ogallala is one of the biggest aquifers in the United States. It stretches from South Dakota to Texas, and in Oklahoma it lies under Texas, Cimarron, Beaver and Ellis Counties. In the Panhandle it supplies more than 98 out of every 100 gallons of water people use, and most of that water goes to irrigate crops.",
+          "Here is the problem: very little rain soaks down far enough to refill it. When wells pump water out faster than it comes back, the water level drops. In Texas County, the water level has dropped more than 70 feet since people started pumping. Scientists make graphs of well measurements year after year to see how fast the water is going down, and farmers use that data to plan how to save water."
+        ],
+        f: "Groundwater is the second-biggest store of fresh water on Earth, after ice and glaciers.",
+        src: ["Oklahoma State University Extension, The Ogallala Aquifer", "Oklahoma Water Resources Board, Ogallala water level changes"],
+        q: [
+          { q: "What is an aquifer?", o: ["A large lake on top of the ground", "Rock and sand holding water in tiny spaces", "A tall tower that stores city water", "A cloud that is full of rain"], a: 1, w: "An aquifer is a layer of sand, gravel or rock with water in the spaces between the grains." },
+          { q: "Why is the water level in the Ogallala dropping?", o: ["Water is pumped out faster than rain refills it", "The aquifer is slowly moving to Texas", "Plants on top drink all of the water", "The water is freezing into solid ice"], a: 0, w: "Little rain reaches the aquifer, so heavy pumping takes water out faster than it comes back." }
+        ]
+      },
+      "6": {
+        t: "The Invisible Fountain Inside a Tree", k: "Real discovery", s: "6.ESS2.4", top: "Water Cycle",
+        p: [
+          "When you think of the water cycle, you probably picture water evaporating from oceans and lakes. But plants move a huge amount of water into the air too. This is called transpiration.",
+          "A plant's roots take in water from the soil. The water travels up through the stem or trunk to the leaves. Leaves have tiny openings, and water vapor escapes through them into the air, a bit like the plant is breathing out water. The U.S. Geological Survey says one large oak tree can give off about 40,000 gallons of water in a year. An acre of corn can give off 3,000 to 4,000 gallons in a single day.",
+          "That water vapor rises, cools and condenses into clouds, and it can fall again as rain somewhere else. Energy from the Sun powers both evaporation and transpiration. Scientists group the two together and call it evapotranspiration. So a forest or a cornfield is not just sitting in the water cycle. It is helping to run it."
+        ],
+        f: "On a hot, dry, windy day, plants transpire faster, just like a wet towel dries faster on a hot, windy day.",
+        src: ["U.S. Geological Survey, Evapotranspiration and the Water Cycle"],
+        q: [
+          { q: "What is transpiration?", o: ["Rain soaking down into the ground", "Rivers carrying water to the sea", "Ice melting into liquid water", "Plants giving off water vapor from leaves"], a: 3, w: "In transpiration, water moves up through a plant and escapes from its leaves as vapor." },
+          { q: "What powers evaporation and transpiration?", o: ["Energy from the Sun", "Gravity pulling water down", "Wind from passing trucks", "Heat from inside Earth"], a: 0, w: "Sunlight provides the energy that turns liquid water into water vapor." }
+        ]
+      },
+      "78": {
+        t: "The Man Who Said Continents Move", k: "Real discovery", s: "6.ESS2.3", top: "Plate Tectonics / Fossils & Evidence",
+        p: [
+          "In 1912, a German scientist named Alfred Wegener stood up in front of other scientists with a bold idea. He said the continents had once been joined together in one giant landmass, and that over time they had drifted apart.",
+          "Wegener had evidence. The coastlines of South America and Africa fit together like puzzle pieces. Matching kinds of rock showed up on both sides of the Atlantic Ocean. And the same kinds of fossil plants and animals were found on continents that are now separated by thousands of miles of ocean. These living things could not have swum or floated across an ocean. Fossils of a plant called Glossopteris were even found in places that are now near the poles, far too cold for it to grow.",
+          "Most scientists rejected his idea. Wegener could not explain what force could push whole continents, and his guess about how fast they moved was much too fast. He died on an expedition in Greenland in 1930. In the 1950s and 1960s, scientists mapped the seafloor and found it spreading apart at mid-ocean ridges. That gave Wegener's idea the push it needed, and it grew into the theory of plate tectonics."
+        ],
+        f: "Plates move about as fast as your fingernails grow, a few centimeters a year.",
+        src: ["Alfred Wegener, Wikipedia", "U.S. Geological Survey, This Dynamic Earth: Historical Perspective"],
+        q: [
+          { q: "Why was matching fossils on separate continents good evidence?", o: ["The fossils were all the same age as humans", "Those living things could not cross an ocean", "Fossils can only form under the ocean", "The fossils were carried there by ships"], a: 1, w: "Land plants and animals couldn't cross an ocean, so the continents must have been joined when they lived." },
+          { q: "Why did most scientists reject Wegener's idea at first?", o: ["He had no fossils at all", "The continents' shapes did not match", "He couldn't explain what moved the continents", "He said Earth was flat"], a: 2, w: "Wegener had evidence that continents moved but no good explanation for the force that moved them." }
+        ]
+      }
+    },
+    27: {
+      "5": {
+        t: "Where Is Most of Earth's Fresh Water?", k: "Real discovery", s: "5.ESS2.2", top: "Water Distribution Performance Task",
+        p: [
+          "If you had to guess where most of Earth's fresh water is, you might say lakes or rivers. The real answer is much colder: it is frozen in giant ice sheets.",
+          "An ice sheet is a huge layer of ice that covers land for thousands of years. Earth has two: one on Antarctica and one on Greenland. The Antarctic ice sheet covers almost 5.4 million square miles and is nearly 3 miles thick in its deepest spot. According to the National Snow and Ice Data Center, the two ice sheets together hold more than two-thirds of all the fresh water on Earth.",
+          "Scientists measure ice sheets from satellites and from camps on the ice. If all of the Antarctic ice sheet melted, the oceans would rise about 190 feet. That will not happen anytime soon, but even small changes matter, so scientists watch the ice carefully. When you make a graph of Earth's water, the ice bar for fresh water is much, much taller than the lakes and rivers bar."
+        ],
+        f: "The ice on Antarctica is so heavy that it pushes the land underneath down into Earth.",
+        src: ["National Snow and Ice Data Center, Quick Facts on Ice Sheets", "U.S. Geological Survey, How Much Water is There on Earth?"],
+        q: [
+          { q: "Where is most of Earth's fresh water stored?", o: ["In rivers like the Arkansas River", "In clouds above the oceans", "In ice sheets on Antarctica and Greenland", "In lakes like Tenkiller Lake"], a: 2, w: "The two ice sheets hold more than two-thirds of Earth's fresh water." },
+          { q: "What is an ice sheet?", o: ["A thin layer of frost on a car window", "A huge layer of ice covering land for a long time", "A frozen pond in the winter", "Ice floating in a glass of water"], a: 1, w: "An ice sheet is a giant layer of ice that covers land and lasts for thousands of years." }
+        ]
+      },
+      "6": {
+        t: "Oklahoma's Waterfall and the Push of Gravity", k: "Oklahoma connection", s: "6.ESS2.4", top: "Energy, Gravity & Water",
+        p: [
+          "In the Arbuckle Mountains, about six miles south of Davis, Honey Creek tumbles over a cliff and drops 77 feet into a pool. This is Turner Falls, reported to be the largest waterfall in Oklahoma. It is named for Mazeppa Thomas Turner, who found it while living along Honey Creek in the 1870s.",
+          "A waterfall shows one of the two forces that run the water cycle: gravity. Gravity pulls water downhill. It makes rain fall, makes creeks flow, makes water soak into the ground and makes every river eventually head toward the ocean. Honey Creek is fed by springs, where groundwater comes back out of the ground, and gravity carries that water down through the mountains.",
+          "But if gravity only pulled water down, it would all end up in the ocean and stay there. The other force is energy from the Sun. Sunlight warms water so it evaporates and rises into the sky as vapor. Then it cools, forms clouds and falls again. The Sun lifts the water up, and gravity brings it back down. Together they keep the water cycle moving."
+        ],
+        f: "The city of Davis has owned Turner Falls Park since 1919, and it is called the oldest park in Oklahoma.",
+        src: ["Oklahoma Historical Society, Encyclopedia of Oklahoma History and Culture: Turner Falls"],
+        q: [
+          { q: "Which force makes water flow down Turner Falls?", o: ["Gravity", "Magnetism", "Friction", "Sunlight"], a: 0, w: "Gravity pulls water downhill, over the falls and toward the ocean." },
+          { q: "What lifts water back up into the sky?", o: ["Gravity pulling up on clouds", "Wind blowing water up waterfalls", "Fish splashing in the pool", "The Sun's energy causing evaporation"], a: 3, w: "Sunlight warms water so it evaporates and rises as vapor." }
+        ]
+      },
+      "78": {
+        t: "Heating Homes with a Crack in the Earth", k: "Real discovery", s: "7.ESS3.1", top: "Earth's Resources / Plate Tectonics",
+        p: [
+          "Iceland is an island in the North Atlantic Ocean that sits right on top of the Mid-Atlantic Ridge. That is the long crack where the North American Plate and the Eurasian Plate are slowly pulling apart. In Iceland, that crack runs across dry land.",
+          "Where plates pull apart, hot rock and magma come close to the surface. Rainwater soaks into the ground, and the hot rock heats it to hundreds of degrees. People in Iceland drill wells to reach this hot water and steam. This is geothermal energy, heat from inside Earth. At least 90 out of every 100 homes in Iceland are heated with it, and it makes more than a quarter of the country's electricity. In the capital, Reykjavík, leftover warm water is even piped under some sidewalks to melt snow.",
+          "Geothermal energy is a renewable resource, because Earth's heat keeps coming and rain keeps refilling the water underground, as long as people don't pull water out too fast. Coal and oil are nonrenewable, because they took millions of years to form. Iceland shows how the same plate movements that cause volcanoes and earthquakes can also give people a useful resource."
+        ],
+        f: "Iceland is slowly getting wider, about 2 centimeters a year, as the two plates pull apart.",
+        src: ["Geothermal power in Iceland, Wikipedia", "U.S. Geological Survey, Understanding Plate Motions"],
+        q: [
+          { q: "Why does Iceland have so much geothermal heat?", o: ["It is close to the North Pole", "It sits where two plates are pulling apart", "It has many coal mines", "It gets more sunlight than other places"], a: 1, w: "At the Mid-Atlantic Ridge, hot rock and magma come close to the surface and heat underground water." },
+          { q: "Why is geothermal energy called renewable?", o: ["It took millions of years to form", "It can only be used one time", "Earth's heat keeps coming and rain refills the water", "It is made from old plants and animals"], a: 2, w: "Earth keeps producing heat, and rain refills the underground water, so it doesn't run out like coal or oil." }
+        ]
+      }
+    },
+    28: {
+      "5": {
+        t: "Oklahoma's Spreading Cedar Trees", k: "Oklahoma connection", s: "5.ESS3.1", top: "Human Impacts",
+        p: [
+          "Drive across Oklahoma and you will see lots of small, dark green, cone-shaped trees in pastures and along roads. These are eastern redcedars. A few cedars are fine, but scientists at Oklahoma State University call their spread one of the state's biggest conservation problems.",
+          "Long ago, wildfires swept across Oklahoma's prairies every few years. Fire burned up young cedar trees, while prairie grasses grew right back from their deep roots. When people settled the land, they started putting out fires to protect homes, crops and fences. Without fire, cedars could grow up and spread. OSU scientists say the cedar invasion is a direct result of stopping fires.",
+          "Thick cedars shade out grass that cattle and wildlife eat, and they use a lot of water. Cedars also burn very hot, so they can make wildfires more dangerous. To protect the land, ranchers and wildlife workers now use prescribed fire: carefully planned, controlled burns on safe days. This is a good example of how a human choice can change an ecosystem in ways people did not expect."
+        ],
+        f: "Prescribed burns are planned for days with the right wind and humidity, with crews and equipment ready.",
+        src: ["Oklahoma State University Extension, Eastern Redcedar Control and Management"],
+        q: [
+          { q: "Why did cedar trees spread across Oklahoma?", o: ["People stopped the fires that once burned young cedars", "Cedars were planted by birds on purpose", "The weather got colder every year", "Cattle carried cedar seeds into town"], a: 0, w: "Fire used to kill young cedars. When people put fires out, cedars could grow and spread." },
+          { q: "What do land managers use to control cedars today?", o: ["Extra cattle feed", "Planned, controlled burns", "More fences", "Watering the pastures"], a: 1, w: "Prescribed fire is a carefully planned burn that kills young cedars and helps prairie grasses." }
+        ]
+      },
+      "6": {
+        t: "The First Tornado Forecast", k: "Oklahoma connection", s: "6.ESS2.5", top: "Air Masses & Weather",
+        p: [
+          "On March 20, 1948, a tornado tore across Tinker Air Force Base near Oklahoma City. It destroyed 54 aircraft and damaged about 50 more. No one had warned the base. Back then, forecasters did not issue tornado forecasts.",
+          "Two Air Force weather officers at Tinker, Ernest Fawbush and Robert Miller, were asked to find out whether a tornado could be predicted. They studied the weather maps from that day. They looked at how warm, moist air from the Gulf of Mexico had met cooler, drier air, and at the winds high above the ground.",
+          "Just five days later, on March 25, they saw a weather pattern that looked almost the same. They issued a forecast that a tornado was likely, and the base was warned. That evening, a second tornado really did hit Tinker. Damage was still heavy, but it was the first time a tornado had been forecast ahead of time. Weather forecasters still use the idea today: look for air masses and winds that set up storms."
+        ],
+        f: "The second tornado struck only about 100 yards from the path of the first one, just five days later.",
+        src: ["National Weather Service Norman, The Tinker Air Force Base Tornadoes of March 1948"],
+        q: [
+          { q: "What were Fawbush and Miller the first to do?", o: ["Build a tornado shelter", "Measure a tornado's wind speed", "Successfully forecast a tornado", "Fly an airplane into a tornado"], a: 2, w: "On March 25, 1948, they forecast a tornado, and one struck the base that evening." },
+          { q: "Which two kinds of air mass meeting can set up storms?", o: ["Warm, moist air and cooler, drier air", "Two calm, cold air masses", "Air from space and air from the ground", "Smoke from fires and morning fog"], a: 0, w: "When warm, moist Gulf air meets cooler, drier air, it can create the storms that make tornadoes." }
+        ]
+      },
+      "78": {
+        t: "The Clue in a Thin Layer of Clay", k: "Real discovery", s: "8.LS4.1", top: "Resource Management Challenge / Geologic Processes Investigation",
+        p: [
+          "In the 1970s, geologist Walter Alvarez was studying layers of rock in Italy. Between the older layers, full of tiny fossils, and the younger layers above them, was a thin layer of clay. That clay marks the end of the age of dinosaurs, about 66 million years ago. Walter wondered how long that layer had taken to form.",
+          "He worked with his father, physicist Luis Alvarez, and two chemists. They measured a rare metal called iridium, which is scarce in Earth's crust but more common in asteroids. In 1980 they reported that this clay layer, found at sites around the world, had hundreds of times more iridium than normal. Their explanation: a huge asteroid, about 6 to 9 miles wide, had hit Earth. The dust from the crash spread around the planet and settled into that layer.",
+          "Many scientists doubted it until a giant buried crater was found under the Yucatán Peninsula in Mexico, called Chicxulub, the right age to match. Today most scientists think the impact was the main cause of the extinction, though some think huge volcanic eruptions in India also played a role. Rock layers work like pages in a history book, and one thin layer told one of Earth's biggest stories."
+        ],
+        f: "Birds are the descendants of dinosaurs that survived, so not every dinosaur line ended 66 million years ago.",
+        src: ["Alvarez hypothesis, Wikipedia (summarizing the 1980 Science paper)", "Chicxulub crater, Wikipedia"],
+        q: [
+          { q: "Why was the extra iridium an important clue?", o: ["Iridium comes from dinosaur bones", "Iridium is more common in asteroids than in Earth's crust", "Iridium only forms in volcanoes", "Iridium makes clay turn red"], a: 1, w: "Iridium is rare on Earth's surface but more common in asteroids, so lots of it pointed to an impact." },
+          { q: "What did finding the Chicxulub crater add?", o: ["A crater of the right age to match the clay layer", "Proof that dinosaurs lived in Italy", "A new kind of rock with no fossils", "Evidence that the asteroid missed Earth"], a: 0, w: "A huge crater from the same time gave the asteroid idea strong physical evidence." }
+        ]
+      }
+    },
+    29: {
+      "5": {
+        t: "The Ladybugs That Saved the Orange Trees", k: "Real discovery", s: "5.ESS3.1", top: "Protecting Earth's Resources",
+        p: [
+          "In the 1880s, orange and lemon trees in California were dying. A tiny insect called the cottony cushion scale had arrived from Australia. It sucked the sap from the trees. Farmers tried everything, from spraying oil to burning branches, but nothing worked. In one year, citrus shipments dropped from about 2,000 train cars to 400.",
+          "Scientists had an idea. In Australia, the scale insect was not a big problem. Something there must be eating it. In 1888, the U.S. Department of Agriculture sent an insect scientist named Albert Koebele to Australia to look. He found a small red and black ladybug, now called the vedalia beetle, eating the scale insects. He shipped some of them back to California.",
+          "The ladybugs were released in an orchard in the spring of 1889. Within weeks, the trees were recovering. The ladybugs multiplied and spread, and within a short time the orange groves were saved. Using one living thing to control a pest is called biological pest control. It can protect crops without spraying chemicals, though scientists now test carefully first to make sure the new helper won't cause new problems."
+        ],
+        f: "Writer Rachel Carson called it the world's most famous and successful experiment in biological control.",
+        src: ["Smithsonian Magazine, The Bug That Saved California"],
+        q: [
+          { q: "How did the ladybugs help the orange trees?", o: ["They pollinated the orange flowers", "They watered the trees with dew", "They ate the scale insects that were killing the trees", "They scared away the birds"], a: 2, w: "The ladybugs ate the scale insects, so the trees could recover." },
+          { q: "What is biological pest control?", o: ["Using a living thing to control a pest", "Spraying chemicals on crops", "Covering plants with plastic", "Moving crops to a new state"], a: 0, w: "Biological pest control uses a natural enemy, like a ladybug, to control a pest." }
+        ]
+      },
+      "6": {
+        t: "The Day Radar Saw a Tornado Coming", k: "Oklahoma connection", s: "6.ESS2.5", top: "Weather Data & Prediction",
+        p: [
+          "On May 24, 1973, a team from the National Severe Storms Laboratory in Norman was watching a storm near Union City, west of Oklahoma City. Some scientists drove out to film the storm. Back in Norman, others pointed an experimental Doppler radar at it.",
+          "A regular weather radar shows where rain is falling. A Doppler radar can also measure how fast the rain is moving toward or away from it. That lets it see wind, including spinning wind inside a storm. The film crew captured the whole life of a tornado that touched down near Union City. When scientists compared the film with the radar data, they found something amazing: the radar had shown a pattern of tight spinning winds before the tornado was ever seen on the ground. The radar had been watching the storm for 23 minutes before touchdown.",
+          "Scientists named the pattern the tornado vortex signature. Today, the National Weather Service uses Doppler radars across the United States, and that signature is one of the clues that helps forecasters send tornado warnings before a tornado forms. The data from one storm in Oklahoma helps keep people safe everywhere."
+        ],
+        f: "The National Weather Center in Norman is home to many of the scientists who study severe storms.",
+        src: ["1973 Union City tornado, Wikipedia", "NOAA National Severe Storms Laboratory, NSSL History"],
+        q: [
+          { q: "What can a Doppler radar measure that a regular radar cannot?", o: ["The color of the clouds", "How fast rain moves toward or away from it", "The temperature of the ground", "How many people are outside"], a: 1, w: "Doppler radar measures the motion of rain, which shows the winds inside a storm." },
+          { q: "Why was the tornado vortex signature such a big discovery?", o: ["It showed spinning winds before the tornado touched down", "It proved tornadoes only happen in Oklahoma", "It could stop a tornado from forming", "It showed tornadoes have no wind"], a: 0, w: "Seeing rotation before touchdown means forecasters can warn people earlier." }
+        ]
+      },
+      "78": {
+        t: "800,000 Years of Weather in a Tube of Ice", k: "Real discovery", s: "7.ESS3.5", top: "Weather vs. Climate / Climate Evidence",
+        p: [
+          "Weather is what is happening outside today. Climate is the usual pattern of weather over many years. To learn about Earth's climate long ago, scientists in Antarctica drill deep into the ice and pull up long tubes of ice called ice cores.",
+          "Snow falls on Antarctica and doesn't melt. Each year's snow gets buried by the next year's, and the layers get squeezed into ice. Tiny bubbles of air get trapped as the snow turns to ice, like little time capsules of the ancient atmosphere. At a place called Dome C, a European team called EPICA drilled down more than 2 miles, finishing in 2004. The ice at the bottom was hundreds of thousands of years old.",
+          "By studying the ice and the air trapped in it, scientists can tell how warm or cold it was and how much carbon dioxide was in the air. The Dome C core showed eight cycles of ice ages and warmer times. Later work extended the record to about 800,000 years. It shows that when carbon dioxide was high, temperatures were warm, and that the carbon dioxide in the air today is higher than at any time in that whole record."
+        ],
+        f: "Some ice cores are so deep that they reach ice that was snow before the earliest humans of our species lived.",
+        src: ["EPICA, Wikipedia", "NOAA, Global Monitoring Laboratory carbon dioxide trends"],
+        q: [
+          { q: "What is the difference between weather and climate?", o: ["Weather is in summer and climate is in winter", "Climate is only about rain", "Weather is day to day, climate is the long-term pattern", "They mean exactly the same thing"], a: 2, w: "Weather is the conditions right now. Climate is the usual pattern over many years." },
+          { q: "What do the bubbles in ice cores preserve?", o: ["Samples of ancient air", "Ancient rainwater", "Dinosaur footprints", "Seeds from old plants"], a: 0, w: "Air gets trapped as snow turns to ice, so the bubbles hold samples of the ancient atmosphere." }
+        ]
+      }
+    },
+    30: {
+      "5": {
+        t: "Volunteers Who Check Oklahoma's Creeks", k: "Oklahoma connection", s: "5.ESS3.1", top: "Community Environmental Solution",
+        p: [
+          "How do you know if a creek is healthy? In Oklahoma, volunteers help find out. They are part of a program called Blue Thumb, run by the Oklahoma Conservation Commission. It started in Tulsa County in 1992 and spread across the whole state by 1997.",
+          "Blue Thumb volunteers are students, retirees, scouts and families. Once a month, they visit their stream and test the water with kits. They check things like how much oxygen and how many nutrients are in it. Twice a year, they collect the tiny insects, snails and crayfish living on the creek bottom. Some of these animals can only live in clean water, so finding them is a good sign. Every few years, they help count the fish too.",
+          "All of the data goes to scientists who watch for problems, like too much fertilizer or waste washing into a creek. Volunteers also teach their neighbors how to keep water clean, like picking up pet waste and not over-fertilizing lawns. Blue Thumb shows that a community can solve an environmental problem when regular people collect good evidence."
+        ],
+        f: "People who collect real scientific data as volunteers are called citizen scientists.",
+        src: ["Oklahoma Conservation Commission, Blue Thumb", "Oklahoma Conservation Commission, Blue Thumb Exceeds 100 Stream Monitoring Sites"],
+        q: [
+          { q: "Why do Blue Thumb volunteers collect insects from the creek bottom?", o: ["To sell them as fish bait", "Some only live in clean water, so they show creek health", "To keep them as class pets", "To stop the creek from flooding"], a: 1, w: "Some creek animals need clean water, so finding them is evidence that the stream is healthy." },
+          { q: "What is a citizen scientist?", o: ["A scientist who works for the city", "A person who studies only cities", "A volunteer who collects real science data", "A scientist who lives in space"], a: 2, w: "Citizen scientists are regular people who help collect data for real science projects." }
+        ]
+      },
+      "6": {
+        t: "Why the Wind Blows the Same Way Every Day", k: "Real discovery", s: "6.ESS2.6", top: "Unequal Heating of Earth",
+        p: [
+          "Long ago, sailors crossing the oceans near the equator noticed that the wind almost always blew from the east. They called these steady winds the trade winds, because they carried trading ships across the sea. But why did they always blow that way?",
+          "In 1735, an English lawyer and scientist named George Hadley wrote an explanation. Sunlight hits Earth most directly near the equator, so the air there gets heated the most. Warm air rises. Cooler air from farther north and south moves in along the surface to take its place. That flow of air toward the equator is wind.",
+          "Hadley also realized that Earth spins. Because of that spin, the air moving toward the equator gets turned toward the west, so the trade winds blow from the east. He pictured the warm air rising at the equator, flowing toward the poles high up, and sinking again farther away. Today these loops are called Hadley cells. Where that dry air sinks, around 25 to 30 degrees from the equator, you find many of Earth's great deserts."
+        ],
+        f: "Hadley's explanation was not perfect. He underestimated how much Earth's spin turns the wind, but his main idea was right.",
+        src: ["Hadley cell, Wikipedia", "NOAA, Global Atmospheric Circulations"],
+        q: [
+          { q: "Why does air near the equator rise?", o: ["The ocean pushes it up", "Mountains block it", "It is heated the most by direct sunlight", "It is heavier than other air"], a: 2, w: "Direct sunlight heats the air at the equator the most, and warm air rises." },
+          { q: "What turns the trade winds so they blow from the east?", o: ["Earth's spin", "The Moon's pull", "Ocean waves", "Tall buildings"], a: 0, w: "Earth's rotation turns air moving toward the equator toward the west, so the winds come from the east." }
+        ]
+      },
+      "78": {
+        t: "One Scientist, One Mountain, One Famous Graph", k: "Real discovery", s: "7.ESS3.5", top: "Factors Affecting Climate / Human Impacts",
+        p: [
+          "In March 1958, a scientist named Charles David Keeling began measuring carbon dioxide in the air at the Mauna Loa Observatory, high on a volcano in Hawaii. He picked that spot because the air there is far from cities and forests, so it shows what the whole atmosphere is like.",
+          "His first measurement was about 313 parts per million. That means out of every million air molecules, about 313 were carbon dioxide. Keeling kept measuring, and the measurements have continued every day since. The graph of his data is called the Keeling Curve. It goes up every year. In November 2026, NOAA measured about 429 parts per million at Mauna Loa.",
+          "The graph also wiggles up and down a little every year. In spring and summer, plants in the Northern Hemisphere grow and take in carbon dioxide, so the line dips. In fall and winter, leaves fall and decay, and the line rises again. The steady climb comes mostly from burning coal, oil and gas. Carbon dioxide traps heat, so the Keeling Curve is one of the most important pieces of evidence that people are changing Earth's climate."
+        ],
+        f: "The yearly wiggle in the Keeling Curve is like watching the Northern Hemisphere breathe in and out.",
+        src: ["Keeling Curve, Wikipedia (Scripps Institution of Oceanography)", "NOAA Global Monitoring Laboratory, Trends in Atmospheric Carbon Dioxide"],
+        q: [
+          { q: "Why does the Keeling Curve dip a little every spring and summer?", o: ["Volcanoes go quiet in summer", "Growing plants take in carbon dioxide", "People burn more fuel in summer", "The ocean freezes in summer"], a: 1, w: "Plants growing in the Northern Hemisphere take in carbon dioxide, so the level dips." },
+          { q: "What is the main cause of the steady climb in the graph?", o: ["Burning coal, oil and gas", "More rain falling every year", "Plants growing faster", "Hawaii's volcano erupting"], a: 0, w: "Burning fossil fuels releases carbon dioxide, which has made the curve climb since 1958." }
+        ]
+      }
+    },
+    31: {
+      "5": {
+        t: "Oklahoma's Hottest Summer", k: "Oklahoma connection", s: "5.ESS2.1", top: "Earth Systems Investigation",
+        p: [
+          "The summer of 2011 was the hottest summer ever recorded in Oklahoma. The average temperature across the state for June, July and August was 86.9 degrees, beating the old record from 1934, during the Dust Bowl. On August 3, Tulsa hit 113 degrees.",
+          "Very little rain fell, so the land dried out. This was a drought, and it touched all four of Earth's systems. In the atmosphere, hot, dry air sat over the state for weeks. In the hydrosphere, farm ponds and creeks dried up, and towns asked people to save water. In the geosphere, the soil cracked and dried. In the biosphere, crops like hay and corn failed, grass turned brown, and many ranchers had to sell cattle they could not feed or water.",
+          "The dry plants also made wildfires easy to start. Oklahoma Forestry Services fought more than 1,700 fires that year. Scientists at the Oklahoma Mesonet tracked the heat and dryness at their weather stations, and the data helped farmers, firefighters and towns plan what to do. A drought shows how a change in one system spreads to all the others."
+        ],
+        f: "Tulsa had 27 days of 100 degrees or hotter in July 2011 alone.",
+        src: ["National Weather Service Tulsa, The 2011 Drought and Heat", "Oklahoma Mesonet"],
+        q: [
+          { q: "Ponds and creeks drying up shows the drought affecting which system?", o: ["The atmosphere", "The geosphere", "The biosphere", "The hydrosphere"], a: 3, w: "Ponds and creeks are water, so they are part of the hydrosphere." },
+          { q: "Why did the drought make wildfires more likely?", o: ["Dry plants catch fire easily", "Hot weather makes lightning stop", "Cattle started the fires", "Rain makes fires grow"], a: 0, w: "Dry grass and plants burn easily, so fires start and spread more often." }
+        ]
+      },
+      "6": {
+        t: "28,800 Rubber Ducks Lost at Sea", k: "Real discovery", s: "6.ESS2.6", top: "Atmospheric & Oceanic Circulation",
+        p: [
+          "On January 10, 1992, a cargo ship crossing the North Pacific Ocean ran into a storm. A shipping container fell overboard and broke open. Out floated 28,800 plastic bath toys: yellow ducks, red beavers, blue turtles and green frogs.",
+          "Most people would see a mess. Two oceanographers in Seattle, Curtis Ebbesmeyer and James Ingraham, saw a giant science experiment. Ocean currents are huge rivers of moving water inside the ocean, and they are hard to track. Scientists usually drop a few bottles with notes inside and hope someone finds them. Now there were thousands of floating toys, all starting from the same place on the same day.",
+          "The scientists asked beachcombers to report any toys they found. The first ones washed up near Sitka, Alaska, about ten months later. Others were found years later in Washington State, and some drifted through the Arctic, got trapped in ice, and reached the Atlantic Ocean around 15 years after the spill. Each report helped the scientists check and improve their computer models of how ocean currents move water, heat and even trash around the world."
+        ],
+        f: "The same ocean currents that carried the ducks also carry warm and cold water around the planet, which shapes climate on land.",
+        src: ["Friendly Floatees spill, Wikipedia"],
+        q: [
+          { q: "Why were the floating toys useful to scientists?", o: ["They showed how ocean currents move", "They measured the ocean's temperature", "They counted fish in the Pacific", "They cleaned up ocean trash"], a: 0, w: "Where and when the toys washed up showed the paths of the ocean currents." },
+          { q: "What is an ocean current?", o: ["A wave that hits the beach", "The salt in seawater", "A large, steady flow of water in the ocean", "A storm that forms over the sea"], a: 2, w: "Currents are like huge rivers of moving water inside the ocean." }
+        ]
+      },
+      "78": {
+        t: "The Hole in the Sky That Is Healing", k: "Real discovery", s: "7.ESS3.3", top: "Climate Change & Evidence / Evaluating Solutions",
+        p: [
+          "High in the atmosphere is a layer of ozone gas. It works like sunscreen for the planet, blocking most of the Sun's harmful ultraviolet light, the kind that causes sunburn and skin cancer and harms plants and animals.",
+          "In 1974, chemists Mario Molina and F. Sherwood Rowland warned that chemicals called CFCs, used in spray cans and refrigerators, could float up and destroy ozone. In 1985, three scientists from the British Antarctic Survey, Joe Farman, Brian Gardiner and Jonathan Shanklin, reported that ozone over Antarctica was dropping every spring, far more than anyone expected. This became known as the ozone hole.",
+          "Countries acted quickly. In 1987 they signed the Montreal Protocol, an agreement to phase out CFCs, and over time every country in the world joined. Companies found safer chemicals to use instead. Ozone levels stopped falling, and scientists now expect the ozone layer over Antarctica to recover to 1980 levels around 2066. Many scientists call it the most successful environmental agreement ever. It shows that when evidence is clear, people can choose a solution that works."
+        ],
+        f: "Molina and Rowland, along with Paul Crutzen, won the 1995 Nobel Prize in Chemistry for their ozone research.",
+        src: ["Ozone depletion, Wikipedia (summarizing the 2023 UN ozone assessment)"],
+        q: [
+          { q: "What does the ozone layer do?", o: ["It traps rain in clouds", "It blocks most harmful ultraviolet light", "It makes the sky blue", "It keeps the Moon in orbit"], a: 1, w: "Ozone high in the atmosphere absorbs most of the Sun's harmful UV light." },
+          { q: "What made the Montreal Protocol a successful solution?", o: ["Countries stopped using air conditioners", "Scientists added ozone to the sky", "It moved people away from Antarctica", "Countries phased out CFCs and used safer chemicals"], a: 3, w: "Removing the chemicals that destroyed ozone let the ozone layer begin to recover." }
+        ]
+      }
+    },
+    32: {
+      "5": {
+        t: "Monarchs Need Milkweed", k: "Oklahoma connection", s: "5.ESS3.1", top: "Systems Model",
+        p: [
+          "Every fall, orange and black monarch butterflies fly south across Oklahoma on their way to forests in the mountains of Mexico. In central Oklahoma, their path follows about the same line as Interstate 35. The migration usually peaks in late September and early October.",
+          "Monarchs depend on one kind of plant: milkweed. It is the only plant monarch caterpillars eat, and female monarchs lay their eggs only on milkweed. Eating milkweed even makes caterpillars taste bad to predators. Adult monarchs also need flowers full of nectar for energy on their long flight.",
+          "Fewer monarchs are seen today than years ago. Scientists point to the loss of milkweed and wildflowers where land was cleared or mowed, sprays that kill insects, and changes in weather. This is a system: people change the land, milkweed disappears, and monarchs lose food and places to lay eggs. Schools and families in Oklahoma help by planting native milkweed and flowers and by avoiding bug sprays during the migration."
+        ],
+        f: "A monarch that flies to Mexico in the fall can live for many months, much longer than monarchs born in summer.",
+        src: ["KGOU, Monarch butterflies are migrating through Oklahoma (2021)", "Oklahoma State University Extension, Planting for Pollinators"],
+        q: [
+          { q: "Why do monarchs need milkweed?", o: ["It is the only plant their caterpillars eat", "They sleep inside milkweed at night", "It keeps them warm in winter", "They use it to build nests"], a: 0, w: "Monarch caterpillars eat only milkweed, so females lay their eggs on it." },
+          { q: "Which is a way people can help monarchs?", o: ["Mow down all the wildflowers", "Spray bug killer during migration", "Plant native milkweed and flowers", "Catch monarchs to keep as pets"], a: 2, w: "Milkweed gives caterpillars food, and flowers give adults the nectar they need." }
+        ]
+      },
+      "6": {
+        t: "Why Kenton and Idabel Have Such Different Weather", k: "Oklahoma connection", s: "6.ESS2.6", top: "Regional Climate",
+        p: [
+          "Oklahoma is one state, but it has very different climates. The far southeast corner, near Idabel, can get more than 50 inches of rain a year and has thick pine forests. Way out at the tip of the Panhandle, near Kenton, the yearly total is only about 17 inches, and the land is dry grassland and mesas.",
+          "One big reason is the Gulf of Mexico. Winds from the south carry warm, moist air from the Gulf. Eastern Oklahoma is closer and gets more of that moisture, so it gets more rain and is more humid. By the time the air reaches far western Oklahoma, much less moisture is left.",
+          "Altitude matters too. Oklahoma tilts up from southeast to northwest. The lowest point, on the Little River in the southeast, is less than 300 feet above sea level. The highest point is Black Mesa in the Panhandle, almost 5,000 feet high, topped by an old lava flow. Higher places are usually colder, and the Kenton area has some of the coldest, harshest weather in the state. Distance from the ocean and altitude are two big factors that shape a region's climate."
+        ],
+        f: "Black Mesa's top is covered by hard basalt rock from a lava flow that happened 3 to 5 million years ago.",
+        src: ["Climate of Oklahoma, Wikipedia (Oklahoma Climatological Survey data)", "Black Mesa (Oklahoma), Wikipedia"],
+        q: [
+          { q: "Why does southeast Oklahoma get more rain than the Panhandle?", o: ["It is closer to moist air from the Gulf of Mexico", "It is higher in the mountains", "It has more wind farms", "It is closer to Canada"], a: 0, w: "Southerly winds carry moisture from the Gulf, and eastern Oklahoma gets more of it." },
+          { q: "How does altitude usually affect climate?", o: ["Higher places get warmer", "Higher places are usually colder", "Altitude has no effect", "Higher places get more ocean air"], a: 1, w: "Air is usually colder at higher altitude, so the high Panhandle has colder weather." }
+        ]
+      },
+      "78": {
+        t: "Oklahoma Catches the Wind", k: "Oklahoma connection", s: "7.ESS3.3", top: "Engineering Solutions / Engineering Design",
+        p: [
+          "Drive through western Oklahoma and you will see rows of tall white wind turbines with spinning blades. Western Oklahoma sits in America's wind corridor, a band of strong, steady wind that stretches from Canada down to west Texas.",
+          "A wind turbine is an engineering solution to a problem: how to make electricity without burning fuel. Wind pushes on the blades and spins them. The spinning turns a generator, which changes the motion energy into electrical energy. Engineers design the blades to be long and shaped like airplane wings so they catch as much wind as possible. They place turbines high up, where wind is stronger, and space them out so they don't block each other.",
+          "Wind power has grown fast in Oklahoma. In 2021, wind made more than 40 percent of the electricity generated in the state, which put Oklahoma among the top wind states in the country. Wind has trade-offs too. Engineers and communities have to plan for days with no wind, for power lines to carry the electricity, and for effects on birds, bats and landscapes. Choosing the best solution means weighing benefits and costs."
+        ],
+        f: "Wind is a renewable resource because the Sun's uneven heating of Earth keeps making new wind.",
+        src: ["Wind power in Oklahoma, Wikipedia (U.S. Energy Information Administration data)"],
+        q: [
+          { q: "What energy change happens in a wind turbine?", o: ["Electrical energy into wind", "Chemical energy into heat", "Motion energy of wind into electrical energy", "Light energy into sound"], a: 2, w: "Wind spins the blades, and the generator turns that motion into electricity." },
+          { q: "What is one trade-off of wind power?", o: ["It burns a lot of coal", "It makes no electricity at all", "It only works underwater", "It doesn't make power when the wind stops"], a: 3, w: "Wind isn't always blowing, so planners need backup power or storage." }
+        ]
+      }
+    },
+    33: {
+      "5": {
+        t: "A Hammer and a Feather on the Moon", k: "Real discovery", s: "5.PS2.1", top: "Physical Science Review",
+        p: [
+          "Drop a hammer and a feather at the same time on Earth. The hammer hits the floor first, and the feather drifts down slowly. You might think heavy things always fall faster. But about 400 years ago, the scientist Galileo argued that without air in the way, all objects fall at the same rate.",
+          "In 1971, astronaut David Scott tested Galileo's idea on the Moon during the Apollo 15 mission. The Moon has gravity but almost no air. With a TV camera rolling, he held up a hammer in one hand and a falcon feather in the other and let go of both at the same moment.",
+          "They hit the ground at the same time. On Earth, air pushes up on the light, wide feather and slows it down. On the Moon, nothing slowed the feather, so gravity pulled both objects down together. The experiment showed that gravity pulls objects toward the center of the Moon, just as Earth's gravity pulls things down toward Earth's center."
+        ],
+        f: "The feather was a falcon feather, a fitting choice, since Scott's lunar module was named Falcon.",
+        src: ["NASA, The Apollo 15 Hammer-Feather Drop"],
+        q: [
+          { q: "Why did the hammer and feather land together on the Moon?", o: ["The Moon has no gravity", "There was almost no air to slow the feather", "The feather was heavier on the Moon", "The astronaut threw the hammer up"], a: 1, w: "With no air pushing up on the feather, gravity pulled both objects down at the same rate." },
+          { q: "Which way does gravity pull objects on Earth?", o: ["Toward the Moon at night", "Sideways, toward the east", "Up toward the sky", "Down toward Earth's center"], a: 3, w: "Gravity pulls objects toward the center of Earth, which we call down." }
+        ]
+      },
+      "6": {
+        t: "The Day Oklahoma Shook", k: "Oklahoma connection", s: "6.ESS3.2", top: "Natural Hazards & Evidence",
+        p: [
+          "At 7:02 in the morning on September 3, 2016, the ground shook near Pawnee, in north-central Oklahoma. It was a magnitude 5.8 earthquake, the strongest ever recorded in the state. People felt it as far away as San Antonio, Texas, and Fargo, North Dakota.",
+          "For a long time, Oklahoma had only a few small earthquakes each year. From 1975 to 2008, the state averaged about one to three quakes a year. Then the number shot up. In 2014 alone, Oklahoma had 585 earthquakes of magnitude 3 or larger. Scientists from the U.S. Geological Survey and the Oklahoma Geological Survey studied the data. They say most of the increase is largely considered the result of wastewater from oil and gas production being pumped deep underground, where it can push on old faults and help them slip.",
+          "After the Pawnee earthquake, state regulators ordered dozens of disposal wells nearby to shut down, and the state had already been working to reduce how much wastewater was injected. Since then, the number of earthquakes has dropped. This is an example of using evidence about a hazard to reduce the risk."
+        ],
+        f: "Scientists measure earthquakes with seismometers, the same kind of instrument Inge Lehmann used to discover Earth's inner core.",
+        src: ["U.S. Geological Survey, Oklahoma experiences largest earthquake during ongoing regional wastewater injection hazard mitigation efforts", "2016 Oklahoma earthquake, Wikipedia"],
+        q: [
+          { q: "What did scientists say caused most of Oklahoma's increase in earthquakes?", o: ["The Moon pulling on Oklahoma", "Strong tornadoes shaking the ground", "Wastewater pumped deep underground", "Volcanoes under Oklahoma City"], a: 2, w: "USGS scientists link most of the increase to deep injection of wastewater from oil and gas production." },
+          { q: "What did Oklahoma do to reduce the hazard?", o: ["Shut down and reduced wastewater injection wells", "Built walls around every town", "Moved Pawnee to another state", "Stopped measuring earthquakes"], a: 0, w: "Reducing injection lowered the pressure on faults, and earthquakes became less common." }
+        ]
+      },
+      "78": {
+        t: "Counting Birds for More Than 100 Years", k: "Real discovery", s: "7.ESS3.3", top: "Community Science Challenge / Integrated STEM Challenge",
+        p: [
+          "In the 1800s, some people had a holiday tradition called the side hunt. Teams went out on Christmas and shot as many birds as they could. A bird scientist named Frank Chapman thought there was a better way to spend the day. In December 1900, he suggested a new tradition: count the birds instead.",
+          "That first Christmas Bird Count had 27 people in 25 places in the United States and Canada. Together they counted about 18,500 birds of 90 kinds. Each count happens inside a circle 15 miles across, and the same circles are counted every year. Over a hundred years later, tens of thousands of volunteers take part each winter, including groups in Oklahoma.",
+          "Because the count has run for so long, it has become a giant data set. Scientists use it to see which birds are becoming more or less common and where birds spend the winter. It is one of the oldest citizen science projects in the world. A community idea that started as a simple swap, counting instead of hunting, now helps scientists protect birds."
+        ],
+        f: "Anyone can join a Christmas Bird Count, even beginners, by teaming up with experienced birders.",
+        src: ["Christmas Bird Count, Wikipedia (National Audubon Society)"],
+        q: [
+          { q: "Why does counting the same circles every year matter?", o: ["It makes the count end faster", "It lets scientists compare data over many years", "It keeps birds inside the circle", "It means only one person can count"], a: 1, w: "Counting the same places every year lets scientists see real changes over time." },
+          { q: "What tradition did the Christmas Bird Count replace?", o: ["A holiday side hunt that shot birds", "Christmas caroling", "Feeding birds in winter", "Building birdhouses"], a: 0, w: "Frank Chapman suggested counting birds instead of hunting them on Christmas." }
+        ]
+      }
+    },
+    34: {
+      "5": {
+        t: "A Tree That Grew from Water and Air", k: "Real discovery", s: "5.LS1.1", top: "Life Science Review",
+        p: [
+          "About 400 years ago, most people thought plants grew by eating soil. A scientist in Belgium named Jan Baptist van Helmont decided to test that idea.",
+          "He dried 200 pounds of soil in an oven, weighed it and put it in a big pot. Then he planted a willow branch that weighed 5 pounds. For five years he gave it only rainwater, and he covered the pot so no dust could get in. At the end, the willow weighed about 169 pounds. Then he dried and weighed the soil again. It had lost only about 2 ounces!",
+          "So where did more than 160 pounds of wood, bark and roots come from? Van Helmont decided it came from the water. He was partly right. Today we know plants also use carbon dioxide gas from the air. In photosynthesis, plants use energy from sunlight to turn water and carbon dioxide into sugar, which they use to build their bodies. So a tree is made mostly from air and water, not soil. Soil gives plants only small amounts of minerals."
+        ],
+        f: "Van Helmont is also the scientist who gave us the word gas.",
+        src: ["College of Saint Benedict and Saint John's University, Van Helmont's willow experiment (biology course notes)", "Jan Baptist van Helmont, Wikipedia"],
+        q: [
+          { q: "What did van Helmont's experiment show about soil?", o: ["The tree used up half of the soil", "The soil lost only a tiny amount of weight", "The soil got heavier each year", "The soil turned into wood"], a: 1, w: "The soil lost only about 2 ounces, so the tree's weight could not have come from soil." },
+          { q: "Where does most of a plant's material come from?", o: ["Water and carbon dioxide from the air", "Rocks in the soil", "Insects the plant traps", "Sunlight turning into wood"], a: 0, w: "Plants use sunlight's energy to make food from water and carbon dioxide." }
+        ]
+      },
+      "6": {
+        t: "Testing Safe Rooms with a Lumber Cannon", k: "Real discovery", s: "6.ESS3.2", top: "Mitigating Natural Hazards",
+        p: [
+          "In a strong tornado, the wind is dangerous, but flying debris is even more dangerous. Boards, branches and roof pieces can fly through the air like spears. So how do engineers know a storm shelter or safe room can protect the people inside?",
+          "At Texas Tech University's Debris Impact Facility, engineers built an air cannon to find out. It shoots wooden boards at walls, doors and shelter panels to copy what debris does in a tornado. The cannon can fire a board at about 100 miles per hour, matching the kind of hit debris could make in a tornado with winds of 250 miles per hour. Engineers watch whether the board bounces off, cracks the wall or breaks all the way through.",
+          "Designs that fail get changed and tested again. Tests like these led to stronger walls, doors and locks. This is how engineers reduce the risk from a natural hazard: they cannot stop tornadoes, but they can design, test and improve shelters so people stay safe. Safe rooms in homes and schools are built to standards that came from tests like these."
+        ],
+        f: "Engineers test the door and its locks too, because a shelter is only as strong as its weakest part.",
+        src: ["Texas Tech University National Wind Institute, Debris Impact Facility"],
+        q: [
+          { q: "Why do engineers fire boards at shelter walls?", o: ["To see if walls can stop flying debris", "To build the walls faster and cheaper", "To clean dirt off the shelter walls", "To measure the wind speed outside"], a: 0, w: "The cannon copies flying debris so engineers can see whether a design protects people." },
+          { q: "What happens after a shelter design fails a test?", o: ["It is used anyway", "Engineers stop building shelters", "The design is improved and tested again", "The cannon is made weaker"], a: 2, w: "Engineering is a cycle: test, find the weak spot, improve the design and test again." }
+        ]
+      },
+      "78": {
+        t: "The Rocket Everyone Laughed At", k: "Real discovery", s: "8.PS2.1", top: "Physical Science Review",
+        p: [
+          "In 1920, a newspaper editorial made fun of physics professor Robert Goddard. He believed rockets could one day fly in space. The newspaper said a rocket could not work in empty space, because there would be nothing for it to push against.",
+          "Goddard kept working. On March 16, 1926, on a farm in Auburn, Massachusetts, he launched the world's first rocket powered by liquid fuel. It rose about 41 feet and flew for just 2.5 seconds before landing about 184 feet away. It was a tiny flight, but it was a giant first step.",
+          "The newspaper was wrong because of Newton's third law: for every action force, there is an equal and opposite reaction force. A rocket doesn't push on the air. It pushes hot gas out its back, and the gas pushes the rocket forward. That works even better in empty space. In July 1969, the day after Apollo 11 launched toward the Moon, the same newspaper printed a short correction admitting the mistake."
+        ],
+        f: "Goddard died in 1945, so he never got to see his rocket ideas carry people to the Moon.",
+        src: ["Robert H. Goddard, Wikipedia (NASA Goddard Space Flight Center history)"],
+        q: [
+          { q: "How does a rocket move forward in space?", o: ["It pushes against the air behind it", "Gravity pulls it forward", "It pushes gas out the back, and the gas pushes it forward", "Magnets in space pull it along"], a: 2, w: "By Newton's third law, pushing gas backward creates an equal force pushing the rocket forward." },
+          { q: "Why was the 1920 newspaper wrong?", o: ["It didn't understand Newton's third law", "It said rockets would fly too high", "It thought liquid fuel was too cheap", "It said rockets needed wings"], a: 0, w: "A rocket pushes on its own exhaust, not on air, so it works in space." }
+        ]
+      }
+    },
+    35: {
+      "5": {
+        t: "How Far Away Is a Star?", k: "Real discovery", s: "5.ESS1.1", top: "Earth & Space Review",
+        p: [
+          "The Sun looks big and bright, while other stars look like tiny dots. For a long time, nobody knew how far away the stars were, so it was hard to tell whether they were small and dim or huge and far away.",
+          "In 1838, a German astronomer named Friedrich Bessel measured the distance to a star for the first time. He used a trick you can try with your thumb. Hold your thumb out and look at it with one eye, then the other. Your thumb seems to jump compared with things far behind it. Bessel watched a faint star called 61 Cygni from opposite sides of Earth's orbit, six months apart, and measured how much it seemed to shift against stars much farther away. The shift was tiny, but it was enough to work out the distance.",
+          "61 Cygni turned out to be about 11 light-years away. That means its light takes about 11 years to reach us. Light from the Sun takes only about 8 minutes. The stars are suns too. They look so small and dim mostly because they are so much farther away than our Sun."
+        ],
+        f: "You can see 61 Cygni without a telescope on a very dark night, in the constellation Cygnus, the Swan.",
+        src: ["61 Cygni, Wikipedia", "University of St Andrews, MacTutor History of Mathematics: Friedrich Bessel"],
+        q: [
+          { q: "Why does the Sun look so much brighter than other stars?", o: ["It is the only star that makes light", "It is much closer to Earth", "Other stars are made of ice", "It is the biggest star in the universe"], a: 1, w: "The Sun is a star like the others, but it is much closer, so it looks bigger and brighter." },
+          { q: "What did Bessel measure to find the star's distance?", o: ["How hot the star's surface was", "The color of the star's light", "How fast the star was spinning", "How much it seemed to shift as Earth moved"], a: 3, w: "Watching from opposite sides of Earth's orbit made the star seem to shift, and the shift gave its distance." }
+        ]
+      },
+      "6": {
+        t: "A Lake on Mars", k: "Real discovery", s: "6.ESS1.4", top: "Crosscutting Science Review",
+        p: [
+          "In August 2012, NASA's Curiosity rover landed inside Gale Crater on Mars. In the middle of the crater rises a mountain called Mount Sharp, made of layer upon layer of rock. Scientists sent Curiosity there to read those layers like the pages of a history book.",
+          "As Curiosity drove and drilled, it found mudstone. That is a rock made of very fine mud that settles slowly in calm water, with thin flat layers like the mud at the bottom of a pond. On Earth, that kind of rock forms in lakes. Curiosity found that the bottom layers of Mount Sharp were laid down by lakes and streams more than 3 billion years ago. Scientists reported that the old lake water was fresh, not too salty or acidic, and could have supported tiny living things.",
+          "This one story pulls together almost everything in sixth-grade science: matter and energy, rocks and the rock cycle, rock layers and Earth's history, water and weather. Mars is cold and dry today, but its rocks show its climate was very different long ago."
+        ],
+        f: "Curiosity is about the size of a small car and runs on heat from a nuclear power source, not solar panels.",
+        src: ["Gale (crater), Wikipedia (NASA Jet Propulsion Laboratory findings)"],
+        q: [
+          { q: "Why did mudstone show there was once a lake?", o: ["Mudstone forms from fine mud in calm water", "Mudstone only forms in volcanoes", "Mudstone is made of ice", "Mudstone falls from space"], a: 0, w: "Fine mud settles in calm water like lakes, so mudstone is evidence of an old lake." },
+          { q: "How do rock layers help scientists learn a planet's history?", o: ["Upper layers are always the oldest", "Each layer records conditions when it formed", "Layers show what the weather is today", "Rock layers never change"], a: 1, w: "Each layer forms at a different time and keeps clues about the conditions back then." }
+        ]
+      },
+      "78": {
+        t: "Hunting for a Fish with a Neck", k: "Real discovery", s: "8.LS4.1", top: "Life & Earth Science Review",
+        p: [
+          "The fossil record shows fish living in water for a long time before the first four-legged animals appeared on land. Paleontologists Neil Shubin, Ted Daeschler and Farish Jenkins wanted to find a fossil from the time in between. They made a prediction: look in rocks about 375 million years old that formed in shallow streams and river deltas.",
+          "They found rocks of the right age and type on Ellesmere Island in the Canadian Arctic. It took several summer expeditions in the freezing cold. Finally, in 2004, they found what they were looking for, and in 2006 they announced it. They named it Tiktaalik, a word from the Inuktitut language of the local Inuit people.",
+          "Tiktaalik had scales and gills like a fish. But it also had a flat head, a neck that could move, sturdy fin bones that worked a little like a wrist, and possibly simple lungs. It was a fish that could prop itself up in shallow water. Tiktaalik shows how scientists use rock layers, fossils and the ages of rocks to make predictions and then test them."
+        ],
+        f: "Tiktaalik is called a transitional fossil because it has features of both fish and four-legged animals.",
+        src: ["University of California Museum of Paleontology, Understanding Evolution: Tiktaalik", "Tiktaalik, Wikipedia"],
+        q: [
+          { q: "How did the scientists decide where to search?", o: ["They dug in a random spot", "They followed animal tracks", "They looked for rocks of the right age and type", "They searched only in the ocean"], a: 2, w: "They predicted the in-between fossil would be in 375-million-year-old river rocks, then searched there." },
+          { q: "Which feature made Tiktaalik like a land animal?", o: ["Scales covering its body", "Gills for breathing water", "Fin rays like other fish", "A neck that could move"], a: 3, w: "Fish don't have a movable neck. Tiktaalik's neck is a feature it shares with four-legged animals." }
+        ]
+      }
+    },
+    36: {
+      "5": {
+        t: "The Girl Who Found a Sea Dragon", k: "Real discovery", s: "Capstone", top: "5th Grade Science Capstone",
+        p: [
+          "Mary Anning was born in 1799 in Lyme Regis, a town on the southern coast of England. Her family was poor. They found fossils in the crumbling cliffs along the beach and sold them to tourists to earn money.",
+          "In 1811, Mary's brother Joseph found a strange skull about four feet long. A few months later, when Mary was about 12 years old, she found the rest of the skeleton. It was an ichthyosaur, a sea reptile from the time of the dinosaurs that looked a bit like a dolphin. Mary kept searching. In 1823 she found the first complete skeleton of a plesiosaur, a long-necked sea reptile. She also figured out that certain stones found with the skeletons were actually fossilized poop!",
+          "Mary was not allowed to join the Geological Society of London because she was a woman, and some scientists published her discoveries without giving her credit. But she kept asking questions, collecting evidence and studying her fossils carefully. Today she is remembered as one of the great fossil hunters in history. She shows that a scientist is anyone who asks good questions and follows the evidence."
+        ],
+        f: "Fossilized poop has a scientific name: coprolite. It can show what ancient animals ate.",
+        src: ["Mary Anning, Wikipedia (Natural History Museum, London)"],
+        q: [
+          { q: "What did Mary Anning find when she was about 12?", o: ["A gold coin", "An ichthyosaur skeleton", "A dinosaur egg", "A shipwreck"], a: 1, w: "She found the rest of the ichthyosaur skeleton after her brother found its skull." },
+          { q: "What does Mary Anning's story show about being a scientist?", o: ["Only adults can make discoveries", "Scientists never make mistakes", "You need a laboratory to do science", "Anyone who asks questions and follows evidence can do science"], a: 3, w: "Mary had no college degree, but her careful questions and evidence made her a great scientist." }
+        ]
+      },
+      "6": {
+        t: "A Young Inventor and Safe Water", k: "Real discovery", s: "Capstone", top: "6th Grade Science Capstone",
+        p: [
+          "When Gitanjali Rao was about 10 years old, she watched news reports about the water crisis in Flint, Michigan. Lead from old pipes had gotten into people's drinking water. Lead can harm the brain, especially for kids. Gitanjali learned that testing water for lead could be slow and expensive, and she wondered if there was a better way.",
+          "She started researching. She read about carbon nanotubes, tiny tubes of carbon whose electrical properties change when lead is nearby. She designed a small device she called Tethys. It uses a sensor with carbon nanotubes to check water for lead and sends the results to a phone app by Bluetooth. Her first ideas didn't all work, so she kept testing and changing her design.",
+          "In 2017, at age 11, she won the Discovery Education 3M Young Scientist Challenge. In 2020, TIME magazine named her its first Kid of the Year. Gitanjali's work follows the same steps as a science capstone: notice a problem, ask a question, research, design a model, test it, revise it and share it."
+        ],
+        f: "Tethys is named after a Greek goddess of fresh water.",
+        src: ["Gitanjali Rao (inventor), Wikipedia (Discovery Education 3M Young Scientist Challenge, TIME)"],
+        q: [
+          { q: "What problem was Gitanjali trying to solve?", o: ["Finding lead in drinking water quickly", "Making water taste better", "Stopping floods in Michigan", "Making water boil faster"], a: 0, w: "She designed a faster, cheaper way to check water for lead." },
+          { q: "What did Gitanjali do when her early ideas didn't work?", o: ["She gave up on the project", "She asked someone else to finish it", "She kept testing and changing her design", "She picked a new problem"], a: 2, w: "Testing and revising a design is a key part of engineering and science." }
+        ]
+      },
+      "78": {
+        t: "The Map That Stopped an Epidemic", k: "Real discovery", s: "Capstone", top: "7th & 8th Grade Science Capstone",
+        p: [
+          "In 1854, a deadly disease called cholera broke out in a neighborhood of London. Hundreds of people died in a few weeks. Most doctors believed diseases like cholera spread through bad-smelling air. A doctor named John Snow had a different idea. He thought cholera spread through dirty water.",
+          "Snow gathered evidence. He marked every death on a map of the neighborhood. Most of the deaths clustered around one water pump on Broad Street. He also noticed exceptions that fit his idea. Workers at a nearby brewery did not get sick, because they drank beer from the brewery instead of pump water. On September 7, he presented his evidence to local officials, and the next day they removed the pump's handle so no one could use it.",
+          "Later, a local clergyman, Henry Whitehead, who first doubted Snow, helped trace the source: a leaking cesspool right next to the pump's well. Snow's work helped start the science of epidemiology, the study of how diseases spread. He did what every scientist does in a capstone: asked a question, gathered and mapped evidence, built an explanation, and defended it, even when most experts disagreed."
+        ],
+        f: "Today a replica of the Broad Street pump, with no handle, stands in London to honor John Snow.",
+        src: ["1854 Broad Street cholera outbreak, Wikipedia"],
+        q: [
+          { q: "What did Snow's map show?", o: ["Deaths were spread evenly across London", "Deaths clustered around one water pump", "Deaths happened only in the brewery", "Deaths followed the wind direction"], a: 1, w: "Most deaths were near the Broad Street pump, pointing to the water as the cause." },
+          { q: "Why were the brewery workers important evidence?", o: ["They drank beer instead of pump water and stayed healthy", "They were the first to get sick", "They built the water pump", "They breathed the cleanest air"], a: 0, w: "People who didn't drink the pump water stayed healthy, which supported Snow's idea." }
+        ]
+      }
     }
   }
 };
