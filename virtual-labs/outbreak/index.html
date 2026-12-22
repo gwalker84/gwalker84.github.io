@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outbreak HQ · Walker Labs</title>
+<meta name="description" content="Outbreak HQ: two ways to play with how illness spreads. Stop the Outbreak: lead a health team, find where a made-up illness started, read the case graph, and choose testing, handwashing, stay-home rules, clinics, travel limits and vaccines on a budget. Germ Mode: play a cartoon germ trying to spread around the world while the world fights back, then see what really stops outbreaks (6.LS1.3, 7.LS2.4, 8.LS4.6, 7.4, 7.8).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f0f6f4,#0c1514);--card:light-dark(#fff,#15211f);--ink:light-dark(#13302b,#e3f2ee);--mut:light-dark(#4f6964,#a5bfb9);--line:light-dark(#d3e4df,#2c403c);--soft:light-dark(#e8f3ef,#1b2b28);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--acc:light-dark(#0b6e5e,#5fd0bd);
+--sea:light-dark(#d9ecf5,#0f2533);--land:light-dark(#e9e4d6,#2f3a36);--edge:light-dark(#b8ae94,#55665f);--hot:light-dark(#c62f4b,#ff6b86);--route:light-dark(#5a7f9a,#7fa6c2);--grid:light-dark(#0000001a,#ffffff1f);--plot:light-dark(#c62f4b,#ff7d93);--plot2:light-dark(#6b4bd6,#b9a6ff);--ko:light-dark(#2a2a33,#05060a)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#0b2f2b,#0b6e5e 50%,#2fa84f);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1240px;margin:auto;padding:14px max(2vw,10px) 120px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible,[tabindex]:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+input[type=text]{font:16px Lexend,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;width:min(100%,320px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;align-items:start}@media(max-width:920px){.wrap{grid-template-columns:1fr}}
+.side{display:grid;gap:12px;min-width:0}.wrap>.below{grid-column:1}.narrow{display:none}@media(max-width:920px){.narrow{display:flex}}
+.hud{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:14.5px;background:var(--card);white-space:nowrap}
+.pill b{font-weight:600}
+.stage h2{font-size:clamp(22px,3.6vw,28px);margin-bottom:6px}.stage p{margin:6px 0}
+.k{color:var(--mut);font-size:14px}.stars{color:#d99a00;letter-spacing:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.row.end{justify-content:flex-end}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:10px}
+.mode{border:2px solid var(--line);border-radius:18px;padding:14px;background:var(--soft)}.mode h3{font-size:24px}.mode .e{font-size:40px;line-height:1}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
+.chaps button{display:grid;gap:3px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:12px}
+.chaps button .e{font-size:32px;line-height:1}.chaps button b{font:600 18px Fredoka,Lexend,system-ui,sans-serif}.chaps button small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.chaps button.next{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63255}
+.note{border-left:6px solid var(--acc);background:var(--soft);border-radius:12px;padding:8px 12px;margin:8px 0}.note b{font-family:Fredoka,Lexend,sans-serif;font-weight:600}
+.real{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;background:var(--soft);margin:8px 0}
+/* map */
+.mapbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--sea)}
+.mapbox svg{display:block;width:100%;height:auto}
+.mapbox .land{fill:var(--land);stroke:var(--edge);stroke-width:2}
+.mapbox .rg{cursor:pointer}.mapbox .rg path.f{stroke:var(--edge);stroke-width:1.6;transition:fill .5s}
+.mapbox .rg path.ko{pointer-events:none;fill:var(--ko)}
+.mapbox .rg.sel path.f{stroke:#f2b632;stroke-width:5}
+.mapbox .rg:focus{outline:none}.mapbox .rg:focus-visible path.f{stroke:#f2b632;stroke-width:6;stroke-dasharray:8 5}
+.mapbox .rt{fill:none;stroke:var(--route);stroke-width:2;opacity:.55}.mapbox .rt.air{stroke-dasharray:7 6}.mapbox .rt.sea{stroke-dasharray:2 6;stroke-linecap:round}
+.mapbox .rt.road{stroke:var(--edge);stroke-width:7;opacity:.6;stroke-linecap:round}.mapbox .rt.cut{stroke:var(--no);opacity:.35}
+.mapbox text{font:600 13px Lexend,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.mapbox svg.wd text{font-size:16px}.mapbox svg.tw text{font-size:22px}.mapbox svg text.ic{font-size:15px;stroke-width:0}.mapbox svg.tw text.ic{font-size:20px}
+@media (prefers-reduced-motion:reduce){.mapbox .rg path.f{transition:none}}
+.legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 2px}.legend i{display:inline-block;width:90px;height:10px;border-radius:6px;border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{min-height:38px;padding:3px 10px;font-weight:400;font-size:14px;background:var(--card);color:var(--ink);border-color:var(--line)}
+.chips button[aria-pressed="true"]{border-color:#f2b632;background:light-dark(#fff4d6,#3a2f12)}
+/* meters & charts */
+.meter{height:14px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:4px 0 2px}.meter i{display:block;height:100%;width:var(--p);background:linear-gradient(90deg,#2e9d52,#6fd08f);transition:width .4s}
+.meter.trust i{background:linear-gradient(90deg,#2f6fde,#6ea0ff)}.meter.low i{background:linear-gradient(90deg,#c92a2a,#ff8a80)}.meter.cure i{background:linear-gradient(90deg,#6b4bd6,#b9a6ff)}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+.ch{border:1px solid var(--line);border-radius:14px;padding:8px 10px 6px;background:var(--card);margin:10px 0}.ch h3{font:600 15.5px Lexend,sans-serif;margin:0}
+.ch svg{width:100%;height:auto;display:block}.ch svg text{fill:var(--mut);font:11px Lexend,sans-serif}.ch .ax{stroke:var(--grid);stroke-width:1}
+.ch .ln{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.ch .ln.a{stroke:var(--plot)}.ch .ln.b{stroke:var(--plot2);stroke-dasharray:6 5}.ch .cap{stroke:var(--mut);stroke-dasharray:3 4}
+.key{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.key span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle;background:var(--plot)}.key span.b::before{background:var(--plot2)}
+/* actions */
+.acts{display:grid;gap:8px;margin:8px 0}
+.acts button{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:start;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:400;padding:7px 10px}
+.acts button .e{font-size:22px;line-height:1.15}.acts button b{font-weight:600;display:block}.acts button small{color:var(--mut);font-size:12.5px;line-height:1.3;display:block}.acts button .c{font-weight:600;white-space:nowrap;font-size:14px}
+.acts button[aria-pressed="true"]{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.acts button[aria-pressed="true"]:disabled{opacity:1}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.tabs button{min-height:40px;padding:4px 10px;font-size:14px;background:var(--card);color:var(--ink);border-color:var(--line)}.tabs button[aria-selected="true"]{border-color:#f2b632;background:light-dark(#fff4d6,#3a2f12)}
+.news{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:260px;overflow:auto}.news li{font-size:14px;line-height:1.35;border-bottom:1px solid var(--line);padding:3px 0}.news li b{color:var(--mut);font-weight:600}
+.fb{border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}
+.fb b.okt{color:var(--ok)}.fb b.not{color:var(--no)}
+.opts{display:grid;gap:8px;margin:8px 0}.opts button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}.opts button.ok:disabled,.opts button.no:disabled{opacity:1}
+table.t{border-collapse:collapse;width:100%;font-size:14.5px;margin:6px 0}table.t td,table.t th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}table.t th{font-weight:600;color:var(--mut)}
+.looks{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.looks button{background:var(--card);color:var(--ink);border:3px solid var(--line);font-weight:400}.looks button[aria-pressed="true"]{border-color:var(--c)}
+.overlay{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px;z-index:60}
+.overlay .card{max-width:600px;width:100%;max-height:92vh;overflow:auto}
+.big{font:600 clamp(22px,4vw,30px) Fredoka,Lexend,sans-serif}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🦠 Outbreak HQ</h1><p>Stop a made-up illness as a health team, or play a cartoon germ and see how the world fights back.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div id="app"></div>
+</main>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

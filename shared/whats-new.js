@@ -6,6 +6,8 @@
 window.WL_NEW = [
   { d: '2026-12-22', i: '🧪', n: 'Periodic Table Explorer', k: 'game', h: '/virtual-labs/periodic-table/',
     t: 'Tap any of the 118 elements to see its protons, neutrons and electrons, its Bohr model, its family and where you find it. Then play five quiz games, from Find It to Mystery Element.' },
+  { d: '2026-12-22', i: '🦠', n: 'Outbreak HQ', k: 'game', h: '/virtual-labs/outbreak/',
+    t: 'Two ways to play. Stop the Outbreak: lead a health team, find where a made-up illness started, and slow it with testing, handwashing, clinics and vaccines on a budget. Germ Mode: play a cartoon germ and race the world\'s cure, then see what really stops outbreaks.' },
   { d: '2026-12-22', i: '🧭', n: 'Walker Labs Scavenger Hunt', k: 'feature', h: '/labs/hunt/',
     t: 'New to Walker Labs, or want to find your way around faster? Visit 10 places on the site, answer a question at each stop, and earn the Explorer badge.' },
   { d: '2026-12-22', i: '🙋', n: 'I\'m stuck button', k: 'feature', h: '/virtual-labs/worksheets/',

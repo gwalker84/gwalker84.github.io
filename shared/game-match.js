@@ -119,6 +119,10 @@
       "6.PS1.4": "Describe what the particles do when butter melts, lemonade freezes and soup boils.",
       "7.PS1.2": "Read before-and-after property data for caramel, curds and more to decide if a chemical reaction happened.",
       "7.PS1.5": "Count atoms in the baking soda and vinegar reaction and compare an open cup with a sealed bag on a scale." }],
+    ["outb", "🦠", "Outbreak HQ", "/virtual-labs/outbreak/", "sci", "Game", {
+      "6.LS1.3": "Answer immune system questions (white blood cells, antibodies, fever, vaccines) while leading a health team against a made-up illness.",
+      "7.LS2.4": "See how an illness changes a population, read the case graph, and use testing, staying home and vaccines to bend the curve.",
+      "8.LS4.6": "Play a cartoon germ, then learn how random mutations and natural selection really change germs." }],
     ["volc", "🌋", "Volcano Watch", "/virtual-labs/volcano-watch/", "sci", "Game", {
       "6.ESS3.2": "Read earthquakes, quake depth, gas and ground swelling day by day to forecast eruptions, set the alert level, and design a warning system with sensors, sirens and lahar barriers.",
       "6.ESS2.2": "See a volcano change the land in hours, while the same process built Hawaiʻi over hundreds of thousands of years.",
