@@ -44,7 +44,7 @@
 
   function subjOf(c) {
     if (/^CR\.\d+$/.test(c)) return "cr";
-    if (/^\d\.\d\.R\.\d+$/.test(c)) return "ela";
+    if (/^\d\.\d\.[RW]\.\d+$/.test(c)) return "ela";
     if (/^PA\./.test(c) || /^\d\.(N|A|GM|D)\.\d+$/.test(c)) return "math";
     if (/^\d\.(PS|LS|ESS|ETS)\d+\.\d+$/.test(c)) return "sci";
     if (/^\d\.\d+(\.\d+)?$/.test(c)) return "ss";
