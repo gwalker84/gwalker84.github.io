@@ -1,0 +1,46 @@
+/**
+ * Walker Labs add-on — VERSION 38 (Peer Feedback on/off switch, off until you turn it on).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v38"), at the VERY BOTTOM, below every other file
+ * (below v37 too). Do not change the other files. It needs version 37.
+ *
+ * - Peer Feedback starts OFF. While it's off, students don't see it on Walker Labs, they can't give feedback,
+ *   and no new round can start. Your rounds and comments stay saved.
+ * - Turn it on or off on Teacher Home → 💬 Peer Feedback (main account only). It's saved as "peerFeedback" on the Settings tab.
+ * - Everything is wrapped in (function () { ... })(); so its names never clash with other files.
+ */
+/* ---------- version 38: peer feedback on/off ---------- */
+(function () {
+  const PEER_SET = "peerFeedback", PEER_CACHE = "peer_on";
+  function peerOn_() {
+    const c = cache14_(), hit = c.get(PEER_CACHE);
+    if (hit) return hit === "on";
+    const on = setting_(PEER_SET, "off") === "on";
+    try { c.put(PEER_CACHE, on ? "on" : "off", 300); } catch (e) {}
+    return on;
+  }
+  function withOn_(res, on) {
+    try { const j = JSON.parse(res.getContent()); if (j && typeof j === "object") { j.peerOn = on; return out_(j); } } catch (e) {}
+    return res;
+  }
+  api_ = (function (orig) {
+    return function (d) {
+      const a = String(d && d.action || "");
+      if (a === "pfState") return out_({ ok: true, v38: true, on: peerOn_() });
+      if (a === "pfOnSet") {
+        const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+        if (!o.admin) return out_({ ok: false, error: "master" });
+        const on = !!d.on; setSetting_(PEER_SET, on ? "on" : "off");
+        try { cache14_().put(PEER_CACHE, on ? "on" : "off", 300); } catch (e) {}
+        return out_({ ok: true, v38: true, on: on });
+      }
+      if (/^pf(Mine|Submit|Start)$/.test(a) && !peerOn_()) {
+        if (a === "pfMine") return out_({ ok: true, v37: true, v38: true, off: true, rounds: [] });
+        return out_({ ok: false, error: "off" });
+      }
+      const res = orig(d);
+      if (a === "pfList" || a === "pfTests") return withOn_(res, peerOn_());
+      if (a === "ver") { try { const j = JSON.parse(res.getContent()); if (j && j.ok) { j.peer38 = true; return out_(j); } } catch (e) {} }
+      return res;
+    };
+  })(api_);
+})();

@@ -63,6 +63,7 @@ function load(){
  $('main').innerHTML='<div class="card"><p>Loading…</p></div>';
  (DEMO?demo():post({action:'pfMine',name:s.name,hour:s.hour})).then(function(j){
   if(!j.ok&&j.error==='pin'){$('main').innerHTML='<div class="card"><h2>Sign in with your PIN</h2><p>Mr. Walker has PINs turned on. Sign in again with your PIN to see peer feedback.</p><button class="pri" id="sg">Sign in</button></div>';$('sg').onclick=signIn;return}
+  if(j.ok&&j.off){$('main').innerHTML='<div class="card"><h2>Peer Feedback is off right now</h2><p>Mr. Walker turns it on when it\'s time to give feedback in class. Check back then.</p></div>';return}
   if(!j.ok||!j.v37){$('main').innerHTML='<div class="card"><h2>Not turned on yet</h2><p>Peer Feedback isn\'t set up on Walker Labs yet. Check back when Mr. Walker starts a round in class.</p></div>';return}
   draw(j.rounds||[],s)},function(){$('main').innerHTML='<div class="card"><h2>Couldn\'t load</h2><p>Check the internet, then try again.</p><button class="pri" id="rt">Try again</button></div>';$('rt').onclick=load});
 }

@@ -92,7 +92,7 @@ footer .tl:hover,footer .tl:focus-visible{color:var(--wl-ink);border-color:var(-
 <a class="wl-tile" href="/play/draw/" style="--c:#d6336c"><span class="i">🎨</span><b>Draw It!</b><small>Draw vocab words and guess what your classmates draw, with the code on the board</small></a>
 <a class="wl-tile" href="/absent/" style="--c:#7a3fa0"><span class="i">🙋</span><b>I Was Absent</b><small>See what you missed and make it up</small></a>
 <a class="wl-tile" href="/virtual-labs/lab-safety/" style="--c:#0b6e63"><span class="i">🥽</span><b>Lab Safety Certification</b><small>Seven quick safety stations and a test. Pass to earn your certificate before you use the labs</small></a>
-<a class="wl-tile" href="/labs/peer/" style="--c:#1f4f8a"><span class="i">💬</span><b>Peer Feedback</b><small>Read two classmates' answers and help them make it better</small></a>
+<a class="wl-tile" href="/labs/peer/" id="peerTile" hidden style="--c:#1f4f8a"><span class="i">💬</span><b>Peer Feedback</b><small>Read two classmates' answers and help them make it better</small></a>
 <a class="wl-tile" href="/labs/hunt/" style="--c:#c77d12"><span class="i">🧭</span><b>Walker Labs Scavenger Hunt</b><small>New here? Find 10 things on the site and earn the Explorer badge</small></a>
 </div>
 
@@ -171,6 +171,10 @@ var ic=function(n,s){return window.WLIcon?WLIcon(n,s||20):''};
 var AREA={sci:'Science',ss:'Social Studies',math:'Math',ela:'ELA',car:'Careers',test:'Test Center',typ:'Typing'};
 var ICON={"Weekly quiz":"📝","Vocab quiz":"📖","Worksheet":"📄","Unit test":"✅","Vocab test":"📖","Vocab sheet":"📝","Escape room":"🔐","Lab":"🔬","Explorer":"🔭","Review":"🔁","Link":"🔗","Choice board":"🧩","Science fair":"🔬","Question of the Day":"💡"};
 function me(){var s=ls('mwStudent');return s&&s.name?s:null}
+/* Peer Feedback tile shows only when Mr. Walker has turned it on (off by default) */
+(function(){var t=$('peerTile');if(!t||!window.RESULTS_URL)return;var c=null;try{c=JSON.parse(sessionStorage.getItem('wlPeerOn')||'null')}catch(e){}
+ if(c&&Date.now()-c.t<600000){t.hidden=!c.on;return}
+ fetch(window.RESULTS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'pfState'})}).then(function(r){return r.json()}).then(function(j){var on=!!(j&&j.ok&&j.v38&&j.on);t.hidden=!on;try{sessionStorage.setItem('wlPeerOn',JSON.stringify({on:on,t:Date.now()}))}catch(e){}}).catch(function(){})})();
 function first(n){return String(n||'').trim().split(/\s+/)[0]}
 function ago(t){var m=Math.round((Date.now()-t)/60000);if(m<2)return'just now';if(m<60)return m+' minutes ago';var h=Math.round(m/60);if(h<24)return h+(h===1?' hour':' hours')+' ago';var d=Math.round(h/24);return d===1?'yesterday':d+' days ago'}
 function recent(){var r=ls('wlRecent');return Array.isArray(r)?r:[]}

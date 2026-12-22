@@ -11,6 +11,7 @@
 .hd{background:#1f4f8a}.hd .top{max-width:1100px}.wrap{max-width:1100px}
 .ctl{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
 .ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl select{min-height:40px;font-size:15px;padding:6px 8px;max-width:100%}
+.card.sw{border-left:6px solid #9aa3b2}.card.sw.on{border-left-color:#2f9e55}
 .rd{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
 .rd h3{margin:0;font:700 19px Fredoka,sans-serif}
 .st{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;margin-left:6px}
@@ -47,27 +48,37 @@ td button{min-height:30px;padding:2px 10px;font-size:13px}
 {
 const $=id=>document.getElementById(id),esc=TT.esc;
 const AREAS=[["sci","Science"],["ss","Social Studies"],["ela","ELA"],["math","Math"]];
-let AREA=localStorage.getItem("mwPeerArea")||"sci",T=[],R=[];
+let AREA=localStorage.getItem("mwPeerArea")||"sci",T=[],R=[],ON=false;
 const CK=[["answers","Answers"],["evidence","Evidence"],["sentences","Sentences"]],LBL={yes:"✓",some:"~",no:"✗"};
 const WATCH=/\b(stupid|dumb|idiot|hate|shut up|ugly|loser|suck|trash|lame|kill)\b/i;
-const DEMO=/[?&]demo/.test(location.search);
+const DEMO=/[?&]demo/.test(location.search);let DON=false;
 if(DEMO){TT.start=f=>{$("tt-gate").hidden=true;$("tt-app").hidden=false;$("tt-who").textContent="Demo: made-up students. Nothing is saved.";f()};
   TT.api=async d=>{await new Promise(r=>setTimeout(r,60));
-    if(d.action==="ver")return{ok:true,peer37:true};
-    if(d.action==="pfTests")return{ok:true,v37:true,tests:[{test:"ws:6-ls1-2-1",title:"Worksheet 1: Parts of a Cell",hour:"2nd",n:21},{test:"ws:6-ess2-1-2",title:"Worksheet 2: The Rock Cycle",hour:"4th",n:18}]};
-    if(d.action==="pfList")return{ok:true,v37:true,rounds:[{id:"d1",at:new Date().toISOString(),area:"sci",hour:"2nd",test:"ws:6-ls1-2-1",title:"Worksheet 1: Parts of a Cell",status:"open",by:"Mr. Walker",authors:21,feedback:[
+    if(d.action==="ver")return{ok:true,peer37:true,peer38:true};
+    if(d.action==="pfOnSet"){DON=!!d.on;return{ok:true,v38:true,on:DON}}
+    if(d.action==="pfTests")return{ok:true,v37:true,peerOn:DON,tests:[{test:"ws:6-ls1-2-1",title:"Worksheet 1: Parts of a Cell",hour:"2nd",n:21},{test:"ws:6-ess2-1-2",title:"Worksheet 2: The Rock Cycle",hour:"4th",n:18}]};
+    if(d.action==="pfList")return{ok:true,v37:true,peerOn:DON,rounds:[{id:"d1",at:new Date().toISOString(),area:"sci",hour:"2nd",test:"ws:6-ls1-2-1",title:"Worksheet 1: Parts of a Cell",status:"open",by:"Mr. Walker",authors:21,feedback:[
       {row:2,at:new Date().toISOString(),reviewer:"Ava Smith",author:"Liam Jones",checks:{answers:"yes",evidence:"some",sentences:"yes"},strong:"I like how you compared the nucleus to the principal.",add:"You could add what the ribosomes do.",hidden:false},
       {row:3,at:new Date().toISOString(),reviewer:"Noah Brown",author:"Ava Smith",checks:{answers:"some",evidence:"no",sentences:"yes"},strong:"Your answer is easy to read.",add:"this is dumb lol",hidden:false}]}]};
     return{ok:true}}}
 function draw(){
   const tests=T.filter(t=>t);
-  $("out").innerHTML=`<section class="card"><div class="ctl"><label>Subject<select id="ar">${AREAS.map(a=>`<option value="${a[0]}"${a[0]===AREA?" selected":""}>${a[1]}</option>`).join("")}</select></label></div>
+  $("out").innerHTML=`<section class="card sw ${ON?"on":""}"><div class="ctl" style="align-items:center;justify-content:space-between">
+    <div><h2 style="margin:0">Peer Feedback is ${ON?"ON":"OFF"} for students</h2>
+    <p class="sub" style="margin:4px 0 0">${ON?"Students see Peer Feedback on Walker Labs and can give feedback in open rounds.":"Students don't see it on Walker Labs, and no round can start. Your rounds and comments stay saved."}</p></div>
+    <button class="${ON?"":"pri"}" id="onoff" aria-pressed="${ON}">${ON?"Turn off":"Turn on"}</button></div>
+    <p class="err" id="oe" style="color:var(--bad);font-weight:600;min-height:1.2em;margin:4px 0 0"></p></section>
+  <section class="card"><div class="ctl"><label>Subject<select id="ar">${AREAS.map(a=>`<option value="${a[0]}"${a[0]===AREA?" selected":""}>${a[1]}</option>`).join("")}</select></label></div>
   <h2 style="margin-top:14px">Start a round</h2>
-  ${tests.length?`<div class="ctl"><label style="flex:1;min-width:260px">Worksheet or assignment, and hour<select id="pt">${tests.map((t,i)=>`<option value="${i}">${esc(t.title)} · ${esc(t.hour)} hour · ${t.n} answers</option>`).join("")}</select></label><button class="pri" id="go">Start round</button></div>
+  ${tests.length?`<div class="ctl"><label style="flex:1;min-width:260px">Worksheet or assignment, and hour<select id="pt">${tests.map((t,i)=>`<option value="${i}">${esc(t.title)} · ${esc(t.hour)} hour · ${t.n} answers</option>`).join("")}</select></label><button class="pri" id="go"${ON?"":" disabled"}>Start round</button></div>${ON?"":`<p class="sub"><b>Turn Peer Feedback on above to start a round.</b></p>`}
   <p class="sub">Only work with written answers from the last 60 days shows here, and only when at least 3 students in that hour turned it in. Each student gets the next two classmates in a shuffled circle, so every answer gets about two reviews.</p>`
   :`<p>No ${esc((AREAS.find(a=>a[0]===AREA)||[])[1])} work with written answers from at least 3 students in one hour yet. Assign a worksheet (the Think and write part counts), then come back.</p>`}
   <p class="err" id="ge" style="color:var(--bad);font-weight:600;min-height:1.2em"></p></section>
   <section class="card"><h2>Rounds</h2>${R.length?R.map(rd).join(""):`<p class="sub">No rounds yet.</p>`}</section>`;
+  $("onoff").onclick=async()=>{const b=$("onoff"),want=!ON;b.disabled=true;$("oe").textContent="";
+    const j=await TT.api({action:"pfOnSet",on:want});b.disabled=false;
+    if(!j.ok){$("oe").textContent=j.error==="master"?"Only the main teacher account can turn Peer Feedback on or off.":"Couldn't change it: "+j.error;return}
+    ON=!!j.on;try{sessionStorage.removeItem("wlPeerOn")}catch(e){}draw()};
   $("ar").onchange=e=>{AREA=e.target.value;localStorage.setItem("mwPeerArea",AREA);load()};
   if($("go"))$("go").onclick=async()=>{const t=tests[+$("pt").value];$("go").disabled=true;$("ge").textContent="";
     const j=await TT.api({action:"pfStart",area:AREA,test:t.test,title:t.title,hour:t.hour});$("go").disabled=false;
@@ -88,11 +99,11 @@ function rd(r){const fb=r.feedback||[],given=new Set(fb.map(f=>f.reviewer)).size
     return `<tr class="${f.hidden?"hid":""}"><td>${esc(f.reviewer)}</td><td>${esc(f.author)}</td><td>${CK.map(c=>`${c[1]} ${LBL[f.checks&&f.checks[c[0]]]||"–"}`).join("<br>")}</td><td>${esc(f.strong)}</td><td>${w&&!f.hidden?'<span class="flag">⚠ </span>':""}${esc(f.add)}</td><td><button data-hide="${r.id}|${f.row}|${f.hidden?0:1}">${f.hidden?"Show":"Hide"}</button></td></tr>`}).join("")}</tbody></table></div>`:""}</div>`}
 async function load(){$("out").innerHTML='<p class="sub">Loading…</p>';
   try{const [a,b]=await Promise.all([TT.api({action:"pfTests",area:AREA}),TT.api({action:"pfList",area:AREA})]);
-    if(!a.ok||!b.ok)throw new Error((a.ok?b:a).error);T=a.tests||[];R=(b.rounds||[]).sort((x,y)=>x.at<y.at?1:-1);draw()}
+    if(!a.ok||!b.ok)throw new Error((a.ok?b:a).error);ON=!!(a.peerOn||b.peerOn);T=a.tests||[];R=(b.rounds||[]).sort((x,y)=>x.at<y.at?1:-1);draw()}
   catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><p>Couldn't load: ${esc(e.message)}</p></section>`}}
 TT.start(async()=>{
   try{const v=await TT.api({action:"ver"});
-    if(!v.ok||!v.peer37){$("out").innerHTML=`<section class="card"><h2>One server update first</h2><p>Peer Feedback needs version 37 of your results server. It's one small file: <a href="../update/#peer">Server update</a>. Then come back here. <a href="?demo">Try the demo</a> to see how it works.</p></section>`;return}
+    if(!v.ok||!v.peer37||!v.peer38){$("out").innerHTML=`<section class="card"><h2>One server update first</h2><p>Peer Feedback needs versions 37 and 38 of your results server. They're small files: <a href="../update/#peer">Server update</a>. Then come back here. <a href="?demo">Try the demo</a> to see how it works.</p></section>`;return}
     load()}catch(e){if(e.message!=="signin")$("out").innerHTML=`<p>Couldn't reach your Google Sheet: ${esc(e.message)}</p>`}
 });
 }

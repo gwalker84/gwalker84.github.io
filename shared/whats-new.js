@@ -10,8 +10,6 @@ window.WL_NEW = [
     t: 'Stuck on a worksheet, test, lab or game? Press 🙋 I\'m stuck at the bottom of the screen to get in line for help. Mr. Walker sees who asked first. Keep trying the next question while you wait.' },
   { d: '2026-12-22', i: '📖', n: 'Easier reading on worksheets', k: 'upgrade', h: '/virtual-labs/worksheets/',
     t: 'Science and 6th grade geography worksheets have an Easier reading button by the passage. It shows the same facts in shorter sentences, so you can answer every question.' },
-  { d: '2026-12-22', i: '💬', n: 'Peer Feedback', k: 'feature', h: '/labs/peer/',
-    t: 'When Mr. Walker starts a round, read two classmates\' written answers with no names, and help them make it better with a quick checklist and two kind comments. Later you get feedback on your own answer.' },
   { d: '2026-12-22', i: '⌨️', n: 'Typing Quest', k: 'game', h: '/typing/',
     t: 'Learn to type the right way in 55 lessons across 9 islands, from the home row to numbers and symbols. Beat a boss on every island, hatch critters (get 3 stars for shiny ones), earn badges, race your classmates when Mr. Walker opens a class race, and play Typing Race and Word Meteors.' },
   { d: '2026-12-22', i: '🥽', n: 'Lab Safety Certification', k: 'feature', h: '/virtual-labs/lab-safety/',
