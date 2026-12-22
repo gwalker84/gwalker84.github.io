@@ -41,7 +41,37 @@
     return Math.round((Date.now() - t0) / 60000) + ' min on page';
   }
   function finished() { if (window.mwLiveDone) { try { return !!window.mwLiveDone(); } catch (e) {} } var r = document.getElementById('results'); return !!(isTest && r && !r.hidden); }
-  function status() { return finished() ? 'done' : document.visibilityState === 'hidden' || awayAt ? 'away' : 'active'; }
+  /* "I'm stuck": the student gets in line for help; the teacher's Live monitor lists them oldest first (status help@<time>) */
+  var HELP_MS = 20 * 60000, helpAt = 0;
+  try { var hk = JSON.parse(sessionStorage.getItem('mwHelp') || 'null'); if (hk && hk.p === location.pathname + location.search && Date.now() - hk.at < HELP_MS) helpAt = hk.at; } catch (e) {}
+  function helpOn() { if (helpAt && Date.now() - helpAt > HELP_MS) { helpAt = 0; paintHelp(); } return !!helpAt; }
+  function status() { return finished() ? 'done' : helpOn() ? 'help@' + helpAt : document.visibilityState === 'hidden' || awayAt ? 'away' : 'active'; }
+  function setHelp(on) { helpAt = on ? Date.now() : 0; try { if (on) sessionStorage.setItem('mwHelp', JSON.stringify({ p: location.pathname + location.search, at: helpAt })); else sessionStorage.removeItem('mwHelp'); } catch (e) {}
+    events.push(stamp() + (on ? ' asked for help' : ' got unstuck')); paintHelp(); send(false); }
+  var hb = null, hn = null;
+  function paintHelp() {
+    if (!hb) return; var s = who(), show = !!s && !finished() && !window.MW_PREVIEW;
+    hb.hidden = !show; hn.hidden = !show || !helpAt;
+    var tw = (s && s.tch) ? 'Your teacher' : 'Mr. Walker';
+    hb.textContent = helpAt ? '✓ I figured it out' : '🙋 I\'m stuck'; hb.setAttribute('aria-pressed', helpAt ? 'true' : 'false');
+    hb.className = 'mw-help' + (helpAt ? ' on' : '');
+    hn.textContent = tw + ' can see you\'re in line for help. Try the next question while you wait.';
+  }
+  function helpUI() {
+    if (hb || !document.body) return;
+    if (/\/(worksheets|escape-rooms|slides|explorers|games|real-life|new|hunt)\/$/.test(location.pathname) && !isTest) return; /* list pages: nothing to get stuck on */
+    var st = document.createElement('style');
+    st.textContent = '.mw-help{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:2147481000;font:700 15px Lexend,system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid #f2b632;background:light-dark(#fff8e1,#3a2f12);color:light-dark(#3d2e00,#ffe9a8);box-shadow:0 4px 14px #0003;cursor:pointer}' +
+      '.mw-help.on{background:#2f9e44;border-color:#2f9e44;color:#fff}.mw-help:focus-visible{outline:3px solid #f2b632;outline-offset:3px}' +
+      '.mw-helpn{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:2147481000;max-width:min(92vw,360px);font:600 13px/1.4 Lexend,system-ui,sans-serif;text-align:center;padding:6px 12px;border-radius:12px;background:light-dark(#1d2b3a,#e6ecf6);color:light-dark(#fff,#14203a)}' +
+      '@media print{.mw-help,.mw-helpn{display:none}}';
+    document.head.appendChild(st);
+    hb = document.createElement('button'); hb.type = 'button'; hb.onclick = function () { setHelp(!helpAt); };
+    hn = document.createElement('div'); hn.className = 'mw-helpn'; hn.setAttribute('role', 'status');
+    document.body.appendChild(hn); document.body.appendChild(hb); paintHelp();
+    addEventListener('mwstudent', paintHelp); setInterval(paintHelp, 15000);
+  }
+
   function stamp() { var d = new Date(); return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }); }
   function cfg(cb) { if (window.RESULTS_URL !== undefined) { URL_ = window.RESULTS_URL || ''; return cb(); }
     var s = document.createElement('script'); s.src = '/tests/shared/config.js'; s.onload = function () { URL_ = window.RESULTS_URL || ''; cb(); }; document.head.appendChild(s); }
@@ -65,10 +95,11 @@
   var tick = 0;
   function loop() {
     tick++;
-    if (finished() && !sentDone) { sentDone = true; events.push(stamp() + ' submitted'); send(false); }
+    if (finished() && !sentDone) { sentDone = true; if (helpAt) { helpAt = 0; paintHelp(); } events.push(stamp() + ' submitted'); send(false); }
     else if (Date.now() - lastSent > (document.visibilityState === 'visible' ? 25000 : 60000)) send(false);
   }
   document.addEventListener('input', function () { if (Date.now() - lastSent > 8000) send(false); }, true);
   cfg(function () { setTimeout(function () { events.push(stamp() + ' opened'); send(false); }, 1500); setInterval(loop, 5000); });
+  if (document.body) helpUI(); else document.addEventListener('DOMContentLoaded', helpUI);
   window.mwLive = { send: send };
 })();

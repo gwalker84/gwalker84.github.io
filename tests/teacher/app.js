@@ -201,7 +201,7 @@ function ago(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+"s ago":M
 function dur(s){s=+s||0;return s<60?s+"s":Math.floor(s/60)+"m "+(s%60)+"s"}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.25)}catch(e){}}
 function liveView(){const L=$("live");
-  if(!$("lvTable")){L.innerHTML=`<section class="card"><h2>Live monitor</h2><p class="sub">See what each signed-in student is working on right now: tests, labs, escape rooms, and explorers. A red row means the student has left the page: they switched tabs, opened another window, or minimized it. This view updates itself every 10 seconds.</p>
+  if(!$("lvTable")){L.innerHTML=`<section class="card"><h2>Live monitor</h2><p class="sub">See what each signed-in student is working on right now: tests, labs, escape rooms, and explorers. A yellow row at the top means a student pressed 🙋 I'm stuck; they're listed in the order they asked. A red row means the student has left the page: they switched tabs, opened another window, or minimized it. This view updates itself every 10 seconds.</p>
   <div class="lv-ctl"><label>Hour <select id="lvHour"><option value="">All hours</option>${["1st","2nd","3rd","4th","5th","6th","7th","8th"].map(h=>`<option>${h}</option>`).join("")}</select></label>
   <label>Show <select id="lvWin"><option value="0.25">Last 15 minutes</option><option value="1">Last hour</option><option value="4">Today (4 hours)</option><option value="12">Last 12 hours</option></select></label>
   <label><input type="checkbox" id="lvTests"> Tests only</label><label><input type="checkbox" id="lvAll"> Every page (not just each student's latest)</label><label><input type="checkbox" id="lvBeep" checked> Beep when someone leaves</label>
@@ -215,15 +215,17 @@ async function liveLoad(){try{const r=await api({action:"live",area:AREA,hours:+
 function liveDraw(){if(!$("lvTable"))return;const now=LV.now+(Date.now()-LV.got),hr=$("lvHour").value,onlyT=$("lvTests").checked;
   let R=LV.rows.filter(x=>(!hr||x.hour===hr)&&(!onlyT||/^TEST:/.test(x.page)));
   if(!$("lvAll").checked){const m={};R.forEach(x=>{const k=nmz(x.name)+"|"+x.hour;if(!m[k]||m[k].at<x.at)m[k]=x});R=Object.values(m)}
-  const st=x=>x.status==="done"?"done":now-x.at>90000?"gone":x.status==="away"?"away":"on";
-  const rank={away:0,on:1,done:2,gone:3};R.sort((a,b)=>rank[st(a)]-rank[st(b)]||(+b.leaves||0)-(+a.leaves||0)||String(a.name).localeCompare(b.name));
-  const c={on:0,away:0,done:0,gone:0};R.forEach(x=>c[st(x)]++);const lv=R.filter(x=>+x.leaves>0).length;
-  $("lvSum").innerHTML=`<div>🟢 On the page<b>${c.on}</b></div><div>🔴 Off the page now<b>${c.away}</b></div><div>⚠️ Left at least once<b>${lv}</b></div><div>✅ Submitted<b>${c.done}</b></div><div>⚪ No signal<b>${c.gone}</b></div>`;
+  const hAt=x=>{const m=/^help@(\d+)/.exec(x.status||"");return m?+m[1]:0};
+  const st=x=>x.status==="done"?"done":now-x.at>90000?"gone":hAt(x)?"help":x.status==="away"?"away":"on";
+  const rank={help:-1,away:0,on:1,done:2,gone:3};R.sort((a,b)=>rank[st(a)]-rank[st(b)]||(st(a)==="help"?hAt(a)-hAt(b):0)||(+b.leaves||0)-(+a.leaves||0)||String(a.name).localeCompare(b.name));
+  const c={help:0,on:0,away:0,done:0,gone:0};R.forEach(x=>c[st(x)]++);const lv=R.filter(x=>+x.leaves>0).length;
+  $("lvSum").innerHTML=`<div>🙋 Need help<b>${c.help}</b></div><div>🟢 On the page<b>${c.on}</b></div><div>🔴 Off the page now<b>${c.away}</b></div><div>⚠️ Left at least once<b>${lv}</b></div><div>✅ Submitted<b>${c.done}</b></div><div>⚪ No signal<b>${c.gone}</b></div>`;
   const awayNow=new Set(R.filter(x=>st(x)==="away").map(x=>x.sid));let fresh=0;awayNow.forEach(s=>{if(!LV.away.has(s))fresh++});
+  const helpNow=new Set(R.filter(x=>st(x)==="help").map(x=>x.sid+"@"+hAt(x)));LV.help=LV.help||new Set();let freshH=0;helpNow.forEach(k=>{if(!LV.help.has(k))freshH++});if(freshH&&!LV.first)beep();LV.help=helpNow;
   if(fresh&&!LV.first&&$("lvBeep").checked)beep();LV.away=awayNow;LV.first=false;
   document.title=document.title.replace(/^\(\d+ away\) /,"");if(c.away)document.title=`(${c.away} away) `+document.title;
-  const S={on:"🟢 On the page",away:"🔴 Off the page",done:"✅ Submitted",gone:"⚪ No signal"};
-  $("lvTable").innerHTML=R.length?`<thead><tr><th>Student</th><th>Hour</th><th>Working on</th><th>Progress</th><th>Status</th><th>Left the page</th><th>Time away</th><th>Last update</th><th>Recent activity</th></tr></thead><tbody>${R.map(x=>{const s=st(x);return `<tr class="${s}"><td><b>${esc(x.name)}</b></td><td>${esc(x.hour)}</td><td><a href="${esc(x.path)}" target="_blank" rel="noopener">${esc(x.page)}</a></td><td>${esc(x.prog)}</td><td>${S[s]}</td><td class="${+x.leaves?"lv-bad":""}">${+x.leaves||0}×</td><td>${dur(x.away)}</td><td>${ago(now-x.at)}</td><td class="lv-ev">${esc(x.events)}</td></tr>`}).join("")}</tbody>`
+  let qn=0;const S={help:"🙋 Needs help",on:"🟢 On the page",away:"🔴 Off the page",done:"✅ Submitted",gone:"⚪ No signal"};
+  $("lvTable").innerHTML=R.length?`<thead><tr><th>Student</th><th>Hour</th><th>Working on</th><th>Progress</th><th>Status</th><th>Left the page</th><th>Time away</th><th>Last update</th><th>Recent activity</th></tr></thead><tbody>${R.map(x=>{const s=st(x);return `<tr class="${s}"><td><b>${esc(x.name)}</b></td><td>${esc(x.hour)}</td><td><a href="${esc(x.path)}" target="_blank" rel="noopener">${esc(x.page)}</a></td><td>${esc(x.prog)}</td><td>${s==="help"?`<b>🙋 #${++qn} in line</b><br><span class="sub">waiting ${ago(now-hAt(x)).replace(" ago","")}</span>`:S[s]}</td><td class="${+x.leaves?"lv-bad":""}">${+x.leaves||0}×</td><td>${dur(x.away)}</td><td>${ago(now-x.at)}</td><td class="lv-ev">${esc(x.events)}</td></tr>`}).join("")}</tbody>`
    :`<tbody><tr><td>No signed-in students in this time window yet.</td></tr></tbody>`;
   $("lvStat").textContent="Updated "+ago(Date.now()-LV.got);}
 /* ---------- class rosters (shared, saved in the Google Sheet) ---------- */
