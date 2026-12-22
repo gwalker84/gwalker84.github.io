@@ -83,6 +83,11 @@
       "8.LS4.6": "Be the bird and watch the best-hidden bugs take over the population.",
       "8.LS4.5": "Be the bird and see which bug traits get passed on over many generations.",
       "8.LS4.4": "See how one helpful trait helps bugs survive and have more young." }],
+    ["rocket", "🚀", "Rocket Launch Lab", "/virtual-labs/rocket-lab/", "sci", "Game", {
+      "8.PS2.1": "See the rocket push exhaust down while the exhaust pushes the rocket up, then design a docking bumper so a capsule and the space station collide gently.",
+      "8.PS2.2": "Compare thrust with weight, add mass and watch acceleration drop, and see why astronauts feel heavier as fuel burns off.",
+      "5.PS2.1": "Watch gravity pull your rocket down the whole flight, even at the very top and 100 km up.",
+      "7.PS3.1": "Land an egg gently and see why twice the landing speed means four times the kinetic energy." }],
     ["rover", "🚀", "Mars Rover Mission", "/virtual-labs/mars-rover/", "sci", "Game", {
       "5.PS2.1": "Learn that gravity pulls your lander down toward the center of Mars, then land it safely.",
       "7.PS3.1": "Read your touchdown kinetic energy from mass and speed and keep it under what your landing system can absorb.",

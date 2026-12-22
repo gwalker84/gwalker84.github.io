@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rocket Launch Lab · Walker Labs</title>
+<meta name="description" content="Rocket Launch Lab: design water rockets, model rockets and a space launcher, then launch them and watch Newton's third law in action. Thrust vs weight, mass and acceleration, drag, parachutes, staging, and a spacewalk and docking challenge with two colliding objects (8.PS2.1, 8.PS2.2, 5.PS2.1, 7.PS3.1).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3fb,#0b1020);--card:light-dark(#fff,#141c33);--ink:light-dark(#14203a,#e6ecfa);--mut:light-dark(#4f5d7a,#a7b3cf);--line:light-dark(#d3dcee,#2a3657);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--soft:light-dark(#eef2fb,#1c2542);--acc:light-dark(#2f5fc4,#8fb2ff)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#0d1640,#2f4fb8 55%,#e8701a);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1200px;margin:auto;padding:14px max(2vw,10px) 120px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible,textarea:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+textarea{font:16px Lexend,sans-serif;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%;min-height:90px;resize:vertical}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}@media(max-width:900px){.wrap{grid-template-columns:1fr}}@media(min-width:901px){.side{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;background:var(--card)}
+.pill.warn{border-color:#c92a2a;color:var(--no)}.pill.good{border-color:#2e9d52;color:var(--ok)}
+.stage h2{font-size:clamp(22px,3.6vw,28px);margin-bottom:6px}.stage p{margin:6px 0}.stage h3{font-size:19px;margin:12px 0 4px}
+.k{color:var(--mut);font-size:14px}.stars{color:#d99a00;letter-spacing:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.stage .row.end{justify-content:flex-end}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.chaps button{display:grid;gap:3px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:12px}
+.chaps button .e{font-size:34px;line-height:1}.chaps button b{font:600 18px Fredoka,Lexend,system-ui,sans-serif}.chaps button small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.chaps button.next{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63255}
+.goals{display:grid;gap:4px;margin:6px 0;padding:0;list-style:none}.goals li{border:1px solid var(--line);border-radius:12px;padding:4px 10px;background:var(--soft)}
+.goals li.ok{border-color:#2e9d52}.goals li.no{border-color:#c92a2a}
+/* design */
+.dz{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:start}@media(max-width:560px){.dz{grid-template-columns:1fr}.dz .prev{order:-1}}
+.prev{position:sticky;top:6px;text-align:center}.prev svg{width:100%;max-width:120px;height:auto;display:block;margin:auto;border-radius:14px}
+.cat{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}.cat:first-child{border-top:0;margin-top:0;padding-top:0}
+.cat h3{margin:0 0 2px}.cat .k{margin:0 0 6px}
+.opts2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.opts2 button{display:grid;gap:2px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:8px 10px}
+.opts2 button b{font-weight:600}.opts2 button small{color:var(--mut);font-size:13px;line-height:1.3}
+.opts2 button[aria-pressed="true"]{border-color:#f2b632;background:light-dark(#fff4d6,#3a2f12);box-shadow:0 0 0 3px #f2b63255}
+.fb{border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}
+.fb b.okt{color:var(--ok)}.fb b.not{color:var(--no)}.fb p{margin:4px 0}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.opts button.ok:disabled{opacity:1}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.shake{animation:shake .3s}
+/* flight */
+.fly{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;align-items:start}@media(max-width:620px){.fly{grid-template-columns:1fr}}
+.scene{width:100%;height:auto;display:block;border-radius:14px;max-height:72vh}
+.fly .scene{max-width:420px;margin:auto}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:6px}.read div{border:1px solid var(--line);border-radius:12px;padding:4px 8px;background:var(--soft);font-size:13px;color:var(--mut)}.read b{display:block;font:700 19px Fredoka,Lexend,sans-serif;color:var(--ink)}
+.forces{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px}.forces li{border:1px solid var(--line);border-radius:10px;padding:4px 8px;display:flex;justify-content:space-between;gap:6px}.forces li b{white-space:nowrap}
+.forces .pair{border-color:#e8701a}.forces .net{background:var(--soft)}
+.third{font-size:13.5px;color:var(--mut);margin:6px 0 0}
+table.log{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}table.log th,table.log td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}table.log th{font-weight:600;color:var(--mut)}
+.logw{overflow-x:auto}
+.tag{display:inline-block;border:1px solid #2e9d52;color:var(--ok);border-radius:999px;padding:0 8px;font-size:12.5px;white-space:nowrap}
+.side h3{font-size:18px;margin:4px 0}.side p,.side li{font-size:14.5px}.side ul{padding-left:18px;margin:4px 0 10px}
+.side details{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}.side summary{cursor:pointer;font-weight:600}
+.side table{width:100%;border-collapse:collapse;font-size:14px}.side td{padding:2px 0;border-bottom:1px solid var(--line)}.side td:last-child{text-align:right;font-weight:600}
+.meter{position:relative;height:16px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:4px 0}.meter i{position:absolute;left:0;top:0;bottom:0;background:#2e9d52}.meter i.bad{background:#c92a2a}
+.big{font:700 clamp(28px,6vw,40px) Fredoka,Lexend,sans-serif}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+.sr{position:absolute;left:-9999px}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🚀 Rocket Launch Lab</h1><p>Design rockets, launch them, and see Newton's third law in action.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="wrap"><section class="card stage" id="stage"></section><aside class="card side" id="side"></aside></div>
+<footer>Walker Labs · Rocket Launch Lab · 8.PS2.1 · 8.PS2.2 · 5.PS2.1 · 7.PS3.1</footer>
+</main>
+<p class="sr" id="say" aria-live="assertive"></p>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="data.js"></script>
+<script src="sim.js"></script>
+<script src="rules.js"></script>
+<script src="game.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

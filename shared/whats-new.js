@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-22', i: '🚀', n: 'Rocket Launch Lab', k: 'game', h: '/virtual-labs/rocket-lab/',
+    t: 'Design rockets and launch them: a soda-bottle water rocket, model rockets with parachutes and stages, and a space launcher for three astronauts. Watch thrust, weight and drag as it flies, then dock a capsule with the space station without a crash.' },
   { d: '2026-12-22', i: '🧪', n: 'Periodic Table Explorer', k: 'game', h: '/virtual-labs/periodic-table/',
     t: 'Tap any of the 118 elements to see its protons, neutrons and electrons, its Bohr model, its family and where you find it. Then play five quiz games, from Find It to Mystery Element.' },
   { d: '2026-12-22', i: '🦠', n: 'Outbreak HQ', k: 'game', h: '/virtual-labs/outbreak/',
