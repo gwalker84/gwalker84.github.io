@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-22', i: '🥽', n: 'Lab Safety Certification', k: 'feature', h: '/virtual-labs/lab-safety/',
+    t: 'Learn the lab safety rules in seven quick stations: dress Jordan for the lab, find the safety equipment, read the warning symbols, sort safe and unsafe moves, and spot 8 hazards in a messy lab. Pass the test to print your Lab Safety Certificate.' },
   { d: '2026-12-22', i: '🔢', n: 'Math escape rooms', k: 'game', h: '/math/escape-rooms/',
     t: 'An escape room for every math standard, 43 in all, for 5th grade through Pre-Algebra. Crack a number dial, a word lock, true-or-false arrows, an order puzzle and a final question lock. The questions change every game.' },
   { d: '2026-12-22', i: '🔭', n: 'Math Standard Explorers', k: 'feature', h: '/math/explorers/',

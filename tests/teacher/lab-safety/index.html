@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Safety · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#0b6e63}.hd .top{max-width:1100px}.wrap{max-width:1100px}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;min-height:44px}
+.sw input{width:22px;height:22px;min-height:0;margin:0;flex:none}
+.msg{font-weight:600;min-height:1.3em;margin:8px 0 0}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:0 0 12px}
+.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl select{min-height:44px;font-size:15px;padding:6px 8px}
+.big{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 10px}.big div{border:1px solid var(--line);border-radius:14px;padding:8px 16px;min-width:140px}
+.big div{display:grid;gap:0;align-content:start}.big b{display:block;font:700 28px/1.1 Fredoka,sans-serif;margin:0}.big span{font-size:13px;color:var(--mut)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}thead th{background:var(--soft);font-size:13px}
+td button{min-height:36px;padding:2px 12px;font-size:13px}
+.ok{color:var(--ok);font-weight:700}.try{color:#b35c00;font-weight:600}.no{color:var(--mut)}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:14px;text-align:center}
+details summary{cursor:pointer;font-weight:600}
+#cards{display:none}
+@media print{
+  .hd,footer,#tt-who,.noprint,#tt-gate,#tt-app>*:not(#cards),#wlDock,.wlt-bar,header{display:none!important}body{background:#fff}
+  #cards{display:block}
+  .cc{border:6px double #0b6e63;padding:22px;margin:0 0 18px;text-align:center;break-inside:avoid;font:15px Lexend,sans-serif;color:#000;page-break-after:always}
+  .cc h2{font:700 30px Fredoka,sans-serif;color:#0b6e63;margin:6px 0}.cc .n{font:700 30px Fredoka,sans-serif;border-bottom:2px solid #000;display:inline-block;padding:0 18px;margin:8px 0}
+}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🥽 Lab Safety Certification</h1>
+  <p>Students do seven short safety stations, pass a 15-question test with 80%, sign a safety pledge and print a certificate. See who's certified, and choose whether the hands-on labs wait until they are.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card noprint" id="swc"><p class="sub">Loading…</p></section>
+    <section class="card noprint"><h2>Who's certified</h2><div id="out"><p class="sub">Loading…</p></div></section>
+    <div id="cards"></div>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Lab Safety Certification</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,KEY="unit:lab-safety",ID="lab:/virtual-labs/lab-safety/",PASS=80;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+const day=s=>{const d=new Date(s);return isNaN(d)?String(s||""):d.toLocaleDateString(undefined,{month:"short",day:"numeric"})};
+const ymd=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let C={v:1,req:true,ok:{}},ROS=[],ROWS=[],H=localStorage.getItem("mwLSHour")||"";
+async function saveCfg(msgEl,okText){
+  if(msgEl)msgEl.textContent="Saving…";
+  const j=await TT.api({action:"docSave",key:KEY,title:"Lab Safety Certification",doc:{v:1,req:!!C.req,ok:C.ok}});
+  if(!j.ok){if(msgEl)msgEl.textContent="Could not save: "+(j.error==="action"?"the server needs an update":j.error);return false}
+  try{localStorage.removeItem("mwLSCfg")}catch(e){}
+  if(msgEl)msgEl.textContent=okText;return true}
+function drawSwitch(){
+  $("swc").innerHTML=`<h2>Lock the labs until students are certified</h2>
+    <label class="sw"><input type="checkbox" id="req" ${C.req?"checked":""}> Students must pass Lab Safety before they open a hands-on lab or dissection</label>
+    <p class="sub" style="margin:4px 0 0">${C.req?"On now (it starts on).":"Off now."} This covers 36 hands-on virtual labs, the 8 dissections and the dissection page. Games, escape rooms, review pages, worksheets, tests and Explorers stay open. A locked student sees a “Start Lab Safety” button and comes right back to the lab after passing. You're never locked out while you're signed in here (Student preview shows the lock).</p>
+    <div class="ctl" style="margin:12px 0 0"><button class="pri" id="sv">Save</button><a class="wl-btn sec" href="/virtual-labs/lab-safety/" target="_blank" rel="noopener">Try the course</a></div>
+    <p class="msg" id="svM" aria-live="polite"></p>
+    <details style="margin-top:8px"><summary>How to give it to students</summary><ul style="margin:6px 0 0;padding-left:20px"><li>Assign it like any lab: search for <b>Lab Safety Certification</b> in Assignments. A student is done once they pass.</li><li>Or turn on the lock above, and students get sent to it the first time they open a lab.</li><li>Each test try is a row in Results with the score. Students can retake it with new questions.</li></ul></details>`;
+  $("sv").onclick=async()=>{C.req=$("req").checked;const t=C.req?"✓ Saved. Hands-on labs now wait for the certificate. Students who already passed aren't asked again. Students on a lab page see it within 10 minutes.":"✓ Saved. The labs are open to everyone within 10 minutes.";if(await saveCfg($("svM"),t)){drawSwitch();$("svM").textContent=t}}}
+function students(){
+  const S={},put=(n,h,g)=>{const k=nk(n)+"|"+h;if(!S[k])S[k]={k,name:n,hour:h,grade:String(g||"").replace(/\D/g,""),tries:[]};return S[k]};
+  ROS.forEach(r=>put(r.name,r.hour,r.grade));
+  ROWS.forEach(r=>{if(r.id===ID){const p=Number(r.adj!==""&&r.adj!=null?r.adj:r.score);put(r.name,r.hour,r.grade).tries.push({p:isNaN(p)?0:p,at:r.at})}});
+  return Object.values(S).map(s=>{const best=s.tries.slice().sort((a,b)=>b.p-a.p)[0]||null,pass=s.tries.filter(t=>t.p>=PASS).sort((a,b)=>String(a.at).localeCompare(String(b.at)))[0]||null,hand=C.ok[s.k]||"";
+    return Object.assign(s,{best,pass,hand,cert:!!(pass||hand)})}).sort((a,b)=>HOURS.indexOf(a.hour)-HOURS.indexOf(b.hour)||a.name.localeCompare(b.name))}
+function draw(){
+  const all=students(),hrs=[...new Set(all.map(s=>s.hour))].sort((a,b)=>HOURS.indexOf(a)-HOURS.indexOf(b)),L=all.filter(s=>!H||s.hour===H);
+  const nc=L.filter(s=>s.cert).length,nt=L.filter(s=>!s.cert&&s.tries.length).length;
+  if(!all.length){$("out").innerHTML=`<p class="empty">No students yet. Students show here from your roster, or once they take the test.</p>`;return}
+  $("out").innerHTML=`<div class="ctl"><label>Hour<select id="fH"><option value="">All hours</option>${hrs.map(h=>`<option${h===H?" selected":""}>${esc(h)}</option>`).join("")}</select></label><button id="rl">↻ Refresh</button><button id="pc" ${nc?"":"disabled"}>🖨 Print certificates (${nc})</button></div>
+    <div class="big"><div><b>${nc}</b><span>certified</span></div><div><b>${nt}</b><span>tried, not passed yet</span></div><div><b>${L.length-nc-nt}</b><span>haven't tried</span></div></div>
+    <div class="tw"><table><thead><tr><th scope="col">Student</th><th scope="col">Hour</th><th scope="col">Status</th><th scope="col">Best test</th><th scope="col">Tries</th><th scope="col"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Mark by hand</span></th></tr></thead><tbody>
+    ${L.map(s=>`<tr><th scope="row" style="font-weight:600">${esc(s.name)}</th><td>${esc(s.hour)}</td>
+      <td>${s.pass?`<span class="ok">✅ Certified ${esc(day(s.pass.at))}</span>`:s.hand?`<span class="ok">✅ Marked by you ${esc(day(s.hand))}</span>`:s.tries.length?`<span class="try">Not passed yet</span>`:`<span class="no">Not started</span>`}</td>
+      <td>${s.best?esc(Math.round(s.best.p))+"%":"–"}</td><td>${s.tries.length||"–"}</td>
+      <td>${s.pass?"":s.hand?`<button data-un="${esc(s.k)}" data-n="${esc(s.name)}">Undo</button>`:`<button data-mk="${esc(s.k)}" data-n="${esc(s.name)}">Mark certified</button>`}</td></tr>`).join("")}</tbody></table></div>
+    <p class="sub" style="margin-top:8px">“Mark certified” is for a student who passed some other way, like a paper safety test. It counts for the lab lock.</p><p class="msg" id="mkM" aria-live="polite"></p>`;
+  $("fH").onchange=e=>{H=e.target.value;localStorage.setItem("mwLSHour",H);draw()};
+  $("rl").onclick=load;
+  $("pc").onclick=()=>{const cs=L.filter(s=>s.cert);$("cards").innerHTML=cs.map(s=>`<div class="cc"><div style="font-size:34px">🥽🔬🧪</div><div style="letter-spacing:.15em;font-size:12px">WALKER LABS</div><h2>Lab Safety Certificate</h2><p>This certifies that</p><div class="n">${esc(s.name)}</div><p>${esc(s.hour)} hour</p><p>has completed the Walker Labs Lab Safety Certification${s.pass?` with ${esc(Math.round(s.best.p))}%`:""}.</p><p style="margin-top:26px">Date: ${esc(day(s.pass?s.pass.at:s.hand))} &nbsp; &nbsp; Teacher: ____________________</p></div>`).join("");print()};
+  document.querySelectorAll("[data-mk],[data-un]").forEach(b=>b.onclick=async()=>{const k=b.dataset.mk||b.dataset.un,on=!!b.dataset.mk;
+    if(on&&!confirm(`Mark ${b.dataset.n} as Lab Safety certified? They can open the labs without taking the test.`))return;
+    b.disabled=true;if(on)C.ok[k]=ymd();else delete C.ok[k];
+    const t=on?`✓ ${b.dataset.n} is marked certified.`:`✓ Mark removed for ${b.dataset.n}.`;if(await saveCfg($("mkM"),t)){draw();$("mkM").textContent=t}else{if(on)delete C.ok[k];b.disabled=false}})}
+async function load(){
+  $("out").innerHTML=`<p class="sub">Loading…</p>`;
+  try{const [d,r,ro]=await Promise.all([TT.api({action:"docGet",key:KEY}),TT.api({action:"results",area:"sci"}),TT.api({action:"roster"}).catch(()=>({ok:false}))]);
+    if(d.ok&&d.doc&&typeof d.doc==="object")C={v:1,req:d.doc.req!==false,ok:d.doc.ok&&typeof d.doc.ok==="object"?d.doc.ok:{}};
+    if(!r.ok)throw new Error(r.error);ROWS=r.rows||[];ROS=ro.ok?ro.roster||[]:[];drawSwitch();draw()}
+  catch(e){if(e.message!=="signin")$("out").innerHTML=`<p>Couldn't load students' work: ${esc(e.message)}</p>`}}
+TT.start(load);
+}
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>
