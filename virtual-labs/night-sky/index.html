@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Sky Planetarium · Walker Labs</title>
+<meta name="description" content="Night Sky Planetarium: the real night sky over Marble City, Oklahoma for any date and time. Find constellations, the North Star and the planets, play the night to watch the stars turn, and see how the sky changes with the seasons as Earth orbits the Sun (5.ESS1.1, 5.ESS1.2, 8.ESS1.1, 8.ESS1.3).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1fb,#070a18);--card:light-dark(#fff,#111733);--ink:light-dark(#141a33,#e6e9fb);--mut:light-dark(#4f5878,#a3abcf);--line:light-dark(#d3d8ee,#2b3463);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--soft:light-dark(#eef0fb,#182046);--acc:light-dark(#3b4fb8,#9fb0ff)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:radial-gradient(ellipse at 70% 0%,#3a3f8f,#141a46 55%,#05071a);color:#fff;padding:14px max(4vw,14px) 16px;position:relative;overflow:hidden}header a{color:#fff;font-size:14px}
+header::after{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 30%,#fff,transparent),radial-gradient(1px 1px at 35% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 58% 22%,#fff,transparent),radial-gradient(1px 1px at 80% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 92% 25%,#ffd9a0,transparent),radial-gradient(1px 1px at 22% 85%,#fff,transparent);opacity:.8;pointer-events:none}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1240px;margin:auto;padding:14px max(2vw,10px) 120px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,canvas:focus-visible,a:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+button[aria-pressed="true"].g{border-color:#f2b632;background:light-dark(#fff4d6,#3a2f12)}
+input[type=date]{font:16px Lexend,sans-serif;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+input[type=range]{accent-color:#f2b632;min-height:44px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}@media(max-width:940px){.wrap{grid-template-columns:1fr}}@media(min-width:941px){.side{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}}
+#mission{margin-bottom:12px}#mission:focus{outline:none}#mission h2{font-size:clamp(20px,3.2vw,26px);margin:6px 0}#mission p{margin:6px 0}
+.k{color:var(--mut);font-size:14px}.stars{color:#d99a00;letter-spacing:2px}.big{font:700 clamp(30px,6vw,44px) Fredoka,Lexend,sans-serif;margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.row.end{justify-content:flex-end}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.chaps button{display:grid;gap:3px;justify-items:start;align-content:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:12px}
+.chaps button .e{font-size:34px;line-height:1}.chaps button b{font:600 18px Fredoka,Lexend,system-ui,sans-serif}.chaps button small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.chaps button.next{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63255}.chaps button small.stars{color:#d99a00}
+.nar{font-size:17px}
+.fb{border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}
+.fb b.okt,.mk b.okt{color:var(--ok)}.fb b.not,.mk b.not{color:var(--no)}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}.opts button.ok:disabled{opacity:1}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.shake{animation:shake .3s}
+.hint{font-size:15px;color:var(--mut);margin:4px 0}.hint.ok{color:var(--ok);font-weight:600}
+.viewer{padding:10px}
+.skyw{position:relative;border-radius:14px;overflow:hidden;border:3px solid #2b2f6b;background:#05071a}
+#sky{display:block;width:100%;touch-action:none;cursor:crosshair}
+.ctl{display:grid;gap:6px;margin-top:4px}.ctl .row{margin-top:0}
+.tl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tslot{flex:1 1 380px}.tslot input[type=range]{flex:1 1 140px}.tl #tlab{min-width:84px;font-weight:600;font-size:14.5px}.ctl button{min-height:40px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-width:44px;padding:6px 9px}
+.tog button{font-size:14px;padding:6px 10px}
+.side h3{font-size:18px;margin:4px 0}.side p,.side li{font-size:14.5px}.side ul{padding-left:18px;margin:4px 0 10px}
+.side section{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.side section:first-child{border-top:0;margin-top:0;padding-top:0}
+#orbit svg{width:100%;max-width:240px;display:block;margin:auto;color:var(--ink)}
+#info h3{font-size:18px}#info p{margin:4px 0}
+.mchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:6px 0}.mchips button{display:grid;justify-items:center;gap:0;padding:4px 6px;font-weight:400}.mchips small{font-size:12.5px;color:var(--mut)}
+.tpick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;font-weight:600}.tpick button{min-height:40px}
+.sunbox{display:grid;gap:6px}.sunbox canvas{width:100%;height:auto;border-radius:12px;max-width:600px}
+footer{text-align:center;color:var(--mut);font-size:13.5px;padding:10px 0 30px}
+.sr{position:absolute;left:-9999px}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🔭 Night Sky Planetarium</h1><p>The real sky over Marble City, Oklahoma. Find the constellations and planets, and watch the sky change through the night and the year.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="wrap">
+<div>
+<section class="card" id="mission" tabindex="-1" aria-live="polite"></section>
+<section class="card viewer">
+<div class="skyw"><canvas id="sky" tabindex="0" aria-label="Sky view. Drag to look around and tap a star, planet or constellation. With the keyboard, use the arrow keys to move the pointer and Enter to pick; hold Shift with the arrow keys to look around." role="img"></canvas></div>
+<p class="k" id="cursorTx" aria-live="polite" style="margin:2px 0;min-height:1.2em"></p>
+<div class="ctl" id="ctl">
+ <div class="tl tl1"><span class="tl"><label class="sr" for="date">Date</label><input type="date" id="date" min="1900-01-01" max="2049-12-31"><button type="button" class="g" id="mPrev" title="Back about a month" aria-label="Back about a month">⏪</button><button type="button" class="g" id="dPrev" title="Back one day" aria-label="Back one day">◀</button><button type="button" class="g" id="dNext" title="Forward one day" aria-label="Forward one day">▶</button><button type="button" class="g" id="mNext" title="Forward about a month" aria-label="Forward about a month">⏩</button><button type="button" class="g" id="now">Now</button></span>
+ <span class="tl tslot"><label for="tslider" class="k">Time</label><input type="range" id="tslider" min="0" max="1440" step="5" aria-describedby="tlab"><span id="tlab"></span><button type="button" id="play">▶ Play the night</button></span></div>
+ <div class="tl"><span class="k">Look</span><div class="seg" id="looks"><button type="button" class="g" data-l="N">N</button><button type="button" class="g" data-l="NE">NE</button><button type="button" class="g" data-l="E">E</button><button type="button" class="g" data-l="SE">SE</button><button type="button" class="g" data-l="S">S</button><button type="button" class="g" data-l="SW">SW</button><button type="button" class="g" data-l="W">W</button><button type="button" class="g" data-l="NW">NW</button><button type="button" class="g" data-l="up" title="See the whole sky at once">⤒ Whole sky</button></div><button type="button" class="g" id="zout" aria-label="Zoom out">−</button><button type="button" class="g" id="zin" aria-label="Zoom in">+</button>
+ <span class="seg tog"><button type="button" class="g" id="tLines">✦ Lines</button><button type="button" class="g" id="tNames">🏷 Names</button><button type="button" class="g" id="tEcl">┄ Ecliptic</button><button type="button" class="g" id="tTrails">〰 Star trails</button><button type="button" class="g" id="tSun">☀️ Hide the sunlight</button><button type="button" class="g" id="tGround">⬇ See through the ground</button></span></div>
+</div>
+
+</section>
+</div>
+<aside class="card side" id="side">
+<section><h3>Your sky</h3><p id="ro"></p></section>
+<section><h3>Tapped</h3><div id="info"><p class="k">Tap a star, planet or constellation line to learn about it.</p></div></section>
+<section><h3>Earth's orbit today</h3><div id="orbit"></div><p id="orbitTx"></p></section>
+<section><h3>More sky labs</h3><ul id="links"></ul></section>
+</aside>
+</div>
+<footer>Walker Labs · Night Sky Planetarium · 5.ESS1.1 · 5.ESS1.2 · 8.ESS1.1 · 8.ESS1.3<br>Star positions and constellation lines: d3-celestial by Olaf Frohn (BSD license), from the Hipparcos and Yale Bright Star catalogs. Planet positions: NASA JPL orbit elements.</footer>
+</main>
+<p class="sr" id="say" aria-live="assertive"></p>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="sky-data.js"></script>
+<script src="astro.js"></script>
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

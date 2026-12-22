@@ -109,6 +109,11 @@
     ["rocks", "🪨", "Rock Cycle Lab", "/virtual-labs/rock-cycle/", "sci", "Lab", {
       "6.ESS2.1": "Use heat, pressure, weathering and melting to turn one kind of rock into another.",
       "5.ESS2.1": "See how water, air and heat inside Earth change rocks over time." }],
+    ["nsky", "🔭", "Night Sky Planetarium", "/virtual-labs/night-sky/", "sci", "Game", {
+      "5.ESS1.1": "Compare Sirius, Rigel and the Sun, and slide the Sun out to Sirius's distance to see why closer stars look brighter.",
+      "5.ESS1.2": "Play the night to watch the stars circle the North Star, and track Orion month by month to see which stars show up in each season.",
+      "8.ESS1.1": "Use the orbit map to explain why the night side of Earth faces different constellations as Earth orbits the Sun.",
+      "8.ESS1.3": "Find Venus, Mars, Jupiter and Saturn near the ecliptic and see why planets wander and why Venus stays near the Sun." }],
     ["dsd", "🌊", "Deep Sea Dive", "/virtual-labs/deep-sea-dive/", "sci", "Game", {
       "6.PS4.2": "Watch sunlight lose red, then orange, yellow and green as you sink, and use sonar echoes to find the seafloor and a hidden vent.",
       "5.LS2.1": "Follow marine snow, scavengers and decomposers as they move matter from the surface to the deep seafloor and a whale fall.",

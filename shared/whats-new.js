@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-22', i: '🔭', n: 'Night Sky Planetarium', k: 'game', h: '/virtual-labs/night-sky/',
+    t: 'The real night sky over Marble City for any date and time. Find the North Star, Orion and the planets, play the night to watch the stars turn, and see why the sky changes with the seasons in 7 missions.' },
   { d: '2026-12-22', i: '🚀', n: 'Rocket Launch Lab', k: 'game', h: '/virtual-labs/rocket-lab/',
     t: 'Design rockets and launch them: a soda-bottle water rocket, model rockets with parachutes and stages, and a space launcher for three astronauts. Watch thrust, weight and drag as it flies, then dock a capsule with the space station without a crash.' },
   { d: '2026-12-22', i: '🧪', n: 'Periodic Table Explorer', k: 'game', h: '/virtual-labs/periodic-table/',
