@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Class Typing Race · Host</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#1d3f9a}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.setup label{display:grid;gap:4px;font-weight:600;font-size:14px}.setup select{min-height:44px}
+#prev{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px;margin:10px 0}
+#stage{position:fixed;inset:0;background:#0f1a3d;color:#fff;z-index:50;display:flex;flex-direction:column;font-size:clamp(16px,2vw,24px)}
+#stage[hidden]{display:none}
+.st-top{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;gap:12px;background:#0003}.st-top b{font-family:Fredoka,sans-serif}
+.st-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:20px 4vw;gap:clamp(10px,2vh,20px);overflow:auto;text-align:center}
+.st-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.st-btns button{font-size:clamp(16px,1.6vw,22px);min-height:54px;padding:10px 26px;border:0}
+.code{font:700 clamp(60px,12vw,170px)/1 Fredoka,sans-serif;letter-spacing:.08em;color:#f2b632}
+.join{font:600 clamp(20px,2.6vw,36px) Fredoka,sans-serif;max-width:1100px}
+.players{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1200px}.players span{background:#ffffff1f;border-radius:999px;padding:4px 14px}
+.cd{font:700 clamp(90px,16vw,220px)/1 Fredoka,sans-serif;color:#f2b632}
+.lanes{width:min(1300px,100%);display:grid;gap:6px}
+.lane{display:grid;grid-template-columns:minmax(120px,18%) 1fr 150px;gap:10px;align-items:center;text-align:left}
+.lane .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lane .stt{font-size:.8em;opacity:.85;white-space:nowrap}
+.trk{position:relative;height:clamp(30px,4.2vh,44px);border-radius:10px;background:repeating-linear-gradient(90deg,#ffffff10 0 40px,#ffffff1c 40px 80px)}
+.trk .car{position:absolute;top:50%;transform:translateY(-50%) scaleX(-1);font-size:clamp(22px,3vh,34px);transition:left .6s linear}.trk .fin{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:clamp(18px,2.6vh,28px)}
+.lane.done .nm::after{content:" 🏁"}
+.timer{font:700 clamp(30px,4vw,54px) Fredoka,sans-serif}
+.podium{display:flex;gap:clamp(8px,1.5vw,18px);align-items:flex-end;justify-content:center}
+.podium>div{width:clamp(150px,22vw,300px);border-radius:16px 16px 0 0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 10px 16px;font-weight:700}
+.podium .p1{min-height:clamp(170px,30vh,280px);background:#f2b632;color:#231a00}.podium .p2{min-height:clamp(130px,23vh,220px);background:#d7dde5;color:#1b1b1b}.podium .p3{min-height:clamp(110px,18vh,180px);background:#e0a46a;color:#2a1600}
+.podium .medal{font-size:clamp(34px,5vw,60px);line-height:1}.podium .pn{background:#0f1a3d;color:#fff;border-radius:12px;padding:6px 10px;overflow-wrap:anywhere}
+.board{min-width:min(640px,90vw);text-align:left}.board>div{display:flex;justify-content:space-between;gap:20px;padding:6px 16px;border-radius:10px;margin:4px 0;background:#ffffff14}
+.txtprev{background:#ffffff14;border-radius:14px;padding:12px 20px;max-width:1100px;font-size:.85em}
+@media (prefers-reduced-motion:reduce){.trk .car{transition:none}}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🏁 Class Typing Race</h1>
+  <p>Put this on the projector. Students open <b>Typing Quest → Arcade → Race classmates</b> and type the race code. Everyone types the same text at the same time, and the board shows every racer live.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card">
+      <h2>Set up a race</h2>
+      <div class="setup">
+        <label>What to type <select id="lvl">
+          <option value="home">Home row words (island 1)</option><option value="top">Home and top row words (islands 2 and 3)</option><option value="all" selected>All the letters (island 4)</option>
+          <option value="cap">Sentences with capitals (island 5)</option><option value="nums">Sentences with numbers (island 6)</option><option value="sci">Science sentences (island 8)</option><option value="para">A paragraph (island 9)</option></select></label>
+        <label>Length <select id="len"><option value="120">Short (about 25 words)</option><option value="220" selected>Medium (about 45 words)</option><option value="340">Long (about 70 words)</option></select></label>
+        <label>Time limit <select id="lim"><option value="60">1 minute</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option></select></label>
+        <button type="button" class="ghost" id="newT">🔀 New text</button>
+      </div>
+      <div id="prev"></div>
+      <button class="pri" type="button" id="open">🏁 Open the race</button>
+      <p class="sub">Each student's race saves to your results as "Typing Quest: Class Race" with their place, speed and accuracy. Students only race text with the keys you pick here, so choose an island the class has finished.</p>
+    </section>
+  </div>
+</main>
+<div id="stage" hidden aria-live="polite"><div class="st-top"><b>⌨️ Class Typing Race</b><span id="stInfo"></span><button type="button" id="stX" class="ghost" style="color:#fff;border-color:#fff6">✕ Close</button></div><div class="st-body" id="sb"></div></div>
+<footer>Mr. Walker's Test Center · Class Typing Race</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/typing/data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,D=window.TQ_DATA;
+const pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const only=s=>{const set=new Set(s);return D.WORDS.filter(w=>[...w].every(c=>set.has(c)))};
+let TEXT="";
+function makeText(){
+  const lvl=$("lvl").value,n=+$("len").value;let out="";const add=s=>{out+=(out?" ":"")+s};
+  const W={home:only("asdfghjkl"),top:only("asdfghjkleiruty wopq".replace(" ","")),all:D.WORDS}[lvl];
+  if(W){while(out.length<n)add(pick(W))}
+  else{const P={cap:D.SENT.cap.concat(D.SENT.punct),nums:D.NUMS,sci:D.SENT.sci,para:D.PARA.mix}[lvl],L=shuffle(P);let i=0;while(out.length<n&&i<L.length)add(L[i++]);if(lvl==="para")out=L[0]}
+  TEXT=out.replace(/\n/g," ").trim();$("prev").innerHTML=`<b>Race text (${TEXT.length} letters and spaces):</b> ${esc(TEXT)}`;
+}
+["lvl","len"].forEach(id=>$(id).onchange=makeText);$("newT").onclick=makeText;makeText();
+let CODE="",ST=null,PLAYERS=[],PROG={},TICK=null,OFF=0,busy=false;
+const now=()=>Date.now()+OFF;
+const dec=c=>{c=Math.round(Number(c)||0);const ft=Math.floor(c/1e6),r=c%1e6;return {ft,ch:Math.floor(r/1000),acc:r%1000}};
+TT.start(()=>{$("open").onclick=openRace;$("stX").onclick=()=>{if(ST&&ST.phase==="q"&&!confirm("Close the race? Students will stop racing."))return;stopRace()}});
+async function host(state,extra){const j=await TT.api(Object.assign({action:"lqHost",code:CODE,state},extra||{}));if(j.ok){CODE=j.code;if(j.now)OFF=j.now-Date.now();if(j.opens)state.opens=j.opens}return j}
+async function openRace(){
+  $("open").disabled=true;CODE="";PROG={};PLAYERS=[];
+  ST={kind:"typing",phase:"lobby",title:"Class Typing Race",text:TEXT,limit:+$("lim").value,names:[],total:1,n:-1,q:{text:"This is a Typing Race. Join it in Typing Quest → Arcade → Race classmates.",choices:[]}};
+  try{const j=await host(ST);if(!j.ok){alert("Could not open the race: "+j.error);$("open").disabled=false;return}}catch(e){$("open").disabled=false;return}
+  $("open").disabled=false;$("stage").hidden=false;draw();clearInterval(TICK);TICK=setInterval(tick,2200);
+}
+function stopRace(){clearInterval(TICK);$("stage").hidden=true;if(CODE&&ST){ST.phase="end";host(ST).catch(()=>{})}ST=null}
+async function tick(){
+  if(busy||!ST)return;busy=true;
+  try{
+    if(ST.phase==="lobby"){const j=await TT.api({action:"lqPoll",code:CODE,n:-1});if(j.ok){PLAYERS=j.players||[];const names=PLAYERS.map(p=>p.name);if(names.join("|")!==ST.names.join("|")){ST.names=names;await host(ST)}draw()}}
+    else if(ST.phase==="q"){
+      const j=await TT.api({action:"lqPoll",code:CODE,n:ST.n});
+      if(j.ok){if(j.now)OFF=j.now-Date.now();PLAYERS=j.players||PLAYERS;ST.names=PLAYERS.map(p=>p.name);
+        Object.keys(j.answers||{}).forEach(s=>{const a=dec(j.answers[s].c),o=PROG[s];if(!o||a.ch>=o.ch||a.ft)PROG[s]=Object.assign({},o||{},a,{ft:a.ft||(o&&o.ft)||0})});
+        const len=ST.text.length,allDone=PLAYERS.length&&PLAYERS.every((p,i)=>PROG[i]&&PROG[i].ft),over=now()>ST.opens+ST.limit*1000+2500;
+        ST.board=Object.keys(PROG).map(s=>[+s,PROG[s].ch,PROG[s].acc,PROG[s].ft]);
+        ST.nMax=Math.max(ST.nMax||0,ST.n);if(allDone||over){ST.phase="end";ST.places=places();await host(ST)}else{ST.n++;ST.nMax=ST.n;await host(ST)}
+        draw()}
+    }
+  }catch(e){}finally{busy=false}
+}
+function order(){return PLAYERS.map((p,i)=>({i,p,g:PROG[i]||{ch:0,acc:0,ft:0}})).sort((a,b)=>(a.g.ft?0:1)-(b.g.ft?0:1)||(a.g.ft&&b.g.ft?a.g.ft-b.g.ft:0)||b.g.ch-a.g.ch||b.g.acc-a.g.acc)}
+function places(){const o={};order().forEach((x,k)=>{o[x.i]=k+1});return o}
+const wpmOf=g=>{const sec=g.ft?g.ft/10:Math.max(1,(Math.min(now(),ST.opens+ST.limit*1000)-ST.opens)/1000);return Math.round(g.ch/5/(sec/60))};
+async function start(){ST.phase="q";ST.n=(ST.nMax||0)+1;ST.board=[];PROG={};ST.names=PLAYERS.map(p=>p.name);const j=await host(ST,{stamp:true,wait:5000});if(!j.ok)alert("Could not start: "+j.error);draw()}
+function draw(){
+  if(!ST)return;const B=$("sb");$("stInfo").textContent="Code "+CODE+" · "+PLAYERS.length+" racer"+(PLAYERS.length===1?"":"s");
+  if(ST.phase==="lobby"){
+    B.innerHTML=`<p class="join">Open <b>Typing Quest</b> on Walker Labs → <b>🕹️ Arcade</b> → <b>Race classmates</b>, and type this code:</p><div class="code">${esc(CODE)}</div>
+    <div class="players">${PLAYERS.map(p=>`<span>${esc(p.name)}</span>`).join("")||'<span style="opacity:.7">Waiting for racers…</span>'}</div>
+    <div class="txtprev"><b>Race text:</b> ${esc(ST.text.slice(0,160))}${ST.text.length>160?"…":""}</div>
+    <div class="st-btns"><button class="pri" type="button" id="go" ${PLAYERS.length?"":"disabled"}>🚦 Start the race</button></div>`;
+    if($("go"))$("go").onclick=start;return}
+  const left=Math.max(0,Math.ceil((ST.opens+ST.limit*1000-now())/1000)),pre=now()<ST.opens,len=ST.text.length;
+  if(ST.phase==="q"){
+    if(pre){B.innerHTML=`<p class="join">Fingers on the home row…</p><div class="cd" id="cd">${Math.max(1,Math.ceil((ST.opens-now())/1000))}</div>`;setTimeout(draw,300);return}
+    B.innerHTML=`<div class="timer">⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}</div><div class="lanes">${order().map((x,k)=>{const g=x.g,p=Math.min(1,g.ch/len);
+      return `<div class="lane${g.ft?" done":""}"><span class="nm">${k+1}. ${esc(x.p.name)}</span><div class="trk"><span class="car" style="left:calc(${(p*100).toFixed(1)}% - ${(p*40).toFixed(0)}px)">${["🏎️","🚙","🚕","🚓","🚗","🛻","🚐","🚒"][x.i%8]}</span><span class="fin">🏁</span></div><span class="stt">${g.ch?wpmOf(g)+" WPM · "+g.acc+"%":"…"}</span></div>`}).join("")}</div>
+    <div class="st-btns"><button type="button" class="ghost" style="color:#fff;border-color:#fff6" id="endNow">⏹ End the race now</button></div>`;
+    $("endNow").onclick=async()=>{ST.phase="end";ST.places=places();await host(ST);draw()};return}
+  const o=order(),top=o.slice(0,3);
+  B.innerHTML=`<h2 style="font:700 clamp(30px,4vw,54px) Fredoka,sans-serif;margin:0">🏆 Race results</h2>
+  <div class="podium">${[1,0,2].filter(k=>top[k]).map(k=>{const x=top[k];return `<div class="p${k+1}"><span class="medal">${["🥇","🥈","🥉"][k]}</span><span class="pn">${esc(x.p.name)}</span><span>${wpmOf(x.g)} WPM · ${x.g.acc}%</span></div>`}).join("")}</div>
+  <div class="board">${o.slice(3).map((x,k)=>`<div><span>${k+4}. ${esc(x.p.name)}</span><span>${x.g.ft?wpmOf(x.g)+" WPM":Math.round(100*x.g.ch/len)+"% done"} · ${x.g.acc}%</span></div>`).join("")}</div>
+  <div class="st-btns"><button class="pri" type="button" id="again">🔁 Race again (same code)</button><button type="button" class="ghost" style="color:#fff;border-color:#fff6" id="done">Done</button></div>`;
+  $("again").onclick=async()=>{makeText();ST.text=TEXT;ST.limit=+$("lim").value;ST.phase="lobby";ST.board=[];ST.places=null;PROG={};ST.nMax=Math.max(ST.nMax||0,ST.n);ST.n=-1;await host(ST);draw()};
+  $("done").onclick=stopRace;
+}
+setInterval(()=>{if(ST&&ST.phase==="q"&&!$("stage").hidden){const t=document.querySelector(".timer");if(t){const left=Math.max(0,Math.ceil((ST.opens+ST.limit*1000-now())/1000));t.textContent="⏱ "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}}},500);
+}
+</script>
+</body>
+</html>

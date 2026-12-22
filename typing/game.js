@@ -125,7 +125,7 @@ function sync(done) {
             P.best[lid] = b; P.combo = Math.max(P.combo, x.c || 0);
           } else if (q === "m=daily") { const d = String(r.at || "").slice(0, 10); if (d) days.add(d); }
           else if (q === "m=meteors") P.meteor = Math.max(P.meteor, x.wave || 0);
-          else if (q === "m=race") { if (x.won) raceRows.add(String(r.at)); }
+          else if (q === "m=race" || q === "m=classrace") { if (x.won) raceRows.add(String(r.at)); }
           else if (q === "m=test") { if ((x.a || 0) >= 90) P.test = Math.max(P.test, x.w || 0); }
           if (x.c) P.combo = Math.max(P.combo, x.c);
         });
@@ -308,7 +308,7 @@ function start(o) {
   timer = setInterval(tick, 200);
 }
 function drawPlay() {
-  const l = G.l, boss = G.mode === "boss", race = G.mode === "race";
+  const l = G.l, boss = G.mode === "boss", race = G.mode === "race" || G.mode === "classrace";
   $("app").innerHTML = '<section class="play' + (P.set.big ? " big" : "") + '">' +
     '<div class="phd"><div><h2>' + esc(G.title) + '</h2><p class="k" id="pcap"></p></div><div class="chips">' +
     '<span class="chip" id="cT" title="Time">⏱ 0:00</span><span class="chip" id="cW" title="Words per minute">0 WPM</span><span class="chip" id="cA" title="Accuracy">100%</span><span class="chip combo" id="cC" title="Keys in a row with no mistakes">🔥 0</span></div></div>' +
@@ -359,6 +359,7 @@ function paint(i) { const e = G.spans && G.spans[i]; if (e) e.className = cls(i)
 function scrollTxt() { const e = G.spans && G.spans[G.pos], box = $("txt"); if (!e || !box) return; const top = e.offsetTop - box.offsetTop; if (top > box.scrollTop + box.clientHeight - 60 || top < box.scrollTop) box.scrollTop = Math.max(0, top - 40); }
 function typed(ch) {
   const sc = G.screens[G.si], want = sc.t[G.pos]; if (want == null) return;
+  if (G.blockUntil && Date.now() < G.blockUntil) return;
   const now = Date.now(); if (!G.t0) G.t0 = now; if (!G.st0) G.st0 = now;
   const ok = ch === want || (want === "\n" && ch === " ") || (want === "’" && ch === "'");
   if (ok) {
@@ -381,7 +382,7 @@ function nextScreen() {
 function tick() {
   if (!G || G.ended) return;
   if (G.timed && G.t0) { const left = G.time - (Date.now() - G.t0) / 1000; if (left <= 0) { finish(); return; } }
-  updHud(); if (G.mode === "race") raceTick();
+  updHud(); if (G.mode === "race") raceTick(); if (G.mode === "classrace") crLanes();
 }
 function updHud() {
   if (!G || !$("cT")) return;
@@ -402,7 +403,7 @@ function finish() {
   Object.keys(g.keyMiss).forEach(k => { const v = P.keys[k] || (P.keys[k] = [0, 0]); v[1] += g.keyMiss[k]; }); Object.keys(g.keyHit).forEach(k => { const v = P.keys[k] || (P.keys[k] = [0, 0]); v[0] += g.keyHit[k]; });
   P.combo = Math.max(P.combo, g.maxCombo);
   g.res = { wpm, acc, ms, combo: g.maxCombo, weak: weakKeys(g.keyMiss, g.keyHit), chars: g.correct };
-  if (g.correct < 5) { home(); return; }
+  if (g.correct < 5 && g.mode !== "classrace") { home(); return; }
   g.onEnd(g.res, g);
 }
 
@@ -494,7 +495,7 @@ function wireTop() {
   if ($("tSign")) $("tSign").onclick = () => window.mwStudent && mwStudent.signIn();
 }
 function home() {
-  stop(); G = null; view = "map"; const cur = curLesson(), dailyDone = P.daily.indexOf(today()) >= 0;
+  stop(); G = null; view = "map"; stopCR(); const cur = curLesson(), dailyDone = P.daily.indexOf(today()) >= 0;
   $("app").innerHTML = topBar() +
     '<div class="hero card">' + (cur ? '<div><p class="k">Next up</p><h2>' + cur.u.e + " " + esc(cur.n) + '</h2><p class="k">' + esc(cur.u.n) + (cur.k === "boss" ? " · Boss battle" : " · Lesson " + (cur.li + 1)) + '</p></div><button type="button" id="hGo">' + (cur.k === "boss" ? "⚔️ Fight the boss" : "▶ Keep going") + "</button>" : '<div><h2>👑 You finished Typing Quest!</h2><p class="k">Go back for 3 stars on every lesson, or try the Arcade.</p></div><button type="button" id="hCert">🖨️ Final certificate</button>') + "</div>" +
     '<div class="daily card"><span class="de">📅</span><div><b>Daily Challenge</b><p class="k">' + (dailyDone ? "Done for today! Come back tomorrow." : "One quick typing challenge a day. Finish 5 for a mythic critter.") + '</p><div class="stamps">' + [0, 1, 2, 3, 4].map(i => '<span class="' + (i < Math.min(5, P.daily.length) ? "on" : "") + '">' + (i < P.daily.length ? "✔" : i + 1) + "</span>").join("") + "</div></div>" + '<button type="button" id="hDaily"' + (dailyDone ? ' class="g"' : "") + ">" + (dailyDone ? "Play again" : "Start") + "</button></div>" +
@@ -509,7 +510,7 @@ function home() {
   document.querySelectorAll(".isle").forEach(b => b.onclick = () => { const u = D.U[+b.dataset.u]; if (!unitOpen(u)) { say("Locked. Beat the boss of the island before it."); b.classList.remove("shk"); void b.offsetWidth; b.classList.add("shk"); return; } unitView(u); });
 }
 function unitView(u) {
-  stop(); G = null; view = "unit";
+  stop(); G = null; stopCR(); view = "unit";
   $("app").innerHTML = topBar() + '<section class="unit" style="--bg:' + u.bg + ";--uc:" + u.c + '"><div class="uhd"><button type="button" class="g sm" id="uBack">← Map</button><h2>' + u.e + " " + esc(u.n) + "</h2><p>" + esc(u.blurb) + '</p></div><ol class="path">' +
     u.L.map((l, i) => { const b = best(l.id), op = unlocked(l), boss = l.k === "boss";
       return '<li class="' + (i % 2 ? "rt" : "lt") + '"><button type="button" class="node' + (boss ? " boss" : "") + (op ? "" : " lock") + (b && b.st ? " done" : "") + (op && !(b && b.st) ? " now" : "") + '" data-l="' + l.id + '"><span class="nn">' + (op ? (boss ? u.boss.e : i + 1) : "🔒") + '</span><span class="nt"><b>' + esc(l.n) + "</b><small>" + (b ? '<span class="stars">' + STAR(b.st || 0) + "</span> · grade " + (b.s || 0) : op ? "Ready" : "Locked") + "</small></span>" + (b && b.st ? '<span class="nc" title="' + esc(D.CRIT[l.id][0]) + '">' + D.CRIT[l.id][1] + (shiny(l.id) ? "✨" : "") + "</span>" : "") + "</button></li>"; }).join("") +
@@ -521,7 +522,7 @@ function unitView(u) {
 
 /* ---------- critter album and badges ---------- */
 function album() {
-  stop(); G = null; view = "album";
+  stop(); G = null; stopCR(); view = "album";
   const sec = (title, ids) => '<h3 class="sec">' + title + '</h3><div class="alb">' + ids.map(id => haveCrit(id) ? '<button type="button" class="cb" data-c="' + id + '">' + critCard(id, shiny(id), true) + "</button>" : '<div class="crit sm unk"><div class="ce">❔</div><b>???</b><small>' + D.RAR[D.CRIT[id][2]][0] + "</small></div>").join("") + "</div>";
   $("app").innerHTML = topBar() + '<section class="card"><h2>🐾 Critter collection</h2><p class="k">' + nCrit() + " of " + CIDS.length + " critters · " + nShiny() + " shiny. Pass lessons to hatch critters, get 3 stars to make them shiny, beat bosses for legendaries, and earn big badges for mythics.</p>" +
     D.U.map(u => sec(u.e + " " + esc(u.n), u.L.map(l => l.id))).join("") + sec("🌟 Mythic critters", CIDS.filter(id => id.indexOf("m-") === 0)) + '<div id="cDet" class="cdet" aria-live="polite"></div></section>';
@@ -530,7 +531,7 @@ function album() {
     $("cDet").innerHTML = critCard(id, shiny(id)) + "<div><b>" + esc(c[0]) + "</b><p>" + esc(c[3]) + '</p><p class="k">' + esc(from) + (LBY[id] && !shiny(id) ? " · Get 3 stars on that lesson for the shiny version." : "") + "</p></div>"; });
 }
 function badgesView() {
-  stop(); G = null; view = "badges";
+  stop(); G = null; stopCR(); view = "badges";
   $("app").innerHTML = topBar() + '<section class="card"><h2>🏅 Badges</h2><div class="bgrid">' + BADGES.map(b => { const h = haveBadge(b); return '<div class="bdg' + (h ? " got" : "") + '"><span>' + (h ? b[1] : "🔒") + "</span><b>" + esc(b[2]) + "</b><small>" + esc(b[3]) + (b[5] ? " Reward: a mythic critter." : "") + "</small></div>"; }).join("") + "</div>" +
     '<h3 class="sec">Your records</h3><div class="stats"><div><b>' + maxWpm() + "</b><small>best WPM (90%+ accuracy)</small></div><div><b>" + P.combo + "</b><small>longest combo</small></div><div><b>" + P.meteor + "</b><small>best Meteor wave</small></div><div><b>" + P.races + "</b><small>races won</small></div><div><b>" + P.daily.length + "</b><small>daily challenges</small></div></div></section>";
   wireTop();
@@ -538,7 +539,7 @@ function badgesView() {
 
 /* ---------- practice: timed test, daily challenge, problem keys ---------- */
 function practiceView() {
-  stop(); G = null; view = "practice"; const pk = topProblemKeys();
+  stop(); G = null; stopCR(); view = "practice"; const pk = topProblemKeys();
   $("app").innerHTML = topBar() + '<section class="card"><h2>🎯 Practice</h2><div class="modes">' +
     '<div class="mode"><span>⏱️</span><b>Timed Typing Test</b><p class="k">Type for 1, 2 or 3 minutes. Your speed and accuracy are saved for Mr. Walker.</p><div class="row"><button type="button" data-t="60">1 minute</button><button type="button" class="g" data-t="120">2 minutes</button><button type="button" class="g" data-t="180">3 minutes</button></div></div>' +
     '<div class="mode"><span>🩹</span><b>Problem Keys</b><p class="k">' + (pk.length ? "Your trickiest keys: " + pk.map(k => "<kbd>" + esc(k) + "</kbd>").join(" ") : "Play a few lessons first. Then this drill picks the keys you miss most.") + '</p><div class="row"><button type="button" id="pPk"' + (pk.length ? "" : " disabled") + ">Practice my keys</button></div></div>" +
@@ -584,11 +585,12 @@ function daily() {
 
 /* ---------- arcade: Typing Race and Word Meteors ---------- */
 function arcadeView() {
-  stop(); G = null; view = "arcade"; stopMet();
+  stop(); G = null; view = "arcade"; stopMet(); stopCR();
   $("app").innerHTML = topBar() + '<section class="card"><h2>🕹️ Arcade</h2><p class="k">Games use only the keys you have learned so far. Scores are saved for Mr. Walker too.</p><div class="modes">' +
+    '<div class="mode"><span>👥</span><b>Race classmates</b><p class="k">When Mr. Walker opens a class race on the board, type the race code and race everyone in the room.</p><div class="row"><button type="button" id="aClass">Join a race</button></div></div>' +
     '<div class="mode"><span>🏁</span><b>Typing Race</b><p class="k">Race three typing bots to the finish line. The bots start when you type your first key.</p><div class="row"><button type="button" id="aRace">Race!</button></div></div>' +
     '<div class="mode"><span>☄️</span><b>Word Meteors</b><p class="k">Words fall from the sky. Type a word to blast it before it hits your base. Best wave: ' + P.meteor + ' (wave 8 earns a mythic critter).</p><div class="row"><button type="button" id="aMet">Play</button></div></div></div></section>';
-  wireTop(); $("aRace").onclick = race; $("aMet").onclick = meteors;
+  wireTop(); $("aRace").onclick = race; $("aMet").onclick = meteors; $("aClass").onclick = classJoin;
 }
 const BOTS = [["🚙", "Byte", 0.7], ["🚕", "Pixel", 0.95], ["🚓", "Turbo", 1.15]];
 function race() {
@@ -668,6 +670,97 @@ function meteors() {
   hud(); setTimeout(() => cap.focus(), 50);
 }
 
+/* ---------- race classmates: a class race the teacher opens on the board (Teacher Home → Class Typing Race).
+   Uses the Live Class Quiz join codes (lqJoin, lqState, lqAnswer): each answer is this racer's progress,
+   packed into one number: finish time in tenths of a second x 1,000,000 + letters typed x 1,000 + accuracy. No extra server file. */
+let CR = null;
+function apiCall(body) { return new Promise(res => cfg(u => { if (!u) return res({ ok: false, error: "offline" });
+  fetch(u, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(r => r.json()).then(res).catch(() => res({ ok: false, error: "net" })); })); }
+function stopCR() { if (CR) { clearInterval(CR.poll); CR = null; } }
+const crNow = () => Date.now() + (CR ? CR.off : 0);
+function classJoin() {
+  stop(); G = null; stopMet(); stopCR(); view = "cjoin"; const s = stu();
+  $("app").innerHTML = topBar() + '<section class="card"><h2>👥 Race classmates</h2><p>When Mr. Walker opens a class race on the board, type the race code here. Everyone types the same text at the same time.</p>' +
+    (s ? '<form id="crF" class="row"><label>Race code <input id="crCode" inputmode="numeric" autocomplete="off" maxlength="6" style="font:700 28px Fredoka,sans-serif;width:150px;letter-spacing:4px;padding:4px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></label><button type="submit">Join the race</button></form><p class="k" id="crErr" aria-live="polite"></p>'
+      : '<p class="warn">Sign in first so your race counts. <button type="button" class="g sm" id="crSign">Sign in</button></p>') + "</section>";
+  wireTop();
+  if (!s) { $("crSign").onclick = () => window.mwStudent && mwStudent.signIn(); return; }
+  $("crCode").focus();
+  $("crF").onsubmit = async e => { e.preventDefault(); const code = $("crCode").value.replace(/\D/g, ""); if (code.length < 4) { $("crErr").textContent = "Type the code from the board."; return; }
+    $("crErr").textContent = "Joining…"; const r = await apiCall({ action: "lqJoin", code, name: s.name, hour: s.hour, grade: s.grade });
+    if (!r.ok) { $("crErr").textContent = r.error === "nogame" ? "No race with that code. Check the board." : r.error === "full" ? "This race is full." : r.error === "offline" || r.error === "net" ? "Could not reach the server. Check the Wi-Fi and try again." : "Could not join (" + r.error + ")."; return; }
+    if (!r.state || r.state.kind !== "typing") { $("crErr").textContent = "That code is for a Live Quiz, not a typing race. Join it on the Live Quiz page."; return; }
+    CR = { code, slot: r.slot, off: (r.now || Date.now()) - Date.now(), st: r.state, lastN: null, fin: null, opens: 0 };
+    crLobby(); CR.poll = setInterval(crPoll, 1500); };
+}
+function crLobby() {
+  view = "clobby"; const st = CR.st, names = st.names || [];
+  $("app").innerHTML = '<section class="card res"><h2>👥 You\'re in the race!</h2><p class="place">Code ' + esc(CR.code) + '</p><p>Waiting for Mr. Walker to start. Put your fingers on the home row.</p><div class="crn">' + names.map(n => '<span class="chip">' + esc(n) + "</span>").join(" ") + '</div><div class="row"><button type="button" class="g" id="crLeave">Leave the race</button></div></section>';
+  CR.names = names.join("|"); $("crLeave").onclick = () => { stopCR(); arcadeView(); };
+}
+async function crPoll() {
+  if (!CR || CR.busy) return; CR.busy = true; const me = CR;
+  try {
+    const r = await apiCall({ action: "lqState", code: me.code, slot: me.slot }); if (CR !== me) return;
+    if (!r.ok) { if (r.error === "nogame") { stopCR(); if (view === "clobby" || view === "cwait") { $("app").innerHTML = '<section class="card res"><h2>This race has ended.</h2><div class="row"><button type="button" id="crB">← Arcade</button></div></section>'; $("crB").onclick = arcadeView; } } return; }
+    if (r.now) me.off = r.now - Date.now(); me.st = r.state; const st = me.st;
+    if (st.phase === "lobby") { if (G && G.mode === "classrace") { stop(); G = null; } me.fin = null; me.shown = false; if (["clobby", "cwait", "result"].indexOf(view) >= 0 && (view !== "clobby" || me.names !== (st.names || []).join("|"))) crLobby(); }
+    else if (st.phase === "q") {
+      if (me.opens !== st.opens) { me.opens = st.opens; me.fin = null; me.lastN = null; crStart(); }
+      else if (G && G.mode === "classrace" && !G.ended && crNow() > st.opens + st.limit * 1000) finish();
+      crSend(); if (view === "cwait") crWait();
+    } else if (st.phase === "end") { if (G && G.mode === "classrace" && !G.ended) { finish(); return; } if (me.fin && !me.shown) crResult(); else if (view === "clobby") crLobby(); }
+  } finally { me.busy = false; }
+}
+function crStart() {
+  const st = CR.st;
+  start({ mode: "classrace", title: "Class Typing Race", screens: [{ t: st.text, cap: "Race your classmates!" }], restart: () => {}, back: () => { stopCR(); arcadeView(); }, onEnd: crDone });
+  G.blockUntil = st.opens - CR.off; if ($("pRe")) $("pRe").hidden = true; crLanes();
+}
+function crProgress() {
+  if (CR.fin) return CR.fin.c;
+  if (!G || G.mode !== "classrace") return 0; return G.pos * 1000 + Math.min(100, liveAcc());
+}
+function crSend() {
+  const st = CR.st; if (st.phase !== "q" || st.n === CR.lastN || crNow() < st.opens) return;
+  CR.lastN = st.n; apiCall({ action: "lqAnswer", code: CR.code, slot: CR.slot, n: st.n, c: crProgress() });
+}
+function crBoard() {
+  const st = CR.st, names = st.names || [], B = {}; (st.board || []).forEach(b => { B[b[0]] = { ch: b[1], acc: b[2], ft: b[3] }; });
+  const mine = G && G.mode === "classrace" && !CR.fin ? { ch: G.pos, acc: liveAcc(), ft: 0 } : CR.fin ? { ch: CR.fin.ch, acc: CR.fin.acc, ft: CR.fin.ft } : B[CR.slot] || { ch: 0, acc: 100, ft: 0 };
+  B[CR.slot] = mine;
+  return names.map((n, i) => ({ i, n, g: B[i] || { ch: 0, acc: 0, ft: 0 } })).sort((a, b) => (a.g.ft ? 0 : 1) - (b.g.ft ? 0 : 1) || (a.g.ft && b.g.ft ? a.g.ft - b.g.ft : 0) || b.g.ch - a.g.ch);
+}
+function crLanes() {
+  const box = $("race"); if (!box || !CR) return; const st = CR.st, len = st.text.length, all = crBoard();
+  let show = all.slice(0, 5); if (!show.some(x => x.i === CR.slot)) show = show.slice(0, 4).concat(all.filter(x => x.i === CR.slot));
+  const wait = crNow() < st.opens;
+  box.innerHTML = (wait ? '<p class="place">🚦 Starts in ' + Math.max(1, Math.ceil((st.opens - crNow()) / 1000)) + "…</p>" : '<p class="k" style="margin:0">⏱ ' + Math.max(0, Math.ceil((st.opens + st.limit * 1000 - crNow()) / 1000)) + " seconds left · " + all.length + " racers</p>") +
+    show.map(x => { const p = Math.min(1, x.g.ch / len), me = x.i === CR.slot; return '<div class="lane' + (me ? " me" : "") + '"><span class="ln">' + (all.indexOf(x) + 1) + ". " + esc(me ? "You" : x.n.split(" ")[0]) + '</span><div class="trk"><span class="car" style="left:calc(' + (p * 100).toFixed(1) + "% - " + (p * 34).toFixed(1) + 'px)">' + (me ? "🏎️" : ["🚙", "🚕", "🚓", "🚗", "🛻", "🚐"][x.i % 6]) + '</span><span class="fin">🏁</span></div></div>'; }).join("");
+}
+function crDone(r, g) {
+  const st = CR.st, ft = g.pos >= st.text.length ? Math.max(1, Math.round((Date.now() + CR.off - st.opens) / 100)) : 0, acc = Math.min(100, r.acc);
+  CR.fin = { r, ft, ch: g.pos, acc, c: ft * 1e6 + g.pos * 1000 + acc }; CR.lastN = null; crSend();
+  if (st.phase === "end") return crResult(); crWait();
+}
+function crWait() {
+  view = "cwait"; const all = crBoard(), place = all.findIndex(x => x.i === CR.slot) + 1;
+  $("app").innerHTML = '<section class="card res"><h2>' + (CR.fin.ft ? "🏁 You finished!" : "⏱ Time's up!") + '</h2><p class="place">You are in ' + ord(place) + " place right now</p><p>" + CR.fin.r.wpm + " WPM · " + CR.fin.acc + '% accuracy</p><p class="k">Waiting for the rest of the class to finish…</p><div class="race" id="race"></div></section>';
+  crLanes();
+}
+const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
+function crResult() {
+  if (!CR || !CR.fin || CR.shown) return; const me = CR, st = me.st, all = crBoard(), names = st.names || [], place = (st.places && st.places[me.slot]) || (all.findIndex(x => x.i === me.slot) + 1), r = me.fin.r; me.shown = true;
+  const goal = goalFor(lastKeyLesson()), score = scoreOf(r.acc, r.wpm, goal), before = BADGES.filter(haveBadge).map(b => b[0]);
+  P.raceTries++; if (place === 1) P.races++; saveP();
+  const nb = BADGES.filter(b => haveBadge(b) && before.indexOf(b[0]) < 0);
+  const saved = sendRow("m=classrace", "Typing Quest: Class Race", { score, missed: ord(place) + " place of " + names.length + " · " + missedTxt(null, r.wpm, r.acc, r.combo, r.weak), written: "Class Typing Race (code " + me.code + ")\nPlace " + place + " of " + names.length + "\nWPM " + r.wpm + " · Accuracy " + r.acc + "%" });
+  const len = st.text.length;
+  resultView({ g: { restart: classJoin }, again: false, r, st: null, score, goal, need: null, saved, rewards: nb.filter(b => b[5]).map(b => ({ id: b[5] })), newBadges: nb, l: null, head: "Race over!",
+    extra: '<p class="place">' + (["🥇", "🥈", "🥉"][place - 1] || "🏁") + " " + ord(place) + " place of " + names.length + '!</p><ol class="crb">' + all.slice(0, 5).map(x => "<li" + (x.i === me.slot ? ' class="me"' : "") + ">" + esc(x.i === me.slot ? "You" : x.n) + " · " + (x.g.ft ? "finished" : Math.round(100 * x.g.ch / len) + "%") + "</li>").join("") + '</ol><p class="k">Stay on this screen to race again when Mr. Walker starts a new race.</p>' });
+  if (place === 1) confetti(120);
+}
+
 /* ---------- certificate ---------- */
 function cert(u) {
   const s = stu(), name = s ? s.name : prompt("Name for the certificate:") || "Typing Quest Student";
@@ -696,12 +789,12 @@ function route() {
   const q = new URLSearchParams(location.search), l = q.get("l"), m = q.get("m");
   if (l && LBY[l]) return playLesson(LBY[l]);
   if (m === "test") return timedTest(+(q.get("t") || 60) === 180 ? 180 : +(q.get("t") || 60) === 120 ? 120 : 60);
-  if (m === "daily") return daily(); if (m === "race") return race(); if (m === "meteors") return meteors(); if (m === "practice") return practiceView();
+  if (m === "daily") return daily(); if (m === "race") return race(); if (m === "classrace") return classJoin(); if (m === "meteors") return meteors(); if (m === "practice") return practiceView();
   home();
 }
 addEventListener("mwstudent", () => { loadP(); sync(() => { if (["map", "unit", "album", "badges", "practice", "arcade"].indexOf(view) >= 0) redraw(); }); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && MET && MET.on) { const c = $("cap"); if (c) c.blur(); } });
 route();
 sync(() => { if (["map", "album", "badges", "practice", "arcade"].indexOf(view) >= 0) redraw(); });
-window.TQ = { P: () => P, G: () => G, MET: () => MET, ALL, screensFor, streamFor, scoreOf, starsOf, goalFor, parseMissed, BADGES };
+window.TQ = { P: () => P, G: () => G, MET: () => MET, CR: () => CR, ALL, screensFor, streamFor, scoreOf, starsOf, goalFor, parseMissed, BADGES };
 })();

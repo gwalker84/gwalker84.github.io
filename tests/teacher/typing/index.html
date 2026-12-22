@@ -46,7 +46,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;paddi
       <label>Grade <select id="fG"><option value="">All grades</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
       <label>Island <select id="fU"></select></label>
       <button id="rel">↻ Refresh</button><button id="csv">⬇️ CSV</button><button id="prn">🖨️ Print</button>
-      <a class="wl-btn sec" href="/typing/" target="_blank" rel="noopener">Open Typing Quest</a>
+      <a class="wl-btn sec" href="/typing/" target="_blank" rel="noopener">Open Typing Quest</a><a class="wl-btn sec" href="../typing-race/">🏁 Host a class race</a>
     </div>
     <div id="out"><p class="sub">Loading…</p></div>
     <details class="card noprint" style="margin-top:14px"><summary><b>How Typing Quest grades and how to assign it</b></summary>
@@ -56,6 +56,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;paddi
         <li><b>Passing</b> takes 85% accuracy (90% for the last two bosses). Passing unlocks the next lesson.</li>
         <li><b>Speed goals</b> by the last island: 5th grade 18 WPM, 6th 22, 7th 26, 8th 30. Early islands, numbers and symbols use lower goals. Students with the extra-time accommodation get 60% of the goal and no boss timer.</li>
         <li><b>Assign it:</b> on the Assignments page, search "Typing Quest" to assign any lesson, a boss, the Timed Typing Test, the Daily Challenge, Typing Race or Word Meteors. Assignment links open that lesson even if it is still locked for the student.</li>
+        <li><b>Class races:</b> Class Typing Race on Teacher Home puts a race on the projector. Students join from Typing Quest → Arcade → Race classmates with the code, and each racer's place, speed and accuracy save as "Typing Quest: Class Race".</li>
         <li>Pasting text into a lesson does not count, and speed is capped at 160 WPM.</li>
       </ul></details>
   </div>
@@ -139,7 +140,7 @@ function detail(p){
   const s=stats(p),M=p.M,mode=(k,n)=>M[k]?`<li>${n}: best grade ${M[k].sc}, ${M[k].w} WPM, ${M[k].a}% (${M[k].n} ${M[k].n===1?"time":"times"})</li>`:"";
   $("det").innerHTML=`<section class="card"><h2>${esc(p.name)} · ${esc(p.hour)} hour</h2><p class="sub">${s.passed} of ${ALL.length} lessons passed · ${s.stars} stars · best ${s.wpm||0} WPM${s.keys.length?" · keys to practice: "+s.keys.map(k=>`<kbd>${esc(k)}</kbd>`).join(" "):""}</p>
   <div class="units">${D.U.map((u,ui)=>`<section><h3>${u.e} ${ui+1}. ${esc(u.n)}</h3><ul>${u.L.map(l=>{const b=p.L[l.id];return `<li>${b?`<span class="sc" style="background:${b.sc==null?"#888":col(b.sc)}">${b.sc==null?"EX":b.sc}</span> <span class="st">${"★".repeat(b.st)}${"☆".repeat(3-b.st)}</span>`:`<span class="sub">–</span>`} ${esc(l.n)}${b?` <span class="sub">${b.w} WPM · ${b.a}%</span>`:""}</li>`}).join("")}</ul></section>`).join("")}</div>
-  ${Object.keys(M).length?`<h3 style="margin-top:12px">Tests and games</h3><ul>${mode("test","⏱️ Timed Typing Test")}${mode("daily","📅 Daily Challenge")}${mode("race","🏁 Typing Race")}${mode("meteors","☄️ Word Meteors")}${mode("practice","🩹 Problem Keys practice")}</ul>`:""}</section>`;
+  ${Object.keys(M).length?`<h3 style="margin-top:12px">Tests and games</h3><ul>${mode("test","⏱️ Timed Typing Test")}${mode("daily","📅 Daily Challenge")}${mode("classrace","👥 Class Race")}${mode("race","🏁 Typing Race")}${mode("meteors","☄️ Word Meteors")}${mode("practice","🩹 Problem Keys practice")}</ul>`:""}</section>`;
   $("det").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function csv(){

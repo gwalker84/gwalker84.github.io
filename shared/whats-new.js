@@ -5,7 +5,7 @@
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
   { d: '2026-12-22', i: '⌨️', n: 'Typing Quest', k: 'game', h: '/typing/',
-    t: 'Learn to type the right way in 55 lessons across 9 islands, from the home row to numbers and symbols. Beat a boss on every island, hatch critters (get 3 stars for shiny ones), earn badges, and play Typing Race and Word Meteors.' },
+    t: 'Learn to type the right way in 55 lessons across 9 islands, from the home row to numbers and symbols. Beat a boss on every island, hatch critters (get 3 stars for shiny ones), earn badges, race your classmates when Mr. Walker opens a class race, and play Typing Race and Word Meteors.' },
   { d: '2026-12-22', i: '🥽', n: 'Lab Safety Certification', k: 'feature', h: '/virtual-labs/lab-safety/',
     t: 'Learn the lab safety rules in seven quick stations: dress Jordan for the lab, find the safety equipment, read the warning symbols, sort safe and unsafe moves, and spot 8 hazards in a messy lab. Pass the test to print your Lab Safety Certificate.' },
   { d: '2026-12-22', i: '🔢', n: 'Math escape rooms', k: 'game', h: '/math/escape-rooms/',
