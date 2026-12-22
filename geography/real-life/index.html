@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geography in Real Life · Walker Labs</title>
+<meta name="description" content="A short true social studies story every week, about a real place, person or event, with two quick questions.">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/wl.css?v=2">
+<style>
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:-30px;position:relative}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink);font:600 16px var(--wl-font);cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--wl-primary);background:var(--wl-blue-bg);color:var(--wl-primary)}
+.wk{display:flex;gap:8px;align-items:center;flex:1 1 280px;min-width:0;max-width:560px}
+.wk label{font-weight:600;font-size:16px}
+.wk select{flex:1;min-width:0;width:100%;min-height:44px;padding:6px 12px;border-radius:var(--wl-r-sm);border:2px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink);font:600 16px var(--wl-font);text-overflow:ellipsis}
+.story{margin-top:18px}
+.story .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.story .meta .wl-pill{white-space:normal;max-width:100%;line-height:1.4;padding-top:3px;padding-bottom:3px}
+.story h2{font:700 clamp(24px,3.4vw,32px)/1.2 var(--wl-head);margin:4px 0 12px}
+.story p.t{font-size:18px;line-height:1.7;margin:0 0 14px;max-width:72ch}
+.fun{display:flex;gap:10px;background:var(--wl-orange-bg);border-radius:var(--wl-r-sm);padding:12px 14px;margin:4px 0 12px;font-size:17px;line-height:1.55;max-width:72ch}
+.fun b{white-space:nowrap}
+.src{font-size:14px;color:var(--wl-mut);margin:10px 0 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.qs{margin-top:18px}
+.qs h3{font:700 22px var(--wl-head);margin:0 0 4px}
+.q{border-top:1px solid var(--wl-line);padding:14px 0 6px}
+.q:first-of-type{border-top:0}
+.q .p{font:600 18px/1.45 var(--wl-font);margin:0 0 10px}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.opt{min-height:48px;text-align:left;padding:10px 14px;border-radius:var(--wl-r-sm);border:2px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink);font:16px/1.4 var(--wl-font);cursor:pointer;display:flex;gap:10px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--wl-primary)}
+.opt .l{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--wl-gray-bg);font-weight:700}
+.opt:disabled{cursor:default;opacity:1}
+.opt.ok{border-color:var(--wl-green);background:var(--wl-green-bg)}
+.opt.no{border-color:var(--wl-red);background:var(--wl-red-bg)}
+.fb{margin:10px 0 4px;font-size:17px;line-height:1.5}
+.fb b{font-weight:700}
+.done{margin-top:12px;padding:12px 14px;border-radius:var(--wl-r-sm);background:var(--wl-blue-bg);font-size:17px;line-height:1.5}
+.save{margin-top:10px;font-size:16px;line-height:1.5}
+.save button{min-height:44px;margin-left:6px;padding:6px 16px;border-radius:10px;border:2px solid var(--wl-primary);background:var(--wl-primary);color:#fff;font:600 15px var(--wl-font);cursor:pointer}
+.pv{background:var(--wl-orange-bg);border-radius:var(--wl-r-sm);padding:10px 14px;font-size:16px;margin-top:14px}
+.empty{color:var(--wl-mut);font-size:17px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.bar,.tools,.save,.wl-hero p{display:none!important}}
+</style></head><body class="wl">
+<section class="wl-hero"><div class="wl-hero-in" style="padding-bottom:34px"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1>🗺️ Geography in Real Life</h1><p>A true social studies story every week: a real place, person or event, often with an Oklahoma connection, and two quick questions.</p></div></section>
+<main class="wl-main">
+  <section class="wl-card bar">
+    <div class="chips" role="group" aria-label="Class" id="cls"></div>
+    <div class="wk"><label for="wsel">Week</label><select id="wsel"></select></div>
+  </section>
+  <div id="pv"></div>
+  <article class="wl-card story" id="story" aria-live="polite"></article>
+  <section class="wl-card qs" id="qs" aria-labelledby="qsH"></section>
+</main>
+<script>window.MW_NO_LAB_ROW = true; /* this page sends its own row */</script>
+<script src="/shared/geo-real-life-stories.js?v=1"></script>
+<script src="/shared/tracker.js"></script>
+<script>
+(function(){
+var R=window.WL_GRL,$=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+var P=new URLSearchParams(location.search),PREVIEW=P.get('preview')==='1';
+var LATEST=R.latest(),WEEKS=Object.keys(R.weeks).map(Number).sort(function(a,b){return a-b});
+var OPEN=WEEKS.filter(function(w){return PREVIEW||w<=LATEST});
+function stu(){try{var s=window.mwStudent&&window.mwStudent.get();return s&&s.name?s:null}catch(e){return null}}
+function clsOf(g){g=String(g||'');return /^[5-8]$/.test(g)?g:null}
+var W=+P.get('w'),G=clsOf(P.get('g'));
+if(OPEN.indexOf(W)<0)W=LATEST;
+if(!G){var s0=stu();G=(s0&&clsOf(s0.grade))||ls('wlGRLclass')||'6'}
+if(!R.classes[G])G='6';
+function who(){var s=stu();return s?nameSlug(s)+'|'+String(s.hour||''):'anon'}
+function key(){return W+'-'+G}
+/* answers are kept per student on this device, so a shared Chromebook keeps each student's own answers */
+var PV={};
+function rec(){if(PREVIEW)return PV[key()]||null;var a=ls('wlGRL')||{};return a[key()+'|'+who()]||null}
+function setRec(v){if(PREVIEW){PV[key()]=v;return}var a=ls('wlGRL')||{};a[key()+'|'+who()]=v;ls('wlGRL',a)}
+/* answers made before signing in move to the student who signs in, if that student has none yet */
+function claim(){if(PREVIEW||who()==='anon')return;var a=ls('wlGRL')||{},ch=false;Object.keys(a).forEach(function(k){if(/\|anon$/.test(k)){var t=k.replace(/anon$/,who());if(!a[t])a[t]=a[k];delete a[k];ch=true}});if(ch)ls('wlGRL',a)}
+function story(){return (R.weeks[W]||{})[G]}
+function nameSlug(s){return String(s.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,24)}
+
+/* class chips and week picker */
+function drawBar(){
+  $('cls').innerHTML=Object.keys(R.classes).map(function(c){return'<button type="button" data-c="'+c+'" aria-pressed="'+(c===G)+'">'+esc(R.classes[c])+'</button>'}).join('');
+  $('wsel').innerHTML=OPEN.slice().reverse().map(function(w){var s=(R.weeks[w]||{})[G];return'<option value="'+w+'"'+(w===W?' selected':'')+'>Week '+w+(w===LATEST?' (this week)':w>LATEST?' (coming up)':'')+(s?': '+esc(s.t):'')+'</option>'}).join('');
+}
+$('cls').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;G=b.dataset.c;ls('wlGRLclass',G);go()});
+$('wsel').addEventListener('change',function(){W=+this.value;go()});
+function go(){
+  var u=new URL(location.href);u.searchParams.set('w',W);u.searchParams.set('g',G);history.replaceState(null,'',u);
+  stopTalk();drawBar();draw();
+}
+
+/* read aloud */
+var CAN=typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance!=='undefined';
+function stopTalk(){try{if(CAN)speechSynthesis.cancel()}catch(e){}var b=$('say');if(b){b.textContent='🔊 Read it to me';b.setAttribute('aria-pressed','false')}}
+function talk(){
+  var b=$('say');if(!b)return;
+  if(b.getAttribute('aria-pressed')==='true'){stopTalk();return}
+  var s=story();if(!s)return;
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(s.t+'. '+s.p.join(' ')+' Fun fact: '+s.f);u.rate=0.92;u.onend=u.onerror=function(){stopTalk()};speechSynthesis.speak(u);b.textContent='⏹ Stop reading';b.setAttribute('aria-pressed','true')}catch(e){}
+}
+
+function draw(){
+  var s=story();
+  $('pv').innerHTML=PREVIEW?'<p class="pv">👀 Teacher preview: you can see weeks that haven\'t started. Answers here are not saved.</p>':'';
+  if(!s){$('story').innerHTML='<p class="empty">There\'s no story for this week yet. Pick another week.</p>';$('qs').innerHTML='';return}
+  $('story').innerHTML='<div class="meta"><span class="wl-pill '+(s.k.indexOf('Oklahoma')===0?'orange':'blue')+'">'+(s.k.indexOf('Oklahoma')===0?'📍 ':'🗺️ ')+esc(s.k)+'</span><a class="wl-pill purple" href="/search/?q='+encodeURIComponent(s.s)+'">'+esc(s.s)+'</a><span class="wl-pill">Week '+W+' · '+esc(s.top)+'</span></div>'+
+    '<h2>'+esc(s.t)+'</h2>'+
+    '<div class="tools">'+(CAN?'<button class="wl-btn sm ghost" type="button" id="say" aria-pressed="false">🔊 Read it to me</button>':'')+'<button class="wl-btn sm ghost" type="button" id="prn">🖨 Print</button></div>'+
+    s.p.map(function(t){return'<p class="t">'+esc(t)+'</p>'}).join('')+
+    '<p class="fun"><b>⭐ Fun fact</b><span>'+esc(s.f)+'</span></p>'+
+    '<p class="src">Facts checked with: '+s.src.map(esc).join('; ')+'.</p>';
+  if($('say'))$('say').onclick=talk;
+  $('prn').onclick=function(){window.print()};
+  drawQs();
+}
+
+function drawQs(){
+  var s=story(),r=rec()||{a:[]},L='ABCD';
+  if(!s){$('qs').innerHTML='';return}
+  var h='<h3 id="qsH">🧠 Two quick questions</h3><p class="wl-mut" style="margin:0 0 4px;font-size:16px">You get one try on each question.</p>';
+  s.q.forEach(function(q,i){
+    var pick=r.a[i];
+    h+='<div class="q"><p class="p" id="q'+i+'">'+(i+1)+'. '+esc(q.q)+'</p><div class="opts" role="group" aria-labelledby="q'+i+'">'+
+      q.o.map(function(o,j){
+        var c='';if(pick!=null){if(j===q.a)c=' ok';else if(j===pick)c=' no'}
+        var tag=pick!=null&&j===q.a?' (right answer)':pick!=null&&j===pick?' (your answer)':'';
+        return'<button type="button" class="opt'+c+'" data-q="'+i+'" data-o="'+j+'"'+(pick!=null?' disabled':'')+' aria-label="'+L[j]+'. '+esc(o)+tag+'"><span class="l" aria-hidden="true">'+(pick!=null&&j===q.a?'✓':pick!=null&&j===pick?'✗':L[j])+'</span><span>'+esc(o)+'</span></button>';
+      }).join('')+'</div>';
+    if(pick!=null)h+='<p class="fb" role="status"><b>'+(pick===q.a?'✅ Right!':'❌ Not quite.')+'</b> '+esc(q.w)+'</p>';
+    h+='</div>';
+  });
+  var n=r.a.filter(function(x){return x!=null}).length;
+  if(n===s.q.length){
+    var right=s.q.filter(function(q,i){return r.a[i]===q.a}).length;
+    h+='<p class="done">🎉 You finished this week\'s story: <b>'+right+' of '+s.q.length+' right</b>. '+(right===s.q.length?'Great reading!':'Read the story again to see why.')+(W<LATEST?'':' Check back next week for a new one.')+'</p><div class="save" id="save" aria-live="polite"></div>';
+  }
+  $('qs').innerHTML=h;
+  paintSave();
+}
+
+$('qs').addEventListener('click',function(e){
+  var b=e.target.closest('.opt');if(!b||b.disabled)return;
+  var i=+b.dataset.q,j=+b.dataset.o,r=rec()||{a:[]};
+  if(r.a[i]!=null)return;
+  r.a[i]=j;r.at=Date.now();
+  var s=story();
+  if(r.a.filter(function(x){return x!=null}).length===s.q.length)r.fin=Date.now();
+  setRec(r);
+  drawQs();
+  var nx=document.querySelector('.opt:not(:disabled)');if(nx&&i<s.q.length-1)nx.focus();
+  if(r.fin)send();
+});
+
+/* save one row per student, week and class */
+function row(){
+  var s=stu(),st=story(),r=rec();if(!s||!st||!r||!r.fin)return null;
+  var right=st.q.filter(function(q,i){return r.a[i]===q.a}).length,n=st.q.length,pct=Math.round(100*right/n),L='ABCD';
+  var miss=st.q.map(function(q,i){return r.a[i]===q.a?null:'Q'+(i+1)+' picked '+L[r.a[i]]+', answer '+L[q.a]}).filter(Boolean);
+  var written=['Geography in Real Life · Week '+W+' · '+R.classes[G],'Story: '+st.t+' ('+st.s+')',''].concat(st.q.map(function(q,i){return(i+1)+'. '+q.q+'\nAnswered: '+L[r.a[i]]+'. '+q.o[r.a[i]]+(r.a[i]===q.a?' (right)':' (right answer: '+L[q.a]+'. '+q.o[q.a]+')')})).join('\n');
+  return{id:'lab:/geography/real-life/?w='+W+'&g='+G,sid:'grl-w'+W+'-'+G+'-'+nameSlug(s)+'-'+String(s.hour||'').replace(/\W+/g,''),name:s.name,hour:s.hour,grade:s.grade,
+    test:('Geography in Real Life: '+st.t).slice(0,120),standards:'Social Studies Lab',mc:right,fib:n,score:pct,total:pct,bonus:'',
+    missed:(right+' of '+n+' right'+(miss.length?' · '+miss.join('; '):'')).slice(0,200),written:written.slice(0,3900),area:'ss'};
+}
+function sentKey(){return key()+'|'+who()}
+function send(){
+  if(PREVIEW)return;
+  var s=stu(),r=row(),u=window.RESULTS_URL;if(!s||!r||!u){paintSave();return}
+  var sent=ls('wlGRLsent')||{};if(sent[sentKey()]){paintSave();return}
+  try{fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(r),keepalive:true}).catch(function(){})}catch(e){}
+  sent[sentKey()]=Date.now();ls('wlGRLsent',sent);paintSave();
+}
+function paintSave(){
+  var d=$('save');if(!d)return;
+  if(PREVIEW){d.textContent='Preview only: nothing was saved.';return}
+  var s=stu();
+  if(s){d.textContent='✅ Saved for Mr. Walker as '+s.name+'.';return}
+  d.innerHTML='⚠ Sign in so Mr. Walker can see your answers. <button type="button" id="sgn">Sign in</button>';
+  $('sgn').onclick=function(){if(window.mwStudent)window.mwStudent.signIn()};
+}
+addEventListener('mwstudent',function(){claim();drawQs();var r=rec();if(r&&r.fin)send()});
+/* the sign-in script may load after this one */
+setTimeout(function(){claim();drawQs();var r=rec();if(r&&r.fin)send()},1500);
+window.mwLiveProgress=function(){var r=rec()||{a:[]};return'Geography in Real Life · Week '+W+' · '+r.a.filter(function(x){return x!=null}).length+' of 2 answered'};
+window.addEventListener('pagehide',stopTalk);
+
+claim();drawBar();draw();
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

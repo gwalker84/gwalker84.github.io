@@ -30,6 +30,7 @@
       if (!C.some(function (x) { return x.y === "Slides"; })) await load("/shared/catalog-slides.js");
       if (!(W.MW_CAT || []).some(function (x) { return /^CR\./.test(x.s || ""); })) await load("/shared/catalog-careers.js");
       if (!(W.MW_CAT || []).some(function (x) { return x.y === "Real Life"; })) await load("/shared/catalog-reallife.js");
+      if (!(W.MW_CAT || []).some(function (x) { return x.y === "Real Life" && x.a === "ss"; })) await load("/shared/catalog-georeallife.js");
       if (!W.MW_STDT) await load("/shared/std-titles.js");
       if (!W.MW_OBJ) await load("/shared/objectives.js");
       if (!W.MW_PACE) await load("/shared/pacing-data.js");

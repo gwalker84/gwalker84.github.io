@@ -4,6 +4,9 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-22', i: '🗺️', n: 'Geography in Real Life', k: 'feature', h: '/geography/real-life/',
+    t: 'A true social studies story every week about a real place, person or event, from Jamestown to the Suez Canal, with two quick questions. There is one for every social studies class.' },
+
   { d: '2026-12-22', i: '📖', n: 'Math vocab tests', k: 'feature', h: '/math/test-center/#vocab',
     t: 'Every math standard now has a vocab test for the 8 words on its vocab sheet: match words to meanings, then name the word each math example shows. Use Review to practice first.' },
   { d: '2026-12-21', i: '🌊', n: 'Deep Sea Dive', k: 'game', h: '/virtual-labs/deep-sea-dive/',
