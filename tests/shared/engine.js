@@ -16,7 +16,7 @@ const P=new URLSearchParams(location.search);
 const id=P.get("u"),mm=P.get("m"),FOCUS=(P.get("w")||"").split(",").filter(v=>/^\d+$/.test(v)).map(Number);
 const U=(window.UNITS||[]).find(x=>x.id===id);
 const app=$("app");
-if(!U){app.innerHTML=`<div class="card"><h2>Test not found</h2><p>Go back to the <a href="../">Test Center</a> and pick a unit.</p></div>`;}
+if(!U){document.title="Test not found";$("title").textContent="Test not found";app.innerHTML=`<div class="card"><h2>Test not found</h2><p>Go back to the <a href="../">Test Center</a> and pick a unit.</p></div>`;}
 else{
 const hasSheet=!!(U.words&&U.words.length);
 const mode=mm==="review"?"review":mm==="sheet"&&hasSheet?"sheet":"test";

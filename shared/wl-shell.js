@@ -23,7 +23,7 @@
     ['/virtual-labs/', 'Science', 'flask-conical'], ['/math/', 'Math', 'calculator'], ['/geography/', 'Social Studies', 'earth'], ['/ela/', 'ELA', 'book-open'],
     ['/games/', 'Games', 'gamepad-2'], ['/worksheets/', 'Worksheets', 'file-text']];
   var MORE = [['/tests/', 'Test Center', 'list-checks'], ['/careers/', 'Careers', 'briefcase'], ['/play/', 'Live Quiz', 'play'], ['/challenges/', 'Challenges', 'trophy'], ['/labs/new/', "What's new", 'sparkles'], ['/encyclopedia/', 'Science Encyclopedia', 'book-open'], ['/labs/journal/', 'My Learning Journal', 'notebook-pen'], ['/labs/portfolio/', 'My Portfolio', 'star'], ['/labs/books/', 'Class Books', 'library'], ['/absent/', 'I Was Absent', 'calendar']];
-  var AREA = { sci: 'Science', ss: 'Social Studies', math: 'Math', ela: 'ELA', car: 'Careers', test: 'Test Center' };
+  var AREA = { sci: 'Science', ss: 'Social Studies', math: 'Math', ela: 'ELA', car: 'Careers', test: 'Test Center', typ: 'Typing' };
   var TYPEICON = { Page: 'layout-dashboard', Game: 'gamepad-2', Lab: 'flask-conical', Explorer: 'flask-conical', 'Escape room': 'target', Worksheet: 'file-text', Worksheets: 'file-text',
     'Unit test': 'circle-check', Review: 'rotate-ccw', 'Vocab sheet': 'notebook-pen', 'Vocab test': 'notebook-pen', Vocab: 'notebook-pen', Slides: 'monitor' };
 
@@ -69,7 +69,7 @@
     var h1 = D.querySelector('header h1, main h1, h1');
     var t = cleanTitle((h1 && h1.textContent.length > 3 && h1.textContent.length < 90 ? h1.textContent : '') || D.title);
     if (!t || /^loading/i.test(t)) { if ((n || 0) < 3) setTimeout(function () { recordVisit((n || 0) + 1); }, 2500); return; }
-    var href = path + location.search, a = /^\/geography/.test(path) ? 'ss' : /^\/math/.test(path) ? 'math' : /^\/ela/.test(path) ? 'ela' : /^\/careers/.test(path) ? 'car' : /^\/tests/.test(path) ? 'test' : 'sci';
+    var href = path + location.search, a = /^\/geography/.test(path) ? 'ss' : /^\/math/.test(path) ? 'math' : /^\/ela/.test(path) ? 'ela' : /^\/careers/.test(path) ? 'car' : /^\/typing/.test(path) ? 'typ' : /^\/tests/.test(path) ? 'test' : 'sci';
     var r = recentGet().filter(function (x) { return x && x.h !== href; });
     r.unshift({ h: href, t: t, a: a, at: Date.now() });
     ls('wlRecent', r.slice(0, 12));

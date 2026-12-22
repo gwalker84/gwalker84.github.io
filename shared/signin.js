@@ -1,4 +1,6 @@
 /* Walker Labs student sign-in with a PIN (results server version 24).
+   With PINs off, the name is still checked against the hour's roster: the roster spelling is used, and a name
+   that isn't on the list gets one "check your spelling" warning before it signs in anyway (Dec 2026).
    Loaded on student pages by tests/shared/config.js and shared/tracker.js.
    - MWSignIn.open(done): the sign-in box (name, grade, hour, PIN). The server checks the name and PIN against
      Mr. Walker's roster and answers with the name as the roster spells it plus a sign-in key ("stok").
@@ -75,6 +77,7 @@
       $('mws-t2').onchange = function () { var v = $('mws-t2').value; pick = v === '?' ? null : v; if (pick !== null && window.MWTch) MWTch.set(pick); try { sessionStorage.removeItem(SK); } catch (e) {} whoNow(); known = false; state(function (c) { st = c; known = true; $('mws-pl').hidden = !(c.v >= 24 && c.on); }); }; });
     function close() { ov.remove(); }
     function err(t) { $('mws-e').textContent = t; }
+    ['mws-n', 'mws-h'].forEach(function (id) { $(id).addEventListener('input', function () { if (ov.dataset.unk) { delete ov.dataset.unk; $('mws-go').textContent = 'Sign in'; err(''); } }); });
     $('mws-p').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
     ov.querySelector('form').onsubmit = function (e) {
       e.preventDefault();
@@ -84,7 +87,21 @@
       if (!hour) return err('Choose your class hour.');
       if (st.on && pin.length !== 4) return err('Type the 4-number PIN ' + whoNow() + ' gave you.');
       var finish = function (v) { if (gl.length && pick !== null) { if (window.MWTch) MWTch.set(pick); v.tch = pick; } set(v); try { sessionStorage.removeItem(SK); } catch (x) {} close(); if (done) done(v); };
-      if (!url() || (known && !st.on)) { if (!grade) return err('Choose your grade.'); return finish({ name: name, grade: grade, hour: hour }); } /* PINs off: the usual sign-in */
+      if (!url()) { if (!grade) return err('Choose your grade.'); return finish({ name: name, grade: grade, hour: hour }); }
+      if (known && !st.on) { /* PINs off: still check the name against the class roster, so spelling matches and one student isn't saved as two */
+        if (!grade) return err('Choose your grade.');
+        var again = ov.dataset.unk === nm(name) + '|' + hour;
+        $('mws-go').disabled = true; err('Checking…');
+        return post({ action: 'stSignIn', name: name, hour: hour }).then(function (j) {
+          $('mws-go').disabled = false;
+          if (!j || j.v !== 24 || !j.ok) return finish({ name: name, grade: grade, hour: hour });
+          var found = (j.name && j.name !== name) || !!j.grade;
+          if (found) return finish({ name: j.name || name, grade: j.grade || grade, hour: j.hour || hour });
+          if (again) return finish({ name: name, grade: grade, hour: hour });
+          ov.dataset.unk = nm(name) + '|' + hour; $('mws-go').textContent = 'Sign in anyway';
+          err('We couldn\'t find "' + name + '" on the ' + hour + ' hour list. Check your spelling and your hour, and use your name the way ' + whoNow() + ' has it. If it\'s right, press Sign in anyway.');
+        }, function () { $('mws-go').disabled = false; finish({ name: name, grade: grade, hour: hour }); });
+      }
       $('mws-go').disabled = true; err('Checking…');
       post({ action: 'stSignIn', name: name, hour: hour, pin: pin }).then(function (j) {
         $('mws-go').disabled = false;

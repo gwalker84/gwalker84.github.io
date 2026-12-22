@@ -53,7 +53,7 @@ loop(dt=>{const hp=+$('hp').value,rate=[-12,-6,0,6,12][hp+2];E=clamp(E+rate*dt,0
  // keep particle mode positions sensible when switching
  P.forEach(p=>{if(p.mode===undefined)p.mode=0;});
  phys(dt);draw();
- $('T').textContent=st.T.toFixed(0);const sn=st.s===0?'Solid':st.s===.5?'Melting':st.s===1?'Liquid':st.s===1.5?'Boiling':'Gas';$('S').textContent=sn;$('tm').textContent=t.toFixed(0);
+ $('T').textContent=(Math.round(st.T)||0).toFixed(0);const sn=st.s===0?'Solid':st.s===.5?'Melting':st.s===1?'Liquid':st.s===1.5?'Boiling':'Gas';$('S').textContent=sn;$('tm').textContent=Math.max(0,Math.round(t)).toFixed(0);
  const lbl=st.s===0?0:st.s===.5?1:st.s===1?2:st.s===1.5?3:4;$('info').textContent=INFO[lbl];$('hpv').textContent=HN[hp+2];});
 $('rs').onclick=()=>{E=0;t=0;data=[[0,-30]];$('hp').value=0;init();g();};
 init();stations();

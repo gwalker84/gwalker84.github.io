@@ -36,7 +36,8 @@
     function paint() {
       var s = stu();
       L.boxes.forEach(function (d) {
-        d.innerHTML = '';
+        d.innerHTML = ''; d.hidden = false;
+        if (!s && (document.getElementById('mw-bar') || document.getElementById('mws-strip'))) { d.hidden = true; return; } /* the sign-in bar at the top already asks */
         if (s) { d.textContent = '✅ Your ' + o.name + ' scores are saved for Mr. Walker as ' + s.name + '.'; return; }
         d.appendChild(document.createTextNode('⚠ Sign in so Mr. Walker can see your scores and you earn Lab Coins. '));
         var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Sign in'; b.className = 'mwg-sign';
@@ -52,7 +53,7 @@
     return {
       answer: function (code, ok) { L.n++; if (ok) L.c++; if (code) { var v = L.std[code] || (L.std[code] = [0, 0]); v[1]++; if (ok) v[0]++; } L.dirty = true; clearTimeout(t); t = setTimeout(function () { if (L.dirty) send(false); }, 20000); },
       run: function (txt) { L.runs.push(String(txt).slice(0, 80)); L.dirty = true; send(false); },
-      box: function (el) { if (el && L.boxes.indexOf(el) < 0) L.boxes.push(el); paint(); setTimeout(paint, 1500); },
+      box: function (el) { if (el && L.boxes.indexOf(el) < 0) L.boxes.push(el); paint(); setTimeout(paint, 1500); setTimeout(paint, 4000); },
       student: stu
     };
   };

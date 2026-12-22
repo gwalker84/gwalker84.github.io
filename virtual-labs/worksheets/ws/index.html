@@ -40,6 +40,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .score{font:700 28px Fredoka,sans-serif;color:var(--k)}
 .nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:18px}.nav a{font-weight:600;color:var(--k)}
 .err{color:#c92a2a;font-weight:600}
+.ra .easy[aria-pressed=true]{background:var(--k);color:#fff;border-color:var(--k)}
+.ra .etag{font-size:13px;color:var(--mut)}
 @media print{header,.ra,.res,.nav,#mw-bar{display:none}.card{border:0;padding:0}body{background:#fff;color:#000}}
 </style><script src="/shared/edits.js"></script>
 </head><body>
@@ -69,13 +71,14 @@ function start(){
  const mc=W.mc.map((q,i)=>({q:q[0],right:q[1],opts:shuf(q.slice(1,5),r),i}));if(window.MWACC)MWACC.trim(mc);
  const bank=shuf(W.fib.map(f=>f[1]).concat(W.bk||[]),r);
  const vdefs=shuf(W.v.map(v=>v[1]),r);
- const sentences=W.p.map(par=>par.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g)||[par]);
- let si=0;
+ let easy=false;try{easy=!!(W.pe&&W.pe.length)&&localStorage.getItem("wsEasy")==="1"}catch(e){}
+ const cut=par=>par.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g)||[par];
+ function passHtml(){let n=0;return (easy?W.pe:W.p).map(cut).map(ss=>`<p>${ss.map(x=>`<span class="s" data-i="${n++}">${x}</span>`).join("")}</p>`).join("");}
  const H=[];
  H.push(`<section class="card"><h2>Your name</h2><p class="sub">Your answers save on this device as you work. Turn in when you're finished.</p><div class="who"><label>First and last name<input type="text" id="nm" autocomplete="name" value="${esc(saved.nm||stu.name||"")}"></label><label>Class hour<select id="hr"><option value="">Choose…</option>${["1st","2nd","3rd","4th","5th","6th","7th","8th"].map(h=>`<option ${((saved.hr||stu.hour)===h)?"selected":""}>${h}</option>`).join("")}</select></label></div></section>`);
  H.push(`<section class="card"><h2>Part 1 · Read along</h2><p class="sub">Read the passage. Press <b>Read to me</b> to hear it while each sentence lights up.</p>
- <div class="ra"><button class="pri" id="play">🔊 Read to me</button><button id="stop" hidden>⏹ Stop</button><label>Speed <select id="rate"><option value=".75">Slow</option><option value=".9" selected>Normal</option><option value="1.1">Fast</option></select></label></div>
- <div class="passage" id="pass">${sentences.map(ss=>`<p>${ss.map(x=>`<span class="s" data-i="${si++}">${x}</span>`).join("")}</p>`).join("")}</div></section>`);
+ <div class="ra"><button class="pri" id="play">🔊 Read to me</button><button id="stop" hidden>⏹ Stop</button><label>Speed <select id="rate"><option value=".75">Slow</option><option value=".9" selected>Normal</option><option value="1.1">Fast</option></select></label>${W.pe&&W.pe.length?`<button type="button" class="easy" id="easy" aria-pressed="${easy}">📖 Easier reading</button><span class="etag" id="etag">${easy?"Same facts, shorter sentences.":""}</span>`:""}</div>
+ <div class="passage" id="pass">${passHtml()}</div></section>`);
  H.push(`<section class="card"><h2>Part 2 · Multiple choice</h2><p class="sub">Choose the best answer. Use the passage to help you.</p>${mc.map((m,k)=>`<div class="q" id="mc${k}"><div class="qt"><b>${k+1}.</b><span>${m.q}</span></div><div class="opts">${m.opts.map(o=>`<label class="opt"><input type="radio" name="m${k}" value="${esc(o)}" ${saved["m"+k]===o?"checked":""}><span>${o}</span></label>`).join("")}</div><div class="fb" id="mf${k}"></div></div>`).join("")}</section>`);
  H.push(`<section class="card"><h2>Part 3 · Fill in the blank</h2><p class="sub">Use the word bank. Some words will not be used.</p><div class="bank">${bank.map(b=>`<span>${b}</span>`).join("")}</div>${W.fib.map((f,k)=>{const parts=f[0].split("___");return `<div class="q" id="fb${k}"><div class="fib"><b style="color:var(--k)">${k+1}.</b> ${parts[0]}<select id="f${k}" aria-label="Blank ${k+1}"><option value="">______</option>${bank.map(b=>`<option ${saved["f"+k]===b?"selected":""}>${b}</option>`).join("")}</select>${parts[1]||""}</div><div class="fb" id="ff${k}"></div></div>`}).join("")}</section>`);
  H.push(`<section class="card"><h2>Part 4 · Vocabulary match</h2><p class="sub">Match each word to its meaning.</p><div class="vm">${W.v.map((v,k)=>`<b>${v[0]}</b><div><select id="v${k}" aria-label="Meaning of ${esc(v[0])}" style="width:100%"><option value="">Choose the meaning…</option>${vdefs.map(d=>`<option ${saved["v"+k]===d?"selected":""}>${d}</option>`).join("")}</select><div class="fb" id="vf${k}"></div></div>`).join("")}</div></section>`);
@@ -101,7 +104,9 @@ function start(){
  $("play").onclick=()=>{if(reading){if(synth.paused){synth.resume();$("play").textContent="⏸ Pause";}else{synth.pause();$("play").textContent="▶ Resume";}return;}
   synth.cancel();reading=true;$("play").textContent="⏸ Pause";$("stop").hidden=false;speak(0);};
  $("stop").onclick=()=>{reading=false;synth.cancel();clearHl();$("play").textContent="🔊 Read to me";$("stop").hidden=true;};
- document.querySelectorAll("#pass .s").forEach(sp=>sp.addEventListener("click",()=>{if(!synth)return;synth.cancel();reading=true;$("play").textContent="⏸ Pause";$("stop").hidden=false;speak(+sp.dataset.i);}));
+ function bindS(){document.querySelectorAll("#pass .s").forEach(sp=>sp.addEventListener("click",()=>{if(!synth)return;synth.cancel();reading=true;$("play").textContent="⏸ Pause";$("stop").hidden=false;speak(+sp.dataset.i);}));}
+ bindS();
+ if($("easy"))$("easy").onclick=()=>{easy=!easy;try{localStorage.setItem("wsEasy",easy?"1":"0")}catch(e){}if(synth){reading=false;synth.cancel();}$("play").textContent="🔊 Read to me";$("stop").hidden=true;$("pass").innerHTML=passHtml();bindS();$("easy").setAttribute("aria-pressed",String(easy));$("etag").textContent=easy?"Same facts, shorter sentences.":"";};
  addEventListener("pagehide",()=>synth&&synth.cancel());
  $("print").onclick=()=>print();
  /* turn in */
@@ -120,7 +125,7 @@ function start(){
   $("score").textContent=`${pts} / ${max} · ${pct}%`;$("msg").textContent="Sending to Mr. Walker…";$("turn").disabled=true;
   const missed=[miss.mc.length?"MC "+miss.mc.join(","):"",miss.fib.length?"Blanks "+miss.fib.join(","):"",miss.v.length?"Vocab: "+miss.v.join(", "):""].filter(Boolean).join(" · ")||"none";
   const written=W.w.map((q,k)=>`${k+1}. ${q.replace(/<[^>]+>/g,"")}\n→ ${(o["w"+k]||"").trim()||"(blank)"}`).join("\n\n");
-  const st=window.sendResult?await window.sendResult({area:"sci",name,hour:o.hr,grade:String(W.g),test:`Worksheet ${W.n}: ${W.t}`,standards:W.std,mc:mOk,fib:fOk,lab:vOk,bonus:"",score:pct,total:pct,missed:"Multiple choice "+mOk+"/"+mc.length+" · Blanks "+fOk+"/"+W.fib.length+" · Vocab "+vOk+"/"+W.v.length+" · Missed: "+missed,id:"ws:"+W.id,written}):"off";
+  const st=window.sendResult?await window.sendResult({area:"sci",name,hour:o.hr,grade:String(W.g),test:`Worksheet ${W.n}: ${W.t}`,standards:W.std,mc:mOk,fib:fOk,lab:vOk,bonus:"",score:pct,total:pct,missed:"Multiple choice "+mOk+"/"+mc.length+" · Blanks "+fOk+"/"+W.fib.length+" · Vocab "+vOk+"/"+W.v.length+" · Missed: "+missed+(easy?" · Read the easier passage":""),id:"ws:"+W.id,written}):"off";
   $("msg").innerHTML=st==="saved"?"✓ Turned in! Mr. Walker can see your work. Check the answers in green and red above.":st==="queued"?"📶 No Wi-Fi right now. Your work is saved on this device and will send to Mr. Walker by itself when the Wi-Fi is back.":"Scored on this device only.";
   $("turn").disabled=false;$("turn").textContent="📤 Turn in again";
   $("res").scrollIntoView({block:"nearest"});

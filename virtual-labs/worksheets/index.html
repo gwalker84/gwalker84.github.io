@@ -32,10 +32,11 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
 <header><div class="w"><div class="crumb"><a href="../">← Virtual Labs</a><a href="../../tests/">Test Center</a><a href="../bell-ringers/">Question of the Day</a></div>
 <h1>Science Worksheets</h1><p>Four worksheets for every science standard. Each one has a read-along passage, 10 multiple-choice questions, 5 word-bank blanks, a vocabulary match, and two written questions. Turn it in right on the page.</p>
 <nav id="tabs"><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a></nav></div></header>
-<main><p class="how">Pick a standard, then a worksheet. Your answers save as you go. Press <b>Turn in</b> at the bottom when you finish.</p><div id="list"></div></main>
+<main><p class="how">Pick a standard, then a worksheet. They are in the order your class does them. Your answers save as you go. Press <b>Turn in</b> at the bottom when you finish.</p><div id="list"></div></main>
 <footer>Mr. Walker · Science · Marble City Schools</footer>
 <script src="../../explorers/list.js"></script>
 <script src="list.js"></script>
+<script src="/shared/pacing-data.js"></script>
 <script>
 {
 const K={phys:"#0b6e7a",life:"#2e7d4f",earth:"#3b4fa0"},esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
@@ -45,9 +46,14 @@ function show(){const g=/^#g[5-8]$/.test(location.hash)?+location.hash[2]:(()=>{
  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.hash==="#g"+g));
  const S=(window.EXPLORERS||[]).filter(x=>x.grade===g).sort((a,b)=>ord(a.code)<ord(b.code)?-1:1),W=window.WS_LIST||[];
  W.filter(w=>w.g===g&&!S.some(s=>s.code===w.std)).forEach(w=>{if(!S.some(s=>s.code===w.std))S.push({code:w.std,title:w.title,grade:g})});S.sort((a,b)=>ord(a.code)<ord(b.code)?-1:1);
+ /* pacing guide order: each standard goes where it first comes up in Mr. Walker's pacing guide */
+ const PW=(window.MW_PACE_WEEKS&&window.MW_PACE_WEEKS("sci"+g))||[],SITE=window.MW_PACE_SITE||{},wk={};
+ PW.forEach(w=>(w.s||[]).forEach(c=>{c=SITE[c]||c;(wk[c]=wk[c]||[]).push(w.n);}));
+ const first=c=>wk[c]?Math.min(...wk[c]):999,wlab=c=>{const a=wk[c];if(!a)return"";const lo=Math.min(...a),hi=Math.max(...a);return lo===hi?"Week "+lo:"Weeks "+lo+"–"+hi;};
+ if(PW.length)S.sort((a,b)=>first(a.code)-first(b.code)||(ord(a.code)<ord(b.code)?-1:1));
  const doneSet=new Set();try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("ws:"))doneSet.add(k.slice(3))}}catch(e){}
- document.getElementById("list").innerHTML=S.map(s=>{const ws=W.filter(w=>w.std===s.code).sort((a,b)=>a.n-b.n);
-  return `<section class="std" style="--c:${K[s.dom]||"#0b6e7a"}"><div class="h"><span class="code">${s.code}</span><h2>${esc(s.title)}</h2>${s.href?`<a href="../../explorers/${s.href}">🔭 Standard Explorer</a>`:""}</div>
+ document.getElementById("list").innerHTML=S.filter(s=>W.some(w=>w.std===s.code)).map(s=>{const ws=W.filter(w=>w.std===s.code).sort((a,b)=>a.n-b.n);
+  return `<section class="std" style="--c:${K[s.dom]||"#0b6e7a"}"><div class="h"><span class="code">${s.code}${wlab(s.code)?" · "+wlab(s.code):""}</span><h2>${esc(s.title)}</h2>${s.href?`<a href="../../explorers/${s.href}">🔭 Standard Explorer</a>`:""}</div>
   ${ws.length?`<div class="wl">${ws.map(w=>`<a href="ws/?id=${w.id}"><b>Worksheet ${w.n}</b><span>${esc(w.t)}</span><small>${esc(w.topic||"")}</small>${doneSet.has(w.id)?'<span class="done">✎ Started on this device</span>':""}</a>`).join("")}</div>`:`<p class="soon">Worksheets coming soon.</p>`}</section>`;}).join("");}
 addEventListener("hashchange",show);show();
 }
