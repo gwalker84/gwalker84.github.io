@@ -1,0 +1,133 @@
+/**
+ * Walker Labs add-on — VERSION 37 (Peer Feedback: students give kind, useful feedback on two classmates' written answers).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v37"), at the VERY BOTTOM, below every other file
+ * (below v36 too). Do not change the other files. It does not change doPost, so it works with or without v33.
+ *
+ * How it works
+ * - On Teacher Home → 💬 Peer Feedback you pick a worksheet (or any assignment with written answers) and an hour, and start a round.
+ * - Each student in that hour who turned it in sees two classmates' written answers on Walker Labs (Peer Feedback),
+ *   with no names. They tick a short checklist and write one thing that's strong and one thing to add.
+ * - Nobody sees feedback on their own answer until you press "Share with students". You can read every comment first,
+ *   with the reviewer's name, and hide any comment. Hidden comments never reach the student.
+ * - It adds two tabs: "Peer Rounds" and "Peer Feedback". With v33, each teacher only sees their own group's students.
+ */
+/* ---------- version 37: peer feedback ---------- */
+const PR_TAB = "Peer Rounds", PR_HEAD = ["ID", "Created", "Area", "Hour", "Test ID", "Title", "Status", "Created by"];
+const PF_TAB = "Peer Feedback", PF_HEAD = ["Round ID", "Submitted", "Reviewer", "Hour", "Author", "Checks", "Strong", "Add", "Hidden"];
+const PF_CHECKS = ["answers", "evidence", "sentences"];
+function pfText_(v, n) { let s = String(v == null ? "" : v).replace(/\r\n?/g, "\n").replace(/\s+$/, "").slice(0, n || 300); if (/^[=+\-@]/.test(s)) s = "'" + s; return s; }
+function pfRounds_() {
+  const sh = tab_(PR_TAB, PR_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, PR_HEAD.length).getValues().map((r, i) => ({ row: i + 2, id: String(r[0]), at: iso_(r[1]), area: String(r[2]), hour: String(r[3]), test: String(r[4]), title: String(r[5]), status: String(r[6] || "open"), by: String(r[7] || "") })).filter(x => x.id);
+}
+function pfFeedback_(rid) {
+  const sh = tab_(PF_TAB, PF_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, PF_HEAD.length).getValues().map((r, i) => ({ row: i + 2, round: String(r[0]), at: iso_(r[1]), reviewer: String(r[2]), hour: String(r[3]), author: String(r[4]),
+    checks: (function () { try { return JSON.parse(r[5] || "{}"); } catch (e) { return {}; } })(), strong: String(r[6] || ""), add: String(r[7] || ""), hidden: r[8] === true || String(r[8]).toLowerCase() === "yes" }))
+    .filter(x => !rid || x.round === rid);
+}
+/* "1. question\n→ answer\n\n2. ..." → [{q, a}] */
+function pfParse_(w) {
+  return String(w || "").split(/\n\n(?=\d+\.\s)/).map(b => { const m = /^\d+\.\s*([\s\S]*?)\n→\s?([\s\S]*)$/.exec(b.trim()); return m ? { q: m[1].trim(), a: m[2].trim() } : null; })
+    .filter(x => x && x.a && x.a !== "(blank)");
+}
+/* the latest written answers for one round: [{name, items:[{q,a}]}], one per student, sorted the same way every time */
+function pfAuthors_(r) {
+  const by = {};
+  rows_(r.area).forEach(x => {
+    if (String(x.id) !== r.test || String(x.hour) !== r.hour) return;
+    const items = pfParse_(x.written); if (!items.length || items.every(y => y.a.length < 3)) return;
+    const k = nmz_(String(x.name).replace(/\s*\(no PIN\)$/, "")); if (!k) return;
+    if (!by[k] || by[k].at < x.at) by[k] = { name: String(x.name).replace(/\s*\(no PIN\)$/, ""), at: x.at, items: items };
+  });
+  const h = s => { let n = 0; const t = r.id + "|" + s; for (let i = 0; i < t.length; i++) n = (n * 31 + t.charCodeAt(i)) >>> 0; return n; };
+  return Object.keys(by).sort((a, b) => h(a) - h(b) || (a < b ? -1 : 1)).map(k => by[k]);
+}
+/* the two classmates a reviewer gets: the next two in the round's shuffled circle (each answer gets about two reviews) */
+function pfFor_(authors, name, rid) {
+  const n = authors.length; if (n < 2) return [];
+  let i = authors.findIndex(a => sameName_(a.name, name));
+  if (i < 0) { let s = 0; const t = rid + "|" + nmz_(name); for (let j = 0; j < t.length; j++) s = (s * 31 + t.charCodeAt(j)) >>> 0; i = s % n; return [authors[i], authors[(i + 1) % n]].filter((x, k, A) => A.indexOf(x) === k); }
+  const out = []; for (let k = 1; k <= 2 && k < n; k++) out.push(authors[(i + k) % n]); return out;
+}
+function pfSlot_(rid, author) { return sign_("pf|" + rid + "|" + nmz_(author)).slice(0, 10); }
+
+function v37Api_(d) {
+  const a = String(d.action || "");
+  if (!/^pf(Mine|Submit|List|Start|Set|Hide|Tests)$/.test(a)) return null;
+
+  /* ---- student side ---- */
+  if (a === "pfMine" || a === "pfSubmit") {
+    const name = cleanName_(String(d.name || "").replace(/\s*\(no PIN\)$/, "")), hour = text_(String(d.hour || "")).slice(0, 40);
+    if (name.length < 2 || !hour) return out_({ ok: true, v37: true, rounds: [] });
+    const rounds = pfRounds_().filter(r => r.hour === hour && (r.status === "open" || r.status === "shared"));
+    if (a === "pfMine") {
+      const fb = pfFeedback_();
+      const out = rounds.map(r => {
+        const authors = pfAuthors_(r), mine = fb.filter(x => x.round === r.id && sameName_(x.reviewer, name));
+        const give = r.status === "open" ? pfFor_(authors, name, r.id).map(x => ({ slot: pfSlot_(r.id, x.name), items: x.items, done: mine.some(m => pfSlot_(r.id, m.author) === pfSlot_(r.id, x.name)) })) : [];
+        const got = r.status === "shared" ? fb.filter(x => x.round === r.id && sameName_(x.author, name) && !x.hidden).map(x => ({ checks: x.checks, strong: x.strong, add: x.add })) : [];
+        return { id: r.id, title: r.title, status: r.status, at: r.at, give: give, got: got, turnedIn: authors.some(x => sameName_(x.name, name)) };
+      });
+      return out_({ ok: true, v37: true, rounds: out });
+    }
+    const r = rounds.find(x => x.id === String(d.round || "")); if (!r || r.status !== "open") return out_({ ok: false, error: "closed" });
+    const target = pfFor_(pfAuthors_(r), name, r.id).find(x => pfSlot_(r.id, x.name) === String(d.slot || "")); if (!target) return out_({ ok: false, error: "missing" });
+    const strong = pfText_(d.strong, 300), add = pfText_(d.add, 300); if (strong.trim().length < 3 || add.trim().length < 3) return out_({ ok: false, error: "empty" });
+    const checks = {}; PF_CHECKS.forEach(k => { const v = d.checks && d.checks[k]; checks[k] = v === "yes" || v === "some" || v === "no" ? v : ""; });
+    const lk = LockService.getScriptLock(); lk.waitLock(15000);
+    try {
+      if (pfFeedback_(r.id).some(x => sameName_(x.reviewer, name) && sameName_(x.author, target.name))) return out_({ ok: true, duplicate: true });
+      tab_(PF_TAB, PF_HEAD).appendRow([r.id, new Date(), name, hour, target.name, JSON.stringify(checks), strong, add, ""]);
+      return out_({ ok: true });
+    } finally { lk.releaseLock(); }
+  }
+
+  /* ---- teacher side ---- */
+  const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+  const area = area_(d.area); if (!canSee_(o, area)) return out_({ ok: false, error: "access" });
+  if (a === "pfTests") { /* assignments with written answers in the last 60 days, by hour, for the Start box */
+    const since = new Date(Date.now() - 60 * 864e5).toISOString(), m = {};
+    rows_(area).forEach(x => { if (x.at < since || !String(x.id) || !pfParse_(x.written).length) return; const k = x.id + "|" + x.hour; const c = m[k] || (m[k] = { test: String(x.id), title: String(x.test), hour: String(x.hour), n: 0, last: "", names: {} });
+      const nk = nmz_(String(x.name).replace(/\s*\(no PIN\)$/, "")); if (!c.names[nk]) { c.names[nk] = 1; c.n++; } if (x.at > c.last) c.last = x.at; });
+    return out_({ ok: true, v37: true, tests: Object.keys(m).map(k => { const c = m[k]; delete c.names; return c; }).filter(c => c.n >= 3).sort((p, q) => p.last < q.last ? 1 : -1).slice(0, 120) });
+  }
+  if (a === "pfList") {
+    const rounds = pfRounds_().filter(r => r.area === area), fb = pfFeedback_();
+    return out_({ ok: true, v37: true, rounds: rounds.map(r => { const au = pfAuthors_(r); return Object.assign({}, r, { row: undefined, authors: au.length,
+      feedback: fb.filter(x => x.round === r.id).map(x => ({ row: x.row, at: x.at, reviewer: x.reviewer, hour: x.hour, author: x.author, checks: x.checks, strong: x.strong, add: x.add, hidden: x.hidden })) }); }) });
+  }
+  const lk = LockService.getScriptLock(); lk.waitLock(15000);
+  try {
+    if (a === "pfStart") {
+      const hour = text_(String(d.hour || "")).slice(0, 40), test = text_(d.test); if (!hour || !test) return out_({ ok: false, error: "pick" });
+      if (pfRounds_().some(r => r.area === area && r.hour === hour && r.test === test && r.status === "open")) return out_({ ok: false, error: "already" });
+      const r = { id: "p" + Utilities.getUuid().replace(/-/g, "").slice(0, 12), area: area, hour: hour, test: test };
+      if (pfAuthors_(r).length < 3) return out_({ ok: false, error: "few" });
+      tab_(PR_TAB, PR_HEAD).appendRow([r.id, new Date(), area, hour, test, text_(d.title || test), "open", text_(o.n || o.u)]);
+      return out_({ ok: true, id: r.id });
+    }
+    if (a === "pfSet") {
+      const r = pfRounds_().find(x => x.id === String(d.id || "") && x.area === area); if (!r) return out_({ ok: false, error: "missing" });
+      const st = ["open", "shared", "closed"].indexOf(d.status) >= 0 ? d.status : "open";
+      tab_(PR_TAB, PR_HEAD).getRange(r.row, 7).setValue(st); return out_({ ok: true });
+    }
+    if (a === "pfHide") {
+      const x = pfFeedback_(String(d.round || "")).find(y => y.row === Number(d.row)); if (!x) return out_({ ok: false, error: "missing" });
+      const r = pfRounds_().find(y => y.id === x.round && y.area === area); if (!r) return out_({ ok: false, error: "missing" });
+      tab_(PF_TAB, PF_HEAD).getRange(x.row, 9).setValue(d.hidden ? "yes" : ""); return out_({ ok: true });
+    }
+  } finally { lk.releaseLock(); }
+  return out_({ ok: false, error: "action" });
+}
+
+/* add these to the normal request handler, and say "v37 is installed" on the version check */
+api_ = (function (orig) {
+  return function (d) {
+    const r = v37Api_(d); if (r) return r;
+    const res = orig(d);
+    if (String(d && d.action || "") !== "ver") return res;
+    try { const j = JSON.parse(res.getContent()); if (j && j.ok) { j.peer37 = true; return out_(j); } } catch (e) {}
+    return res;
+  };
+})(api_);

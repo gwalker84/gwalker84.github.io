@@ -147,6 +147,16 @@
     </ol>
     <p class="sub">This turns on the rest of <a href="../signals/?demo">AI Use Signals</a>: time on the page, pastes and typing for each piece of work, writing replays and snapshots, Writing Samples and check-ins. It adds three tabs to your sheet: “Work Signals” (numbers only), “Writing Replays” and “Writing Checks.” Only signed-in teachers can see them on Walker Labs. Without it, the page still finds matching answers and big changes in writing.</p>
   </section>
+  <section class="card" id="peer">
+    <h2>💬 Peer Feedback (v37)</h2>
+    <p class="st" id="pfst">Checking…</p>
+    <ol>
+      <li><button class="pri" id="cp37">📋 Copy the version 37 code</button> <span id="cpm37" class="sub"></span><br>Add it as its own file named <code>Walker Labs v37</code> at the <b>very bottom</b>, below every other file (below v36 too), and click 💾 <b>Save</b>.</li>
+      <li>Deploy a new version (Deploy → Manage deployments → ✏️ → New version → Deploy).</li>
+      <li>Come back here and click <b>Check again</b>.</li>
+    </ol>
+    <p class="sub">This turns on <a href="../peer/?demo">Peer Feedback</a>: students read two classmates' written answers with no names and give feedback, and you read and approve every comment before students see it. It adds two tabs to your sheet: “Peer Rounds” and “Peer Feedback.” Nothing else changes.</p>
+  </section>
 </main>
 <footer>Mr. Walker's Test Center · Server update</footer>
 <script src="../../shared/config.js"></script>
@@ -169,7 +179,7 @@ async function check(){$("st").textContent="Checking…";
     const r=await ask({action:"ptMine",name:"Update Check",hour:"1st"}),o=r.ok?r:await ask({action:"npGet",name:"Update Check",hour:"1st"});
     $("st").textContent=o.ok?`⏳ You have an older add-on (version ${v.ok?v.v:r.ok?15:14}). Replace your add-on file with the latest add-on first. Ask Claude for help if you're not sure.`:"⏳ Not yet. Follow the steps below.";}
   catch(e){$("st").textContent="⚠️ Could not reach your Google Sheet. Check the internet."}}
-$("chk").onclick=()=>{check();qx();dx();cx();dg();pfc();sep();ntc();n35();s36()};check();
+$("chk").onclick=()=>{check();qx();dx();cx();dg();pfc();sep();ntc();n35();s36();p37()};check();
 async function qx(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"qotdState"})}).then(r=>r.json());
   const v2=j.ok&&j.max>=324&&j.bank!==undefined;$("qxst").textContent=v2?"✅ Version 2 is installed. Questions #181 and up and the editor are ready.":j.ok&&j.max>=324?"⏳ Version 1 is installed. Replace it with version 2 to use the Question of the Day editor.":"⏳ Not installed yet.";$("qx").style.opacity=v2?".6":"1"}catch(e){$("qxst").textContent="⚠️ Could not reach your Google Sheet."}}
 qx();
@@ -194,12 +204,15 @@ n35();
 async function s36(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ver"})}).then(r=>r.json());
   $("sigst").textContent=j.ok&&j.sig36?"✅ Installed. AI Use Signals has time, pastes, replays, Writing Samples and check-ins.":j.ok?"⏳ Not installed yet. AI Use Signals only finds matching answers and writing changes until it is.":"⚠️ Could not reach your Google Sheet.";$("sig").style.opacity=j.ok&&j.sig36?".6":"1"}catch(e){$("sigst").textContent="⚠️ Could not reach your Google Sheet."}}
 s36();
+async function p37(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ver"})}).then(r=>r.json());
+  $("pfst").textContent=j.ok&&j.peer37?"✅ Installed. Peer Feedback is ready on Teacher Home.":j.ok?"⏳ Not installed yet. The Peer Feedback page asks for it until it is.":"⚠️ Could not reach your Google Sheet.";$("peer").style.opacity=j.ok&&j.peer37?".6":"1"}catch(e){$("pfst").textContent="⚠️ Could not reach your Google Sheet."}}
+p37();
 async function cx(){try{const j=await fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ver"})}).then(r=>r.json());
   $("cxst").textContent=j.ok&&j.col?"✅ Installed. Collections expeditions and packs are on.":j.ok&&j.loot?"⏳ Not installed yet.":"Needs version 26 (Lab Coins and loot boxes) first.";$("cx").style.opacity=j.ok&&j.col?".6":"1"}catch(e){$("cxst").textContent="⚠️ Could not reach your Google Sheet."}}
 cx();
 const cp=(file,btn,msg)=>$(btn).onclick=async()=>{try{const t=await (await fetch("../"+file,{cache:"no-store"})).text();await navigator.clipboard.writeText(t);$(msg).textContent=`✓ Copied (${t.split("\n").length} lines). Now paste it in Apps Script.`}
   catch(e){$(msg).innerHTML=`Couldn't copy automatically. <a href="../${file}" target="_blank" rel="noopener">Open the code</a>, press Ctrl+A, then Ctrl+C.`}};
-cp("apps-script-v18.txt","cp18","cpm18");cp("apps-script-v19.txt","cp19","cpm19");cp("apps-script-v20.txt","cp20","cpm20");cp("apps-script-v21.txt","cp21","cpm21");cp("apps-script-v23.txt","cp23","cpm23");cp("apps-script-v24.txt","cp24","cpm24");cp("apps-script-v25.txt","cp25","cpm25");cp("apps-script-v26.txt","cp26","cpm26");cp("apps-script-v27.txt","cp27","cpm27");cp("apps-script-email.txt","cpE","cpmE");cp("apps-script-qotd.txt","cpQ","cpmQ");cp("apps-script-v28.txt","cp28","cpm28");cp("apps-script-v29.txt","cp29","cpm29");cp("apps-script-v30.txt","cp30","cpm30");cp("apps-script-v31.txt","cp31","cpm31");cp("apps-script-v32.txt","cp32","cpm32");cp("apps-script-v33.txt","cp33","cpm33");cp("apps-script-v34.txt","cp34","cpm34");cp("apps-script-v35.txt","cp35","cpm35");cp("apps-script-v36.txt","cp36","cpm36");
+cp("apps-script-v37.txt","cp37","cpm37");cp("apps-script-v18.txt","cp18","cpm18");cp("apps-script-v19.txt","cp19","cpm19");cp("apps-script-v20.txt","cp20","cpm20");cp("apps-script-v21.txt","cp21","cpm21");cp("apps-script-v23.txt","cp23","cpm23");cp("apps-script-v24.txt","cp24","cpm24");cp("apps-script-v25.txt","cp25","cpm25");cp("apps-script-v26.txt","cp26","cpm26");cp("apps-script-v27.txt","cp27","cpm27");cp("apps-script-email.txt","cpE","cpmE");cp("apps-script-qotd.txt","cpQ","cpmQ");cp("apps-script-v28.txt","cp28","cpm28");cp("apps-script-v29.txt","cp29","cpm29");cp("apps-script-v30.txt","cp30","cpm30");cp("apps-script-v31.txt","cp31","cpm31");cp("apps-script-v32.txt","cp32","cpm32");cp("apps-script-v33.txt","cp33","cpm33");cp("apps-script-v34.txt","cp34","cpm34");cp("apps-script-v35.txt","cp35","cpm35");cp("apps-script-v36.txt","cp36","cpm36");
 }
 </script>
 <script src="/shared/home-button.js" defer></script>

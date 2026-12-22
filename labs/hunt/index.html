@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walker Labs Scavenger Hunt · Walker Labs</title>
+<meta name="description" content="New to Walker Labs? Find 10 things on the site, answer a question at each stop, and earn the Explorer badge.">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f5fa,#0c1424);--card:light-dark(#fff,#16223a);--ink:light-dark(#14203a,#e6ecf6);--mut:light-dark(#4d5874,#a9b4cb);--line:light-dark(#d6dceb,#2a3854);--k:#c77d12;--ok:#2f9e44;--no:#c92a2a}
+html[data-wl-theme=light]{color-scheme:light}html[data-wl-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#c77d12,#6b4bd6);color:#fff;padding:18px max(4vw,16px) 22px}
+header a{color:#fff;font-weight:600}
+header h1{font:700 clamp(26px,4.5vw,38px)/1.15 Fredoka,sans-serif;margin:8px 0 4px}
+header p{margin:0;max-width:640px}
+main{max-width:760px;margin:0 auto;padding:16px 14px 90px}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 4px 14px #0001;margin-bottom:14px}
+.bar b{font:700 18px Fredoka,sans-serif}
+.meter{flex:1;min-width:140px;height:12px;border-radius:99px;background:light-dark(#e6eaf3,#24314d);overflow:hidden}
+.meter i{display:block;height:100%;width:var(--p,0%);background:linear-gradient(90deg,#f2b632,#c77d12);transition:width .3s}
+.stop{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.stop.done{border-left-color:var(--ok)}
+.stop h2{font:700 20px Fredoka,sans-serif;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+.stop h2 .n{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:light-dark(#fff1d6,#3a2f12);color:light-dark(#7a4a00,#ffd27a);font-size:16px}
+.stop.done h2 .n{background:var(--ok);color:#fff}
+.stop p{margin:4px 0}
+.go{display:inline-flex;align-items:center;gap:6px;margin:6px 0;font-weight:700;color:light-dark(#9a5c00,#ffcc66)}
+.q{margin-top:8px;font-weight:600}
+.opts{display:grid;gap:8px;margin-top:6px}
+.opts button{font:inherit;font-size:16px;text-align:left;min-height:46px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+.opts button:hover{border-color:var(--k)}
+.opts button.ok{border-color:var(--ok);background:light-dark(#e3f6e8,#123a22)}
+.opts button.no{border-color:var(--no);background:light-dark(#ffe6e6,#3a1616)}
+.opts button:disabled{cursor:default}
+.fb{min-height:1.4em;font-size:15px;margin-top:6px}
+.seen{font-size:13px;color:var(--mut)}
+button:focus-visible,a:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.pri{font:700 16px Lexend,sans-serif;min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid #c77d12;background:#c77d12;color:#fff;cursor:pointer}
+.cert{text-align:center;background:var(--card);border:3px solid #f2b632;border-radius:20px;padding:22px 18px;margin:16px 0}
+.cert .b{font-size:64px;line-height:1}
+.cert h2{font:700 28px Fredoka,sans-serif;margin:6px 0}
+.save{font-size:14px;color:var(--mut);margin:8px 0}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+@media print{header .back,.bar,.opts button:not(.ok),.go,.pri{display:none}}
+</style></head><body>
+<header><a class="back" href="/labs/">← Walker Labs</a><h1>🧭 Walker Labs Scavenger Hunt</h1>
+<p>Find 10 things on Walker Labs. At each stop, press <b>Go there</b>, look around, then come back to this tab and answer the question. Finish all 10 to earn the Explorer badge.</p></header>
+<main>
+<div class="bar"><b id="cnt">0 of 10 found</b><div class="meter" aria-hidden="true"><i id="mtr"></i></div><span class="seen" id="who"></span></div>
+<div id="save"></div>
+<div id="stops"></div>
+<div id="end"></div>
+</main>
+<script src="/shared/game-save.js"></script>
+<script>
+(function(){
+var STOPS=[
+ {i:'👤',t:'Sign in',p:'Sign in with your first and last name, your hour and your grade, so your work is saved. Use the Sign in button at the top of this page.',signin:true},
+ {i:'🥽',t:'Lab Safety Certification',h:'/virtual-labs/lab-safety/',p:'You pass this before the hands-on labs open.',q:'How many safety stations does the Lab Safety Certification have?',a:['Seven','Three','Twelve']},
+ {i:'🔬',t:'The Science page',h:'/virtual-labs/',p:'Every lab and game, sorted by grade and unit.',q:'On the Science page, what is the first unit in 5th Grade Science?',a:['Matter & Chemical Changes','Sun, Moon & Stars','Human Impacts']},
+ {i:'📄',t:'Science Worksheets',h:'/virtual-labs/worksheets/',p:'Online worksheets you read, answer and turn in.',q:'How many worksheets are there for each science standard?',a:['Four','Two','Ten']},
+ {i:'🔎',t:'The search box',h:'/search/?q=volcano',p:'The search box at the top of Walker Labs finds any lab, game or worksheet. This link searches for "volcano".',q:'Which game comes up when you search for "volcano"?',a:['Volcano Watch','Rock Cycle Run','Weather Forecaster']},
+ {i:'🍳',t:'Kitchen Chemistry',h:'/virtual-labs/kitchen-chemistry/',p:'A cooking game about physical and chemical changes. Look at the Chef rank box.',q:'What chef rank does everyone start at?',a:['Dishwasher','Head Chef','Waiter']},
+ {i:'🔐',t:'Escape Rooms',h:'/virtual-labs/escape-rooms/',p:'One escape room for every science unit.',q:'How many locks do you crack in a science escape room?',a:['Five','One','Twenty']},
+ {i:'✅',t:'Test Center',h:'/tests/',p:'Where your reviews and tests live.',q:'What can you practice with before a test?',a:['A review for that unit','A video game','Nothing, tests are a surprise']},
+ {i:'🎮',t:'Live Quiz',h:'/play/',p:'The class game Mr. Walker runs on the board.',q:'What do you need to join a Live Quiz?',a:['The code on the board','A password from home','A phone number']},
+ {i:'⭐',t:'My Progress',h:'/labs/progress/',p:'Your level, badges and how you are doing on each standard.',q:'What do you earn when you finish work on Walker Labs?',a:['XP, levels and badges','Real money','Extra homework']},
+ {i:'🙋',t:'Getting help',h:'/virtual-labs/worksheets/',p:'On a worksheet, test, lab or game, look at the bottom of the screen after you sign in.',q:'What do you press when you are stuck and need help?',a:['🙋 I\'m stuck','Close the tab','Refresh the page over and over']}
+];
+var KEY='wlHunt',$=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return{}}}
+function store(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+var S=load();S.a=S.a||{};S.first=S.first||{};
+function stu(){try{var s=JSON.parse(localStorage.getItem('mwStudent')||'null');return s&&s.name?s:null}catch(e){return null}}
+function seen(h){try{var r=JSON.parse(localStorage.getItem('wlRecent')||'[]');return r.some(function(x){return x&&String(x.h).split('?')[0]===h.split('?')[0]})}catch(e){return false}}
+function seed(t){var s=0;for(var i=0;i<t.length;i++)s=(s*31+t.charCodeAt(i))>>>0;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function shuf(a,t){var r=seed(t);a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
+var GS=window.MWGame?MWGame({name:'Walker Labs Scavenger Hunt',key:'hunt',area:'sci',site:'Walker Labs',where:function(){return done()+' of 10 found'}}):null;
+if(GS)GS.box($('save'));
+function done(){var n=0;STOPS.forEach(function(s,k){if(k&&S.a[k])n++});return n}
+function draw(){
+ var s=stu();$('who').textContent=s?'👤 '+s.name+' · '+s.hour+' hour':'Not signed in yet';
+ $('stops').innerHTML=STOPS.map(function(x,k){
+  var ok=k===0?!!s:!!S.a[k];
+  var body='<p>'+esc(x.p)+'</p>';
+  if(k===0)body+=ok?'<p class="fb" style="color:var(--ok)">✓ You are signed in. Your hunt saves for Mr. Walker.</p>':'<button type="button" class="pri" id="sgn">Sign in</button>';
+  else{
+   body+='<a class="go" href="'+x.h+'" target="_blank" rel="noopener">Go there ↗</a>'+(seen(x.h)?' <span class="seen">✓ You opened it</span>':'');
+   body+='<div class="q" id="qq'+k+'">'+esc(x.q)+'</div><div class="opts" role="group" aria-labelledby="qq'+k+'">'+shuf(x.a,x.t).map(function(o){var cls=S.a[k]?(o===x.a[0]?' class="ok"':''):'';return'<button type="button" data-k="'+k+'" data-o="'+esc(o)+'"'+cls+(S.a[k]?' disabled':'')+'>'+esc(o)+'</button>'}).join('')+'</div><div class="fb" id="fb'+k+'" role="status">'+(S.a[k]?'✓ Found it!':'')+'</div>';
+  }
+  return'<section class="stop'+(ok?' done':'')+'"><h2><span class="n">'+(ok?'✓':k+1)+'</span>'+x.i+' '+esc(x.t)+'</h2>'+body+'</section>';
+ }).join('');
+ var n=done();$('cnt').textContent=n+' of 10 found';$('mtr').style.setProperty('--p',(n*10)+'%');
+ if($('sgn'))$('sgn').onclick=function(){if(window.mwStudent&&mwStudent.signIn)mwStudent.signIn();else if(window.MWSignIn)MWSignIn.open(function(){draw()})};
+ [].forEach.call(document.querySelectorAll('.opts button'),function(b){b.onclick=function(){pick(+b.dataset.k,b.dataset.o,b)}});
+ end();
+}
+function pick(k,o,b){var x=STOPS[k];if(S.a[k])return;var ok=o===x.a[0];
+ if(!(k in S.first)){S.first[k]=ok;if(GS)GS.answer(null,ok)}
+ if(ok){S.a[k]=1;store(S);var y=window.scrollY;draw();window.scrollTo(0,y);var f=$('fb'+k);if(f)f.textContent='✓ Found it!';if(done()===10&&!S.fin){S.fin=Date.now();store(S);if(GS)GS.run('Finished the hunt: '+first()+' of 10 right on the first try');end(true)}}
+ else{store(S);b.classList.add('no');b.disabled=true;$('fb'+k).textContent='Not quite. Go back to that page and look again.'}}
+function first(){var n=0;for(var k in S.first)if(S.first[k])n++;return n}
+function end(scroll){if(done()<10){$('end').innerHTML='';return}var s=stu();
+ $('end').innerHTML='<div class="cert" id="cert"><div class="b">🧭</div><h2>Walker Labs Explorer!</h2><p>'+(s?esc(s.name)+' found':'You found')+' all 10 stops'+(S.fin?' on '+new Date(S.fin).toLocaleDateString():'')+'.</p><p>'+first()+' of 10 right on the first try.</p><p class="save">Show this to Mr. Walker, or press Print.</p><button type="button" class="pri" onclick="print()">🖨 Print</button></div>';
+ if(scroll)$('cert').scrollIntoView({block:'center'})}
+addEventListener('mwstudent',draw);addEventListener('focus',draw);addEventListener('pageshow',draw);
+draw();
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

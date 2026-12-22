@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Peer Feedback · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#1f4f8a}.hd .top{max-width:1100px}.wrap{max-width:1100px}
+.ctl{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl select{min-height:40px;font-size:15px;padding:6px 8px;max-width:100%}
+.rd{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.rd h3{margin:0;font:700 19px Fredoka,sans-serif}
+.st{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;margin-left:6px}
+.st.open{background:#fff3c4;color:#3d2e00}.st.shared{background:#e3f6e8;color:#0c3a1a}.st.closed{background:#e6e8ee;color:#333}
+table{width:100%;border-collapse:collapse;margin-top:8px}th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);vertical-align:top;font-size:14px}th{font-size:12.5px;color:var(--mut)}
+tr.hid td{opacity:.45;text-decoration:line-through}
+td button{min-height:30px;padding:2px 10px;font-size:13px}
+.flag{color:#c92a2a;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>💬 Peer Feedback</h1>
+  <p>Students read two classmates' written answers, with no names, tick a short checklist and write one thing that's strong and one thing to add. You read every comment first, hide any you don't want shared, then press Share.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <div id="out"><p class="sub">Loading…</p></div>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Peer Feedback</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const AREAS=[["sci","Science"],["ss","Social Studies"],["ela","ELA"],["math","Math"]];
+let AREA=localStorage.getItem("mwPeerArea")||"sci",T=[],R=[];
+const CK=[["answers","Answers"],["evidence","Evidence"],["sentences","Sentences"]],LBL={yes:"✓",some:"~",no:"✗"};
+const WATCH=/\b(stupid|dumb|idiot|hate|shut up|ugly|loser|suck|trash|lame|kill)\b/i;
+const DEMO=/[?&]demo/.test(location.search);
+if(DEMO){TT.start=f=>{$("tt-gate").hidden=true;$("tt-app").hidden=false;$("tt-who").textContent="Demo: made-up students. Nothing is saved.";f()};
+  TT.api=async d=>{await new Promise(r=>setTimeout(r,60));
+    if(d.action==="ver")return{ok:true,peer37:true};
+    if(d.action==="pfTests")return{ok:true,v37:true,tests:[{test:"ws:6-ls1-2-1",title:"Worksheet 1: Parts of a Cell",hour:"2nd",n:21},{test:"ws:6-ess2-1-2",title:"Worksheet 2: The Rock Cycle",hour:"4th",n:18}]};
+    if(d.action==="pfList")return{ok:true,v37:true,rounds:[{id:"d1",at:new Date().toISOString(),area:"sci",hour:"2nd",test:"ws:6-ls1-2-1",title:"Worksheet 1: Parts of a Cell",status:"open",by:"Mr. Walker",authors:21,feedback:[
+      {row:2,at:new Date().toISOString(),reviewer:"Ava Smith",author:"Liam Jones",checks:{answers:"yes",evidence:"some",sentences:"yes"},strong:"I like how you compared the nucleus to the principal.",add:"You could add what the ribosomes do.",hidden:false},
+      {row:3,at:new Date().toISOString(),reviewer:"Noah Brown",author:"Ava Smith",checks:{answers:"some",evidence:"no",sentences:"yes"},strong:"Your answer is easy to read.",add:"this is dumb lol",hidden:false}]}]};
+    return{ok:true}}}
+function draw(){
+  const tests=T.filter(t=>t);
+  $("out").innerHTML=`<section class="card"><div class="ctl"><label>Subject<select id="ar">${AREAS.map(a=>`<option value="${a[0]}"${a[0]===AREA?" selected":""}>${a[1]}</option>`).join("")}</select></label></div>
+  <h2 style="margin-top:14px">Start a round</h2>
+  ${tests.length?`<div class="ctl"><label style="flex:1;min-width:260px">Worksheet or assignment, and hour<select id="pt">${tests.map((t,i)=>`<option value="${i}">${esc(t.title)} · ${esc(t.hour)} hour · ${t.n} answers</option>`).join("")}</select></label><button class="pri" id="go">Start round</button></div>
+  <p class="sub">Only work with written answers from the last 60 days shows here, and only when at least 3 students in that hour turned it in. Each student gets the next two classmates in a shuffled circle, so every answer gets about two reviews.</p>`
+  :`<p>No ${esc((AREAS.find(a=>a[0]===AREA)||[])[1])} work with written answers from at least 3 students in one hour yet. Assign a worksheet (the Think and write part counts), then come back.</p>`}
+  <p class="err" id="ge" style="color:var(--bad);font-weight:600;min-height:1.2em"></p></section>
+  <section class="card"><h2>Rounds</h2>${R.length?R.map(rd).join(""):`<p class="sub">No rounds yet.</p>`}</section>`;
+  $("ar").onchange=e=>{AREA=e.target.value;localStorage.setItem("mwPeerArea",AREA);load()};
+  if($("go"))$("go").onclick=async()=>{const t=tests[+$("pt").value];$("go").disabled=true;$("ge").textContent="";
+    const j=await TT.api({action:"pfStart",area:AREA,test:t.test,title:t.title,hour:t.hour});$("go").disabled=false;
+    if(!j.ok){$("ge").textContent=j.error==="already"?"That round is already open.":j.error==="few"?"Fewer than 3 students in that hour have written answers for it.":"Couldn't start it: "+j.error;return}load()};
+  document.querySelectorAll("[data-set]").forEach(b=>b.onclick=async()=>{const [id,st]=b.dataset.set.split("|");
+    if(st==="shared"&&!confirm("Share the feedback with students now? Each student sees the comments on their own answer, without names. Hidden comments stay hidden."))return;
+    b.disabled=true;const j=await TT.api({action:"pfSet",area:AREA,id,status:st});if(!j.ok){b.disabled=false;return alert("Couldn't change it: "+j.error)}load()});
+  document.querySelectorAll("[data-hide]").forEach(b=>b.onclick=async()=>{const [rid,row,h]=b.dataset.hide.split("|");b.disabled=true;
+    const j=await TT.api({action:"pfHide",area:AREA,round:rid,row:+row,hidden:h==="1"});if(!j.ok){b.disabled=false;return alert("Couldn't change it: "+j.error)}
+    const r=R.find(x=>x.id===rid),f=r&&r.feedback.find(x=>x.row===+row);if(f){f.hidden=h==="1";if(DEMO){draw();return}}load()});
+}
+function rd(r){const fb=r.feedback||[],given=new Set(fb.map(f=>f.reviewer)).size,flag=fb.filter(f=>!f.hidden&&WATCH.test(f.strong+" "+f.add)).length;
+  const S={open:"Open: students are giving feedback",shared:"Shared with students",closed:"Closed"};
+  return `<div class="rd"><h3>${esc(r.title)} · ${esc(r.hour)} hour <span class="st ${esc(r.status)}">${S[r.status]||esc(r.status)}</span></h3>
+  <p class="sub">${r.authors} answers in the round · ${given} student${given===1?"":"s"} gave feedback · ${fb.length} comment${fb.length===1?"":"s"}${flag?` · <span class="flag">⚠ ${flag} to look at</span>`:""}</p>
+  <div class="row">${r.status==="open"?`<button class="pri" data-set="${r.id}|shared">Share with students</button><button data-set="${r.id}|closed">Close</button>`:r.status==="shared"?`<button data-set="${r.id}|open">Stop sharing (back to open)</button><button data-set="${r.id}|closed">Close</button>`:`<button data-set="${r.id}|open">Reopen</button>`}</div>
+  ${fb.length?`<div style="overflow-x:auto"><table><thead><tr><th>From</th><th>About</th><th>Checklist</th><th>Strong</th><th>To add</th><th></th></tr></thead><tbody>${fb.map(f=>{const w=WATCH.test(f.strong+" "+f.add);
+    return `<tr class="${f.hidden?"hid":""}"><td>${esc(f.reviewer)}</td><td>${esc(f.author)}</td><td>${CK.map(c=>`${c[1]} ${LBL[f.checks&&f.checks[c[0]]]||"–"}`).join("<br>")}</td><td>${esc(f.strong)}</td><td>${w&&!f.hidden?'<span class="flag">⚠ </span>':""}${esc(f.add)}</td><td><button data-hide="${r.id}|${f.row}|${f.hidden?0:1}">${f.hidden?"Show":"Hide"}</button></td></tr>`}).join("")}</tbody></table></div>`:""}</div>`}
+async function load(){$("out").innerHTML='<p class="sub">Loading…</p>';
+  try{const [a,b]=await Promise.all([TT.api({action:"pfTests",area:AREA}),TT.api({action:"pfList",area:AREA})]);
+    if(!a.ok||!b.ok)throw new Error((a.ok?b:a).error);T=a.tests||[];R=(b.rounds||[]).sort((x,y)=>x.at<y.at?1:-1);draw()}
+  catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><p>Couldn't load: ${esc(e.message)}</p></section>`}}
+TT.start(async()=>{
+  try{const v=await TT.api({action:"ver"});
+    if(!v.ok||!v.peer37){$("out").innerHTML=`<section class="card"><h2>One server update first</h2><p>Peer Feedback needs version 37 of your results server. It's one small file: <a href="../update/#peer">Server update</a>. Then come back here. <a href="?demo">Try the demo</a> to see how it works.</p></section>`;return}
+    load()}catch(e){if(e.message!=="signin")$("out").innerHTML=`<p>Couldn't reach your Google Sheet: ${esc(e.message)}</p>`}
+});
+}
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

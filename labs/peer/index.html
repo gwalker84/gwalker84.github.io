@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peer Feedback · Walker Labs</title>
+<meta name="description" content="Read two classmates' written answers, with no names, and give kind, useful feedback.">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f5fa,#0c1424);--card:light-dark(#fff,#16223a);--ink:light-dark(#14203a,#e6ecf6);--mut:light-dark(#4d5874,#a9b4cb);--line:light-dark(#d6dceb,#2a3854);--k:#2f6fde;--ok:#2f9e44}
+html[data-wl-theme=light]{color-scheme:light}html[data-wl-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#2f6fde,#0b8a8f);color:#fff;padding:18px max(4vw,16px) 22px}
+header a{color:#fff;font-weight:600}
+header h1{font:700 clamp(26px,4.5vw,38px)/1.15 Fredoka,sans-serif;margin:8px 0 4px}
+header p{margin:0;max-width:660px}
+main{max-width:780px;margin:0 auto;padding:16px 14px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.card h2{font:700 22px Fredoka,sans-serif;margin:0 0 6px}
+.card h3{font:700 18px Fredoka,sans-serif;margin:14px 0 6px}
+.ans{background:light-dark(#f4f7fc,#101a2e);border-left:5px solid var(--k);border-radius:10px;padding:10px 14px;margin:8px 0}
+.ans .qq{font-size:14px;color:var(--mut);font-weight:600}
+.ans p{margin:4px 0;white-space:pre-wrap}
+.ck{display:grid;gap:8px;margin:10px 0}
+.ck fieldset{border:1px solid var(--line);border-radius:12px;padding:6px 12px 10px;margin:0}
+.ck legend{font-weight:600;padding:0 4px}
+.ck label{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 0 0;min-height:32px;cursor:pointer}
+.ck input{width:20px;height:20px}
+label.t{display:grid;gap:4px;font-weight:600;margin-top:10px}
+textarea{font:16px/1.5 Lexend,sans-serif;width:100%;min-height:74px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:transparent;color:inherit}
+.starts{font-size:13px;color:var(--mut);font-weight:400}
+.pri{font:700 16px Lexend,sans-serif;min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid var(--k);background:var(--k);color:#fff;cursor:pointer;margin-top:10px}
+.pri:disabled{opacity:.6;cursor:wait}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.done{color:var(--ok);font-weight:700}
+.err{color:#c92a2a;font-weight:600;min-height:1.3em;margin:6px 0 0}
+.kind{background:light-dark(#fff8e1,#3a2f12);color:light-dark(#3d2e00,#ffe9a8);border-radius:12px;padding:10px 14px;font-size:15px;margin:10px 0}
+.got{border-left:5px solid var(--ok);padding:8px 12px;margin:8px 0;background:light-dark(#eef9f1,#10291a);border-radius:10px}
+.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:1px 10px;margin:2px 6px 2px 0;background:light-dark(#e8eefb,#22314f)}
+.mut{color:var(--mut)}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>💬 Peer Feedback</h1>
+<p>Read two classmates' written answers and help them make it better. Names are hidden, and Mr. Walker reads every comment before anyone sees it.</p></header>
+<main id="main"><div class="card"><p>Loading…</p></div></main>
+<script src="/tests/shared/config.js"></script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var CK=[['answers','Does it answer the question?'],['evidence','Does it use evidence or facts from the lesson?'],['sentences','Is it written in complete sentences?']];
+var LBL={yes:'Yes',some:'Some',no:'Not yet'};
+function me(){try{var s=JSON.parse(localStorage.getItem('mwStudent')||'null');return s&&s.name?s:null}catch(e){return null}}
+function post(d){return fetch(window.RESULTS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(r){return r.json()})}
+function signIn(){if(window.MWSignIn)MWSignIn.open(function(){load()});else if(window.mwStudent&&mwStudent.signIn)mwStudent.signIn()}
+var DEMO=/[?&]demo/.test(location.search);
+function demo(){return Promise.resolve({ok:true,v37:true,rounds:[{id:'d1',title:'Worksheet 1: Parts of a Cell',status:'open',give:[
+ {slot:'a',done:false,items:[{q:'Compare a cell to a school. Match at least four organelles to parts of a school and explain why.',a:'The nucleus is like the principal because it controls everything. The cell membrane is like the front door, it decides who comes in. Mitochondria are the cafeteria because they give energy.'},{q:'Explain why plant cells have chloroplasts but animal cells do not.',a:'plants make there own food'}]},
+ {slot:'b',done:false,items:[{q:'Compare a cell to a school. Match at least four organelles to parts of a school and explain why.',a:'nucleus = office, membrane = fence, vacuole = storage closet, ribosomes = workers'},{q:'Explain why plant cells have chloroplasts but animal cells do not.',a:'Plant cells have chloroplasts because plants use sunlight to make their own food by photosynthesis. Animals eat food, so they do not need chloroplasts.'}]}],got:[]},
+ {id:'d2',title:'Worksheet 3: The Rock Cycle',status:'shared',give:[],got:[{checks:{answers:'yes',evidence:'some',sentences:'yes'},strong:'I like how you used the word magma.',add:'You could add how sedimentary rock forms from layers.'}]}]})}
+function load(){
+ var s=me();
+ if(!s&&!DEMO){$('main').innerHTML='<div class="card"><h2>Sign in first</h2><p>Sign in so you get your classmates\' answers for your hour.</p><button class="pri" id="sg">Sign in</button></div>';$('sg').onclick=signIn;return}
+ $('main').innerHTML='<div class="card"><p>Loading…</p></div>';
+ (DEMO?demo():post({action:'pfMine',name:s.name,hour:s.hour})).then(function(j){
+  if(!j.ok&&j.error==='pin'){$('main').innerHTML='<div class="card"><h2>Sign in with your PIN</h2><p>Mr. Walker has PINs turned on. Sign in again with your PIN to see peer feedback.</p><button class="pri" id="sg">Sign in</button></div>';$('sg').onclick=signIn;return}
+  if(!j.ok||!j.v37){$('main').innerHTML='<div class="card"><h2>Not turned on yet</h2><p>Peer Feedback isn\'t set up on Walker Labs yet. Check back when Mr. Walker starts a round in class.</p></div>';return}
+  draw(j.rounds||[],s)},function(){$('main').innerHTML='<div class="card"><h2>Couldn\'t load</h2><p>Check the internet, then try again.</p><button class="pri" id="rt">Try again</button></div>';$('rt').onclick=load});
+}
+function draw(R,s){
+ if(!R.length){$('main').innerHTML='<div class="card"><h2>No peer feedback right now</h2><p>When Mr. Walker starts a round for your class, the answers to read show up here.</p><p class="mut">You only get a round for work you or your class turned in.</p></div>';return}
+ var H=[];
+ R.forEach(function(r){
+  if(r.status==='open'){
+   H.push('<div class="card"><h2>'+esc(r.title)+'</h2>');
+   if(!r.give.length){H.push('<p>There aren\'t enough answers to read yet. Check back soon.</p></div>');return}
+   var left=r.give.filter(function(g){return!g.done}).length;
+   H.push('<p>'+(left?'Read each classmate\'s answer, then give your feedback. <b>'+left+' of '+r.give.length+' left.</b>':'<span class="done">✓ All done! Thanks for helping your classmates.</span>')+'</p>');
+   H.push('<div class="kind">💛 Be kind and helpful. Talk about the answer, not the person. Mr. Walker reads every comment first.</div>');
+   r.give.forEach(function(g,i){
+    H.push('<h3>Classmate '+(i+1)+'</h3>'+g.items.map(function(it){return'<div class="ans"><div class="qq">'+esc(it.q)+'</div><p>'+esc(it.a)+'</p></div>'}).join(''));
+    if(g.done){H.push('<p class="done">✓ Feedback sent</p>');return}
+    var id=r.id+'-'+g.slot;
+    H.push('<form data-r="'+esc(r.id)+'" data-s="'+esc(g.slot)+'" class="fbk"><div class="ck">'+CK.map(function(c){return'<fieldset><legend>'+c[1]+'</legend>'+['yes','some','no'].map(function(v){return'<label><input type="radio" name="'+c[0]+'-'+id+'" value="'+v+'" required> '+LBL[v]+'</label>'}).join('')+'</fieldset>'}).join('')+'</div>'+
+     '<label class="t">⭐ One thing that\'s strong <span class="starts">Try: "I like how you…" or "Your best sentence is…"</span><textarea name="strong" maxlength="300" required></textarea></label>'+
+     '<label class="t">➕ One thing to add or fix <span class="starts">Try: "You could add…" or "I wonder if…"</span><textarea name="add" maxlength="300" required></textarea></label>'+
+     '<button class="pri" type="submit">Send feedback</button><p class="err" role="alert"></p></form>');
+   });
+   H.push('</div>');
+  }else if(r.status==='shared'){
+   H.push('<div class="card"><h2>Feedback on your answer: '+esc(r.title)+'</h2>');
+   if(!r.got.length)H.push('<p>No feedback came in for your answer this time.</p>');
+   r.got.forEach(function(g,i){H.push('<div class="got"><b>From classmate '+(i+1)+'</b><br>'+CK.map(function(c){var v=g.checks&&g.checks[c[0]];return v?'<span class="pill">'+esc(c[1].replace(/\?$/,''))+': '+LBL[v]+'</span>':''}).join('')+'<p>⭐ '+esc(g.strong)+'</p><p>➕ '+esc(g.add)+'</p></div>')});
+   H.push('<p class="mut">Use this to make your next answer even better.</p></div>');
+  }
+ });
+ $('main').innerHTML=H.join('');
+ [].forEach.call(document.querySelectorAll('form.fbk'),function(f){f.onsubmit=function(e){e.preventDefault();
+  var ck={},miss=false;CK.forEach(function(c){var x=f.querySelector('input[name^="'+c[0]+'-"]:checked');if(!x)miss=true;else ck[c[0]]=x.value});
+  var st=f.strong.value.trim(),ad=f.add.value.trim(),er=f.querySelector('.err');
+  if(miss)return er.textContent='Answer all three checklist questions.';
+  if(st.length<8||ad.length<8)return er.textContent='Write a full sentence in both boxes.';
+  var b=f.querySelector('button');b.disabled=true;er.textContent='Sending…';
+  (DEMO?Promise.resolve({ok:true}):post({action:'pfSubmit',name:s.name,hour:s.hour,round:f.dataset.r,slot:f.dataset.s,checks:ck,strong:st,add:ad})).then(function(j){
+   if(j.ok){if(DEMO){f.outerHTML='<p class="done">✓ Feedback sent</p>';return}load();return}
+   b.disabled=false;er.textContent=j.error==='closed'?'This round is closed now.':j.error==='empty'?'Write a full sentence in both boxes.':'Couldn\'t send it. Try again.'},
+   function(){b.disabled=false;er.textContent='Couldn\'t reach Walker Labs. Check the internet and try again.'})}});
+}
+addEventListener('mwstudent',load);
+load();
+})();
+</script>
+<script>window.MW_NO_LAB_ROW=true;</script><script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>
