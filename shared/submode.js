@@ -38,7 +38,7 @@
   function mark(sub) {
     var shut = [];
     if (sub.g) shut.push('a[href="/hidden-treasure/"]', 'a[href="/virtual-labs/science-dash/"]', 'a[href="/labs/vocab-wordle/"]');
-    if (sub.e) shut.push('a[href="/virtual-labs/escape-rooms/"]');
+    if (sub.e) shut.push('a[href="/virtual-labs/escape-rooms/"]', 'a[href="/geography/escape-rooms/"]', 'a[href="/math/escape-rooms/"]');
     document.querySelectorAll(shut.join(",")).forEach(function (a) {
       a.style.opacity = ".45"; a.setAttribute("aria-disabled", "true"); a.title = "Closed on sub days";
       var s = a.querySelector("small"); if (s) s.textContent = "Closed today (sub day). Do My Assignments first.";

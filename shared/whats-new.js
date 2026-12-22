@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-22', i: '🔢', n: 'Math escape rooms', k: 'game', h: '/math/escape-rooms/',
+    t: 'An escape room for every math standard, 43 in all, for 5th grade through Pre-Algebra. Crack a number dial, a word lock, true-or-false arrows, an order puzzle and a final question lock. The questions change every game.' },
   { d: '2026-12-22', i: '🔭', n: 'Math Standard Explorers', k: 'feature', h: '/math/explorers/',
     t: 'One interactive page for every 5th to 8th grade math standard. Play with models like fraction strips, a balance scale and an area model, practice with new problems every time, then sort, build a CER and take a quick quiz.' },
   { d: '2026-12-22', i: '🗺️', n: 'Geography in Real Life', k: 'feature', h: '/geography/real-life/',

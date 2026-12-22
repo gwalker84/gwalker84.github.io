@@ -13,7 +13,7 @@ export const GAMES = [
   '/play/', '/play/draw/', '/hidden-treasure/', '/virtual-labs/science-dash/', '/virtual-labs/science-alchemy/',
   '/geography/map-mystery/', '/geography/trade-route-tycoon/', '/geography/settle-the-river/', '/virtual-labs/ecosystem-builder/', '/virtual-labs/food-web-survival/', '/virtual-labs/pet-genetics/', '/virtual-labs/microscope/', '/virtual-labs/mars-rover/', '/virtual-labs/mars-colony/', '/virtual-labs/volcano-watch/', '/virtual-labs/kitchen-chemistry/', '/virtual-labs/deep-sea-dive/', '/virtual-labs/rock-cycle-run/', '/virtual-labs/pangaea-puzzle/', '/virtual-labs/fossil-dig/', '/virtual-labs/immune-defense/',
   '/virtual-labs/element-battles/', '/virtual-labs/science-detective/', '/virtual-labs/power-grid/', '/virtual-labs/roller-coaster/',
-  '/virtual-labs/quick-tools/', '/virtual-labs/escape-rooms/', '/labs/vocab-wordle/', '/virtual-labs/mini-escapes/', '/geography/escape-rooms/', '/geography/capital-finder/', '/geography/build-a-city/', '/ela/sentence-fixer/'
+  '/virtual-labs/quick-tools/', '/virtual-labs/escape-rooms/', '/labs/vocab-wordle/', '/virtual-labs/mini-escapes/', '/geography/escape-rooms/', '/math/escape-rooms/', '/geography/capital-finder/', '/geography/build-a-city/', '/ela/sentence-fixer/'
 ];
 const HUBS = {
   '/labs/': ['Home', 'Your Walker Labs dashboard'],

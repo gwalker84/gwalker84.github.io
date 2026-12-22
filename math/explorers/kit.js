@@ -120,7 +120,7 @@ const SIMS={practice,scenario,model};
 /* practice panel sits inside .read, whose boxes and block <b> are meant for live values */
 try{const st=document.createElement("style");st.textContent=".read .mxq,.read .mxq div{flex:1 1 100%;border:0;padding:0;background:none;border-radius:0}.read .mxq b,.read .mxq i{display:inline;font-family:inherit;font-size:inherit;line-height:inherit}.read .mxq .act{margin-top:10px}.read .mxq button.right{border-color:var(--good);background:light-dark(#e8f7ee,#16352a)}";document.head.appendChild(st);}catch(e){}
 /* links to other math pages for each unit, filled in once those pages exist */
-const LINKS={vocab:u=>"v-"+u,escape:u=>"/math/math"+String(u).replace(/^math(\d).*/,"$1")+"-escape-room/"};
+const LINKS={vocab:u=>"v-"+u,escape:u=>"/math/escape-rooms/room/?u="+encodeURIComponent(u)};
 let uid=0;
 window.MXK={S,check,r,pick,gcd,lcm,round,fmt,simp,fr,mixed,num,shuffle,esc,
  make(d){d._id=++uid;const spots={};d.tiles.forEach(t=>{spots[t[0]]={n:t[2],tag:t[3],t:t[4],note:t[5]?"<b>Example:</b> "+t[5]:""};});
