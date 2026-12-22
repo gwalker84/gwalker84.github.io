@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functions · PA.A.1</title>
+<meta name="description" content="Feed numbers into a function machine, slide a vertical line across graphs, and decide when a rule really is a function.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,shuffle}=MXK;
+const lin=(a,b,v)=>{v=v||"x";let s="";if(a!==0)s=(a===1?"":a===-1?"−":fmt(a))+v;if(b!==0||!s)s+=s?(b<0?" − ":" + ")+fmt(Math.abs(b)):fmt(b);return s;};
+const sq=c=>"x²"+(c===0?"":c<0?" − "+Math.abs(c):" + "+c);
+const pair=p=>`(${fmt(p[0])}, ${fmt(p[1])})`;
+const set=a=>"{"+a.map(x=>fmt(x)).join(", ")+"}";
+const pset=ps=>"{"+ps.map(pair).join(", ")+"}";
+const sortU=a=>[...new Set(a)].sort((x,y)=>x-y);
+/* plane for the vertical line test: −6..6 both ways, square */
+const L=170,R=470,T=30,B=330,PX=x=>L+(x+6)/12*(R-L),PY=y=>B-(y+6)/12*(B-T);
+function path(pts){let d="",pen=false;pts.forEach(([x,y])=>{if(Math.abs(x)>6.01||Math.abs(y)>6.01){pen=false;return;}d+=(pen?"L":"M")+PX(x).toFixed(1)+" "+PY(y).toFixed(1)+" ";pen=true;});return `<path d="${d}" fill="none" stroke="#ffd27a" stroke-width="4" stroke-linecap="round"/>`;}
+const range=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+const SH={line:{n:"Slanted line",f:true,pts:()=>range(-6,6,40).map(x=>[x,0.5*x+1]),cut:x=>[0.5*x+1]},
+ para:{n:"U-shaped curve",f:true,pts:()=>range(-6,6,80).map(x=>[x,0.25*x*x-3]),cut:x=>[0.25*x*x-3]},
+ cubic:{n:"S-shaped curve",f:true,pts:()=>range(-6,6,80).map(x=>[x,0.05*x*x*x-0.8*x]),cut:x=>[0.05*x*x*x-0.8*x]},
+ circle:{n:"Circle",f:false,pts:()=>range(0,2*Math.PI,90).map(t=>[4*Math.cos(t),4*Math.sin(t)]),cut:x=>Math.abs(x)<4?[Math.sqrt(16-x*x),-Math.sqrt(16-x*x)]:Math.abs(x)===4?[0]:[]},
+ side:{n:"Sideways U",f:false,pts:()=>range(-6,6,80).map(y=>[0.25*y*y-3,y]),cut:x=>x>-3?[2*Math.sqrt(x+3),-2*Math.sqrt(x+3)]:x===-3?[0]:[]},
+ vert:{n:"Vertical line x = 2",f:false,pts:()=>[[2,-6],[2,6]],cut:x=>x===2?"all":[]}};
+window.EX=MXK.make({code:"PA.A.1",grade:8,dom:"alg",unit:"math8-paa1",short:"Functions",title:"Functions",
+std:"Decide whether a relation is a function, find the domain and range, evaluate functions written as f(x), and use the vertical line test on graphs.",
+card:"Feed numbers into a function machine, slide a vertical line across graphs, and decide when a rule really is a function.",
+lede:"A <b>function</b> is a rule that gives <b>exactly one output</b> for each input. You can show a function with ordered pairs, a table, a mapping diagram, an equation, or a graph. Click each card to see how it works.",
+posterTitle:"One Input, One Output",
+tiles:[["func","🤖","What Is a Function?","Exactly one output","A <b>function</b> assigns exactly one output to each input. If any input has two different outputs, it is not a function.","{(1, 3), (2, 5), (3, 7)} is a function. {(1, 3), (1, 5)} is not, because input 1 has two outputs."],
+["share","🎂","Outputs Can Repeat","Inputs cannot","Different inputs are allowed to share the same output. Only a repeated <b>input</b> with a different output breaks the rule.","Each student (input) has one birthday (output). Two students can share a birthday, and it is still a function."],
+["io","x→y","Input and Output","Ordered pairs","In an ordered pair (x, y), x is the <b>input</b> and y is the <b>output</b>.","In (3, 7), 3 is the input and 7 is the output."],
+["dr","{ }","Domain and Range","All inputs, all outputs","The <b>domain</b> is the set of all inputs. The <b>range</b> is the set of all outputs. List each value only once.","For {(−2, 4), (0, 1), (3, 4)}: domain {−2, 0, 3}, range {1, 4}."],
+["map","🗺️","Mapping Diagram","Arrows from x to y","A <b>mapping diagram</b> draws arrows from each input to its output. It is a function if every input has only one arrow leaving it.","1 → 4, 2 → 4, 3 → 9 is a function. Input 4 can't have arrows to both 2 and 6."],
+["note","f(4)","Function Notation","Read “f of x”","f(x) names the output for input x. To evaluate, replace x with the number.","If f(x) = 3x − 2, then f(4) = 3(4) − 2 = 12 − 2 = 10."],
+["vlt","|","Vertical Line Test","For graphs","A graph is a function if every vertical line crosses it <b>at most once</b>.","A slanted line passes. A circle fails, because a vertical line through the middle hits it twice."],
+["table","📋","Function Tables","Each input once","A function table lists inputs and their outputs. To solve f(x) = 10, find the input that gives an output of 10.","For f(x) = 3x − 2, f(x) = 10 when x = 4, because 3(4) − 2 = 10."]],
+sims:[
+{type:"model",t:"Function machine",nav:"Machine",sub:"Set the rule and the input. The machine gives exactly one output for each input.",
+ ctl:[{k:"a",l:"Multiply by (a)",min:-3,max:4,v:3},{k:"b",l:"Then add (b)",min:-5,max:5,v:-2},{k:"x",l:"Input x",min:-5,max:5,v:4}],btns:[["lin","Rule: ax + b"],["sq","Rule: x² + b"]],
+ draw(v){const sqr=v.btn==="sq",f=x=>sqr?x*x+v.b:v.a*x+v.b,rule="f(x) = "+(sqr?sq(v.b):lin(v.a,v.b)),y=f(v.x);let g="";
+  g+=`<rect x="30" y="60" width="130" height="70" rx="14" fill="#ffffff14" stroke="#fff" stroke-width="2"/>`+S.t(95,90,"Input",{s:14,c:"#cfe8d4"})+S.t(95,118,"x = "+fmt(v.x),{s:22});
+  g+=`<path d="M165 95 H205" stroke="#ffd27a" stroke-width="4"/><path d="M205 85 L218 95 L205 105 Z" fill="#ffd27a"/>`;
+  g+=`<rect x="222" y="40" width="196" height="110" rx="18" fill="#2f4fa8" stroke="#ffd27a" stroke-width="3"/>`+S.t(320,78,"⚙️ ⚙️",{s:22})+S.t(320,118,rule,{s:sqr?20:19,c:"#ffd27a"});
+  g+=`<path d="M422 95 H462" stroke="#ffd27a" stroke-width="4"/><path d="M462 85 L475 95 L462 105 Z" fill="#ffd27a"/>`;
+  g+=`<rect x="480" y="60" width="130" height="70" rx="14" fill="#9be07a33" stroke="#9be07a" stroke-width="2"/>`+S.t(545,90,"Output",{s:14,c:"#cfe8d4"})+S.t(545,118,`f(${fmt(v.x)}) = ${fmt(y)}`,{s:20,c:"#9be07a"});
+  const xs=[-3,-2,-1,0,1,2,3],x0=110,cw=70;
+  g+=S.t(70,212,"x",{s:18,c:"#cfe8d4"})+S.t(70,256,"f(x)",{s:18,c:"#cfe8d4"});
+  xs.forEach((x,i)=>{const hi=x===v.x,cx=x0+i*cw;g+=`<rect x="${cx}" y="185" width="${cw}" height="88" fill="${hi?"#ffd27a33":"#ffffff0d"}" stroke="#ffffff80"/>`+S.t(cx+cw/2,212,fmt(x),{s:17})+S.t(cx+cw/2,256,fmt(f(x)),{s:17,c:hi?"#ffd27a":"#fff"});});
+  g+=`<line x1="${x0}" y1="229" x2="${x0+7*cw}" y2="229" stroke="#ffffff80"/>`;
+  g+=S.t(320,312,sqr?"Inputs −2 and 2 share an output. That is still a function.":"Each input in the table gets exactly one output.",{s:16,c:"#cfe8d4"});
+  g+=S.t(320,340,`Ordered pair: (${fmt(v.x)}, ${fmt(y)})`,{s:16,c:"#ffd27a"});
+  return {svg:g,read:[["Input",fmt(v.x)],["Output",fmt(y)],["Ordered pair",`(${fmt(v.x)}, ${fmt(y)})`]],
+   big:["Function notation",`${rule} means: take the input, ${sqr?"square it":"multiply by "+fmt(v.a)}, then ${v.b<0?"subtract "+Math.abs(v.b):"add "+v.b}. So f(${fmt(v.x)}) = ${fmt(y)}. One input in, one output out.`]};}},
+{type:"model",t:"Vertical line test",nav:"Line test",sub:"Pick a graph, then slide the red vertical line. If it ever hits the graph more than once, the graph is not a function.",
+ ctl:[{k:"x",l:"Line position x",min:-5.5,max:5.5,step:0.5,v:1}],btns:[["line","Slanted line"],["para","U curve"],["cubic","S curve"],["circle","Circle"],["side","Sideways U"],["vert","Vertical line"]],
+ draw(v){const s=SH[v.btn]||SH.line,c=s.cut(v.x);let g=S.plane(-6,6,-6,6,[],[],{L,R,T,B,every:2});
+  g+=path(s.pts());
+  g+=`<line x1="${PX(v.x)}" y1="${T}" x2="${PX(v.x)}" y2="${B}" stroke="#ff6b6b" stroke-width="3" stroke-dasharray="8 5"/>`;
+  const n=c==="all"?"∞":c.length;if(c!=="all")c.forEach(y=>{g+=`<circle cx="${PX(v.x)}" cy="${PY(y)}" r="8" fill="#ff6b6b" stroke="#fff" stroke-width="2"/>`;});
+  g+=S.t(85,60,s.n.length>14?s.n.split(" ").slice(0,2).join(" "):s.n,{s:15,c:"#ffd27a"})+(s.n.length>14?S.t(85,80,s.n.split(" ").slice(2).join(" "),{s:15,c:"#ffd27a"}):"");
+  g+=S.t(85,150,"Hits here",{s:15,c:"#cfe8d4"})+S.t(85,200,String(n),{s:46,w:800,c:n==="∞"||n>1?"#ff9b9b":"#fff"});
+  g+=S.t(555,150,"Function?",{s:15,c:"#cfe8d4"})+S.t(555,200,s.f?"Yes":"No",{s:40,w:800,c:s.f?"#9be07a":"#ff9b9b"});
+  g+=S.t(555,240,s.f?"every line":"some line",{s:14,c:"#cfe8d4"})+S.t(555,258,s.f?"hits once":"hits 2 or more",{s:14,c:"#cfe8d4"});
+  return {svg:g,read:[["Line at","x = "+fmt(v.x)],["Hits",n==="∞"?"the whole line":String(n)],["Function?",s.f?"Yes":"No"]],
+   big:[s.n,s.f?"Slide the line anywhere. It never hits the graph more than once, so every input has one output. It passes the test.":n==="∞"?"Here the line sits right on top of the graph. Input 2 has infinitely many outputs, so it is not a function.":n>1?`At x = ${fmt(v.x)}, the line hits ${n} points. One input has ${n} outputs, so it is not a function.`:"At this spot the line hits at most once, but slide it more. Somewhere it hits twice, so this graph fails the test."]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Function?",()=>{const xs=shuffle([-4,-3,-2,-1,0,1,2,3,4,5,6,7]).slice(0,4),ys=xs.map(()=>r(-5,9)),fn=r(0,1)===1;let ps=xs.map((x,i)=>[x,ys[i]]);
+  if(fn){if(r(0,1))ps[3][1]=ps[1][1];}else{let y2=r(-5,9);while(y2===ps[0][1])y2=r(-5,9);ps[3]=[ps[0][0],y2];}
+  ps=shuffle(ps);const A="Yes, each input has exactly one output",Bn="No, an input has two outputs",C="No, two inputs share an output";
+  const dup=fn?null:ps.find((p,i)=>ps.some((q,j)=>j!==i&&q[0]===p[0]&&q[1]!==p[1]));
+  return {q:`Is <b>${pset(ps)}</b> a function?`,big:pset(ps),choices:[A,Bn,C],a:fn?A:Bn,hint:"Look only at the inputs (first numbers). Does any input show up with two different outputs?",
+   steps:fn?["The inputs are "+set(ps.map(p=>p[0]))+". No input repeats.","Outputs may repeat. That is allowed.","So it is a function."]:[`Input ${fmt(dup[0])} appears twice with different outputs.`,"One input with two outputs breaks the rule.","So it is not a function."]};}],
+ ["Evaluate",()=>{const k=r(-5,6);if(r(0,2)===0){const c=r(-9,9),y=k*k+c;return {q:`If g(x) = ${sq(c)}, what is <b>g(${fmt(k)})</b>?`,big:`g(x) = ${sq(c)},  g(${fmt(k)}) = ?`,a:y,show:fmt(y),hint:`Replace x with ${fmt(k)}. Remember (${fmt(k)})² is ${fmt(k)} times ${fmt(k)}.`,steps:[`g(${fmt(k)}) = (${fmt(k)})²${c===0?"":c<0?" − "+Math.abs(c):" + "+c}`,`= ${k*k}${c===0?"":c<0?" − "+Math.abs(c):" + "+c}`,`= ${fmt(y)}`]};}
+  let a=r(-5,8);if(a===0)a=2;const b=r(-9,9),y=a*k+b;return {q:`If f(x) = ${lin(a,b)}, what is <b>f(${fmt(k)})</b>?`,big:`f(x) = ${lin(a,b)},  f(${fmt(k)}) = ?`,a:y,show:fmt(y),hint:`Replace x with ${fmt(k)}, multiply, then ${b<0?"subtract":"add"}.`,steps:[`f(${fmt(k)}) = ${fmt(a)}(${fmt(k)})${b===0?"":b<0?" − "+Math.abs(b):" + "+b}`,`= ${fmt(a*k)}${b===0?"":b<0?" − "+Math.abs(b):" + "+b}`,`= ${fmt(y)}`]};}],
+ ["Domain & range",()=>{let ps,dom,ran,ch,ask;do{const xs=shuffle([-4,-3,-2,-1,0,1,2,3,4,5,6]).slice(0,4),ys=[r(-3,9),r(-3,9),r(-3,9)];ys.push(ys[r(0,2)]);ps=shuffle(xs.map((x,i)=>[x,ys[i]]));
+   dom=set(sortU(ps.map(p=>p[0])));ran=set(sortU(ps.map(p=>p[1])));ask=r(0,1)?"domain":"range";const all=set(sortU(ps.flat())),lst=set(ps.map(p=>p[1]));ch=[dom,ran,lst,all];}while(new Set(ch).size<4||sortU(ps.map(p=>p[1])).length<3);
+  const ans=ask==="domain"?dom:ran;return {q:`What is the <b>${ask}</b> of ${pset(ps)}?`,big:pset(ps),choices:ch,a:ans,hint:ask==="domain"?"The domain is the set of inputs, the first number in each pair.":"The range is the set of outputs, the second number in each pair. List each value once.",
+   steps:[ask==="domain"?"Inputs are the first numbers: "+ps.map(p=>fmt(p[0])).join(", ")+".":"Outputs are the second numbers: "+ps.map(p=>fmt(p[1])).join(", ")+".","Write each value once, from least to greatest.",`The ${ask} is ${ans}.`]};}],
+ ["Solve f(x) = k",()=>{const a=r(2,9),b=r(-9,12),s=r(-5,9),k=a*s+b;return {q:`f(x) = ${lin(a,b)}. For what value of x is <b>f(x) = ${fmt(k)}</b>?`,big:`${lin(a,b)} = ${fmt(k)}`,a:s,show:fmt(s),hint:`Set ${lin(a,b)} equal to ${fmt(k)} and solve for x.`,steps:[`${lin(a,b)} = ${fmt(k)}`,`${b<0?"Add "+Math.abs(b):"Subtract "+b} on both sides: ${a}x = ${fmt(k-b)}`,`Divide by ${a}: x = ${fmt(s)}`]};}]]},
+{type:"scenario",t:"Movie night tickets",nav:"Movie night",who:"Question",sub:"Your class is going to the movies. Tickets cost $8 each. Use functions to plan the trip.",end:"A function gives one output for every input. That makes it great for planning.",
+ steps:[["🎟️","The total cost depends on how many tickets you buy. What is the input?",[["The number of tickets",1,"You choose how many tickets. The cost comes out of the rule, so the cost is the output."],["The total cost",0,"The cost depends on the tickets, so the cost is the output."],["The $8 price",0,"$8 is part of the rule. It stays the same."]]],
+ ["🧮","The rule is C(t) = 8t. What is C(4)?",[["$32",1,"Replace t with 4: 8 × 4 = 32."],["$12",0,"C(4) means 8 times 4, not 8 plus 4."],["$4",0,"4 is the input. The output is 8 × 4 = 32."]]],
+ ["🚫","Which is a reasonable domain for the number of tickets?",[["Whole numbers 0, 1, 2, 3, …",1,"You can't buy a negative number of tickets or half a ticket."],["All numbers, like −3 and 2.5",0,"You can't buy −3 tickets or 2.5 tickets."],["Only negative numbers",0,"Ticket counts can't be negative."]]],
+ ["📋","A classmate makes this table: tickets 1, 2, 2 and cost $8, $16, $20. Is it a function?",[["No, 2 tickets can't cost both $16 and $20",1,"Input 2 has two different outputs. That breaks the rule."],["Yes, because every cost is different",0,"Different outputs don't help. Input 2 is paired with two outputs."],["Yes, because all the costs are positive",0,"Being positive doesn't matter. Check whether any input repeats with a new output."]]]]}],
+sort:{t:"Function or not?",nav:"Sort it",sub:"Decide whether each relation is a function.",bins:["Function","Not a function"],
+ items:[["{(1, 3), (2, 5), (3, 7)}",0,"No input repeats."],["{(1, 3), (1, 5)}",1,"Input 1 has two outputs."],["{(1, 4), (2, 4), (3, 4)}",0,"Outputs can repeat. Each input has one output."],["A circle on a graph",1,"A vertical line through the middle hits it twice."],["A horizontal line",0,"Every vertical line hits it once."],["The vertical line x = 3",1,"Input 3 has infinitely many outputs."],["Each student and their birthday",0,"Each student has exactly one birthday."],["A U-shaped graph opening up",0,"Every vertical line hits it once."],["x: 2, 2, 5 and y: 1, 6, 9",1,"Input 2 has outputs 1 and 6."],["y = 3x − 2",0,"Each x gives exactly one y."]],
+ help:"<p>Check the <b>inputs</b>. If any input has two different outputs, it is <b>not</b> a function.</p><p>For a graph, use the <b>vertical line test</b>: every vertical line can hit it at most once.</p>"},
+order:{t:"Evaluate a function",nav:"Put in order",sub:"Put the steps for finding f(4) when f(x) = 3x − 2 in order.",steps:["Read the input: x = 4","Replace x with 4: f(4) = 3(4) − 2","Multiply: 3(4) = 12","Subtract: 12 − 2 = 10","Write the answer: f(4) = 10"],why:"Substitute the input first, then follow the order of operations: multiply before you subtract."},
+cer:{q:"Sam says {(1, 4), (2, 4), (3, 4)} is not a function because the outputs repeat. Is Sam right?",
+ claim:[["Sam is wrong: it is a function.",1],["Sam is right: it is not a function.",0],["You can't tell without a graph.",0]],
+ ev:[["Each input, 1, 2, and 3, appears only once.",1],["Each input has exactly one output, 4.",1],["Input 1 has two different outputs.",0],["A function is never allowed to have the same output twice.",0]],
+ re:[["A function needs exactly one output for each input. Different inputs are allowed to share an output, so repeated outputs are fine.",1],["Repeated outputs always break a function.",0],["A relation is a function only when all of its outputs are different numbers.",0]]},
+words:[["Function","A rule that gives exactly one output for each input."],["Input","A value you put into a function. It is the x in (x, y)."],["Output","The value that comes out of a function. It is the y in (x, y)."],["Domain","The set of all inputs."],["Range","The set of all outputs."],["Relation","Any set of ordered pairs."],["Mapping diagram","A picture with arrows that pair each input with its output."],["Vertical line test","A graph is a function if every vertical line crosses it at most once."]],
+quiz:[["Which relation is a function?",["{(1, 7), (2, 6), (3, 9)}","{(1, 7), (1, 6), (3, 9)}","{(2, 4), (2, 5), (2, 6)}","{(0, 1), (3, 2), (0, 5)}"],"Only the first one has no repeated inputs."],
+ ["If f(x) = 3x − 2, what is f(4)?",["10","14","12","6"],"f(4) = 3(4) − 2 = 12 − 2 = 10."],
+ ["What is the domain of {(−2, 4), (0, 1), (3, 4)}?",["{−2, 0, 3}","{1, 4}","{4, 1, 4}","{−2, 0, 1, 3, 4}"],"The domain is the set of inputs: −2, 0, and 3."],
+ ["What is the range of {(0, 3), (1, 5), (2, 7), (3, 3)}?",["{3, 5, 7}","{0, 1, 2, 3}","{3, 5, 7, 3}","{0, 3}"],"The outputs are 3, 5, 7, 3. List each once: {3, 5, 7}."],
+ ["Which graph is NOT a function?",["A circle","A horizontal line","A slanted straight line","A U-shaped curve opening up"],"A vertical line through the middle of a circle hits it twice."],
+ ["Is the vertical line x = 4 a function?",["No, input 4 has many outputs","Yes, it is a straight line","Yes, every line is a function","No, it has no inputs"],"Every point on x = 4 has input 4, so one input has infinitely many outputs."],
+ ["How is f(x) read?",["f of x","f times x","f plus x","x of f"],"f(x) is read “f of x.” It means the output of f for input x."],
+ ["If f(x) = 6x + 9, for what x is f(x) = 33?",["4","207","7","3.5"],"6x + 9 = 33, so 6x = 24 and x = 4."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

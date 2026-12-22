@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratios, Rates &amp; Percents · 6.N.3</title>
+<meta name="description" content="Mix paint scoops to build equivalent ratios, fill a ratio table, and slide along a double number line to find a percent of a number.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,gcd}=MXK;
+const money=x=>"$"+x.toFixed(2);
+const simpR=(x,y)=>{const g=gcd(x,y);return (x/g)+":"+(y/g);};
+const ratioAns=(x,y)=>{const g=gcd(x,y),L=[`${x}:${y}`,`${x} to ${y}`,`${x}/${y}`];if(g>1)L.push(`${x/g}:${y/g}`,`${x/g} to ${y/g}`,`${x/g}/${y/g}`);return L;};
+window.EX=MXK.make({code:"6.N.3",grade:6,dom:"num",unit:"math6-n3",short:"Ratios & rates",title:"Ratios, Rates & Percents",
+std:"Write ratios to compare quantities, find equivalent ratios with tables and double number lines, use unit rates and unit prices to compare, and find a percent of a number.",
+card:"Mix paint scoops to build equivalent ratios, fill a ratio table, and slide along a double number line to find a percent of a number.",
+lede:"A <b>ratio</b> compares two amounts, like 2 scoops of red for every 3 scoops of blue. A <b>rate</b> compares amounts with different units, and a <b>percent</b> is a ratio out of 100. Click each card to see how it works.",
+posterTitle:"Compare and Scale",
+tiles:[["ratio","3:4","Ratios","Compare two amounts","A ratio compares two quantities. You can write it three ways: 12 to 15, 12:15, or 12/15. Order matters.","12 girls and 15 boys: girls to boys is 12:15, and boys to girls is 15:12."],
+["pw","🍕","Part or Whole?","Two kinds of ratios","A part-to-part ratio compares two parts. A part-to-whole ratio compares one part to the total.","12 girls and 15 boys: girls to boys is 12:15. Girls to all students is 12:27."],
+["eq","=","Equivalent Ratios","Multiply both parts","Multiply or divide both quantities by the same number to get an equivalent ratio. You can simplify a ratio like a fraction.","2:3 = 4:6 = 10:15. And 12:15 simplifies to 4:5."],
+["table","📋","Ratio Tables","Organize equivalents","A ratio table lists equivalent ratios in rows or columns. A double number line shows the same thing on two lined up number lines.","A recipe uses 2 cups of flour for 3 eggs. For 9 eggs, multiply by 3: 6 cups of flour."],
+["rate","🚗","Unit Rates","The amount for one","A rate compares quantities with different units. A unit rate is the amount for 1. Divide to find it.","120 miles in 2 hours: 120 ÷ 2 = 60 miles per hour."],
+["price","$","Unit Price","Find the better buy","Unit price is the cost of one item. Compare unit prices. The smaller unit price is the better buy.","4 notebooks cost $6, so each costs $6 ÷ 4 = $1.50."],
+["pct","%","Percent of a Number","Change it, then multiply","Write the percent as a decimal or fraction, then multiply.","30% of 50 = 0.30 × 50 = 15. A 20% discount on $40 saves $8, so you pay $32."],
+["bench","10%","Benchmark Percents","Mental math","10% is one tenth, 50% is one half, and 25% is one fourth. Build other percents from these.","15% of 60 = 10% of 60 + 5% of 60 = 6 + 3 = 9."]],
+sims:[
+{type:"model",t:"Paint mixer",nav:"Paint mixer",sub:"Each batch of purple paint uses the same recipe. Change the recipe and the number of batches, and watch the ratio table grow.",
+ ctl:[{k:"a",l:"Red scoops per batch",min:1,max:6,v:2},{k:"b",l:"Blue scoops per batch",min:1,max:6,v:3},{k:"k",l:"Batches",min:1,max:5,v:3}],
+ draw(v){const a=v.a,b=v.b,k=v.k;let g="";const x0=320-(k*120-8)/2;
+  for(let i=0;i<k;i++){const bx=x0+i*120;g+=`<rect x="${bx}" y="12" width="112" height="170" rx="10" fill="#ffffff10" stroke="#ffffff60" stroke-width="1.5"/>`;
+   for(let j=0;j<a;j++)g+=`<circle cx="${bx+35}" cy="${34+j*20}" r="8" fill="#ff7a7a" stroke="#fff" stroke-width="1.5"/>`;
+   for(let j=0;j<b;j++)g+=`<circle cx="${bx+77}" cy="${34+j*20}" r="8" fill="#7ab8ff" stroke="#fff" stroke-width="1.5"/>`;
+   g+=S.t(bx+56,172,"batch "+(i+1),{s:13,c:"#cfe8d4"});}
+  const cw=Math.min(100,500/k),tx=i=>130+cw*i+cw/2;
+  [["Batches",i=>i,"#fff"],["Red",i=>a*i,"#ff9a9a"],["Blue",i=>b*i,"#9ccaff"]].forEach(([lab,f,c],row)=>{const y=214+row*30;g+=S.t(115,y,lab,{s:16,a:"end",c});for(let i=1;i<=k;i++)g+=S.t(tx(i-1),y,String(f(i)),{s:18,w:800,c:i===k?"#ffd27a":c});});
+  g+=`<line x1="40" y1="222" x2="${130+cw*k}" y2="222" stroke="#ffffff40"/>`;
+  g+=S.t(320,318,`${a}:${b} = ${a*k}:${b*k}`,{s:26,w:800});
+  g+=S.t(320,347,`Red to all scoops: ${a*k}:${(a+b)*k}. Same color in every batch!`,{s:16,c:"#cfe8d4"});
+  return {svg:g,read:[["Red to blue",`${a}:${b}`+(gcd(a,b)>1?` = ${simpR(a,b)}`:"")],["Equivalent ratio",`${a*k}:${b*k}`],["Red to total",`${a*k}:${(a+b)*k}`]],
+   big:["Equivalent ratios",`Every batch has ${a} red for ${b} blue. With ${k} batch${k>1?"es":""}, multiply both parts by ${k}: ${a} × ${k} = ${a*k} and ${b} × ${k} = ${b*k}. The ratio ${a*k}:${b*k} is equivalent to ${a}:${b}, so the paint is the same shade.`]};}},
+{type:"model",t:"Double number line",nav:"Percent line",sub:"The top line shows percents. The bottom line shows the matching amounts. Slide to find a percent of a number.",
+ ctl:[{k:"w",l:"The whole (100%)",min:10,max:200,v:60,step:10},{k:"p",l:"Percent",min:0,max:100,v:25,step:5,u:"%"}],
+ draw(v){const W=v.w,p=v.p,part=p*W/100,x0=60,x1=580,X=q=>x0+q/100*(x1-x0);let g="";
+  g+=S.t(320,44,`${p}% of ${W} = ${fmt(part,2)}`,{s:32,w:800});
+  g+=`<rect x="${x0}" y="122" width="${X(p)-x0}" height="16" fill="#ffd27a90"/><rect x="${x0}" y="202" width="${X(p)-x0}" height="16" fill="#9be07a90"/>`;
+  [[130,-16,q=>q+"%"],[210,30,q=>fmt(q*W/100,1)]].forEach(([y,dy,lab])=>{g+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#fff" stroke-width="3"/>`;
+   for(let q=0;q<=100;q+=10)g+=`<line x1="${X(q)}" y1="${y-8}" x2="${X(q)}" y2="${y+8}" stroke="#fff" stroke-width="2"/>`+S.t(X(q),y+dy,lab(q),{s:13,w:700,c:"#dfe6ff"});});
+  g+=`<line x1="${X(p)}" y1="130" x2="${X(p)}" y2="210" stroke="#f7a8ff" stroke-width="3" stroke-dasharray="6 5"/>`;
+  g+=S.t(Math.max(80,Math.min(560,X(p))),88,p+"%",{s:17,w:800,c:"#f7a8ff"})+S.t(Math.max(80,Math.min(560,X(p))),266,fmt(part,2),{s:17,w:800,c:"#f7a8ff"});
+  g+=S.t(320,300,`${p}% = ${fmt(p/100,2)}, and ${fmt(p/100,2)} × ${W} = ${fmt(part,2)}`,{s:18,c:"#fff"});
+  g+=S.t(320,334,`Each jump of 10% on top is ${fmt(W/10,1)} on the bottom.`,{s:16,c:"#cfe8d4"});
+  return {svg:g,read:[["Percent",p+"%"],["Whole",String(W)],["Part",fmt(part,2)]],
+   big:["Percent of a number",`The two lines match up: 100% lines up with the whole, ${W}. 10% is one tenth of ${W}, which is ${fmt(W/10,1)}. So ${p}% lines up with ${fmt(part,2)}.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Write ratios",()=>{const k=r(0,2);
+  if(k===0){const x=r(2,15),y=r(2,15),blueFirst=r(0,1)===1,[f,s,fv,sv]=blueFirst?["blue","red",y,x]:["red","blue",x,y];
+   return {q:`A bag has <b>${x} red</b> and <b>${y} blue</b> marbles. Write the ratio of <b>${f} to ${s}</b>.`,big:`${x} red, ${y} blue: ${f} to ${s}?`,a:ratioAns(fv,sv),show:`${fv}:${sv}`,text:true,hint:`Put the ${f} amount first.`,steps:[`${f[0].toUpperCase()+f.slice(1)} = ${fv} and ${s} = ${sv}.`,`The ratio of ${f} to ${s} is ${fv}:${sv}.`]};}
+  if(k===1){const w=r(3,15),l=r(2,12),t=w+l;return {q:`A team has <b>${w} wins</b> and <b>${l} losses</b>. Write the ratio of <b>wins to total games</b>.`,big:`${w} wins, ${l} losses`,a:ratioAns(w,t),show:`${w}:${t}`,text:true,hint:"Total games = wins + losses. This is a part-to-whole ratio.",steps:[`Total games: ${w} + ${l} = ${t}.`,`Wins to total: ${w}:${t}.`]};}
+  const sx=r(1,7),sy=r(1,7),m=r(2,6);let x=sx,y=sy;if(gcd(x,y)>1){x=sx;y=sx+1;}const X2=x*m,Y2=y*m;
+  return {q:`Simplify the ratio <b>${X2}:${Y2}</b>.`,big:`${X2}:${Y2}`,a:[`${x}:${y}`,`${x} to ${y}`,`${x}/${y}`],show:`${x}:${y}`,text:true,hint:`Divide both parts by the same number. Try ${m}.`,steps:[`The GCF of ${X2} and ${Y2} is ${gcd(X2,Y2)}.`,`${X2} ÷ ${m} = ${x} and ${Y2} ÷ ${m} = ${y}, so ${X2}:${Y2} = ${x}:${y}.`]};}],
+ ["Equivalent ratios",()=>{const a=r(1,9),b=r(1,9),k=r(2,6);
+  if(r(0,1)===0)return {q:`Fill in the blank: <b>${a}:${b} = ?:${b*k}</b>`,big:`${a}:${b} = ?:${b*k}`,a:a*k,show:String(a*k),hint:`What do you multiply ${b} by to get ${b*k}?`,steps:[`${b} × ${k} = ${b*k}.`,`Multiply the other part by ${k} too: ${a} × ${k} = ${a*k}.`]};
+  return {q:`A recipe uses <b>${a} cup${a>1?"s":""} of flour</b> for every <b>${b} egg${b>1?"s":""}</b>. How much flour is needed for <b>${b*k} eggs</b>?`,big:`${a} cups : ${b} eggs = ? : ${b*k} eggs`,a:a*k,show:String(a*k),unit:"cups",hint:`How many times bigger is ${b*k} than ${b}?`,steps:[`${b*k} ÷ ${b} = ${k}, so the recipe is made ${k} times.`,`${a} × ${k} = ${a*k} cups of flour.`]};}],
+ ["Unit rates",()=>{const k=r(0,2);
+  if(k===0){const s=r(40,70),h=r(2,6);return {q:`A car travels <b>${s*h} miles in ${h} hours</b>. What is the unit rate in miles per hour?`,big:`${s*h} miles in ${h} hours`,a:s,show:String(s),unit:"miles per hour",hint:"Divide the miles by the hours to find the miles for 1 hour.",steps:[`${s*h} ÷ ${h} = ${s}.`,`The unit rate is ${s} miles per hour.`]};}
+  if(k===1){const c=r(10,60)*5,n=r(2,8),tot=c*n/100;return {q:`<b>${n} notebooks cost ${money(tot)}</b>. What is the unit price?`,big:`${n} notebooks for ${money(tot)}`,a:c/100,show:(c/100).toFixed(2),unit:"dollars each",hint:"Divide the cost by the number of notebooks.",steps:[`${money(tot)} ÷ ${n} = ${money(c/100)}.`,`Each notebook costs ${money(c/100)}.`]};}
+  const w=r(30,90),m=r(2,6);return {q:`A student types <b>${w*m} words in ${m} minutes</b>. How many words per minute is that?`,big:`${w*m} words in ${m} minutes`,a:w,show:String(w),unit:"words per minute",hint:"Divide the words by the minutes.",steps:[`${w*m} ÷ ${m} = ${w}.`,`That is ${w} words per minute.`]};}],
+ ["Percent of a number",()=>{
+  if(r(0,2)===0){const price=20*r(1,8),d=pick([10,20,25,30,50]),off=d*price/100,sale=price-off;return {q:`A <b>$${price}</b> jacket is <b>${d}% off</b>. What is the sale price?`,big:`$${price}, ${d}% off`,a:sale,show:String(sale),unit:"dollars",hint:`Find ${d}% of $${price}, then subtract it from the price.`,steps:[`${d}% of ${price} = ${fmt(d/100,2)} × ${price} = ${off}. You save $${off}.`,`$${price} − $${off} = $${sale}.`]};}
+  const p=pick([5,10,15,20,25,30,40,50,60,75,80]),W=20*r(1,10),part=p*W/100;
+  const st=p===15?[`10% of ${W} = ${W/10} and 5% of ${W} = ${W/20}.`,`${W/10} + ${W/20} = ${part}.`]:[`${p}% = ${fmt(p/100,2)}.`,`${fmt(p/100,2)} × ${W} = ${part}.`];
+  return {q:`What is <b>${p}% of ${W}</b>?`,big:`${p}% of ${W}`,a:part,show:String(part),hint:p===25?"25% is one fourth. Divide by 4.":p===50?"50% is one half.":"Write the percent as a decimal and multiply. Or start with 10%.",steps:st};}]]},
+{type:"scenario",t:"Smart shopper",nav:"Smart shopper",who:"Stop",sub:"You are shopping for a family trip. Use ratios, rates, and percents to make good choices.",end:"Unit rates and percents save you money.",
+ steps:[["🥫","Store A sells 5 cans of beans for $10. Store B sells 8 cans for $12. Which is the better buy?",[["Store B, at $1.50 per can",1,"$12 ÷ 8 = $1.50 per can and $10 ÷ 5 = $2 per can. Store B costs less for each can."],["Store A, at $2 per can",0,"$2 per can is more than $1.50 per can, so Store A costs more per can."],["They cost the same",0,"Find each unit price: $2 per can and $1.50 per can are different."]]],
+ ["🍪","Your cookie recipe uses 2 cups of flour for every 3 eggs. You have 9 eggs. How much flour do you need?",[["6 cups",1,"9 eggs is 3 times 3 eggs, so use 3 times the flour: 2 × 3 = 6 cups."],["8 cups",0,"Adding 6 to both parts does not keep the ratio the same. Multiply both by 3."],["4 cups",0,"4 cups goes with 6 eggs. You have 9 eggs."]]],
+ ["👟","New shoes cost $60 and are 25% off. What is the sale price?",[["$45",1,"25% of $60 is $15. $60 − $15 = $45."],["$15",0,"$15 is how much you save, not the price you pay."],["$35",0,"25% is one fourth, and one fourth of $60 is $15, not $25."]]],
+ ["🚗","Your family drives 130 miles on the turnpike in 2 hours. What is your unit rate?",[["65 miles per hour",1,"130 ÷ 2 = 65 miles for each hour."],["260 miles per hour",0,"Divide the miles by the hours. Do not multiply."],["128 miles per hour",0,"Subtracting does not give a rate. Divide: 130 ÷ 2 = 65."]]]]}],
+sort:{t:"What kind of comparison?",nav:"Sort it",sub:"Decide what kind of ratio each one is.",bins:["Part-to-part","Part-to-whole","Rate"],
+ items:[["12 girls to 15 boys",0,"Girls and boys are two parts of the class."],["12 girls out of 27 students",1,"27 students is the whole class."],["60 miles in 2 hours",2,"Miles and hours are different units, so it is a rate."],["$6 for 4 notebooks",2,"Dollars and notebooks are different units."],["5 red marbles out of 20 marbles",1,"20 marbles is the whole bag."],["3 cats to 2 dogs",0,"Cats and dogs are two parts of the group of pets."],["14 wins out of 19 games",1,"19 games is the total."],["440 words in 5 minutes",2,"Words and minutes are different units."],["2 cups of flour to 3 cups of sugar",0,"Flour and sugar are two parts of the mix."]],
+ help:"<p><b>Part-to-part:</b> one part compared to another part.</p><p><b>Part-to-whole:</b> one part compared to the total. Look for words like <b>out of</b> or <b>total</b>.</p><p><b>Rate:</b> two different units, like miles and hours.</p>"},
+order:{t:"Find the better buy",nav:"Put in order",sub:"Put the steps for finding the better buy in order.",steps:["Read the price and the amount for each choice.","Divide each price by its amount to find the unit price.","Make sure both unit prices use the same unit, like per can.","Compare the two unit prices.","Pick the smaller unit price as the better buy."],why:"Unit prices tell the cost of one item, so you can compare fairly even when the packages are different sizes."},
+cer:{q:"Store A sells 5 cans for $10. Store B sells 10 cans for $30. Liam says Store B is the better buy because you get more cans. Is Liam right?",
+ claim:[["Liam is wrong: Store A is the better buy.",1],["Liam is right: Store B is the better buy.",0],["Both stores are the same deal.",0]],
+ ev:[["Store A: $10 ÷ 5 = $2 per can.",1],["Store B: $30 ÷ 10 = $3 per can.",1],["Store B has more cans in the package.",0],["10 cans at Store A would cost $20, not $30.",1],["Bigger packages are always cheaper.",0]],
+ re:[["The better buy is the one with the lower unit price. Store A costs $2 per can and Store B costs $3 per can.",1],["The package with more items is always the better buy.",0],["The package with the lower total price is always the better buy.",0]]},
+words:[["Ratio","A comparison of two quantities, like 3:4."],["Rate","A ratio comparing quantities with different units."],["Unit rate","A rate for 1 unit, like 60 miles per 1 hour."],["Unit price","The cost of one item or unit."],["Equivalent ratios","Ratios that show the same relationship, like 2:3 and 4:6."],["Ratio table","A table of equivalent ratios."],["Part-to-whole","A ratio comparing one part to the total."],["Percent","A ratio that compares a number to 100."]],
+quiz:[["A bag has 7 red and 4 blue marbles. What is the ratio of blue to red?",["4:7","7:4","4:11","7:11"],"Blue comes first: 4 blue to 7 red is 4:7."],
+ ["Which ratio is equivalent to 3:5?",["9:15","5:3","6:8","3:10"],"Multiply both parts by 3: 3:5 = 9:15."],
+ ["A car travels 180 miles in 3 hours. What is the unit rate?",["60 miles per hour","180 miles per hour","540 miles per hour","3 miles per hour"],"180 ÷ 3 = 60 miles per hour."],
+ ["6 pens cost $9. What is the unit price?",["$1.50","$0.67","$3.00","$54.00"],"$9 ÷ 6 = $1.50 per pen."],
+ ["What is 30% of 50?",["15","20","1.5","35"],"0.30 × 50 = 15. Or 10% of 50 is 5, so 30% is 15."],
+ ["An $80 game is 25% off. What is the sale price?",["$60","$20","$55","$75"],"25% of $80 is $20. $80 − $20 = $60."],
+ ["A recipe uses 2 cups of flour for every 3 eggs. How much flour for 12 eggs?",["8 cups","6 cups","18 cups","4 cups"],"12 eggs is 4 times 3 eggs, so 2 × 4 = 8 cups."],
+ ["A team has 9 wins and 6 losses. What is the ratio of wins to total games?",["9:15","9:6","6:15","15:9"],"Total games = 9 + 6 = 15, so wins to total is 9:15."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

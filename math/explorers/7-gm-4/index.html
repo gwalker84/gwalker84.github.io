@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Similarity, Scale &amp; Transformations · 7.GM.4</title>
+<meta name="description" content="Stretch shapes with a scale factor, read map and blueprint scales, and slide, flip, and turn a triangle on the coordinate plane.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt}=MXK;
+const F=x=>fmt(x,2);
+const pt=(x,y)=>`(${fmt(x)}, ${fmt(y)})`;
+function poly(sp,f,s,d){return `<polygon points="${sp.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="${f}" stroke="${s||"#fff"}" stroke-width="3" stroke-linejoin="round"${d?` stroke-dasharray="${d}"`:""}/>`;}
+const nz=(a,b)=>{let x=0;while(x===0)x=r(a,b);return x;};
+window.EX=MXK.make({code:"7.GM.4",grade:7,dom:"gm",unit:"math7-gm4",short:"Similarity & scale",title:"Similarity, Scale & Transformations",
+std:"Use scale factors and proportions with similar figures and scale drawings, see how scaling changes perimeter and area, and translate, reflect, and rotate figures on the coordinate plane.",
+card:"Stretch shapes with a scale factor, read map and blueprint scales, and slide, flip, and turn a triangle on the coordinate plane.",
+lede:"<b>Similar figures</b> have the same shape but can be different sizes. A <b>scale factor</b> tells how many times bigger or smaller. Maps, blueprints, and models all use scale.",
+posterTitle:"Same Shape, New Size or Spot",
+tiles:[["sim","🔺","Similar Figures","Same shape","Similar figures have equal corresponding angles, and their corresponding sides are proportional.","A 3-4-5 triangle and a 6-8-10 triangle are similar. Every side doubled."],
+["k","×2","Scale Factor","New ÷ original","The scale factor is the ratio of corresponding side lengths, new side ÷ original side.","A side of 5 cm matches a side of 10 cm: scale factor = 10 ÷ 5 = 2."],
+["prop","3/6","Missing Sides","Use a proportion","Set up a proportion with corresponding sides and solve for the missing one.","3/6 = 5/x, so x = 10. Or: the scale factor is 2, so 5 × 2 = 10."],
+["cong","=","Congruent","Scale factor 1","Congruent figures are exactly the same size and shape. They are similar with a scale factor of 1.","A triangle slid 4 units right is congruent to the original."],
+["map","🗺️","Scale Drawings","Maps and blueprints","A scale like 1 in : 5 ft compares drawing length to real length. Multiply to find the real length. Divide to find the drawing length.","3.5 in on the drawing: 3.5 × 5 = 17.5 ft. A 40 ft wall: 40 ÷ 5 = 8 in."],
+["trans","➡️","Translation","Slide","A translation slides every point the same way. Add to x to move right, subtract to move left. Add to y to move up, subtract to move down.","(2, 5) moved right 3 and down 4 becomes (5, 1)."],
+["flip","🪞","Reflect & Rotate","Flip and turn","Over the x-axis: (x, y) → (x, −y). Over the y-axis: (x, y) → (−x, y). Rotate 180° about the origin: (x, y) → (−x, −y).","Reflect (7, 8) over the y-axis: (−7, 8). Rotate (1, 7) 180°: (−1, −7)."],
+["area","k²","Scale and Area","Perimeter × k, area × k²","When lengths are multiplied by k, the perimeter is multiplied by k, but the area is multiplied by k × k.","A square with side 3 has area 9. Scale by 2: side 6, area 36, which is 4 times as much."]],
+sims:[
+{type:"model",t:"Scale factor stretcher",nav:"Scale it",sub:"Pick a shape and a scale factor. Watch every side get multiplied by the scale factor, and compare the perimeter and area.",
+ ctl:[{k:"a",l:"Original base",min:1,max:5,v:3},{k:"b",l:"Original height",min:1,max:4,v:2},{k:"k",l:"Scale factor",min:0.5,max:3,v:2,step:0.5}],
+ btns:[["rect","Rectangle"],["tri","Right triangle"]],
+ draw(v){const a=v.a,b=v.b,k=v.k,tri=v.btn==="tri",A2=a*k,B2=b*k;
+  const u=Math.min(520/(a+A2+1.5),215/Math.max(b,B2),40),base=255,x1=40+(520-(a+A2+1.5)*u)/2,x2=x1+(a+1.5)*u,top=base-Math.max(b,B2)*u;
+  let g="";for(let x=x1;x<=x2+A2*u+0.5;x+=u)g+=`<line x1="${x.toFixed(1)}" y1="${top}" x2="${x.toFixed(1)}" y2="${base}" stroke="#ffffff1c"/>`;for(let y=base;y>=top-0.5;y-=u)g+=`<line x1="${x1}" y1="${y.toFixed(1)}" x2="${(x2+A2*u).toFixed(1)}" y2="${y.toFixed(1)}" stroke="#ffffff1c"/>`;
+  const shp=(x,w,h)=>tri?[[x,base],[x+w*u,base],[x,base-h*u]]:[[x,base],[x+w*u,base],[x+w*u,base-h*u],[x,base-h*u]];
+  g+=poly(shp(x1,a,b),"#6bb8ff66")+poly(shp(x2,A2,B2),"#ffc46b77");
+  g+=S.t(x1+a*u/2,base+22,F(a),{s:15,c:"#9fd0ff"})+S.t(x1-6,base-b*u/2+5,F(b),{s:15,c:"#9fd0ff",a:"end"})+S.t(x2+A2*u/2,base+22,F(A2),{s:15,c:"#ffd27a"})+S.t(x2-6,base-B2*u/2+5,F(B2),{s:15,c:"#ffd27a",a:"end"});
+  g+=S.t(x1+a*u/2,top-6>40?top-6:40,"original",{s:14,c:"#9fd0ff"})+S.t(x2+A2*u/2,Math.min(base-B2*u-8,base-30),"× "+F(k),{s:15,c:"#ffd27a"});
+  const P1=2*(a+b),P2=2*(A2+B2),Ar1=tri?a*b/2:a*b,Ar2=tri?A2*B2/2:A2*B2;
+  g+=S.t(320,302,(tri?`Legs: ${F(a)} and ${F(b)} → ${F(A2)} and ${F(B2)}`:`Perimeter: ${F(P1)} → ${F(P2)}`)+`   (× ${F(k)})`,{s:17,c:"#ffd27a"})+S.t(320,334,`Area: ${F(Ar1)} → ${F(Ar2)}   (× ${F(k)} × ${F(k)} = × ${F(k*k)})`,{s:17,c:"#f7a8ff"});
+  return {svg:g,read:[["Scale factor",F(k)],[tri?"Side lengths":"Perimeter","× "+F(k)],["Area","× "+F(k*k)]],
+   big:[k===1?"Congruent":k>1?"An enlargement":"A reduction",k===1?"A scale factor of 1 makes a congruent copy: same size, same shape.":`Every length is multiplied by ${F(k)}, so the ${tri?"sides grow":"perimeter grows"} ${F(k)} times. Area grows ${F(k)} × ${F(k)} = ${F(k*k)} times, because both the base and the height were multiplied.`]};}},
+{type:"model",t:"Transformation station",nav:"Transform",sub:"Move the blue triangle, then pick a transformation. Compare the coordinates of each point and its image.",
+ ctl:[{k:"ox",l:"Move triangle right",min:0,max:2,v:1},{k:"oy",l:"Move triangle up",min:0,max:2,v:1},{k:"tx",l:"Slide right (Translate)",min:-5,max:5,v:3},{k:"ty",l:"Slide up (Translate)",min:-5,max:5,v:-4}],
+ btns:[["tr","Translate"],["rx","Reflect over x-axis"],["ry","Reflect over y-axis"],["rot","Rotate 180°"],["dil","Dilate × 2"]],
+ draw(v){const m=v.btn||"tr",O=[[1,1],[4,1],[1,3]].map(p=>[p[0]+v.ox,p[1]+v.oy]);
+  const f={tr:p=>[p[0]+v.tx,p[1]+v.ty],rx:p=>[p[0],-p[1]],ry:p=>[-p[0],p[1]],rot:p=>[-p[0],-p[1]],dil:p=>[2*p[0],2*p[1]]}[m],I=O.map(f);
+  const L=20,R=340,T=20,B=340,X=x=>L+(x+12)/24*(R-L),Y=y=>B-(y+12)/24*(B-T),sc=p=>[X(p[0]),Y(p[1])];
+  let g=S.plane(-12,12,-12,12,[],[],{L,R,T,B,every:4});
+  if(m==="rx")g+=`<line x1="${L}" y1="${Y(0)}" x2="${R}" y2="${Y(0)}" stroke="#f7a8ff" stroke-width="4"/>`;
+  if(m==="ry")g+=`<line x1="${X(0)}" y1="${T}" x2="${X(0)}" y2="${B}" stroke="#f7a8ff" stroke-width="4"/>`;
+  if(m==="rot"||m==="dil")O.forEach((p,i)=>{g+=`<line x1="${X(m==="dil"?0:p[0])}" y1="${Y(m==="dil"?0:p[1])}" x2="${X(I[i][0])}" y2="${Y(I[i][1])}" stroke="#f7a8ff" stroke-width="1.5" stroke-dasharray="5 4"/>`;});
+  if(m==="tr")g+=`<line x1="${X(O[0][0])}" y1="${Y(O[0][1])}" x2="${X(I[0][0])}" y2="${Y(I[0][1])}" stroke="#f7a8ff" stroke-width="2" stroke-dasharray="5 4"/>`;
+  g+=poly(O.map(sc),"#6bb8ff66","#9fd0ff")+poly(I.map(sc),"#ffc46b77","#ffd27a");
+  const N=["A","B","C"],lab=(Q,suf,c)=>{const sp=Q.map(sc),gx=(sp[0][0]+sp[1][0]+sp[2][0])/3,gy=(sp[0][1]+sp[1][1]+sp[2][1])/3;sp.forEach((q,i)=>{const dx=q[0]-gx,dy=q[1]-gy,l=Math.hypot(dx,dy)||1;g+=S.t(q[0]+dx/l*15,q[1]+dy/l*15+5,N[i]+suf,{s:14,c});});};lab(O,"","#9fd0ff");lab(I,"′","#ffd27a");
+  const rule={tr:`(x, y) → (x ${v.tx<0?"−":"+"} ${Math.abs(v.tx)}, y ${v.ty<0?"−":"+"} ${Math.abs(v.ty)})`,rx:"(x, y) → (x, −y)",ry:"(x, y) → (−x, y)",rot:"(x, y) → (−x, −y)",dil:"(x, y) → (2x, 2y)"}[m];
+  const nm={tr:"Translation (slide)",rx:"Reflection (flip)",ry:"Reflection (flip)",rot:"Rotation (turn)",dil:"Dilation (resize)"}[m];
+  const X0=360;g+=S.t(X0,48,nm,{s:18,a:"start",c:"#f7a8ff"})+S.t(X0,80,"Rule:",{s:15,a:"start",c:"#cfe8d4"})+S.t(X0,104,rule,{s:16,a:"start"});
+  O.forEach((p,i)=>{g+=S.t(X0,150+i*34,`${N[i]}${pt(p[0],p[1])} → ${N[i]}′${pt(I[i][0],I[i][1])}`,{s:16,a:"start",c:"#fff"});});
+  g+=S.t(X0,272,m==="dil"?"Same shape, new size:":"Same shape and size:",{s:14,a:"start",c:"#cfe8d4"})+S.t(X0,294,m==="dil"?"the image is similar.":"the image is congruent.",{s:14,a:"start",c:"#cfe8d4"});
+  if(m!=="tr")g+=S.t(X0,330,"Slide sliders only work in Translate.",{s:13,a:"start",c:"#ffb36b"});
+  return {svg:g,read:[["Transformation",nm.split(" ")[0]],["Rule",rule],["Image",m==="dil"?"Similar (2 times as big)":"Congruent"]],
+   big:[nm,{tr:"Every point moves the same distance in the same direction. Add the slide to each x and each y.",rx:"Each point flips to the other side of the x-axis. The x stays the same and the y changes sign.",ry:"Each point flips to the other side of the y-axis. The y stays the same and the x changes sign.",rot:"Each point turns halfway around the origin. Both coordinates change sign.",dil:"Every coordinate is multiplied by 2, so every side doubles. The image is similar, not congruent."}[m]]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Similar figures",()=>{const t=r(0,1),k=r(2,5),a=r(2,9),b=r(2,9),U=pick(["cm","in","m"]);
+  if(t===0)return {q:`A side of <b>${a} ${U}</b> matches a side of <b>${a*k} ${U}</b> in a similar figure. What is the scale factor?`,big:`${a} → ${a*k}`,a:k,hint:"Scale factor = new side ÷ original side.",steps:[`Scale factor = ${a*k} ÷ ${a}`,`= ${k}`]};
+  return {q:`Two rectangles are similar. One is <b>${a} × ${b}</b>. The other is <b>${a*k} × ?</b>. Find the missing side.`,big:`${a} × ${b} and ${a*k} × ?`,a:b*k,hint:`Find the scale factor from the matching sides ${a} and ${a*k}.`,steps:[`Scale factor: ${a*k} ÷ ${a} = ${k}.`,`Missing side: ${b} × ${k} = ${b*k}.`]};}],
+ ["Scale drawings",()=>{if(r(0,1)){const s=r(2,10),d=pick([r(2,12),r(2,9)+0.5]),A=d*s;return {q:`A blueprint scale is <b>1 in : ${s} ft</b>. A wall is <b>${F(d)} in</b> on the drawing. How long is the real wall?`,big:`1 in : ${s} ft, drawing ${F(d)} in`,a:A,show:F(A),unit:"ft",hint:`Each inch on the drawing stands for ${s} feet. Multiply.`,steps:[`Real length = drawing length × ${s}.`,`${F(d)} × ${s} = ${F(A)} ft.`]};}
+  const s=pick([5,10,20,25,50]),n=r(2,12),km=n*s;return {q:`A map scale is <b>1 cm : ${s} km</b>. Two towns are <b>${km} km</b> apart. How far apart are they on the map?`,big:`1 cm : ${s} km, real ${km} km`,a:n,unit:"cm",hint:`Each centimeter stands for ${s} km. Divide the real distance by ${s}.`,steps:[`Map length = real length ÷ ${s}.`,`${km} ÷ ${s} = ${n} cm.`]};}],
+ ["Transform a point",()=>{const x=nz(-9,9),y=nz(-9,9),t=r(0,3);let X,Y,q,hint,step;
+  if(t===0){const p=nz(-6,6),s=nz(-6,6);X=x+p;Y=y+s;q=`Translate <b>${pt(x,y)}</b> ${p>0?"right":"left"} ${Math.abs(p)} and ${s>0?"up":"down"} ${Math.abs(s)}.`;hint=`${p>0?"Add":"Subtract"} ${Math.abs(p)} ${p>0?"to":"from"} x. ${s>0?"Add":"Subtract"} ${Math.abs(s)} ${s>0?"to":"from"} y.`;step=`x: ${fmt(x)} ${p>0?"+":"−"} ${Math.abs(p)} = ${fmt(X)}. y: ${fmt(y)} ${s>0?"+":"−"} ${Math.abs(s)} = ${fmt(Y)}.`;}
+  else if(t===1){X=x;Y=-y;q=`Reflect <b>${pt(x,y)}</b> over the x-axis.`;hint="Over the x-axis, x stays the same and y changes sign.";step="(x, y) → (x, −y)";}
+  else if(t===2){X=-x;Y=y;q=`Reflect <b>${pt(x,y)}</b> over the y-axis.`;hint="Over the y-axis, y stays the same and x changes sign.";step="(x, y) → (−x, y)";}
+  else{X=-x;Y=-y;q=`Rotate <b>${pt(x,y)}</b> 180° about the origin.`;hint="A 180° turn changes the sign of both coordinates.";step="(x, y) → (−x, −y)";}
+  return {q:q+" Type the new point like (3, -2).",svg:S.plane(-10,10,-10,10,[{x,y,l:pt(x,y)}],[],{L:170,R:470,T:20,B:320,every:2})+(t===1?`<line x1="170" y1="170" x2="470" y2="170" stroke="#f7a8ff" stroke-width="3"/>`:t===2?`<line x1="320" y1="20" x2="320" y2="320" stroke="#f7a8ff" stroke-width="3"/>`:""),a:[`(${X}, ${Y})`,`${X}, ${Y}`],show:pt(X,Y),text:true,hint,steps:[step,`The image is ${pt(X,Y)}.`]};}],
+ ["Scale & area",()=>{const k=r(2,5);if(r(0,1)){const Pm=r(6,30);return {q:`A figure has a perimeter of <b>${Pm}</b> units. It is scaled by a factor of <b>${k}</b>. What is the new perimeter?`,big:`P = ${Pm}, scale × ${k}`,a:Pm*k,unit:"units",hint:"Perimeter is a length, so multiply by the scale factor.",steps:[`Lengths are multiplied by ${k}, so the perimeter is too.`,`${Pm} × ${k} = ${Pm*k} units.`]};}
+  const A=r(3,20);return {q:`A figure has an area of <b>${A}</b> square units. It is scaled by a factor of <b>${k}</b>. What is the new area?`,big:`A = ${A}, scale × ${k}`,a:A*k*k,unit:"units²",hint:`Area is multiplied by the scale factor twice: ${k} × ${k}.`,steps:[`Area is multiplied by ${k} × ${k} = ${k*k}.`,`${A} × ${k*k} = ${A*k*k} square units.`]};}]]},
+{type:"scenario",t:"Oklahoma road trip",nav:"Road trip",who:"Stop",sub:"Your family plans a road trip with a map, then makes a poster and a logo. Use scale and transformations.",end:"Scale turns small drawings into real distances.",
+ steps:[["🗺️","On your map, the scale is 1 in : 20 mi. Tulsa and Oklahoma City are 5 inches apart on the map. About how far apart are they really?",[["100 miles",1,"Each inch is 20 miles: 5 × 20 = 100 miles."],["25 miles",0,"That adds 5 + 20. Each inch stands for 20 miles, so multiply: 100 miles."],["4 miles",0,"That divides. Real distances are bigger than map distances: 5 × 20 = 100 miles."]]],
+ ["🚗","Next stop is about 85 miles away. How far apart should the two towns be on the same map?",[["4.25 inches",1,"Divide by 20 miles per inch: 85 ÷ 20 = 4.25 inches."],["1,700 inches",0,"That multiplies. To go from real miles to map inches, divide: 85 ÷ 20 = 4.25 in."],["65 inches",0,"Subtracting does not use the scale. 85 ÷ 20 = 4.25 inches."]]],
+ ["🖼️","You enlarge a 4 in × 6 in trip photo by a scale factor of 3 for a poster. How many times as much area does the poster have?",[["9 times",1,"The poster is 12 × 18 = 216 in². The photo is 24 in². 216 ÷ 24 = 9, which is 3 × 3."],["3 times",0,"The sides grow 3 times, but area uses two lengths: 3 × 3 = 9 times."],["6 times",0,"Area is multiplied by the scale factor squared: 3 × 3 = 9."]]],
+ ["🎨","Your trip logo has a corner at (3, −2). You reflect the logo over the y-axis. Where does that corner go?",[["(−3, −2)",1,"Over the y-axis, y stays the same and x changes sign: (−3, −2)."],["(3, 2)",0,"That is a reflection over the x-axis. Over the y-axis, x changes sign: (−3, −2)."],["(−3, 2)",0,"That is a 180° rotation. A reflection over the y-axis gives (−3, −2)."]]]]}],
+sort:{t:"Similar or not?",nav:"Sort it",sub:"Are the two figures similar (same shape, sides in proportion)?",bins:["Similar","Not similar"],
+ items:[["Rectangles 2 × 3 and 4 × 6",0,"Both sides were multiplied by 2."],["Rectangles 2 × 3 and 3 × 4",1,"3/2 is not equal to 4/3, so the sides are not proportional."],["Any two squares",0,"All squares have the same shape."],["Triangles 3-4-5 and 6-8-10",0,"Every side was doubled."],["Triangles 3-4-5 and 4-5-6",1,"Adding 1 to each side does not keep the same ratios."],["Any two circles",0,"All circles have the same shape."],["Rectangles 1 × 5 and 2 × 6",1,"2/1 = 2 but 6/5 = 1.2. Not proportional."],["Rectangles 5 × 10 and 1 × 2",0,"Both sides were divided by 5."],["A triangle and its mirror image",0,"A reflection keeps the same shape and size."],["A square and a rectangle stretched only wider",1,"Only one direction changed, so the shape changed."]],
+ help:"<p>Figures are <b>similar</b> when every side is multiplied by the <b>same</b> scale factor and the angles stay the same.</p><p>Adding the same amount to each side, or stretching only one direction, changes the shape.</p>"},
+order:{t:"Use a scale drawing",nav:"Put in order",sub:"Put the steps in order to find a real length from a blueprint with a scale of 1 in : 5 ft.",steps:["Read the scale: 1 in stands for 5 ft","Measure the length on the drawing","Multiply the drawing length by 5","Write the answer in feet","Check that the real length is bigger than the drawing"],why:"The scale tells what one inch stands for. Measure, multiply by 5, use the real unit (feet), and check that the answer makes sense."},
+cer:{q:"Ana says if you double the sides of a square, its area doubles too. Is she right?",
+ claim:[["Ana is wrong: the area becomes 4 times as big.",1],["Ana is right: the area doubles.",0],["The area stays the same.",0]],
+ ev:[["A square with side 3 has area 9. With side 6, the area is 36.",1],["36 is 4 times 9.",1],["Every measurement doubles when the sides double.",0],["Four copies of the small square fit inside the big square.",1],["Area only depends on the perimeter.",0]],
+ re:[["Area is side × side. Both sides are multiplied by 2, so the area is multiplied by 2 × 2 = 4.",1],["Area always grows by the same factor as the sides.",0],["Squares are special, so scaling does not change them.",0]]},
+words:[["Similar figures","Figures with the same shape but possibly different sizes. Their sides are proportional."],["Scale factor","The number you multiply each length by to get a similar figure."],["Corresponding sides","Matching sides of similar figures."],["Scale drawing","A drawing that shows a real object larger or smaller using a scale."],["Dilation","A transformation that changes the size of a figure but not its shape."],["Translation","A slide that moves every point the same distance and direction."],["Reflection","A flip across a line, like the x-axis or y-axis."],["Rotation","A turn around a point, like 180° about the origin."]],
+quiz:[["A side of 5 cm matches a side of 10 cm in a similar figure. What is the scale factor?",["2","5","15","50"],"10 ÷ 5 = 2."],
+ ["Similar figures always have equal…",["Corresponding angles","Corresponding sides","Areas","Perimeters"],"Similar figures keep the same angles. Their sides are proportional, not equal."],
+ ["Two similar rectangles: one is 4 × 2, the other is 12 × ?. Find the missing side.",["6","10","4","24"],"Scale factor 12 ÷ 4 = 3, so 2 × 3 = 6."],
+ ["A blueprint scale is 1 in : 7 ft. A wall is 7 in on the drawing. How long is the real wall?",["49 ft","14 ft","1 ft","7 ft"],"7 × 7 = 49 ft."],
+ ["A map scale is 1 cm : 10 km. Two towns are 30 km apart. How far apart are they on the map?",["3 cm","300 cm","40 cm","20 cm"],"30 ÷ 10 = 3 cm."],
+ ["Reflect (7, 8) over the y-axis.",["(−7, 8)","(7, −8)","(−7, −8)","(8, 7)"],"Over the y-axis, x changes sign: (−7, 8)."],
+ ["A figure with area 9 is scaled by 3. What is the new area?",["81","27","12","36"],"Area is multiplied by 3 × 3 = 9: 9 × 9 = 81."],
+ ["Rotate (1, 7) 180° about the origin.",["(−1, −7)","(−1, 7)","(1, −7)","(7, 1)"],"A 180° rotation changes both signs: (−1, −7)."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

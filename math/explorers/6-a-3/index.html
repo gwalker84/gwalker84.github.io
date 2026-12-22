@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equations &amp; Inequalities · 6.A.3</title>
+<meta name="description" content="Keep a balance scale level as you solve equations step by step, then graph inequalities and test which numbers are solutions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,mixed,shuffle}=MXK;
+const money=x=>"$"+fmt(x,2);
+const bag=(x,y,c)=>`<rect x="${x}" y="${y}" width="44" height="40" rx="10" fill="${c||"#c9a0ff"}" stroke="#fff" stroke-width="2"/>`+S.t(x+22,y+27,"x",{s:20,w:800,c:"#16204a"});
+const blk=(x,y,c,o)=>`<rect x="${x}" y="${y}" width="20" height="20" rx="3" fill="${c||"#ffd27a"}" stroke="#fff" stroke-width="1.5" opacity="${o==null?1:o}"/>`;
+const cross=(x,y)=>`<line x1="${x}" y1="${y}" x2="${x+20}" y2="${y+20}" stroke="#ff6b6b" stroke-width="3"/><line x1="${x+20}" y1="${y}" x2="${x}" y2="${y+20}" stroke="#ff6b6b" stroke-width="3"/>`;
+const GC=["#ffd27a","#9be07a","#7ab8ff","#ff9a9a","#f7a8ff","#ffb36b"];
+const SYM={gt:">",ge:"≥",lt:"<",le:"≤"},WORD={gt:"greater than",ge:"greater than or equal to",lt:"less than",le:"less than or equal to"};
+const holds=(t,c,k)=>k==="gt"?t>c:k==="ge"?t>=c:k==="lt"?t<c:t<=c;
+/* inequality graph on a number line from lo to hi */
+function ineqSvg(c,k,lo,hi,y){const X=v=>50+(v-lo)/(hi-lo)*540,right=k==="gt"||k==="ge",closed=k==="ge"||k==="le",end=right?590:50;
+ let g=S.line(lo,hi,1,[],{every:2,y});
+ g+=`<line x1="${X(c)}" y1="${y}" x2="${end+(right?-6:6)}" y2="${y}" stroke="#ffd27a" stroke-width="8" stroke-linecap="round"/><polygon points="${end+(right?18:-18)},${y} ${end},${y-13} ${end},${y+13}" fill="#ffd27a"/>`;
+ g+=`<circle cx="${X(c)}" cy="${y}" r="11" fill="${closed?"#ffd27a":"#1a2660"}" stroke="#ffd27a" stroke-width="4"/>`;return g;}
+window.EX=MXK.make({code:"6.A.3",grade:6,dom:"alg",unit:"math6-a3",short:"Equations & inequalities",title:"Equations & Inequalities",
+std:"Solve one-step equations with inverse operations, write equations to model word problems, and write, graph, and test solutions of inequalities.",
+card:"Keep a balance scale level as you solve equations step by step, then graph inequalities and test which numbers are solutions.",
+lede:"An <b>equation</b> is like a balanced scale: do the same thing to both sides and it stays level. An <b>inequality</b> compares two sides that may not be equal, so it usually has <b>many solutions</b>. Click each card to see how it works.",
+posterTitle:"Balance and Compare",
+tiles:[["bal","⚖️","Balanced Equations","Same on both sides","An equation is like a balanced scale. Whatever you do to one side, you must do to the other side.","x + 9 = 20: take 9 away from both sides to get x = 11."],
+["inv","↩","Inverse Operations","Undo it","Addition and subtraction undo each other. Multiplication and division undo each other. Use them to isolate the variable.","y − 6 = 14: add 6 to both sides, so y = 20."],
+["md","6x","Multiply & Divide","Undo multiplication","To solve 6x = 42, divide both sides by 6. To solve x ÷ 4 = 9, multiply both sides by 4.","6x = 42 gives x = 7. x ÷ 4 = 9 gives x = 36."],
+["frac","⅔x","Fraction Coefficients","Use the reciprocal","When a fraction multiplies the variable, multiply both sides by its reciprocal.","(2/3)x = 10, so x = 10 × 3/2 = 15."],
+["chk","✔","Check Your Solution","Substitute it back","Put your answer back into the original equation. If both sides match, it is correct.","x = 11 in x + 9 = 20: 11 + 9 = 20. ✓"],
+["ineq",">","Inequalities","Many solutions","An inequality uses &lt;, &gt;, ≤, or ≥ and usually has many solutions. x &gt; 3 means any number greater than 3, but not 3 itself.","x ≥ 3 includes 3. x &gt; 3 does not include 3."],
+["graph","○●","Graphing Inequalities","Open or closed circle","An open circle means the number is not included (&lt; or &gt;). A closed circle means it is included (≤ or ≥). The arrow points toward the solutions.","x &lt; 4: open circle at 4, arrow pointing left."],
+["words","📝","Words to Symbols","At least, at most","At least means ≥. At most and no more than mean ≤. More than means &gt;. Fewer than means &lt;.","You need at least 10 points to win: p ≥ 10."]],
+sims:[
+{type:"model",t:"Balance scale solver",nav:"Balance scale",sub:"Set up an equation, then move the <b>Step</b> slider to solve it. Whatever happens on one side happens on the other.",
+ btns:[["add","x + a = b"],["mul","a × x = b"]],
+ ctl:[{k:"a",l:"a =",min:1,max:6,v:3},{k:"b",l:"b =",min:1,max:16,v:8},{k:"s",l:"Step",min:0,max:2,v:0,f:x=>["Start","Undo","Solved"][x]}],
+ draw(v){const a=v.a,b=v.b,s=v.s,add=v.btn!=="mul";let g="";
+  g+=`<line x1="120" y1="252" x2="520" y2="252" stroke="#fff" stroke-width="6" stroke-linecap="round"/><polygon points="320,256 292,304 348,304" fill="#cfd6f5"/>`;
+  g+=`<rect x="128" y="244" width="164" height="8" rx="3" fill="#cfd6f5"/><rect x="348" y="244" width="164" height="8" rx="3" fill="#cfd6f5"/>`;
+  const rightBlocks=(n,colorOf,opacity)=>{let o="";for(let k=0;k<n;k++){const col=k%6,row=Math.floor(k/6);o+=blk(358+col*25,220-row*25,colorOf?colorOf(k):null,opacity?opacity(k):1);}return o;};
+  let eq,cap,read,big,chk="";
+  if(add){const x=b-a;
+   if(x<=0){eq=`x + ${a} = ${b}`;cap="For this scale, make b bigger than a.";
+    g+=bag(140,202);for(let k=0;k<a;k++)g+=blk(192+(k%4)*25,220-Math.floor(k/4)*25);g+=rightBlocks(b);
+    read=[["Equation",eq],["Undo",`subtract ${a}`],["Solution",`x = ${fmt(x)}`]];big=["Pick a bigger b",`x + ${a} = ${b} means x = ${b} − ${a} = ${fmt(x)}. A bag on a scale cannot weigh ${x===0?"nothing":"less than nothing"}, so slide b above ${a} to use the scale.`];}
+   else{eq=s===2?`x = ${x}`:`x + ${a} = ${b}`;cap=["Both sides weigh the same.",`Take ${a} away from both sides.`,`x is alone: x = ${x}`][s];
+    if(s===2){g+=bag(190,202);g+=rightBlocks(x);chk=`Check: ${x} + ${a} = ${b} ✓`;}
+    else{g+=bag(140,202);for(let k=0;k<a;k++){const bx=192+(k%4)*25,by=220-Math.floor(k/4)*25;g+=blk(bx,by,null,s?0.45:1)+(s?cross(bx,by):"");}
+     g+=rightBlocks(b,null,k=>s&&k>=x?0.45:1);if(s)for(let k=x;k<b;k++)g+=cross(358+(k%6)*25,220-Math.floor(k/6)*25);}
+    read=[["Equation",`x + ${a} = ${b}`],["Undo",`subtract ${a} from both sides`],["Solution",s===2?`x = ${x}`:"keep going"]];
+    big=["Subtraction undoes addition",`Adding ${a} is undone by subtracting ${a}. Take ${a} blocks off each side and the scale stays level. ${s===2?`Only x is left on the left, and ${x} blocks on the right, so x = ${x}.`:"Move the Step slider to see it."}`];}}
+  else{const xv=b/a,sol=mixed(b,a),per=b/a;
+   const ax=a===1?"x":a+"x";eq=s===2?`x = ${sol}`:`${ax} = ${b}`;cap=["Both sides weigh the same.",`Split both sides into ${a} equal groups.`,`One x balances ${sol} block${xv===1?"":"s"}.`][s];
+   if(s===2){g+=bag(190,202,GC[0]);const w=Math.floor(xv),rem=b%a;for(let k=0;k<w;k++)g+=blk(358+(k%6)*25,220-Math.floor(k/6)*25,GC[0]);
+    if(rem){const k=w,px=358+(k%6)*25,py=220-Math.floor(k/6)*25;g+=`<rect x="${px}" y="${py}" width="${20*rem/a}" height="20" rx="2" fill="${GC[0]}" stroke="#fff" stroke-width="1.5"/>`;}
+    chk=`Check: ${a} × ${sol} = ${b} ✓`;}
+   else{for(let i=0;i<a;i++)g+=bag(136+(i%3)*50,202-Math.floor(i/3)*46,s?GC[i]:null);g+=rightBlocks(b,s&&b%a===0?k=>GC[Math.floor(k/per)]:null);if(s&&b%a)cap=`Split both sides into ${a} equal groups: ${b} ÷ ${a} = ${sol} blocks each.`;}
+   read=[["Equation",`${ax} = ${b}`],["Undo",`divide both sides by ${a}`],["Solution",s===2?`x = ${sol}`:"keep going"]];
+   big=["Division undoes multiplication",`${ax} means ${a} bag${a>1?"s":""} of x. Split each side into ${a} equal groups. One bag matches one group: ${b} ÷ ${a} = ${sol}${b%a?", a fraction of a block":""}. ${s===2?"":"Move the Step slider to see it."}`];}
+  g+=S.t(320,48,eq,{s:34,w:800})+S.t(320,84,cap,{s:17,c:"#cfe8d4"})+S.t(210,286,"left side",{s:14,c:"#cfd6f5"})+S.t(430,286,"right side",{s:14,c:"#cfd6f5"});
+  if(chk)g+=S.t(320,336,chk,{s:20,w:800,c:"#9be07a"});
+  return {svg:g,read,big};}},
+{type:"model",t:"Inequality number line",nav:"Inequalities",sub:"Pick a symbol and a boundary number. Then move the test point to see if it is a solution.",
+ btns:[["gt","x > c"],["ge","x ≥ c"],["lt","x < c"],["le","x ≤ c"]],
+ ctl:[{k:"c",l:"Boundary c =",min:-5,max:10,v:3,f:x=>fmt(x)},{k:"t",l:"Test number =",min:-6,max:12,v:5,f:x=>fmt(x)}],
+ draw(v){const k=v.btn||"gt",c=v.c,t=v.t,ok=holds(t,c,k),X=q=>50+(q+6)/18*540,closed=k==="ge"||k==="le";let g="";
+  g+=S.t(320,50,`x ${SYM[k]} ${fmt(c)}`,{s:38,w:800,c:"#ffd27a"})+S.t(320,84,`x can be any number ${WORD[k]} ${fmt(c)}.`,{s:17,c:"#cfe8d4"});
+  g+=ineqSvg(c,k,-6,12,200);
+  const col=ok?"#9be07a":"#ff7a7a";g+=`<polygon points="${X(t)},176 ${X(t)-10},150 ${X(t)+10},150" fill="${col}" stroke="#fff" stroke-width="1.5"/>`+S.t(Math.max(70,Math.min(570,X(t))),140,`${fmt(t)} ${ok?"✓":"✗"}`,{s:16,w:800,c:col});
+  g+=S.t(320,280,`Is ${fmt(t)} ${SYM[k]} ${fmt(c)}?  ${ok?"Yes, so "+fmt(t)+" is a solution.":"No, so "+fmt(t)+" is not a solution."}`,{s:18,c:col});
+  g+=S.t(320,318,closed?`Closed circle: ${fmt(c)} is included.`:`Open circle: ${fmt(c)} is not included.`,{s:16,c:"#cfe8d4"});
+  g+=S.t(320,346,k==="ge"?"Words: at least "+fmt(c):k==="le"?"Words: at most, or no more than, "+fmt(c):k==="gt"?"Words: more than "+fmt(c):"Words: fewer than "+fmt(c),{s:15,c:"#ffd27a"});
+  return {svg:g,read:[["Inequality",`x ${SYM[k]} ${fmt(c)}`],["Circle",closed?"closed (included)":"open (not included)"],[`Is ${fmt(t)} a solution?`,ok?"Yes":"No"]],
+   big:["Many solutions",`Every number on the yellow arrow is a solution, not just one number. ${t===c?`The test number is exactly ${fmt(c)}, which ${closed?"is":"is not"} included because the circle is ${closed?"closed":"open"}.`:`${fmt(t)} is ${ok?"on":"not on"} the arrow.`}`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Add & subtract",()=>{const t=r(0,2);
+  if(t===0){const a=r(2,30),x=r(1,40),b=x+a;return {q:`Solve <b>x + ${a} = ${b}</b>.`,big:`x + ${a} = ${b}`,a:x,show:String(x),hint:`Subtract ${a} from both sides.`,steps:[`x + ${a} − ${a} = ${b} − ${a}.`,`x = ${x}.`,`Check: ${x} + ${a} = ${b} ✓`]};}
+  if(t===1){const a=r(2,30),y=r(a+1,60),b=y-a;return {q:`Solve <b>y − ${a} = ${b}</b>.`,big:`y − ${a} = ${b}`,a:y,show:String(y),hint:`Add ${a} to both sides.`,steps:[`y − ${a} + ${a} = ${b} + ${a}.`,`y = ${y}.`,`Check: ${y} − ${a} = ${b} ✓`]};}
+  const A=r(2,40)*25,N=r(1,20)*25,B=A+N;return {q:`Solve <b>n + ${fmt(A/100,2)} = ${fmt(B/100,2)}</b>.`,big:`n + ${fmt(A/100,2)} = ${fmt(B/100,2)}`,a:N/100,show:fmt(N/100,2),hint:`Subtract ${fmt(A/100,2)} from both sides. Line up the decimal points.`,steps:[`n = ${fmt(B/100,2)} − ${fmt(A/100,2)}.`,`n = ${fmt(N/100,2)}.`,`Check: ${fmt(N/100,2)} + ${fmt(A/100,2)} = ${fmt(B/100,2)} ✓`]};}],
+ ["Multiply & divide",()=>{const t=r(0,2);
+  if(t===0){const a=r(2,12),x=r(2,15);return {q:`Solve <b>${a}x = ${a*x}</b>.`,big:`${a}x = ${a*x}`,a:x,show:String(x),hint:`${a}x means ${a} times x. Divide both sides by ${a}.`,steps:[`${a}x ÷ ${a} = ${a*x} ÷ ${a}.`,`x = ${x}.`,`Check: ${a} × ${x} = ${a*x} ✓`]};}
+  if(t===1){const a=r(2,9),b=r(2,12);return {q:`Solve <b>x ÷ ${a} = ${b}</b>.`,big:`x ÷ ${a} = ${b}`,a:a*b,show:String(a*b),hint:`Multiply both sides by ${a}.`,steps:[`x ÷ ${a} × ${a} = ${b} × ${a}.`,`x = ${a*b}.`,`Check: ${a*b} ÷ ${a} = ${b} ✓`]};}
+  const F=pick([[1,2],[1,3],[2,3],[1,4],[3,4],[2,5],[3,5],[4,5]]),[p,q]=F,m=r(2,8),b=p*m,x=q*m;
+  return {q:`Solve <b>(${p}/${q})x = ${b}</b>.`,big:`(${p}/${q})x = ${b}`,a:x,show:String(x),hint:`Multiply both sides by the reciprocal, ${q}/${p}.`,steps:[`x = ${b} × ${q}/${p}.`,`${b} × ${q} = ${b*q}, and ${b*q} ÷ ${p} = ${x}.`,`Check: (${p}/${q}) × ${x} = ${b} ✓`]};}],
+ ["Inequalities",()=>{const t=r(0,2),n=r(2,20);
+  if(t===0){const W=[["at least","ge"],["no more than","le"],["at most","le"],["more than","gt"],["fewer than","lt"]],[w,k]=pick(W),c=`x ${SYM[k]} ${n}`;
+   return {q:`Which inequality means “<b>${w} ${n}</b>”?`,big:`“${w} ${n}”`,choices:[`x ≥ ${n}`,`x ≤ ${n}`,`x > ${n}`,`x < ${n}`],a:c,hint:"At least means ≥. At most and no more than mean ≤.",steps:[`“${w}” means ${WORD[k]}.`,`So the inequality is ${c}.`]};}
+  if(t===1){const k=pick(["gt","lt","ge","le"]),good=(k==="gt"||k==="ge")?n+r(1,6):n-r(1,n>2?2:1),wrong=new Set();
+   if(k==="gt"||k==="lt")wrong.add(n);while(wrong.size<3){const w=(k==="gt"||k==="ge")?n-r(1,8):n+r(1,8);if(!holds(w,n,k))wrong.add(w);}
+   const ch=[good,...wrong].map(x=>fmt(x));
+   return {q:`Which number is a solution of <b>x ${SYM[k]} ${n}</b>?`,big:`x ${SYM[k]} ${n}`,choices:ch,a:fmt(good),hint:k==="gt"||k==="lt"?`${n} itself is not included in x ${SYM[k]} ${n}.`:`Look for a number ${WORD[k]} ${n}.`,steps:[`A solution must be ${WORD[k]} ${n}.`,`${good} ${SYM[k]} ${n} is true, so ${good} is a solution.`]};}
+  const k=pick(["gt","lt","ge","le"]),c0=r(-3,8),c=`x ${SYM[k]} ${fmt(c0)}`;
+  return {q:"Which inequality does the graph show?",svg:ineqSvg(c0,k,-6,12,170)+S.t(320,280,"Look at the circle and the arrow.",{s:18,c:"#cfe8d4"}),choices:["gt","ge","lt","le"].map(q=>`x ${SYM[q]} ${fmt(c0)}`),a:c,hint:"Open circle: < or >. Closed circle: ≤ or ≥. Then look which way the arrow points.",steps:[`The circle is ${k==="ge"||k==="le"?"closed, so "+fmt(c0)+" is included":"open, so "+fmt(c0)+" is not included"}.`,`The arrow points ${k==="gt"||k==="ge"?"right, toward greater numbers":"left, toward lesser numbers"}: ${c}.`]};}],
+ ["Word problems",()=>{const t=r(0,3);
+  if(t===0){const n=r(2,8),c=r(3,25),T=n*c;return {q:`<b>${n} caps cost $${T}</b>. How much is one cap?`,big:`${n} caps for $${T}`,a:c,show:String(c),unit:"dollars",hint:`Let c = the cost of one cap. Then ${n}c = ${T}.`,steps:[`Let c = cost of one cap: ${n}c = ${T}.`,`c = ${T} ÷ ${n} = ${c}.`,`Each cap costs $${c}.`]};}
+  if(t===1){const B=r(2,40),g=r(5,40),A=B+g;return {q:`Jen has <b>$${A}</b>. After buying a game, she has <b>$${B}</b>. How much did the game cost?`,big:`$${A} − game = $${B}`,a:g,show:String(g),unit:"dollars",hint:`Let g = the cost of the game. Then ${A} − g = ${B}.`,steps:[`${A} − g = ${B}.`,`g = ${A} − ${B} = ${g}.`,`The game cost $${g}.`]};}
+  if(t===2){const g=r(3,15),H=g+r(20,60),b=H-g;return {q:`A plant is now <b>${H} cm</b> tall after growing <b>${g} cm</b>. How tall was it before?`,big:`h + ${g} = ${H}`,a:b,show:String(b),unit:"cm",hint:`Let h = the height before. Then h + ${g} = ${H}.`,steps:[`h + ${g} = ${H}.`,`h = ${H} − ${g} = ${b}.`,`It was ${b} cm tall.`]};}
+  const G=r(3,14),p=r(2,9),P=G*p,c=`${G}p = ${P}`;return {q:`A team scored <b>${P} points in ${G} games</b>, the same each game. Which equation finds the points p per game?`,big:`${P} points in ${G} games`,choices:[c,`p + ${G} = ${P}`,`p ÷ ${G} = ${P}`,`${P}p = ${G}`],a:c,hint:"Points per game times the number of games gives the total.",steps:[`${G} games × p points each = ${P} points.`,`${c}, so p = ${p}.`]};}]]},
+{type:"scenario",t:"Saving for a bike",nav:"Bike savings",who:"Step",sub:"You want a new bike. Write and solve equations and inequalities to make a savings plan.",end:"Equations turn a goal into a plan.",
+ steps:[["🚲","The bike costs $120. You already have $45. Which equation finds how much more money m you need?",[["45 + m = 120",1,"What you have plus what you still need equals the price."],["m − 45 = 120",0,"That would mean you need $165. You already have $45 toward the price."],["45m = 120",0,"You are adding money to what you have, not multiplying."]]],
+ ["💵","Solve 45 + m = 120.",[["m = 75",1,"Subtract 45 from both sides: m = 120 − 45 = 75. Check: 45 + 75 = 120."],["m = 165",0,"Adding 45 to both sides does not undo + 45. Subtract instead."],["m = 2.67",0,"The equation adds 45, so undo it by subtracting, not dividing."]]],
+ ["🧹","You earn $5 for each chore. Solve 5c = 75 to find how many chores c you need to do.",[["15 chores",1,"Divide both sides by 5: c = 75 ÷ 5 = 15."],["70 chores",0,"5c means 5 times c, so divide, do not subtract."],["375 chores",0,"Multiplying makes it bigger. Undo multiplication by dividing."]]],
+ ["🔦","You also want at least $10 extra for a bike light. Which inequality shows the extra money e?",[["e ≥ 10",1,"At least $10 means $10 or more, so e ≥ 10."],["e ≤ 10",0,"≤ means at most. You want 10 or more."],["e &lt; 10",0,"&lt; means less than 10, but you need at least 10."]]]]}],
+sort:{t:"Solution of x > 3?",nav:"Sort it",sub:"Decide if each number makes x > 3 true.",bins:["Solution of x > 3","Not a solution"],
+ items:[["4",0,"4 > 3 is true."],["3",1,"3 > 3 is false. 3 is not greater than itself."],["3.5",0,"3.5 > 3 is true. Solutions do not have to be whole numbers."],["10",0,"10 > 3 is true."],["0",1,"0 is less than 3."],["−2",1,"Negative numbers are less than 3."],["3.01",0,"3.01 is just a little more than 3, so it works."],["100",0,"100 > 3 is true."],["2.9",1,"2.9 is less than 3."],["7/2",0,"7/2 = 3.5, which is greater than 3."]],
+ help:"<p>Put each number in for x and ask: is it <b>greater than 3</b>?</p><p>3 itself does <b>not</b> work for x &gt; 3. It would work for x ≥ 3.</p>"},
+order:{t:"Solve a word problem",nav:"Put in order",sub:"Four caps cost $48. Put the steps for finding the cost of one cap in order.",steps:["Define the variable: let c = the cost of one cap.","Write an equation: 4c = 48.","Use the inverse operation: divide both sides by 4.","Solve: c = 12.","Check and answer: 4 × 12 = 48, so each cap costs $12."],why:"Name the unknown, turn the words into an equation, undo the operation, then check and answer in a sentence with units."},
+cer:{q:"Kai says 3 is a solution of x > 3 because the graph starts at 3. Is Kai right?",
+ claim:[["Kai is wrong: 3 is not a solution of x &gt; 3.",1],["Kai is right: 3 is a solution of x &gt; 3.",0],["Every number is a solution of x &gt; 3.",0]],
+ ev:[["3 &gt; 3 is false, because 3 is equal to 3, not greater.",1],["The graph of x &gt; 3 has an open circle at 3.",1],["The arrow starts at 3.",0],["4, 5, and 3.5 make x &gt; 3 true.",1],["Every graph of an inequality has a closed circle.",0]],
+ re:[["A solution must make the inequality true. An open circle shows that 3 is not included, so only numbers greater than 3 are solutions.",1],["Any number shown on the graph, including the circle, is a solution.",0],["The boundary number is always a solution.",0]]},
+words:[["Equation","A statement that two expressions are equal."],["Inverse operations","Operations that undo each other, like adding and subtracting."],["Solution","A value that makes an equation or inequality true."],["Isolate","To get the variable alone on one side."],["Inequality","A statement that compares values with <, >, ≤, or ≥."],["Variable","A letter that stands for an unknown number."],["At least","Equal to or more than. Use ≥."],["At most","Equal to or less than. Use ≤."]],
+quiz:[["Solve x + 9 = 20.",["11","29","9","20"],"Subtract 9 from both sides: x = 11."],
+ ["Solve y − 6 = 14.",["20","8","−8","84"],"Add 6 to both sides: y = 20."],
+ ["Solve 6x = 42.",["7","36","48","252"],"Divide both sides by 6: x = 7."],
+ ["Solve x ÷ 4 = 9.",["36","13","5","2.25"],"Multiply both sides by 4: x = 36."],
+ ["Which inequality means “at least 5”?",["x ≥ 5","x ≤ 5","x &gt; 5","x &lt; 5"],"At least 5 means 5 or more: x ≥ 5."],
+ ["Which number is a solution of x &gt; 7?",["8","7","6","0"],"Only 8 is greater than 7. 7 is not greater than itself."],
+ ["Which graph shows x ≤ 2?",["Closed circle at 2, arrow left","Open circle at 2, arrow left","Closed circle at 2, arrow right","Open circle at 2, arrow right"],"≤ includes 2, so the circle is closed, and the solutions are less than 2, so the arrow points left."],
+ ["4 caps cost $48. Which equation finds the cost c of one cap?",["4c = 48","c + 4 = 48","c ÷ 4 = 48","48c = 4"],"4 caps at c dollars each cost 4c, and that equals 48."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

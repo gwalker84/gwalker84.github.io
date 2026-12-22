@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measurement Conversions · 6.GM.4</title>
+<meta name="description" content="Pour gallons into quarts, pints, and cups, and fill a scale with ounces, grams, and milliliters to see how units convert.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt}=MXK;
+const QW=560/15,X0=40;
+const box=(x,y,w,h,c,l)=>`<rect x="${x+1}" y="${y}" width="${Math.max(1,w-2)}" height="${h}" rx="${Math.min(6,w/4)}" fill="${c}55" stroke="${c}" stroke-width="2"/>`+(l?S.t(x+w/2,y+h/2+6,l,{s:15,c:"#fff"}):"");
+const SC={oz:{n:"Ounces → pounds",s:"oz",b:"lb",step:4,per:16},g:{n:"Grams → kilograms",s:"g",b:"kg",step:250,per:1000},ml:{n:"Milliliters → liters",s:"mL",b:"L",step:250,per:1000}};
+const CAP=[["gallon","gallons","quart","quarts",4],["quart","quarts","pint","pints",2],["pint","pints","cup","cups",2],["cup","cups","fluid ounce","fluid ounces",8],["quart","quarts","cup","cups",4],["gallon","gallons","pint","pints",8],["gallon","gallons","cup","cups",16]];
+const pl=(n,a,b)=>n===1?a:b;
+window.EX=MXK.make({code:"6.GM.4",grade:6,dom:"gm",unit:"math6-gm4",short:"Unit conversions",title:"Measurement Conversions",
+std:"Estimate weights and capacities with benchmarks and convert between customary units (ounces, pounds, tons, cups, pints, quarts, gallons) and metric units (grams, kilograms, milliliters, liters) to solve real problems.",
+card:"Pour gallons into quarts, pints, and cups, and fill a scale with ounces, grams, and milliliters to see how units convert.",
+lede:"The same amount can be measured with big units or small units. Going from a <b>bigger unit to a smaller unit, multiply</b>. Going from a <b>smaller unit to a bigger unit, divide</b>. Click each card to see how it works.",
+posterTitle:"Convert It!",
+tiles:[["bench","📎","Benchmarks","Estimate first","Benchmarks help you estimate. A paper clip weighs about 1 gram. A slice of bread weighs about 1 ounce. A loaf of bread weighs about 1 pound.","A car weighs about 2 tons. A large soda bottle holds about 2 liters. A gallon of milk holds about 4 liters."],
+["weight","⚖️","Customary Weight","16 oz = 1 lb","<b>16 ounces</b> (oz) = 1 pound (lb). <b>2,000 pounds</b> = 1 ton. Use ounces for light things and tons for very heavy things.","3 lb = 3 × 16 = 48 oz. 48 oz = 48 ÷ 16 = 3 lb."],
+["cap","🥛","Customary Capacity","Gallons to cups","8 fluid ounces = 1 cup. 2 cups = 1 pint. 2 pints = 1 quart. 4 quarts = 1 gallon.","3 gallons = 3 × 4 = 12 quarts. 2 quarts = 2 × 4 = 8 cups."],
+["prefix","1000","Metric Prefixes","Based on 10","Metric units are based on 10. <b>Kilo-</b> means 1,000. <b>Centi-</b> means 1/100. <b>Milli-</b> means 1/1,000.","1 kilogram = 1,000 grams. 1 liter = 1,000 milliliters."],
+["mass","kg","Grams and Kilograms","1 kg = 1,000 g","Mass is the amount of matter in an object. 1 kilogram (kg) = 1,000 grams (g).","2.5 kg = 2.5 × 1,000 = 2,500 g. 750 g = 750 ÷ 1,000 = 0.75 kg."],
+["liter","🧃","Liters and Milliliters","1 L = 1,000 mL","Capacity is how much a container holds. 1 liter (L) = 1,000 milliliters (mL). A teaspoon holds about 5 mL.","3 L = 3,000 mL. 379 mL = 379 ÷ 1,000 = 0.379 L."],
+["mult","×","Big to Small: Multiply","More of the small unit","A big unit holds many small units, so you need <b>more</b> of them. Multiply by the conversion factor.","5 gallons to quarts: 5 × 4 = 20 quarts."],
+["div","÷","Small to Big: Divide","Fewer of the big unit","It takes many small units to make one big unit, so you get <b>fewer</b>. Divide by the conversion factor.","80 ounces to pounds: 80 ÷ 16 = 5 pounds. 60 oz = 3 lb 12 oz."]],
+sims:[
+{type:"model",t:"Gallon breakdown",nav:"Pour it",sub:"Choose an amount of liquid. Each row shows the same amount, measured with a smaller unit. The rows are the same length because the amount does not change.",
+ ctl:[{k:"g",l:"Gallons",min:0,max:3,v:1},{k:"q",l:"Extra quarts",min:0,max:3,v:2}],
+ draw(v){const g=v.g,q=v.q,Q=4*g+q,pt=2*Q,c=4*Q,oz=32*Q;let s="";
+  if(!Q)return {svg:S.t(320,180,"The jug is empty. Move a slider to add some liquid.",{s:20,c:"#ffd27a"}),read:[["Quarts","0"],["Pints","0"],["Cups","0"]],big:["Empty","Zero gallons is zero quarts, zero pints, and zero cups."]};
+  const rows=[[50,"#9be07a"],[130,"#ffd27a"],[210,"#ffb36b"],[290,"#f7a8ff"]];
+  for(let i=0;i<g;i++)s+=box(X0+i*4*QW,rows[0][0],4*QW,44,"#9be07a","1 gal");
+  for(let i=0;i<q;i++)s+=box(X0+(4*g+i)*QW,rows[0][0],QW,44,"#cfe8d4");
+  for(let i=0;i<Q;i++)s+=box(X0+i*QW,rows[1][0],QW,44,"#ffd27a",QW>30?"qt":"");
+  for(let i=0;i<pt;i++)s+=box(X0+i*QW/2,rows[2][0],QW/2,44,"#ffb36b");
+  for(let i=0;i<c;i++)s+=box(X0+i*QW/4,rows[3][0],QW/4,44,"#f7a8ff");
+  const lab=(y,t,c)=>S.t(X0,y-8,t,{s:15,c,a:"start"});
+  s+=lab(50,`${g} ${pl(g,"gallon","gallons")}${q?" + "+q+" "+pl(q,"quart","quarts"):""}`,"#9be07a")+lab(130,`${Q} quarts  (× 4 per gallon)`,"#ffd27a")+lab(210,`${pt} pints  (× 2 per quart)`,"#ffb36b")+lab(290,`${c} cups  (× 2 per pint)`,"#f7a8ff");
+  s+=S.t(320,356,`${c} cups = ${oz} fluid ounces (8 fl oz in each cup)`,{s:16,c:"#cfe8d4"});
+  return {svg:s,read:[["Quarts",String(Q)],["Pints",String(pt)],["Cups",String(c)]],
+   big:["Big unit to small unit: multiply",`Every step down to a smaller unit, you need more of them. ${g?g+" "+pl(g,"gallon","gallons")+" × 4 = "+4*g+" quarts"+(q?", plus "+q+" = "+Q+" quarts":"")+". ":""}${Q} quarts × 2 = ${pt} pints, and ${pt} pints × 2 = ${c} cups.`]};}},
+{type:"model",t:"Fill the measure",nav:"Fill it",sub:"Pick a unit pair, then add scoops of the small unit. Watch how many big units you have.",
+ ctl:[{k:"n",l:"Scoops added",min:0,max:16,v:10}],
+ btns:Object.entries(SC).map(([k,o])=>[k,o.n]),
+ draw(v){const m=v.btn||"oz",o=SC[m],amt=v.n*o.step,big=amt/o.per,L=60,R=580,y=200,W=R-L,maxB=4;let s="";
+  s+=`<rect x="${L}" y="${y-40}" width="${W}" height="60" rx="10" fill="#ffffff12" stroke="#fff" stroke-width="2"/>`;
+  s+=`<rect x="${L}" y="${y-40}" width="${W*big/maxB}" height="60" rx="10" fill="${m==="ml"?"#7ad3ff":"#ffd27a"}99"/>`;
+  const steps=maxB*o.per/o.step;for(let i=0;i<=steps;i++){const x=L+W*i/steps,major=i%(o.per/o.step)===0;s+=`<line x1="${x}" y1="${y+20}" x2="${x}" y2="${y+20+(major?16:8)}" stroke="#fff" stroke-width="${major?3:1.5}"/>`;}
+  for(let b=0;b<=maxB;b++)s+=S.t(L+W*b/maxB,y+56,b+" "+o.b,{s:16,c:"#ffd27a"});
+  for(let b=0;b<=maxB;b++)s+=S.t(L+W*b/maxB,y-52,fmt(b*o.per)+" "+o.s,{s:14,c:"#cfe8d4"});
+  const whole=Math.floor(big+1e-9),rest=Math.round(amt-whole*o.per);
+  const eq=m==="oz"?`${fmt(amt)} oz ÷ 16 = ${fmt(big,4)} lb = ${whole} lb ${rest} oz`:`${fmt(amt)} ${o.s} ÷ 1,000 = ${fmt(big,3)} ${o.b}`;
+  s+=S.t(320,60,o.n,{s:20,c:"#fff"})+S.t(320,310,eq,{s:21,c:"#9be07a"})+S.t(320,345,`Each scoop adds ${o.step} ${o.s}. Each big tick is 1 ${o.b} = ${fmt(o.per)} ${o.s}.`,{s:15,c:"#cfe8d4"});
+  return {svg:s,read:[["Small units",fmt(amt)+" "+o.s],["Big units",fmt(big,4)+" "+o.b],[m==="oz"?"Pounds and ounces":"Move the point",m==="oz"?whole+" lb "+rest+" oz":"3 places left"]],
+   big:["Small unit to big unit: divide",m==="oz"?"It takes 16 ounces to make 1 pound, so divide the ounces by 16. Any ounces left over stay as ounces.":"It takes 1,000 small units to make 1 big unit, so divide by 1,000. That moves the decimal point 3 places to the left."]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Weight",()=>{const t=r(1,3);
+  if(t===1){const lb=r(2,12);return {q:`${lb} pounds = ___ ounces`,a:lb*16,unit:"oz",hint:"Pounds are bigger, so multiply. 1 lb = 16 oz.",steps:[`Big unit to small unit: multiply.`,`${lb} × 16 = ${lb*16} oz`]};}
+  if(t===2){const lb=r(2,10),oz=lb*16;return {q:`${oz} ounces = ___ pounds`,a:lb,unit:"lb",hint:"Ounces are smaller, so divide by 16.",steps:[`Small unit to big unit: divide.`,`${oz} ÷ 16 = ${lb} lb`]};}
+  const h=r(1,10)/2,lb=h*2000;return {q:`${fmt(h)} ${h===1?"ton":"tons"} = ___ pounds`,a:lb,show:fmt(lb),unit:"lb",hint:"1 ton = 2,000 pounds. Multiply.",steps:[`Big unit to small unit: multiply.`,`${fmt(h)} × 2,000 = ${fmt(lb)} lb`]};}],
+ ["Capacity",()=>{const [a1,aN,b1,bN,f]=pick(CAP);if(Math.random()<0.55){const n=r(2,9);return {q:`${n} ${aN} = ___ ${bN}`,a:n*f,unit:bN,hint:`1 ${a1} = ${f} ${bN}. Big to small: multiply.`,steps:[`1 ${a1} = ${f} ${bN}`,`${n} × ${f} = ${n*f} ${bN}`]};}
+  const n=r(2,9),m=n*f;return {q:`${m} ${bN} = ___ ${aN}`,a:n,unit:aN,hint:`${f} ${bN} make 1 ${a1}. Small to big: divide.`,steps:[`1 ${a1} = ${f} ${bN}`,`${m} ÷ ${f} = ${n} ${aN}`]};}],
+ ["Metric",()=>{const t=r(1,4),U=pick([["kilograms","kg","grams","g"],["liters","L","milliliters","mL"]]);
+  if(t<=2){const small=t===1?r(1,9)*1000:r(1,19)*500+r(0,1)*250,big=small/1000;return {q:`${fmt(big,3)} ${U[1]} = ___ ${U[3]}`,a:small,show:fmt(small),unit:U[3],hint:`1 ${U[1]} = 1,000 ${U[3]}. Multiply by 1,000.`,steps:[`Big unit to small unit: multiply by 1,000.`,`${fmt(big,3)} × 1,000 = ${fmt(small)} ${U[3]}`]};}
+  const small=t===3?r(1,9)*1000:r(101,999),big=small/1000;return {q:`${fmt(small)} ${U[3]} = ___ ${U[1]}`,a:big,show:fmt(big,3),unit:U[1],hint:`Divide by 1,000: move the decimal point 3 places left.`,steps:[`Small unit to big unit: divide by 1,000.`,`${fmt(small)} ÷ 1,000 = ${fmt(big,3)} ${U[1]}`]};}],
+ ["Word problems",()=>{const t=r(1,5);
+  if(t===1){const [n,w]=pick([[4,8],[8,8],[6,8],[2,8],[4,12],[8,12],[4,4],[8,6],[16,3],[3,16],[5,16],[8,10],[8,14]]),tot=n*w;return {q:`${n} boxes weigh ${w} oz each. What is the total weight in pounds?`,big:`${n} boxes × ${w} oz`,a:tot/16,show:fmt(tot/16,3),unit:"lb",hint:"Find the total ounces first, then divide by 16.",steps:[`${n} × ${w} = ${tot} oz`,`${tot} ÷ 16 = ${fmt(tot/16,3)} lb`]};}
+  if(t===2){const k=r(2,5),u=r(105,995);return {q:`A bag holds ${k} kg of rice. You use ${u} g. How many grams are left?`,big:`${k} kg − ${u} g`,a:k*1000-u,show:fmt(k*1000-u),unit:"g",hint:"Change kilograms to grams first: 1 kg = 1,000 g.",steps:[`${k} kg = ${fmt(k*1000)} g`,`${fmt(k*1000)} − ${u} = ${fmt(k*1000-u)} g`]};}
+  if(t===3){const qt=r(1,3);let c=r(2,13);if(c===4*qt)c++;const yes=c<=4*qt;return {q:`A recipe needs ${c} cups of milk. You have ${qt} ${pl(qt,"quart","quarts")}. Do you have enough?`,big:`${c} cups vs ${qt} qt`,choices:["Yes, there is enough","No, it is not enough"],a:yes?"Yes, there is enough":"No, it is not enough",hint:"1 quart = 4 cups. Change quarts to cups, then compare.",steps:[`${qt} qt = ${qt} × 4 = ${4*qt} cups`,`${4*qt} cups ${yes?"≥":"<"} ${c} cups, so ${yes?"yes, there is enough":"no, it is not enough"}.`]};}
+  if(t===4){const g=r(1,4);return {q:`How many 1-cup glasses can you fill from ${g} ${pl(g,"gallon","gallons")} of lemonade?`,big:`${g} gal = ? cups`,a:16*g,unit:"cups",hint:"1 gallon = 4 quarts and 1 quart = 4 cups, so 1 gallon = 16 cups.",steps:[`1 gallon = 4 × 4 = 16 cups`,`${g} × 16 = ${16*g} cups`]};}
+  const L=r(1,4),off=pick([-750,-500,-250,250,500,750]),ml=L*1000+off,more=ml>L*1000;return {q:`Which is more: ${L} ${pl(L,"liter","liters")} or ${fmt(ml)} mL?`,big:`${L} L or ${fmt(ml)} mL`,choices:[`${L} ${pl(L,"liter","liters")}`,`${fmt(ml)} mL`],a:more?`${fmt(ml)} mL`:`${L} ${pl(L,"liter","liters")}`,hint:"Change liters to milliliters: 1 L = 1,000 mL.",steps:[`${L} L = ${fmt(L*1000)} mL`,`${fmt(L*1000)} mL ${more?"<":">"} ${fmt(ml)} mL`]};}]]},
+{type:"scenario",t:"Bake sale kitchen",nav:"Bake sale",who:"Task",sub:"Your class is baking for the school bake sale. Convert units to get every recipe right.",end:"Change to the same unit before you compare or add.",
+ steps:[["🥛","The muffin recipe needs 3 cups of milk. You have 1 quart. Is that enough?",[["Yes. 1 quart is 4 cups.",1,"1 qt = 4 cups, and 4 cups is more than 3 cups."],["No. 1 quart is less than 3 cups.",0,"A quart is bigger than a cup. 1 quart = 4 cups."],["You cannot compare quarts and cups.",0,"You can. Change quarts to cups: 1 × 4 = 4 cups."]]],
+ ["🌾","A bag holds 2 kg of flour. You use 750 g. How much flour is left?",[["1,250 g",1,"2 kg = 2,000 g, and 2,000 − 750 = 1,250 g."],["748 g",0,"Change 2 kg to 2,000 g before you subtract."],["1.25 g",0,"That is 1.25 kg, not grams. In grams it is 1,250 g."]]],
+ ["📦","You pack 5 boxes of cookies that weigh 12 oz each. What is the total weight?",[["3 lb 12 oz",1,"5 × 12 = 60 oz. 60 ÷ 16 = 3 with 12 left over, so 3 lb 12 oz."],["60 lb",0,"The boxes weigh 60 ounces, not 60 pounds."],["6 lb",0,"60 oz ÷ 16 = 3.75, not 6. That is 3 lb 12 oz."]]],
+ ["🍞","You buy a loaf of bread for sandwiches. About how much does it weigh?",[["1 pound",1,"A loaf of bread is a good benchmark for 1 pound."],["1 ounce",0,"1 ounce is about one slice of bread, not the whole loaf."],["1 ton",0,"A ton is 2,000 pounds, about the weight of a small car."]]]]}],
+sort:{t:"Which unit fits?",nav:"Sort it",sub:"Choose the best kind of unit for the weight of each object.",bins:["Grams or ounces","Kilograms or pounds","Tons"],
+ items:[["A paper clip",0,"It is very light, about 1 gram."],["An apple",0,"An apple is a few ounces."],["A slice of bread",0,"A slice weighs about 1 ounce."],["A bag of dog food",1,"It weighs several kilograms or pounds."],["A sixth grader",1,"People are measured in kilograms or pounds."],["A car",2,"A car weighs about 2 tons."],["An elephant",2,"An elephant weighs several tons."],["A backpack full of books",1,"About 10 to 20 pounds."],["A school bus",2,"A bus weighs many tons."],["A pencil",0,"A pencil weighs only a few grams."]],
+ help:"<p>Use <b>grams or ounces</b> for light things you can hold in one hand.</p><p>Use <b>kilograms or pounds</b> for things like people, pets, and bags.</p><p>Use <b>tons</b> for very heavy things like vehicles. 1 ton = 2,000 pounds.</p>"},
+order:{t:"Biggest to smallest",nav:"Put in order",sub:"Put these customary capacity units in order from largest to smallest.",steps:["1 gallon","1 quart","1 pint","1 cup","1 fluid ounce"],why:"1 gallon = 4 quarts, 1 quart = 2 pints, 1 pint = 2 cups, and 1 cup = 8 fluid ounces."},
+cer:{q:"Ava says that to change 48 ounces to pounds, you multiply: 48 × 16 = 768 pounds. Is Ava right?",
+ claim:[["Ava is wrong. 48 oz = 3 lb.",1],["Ava is right. 48 oz = 768 lb.",0],["48 oz = 64 lb.",0]],
+ ev:[["A pound is bigger than an ounce, so there should be fewer pounds than ounces.",1],["16 oz = 1 lb, and 48 ÷ 16 = 3.",1],["48 × 16 = 768, so the answer is 768 pounds.",0],["You always multiply when you convert units.",0]],
+ re:[["When you change a smaller unit to a bigger unit, you divide by the conversion factor, so 48 ÷ 16 = 3 lb.",1],["Multiplying always makes the right conversion.",0],["Ounces and pounds are the same size, so the number stays 48.",0]]},
+words:[["Capacity","The amount a container can hold."],["Weight","How heavy something is."],["Mass","The amount of matter in an object."],["Customary system","Measurement units like inches, pounds, and gallons."],["Metric system","Measurement units based on powers of 10, like grams and liters."],["Conversion factor","A number used to change from one unit to another, like 16 ounces per pound."],["Ounce","A small customary unit of weight or capacity."],["Liter","A metric unit of capacity equal to 1,000 milliliters."]],
+quiz:[["3 pounds = ___ ounces",["48 ounces","19 ounces","36 ounces","4 ounces"],"1 lb = 16 oz, so 3 × 16 = 48 oz."],
+ ["80 ounces = ___ pounds",["5 pounds","64 pounds","96 pounds","8 pounds"],"Divide by 16: 80 ÷ 16 = 5 lb."],
+ ["2 quarts = ___ cups",["8 cups","4 cups","2 cups","16 cups"],"1 quart = 4 cups, so 2 × 4 = 8 cups."],
+ ["379 mL = ___ L",["0.379 L","379,000 L","3.79 L","37.9 L"],"Divide by 1,000: 379 ÷ 1,000 = 0.379 L."],
+ ["What does the prefix kilo- mean?",["1,000","1/1,000","100","1/100"],"Kilo- means 1,000, as in 1 kilogram = 1,000 grams."],
+ ["Which is the best estimate for the weight of a car?",["2 tons","2 pounds","200 ounces","20 grams"],"A car weighs about 4,000 pounds, which is 2 tons."],
+ ["A gallon of milk holds about…",["4 liters","4 milliliters","40 liters","1 liter"],"A gallon is a little less than 4 liters."],
+ ["To convert from a larger unit to a smaller unit, you…",["Multiply","Divide","Add","Subtract"],"You need more of the smaller unit, so multiply."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

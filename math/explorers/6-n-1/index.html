@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rational Numbers &amp; Percents · 6.N.1</title>
+<meta name="description" content="Slide numbers and their opposites along a number line, compare negatives, and shade a hundred grid to turn percents into fractions and decimals.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,fr}=MXK;
+const X=v=>50+(v+10)*27;
+/* a random rational number in one of three forms: [value, label] */
+function mk(){const t=r(0,2);if(t===0){const v=r(-15,15);return [v,fmt(v)];}if(t===1){let v=r(-99,99)/10;if(Number.isInteger(v))v+=0.5;return [v,fmt(v,1)];}
+ const P=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[3,2],[5,4],[7,4],[5,2]],[n,d]=pick(P),s=pick([1,-1]);return [s*n/d,(s<0?"−":"")+n+"/"+d];}
+const conv=L=>{const f=L.filter(x=>x[1].includes("/"));return f.length?"Change fractions to decimals: "+f.map(x=>x[1]+" = "+fmt(x[0],2)).join(", ")+".":"";};
+const BENCH={0:"zero",10:"one tenth",20:"one fifth",25:"one fourth",50:"one half",75:"three fourths",100:"one whole",150:"one and a half wholes"};
+window.EX=MXK.make({code:"6.N.1",grade:6,dom:"num",unit:"math6-n1",short:"Rational numbers",title:"Rational Numbers & Percents",
+std:"Use integers, opposites, and absolute value to describe real situations; compare and order positive and negative rational numbers on a number line; and write amounts as fractions, decimals, and percents.",
+card:"Slide numbers and their opposites along a number line, compare negatives, and shade a hundred grid to turn percents into fractions and decimals.",
+lede:"Numbers live on both sides of zero. <b>Negative numbers</b> sit to the left, and <b>percents</b> tell how many out of 100. Click each card to see how it works.",
+posterTitle:"Both Sides of Zero",
+tiles:[["int","−3","Integers","Whole numbers & opposites","Integers are the whole numbers and their opposites: …, −2, −1, 0, 1, 2, …. They have no fraction or decimal part.","−8, 0, and 15 are integers. 2.5 and 1/3 are not integers."],
+["opp","±","Opposites","Same distance from 0","Opposites are the same distance from 0 on opposite sides of the number line. Zero is its own opposite.","The opposite of 6 is −6. The opposite of −4.5 is 4.5."],
+["abs","|−5|","Absolute Value","Distance from 0","The absolute value of a number is its distance from 0. A distance is never negative.","|−7| = 7 and |7| = 7. Both numbers are 7 units from 0."],
+["neg","🌡️","Negatives in Real Life","Below a starting point","Negative numbers describe amounts below zero or below a starting point: cold temperatures, money owed, and depths below sea level.","15 degrees below zero is −15°F. A deposit of $37 is +37, and owing $20 is −20."],
+["cmp",">","Comparing","Farther right is greater","On a number line, numbers increase from left to right. The number farther right is greater. Any positive number is greater than any negative number.","−2 &gt; −7 because −2 is to the right of −7."],
+["rat","½","Rational Numbers","Fractions of integers","A rational number can be written as a fraction of two integers. Integers, fractions, and decimals, positive or negative, are all rational numbers.","−0.5 = −1/2 and 3 = 3/1, so both are rational. To order −1/2 and −0.6, write −1/2 as −0.5."],
+["pct","%","Percent","Per hundred","Percent means per hundred. 45% means 45 out of 100, or 45/100. 100% is one whole, and more than 100% is more than one whole.","Shade 30 of the 100 squares on a grid to show 30%."],
+["conv","0.42","Fraction, Decimal, %","Three ways to write it","Decimal to percent: multiply by 100. Percent to decimal: divide by 100. Fraction to percent: make an equivalent fraction with a denominator of 100.","3/5 = 60/100 = 0.6 = 60%. And 7% = 0.07."]],
+sims:[
+{type:"model",t:"Number line lab",nav:"Number line",sub:"Move the points. Pick <b>Compare</b> to see which number is greater, or <b>Opposites</b> to see a number, its opposite, and its absolute value.",
+ btns:[["cmp","Compare a and b"],["opp","Opposites"]],
+ ctl:[{k:"a",l:"a =",min:-10,max:10,v:-6,step:0.5,f:x=>fmt(x,1)},{k:"b",l:"b =",min:-10,max:10,v:-2,step:0.5,f:x=>fmt(x,1)}],
+ draw(v){const a=v.a,b=v.b;let g="";
+  if(v.btn==="opp"){const o=-a,m=Math.abs(a);
+   g+=S.line(-10,10,1,a===0?[{v:0,l:"0",c:"#ffd27a"}]:[{v:a,l:"a",c:"#ffd27a"},{v:o,l:"opposite",c:"#f7a8ff"}],{every:2,y:190});
+   g+=S.t(320,50,a===0?"Zero is its own opposite.":`The opposite of ${fmt(a,1)} is ${fmt(o,1)}.`,{s:26,w:800});
+   if(a!==0){g+=`<line x1="${X(0)}" y1="252" x2="${X(a)}" y2="252" stroke="#ffd27a" stroke-width="6" stroke-linecap="round"/><line x1="${X(0)}" y1="266" x2="${X(o)}" y2="266" stroke="#f7a8ff" stroke-width="6" stroke-linecap="round"/>`;
+    g+=S.t(320,305,`Both are ${fmt(m,1)} units from 0, so |${fmt(a,1)}| = |${fmt(o,1)}| = ${fmt(m,1)}.`,{s:18,c:"#cfe8d4"});}
+   else g+=S.t(320,280,"0 is 0 units from itself, so |0| = 0.",{s:18,c:"#cfe8d4"});
+   return {svg:g,read:[["a",fmt(a,1)],["Opposite of a",fmt(o,1)],["Absolute value |a|",fmt(m,1)]],
+    big:["Opposites and absolute value",a===0?"Zero is the only number that is its own opposite.":`${fmt(a,1)} and ${fmt(o,1)} are opposites. They are the same distance from 0, on opposite sides. That distance, ${fmt(m,1)}, is the absolute value.`]};}
+  const sym=a<b?"<":a>b?">":"=";
+  g+=S.line(-10,10,1,a===b?[{v:a,l:"a = b",c:"#9be07a"}]:[{v:a,l:"a",c:"#ffd27a"},{v:b,l:"b",c:"#f7a8ff"}],{every:2,y:190});
+  g+=S.t(320,60,`${fmt(a,1)}  ${sym}  ${fmt(b,1)}`,{s:40,w:800});
+  const big=a===b?"They are the same point, so they are equal.":`${fmt(Math.max(a,b),1)} is farther to the right, so it is greater.`;
+  g+=S.t(320,280,big,{s:19,c:"#cfe8d4"});
+  if(a<0&&b<0&&a!==b)g+=S.t(320,312,"For two negatives, the one closer to 0 is greater.",{s:16,c:"#ffb36b"});
+  return {svg:g,read:[["a",fmt(a,1)],["b",fmt(b,1)],["Greater",a===b?"equal":fmt(Math.max(a,b),1)]],
+   big:["Left is less, right is more",`Numbers increase from left to right. ${big}`]};}},
+{type:"model",t:"Percent grid",nav:"Percent grid",sub:"Shade the hundred grid. Each square is 1%. See the same amount as a fraction and a decimal.",
+ ctl:[{k:"p",l:"Percent",min:0,max:150,v:35,u:"%"}],
+ draw(v){const p=v.p;let g="";
+  if(p<=100)g+=S.grid(210,26,10,10,22,p,{c:"#9be07a"});
+  else g+=S.grid(90,26,10,10,22,100,{c:"#9be07a"})+S.grid(330,26,10,10,22,p-100,{c:"#ffd27a"});
+  g+=S.t(320,280,`${p}% = ${p}/100 = ${fmt(p/100,2)}`,{s:30,w:800});
+  g+=S.t(320,316,p>100?"More than 100% means more than one whole grid.":"Each square is 1%. One full grid is 100%, one whole.",{s:16,c:"#cfe8d4"});
+  if(BENCH[p])g+=S.t(320,345,`${p}% is ${BENCH[p]}.`,{s:16,c:"#ffd27a"});
+  return {svg:g,read:[["Percent",p+"%"],["Fraction (simplest)",fr(p,100)],["Decimal",fmt(p/100,2)]],
+   big:["Percent means per hundred",`${p} squares out of 100 are shaded${p>100?" (one full grid plus "+(p-100)+" more)":""}. To change a percent to a decimal, divide by 100: ${p}% = ${fmt(p/100,2)}.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Opposites",()=>{const k=r(0,2);
+  if(k===2){const N=r(2,40),S2=[["degrees below zero",-1],["feet below sea level",-1],["dollars owed",-1],["a deposit of $",1],["a gain of _ yards",1],["degrees above zero",1]],[ph,s]=pick(S2);
+   const words=ph.includes("$")?ph+N:ph.includes("_")?ph.replace("_",N):N+" "+ph;
+   return {q:`Which integer represents <b>${words}</b>?`,big:words,a:s*N,show:fmt(s*N),hint:"Below zero, owed, or lost means negative. Above zero, deposits, and gains are positive.",steps:[`“${words}” is ${s<0?"below or less than":"above or more than"} the starting point.`,`So the integer is ${fmt(s*N)}.`]};}
+  const n=pick([1,-1])*r(1,40);
+  if(k===0)return {q:`What is the opposite of <b>${fmt(n)}</b>?`,big:"opposite of "+fmt(n),a:-n,show:fmt(-n),hint:"The opposite is the same distance from 0 on the other side.",steps:[`${fmt(n)} is ${Math.abs(n)} units ${n<0?"left":"right"} of 0.`,`Go ${Math.abs(n)} units to the ${n<0?"right":"left"} of 0 instead: ${fmt(-n)}.`]};
+  return {q:`What is <b>|${fmt(n)}|</b>, the absolute value of ${fmt(n)}?`,big:"|"+fmt(n)+"|",a:Math.abs(n),show:String(Math.abs(n)),hint:"Absolute value is the distance from 0. Distance is never negative.",steps:[`${fmt(n)} is ${Math.abs(n)} units from 0.`,`So |${fmt(n)}| = ${Math.abs(n)}.`]};}],
+ ["Compare",()=>{const A=mk();let B=mk(),g=0;while(B[0]===A[0]&&g++<20)B=mk();if(B[0]===A[0])B=[A[0]+1,fmt(A[0]+1,2)];const ans=A[0]<B[0]?"<":">";
+  return {q:`Which symbol makes it true? <b>${A[1]} __ ${B[1]}</b>`,big:A[1]+"  ?  "+B[1],choices:["<",">","="],a:ans,hint:"Picture a number line. The number farther to the right is greater.",
+   steps:[conv([A,B]),`${fmt(Math.min(A[0],B[0]),2)} is farther left on the number line, so it is less.`,`So ${A[1]} ${ans} ${B[1]}.`].filter(Boolean)};}],
+ ["Order",()=>{const L=[];let g=0;while(L.length<4&&g++<50){const x=mk();if(!L.some(y=>y[0]===x[0]))L.push(x);}while(L.length<4)L.push([L.length*7+20,String(L.length*7+20)]);
+  const least=r(0,1)===0,so=L.slice().sort((x,y)=>x[0]-y[0]),ans=least?so[0]:so[3];
+  return {q:`Which number is the <b>${least?"least":"greatest"}</b>? ${L.map(x=>x[1]).join(",  ")}`,big:(least?"Least? ":"Greatest? ")+L.map(x=>x[1]).join(",  "),choices:L.map(x=>x[1]),a:ans[1],hint:"Change fractions to decimals, then picture them on a number line.",
+   steps:[conv(L),`Least to greatest: ${so.map(x=>x[1]).join(", ")}.`,`The ${least?"least":"greatest"} is ${ans[1]}.`].filter(Boolean)};}],
+ ["Percents",()=>{const k=r(0,3),p=r(1,99);
+  if(k===0)return {q:`Write <b>${fmt(p/100,2)}</b> as a percent.`,big:fmt(p/100,2)+" = ?%",a:p,show:String(p),unit:"%",hint:"Multiply by 100. Move the decimal point two places right.",steps:[`${fmt(p/100,2)} × 100 = ${p}.`,`${fmt(p/100,2)} = ${p}%.`]};
+  if(k===1)return {q:`Write <b>${p}%</b> as a decimal.`,big:p+"% = ?",a:p/100,show:fmt(p/100,2),hint:"Divide by 100. Move the decimal point two places left.",steps:[`${p}% means ${p}/100.`,`${p} ÷ 100 = ${fmt(p/100,2)}.`]};
+  if(k===2){const P=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[3,10],[7,10],[9,10],[1,20],[3,20],[7,20],[1,25],[6,25],[1,50]],[n,d]=pick(P),pc=n*100/d;
+   return {q:`Write <b>${n}/${d}</b> as a percent.`,big:n+"/"+d+" = ?%",a:pc,show:String(pc),unit:"%",hint:`Make the denominator 100. Multiply top and bottom by ${100/d}.`,steps:[`${n}/${d} = ${pc}/100 (multiply top and bottom by ${100/d}).`,`${pc} out of 100 = ${pc}%.`]};}
+  return {q:"What percent of the grid is shaded?",svg:S.grid(190,30,10,10,26,p,{c:"#9be07a"})+S.t(320,322,"Each square is 1 out of 100.",{s:16,c:"#cfe8d4"}),a:p,show:String(p),unit:"%",hint:"Count full rows of 10 first, then the extra squares.",steps:[`${Math.floor(p/10)} full rows of 10 = ${Math.floor(p/10)*10} squares, plus ${p%10} more.`,`${p} out of 100 squares = ${p}%.`]};}]]},
+{type:"scenario",t:"Winter day in Oklahoma",nav:"Winter day",who:"Step",sub:"A cold front hits Oklahoma. Use negative numbers and percents to make sense of the day.",end:"Negative numbers and percents help you read the world.",
+ steps:[["❄️","At 6 a.m. in Guymon, the temperature is 4 degrees below zero. Which number shows that temperature?",[["−4°F",1,"Below zero means negative, so 4 degrees below zero is −4°F."],["4°F",0,"4°F is 4 degrees above zero. Below zero needs a negative sign."],["0.4°F",0,"The number is 4, not 0.4, and it needs a negative sign."]]],
+ ["🌡️","At noon it is −1°F in Tulsa and −6°F in Guymon. Which city is colder?",[["Guymon, because −6 &lt; −1",1,"−6 is farther left on the number line than −1, so it is less. Less means colder."],["Tulsa, because 1 is less than 6",0,"With negatives, the number farther from 0 is less. −6 is less than −1."],["They are the same temperature",0,"−6 and −1 are different points on the number line."]]],
+ ["🏫","Your school lunch account shows −$8. What does that mean?",[["You owe $8",1,"A negative balance means money owed."],["You have $8 to spend",0,"Having money would be a positive balance, +$8."],["You have 8 cents",0,"The amount is 8 dollars, and the negative sign means it is owed."]]],
+ ["🔋","Your tablet battery is at 0.35 of a full charge. What percent is that?",[["35%",1,"Multiply by 100: 0.35 × 100 = 35, so it is 35%."],["3.5%",0,"Move the decimal point two places right, not one: 35%."],["0.35%",0,"0.35% is much less than one percent. 0.35 = 35/100 = 35%."]]]]}],
+sort:{t:"Where on the number line?",nav:"Sort it",sub:"Decide where each number belongs.",bins:["Less than −1","Between −1 and 1","Greater than 1"],
+ items:[["−3/2",0,"−3/2 = −1.5, which is to the left of −1."],["−0.5",1,"−0.5 is between −1 and 0."],["1/4",1,"1/4 = 0.25, which is between 0 and 1."],["1.2",2,"1.2 is to the right of 1."],["−2",0,"−2 is to the left of −1."],["0",1,"0 is right in the middle."],["5/4",2,"5/4 = 1.25, which is more than 1."],["−0.99",1,"−0.99 is just to the right of −1, so it is greater than −1."],["−7/4",0,"−7/4 = −1.75, which is to the left of −1."],["0.75",1,"0.75 is less than 1."]],
+ help:"<p>Change fractions to decimals first: −3/2 = −1.5.</p><p>On a number line, <b>less</b> is to the <b>left</b>. A number like −0.99 is greater than −1 because it is closer to 0.</p>"},
+order:{t:"Order rational numbers",nav:"Put in order",sub:"Put these numbers in order from least to greatest.",steps:["−4","−2.5","−1/2","0.75","1.5"],why:"As decimals they are −4, −2.5, −0.5, 0.75, 1.5. Negatives farther from 0 are smaller, and every negative is less than every positive."},
+cer:{q:"Jordan says −9 is greater than −2 because 9 is greater than 2. Is Jordan right?",
+ claim:[["Jordan is wrong: −2 is greater than −9.",1],["Jordan is right: −9 is greater than −2.",0],["They are equal because both are negative.",0]],
+ ev:[["On a number line, −2 is to the right of −9.",1],["A temperature of −9°F is colder than −2°F.",1],["A number with a bigger digit is always bigger.",0],["−2 is closer to 0 than −9 is, and both are below 0.",1]],
+ re:[["Numbers increase from left to right on a number line, so the number farther right is greater. For two negatives, the one closer to 0 is greater.",1],["The number with the larger absolute value is always the greater number.",0],["You can ignore negative signs when you compare numbers.",0]]},
+words:[["Integer","A whole number or its opposite, like −3, 0, or 8."],["Opposite","A number the same distance from 0 on the other side, like 5 and −5."],["Absolute value","A number's distance from 0. |−6| = 6."],["Rational number","A number that can be written as a fraction of two integers."],["Negative number","A number less than 0."],["Number line","A line used to show the order of numbers. Numbers increase to the right."],["Percent","A ratio that compares a number to 100. 45% = 45/100."],["Equivalent","Having the same value, like 3/5, 0.6, and 60%."]],
+quiz:[["What is the opposite of −14?",["14","−14","0","1/14"],"Opposites are the same distance from 0 on opposite sides. The opposite of −14 is 14."],
+ ["Which number is greatest?",["−2","−5","−8","−11"],"−2 is closest to 0, so it is farthest to the right."],
+ ["What is |−9|?",["9","−9","0","1/9"],"−9 is 9 units from 0, so its absolute value is 9."],
+ ["Which integer shows 30 feet below sea level?",["−30","30","0","3"],"Below sea level means below 0, so the number is negative: −30."],
+ ["Order from least to greatest: 0.5, −1, −1/4, 2",["−1, −1/4, 0.5, 2","−1/4, −1, 0.5, 2","0.5, −1/4, −1, 2","2, 0.5, −1/4, −1"],"−1/4 = −0.25, which is greater than −1. So the order is −1, −1/4, 0.5, 2."],
+ ["Write 0.07 as a percent.",["7%","70%","0.7%","0.07%"],"Multiply by 100: 0.07 × 100 = 7, so 0.07 = 7%."],
+ ["Which is equal to 75%?",["3/4","7/5","1/75","0.075"],"75% = 75/100 = 3/4."],
+ ["38 of 100 squares are shaded. What percent is shaded?",["38%","62%","3.8%","0.38%"],"38 out of 100 is 38%. (62% is the part that is not shaded.)"]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

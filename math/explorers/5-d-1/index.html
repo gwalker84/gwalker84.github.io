@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data: Mean, Median, Mode &amp; Graphs · 5.D.1</title>
+<meta name="description" content="Slide data onto a dot plot to find the mean, median, mode, and range, then shape a line graph and read double bar graphs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,shuffle}=MXK;
+const f1=x=>x.toFixed(1),sum=a=>a.reduce((p,c)=>p+c,0),srt=a=>a.slice().sort((x,y)=>x-y);
+function median(a){const s=srt(a),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;}
+function modes(a){const c={};a.forEach(x=>c[x]=(c[x]||0)+1);const m=Math.max(...Object.values(c));if(m===1)return [];return Object.keys(c).filter(k=>c[k]===m).map(Number).sort((x,y)=>x-y);}
+const exact=x=>Math.abs(x*100-Math.round(x*100))<1e-9;
+/* line graph: labels, values, y axis min/max/step */
+function lg(labs,vals,ymin,ymax,step,ylab,o){o=o||{};const L=100,R=590,T=o.T||40,B=o.B||280,n=vals.length,X=i=>L+40+i*(R-L-80)/(n-1),Y=v=>B-(v-ymin)/(ymax-ymin)*(B-T);
+ let g=`<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#fff" stroke-width="2"/><line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="#fff" stroke-width="2"/>`;
+ for(let v=ymin;v<=ymax+1e-9;v+=step)g+=`<line x1="${L}" y1="${f1(Y(v))}" x2="${R}" y2="${f1(Y(v))}" stroke="#ffffff22"/>`+S.t(L-8,f1(Y(v)+5),fmt(v),{s:13,c:"#cfd6f5",a:"end",w:400});
+ g+=`<text x="40" y="${(T+B)/2}" fill="#fff" font-size="14" font-weight="700" text-anchor="middle" transform="rotate(-90 40 ${(T+B)/2})">${MXK.esc(ylab)}</text>`;
+ labs.forEach((l,i)=>{g+=S.t(f1(X(i)),B+22,l,{s:14,w:700});});
+ let big=-1,bi=-1;for(let i=1;i<n;i++){const d=Math.abs(vals[i]-vals[i-1]);if(d>big){big=d;bi=i;}}
+ for(let i=1;i<n;i++){const d=vals[i]-vals[i-1],c=d>0?"#9be07a":d<0?"#ffb36b":"#cfe8d4";g+=`<line x1="${f1(X(i-1))}" y1="${f1(Y(vals[i-1]))}" x2="${f1(X(i))}" y2="${f1(Y(vals[i]))}" stroke="${o.plain?"#ffd27a":c}" stroke-width="${o.hi&&i===bi&&big>0?7:4}" stroke-linecap="round"/>`;
+  if(o.diff){const mx=(X(i-1)+X(i))/2;g+=S.t(f1(mx),T-34,(d>0?"+":d<0?"−":"")+Math.abs(d),{s:16,c,w:800});}}
+ vals.forEach((v,i)=>{g+=`<circle cx="${f1(X(i))}" cy="${f1(Y(v))}" r="7" fill="#f7a8ff" stroke="#fff" stroke-width="2"/>`;if(o.vals!==false)g+=S.t(f1(X(i)),f1(Y(v)-14),String(v),{s:14,w:800,c:"#fff"});});
+ return g;}
+/* double bar graph: categories, two value lists, two names */
+function dbar(cats,A,B2,names,max,step){const L=80,R=600,T=60,B=290,gw=(R-L)/cats.length,bw=Math.min(56,gw*0.3),Y=v=>B-v/max*(B-T),C=["#f7a8ff","#7ad0e0"];
+ let g=`<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#fff" stroke-width="2"/><line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="#fff" stroke-width="2"/>`;
+ for(let v=0;v<=max;v+=step)g+=`<line x1="${L}" y1="${f1(Y(v))}" x2="${R}" y2="${f1(Y(v))}" stroke="#ffffff22"/>`+S.t(L-8,f1(Y(v)+5),String(v),{s:13,c:"#cfd6f5",a:"end",w:400});
+ cats.forEach((c,i)=>{const cx=L+gw*i+gw/2;[[A[i],cx-bw-3,0],[B2[i],cx+3,1]].forEach(([v,x,k])=>{g+=`<rect x="${f1(x)}" y="${f1(Y(v))}" width="${f1(bw)}" height="${f1(B-Y(v))}" rx="3" fill="${C[k]}"/>`+S.t(f1(x+bw/2),f1(Y(v)-6),String(v),{s:13,w:800});});g+=S.t(f1(cx),B+22,c,{s:14});});
+ g+=`<rect x="200" y="18" width="18" height="18" rx="3" fill="${C[0]}"/>`+S.t(226,33,names[0],{s:15,a:"start"})+`<rect x="360" y="18" width="18" height="18" rx="3" fill="${C[1]}"/>`+S.t(386,33,names[1],{s:15,a:"start"})+S.t(140,33,"Key:",{s:15,c:"#cfe8d4",a:"start"});
+ return g;}
+const HOURS=["9","10","11","12","1"];
+window.EX=MXK.make({code:"5.D.1",grade:5,dom:"data",unit:"math5-d1",short:"Data & graphs",title:"Data: Mean, Median, Mode & Graphs",
+std:"Find the mean, median, mode, and range of a data set, and read line graphs and double bar graphs to describe change and compare data.",
+card:"Slide data onto a dot plot to find the mean, median, mode, and range, then shape a line graph and read double bar graphs.",
+lede:"<b>Data</b> is information you collect. The <b>mean</b>, <b>median</b>, and <b>mode</b> each describe the middle of the data in a different way. <b>Graphs</b> help you see change and compare groups. Click each card to see how it works.",
+posterTitle:"Making Sense of Data",
+tiles:[["data","📋","Data","Information collected","<b>Data</b> is information collected to answer a question. A <b>data set</b> is all the values together.","Shoe sizes of 5 friends: 4, 5, 5, 6, 7."],
+["mean","⚖️","Mean (Average)","Add, then divide","Add all the values. Then divide by how many values there are. The mean is the <b>average</b>.","Scores 80, 90, 85, 95. Sum = 350. 350 ÷ 4 = 87.5."],
+["median","3,5,8","Median","The middle value","Put the data in order. The <b>median</b> is the middle value. If there are two middle values, find their mean.","3, 5, 5, 8, 9: the median is 5. For 3, 4, 8, 11, it is (4 + 8) ÷ 2 = 6."],
+["mode","🔁","Mode","Most common","The <b>mode</b> is the value that appears most often. A data set can have no mode or more than one mode.","10, 15, 10, 9, 10, 17: the mode is 10."],
+["range","↔","Range","How spread out","The <b>range</b> is the greatest value minus the least value. It tells how spread out the data is.","45, 24, 87, 2: range = 87 − 2 = 85."],
+["outlier","🚀","Outliers","Far from the rest","An <b>outlier</b> is a value much higher or lower than the others. It can pull the mean a lot.","2, 3, 3, 4, 38: 38 is an outlier. The mean is 10, but most values are near 3."],
+["line","📈","Line Graphs","Change over time","A <b>line graph</b> shows how data changes over time. Up means an increase, down means a decrease, flat means no change.","Plant: 2 cm, 5 cm, 9 cm, 10 cm. The steepest part is weeks 2 to 3 (+4 cm)."],
+["double","📊","Double Bar Graphs","Compare two groups","A <b>double bar graph</b> compares two sets of data side by side. The <b>key</b> tells which color is which.","March: girls read 24 books and boys read 18. Girls read 6 more."]],
+sims:[
+{type:"model",t:"Dot plot lab",nav:"Dot plot lab",sub:"Move the sliders to change the data. Watch the mean (yellow line), median (green line), mode, and range change.",
+ ctl:[{k:"a",l:"Value 1",min:0,max:10,v:2},{k:"b",l:"Value 2",min:0,max:10,v:5},{k:"c",l:"Value 3",min:0,max:10,v:5},{k:"d",l:"Value 4",min:0,max:10,v:7},{k:"e",l:"Value 5",min:0,max:10,v:9},{k:"f",l:"Value 6 (6 values only)",min:0,max:10,v:4}],
+ btns:[["5","Use 5 values"],["6","Use 6 values"]],
+ draw(v){const vals=[v.a,v.b,v.c,v.d,v.e].concat(v.btn==="6"?[v.f]:[]),n=vals.length,s=srt(vals),tot=sum(vals),mean=tot/n,med=median(vals),mo=modes(vals),rg=s[n-1]-s[0];
+  const X=x=>60+x/10*520,cl=x=>Math.max(70,Math.min(570,x)),y=290;let g="";
+  g+=S.t(320,34,"In order: "+s.join(", "),{s:19,w:800});
+  g+=S.t(320,62,`Mean: ${tot} ÷ ${n} = ${exact(mean)?fmt(mean,2):"about "+fmt(mean,2)}`,{s:16,c:"#ffd27a"});
+  const same=Math.abs(mean-med)<1e-9;
+  g+=`<line x1="${f1(X(med))}" y1="${same?112:128}" x2="${f1(X(med))}" y2="${y}" stroke="#9be07a" stroke-width="3" stroke-dasharray="7 5"/>`;
+  if(!same)g+=`<line x1="${f1(X(mean))}" y1="106" x2="${f1(X(mean))}" y2="${y}" stroke="#ffd27a" stroke-width="3" stroke-dasharray="7 5"/>`;
+  if(same)g+=S.t(f1(Math.max(120,Math.min(520,X(med)))),100,`mean = median = ${fmt(med,2)}`,{s:15,c:"#ffd27a"});
+  else{const mr=mean>med,lab=(x,right,txt,y,c)=>S.t(f1(right?Math.min(530,x+6):Math.max(110,x-6)),y,txt,{s:15,c,a:right?"start":"end"});g+=lab(X(mean),mr,"mean "+fmt(mean,2),102,"#ffd27a")+lab(X(med),!mr,"median "+fmt(med,2),126,"#9be07a");}
+  g+=S.dots(vals,0,10,{y});
+  g+=`<line x1="${f1(X(s[0]))}" y1="334" x2="${f1(X(s[n-1]))}" y2="334" stroke="#7ad0e0" stroke-width="3"/><line x1="${f1(X(s[0]))}" y1="326" x2="${f1(X(s[0]))}" y2="342" stroke="#7ad0e0" stroke-width="3"/><line x1="${f1(X(s[n-1]))}" y1="326" x2="${f1(X(s[n-1]))}" y2="342" stroke="#7ad0e0" stroke-width="3"/>`;
+  g+=S.t(rg>=3?f1((X(s[0])+X(s[n-1]))/2):f1(Math.min(560,X(s[n-1])+14)),354,"range "+rg,{s:14,c:"#7ad0e0",a:rg>=3?"middle":"start"});
+  const moStr=mo.length?mo.join(" and "):"no mode";
+  return {svg:g,read:[["Mean",exact(mean)?fmt(mean,2):"about "+fmt(mean,2)],["Median",fmt(med,2)],["Mode · Range",moStr+" · "+rg]],
+   big:[n===5?"Five values":"Six values",n===5?`With 5 values in order, the median is the 3rd one: ${s[2]}. ${mo.length?`The mode is ${moStr} because it shows up most.`:"No value repeats, so there is no mode."} Try sliding one value to 10 and watch the mean move more than the median.`:`With 6 values there are two middle values, ${s[2]} and ${s[3]}. The median is their mean: ${fmt(med,2)}. ${mo.length?`The mode is ${moStr}.`:"No value repeats, so there is no mode."}`]};}},
+{type:"model",t:"Shape a line graph",nav:"Line graph",sub:"Set the temperature for each hour. Green parts go up, orange parts go down, and the thickest part shows the biggest change.",
+ ctl:HOURS.map((h,i)=>({k:"t"+i,l:`${h} o'clock`,min:50,max:90,v:[58,63,66,69,64][i],u:"°F"})),
+ draw(v){const vals=HOURS.map((h,i)=>v["t"+i]);let g=lg(HOURS,vals,50,90,10,"Temperature (°F)",{diff:true,hi:true,T:76,B:300});g+=S.t(345,348,"Time (o'clock)",{s:14,c:"#cfe8d4"})+S.t(66,42,"Change:",{s:14,c:"#cfe8d4",a:"start"});
+  let big=0,bi=1;for(let i=1;i<5;i++){const d=Math.abs(vals[i]-vals[i-1]);if(d>big){big=d;bi=i;}}
+  const tot=vals[4]-vals[0],ups=vals.slice(1).filter((x,i)=>x>vals[i]).length,downs=vals.slice(1).filter((x,i)=>x<vals[i]).length;
+  return {svg:g,read:[["9 to 1 o'clock",tot>0?`up ${tot}°F`:tot<0?`down ${-tot}°F`:"no change"],["Biggest change",big?`${HOURS[bi-1]} to ${HOURS[bi]} o'clock (${big}°F)`:"none"],["Highest",Math.max(...vals)+"°F"]],
+   big:["Reading the line",`The line goes up ${ups} time${ups===1?"":"s"} and down ${downs} time${downs===1?"":"s"}. ${big?`The steepest part, from ${HOURS[bi-1]} to ${HOURS[bi]} o'clock, is the biggest change: ${big}°F.`:"A flat line means the temperature did not change."}`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Mean",()=>{if(r(0,3)===0){const T=r(14,40),a=T/4;return {q:`The sum of 4 values is <b>${T}</b>. What is the mean?`,big:`${T} ÷ 4`,a,show:fmt(a,2),hint:"The mean is the sum divided by how many values there are.",steps:[`There are 4 values.`,`${T} ÷ 4 = ${fmt(a,2)}.`]};}
+  let vals,m,n;for(let g=0;g<50;g++){n=r(3,6);m=r(6,25);vals=Array.from({length:n-1},()=>r(Math.max(1,m-6),m+6));const last=n*m-sum(vals);if(last>=Math.max(1,m-9)&&last<=m+9){vals.push(last);break;}vals=null;}
+  if(!vals){n=4;m=12;vals=[8,12,16,12];}
+  return {q:`Find the mean: <b>${vals.join(", ")}</b>`,big:vals.join(", "),a:m,hint:"Add all the values. Then divide by how many values there are.",steps:[`Sum: ${vals.join(" + ")} = ${sum(vals)}.`,`There are ${n} values.`,`${sum(vals)} ÷ ${n} = ${m}.`]};}],
+ ["Median, mode, range",()=>{const t=r(1,3);
+  if(t===1){const n=r(5,6),vals=Array.from({length:n},()=>r(1,40)),s=srt(vals),m=median(vals);
+   return {q:`Find the <b>median</b>: ${vals.join(", ")}`,big:vals.join(", "),a:m,show:fmt(m,1),hint:"Put the values in order first. Then find the middle.",steps:[`In order: ${s.join(", ")}.`,n%2?`The middle value is ${m}.`:`The two middle values are ${s[2]} and ${s[3]}.`].concat(n%2?[]:[`(${s[2]} + ${s[3]}) ÷ 2 = ${fmt(m,1)}.`])};}
+  if(t===2){const m=r(2,30),n=r(5,7),o=[];while(o.length<n-3){const x=r(1,35);if(x!==m&&!o.includes(x))o.push(x);}const vals=shuffle([m,m,m].concat(o));
+   return {q:`Find the <b>mode</b>: ${vals.join(", ")}`,big:vals.join(", "),a:m,hint:"Look for the value that shows up the most times.",steps:[`Count each value.`,`${m} appears 3 times. Every other value appears once.`,`The mode is ${m}.`]};}
+  const n=r(4,6),vals=Array.from({length:n},()=>r(1,99)),hi=Math.max(...vals),lo=Math.min(...vals);
+  return {q:`Find the <b>range</b>: ${vals.join(", ")}`,big:vals.join(", "),a:hi-lo,hint:"Subtract the least value from the greatest value.",steps:[`Greatest: ${hi}. Least: ${lo}.`,`${hi} − ${lo} = ${hi-lo}.`]};}],
+ ["Line graphs",()=>{const t=r(1,3);
+  if(t===1){const d=shuffle([1,2,3,4,5,6,7]).slice(0,3),h=[r(1,6)];d.forEach(x=>h.push(h[h.length-1]+x));const bi=d.indexOf(Math.max(...d)),ch=["Weeks 1 and 2","Weeks 2 and 3","Weeks 3 and 4"];
+   return {q:"This line graph shows a plant's height. Between which weeks did it grow the most?",svg:lg(["Week 1","Week 2","Week 3","Week 4"],h,0,30,5,"Height (cm)",{plain:true}),choices:ch,a:ch[bi],
+    hint:"Find the steepest part of the line, or subtract each pair of heights.",steps:[`Growth: ${h[1]} − ${h[0]} = ${d[0]}, ${h[2]} − ${h[1]} = ${d[1]}, ${h[3]} − ${h[2]} = ${d[2]} cm.`,`The biggest growth is ${d[bi]} cm, between ${ch[bi].toLowerCase()}.`]};}
+  if(t===2){const tp=[r(50,64)];for(let i=0;i<3;i++)tp.push(tp[i]+r(1,9));const lo=Math.floor(tp[0]/10)*10,hi=Math.ceil((tp[3]+1)/10)*10;
+   return {q:"How many degrees did the temperature rise from 9 o'clock to 12 o'clock?",svg:lg(["9","10","11","12"],tp,lo,hi,5,"Temperature (°F)",{plain:true}),a:tp[3]-tp[0],unit:"°F",
+    hint:"Subtract the first temperature from the last one.",steps:[`At 9 it was ${tp[0]}°F. At 12 it was ${tp[3]}°F.`,`${tp[3]} − ${tp[0]} = ${tp[3]-tp[0]}°F.`]};}
+  const k=pick(["An increase","A decrease","No change"]),tp=[r(60,70)];for(let i=0;i<2;i++)tp.push(tp[i]+r(-5,6));tp.push(tp[2]+(k==="An increase"?r(2,8):k==="A decrease"?-r(2,8):0));
+  const lo=Math.floor((Math.min(...tp)-1)/10)*10,hi=Math.ceil((Math.max(...tp)+1)/10)*10;
+  return {q:"What does the line show from 11 o'clock to 12 o'clock?",svg:lg(["9","10","11","12"],tp,lo,hi,5,"Temperature (°F)",{plain:true}),choices:["An increase","A decrease","No change"],a:k,
+   hint:"Look at the last part of the line. Does it go up, go down, or stay flat?",steps:[`At 11 it was ${tp[2]}°F. At 12 it was ${tp[3]}°F.`,k==="An increase"?"The line goes up, so it shows an increase.":k==="A decrease"?"The line goes down, so it shows a decrease.":"The line is flat, so there is no change."]};}],
+ ["Double bar graphs",()=>{const M=["Jan","Feb","Mar"],G=M.map(()=>r(5,30)),B=M.map(()=>r(5,30)),t=r(1,3);
+  if(t===1){const i=r(0,2);while(B[i]===G[i])B[i]=r(5,30);const gw=G[i]>B[i],a=Math.abs(G[i]-B[i]);
+   return {q:`Books read by girls and boys. In <b>${M[i]}</b>, how many more books did the ${gw?"girls":"boys"} read than the ${gw?"boys":"girls"}?`,svg:dbar(M,G,B,["Girls","Boys"],30,5),a,unit:"books",hint:"Use the key to find each bar. Then subtract the smaller number from the bigger one.",steps:[`In ${M[i]}: girls ${G[i]}, boys ${B[i]}.`,`${Math.max(G[i],B[i])} − ${Math.min(G[i],B[i])} = ${a} books.`]};}
+  if(t===2){const a=sum(B);return {q:"Books read by girls and boys. How many books did the <b>boys</b> read in all three months?",svg:dbar(M,G,B,["Girls","Boys"],30,5),a,unit:"books",hint:"Use the key to find the boys' bars. Add all three.",steps:[`Boys: ${B.join(" + ")}.`,`= ${a} books.`]};}
+  while(G[0]===G[1]||G[1]===G[2]||G[0]===G[2]){G[1]=r(5,30);G[2]=r(5,30);}const bi=G.indexOf(Math.max(...G));
+  return {q:"Books read by girls and boys. In which month did the <b>girls</b> read the most books?",svg:dbar(M,G,B,["Girls","Boys"],30,5),choices:M.slice(),a:M[bi],hint:"Use the key to find the girls' bars. Which one is tallest?",steps:[`Girls: Jan ${G[0]}, Feb ${G[1]}, Mar ${G[2]}.`,`The tallest girls' bar is ${M[bi]} with ${G[bi]} books.`]};}]]},
+{type:"scenario",t:"Bake sale data",nav:"Bake sale",who:"Step",sub:"Your class sold cupcakes for a week to raise money for a field trip. Sales: Mon 8, Tue 15, Wed 9, Thu 14, Fri 9.",end:"Mean, median, mode, and range each tell a different story.",
+ steps:[["🧁","Cupcakes sold: 8, 15, 9, 14, 9. What is the mean number sold per day?",[["11",1,"8 + 15 + 9 + 14 + 9 = 55, and 55 ÷ 5 = 11."],["9",0,"9 is the mode, the most common value. The mean adds and divides: 55 ÷ 5 = 11."],["55",0,"55 is the sum. Divide by the 5 days: 55 ÷ 5 = 11."]]],
+ ["📏","What is the range of the sales: 8, 15, 9, 14, 9?",[["7",1,"Greatest minus least: 15 − 8 = 7."],["15",0,"15 is the greatest value. The range is 15 − 8 = 7."],["23",0,"That adds 15 and 8. The range subtracts: 15 − 8 = 7."]]],
+ ["🏈","On Saturday, the class sells 60 cupcakes at a big game. What happens to the mean?",[["It goes up a lot",1,"60 is an outlier. The new mean is 115 ÷ 6, about 19, much higher than 11."],["It stays the same",0,"Adding a value changes the sum. 60 is far above the rest, so the mean jumps up."],["It goes down",0,"60 is bigger than every other day, so it pulls the mean up, not down."]]],
+ ["📊","You want to compare your class's sales with another class's sales for each day. Which graph is best?",[["A double bar graph",1,"A double bar graph shows two sets of data side by side, with a key."],["A line graph of only your class",0,"That shows change for one class. It does not compare the two classes."],["Just the mode",0,"One number cannot show both classes day by day."]]]]}],
+sort:{t:"Mean, median, or mode?",nav:"Sort it",sub:"Decide which measure each clue describes.",bins:["Mean","Median","Mode"],
+ items:[["Add all the values, then divide",0,"That is how you find the mean."],["The middle value when the data is in order",1,"That is the median."],["The value that shows up most often",2,"That is the mode."],["Also called the average",0,"The mean is the average."],["Can be pulled a lot by an outlier",0,"One far-away value changes the sum, so the mean moves a lot."],["A data set can have more than one",2,"Two values can tie for most common."],["Put the numbers in order first",1,"You need the data in order to find the middle."],["If there are two middle values, find their mean",1,"That is the rule for the median of an even number of values."],["For 2, 2, 5, 9 it is 2",2,"2 appears twice. The median is 3.5 and the mean is 4.5."],["For 1, 3, 8 it is 4",0,"1 + 3 + 8 = 12, and 12 ÷ 3 = 4. The median is 3."]],
+ help:"<p><b>Mean</b>: add, then divide. It is the average.</p><p><b>Median</b>: put in order and find the middle.</p><p><b>Mode</b>: the value that shows up most often.</p>"},
+order:{t:"Find the median",nav:"Put in order",sub:"Put the steps in order to find the median of a data set.",steps:["Write down all the data values","Put the values in order from least to greatest","Cross off one value from each end","Keep crossing off until one or two values are left in the middle","If two values are left, find their mean"],why:"The median is the middle of the ordered list. Crossing off from both ends finds the middle. Two middle values share the job, so you find their mean."},
+cer:{q:"Leo says the mean of 2, 4, 4, 10 is 4 because 4 shows up the most. Is he right?",
+ claim:[["Leo is wrong: the mean is 5.",1],["Leo is right: the mean is 4.",0],["Leo is wrong: the mean is 10.",0]],
+ ev:[["2 + 4 + 4 + 10 = 20.",1],["There are 4 values, and 20 ÷ 4 = 5.",1],["4 shows up most often, so 4 is the mode.",1],["The most common value is always the mean.",0],["The greatest value, 10, is the mean.",0]],
+ re:[["The mean is the sum divided by the number of values. The value that shows up most is the mode, which is a different measure.",1],["The mean is always the value in the middle of the list as written.",0],["The mean and the mode are always the same number.",0]]},
+words:[["Data","Information collected to answer a question."],["Mean","The average: the sum of the values divided by the number of values."],["Median","The middle value when the data is in order."],["Mode","The value that appears most often."],["Range","The greatest value minus the least value."],["Outlier","A value much higher or lower than the rest."],["Line graph","A graph that shows how data changes over time."],["Double bar graph","A graph that compares two sets of data side by side, using a key."]],
+quiz:[["Find the mean: 6, 9, 12, 13",["10","10.5","40","13"],"6 + 9 + 12 + 13 = 40, and 40 ÷ 4 = 10."],
+ ["Find the median: 12, 4, 9, 3, 7",["7","9","12","35"],"In order: 3, 4, 7, 9, 12. The middle value is 7."],
+ ["Find the mode: 5, 8, 5, 2, 8, 5",["5","8","6","2"],"5 appears 3 times, more than any other value."],
+ ["Find the range: 31, 18, 45, 22",["27","45","18","63"],"Greatest minus least: 45 − 18 = 27."],
+ ["Which graph shows change over time best?",["A line graph","A double bar graph","A tally chart","A list of numbers"],"A line graph connects points over time, so you can see increases and decreases."],
+ ["On a double bar graph, what tells which bar is which?",["The key","The title","The scale","The tallest bar"],"The key shows what each color stands for."],
+ ["The data is 2, 3, 3, 4, 38. Which value is an outlier?",["38","2","3","4"],"38 is much higher than the other values."],
+ ["Find the median: 1, 4, 8, 15",["6","7","4","8"],"The two middle values are 4 and 8. (4 + 8) ÷ 2 = 6."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

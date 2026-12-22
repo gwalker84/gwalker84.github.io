@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real Numbers &amp; Scientific Notation · PA.N.1</title>
+<meta name="description" content="Squeeze square roots between perfect squares, sort rational from irrational, and slide huge and tiny numbers into scientific notation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,shuffle}=MXK;
+const SUP="⁰¹²³⁴⁵⁶⁷⁸⁹";
+const sup=n=>String(n).replace(/[-−]/g,"⁻").replace(/\d/g,c=>SUP[c]);
+/* d = two digits 10..99 (first factor d/10), e = power of ten */
+function stdForm(d,e){const s=String(d),pos=1+e;
+ if(pos>=2)return Number(s+"0".repeat(pos-2)).toLocaleString("en-US");
+ if(pos===1)return s[1]==="0"?s[0]:s[0]+"."+s[1];
+ let t="0."+"0".repeat(-pos)+s;return t.replace(/0$/,"");}
+const mant=d=>d%10===0?String(d/10):(d/10).toFixed(1);
+const sci=(d,e)=>`${mant(d)} × 10${sup(e)}`;
+const sciM=(m,e)=>`${m} × 10${sup(e)}`;
+const OBJ=[[-7,"🦠","virus"],[-5,"🔬","cell"],[-2.5,"🐜","ant"],[0.2,"🧍","you"],[3,"🛣️","1 km"],[7.1,"🌍","Earth"],[9.1,"☀️","Sun"]];
+function uniq(arr,n){const out=[];for(const x of arr)if(!out.includes(x))out.push(x);return out.slice(0,n);}
+window.EX=MXK.make({code:"PA.N.1",grade:8,dom:"num",unit:"math8-pan1",short:"Real numbers",title:"Real Numbers & Scientific Notation",
+std:"Classify real numbers as rational or irrational, find and estimate square roots and cube roots, and write, compare, multiply, and divide numbers in scientific notation.",
+card:"Squeeze square roots between perfect squares, sort rational from irrational, and slide huge and tiny numbers into scientific notation.",
+lede:"Every number on the number line is a <b>real number</b>. Some are <b>rational</b> (they can be written as a fraction) and some are <b>irrational</b> (their decimals never end or repeat). <b>Scientific notation</b> is a short way to write numbers that are super big or super small. Click each card to see how it works.",
+posterTitle:"The Real Number System",
+tiles:[["rational","¾","Rational Numbers","Fractions of integers","A <b>rational number</b> can be written as a fraction of two integers. Its decimal either stops or repeats.","3/4 = 0.75 (stops). 1/3 = 0.333… (repeats). −7 = −7/1. All are rational."],
+["irrational","π","Irrational Numbers","Never end, never repeat","An <b>irrational number</b> cannot be written as a fraction. Its decimal goes on forever with no repeating pattern.","π = 3.14159…, √2 = 1.41421…, and √7 = 2.64575… are irrational."],
+["sets","🪆","Number Sets","Sets inside sets","Natural numbers (1, 2, 3…) are inside whole numbers (0, 1, 2…), which are inside integers (…−1, 0, 1…), which are inside rational numbers. Rational and irrational together make the <b>real numbers</b>.","−5 is an integer and a rational number, but not a whole number. 0 is whole but not natural."],
+["sqrt","√64","Square Roots","Times itself","The <b>square root</b> of n is the number that times itself equals n. <b>Perfect squares</b> (1, 4, 9, 16, 25…) have whole-number square roots.","√64 = 8 because 8 × 8 = 64."],
+["cbrt","∛27","Cube Roots","Used three times","The <b>cube root</b> of n is the number used as a factor three times to get n.","∛125 = 5 because 5 × 5 × 5 = 125."],
+["est","√40","Estimating Roots","Between perfect squares","Find the perfect squares just below and just above the number. The square root is between their roots.","36 &lt; 40 &lt; 49, so 6 &lt; √40 &lt; 7. Since 40 is closer to 36, √40 ≈ 6.3."],
+["sci","×10ⁿ","Scientific Notation","a × 10ⁿ","Write a number as a × 10ⁿ, where a is at least 1 and less than 10. Big numbers get a positive exponent. Small numbers get a negative exponent.","4,500,000 = 4.5 × 10⁶. 0.00072 = 7.2 × 10⁻⁴."],
+["ops","🚀","Multiply & Divide","Add or subtract exponents","To multiply, multiply the first factors and <b>add</b> the exponents. To divide, divide the first factors and <b>subtract</b> the exponents. Fix the first factor if it is not between 1 and 10.","(3 × 10⁴)(5 × 10²) = 15 × 10⁶ = 1.5 × 10⁷."]],
+sims:[
+{type:"model",t:"Square root squeeze",nav:"Root squeeze",sub:"Pick a number. See its square (or cube) and where its root lands between two whole numbers.",
+ ctl:[{k:"n",l:"Number",min:1,max:150,v:40}],btns:[["sq","Square root √"],["cb","Cube root ∛"]],
+ draw(v){const n=v.n,cube=v.btn==="cb",root=cube?Math.cbrt(n):Math.sqrt(n),k=Math.floor(root+1e-9),perfect=cube?k*k*k===n:k*k===n,sym=cube?"∛":"√";let g="";
+  if(!cube){const u=12,sd=root*u,x=40,y=40;g+=`<rect x="${x}" y="${y}" width="${sd}" height="${sd}" fill="#ffd27a33" stroke="#ffd27a" stroke-width="2.5"/>`;
+   g+=S.grid(x,y,k,k,u,k*k,{c:"#9be07a"});
+   g+=S.t(x+sd/2,y+sd+24,`area ${n}`,{s:14,c:"#ffd27a"});}
+  else{const sd=root*24,x=40,y=60,dp=sd*0.4;g+=`<polygon points="${x},${y} ${x+dp},${y-dp} ${x+sd+dp},${y-dp} ${x+sd},${y}" fill="#9be07a55" stroke="#fff" stroke-width="2"/><polygon points="${x+sd},${y} ${x+sd+dp},${y-dp} ${x+sd+dp},${y+sd-dp} ${x+sd},${y+sd}" fill="#9be07a33" stroke="#fff" stroke-width="2"/><rect x="${x}" y="${y}" width="${sd}" height="${sd}" fill="#9be07a88" stroke="#fff" stroke-width="2"/>`;
+   g+=S.t(x+sd/2,y+sd+24,`volume ${n}`,{s:14,c:"#ffd27a"});}
+  const lo=cube?k*k*k:k*k,hi=cube?(k+1)*(k+1)*(k+1):(k+1)*(k+1),X0=230;
+  g+=S.t(X0,72,perfect?`${sym}${n} = ${k}`:`${sym}${n} ≈ ${fmt(root,2)}`,{s:34,w:800,a:"start"});
+  g+=S.t(X0,110,perfect?(cube?`${k} × ${k} × ${k} = ${n}`:`${k} × ${k} = ${n}`):`${lo} < ${n} < ${hi}`,{s:20,c:"#ffd27a",a:"start"});
+  g+=S.t(X0,142,perfect?`${n} is a perfect ${cube?"cube":"square"}`:`so ${k} < ${sym}${n} < ${k+1}`,{s:18,a:"start"});
+  g+=S.t(X0,176,perfect?"Rational: it is a whole number":"Irrational: never ends, never repeats",{s:16,c:perfect?"#9be07a":"#ffb36b",a:"start"});
+  const top=cube?6:13,x0=50,x1=590,X=t=>x0+t/top*(x1-x0);
+  if(!perfect)g+=`<line x1="${X(k)}" y1="290" x2="${X(k+1)}" y2="290" stroke="#ffb36b" stroke-width="9" stroke-linecap="round"/>`;
+  g+=S.line(0,top,1,[{v:root,l:`${sym}${n}`,c:"#ffd27a"}],{y:290,x0,x1,lab:t=>String(t)});
+  return {svg:g,read:[["Value",perfect?String(k):"≈ "+fmt(root,3)],["Between",perfect?"exactly "+k:k+" and "+(k+1)],["Type",perfect?"Rational":"Irrational"]],
+   big:[cube?"Cube roots":"Square roots",perfect?`${n} is a perfect ${cube?"cube":"square"}, so its root is the whole number ${k}. Whole numbers are rational.`:`${n} is between ${lo} and ${hi}, so its root is between ${k} and ${k+1}. It is closer to ${n-lo<=hi-n?k:k+1} because ${n} is closer to ${n-lo<=hi-n?lo:hi}. Its decimal never ends or repeats, so it is irrational.`]};}},
+{type:"model",t:"Scientific notation slider",nav:"Power of 10",sub:"Change the first factor and the power of 10. Watch the decimal point move and see how big the number is as a length in meters.",
+ ctl:[{k:"m",l:"First factor",min:1,max:9.9,step:0.1,v:4.5},{k:"e",l:"Power of 10",min:-8,max:9,v:6}],
+ draw(v){const d=Math.round(v.m*10),e=v.e,st=stdForm(d,e),val=Number(st.replace(/,/g,"")),lg=Math.log10(val);let g="";
+  g+=S.t(320,58,sci(d,e),{s:40,w:800,c:"#ffd27a"});
+  g+=S.t(320,108,"= "+st,{s:32,w:800});
+  g+=S.t(320,146,e>0?`Move the decimal point ${e} place${e>1?"s":""} right: a big number`:e<0?`Move the decimal point ${-e} place${e<-1?"s":""} left: a small number`:"10⁰ = 1, so the decimal point stays put",{s:17,c:"#cfe8d4"});
+  g+=S.t(320,186,"If this were a length in meters, it would be about here:",{s:14,c:"#cfe8d4"});
+  const x0=50,x1=590,X=t=>x0+(t+8)/18*(x1-x0),y=272;
+  g+=`<line x1="${x0-8}" y1="${y}" x2="${x1+8}" y2="${y}" stroke="#fff" stroke-width="3"/>`;
+  for(let t=-8;t<=10;t++){g+=`<line x1="${X(t)}" y1="${y-7}" x2="${X(t)}" y2="${y+7}" stroke="#fff" stroke-width="2"/>`;if(t%2===0)g+=S.t(X(t),y+28,"10"+sup(t),{s:13,c:"#dfe6ff",w:400});}
+  OBJ.forEach(o=>{g+=S.t(X(o[0]),y-38,o[1],{s:20})+S.t(X(o[0]),y-18,o[2],{s:13,c:"#cfe8d4",w:400});});
+  g+=`<line x1="${X(lg)}" y1="${y-60}" x2="${X(lg)}" y2="${y}" stroke="#ffd27a" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${X(lg)}" cy="${y}" r="9" fill="#ffd27a" stroke="#fff" stroke-width="2"/>`;
+  let near=OBJ[0];OBJ.forEach(o=>{if(Math.abs(o[0]-lg)<Math.abs(near[0]-lg))near=o;});
+  return {svg:g,read:[["Standard form",st],["Exponent",e>0?"positive: big":e<0?"negative: small":"zero"],["Closest size",near[1]+" "+near[2]]],
+   big:["Scientific notation",`The first factor (${mant(d)}) is at least 1 and less than 10. The power of 10 tells how many places the decimal point moves. Each step up the scale is 10 times bigger.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Roots",()=>{const t=r(0,2);
+  if(t===0){const k=r(2,15);return {q:`Find <b>√${k*k}</b>.`,big:"√"+k*k,a:k,hint:`What number times itself is ${k*k}?`,steps:[`${k} × ${k} = ${k*k}.`,`So √${k*k} = ${k}.`]};}
+  if(t===1){const k=r(2,6);return {q:`Find <b>∛${k*k*k}</b>.`,big:"∛"+k*k*k,a:k,hint:`What number used three times as a factor makes ${k*k*k}?`,steps:[`${k} × ${k} × ${k} = ${k*k*k}.`,`So ∛${k*k*k} = ${k}.`]};}
+  let n,k,ch;do{n=r(10,200);k=Math.floor(Math.sqrt(n));}while(k*k===n);
+  ch=uniq([`${k} and ${k+1}`,`${k-1} and ${k}`,`${k+1} and ${k+2}`,`${Math.floor(n/2)} and ${Math.floor(n/2)+1}`],4);
+  return {q:`<b>√${n}</b> is between which two whole numbers?`,big:"√"+n,choices:ch,a:`${k} and ${k+1}`,hint:"Find the perfect squares just below and just above "+n+".",steps:[`${k}² = ${k*k} and ${k+1}² = ${(k+1)*(k+1)}.`,`${k*k} < ${n} < ${(k+1)*(k+1)}, so ${k} < √${n} < ${k+1}.`]};}],
+ ["Rational?",()=>{const rat=()=>{const t=r(0,5),k=r(2,12),a=r(1,8),b=r(a+1,9),d=r(1,9);return [[`√${k*k}`,`√${k*k} = ${k}, a whole number`],[`${a}/${b}`,`${a}/${b} is already a fraction of integers`],[`0.${d}${d}${d}…`,`0.${d}${d}${d}… repeats, so it equals ${d}/9`],[`−${k+3}`,`−${k+3} = −${k+3}/1`],[`${d}.${a}${b}`,`${d}.${a}${b} stops, so it is a fraction over 100`],["0","0 = 0/1"]][t];};
+  const irr=()=>{if(r(0,4)===0)return ["π","π never ends and never repeats"];let n;do{n=r(2,99);}while(Number.isInteger(Math.sqrt(n)));return [`√${n}`,`${n} is not a perfect square, so √${n} never ends or repeats`];};
+  const wantIrr=r(0,1)===1;let right,others,list;do{right=wantIrr?irr():rat();others=[];while(others.length<3){const o=wantIrr?rat():irr();if(!others.some(x=>x[0]===o[0]))others.push(o);}list=[right[0],...others.map(x=>x[0])];}while(new Set(list).size<4);
+  return {q:`Which number is <b>${wantIrr?"irrational":"rational"}</b>?`,big:`Which is ${wantIrr?"irrational":"rational"}?`,choices:list,a:right[0],hint:wantIrr?"Look for a square root of a number that is not a perfect square, or π.":"Look for a fraction, a decimal that stops or repeats, an integer, or the root of a perfect square.",
+   steps:[`${right[0]}: ${right[1]}.`,wantIrr?"The other three can all be written as fractions of integers.":"The other three never end and never repeat."]};}],
+ ["Sci notation",()=>{const t=r(0,2),d=r(11,99);
+  if(t===0){const e=pick([r(-6,-1),r(2,8)]),st=stdForm(d,e);return {q:`Write <b>${st}</b> in scientific notation.`,big:st,choices:[sci(d,e),sci(d,e-1),sci(d,e+1),sciM(d,e)],a:sci(d,e),hint:"Move the decimal point so the first factor is at least 1 and less than 10. Count the places you moved.",steps:[`Move the decimal point to get ${mant(d)}.`,`It moved ${Math.abs(e)} place${Math.abs(e)>1?"s":""} ${e>0?"left, so the exponent is positive":"right, so the exponent is negative"}: ${e}.`,`${st} = ${sci(d,e)}.`]};}
+  if(t===1){const e=pick([r(-7,-1),r(2,9)]),st=stdForm(d,e);return {q:`${st} = ${mant(d)} × 10ⁿ. What is <b>n</b>?`,big:`${st} = ${mant(d)} × 10ⁿ`,a:e,show:fmt(e),hint:e>0?"A big number has a positive exponent. Count how many places the decimal point moves.":"A small number has a negative exponent. Count how many places the decimal point moves.",steps:[`To turn ${st} into ${mant(d)}, the decimal point moves ${Math.abs(e)} place${Math.abs(e)>1?"s":""} ${e>0?"left":"right"}.`,`So n = ${fmt(e)}.`]};}
+  const e=pick([r(-5,-1),r(1,7)]),st=stdForm(d,e),val=Number(st.replace(/,/g,""));return {q:`Write <b>${sci(d,e)}</b> in standard form.`,big:sci(d,e),a:val,show:st,tol:Math.abs(val)*1e-6,hint:e>0?`Move the decimal point ${e} places to the right.`:`Move the decimal point ${-e} places to the left.`,steps:[`The exponent is ${fmt(e)}, so move the decimal point ${Math.abs(e)} place${Math.abs(e)>1?"s":""} ${e>0?"right":"left"}.`,`${sci(d,e)} = ${st}.`]};}],
+ ["Multiply & divide",()=>{if(r(0,1)){const a=r(2,9),b=r(1,9),m=r(2,9),n=r(-3,8),p=a*b,big=p>=10,M=big?fmt(p/10,1):String(p),E=m+n+(big?1:0),right=sciM(M,E);
+   const ch=[right,...uniq([sciM(M,E+1),sciM(M,E-1),sciM(M,m*n),sciM(String(a+b),E)].filter(x=>x!==right),5)].slice(0,4);
+   return {q:`Multiply: <b>(${a} × 10${sup(m)})(${b} × 10${sup(n)})</b>. Give the answer in scientific notation.`,big:`(${a} × 10${sup(m)})(${b} × 10${sup(n)})`,choices:ch,a:right,hint:"Multiply the first factors. Add the exponents.",steps:[`${a} × ${b} = ${p}.`,`${m} + ${n<0?"("+fmt(n)+")":n} = ${m+n}, so you get ${p} × 10${sup(m+n)}.`,big?`${p} is not less than 10, so write ${p} = ${M} × 10¹ and add 1 to the exponent: ${right}.`:`${p} is between 1 and 10, so the answer is ${right}.`]};}
+  const b=r(2,4),c=r(1,Math.floor(9/b)),a=b*c,m=r(5,12),n=r(1,m-1),right=sciM(c,m-n);
+  const ch=[right,...uniq([sciM(c,m+n),sciM(c,m-n+1),sciM(c,m-n-1),sciM(a*b,m-n)].filter(x=>x!==right),5)].slice(0,4);
+  return {q:`Divide: <b>(${a} × 10${sup(m)}) ÷ (${b} × 10${sup(n)})</b>.`,big:`(${a} × 10${sup(m)}) ÷ (${b} × 10${sup(n)})`,choices:ch,a:right,hint:"Divide the first factors. Subtract the exponents.",steps:[`${a} ÷ ${b} = ${c}.`,`${m} − ${n} = ${m-n}.`,`The answer is ${right}.`]};}]]},
+{type:"scenario",t:"Mission control",nav:"Space mission",who:"Mission",sub:"You work at mission control. Scientists write huge and tiny numbers in scientific notation. Help them get every number right.",end:"Scientific notation keeps giant and tiny numbers easy to read.",
+ steps:[["🌍","Earth is about 93,000,000 miles from the Sun. How should the report write this distance?",[["9.3 × 10⁷ miles",1,"Move the decimal point 7 places left to get 9.3. So 93,000,000 = 9.3 × 10⁷."],["93 × 10⁶ miles",0,"93 × 10⁶ has the right value, but the first factor must be less than 10. Use 9.3 × 10⁷."],["9.3 × 10⁶ miles",0,"9.3 × 10⁶ = 9,300,000. That is 10 times too small."]]],
+ ["🦠","A sample has a bacterium that is 0.000002 meters long. Which is correct?",[["2 × 10⁻⁶ m",1,"Move the decimal point 6 places right to get 2. Small numbers have negative exponents."],["2 × 10⁶ m",0,"That is 2,000,000 meters. A tiny number needs a negative exponent."],["2 × 10⁻⁵ m",0,"2 × 10⁻⁵ = 0.00002. Count again: the decimal point moves 6 places."]]],
+ ["🛰️","Satellite A is 3.1 × 10⁵ km away. Satellite B is 9.8 × 10⁴ km away. Which is farther?",[["Satellite A",1,"Compare exponents first: 10⁵ beats 10⁴. 310,000 km is more than 98,000 km."],["Satellite B",0,"9.8 is bigger than 3.1, but the exponents are different. Check exponents first: 10⁵ is bigger."],["They are the same distance",0,"310,000 and 98,000 are not equal."]]],
+ ["🚀","Light travels about 3 × 10⁵ km each second. How far does it go in 2 × 10³ seconds?",[["6 × 10⁸ km",1,"Multiply 3 × 2 = 6 and add the exponents 5 + 3 = 8."],["6 × 10¹⁵ km",0,"When you multiply, add the exponents. Do not multiply them."],["5 × 10⁸ km",0,"Multiply the first factors, 3 × 2 = 6. Do not add them."]]]]}],
+sort:{t:"Rational or irrational?",nav:"Sort it",sub:"Decide where each number belongs.",bins:["Rational","Irrational"],
+ items:[["√49",0,"√49 = 7, a whole number."],["√20",1,"20 is not a perfect square, so √20 never ends or repeats."],["3/4",0,"It is a fraction of two integers."],["π",1,"π = 3.14159… never ends and never repeats."],["0.333…",0,"It repeats. It equals 1/3."],["−8",0,"−8 = −8/1."],["√2",1,"2 is not a perfect square."],["1.5",0,"1.5 stops. It equals 3/2."],["√100",0,"√100 = 10."],["0.1010010001…",1,"The pattern keeps changing, so the decimal never repeats."]],
+ help:"<p>A <b>rational</b> number can be written as a fraction of integers. Its decimal stops or repeats.</p><p>An <b>irrational</b> number never ends and never repeats. The square root of a number that is <b>not</b> a perfect square is irrational.</p>"},
+order:{t:"Order the real numbers",nav:"Put in order",sub:"Put these numbers in order from least to greatest.",steps:["√2","1.5","√5","2.5","π"],why:"Estimate each one: √2 ≈ 1.41, 1.5, √5 ≈ 2.24 (between 2 and 3), 2.5, and π ≈ 3.14."},
+cer:{q:"Jordan says √50 is about 25 because half of 50 is 25. Is Jordan right?",
+ claim:[["Jordan is wrong: √50 is a little more than 7.",1],["Jordan is right: √50 is about 25.",0],["√50 does not exist because 50 is not a perfect square.",0]],
+ ev:[["7 × 7 = 49 and 8 × 8 = 64, so √50 is between 7 and 8.",1],["25 × 25 = 625, which is much more than 50.",1],["Taking a square root is the same as dividing by 2.",0],["√50 must be more than 10 because 50 is a big number.",0]],
+ re:[["A square root is the number that times itself gives 50. Since 7 × 7 = 49 is very close to 50, √50 is just over 7.",1],["Square roots always cut a number in half.",0],["Only perfect squares have square roots.",0]]},
+words:[["Real numbers","All rational and irrational numbers. Every point on the number line."],["Rational number","A number that can be written as a fraction of integers. Its decimal stops or repeats."],["Irrational number","A number that cannot be written as a fraction. Its decimal never ends or repeats."],["Square root","A number that times itself gives a given number: √36 = 6."],["Cube root","A number used as a factor three times to give a number: ∛8 = 2."],["Perfect square","The square of an integer, like 1, 4, 9, 16, or 25."],["Scientific notation","A number written as a × 10ⁿ, where a is at least 1 and less than 10."],["Exponent","Tells how many times the base is used as a factor."]],
+quiz:[["Which number is irrational?",["√15","√16","0.75","1/3"],"15 is not a perfect square, so √15 never ends or repeats. √16 = 4."],
+ ["√55 is between which two whole numbers?",["7 and 8","6 and 7","5 and 6","27 and 28"],"7² = 49 and 8² = 64. 55 is between them."],
+ ["What is ∛64?",["4","8","16","32"],"4 × 4 × 4 = 64."],
+ ["Write 6,800,000 in scientific notation.",["6.8 × 10⁶","68 × 10⁵","6.8 × 10⁵","6.8 × 10⁷"],"Move the decimal point 6 places left to get 6.8."],
+ ["0.0045 = 4.5 × 10ⁿ. What is n?",["−3","3","−4","−2"],"The decimal point moves 3 places right to get 4.5, so n = −3."],
+ ["(6 × 10⁸) ÷ (3 × 10⁵) = ?",["2 × 10³","2 × 10¹³","3 × 10³","18 × 10¹³"],"Divide 6 ÷ 3 = 2. Subtract exponents 8 − 5 = 3."],
+ ["Which is greater?",["3.1 × 10⁵","9.8 × 10⁴","They are equal","You cannot tell"],"Check the exponents first. 10⁵ is bigger than 10⁴: 310,000 is more than 98,000."],
+ ["Which set does −5 belong to?",["Integers","Whole numbers","Natural numbers","Irrational numbers"],"−5 is a negative integer. Whole and natural numbers are never negative."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

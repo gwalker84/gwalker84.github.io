@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integers, Exponents &amp; Factors · 6.N.2</title>
+<meta name="description" content="Jump along a number line to add and subtract integers, grow factor trees, and find the GCF and LCM of two numbers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,gcd,lcm,shuffle}=MXK;
+const sup=n=>String(n).split("").map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[+c]).join("");
+const P=n=>n<0?"("+fmt(n)+")":fmt(n);
+const isPrime=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true;};
+const primes=n=>{const L=[];let p=2;while(n>1){while(n%p===0){L.push(p);n/=p;}p++;}return L;};
+const mapOf=L=>{const m={};L.forEach(p=>m[p]=(m[p]||0)+1);return m;};
+const fstr=m=>Object.keys(m).map(Number).sort((a,b)=>a-b).filter(p=>m[p]>0).map(p=>p+(m[p]>1?sup(m[p]):"")).join(" × ");
+const expForm=n=>fstr(mapOf(primes(n)));
+/* steps for x + y */
+function addSteps(x,y){const s=x+y;if(x===0||y===0)return [`Adding 0 does not change the number: ${fmt(s)}.`];
+ if((x>0)===(y>0))return [`Same signs: add the absolute values. ${Math.abs(x)} + ${Math.abs(y)} = ${Math.abs(s)}.`,`Keep the sign: ${fmt(s)}.`];
+ if(Math.abs(x)===Math.abs(y))return [`${fmt(x)} and ${fmt(y)} are opposites. Opposites add to 0.`];
+ const big=Math.abs(x)>Math.abs(y)?x:y;return [`Different signs: subtract the absolute values. ${Math.max(Math.abs(x),Math.abs(y))} − ${Math.min(Math.abs(x),Math.abs(y))} = ${Math.abs(s)}.`,`Keep the sign of ${fmt(big)}, which has the greater absolute value: ${fmt(s)}.`];}
+/* factor tree drawing */
+function tree(n,cx){let g="",x=cx,y=40,cur=n;const node=(x,y,v,c)=>`<circle cx="${x}" cy="${y}" r="17" fill="${c}" stroke="#fff" stroke-width="2"/>`+S.t(x,y+6,String(v),{s:v>99?13:16,w:800,c:"#13301c"});
+ if(isPrime(n))return node(x,y,n,"#9be07a")+S.t(x,y+44,"prime",{s:16,c:"#9be07a"});
+ let out="";while(!isPrime(cur)){let p=2;while(cur%p)p++;const q=cur/p,ny=y+44;
+  out+=`<line x1="${x}" y1="${y+16}" x2="${x-30}" y2="${ny-16}" stroke="#fff" stroke-width="2"/><line x1="${x}" y1="${y+16}" x2="${x+30}" y2="${ny-16}" stroke="#fff" stroke-width="2"/>`;
+  g+=node(x,y,cur,cur===n?"#ffd27a":"#cfe8d4")+node(x-30,ny,p,"#9be07a");x+=30;y=ny;cur=q;}
+ g+=node(x,y,cur,"#9be07a");return out+g;}
+window.EX=MXK.make({code:"6.N.2",grade:6,dom:"num",unit:"math6-n2",short:"Integers & factors",title:"Integers, Exponents & Factors",
+std:"Add and subtract integers using a number line and sign rules, evaluate exponents and perfect squares, and use prime factorization to find the greatest common factor and least common multiple.",
+card:"Jump along a number line to add and subtract integers, grow factor trees, and find the GCF and LCM of two numbers.",
+lede:"Integers can move you <b>left or right</b> on a number line. Exponents are a shortcut for <b>repeated multiplication</b>, and every whole number greater than 1 is built from <b>prime numbers</b>. Click each card to see how it works.",
+posterTitle:"Building Blocks of Numbers",
+tiles:[["add","+","Adding Integers","Move on a number line","Adding a positive number moves right. Adding a negative moves left. Same signs: add the absolute values and keep the sign. Different signs: subtract them and keep the sign of the greater absolute value.","−3 + (−5) = −8. −9 + 4 = −5."],
+["sub","−","Subtracting Integers","Add the opposite","Subtracting a number is the same as adding its opposite.","3 − 8 = 3 + (−8) = −5. And 2 − (−6) = 2 + 6 = 8."],
+["exp","2⁵","Exponents","Repeated multiplication","An exponent tells how many times the base is used as a factor. The base is the big number. The exponent is the small raised number.","2⁵ = 2 × 2 × 2 × 2 × 2 = 32."],
+["sq","4²","Squared & Cubed","Second and third powers","A number to the second power is squared. To the third power it is cubed. Never multiply the base by the exponent.","4² = 16 and 4³ = 64. 3² = 9, not 6."],
+["ps","49","Perfect Squares","Integer times itself","A perfect square is an integer times itself: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100.","49 = 7 × 7, so 49 is a perfect square. 50 is not."],
+["prime","7","Prime & Composite","Count the factors","A prime number has exactly two factors, 1 and itself. A composite number has more than two factors. The number 1 is neither.","13 is prime. 15 is composite because its factors are 1, 3, 5, and 15."],
+["tree","🌳","Factor Trees","Prime factorization","Split a number into factor pairs until every branch ends in a prime. Then write the primes with exponents.","36 → 4 × 9 → 2 × 2 × 3 × 3, so 36 = 2² × 3²."],
+["gl","GCF","GCF & LCM","Groups and repeats","The GCF is the largest number that divides both numbers. The LCM is the smallest number that is a multiple of both. Use GCF for equal groups and LCM for things that repeat.","The GCF of 24 and 36 is 12. The LCM of 4 and 6 is 12."]],
+sims:[
+{type:"model",t:"Integer jumps",nav:"Integer jumps",sub:"Pick add or subtract, then move the sliders. The arrow shows the jump on the number line.",
+ btns:[["add","a + b"],["sub","a − b"]],
+ ctl:[{k:"a",l:"a =",min:-10,max:10,v:-6,f:x=>fmt(x)},{k:"b",l:"b =",min:-10,max:10,v:4,f:x=>fmt(x)}],
+ draw(v){const a=v.a,b=v.b,sub=v.btn==="sub",m=sub?-b:b,res=a+m,X=x=>50+(x+20)*13.5;let g="";
+  const eq=sub?`${fmt(a)} − ${P(b)} = ${fmt(a)} + ${P(-b)} = ${fmt(res)}`:`${fmt(a)} + ${P(b)} = ${fmt(res)}`;
+  g+=S.t(320,48,eq,{s:sub?28:34,w:800});
+  g+=S.line(-20,20,1,m===0?[{v:a,l:"start = end",c:"#ffd27a"}]:[{v:a,l:"start",c:"#ffd27a"},{v:res,l:"end",c:"#f7a8ff"}],{every:5,y:230});
+  if(m!==0){const x1=X(a),x2=X(res),c=m>0?"#9be07a":"#ffb36b",dir=m>0?1:-1;
+   g+=`<line x1="${x1}" y1="150" x2="${x2-dir*12}" y2="150" stroke="${c}" stroke-width="5" stroke-linecap="round"/><polygon points="${x2},150 ${x2-dir*16},141 ${x2-dir*16},159" fill="${c}"/>`;
+   const lx=Math.max(90,Math.min(550,(x1+x2)/2));g+=S.t(lx,132,(m>0?"move right ":"move left ")+Math.abs(m),{s:16,c});}
+  g+=S.t(320,310,m===0?"Adding 0 does not move you.":m>0?"Adding a positive number moves right.":"Adding a negative number moves left.",{s:18,c:"#cfe8d4"});
+  if(sub&&b!==0)g+=S.t(320,340,`Subtracting ${P(b)} is the same as adding its opposite, ${P(-b)}.`,{s:15,c:"#ffd27a"});
+  return {svg:g,read:[["Start",fmt(a)],["Move",m===0?"0":(m>0?"right ":"left ")+Math.abs(m)],["Answer",fmt(res)]],
+   big:[sub?"Subtract = add the opposite":"Adding integers",(sub?`${fmt(a)} − ${P(b)} becomes ${fmt(a)} + ${P(-b)}. `:"")+addSteps(a,m).join(" ")]};}},
+{type:"model",t:"Factor tree lab",nav:"Factor trees",sub:"Pick two numbers. Each tree splits off the smallest prime until only primes are left. Then compare the trees to find the GCF and LCM.",
+ ctl:[{k:"a",l:"First number",min:4,max:60,v:36},{k:"b",l:"Second number",min:4,max:60,v:24}],
+ draw(v){const a=v.a,b=v.b,G=gcd(a,b),L=lcm(a,b);let g=`<line x1="320" y1="20" x2="320" y2="240" stroke="#ffffff30" stroke-width="2"/>`;
+  g+=tree(a,120)+tree(b,440);
+  g+=S.t(160,272,`${a} = ${isPrime(a)?a+" (prime)":expForm(a)}`,{s:19,c:"#ffd27a"})+S.t(480,272,`${b} = ${isPrime(b)?b+" (prime)":expForm(b)}`,{s:19,c:"#ffd27a"});
+  const shared=primes(G);
+  g+=S.t(320,308,`GCF = ${G===1?"1 (no shared primes)":shared.length>1?shared.join(" × ")+" = "+G:G}`,{s:20,c:"#9be07a"});
+  g+=S.t(320,340,`LCM = ${L}`,{s:20,c:"#f7a8ff"});
+  return {svg:g,read:[["First",isPrime(a)?a+" is prime":expForm(a)],["Second",isPrime(b)?b+" is prime":expForm(b)],["GCF and LCM",G+" and "+L]],
+   big:["Primes build every number",`The GCF multiplies the primes that both numbers share${G===1?" (they share none, so the GCF is 1)":""}. The LCM uses every prime the greatest number of times it shows up in either tree: ${L}.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Add & subtract",()=>{const k=r(0,3);
+  if(k===0){const t=r(-5,12),d=r(5,20),res=t-d;return {q:`The temperature was <b>${fmt(t)}°F</b> and dropped <b>${d}°</b>. What is the temperature now?`,big:`${fmt(t)}°F, then down ${d}°`,a:res,show:fmt(res),unit:"°F",hint:"Dropping means subtract. Start at the first temperature and move left.",steps:[`${fmt(t)} − ${d} = ${fmt(t)} + (−${d}).`,...addSteps(t,-d)]};}
+  let a=r(-15,15),b=r(-15,15);if(b===0)b=-7;const sub=r(0,1)===1,m=sub?-b:b,res=a+m,ex=`${fmt(a)} ${sub?"−":"+"} ${P(b)}`;
+  return {q:`<b>${ex}</b> = ?`,big:ex+" = ?",a:res,show:fmt(res),hint:sub?"Subtracting is adding the opposite. Change − to + and flip the sign of the second number.":"Same signs: add and keep the sign. Different signs: subtract and keep the sign of the bigger absolute value.",
+   steps:(sub?[`Add the opposite: ${fmt(a)} − ${P(b)} = ${fmt(a)} + ${P(-b)}.`]:[]).concat(addSteps(a,m))};}],
+ ["Exponents",()=>{if(r(0,2)===0){const k=r(3,15),sq=k*k,o=new Set([sq]);let g=0;while(o.size<4&&g++<50){const x=sq+pick([-3,-2,-1,1,2,3,5,-5,7]);if(x>1&&Math.round(Math.sqrt(x))**2!==x)o.add(x);}
+   const ch=[...o].map(String);return {q:"Which number is a <b>perfect square</b>?",big:"Which is a perfect square?",choices:ch,a:String(sq),hint:"A perfect square is an integer times itself. Try 7 × 7, 8 × 8, 9 × 9…",steps:[`${k} × ${k} = ${sq}.`,`So ${sq} is a perfect square. The others are not any integer times itself.`]};}
+  const LIM={2:7,3:5,4:4,5:4,6:3,7:3,8:3,9:3,10:3,11:2,12:2},b=r(2,12),e=r(2,LIM[b]),val=Math.pow(b,e);
+  return {q:`What is <b>${b}${sup(e)}</b>?`,big:b+sup(e),a:val,show:String(val),hint:`The exponent ${e} means use ${b} as a factor ${e} times. Do not multiply ${b} × ${e}.`,steps:[`${b}${sup(e)} = ${Array(e).fill(b).join(" × ")}.`,`= ${val}.`]};}],
+ ["Prime factors",()=>{if(r(0,2)===0){const p=pick([23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]),C=shuffle([21,27,33,39,49,51,57,63,69,77,81,87,91,93]).slice(0,3);
+   return {q:"Which number is <b>prime</b>?",big:"Which number is prime?",choices:[String(p),...C.map(String)],a:String(p),hint:"Try dividing by 3 and by 7. A prime has only 1 and itself as factors.",steps:[C.map(c=>{let f=3;while(c%f)f+=2;return `${c} = ${f} × ${c/f}`;}).join(", ")+", so those are composite.",`${p} has only the factors 1 and ${p}, so it is prime.`]};}
+  let L,n,g=0;do{const c=r(2,4);L=[];for(let i=0;i<c;i++)L.push(pick([2,2,2,3,3,5,7]));L.sort((x,y)=>x-y);n=L.reduce((x,y)=>x*y,1);}while((n<12||n>200)&&g++<50);
+  if(n<12||n>200){L=[2,2,3,3];n=36;}
+  const m=mapOf(L),right=fstr(m),o=new Set([right]);
+  const m1=Object.assign({},m);m1[L[0]]++;o.add(fstr(m1));
+  const m2=Object.assign({},m),big=L[L.length-1],nxt={2:3,3:5,5:7,7:11}[big];m2[big]--;m2[nxt]=(m2[nxt]||0)+1;o.add(fstr(m2));
+  if(L.length>2)o.add([L[0]*L[1],...L.slice(2)].join(" × "));
+  const m4=Object.assign({},m);if(m4[L[0]]>1)m4[L[0]]--;else m4[3]=(m4[3]||0)+1;o.add(fstr(m4));
+  const ch=[...o].slice(0,4);
+  return {q:`What is the prime factorization of <b>${n}</b>?`,big:`${n} = ?`,choices:ch,a:right,hint:"Every factor must be prime, and the product must equal the number.",steps:[`Factor tree: ${n} → ${L.join(" × ")}.`,`Every branch ends in a prime. With exponents: ${n} = ${right}.`]};}],
+ ["GCF & LCM",()=>{const k=r(0,3),pairs=[[1,2],[2,3],[3,4],[2,5],[3,5],[4,5],[1,3],[1,4],[5,6],[3,7],[4,7]];
+  if(k===0||k===1){const G=r(2,9),[m1,m2]=pick(pairs),a=G*m1,b=G*m2;const fa=[],fb=[];for(let i=1;i<=a;i++)if(a%i===0)fa.push(i);for(let i=1;i<=b;i++)if(b%i===0)fb.push(i);
+   const st=[`Factors of ${a}: ${fa.join(", ")}.`,`Factors of ${b}: ${fb.join(", ")}.`,`The greatest factor in both lists is ${G}.`];
+   if(k===0)return {q:`What is the <b>GCF</b> of ${a} and ${b}?`,big:`GCF of ${a} and ${b}`,a:G,show:String(G),hint:"List the factors of each number and find the biggest one they share.",steps:st};
+   return {q:`${a} pencils and ${b} erasers are split into identical kits with none left over. What is the greatest number of kits?`,big:`${a} pencils, ${b} erasers`,a:G,show:String(G),unit:"kits",hint:"Equal groups with nothing left over: find the GCF.",steps:st.concat([`So ${G} kits, each with ${m1} pencils and ${m2} erasers.`])};}
+  const a=r(2,12);let b=r(2,12);if(b===a)b=a+1;const L=lcm(a,b),ma=[];for(let x=a;x<=L;x+=a)ma.push(x);const mb=[];for(let x=b;x<=L;x+=b)mb.push(x);
+  const st=[`Multiples of ${a}: ${ma.join(", ")}.`,`Multiples of ${b}: ${mb.join(", ")}.`,`The first multiple in both lists is ${L}.`];
+  if(k===2)return {q:`What is the <b>LCM</b> of ${a} and ${b}?`,big:`LCM of ${a} and ${b}`,a:L,show:String(L),hint:"List multiples of each number until you find one in both lists.",steps:st};
+  return {q:`Hot dogs come in packs of ${a} and buns in packs of ${b}. What is the fewest hot dogs you can buy to have the same number of hot dogs and buns?`,big:`packs of ${a} and ${b}`,a:L,show:String(L),unit:"hot dogs",hint:"Both counts must land on the same number: find the LCM.",steps:st.concat([`Buy ${L/a} packs of hot dogs and ${L/b} packs of buns.`])};}]]},
+{type:"scenario",t:"Class party planner",nav:"Party planner",who:"Task",sub:"You are planning the end of the year class party. Use integers, exponents, and factors to get it right.",end:"Factors and integers make planning easy.",
+ steps:[["🧃","You have 24 juice boxes and 36 granola bars. You want identical snack bags with nothing left over. What is the greatest number of bags?",[["12 bags",1,"The GCF of 24 and 36 is 12. Each bag gets 2 juice boxes and 3 granola bars."],["6 bags",0,"6 works, but 12 also divides both numbers, so you can make more bags."],["72 bags",0,"72 is the LCM. You cannot make more bags than you have juice boxes."]]],
+ ["🌭","Hot dogs come in packs of 8 and buns in packs of 12. What is the fewest hot dogs you can buy so every hot dog gets a bun?",[["24 hot dogs",1,"The LCM of 8 and 12 is 24: 3 packs of hot dogs and 2 packs of buns."],["96 hot dogs",0,"96 = 8 × 12 works, but 24 is smaller and also a multiple of both."],["4 hot dogs",0,"4 is the GCF. You cannot buy 4 hot dogs when they come in packs of 8."]]],
+ ["🧊","The ice cream freezer reads −4°F. Someone leaves the door open and it warms up 9 degrees. What does it read now?",[["5°F",1,"−4 + 9: different signs, so 9 − 4 = 5, and 9 has the greater absolute value. The answer is 5°F."],["−13°F",0,"Warming up means adding 9, not subtracting it."],["13°F",0,"Start at −4, not 4. −4 + 9 = 5."]]],
+ ["📞","To invite everyone, you call 3 friends. In round 2, each of them calls 3 more. This keeps going. How many people get called in round 4?",[["3⁴ = 81 people",1,"Each round multiplies by 3: 3 × 3 × 3 × 3 = 81."],["3 × 4 = 12 people",0,"The exponent means repeated multiplication, not 3 times 4."],["4³ = 64 people",0,"The base is 3 (calls per person) and the exponent is 4 (rounds): 3⁴ = 81."]]]]}],
+sort:{t:"Prime, composite, or neither?",nav:"Sort it",sub:"Decide where each number belongs.",bins:["Prime","Composite","Neither"],
+ items:[["2",0,"2 has exactly two factors, 1 and 2. It is the only even prime."],["1",2,"1 has only one factor, so it is neither prime nor composite."],["9",1,"9 = 3 × 3, so it has more than two factors."],["23",0,"23 has only the factors 1 and 23."],["51",1,"51 = 3 × 17, so it is composite."],["31",0,"31 has only the factors 1 and 31."],["49",1,"49 = 7 × 7, so it is composite."],["15",1,"15 = 3 × 5, so it is composite."],["29",0,"29 has only the factors 1 and 29."],["0",2,"0 is neither prime nor composite."]],
+ help:"<p>A <b>prime</b> number has exactly two factors: 1 and itself.</p><p>A <b>composite</b> number has more than two factors. Try dividing by 2, 3, 5, and 7.</p><p>0 and 1 are <b>neither</b>.</p>"},
+order:{t:"Grow a factor tree",nav:"Put in order",sub:"Put the steps for finding the prime factorization of 36 in order.",steps:["Start with the number 36.","Split it into any factor pair: 4 × 9.","Split each composite factor again: 4 = 2 × 2 and 9 = 3 × 3.","Stop when every branch ends in a prime number.","Write the primes with exponents: 36 = 2² × 3²."],why:"A factor tree keeps splitting composite numbers until only primes are left. Then exponents show repeated primes."},
+cer:{q:"Ava says 3² = 6 because 3 times 2 is 6. Is Ava right?",
+ claim:[["Ava is wrong: 3² = 9.",1],["Ava is right: 3² = 6.",0],["3² = 32.",0]],
+ ev:[["The exponent 2 means use 3 as a factor two times: 3 × 3.",1],["3 × 3 = 9.",1],["A 3 by 3 square has 9 unit squares.",1],["3 + 3 = 6, so squaring means adding.",0],["The exponent tells you what to multiply the base by.",0]],
+ re:[["An exponent shows repeated multiplication of the base, so 3² = 3 × 3 = 9, not 3 × 2.",1],["You multiply the base by the exponent to find a power.",0],["You write the base and exponent side by side to get the answer.",0]]},
+words:[["Exponent","Tells how many times a base is used as a factor."],["Base","The number being multiplied in a power. In 5³, the base is 5."],["Perfect square","A number that is an integer times itself, like 49 = 7 × 7."],["Prime number","A number with exactly two factors, 1 and itself."],["Composite number","A number with more than two factors."],["Prime factorization","Writing a number as a product of primes, like 12 = 2² × 3."],["Greatest common factor","The largest factor shared by two numbers."],["Least common multiple","The smallest multiple shared by two numbers."]],
+quiz:[["−8 + 3 = ?",["−5","5","−11","11"],"Different signs: 8 − 3 = 5. Keep the sign of −8, so the answer is −5."],
+ ["4 − 9 = ?",["−5","5","13","−13"],"Add the opposite: 4 + (−9). 9 − 4 = 5, and −9 has the greater absolute value, so −5."],
+ ["What is 5³?",["125","15","25","53"],"5³ = 5 × 5 × 5 = 125."],
+ ["Which number is a perfect square?",["81","50","27","12"],"81 = 9 × 9."],
+ ["What is the prime factorization of 40?",["2³ × 5","4 × 10","2 × 5²","2² × 5"],"40 = 2 × 2 × 2 × 5 = 2³ × 5. 4 × 10 equals 40 but 4 and 10 are not prime."],
+ ["What is the GCF of 18 and 24?",["6","3","72","12"],"Factors of 18: 1, 2, 3, 6, 9, 18. Factors of 24: 1, 2, 3, 4, 6, 8, 12, 24. The greatest shared factor is 6."],
+ ["What is the LCM of 6 and 8?",["24","48","2","14"],"Multiples of 6: 6, 12, 18, 24. Multiples of 8: 8, 16, 24. The first shared multiple is 24."],
+ ["Which number is prime?",["29","27","39","51"],"27 = 3 × 9, 39 = 3 × 13, and 51 = 3 × 17. Only 29 has exactly two factors."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

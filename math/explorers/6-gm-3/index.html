@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angle Relationships · 6.GM.3</title>
+<meta name="description" content="Spin crossing lines to see vertical angles match, split straight and right angles, and tear off triangle corners to make 180°.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt}=MXK;
+const rad=d=>d*Math.PI/180;
+const pt=(cx,cy,R,d)=>[cx+R*Math.cos(rad(d)),cy-R*Math.sin(rad(d))];
+/* wedge from angle t1 to t2 (degrees, counterclockwise) */
+function wedge(cx,cy,R,t1,t2,c){const a=pt(cx,cy,R,t1),b=pt(cx,cy,R,t2);return `<path d="M${cx},${cy} L${a[0]},${a[1]} A${R},${R} 0 ${t2-t1>180?1:0} 0 ${b[0]},${b[1]} Z" fill="${c}44" stroke="${c}" stroke-width="2.5"/>`;}
+const ray=(cx,cy,L,d,c)=>{const p=pt(cx,cy,L,d);return `<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="${c||"#fff"}" stroke-width="4" stroke-linecap="round"/>`;};
+const albl=(cx,cy,R,t1,t2,s,c,fs)=>{const p=pt(cx,cy,R,(t1+t2)/2);return S.t(p[0],p[1]+6,s,{s:fs||17,c:c||"#fff"});};
+const rightBox=(cx,cy,t)=>{const a=pt(cx,cy,18,t),b=pt(cx,cy,18*Math.SQRT2,t+45),c=pt(cx,cy,18,t+90);return `<polyline points="${a.join(",")} ${b.join(",")} ${c.join(",")}" fill="none" stroke="#fff" stroke-width="2"/>`;};
+const Y1="#ffd27a",P1="#f7a8ff",G1="#9be07a",O1="#ffb36b";
+/* two crossing lines picture for practice: angle a between the rays at 0° and a */
+function cross(a,labels){const cx=320,cy=170,L=150;let g=ray(cx,cy,L,0)+ray(cx,cy,L,180)+ray(cx,cy,L,a)+ray(cx,cy,L,a+180);
+ const sec=[[0,a],[a,180],[180,180+a],[180+a,360]],col=[Y1,P1,Y1,P1];
+ labels.forEach((l,i)=>{if(l==null)return;const R=Math.max(55,Math.min(80,2400/Math.max(20,sec[i][1]-sec[i][0])));g+=wedge(cx,cy,42,sec[i][0],sec[i][1],l==="x"?"#ffffff":col[i])+albl(cx,cy,R,sec[i][0],sec[i][1],l,l==="x"?"#fff":col[i],20);});
+ return g;}
+window.EX=MXK.make({code:"6.GM.3",grade:6,dom:"gm",unit:"math6-gm3",short:"Angle pairs",title:"Angle Relationships",
+std:"Use vertical, adjacent, supplementary, and complementary angle relationships and the triangle angle sum to find unknown angles, including by writing and solving equations.",
+card:"Spin crossing lines to see vertical angles match, split straight and right angles, and tear off triangle corners to make 180°.",
+lede:"Angles come in pairs with special rules. <b>Vertical angles</b> are equal, <b>supplementary</b> angles make 180°, <b>complementary</b> angles make 90°, and the three angles of any triangle add to <b>180°</b>. Click each card to see how it works.",
+posterTitle:"Angle Detective",
+tiles:[["vert","✖️","Vertical Angles","Opposite and equal","When two lines cross, they make four angles. The angles <b>opposite</b> each other are vertical angles. Vertical angles are always <b>congruent</b> (equal).","Two lines cross and one angle is 50°. The angle across from it is also 50°."],
+["adj","∠","Adjacent Angles","Side by side","<b>Adjacent angles</b> share a vertex and a side. Adjacent angles along a straight line add to 180°.","Two lines cross and one angle is 50°. Each angle next to it is 180° − 50° = 130°."],
+["supp","180°","Supplementary","Add to 180°","Two angles are <b>supplementary</b> when they add to 180°, the measure of a straight line.","The supplement of 115° is 180° − 115° = 65°."],
+["comp","90°","Complementary","Add to 90°","Two angles are <b>complementary</b> when they add to 90°, the measure of a right angle.","The complement of 38° is 90° − 38° = 52°."],
+["tri","🔺","Triangle Angle Sum","Always 180°","The three angles inside <b>any</b> triangle add to 180°. Tear off the corners and they line up to make a straight line.","Two angles are 45° and 75°. The third is 180° − 45° − 75° = 60°."],
+["right","📐","Right Triangles","Two acute angles","A right triangle has one 90° angle. The other two angles are complementary, so they add to 90°.","One acute angle is 34°. The other is 90° − 34° = 56°."],
+["iso","⚖️","Isosceles Triangles","Two equal angles","An isosceles triangle has two equal base angles. An equilateral triangle has three equal angles of 60° each.","Base angles of 59° each: the third angle is 180° − 59° − 59° = 62°."],
+["eq","x+2x","Write an Equation","Solve for x","Use the angle rule to write an equation, then solve it. Always check that the angles add correctly.","x and 2x are supplementary: x + 2x = 180, so 3x = 180 and x = 60. Check: 60 + 120 = 180."]],
+sims:[
+{type:"model",t:"Angle pairs",nav:"Angle pairs",sub:"Pick a setup, then move the slider. Watch which angles stay equal and which add to 180° or 90°.",
+ ctl:[{k:"a",l:"Angle",min:10,max:170,v:50,step:5,u:"°"}],
+ btns:[["x","Two lines cross"],["s","Straight angle split"],["c","Right angle split"]],
+ draw(v){const m=v.btn||"x",cx=320,cy=190,L=145;let g="",read,big,top,bot;
+  if(m==="x"){const a=v.a,b=180-a;g+=wedge(cx,cy,48,0,a,Y1)+wedge(cx,cy,48,a,180,P1)+wedge(cx,cy,48,180,180+a,Y1)+wedge(cx,cy,48,180+a,360,P1);
+   g+=ray(cx,cy,L,0)+ray(cx,cy,L,180)+ray(cx,cy,L,a)+ray(cx,cy,L,a+180);
+   const R1=a<40?150:80,R2=b<40?150:80;g+=albl(cx,cy,R1,0,a,"∠1 = "+a+"°",Y1,15)+albl(cx,cy,R2,a,180,"∠2 = "+b+"°",P1,15)+albl(cx,cy,R1,180,180+a,"∠3 = "+a+"°",Y1,15)+albl(cx,cy,R2,180+a,360,"∠4 = "+b+"°",P1,15);
+   top="Vertical angles match: ∠1 = ∠3 and ∠2 = ∠4";bot=`Adjacent angles on a line: ${a}° + ${b}° = 180°`;
+   read=[["∠1 and ∠3 (vertical)",a+"° and "+a+"°"],["∠2 and ∠4 (vertical)",b+"° and "+b+"°"],["∠1 + ∠2 (adjacent)",a+b+"°"]];
+   big=["Two lines cross","Opposite angles are <b>vertical angles</b>, and they are always equal. Angles next to each other are <b>adjacent</b>, and on a straight line they add to 180°."];}
+  else if(m==="s"){const a=v.a,b=180-a;g+=wedge(cx,cy+60,52,0,a,Y1)+wedge(cx,cy+60,52,a,180,P1)+ray(cx,cy+60,190,0)+ray(cx,cy+60,190,180)+ray(cx,cy+60,L,a,G1);
+   g+=albl(cx,cy+60,a<35?110:84,0,a,a+"°",Y1)+albl(cx,cy+60,b<35?110:84,a,180,b+"°",P1);
+   top="A straight angle is 180°";bot=`${a}° + ${b}° = 180°, so they are supplementary`;
+   read=[["Yellow angle",a+"°"],["Pink angle",b+"°"],["Sum",a+b+"°"]];
+   big=["Supplementary angles",`A ray splits the straight line into two angles. They always add to 180°. The supplement of ${a}° is 180° − ${a}° = ${b}°.`];}
+  else{const a=Math.min(85,v.a),b=90-a,y=cy+70;g+=wedge(cx-60,y,70,0,a,Y1)+wedge(cx-60,y,70,a,90,P1)+ray(cx-60,y,250,0)+ray(cx-60,y,200,90)+ray(cx-60,y,190,a,G1)+rightBox(cx-60,y,0);
+   g+=albl(cx-60,y,a<30?150:105,0,a,a+"°",Y1)+albl(cx-60,y,b<30?222:105,a,90,b+"°",P1);
+   top="A right angle is 90°";bot=`${a}° + ${b}° = 90°, so they are complementary`;
+   read=[["Yellow angle",a+"°"],["Pink angle",b+"°"],["Sum",a+b+"°"]];
+   big=["Complementary angles",`A ray splits the right angle into two angles. They always add to 90°. The complement of ${a}° is 90° − ${a}° = ${b}°.`+(v.a>85?" (In this setup the angle stops at 85°.)":"")];}
+  g+=S.t(320,28,top,{s:18,c:"#fff"})+S.t(320,352,bot,{s:17,c:"#ffd27a"});
+  return {svg:g,read,big};}},
+{type:"model",t:"Triangle angle sum",nav:"Triangle",sub:"Change two angles of the triangle. The third angle is whatever is left of 180°. On the right, the three corners are torn off and lined up.",
+ ctl:[{k:"A",l:"Angle A",min:20,max:120,v:60,step:5,u:"°"},{k:"B",l:"Angle B",min:20,max:120,v:50,step:5,u:"°"}],
+ draw(v){const A=v.A,B=Math.min(v.B,170-A),C=180-A-B;
+  const d=Math.sin(rad(B))/Math.sin(rad(C)),V=[[0,0],[1,0],[d*Math.cos(rad(A)),d*Math.sin(rad(A))]];
+  const xs=V.map(p=>p[0]),ys=V.map(p=>p[1]),k=Math.min(330/(Math.max(...xs)-Math.min(...xs)),220/(Math.max(...ys)-Math.min(...ys)));
+  const ox=215-(Math.max(...xs)+Math.min(...xs))/2*k,P=p=>[ox+p[0]*k,290-p[1]*k],Q=V.map(P);
+  let g=`<polygon points="${Q.map(p=>p.join(",")).join(" ")}" fill="#ffffff14" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
+  const Rr=Math.min(34,k*0.18+14),angTop=180+A;
+  g+=wedge(Q[0][0],Q[0][1],Rr,0,A,Y1)+wedge(Q[1][0],Q[1][1],Rr,180-B,180,P1)+wedge(Q[2][0],Q[2][1],Rr,angTop,360-B,G1);
+  g+=S.t(Q[0][0]-8,Q[0][1]+22,"A",{s:17,c:Y1,a:"end"})+S.t(Q[1][0]+8,Q[1][1]+22,"B",{s:17,c:P1,a:"start"})+S.t(Q[2][0],Q[2][1]-12,"C",{s:17,c:G1});
+  const cx=525,cy=250;g+=`<line x1="420" y1="${cy}" x2="630" y2="${cy}" stroke="#fff" stroke-width="3"/>`;
+  g+=wedge(cx,cy,72,180-A,180,Y1)+wedge(cx,cy,72,B,180-A,G1)+wedge(cx,cy,72,0,B,P1);
+  g+=albl(cx,cy,A<30?92:52,180-A,180,A+"°",Y1,14)+albl(cx,cy,C<30?92:52,B,180-A,C+"°",G1,14)+albl(cx,cy,B<30?92:52,0,B,B+"°",P1,14);
+  g+=S.t(525,300,"Corners lined up",{s:14,c:"#cfe8d4"})+S.t(525,320,"make a straight line",{s:14,c:"#cfe8d4"});
+  g+=S.t(320,30,`A + B + C = ${A}° + ${B}° + ${C}° = 180°`,{s:19,c:"#ffd27a"});
+  const kind=Math.max(A,B,C)>90?"an obtuse":Math.max(A,B,C)===90?"a right":"an acute";
+  if(v.B>B)g+=S.t(320,352,"Angle B was limited so angle C stays at least 10°.",{s:14,c:"#ffb36b"});
+  return {svg:g,read:[["Angle A",A+"°"],["Angle B",B+"°"],["Angle C = 180 − A − B",C+"°"]],
+   big:["Always 180°",`This is ${kind} triangle. No matter how you change it, the angles add to 180°. To find a missing angle, subtract the two you know from 180°.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Vertical & adjacent",()=>{let a=r(3,33)*5;if(a===90)a=85;const which=pick(["vertical","adjacent"]),x=which==="vertical"?a:180-a;
+  const labels=which==="vertical"?[a+"°",null,"x",null]:[a+"°","x",null,null];
+  return {q:`Two lines cross. One angle is ${a}°. Find the ${which} angle x.`,svg:cross(a,labels),a:x,unit:"°",hint:which==="vertical"?"Vertical angles are opposite each other, and they are equal.":"Adjacent angles on a straight line add to 180°.",
+   steps:which==="vertical"?["x and "+a+"° are vertical angles.",`Vertical angles are equal, so x = ${a}°.`]:["x and "+a+"° are adjacent on a straight line.",`x = 180° − ${a}° = ${x}°`]};}],
+ ["Supplement & complement",()=>{if(Math.random()<0.5){const a=r(5,175);return {q:`What is the supplement of ${a}°?`,big:`Supplement of ${a}°`,a:180-a,unit:"°",hint:"Supplementary angles add to 180°.",steps:[`x + ${a} = 180`,`x = 180 − ${a} = ${180-a}°`]};}
+  const a=r(3,87);return {q:`Angles x and ${a}° are complementary. What is x?`,big:`x + ${a}° = 90°`,a:90-a,unit:"°",hint:"Complementary angles add to 90°.",steps:[`x + ${a} = 90`,`x = 90 − ${a} = ${90-a}°`]};}],
+ ["Triangle",()=>{const t=r(1,3);
+  if(t===1){const A=r(20,110),B=r(15,Math.min(110,165-A)),C=180-A-B;return {q:`Two angles of a triangle are ${A}° and ${B}°. What is the third angle?`,big:`${A}° + ${B}° + ? = 180°`,a:C,unit:"°",hint:"The angles of a triangle add to 180°.",steps:[`${A} + ${B} = ${A+B}`,`180 − ${A+B} = ${C}°`]};}
+  if(t===2){const A=r(10,80);return {q:`A right triangle has one acute angle of ${A}°. What is the other acute angle?`,big:`90° + ${A}° + ? = 180°`,a:90-A,unit:"°",hint:"The two acute angles of a right triangle add to 90°.",steps:["The right angle uses 90°, so the other two angles add to 90°.",`90 − ${A} = ${90-A}°`]};}
+  const b=r(20,85);return {q:`An isosceles triangle has two base angles of ${b}° each. What is the third angle?`,big:`${b}° + ${b}° + ? = 180°`,a:180-2*b,unit:"°",hint:"Both base angles are the same. Subtract both from 180°.",steps:[`${b} + ${b} = ${2*b}`,`180 − ${2*b} = ${180-2*b}°`]};}],
+ ["Solve for x",()=>{const t=r(1,3);
+  if(t===1){const k=pick([2,3,4,5,8,9,11]),x=180/(k+1);return {q:`Angles x and ${k}x are supplementary. What is x?`,big:`x + ${k}x = 180`,a:x,unit:"°",hint:"Supplementary angles add to 180. Combine x + "+k+"x first.",steps:[`x + ${k}x = 180`,`${k+1}x = 180`,`x = 180 ÷ ${k+1} = ${x}°`,`Check: ${x} + ${k*x} = 180 ✓`]};}
+  if(t===2){const k=pick([2,4,5,8,9]),x=90/(k+1);return {q:`Angles x and ${k}x are complementary. What is x?`,big:`x + ${k}x = 90`,a:x,unit:"°",hint:"Complementary angles add to 90. Combine x + "+k+"x first.",steps:[`x + ${k}x = 90`,`${k+1}x = 90`,`x = 90 ÷ ${k+1} = ${x}°`,`Check: ${x} + ${k*x} = 90 ✓`]};}
+  const c=r(2,14)*10,x=(180-c)/2;return {q:`A triangle's angles are x, x, and ${c}°. What is x?`,big:`x + x + ${c} = 180`,a:x,unit:"°",hint:"The angles add to 180. Write 2x + "+c+" = 180.",steps:[`2x + ${c} = 180`,`2x = ${180-c}`,`x = ${180-c} ÷ 2 = ${x}°`]};}]]},
+{type:"scenario",t:"Woodshop birdhouse",nav:"Woodshop",who:"Cut",sub:"You are building a birdhouse in woodshop. Use angle rules to make every cut fit.",end:"Angle rules make every piece fit together.",
+ steps:[["🪵","Two support boards cross like an X. One angle where they cross is 40°. What is the angle directly across from it?",[["40°",1,"Angles across from each other are vertical angles, and vertical angles are equal."],["140°",0,"140° is the angle next to it. The one across is equal: 40°."],["50°",0,"50° would make a right angle with 40°. Vertical angles are equal."]]],
+ ["📐","A brace splits a right-angle corner into two angles. One is 35°. What is the other?",[["55°",1,"A right angle is 90°, so 90° − 35° = 55°. The angles are complementary."],["145°",0,"145° goes with 35° to make 180°. A right angle is only 90°."],["35°",0,"The two parts do not have to be equal. They must add to 90°."]]],
+ ["🏠","The roof front is a triangle with two base angles of 50° each. What is the angle at the top?",[["80°",1,"50° + 50° = 100°, and 180° − 100° = 80°."],["100°",0,"100° is the two base angles together. The top angle is 180° − 100° = 80°."],["50°",0,"All three angles would be 150°. Triangles add to 180°."]]],
+ ["🪚","You cut a board along a straight edge. One piece has a 120° corner at the cut. What is the angle on the other piece?",[["60°",1,"The two angles make a straight line, so 180° − 120° = 60°."],["120°",0,"Together they must make 180°, not 240°."],["30°",0,"30° goes with 60° to make a right angle. Here the angles make a straight line."]]]]}],
+sort:{t:"Complementary, supplementary, or neither?",nav:"Sort it",sub:"Add each pair of angles, then decide where it belongs.",bins:["Complementary (90°)","Supplementary (180°)","Neither"],
+ items:[["30° and 60°",0,"30 + 60 = 90."],["45° and 45°",0,"45 + 45 = 90."],["120° and 60°",1,"120 + 60 = 180."],["90° and 90°",1,"90 + 90 = 180."],["100° and 80°",1,"100 + 80 = 180."],["25° and 65°",0,"25 + 65 = 90."],["50° and 50°",2,"50 + 50 = 100, which is neither 90 nor 180."],["110° and 90°",2,"110 + 90 = 200."],["15° and 75°",0,"15 + 75 = 90."],["135° and 45°",1,"135 + 45 = 180."]],
+ help:"<p>Add the two angles.</p><p>A sum of <b>90°</b> means complementary (a right angle). A sum of <b>180°</b> means supplementary (a straight line). Any other sum is neither.</p>"},
+order:{t:"Solve an angle equation",nav:"Put in order",sub:"Angles x and 2x are supplementary. Put the steps in order to find x.",steps:["Decide which angle rule fits: supplementary.","Write what the angles add up to: 180°.","Write an equation: x + 2x = 180.","Combine like terms: 3x = 180.","Divide both sides by 3: x = 60.","Check: 60 + 120 = 180."],why:"Name the relationship first, then write and solve the equation. Checking that the angles add correctly catches mistakes."},
+cer:{q:"Sam says a triangle with angles of 50° and 60° must have a third angle of 90°, because every triangle has a right angle. Is Sam right?",
+ claim:[["Sam is wrong. The third angle is 70°.",1],["Sam is right. The third angle is 90°.",0],["The third angle is 110°.",0]],
+ ev:[["The angles of any triangle add to 180°.",1],["180 − 50 − 60 = 70.",1],["An equilateral triangle has three 60° angles and no right angle.",1],["A square corner is 90°, so every triangle has one too.",0],["50 + 60 = 110, so the third angle is 110°.",0]],
+ re:[["The three angles must add to 180°, so the third angle is 180° − 110° = 70°. Many triangles have no right angle.",1],["All triangles are right triangles.",0],["The third angle always equals the sum of the other two.",0]]},
+words:[["Vertical angles","Opposite angles formed by two intersecting lines. They are equal."],["Adjacent angles","Angles that share a vertex and a side."],["Supplementary angles","Two angles whose measures add to 180°."],["Complementary angles","Two angles whose measures add to 90°."],["Intersecting lines","Lines that cross at a point."],["Straight angle","An angle that measures 180°, a straight line."],["Triangle sum","The angles of a triangle add to 180°."],["Congruent angles","Angles with the same measure."]],
+quiz:[["Two lines cross. One angle is 142°. What is its vertical angle?",["142°","38°","48°","218°"],"Vertical angles are equal, so it is 142°."],
+ ["Two lines cross. One angle is 24°. What is an adjacent angle?",["156°","24°","66°","336°"],"Adjacent angles on a line add to 180°: 180° − 24° = 156°."],
+ ["What is the complement of 22°?",["68°","158°","22°","78°"],"Complementary angles add to 90°: 90° − 22° = 68°."],
+ ["What is the supplement of 96°?",["84°","4°","96°","264°"],"Supplementary angles add to 180°: 180° − 96° = 84°."],
+ ["Two angles of a triangle are 81° and 27°. What is the third?",["72°","108°","82°","62°"],"180° − 81° − 27° = 72°."],
+ ["Angles x and 5x are complementary. What is x?",["15°","30°","18°","45°"],"x + 5x = 90, so 6x = 90 and x = 15°."],
+ ["A triangle's angles are x, x, and 40°. What is x?",["70°","140°","50°","40°"],"2x + 40 = 180, so 2x = 140 and x = 70°."],
+ ["Vertical angles are always…",["Congruent","Supplementary","Complementary","Adjacent"],"Vertical angles have the same measure, so they are congruent."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

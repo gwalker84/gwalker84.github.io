@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability &amp; Predictions · 7.D.2</title>
+<meta name="description" content="Design a spinner, spin it hundreds of times, and watch flipped coins and rolled cubes settle toward the theoretical probability.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,fr}=MXK;
+const F=x=>fmt(x,2),pct=x=>fmt(x*100,1)+"%";
+function sector(cx,cy,R,a0,a1,c){if(a1-a0>=359.999)return `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${c}" stroke="#fff" stroke-width="2"/>`;const p=a=>[cx+R*Math.sin(a*Math.PI/180),cy-R*Math.cos(a*Math.PI/180)],s=p(a0),e=p(a1);return `<path d="M${cx},${cy} L${s[0].toFixed(1)},${s[1].toFixed(1)} A${R},${R} 0 ${a1-a0>180?1:0} 1 ${e[0].toFixed(1)},${e[1].toFixed(1)} Z" fill="${c}" stroke="#fff" stroke-width="2"/>`;}
+const tl=(x,y,s,o)=>S.t(x,y,s,Object.assign({a:"start",s:16},o||{}));
+const EV={coin:["Flip a coin: heads",1/2,"1/2"],cube:["Roll a number cube: a 6",1/6,"1/6"],spin:["Spin a 4-part spinner: red",1/4,"1/4"]};
+const CUBE=[["a 5",1,"only 5"],["an even number",3,"2, 4, 6"],["a number less than 3",2,"1, 2"],["a number greater than 4",2,"5, 6"],["a multiple of 3",2,"3, 6"],["a prime number",3,"2, 3, 5"],["a number less than 5",4,"1, 2, 3, 4"]];
+window.EX=MXK.make({code:"7.D.2",grade:7,dom:"data",unit:"math7-d2",short:"Probability",title:"Probability & Predictions",
+std:"Find theoretical and experimental probabilities as fractions, decimals, and percents, use the complement, make predictions from probability, and design simulations of chance events.",
+card:"Design a spinner, spin it hundreds of times, and watch flipped coins and rolled cubes settle toward the theoretical probability.",
+lede:"<b>Probability</b> is a number from 0 to 1 that tells how likely something is. You can find it by <b>reasoning</b> (theoretical) or by <b>testing</b> (experimental), and then use it to predict.",
+posterTitle:"How Likely Is It?",
+tiles:[["scale","0–1","Probability Scale","Impossible to certain","Probability goes from 0 (impossible) to 1 (certain). 1/2 means equally likely to happen or not.","Rolling a 7 on a number cube: 0. Rolling a number from 1 to 6: 1."],
+["theo","🎯","Theoretical","Favorable ÷ total","When outcomes are equally likely, P(event) = favorable outcomes ÷ total possible outcomes.","A spinner has 8 equal sections, 3 red. P(red) = 3/8."],
+["forms","⅜","Three Forms","Fraction, decimal, percent","A probability can be written as a fraction, a decimal, or a percent.","3/8 = 0.375 = 37.5%. 1/4 = 0.25 = 25%."],
+["comp","🚫","Complement","P(not A) = 1 − P(A)","The complement is the event NOT happening. An event and its complement add up to 1.","P(red) = 3/8, so P(not red) = 5/8. If P(A) = 0.45, P(not A) = 0.55."],
+["exp","🏀","Experimental","Times ÷ trials","Experimental probability, or relative frequency, is the number of times an event happened ÷ the number of trials.","A player makes 18 of 25 free throws: 18/25 = 0.72 = 72%."],
+["more","📈","More Trials","Closer to theory","With more trials, the experimental probability usually gets closer to the theoretical probability.","10 coin flips might give 7 heads (70%). 1,000 flips will be much closer to 50%."],
+["pred","🔮","Predictions","P × number of trials","To predict, multiply the probability by the number of trials. Results will vary, so say \"about.\"","P(heads) = 1/2. In 80 flips, expect about 40 heads."],
+["sim","🎲","Simulations","Model a real event","A simulation uses coins, spinners, number cubes, or random numbers with the same probability as the real event.","A 1/6 chance can be modeled by a number cube: rolling a 1 means \"yes.\""]],
+sims:[
+{type:"model",t:"Spinner lab",nav:"Spinner",sub:"Design a spinner. Find the theoretical probability, predict the results, then spin it to see what really happens. Press Spin again for new spins.",
+ ctl:[{k:"n",l:"Equal sections",min:2,max:12,v:8},{k:"k",l:"Yellow sections",min:0,max:12,v:3},{k:"N",l:"Number of spins",min:10,max:500,v:100,step:10}],
+ btns:[["theory","Theory"],["spin","Spin again"]],
+ draw(v){const n=v.n,k=Math.min(v.k,n),N=v.N,P=k/n,pred=P*N,cx=165,cy=180,R=135;let g="";
+  for(let i=0;i<n;i++)g+=sector(cx,cy,R,i*360/n,(i+1)*360/n,i<k?"#ffd27a":"#ffffff20");
+  let ang=Math.random()*360;g+=`<g transform="rotate(${ang.toFixed(1)} ${cx} ${cy})"><polygon points="${cx-7},${cy} ${cx+7},${cy} ${cx},${cy-R+18}" fill="#fff"/></g><circle cx="${cx}" cy="${cy}" r="10" fill="#fff"/>`;
+  const X=330,P2=fr(k,n);g+=tl(X,44,"Theoretical",{c:"#f7a8ff",s:17})+tl(X,72,`P(yellow) = ${k}/${n}`+(P2!==k+"/"+n&&k>0&&k<n?` = ${P2}`:""))+tl(X,98,`= ${fmt(P,3)} = ${pct(P)}`,{c:"#ffd27a"})+tl(X,126,`P(not yellow) = ${n-k}/${n} = ${pct(1-P)}`,{s:15,c:"#cfe8d4"})+tl(X,160,`Predict: ${fmt(P,3)} × ${N} ≈ ${fmt(pred,1)} yellow`,{s:15});
+  let read=[["P(yellow)",`${P2} = ${pct(P)}`],["Prediction",`about ${fmt(pred,1)} of ${N}`]],big;
+  if(v.btn==="spin"){let c=0;for(let i=0;i<N;i++)if(Math.random()<P)c++;const W=240,bar=(y,val,col,lab)=>`<rect x="${X}" y="${y}" width="${(W*val/N).toFixed(1)}" height="26" rx="5" fill="${col}"/><rect x="${X}" y="${y}" width="${W}" height="26" rx="5" fill="none" stroke="#ffffff60"/>`+tl(X,y-6,lab,{s:14,c:"#cfe8d4"});
+   g+=bar(206,pred,"#f7a8ff","Predicted: "+fmt(pred,1))+bar(266,c,"#ffd27a","Actual: "+c+" of "+N)+tl(X,328,`Relative frequency: ${c}/${N} = ${pct(c/N)}`,{s:15,c:"#ffd27a"});
+   read.push(["Actual",`${c} of ${N} = ${pct(c/N)}`]);big=["Experiment vs. theory",`You predicted about ${fmt(pred,1)} and got ${c}. Results vary each time, but with more spins the relative frequency (${pct(c/N)}) usually lands close to ${pct(P)}.`];}
+  else{g+=tl(X,214,"Press Spin again to test it!",{s:15,c:"#ffb36b"})+tl(X,250,"Each spin is random, so the",{s:14,c:"#cfe8d4"})+tl(X,272,"real count will be close to the",{s:14,c:"#cfe8d4"})+tl(X,294,"prediction, but maybe not equal.",{s:14,c:"#cfe8d4"});
+   read.push(["P(not yellow)",`${fr(n-k,n)} = ${pct(1-P)}`]);big=["Favorable ÷ total",k===0?"No yellow sections means yellow is impossible: probability 0.":k===n?"Every section is yellow, so yellow is certain: probability 1.":`${k} of the ${n} equal sections are yellow, so P(yellow) = ${k}/${n}. The other ${n-k} sections are the complement.`];}
+  return {svg:g,read,big};}},
+{type:"model",t:"More trials, closer to theory",nav:"Many trials",sub:"Pick an experiment and a number of trials. The line shows the experimental probability after each trial. The dashed line is the theoretical probability.",
+ ctl:[{k:"N",l:"Number of trials",min:20,max:1000,v:200,step:20}],
+ btns:[["coin","Flip a coin"],["cube","Roll a 6"],["spin","Spin red (1/4)"]],
+ draw(v){const E=EV[v.btn||"coin"],p=E[1],N=v.N,L=80,R=600,T=40,B=290,X=i=>L+i/N*(R-L),Y=q=>B-q*(B-T);
+  let g=S.t(340,26,E[0],{s:15,c:"#cfe8d4"});[0,0.25,0.5,0.75,1].forEach(q=>{g+=`<line x1="${L}" y1="${Y(q)}" x2="${R}" y2="${Y(q)}" stroke="#ffffff22"/>`+S.t(L-8,Y(q)+5,String(q),{s:13,a:"end",w:400,c:"#dfe6ff"});});
+  [0,0.25,0.5,0.75,1].forEach(f=>{g+=S.t(X(f*N),B+22,String(Math.round(f*N)),{s:13,w:400,c:"#dfe6ff"});});
+  g+=`<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#fff" stroke-width="2"/><line x1="${L}" y1="${T-6}" x2="${L}" y2="${B}" stroke="#fff" stroke-width="2"/>`+S.t((L+R)/2,B+46,"Number of trials",{s:14,w:400,c:"#cfe8d4"});
+  g+=`<line x1="${L}" y1="${Y(p)}" x2="${R}" y2="${Y(p)}" stroke="#9be07a" stroke-width="2.5" stroke-dasharray="8 6"/>`+S.t(R,Y(p)-8,"theoretical "+E[2],{s:14,a:"end",c:"#9be07a"});
+  let c=0,pts=[],step=Math.max(1,Math.floor(N/150));for(let i=1;i<=N;i++){if(Math.random()<p)c++;if(i%step===0||i===N)pts.push(X(i).toFixed(1)+","+Y(c/i).toFixed(1));}
+  g+=`<polyline points="${pts.join(" ")}" fill="none" stroke="#f7a8ff" stroke-width="2.5"/>`;const ex=c/N;
+  return {svg:g,read:[["Theoretical",`${E[2]} = ${pct(p)}`],["Experimental",`${c}/${N} = ${pct(ex)}`],["Difference",pct(Math.abs(ex-p))]],
+   big:["The law of large numbers",`At the start the line jumps around a lot, because a few lucky or unlucky trials matter. After ${N} trials it is ${pct(Math.abs(ex-p))} away from ${E[2]}. Try 20 trials, then 1,000.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",tip:"Type your answer and press <b>Check</b>. Fractions like 3/8 work. For percents, type just the number.",kinds:[
+ ["Theoretical",()=>{const t=r(0,2);
+  if(t===0){const asP=r(0,1),n=asP?pick([4,5,8,10,20,25]):pick([4,5,6,8,10,12]),k=r(1,n-1),c=pick(["red","blue","green"]);return asP?{q:`A spinner has <b>${n}</b> equal sections. <b>${k}</b> are ${c}. What is P(${c}) as a percent?`,big:`${k} of ${n} sections are ${c}`,a:k/n*100,show:fmt(k/n*100,2),unit:"%",hint:"Write favorable ÷ total, then change it to a percent.",steps:[`P(${c}) = ${k}/${n}.`,`${k} ÷ ${n} = ${fmt(k/n,4)} = ${fmt(k/n*100,2)}%.`]}:
+   {q:`A spinner has <b>${n}</b> equal sections. <b>${k}</b> are ${c}. What is P(${c})? Write a fraction or a decimal.`,big:`${k} of ${n} sections are ${c}`,a:k/n,show:fr(k,n),tol:0.005,hint:"Favorable outcomes ÷ total outcomes.",steps:[`Favorable: ${k}. Total: ${n}.`,`P(${c}) = ${k}/${n}${fr(k,n)!==k+"/"+n?" = "+fr(k,n):""}.`]};}
+  if(t===1){const a=r(1,9),b=r(1,9),c=r(1,6),tot=a+b+c;return {q:`A bag has <b>${a} red</b>, <b>${b} blue</b>, and <b>${c} green</b> marbles. You pick one without looking. What is P(blue)?`,big:`${a} red, ${b} blue, ${c} green`,a:b/tot,show:fr(b,tot),tol:0.005,hint:"Count all the marbles for the total.",steps:[`Total: ${a} + ${b} + ${c} = ${tot}.`,`P(blue) = ${b}/${tot}${fr(b,tot)!==b+"/"+tot?" = "+fr(b,tot):""}.`]};}
+  const [ev,k,list]=pick(CUBE);return {q:`You roll a number cube (1 to 6). What is P(${ev})?`,big:`P(${ev})`,a:k/6,show:fr(k,6),tol:0.005,hint:"There are 6 equally likely outcomes. Count the ones that fit.",steps:[`Outcomes that fit: ${list}. That is ${k}.`,`P = ${k}/6${k!==1?" = "+fr(k,6):""}.`]};}],
+ ["Complement",()=>{if(r(0,1)){const b=r(2,9),rd=r(2,9),tot=b+rd;return {q:`A bag has <b>${b} blue</b> and <b>${rd} red</b> marbles. What is P(not blue)?`,big:`${b} blue, ${rd} red`,a:rd/tot,show:fr(rd,tot),tol:0.005,hint:"Not blue means red here. Or find 1 − P(blue).",steps:[`P(blue) = ${b}/${tot}.`,`P(not blue) = 1 − ${b}/${tot} = ${rd}/${tot}${fr(rd,tot)!==rd+"/"+tot?" = "+fr(rd,tot):""}.`]};}
+  const p=r(5,95)/100;return {q:`If P(A) = <b>${F(p)}</b>, what is P(not A)?`,big:`P(A) = ${F(p)}`,a:Math.round((1-p)*100)/100,show:F(1-p),hint:"An event and its complement add up to 1.",steps:[`P(not A) = 1 − P(A)`,`1 − ${F(p)} = ${F(1-p)}`]};}],
+ ["Experimental",()=>{if(r(0,1)){const y=pick([20,25,40,50]),x=r(Math.ceil(y/4),y-1),pc=x/y*100;return {q:`A player makes <b>${x}</b> of <b>${y}</b> free throws. What is the relative frequency as a percent?`,big:`${x} of ${y} made`,a:pc,show:fmt(pc,2),unit:"%",hint:"Divide makes by tries, then change to a percent.",steps:[`${x}/${y} = ${fmt(x/y,4)}.`,`${fmt(x/y,4)} = ${fmt(pc,2)}%.`]};}
+  const n=pick([50,100,200]),x=r(Math.round(n/10),Math.round(n/3));return {q:`A number cube landed on 6 <b>${x}</b> times in <b>${n}</b> rolls. What is the experimental P(6)?`,big:`${x} sixes in ${n} rolls`,a:x/n,show:fr(x,n),tol:0.003,hint:"Experimental probability = times it happened ÷ number of trials.",steps:[`P(6) = ${x}/${n}${fr(x,n)!==x+"/"+n?" = "+fr(x,n):""}.`,`As a decimal: ${fmt(x/n,3)}.`]};}],
+ ["Predictions",()=>{const t=r(0,2);
+  if(t===0){const m=r(5,40),N=6*m,[ev,k]=pick([["a 5",1],["an even number",3],["a number less than 3",2]]);return {q:`You roll a number cube <b>${N}</b> times. About how many times do you expect ${ev}?`,big:`${N} rolls: ${ev}?`,a:k*m,hint:`Find the probability first, then multiply by ${N}.`,steps:[`P(${ev}) = ${k}/6.`,`${k}/6 × ${N} = ${k*m}.`]};}
+  if(t===1){const p=pick([10,20,25,30,40,60]),T=pick([200,300,400,500,600,800]);return {q:`A survey found <b>${p}%</b> of students walk to school. In a school of <b>${T}</b>, about how many students walk?`,big:`${p}% of ${T}`,a:p*T/100,hint:"Multiply the total by the percent as a decimal.",steps:[`${p}% = ${p/100}.`,`${p/100} × ${T} = ${p*T/100} students.`]};}
+  const a=r(1,6),b=r(1,6),tot=a+b,m=r(5,20),N=tot*m;return {q:`A bag has <b>${a} red</b> and <b>${b} green</b> cubes. You draw one and put it back, <b>${N}</b> times. About how many reds do you expect?`,big:`${a} red, ${b} green, ${N} draws`,a:a*m,hint:`P(red) = ${a}/${tot}. Multiply by ${N}.`,steps:[`P(red) = ${a}/${tot}.`,`${a}/${tot} × ${N} = ${a*m}.`]};}]]},
+{type:"scenario",t:"School carnival",nav:"Carnival",who:"Booth",sub:"You run game booths at the school carnival. Use probability to plan prizes and test games.",end:"Probability helps you plan, but real results always vary a little.",
+ steps:[["🎡","The prize spinner has 8 equal sections, and 2 of them win a prize. What is P(win)?",[["1/4",1,"2 out of 8 sections win: 2/8 = 1/4."],["2/6",0,"The total is all 8 sections, not the 6 losing ones. 2/8 = 1/4."],["1/2",0,"Only 2 of the 8 sections win, so it is 2/8 = 1/4."]]],
+ ["🎁","You expect 120 people to play the spinner. About how many prizes should you have ready?",[["About 30",1,"1/4 × 120 = 30 prizes."],["About 2",0,"2 is the number of winning sections. Multiply P(win) by the players: 1/4 × 120 = 30."],["About 60",0,"60 would be a 1/2 chance. 1/4 × 120 = 30."]]],
+ ["⭕","At the ring toss last year, 18 of 60 players won. What is the experimental probability of winning?",[["3/10",1,"18/60 = 3/10 = 30%."],["18/42",0,"Use all 60 trials as the total: 18/60 = 3/10."],["60/18",0,"Winners go on top: 18/60 = 3/10."]]],
+ ["🎲","You want to test a game where a player wins 1 out of 6 times. Which tool could simulate it?",[["A number cube: rolling a 1 is a win",1,"A number cube has 6 equally likely outcomes, so one number is a 1/6 chance."],["A coin: heads is a win",0,"A coin gives a 1/2 chance, not 1/6."],["A spinner with 4 equal parts, 1 shaded",0,"That models a 1/4 chance, not 1/6."]]]]}],
+sort:{t:"Theoretical or experimental?",nav:"Sort it",sub:"Is each probability found by reasoning about equally likely outcomes, or from data and trials?",bins:["Theoretical (reasoning)","Experimental (data)"],
+ items:[["A coin has 2 equally likely sides, so P(heads) = 1/2",0,"This comes from reasoning about outcomes."],["Maria made 18 of 25 free throws",1,"This comes from real trials."],["A spinner has 4 equal parts, 1 red: P(red) = 1/4",0,"Equal parts let you reason it out."],["We rolled a cube 60 times and got 12 sixes",1,"This comes from an experiment."],["A bag has 3 red and 5 blue marbles, so P(red) = 3/8",0,"Counting outcomes is theoretical."],["Out of 50 customers, 20 ordered pizza",1,"This comes from data."],["P(rolling an even number) = 3/6",0,"Three of six equal outcomes are even."],["It rained on 9 of the last 30 days",1,"This comes from records of what happened."],["Each letter in MATH has the same chance of being picked",0,"Equally likely outcomes are theoretical."],["A survey of 100 students found 30 walk to school",1,"This comes from collected data."]],
+ help:"<p><b>Theoretical</b>: reason it out. Count favorable outcomes ÷ total, when all outcomes are equally likely.</p><p><b>Experimental</b>: use data. Count how many times it happened ÷ number of trials.</p>"},
+order:{t:"Make a prediction",nav:"Put in order",sub:"Put the steps in order to predict how many times an event will happen.",steps:["Find the probability of the event","Write it as a fraction, decimal, or percent","Multiply the probability by the number of trials","Round to a sensible whole number if needed","Say \"about\" because real results vary"],why:"A prediction is probability × trials. Since chance results vary, the answer is an estimate, not an exact count."},
+cer:{q:"Ty flipped a coin 10 times and got 7 heads. He says the probability of heads is 7/10, so in 100 flips he will get exactly 70 heads. Is he right?",
+ claim:[["Ty is wrong: expect about 50 heads in 100 flips.",1],["Ty is right: he will get exactly 70 heads.",0],["Ty will get exactly 50 heads.",0]],
+ ev:[["A coin has 2 equally likely sides, so P(heads) = 1/2.",1],["10 flips is a small number of trials.",1],["With more trials, the relative frequency usually gets closer to the theoretical probability.",1],["Getting 7 out of 10 proves the coin always favors heads.",0],["Predictions are always exact.",0]],
+ re:[["Results from a few trials can be far from the theoretical probability. The theoretical probability is 1/2, so in 100 flips expect about 50 heads, not an exact number.",1],["The first 10 flips decide what all future flips will do.",0],["Experimental probability never changes.",0]]},
+words:[["Probability","A number from 0 to 1 that describes how likely an event is."],["Theoretical probability","Favorable outcomes divided by total possible outcomes."],["Experimental probability","The number of times an event happens divided by the number of trials."],["Relative frequency","Experimental probability written as a fraction, decimal, or percent."],["Complement","The event that something does NOT happen. P(not A) = 1 − P(A)."],["Simulation","A model experiment that imitates a real event."],["Sample space","The set of all possible outcomes."],["Prediction","An estimate of how many times an event will happen."]],
+quiz:[["A spinner has 8 equal sections, 6 blue. What is P(blue) as a percent?",["75%","6%","60%","25%"],"6/8 = 3/4 = 75%."],
+ ["A bag has 4 blue and 7 red marbles. What is P(not blue)?",["7/11","4/11","7/4","4/7"],"There are 11 marbles and 7 are not blue: 7/11."],
+ ["If P(A) = 0.45, what is P(not A)?",["0.55","0.45","1.45","0.65"],"1 − 0.45 = 0.55."],
+ ["What is P(rolling a number less than 3) on a number cube?",["1/3","1/2","1/6","2/3"],"1 and 2 work: 2/6 = 1/3."],
+ ["A player makes 32 of 40 free throws. What is the relative frequency as a percent?",["80%","32%","8%","72%"],"32 ÷ 40 = 0.8 = 80%."],
+ ["With more trials, experimental probability usually…",["Gets closer to the theoretical probability","Gets farther from it","Becomes 0","Always equals 1/2"],"More trials smooth out lucky streaks."],
+ ["You roll a number cube 180 times. About how many times do you expect a 5?",["30","180","6","36"],"1/6 × 180 = 30."],
+ ["Which tool could simulate a 1/2 chance?",["A coin","A number cube","A spinner with 3 equal parts","A deck of 52 cards"],"A coin has 2 equally likely sides."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

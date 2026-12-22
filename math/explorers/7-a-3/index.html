@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-Step Equations &amp; Inequalities · 7.A.3</title>
+<meta name="description" content="Balance a scale to solve two-step equations, flip inequality signs on a live number line, and plan a trip to the fair on a budget.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,fr}=MXK;
+const AS=[-4,-3,-2,-1,1,2,3,4];
+const nz=(a,b)=>{let x=0;while(x===0)x=r(a,b);return x;};
+const tm=(a,v)=>(a===1?"":a===-1?"−":fmt(a))+(v||"x"); /* 3x, −x, x */
+const pm=b=>b===0?"":b>0?` + ${b}`:` − ${-b}`;     /* " + 5" or " − 5" */
+const SYM={lt:"<",gt:">",le:"≤",ge:"≥"},FLIP={"<":">",">":"<","≤":"≥","≥":"≤"};
+const holds=(L,s,R)=>s==="<"?L<R:s===">"?L>R:s==="≤"?L<=R:L>=R;
+window.EX=MXK.make({code:"7.A.3",grade:7,dom:"alg",unit:"math7-a3",short:"Equations & inequalities",title:"Two-Step Equations & Inequalities",
+std:"Write and solve two-step equations and inequalities with inverse operations, reverse the inequality symbol when multiplying or dividing by a negative, and graph and explain solutions in real situations.",
+card:"Balance a scale to solve two-step equations, flip inequality signs on a live number line, and plan a trip to the fair on a budget.",
+lede:"An equation is like a <b>balance scale</b>: whatever you do to one side, you do to the other. Two-step equations take two <b>inverse operations</b> to solve. Inequalities work the same way, with one important twist. Click each card to see how it works.",
+posterTitle:"Keep It Balanced",
+tiles:[["two","3x+5","Two-Step Equations","Two inverse operations","A two-step equation like 3x + 5 = 20 needs two inverse operations to get x alone.","3x + 5 = 20 → 3x = 15 → x = 5"],
+["first","−5","Step 1: Add or Subtract","Undo the constant","First undo the addition or subtraction. Do the same thing to both sides.","3x + 5 − 5 = 20 − 5, so 3x = 15."],
+["second","÷3","Step 2: Multiply or Divide","Undo the coefficient","Then undo the multiplication or division to get the variable alone.","3x ÷ 3 = 15 ÷ 3, so x = 5."],
+["check","✓","Check It","Substitute back","Put your answer back into the original equation. Both sides should be equal.","3(5) + 5 = 15 + 5 = 20 ✓"],
+["story","🏋️","Equations from Stories","Start + rate","Many situations are total = rate × quantity + start. Define the variable, write the equation, solve, and answer in words.","A gym charges $25 to join plus $15 a month. You paid $100: 15m + 25 = 100, so m = 5 months."],
+["ineq","≤","Inequalities","<, >, ≤, ≥","An inequality compares two amounts that may not be equal. Solve it like an equation, with inverse operations.","2x + 5 ≥ 13 → 2x ≥ 8 → x ≥ 4"],
+["flip","⇄","Flip the Symbol","Negative multiply or divide","When you multiply or divide both sides by a <b>negative</b> number, reverse the inequality symbol.","−3x &lt; 12. Divide by −3 and flip: x &gt; −4."],
+["words","🎟️","At Most, At Least","Words to symbols","<b>At most</b> or no more than means ≤. <b>At least</b> or no less than means ≥. Answers must make sense: no half tickets!","$50 budget, $8 tickets, $6 snacks: 8t + 6 ≤ 50, t ≤ 5.5, so at most 5 tickets."]],
+sims:[
+{type:"model",t:"Balance the scale",nav:"Balance",sub:"Set up an equation, then press the steps in order. Whatever you take off one side, you take off the other, so the scale stays balanced.",
+ ctl:[{k:"a",l:"Number of x boxes",min:1,max:5,v:3},{k:"b",l:"Extra ones",min:1,max:12,v:5},{k:"x",l:"Mystery value of x",min:1,max:9,v:5}],btns:[["s0","1. Start"],["s1","2. Subtract the ones"],["s2","3. Divide into groups"]],
+ draw(v){const a=v.a,b=v.b,x=v.x,c=a*x+b,st=v.btn||"s0";let g="";
+  /* beam and stand */
+  g+=`<polygon points="320,236 292,300 348,300" fill="#cbd6f4"/><rect x="250" y="300" width="140" height="12" rx="6" fill="#cbd6f4"/><rect x="70" y="228" width="500" height="10" rx="5" fill="#ffd27a"/>`;
+  g+=`<rect x="70" y="238" width="230" height="6" fill="#ffffff40"/><rect x="340" y="238" width="230" height="6" fill="#ffffff40"/>`;
+  /* left: x boxes */
+  const bw=38,gap=6,lx=185-(a*bw+(a-1)*gap)/2;
+  for(let i=0;i<a;i++){const ghost=st==="s2"&&i>0;g+=`<rect x="${lx+i*(bw+gap)}" y="186" width="${bw}" height="40" rx="6" fill="${ghost?"none":"#f7a8ff"}" stroke="#fff" stroke-width="2" ${ghost?'stroke-dasharray="4 4" opacity="0.5"':""}/>`+S.t(lx+i*(bw+gap)+bw/2,213,"x",{s:20,c:ghost?"#ffffff80":"#16204a"});}
+  /* left: unit circles */
+  if(st==="s0"||st==="s1"){const per=6,rows=Math.ceil(b/per);for(let i=0;i<b;i++){const row=Math.floor(i/per),col=i%per,inRow=Math.min(per,b-row*per),cx=185-(inRow-1)*10+col*20,cy=172-row*22;
+   g+=`<circle cx="${cx}" cy="${cy}" r="8" fill="${st==="s1"?"none":"#9be07a"}" stroke="${st==="s1"?"#ffb36b":"#fff"}" stroke-width="2" ${st==="s1"?'stroke-dasharray="3 3"':""}/>`;}
+   if(st==="s1")g+=S.t(185,180-rows*22-6,`− ${b}`,{s:16,c:"#ffb36b"});}
+  /* right side */
+  if(st==="s0")g+=`<rect x="405" y="176" width="110" height="50" rx="8" fill="#2f4fa8" stroke="#fff" stroke-width="2"/>`+S.t(460,209,String(c),{s:24,w:800});
+  else if(st==="s1"){g+=`<rect x="405" y="176" width="110" height="50" rx="8" fill="#2f4fa8" stroke="#fff" stroke-width="2"/>`+S.t(460,209,String(c-b),{s:24,w:800})+S.t(460,160,`${c} − ${b}`,{s:16,c:"#ffb36b"});}
+  else{const rx=455-(a*bw+(a-1)*gap)/2;for(let i=0;i<a;i++){const ghost=i>0;g+=`<rect x="${rx+i*(bw+gap)}" y="186" width="${bw}" height="40" rx="6" fill="${ghost?"none":"#2f4fa8"}" stroke="#fff" stroke-width="2" ${ghost?'stroke-dasharray="4 4" opacity="0.5"':""}/>`+S.t(rx+i*(bw+gap)+bw/2,213,String(x),{s:18,w:800,c:ghost?"#ffffff80":"#fff"});}
+   g+=S.t(455,166,`${c-b} ÷ ${a} = ${x}`,{s:16,c:"#ffb36b"});}
+  const eq0=`${tm(a)} + ${b} = ${c}`;
+  const lines={s0:[eq0,"The scale is balanced. What is x?"],s1:[`${tm(a)} + ${b} − ${b} = ${c} − ${b}`,`${tm(a)} = ${c-b}`],s2:a===1?[`x = ${x}`,"Only one box, so there is nothing to divide."]:[`${tm(a)} ÷ ${a} = ${c-b} ÷ ${a}`,`x = ${x}`]}[st];
+  g+=S.t(320,44,lines[0],{s:26,w:800})+S.t(320,80,lines[1],{s:20,c:"#ffd27a"});
+  g+=S.t(320,344,st==="s2"?`Check: ${a===1?x:a+"("+x+")"} + ${b} = ${c} ✓`:st==="s1"?"Next: split both sides into "+a+" equal group"+(a>1?"s":"")+".":"Step 1 undoes the + "+b+". Step 2 undoes the × "+a+".",{s:17,c:"#cfe8d4"});
+  return {svg:g,read:[["Equation",eq0],["Step",{s0:"Start",s1:"Subtract "+b,s2:"Divide by "+a}[st]],["Solution",st==="s2"?"x = "+x:"keep going"]],
+   big:[{s0:"A balanced equation",s1:"Undo the addition",s2:"Undo the multiplication"}[st],{s0:`The left side has ${a} mystery box${a>1?"es":""} and ${b} ones. The right side weighs ${c}. Use inverse operations to find one box.`,s1:`Take ${b} ones off BOTH sides. The scale stays balanced: ${tm(a)} = ${c-b}.`,s2:`Split both sides into ${a} equal group${a>1?"s":""}. One x box matches one group of ${x}, so x = ${x}.`}[st]]};}},
+{type:"model",t:"Inequality number line",nav:"Inequalities",sub:"Build an inequality. Watch the steps, the open or closed circle, and the shaded solutions. Try a negative number of x's and see the symbol flip!",
+ ctl:[{k:"ai",l:"Coefficient of x",min:0,max:7,v:1,f:i=>fmt(AS[i])},{k:"b",l:"Constant added",min:-8,max:8,v:3},{k:"c",l:"Right side",min:-8,max:8,v:9}],btns:[["lt","<"],["gt",">"],["le","≤"],["ge","≥"]],
+ draw(v){const a=AS[v.ai],b=v.b,c=v.c,s=SYM[v.btn||"lt"],rhs=c-b,bnd=rhs/a,s2=a<0?FLIP[s]:s,m=Math.round(bnd),lo=m-10,hi=m+10,X=x=>50+(x-lo)/(hi-lo)*540,y=232;
+  let g=S.t(320,40,`${tm(a)}${pm(b)} ${s} ${fmt(c)}`,{s:28,w:800});
+  g+=S.t(320,76,b===0?`Nothing to add or subtract: ${tm(a)} ${s} ${fmt(c)}`:`${b>0?"Subtract "+b:"Add "+(-b)} on both sides: ${tm(a)} ${s} ${fmt(rhs)}`,{s:18,c:"#cfe8d4"});
+  const bt=Number.isInteger(bnd)?fmt(bnd):fr(rhs,a);
+  g+=S.t(320,110,a===1?`x ${s2} ${bt}`:`Divide both sides by ${fmt(a)}: x ${s2} ${bt}`+(a<0?"  (flip!)":""),{s:19,w:800,c:a<0?"#ffb36b":"#ffd27a"});
+  g+=S.line(lo,hi,1,[],{y:y,every:2});
+  const right=s2===">"||s2==="≥",closed=s2==="≤"||s2==="≥",xb=X(bnd),xe=right?600:40;
+  g+=`<line x1="${xb}" y1="${y}" x2="${xe}" y2="${y}" stroke="#9be07a" stroke-width="8" stroke-linecap="round" opacity="0.85"/>`;
+  g+=`<polygon points="${right?`${xe+12},${y} ${xe-2},${y-11} ${xe-2},${y+11}`:`${xe-12},${y} ${xe+2},${y-11} ${xe+2},${y+11}`}" fill="#9be07a"/>`;
+  g+=`<circle cx="${xb}" cy="${y}" r="10" fill="${closed?"#9be07a":"#1a2660"}" stroke="#9be07a" stroke-width="4"/>`;
+  g+=S.t(xb,y-24,bt,{s:16,c:"#9be07a"});
+  const t=right?Math.floor(bnd)+1:Math.ceil(bnd)-1,L=a*t+b;
+  g+=S.t(320,312,`Test x = ${fmt(t)}: ${fmt(a)}(${fmt(t)})${pm(b)} = ${fmt(L)}, and ${fmt(L)} ${s} ${fmt(c)} is ${holds(L,s,c)?"true ✓":"false"}`,{s:16,c:"#fff"});
+  g+=S.t(320,340,closed?"Closed circle: the boundary is a solution.":"Open circle: the boundary is not a solution.",{s:15,c:"#cfe8d4"});
+  return {svg:g,read:[["Solution",`x ${s2} ${bt}`],["Circle",closed?"closed":"open"],["Flipped?",a<0?"Yes, divided by a negative":"No"]],
+   big:[a<0?"The symbol flipped":"Solve like an equation",a<0?`Dividing by ${fmt(a)} reverses the order of numbers on the number line, so ${s} becomes ${s2}. The test point shows it works.`:`Use inverse operations. Because you did not multiply or divide by a negative, the symbol stays ${s}.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Solve equations",()=>{if(r(0,3)===0){const a=r(2,6),x=a*r(-6,9),b=nz(-12,12),c=x/a+b;return {q:`Solve: <b>x/${a}${pm(b)} = ${fmt(c)}</b>`,big:`x/${a}${pm(b)} = ${fmt(c)}`,a:x,show:fmt(x),hint:`First ${b>0?"subtract "+b:"add "+(-b)}. Then multiply by ${a}.`,steps:[`${b>0?"Subtract "+b:"Add "+(-b)} on both sides: x/${a} = ${fmt(x/a)}`,`Multiply both sides by ${a}: x = ${fmt(x)}`,`Check: ${fmt(x)}/${a}${pm(b)} = ${fmt(c)} ✓`]};}
+  const a=nz(-9,9),A=Math.abs(a)===1?a*r(2,9):a,x=r(-10,10),b=nz(-20,20),c=A*x+b;
+  return {q:`Solve: <b>${tm(A)}${pm(b)} = ${fmt(c)}</b>`,big:`${tm(A)}${pm(b)} = ${fmt(c)}`,a:x,show:fmt(x),hint:`First ${b>0?"subtract "+b:"add "+(-b)} on both sides. Then divide by ${fmt(A)}.`,steps:[`${b>0?"Subtract "+b:"Add "+(-b)} on both sides: ${tm(A)} = ${fmt(c-b)}`,`Divide both sides by ${fmt(A)}: x = ${fmt(x)}`,`Check: ${fmt(A)}(${fmt(x)})${pm(b)} = ${fmt(c)} ✓`]};}],
+ ["Word problems",()=>{const t=r(0,2);
+  if(t===0){const j=r(10,40),m=r(10,25),n=r(2,10),T=j+m*n;return {q:`A gym charges <b>$${j}</b> to join plus <b>$${m} per month</b>. You paid <b>$${T}</b> in all. How many months did you pay for?`,big:`${m}m + ${j} = ${T}`,a:n,unit:"months",hint:`Write ${m}m + ${j} = ${T}. Subtract first, then divide.`,steps:[`Equation: ${m}m + ${j} = ${T}`,`Subtract ${j}: ${m}m = ${T-j}`,`Divide by ${m}: m = ${n} months`]};}
+  if(t===1){const n=r(3,6),p=r(5,15),f=r(2,9),T=n*p+f;return {q:`<b>${n} shirts</b> at the same price plus a <b>$${f}</b> shipping fee cost <b>$${T}</b>. What is the price of one shirt?`,big:`${n}s + ${f} = ${T}`,a:p,unit:"dollars",hint:`Write ${n}s + ${f} = ${T}.`,steps:[`Equation: ${n}s + ${f} = ${T}`,`Subtract ${f}: ${n}s = ${T-f}`,`Divide by ${n}: s = $${p}`]};}
+  const s=r(10,40),w=r(4,12),n=r(3,9),T=s+w*n;return {q:`Kai has <b>$${s}</b> and saves <b>$${w}</b> each week. After how many weeks will Kai have <b>$${T}</b>?`,big:`${w}x + ${s} = ${T}`,a:n,unit:"weeks",hint:`Write ${w}x + ${s} = ${T}.`,steps:[`Equation: ${w}x + ${s} = ${T}`,`Subtract ${s}: ${w}x = ${T-s}`,`Divide by ${w}: x = ${n} weeks`]};}],
+ ["Solve inequalities",()=>{const a=nz(-6,6),A=Math.abs(a)===1?a*r(2,5):a,bnd=nz(-9,9),b=nz(-10,10),s=pick(["<",">","≤","≥"]),c=A*bnd+b,s2=A<0?FLIP[s]:s,h=t=>t.replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const ans=`x ${s2} ${fmt(bnd)}`,ch=[ans,`x ${FLIP[s2]} ${fmt(bnd)}`,`x ${s2} ${fmt(-bnd)}`,`x ${FLIP[s2]} ${fmt(-bnd)}`].map(h);
+  return {q:`Solve: <b>${h(`${tm(A)}${pm(b)} ${s} ${fmt(c)}`)}</b>`,big:`${tm(A)}${pm(b)} ${s} ${fmt(c)}`,choices:ch,a:h(ans),show:ans,hint:A<0?"You will divide by a negative number. What happens to the symbol?":"Solve it like an equation.",
+   steps:[h(`${b>0?"Subtract "+b:"Add "+(-b)} on both sides: ${tm(A)} ${s} ${fmt(c-b)}`),h(`Divide both sides by ${fmt(A)}${A<0?" and flip the symbol":""}: x ${s2} ${fmt(bnd)}`)]};}],
+ ["Inequalities in life",()=>{const t=r(0,1);
+  if(t===0){const p=r(5,12),f=r(2,9),n=r(3,9),extra=r(0,p-1),have=p*n+f+extra;return {q:`You have <b>$${have}</b>. Tickets cost <b>$${p}</b> each plus a <b>$${f}</b> fee. What is the greatest number of tickets you can buy?`,big:`${p}t + ${f} ≤ ${have}`,a:n,unit:"tickets",hint:`Write ${p}t + ${f} ≤ ${have}. Solve, then think: can you buy part of a ticket?`,steps:[`${p}t + ${f} ≤ ${have}`,`${p}t ≤ ${have-f}, so t ≤ ${fmt((have-f)/p,2)}`,`You cannot buy part of a ticket, so at most ${n} tickets.`]};}
+  const g=r(40,90),n=r(4,12),need=g*n-r(0,g-1);return {q:`You need <b>at least ${need} points</b>. You score <b>${g} points</b> each game. What is the fewest games you can play?`,big:`${g}x ≥ ${need}`,a:n,unit:"games",hint:`Write ${g}x ≥ ${need}. Round up to a whole game.`,steps:[`${g}x ≥ ${need}`,`x ≥ ${fmt(need/g,2)}`,`You need a whole number of games, so round up: ${n} games.`]};}]]},
+{type:"scenario",t:"A day at the fair",nav:"Fair day",who:"Step",sub:"You are going to the state fair with $40. Use equations and inequalities to plan your day.",end:"Write it, solve it, and check that it makes sense.",
+ steps:[["🎡","Entry costs $10. Ride tickets cost $3 each. You have $40. Which inequality shows how many tickets t you can buy?",[["3t + 10 ≤ 40",1,"Tickets plus entry must be at most $40, so use ≤."],["3t + 10 ≥ 40",0,"≥ means at least $40. You can spend at most $40."],["10t + 3 ≤ 40",0,"The $3 goes with each ticket, so it is the coefficient: 3t."]]],
+ ["🎟️","Solve 3t + 10 ≤ 40. What is the most tickets you can buy?",[["10 tickets",1,"3t ≤ 30, so t ≤ 10. Ten tickets cost $30, plus $10 entry is exactly $40."],["16 tickets",0,"Subtract the $10 entry first: 3t ≤ 30, then divide by 3."],["13 tickets",0,"That divides 40 by 3 and forgets the $10 entry."]]],
+ ["🍋","Your friend spent $31 on entry and tickets. Solve 3t + 10 = 31. How many tickets did your friend buy?",[["7 tickets",1,"Subtract 10: 3t = 21. Divide by 3: t = 7. Check: 3(7) + 10 = 31 ✓"],["13 tickets",0,"Subtract the 10 first, then divide 21 by 3."],["21 tickets",0,"3t = 21 means 3 times t is 21. Divide by 3 to get t = 7."]]],
+ ["🎢","The roller coaster sign says riders must be at least 48 inches tall: h ≥ 48. Who can ride?",[["A rider who is 50 inches tall",1,"50 ≥ 48 is true, so the 50-inch rider can go."],["A rider who is 46 inches tall",0,"46 ≥ 48 is false. 46 inches is too short."],["Nobody, because 48 is not included",0,"≥ includes 48. Riders exactly 48 inches tall can ride too."]]]]}],
+sort:{t:"Flip it or keep it?",nav:"Sort it",sub:"You do each step to both sides of an inequality. Does the symbol flip?",bins:["Flip the symbol","Keep the symbol"],
+ items:[["Divide both sides by −3",0,"Dividing by a negative reverses the symbol."],["Add 5 to both sides",1,"Adding never flips the symbol."],["Multiply both sides by −1/2",0,"−1/2 is negative, so the symbol flips."],["Subtract 7 from both sides",1,"Subtracting never flips the symbol."],["Divide both sides by 4",1,"4 is positive, so the symbol stays."],["Multiply both sides by −2",0,"Multiplying by a negative flips the symbol."],["Subtract −6 from both sides",1,"This is adding 6. Adding or subtracting never flips."],["Divide both sides by −1",0,"−1 is negative, so the symbol flips."],["Add −3 to both sides",1,"Adding a negative is still adding. No flip."],["Multiply both sides by 0.5",1,"0.5 is positive, so the symbol stays."]],
+ help:"<p>The symbol only flips when you <b>multiply or divide</b> both sides by a <b>negative</b> number.</p><p>Adding or subtracting any number, even a negative one, never flips it.</p>"},
+order:{t:"Solve 3x − 5 = 16",nav:"Put in order",sub:"Put the steps for solving this two-step equation in order.",steps:["Write the equation: 3x − 5 = 16","Add 5 to both sides: 3x = 21","Divide both sides by 3: x = 7","Check: 3(7) − 5 = 21 − 5 = 16"],why:"Undo the subtraction first, then undo the multiplication. Always check by putting the answer back into the original equation."},
+cer:{q:"Mia solved −2x > 6 and got x > −3. Is Mia right?",
+ claim:[["Mia is wrong: the answer is x &lt; −3.",1],["Mia is right: the answer is x &gt; −3.",0],["The answer is x &gt; 3.",0]],
+ ev:[["Test x = 0, which fits x &gt; −3: −2(0) = 0, and 0 &gt; 6 is false.",1],["Test x = −4: −2(−4) = 8, and 8 &gt; 6 is true.",1],["6 ÷ (−2) = −3, so the boundary is −3.",1],["You never change the symbol when you solve.",0],["−2x &gt; 6 has the same solutions as x &gt; −3.",0]],
+ re:[["Dividing both sides by a negative number reverses the inequality symbol, so &gt; becomes &lt;.",1],["Dividing by a negative only changes the sign of the number, not the symbol.",0],["The symbol always points toward the variable.",0]]},
+words:[["Two-step equation","An equation that takes two inverse operations to solve."],["Inverse operation","An operation that undoes another, like subtraction undoes addition."],["Inequality","A math sentence that uses <, >, ≤, or ≥."],["Solution set","All the values that make an inequality true."],["Coefficient","The number multiplied by a variable. In 5x, it is 5."],["Constant","A number with no variable, like the 7 in 5x − 7."],["Isolate","To get the variable by itself on one side."],["Reverse the inequality","Flip the symbol when you multiply or divide by a negative."]],
+quiz:[["Solve 4x + 14 = 42.",["7","14","56","3.5"],"Subtract 14: 4x = 28. Divide by 4: x = 7."],
+ ["Solve 3x − 11 = 16.",["9","1.67","5","27"],"Add 11: 3x = 27. Divide by 3: x = 9."],
+ ["Solve x/2 + 7 = 13.",["12","3","40","6"],"Subtract 7: x/2 = 6. Multiply by 2: x = 12."],
+ ["Solve 2x + 4 = −14.",["−9","−5","9","−18"],"Subtract 4: 2x = −18. Divide by 2: x = −9."],
+ ["Solve −3x &lt; 6.",["x &gt; −2","x &lt; −2","x &gt; 2","x &lt; 2"],"Divide by −3 and flip the symbol: x &gt; −2."],
+ ["When must you reverse an inequality symbol?",["When you multiply or divide by a negative","When you add a negative","When the answer is negative","Every time you solve"],"Only multiplying or dividing by a negative flips the symbol."],
+ ["“At least” means…",["≥","≤","&gt;","="],"At least 10 means 10 or more: ≥ 10."],
+ ["You have $47. Tickets cost $7 each plus a $3 fee. What is the most tickets you can buy?",["6","7","6.3","4"],"7t + 3 ≤ 47, so 7t ≤ 44 and t ≤ 6.29. You can buy 6 whole tickets."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

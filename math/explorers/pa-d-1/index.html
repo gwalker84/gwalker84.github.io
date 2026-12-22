@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scatterplots &amp; Association · PA.D.1</title>
+<meta name="description" content="Build scatterplots, spot outliers and clusters, fit your own line of best fit, and use it to make predictions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,shuffle}=MXK;
+/* seeded random numbers so the model's points stay put while sliders move */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* least squares line and correlation for points [[x,y]...] */
+function fit(P){const n=P.length,mx=P.reduce((s,p)=>s+p[0],0)/n,my=P.reduce((s,p)=>s+p[1],0)/n;let sxy=0,sxx=0,syy=0;P.forEach(p=>{sxy+=(p[0]-mx)*(p[1]-my);sxx+=(p[0]-mx)**2;syy+=(p[1]-my)**2;});
+ const m=sxx?sxy/sxx:0;return {m,b:my-m*mx,r:sxx&&syy?sxy/Math.sqrt(sxx*syy):0};}
+const lineTxt=(m,b,p)=>{p=p==null?1:p;const M=MXK.round(m,p),B=MXK.round(b,0);let s=(M===0?"":(M===1?"":M===-1?"−":fmt(M,p))+"x");s+=s?(B<0?" − ":" + ")+fmt(Math.abs(B),0):fmt(B,0);return "y = "+s;};
+/* scatterplot axes: C = {x0,x1,xs,y0,y1,ys,xl,yl} */
+function axes(C,L,R,T,B){const X=x=>L+(x-C.x0)/(C.x1-C.x0)*(R-L),Y=y=>B-(y-C.y0)/(C.y1-C.y0)*(B-T);let g="";
+ for(let x=C.x0;x<=C.x1+1e-9;x+=C.xs)g+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${B}" stroke="#ffffff22"/>`+S.t(X(x),B+18,fmt(x),{s:13,w:400,c:"#dfe6ff"});
+ for(let y=C.y0;y<=C.y1+1e-9;y+=C.ys)g+=`<line x1="${L}" y1="${Y(y)}" x2="${R}" y2="${Y(y)}" stroke="#ffffff22"/>`+S.t(L-8,Y(y)+5,fmt(y),{s:13,w:400,a:"end",c:"#dfe6ff"});
+ g+=`<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#fff" stroke-width="2.5"/><line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="#fff" stroke-width="2.5"/>`;
+ g+=S.t((L+R)/2,B+40,C.xl,{s:14,c:"#cfe8d4"})+S.t(26,(T+B)/2,C.yl,{s:14,c:"#cfe8d4"}).replace("<text ",`<text transform="rotate(-90 26 ${(T+B)/2})" `);
+ return {X,Y,g};}
+/* a line y = mx + b clipped to the plot box */
+function seg(m,b,C,X,Y,o){o=o||{};let lo=C.x0,hi=C.x1;if(m!==0){const xa=(C.y0-b)/m,xb=(C.y1-b)/m;lo=Math.max(lo,Math.min(xa,xb));hi=Math.min(hi,Math.max(xa,xb));}else if(b<C.y0||b>C.y1)return "";if(!(lo<hi))return "";
+ return `<line x1="${X(lo)}" y1="${Y(m*lo+b)}" x2="${X(hi)}" y2="${Y(m*hi+b)}" stroke="${o.c||"#ffd27a"}" stroke-width="${o.w||3.5}" stroke-linecap="round"${o.dash?` stroke-dasharray="${o.dash}"`:""}/>`;}
+const dot=(X,Y,p,c,rr)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${rr||7}" fill="${c||"#f7a8ff"}" stroke="#fff" stroke-width="1.8"/>`;
+/* contexts for the scatterplot builder */
+const CTX={pos:{x0:0,x1:10,xs:1,y0:0,y1:100,ys:10,xl:"Hours studied",yl:"Test score",name:"Hours studied vs. test score"},
+ neg:{x0:0,x1:20,xs:2,y0:0,y1:100,ys:10,xl:"Hours of TV per week",yl:"Test score",name:"TV time vs. test score"},
+ none:{x0:0,x1:12,xs:1,y0:0,y1:100,ys:10,xl:"Birth month (1 = January)",yl:"Test score",name:"Birth month vs. test score"},
+ clu:{x0:0,x1:10,xs:1,y0:0,y1:100,ys:10,xl:"Hours studied",yl:"Test score",name:"Two study groups"}};
+const OUT={pos:[8.5,22],neg:[17,96],none:[6,8],clu:[9.5,30]};
+function makePts(type,n,s){const R=rng({pos:11,neg:23,none:37,clu:41}[type]),P=[];
+ for(let i=0;i<n;i++){const u=R(),z=(R()+R()+R()-1.5)*2,w=R();
+  if(type==="pos"){const x=0.5+9*(i+0.5)/n+(u-0.5)*0.6;P.push([x,45+5*x+z*s*2.4]);}
+  else if(type==="neg"){const x=1+18*(i+0.5)/n+(u-0.5)*1.2;P.push([x,92-2.5*x+z*s*2.4]);}
+  else if(type==="none"){P.push([1+(i*5+Math.floor(u*3))%12,65+(w-0.5)*2*(10+4*s)]);}
+  else{const lo=i%2===0,x=lo?0.4+1.8*u:6+2.5*u;P.push([x,(lo?55:87)+z*s*1.8]);}}
+ if(type==="none"){const f=fit(P),mx=P.reduce((a,p)=>a+p[0],0)/n;P.forEach(p=>{p[1]-=f.m*(p[0]-mx);});}
+ return P.map(p=>[MXK.round(p[0],2),MXK.round(clamp(p[1],4,99),1)]);}
+/* fixed class data for the line of best fit model */
+const STUDY=[[0.5,50],[1,56],[1.5,52],[2.5,60],[3,64],[3.5,59],[4.5,70],[5,67],[6,76],[7,78],[8,85],[9,88]];
+const SF=fit(STUDY),sse=(m,b)=>STUDY.reduce((s,p)=>s+(p[1]-(m*p[0]+b))**2,0);
+/* random scatter for practice */
+function randScatter(kind){let P,f,g=0;do{const n=r(8,11),m=kind==="pos"?r(3,7):-r(3,7),b=kind==="pos"?r(15,35):r(75,90),P0=[];
+  for(let i=0;i<n;i++){const x=0.5+9*(i+0.5)/n+(Math.random()-0.5)*0.8;P0.push([x,kind==="none"?r(20,90):m*x+b+r(-8,8)]);}
+  P=P0.map(p=>[p[0],clamp(p[1],5,98)]);f=fit(P);g++;}while(g<40&&(kind==="none"?Math.abs(f.r)>0.25:kind==="pos"?f.r<0.8:f.r>-0.8));return P;}
+const PRC={x0:0,x1:10,xs:1,y0:0,y1:100,ys:10};
+const PCTX={pos:[["Hours studied","Test score"],["Weeks of growth","Plant height (cm)"],["Hours worked","Money earned ($)"]],
+ neg:[["Age of car (years)","Value ($ thousands)"],["Hours of TV per day","Test score"],["Hours since charging","Battery left (%)"]],
+ none:[["Shoe size","Favorite number"],["Letters in first name","Test score"],["Pets at home","Quiz score"]]};
+window.EX=MXK.make({code:"PA.D.1",grade:8,dom:"data",unit:"math8-pad1",short:"Scatterplots",title:"Scatterplots & Association",
+std:"Make and read scatterplots of bivariate data, describe positive, negative, or no association, spot outliers and clusters, draw a line of best fit to make predictions, and explain why association does not prove causation.",
+card:"Build scatterplots, spot outliers and clusters, fit your own line of best fit, and use it to make predictions.",
+lede:"A <b>scatterplot</b> shows pairs of data as points, so you can see if two things are connected. Points can rise together, fall together, or show <b>no pattern</b> at all. A <b>line of best fit</b> lets you make predictions. Click each card to see how it works.",
+posterTitle:"Do Two Things Go Together?",
+tiles:[["scatter","📈","Scatterplot","Graph of paired data","A <b>scatterplot</b> shows <b>bivariate data</b>, data with two variables. Each pair becomes one point on a coordinate plane.","A student who studied 3 hours and scored 70 is the point (3, 70)."],
+["pos","↗","Positive Association","Both go up","As x increases, y <b>tends to increase</b>. The points rise from left to right.","More hours studied usually means a higher test score."],
+["neg","↘","Negative Association","One up, one down","As x increases, y <b>tends to decrease</b>. The points fall from left to right.","The older a car is, the less it is usually worth."],
+["none","🎲","No Association","No clear pattern","The points are scattered with no rising or falling trend. Knowing x does not help you guess y.","Birth month and height have no association."],
+["outlier","❗","Outlier","Far from the pattern","An <b>outlier</b> is a point that does not fit the overall pattern. Check it: it could be a mistake or a real unusual case.","In (1, 4), (2, 7), (3, 10), (4, 13), (2, 28), the point (2, 28) is the outlier."],
+["cluster","🍇","Cluster","A group of close points","A <b>cluster</b> is a group of points close together. Clusters can show smaller groups inside the data.","Students who studied 0 to 1 hours form one cluster. Those who studied 3 to 4 hours form another."],
+["fit","y=mx+b","Line of Best Fit","Trend line","A straight line that follows the trend, with about the same number of points above and below it. Its slope is the rate of change.","y = 5x + 60: each extra hour adds about 5 points. At x = 4, y = 5(4) + 60 = 80."],
+["cause","🍦","Association vs. Causation","Not proof of cause","Two things changing together does not prove one causes the other. A <b>lurking variable</b> can affect both.","Ice cream sales and sunburns rise together. Hot, sunny weather causes both."]],
+sims:[
+{type:"model",t:"Build a scatterplot",nav:"Scatterplot",sub:"Pick a kind of data, then change how many points there are and how spread out they are. Add an outlier and watch the trend line.",
+ btns:[["pos","Positive"],["neg","Negative"],["none","No association"],["clu","Two clusters"]],
+ ctl:[{k:"n",l:"Number of points",min:8,max:20,v:12},{k:"s",l:"Spread",min:1,max:5,v:2},{k:"o",l:"Outlier (0 = off, 1 = on)",min:0,max:1,v:0}],
+ draw(v){const type=v.btn||"pos",C=CTX[type],A=axes(C,80,600,40,300),X=A.X,Y=A.Y;let g=A.g;const P=makePts(type,v.n,v.s);if(v.o)P.push(OUT[type]);
+  const f=fit(P),show=type!=="none";
+  if(show)g+=seg(f.m,f.b,C,X,Y,{c:"#ffd27a"});
+  P.forEach((p,i)=>{g+=dot(X,Y,p,v.o&&i===P.length-1?"#ffb36b":"#f7a8ff",v.o&&i===P.length-1?9:7);});
+  if(v.o){const p=OUT[type];g+=S.t(X(p[0]),Y(p[1])+(p[1]>60?28:-16),"outlier",{s:14,c:"#ffb36b"});}
+  if(type==="clu")g+=S.t(X(1.3),Y(30),"cluster 1",{s:14,c:"#9be07a"})+S.t(X(7.2),Y(70),"cluster 2",{s:14,c:"#9be07a"});
+  g+=S.t(80,24,C.name,{s:15,a:"start",c:"#fff"})+S.t(600,24,show?"Trend line: "+lineTxt(f.m,f.b):"No trend line fits",{s:15,a:"end",c:"#ffd27a"});
+  const assoc={pos:"Positive",neg:"Negative",none:"None",clu:"Positive, 2 clusters"}[type],str=type==="none"?"no pattern":v.s<=2?"strong":v.s===3?"moderate":"weak";
+  return {svg:g,read:[["Association",assoc],["Strength",str],["Trend line",show?lineTxt(f.m,f.b):"none"]],
+   big:[{pos:"Positive association",neg:"Negative association",none:"No association",clu:"Clusters"}[type],
+   ({pos:"The points rise from left to right. Students who study more tend to score higher.",neg:"The points fall from left to right. More TV time tends to go with lower scores.",none:"The points are scattered everywhere. Birth month does not help you predict a score.",clu:"Two groups of points sit apart. One group studied very little, the other studied a lot. Together they still rise."})[type]+
+   (type!=="none"?` More spread makes the trend ${v.s>=4?"harder":"easier"} to see.`:"")+(v.o?" The orange point is an outlier. "+(type==="none"?"It is far below every other score.":"Notice how it pulls the trend line toward itself."):"")]};}},
+{type:"model",t:"Fit the line and predict",nav:"Best fit",sub:"These are 12 students' study hours and test scores. Move the slope and y-intercept until about half the points are above your line and half are below. Then make a prediction.",
+ btns:[["mine","My line"],["best","Compare with best fit"]],
+ ctl:[{k:"m",l:"Slope m",min:0,max:10,step:0.5,v:2},{k:"b",l:"y-intercept b",min:20,max:80,v:60},{k:"px",l:"Predict for hours",min:0,max:10,v:10}],
+ draw(v){const C={x0:0,x1:10,xs:1,y0:0,y1:100,ys:10,xl:"Hours studied",yl:"Test score"},A=axes(C,80,600,40,300),X=A.X,Y=A.Y;let g=A.g;
+  const m=v.m,b=v.b;let above=0,below=0,on=0;STUDY.forEach(p=>{const d=p[1]-(m*p[0]+b);if(Math.abs(d)<0.5)on++;else if(d>0)above++;else below++;});
+  if(v.btn==="best")g+=seg(SF.m,SF.b,C,X,Y,{c:"#9be07a",dash:"9 6"});
+  g+=seg(m,b,C,X,Y,{c:"#ffd27a"});
+  STUDY.forEach(p=>{const d=p[1]-(m*p[0]+b);g+=dot(X,Y,p,Math.abs(d)<0.5?"#fff":d>0?"#f7a8ff":"#6bd3ff");});
+  const py=m*v.px+b,pyc=clamp(py,0,100);
+  g+=`<line x1="${X(v.px)}" y1="${Y(0)}" x2="${X(v.px)}" y2="${Y(pyc)}" stroke="#ffb36b" stroke-width="2.5" stroke-dasharray="6 5"/><line x1="${X(0)}" y1="${Y(pyc)}" x2="${X(v.px)}" y2="${Y(pyc)}" stroke="#ffb36b" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+  g+=`<rect x="${X(v.px)-7}" y="${Y(pyc)-7}" width="14" height="14" fill="#ffb36b" stroke="#fff" stroke-width="2" transform="rotate(45 ${X(v.px)} ${Y(pyc)})"/>`;
+  g+=S.t(80,24,"Your line: "+lineTxt(m,b),{s:15,a:"start",c:"#ffd27a"})+S.t(600,24,`Above ${above} · Below ${below}${on?" · On "+on:""}`,{s:15,a:"end",c:"#fff"});
+  g+=`<rect x="92" y="50" width="150" height="46" rx="8" fill="#00000055"/>`+S.t(100,70,"● above the line",{s:13,a:"start",c:"#f7a8ff"})+S.t(100,89,"● below the line",{s:13,a:"start",c:"#6bd3ff"});
+  if(v.btn==="best")g+=S.t(590,284,"Best fit: "+lineTxt(SF.m,SF.b),{s:14,a:"end",c:"#9be07a"});
+  const ratio=sse(m,b)/sse(SF.m,SF.b),grade=ratio<=1.3?"Great fit!":ratio<=2.5?"Close. Keep adjusting.":Math.abs(above-below)>4?"Not balanced yet.":"Balanced, but tilt it to follow the points.";
+  const pred=py>100?"over 100, which is impossible":fmt(py,1);
+  return {svg:g,read:[["Points above / below",above+" / "+below],["Fit",grade],["Predicted score at "+v.px+" h",pred]],
+   big:["Line of best fit",`${grade} ${ratio<=1.3?"Your line follows the trend with points on both sides.":Math.abs(above-below)>2?"Move the line so the points split about evenly above and below.":"The split is even, but a good line also follows the direction of the points."} Your slope ${fmt(m,1)} means each extra hour adds about ${fmt(m,1)} points. Prediction: ${fmt(m,1)}(${v.px}) + ${b} = ${fmt(py,1)}.${py>100?" A score over 100 can't happen, so this line is too steep or too high.":""}`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Association",()=>{const kind=pick(["pos","neg","none"]),P=randScatter(kind),lab=pick(PCTX[kind]),C=Object.assign({xl:lab[0],yl:lab[1]},PRC),A=axes(C,80,600,24,272);let g=A.g;P.forEach(p=>g+=dot(A.X,A.Y,p));
+  const ans={pos:"Positive association",neg:"Negative association",none:"No association"}[kind];
+  return {q:"What kind of association does this scatterplot show?",svg:g,choices:["Positive association","Negative association","No association"],a:ans,hint:"Read the points from left to right. Do they rise, fall, or have no pattern?",
+   steps:[kind==="pos"?"The points rise from left to right.":kind==="neg"?"The points fall from left to right.":"The points are scattered with no rising or falling trend.",kind==="pos"?"As x increases, y tends to increase.":kind==="neg"?"As x increases, y tends to decrease.":"Knowing x does not help you predict y.",`So it shows ${ans.toLowerCase()}.`]};}],
+ ["Predict",()=>{const t=r(0,2);
+  if(t===0){const m=r(2,8),b=r(20,50),x=r(2,Math.floor((100-b)/m)),y=m*x+b;return {q:`A line of best fit for hours studied (x) and test score (y) is <b>y = ${m}x + ${b}</b>. Predict the score for a student who studies <b>${x} hours</b>.`,big:`y = ${m}x + ${b}, x = ${x}`,a:y,unit:"points",hint:`Replace x with ${x}.`,steps:[`y = ${m}(${x}) + ${b}`,`y = ${m*x} + ${b}`,`y = ${y} points`]};}
+  if(t===1){const m=r(2,4),b=r(3,10),x=r(3,10),y=m*x+b;return {q:`A line of best fit for a plant's age in weeks (x) and height in cm (y) is <b>y = ${m}x + ${b}</b>. Predict the height at <b>${x} weeks</b>.`,big:`y = ${m}x + ${b}, x = ${x}`,a:y,unit:"cm",hint:`Replace x with ${x}.`,steps:[`y = ${m}(${x}) + ${b}`,`y = ${m*x} + ${b}`,`y = ${y} cm`]};}
+  const m=r(2,3),b=r(150,180),x=r(3,8)*5,y=b-m*x;return {q:`A line of best fit for temperature in °F (x) and cups of hot cocoa sold (y) is <b>y = −${m}x + ${b}</b>. Predict the cups sold when it is <b>${x}°F</b>.`,big:`y = −${m}x + ${b}, x = ${x}`,a:y,unit:"cups",hint:`Replace x with ${x}. The slope is negative, so subtract.`,steps:[`y = −${m}(${x}) + ${b}`,`y = −${m*x} + ${b}`,`y = ${y} cups`]};}],
+ ["Find the outlier",()=>{const m=r(2,4),b=r(1,6),xs=[1,2,3,4,5],ox=r(1,5);let oy=m*ox+b+r(12,18);const P=xs.map(x=>[x,m*x+b]),O=[ox,oy],all=shuffle(P.concat([O]));
+  const s=p=>`(${p[0]}, ${p[1]})`,others=shuffle(P).slice(0,3),ch=shuffle(others.map(s).concat([s(O)]));
+  const C={x0:0,x1:6,xs:1,y0:0,y1:Math.ceil((oy+4)/5)*5,ys:5,xl:"x",yl:"y"},A=axes(C,80,600,24,272);let g=A.g;all.forEach(p=>g+=dot(A.X,A.Y,p));
+  return {q:`Points: ${all.map(s).join(", ")}. Which point is an outlier?`,svg:g,choices:ch,a:s(O),hint:`Most points go up by ${m} each time x goes up by 1. Which point breaks that pattern?`,
+   steps:[`The pattern is y = ${m}x + ${b}: each step right goes up ${m}.`,`At x = ${ox}, the pattern gives y = ${m*ox+b}, but one point has y = ${oy}.`,`${s(O)} is far from the pattern, so it is the outlier.`]};}],
+ ["What it means",()=>{const m=r(2,8);let b=r(20,60);if(b===m)b++;const askM=r(0,1)===0;
+  const right=askM?`Each extra hour adds about ${m} points`:`The predicted score with 0 hours is ${b}`;
+  const wrong=askM?[`The predicted score with 0 hours is ${m}`,`Each extra hour adds about ${b} points`,`Every student scored ${m} points`]:[`Each extra hour adds about ${b} points`,`The predicted score with 0 hours is ${m}`,`The highest score was ${b}`];
+  return {q:`In <b>y = ${m}x + ${b}</b> (x = hours studied, y = test score), what does <b>${askM?m:b}</b> mean?`,big:`y = ${m}x + ${b}`,choices:[right].concat(wrong),a:right,hint:askM?"The number with x is the slope, the rate of change.":"The number alone is the y-intercept, the value when x = 0.",
+   steps:[`In y = mx + b, m = ${m} is the slope and b = ${b} is the y-intercept.`,askM?`Slope is the rate: each 1 hour more adds about ${m} points.`:`The y-intercept is y when x = 0: a student who studies 0 hours is predicted to score ${b}.`]};}]]},
+{type:"scenario",t:"Lemonade stand fundraiser",nav:"Lemonade stand",who:"Day",sub:"Your class sells lemonade at Saturday games to raise money for a field trip. You track the high temperature and the cups sold each day.",end:"Scatterplots help you see patterns. Just remember: patterns do not prove causes.",
+ steps:[["🍋","On the scatterplot, the hotter days have more cups sold. The points rise from left to right. What association is this?",[["Positive association",1,"As temperature goes up, cups sold tend to go up. That is a positive association."],["Negative association",0,"Negative means one goes up while the other goes down. Here both go up."],["No association",0,"There is a clear rising pattern, so there is an association."]]],
+ ["📏","Your line of best fit is y = 2x − 100, where x is the temperature in °F and y is cups sold. How many cups should you plan for a 95°F day?",[["90 cups",1,"y = 2(95) − 100 = 190 − 100 = 90 cups."],["190 cups",0,"That is 2 × 95. You still need to subtract 100."],["95 cups",0,"Plug 95 into the equation: 2(95) − 100 = 90."]]],
+ ["🌧️","One 88°F day you sold only 6 cups. Every other hot day sold over 60. What should you do with that point?",[["Check it: it is an outlier, maybe a storm closed the stand early",1,"An outlier should be checked, not ignored or trusted blindly. A rainout is a real reason."],["Delete it without asking why",0,"Outliers should be checked first. They can be mistakes or real unusual days."],["Change your line so it goes through that point",0,"A line of best fit follows the overall trend, not one unusual point."]]],
+ ["🧴","Sunscreen sales at the snack bar also rise when lemonade sales rise. Does lemonade cause people to buy sunscreen?",[["No, hot sunny weather is a lurking variable that raises both",1,"The two are associated, but the weather drives both. Association is not causation."],["Yes, the scatterplot proves it",0,"A scatterplot shows association. It cannot prove one thing causes another."],["Yes, because the association is strong",0,"Even a strong association does not prove causation. A lurking variable can explain it."]]]]}],
+sort:{t:"What kind of association?",nav:"Sort it",sub:"Decide which kind of association each pair of variables most likely shows.",bins:["Positive","Negative","No association"],
+ items:[["Hours studied and test score",0,"Studying more usually goes with higher scores."],["Age of a car and its value",1,"Cars usually lose value as they get older."],["Shoe size and favorite number",2,"Your shoe size tells nothing about your favorite number."],["Height and arm span",0,"Taller people usually have longer arm spans."],["Temperature and hot cocoa sales",1,"Fewer people buy hot cocoa on warm days."],["Minutes exercising and heart rate",0,"Heart rate goes up the longer you exercise."],["Birth month and height",2,"The month you were born does not predict your height."],["Hours of TV and test scores",1,"More TV time often goes with lower scores."],["Miles driven and gas left in the tank",1,"The more you drive, the less gas is left."],["Pets at home and math grade",2,"Number of pets does not help predict a math grade."]],
+ help:"<p><b>Positive:</b> as one goes up, the other tends to go up.</p><p><b>Negative:</b> as one goes up, the other tends to go down.</p><p><b>No association:</b> no clear pattern.</p>"},
+order:{t:"Draw a line of best fit and predict",nav:"Put in order",sub:"Put the steps in order, from first to last.",steps:["Plot each pair of data as a point","Look at which way the points go","Draw a straight line that follows the trend","Check that about half the points are above and half below","Use two points on the line to write y = mx + b","Plug in an x-value to make a prediction"],why:"First you need the points. Then the line has to follow their direction with points on both sides. Only then can you write its equation and use it to predict."},
+cer:{q:"In a group of kids ages 5 to 12, bigger shoe sizes go with higher reading levels. Leo says having bigger feet makes you a better reader. Is he right?",
+ claim:[["No. The association is real, but shoe size does not cause better reading. Age is a lurking variable.",1],["Yes. The scatterplot proves bigger feet cause better reading.",0],["No. There is no association between shoe size and reading level.",0]],
+ ev:[["Older kids have bigger feet.",1],["Older kids have had more years of reading practice.",1],["The scatterplot of shoe size and reading level shows a positive association.",1],["Buying a kid bigger shoes makes their reading level go up.",0],["A positive association always means one variable causes the other.",0]],
+ re:[["An association only shows that two variables change together. Age makes both feet size and reading level go up, so a third factor explains the pattern. Only a controlled experiment can show cause.",1],["If two things rise together, one must cause the other.",0],["Shoe size and reading level are both numbers, so they must be connected.",0]]},
+words:[["Scatterplot","A graph of paired data shown as points."],["Bivariate data","Data with two variables, like hours studied and test score."],["Positive association","As one variable increases, the other tends to increase."],["Negative association","As one variable increases, the other tends to decrease."],["Outlier","A data point far from the overall pattern."],["Cluster","A group of data points close together."],["Line of best fit","A straight line that shows the trend in a scatterplot."],["Lurking variable","A third factor that affects both variables."]],
+quiz:[["Points that rise from left to right show…",["Positive association","Negative association","No association","A cluster"],"As x increases, y tends to increase. That is positive association."],
+ ["Age of a car vs. its value most likely shows…",["Negative association","Positive association","No association","An outlier"],"As a car gets older, its value tends to go down."],
+ ["A line of best fit is y = 5x + 31. Predict y when x = 8.",["71","40","44","279"],"y = 5(8) + 31 = 40 + 31 = 71."],
+ ["Points: (1, 4), (2, 7), (3, 10), (4, 13), (5, 16), (2, 28). Which is an outlier?",["(2, 28)","(1, 4)","(3, 10)","(5, 16)"],"The pattern goes up 3 each step. At x = 2 the pattern gives 7, so (2, 28) does not fit."],
+ ["In y = 4x + 46 (x = hours studied, y = score), what does 4 mean?",["Each hour adds about 4 points","The score with 0 hours is 4","Each hour adds about 46 points","The top score is 4"],"The slope 4 is the rate of change: about 4 more points per hour."],
+ ["A good line of best fit has…",["About as many points above as below","Every point on the line","All points above it","Only the outliers on it"],"A line of best fit follows the trend with points split about evenly on both sides."],
+ ["Ice cream sales and sunburns rise together. Why?",["Hot weather affects both","Ice cream causes sunburns","Sunburns make people want ice cream","It is just a math mistake"],"Hot, sunny weather is a lurking variable that raises both."],
+ ["How can scientists show that one thing causes another?",["A controlled experiment","A scatterplot","Finding an outlier","Drawing a line of best fit"],"A controlled experiment changes one variable while keeping the others the same."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

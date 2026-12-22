@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Pythagorean Theorem · PA.GM.1</title>
+<meta name="description" content="Grow squares on the sides of a right triangle, test for square corners, and find distances on a grid with a² + b² = c².">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,shuffle}=MXK;
+const TRI=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29],[9,40,41]];
+function triple(maxC){let t,k;do{t=pick(TRI);k=r(1,6);}while(t[2]*k>maxC);return t.map(x=>x*k);}
+const poly=(pts,fill,stroke)=>`<polygon points="${pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="${fill}" stroke="${stroke||"#fff"}" stroke-width="2"/>`;
+/* right triangle picture for practice: legs a (across) and b (up), labels */
+function tri(a,b,la,lb,lc){const sc=Math.min(380/a,240/b),x0=320-a*sc/2,y0=175+b*sc/2,x1=x0+a*sc,y1=y0-b*sc;
+ return poly([[x0,y0],[x1,y0],[x0,y1]],"#ffc46b33","#ffc46b")+`<path d="M${x0} ${y0-18} H${x0+18} V${y0}" fill="none" stroke="#fff" stroke-width="2"/>`+
+  S.t((x0+x1)/2,y0+30,la,{s:20})+S.t(x0-14,(y0+y1)/2+7,lb,{s:20,a:"end"})+S.t((x0+x1)/2+16,(y0+y1)/2-10,lc,{s:20,c:"#ffd27a",a:"start"});}
+const L=160,R=480,T=20,B=340,X=x=>L+(x+7)/14*(R-L),Y=y=>B-(y+7)/14*(B-T);
+window.EX=MXK.make({code:"PA.GM.1",grade:8,dom:"gm",unit:"math8-pagm1",short:"Pythagorean theorem",title:"The Pythagorean Theorem",
+std:"Use the Pythagorean theorem to find a missing side of a right triangle, use its converse to test for right triangles, and find distances in real situations and on the coordinate plane.",
+card:"Grow squares on the sides of a right triangle, test for square corners, and find distances on a grid with a² + b² = c².",
+lede:"In every <b>right triangle</b>, the squares on the two short sides add up to the square on the longest side: <b>a² + b² = c²</b>. Builders, sailors, and video game designers use this to find lengths they can't measure directly. Click each card to see how it works.",
+posterTitle:"a² + b² = c²",
+tiles:[["right","📐","Right Triangle","Has a 90° angle","A <b>right triangle</b> has one right angle (90°). The small square in the corner marks it.","A triangle with angles 90°, 60°, and 30° is a right triangle."],
+["parts","c","Legs and Hypotenuse","Name the sides","The two sides that make the right angle are the <b>legs</b> (a and b). The side across from the right angle is the <b>hypotenuse</b> (c). It is always the longest side.","In a 6-8-10 triangle, the legs are 6 and 8 and the hypotenuse is 10."],
+["thm","a²+b²","The Theorem","Squares add up","The area of the square on leg a plus the area of the square on leg b equals the area of the square on the hypotenuse.","3² + 4² = 9 + 16 = 25 = 5²."],
+["hyp","√","Finding the Hypotenuse","Add, then square root","Square both legs, add them, then take the square root.","Legs 6 and 8: 36 + 64 = 100, so c = √100 = 10."],
+["leg","−","Finding a Leg","Subtract, then square root","Square the hypotenuse and the known leg. Subtract, then take the square root.","c = 13, a = 5: 169 − 25 = 144, so b = √144 = 12."],
+["conv","✅","The Converse","Is it a right triangle?","If a² + b² = c² (with c the longest side), the triangle <b>is</b> a right triangle. If not, it isn't.","9, 12, 15: 81 + 144 = 225 = 15² ✓. 5, 6, 8: 25 + 36 = 61 ≠ 64 ✗."],
+["trip","3-4-5","Pythagorean Triples","Whole-number sets","Whole numbers that fit a² + b² = c² are called <b>Pythagorean triples</b>. Multiples work too.","3-4-5, 5-12-13, 8-15-17, 7-24-25, and 6-8-10 (double 3-4-5)."],
+["dist","📍","Distance on a Grid","Draw a right triangle","To find the distance between two points, draw horizontal and vertical legs. Their lengths are the differences in x and in y.","(1, 2) to (4, 6): legs 3 and 4, so the distance is √(9 + 16) = 5."]],
+sims:[
+{type:"model",t:"Squares on the sides",nav:"Squares",sub:"Change the legs. The two smaller squares always add up to exactly the big square on the hypotenuse.",
+ ctl:[{k:"a",l:"Leg a",min:1,max:12,v:3},{k:"b",l:"Leg b",min:1,max:12,v:4}],
+ draw(v){const a=v.a,b=v.b,c2=a*a+b*b,c=Math.sqrt(c2),perfect=Number.isInteger(c),sc=Math.min(320/(a+2*b),330/(2*a+b)),ox=15,oy=15,SX=u=>ox+(u+b)*sc,SY=w=>oy+(a+b-w)*sc,P=(u,w)=>[SX(u),SY(w)];let g="";
+  g+=poly([P(0,0),P(a,0),P(a,-a),P(0,-a)],"#9be07acc");g+=poly([P(0,0),P(0,b),P(-b,b),P(-b,0)],"#ffb36bcc");g+=poly([P(a,0),P(0,b),P(b,a+b),P(a+b,a)],"#ffd27abb");
+  if(sc>=9){for(let i=1;i<a;i++)g+=`<line x1="${SX(i)}" y1="${SY(0)}" x2="${SX(i)}" y2="${SY(-a)}" stroke="#3a1e0c55"/><line x1="${SX(0)}" y1="${SY(-i)}" x2="${SX(a)}" y2="${SY(-i)}" stroke="#3a1e0c55"/>`;
+   for(let i=1;i<b;i++)g+=`<line x1="${SX(-i)}" y1="${SY(0)}" x2="${SX(-i)}" y2="${SY(b)}" stroke="#3a1e0c55"/><line x1="${SX(0)}" y1="${SY(i)}" x2="${SX(-b)}" y2="${SY(i)}" stroke="#3a1e0c55"/>`;}
+  g+=poly([P(0,0),P(a,0),P(0,b)],"#ffffff30","#fff");const m=Math.min(14,a*sc/2,b*sc/2);g+=`<path d="M${SX(0)} ${SY(0)-m} H${SX(0)+m} V${SY(0)}" fill="none" stroke="#fff" stroke-width="2"/>`;
+  if(a*sc>=56)g+=S.t(SX(a/2),SY(-a/2)+5,`${a*a}`,{s:15,c:"#3a1e0c"});if(b*sc>=56)g+=S.t(SX(-b/2),SY(b/2)+5,`${b*b}`,{s:15,c:"#3a1e0c"});if(c*sc>=56)g+=S.t(SX((a+b)/2),SY((a+b)/2)+5,`${c2}`,{s:16,c:"#3a1e0c"});
+  const x0=372;g+=S.t(x0,58,"a² + b² = c²",{s:24,a:"start"})+S.t(x0,98,`${a}² + ${b}² = c²`,{s:20,a:"start",c:"#cfe8d4"})+S.t(x0,134,`${a*a} + ${b*b} = ${c2}`,{s:20,a:"start",c:"#ffd27a"})+S.t(x0,172,`c = √${c2}`,{s:20,a:"start"})+S.t(x0,214,perfect?`c = ${c}`:`c ≈ ${fmt(c,2)}`,{s:32,w:800,a:"start",c:"#ffd27a"});
+  g+=S.t(x0,256,perfect?"A Pythagorean triple! 🎉":"Not a whole number this time",{s:16,a:"start",c:perfect?"#9be07a":"#ffb36b"});
+  g+=S.t(x0,296,"green + orange = gold",{s:15,a:"start",c:"#cfe8d4"})+S.t(x0,318,`${a*a} + ${b*b} = ${c2} square units`,{s:15,a:"start",c:"#cfe8d4"});
+  return {svg:g,read:[["a² + b²",`${a*a} + ${b*b} = ${c2}`],["Hypotenuse c",perfect?String(c):"≈ "+fmt(c,2)],["Triple?",perfect?"Yes":"No"]],
+   big:["Why it works",`The green square has area ${a*a} and the orange square has area ${b*b}. Together they make ${c2}, the area of the gold square on the hypotenuse. Its side is √${c2}${perfect?" = "+c:" ≈ "+fmt(c,2)}.`]};}},
+{type:"model",t:"Distance on a grid",nav:"Distance",sub:"Move the two points. The legs of the right triangle are the change in x and the change in y.",
+ ctl:[{k:"x1",l:"Point A: x",min:-6,max:6,v:1},{k:"y1",l:"Point A: y",min:-6,max:6,v:2},{k:"x2",l:"Point B: x",min:-6,max:6,v:4},{k:"y2",l:"Point B: y",min:-6,max:6,v:6}],
+ draw(v){const dx=Math.abs(v.x2-v.x1),dy=Math.abs(v.y2-v.y1),d2=dx*dx+dy*dy,d=Math.sqrt(d2),ok=Number.isInteger(d);let g=S.plane(-7,7,-7,7,[],[],{L,R,T,B,every:2});
+  if(dx)g+=`<line x1="${X(v.x1)}" y1="${Y(v.y1)}" x2="${X(v.x2)}" y2="${Y(v.y1)}" stroke="#9be07a" stroke-width="4" stroke-dasharray="7 4"/>`+S.t((X(v.x1)+X(v.x2))/2,Y(v.y1)+(v.y2>v.y1?22:-10),String(dx),{s:15,c:"#9be07a"});
+  if(dy)g+=`<line x1="${X(v.x2)}" y1="${Y(v.y1)}" x2="${X(v.x2)}" y2="${Y(v.y2)}" stroke="#ffb36b" stroke-width="4" stroke-dasharray="7 4"/>`+S.t(X(v.x2)+(v.x2>=v.x1?16:-16),(Y(v.y1)+Y(v.y2))/2+5,String(dy),{s:15,c:"#ffb36b"});
+  if(d)g+=`<line x1="${X(v.x1)}" y1="${Y(v.y1)}" x2="${X(v.x2)}" y2="${Y(v.y2)}" stroke="#ffd27a" stroke-width="4"/>`;
+  g+=`<circle cx="${X(v.x1)}" cy="${Y(v.y1)}" r="8" fill="#9be07a" stroke="#fff" stroke-width="2"/><circle cx="${X(v.x2)}" cy="${Y(v.y2)}" r="8" fill="#f7a8ff" stroke="#fff" stroke-width="2"/>`;
+  g+=S.t(80,60,"A",{s:15,c:"#9be07a"})+S.t(80,84,`(${fmt(v.x1)}, ${fmt(v.y1)})`,{s:18})+S.t(80,130,"B",{s:15,c:"#f7a8ff"})+S.t(80,154,`(${fmt(v.x2)}, ${fmt(v.y2)})`,{s:18});
+  g+=S.t(560,60,"across",{s:14,c:"#9be07a"})+S.t(560,86,String(dx),{s:22,c:"#9be07a"})+S.t(560,124,"up/down",{s:14,c:"#ffb36b"})+S.t(560,150,String(dy),{s:22,c:"#ffb36b"})+S.t(560,196,"distance",{s:14,c:"#cfe8d4"})+S.t(560,226,ok?String(d):"≈ "+fmt(d,2),{s:24,c:"#ffd27a"});
+  return {svg:g,read:[["Legs",`${dx} and ${dy}`],["d²",`${dx*dx} + ${dy*dy} = ${d2}`],["Distance",ok?String(d):"≈ "+fmt(d,2)]],
+   big:["Distance with a right triangle",!d?"The points are on top of each other, so the distance is 0.":!dx||!dy?`The points are on the same ${!dx?"vertical":"horizontal"} line, so just count: the distance is ${d}.`:`The legs are ${dx} and ${dy}. d² = ${dx*dx} + ${dy*dy} = ${d2}, so d = √${d2}${ok?" = "+d:" ≈ "+fmt(d,2)}.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Find the hypotenuse",()=>{if(r(0,9)<7){const [a,b,c]=triple(60),sw=r(0,1),A=sw?b:a,Bv=sw?a:b;return {q:`A right triangle has legs <b>${A}</b> and <b>${Bv}</b>. How long is the hypotenuse?`,svg:tri(A,Bv,String(A),String(Bv),"c = ?"),a:c,hint:"Square both legs, add, then take the square root.",steps:[`${A}² + ${Bv}² = ${A*A} + ${Bv*Bv} = ${c*c}.`,`c = √${c*c} = ${c}.`]};}
+  const a=r(2,12),b=r(2,12),c2=a*a+b*b,c=Math.round(Math.sqrt(c2)*10)/10;if(Number.isInteger(Math.sqrt(c2)))return {q:`A right triangle has legs <b>${a}</b> and <b>${b}</b>. How long is the hypotenuse?`,svg:tri(a,b,String(a),String(b),"c = ?"),a:Math.sqrt(c2),hint:"Square both legs, add, then take the square root.",steps:[`${a}² + ${b}² = ${c2}.`,`c = √${c2} = ${Math.sqrt(c2)}.`]};
+  return {q:`A right triangle has legs <b>${a}</b> and <b>${b}</b>. Find the hypotenuse to the nearest tenth.`,svg:tri(a,b,String(a),String(b),"c = ?"),a:c,show:fmt(c,1),tol:0.051,hint:"Square both legs, add, then take the square root. Round to one decimal place.",steps:[`${a}² + ${b}² = ${a*a} + ${b*b} = ${c2}.`,`c = √${c2} ≈ ${fmt(Math.sqrt(c2),3)}.`,`To the nearest tenth, c ≈ ${fmt(c,1)}.`]};}],
+ ["Find a leg",()=>{const [a,b,c]=triple(60),sw=r(0,1),known=sw?a:b,ans=sw?b:a;return {q:`A right triangle has hypotenuse <b>${c}</b> and one leg <b>${known}</b>. How long is the other leg?`,svg:sw?tri(known,ans,String(known),"?","c = "+c):tri(ans,known,"?",String(known),"c = "+c),a:ans,hint:"c² − (known leg)² = (missing leg)².",steps:[`${c}² − ${known}² = ${c*c} − ${known*known} = ${ans*ans}.`,`The other leg is √${ans*ans} = ${ans}.`]};}],
+ ["Right triangle?",()=>{let [a,b,c]=triple(45);const right=r(0,1)===1;if(!right){const opts=[c+1,c-1,c+2].filter(x=>x>b&&x<a+b);c=pick(opts);}
+  const Y="Yes, a² + b² = c²",N="No, a² + b² ≠ c²",C="You can't tell without measuring the angles";
+  return {q:`Is a triangle with sides <b>${a}, ${b}, and ${c}</b> a right triangle?`,big:`${a}, ${b}, ${c}`,choices:[Y,N,C],a:right?Y:N,hint:"Square the two shorter sides and add. Compare with the square of the longest side.",steps:[`${a}² + ${b}² = ${a*a} + ${b*b} = ${a*a+b*b}.`,`${c}² = ${c*c}.`,right?`They are equal, so it is a right triangle.`:`${a*a+b*b} ≠ ${c*c}, so it is not a right triangle.`]};}],
+ ["Distance",()=>{const t=pick([[3,4,5],[6,8,10],[5,12,13],[8,6,10],[4,3,5],[12,5,13],[9,12,15]]),sx=pick([1,-1]),sy=pick([1,-1]),x1=sx>0?r(-8,0):r(0,8),y1=sy>0?r(-8,0):r(0,8),x2=x1+sx*t[0],y2=y1+sy*t[1];
+  return {q:`Find the distance between <b>(${fmt(x1)}, ${fmt(y1)})</b> and <b>(${fmt(x2)}, ${fmt(y2)})</b>.`,big:`(${fmt(x1)}, ${fmt(y1)}) to (${fmt(x2)}, ${fmt(y2)})`,a:t[2],hint:"Find the change in x and the change in y. Those are the legs of a right triangle.",steps:[`Change in x: ${t[0]}. Change in y: ${t[1]}.`,`d² = ${t[0]}² + ${t[1]}² = ${t[0]*t[0]+t[1]*t[1]}.`,`d = √${t[2]*t[2]} = ${t[2]}.`]};}]]},
+{type:"scenario",t:"Treehouse build",nav:"Treehouse",who:"Job",sub:"You're helping build a treehouse and a movie corner. Every job hides a right triangle.",end:"Find the right angle, name the hypotenuse, then use a² + b² = c².",
+ steps:[["🪜","A 13-ft ladder leans on the tree and reaches 12 ft up. How far is the bottom of the ladder from the tree?",[["5 ft",1,"The ladder is the hypotenuse: 13² − 12² = 169 − 144 = 25, and √25 = 5."],["25 ft",0,"25 is b². Take the square root: 5 ft."],["1 ft",0,"You can't just subtract the lengths. Subtract the squares: 169 − 144."]]],
+ ["📐","To check a square corner, you measure 6 ft along one side, 8 ft along the other, and 10 ft across. Is the corner square?",[["Yes, 36 + 64 = 100 = 10²",1,"The converse says a² + b² = c² means a right angle."],["No, 6 + 8 is not 10",0,"Don't add the sides. Add the squares: 36 + 64 = 100."],["You can't tell without a protractor",0,"The converse lets you check with lengths alone."]]],
+ ["📺","The movie corner TV is 32 in wide and 24 in tall. How long is its diagonal?",[["40 in",1,"32² + 24² = 1,024 + 576 = 1,600, and √1,600 = 40."],["56 in",0,"That adds the sides. The diagonal is the hypotenuse: √1,600 = 40."],["28 in",0,"Square, add, then take the square root."]]],
+ ["🏃","From the treehouse you walk 60 m east, then 80 m north. How far are you from the treehouse in a straight line?",[["100 m",1,"60² + 80² = 3,600 + 6,400 = 10,000, and √10,000 = 100."],["140 m",0,"That is the walking distance. The straight line is the hypotenuse."],["20 m",0,"The straight line is longer than either leg."]]]]}],
+sort:{t:"Right triangle or not?",nav:"Sort it",sub:"Use the converse. Square the two shorter sides, add, and compare with the longest side squared.",bins:["Right triangle","Not a right triangle"],
+ items:[["3, 4, 5",0,"9 + 16 = 25 = 5²."],["5, 12, 13",0,"25 + 144 = 169 = 13²."],["6, 7, 9",1,"36 + 49 = 85, but 9² = 81."],["9, 12, 15",0,"81 + 144 = 225 = 15²."],["5, 6, 8",1,"25 + 36 = 61, but 8² = 64."],["8, 15, 17",0,"64 + 225 = 289 = 17²."],["2, 3, 4",1,"4 + 9 = 13, but 4² = 16."],["7, 24, 25",0,"49 + 576 = 625 = 25²."],["4, 5, 6",1,"16 + 25 = 41, but 6² = 36."],["10, 24, 26",0,"100 + 576 = 676 = 26²."]],
+ help:"<p>Let c be the <b>longest</b> side. If a² + b² = c², it is a right triangle.</p><p>If a² + b² is bigger or smaller than c², it is not.</p>"},
+order:{t:"Find the hypotenuse",nav:"Put in order",sub:"A right triangle has legs 6 and 8. Put the steps in order.",steps:["Label the legs a = 6 and b = 8","Square each leg: 36 and 64","Add the squares: 36 + 64 = 100","Take the square root: √100 = 10","The hypotenuse is c = 10"],why:"The theorem adds the squares of the legs. The square root undoes the squaring to give the length of c."},
+cer:{q:"Noah says a right triangle with legs 6 and 8 has a hypotenuse of 14, because 6 + 8 = 14. Is Noah right?",
+ claim:[["Noah is wrong: the hypotenuse is 10.",1],["Noah is right: the hypotenuse is 14.",0],["The hypotenuse is 2.",0]],
+ ev:[["6² + 8² = 36 + 64 = 100, and 10² = 100.",1],["In any triangle, one side must be shorter than the other two added together, so c can't be 14.",1],["To find the hypotenuse, you add the two legs.",0],["14² = 100.",0]],
+ re:[["The Pythagorean theorem adds the squares of the legs, not the legs. a² + b² = 100, so c = √100 = 10.",1],["The hypotenuse is always the sum of the legs.",0],["The hypotenuse is always the difference of the legs.",0]]},
+words:[["Pythagorean theorem","In a right triangle, a² + b² = c²."],["Hypotenuse","The longest side of a right triangle, across from the right angle."],["Legs","The two sides that form the right angle."],["Right triangle","A triangle with one 90° angle."],["Converse","If a² + b² = c², then the triangle is a right triangle."],["Pythagorean triple","Three whole numbers that fit a² + b² = c², like 3, 4, 5."],["Square root","A number that times itself gives the number: √25 = 5."],["Distance","The length of the straight path between two points."]],
+quiz:[["A right triangle has legs 12 and 16. What is the hypotenuse?",["20","28","4","400"],"144 + 256 = 400, and √400 = 20."],
+ ["A right triangle has hypotenuse 13 and one leg 5. What is the other leg?",["12","8","18","144"],"169 − 25 = 144, and √144 = 12."],
+ ["Which side is the hypotenuse?",["The side across from the right angle","The shortest side","Either leg","The side next to the right angle"],"The hypotenuse is opposite the right angle and is always the longest side."],
+ ["Is a triangle with sides 6, 7, 9 a right triangle?",["No, 36 + 49 = 85, not 81","Yes, because 6 + 7 is more than 9","Yes, all the sides are whole numbers","No, because 9 is not the longest side"],"6² + 7² = 85 but 9² = 81. They don't match."],
+ ["Which set of sides makes a right triangle?",["10, 24, 26","4, 5, 6","2, 3, 4","6, 7, 8"],"100 + 576 = 676 = 26²."],
+ ["A 17-ft ladder reaches 15 ft up a wall. How far is its base from the wall?",["8 ft","2 ft","32 ft","64 ft"],"289 − 225 = 64, and √64 = 8."],
+ ["What is the distance between (1, 2) and (4, 6)?",["5","7","25","3"],"The legs are 3 and 4. √(9 + 16) = √25 = 5."],
+ ["A right triangle has legs 9 and 5. What is c²?",["106","14","196","56"],"9² + 5² = 81 + 25 = 106."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

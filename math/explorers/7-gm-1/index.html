@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surface Area &amp; Volume of Prisms · 7.GM.1</title>
+<meta name="description" content="Build a box with sliders, unfold it into a net, and see how many cubes fill it and how much cardboard covers it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt}=MXK;
+const F=x=>fmt(x,3);
+const UN=["in","ft","cm","m"];
+function pg(pts,o){return `<polygon points="${pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="${o.f}" stroke="${o.s||"#fff"}" stroke-width="${o.w||2.5}"${o.d?` stroke-dasharray="${o.d}"`:""}/>`;}
+function ln(x1,y1,x2,y2,c,w){return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c||"#ffffff70"}" stroke-width="${w||1.2}"/>`;}
+function tl(x,y,s,o){o=o||{};return S.t(x,y,s,Object.assign({a:"start",s:15},o));}
+window.EX=MXK.make({code:"7.GM.1",grade:7,dom:"gm",unit:"math7-gm1",short:"Prisms: SA & volume",title:"Surface Area & Volume of Prisms",
+std:"Find the volume and surface area of rectangular prisms, including ones with fraction or decimal sides, use nets, find a missing side, and decide which measure a real problem needs.",
+card:"Build a box with sliders, unfold it into a net, and see how many cubes fill it and how much cardboard covers it.",
+lede:"<b>Volume</b> is the space inside a box. <b>Surface area</b> is the cardboard it takes to cover the outside. Click each card to see how to find them.",
+posterTitle:"Inside and Outside of a Box",
+tiles:[["vol","📦","Volume","V = l × w × h","Volume is the amount of space inside a solid. For a rectangular prism, multiply length × width × height.","A box 7 cm by 9 cm by 5 cm: V = 7 × 9 × 5 = 315 cm³."],
+["base","V=Bh","Base Times Height","V = B × h","B is the <b>area of the base</b> (l × w). Stack h layers of the base to fill the box, so V = B × h.","Base 6 in by 4 in, so B = 24 in². Height 3 in: V = 24 × 3 = 72 in³."],
+["dec","2.5","Decimal Sides","Same formula","The volume formula works with fraction and decimal sides too.","A box 2.5 in by 4 in by 3 in: V = 2.5 × 4 × 3 = 30 in³."],
+["cubic","🧊","Cubic Units","in³, ft³, cm³","Volume is measured in <b>cubic units</b>, the number of little cubes that fill the solid.","A 2 × 2 × 2 cube holds 8 unit cubes, so its volume is 8 cubic units."],
+["sa","🎁","Surface Area","Cover the outside","Surface area is the total area of all the faces. It is measured in <b>square units</b>, like the paper to wrap a gift.","A cube with edge 5 cm has 6 faces of 25 cm²: SA = 6 × 25 = 150 cm²."],
+["net","✂️","Nets","Unfold the box","A <b>net</b> is a flat pattern that folds into a solid. It lets you see and count every face.","The net of a box has 6 rectangles: top, bottom, front, back, and two sides."],
+["pairs","2lw","Faces Come in Pairs","SA = 2lw + 2lh + 2wh","A rectangular prism has 3 pairs of matching faces. Find one face from each pair, double each, and add.","Box 5 × 3 × 2: SA = 2(15) + 2(10) + 2(6) = 30 + 20 + 12 = 62 square units."],
+["open","🪴","Open Boxes","No top = 5 faces","Read carefully. A box with no top has only 5 faces, so leave the top out of the surface area.","Open box 8 × 4 × 4: closed SA = 64 + 64 + 32 = 160. Take away the 8 × 4 top: 160 − 32 = 128 units²."]],
+sims:[
+{type:"model",t:"Build a box",nav:"Build it",sub:"Move the sliders to change the box. Switch between volume and surface area to see what each one measures.",
+ ctl:[{k:"l",l:"Length",min:1,max:10,v:6,step:0.5},{k:"w",l:"Width",min:1,max:8,v:3,step:0.5},{k:"h",l:"Height",min:1,max:8,v:4,step:0.5}],
+ btns:[["vol","Volume"],["sa","Surface area"],["open","Open box (no top)"]],
+ draw(v){const l=v.l,w=v.w,h=v.h,mode=v.btn||"vol";
+  const u=Math.min(290/(l+0.55*w),255/(h+0.4*w),40),dx=0.55*w*u,dy=-0.4*w*u;
+  const x0=75+(290-(l*u+dx))/2,y0=185+(h*u-dy)/2;
+  const FR=[[x0,y0],[x0+l*u,y0],[x0+l*u,y0-h*u],[x0,y0-h*u]],TP=[[x0,y0-h*u],[x0+l*u,y0-h*u],[x0+l*u+dx,y0-h*u+dy],[x0+dx,y0-h*u+dy]],RT=[[x0+l*u,y0],[x0+l*u+dx,y0+dy],[x0+l*u+dx,y0-h*u+dy],[x0+l*u,y0-h*u]];
+  const cF=mode==="vol"?"#ffd27a":"#ffd27acc",cT=mode==="vol"?"#ffe7ad":"#f7a8ffcc",cR=mode==="vol"?"#d9a94a":"#9be07acc";
+  let g=pg(FR,{f:cF})+pg(RT,{f:cR});
+  g+=mode==="open"?pg(TP,{f:"#ffffff10",d:"7 5"}):pg(TP,{f:cT});
+  for(let i=1;i<l;i++){g+=ln(x0+i*u,y0,x0+i*u,y0-h*u,"#5a3a10aa");if(mode!=="open")g+=ln(x0+i*u,y0-h*u,x0+i*u+dx,y0-h*u+dy,"#5a3a10aa");}
+  for(let j=1;j<h;j++){g+=ln(x0,y0-j*u,x0+l*u,y0-j*u,"#5a3a10aa");g+=ln(x0+l*u,y0-j*u,x0+l*u+dx,y0-j*u+dy,"#5a3a10aa");}
+  for(let k=1;k<w;k++){const ex=k/w*dx,ey=k/w*dy;if(mode!=="open")g+=ln(x0+ex,y0-h*u+ey,x0+l*u+ex,y0-h*u+ey,"#5a3a10aa");g+=ln(x0+l*u+ex,y0+ey,x0+l*u+ex,y0-h*u+ey,"#5a3a10aa");}
+  g+=S.t(x0+l*u/2,y0+26,"l = "+F(l),{s:16,c:"#fff"})+S.t(x0-8,y0-h*u/2+6,"h = "+F(h),{s:16,a:"end"})+S.t(x0+l*u+dx/2+12,y0+dy/2+20,"w = "+F(w),{s:16,a:"start"});
+  const V=l*w*h,B=l*w,SA=2*(l*w+l*h+w*h);
+  const X=420;let p="";
+  if(mode==="vol"){p+=tl(X,50,"Volume",{s:20,c:"#ffd27a",w:800})+tl(X,84,"V = l × w × h")+tl(X,112,"= "+F(l)+" × "+F(w)+" × "+F(h))+tl(X,140,"= "+F(V)+" cubic units",{c:"#ffd27a",w:800})+tl(X,186,"Base B = l × w = "+F(B))+tl(X,214,"V = B × h = "+F(B)+" × "+F(h))+tl(X,258,"Each layer holds "+F(B),{c:"#cfe8d4",s:14})+tl(X,280,"cubes, and there are "+F(h),{c:"#cfe8d4",s:14})+tl(X,302,"layers.",{c:"#cfe8d4",s:14});}
+  else{const open=mode==="open";p+=tl(X,44,open?"Open box: 5 faces":"Surface area: 6 faces",{s:18,c:"#f7a8ff",w:800})+tl(X,76,open?"Bottom only (l × w)":"Top & bottom (l × w)",{c:"#f7a8ff",s:14})+tl(X,96,(open?"1":"2")+" × "+F(B)+" = "+F(open?B:2*B))+tl(X,126,"Front & back (l × h)",{c:"#ffd27a",s:14})+tl(X,146,"2 × "+F(l*h)+" = "+F(2*l*h))+tl(X,176,"Two sides (w × h)",{c:"#9be07a",s:14})+tl(X,196,"2 × "+F(w*h)+" = "+F(2*w*h))+tl(X,236,"SA = "+F(open?SA-B:SA),{s:20,w:800})+tl(X,260,"square units",{s:15,c:"#cfe8d4"});
+   if(open)p+=tl(X,296,"The dashed top is missing,",{s:14,c:"#ffb36b"})+tl(X,316,"so subtract "+F(B)+".",{s:14,c:"#ffb36b"});}
+  return {svg:g+p,read:[["Volume",F(V)+" units³"],["Surface area",F(mode==="open"?SA-B:SA)+" units²"],["Base area B",F(B)+" units²"]],
+   big:mode==="vol"?["Volume fills the box",`Volume counts the cubes inside: ${F(B)} in each layer times ${F(h)} layers = ${F(V)} cubic units.`]:mode==="open"?["No top, no lid",`An open box has 5 faces. Find the closed surface area (${F(SA)}) and subtract the top (${F(B)}) to get ${F(SA-B)} square units.`]:["Surface area covers the box",`Add the area of all 6 faces. Matching faces have the same color, so each pair counts twice: ${F(SA)} square units.`]};}},
+{type:"model",t:"Unfold the net",nav:"Net",sub:"A net is the box cut open and laid flat. Each color is a pair of matching faces. Change the box and watch the areas add up.",
+ ctl:[{k:"l",l:"Length",min:1,max:8,v:5},{k:"w",l:"Width",min:1,max:6,v:3},{k:"h",l:"Height",min:1,max:6,v:2}],
+ btns:[["closed","Closed box"],["open","Open box (no top)"]],
+ draw(v){const l=v.l,w=v.w,h=v.h,open=v.btn==="open";
+  const u=Math.min(380/(2*(l+w)),310/(h+2*w),34),W=2*(l+w)*u,H=(h+2*w)*u,x0=20+(380-W)/2,y0=20+(310-H)/2;
+  const faces=[["Front",x0,y0+w*u,l,h,"#ffd27a"],["Side",x0+l*u,y0+w*u,w,h,"#9be07a"],["Back",x0+(l+w)*u,y0+w*u,l,h,"#ffd27a"],["Side",x0+(2*l+w)*u,y0+w*u,w,h,"#9be07a"],["Top",x0,y0,l,w,"#f7a8ff"],["Bottom",x0,y0+(w+h)*u,l,w,"#f7a8ff"]];
+  let g="";faces.forEach(f=>{const isTop=f[0]==="Top";if(open&&isTop){g+=`<rect x="${f[1]}" y="${f[2]}" width="${f[3]*u}" height="${f[4]*u}" fill="none" stroke="#ffffff90" stroke-width="2" stroke-dasharray="6 5"/>`;if(f[3]*u>=50&&f[4]*u>=20)g+=S.t(f[1]+f[3]*u/2,f[2]+f[4]*u/2+5,"no top",{s:13,c:"#ffb36b"});return;}
+   g+=S.grid(f[1],f[2],f[3],f[4],u,f[3]*f[4],{c:f[5]});
+   if(f[3]*u>=34&&f[4]*u>=24)g+=S.t(f[1]+f[3]*u/2,f[2]+f[4]*u/2+5,String(f[3]*f[4]),{s:15,c:"#2a1405",w:800});});
+  const X=425,SA=2*(l*w+l*h+w*h);let p=tl(X,40,"Add the faces",{s:18,w:800,c:"#fff"})+
+   tl(X,72,"Front & back (l × h)",{s:14,c:"#ffd27a"})+tl(X,92,`2 × (${l} × ${h}) = ${2*l*h}`)+
+   tl(X,122,"Two sides (w × h)",{s:14,c:"#9be07a"})+tl(X,142,`2 × (${w} × ${h}) = ${2*w*h}`)+
+   tl(X,172,open?"Bottom only (l × w)":"Top & bottom (l × w)",{s:14,c:"#f7a8ff"})+tl(X,192,`${open?1:2} × (${l} × ${w}) = ${(open?1:2)*l*w}`)+
+   tl(X,234,"SA = "+(open?SA-l*w:SA),{s:22,w:800,c:"#ffd27a"})+tl(X,258,"square units",{s:15,c:"#cfe8d4"})+
+   tl(X,298,"Each little square",{s:14,c:"#cfe8d4"})+tl(X,318,"is 1 square unit.",{s:14,c:"#cfe8d4"});
+  return {svg:g+p,read:[["Surface area",(open?SA-l*w:SA)+" units²"],["Faces",open?"5":"6"],["Volume (for comparison)",l*w*h+" units³"]],
+   big:["Count every face once",open?"With no top, the net has only 5 rectangles. The pink top is gone, so only one l × w face is added.":"The net shows all 6 faces. There are 3 colors because faces come in matching pairs: SA = 2lw + 2lh + 2wh."]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Volume",()=>{const U=pick(UN),half=r(0,1);let l=r(2,12),w=r(2,8),h=r(2,9);if(half)l=r(2,8)+0.5;const V=l*w*h;
+  return {q:`Find the volume of a box that is <b>${F(l)} ${U} × ${w} ${U} × ${h} ${U}</b>.`,big:`${F(l)} × ${w} × ${h}`,a:V,show:F(V),unit:U+"³",hint:"Multiply length × width × height.",
+   steps:[`V = l × w × h`,`V = ${F(l)} × ${w} × ${h}`,`${F(l)} × ${w} = ${F(l*w)}, and ${F(l*w)} × ${h} = ${F(V)} ${U}³.`]};}],
+ ["Surface area",()=>{const U=pick(UN);if(r(0,3)===0){const e=r(2,10);return {q:`Find the surface area of a cube with edge <b>${e} ${U}</b>.`,big:`Cube, edge ${e} ${U}`,a:6*e*e,unit:U+"²",hint:"A cube has 6 faces that are all the same square.",steps:[`One face: ${e} × ${e} = ${e*e} ${U}².`,`6 faces: 6 × ${e*e} = ${6*e*e} ${U}².`]};}
+  const l=r(3,10),w=r(2,8),h=r(2,9),SA=2*(l*w+l*h+w*h);
+  return {q:`Find the surface area of a rectangular prism that is <b>${l} ${U} × ${w} ${U} × ${h} ${U}</b>.`,big:`SA of ${l} × ${w} × ${h}`,a:SA,unit:U+"²",hint:"Find the area of one face from each pair, double each one, then add.",
+   steps:[`Faces: ${l} × ${w} = ${l*w}, ${l} × ${h} = ${l*h}, ${w} × ${h} = ${w*h}.`,`Double each: ${2*l*w} + ${2*l*h} + ${2*w*h}.`,`SA = ${SA} ${U}².`]};}],
+ ["Missing side",()=>{const U=pick(UN),l=r(2,10),w=r(2,8),h=r(2,9),V=l*w*h;
+  if(r(0,1))return {q:`A box has a volume of <b>${V} ${U}³</b>. It is ${l} ${U} long and ${w} ${U} wide. How tall is it?`,big:`V = ${V}, l = ${l}, w = ${w}, h = ?`,a:h,unit:U,hint:`Divide the volume by ${l} × ${w}.`,steps:[`V = l × w × h, so h = V ÷ (l × w).`,`l × w = ${l} × ${w} = ${l*w}.`,`h = ${V} ÷ ${l*w} = ${h} ${U}.`]};
+  return {q:`A prism has a base area of <b>${l*w} ${U}²</b> and a volume of <b>${V} ${U}³</b>. What is its height?`,big:`B = ${l*w}, V = ${V}, h = ?`,a:h,unit:U,hint:"V = B × h, so divide the volume by the base area.",steps:[`V = B × h, so h = V ÷ B.`,`h = ${V} ÷ ${l*w} = ${h} ${U}.`]};}],
+ ["Real world",()=>{const t=r(0,2);
+  if(t===0){const l=r(4,12),w=r(3,8),h=r(2,6),SA=2*(l*w+l*h+w*h),A=SA-l*w;return {q:`An open box (no top) has a base <b>${l} in by ${w} in</b> and is <b>${h} in</b> tall. How much cardboard does it take?`,big:`Open box: ${l} × ${w} base, ${h} tall`,a:A,unit:"in²",hint:"Find the surface area of a closed box, then take away the top.",steps:[`Closed box: 2(${l*w}) + 2(${l*h}) + 2(${w*h}) = ${SA} in².`,`No top: subtract ${l} × ${w} = ${l*w}.`,`${SA} − ${l*w} = ${A} in².`]};}
+  if(t===1){const l=r(2,6),w=r(2,4),h=r(1,3),c=r(2,5),V=l*w*h;return {q:`A planter is <b>${l} ft × ${w} ft × ${h} ft</b>. Soil costs <b>$${c}</b> per cubic foot. How much does it cost to fill it?`,big:`${l} × ${w} × ${h} ft, $${c} per ft³`,a:V*c,show:"$"+V*c,hint:"Find the volume first, then multiply by the price per cubic foot.",steps:[`V = ${l} × ${w} × ${h} = ${V} ft³.`,`Cost = ${V} × $${c} = $${V*c}.`]};}
+  const c=r(2,4),a=r(1,5),b=r(1,4),d=r(1,3),L=a*c,W=b*c,H=d*c,n=a*b*d;return {q:`How many <b>${c}-cm cubes</b> fit in a box that is <b>${L} cm × ${W} cm × ${H} cm</b>?`,big:`${c}-cm cubes in ${L} × ${W} × ${H}`,a:n,hint:`See how many cubes fit along each edge: divide each side by ${c}.`,steps:[`Along each edge: ${L} ÷ ${c} = ${a}, ${W} ÷ ${c} = ${b}, ${H} ÷ ${c} = ${d}.`,`Cubes: ${a} × ${b} × ${d} = ${n}.`]};}]]},
+{type:"scenario",t:"Pack a care package",nav:"Care package",who:"Step",sub:"Your class is mailing a care package. Decide which measurement each job needs and do the math.",end:"Surface area covers the outside. Volume fills the inside.",
+ steps:[["📦","The shipping box is 12 in long, 10 in wide, and 6 in tall. How much space is inside it?",[["720 in³",1,"V = 12 × 10 × 6 = 720 cubic inches."],["28 in³",0,"That adds the sides. Volume multiplies them: 12 × 10 × 6 = 720 in³."],["504 in²",0,"504 in² is the surface area. The space inside is volume: 720 in³."]]],
+ ["🎁","You want to cover the whole box with wrapping paper. How much paper covers it exactly?",[["504 in²",1,"SA = 2(120) + 2(72) + 2(60) = 240 + 144 + 120 = 504 in²."],["720 in²",0,"720 is the volume. Paper covers faces, so add the 6 face areas: 504 in²."],["252 in²",0,"That counts only 3 faces. Each face has a matching partner, so double it: 504 in²."]]],
+ ["🧊","Small gift boxes are 2 in cubes. How many fit in the box, packed with no gaps?",[["90 boxes",1,"Along each edge: 12 ÷ 2 = 6, 10 ÷ 2 = 5, 6 ÷ 2 = 3. Then 6 × 5 × 3 = 90."],["360 boxes",0,"Each little box is 2 × 2 × 2 = 8 in³, not 2 in³. 720 ÷ 8 = 90."],["15 boxes",0,"That only counts one layer of the length and width. Count all 3 directions: 6 × 5 × 3 = 90."]]],
+ ["🪴","Inside, you pack a tray with no top: base 10 in by 6 in, 2 in tall. How much cardboard is the tray?",[["124 in²",1,"Closed: 2(60) + 2(20) + 2(12) = 184. No top: 184 − 60 = 124 in²."],["184 in²",0,"That includes a top. The tray is open, so subtract the 10 × 6 top: 124 in²."],["120 in³",0,"120 in³ is the volume. Cardboard is surface area: 124 in²."]]]]}],
+sort:{t:"Surface area or volume?",nav:"Sort it",sub:"Does each job need the outside covering or the space inside?",bins:["Surface area (cover it)","Volume (fill it)"],
+ items:[["Painting a toy chest",0,"Paint covers the outside faces."],["Filling a fish tank with water",1,"Water fills the space inside."],["Wrapping a present",0,"Paper covers every face."],["Filling a sandbox with sand",1,"Sand fills the inside."],["Cardboard needed to make a cereal box",0,"The cardboard is the faces of the box."],["How much cereal fits in the box",1,"Cereal fills the space inside."],["Covering a book with paper",0,"The cover wraps around the outside."],["Soil to fill a planter",1,"Soil fills the space inside."],["Ice that fits in a cooler",1,"Ice fills the inside."],["Stickers to cover every side of a block",0,"Stickers cover the faces."]],
+ help:"<p><b>Surface area</b> is about the outside: paint, paper, cardboard, stickers. It uses square units.</p><p><b>Volume</b> is about the inside: water, sand, soil, cereal. It uses cubic units.</p>"},
+order:{t:"Steps for surface area",nav:"Put in order",sub:"Put the steps for finding the surface area of a box in order.",steps:["Write down the length, width, and height","Find the area of one face from each of the 3 pairs","Multiply each of those areas by 2","Add the three doubled areas","Label the answer in square units"],why:"Faces come in 3 matching pairs. Find one face from each pair, double them, add, and use square units because surface area is an area."},
+cer:{q:"Jada says a 1 × 1 × 8 box and a 2 × 2 × 2 box need the same amount of cardboard because they hold the same amount. Is she right?",
+ claim:[["Jada is wrong: the 1 × 1 × 8 box needs more cardboard.",1],["Jada is right: same volume means same cardboard.",0],["The 2 × 2 × 2 box needs more cardboard.",0]],
+ ev:[["SA of 1 × 1 × 8 = 2(1) + 2(8) + 2(8) = 34 square units.",1],["SA of 2 × 2 × 2 = 6 × 4 = 24 square units.",1],["Two boxes with the same volume always have the same surface area.",0],["The 2 × 2 × 2 box has 8 faces.",0],["The long box has four 1 × 8 faces, which is 32 square units by themselves.",1]],
+ re:[["Volume measures the inside and surface area measures the outside. Boxes can hold the same amount but have different surface areas, so the long, thin box needs more cardboard.",1],["Bigger numbers in the dimensions always mean more volume.",0],["Cardboard depends only on how much the box holds.",0]]},
+words:[["Volume","The amount of space inside a 3-D figure, measured in cubic units."],["Surface area","The total area of all the faces of a 3-D figure, measured in square units."],["Rectangular prism","A solid with six rectangular faces."],["Net","A flat 2-D pattern that folds into a 3-D figure."],["Face","A flat surface of a solid."],["Base","The face used to describe a prism. B is its area."],["Cubic unit","A cube that is 1 unit on each edge, used to measure volume."],["Square unit","A square that is 1 unit on each side, used to measure area."]],
+quiz:[["What is the volume of a box 4.5 ft × 2 ft × 6 ft?",["54 ft³","12.5 ft³","27 ft³","42 ft²"],"V = 4.5 × 2 × 6 = 54 ft³."],
+ ["What is the surface area of a 6 × 2 × 2 prism?",["56 units²","24 units²","48 units²","28 units²"],"SA = 2(12) + 2(12) + 2(4) = 24 + 24 + 8 = 56 units²."],
+ ["A box has volume 120 in³, length 6 in, and width 5 in. What is its height?",["4 in","109 in","20 in","24 in"],"h = 120 ÷ (6 × 5) = 120 ÷ 30 = 4 in."],
+ ["How many pairs of matching faces does a rectangular prism have?",["3","2","6","4"],"Top and bottom, front and back, and the two sides: 3 pairs."],
+ ["To find how much paint covers a box, you find its…",["Surface area","Volume","Height","Base only"],"Paint covers the outside faces, so you need surface area."],
+ ["Which unit measures volume?",["cm³","cm²","cm","cm⁴"],"Volume is measured in cubic units, like cm³."],
+ ["A box without a top is 8 × 4 × 4 (base 8 by 4). How much cardboard is needed?",["128 units²","160 units²","96 units²","128 units³"],"Closed SA = 64 + 64 + 32 = 160. Subtract the 8 × 4 top: 160 − 32 = 128 units²."],
+ ["How many 3-cm cubes fit in a box 18 × 6 × 3 cm?",["12","36","324","108"],"18 ÷ 3 = 6, 6 ÷ 3 = 2, 3 ÷ 3 = 1, so 6 × 2 × 1 = 12 cubes."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

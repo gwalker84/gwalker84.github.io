@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear Inequalities · PA.A.4</title>
+<meta name="description" content="Graph inequalities on a number line, test values, and watch the symbol flip when you divide by a negative.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,shuffle}=MXK;const fr=(n,d)=>MXK.fr(n,d).replace(/^-/,"−");
+const lin=(a,b,v)=>{v=v||"x";let s="";if(a!==0)s=(a===1?"":a===-1?"−":fmt(a))+v;if(b!==0||!s)s+=s?(b<0?" − ":" + ")+fmt(Math.abs(b)):fmt(b);return s;};
+const ST={gt:">",ge:"≥",lt:"<",le:"≤"},SH={gt:">",ge:"≥",lt:"&lt;",le:"≤"},FL={gt:"lt",lt:"gt",ge:"le",le:"ge"},OC={gt:"ge",ge:"gt",lt:"le",le:"lt"};
+const KEYS=["gt","ge","lt","le"],big=k=>k==="gt"||k==="ge",closed=k=>k==="ge"||k==="le";
+const test=(L,k,R)=>k==="gt"?L>R:k==="ge"?L>=R:k==="lt"?L<R:L<=R;
+const DARK="#1a2660";
+/* number line with an inequality graphed: boundary n, kind k */
+function graph(lo,hi,step,n,k,o){o=o||{};const x0=o.x0||40,x1=o.x1||600,y=o.y||200,X=v=>x0+(v-lo)/(hi-lo)*(x1-x0);let g="";
+ const nx=Math.max(x0-12,Math.min(x1+12,X(n))),end=big(k)?x1+14:x0-14,inside=n>=lo&&n<=hi;
+ if(inside||(big(k)?n<lo:n>hi)){const from=inside?nx:(big(k)?x0-14:x1+14);g+=`<line x1="${from}" y1="${y}" x2="${end}" y2="${y}" stroke="#9be07a" stroke-width="9" stroke-linecap="round"/><path d="M${end+(big(k)?12:-12)} ${y} L${end} ${y-11} L${end} ${y+11} Z" fill="#9be07a"/>`;}
+ g+=S.line(lo,hi,step,[],{x0,x1,y,every:o.every||1,fs:o.fs||14,lab:v=>fmt(v)});
+ if(inside)g+=`<circle cx="${X(n)}" cy="${y}" r="11" fill="${closed(k)?"#9be07a":DARK}" stroke="#9be07a" stroke-width="4"/>`;
+ return {g,X};}
+window.EX=MXK.make({code:"PA.A.4",grade:8,dom:"alg",unit:"math8-paa4",short:"Inequalities",title:"Linear Inequalities",
+std:"Solve multi-step linear inequalities, reversing the symbol when multiplying or dividing by a negative, graph the solutions on a number line, and write inequalities for real-life limits.",
+card:"Graph inequalities on a number line, test values, and watch the symbol flip when you divide by a negative.",
+lede:"An <b>inequality</b> compares two amounts with &lt;, &gt;, ≤, or ≥. It usually has <b>infinitely many</b> solutions, so we show them on a number line. Solve it like an equation, with one big rule: <b>flip the symbol</b> when you multiply or divide by a negative. Click each card to see how it works.",
+posterTitle:"More, Less, and Everything Between",
+tiles:[["sym","<  >","Inequality Symbols","Four ways to compare","&lt; less than, &gt; greater than, ≤ less than or equal to, ≥ greater than or equal to.","x &gt; 4 means any number bigger than 4. x ≤ 4 means 4 or anything smaller."],
+["open","○","Open Circle","Not included","Use an open circle for &lt; or &gt;. The boundary number itself is <b>not</b> a solution.","x &gt; 5: open circle at 5, because 5 &gt; 5 is false."],
+["closed","●","Closed Circle","Included","Use a closed (filled) circle for ≤ or ≥. The boundary number <b>is</b> a solution.","x ≥ −2: closed circle at −2, because −2 ≥ −2 is true."],
+["shade","➡️","Which Way to Shade","Greater goes right","With x on the left, shade right for greater than and left for less than.","x ≤ −4: closed circle at −4, shade left."],
+["solve","3x−5>7","Solving Inequalities","Like an equation","Use inverse operations on both sides, the same as an equation.","3x − 5 &gt; 7 → 3x &gt; 12 → x &gt; 4."],
+["flip","🔄","Flip the Symbol","Dividing by a negative","When you multiply or divide both sides by a <b>negative</b>, reverse the symbol.","−2x + 1 ≤ 9 → −2x ≤ 8 → x ≥ −4 (flipped)."],
+["words","💬","Words to Symbols","At least, at most","“At least” means ≥. “At most” and “no more than” mean ≤. “More than” means &gt;. “Fewer than” means &lt;.","You need at least 300 points: p ≥ 300."],
+["bound","=","Boundary Point","Where it starts","The boundary point is the solution of the related equation. Test a value on one side to check.","2x + 3 &lt; 11: 2x + 3 = 11 gives x = 4. Test 3: 9 &lt; 11 ✓, so x &lt; 4."]],
+sims:[
+{type:"model",t:"Graph an inequality",nav:"Number line",sub:"Pick a symbol and move the boundary. Then slide the test value to see whether it is a solution.",
+ ctl:[{k:"n",l:"Boundary number",min:-8,max:8,v:3},{k:"t",l:"Test value",min:-10,max:10,v:5}],btns:[["gt","x >"],["ge","x ≥"],["lt","x <"],["le","x ≤"]],
+ draw(v){const k=ST[v.btn]?v.btn:"gt",n=v.n,ok=test(v.t,k,n),G=graph(-10,10,1,n,k,{y:190,every:2});let g=G.g;
+  g+=S.t(320,58,`x ${ST[k]} ${fmt(n)}`,{s:40,w:800,c:"#ffd27a"});
+  const tx=G.X(v.t);g+=`<path d="M${tx} 162 L${tx-9} 146 L${tx+9} 146 Z" fill="${ok?"#9be07a":"#ff9b9b"}"/>`+S.t(Math.max(60,Math.min(580,tx)),136,`test ${fmt(v.t)} ${ok?"✓":"✗"}`,{s:15,c:ok?"#9be07a":"#ff9b9b"});
+  g+=S.t(320,262,closed(k)?`Closed circle: ${fmt(n)} is included`:`Open circle: ${fmt(n)} is not included`,{s:17});
+  g+=S.t(320,292,big(k)?`Shade right: numbers greater than ${fmt(n)}`:`Shade left: numbers less than ${fmt(n)}`,{s:17,c:"#cfe8d4"});
+  g+=S.t(320,328,`${fmt(v.t)} ${ST[k]} ${fmt(n)} is ${ok?"true, so "+fmt(v.t)+" is a solution":"false, so "+fmt(v.t)+" is not a solution"}`,{s:17,c:ok?"#9be07a":"#ff9b9b"});
+  return {svg:g,read:[["Inequality",`x ${ST[k]} ${fmt(n)}`],["Circle",closed(k)?"Closed":"Open"],[`Is ${fmt(v.t)} a solution?`,ok?"Yes":"No"]],
+   big:["Reading the graph",`Every number on the green part makes x ${ST[k]} ${fmt(n)} true. There are infinitely many solutions, not just one.`]};}},
+{type:"model",t:"Solve it and watch for the flip",nav:"Flip test",sub:"Build ax + b ? c. The steps solve it. Make a negative and watch the symbol reverse.",
+ ctl:[{k:"a",l:"a (number with x)",min:-5,max:5,v:-2},{k:"b",l:"b",min:-6,max:6,v:1},{k:"c",l:"c",min:-10,max:10,v:9}],btns:[["le","≤"],["lt","<"],["ge","≥"],["gt",">"]],
+ draw(v){const k=ST[v.btn]?v.btn:"le",{a,b,c}=v;let g=S.t(320,50,`${lin(a,b)} ${ST[k]} ${fmt(c)}`,{s:30,w:800,c:"#ffd27a"});
+  if(a===0){const ok=test(b,k,c);g+=S.t(320,96,`0x is always 0, so this says ${fmt(b)} ${ST[k]} ${fmt(c)}.`,{s:18})+S.t(320,130,ok?"That is true for every x: all numbers work.":"That is false for every x: no number works.",{s:18,c:ok?"#9be07a":"#ff9b9b"});
+   const X=t=>40+(t+16)/32*560;g+=S.line(-16,16,2,[],{x0:40,x1:600,y:230,fs:13});if(ok)g+=`<line x1="28" y1="230" x2="612" y2="230" stroke="#9be07a" stroke-width="9" stroke-linecap="round"/>`+S.line(-16,16,2,[],{x0:40,x1:600,y:230,fs:13});
+   g+=S.t(320,310,"Pick a number other than 0 for a to solve for x.",{s:16,c:"#cfe8d4"});
+   return {svg:g,read:[["Solution",ok?"all numbers":"none"],["Circle","none"],["Flip?","No"]],big:["No x left",ok?"The x-term disappears and what's left is always true, so every number is a solution.":"The x-term disappears and what's left is false, so nothing is a solution."]};}
+  const k2=a<0?FL[k]:k,bd=(c-b)/a,bs=fr(c-b,a);
+  g+=S.t(320,96,b===0?`${lin(a,0)} ${ST[k]} ${fmt(c)}   (no number to move)`:`${lin(a,0)} ${ST[k]} ${fmt(c-b)}   (${b<0?"add "+Math.abs(b):"subtract "+b} on both sides)`,{s:18});
+  g+=S.t(320,134,`x ${ST[k2]} ${bs}   (divide by ${fmt(a)}${a<0?": flip the symbol!":""})`,{s:19,c:a<0?"#ffb36b":"#fff"});
+  g+=graph(-16,16,2,bd,k2,{y:220,fs:13}).g;
+  const tv=big(k2)?Math.floor(bd)+1:Math.ceil(bd)-1,L=a*tv+b;
+  g+=S.t(320,296,`Check x = ${fmt(tv)}: ${fmt(a)}(${fmt(tv)})${b===0?"":b<0?" − "+Math.abs(b):" + "+b} = ${fmt(L)}, and ${fmt(L)} ${ST[k]} ${fmt(c)} ${test(L,k,c)?"✓":"✗"}`,{s:16,c:"#cfe8d4"});
+  if(Math.abs(bd)>16)g+=S.t(320,330,"The boundary is off this number line.",{s:15,c:"#ffb36b"});
+  return {svg:g,read:[["Solution",`x ${ST[k2]} ${bs}`],["Circle",closed(k2)?"Closed":"Open"],["Flip?",a<0?"Yes: divided by a negative":"No"]],
+   big:[a<0?"The symbol flipped":"No flip needed",a<0?`Dividing by ${fmt(a)} reverses the order of numbers, so ${ST[k]} becomes ${ST[k2]}. The check shows the flipped answer works.`:`Dividing by a positive number keeps the symbol the same. The check shows a number from the shaded part works.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Solve",()=>{let k=pick(KEYS),s=r(-8,8),q,st,coef,ch,ans;
+  if(r(0,1)){let a=r(1,6)*pick([1,-1,-1]);const b=r(-10,10),c=a*s+b;q=`${lin(a,b)} ${SH[k]} ${fmt(c)}`;coef=a;st=[b===0?`${lin(a,0)} ${SH[k]} ${fmt(c)}`:`${b<0?"Add "+(-b):"Subtract "+b} on both sides: ${lin(a,0)} ${SH[k]} ${fmt(c-b)}.`];}
+  else{let a=r(1,8),c2=r(1,8);while(c2===a)c2=r(1,8);const b=r(-9,9),d=(a-c2)*s+b;q=`${lin(a,b)} ${SH[k]} ${lin(c2,d)}`;coef=a-c2;st=[`Subtract ${lin(c2,0)} from both sides: ${lin(a-c2,b)} ${SH[k]} ${fmt(d)}.`,`${b<0?"Add "+(-b):"Subtract "+b}: ${lin(a-c2,0)} ${SH[k]} ${fmt(d-b)}.`];}
+  const k2=coef<0?FL[k]:k,alt=s===0?3:-s;ans=`x ${SH[k2]} ${fmt(s)}`;ch=[ans,`x ${SH[FL[k2]]} ${fmt(s)}`,`x ${SH[k2]} ${fmt(alt)}`,`x ${SH[OC[k2]]} ${fmt(s)}`];
+  st.push(coef===1?`So x ${SH[k2]} ${fmt(s)}.`:`Divide by ${fmt(coef)}${coef<0?" and flip the symbol":""}: x ${SH[k2]} ${fmt(s)}.`);
+  return {q:`Solve <b>${q}</b>.`,big:q,choices:ch,a:ans,show:ans.replace("&lt;","<"),hint:coef<0?"Watch out: you will divide by a negative number.":"Use inverse operations, just like an equation.",steps:st};}],
+ ["Read the graph",()=>{const n=r(-7,7),k=pick(KEYS),G=graph(-10,10,1,n,k,{y:170,every:2});const ch=KEYS.map(x=>`x ${SH[x]} ${fmt(n)}`),ans=`x ${SH[k]} ${fmt(n)}`;
+  return {q:"Which inequality does the number line show?",svg:G.g,choices:ch,a:ans,show:ans.replace("&lt;","<"),hint:"Open or closed circle? Which way is it shaded?",steps:[`The circle at ${fmt(n)} is ${closed(k)?"closed, so "+fmt(n)+" is included":"open, so "+fmt(n)+" is not included"}.`,`It is shaded ${big(k)?"right (greater)":"left (less)"}.`,`So the graph shows ${ans}.`]};}],
+ ["Test values",()=>{if(r(0,1)){const a=r(2,7),s=r(-6,10),b=r(-9,12),c=a*s+b,k=pick(KEYS);return {q:`What is the boundary point of <b>${lin(a,b)} ${SH[k]} ${fmt(c)}</b>?`,big:`${lin(a,b)} ${SH[k]} ${fmt(c)}`,a:s,show:fmt(s),hint:`Solve the related equation ${lin(a,b)} = ${fmt(c)}.`,steps:[`Related equation: ${lin(a,b)} = ${fmt(c)}.`,`${lin(a,0)} = ${fmt(c-b)}.`,`x = ${fmt(s)}. That is the boundary point.`]};}
+  let a=r(1,6)*pick([1,-1]);const s=r(-5,6),b=r(-8,8),c=a*s+b,k=pick(KEYS),f=v=>test(a*v+b,k,c),cand=shuffle([s-3,s-2,s-1,s,s+1,s+2,s+3]),yes=cand.filter(f),no=cand.filter(v=>!f(v));
+  const right=yes[0],ch=[right,...no.slice(0,3)].map(String),k2=a<0?FL[k]:k;
+  return {q:`Which value is a solution of <b>${lin(a,b)} ${SH[k]} ${fmt(c)}</b>?`,big:`${lin(a,b)} ${SH[k]} ${fmt(c)}`,choices:ch.map(x=>fmt(+x)),a:fmt(right),hint:"Substitute each value. Which one makes the statement true?",steps:[`Solving gives x ${SH[k2]} ${fmt(s)}.`,`Check ${fmt(right)}: ${fmt(a)}(${fmt(right)})${b===0?"":b<0?" − "+(-b):" + "+b} = ${fmt(a*right+b)}, and ${fmt(a*right+b)} ${SH[k]} ${fmt(c)} is true.`,"The other values make it false."]};}],
+ ["Word problems",()=>{if(r(0,1)){const f=r(8,25),p=r(4,9),n=r(3,12),M=f+p*n+r(0,p-1);return {q:`You have $${M}. You buy a $${f} shirt and some socks that cost $${p} a pair. What is the <b>most</b> pairs of socks you can buy?`,big:`${f} + ${p}s ≤ ${M}`,a:n,unit:"pairs",hint:`Write ${f} + ${p}s ≤ ${M} and solve. You can only buy whole pairs.`,steps:[`${f} + ${p}s ≤ ${M}`,`${p}s ≤ ${M-f}, so s ≤ ${fmt((M-f)/p,2)}.`,`Round down to a whole pair: at most ${n} pairs.`]};}
+  const e=r(10,40),h=r(50,200),L=r(3,12),N=h+e*(L-1)+r(1,e);return {q:`You have ${h} points and earn ${e} points per level. You need <b>at least ${N}</b> points. What is the fewest levels you must finish?`,big:`${h} + ${e}L ≥ ${N}`,a:L,unit:"levels",hint:`Write ${h} + ${e}L ≥ ${N}. You can only finish whole levels.`,steps:[`${h} + ${e}L ≥ ${N}`,`${e}L ≥ ${N-h}, so L ≥ ${fmt((N-h)/e,2)}.`,`Round up to a whole level: at least ${L} levels.`]};}]]},
+{type:"scenario",t:"Fall carnival",nav:"Carnival",who:"Booth",sub:"You're at the school fall carnival with $20. Use inequalities to make your money and points work.",end:"Inequalities show every choice that fits your limit.",
+ steps:[["🎪","Entry costs $5 and each ride ticket costs $3. You can spend at most $20. Which inequality fits?",[["5 + 3t ≤ 20",1,"“At most $20” means the total is less than or equal to 20."],["5 + 3t ≥ 20",0,"≥ would mean you must spend $20 or more. You can't go over."],["5t + 3 ≤ 20",0,"The $3 goes with each ticket t. The $5 is paid once."]]],
+ ["🎟️","Solve 5 + 3t ≤ 20.",[["t ≤ 5",1,"Subtract 5: 3t ≤ 15. Divide by 3: t ≤ 5."],["t ≥ 5",0,"You divided by a positive 3, so the symbol does not flip."],["t ≤ 8.3",0,"Subtract the 5 first: 3t ≤ 15."]]],
+ ["🧸","You need at least 50 points to win a bear. You have 14 and each game gives 8 points. Solving 14 + 8g ≥ 50 gives g ≥ 4.5. How many games must you play?",[["5 games",1,"You can't play half a game, and 4 games gives only 46 points. Round up to 5."],["4 games",0,"14 + 8(4) = 46, which is less than 50."],["4.5 games",0,"You can only play whole games. Round up."]]],
+ ["🌡️","Rides stay open when it is at least 40°F. How do you graph t ≥ 40?",[["Closed circle at 40, shade right",1,"40 is included (≥), and warmer temperatures are to the right."],["Open circle at 40, shade right",0,"An open circle would leave out exactly 40°F, but 40 is allowed."],["Closed circle at 40, shade left",0,"Shading left would show colder temperatures."]]]]}],
+sort:{t:"Open or closed circle?",nav:"Sort it",sub:"Decide which circle each inequality needs on a number line.",bins:["Open circle","Closed circle"],
+ items:[["x > 5",0,"5 is not included."],["x ≤ −4",1,"−4 is included."],["You must be at least 13",1,"At least means ≥, so 13 is included."],["No more than 30 students",1,"No more than means ≤."],["Fewer than 10 people",0,"Fewer than means <, so 10 is not included."],["More than 2 hours",0,"More than means >."],["x ≥ 0",1,"0 is included."],["x < 7",0,"7 is not included."],["At most 100 points",1,"At most means ≤."],["−2x > 6, so x < −3",0,"After flipping it is still strict (<), so −3 is not included."]],
+ help:"<p><b>Open circle</b>: &lt; or &gt; (more than, fewer than). The boundary is not a solution.</p><p><b>Closed circle</b>: ≤ or ≥ (at least, at most, no more than). The boundary is a solution.</p>"},
+order:{t:"Solve −2x + 1 ≤ 9",nav:"Put in order",sub:"Put the steps in order.",steps:["Subtract 1 from both sides: −2x ≤ 8","Divide both sides by −2","Reverse the symbol because you divided by a negative","Write the answer: x ≥ −4","Graph a closed circle at −4 and shade right"],why:"Undo the adding first, then divide. Dividing by a negative flips the symbol. ≥ means a closed circle with shading to the right."},
+cer:{q:"Mia solves −3x < 12 and gets x < −4. Is Mia right?",
+ claim:[["Mia is wrong: the answer is x > −4.",1],["Mia is right: x < −4.",0],["The answer is x < 4.",0]],
+ ev:[["Test x = 0: −3(0) = 0, and 0 < 12 is true. 0 is in x > −4 but not in Mia's answer.",1],["Test x = −5: −3(−5) = 15, and 15 < 12 is false. But −5 is in Mia's answer.",1],["Dividing by a negative never changes the symbol.",0],["x = −10 makes −3x < 12 true.",0]],
+ re:[["Dividing both sides by −3 reverses the order of the numbers, so the symbol must flip from less than to greater than: x > −4.",1],["You only flip the symbol when the answer is negative.",0],["The symbol always stays the same, just like an equation.",0]]},
+words:[["Inequality","A statement that compares two amounts using <, >, ≤, or ≥."],["Solution set","All the values that make an inequality true."],["Boundary point","The number where the solution set starts on a number line."],["Open circle","Shows the boundary point is not included (< or >)."],["Closed circle","Shows the boundary point is included (≤ or ≥)."],["Reverse the symbol","Flip the inequality when you multiply or divide by a negative."],["Constraint","A limit in a problem, like a budget or a minimum score."],["At least / at most","At least means ≥ (that much or more). At most means ≤ (that much or less)."]],
+quiz:[["Solve 3x − 5 > 7.",["x > 4","x < 4","x > 2/3","x > 12"],"Add 5: 3x > 12. Divide by 3: x > 4."],
+ ["Solve −2x + 1 ≤ 9.",["x ≥ −4","x ≤ −4","x ≥ 4","x ≤ 4"],"−2x ≤ 8. Divide by −2 and flip: x ≥ −4."],
+ ["When do you reverse the inequality symbol?",["When multiplying or dividing by a negative","When adding a negative","Whenever x is on the right","Every time you subtract"],"Only multiplying or dividing both sides by a negative flips the symbol."],
+ ["How is x ≥ 3 graphed?",["Closed circle at 3, shade right","Open circle at 3, shade right","Closed circle at 3, shade left","Open circle at 3, shade left"],"≥ includes 3 (closed) and means greater (right)."],
+ ["“At most” means…",["≤","≥","<",">"],"At most means that amount or less."],
+ ["Which value is a solution of 2x + 3 < 11?",["3","4","5","6"],"x < 4. Check 3: 9 < 11 is true. At 4: 11 < 11 is false."],
+ ["You have $60. A shirt costs $15 and socks cost $9 a pair. What is the most pairs you can buy?",["5","6","4","45"],"15 + 9s ≤ 60, so 9s ≤ 45 and s ≤ 5."],
+ ["What is the boundary point of 3x + 4 ≥ 25?",["7","29/3","21","8"],"Solve 3x + 4 = 25: 3x = 21, so x = 7."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

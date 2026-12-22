@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decimals &amp; Fractions · 5.N.1</title>
+<meta name="description" content="Zoom into place value, slide decimals onto a number line, and see that 2/4, 1/2, and 0.5 name the same amount.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,fr,gcd}=MXK;
+const PV=["ones","tenths","hundredths","thousandths"];
+window.EX=MXK.make({code:"5.N.1",grade:5,dom:"num",unit:"math5-n1",short:"Decimals & fractions",title:"Decimals & Fractions",
+std:"Represent decimal fractions (tenths, hundredths, and thousandths) with models, words, and numbers; compare and order decimals; and find equivalent fractions and simplest form.",
+card:"Zoom into place value, slide decimals onto a number line, and see that 2/4, 1/2, and 0.5 name the same amount.",
+lede:"Decimals and fractions are two ways to write <b>part of a whole</b>. Every place to the right of the decimal point is <b>10 times smaller</b> than the place to its left. Click each card to see how it works.",
+posterTitle:"Parts of a Whole",
+tiles:[["place","3.256","Decimal Place Value","Tenths to thousandths","The places right of the decimal point are <b>tenths</b>, <b>hundredths</b>, and <b>thousandths</b>. Each place is worth 10 times the place to its right.","In 3.256, the 2 is 2 tenths (0.2), the 5 is 5 hundredths (0.05), and the 6 is 6 thousandths (0.006)."],
+["forms","📝","Three Ways to Write It","Standard, word, expanded","A decimal can be written in <b>standard form</b> (4.07), <b>word form</b> (four and seven hundredths), or <b>expanded form</b> (4 + 0.07).","0.385 = three hundred eighty-five thousandths = 0.3 + 0.08 + 0.005."],
+["compare",">","Comparing Decimals","Line up the points","Line up the decimal points and compare place by place from the left. The first place that is different decides. Adding zeros at the end does not change a decimal: 0.4 = 0.40.","Is 0.6 or 0.58 greater? 0.60 vs 0.58: 6 tenths beats 5 tenths, so 0.6 &gt; 0.58."],
+["equiv","½","Equivalent Fractions","Same amount","Multiply or divide the numerator and denominator by the <b>same number</b> to get an equivalent fraction. The amount does not change.","1/2 = 2/4 = 3/6 = 50/100."],
+["simplest","÷","Simplest Form","Divide by the GCF","A fraction is in <b>simplest form</b> when the numerator and denominator have no common factor except 1. Divide both by their greatest common factor.","12/18: the GCF is 6, so 12/18 = 2/3."],
+["convert","0.75","Fractions to Decimals","Tenths & hundredths","A fraction with a denominator of 10 or 100 can be read as a decimal. Other fractions can sometimes be renamed with a denominator of 10 or 100 first.","3/4 = 75/100 = 0.75. 7/10 = 0.7."],
+["bench","🎯","Benchmarks","0, 1/2, 1","Compare fractions to the benchmarks 0, 1/2, and 1. A fraction is more than 1/2 when its numerator is more than half its denominator.","5/8 &gt; 1/2 because 5 is more than half of 8. 3/10 &lt; 1/2."],
+["model","🟩","Hundredths Grid","See it","A 10 × 10 grid has 100 squares. Each square is one hundredth (0.01). Each row or column of 10 is one tenth (0.1).","Shade 37 squares to show 0.37, or 3 tenths and 7 hundredths."]],
+sims:[
+{type:"model",t:"Build a decimal",nav:"Build it",sub:"Move the sliders to build a decimal. Watch the grids and the three ways to write it change.",
+ ctl:[{k:"o",l:"Ones",min:0,max:3,v:1},{k:"t",l:"Tenths",min:0,max:9,v:4},{k:"h",l:"Hundredths",min:0,max:9,v:2},{k:"th",l:"Thousandths",min:0,max:9,v:0}],
+ draw(v){const val=v.o+v.t/10+v.h/100+v.th/1000,str=v.o+"."+v.t+v.h+v.th;let g="";
+  const n=v.o+1,x0=320-(n*140-10)/2;
+  for(let i=0;i<v.o;i++)g+=S.grid(x0+i*140,24,10,10,13,100,{c:"#9be07a"});
+  g+=S.grid(x0+v.o*140,24,10,10,13,v.t*10+v.h,{c:"#ffd27a"});
+  g+=S.t(320,214,str.replace(/0+$/,"").replace(/\.$/,"")||"0",{s:50,w:800,c:"#fff"});
+  const parts=[v.o?String(v.o):"",v.t?"0."+v.t:"",v.h?"0.0"+v.h:"",v.th?"0.00"+v.th:""].filter(Boolean);
+  g+=S.t(320,254,"Expanded: "+(parts.join(" + ")||"0"),{s:19,c:"#ffd27a"});
+  g+=S.t(320,288,"Each grid = 1 whole · each row = 0.1 · each square = 0.01",{s:15,c:"#cfe8d4"});
+  if(v.th)g+=S.t(320,318,"Thousandths are too small to see: each is 1/10 of a little square!",{s:14,c:"#ffb36b"});
+  return {svg:g,read:[["Standard form",fmt(val,3)],["Fraction",v.th?fr(Math.round(val*1000),1000):v.h?fr(Math.round(val*100),100):fr(Math.round(val*10),10)],["Closest whole",String(Math.round(val))]],
+   big:["Place value",`The digit in each place is worth 10 times the same digit one place to the right. ${v.t} tenths = ${v.t*10} hundredths.`]};}},
+{type:"model",t:"Equivalent fraction strips",nav:"Fraction strips",sub:"Pick a fraction, then cut each part into more pieces. The shaded amount never changes, so the fractions are equivalent.",
+ ctl:[{k:"n",l:"Numerator",min:1,max:9,v:2},{k:"d",l:"Denominator",min:2,max:10,v:3},{k:"m",l:"Cut each part into",min:1,max:5,v:2,u:" pieces"}],
+ draw(v){const n=Math.min(v.n,v.d),d=v.d,m=v.m,g=S.bar(130,60,460,60,d,n,{label:n+"/"+d,c:"#9be07a"})+S.bar(130,160,460,60,d*m,n*m,{label:(n*m)+"/"+(d*m),c:"#ffd27a"});
+  const s=fr(n,d);return {svg:g+S.t(320,270,`${n}/${d} = ${n*m}/${d*m}`,{s:34,w:800})+S.t(320,310,`Multiply top and bottom by ${m}.  Simplest form: ${s}`,{s:17,c:"#cfe8d4"}),
+   read:[["Decimal",fmt(n/d,3)+(String(round3(n/d)).length>5?"…":"")],["Simplest form",s],["Compared with 1/2",n*2>d?"more than 1/2":n*2===d?"equal to 1/2":"less than 1/2"]]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Place value",()=>{const o=r(0,9),t=r(0,9),h=r(1,9),th=r(1,9),s=o+"."+t+h+th,k=r(1,3),dig=[t,h,th][k-1];return {q:`What is the value of the digit <b>${dig}</b> in the ${PV[k]} place of <b>${s}</b>? Write it as a decimal.`,big:s,a:dig/Math.pow(10,k),show:fmt(dig/Math.pow(10,k),3),hint:`The ${PV[k]} place is ${k} place${k>1?"s":""} right of the decimal point.`,steps:[`${s}: the ${PV[k]} digit is ${dig}.`,`${dig} ${PV[k]} = ${fmt(dig/Math.pow(10,k),3)}.`]};}],
+ ["Compare",()=>{let a=r(10,99)/100,b=pick([r(1,9)/10,r(100,999)/1000,r(10,99)/100]);if(a===b)b=round3(b+0.01);const sa=fmt(a,3),sb=fmt(b,3),ans=a>b?">":"<";return {q:`Which symbol makes it true? <b>${sa} __ ${sb}</b>`,big:sa+"  ?  "+sb,choices:[">","<","="],a:ans,hint:"Add zeros so both have the same number of decimal places, then compare from the left.",steps:[`Write both with three places: ${a.toFixed(3)} and ${b.toFixed(3)}.`,`Compare from the left: ${sa} ${ans} ${sb}.`]};}],
+ ["Simplest form",()=>{const d0=pick([3,4,5,6,7,8,9,10]);let n0=r(1,d0-1);while(gcd(n0,d0)>1)n0=r(1,d0-1);const m=r(2,6),n=n0*m,d=d0*m;return {q:`Write <b>${n}/${d}</b> in simplest form.`,big:n+"/"+d,a:fr(n0,d0),text:true,simplest:true,hint:`Find a number that divides both ${n} and ${d}.`,steps:[`The greatest common factor of ${n} and ${d} is ${gcd(n,d)}.`,`${n} ÷ ${gcd(n,d)} = ${n0} and ${d} ÷ ${gcd(n,d)} = ${d0}.`,`${n}/${d} = ${n0}/${d0}.`]};}],
+ ["To a decimal",()=>{const P=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[r(1,9),10],[r(11,99),100],[7,20],[9,25],[3,50]],[n,d]=pick(P),m=100/d;return {q:`Write <b>${n}/${d}</b> as a decimal.`,big:n+"/"+d,a:n/d,show:fmt(n/d,3),hint:d===10||d===100?"Read the fraction: tenths or hundredths.":`Make the denominator 100: multiply top and bottom by ${m}.`,steps:d===10||d===100?[`${n}/${d} is read “${n} ${d===10?"tenths":"hundredths"}.”`,`= ${fmt(n/d,3)}`]:[`${n}/${d} = ${n*m}/100 (multiply by ${m}).`,`${n*m} hundredths = ${fmt(n/d,3)}.`]};}]]},
+{type:"scenario",t:"Decimals at the track meet",nav:"Track meet",who:"Race",sub:"You are the official timer at a track meet. Use place value to decide each result.",end:"The smallest time wins a race; the biggest distance wins a jump.",
+ steps:[["⏱️","Two runners finish the 100-meter dash in 12.4 seconds and 12.38 seconds. Who wins?",[["The runner with 12.38 seconds",1,"12.38 &lt; 12.40, so 12.38 seconds is faster. A smaller time wins a race."],["The runner with 12.4 seconds",0,"Write 12.4 as 12.40. Then 12.38 is less, so it is faster."],["It's a tie",0,"12.4 = 12.40, which is not the same as 12.38."]]],
+ ["🦘","Long jumps: 3.09 m, 3.9 m, and 3.19 m. Which jump is longest?",[["3.9 m",1,"3.90 has 9 tenths, more than 0 or 1 tenth."],["3.19 m",0,"3.19 has 1 tenth. 3.9 has 9 tenths, so it is longer."],["3.09 m",0,"3.09 has 0 tenths, so it is the shortest."]]],
+ ["📋","The scoreboard only shows tenths. A time of 14.36 seconds should be rounded to…",[["14.4 seconds",1,"The hundredths digit is 6, which is 5 or more, so round the tenths up: 14.4."],["14.3 seconds",0,"6 hundredths is 5 or more, so the tenths digit goes up to 4."],["14 seconds",0,"That rounds to the nearest whole second, not the nearest tenth."]]],
+ ["🥤","Your team drank 3/4 of the water jug. How should the decimal be written on the supply sheet?",[["0.75",1,"3/4 = 75/100 = 0.75."],["0.34",0,"The digits of a fraction are not the decimal. 3/4 = 75/100 = 0.75."],["0.3",0,"0.3 = 3/10, which is less than 3/4."]]]]}],
+sort:{t:"More or less than 1/2?",nav:"Sort it",sub:"Decide where each number belongs.",bins:["Less than 1/2","Equal to 1/2","More than 1/2"],
+ items:[["3/8",0,"3 is less than half of 8 (4)."],["5/8",2,"5 is more than half of 8."],["0.45",0,"0.45 &lt; 0.50."],["0.5",1,"0.5 = 5/10 = 1/2."],["4/8",1,"4 is exactly half of 8."],["0.62",2,"0.62 &gt; 0.50."],["7/12",2,"7 is more than half of 12 (6)."],["2/5",0,"2 is less than half of 5 (2.5)."],["50/100",1,"50 hundredths = 1/2."],["0.499",0,"0.499 &lt; 0.500."]].map(x=>[x[0],x[1],x[2].replace(/&lt;/g,"<").replace(/&gt;/g,">")]),
+ help:"<p>A fraction equals 1/2 when the numerator is <b>exactly half</b> of the denominator. More than half? It is more than 1/2.</p><p>For a decimal, compare with <b>0.5</b> (or 0.50, 0.500).</p>"},
+order:{t:"Order the decimals",nav:"Put in order",sub:"Put these decimals in order from least to greatest.",steps:["0.065","0.6","0.605","0.65","0.7"],why:"Write them all with three places: 0.065, 0.600, 0.605, 0.650, 0.700. Then compare from the left."},
+cer:{q:"Maya says 0.35 is greater than 0.4 because 35 is greater than 4. Is she right?",
+ claim:[["Maya is wrong: 0.4 is greater than 0.35.",1],["Maya is right: 0.35 is greater than 0.4.",0],["They are equal.",0]],
+ ev:[["0.4 = 0.40, which is 40 hundredths. 0.35 is 35 hundredths.",1],["On a number line, 0.4 is to the right of 0.35.",1],["0.35 has more digits than 0.4.",0],["4 tenths is more than 3 tenths.",1]],
+ re:[["To compare decimals, line up the places and compare from the left. The tenths digit decides first, and 4 tenths is more than 3 tenths.",1],["A decimal with more digits is always bigger.",0],["Ignore the decimal point and compare the numbers like whole numbers.",0]]},
+words:[["Decimal","A number that uses a decimal point to show part of a whole."],["Tenth","One of 10 equal parts: 0.1 or 1/10."],["Hundredth","One of 100 equal parts: 0.01 or 1/100."],["Thousandth","One of 1,000 equal parts: 0.001."],["Equivalent fractions","Fractions that name the same amount, like 1/2 and 2/4."],["Simplest form","A fraction whose numerator and denominator have no common factor but 1."],["Benchmark","A familiar number used to compare, like 0, 1/2, or 1."],["Expanded form","A number written as the sum of its place values: 2.35 = 2 + 0.3 + 0.05."]],
+quiz:[["What is the value of the 7 in 4.073?",["0.07","0.7","0.007","7"],"The 7 is in the hundredths place: 7 hundredths = 0.07."],
+ ["Which decimal is greatest?",["0.8","0.75","0.799","0.08"],"Compare tenths first: 0.8 has 8 tenths, the most. 0.799 has only 7 tenths."],
+ ["Which fraction is equivalent to 3/5?",["6/10","3/10","5/3","6/5"],"Multiply 3 and 5 by 2: 3/5 = 6/10."],
+ ["What is 16/20 in simplest form?",["4/5","8/10","2/3","16/20"],"The GCF of 16 and 20 is 4: 16 ÷ 4 = 4 and 20 ÷ 4 = 5."],
+ ["Which is equal to 0.6?",["3/5","6/100","1/6","6/1"],"0.6 = 6/10 = 3/5."],
+ ["How do you write “two and fifteen thousandths”?",["2.015","2.15","2.0015","215"],"Fifteen thousandths ends in the thousandths place: 2.015."],
+ ["Which fraction is less than 1/2?",["4/9","5/9","6/10","3/4"],"4 is less than half of 9 (4.5), so 4/9 &lt; 1/2."],
+ ["0.3 is the same as…",["30 hundredths","3 hundredths","300 tenths","3 thousandths"],"0.3 = 0.30 = 30 hundredths."]]
+});
+function round3(x){return Math.round(x*1000)/1000;}
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

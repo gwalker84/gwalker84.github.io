@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patterns &amp; the Coordinate Plane · 5.A.1</title>
+<meta name="description" content="Build two patterns side by side, turn their terms into ordered pairs, and plot points on the coordinate plane.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,shuffle}=MXK;
+const nice=m=>m<=10?1:m<=20?2:m<=50?5:10;
+/* first-quadrant plane with its own x and y steps */
+function plane(xM,yM,xs,ys,pts,o){o=o||{};const L=o.L||70,R=o.R||390,T=o.T||24,B=o.B||312,X=x=>L+x/xM*(R-L),Y=y=>B-y/yM*(B-T);let g="";
+ for(let x=0;x<=xM+1e-9;x+=xs)g+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${B}" stroke="${x?"#ffffff30":"#fff"}" stroke-width="${x?1:2.5}"/>`+S.t(X(x),B+18,String(x),{s:13,w:400,c:"#dfe6ff"});
+ for(let y=0;y<=yM+1e-9;y+=ys)g+=`<line x1="${L}" y1="${Y(y)}" x2="${R}" y2="${Y(y)}" stroke="${y?"#ffffff30":"#fff"}" stroke-width="${y?1:2.5}"/>`+(y?S.t(L-8,Y(y)+5,String(y),{s:13,w:400,c:"#dfe6ff",a:"end"}):"");
+ if(o.line&&pts.length>1)g+=`<polyline points="${pts.map(p=>X(p.x)+","+Y(p.y)).join(" ")}" fill="none" stroke="#ffd27a" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+ pts.forEach(p=>{g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.r||7}" fill="${p.c||"#ffd27a"}" stroke="#fff" stroke-width="2"/>`+(p.l?S.t(X(p.x)+12,Y(p.y)-12,p.l,{s:15,w:800,c:p.c||"#ffd27a",a:"start"}):"");});
+ if(o.xl)g+=S.t((L+R)/2,B+40,o.xl,{s:14,c:"#cfe8d4"});if(o.yl)g+=`<text x="${L-42}" y="${(T+B)/2}" fill="#cfe8d4" font-size="14" font-weight="700" text-anchor="middle" transform="rotate(-90 ${L-42} ${(T+B)/2})">${MXK.esc(o.yl)}</text>`;
+ return g;}
+const pairOK=(x,y)=>[`(${x}, ${y})`,`(${x},${y})`,`${x},${y}`,`${x}, ${y}`];
+window.EX=MXK.make({code:"5.A.1",grade:5,dom:"alg",unit:"math5-a1",short:"Patterns & graphs",title:"Patterns & the Coordinate Plane",
+std:"Use a rule to make and extend number patterns, complete input-output tables, compare two patterns, and graph their matching terms as ordered pairs on the coordinate plane.",
+card:"Build two patterns side by side, turn their terms into ordered pairs, and plot points on the coordinate plane.",
+lede:"A pattern follows a <b>rule</b>. When you pair up the terms of two patterns, you get <b>ordered pairs</b> you can plot. The points show how the patterns grow together. Click each card to see how it works.",
+posterTitle:"Rules, Pairs, and Points",
+tiles:[["pat","3,7,11","Number Patterns","Follow a rule","A <b>numerical pattern</b> is a list of numbers that follows a <b>rule</b>. Compare each term to the next to find the rule.","3, 7, 11, 15: each term is 4 more, so the rule is add 4. The next term is 19."],
+["mult","×3","Growing Fast","Multiply patterns","Some patterns multiply by the same number each time, so they grow quickly.","2, 6, 18, 54: multiply by 3. The next term is 162."],
+["two","A·B","Compare Two Patterns","Matching terms","Line up two patterns term by term. Look for how each term in one pattern relates to the matching term in the other.","A adds 2: 0, 2, 4, 6. B adds 4: 0, 4, 8, 12. Each B term is 2 times the A term."],
+["io","⚙️","Input-Output Tables","Rules as machines","An <b>input-output table</b> shows how a rule changes each input into an output. Some rules have two steps.","Rule: multiply by 2, then add 1. Input 5 gives 5 × 2 + 1 = 11."],
+["plane","📍","Coordinate Plane","Two number lines","The <b>x-axis</b> runs side to side and the <b>y-axis</b> runs up and down. They meet at the <b>origin</b>, (0, 0).","(5, 0) is on the x-axis. (0, 3) is on the y-axis."],
+["pair","(4,2)","Ordered Pairs","Right, then up","An <b>ordered pair</b> (x, y) tells where a point is. Start at the origin, move right x units, then up y units.","(4, 2) means right 4, up 2. (2, 4) is a different point: right 2, up 4."],
+["graph","📈","Graph a Pattern","Pairs become points","Matching terms of two patterns make ordered pairs. Plot them to see the relationship.","Hours 1, 2, 3 and dollars 8, 16, 24 make (1, 8), (2, 16), (3, 24). The points line up."],
+["predict","🔮","Predict","Extend the line","When the points make a straight line, the pattern grows by the same amount each time. Extend the line to predict.","If 3 hours earns $24 at $8 an hour, 4 hours earns $32."]],
+sims:[
+{type:"model",t:"Two patterns, one graph",nav:"Two patterns",sub:"Pattern A and Pattern B both start at 0. Choose what each one adds. Their matching terms become ordered pairs on the graph.",
+ ctl:[{k:"a",l:"Pattern A adds",min:1,max:5,v:2},{k:"b",l:"Pattern B adds",min:1,max:10,v:4},{k:"n",l:"Number of terms",min:3,max:6,v:4}],
+ draw(v){const P=[];for(let i=0;i<v.n;i++)P.push({x:v.a*i,y:v.b*i});const xs=nice(v.a*(v.n-1)),ys=nice(v.b*(v.n-1)),xM=Math.max(4*xs,Math.ceil(v.a*(v.n-1)/xs)*xs),yM=Math.max(4*ys,Math.ceil(v.b*(v.n-1)/ys)*ys);
+  let g=plane(xM,yM,xs,ys,P,{line:1,xl:"Pattern A",yl:"Pattern B"});
+  g+=S.t(445,40,"A",{s:17,c:"#9be07a"})+S.t(500,40,"B",{s:17,c:"#7ad0e0"})+S.t(580,40,"(A, B)",{s:17,c:"#ffd27a"});
+  P.forEach((p,i)=>{const y=74+i*34;g+=S.t(445,y,String(p.x),{s:17,w:800})+S.t(500,y,String(p.y),{s:17,w:800})+S.t(580,y,`(${p.x}, ${p.y})`,{s:17,w:800,c:"#ffd27a"});});
+  const k=v.b/v.a,rel=Number.isInteger(k)?(k===1?"B equals A":`B = A × ${k}`):`A +${v.a} → B +${v.b}`;
+  g+=S.t(530,300,rel,{s:18,w:800,c:"#f7a8ff"});
+  return {svg:g,read:[["Rule A",`add ${v.a}`],["Rule B",`add ${v.b}`],["Relationship",rel]],
+   big:["Matching terms",`Each time A adds ${v.a}, B adds ${v.b}. ${Number.isInteger(k)&&k>1?`So every B term is ${k} times the A term. `:""}The points make a straight line because both patterns grow by the same amount each step.`]};}},
+{type:"model",t:"Plot a point",nav:"Plot a point",sub:"Move the sliders to choose x and y. Follow the path: start at the origin, go right x, then go up y.",
+ ctl:[{k:"x",l:"x (right)",min:0,max:10,v:4},{k:"y",l:"y (up)",min:0,max:10,v:2}],
+ draw(v){const {x,y}=v,pts=[];if(x!==y)pts.push({x:y,y:x,c:"#f7a8ff88",r:6});pts.push({x,y,l:`(${x}, ${y})`});
+  const L=120,R=400,T=20,B=316,X=a=>L+a/10*(R-L),Y=a=>B-a/10*(B-T);
+  let g=plane(10,10,1,1,[],{L,R,T,B});
+  if(x)g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(0)}" stroke="#9be07a" stroke-width="6" stroke-linecap="round"/>`;
+  if(y)g+=`<line x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(y)}" stroke="#7ad0e0" stroke-width="6" stroke-linecap="round"/>`;
+  g+=plane(10,10,20,20,pts,{L,R,T,B}).replace(/<line[^>]*>/g,"").replace(/<text[^>]*>0<\/text>/g,"");
+  g+=S.t(530,90,"1. Start at (0, 0)",{s:15,c:"#cfe8d4"})+S.t(530,130,`2. Right ${x}`,{s:18,w:800,c:"#9be07a"})+S.t(530,170,`3. Up ${y}`,{s:18,w:800,c:"#7ad0e0"})+S.t(530,210,`4. Plot (${x}, ${y})`,{s:18,w:800,c:"#ffd27a"});
+  if(x!==y)g+=S.t(530,262,`Pink dot: (${y}, ${x})`,{s:14,c:"#f7a8ff"})+S.t(530,282,"a different point!",{s:14,c:"#f7a8ff"});
+  g+=S.t(62,170,"y-axis",{s:14,c:"#cfe8d4"})+S.t(260,350,"x-axis",{s:14,c:"#cfe8d4"});
+  const where=!x&&!y?"the origin":!y?"on the x-axis":!x?"on the y-axis":"in the first quadrant";
+  return {svg:g,read:[["Ordered pair",`(${x}, ${y})`],["Where",where],["Swap the numbers",x===y?"same point":`(${y}, ${x}) is different`]],
+   big:["Order matters",`The first number, ${x}, tells how far to move right. The second number, ${y}, tells how far to move up.${!y?" A y-coordinate of 0 means the point sits on the x-axis.":!x?" An x-coordinate of 0 means the point sits on the y-axis.":""}`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",tip:"Type your answer and press <b>Check</b>. Write an ordered pair like <b>(3, 5)</b>.",kinds:[
+ ["Next term",()=>{if(Math.random()<0.6){const s=r(1,20),k=r(2,12),t=[0,1,2,3].map(i=>s+k*i);return {q:`What is the next number? <b>${t.join(", ")}, ___</b>`,big:t.join(", ")+", ?",a:s+4*k,hint:`Subtract each term from the next one. Is the change the same each time?`,steps:[`${t[1]} − ${t[0]} = ${k}, ${t[2]} − ${t[1]} = ${k}. The rule is add ${k}.`,`${t[3]} + ${k} = ${s+4*k}.`]};}
+  const s=r(1,5),f=r(2,3),t=[0,1,2,3].map(i=>s*Math.pow(f,i));return {q:`What is the next number? <b>${t.join(", ")}, ___</b>`,big:t.join(", ")+", ?",a:t[3]*f,hint:"The jumps get bigger. Try dividing each term by the one before it.",steps:[`${t[1]} ÷ ${t[0]} = ${f} and ${t[2]} ÷ ${t[1]} = ${f}. The rule is multiply by ${f}.`,`${t[3]} × ${f} = ${t[3]*f}.`]};}],
+ ["Find the rule",()=>{let t,right,wr;if(Math.random()<0.5){const s=r(2,20),k=r(2,12);t=[0,1,2,3].map(i=>s+k*i);right=`Add ${k}`;wr=[`Add ${k+r(1,3)}`,`Multiply by ${k}`,`Subtract ${k}`];}
+  else{const s=r(1,4),f=r(2,4);t=[0,1,2,3].map(i=>s*Math.pow(f,i));right=`Multiply by ${f}`;wr=[`Add ${t[1]-t[0]}`,`Multiply by ${f+1}`,`Add ${f}`];}
+  const ch=[right];wr.forEach(w=>{if(!ch.includes(w)&&ch.length<4)ch.push(w);});if(ch.length<3)ch.push("Subtract 1");
+  return {q:`What is the rule for <b>${t.join(", ")}</b>?`,big:t.join(", "),choices:ch,a:right,text:true,hint:"Test the rule on every pair of terms, not just the first two.",steps:[`${t[0]} → ${t[1]} → ${t[2]} → ${t[3]}.`,`${right} works for every step.`]};}],
+ ["Input → output",()=>{if(Math.random()<0.6){const m=r(2,9),k=r(1,9),x=r(2,12);return {q:`Rule: <b>multiply by ${m}, then add ${k}</b>. The input is <b>${x}</b>. What is the output?`,big:`${x} → × ${m}, + ${k} → ?`,a:x*m+k,hint:"Do the steps in the order the rule says: multiply first, then add.",steps:[`${x} × ${m} = ${x*m}.`,`${x*m} + ${k} = ${x*m+k}.`]};}
+  const op=pick(["add","subtract","multiply"]),k=r(2,9),x=r(op==="subtract"?k+2:2,op==="multiply"?12:40),y=op==="add"?x+k:op==="subtract"?x-k:x*k,w=op==="add"?`add ${k}`:op==="subtract"?`subtract ${k}`:`multiply by ${k}`,inv=op==="add"?`${y} − ${k}`:op==="subtract"?`${y} + ${k}`:`${y} ÷ ${k}`;
+  return {q:`Rule: <b>${w}</b>. The output is <b>${y}</b>. What was the input?`,big:`? → ${w} → ${y}`,a:x,hint:"Work backward. Use the opposite operation.",steps:[`Undo "${w}" with the opposite operation.`,`${inv} = ${x}.`,`Check: ${x} → ${y}.`]};}],
+ ["Ordered pairs",()=>{if(Math.random()<0.55){const x=r(0,10),y=r(0,10),L=170,R=470;return {q:"What ordered pair names the point on the graph?",svg:plane(10,10,1,1,[{x,y,c:"#ffd27a"}],{L,R,T:16,B:300})+S.t(320,336,"x-axis",{s:14,c:"#cfe8d4"})+S.t(110,160,"y-axis",{s:14,c:"#cfe8d4"}),a:pairOK(x,y),show:`(${x}, ${y})`,text:true,hint:"Count how far right first. Then count how far up.",steps:[`From the origin, the point is ${x} unit${x===1?"":"s"} right.`,`Then it is ${y} unit${y===1?"":"s"} up.`,`The ordered pair is (${x}, ${y}).`]};}
+  const k=r(2,9),h=r(3,9),right=`(${h}, ${h*k})`;return {q:`You earn $${k} for each hour you work. Which ordered pair (hours, dollars) belongs on the graph?`,big:`$${k} per hour`,choices:[right,`(${h*k}, ${h})`,`(${h}, ${h+k})`],a:right,text:true,hint:"The first number is hours. The second number is dollars earned.",steps:[`${h} hours × $${k} = $${h*k}.`,`Hours come first: ${right}.`]};}]]},
+{type:"scenario",t:"Lawn mowing business",nav:"Lawn business",who:"Week",sub:"You start a lawn mowing business for the summer. Use patterns and a graph to track your money.",end:"Patterns and graphs help you predict.",
+ steps:[["🌱","You earn $8 for each lawn. After 1, 2, and 3 lawns you have $8, $16, and $24. How much after 4 lawns?",[["$32",1,"The rule is add 8. $24 + $8 = $32."],["$30",0,"The pattern adds 8 each time, not 6. $24 + $8 = $32."],["$25",0,"Each lawn adds $8, not $1. $24 + $8 = $32."]]],
+ ["📍","You graph (lawns, dollars). Which ordered pair shows 5 lawns?",[["(5, 40)",1,"5 lawns × $8 = $40. Lawns come first: (5, 40)."],["(40, 5)",0,"Order matters. The first number is lawns, so it is (5, 40)."],["(5, 13)",0,"Each lawn earns $8: 5 × 8 = 40, not 5 + 8."]]],
+ ["📈","Your points make a straight line. What does that tell you?",[["You earn the same amount for every lawn",1,"A straight line means the pattern grows by the same amount each time."],["You earn more for each new lawn",0,"Then the line would curve upward. A straight line means the same amount each time."],["The graph must be wrong",0,"A straight line is exactly what a steady pattern makes."]]],
+ ["🤝","Your friend charges $4 a lawn. Both of you start at $0. How do your totals compare after the same number of lawns?",[["Your total is always 2 times your friend's",1,"You add 8 while your friend adds 4. Each of your terms is 2 times your friend's: 16 and 8, 24 and 12."],["You always have $4 more",0,"After 2 lawns you have $16 and your friend has $8. That is $8 more, not $4."],["You have the same amount",0,"You add $8 each time and your friend adds $4, so you have more."]]]]}],
+sort:{t:"What is the rule?",nav:"Sort it",sub:"Decide what each pattern does to get the next term.",bins:["Add","Subtract","Multiply"],
+ items:[["3, 7, 11, 15",0,"Each term is 4 more than the one before."],["2, 6, 18, 54",2,"Each term is 3 times the one before."],["100, 92, 84, 76",1,"Each term is 8 less."],["5, 10, 20, 40",2,"Each term is 2 times the one before. The jumps double."],["5, 10, 15, 20",0,"Each term is 5 more. The jumps stay the same."],["1, 4, 16, 64",2,"Each term is 4 times the one before."],["12, 21, 30, 39",0,"Each term is 9 more."],["50, 45, 40, 35",1,"Each term is 5 less."],["4, 8, 16, 32",2,"Each term is 2 times the one before."],["0, 6, 12, 18",0,"Each term is 6 more."]],
+ help:"<p>Find the change from each term to the next.</p><p>If the jump is the <b>same amount</b> every time, the rule adds or subtracts. If the jumps keep <b>getting bigger</b>, try dividing: the rule may multiply.</p>"},
+order:{t:"Plot the point (3, 5)",nav:"Put in order",sub:"Put the steps for plotting (3, 5) in order.",steps:["Start at the origin, (0, 0)","Read the x-coordinate: 3","Move right 3 units along the x-axis","Read the y-coordinate: 5","Move up 5 units","Draw the point and label it (3, 5)"],why:"Always start at the origin. The first number moves you right, and the second number moves you up."},
+cer:{q:"Lily says (2, 5) and (5, 2) are the same point because they use the same numbers. Is she right?",
+ claim:[["Lily is wrong: they are different points.",1],["Lily is right: they are the same point.",0],["They are the same only on the x-axis.",0]],
+ ev:[["To plot (2, 5), move right 2 and up 5.",1],["To plot (5, 2), move right 5 and up 2.",1],["Both pairs use the digits 2 and 5.",0],["2 + 5 = 5 + 2, so the order does not matter.",0]],
+ re:[["In an ordered pair the first number is always the move to the right and the second is the move up, so switching them moves to a new spot.",1],["Numbers can be added in any order, so ordered pairs can be too.",0],["Points with the same digits always land in the same place.",0]]},
+words:[["Pattern","A list of numbers that follows a rule."],["Rule","A description of how a pattern changes from one term to the next."],["Input","The number put into a rule."],["Output","The number that comes out of a rule."],["Coordinate plane","A grid formed by two number lines that cross."],["Ordered pair","Two numbers (x, y) that tell where a point is."],["x-axis","The number line that runs side to side on a coordinate plane."],["Origin","The point (0, 0) where the x-axis and y-axis meet."]],
+quiz:[["What is the next number? 4, 7, 10, 13, ___",["16","17","14","26"],"The rule is add 3. 13 + 3 = 16."],
+ ["What is the next number? 3, 6, 12, 24, ___",["48","27","36","30"],"The rule is multiply by 2. 24 × 2 = 48."],
+ ["Rule: multiply by 3, then add 1. The input is 5. What is the output?",["16","18","9","20"],"5 × 3 = 15, then 15 + 1 = 16."],
+ ["Rule: subtract 9. The output is 17. What was the input?",["26","8","17","9"],"Work backward: 17 + 9 = 26."],
+ ["To plot (2, 4), start at the origin and…",["Move right 2, then up 4","Move up 2, then right 4","Move right 4, then up 2","Move left 2, then down 4"],"The first number moves right and the second number moves up."],
+ ["Which point is on the y-axis?",["(0, 6)","(6, 0)","(6, 6)","(1, 6)"],"Points on the y-axis have an x-coordinate of 0."],
+ ["Pattern A adds 2 and Pattern B adds 6. Both start at 0. How do the terms compare?",["Each B term is 3 times the A term","Each B term is 4 more than the A term","Each A term is 3 times the B term","The terms are equal"],"A: 0, 2, 4, 6. B: 0, 6, 12, 18. Each B term is 3 times the A term."],
+ ["Points (1, 5), (2, 10), and (3, 15) are on a graph. Which point comes next?",["(4, 20)","(4, 16)","(5, 20)","(20, 4)"],"x goes up by 1 and y goes up by 5: (4, 20)."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

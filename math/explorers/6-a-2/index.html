@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equivalent Expressions · 6.A.2</title>
+<meta name="description" content="Build expressions with algebra tiles, use the distributive property, group like terms, and test that two expressions really match.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,gcd}=MXK;
+const sup=n=>String(n).split("").map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[+c]).join("");
+const tm=(c,v)=>c===1?v:c+v;
+/* expression from [coef of x, constant] */
+const ex=(a,k,v)=>{v=v||"x";if(!a&&!k)return "0";if(!a)return String(k);if(!k)return tm(a,v);return `${tm(a,v)} + ${k}`;};
+const xTile=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="30" rx="5" fill="#7ab8ff" stroke="#fff" stroke-width="1.5"/>`+S.t(x+w/2,y+21,"x",{s:16,w:800,c:"#16204a"});
+const uTile=(x,y)=>`<rect x="${x}" y="${y+2}" width="24" height="26" rx="4" fill="#ffd27a" stroke="#fff" stroke-width="1.5"/>`+S.t(x+12,y+21,"1",{s:13,w:800,c:"#16204a"});
+/* accepted answers for co·v + k */
+const lin=(co,v,k,neg)=>{const t=tm(co,v),op=neg?"−":"+";if(!k)return {a:[t],show:t};return {a:[`${t} ${op} ${k}`,neg?`−${k} + ${t}`:`${k} + ${t}`],show:`${t} ${op} ${k}`};};
+window.EX=MXK.make({code:"6.A.2",grade:6,dom:"alg",unit:"math6-a2",short:"Equivalent expressions",title:"Equivalent Expressions",
+std:"Combine like terms, use the distributive property to expand and factor expressions, and use the order of operations to evaluate expressions with exponents and variables.",
+card:"Build expressions with algebra tiles, use the distributive property, group like terms, and test that two expressions really match.",
+lede:"Two expressions are <b>equivalent</b> when they give the same value for every number you put in. You can rewrite expressions by <b>combining like terms</b> and using the <b>distributive property</b>. Click each card to see how it works.",
+posterTitle:"Same Value, New Look",
+tiles:[["terms","3x","Terms","Parts of an expression","Terms are the parts of an expression separated by + or −.","3x + 5 + 2x has three terms: 3x, 5, and 2x."],
+["like","🧩","Like Terms","Same variable part","Like terms have the same variable part. 3x and 2x are like terms, but 3x and 5 are not. Add or subtract their coefficients.","3x + 2x = 5x, so 3x + 5 + 2x = 5x + 5."],
+["coef","7y","Coefficients & Constants","Numbers in expressions","A coefficient is the number multiplied by a variable. A constant is a number with no variable.","In 7y + 4, the coefficient is 7 and the constant is 4."],
+["dist","📦","Distributive Property","Multiply each term","a(b + c) = ab + ac. Multiply the outside number by each term inside the parentheses.","3(x + 4) = 3x + 12 and 5(2y − 1) = 10y − 5."],
+["fact","GCF","Factoring","Undo the distributive","Factoring pulls out the greatest common factor and writes what is left inside parentheses.","6x + 9 = 3(2x + 3), because the GCF of 6 and 9 is 3."],
+["check","✅","Check Equivalence","Substitute a value","Equivalent expressions give the same value for every x. Test a value to check your work.","If x = 2: 3(2 + 4) = 18 and 3(2) + 12 = 18. They match."],
+["pemdas","()²","Order of Operations","PEMDAS","Parentheses, then Exponents, then Multiplication and Division from left to right, then Addition and Subtraction from left to right.","2 × 3² = 2 × 9 = 18, not 36. And 4 + (6 − 2)² ÷ 8 = 4 + 16 ÷ 8 = 6."],
+["eval","x=4","Evaluate","Substitute, then simplify","Replace each variable with its value. Use parentheses, then follow the order of operations.","3x² + 2 when x = 4: 3(4)² + 2 = 3(16) + 2 = 50."]],
+sims:[
+{type:"model",t:"Distributive property with tiles",nav:"Tile rectangle",sub:"Each row is one copy of the expression in parentheses. Count the tiles to see a(bx + c) = abx + ac. Then test a value of x.",
+ ctl:[{k:"a",l:"Rows (number outside)",min:1,max:5,v:3},{k:"b",l:"x-tiles in each row",min:1,max:4,v:1},{k:"c",l:"1-tiles in each row",min:0,max:8,v:4},{k:"t",l:"Test x =",min:0,max:10,v:2}],
+ draw(v){const a=v.a,b=v.b,c=v.c,t=v.t,inner=ex(b,c),ab=a*b,ac=a*c;let g="";const w=b*74+c*28-4,x0=Math.max(70,320-w/2);
+  for(let i=0;i<a;i++){const y=34+i*36;for(let j=0;j<b;j++)g+=xTile(x0+j*74,y,70);for(let j=0;j<c;j++)g+=uTile(x0+b*74+j*28,y);}
+  g+=`<line x1="${x0-14}" y1="34" x2="${x0-14}" y2="${34+a*36-6}" stroke="#ffd27a" stroke-width="3"/>`+S.t(x0-24,34+a*18+4,String(a),{s:20,w:800,c:"#ffd27a",a:"end"});
+  const lhs=`${a}(${inner})`,rhs=ex(ab,ac);
+  g+=S.t(320,248,`${lhs} = ${rhs}`,{s:30,w:800});
+  g+=S.t(320,282,`x-tiles: ${a} × ${b} = ${ab}${c?`  ·  1-tiles: ${a} × ${c} = ${ac}`:""}`,{s:17,c:"#cfe8d4"});
+  const L=a*(b*t+c),R=ab*t+ac;g+=S.t(320,318,`Test x = ${t}:  ${a}(${b===1?"":b+"·"}${t}${c?" + "+c:""}) = ${L}  and  ${ab===1?"":ab+"·"}${t}${ac?" + "+ac:""} = ${R}`,{s:16,c:"#9be07a"});
+  const G=c?gcd(ab,ac):ab,fac=c?(G>1?`${G}(${ex(ab/G,ac/G)})`:`${rhs} (GCF is 1)`):`${rhs}`;
+  return {svg:g,read:[["Expanded",rhs],["Factored with GCF",fac],["Both equal",String(L)+" when x = "+t]],
+   big:["a(b + c) = ab + ac",`There are ${a} rows of ${inner}. Multiply ${a} by each term: ${a} × ${tm(b,"x")} = ${tm(ab,"x")}${c?` and ${a} × ${c} = ${ac}`:""}. Both expressions give ${L} when x = ${t}, and they match for every x.`]};}},
+{type:"model",t:"Combine like terms",nav:"Like terms",sub:"Build an expression with two groups of tiles. Then press <b>Group like terms</b> to put the x-tiles together and the 1-tiles together.",
+ btns:[["mix","As written"],["group","Group like terms"]],
+ ctl:[{k:"p",l:"First x-tiles",min:0,max:5,v:3},{k:"q",l:"First 1-tiles",min:0,max:6,v:5},{k:"r",l:"Second x-tiles",min:0,max:5,v:2},{k:"s",l:"Second 1-tiles",min:0,max:6,v:1}],
+ draw(v){const p=v.p,q=v.q,rr=v.r,s=v.s,X=p+rr,K=q+s;let g="";
+  const parts=[p?tm(p,"x"):"",q?String(q):"",rr?tm(rr,"x"):"",s?String(s):""].filter(Boolean),written=parts.join(" + ")||"0";
+  if(v.btn==="group"){g+=S.t(320,50,`${written} = ${ex(X,K)}`,{s:26,w:800});
+   const wx=X*52-4,ux=K*30-4;for(let j=0;j<X;j++)g+=xTile(320-wx/2+j*52,100,48);for(let j=0;j<K;j++)g+=uTile(320-ux/2+j*30,180);
+   g+=S.t(320,250,X?`x-tiles: ${p} + ${rr} = ${X}`:"No x-tiles",{s:18,c:"#9ccaff"})+S.t(320,280,K?`1-tiles: ${q} + ${s} = ${K}`:"No 1-tiles",{s:18,c:"#ffd27a"});
+   g+=S.t(320,322,"Add the coefficients of like terms. Constants combine with constants.",{s:15,c:"#cfe8d4"});}
+  else{g+=S.t(320,50,written,{s:28,w:800});
+   [[p,q,100,"First group"],[rr,s,180,"Second group"]].forEach(([n,m,y,lab])=>{const wd=n*52+m*30,x0=Math.max(150,370-wd/2);g+=S.t(x0-14,y+21,lab,{s:14,a:"end",c:"#cfe8d4"});for(let j=0;j<n;j++)g+=xTile(x0+j*52,y,48);for(let j=0;j<m;j++)g+=uTile(x0+n*52+j*30,y);});
+   g+=S.t(320,290,"x-tiles and 1-tiles are different kinds of terms.",{s:17,c:"#cfe8d4"})+S.t(320,320,"Press “Group like terms” to sort them.",{s:16,c:"#ffd27a"});}
+  if(!X&&!K)g+=S.t(320,150,"No tiles yet. Move the sliders to add some.",{s:18,c:"#ffb36b"});
+  return {svg:g,read:[["Written",written],["Simplified",ex(X,K)],["Like terms","x-terms: "+X+", constants: "+K]],
+   big:["Like terms",`${p&&rr?`${tm(p,"x")} and ${tm(rr,"x")} are like terms because both have x. `:""}${q&&s?`${q} and ${s} are like terms because both are constants. `:""}The simplified expression is ${ex(X,K)}.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Combine like terms",()=>{const v=pick(["x","y","n","m"]),t=r(0,2);
+  if(t===0){const A=r(2,9),B=r(1,9),C=r(2,9),o=lin(A+C,v,B);return Object.assign({q:`Simplify <b>${A}${v} + ${B} + ${C}${v}</b>.`,big:`${A}${v} + ${B} + ${C}${v}`,text:true,hint:`${A}${v} and ${C}${v} are like terms. ${B} has no ${v}.`,steps:[`Like terms: ${A}${v} + ${C}${v} = ${A+C}${v}.`,`The constant ${B} stays: ${o.show}.`]},o);}
+  if(t===1){const A=r(5,12),C=r(1,A-1),B=r(1,9),D=r(1,9),o=lin(A-C,v,B+D);return Object.assign({q:`Simplify <b>${A}${v} + ${B} − ${C}${v} + ${D}</b>.`,big:`${A}${v} + ${B} − ${C}${v} + ${D}`,text:true,hint:"Combine the terms with the variable, then combine the constants.",steps:[`${v}-terms: ${A}${v} − ${C}${v} = ${tm(A-C,v)}.`,`Constants: ${B} + ${D} = ${B+D}.`,`Answer: ${o.show}.`]},o);}
+  const A=r(2,9),C=r(2,9),o=lin(A+1+C,v,0);return Object.assign({q:`Simplify <b>${A}${v} + ${v} + ${C}${v}</b>.`,big:`${A}${v} + ${v} + ${C}${v}`,text:true,hint:`${v} by itself means 1${v}.`,steps:[`${v} = 1${v}.`,`${A} + 1 + ${C} = ${A+1+C}, so the answer is ${o.show}.`]},o);}],
+ ["Distributive property",()=>{const t=r(0,2),v=pick(["x","y"]);
+  if(t===0){const a=r(2,9),b=r(1,9),o=lin(a,v,a*b);return Object.assign({q:`Expand <b>${a}(${v} + ${b})</b>.`,big:`${a}(${v} + ${b})`,text:true,hint:`Multiply ${a} by ${v} and by ${b}.`,steps:[`${a} × ${v} = ${a}${v}.`,`${a} × ${b} = ${a*b}.`,`${a}(${v} + ${b}) = ${o.show}.`]},o);}
+  if(t===1){const a=r(2,6),b=r(2,5),c=r(1,9),o=lin(a*b,v,a*c,true);return Object.assign({q:`Expand <b>${a}(${b}${v} − ${c})</b>.`,big:`${a}(${b}${v} − ${c})`,text:true,hint:`Multiply ${a} by each term. Keep the minus sign.`,steps:[`${a} × ${b}${v} = ${a*b}${v}.`,`${a} × ${c} = ${a*c}.`,`${a}(${b}${v} − ${c}) = ${o.show}.`]},o);}
+  const g=r(2,6),p=r(2,6);let q=r(1,9);while(gcd(p,q)>1)q=r(1,9);const c=`${g}(${p}x + ${q})`;
+  return {q:`Factor <b>${g*p}x + ${g*q}</b> using the GCF.`,big:`${g*p}x + ${g*q}`,choices:[c,`${g}(${p}x + ${g*q})`,`${g*p}(x + ${q})`,`${g}(${p+1}x + ${q})`],a:c,hint:`Find the greatest number that divides both ${g*p} and ${g*q}.`,steps:[`The GCF of ${g*p} and ${g*q} is ${g}.`,`${g*p} ÷ ${g} = ${p} and ${g*q} ÷ ${g} = ${q}.`,`${g*p}x + ${g*q} = ${c}.`]};}],
+ ["Order of operations",()=>{const t=r(0,3);
+  if(t===0){const a=r(1,9),c=r(1,6),b=c+r(1,6),d=b-c;return {q:`<b>${a} + (${b} − ${c})${sup(2)}</b> = ?`,big:`${a} + (${b} − ${c})²`,a:a+d*d,show:String(a+d*d),hint:"Parentheses first, then the exponent, then add.",steps:[`Parentheses: ${b} − ${c} = ${d}.`,`Exponent: ${d}² = ${d*d}.`,`Add: ${a} + ${d*d} = ${a+d*d}.`]};}
+  if(t===1){const b=r(2,7),a=b*b+r(1,30),c=r(1,9),ans=a-b*b+c;return {q:`<b>${a} − ${b}${sup(2)} + ${c}</b> = ?`,big:`${a} − ${b}² + ${c}`,a:ans,show:String(ans),hint:"Exponent first. Then add and subtract from left to right.",steps:[`Exponent: ${b}² = ${b*b}.`,`Left to right: ${a} − ${b*b} = ${a-b*b}.`,`${a-b*b} + ${c} = ${ans}.`]};}
+  if(t===2){const b=r(2,5),c=r(2,5),d=r(2,5),ans=b*b*b-c*d;return {q:`<b>${b}${sup(3)} − ${c} × ${d}</b> = ?`,big:`${b}³ − ${c} × ${d}`,a:ans,show:String(ans),hint:"Exponent first, then multiply, then subtract.",steps:[`Exponent: ${b}³ = ${b} × ${b} × ${b} = ${b*b*b}.`,`Multiply: ${c} × ${d} = ${c*d}.`,`Subtract: ${b*b*b} − ${c*d} = ${ans}.`]};}
+  const a=r(2,6),b=r(2,9);return {q:`<b>${a} × ${b}${sup(2)}</b> = ?`,big:`${a} × ${b}²`,a:a*b*b,show:String(a*b*b),hint:"The exponent comes before multiplying.",steps:[`Exponent: ${b}² = ${b*b}.`,`Multiply: ${a} × ${b*b} = ${a*b*b}.`]};}],
+ ["Evaluate",()=>{const t=r(0,3);
+  if(t===0){const a=r(2,5),b=r(1,9),x=r(2,6),ans=a*x*x+b;return {q:`Evaluate <b>${a}x${sup(2)} + ${b}</b> when x = ${x}.`,big:`${a}x² + ${b}, x = ${x}`,a:ans,show:String(ans),hint:"Square x first, then multiply by the coefficient, then add.",steps:[`${a}(${x})² + ${b}`,`= ${a}(${x*x}) + ${b}`,`= ${a*x*x} + ${b} = ${ans}`]};}
+  if(t===1){const x=r(3,9),c=x*x+r(1,40),ans=c-x*x;return {q:`Evaluate <b>${c} − x${sup(2)}</b> when x = ${x}.`,big:`${c} − x², x = ${x}`,a:ans,show:String(ans),hint:"Find x² first, then subtract.",steps:[`${c} − (${x})²`,`= ${c} − ${x*x}`,`= ${ans}`]};}
+  if(t===2){const b=r(2,5),q=r(2,9),a=r(1,9),x=b*q-a;return {q:`Evaluate <b>(x + ${a}) ÷ ${b}</b> when x = ${x}.`,big:`(x + ${a}) ÷ ${b}, x = ${x}`,a:q,show:String(q),hint:"Work inside the parentheses first.",steps:[`(${x} + ${a}) ÷ ${b}`,`= ${x+a} ÷ ${b}`,`= ${q}`]};}
+  const a=r(2,9),m=r(2,9),n=r(1,9);return {q:`Evaluate <b>${a}m + n</b> when m = ${m} and n = ${n}.`,big:`${a}m + n`,a:a*m+n,show:String(a*m+n),hint:"Substitute both values, multiply, then add.",steps:[`${a}(${m}) + ${n}`,`= ${a*m} + ${n}`,`= ${a*m+n}`]};}]]},
+{type:"scenario",t:"T-shirt fundraiser",nav:"Fundraiser",who:"Step",sub:"Your class sells shirts and hats to raise money for a field trip. Write and simplify expressions to keep the books straight.",end:"Equivalent expressions give the same total, any way you write them.",
+ steps:[["👕","Three friends each buy one shirt for x dollars and one hat for $4. Which expression shows the total cost?",[["3(x + 4)",1,"Each friend spends x + 4, and there are 3 friends: 3(x + 4)."],["3x + 4",0,"That pays for 3 shirts but only 1 hat. Each friend buys a hat."],["3 + x + 4",0,"This adds 3 instead of multiplying by 3."]]],
+ ["🧮","Your partner writes the same total as 3x + 12. Are 3(x + 4) and 3x + 12 equivalent?",[["Yes, by the distributive property",1,"3(x + 4) = 3 × x + 3 × 4 = 3x + 12."],["No, because they look different",0,"Expressions can look different and still be equal for every x. Test x = 1: both give 15."],["Only when x = 4",0,"They match for every value of x, not just 4."]]],
+ ["💵","Shirts cost $10 each. Use 3(x + 4) to find the total for the three friends.",[["$42",1,"3(10 + 4) = 3(14) = 42."],["$34",0,"That is 3 × 10 + 4. The 3 multiplies the 4 too."],["$17",0,"That is 3 + 10 + 4. The 3 means three times."]]],
+ ["📦","The sticker order sheet says 5s + 2 + 3s + 6. What is the simplified expression?",[["8s + 8",1,"5s + 3s = 8s and 2 + 6 = 8."],["16s",0,"8s and 8 are not like terms, so they cannot be added."],["15s + 8",0,"Add the coefficients 5 and 3. Do not multiply them."]]]]}],
+sort:{t:"Equivalent to 3(x + 4)?",nav:"Sort it",sub:"Decide if each expression is equivalent to 3(x + 4).",bins:["Equivalent","Not equivalent"],
+ items:[["3x + 12",0,"Distribute: 3 × x + 3 × 4 = 3x + 12."],["3x + 4",1,"The 3 must multiply the 4 too."],["x + 4 + x + 4 + x + 4",0,"Three copies of x + 4 is 3(x + 4)."],["12 + 3x",0,"Same terms as 3x + 12, in a different order."],["3x + 7",1,"3 + 4 = 7 adds instead of multiplying."],["(x + 4) × 3",0,"Multiplying in the other order gives the same value."],["2x + 12 + x",0,"2x + x = 3x, so this is 3x + 12."],["3 + x + 4",1,"This is x + 7, not 3x + 12."],["7x",1,"3x and 12 are not like terms, and 7x is not equal to 3x + 12."],["3x + 6 + 6",0,"6 + 6 = 12, so this is 3x + 12."]],
+ help:"<p>Expand 3(x + 4) to 3x + 12 first.</p><p>Then simplify each card and compare. Or test a value: when x = 1, 3(x + 4) = 15.</p>"},
+order:{t:"Order of operations",nav:"Put in order",sub:"Put the steps for 4 + (6 − 2)² ÷ 8 in order.",steps:["Parentheses: 6 − 2 = 4.","Exponent: 4² = 16.","Divide: 16 ÷ 8 = 2.","Add: 4 + 2 = 6."],why:"Parentheses come first, then exponents, then multiplication and division, then addition and subtraction."},
+cer:{q:"Ben says 2 × 3² = 36 because 2 × 3 = 6 and 6² = 36. Is Ben right?",
+ claim:[["Ben is wrong: 2 × 3² = 18.",1],["Ben is right: 2 × 3² = 36.",0],["2 × 3² = 12.",0]],
+ ev:[["Exponents come before multiplication in the order of operations.",1],["3² = 9, and 2 × 9 = 18.",1],["You always work from left to right no matter what.",0],["To get 36, you would need parentheses: (2 × 3)².",1],["Multiplication always comes first.",0]],
+ re:[["The exponent applies only to the 3, and exponents are done before multiplication. So 2 × 3² = 2 × 9 = 18.",1],["Do operations in the order you read them, left to right.",0],["The exponent applies to every number before it.",0]]},
+words:[["Term","A part of an expression separated by + or −."],["Like terms","Terms with the same variable part, like 3x and 5x."],["Coefficient","The number multiplied by a variable. In 6m, it is 6."],["Constant","A number with no variable. In 4y + 7, it is 7."],["Distributive property","a(b + c) = ab + ac."],["Equivalent expressions","Expressions that have the same value for every value of the variable."],["Order of operations","The rules for which operation to do first: parentheses, exponents, multiply and divide, add and subtract."],["Evaluate","Find the value of an expression by substituting numbers."]],
+quiz:[["Simplify 6x + 5 + 2x.",["8x + 5","13x","12x + 5","6x + 7"],"6x + 2x = 8x. The 5 stays: 8x + 5."],
+ ["Expand 4(x + 7).",["4x + 28","4x + 7","x + 28","4x + 11"],"Multiply 4 by each term: 4x + 28."],
+ ["Factor 10x + 15 using the GCF.",["5(2x + 3)","5(2x + 15)","10(x + 15)","2(5x + 15)"],"The GCF of 10 and 15 is 5: 10x + 15 = 5(2x + 3)."],
+ ["2 × 4² = ?",["32","64","16","10"],"Exponent first: 4² = 16. Then 2 × 16 = 32."],
+ ["3 + (7 − 2)² = ?",["28","13","100","64"],"(7 − 2) = 5, 5² = 25, and 3 + 25 = 28."],
+ ["Evaluate 3x² + 2 when x = 4.",["50","146","26","38"],"3(4)² + 2 = 3(16) + 2 = 50."],
+ ["Which are like terms?",["5y and 9y","5y and 5","5y and 5x","y and 9"],"Like terms have the same variable part. 5y and 9y both have y."],
+ ["Which expression is equivalent to 2(3n − 1)?",["6n − 2","6n − 1","5n − 2","3n − 2"],"2 × 3n = 6n and 2 × 1 = 2, so 6n − 2."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

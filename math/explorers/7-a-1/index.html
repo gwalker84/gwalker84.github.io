@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proportional Relationships · 7.A.1</title>
+<meta name="description" content="Tilt a line and watch the y ÷ x table, stretch a double number line, and spot which tables and graphs are proportional.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt}=MXK;
+const KS=[1.5,2,2.5,3,3.5,4,5,6,7.5,8,12];
+const dist=(n,a,b)=>{const s=new Set();while(s.size<n)s.add(r(a,b));return [...s].sort((x,y)=>x-y);};
+/* draw an x/y table as a picture */
+function tbl(xs,ys,title){const n=xs.length,cw=Math.min(110,440/n),x0=320-(cw*n+90)/2;let g=S.t(320,60,title||"Table",{s:20,c:"#ffd27a"});
+ [["x",xs],["y",ys]].forEach(([lab,vals],j)=>{const y=110+j*70;g+=`<rect x="${x0}" y="${y}" width="90" height="60" fill="#ffffff22" stroke="#fff" stroke-width="2"/>`+S.t(x0+45,y+39,lab,{s:24,w:800,c:"#ffd27a"});
+  vals.forEach((v,i)=>{g+=`<rect x="${x0+90+i*cw}" y="${y}" width="${cw}" height="60" fill="#ffffff0c" stroke="#fff" stroke-width="2"/>`+S.t(x0+90+i*cw+cw/2,y+39,fmt(v),{s:24,w:800});});});
+ return g;}
+window.EX=MXK.make({code:"7.A.1",grade:7,dom:"alg",unit:"math7-a1",short:"Proportional relationships",title:"Proportional Relationships",
+std:"Recognize proportional relationships in tables, graphs, and equations, find the constant of proportionality (unit rate), write equations in the form y = kx, and explain what points on the graph mean.",
+card:"Tilt a line and watch the y ÷ x table, stretch a double number line, and spot which tables and graphs are proportional.",
+lede:"Two quantities are <b>proportional</b> when one is always the same number times the other. That number, <b>k</b>, is the unit rate. Proportional graphs are straight lines through the <b>origin</b>. Click each card to see how it works.",
+posterTitle:"y = kx",
+tiles:[["prop","⚖️","Proportional","Constant ratio","Two quantities are <b>proportional</b> if the ratio y ÷ x is the same for every pair of values.","x: 2, 4, 6 and y: 7, 14, 21. Each y ÷ x = 3.5, so it is proportional."],
+["k","k","Constant of Proportionality","The unit rate","The constant ratio is called <b>k</b>. It is also the <b>unit rate</b>: the amount of y for 1 of x.","If 5 tickets cost $37.50, then k = 37.50 ÷ 5 = 7.50 dollars per ticket."],
+["eq","y=kx","Write the Equation","y = kx","A proportional relationship can be written as <b>y = kx</b>. Say what each variable means.","c = 7.50t, where c is the cost in dollars and t is the number of tickets."],
+["use","🎟️","Use the Equation","Find new values","Put a value for x into y = kx to find y.","c = 7.50t. For 8 tickets: c = 7.50 × 8 = $60."],
+["graph","📈","The Graph","Line through (0, 0)","The graph of a proportional relationship is a straight line that passes through the <b>origin</b>, (0, 0).","A line through (0, 0) and (3, 12) has k = 12 ÷ 3 = 4, so y = 4x."],
+["one","(1,k)","The Point (1, k)","Read the unit rate","On a proportional graph, the point where x = 1 has y = k. It shows the unit rate.","On a graph of pounds and cost, (1, 5) means 1 pound costs $5."],
+["not","✗","Not Proportional","Watch for a start-up fee","If a line does not pass through the origin, or the ratios change, the relationship is <b>not</b> proportional.","y = 2x + 1 is a straight line, but it crosses the y-axis at 1, not 0."],
+["steep","⛰️","Compare Rates","Steeper is faster","When you compare two proportional relationships, the one with the greater k has the steeper line.","Pump A: y = 6x. Pump B: y = 7x. Pump B pumps faster."]],
+sims:[
+{type:"model",t:"Tilt the line",nav:"Graph & table",sub:"Change the unit rate k and a starting amount. Watch the table: when every y ÷ x is the same and the line goes through (0, 0), it is proportional.",
+ ctl:[{k:"k",l:"Unit rate k",min:0.5,max:6,step:0.5,v:3},{k:"b",l:"Starting amount",min:0,max:10,v:0}],
+ draw(v){const k=v.k,b=v.b,ym=60,L=70,R=380,T=24,B=316,X=x=>L+x/8*(R-L),Y=y=>B-y/ym*(B-T),prop=b===0;let g="";
+  for(let x=0;x<=8;x++)g+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${B}" stroke="${x?"#ffffff30":"#fff"}" stroke-width="${x?1:2.5}"/>`+S.t(X(x),B+20,String(x),{s:13,c:"#cfd6f5"});
+  for(let i=0;i<=12;i++){const y=5*i;g+=`<line x1="${L}" y1="${Y(y)}" x2="${R}" y2="${Y(y)}" stroke="${y?"#ffffff30":"#fff"}" stroke-width="${y?1:2.5}"/>`+(i%2===0?S.t(L-8,Y(y)+5,String(y),{s:13,a:"end",c:"#cfd6f5"}):"");}
+  g+=S.t((L+R)/2,B+40,"x",{s:14,c:"#fff"})+S.t(20,(T+B)/2,"y",{s:14,c:"#fff"});
+  const xe=Math.min(8,(ym-b)/k);g+=`<line x1="${X(0)}" y1="${Y(b)}" x2="${X(xe)}" y2="${Y(b+k*xe)}" stroke="${prop?"#9be07a":"#ffb36b"}" stroke-width="4" stroke-linecap="round"/>`;
+  for(let x=0;x<=4;x++){const y=k*x+b;if(y<=ym)g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${x===1?8:6}" fill="${x===1?"#ffd27a":"#fff"}" stroke="#13204a" stroke-width="1.5"/>`;}
+  if(k+b<=ym)g+=S.t(X(1)+12,Y(k+b)-10,`(1, ${fmt(k+b)})`,{s:14,a:"start",c:"#ffd27a"});
+  const tx=410,cw=[50,70,90];g+=S.t(515,40,"Table",{s:17,c:"#ffd27a"});
+  ["x","y","y ÷ x"].forEach((h,i)=>{g+=S.t(tx+cw.slice(0,i).reduce((a,c)=>a+c,0)+cw[i]/2,70,h,{s:16,c:"#ffd27a"});});
+  const ratios=[];for(let x=0;x<=4;x++){const y=k*x+b,rt=x?y/x:null;if(x)ratios.push(rt);const yy=100+x*34;
+   g+=`<line x1="${tx}" y1="${yy-24}" x2="${tx+210}" y2="${yy-24}" stroke="#ffffff40"/>`;
+   g+=S.t(tx+25,yy,String(x),{s:16})+S.t(tx+85,yy,fmt(y),{s:16})+S.t(tx+165,yy,x?fmt(rt,2):"—",{s:16,c:x?(prop?"#9be07a":"#ffb36b"):"#cfe8d4"});}
+  g+=S.t(515,290,prop?"PROPORTIONAL":"NOT PROPORTIONAL",{s:19,w:800,c:prop?"#9be07a":"#ffb36b"});
+  g+=S.t(515,318,prop?`y = ${fmt(k)}x`:`y = ${fmt(k)}x + ${b}`,{s:20,w:800});
+  return {svg:g,read:[["Equation",prop?`y = ${fmt(k)}x`:`y = ${fmt(k)}x + ${b}`],["Through (0, 0)?",prop?"Yes":"No, it starts at "+b],["y ÷ x",prop?"always "+fmt(k):"changes"]],
+   big:[prop?"Proportional":"Not proportional",prop?`Every y ÷ x equals ${fmt(k)}, and the line passes through the origin. The constant of proportionality is k = ${fmt(k)}.`:`The line is straight, but it starts at ${b} instead of 0. The ratios y ÷ x change (${fmt(ratios[0],2)}, ${fmt(ratios[1],2)}, ${fmt(ratios[2],2)}...), so it is not proportional.`]};}},
+{type:"model",t:"Double number line",nav:"Double line",sub:"The top line counts things. The bottom line shows the total. Pick a story, set the unit rate, and slide to any amount.",
+ ctl:[{k:"k",l:"Unit rate",min:1,max:12,v:7},{k:"x",l:"How many",min:1,max:10,v:4}],btns:[["tix","🎟️ Tickets"],["bike","🚲 Bike ride"],["print","🖨️ Printer"]],
+ draw(v){const k=v.k,x=v.x,st={tix:["tickets","cost ($)","c","t","dollars per ticket",y=>"$"+y],bike:["hours","miles","d","h","miles per hour",y=>y+(y===1?" mile":" miles")],print:["minutes","pages","p","m","pages per minute",y=>y+(y===1?" page":" pages")]}[v.btn||"tix"],X=i=>110+i*48;
+  let g=S.t(320,40,`${st[2]} = ${k}${st[3]}`,{s:28,w:800,c:"#ffd27a"});
+  [[120,st[0],i=>String(i)],[230,st[1],i=>String(i*k)]].forEach(([y,lab,f],j)=>{g+=`<line x1="${X(0)-14}" y1="${y}" x2="${X(10)+14}" y2="${y}" stroke="#fff" stroke-width="3"/>`;
+   for(let i=0;i<=10;i++)g+=`<line x1="${X(i)}" y1="${y-9}" x2="${X(i)}" y2="${y+9}" stroke="#fff" stroke-width="2"/>`+S.t(X(i),j?y+30:y-16,f(i),{s:14,c:i===x?"#9be07a":i===1?"#ffd27a":"#dfe6ff",w:i===x||i===1?800:700});
+   g+=S.t(X(0)-20,y+5,lab,{s:13,a:"end",c:"#cfe8d4"});});
+  g+=`<line x1="${X(1)}" y1="126" x2="${X(1)}" y2="224" stroke="#ffd27a" stroke-width="3" stroke-dasharray="6 5"/>`;
+  g+=`<line x1="${X(x)}" y1="126" x2="${X(x)}" y2="224" stroke="#9be07a" stroke-width="4"/>`;
+  g+=S.t(320,300,`${x} ${x===1?st[0].replace(/s$/,""):st[0]} → ${st[5](x*k)}`,{s:24,w:800});
+  g+=S.t(320,334,`1 ${st[0].replace(/s$/,"")} → ${st[5](k)}, so k = ${k} ${st[4]}`,{s:16,c:"#ffd27a"});
+  return {svg:g,read:[["Equation",`${st[2]} = ${k}${st[3]}`],["Point",`(${x}, ${x*k})`],["Unit rate point",`(1, ${k})`]],
+   big:["Same ratio everywhere",`Every pair lines up with the same ratio: ${x*k} ÷ ${x} = ${k}. Multiply the top number by ${k} to get the bottom number. That is why the equation is ${st[2]} = ${k}${st[3]}.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Find k",()=>{const k=pick(KS),xs=dist(3,1,10),ys=xs.map(x=>k*x);return {q:"The table shows a proportional relationship. What is the constant of proportionality, k?",svg:tbl(xs,ys,"Find k = y ÷ x"),a:k,show:fmt(k),hint:"Divide any y by its x.",steps:[`${fmt(ys[0])} ÷ ${xs[0]} = ${fmt(k)}`,`Check: ${fmt(ys[1])} ÷ ${xs[1]} = ${fmt(k)}`,`k = ${fmt(k)}, so y = ${fmt(k)}x.`]};}],
+ ["Proportional?",()=>{const k=pick([2,3,4,5,6,1.5,2.5]),xs=dist(3,1,8),t=r(0,2);let ys=xs.map(x=>k*x),why;
+  if(t===1){const b=r(1,6);ys=xs.map(x=>k*x+b);why=`The ratios are ${ys.map((y,i)=>fmt(y/xs[i],2)).join(", ")}. They are not equal.`;}
+  else if(t===2){const i=r(0,2);ys[i]+=pick([1,2,-1]);why=`The ratios are ${ys.map((y,j)=>fmt(y/xs[j],2)).join(", ")}. One is different.`;}
+  else why=`Every ratio is ${fmt(k)}.`;
+  const yes=t===0;return {q:"Is the relationship in the table proportional?",svg:tbl(xs,ys,"Is y ÷ x always the same?"),choices:["Yes","No"],a:yes?"Yes":"No",hint:"Divide each y by its x. Are all the answers the same?",steps:[ys.map((y,i)=>`${fmt(y)} ÷ ${xs[i]} = ${fmt(y/xs[i],2)}`).join(", "),why,yes?`Yes, it is proportional with k = ${fmt(k)}.`:"No, it is not proportional."]};}],
+ ["Write the equation",()=>{const C=pick([["pounds of apples cost","c","p","pounds","$"],["tickets cost","c","t","tickets","$"],["pages are printed in","p","m","minutes",""],["miles are biked in","d","h","hours",""]]);let k,n;do{k=r(2,12);n=r(2,6);}while(k===n);const tot=k*n;
+  const q=C[4]?`<b>${n}</b> ${C[0]} <b>$${tot}</b>. Which equation gives ${C[1]} for ${C[2]} ${C[3]}?`:`<b>${tot}</b> ${C[0]} <b>${n} ${C[3]}</b>. Which equation gives ${C[1]} for ${C[2]} ${C[3]}?`;
+  const right=`${C[1]} = ${k}${C[2]}`;return {q:q,big:C[4]?`${n} ${C[3]}: $${tot}`:`${tot} in ${n} ${C[3]}`,choices:[right,`${C[1]} = ${n}${C[2]}`,`${C[1]} = ${tot}${C[2]}`,`${C[2]} = ${k}${C[1]}`],a:right,hint:"Find the unit rate: divide the total by the number of "+C[3]+".",steps:[`k = ${tot} ÷ ${n} = ${k}`,`The equation is y = kx, so ${right}.`]};}],
+ ["Use it",()=>{const t=r(0,2);
+  if(t===0){const k=pick([12,15,8,9,14,16,18]),h=r(2,9);return {q:`A proportional graph of hours worked and pay goes through <b>(${h}, ${h*k})</b>. What is the pay per hour, in dollars?`,big:`(${h}, ${h*k})`,a:k,unit:"dollars per hour",hint:"Divide the pay by the hours.",steps:[`${h*k} ÷ ${h} = ${k}`,`The unit rate is $${k} per hour, so the point (1, ${k}) is also on the graph.`]};}
+  if(t===1){const k=pick([2.5,3,4,6,7.5,8,1.5]),x=r(3,12);return {q:`A store sells juice with the equation <b>c = ${fmt(k)}b</b>, where c is the cost in dollars and b is the number of bottles. How much do <b>${x} bottles</b> cost?`,big:`c = ${fmt(k)}b, b = ${x}`,a:k*x,show:fmt(k*x,2),unit:"dollars",hint:`Replace b with ${x} and multiply.`,steps:[`c = ${fmt(k)} × ${x}`,`c = ${fmt(k*x,2)}, so ${x} bottles cost $${(k*x).toFixed(2)}.`]};}
+  const k=pick([12,15,16,18,20]),h=r(3,9),right=`${h} hours of work earns $${h*k}`;return {q:`On a graph of hours worked (x) and pay in dollars (y), what does the point <b>(${h}, ${h*k})</b> mean?`,big:`(${h}, ${h*k})`,choices:[right,`${h*k} hours of work earns $${h}`,`The pay is $${h} per hour`,`You earn $${h*k} every hour`],a:right,hint:"The first number is x (hours). The second number is y (pay).",steps:[`x = ${h} hours and y = $${h*k}.`,`So ${right}. The unit rate is $${k} per hour.`]};}]]},
+{type:"scenario",t:"Summer lawn business",nav:"Lawn job",who:"Step",sub:"You start a lawn mowing business. You charge the same amount for every lawn. Use proportional thinking to run it.",end:"y = kx: the unit rate k tells you everything.",
+ steps:[["🌱","On Saturday you mow 3 lawns and earn $45. What is your unit rate?",[["$15 per lawn",1,"45 ÷ 3 = 15. The unit rate is the pay for 1 lawn."],["$135 per lawn",0,"That multiplies 45 by 3. Divide the pay by the number of lawns."],["$42 per lawn",0,"That subtracts. The unit rate comes from dividing: 45 ÷ 3."]]],
+ ["📈","You graph lawns (x) and pay (y). The line starts at (0, 0). What does (0, 0) mean?",[["Mowing 0 lawns earns $0",1,"The origin means zero input gives zero output. There is no start-up fee."],["You mow 0 lawns for free forever",0,"The point is only about 0 lawns. It means 0 lawns earns $0."],["The graph is broken",0,"Every proportional graph passes through the origin."]]],
+ ["🧾","Which equation gives your pay p for L lawns?",[["p = 15L",1,"Pay = unit rate × lawns, so p = 15L."],["p = 45L",0,"$45 was the pay for 3 lawns, not for 1 lawn."],["L = 15p",0,"This says lawns = 15 × pay. The pay should be 15 times the lawns."]]],
+ ["🤝","Your friend's business uses p = 18L. How do the two graphs compare?",[["Your friend's line is steeper: $18 per lawn is a faster rate",1,"The greater k makes a steeper line. 18 is more than 15."],["Your line is steeper",0,"Your k is 15. Your friend's k is 18, so your friend's line is steeper."],["The lines are the same",0,"They both pass through (0, 0), but they have different unit rates."]]]]}],
+sort:{t:"Proportional or not?",nav:"Sort it",sub:"Decide if each relationship is proportional.",bins:["Proportional","Not proportional"],
+ items:[["y = 5x",0,"It has the form y = kx with k = 5."],["y = 2x + 1",1,"The + 1 means the line does not pass through the origin."],["y = x/4",0,"x/4 is the same as (1/4)x, so k = 1/4."],["x: 1, 2, 3 and y: 4, 8, 12",0,"Every y ÷ x is 4."],["x: 1, 2, 3 and y: 3, 5, 7",1,"The ratios are 3, 2.5, and 2.33. They are not equal."],["A line through (0, 0) and (3, 12)",0,"A straight line through the origin is proportional, with k = 4."],["A line through (0, 2) and (2, 6)",1,"It does not pass through the origin."],["y = x²",1,"The graph is a curve, and y ÷ x changes."],["$8 per ticket, no fees",0,"Cost = 8 × tickets. Zero tickets cost $0."],["$5 per pizza plus $3 delivery",1,"The $3 fee means 0 pizzas would still cost $3."]],
+ help:"<p>Proportional means <b>y ÷ x is always the same</b>. The equation looks like <b>y = kx</b>, and the graph is a straight line through <b>(0, 0)</b>.</p><p>A fee or starting amount (like + 3) breaks it.</p>"},
+order:{t:"Write a proportional equation",nav:"Put in order",sub:"5 tickets cost $37.50. Put the steps for writing and using an equation in order.",steps:["Define the variables: c = cost in dollars, t = tickets","Pick a pair of values: 5 tickets cost $37.50","Divide to find k: 37.50 ÷ 5 = 7.50","Check that k is the same for another pair","Write the equation: c = 7.50t","Use it: 8 tickets cost 7.50 × 8 = $60"],why:"You need to know what the variables mean before you can find k. Then k goes into y = kx, and the equation finds new values."},
+cer:{q:"Ana says y = 3x + 2 is proportional because its graph is a straight line. Is Ana right?",
+ claim:[["Ana is wrong: y = 3x + 2 is not proportional.",1],["Ana is right: every straight line is proportional.",0],["It is proportional only for big values of x.",0]],
+ ev:[["When x = 0, y = 2, so the line does not pass through the origin.",1],["The point (1, 5) gives y ÷ x = 5, but (2, 8) gives y ÷ x = 4.",1],["The graph of y = 3x + 2 is a straight line.",0],["Lines always pass through (0, 0).",0],["The equation is not in the form y = kx.",1]],
+ re:[["A proportional relationship needs a constant ratio y ÷ x, which means a straight line through the origin. Straight is not enough.",1],["Any equation with an x in it is proportional.",0],["A relationship is proportional when y gets bigger as x gets bigger.",0]]},
+words:[["Proportional relationship","A relationship where y ÷ x is the same for every pair of values."],["Constant of proportionality","The constant ratio k in y = kx."],["Unit rate","A rate for 1 unit, like $15 per hour."],["Origin","The point (0, 0) on a graph."],["Direct variation","Another name for a proportional relationship, y = kx."],["Ratio","A comparison of two quantities, like 3 to 4 or 3/4."],["Linear","Making a straight line."],["Table","An organized display of matching values."]],
+quiz:[["x: 2, 5, 8 and y: 10, 25, 40. What is k?",["5","2","8","10"],"Each y ÷ x = 5."],
+ ["Which equation is proportional?",["y = 5x","y = 5x + 1","y = x + 5","y = 5"],"Only y = 5x has the form y = kx."],
+ ["A proportional graph passes through (0, 0) and (3, 18). What is k?",["6","3","18","54"],"k = 18 ÷ 3 = 6."],
+ ["A proportional graph has k = 6. Which point is on it?",["(1, 6)","(6, 0)","(0, 6)","(2, 8)"],"When x = 1, y = k = 6."],
+ ["3 pounds of apples cost $18. Which equation gives the cost c for p pounds?",["c = 6p","c = 3p","c = 18p","p = 6c"],"k = 18 ÷ 3 = 6, so c = 6p."],
+ ["On a graph of hours and pay, what does (4, 64) mean?",["4 hours of work earns $64","64 hours of work earns $4","The pay is $4 per hour","You earn $64 each hour"],"x is hours and y is pay."],
+ ["Pump A: y = 6x. Pump B: y = 7x. Which pumps faster?",["Pump B","Pump A","They are the same","You cannot tell"],"Pump B has the greater unit rate, 7 gallons per minute."],
+ ["Why is y = 2x + 1 not proportional?",["Its graph does not pass through the origin","Its graph is not a straight line","It has a coefficient","It uses the letter y"],"When x = 0, y = 1, so the line misses (0, 0)."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

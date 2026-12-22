@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measures of Center · 6.D.1</title>
+<meta name="description" content="Build a dot plot, drop in an outlier, and level stacks of cubes to see how mean, median, mode, and range work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,shuffle}=MXK;
+const sum=a=>a.reduce((s,x)=>s+x,0),mean=a=>sum(a)/a.length;
+const median=a=>{const s=a.slice().sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;};
+const modes=a=>{const c={};a.forEach(x=>c[x]=(c[x]||0)+1);const mx=Math.max(...Object.values(c));return mx<2?[]:Object.keys(c).filter(k=>c[k]===mx).map(Number).sort((x,y)=>x-y);};
+const list=a=>a.join(", ");
+/* dot plot with mode stacks highlighted */
+function plot(vals,a,b,step){const x0=60,x1=580,y=270,X=v=>x0+(v-a)/(b-a)*(x1-x0),cnt={},md=modes(vals);let g=`<line x1="${x0-10}" y1="${y}" x2="${x1+10}" y2="${y}" stroke="#fff" stroke-width="3"/>`;
+ for(let v=a;v<=b;v+=step)g+=`<line x1="${X(v)}" y1="${y-6}" x2="${X(v)}" y2="${y+6}" stroke="#fff" stroke-width="2"/>`+S.t(X(v),y+24,String(v),{s:13,c:"#dfe6ff",w:400});
+ vals.slice().sort((p,q)=>p-q).forEach(v=>{cnt[v]=(cnt[v]||0)+1;g+=`<circle cx="${X(v)}" cy="${y-8-cnt[v]*18}" r="7.5" fill="${md.includes(v)?"#ffd27a":"#f7a8ff"}" stroke="#fff" stroke-width="1.5"/>`;});return {g,X,y};}
+window.EX=MXK.make({code:"6.D.1",grade:6,dom:"data",unit:"math6-d1",short:"Mean, median, mode",title:"Measures of Center",
+std:"Find and interpret the mean, median, mode, and range of a data set, see how an outlier affects them, and choose the measure that best describes the data.",
+card:"Build a dot plot, drop in an outlier, and level stacks of cubes to see how mean, median, mode, and range work.",
+lede:"A <b>measure of center</b> is one number that describes a whole data set. The <b>mean</b> is a fair share, the <b>median</b> is the middle, and the <b>mode</b> is the most common value. The <b>range</b> tells how spread out the data are. Click each card to see how it works.",
+posterTitle:"What's Typical?",
+tiles:[["mean","⚖️","Mean","Add, then divide","To find the <b>mean</b>, add all the values and divide by how many values there are. The mean is also the balance point of the data.","4, 6, 7, 11: the sum is 28 and there are 4 values, so the mean is 28 ÷ 4 = 7."],
+["share","🍪","Mean as a Fair Share","Even it out","If everyone put their items together and shared equally, each person would get the mean.","Friends have 2, 5, and 8 cookies. Together that is 15. Shared by 3, each gets 5. The mean is 5."],
+["median","📏","Median","The middle value","Put the data in order. With an odd number of values, the <b>median</b> is the middle one. With an even number, it is the mean of the two middle values.","2, 3, 3, 5, 8, 10: the middle two are 3 and 5, so the median is (3 + 5) ÷ 2 = 4."],
+["mode","🏆","Mode","Most often","The <b>mode</b> is the value that shows up most often. Data can have no mode, one mode, or more than one mode.","8, 13, 4, 4, 4, 12: the mode is 4. On a dot plot, the mode is the tallest stack."],
+["range","📐","Range","Spread","The <b>range</b> is the greatest value minus the least value. A small range means the data are close together.","69, 45, 40, 29, 3: the range is 69 − 3 = 66."],
+["outlier","🚀","Outliers","Far from the rest","An <b>outlier</b> is a value much bigger or smaller than the others. It pulls the mean toward it, but the median barely moves.","11, 12, 13, 14, 65: 65 is an outlier. The mean is 23, but the median is 13."],
+["best","🤔","Choose the Best","Mean, median, or mode","Use the <b>mean</b> when there are no outliers. Use the <b>median</b> when there are outliers. Use the <b>mode</b> for categories, like favorite colors.","Home prices of $90k, $95k, $100k, $105k, and $900k: the median ($100k) describes a typical home best."],
+["display","🔵","Dot Plots and Tables","Show the data","A <b>dot plot</b> shows each value as a dot above a number line. A <b>frequency table</b> lists each value and how many times it happens.","Pets: 1 pet (4 students), 2 pets (6), 3 pets (2). There are 12 students in all, and the mode is 2 pets."]],
+sims:[
+{type:"model",t:"Dot plot lab",nav:"Dot plot",sub:"Set five quiz scores with the sliders. Watch the mean, median, mode, and range. Then add an outlier and see which measure jumps.",
+ ctl:[{k:"a",l:"Score 1",min:0,max:10,v:3},{k:"b",l:"Score 2",min:0,max:10,v:5},{k:"c",l:"Score 3",min:0,max:10,v:5},{k:"d",l:"Score 4",min:0,max:10,v:7},{k:"e",l:"Score 5",min:0,max:10,v:8}],
+ btns:[["no","No outlier"],["out","Add an outlier (20)"]],
+ draw(v){const out=v.btn==="out",vals=[v.a,v.b,v.c,v.d,v.e].concat(out?[20]:[]),hi=out?20:10,P=plot(vals,0,hi,1),mn=mean(vals),md=median(vals),mo=modes(vals),lo=Math.min(...vals),top=Math.max(...vals);
+  let g=P.g;
+  const close=Math.abs(P.X(mn)-P.X(md))<70,lt=close?142:105;
+  g+=`<line x1="${P.X(mn)}" y1="${P.y}" x2="${P.X(mn)}" y2="${lt}" stroke="#ffd27a" stroke-width="3" stroke-dasharray="7 5"/>`+`<polygon points="${P.X(mn)},${P.y+4} ${P.X(mn)-11},${P.y+20} ${P.X(mn)+11},${P.y+20}" fill="#ffd27a"/>`;
+  g+=`<line x1="${P.X(md)}" y1="${P.y}" x2="${P.X(md)}" y2="${lt}" stroke="#9be07a" stroke-width="3"/>`;
+  g+=S.t(Math.min(570,Math.max(70,P.X(mn))),close?113:97,"mean "+fmt(mn,2),{s:15,c:"#ffd27a"})+S.t(Math.min(570,Math.max(70,P.X(md))),close?135:97,"median "+fmt(md,1),{s:15,c:"#9be07a"});
+  g+=`<line x1="${P.X(lo)}" y1="324" x2="${P.X(top)}" y2="324" stroke="#cfe8d4" stroke-width="2"/><line x1="${P.X(lo)}" y1="316" x2="${P.X(lo)}" y2="332" stroke="#cfe8d4" stroke-width="2"/><line x1="${P.X(top)}" y1="316" x2="${P.X(top)}" y2="332" stroke="#cfe8d4" stroke-width="2"/>`+S.t(320,352,`range = ${top} − ${lo} = ${top-lo}`,{s:15,c:"#cfe8d4"});
+  g+=S.t(320,34,"Data: "+list(vals.slice().sort((x,y)=>x-y)),{s:18})+S.t(320,62,"Yellow dots = mode"+(mo.length?"":" (no mode: no value repeats)"),{s:14,c:"#ffd27a"});
+  return {svg:g,read:[["Mean",fmt(mn,2)],["Median",fmt(md,1)],["Mode",mo.length?list(mo):"none"]],
+   big:[out?"An outlier pulls the mean":"Measures of center",out?`The score of 20 is an outlier. It pulled the mean up to ${fmt(mn,2)}, but the median only moved to ${fmt(md,1)}. The range grew to ${top-lo}. With an outlier, the median describes the data better.`:`The mean (${fmt(mn,2)}) is the balance point: the yellow triangle is where the dot plot would balance. The median (${fmt(md,1)}) has the same number of dots on each side. The range is ${top-lo}.`]};}},
+{type:"model",t:"Fair share",nav:"Fair share",sub:"Four friends have stacks of cubes. Press Share fairly to even out the stacks. The height of each even stack is the mean.",
+ ctl:[{k:"a",l:"Friend 1",min:1,max:9,v:2,u:" cubes"},{k:"b",l:"Friend 2",min:1,max:9,v:7,u:" cubes"},{k:"c",l:"Friend 3",min:1,max:9,v:4,u:" cubes"},{k:"d",l:"Friend 4",min:1,max:9,v:3,u:" cubes"}],
+ btns:[["st","Their stacks"],["sh","Share fairly"]],
+ draw(v){const vals=[v.a,v.b,v.c,v.d],tot=sum(vals),mn=tot/4,share=v.btn==="sh",C=26,base=320,cols=["#9be07a","#ffd27a","#7ad3ff","#f7a8ff"];let g="";
+  vals.forEach((n,i)=>{const x=110+i*120;
+   if(!share){for(let k=0;k<n;k++)g+=`<rect x="${x}" y="${base-(k+1)*C}" width="${C*2}" height="${C-2}" rx="4" fill="${cols[i]}" stroke="#fff" stroke-width="1.5"/>`;g+=S.t(x+C,base-n*C-10,String(n),{s:17});}
+   else{const full=Math.floor(mn+1e-9),part=mn-full;for(let k=0;k<full;k++)g+=`<rect x="${x}" y="${base-(k+1)*C}" width="${C*2}" height="${C-2}" rx="4" fill="${cols[k%4]}" stroke="#fff" stroke-width="1.5"/>`;
+    if(part>1e-9)g+=`<rect x="${x}" y="${base-full*C-part*C}" width="${C*2}" height="${Math.max(2,part*C-2)}" rx="3" fill="#ffffffaa" stroke="#fff" stroke-width="1.5"/>`;g+=S.t(x+C,base-mn*C-10,fmt(mn,2),{s:17});}
+   g+=S.t(x+C,base+24,"Friend "+(i+1),{s:14,c:"#cfe8d4"});});
+  g+=`<line x1="80" y1="${base-mn*C}" x2="590" y2="${base-mn*C}" stroke="#ffd27a" stroke-width="2.5" stroke-dasharray="8 6"/>`+S.t(600,base-mn*C+5,"mean",{s:14,c:"#ffd27a",a:"start"});
+  g+=`<line x1="80" y1="${base}" x2="590" y2="${base}" stroke="#fff" stroke-width="3"/>`;
+  g+=S.t(320,34,`Total ${tot} cubes ÷ 4 friends = ${fmt(mn,2)} each`,{s:19,c:"#ffd27a"});
+  return {svg:g,read:[["Total cubes",String(tot)],["Friends","4"],["Fair share (mean)",fmt(mn,2)]],
+   big:[share?"Everyone gets the same":"Uneven stacks",share?`After sharing, every stack has ${fmt(mn,2)} cubes. That is the mean: ${tot} ÷ 4 = ${fmt(mn,2)}.${mn%1?" The white piece is a part of a cube.":""}`:"The stacks are different heights. The dashed line shows where they would all be if the friends shared fairly."]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Mean",()=>{let vals,m,n;do{n=r(4,6);m=r(5,30);vals=[];for(let i=0;i<n-1;i++)vals.push(m+r(-6,6));vals.push(n*m-sum(vals));}while(vals[n-1]<1||Math.abs(vals[n-1]-m)>9);vals=shuffle(vals);
+  return {q:`Find the mean: ${list(vals)}`,big:list(vals),a:m,hint:"Add all the values, then divide by how many there are.",steps:[`Sum: ${vals.join(" + ")} = ${sum(vals)}`,`There are ${n} values.`,`Mean = ${sum(vals)} ÷ ${n} = ${m}`]};}],
+ ["Median",()=>{const n=pick([5,6,7,4]);const vals=[];while(vals.length<n){const x=r(1,70);if(!vals.includes(x))vals.push(x);}const s=vals.slice().sort((a,b)=>a-b),md=median(vals);
+  return {q:`Find the median: ${list(vals)}`,big:list(vals),a:md,show:fmt(md,1),hint:"Put the values in order first. If there are two middle values, find their mean.",
+   steps:[`In order: ${list(s)}`,n%2?`There are ${n} values, so the middle one is value number ${(n+1)/2}.`:`There are ${n} values, so the middle two are ${s[n/2-1]} and ${s[n/2]}.`,n%2?`Median = ${md}`:`Median = (${s[n/2-1]} + ${s[n/2]}) ÷ 2 = ${fmt(md,1)}`]};}],
+ ["Mode & range",()=>{const n=r(7,10);let vals;do{vals=Array.from({length:n},()=>r(0,10));}while(modes(vals).length!==1);
+  const svg=plot(vals,0,10,1).g;
+  if(Math.random()<0.5){const mo=modes(vals)[0];return {q:"The dot plot shows how many books students read. What is the mode?",big:"Find the mode",svg,a:mo,hint:"The mode is the value with the tallest stack of dots.",steps:[`Count the dots above each number.`,`${mo} has the most dots, so the mode is ${mo}.`]};}
+  const lo=Math.min(...vals),hi=Math.max(...vals);return {q:"The dot plot shows how many books students read. What is the range?",big:"Find the range",svg,a:hi-lo,hint:"Range = greatest value − least value.",steps:[`Greatest value: ${hi}. Least value: ${lo}.`,`Range = ${hi} − ${lo} = ${hi-lo}`]};}],
+ ["Missing value",()=>{const nm=pick(["Ana","Leo","Mia","Sam","Kai"]),M=r(70,95);let a,b,c;do{a=M+r(-8,8);b=M+r(-8,8);c=3*M-a-b;}while(a>100||b>100||c>100||c<50);
+  return {q:`${nm}'s mean score on 3 tests is ${M}. Two of the scores are ${a} and ${b}. What is the third score?`,big:`(${a} + ${b} + ?) ÷ 3 = ${M}`,a:c,hint:"Mean × number of tests = total. Subtract the scores you know.",steps:[`Total of all 3 tests: ${M} × 3 = ${3*M}`,`${a} + ${b} = ${a+b}`,`Third score: ${3*M} − ${a+b} = ${c}`]};}]]},
+{type:"scenario",t:"Candle fundraiser",nav:"Fundraiser",who:"Day",sub:"Your class is selling candles to raise money for a field trip. Use measures of center to report the sales.",end:"Pick the measure that tells the true story of the data.",
+ steps:[["🕯️","Candles sold the first 4 days: 4, 6, 7, and 11. What is the mean number sold per day?",[["7",1,"4 + 6 + 7 + 11 = 28, and 28 ÷ 4 = 7."],["6.5",0,"6.5 is the median (the mean of 6 and 7). For the mean, add and divide by 4."],["28",0,"28 is the total. Divide by the 4 days to get the mean."]]],
+ ["🎁","On day 5, one parent buys 50 candles for a big party. Sales are now 4, 6, 7, 11, 50. Which measure best shows a typical day?",[["The median, 7",1,"50 is an outlier. The median stays near the other days."],["The mean, 15.6",0,"The outlier pulls the mean up to 15.6, higher than 4 of the 5 days."],["The range, 46",0,"Range shows spread, not a typical value."]]],
+ ["🍦","You survey buyers about their favorite candle scent. Which measure fits this data?",[["The mode",1,"Scents are categories, not numbers, so use the most common one: the mode."],["The mean",0,"You cannot add and divide scent names."],["The median",0,"Scent names cannot be put in number order."]]],
+ ["📊","What is the range of the 5 days of sales: 4, 6, 7, 11, 50?",[["46",1,"Greatest minus least: 50 − 4 = 46."],["50",0,"Subtract the least value: 50 − 4 = 46."],["7",0,"7 is the median, not the range."]]]]}],
+sort:{t:"Which measure is best?",nav:"Sort it",sub:"Decide which measure of center describes each data set best.",bins:["Mean","Median","Mode"],
+ items:[["Quiz scores 82, 85, 88, 90, 85 with no outliers",0,"No outliers, so the mean works well."],["Home prices on a street with one mansion",1,"The mansion is an outlier, so use the median."],["Favorite pizza toppings",2,"Toppings are categories, so use the mode."],["Salaries where the boss earns way more than everyone",1,"The boss's pay is an outlier."],["The shoe size a store should stock the most",2,"The most common size is the mode."],["Heights of players that are all close together",0,"Close data with no outliers fits the mean."],["Daily temperatures in a normal week",0,"No outliers, so the mean is a good fair share."],["Favorite color of the class",2,"Colors are categories."],["Allowances where one kid gets $100 and others get $5",1,"The $100 is an outlier."],["The most popular lunch choice",2,"Lunch choices are categories."]],
+ help:"<p>No outliers? Use the <b>mean</b>.</p><p>An outlier? Use the <b>median</b>, because it barely moves.</p><p>Words or categories instead of numbers? Use the <b>mode</b>.</p>"},
+order:{t:"Find the median",nav:"Put in order",sub:"Put the steps for finding the median in order.",steps:["Write down all the data values.","Put the values in order from least to greatest.","Count how many values there are.","Find the middle of the list.","If there are two middle values, find their mean."],why:"The median is the middle of the ordered list, so you must sort first. With an even number of values, the median is halfway between the two middle values."},
+cer:{q:"Lee says the mean is the best way to describe a typical home on a street where homes cost $90k, $95k, $100k, $105k, and $900k. Is Lee right?",
+ claim:[["Lee is wrong. The median describes a typical home better.",1],["Lee is right. The mean is always best.",0],["The mode is the best measure here.",0]],
+ ev:[["The mean is $258k, which is more than four of the five homes.",1],["The median is $100k, which is close to most of the homes.",1],["The $900k home is an outlier.",1],["The mean is always the best measure of center.",0],["There is no mode, so the mean must be best.",0]],
+ re:[["An outlier pulls the mean toward it, but the median barely changes, so the median shows a typical home better.",1],["The biggest number should count the most.",0],["You should always ignore the median.",0]]},
+words:[["Mean","The sum of the values divided by the number of values."],["Median","The middle value of ordered data."],["Mode","The value that occurs most often."],["Range","The greatest value minus the least value."],["Outlier","A value much greater or much less than the others."],["Measure of center","One number that describes the middle or typical value of a data set."],["Dot plot","A display with a dot above a number line for each value."],["Frequency table","A table that lists each value and how many times it occurs."]],
+quiz:[["Find the mean: 5, 9, 5, 17",["9","5","12","8"],"5 + 9 + 5 + 17 = 36, and 36 ÷ 4 = 9."],
+ ["Find the median: 3, 4, 12, 17",["8","4","12","9"],"The middle two values are 4 and 12. (4 + 12) ÷ 2 = 8."],
+ ["Find the mode: 27, 19, 22, 28, 19, 19",["19","22","9","27"],"19 appears three times, more than any other value."],
+ ["Find the range: 69, 45, 40, 29, 3",["66","40","72","37.2"],"69 − 3 = 66."],
+ ["Which measure of center is most affected by an outlier?",["Mean","Median","Mode","None of them"],"An outlier pulls the mean toward it. The median and mode barely change."],
+ ["Ana's mean on 3 tests is 91. Two scores are 96 and 88. What is the third score?",["89","92","91","87"],"The total is 91 × 3 = 273. 273 − 96 − 88 = 89."],
+ ["On a dot plot, the mode is…",["The tallest stack of dots","The dot farthest right","The middle dot","The empty space"],"The mode is the value that happens most, which is the tallest stack."],
+ ["Which measure is best for favorite pizza toppings?",["Mode","Mean","Median","Range"],"Toppings are categories, so use the most common one."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

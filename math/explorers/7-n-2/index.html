@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operations with Rational Numbers · 7.N.2</title>
+<meta name="description" content="Jump along a number line to multiply negatives, build powers one factor at a time, and solve real problems with signed numbers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,fr}=MXK;
+const SUP={1:"¹",2:"²",3:"³",4:"⁴",5:"⁵"};
+const P=x=>x<0?`(${fmt(x)})`:fmt(x); /* wrap negatives in parentheses */
+const nz=(a,b)=>{let x=0;while(x===0)x=r(a,b);return x;};
+const money=x=>(x<0?"−":"")+"$"+Math.abs(x).toFixed(2);
+window.EX=MXK.make({code:"7.N.2",grade:7,dom:"num",unit:"math7-n2",short:"Signed operations",title:"Operations with Rational Numbers",
+std:"Multiply and divide positive and negative integers, fractions, and decimals using the sign rules, evaluate powers of negative numbers and fractions, and solve multi-step real-world problems with rational numbers.",
+card:"Jump along a number line to multiply negatives, build powers one factor at a time, and solve real problems with signed numbers.",
+lede:"Multiplying and dividing negative numbers follows a few simple <b>sign rules</b>. Once you know them, you can work with temperatures, money, elevations, and more. Click each card to see how it works.",
+posterTitle:"The Sign Rules",
+tiles:[["same","−·−","Same Signs","Positive answer","When two numbers have the <b>same sign</b>, their product or quotient is <b>positive</b>.","4 × 5 = 20 and (−4) × (−5) = 20. −36 ÷ (−4) = 9."],
+["diff","−·+","Different Signs","Negative answer","When two numbers have <b>different signs</b>, their product or quotient is <b>negative</b>.","(−4) × 5 = −20 and 36 ÷ (−4) = −9."],
+["count","🔢","Count the Negatives","Many factors","With many factors, count the negative ones. An <b>even</b> number of negatives gives a positive product. An <b>odd</b> number gives a negative product.","(−5) × (−2) × (−4): three negatives, odd, so the product is −40."],
+["story","📉","Repeated Losses","Why − × + is −","Think of (−4) × 3 as losing $4 three times. That is a change of −$12.","The temperature drops 7° each hour for 4 hours: 4 × (−7) = −28°."],
+["divide","÷","Dividing","Same rules","Division uses the same sign rules as multiplication. Check a quotient by multiplying.","−36 ÷ 4 = −9. Check: −9 × 4 = −36 ✓"],
+["zero","0","Zero","Undefined","Zero times any number is 0. But you can never divide by zero. It is <b>undefined</b>.","0 × (−8) = 0, but 15 ÷ 0 is undefined."],
+["pow","(−3)²","Powers of Negatives","Parentheses matter","(−3)² means (−3)(−3) = 9. But −3² means −(3 × 3) = −9. The exponent only goes with what it touches.","(−2)³ = (−2)(−2)(−2) = −8. An even exponent on a negative base gives a positive answer."],
+["frac","(2/3)²","Powers of Fractions","And decimals too","Fractions and decimals can be raised to powers. Multiply the numerators and the denominators.","(2/3)² = 4/9 and (0.5)³ = 0.125."]],
+sims:[
+{type:"model",t:"Multiply with jumps",nav:"Jump line",sub:"The first number tells how many groups. The second tells the size of each jump. A negative number of groups means take the groups away, so the jumps flip direction.",
+ ctl:[{k:"a",l:"Number of groups",min:-6,max:6,v:3},{k:"b",l:"Size of each jump",min:-6,max:6,v:-4}],
+ draw(v){const a=v.a,b=v.b,p=a*b,X=x=>40+(x+36)*560/72,y=230,step=a>0?b:-b,n=Math.abs(a);
+  let g=`<defs><marker id="mxj72" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffd27a"/></marker></defs>`;
+  g+=S.line(-36,36,6,[],{x0:40,x1:600,y:y,fs:13});
+  for(let i=0;i<n&&step!==0;i++){const x1=X(i*step),x2=X((i+1)*step),h=34+(i%2)*16;
+   g+=`<path d="M${x1},${y-6} Q${(x1+x2)/2},${y-6-h*2} ${x2},${y-6}" fill="none" stroke="#ffd27a" stroke-width="3" marker-end="url(#mxj72)"/>`;}
+  g+=`<circle cx="${X(0)}" cy="${y}" r="7" fill="#fff"/>`+S.t(X(0),y+56,"start",{s:13,c:"#cfe8d4"});
+  g+=`<circle cx="${X(p)}" cy="${y}" r="10" fill="#9be07a" stroke="#fff" stroke-width="2"/>`;
+  g+=S.t(320,44,`${P(a)} × ${P(b)} = ${fmt(p)}`,{s:34,w:800});
+  let how;if(a===0)how="0 groups: no jumps at all, so the answer is 0.";else if(b===0)how="Every jump has size 0, so you never move. The answer is 0.";
+   else if(a>0)how=`Add ${n} group${n>1?"s":""} of ${fmt(b)}: ${n} jump${n>1?"s":""} of ${fmt(b)}.`;
+   else how=`Take away ${n} group${n>1?"s":""} of ${fmt(b)}: ${n} jump${n>1?"s":""} of ${fmt(-b)}.`;
+  g+=S.t(320,80,how,{s:17,c:"#ffd27a"});
+  const rule=a===0||b===0?"Zero times anything is 0":(a>0)===(b>0)?"Same signs: positive":"Different signs: negative";
+  g+=S.t(320,330,rule,{s:22,w:800,c:p>0?"#9be07a":p<0?"#ffb36b":"#fff"});
+  let story=a>0&&b<0?`Like losing $${-b} each day for ${a} days: ${money(p)}.`:a>0&&b>0?`Like earning $${b} each day for ${a} days: ${money(p)}.`:a<0&&b<0?`Like canceling ${n} charges of $${-b}: you get back ${money(p)}.`:a<0&&b>0?`Like canceling ${n} payments of $${b} you were going to get: a change of ${money(p)}.`:"Zero groups or zero-sized jumps: no change.";
+  return {svg:g,read:[["Product",fmt(p)],["Signs",a===0||b===0?"a zero factor":(a>0)===(b>0)?"same":"different"],["Size",`${n} × ${Math.abs(b)} = ${Math.abs(p)}`]],big:[rule,story]};}},
+{type:"model",t:"Build a power",nav:"Power builder",sub:"Pick a base and an exponent. Watch the running product flip signs. Then switch to the form without parentheses and compare.",
+ ctl:[{k:"b",l:"Base",min:-5,max:5,v:-3},{k:"n",l:"Exponent",min:1,max:5,v:2}],btns:[["par","With parentheses: (−3)²"],["nop","Without parentheses: −3²"]],
+ draw(v){const b=v.b,n=v.n,par=v.btn!=="nop",k=Math.abs(b),base=par?b:k,res=par?Math.pow(b,n):-Math.pow(k,n);
+  const lab=par?(b<0?`(${fmt(b)})`:fmt(b)):"−"+k;
+  let g=S.t(300,96,lab,{s:46,w:800,a:"end"})+S.t(304,64,String(n),{s:28,w:800,a:"start",c:"#ffd27a"})+S.t(342,96,"= "+fmt(res),{s:46,w:800,a:"start"});
+  const cw=88,gap=24,tot=n*cw+(n-1)*gap,x0=320-tot/2;let run=1;
+  g+=S.t(320,140,par?"Factors:":`Factors (the exponent only touches the ${k}):`,{s:15,c:"#cfe8d4"});
+  for(let i=0;i<n;i++){const x=x0+i*(cw+gap);run*=base;
+   g+=`<rect x="${x}" y="152" width="${cw}" height="44" rx="10" fill="#ffffff18" stroke="#fff" stroke-width="2"/>`+S.t(x+cw/2,182,base<0?`(${fmt(base)})`:fmt(base),{s:20});
+   if(i<n-1)g+=S.t(x+cw+gap/2,182,"×",{s:20,c:"#cfe8d4"});
+   g+=S.t(x+cw/2,236,fmt(run),{s:20,w:800,c:run>0?"#9be07a":run<0?"#ffb36b":"#fff"});}
+  g+=S.t(320,268,"Running product",{s:14,c:"#cfe8d4"});
+  let msg;if(b===0)msg="Zero to any power is 0.";
+   else if(!par)msg=`Inside: ${k}${SUP[n]} = ${fmt(Math.pow(k,n))}. Then the minus sign in front makes it ${fmt(res)}.`;
+   else if(b>0)msg="A positive base always gives a positive power.";
+   else msg=`${n} negative factor${n>1?"s":""}: ${n%2?"odd, so the answer is negative.":"even, so the answer is positive."}`;
+  g+=S.t(320,318,msg,{s:18,w:800,c:"#fff"});
+  return {svg:g,read:[["Value",fmt(res)],["(base)ⁿ",`${b<0?"("+fmt(b)+")":fmt(b)}${SUP[n]} = ${fmt(Math.pow(b,n))}`],["−kⁿ",`−${k}${SUP[n]} = ${fmt(-Math.pow(k,n))}`]],
+   big:[par?"Parentheses group the sign":"No parentheses",par?"With parentheses, the negative sign is part of the base, so it is multiplied every time.":"Without parentheses, the exponent goes only with the number. Find the power first, then apply the minus sign."]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Multiply",()=>{const t=r(0,2);
+  if(t===0){let a,b;do{a=nz(-12,12);b=nz(-12,12);}while(a>0&&b>0);return {q:`${P(a)} × ${P(b)} = ?`,a:a*b,show:fmt(a*b),hint:"Multiply the sizes. Same signs give a positive answer. Different signs give a negative answer.",steps:[`${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(a*b)}`,(a>0)===(b>0)?"Same signs, so the product is positive.":"Different signs, so the product is negative.",`${P(a)} × ${P(b)} = ${fmt(a*b)}`]};}
+  if(t===1){const f=[nz(-6,6),nz(-6,6),nz(-5,5)],neg=f.filter(x=>x<0).length,p=f[0]*f[1]*f[2];return {q:`${f.map(P).join(" × ")} = ?`,a:p,show:fmt(p),hint:"Count the negative factors. Even means positive. Odd means negative.",steps:[`${f.map(x=>Math.abs(x)).join(" × ")} = ${Math.abs(p)}`,`There ${neg===1?"is 1 negative factor":"are "+neg+" negative factors"}: ${neg%2?"odd, so negative.":"even, so positive."}`,`Answer: ${fmt(p)}`]};}
+  const a=-pick([0.5,1.5,2.5,0.25,0.75]),b=pick([4,8,-4,-8,12,-12]),p=a*b;return {q:`${P(a)} × ${P(b)} = ?`,a:p,show:fmt(p),hint:"Multiply as if both were positive, then use the sign rules.",steps:[`${fmt(-a)} × ${Math.abs(b)} = ${fmt(Math.abs(p))}`,b<0?"Same signs (both negative), so positive.":"Different signs, so negative.",`Answer: ${fmt(p)}`]};}],
+ ["Divide",()=>{const q=nz(-12,12),d=nz(-9,9),n=q*d;if(n>0&&d>0&&r(0,2))return {q:`${fmt(-n)} ÷ ${P(d)} = ?`,a:-q,show:fmt(-q),hint:"Divide the sizes, then use the sign rules: same signs positive, different signs negative.",steps:[`${Math.abs(n)} ÷ ${Math.abs(d)} = ${Math.abs(q)}`,"Different signs, so the quotient is negative.",`Check: ${P(-q)} × ${P(d)} = ${fmt(-n)} ✓`]};
+  return {q:`${fmt(n)} ÷ ${P(d)} = ?`,a:q,show:fmt(q),hint:"Divide the sizes, then use the sign rules: same signs positive, different signs negative.",steps:[`${Math.abs(n)} ÷ ${Math.abs(d)} = ${Math.abs(q)}`,(n>0)===(d>0)?"Same signs, so the quotient is positive.":"Different signs, so the quotient is negative.",`Check: ${P(q)} × ${P(d)} = ${fmt(n)} ✓`]};}],
+ ["Powers",()=>{const t=r(0,3);
+  if(t===0){const k=r(2,6),n=k>4?2:r(2,4),v=Math.pow(-k,n);return {q:`Evaluate <b>(−${k})${SUP[n]}</b>.`,big:`(−${k})${SUP[n]}`,a:v,show:fmt(v),hint:"The negative sign is inside the parentheses, so −"+k+" is multiplied "+n+" times.",steps:[`(−${k})${SUP[n]} = ${Array(n).fill("(−"+k+")").join(" × ")}`,`${n} negative factors: ${n%2?"odd, so negative":"even, so positive"}.`,`= ${fmt(v)}`]};}
+  if(t===1){const k=r(2,9),v=-k*k;return {q:`Evaluate <b>−${k}²</b>.`,big:`−${k}²`,a:v,show:fmt(v),hint:`No parentheses: the exponent only goes with the ${k}.`,steps:[`${k}² = ${k} × ${k} = ${k*k}`,`The minus sign is applied after: −${k*k}.`]};}
+  if(t===2){const [n,d]=pick([[1,2],[2,3],[3,4],[1,3],[2,5],[3,5],[4,5],[1,4]]),neg=r(0,1),e=neg?3:2,sgn=neg?-1:1,N=Math.pow(n,e),D=Math.pow(d,e);
+   return {q:`Evaluate <b>(${neg?"−":""}${n}/${d})${SUP[e]}</b>. Write a fraction.`,big:`(${neg?"−":""}${n}/${d})${SUP[e]}`,a:sgn*N/D,show:(neg?"−":"")+N+"/"+D,hint:"Raise the numerator and the denominator to the power. Then use the sign rules.",steps:[`${n}${SUP[e]} = ${N} and ${d}${SUP[e]} = ${D}.`,neg?"3 negative factors is odd, so the answer is negative.":"A fraction squared is positive.",`= ${neg?"−":""}${N}/${D}`]};}
+  const [x,e]=pick([[0.5,2],[0.5,3],[0.2,2],[0.3,2],[1.5,2],[0.1,3],[0.4,2],[-0.5,2],[-0.2,3]]),v=Math.round(Math.pow(x,e)*1e6)/1e6;
+  return {q:`Evaluate <b>(${fmt(x)})${SUP[e]}</b>.`,big:`(${fmt(x)})${SUP[e]}`,a:v,show:fmt(v,6),hint:"Multiply the decimal by itself. Count the decimal places carefully.",steps:[`(${fmt(x)})${SUP[e]} = ${Array(e).fill("("+fmt(x)+")").join(" × ")}`,`= ${fmt(v,6)}`]};}],
+ ["Word problems",()=>{const t=r(0,3);
+  if(t===0){const d=r(2,9),h=r(2,8),p=-d*h;return {q:`The temperature drops <b>${d}°</b> each hour for <b>${h} hours</b>. What is the total change in temperature?`,big:`−${d}° each hour for ${h} hours`,a:p,show:fmt(p),unit:"degrees",hint:"A drop is a negative change. Multiply the change per hour by the hours.",steps:[`Change per hour: −${d}.`,`${h} × (−${d}) = ${fmt(p)}`,`The temperature changed by ${fmt(p)}°.`]};}
+  if(t===1){const m=r(3,9),per=r(3,12),ft=m*per;return {q:`A diver descends <b>${ft} feet</b> in <b>${m} minutes</b> at a steady rate. What is the change in depth per minute? Use a negative number for going down.`,big:`−${ft} ft in ${m} min`,a:-per,show:fmt(-per),unit:"feet per minute",hint:"Going down is negative. Divide the change by the minutes.",steps:[`Total change: −${ft} feet.`,`−${ft} ÷ ${m} = ${fmt(-per)}`,`The diver changes ${fmt(-per)} feet each minute.`]};}
+  if(t===2){const s=r(10,15)*100+r(0,9)*10,k=r(2,4),d=pick([45.5,60,85.5,72.5,38]),c=r(2,9)*10,e=s-k*d+c;return {q:`A hiker starts at <b>${fmt(s)} ft</b>. The trail goes down <b>${k} times</b>, <b>${d} ft</b> each time. Then it climbs <b>${c} ft</b>. What is the final elevation?`,big:`${fmt(s)} + ${k}(−${d}) + ${c}`,a:e,show:fmt(e),unit:"ft",hint:"Write the drops as negatives: "+k+" × (−"+d+"). Multiply first, then add.",steps:[`${fmt(s)} + ${k} × (−${d}) + ${c}`,`${k} × (−${d}) = ${fmt(-k*d)}`,`${fmt(s)} − ${fmt(k*d)} + ${c} = ${fmt(e)} ft`]};}
+  const have=r(40,80),n=r(3,8),pr=pick([0.75,1.25,2.5,3.5,1.75,4.25]),left=have-n*pr;return {q:`You have <b>$${have}</b>. You buy <b>${n} items</b> at <b>$${pr.toFixed(2)}</b> each. How much money is left?`,big:`$${have} − ${n} × $${pr.toFixed(2)}`,a:left,show:left.toFixed(2),unit:"dollars",hint:"Multiply to find what you spent. Then subtract.",steps:[`${n} × $${pr.toFixed(2)} = $${(n*pr).toFixed(2)}`,`$${have} − $${(n*pr).toFixed(2)} = $${left.toFixed(2)}`]};}]]},
+{type:"scenario",t:"Science club cave trip",nav:"Cave trip",who:"Stop",sub:"Your science club is exploring a cave trail. Use the sign rules to answer each question.",end:"Same signs, positive. Different signs, negative.",
+ steps:[["🦇","The cave trail goes down 12 feet every minute for 5 minutes. What is the change in elevation?",[["−60 feet",1,"5 × (−12) = −60. Going down 5 times is a negative change."],["60 feet",0,"The trail goes down, so the change is negative: −60 feet."],["−17 feet",0,"That adds 5 and 12. The trail drops 12 feet five times, so multiply."]]],
+ ["🍪","The club pays $4.50 for snacks on each of 4 trips. What is the change in the club's money?",[["−$18.00",1,"4 × (−4.50) = −18.00. Spending is a negative change."],["$18.00",0,"Paying money makes the balance go down, so the change is negative."],["−$8.50",0,"That adds 4 and 4.50. Four payments of $4.50 means multiply."]]],
+ ["🪨","A wet rock sample loses 36 grams of water over 4 days, the same amount each day. What is the change per day?",[["−9 grams per day",1,"−36 ÷ 4 = −9. Different signs give a negative quotient."],["9 grams per day",0,"The rock loses water, so the change is negative: −9 grams."],["−144 grams per day",0,"That multiplies. Spread the loss over 4 days by dividing."]]],
+ ["🧮","A teammate writes (−2)⁴ = −16 on the board. What is the correct value?",[["16",1,"(−2)(−2)(−2)(−2): four negative factors is even, so the answer is positive 16."],["−16",0,"−16 is the value of −2⁴ without parentheses. With parentheses, the negative is multiplied 4 times."],["−8",0,"That is 4 × (−2). An exponent means multiply the base by itself."]]]]}],
+sort:{t:"Positive, negative, or zero?",nav:"Sort it",sub:"Decide the sign of each answer without working it all out.",bins:["Positive","Negative","Zero"],
+ items:[["(−3) × (−4)",0,"Same signs give a positive product: 12."],["(−2) × 5",1,"Different signs give a negative product: −10."],["−12 ÷ (−3)",0,"Same signs give a positive quotient: 4."],["(−1)⁵",1,"Five negative factors is odd, so the answer is −1."],["(−2)⁴",0,"Four negative factors is even, so the answer is 16."],["−2⁴",1,"No parentheses: 2⁴ = 16, then the minus sign makes −16."],["0 × (−7)",2,"Zero times any number is 0."],["(−5)(−1)(−2)",1,"Three negative factors is odd, so the product is −10."],["18 ÷ (−6)",1,"Different signs give a negative quotient: −3."],["0 ÷ (−4)",2,"Zero divided by any nonzero number is 0."]],
+ help:"<p><b>Same signs</b>: positive. <b>Different signs</b>: negative. With many factors, count the negatives: even is positive, odd is negative.</p><p>Any product with a factor of 0 is 0.</p>"},
+order:{t:"Solve the hiker problem",nav:"Put in order",sub:"A hiker starts at 1,250 ft, goes down 3 times at 85.5 ft each, then climbs 40 ft. Put the steps in order.",steps:["Write the start: 1,250 ft","Write each drop as a negative: 3 × (−85.5)","Multiply: 3 × (−85.5) = −256.5","Add the climb: 1,250 + (−256.5) + 40","Combine: the final elevation is 1,033.5 ft","Check with an estimate: 1,250 − 260 + 40 is about 1,030"],why:"Multiply before you add (order of operations). Then estimate to check that the answer makes sense."},
+cer:{q:"Sam says −3² = 9 because a negative times a negative is positive. Is Sam right?",
+ claim:[["Sam is wrong: −3² = −9.",1],["Sam is right: −3² = 9.",0],["−3² = −6.",0]],
+ ev:[["Without parentheses, the exponent only goes with the 3: 3² = 9.",1],["(−3)² = (−3)(−3) = 9, which is a different expression.",1],["A negative times a negative is always positive, so −3² is positive.",0],["The minus sign is applied after the power: −(9) = −9.",1],["3 × 2 = 6, so −3² = −6.",0]],
+ re:[["An exponent only applies to what it touches. In −3², the base is 3, so find 3² first, then take the opposite.",1],["The negative sign is always part of the base.",0],["Exponents mean multiply the base by the exponent.",0]]},
+words:[["Product","The answer to a multiplication problem."],["Quotient","The answer to a division problem."],["Integer","A whole number or its opposite, like −4, 0, or 7."],["Sign rules","Rules that tell if a product or quotient is positive or negative."],["Exponent","The small number that tells how many times the base is a factor."],["Base","The number that is multiplied by itself in a power."],["Power","A number written with a base and an exponent, like (−2)³."],["Reciprocal","1 divided by a number. The reciprocal of 4 is 1/4."]],
+quiz:[["(−12) × (−9) = ?",["108","−108","−21","21"],"Same signs give a positive product: 12 × 9 = 108."],
+ ["(−5) × (−2) × (−4) = ?",["−40","40","−11","11"],"Three negative factors is odd, so the product is negative: −40."],
+ ["−40 ÷ 10 = ?",["−4","4","−30","−400"],"Different signs give a negative quotient: −4."],
+ ["What is 15 ÷ 0?",["Undefined","0","15","1"],"You cannot divide by zero. It is undefined."],
+ ["(−2)³ = ?",["−8","8","−6","6"],"(−2)(−2)(−2) = −8. Three negatives is odd."],
+ ["−3² = ?",["−9","9","−6","6"],"The exponent goes only with the 3: 3² = 9, then the minus sign gives −9."],
+ ["(3/4)² = ?",["9/16","6/8","9/4","3/16"],"Square the top and the bottom: 3² = 9 and 4² = 16."],
+ ["The temperature drops 7° each hour for 4 hours. What is the total change?",["−28°","28°","−11°","−3°"],"4 × (−7) = −28."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

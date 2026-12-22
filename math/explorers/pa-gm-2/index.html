@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cylinders, Cones &amp; Spheres · PA.GM.2</title>
+<meta name="description" content="Stretch cylinders, cones, and spheres, pour three cones into one cylinder, and find volumes with π.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,fr,shuffle}=MXK;
+const piF=(n,d)=>{const s=fr(n,d||1);return (s==="1"?"":s.includes("/")?"("+s+")":s)+"π";};
+const ap=x=>fmt(Math.round(x*3.14*100)/100,2);
+const FILL="#ffc46b",FILL2="#ffe0a8";
+function cyl(cx,by,R,H,o){o=o||{};const ry=Math.max(4,R*0.28),ty=by-H;let g=`<path d="M${cx-R} ${ty} L${cx-R} ${by} A${R} ${ry} 0 0 0 ${cx+R} ${by} L${cx+R} ${ty} Z" fill="${o.f||"#ffc46b55"}" stroke="#fff" stroke-width="2"/>`;
+ g+=`<path d="M${cx-R} ${by} A${R} ${ry} 0 0 1 ${cx+R} ${by}" fill="none" stroke="#ffffff88" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+ if(o.water){const wy=by-o.water;g+=`<path d="M${cx-R} ${wy} L${cx-R} ${by} A${R} ${ry} 0 0 0 ${cx+R} ${by} L${cx+R} ${wy} Z" fill="#5fb8ffaa"/><ellipse cx="${cx}" cy="${wy}" rx="${R}" ry="${ry}" fill="#9fd6ff"/>`;}
+ g+=`<ellipse cx="${cx}" cy="${ty}" rx="${R}" ry="${ry}" fill="${o.t||"#ffe0a855"}" stroke="#fff" stroke-width="2"/>`;return g;}
+function cone(cx,by,R,H){const ry=Math.max(4,R*0.28);return `<path d="M${cx} ${by-H} L${cx-R} ${by} A${R} ${ry} 0 0 0 ${cx+R} ${by} Z" fill="#ffc46b66" stroke="#fff" stroke-width="2"/><path d="M${cx-R} ${by} A${R} ${ry} 0 0 1 ${cx+R} ${by}" fill="none" stroke="#ffffff88" stroke-width="1.5" stroke-dasharray="5 4"/>`;}
+function ball(cx,cy,R){return `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#ffc46b66" stroke="#fff" stroke-width="2"/><path d="M${cx-R} ${cy} A${R} ${R*0.28} 0 0 0 ${cx+R} ${cy}" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M${cx-R} ${cy} A${R} ${R*0.28} 0 0 1 ${cx+R} ${cy}" fill="none" stroke="#ffffff88" stroke-width="1.5" stroke-dasharray="5 4"/>`;}
+const rline=(x1,y,x2,lab)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#ffd27a" stroke-width="3"/><circle cx="${x1}" cy="${y}" r="4" fill="#ffd27a"/>`+S.t((x1+x2)/2,y-8,lab,{s:15,c:"#ffd27a"});
+const hline=(x,y1,y2,lab)=>`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#9be07a" stroke-width="3" stroke-dasharray="6 4"/>`+S.t(x+8,(y1+y2)/2+5,lab,{s:15,c:"#9be07a",a:"start"});
+window.EX=MXK.make({code:"PA.GM.2",grade:8,dom:"gm",unit:"math8-pagm2",short:"Cylinders & spheres",title:"Cylinders, Cones & Spheres",
+std:"Find the volume of cylinders, cones, and spheres, find the surface area of cylinders, and choose the right formula to solve real-world problems.",
+card:"Stretch cylinders, cones, and spheres, pour three cones into one cylinder, and find volumes with π.",
+lede:"Cans, ice cream cones, and basketballs all have <b>circles</b> in them, so their formulas all use <b>π</b>. A cylinder's volume is its base area times its height. A cone holds <b>one third</b> of that, and a sphere fits neatly in between. Click each card to see how it works.",
+posterTitle:"Round Solids",
+tiles:[["cyl","🥫","Cylinder","V = πr²h","A cylinder has two matching circle bases. Volume = base area (πr²) times height.","r = 3 cm, h = 10 cm: V = π × 9 × 10 = 90π ≈ 282.6 cm³."],
+["cone","🍦","Cone","V = (1/3)πr²h","A cone has one circle base and a point. It holds one third of a cylinder with the same base and height.","r = 3, h = 5: V = (1/3) × π × 9 × 5 = 15π ≈ 47.1 cubic units."],
+["sph","⚽","Sphere","V = (4/3)πr³","A sphere is perfectly round. Every point on it is the same distance (the radius) from the center.","r = 3: V = (4/3) × π × 27 = 36π ≈ 113.04 cubic units."],
+["r","r","Radius vs. Diameter","Halve the diameter","The radius goes from the center to the edge. The diameter goes all the way across, so r = d ÷ 2.","A can is 10 in across, so its radius is 5 in."],
+["pi","π","Using π","Exact or about","Leave π in the answer for an exact value, like 50π. Use 3.14 for π to get a decimal.","50π ≈ 50 × 3.14 = 157."],
+["three","⅓","Three Cones, One Cylinder","Same base, same height","Pour three cones of water into a cylinder with the same base and height, and it is exactly full.","A cylinder holds 117 cm³. The matching cone holds 117 ÷ 3 = 39 cm³."],
+["height","📏","Use the Real Height","Not the slant","For a cone, the height goes straight up from the center of the base to the tip, not along the side.","A cone with slant 13 and radius 5 has height 12 (5-12-13), so use h = 12."],
+["sa","🏷️","Cylinder Surface Area","2πr² + 2πrh","Surface area covers the outside: two circles (2πr²) plus the rectangle that wraps around (2πrh).","r = 4 cm, h = 10 cm: label = 2π(4)(10) = 80π ≈ 251.2 cm²."]],
+sims:[
+{type:"model",t:"Shape builder",nav:"Build a shape",sub:"Pick a shape and change the radius and height. The volume formula updates as you go.",
+ ctl:[{k:"r",l:"Radius r",min:1,max:10,v:3},{k:"h",l:"Height h",min:1,max:12,v:10}],btns:[["cyl","Cylinder"],["cone","Cone"],["sph","Sphere"]],
+ draw(v){const shape=v.btn==="cone"||v.btn==="sph"?v.btn:"cyl",rr=v.r,h=v.h,s=Math.min(60,130/rr,v.btn==="sph"?999:230/h),R=rr*s,H=h*s,cx=185,by=310;let g="",name,form,sub,n,d,note;
+  if(shape==="cyl"){g+=cyl(cx,by,R,H)+rline(cx,by-H,cx+R,"r = "+rr)+hline(cx+R+10,by-H,by,"h = "+h);name="Cylinder";form="V = πr²h";sub=`V = π × ${rr}² × ${h}`;n=rr*rr*h;d=1;note="Base area πr² times the height";}
+  else if(shape==="cone"){g+=cone(cx,by,R,H)+rline(cx,by,cx+R,"r = "+rr)+`<line x1="${cx}" y1="${by-H}" x2="${cx}" y2="${by}" stroke="#9be07a" stroke-width="3" stroke-dasharray="6 4"/>`+S.t(cx-8,by-H/2,"h = "+h,{s:15,c:"#9be07a",a:"end"});name="Cone";form="V = (1/3)πr²h";sub=`V = (1/3) × π × ${rr}² × ${h}`;n=rr*rr*h;d=3;note="One third of the matching cylinder";}
+  else{const cy=by-R;g+=ball(cx,cy,R)+rline(cx,cy,cx+R,"r = "+rr);name="Sphere";form="V = (4/3)πr³";sub=`V = (4/3) × π × ${rr}³`;n=4*rr*rr*rr;d=3;note="A sphere only needs r. Its height is 2r.";}
+  const x0=400,ex=piF(n,d);
+  g+=S.t(x0,58,name,{s:24,a:"start",c:"#ffd27a"})+S.t(x0,96,form,{s:20,a:"start"})+S.t(x0,134,sub,{s:17,a:"start",c:"#cfe8d4"})+S.t(x0,180,"V = "+ex,{s:30,w:800,a:"start",c:"#ffd27a"})+S.t(x0,218,`V ≈ ${ap(n/d)} cubic units`,{s:17,a:"start"});
+  g+=S.t(x0,262,note,{s:14,a:"start",c:"#cfe8d4"});
+  return {svg:g,read:[["Exact volume",ex],["Using 3.14","≈ "+ap(n/d)],["Shape",name]],
+   big:[name,shape==="sph"?`Cube the radius: ${rr}³ = ${rr*rr*rr}. Multiply by 4/3 to get ${fr(n,3)}, so V = ${ex}.`:`Base area = π × ${rr}² = ${rr*rr}π. Times the height ${h} gives ${rr*rr*h}π${shape==="cone"?`. A cone is one third of that: ${ex}`:""}.`]};}},
+{type:"model",t:"Pour and compare",nav:"Pour it",sub:"The cylinder, cone, and sphere all have the same radius, and the cylinder is 2r tall. Pour cones in and compare.",
+ ctl:[{k:"r",l:"Radius r",min:2,max:5,v:3},{k:"k",l:"Cones poured in",min:0,max:3,v:1}],btns:[["cone","Compare a cone"],["sph","Compare a sphere"]],
+ draw(v){const rr=v.r,k=v.k,sph=v.btn==="sph",s=22,R=rr*s,H=2*R,by=320,cx=420;let g="";
+  g+=sph?ball(150,by-R,R)+rline(150,by-R,150+R,"r = "+rr):cone(150,by,R,H)+rline(150,by,150+R,"r = "+rr);
+  g+=cyl(cx,by,R,H,{water:H*k/3});
+  for(let i=1;i<3;i++){const y=by-H*i/3;g+=`<line x1="${cx+R+4}" y1="${y}" x2="${cx+R+16}" y2="${y}" stroke="#fff" stroke-width="2"/>`;}
+  g+=S.t(cx+R+20,by-H*2/3+5,"2 cones",{s:13,c:"#cfe8d4",a:"start"})+S.t(cx+R+20,by-H+5,"3 cones",{s:13,c:"#cfe8d4",a:"start"});
+  if(sph){const y=by-H*2/3;g+=`<line x1="${cx-R-10}" y1="${y}" x2="${cx+R}" y2="${y}" stroke="#f7a8ff" stroke-width="3" stroke-dasharray="8 5"/>`;}
+  g+=S.t(320,36,sph?"A sphere fills 2/3 of the cylinder: the same as 2 cones.":`${k} cone${k===1?"":"s"} of water = ${k===0?"0":k===3?"the whole cylinder":k+"/3 of the cylinder"}`,{s:18,c:sph?"#f7a8ff":"#ffd27a"});
+  g+=S.t(150,64,sph?"sphere":"cone",{s:15,c:"#cfe8d4"})+S.t(cx,64,"cylinder (h = 2r)",{s:15,c:"#cfe8d4"});
+  const c3=2*rr*rr*rr;
+  return {svg:g,read:[["Cylinder",`${c3}π`],[sph?"Sphere":"Cone",sph?piF(4*rr*rr*rr,3):piF(c3,3)],["Water poured",piF(k*c3,3)]],
+   big:[sph?"Sphere vs. cylinder":"Three cones fill it",sph?`The cylinder holds πr²(2r) = ${c3}π. The sphere holds (4/3)πr³ = ${piF(4*rr*rr*rr,3)}, which is 2/3 of the cylinder. That's 2 cones' worth.`:`The cylinder holds πr²h = ${c3}π. Each cone holds one third of that: ${piF(c3,3)}. ${k<3?"Pour "+(3-k)+" more to fill it.":"Three cones fill it exactly!"}`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Cylinder",()=>{const rr=r(1,10),h=r(2,12),useD=r(0,2)===0,given=useD?`diameter ${2*rr} cm`:`radius ${rr} cm`;
+  if(r(0,1))return {q:`A cylinder has ${given} and height ${h} cm. Find its volume <b>in terms of π</b>. V = ___π`,big:`Cylinder: ${useD?"d":"r"} = ${useD?2*rr:rr}, h = ${h}`,a:rr*rr*h,unit:"π cm³",hint:useD?"Halve the diameter to get the radius first. Then V = πr²h.":"V = πr²h. Square the radius, then multiply by the height.",steps:[useD?`r = ${2*rr} ÷ 2 = ${rr}.`:`r = ${rr}.`,`V = π × ${rr}² × ${h} = π × ${rr*rr} × ${h}.`,`V = ${rr*rr*h}π cm³.`]};
+  const ans=Math.round(3.14*rr*rr*h*10)/10;return {q:`A cylinder has ${given} and height ${h} cm. Use 3.14 for π. Find the volume to the nearest tenth.`,big:`Cylinder: ${useD?"d":"r"} = ${useD?2*rr:rr}, h = ${h}`,a:ans,show:fmt(ans,1),tol:0.051,unit:"cm³",hint:"V = πr²h, with π ≈ 3.14.",steps:[useD?`r = ${2*rr} ÷ 2 = ${rr}.`:`r = ${rr}.`,`V = 3.14 × ${rr*rr} × ${h}.`,`V ≈ ${fmt(ans,1)} cm³.`]};}],
+ ["Cone",()=>{const t=r(0,2);
+  if(t===0){let rr,h;do{rr=r(1,9);h=r(2,15);}while((rr*rr*h)%3);return {q:`A cone has radius ${rr} in and height ${h} in. Find its volume <b>in terms of π</b>. V = ___π`,big:`Cone: r = ${rr}, h = ${h}`,a:rr*rr*h/3,unit:"π in³",hint:"V = (1/3)πr²h. Find r²h, then divide by 3.",steps:[`r²h = ${rr*rr} × ${h} = ${rr*rr*h}.`,`One third: ${rr*rr*h} ÷ 3 = ${rr*rr*h/3}.`,`V = ${rr*rr*h/3}π in³.`]};}
+  if(t===1){const c=r(10,80)*3;return {q:`A cylinder holds <b>${c} cm³</b>. How much does a cone with the same base and height hold?`,big:`Cylinder = ${c} cm³`,a:c/3,unit:"cm³",hint:"A cone holds one third of the matching cylinder.",steps:["A cone holds 1/3 of a cylinder with the same base and height.",`${c} ÷ 3 = ${c/3} cm³.`]};}
+  const c=r(8,60);return {q:`A cone holds <b>${c} cm³</b>. How much does a cylinder with the same base and height hold?`,big:`Cone = ${c} cm³`,a:3*c,unit:"cm³",hint:"Three cones fill the matching cylinder.",steps:["It takes 3 cones to fill the matching cylinder.",`${c} × 3 = ${3*c} cm³.`]};}],
+ ["Sphere",()=>{if(r(0,2)>0){const rr=pick([3,6,9,12,15]),useD=r(0,1)===1,ans=4*rr*rr*rr/3;return {q:`A ball has ${useD?"diameter "+2*rr:"radius "+rr} cm. Find its volume <b>in terms of π</b>. V = ___π`,big:`Sphere: ${useD?"d = "+2*rr:"r = "+rr}`,a:ans,unit:"π cm³",hint:(useD?"Halve the diameter first. ":"")+"V = (4/3)πr³. Cube the radius first.",steps:[useD?`r = ${2*rr} ÷ 2 = ${rr}.`:`r = ${rr}.`,`r³ = ${rr}³ = ${rr*rr*rr}.`,`(4/3) × ${rr*rr*rr} = ${ans}, so V = ${ans}π cm³.`]};}
+  const rr=r(1,10),ans=Math.round(4/3*3.14*rr*rr*rr*10)/10;return {q:`A sphere has radius ${rr} m. Use 3.14 for π. Find its volume to the nearest tenth.`,big:`Sphere: r = ${rr}`,a:ans,show:fmt(ans,1),tol:0.051,unit:"m³",hint:"V = (4/3) × 3.14 × r³.",steps:[`r³ = ${rr*rr*rr}.`,`V = (4/3) × 3.14 × ${rr*rr*rr} ≈ ${fmt(4/3*3.14*rr*rr*rr,3)}.`,`To the nearest tenth: ${fmt(ans,1)} m³.`]};}],
+ ["Surface area & compare",()=>{const t=r(0,2),rr=r(2,8),h=r(2,12);
+  if(t===0){const ans=2*rr*rr+2*rr*h;return {q:`Find the <b>total surface area</b> of a cylinder with r = ${rr} and h = ${h}, in terms of π. SA = ___π`,big:`SA = 2πr² + 2πrh`,a:ans,unit:"π units²",hint:"Two circles (2πr²) plus the wrap-around rectangle (2πrh).",steps:[`2πr² = 2 × ${rr*rr}π = ${2*rr*rr}π.`,`2πrh = 2 × ${rr} × ${h}π = ${2*rr*h}π.`,`SA = ${2*rr*rr}π + ${2*rr*h}π = ${ans}π.`]};}
+  if(t===1){const ans=2*rr*h;return {q:`A can has radius ${rr} cm and height ${h} cm. What is the area of its label (the side only), in terms of π?`,big:`Label = 2πrh`,a:ans,unit:"π cm²",hint:"The label is a rectangle. Its length is the circumference 2πr and its width is the height.",steps:["Label area = circumference × height = 2πr × h.",`2 × ${rr} × ${h} = ${ans}.`,`Label = ${ans}π cm².`]};}
+  const m=pick([1,2,3,6]),H=h*m,C="The cylinder",K="The cone",Sm="They hold the same",cv=rr*rr*h,kv=rr*rr*H/3,ans=cv>kv?C:cv<kv?K:Sm;
+  return {q:`Which holds more: a cylinder with r = ${rr}, h = ${h} or a cone with r = ${rr}, h = ${H}?`,big:`Cylinder r ${rr}, h ${h}  vs  cone r ${rr}, h ${H}`,choices:[C,K,Sm],a:ans,hint:"Find both volumes in terms of π and compare.",steps:[`Cylinder: π × ${rr*rr} × ${h} = ${cv}π.`,`Cone: (1/3) × π × ${rr*rr} × ${H} = ${fr(rr*rr*H,3)}π.`,ans===Sm?"They are equal.":`${ans} holds more.`]};}]]},
+{type:"scenario",t:"Ice cream shop",nav:"Ice cream",who:"Order",sub:"You work at an ice cream shop. Use volume formulas to answer customers' questions.",end:"Cylinder: πr²h. Cone: one third of that. Sphere: (4/3)πr³.",
+ steps:[["🍦","A waffle cone has radius 3 cm and height 10 cm. How much does it hold, in terms of π?",[["30π cm³",1,"(1/3) × π × 9 × 10 = 30π."],["90π cm³",0,"That is the cylinder. A cone holds one third: 30π."],["10π cm³",0,"Square the radius first: 3² = 9. Then (1/3)(9)(10) = 30."]]],
+ ["🥤","A cup is a cylinder with the same radius (3 cm) and height (10 cm) as the cone. How many cones of ice cream fill the cup?",[["3",1,"The cup holds 90π and each cone holds 30π. 90π ÷ 30π = 3."],["2",0,"A cone holds one third of the matching cylinder, so it takes 3."],["9",0,"The radius and height are the same, so it is exactly 3 cones."]]],
+ ["🍨","A scoop is a sphere with radius 3 cm. What is its volume, in terms of π?",[["36π cm³",1,"(4/3) × π × 3³ = (4/3) × 27π = 36π."],["108π cm³",0,"Don't forget to multiply by 4/3, not 4: (4/3)(27) = 36."],["12π cm³",0,"Cube the radius: 3³ = 27, not 3² = 9."]]],
+ ["🏷️","The cup needs a paper label around its side (r = 3 cm, h = 10 cm). How big is the label, in terms of π?",[["60π cm²",1,"Side area = 2πrh = 2 × 3 × 10 × π = 60π."],["9π cm²",0,"That is the area of one circle base, not the side."],["90π cm²",0,"That is the volume. The label covers the outside: 2πrh."]]]]}],
+sort:{t:"Volume or surface area?",nav:"Sort it",sub:"Does each job need the volume (fill inside) or the surface area (cover outside)?",bins:["Volume","Surface area"],
+ items:[["How much water fills a tank",0,"Filling the inside is volume."],["A paper label wrapped around a can",1,"The label covers the outside."],["Paint to cover a ball",1,"Paint covers the outside."],["Air inside a basketball",0,"Air fills the inside."],["Ice cream that fits in a cone",0,"It fills the inside."],["Wrapping paper for a round gift box",1,"Paper covers the outside."],["Soil to fill a round planter",0,"Soil fills the inside."],["Metal needed to make a can",1,"The metal is the outside of the can."],["Sand in a cone-shaped pile",0,"The sand takes up space: volume."],["Fabric to cover a beach ball",1,"Fabric covers the outside."]],
+ help:"<p><b>Volume</b> answers “how much fits inside?” It is in cubic units.</p><p><b>Surface area</b> answers “how much covers the outside?” It is in square units.</p>"},
+order:{t:"Volume of a cylinder",nav:"Put in order",sub:"A cylinder has a diameter of 10 in and a height of 2 in. Put the steps in order.",steps:["Find the radius: 10 ÷ 2 = 5","Square the radius: 5² = 25","Multiply by the height: 25 × 2 = 50","Write the exact volume: V = 50π in³","Estimate with 3.14: about 157 in³"],why:"The formula uses the radius, so halve the diameter first. Then V = πr²h, and multiply by 3.14 at the end for a decimal."},
+cer:{q:"Ella says a cone holds half as much as a cylinder with the same base and height. Is Ella right?",
+ claim:[["Ella is wrong: the cone holds one third as much.",1],["Ella is right: the cone holds one half as much.",0],["They hold the same amount.",0]],
+ ev:[["The cone formula is V = (1/3)πr²h and the cylinder formula is V = πr²h.",1],["It takes three cones of water to fill the matching cylinder.",1],["A cone has two circle bases.",0],["With r = 3 and h = 5, the cylinder holds 45π and the cone holds 22.5π.",0]],
+ re:[["The cone's formula has an extra factor of 1/3, so it always holds exactly one third of the cylinder with the same base and height.",1],["A cone is pointed, so it must be half.",0],["The formulas are the same, so the volumes match.",0]]},
+words:[["Cylinder","A solid with two matching circle bases and a curved side."],["Cone","A solid with one circle base and a point (vertex)."],["Sphere","A perfectly round solid. Every point is the same distance from the center."],["Radius","The distance from the center of a circle or sphere to its edge."],["Diameter","The distance across a circle through the center. It is 2 times the radius."],["Volume","The amount of space inside a solid, in cubic units."],["Surface area","The total area that covers the outside of a solid, in square units."],["Pi (π)","The number of times a circle's diameter fits around it, about 3.14."]],
+quiz:[["A cylinder has diameter 10 in and height 2 in. What is its volume in terms of π?",["50π in³","200π in³","20π in³","100π in³"],"r = 5, so V = π × 25 × 2 = 50π."],
+ ["Which formula gives the volume of a cone?",["V = (1/3)πr²h","V = πr²h","V = (4/3)πr³","V = 2πrh"],"A cone is one third of the matching cylinder."],
+ ["How many cones fill a cylinder with the same base and height?",["3","2","4","1/3"],"Each cone holds one third of the cylinder."],
+ ["What is the volume of a sphere with radius 6, in terms of π?",["288π","48π","864π","216π"],"(4/3) × 6³ = (4/3) × 216 = 288."],
+ ["A cylinder holds 117 cm³. How much does a cone with the same base and height hold?",["39 cm³","351 cm³","58.5 cm³","117 cm³"],"117 ÷ 3 = 39."],
+ ["Find the volume of a cylinder with r = 3 and h = 5. Use 3.14.",["141.3","47.1","94.2","282.6"],"3.14 × 9 × 5 = 141.3."],
+ ["How much paint covers a ball is its…",["Surface area","Volume","Radius","Height"],"Paint covers the outside, so it is surface area."],
+ ["A can has r = 3 cm and h = 11 cm. What is the area of its side label, in terms of π?",["66π cm²","99π cm²","33π cm²","18π cm²"],"2πrh = 2 × 3 × 11 × π = 66π."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

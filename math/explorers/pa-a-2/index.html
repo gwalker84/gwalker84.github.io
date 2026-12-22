@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear Functions &amp; Slope · PA.A.2</title>
+<meta name="description" content="Tilt a line with a slope slider, slide two points to measure rise over run, and turn taxi fares into y = mx + b.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,shuffle}=MXK;const fr=(n,d)=>MXK.fr(n,d).replace(/^-/,"−");
+const lin=(a,b,v)=>{v=v||"x";let s="";if(a!==0)s=(a===1?"":a===-1?"−":fmt(a))+v;if(b!==0||!s)s+=s?(b<0?" − ":" + ")+fmt(Math.abs(b)):fmt(b);return s;};
+/* y = mx + b with fraction strings, m = mn/md, b = bn/bd */
+function linFr(mn,md,bn,bd){const m=fr(mn,md),b=fr(bn,bd);let s="";if(mn!==0)s=(m==="1"?"":m==="−1"?"−":m.includes("/")?"("+m+")":m)+"x";if(bn!==0||!s)s+=s?(bn*bd<0?" − ":" + ")+fr(Math.abs(bn),Math.abs(bd)):b;return s;}
+function plane(lo,hi,L,R,T,B){const X=x=>L+(x-lo)/(hi-lo)*(R-L),Y=y=>B-(y-lo)/(hi-lo)*(B-T);return {X,Y,g:S.plane(lo,hi,lo,hi,[],[],{L,R,T,B,every:2})};}
+const RUN=m=>(!Number.isInteger(m)||Math.abs(m)<=1)?2:1;
+function clip(m,b,lo,hi){if(m===0)return b>=lo&&b<=hi?[lo,b,hi,b]:null;const xa=(lo-b)/m,xb=(hi-b)/m,a=Math.max(lo,Math.min(xa,xb)),c=Math.min(hi,Math.max(xa,xb));return a<c?[a,m*a+b,c,m*c+b]:null;}
+window.EX=MXK.make({code:"PA.A.2",grade:8,dom:"alg",unit:"math8-paa2",short:"Slope & lines",title:"Linear Functions & Slope",
+std:"Find slope as rise over run, recognize linear functions in tables and graphs, write and graph y = mx + b, and explain what the slope and y-intercept mean in real situations.",
+card:"Tilt a line with a slope slider, slide two points to measure rise over run, and turn taxi fares into y = mx + b.",
+lede:"A <b>linear function</b> graphs as a straight line. Its <b>slope</b> tells how steep it is and which way it goes. Its <b>y-intercept</b> tells where it starts. Together they make <b>y = mx + b</b>. Click each card to see how it works.",
+posterTitle:"Lines, Slope, and y = mx + b",
+tiles:[["slope","m","Slope","Rise over run","<b>Slope</b> measures how steep a line is: slope = rise ÷ run. Rise is the up or down change. Run is the change to the right.","A line rises 8 units for every 2 units to the right. Slope = 8 ÷ 2 = 4."],
+["twopts","↗","Slope from Two Points","(y₂ − y₁) ÷ (x₂ − x₁)","Subtract the y-values for the rise and the x-values for the run, in the same order.","(1, 2) and (4, 11): slope = (11 − 2) ÷ (4 − 1) = 9 ÷ 3 = 3."],
+["types","± 0","Kinds of Slope","Up, down, flat, straight up","Positive slope rises from left to right. Negative slope falls. A horizontal line has slope 0. A vertical line has an undefined slope.","y = 2x + 1 rises. y = −3x falls. y = 4 is flat. x = 2 is vertical."],
+["b","b","y-Intercept","Where it crosses","The <b>y-intercept</b> is where the line crosses the y-axis, the point (0, b). In real life it is the starting value.","y = 2x − 3 crosses the y-axis at (0, −3)."],
+["form","y=mx+b","Slope-Intercept Form","m is slope, b is start","In y = mx + b, m is the slope and b is the y-intercept. To graph, plot (0, b), then use the slope to find more points.","y = 2x − 3: plot (0, −3), then go up 2 and right 1 to (1, −1)."],
+["table","📋","Linear Tables","Constant rate of change","A table is linear when equal steps in x give equal changes in y. That change per step is the slope.","x: 0, 1, 2, 3 and y: 5, 8, 11, 14. y goes up 3 each time, so y = 3x + 5."],
+["nonlin","x²","Nonlinear","Changes are not equal","If y changes by different amounts each step, the function is nonlinear. Its graph curves.","y = x² gives 0, 1, 4, 9. The changes are 1, 3, 5, so it is not linear."],
+["context","🚕","Slope in Real Life","Rate and starting value","In a real situation, slope is the rate (per mile, per hour) and the y-intercept is the starting amount.","A taxi charges $3 plus $2 per mile: C = 2m + 3. Slope 2 = dollars per mile. Intercept 3 = starting fee."]],
+sims:[
+{type:"model",t:"Build a line: y = mx + b",nav:"y = mx + b",sub:"Use the sliders to change the slope m and the y-intercept b. The slope triangle shows rise over run.",
+ ctl:[{k:"m",l:"Slope m",min:-4,max:4,step:0.5,v:2},{k:"b",l:"y-intercept b",min:-6,max:6,v:-3}],
+ draw(v){const m=v.m,b=v.b,P=plane(-8,8,160,480,20,340),X=P.X,Y=P.Y;let g=P.g;const seg=clip(m,b,-8,8);
+  if(seg)g+=`<line x1="${X(seg[0])}" y1="${Y(seg[1])}" x2="${X(seg[2])}" y2="${Y(seg[3])}" stroke="#ffd27a" stroke-width="4" stroke-linecap="round"/>`;
+  if(m!==0){const run=RUN(m),rise=m*run;let x0=null;for(const c of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,-7]){const y0=m*c+b,y1=y0+rise;if(Math.abs(y0)<=8&&Math.abs(y1)<=8&&c+run<=8){x0=c;break;}}
+   if(x0!=null){const y0=m*x0+b,y1=y0+rise;g+=`<line x1="${X(x0)}" y1="${Y(y0)}" x2="${X(x0+run)}" y2="${Y(y0)}" stroke="#9be07a" stroke-width="4"/><line x1="${X(x0+run)}" y1="${Y(y0)}" x2="${X(x0+run)}" y2="${Y(y1)}" stroke="#ffb36b" stroke-width="4"/>`;}}
+  g+=`<circle cx="${X(0)}" cy="${Y(b)}" r="8" fill="#f7a8ff" stroke="#fff" stroke-width="2"/>`;
+  g+=S.t(80,48,"y =",{s:16,c:"#cfe8d4"})+S.t(80,74,lin(m,b),{s:m%1?16:18,c:"#ffd27a"});
+  g+=S.t(80,130,"slope",{s:14,c:"#cfe8d4"})+S.t(80,158,fmt(m),{s:26,c:"#ffb36b"});
+  g+=S.t(80,214,"y-intercept",{s:14,c:"#cfe8d4"})+S.t(80,242,`(0, ${fmt(b)})`,{s:20,c:"#f7a8ff"});
+  const kind=m>0?"Rises":m<0?"Falls":"Flat";
+  g+=S.t(560,130,"Direction",{s:14,c:"#cfe8d4"})+S.t(560,165,kind,{s:28,w:800,c:m>0?"#9be07a":m<0?"#ffb36b":"#fff"})+S.t(560,195,m>0?"left to right":m<0?"left to right":"slope 0",{s:14,c:"#cfe8d4"});
+  if(m!==0){const run=RUN(m);g+=S.t(560,250,`run ${run}`,{s:16,c:"#9be07a"})+S.t(560,274,`rise ${fmt(m*run)}`,{s:16,c:"#ffb36b"});}
+  return {svg:g,read:[["Equation","y = "+lin(m,b)],["Slope",fmt(m)],["y-intercept","(0, "+fmt(b)+")"]],
+   big:["Slope and intercept",m===0?`With slope 0, y never changes. The line is flat at y = ${fmt(b)}.`:`Start at the pink point (0, ${fmt(b)}). For every ${RUN(m)} step right (green), the line goes ${m>0?"up":"down"} ${fmt(Math.abs(m*(RUN(m))))} (orange). A bigger slope number makes a steeper line.`]};}},
+{type:"model",t:"Slope from two points",nav:"Two points",sub:"Move the two points. The triangle shows the rise (up or down) and the run (left or right) between them.",
+ ctl:[{k:"x1",l:"Point 1: x",min:-6,max:6,v:-2},{k:"y1",l:"Point 1: y",min:-6,max:6,v:-3},{k:"x2",l:"Point 2: x",min:-6,max:6,v:3},{k:"y2",l:"Point 2: y",min:-6,max:6,v:4}],
+ draw(v){const P=plane(-7,7,160,480,20,340),X=P.X,Y=P.Y;let g=P.g;const rise=v.y2-v.y1,run=v.x2-v.x1,same=rise===0&&run===0;let slope,eq;
+  if(same){slope="pick 2 points";eq="—";}
+  else if(run===0){slope="Undefined";eq="x = "+fmt(v.x1);g+=`<line x1="${X(v.x1)}" y1="${Y(-7)}" x2="${X(v.x1)}" y2="${Y(7)}" stroke="#ffd27a" stroke-width="3.5"/>`;}
+  else{const m=rise/run,b=v.y1-m*v.x1,seg=clip(m,b,-7,7);slope=fr(rise,run);eq="y = "+linFr(rise,run,v.y1*run-rise*v.x1,run);if(seg)g+=`<line x1="${X(seg[0])}" y1="${Y(seg[1])}" x2="${X(seg[2])}" y2="${Y(seg[3])}" stroke="#ffd27a" stroke-width="3.5"/>`;}
+  if(!same){g+=`<line x1="${X(v.x1)}" y1="${Y(v.y1)}" x2="${X(v.x2)}" y2="${Y(v.y1)}" stroke="#9be07a" stroke-width="4" stroke-dasharray="7 4"/><line x1="${X(v.x2)}" y1="${Y(v.y1)}" x2="${X(v.x2)}" y2="${Y(v.y2)}" stroke="#ffb36b" stroke-width="4" stroke-dasharray="7 4"/>`;}
+  g+=`<circle cx="${X(v.x1)}" cy="${Y(v.y1)}" r="8" fill="#9be07a" stroke="#fff" stroke-width="2"/><circle cx="${X(v.x2)}" cy="${Y(v.y2)}" r="8" fill="#f7a8ff" stroke="#fff" stroke-width="2"/>`;
+  g+=S.t(80,60,"Point 1",{s:14,c:"#9be07a"})+S.t(80,84,`(${fmt(v.x1)}, ${fmt(v.y1)})`,{s:18})+S.t(80,130,"Point 2",{s:14,c:"#f7a8ff"})+S.t(80,154,`(${fmt(v.x2)}, ${fmt(v.y2)})`,{s:18});
+  g+=S.t(560,60,"rise",{s:14,c:"#ffb36b"})+S.t(560,86,fmt(rise),{s:22,c:"#ffb36b"})+S.t(560,124,"run",{s:14,c:"#9be07a"})+S.t(560,150,fmt(run),{s:22,c:"#9be07a"})+S.t(560,196,"slope",{s:14,c:"#cfe8d4"})+S.t(560,224,slope,{s:slope.length>8?14:24,c:"#ffd27a"});
+  return {svg:g,read:[["Rise ÷ run",same?"—":`${fmt(rise)} ÷ ${fmt(run)}`],["Slope",slope],["Equation",eq]],
+   big:["Rise over run",same?"Both points are in the same spot. Move one so you have two different points.":run===0?"The run is 0. You can't divide by 0, so the slope of a vertical line can't be found. We call it Undefined.":`Rise = ${fmt(v.y2)} − ${v.y1<0?"("+fmt(v.y1)+")":fmt(v.y1)} = ${fmt(rise)}. Run = ${fmt(v.x2)} − ${v.x1<0?"("+fmt(v.x1)+")":fmt(v.x1)} = ${fmt(run)}. Slope = ${fmt(rise)} ÷ ${fmt(run)} = ${slope}.${rise===0?" Zero rise means a flat line.":""}`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Slope from points",()=>{const x1=r(-6,6),y1=r(-6,6);let run=r(1,6)*pick([1,-1]);const rise=r(-9,9),x2=x1+run,y2=y1+rise;const p=v=>v<0?"("+fmt(v)+")":fmt(v);
+  return {q:`Find the slope of the line through <b>(${fmt(x1)}, ${fmt(y1)})</b> and <b>(${fmt(x2)}, ${fmt(y2)})</b>.`,big:`(${fmt(x1)}, ${fmt(y1)}) and (${fmt(x2)}, ${fmt(y2)})`,a:rise/run,show:fr(rise,run),hint:"Slope = (y₂ − y₁) ÷ (x₂ − x₁). You can type a fraction like −3/2.",
+   steps:[`Rise = ${fmt(y2)} − ${p(y1)} = ${fmt(rise)}.`,`Run = ${fmt(x2)} − ${p(x1)} = ${fmt(run)}.`,`Slope = ${fmt(rise)} ÷ ${fmt(run)} = ${fr(rise,run)}.`]};}],
+ ["Read y = mx + b",()=>{let m=r(-7,7);if(m===0)m=3;const b=r(-9,9),flip=r(0,2)===0&&b!==0,eq=flip?`y = ${fmt(b)} ${m<0?"−":"+"} ${Math.abs(m)===1?"":Math.abs(m)}x`:"y = "+lin(m,b),ask=r(0,1)?"slope":"y-intercept";
+  return {q:`What is the <b>${ask}</b> of ${eq}?`,big:eq,a:ask==="slope"?m:b,show:fmt(ask==="slope"?m:b),hint:flip?"Rewrite it as y = mx + b first. The number with x is the slope.":"In y = mx + b, m is the slope and b is the y-intercept.",
+   steps:[flip?`Rewrite: ${eq} is the same as y = ${lin(m,b)}.`:`Match ${eq} to y = mx + b.`,`m = ${fmt(m)} and b = ${fmt(b)}.`,`The ${ask} is ${fmt(ask==="slope"?m:b)}.`]};}],
+ ["Table to equation",()=>{let m,b,ch;do{m=r(-5,6);if(m===0)m=2;b=r(-6,9);ch=["y = "+lin(m,b),"y = "+lin(b,m),"y = "+lin(m,b+m),"y = "+lin(-m,b)];}while(new Set(ch).size<4||b===0);
+  const xs=[0,1,2,3],ys=xs.map(x=>m*x+b);
+  return {q:`x: ${xs.join(", ")} &nbsp; y: ${ys.map(y=>fmt(y)).join(", ")}. Which equation fits the table?`,big:`x: ${xs.join(", ")}   y: ${ys.map(y=>fmt(y)).join(", ")}`,choices:ch,a:ch[0],hint:"How much does y change each time x goes up 1? What is y when x = 0?",
+   steps:[`y changes by ${fmt(m)} each time x goes up 1, so m = ${fmt(m)}.`,`When x = 0, y = ${fmt(b)}, so b = ${fmt(b)}.`,`The equation is ${ch[0]}.`]};}],
+ ["Real life",()=>{const t=r(0,2);
+  if(t===0){const b=r(2,6),m=r(1,4),k=r(3,15),c=m*k+b;return {q:`A taxi charges $${b} plus $${m} per mile. How much does a <b>${k}-mile</b> ride cost?`,big:`C = ${m}m + ${b}`,a:c,unit:"dollars",hint:`Use C = ${m}m + ${b} with m = ${k}.`,steps:[`The rate is $${m} per mile (slope) and the starting fee is $${b} (y-intercept): C = ${m}m + ${b}.`,`C = ${m}(${k}) + ${b} = ${m*k} + ${b}.`,`C = $${c}.`]};}
+  if(t===1){const d=pick([4,5,8,10,20,25]),h=100/d;return {q:`A phone battery starts at 100% and drops ${d}% each hour. After how many hours is it at <b>0%</b>?`,big:`B = −${d}h + 100`,a:h,show:fmt(h),unit:"hours",hint:`Set −${d}h + 100 = 0 and solve for h.`,steps:[`B = −${d}h + 100. The slope −${d} means it loses ${d}% per hour.`,`0 = −${d}h + 100, so ${d}h = 100.`,`h = 100 ÷ ${d} = ${fmt(h)} hours.`]};}
+  const s=r(10,40),w=r(5,15),n=r(3,12),tot=s+w*n;return {q:`A savings account starts with $${s} and grows $${w} each week. How much is in it after <b>${n} weeks</b>?`,big:`S = ${w}w + ${s}`,a:tot,unit:"dollars",hint:`The starting amount is the y-intercept. The weekly amount is the slope.`,steps:[`S = ${w}w + ${s}.`,`S = ${w}(${n}) + ${s} = ${w*n} + ${s}.`,`S = $${tot}.`]};}]]},
+{type:"scenario",t:"Road trip on I-44",nav:"Road trip",who:"Mile marker",sub:"Your family drives from Oklahoma City toward Tulsa. Use slope and y-intercept to understand the trip.",end:"Slope is the rate. The y-intercept is where you start.",
+ steps:[["🚗","You drive 65 miles every hour. On a graph of distance (y) vs. time (x), what is the slope?",[["65 miles per hour",1,"Slope is the rate of change: 65 miles for each 1 hour."],["1/65",0,"That flips rise and run. Distance goes up 65 for each 1 hour."],["0",0,"A slope of 0 would mean the car is not moving."]]],
+ ["⛽","The gas left in the tank is G = −2h + 14. What does the −2 mean?",[["The car uses 2 gallons each hour",1,"The slope is the rate. It is negative because the gas goes down."],["The tank started with 2 gallons",0,"The starting amount is the y-intercept, 14 gallons."],["The tank is empty after 2 hours",0,"−2 is the rate per hour, not the time to empty."]]],
+ ["⏱️","Using G = −2h + 14, when will the tank be empty?",[["After 7 hours",1,"0 = −2h + 14, so 2h = 14 and h = 7."],["After 12 hours",0,"Set G = 0: 14 ÷ 2 = 7 hours."],["After 28 hours",0,"You multiplied. Divide instead: 14 ÷ 2 = 7."]]],
+ ["🍔","You stop for lunch for an hour. What does the distance graph look like during lunch?",[["A flat segment with slope 0",1,"Time keeps going, but distance doesn't change. Zero rise means slope 0."],["A vertical segment",0,"A vertical segment would mean distance changes with no time passing."],["A line going down",0,"Distance from home doesn't shrink while you eat."]]]]}],
+sort:{t:"What kind of slope?",nav:"Sort it",sub:"Decide what kind of slope each line or situation has.",bins:["Positive slope","Negative slope","Zero slope"],
+ items:[["y = 3x + 1",0,"m = 3 is positive."],["y = −2x + 5",1,"m = −2 is negative."],["y = 4",2,"There is no x term, so m = 0."],["Through (1, 2) and (4, 11)",0,"Rise 9, run 3: slope 3."],["Through (2, 5) and (5, −7)",1,"Rise −12, run 3: slope −4."],["Through (−3, 6) and (5, 6)",2,"The y-values are the same, so the rise is 0."],["A battery drops 8% each hour",1,"The amount goes down over time."],["Savings grow $12 each week",0,"The amount goes up over time."],["A parked car: distance stays the same",2,"Distance doesn't change, so the rate is 0."],["Water drains from a pool",1,"The water level goes down over time."]],
+ help:"<p><b>Positive</b>: the line rises from left to right. <b>Negative</b>: it falls. <b>Zero</b>: it is flat because y never changes.</p><p>From two points, find rise ÷ run and look at the sign.</p>"},
+order:{t:"Graph y = 2x − 3",nav:"Put in order",sub:"Put the steps for graphing y = 2x − 3 in order.",steps:["Find b: the y-intercept is −3","Plot the point (0, −3)","Find m: the slope is 2, or 2/1","From (0, −3), go up 2 and right 1 to plot (1, −1)","Draw a straight line through the points"],why:"Start where the line crosses the y-axis, then use rise over run to find more points."},
+cer:{q:"Ava says the line through (1, 2) and (3, 2) has an undefined slope because it doesn't go up. Is Ava right?",
+ claim:[["Ava is wrong: the slope is 0.",1],["Ava is right: the slope is undefined.",0],["The slope is 2.",0]],
+ ev:[["The rise is 2 − 2 = 0.",1],["The run is 3 − 1 = 2.",1],["0 ÷ 2 = 0.",1],["The line through these points is vertical.",0],["You can never divide 0 by another number.",0]],
+ re:[["Slope = rise ÷ run. Zero rise over a run of 2 is 0, so the line is flat. A slope is undefined only when the run is 0, like a vertical line.",1],["Any line that doesn't go up has an undefined slope.",0],["Slope is the same as the y-intercept.",0]]},
+words:[["Slope","How steep a line is: rise divided by run."],["Rate of change","How much y changes for each 1 unit change in x."],["y-intercept","Where a line crosses the y-axis, the point (0, b)."],["Slope-intercept form","y = mx + b, where m is the slope and b is the y-intercept."],["Rise","The up or down change between two points."],["Run","The left or right change between two points."],["Linear function","A function whose graph is a straight line."],["Nonlinear","Not a straight line. The rate of change is not constant."]],
+quiz:[["What is the slope of the line through (2, 5) and (5, −7)?",["−4","4","−1/4","−12"],"Rise = −7 − 5 = −12. Run = 5 − 2 = 3. −12 ÷ 3 = −4."],
+ ["What is the slope of y = −5x + 7?",["−5","7","5","−7"],"In y = mx + b, m is the slope: −5."],
+ ["What is the y-intercept of y = 2x − 6?",["−6","2","6","3"],"b = −6, so the line crosses at (0, −6)."],
+ ["What is the slope of a horizontal line?",["0","Undefined","1","−1"],"A horizontal line has no rise, so its slope is 0."],
+ ["x: 0, 1, 2, 3 and y: 9, 11, 13, 15. Which equation fits?",["y = 2x + 9","y = 9x + 2","y = 2x","y = x + 9"],"y goes up 2 each step (m = 2) and starts at 9 (b = 9)."],
+ ["Which equation is nonlinear?",["y = x²","y = 2x + 1","y = −x","y = 5"],"y = x² gives 0, 1, 4, 9. The changes are not equal, so its graph curves."],
+ ["A taxi's cost is C = 2m + 3. What does the 3 mean?",["The starting fee","The cost per mile","The number of miles","The total cost"],"The y-intercept is the starting value: $3 before any miles."],
+ ["Which point is on y = 3x + 6?",["(4, 18)","(4, 14)","(6, 3)","(0, 3)"],"3(4) + 6 = 18, so (4, 18) is on the line."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

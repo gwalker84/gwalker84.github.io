@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraction &amp; Decimal Operations · 6.N.4</title>
+<meta name="description" content="Overlap fraction strips in an area model to multiply, count how many groups fit to divide, and place the decimal point like a pro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,fr,mixed,gcd}=MXK;
+const money=x=>"$"+x.toFixed(2);
+const simpStep=(n,d)=>gcd(n,d)>1||n>=d?`Simplify: ${n}/${d} = ${mixed(n,d)}.`:`${n}/${d} is already in simplest form.`;
+const notTen=(a,b)=>{let x=r(a,b);while(x%10===0)x=r(a,b);return x;};
+window.EX=MXK.make({code:"6.N.4",grade:6,dom:"num",unit:"math6-n4",short:"Fraction & decimal operations",title:"Fraction & Decimal Operations",
+std:"Multiply and divide fractions and mixed numbers using models and the reciprocal, and multiply and divide decimals by placing the decimal point correctly.",
+card:"Overlap fraction strips in an area model to multiply, count how many groups fit to divide, and place the decimal point like a pro.",
+lede:"Multiplying by a fraction less than 1 makes things <b>smaller</b>. Dividing by a fraction less than 1 makes things <b>bigger</b>, because more small groups fit. Click each card to see how it works.",
+posterTitle:"Multiply and Divide Parts",
+tiles:[["mult","×","Multiply Fractions","Top times top","Multiply the numerators. Multiply the denominators. Simplify if you can.","2/3 × 4/5 = 8/15."],
+["cross","✂️","Simplify First","Cross-simplify","Divide a numerator and a denominator by a common factor before you multiply. The numbers stay small.","3/4 × 2/9: 3 and 9 share 3, and 2 and 4 share 2. So 1/2 × 1/3 = 1/6."],
+["mixed","1½","Mixed Numbers","Make them improper","Change mixed numbers to improper fractions before you multiply or divide.","1 1/2 × 2 2/3 = 3/2 × 8/3 = 24/6 = 4."],
+["groups","❓","Division Asks How Many","Groups of a fraction","Division asks how many groups fit. 3 ÷ 1/4 asks how many fourths are in 3.","Each whole has 4 fourths, so 3 ÷ 1/4 = 12."],
+["kcf","🔄","Keep, Change, Flip","Use the reciprocal","To divide by a fraction, keep the first fraction, change ÷ to ×, and flip the second fraction. The flipped fraction is the reciprocal.","2/3 ÷ 4/5 = 2/3 × 5/4 = 10/12 = 5/6."],
+["size","⚖️","Bigger or Smaller?","Predict before you solve","Multiplying by a fraction less than 1 gives a smaller product. Dividing by a fraction less than 1 gives a bigger quotient.","12 × 1/2 = 6, but 12 ÷ 1/2 = 24."],
+["dmul","0.15","Multiply Decimals","Count decimal places","Multiply as whole numbers. Count the decimal places in both factors. The product has that many places.","2.3 × 0.15: 23 × 15 = 345. There are 1 + 2 = 3 places, so the answer is 0.345."],
+["ddiv","÷","Divide Decimals","Make the divisor whole","Move the decimal point in the divisor to make it a whole number. Move the dividend's decimal point the same number of places.","2.4 ÷ 0.6 becomes 24 ÷ 6 = 4."]],
+sims:[
+{type:"model",t:"Area model for multiplying",nav:"Area model",sub:"Yellow columns show the first fraction. Blue rows show the second. The green overlap is the product.",
+ ctl:[{k:"an",l:"First numerator",min:1,max:6,v:2},{k:"ad",l:"First denominator",min:2,max:6,v:3},{k:"bn",l:"Second numerator",min:1,max:6,v:3},{k:"bd",l:"Second denominator",min:2,max:6,v:4}],
+ draw(v){const b=v.ad,d=v.bd,a=Math.min(v.an,b),c=Math.min(v.bn,d),N=a*c,D=b*d,x0=70,y0=70,Q=240,cw=Q/b,rh=Q/d;let g="";
+  for(let i=0;i<b;i++)for(let j=0;j<d;j++){const f=i<a&&j<c?"#9be07a":i<a?"#ffd27a80":j<c?"#7ab8ff80":"#ffffff10";g+=`<rect x="${x0+i*cw}" y="${y0+j*rh}" width="${cw}" height="${rh}" fill="${f}" stroke="#fff" stroke-width="2"/>`;}
+  g+=S.t(x0+a*cw/2,56,a+"/"+b,{s:20,w:800,c:"#ffd27a"})+S.t(x0-10,y0+c*rh/2+7,c+"/"+d,{s:20,w:800,c:"#9ccaff",a:"end"});
+  g+=S.t(480,110,`${a}/${b} × ${c}/${d}`,{s:32,w:800})+S.t(480,160,`= ${N}/${D}`,{s:32,w:800,c:"#9be07a"});
+  if(fr(N,D)!==N+"/"+D)g+=S.t(480,208,`= ${fr(N,D)}`,{s:30,w:800,c:"#ffd27a"});
+  g+=S.t(480,256,`${N} green box${N>1?"es":""} out of ${D}`,{s:17,c:"#cfe8d4"});
+  g+=S.t(480,284,"Top × top, bottom × bottom",{s:16,c:"#cfe8d4"});
+  const clamp=v.an>b||v.bn>d;
+  return {svg:g,read:[["Product",`${N}/${D}`],["Simplest form",fr(N,D)],["Decimal",fmt(N/D,3)]],
+   big:["The overlap is the product",`${c}/${d} of ${a}/${b} is the green part. There are ${D} boxes in all (${b} × ${d}) and ${N} are green (${a} × ${c}), so the product is ${N}/${D}${fr(N,D)!==N+"/"+D?" = "+fr(N,D):""}.${N<D&&a<b&&c<d?" The product is smaller than both fractions.":""}${clamp?" (A numerator can't be bigger than its denominator in this model, so it stopped at the denominator.)":""}`]};}},
+{type:"model",t:"How many groups fit?",nav:"Groups model",sub:"Divide a whole number by a fraction. Count how many groups of the fraction fit into the wholes.",
+ ctl:[{k:"w",l:"Wholes",min:1,max:4,v:3},{k:"n",l:"Divisor numerator",min:1,max:5,v:1},{k:"d",l:"Divisor denominator",min:2,max:6,v:4}],
+ draw(v){const w=v.w,d=v.d,n=Math.min(v.n,d-1),parts=w*d,pw=560/parts,x0=40,y=110,h=64,full=Math.floor(parts/n),rem=parts%n;let g="";
+  g+=S.t(320,44,`${w} ÷ ${n}/${d} = ${mixed(parts,n)}`,{s:34,w:800});
+  for(let k=0;k<parts;k++){const gr=Math.floor(k/n),f=gr>=full?"#f7a8ff":gr%2?"#9be07a":"#ffd27a";g+=`<rect x="${x0+k*pw}" y="${y}" width="${pw}" height="${h}" fill="${f}" stroke="#13301c" stroke-width="1.5"/>`;}
+  for(let i=0;i<w;i++)g+=`<rect x="${x0+i*560/w}" y="${y}" width="${560/w}" height="${h}" fill="none" stroke="#fff" stroke-width="4"/>`+S.t(x0+(i+0.5)*560/w,y+h+24,"1 whole",{s:14,c:"#cfe8d4"});
+  const gw=n*pw;for(let k=0;k<full;k++)if(gw>=16)g+=S.t(x0+(k+0.5)*gw,y-10,String(k+1),{s:14,w:800,c:k%2?"#9be07a":"#ffd27a"});
+  if(rem)g+=S.t(Math.min(600,x0+full*gw+rem*pw/2),y-10,rem+"/"+n,{s:14,w:800,c:"#f7a8ff"});
+  g+=S.t(320,240,`How many groups of ${n}/${d} fit in ${w}?`,{s:19});
+  g+=S.t(320,274,`${w} = ${parts}/${d}, and ${parts} ÷ ${n} = ${mixed(parts,n)} groups.`,{s:17,c:"#cfe8d4"});
+  g+=S.t(320,306,`Keep, change, flip: ${w} × ${d}/${n} = ${parts}/${n}${gcd(parts,n)>1||parts>n?" = "+mixed(parts,n):""}`,{s:17,c:"#ffd27a"});
+  if(rem)g+=S.t(320,338,`The pink piece is only ${rem}/${n} of a group.`,{s:15,c:"#f7a8ff"});
+  return {svg:g,read:[["Divisor",n+"/"+d],["Full groups",String(full)],["Quotient",mixed(parts,n)]],
+   big:["Division means how many groups",`Each whole is cut into ${d} pieces, so ${w} whole${w>1?"s have":" has"} ${parts} pieces. Each group uses ${n} piece${n>1?"s":""}. ${full} full group${full===1?"":"s"} fit${rem?`, plus ${rem}/${n} of another`:""}. The quotient ${mixed(parts,n)} is bigger than ${w} because ${n}/${d} is less than 1.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Multiply fractions",()=>{const k=r(0,2);
+  if(k===0){const b=r(2,9),d=r(2,9),a=r(1,b-1),c=r(1,d-1),N=a*c,D=b*d;return {q:`<b>${a}/${b} × ${c}/${d}</b> = ?`,big:`${a}/${b} × ${c}/${d}`,a:N/D,show:fr(N,D),simplest:true,hint:"Multiply the numerators, multiply the denominators, then simplify.",steps:[`Numerators: ${a} × ${c} = ${N}.`,`Denominators: ${b} × ${d} = ${D}.`,simpStep(N,D)]};}
+  if(k===1){const d=r(2,9),n=r(1,d-1),W=d*r(2,6),ans=n*W/d;return {q:`<b>${n}/${d} of ${W}</b> = ?`,big:`${n}/${d} of ${W}`,a:ans,show:String(ans),hint:`“Of” means multiply. Find 1/${d} of ${W} first.`,steps:[`1/${d} of ${W} = ${W} ÷ ${d} = ${W/d}.`,`${n}/${d} of ${W} = ${n} × ${W/d} = ${ans}.`]};}
+  const w1=r(1,3),d1=r(2,4),n1=r(1,d1-1),w2=r(1,3),d2=r(2,4),n2=r(1,d2-1),A=w1*d1+n1,B=w2*d2+n2,N=A*B,D=d1*d2;
+  return {q:`<b>${w1} ${n1}/${d1} × ${w2} ${n2}/${d2}</b> = ?`,big:`${w1} ${n1}/${d1} × ${w2} ${n2}/${d2}`,a:N/D,show:mixed(N,D),simplest:true,hint:"Change both mixed numbers to improper fractions first.",steps:[`${w1} ${n1}/${d1} = ${A}/${d1} and ${w2} ${n2}/${d2} = ${B}/${d2}.`,`${A}/${d1} × ${B}/${d2} = ${N}/${D}.`,simpStep(N,D)]};}],
+ ["Divide fractions",()=>{const k=r(0,2);
+  if(k===0){const w=r(2,9),d=r(2,8);return {q:`<b>${w} ÷ 1/${d}</b> = ?`,big:`${w} ÷ 1/${d}`,a:w*d,show:String(w*d),hint:`How many 1/${d} pieces are in one whole? Then in ${w} wholes?`,steps:[`There are ${d} pieces of size 1/${d} in each whole.`,`${w} × ${d} = ${w*d}. Or: ${w} × ${d}/1 = ${w*d}.`]};}
+  if(k===1){const b=r(2,9),d=r(2,9),a=r(1,b-1),c=r(1,d-1),N=a*d,D=b*c;return {q:`<b>${a}/${b} ÷ ${c}/${d}</b> = ?`,big:`${a}/${b} ÷ ${c}/${d}`,a:N/D,show:mixed(N,D),simplest:true,hint:"Keep the first fraction, change ÷ to ×, flip the second fraction.",steps:[`Keep, change, flip: ${a}/${b} × ${d}/${c}.`,`= ${N}/${D}.`,simpStep(N,D)]};}
+  const w=r(2,6),d=r(2,4);return {q:`You have <b>${w} cups</b> of rice. Each serving is <b>1/${d} cup</b>. How many servings can you make?`,big:`${w} cups, 1/${d} cup each`,a:w*d,show:String(w*d),unit:"servings",hint:`Divide: ${w} ÷ 1/${d}.`,steps:[`${w} ÷ 1/${d} = ${w} × ${d}.`,`= ${w*d} servings.`]};}],
+ ["Multiply decimals",()=>{const k=r(0,3);
+  if(k===0){const A=notTen(11,99),w=r(2,9),P=A*w;return {q:`<b>${fmt(A/10,1)} × ${w}</b> = ?`,big:`${fmt(A/10,1)} × ${w}`,a:P/10,show:fmt(P/10,1),hint:"Multiply as whole numbers, then count decimal places.",steps:[`${A} × ${w} = ${P}.`,`${fmt(A/10,1)} has 1 decimal place, so the product has 1: ${fmt(P/10,1)}.`]};}
+  if(k===1){const A=notTen(2,39),B=r(1,9),P=A*B;return {q:`<b>${fmt(A/10,1)} × ${fmt(B/10,1)}</b> = ?`,big:`${fmt(A/10,1)} × ${fmt(B/10,1)}`,a:P/100,show:fmt(P/100,2),hint:"Multiply as whole numbers. Then count the decimal places in both factors.",steps:[`${A} × ${B} = ${P}.`,`1 + 1 = 2 decimal places, so the product is ${fmt(P/100,2)}.`]};}
+  if(k===2){const N=notTen(101,999),p=r(1,3),m=Math.pow(10,p),ans=N*m/100;return {q:`<b>${fmt(N/100,2)} × ${m.toLocaleString("en-US")}</b> = ?`,big:`${fmt(N/100,2)} × ${m.toLocaleString("en-US")}`,a:ans,show:fmt(ans,2),hint:`Multiplying by ${m} moves the decimal point ${p} place${p>1?"s":""} to the right.`,steps:[`${m} has ${p} zero${p>1?"s":""}, so move the decimal point ${p} place${p>1?"s":""} right.`,`${fmt(N/100,2)} → ${fmt(ans,2)}.`]};}
+  const c=5*r(21,59),L=r(2,6),T=c*L/100;return {q:`Gas costs <b>${money(c/100)}</b> per liter. What do <b>${L} liters</b> cost?`,big:`${money(c/100)} × ${L}`,a:T,show:T.toFixed(2),unit:"dollars",hint:"Multiply the price by the number of liters.",steps:[`${c} × ${L} = ${c*L}.`,`The price has 2 decimal places, so ${money(c/100)} × ${L} = ${money(T)}.`]};}],
+ ["Divide decimals",()=>{const k=r(0,3);
+  if(k===0){const B=r(2,9),q=r(2,15),X=q*B;return {q:`<b>${fmt(X/10,1)} ÷ ${fmt(B/10,1)}</b> = ?`,big:`${fmt(X/10,1)} ÷ ${fmt(B/10,1)}`,a:q,show:String(q),hint:"Move both decimal points one place right so the divisor is a whole number.",steps:[`Move each decimal point 1 place right: ${fmt(X/10,1)} ÷ ${fmt(B/10,1)} becomes ${X} ÷ ${B}.`,`${X} ÷ ${B} = ${q}.`]};}
+  if(k===1){const w=r(2,9),Q=notTen(11,99),X=w*Q;return {q:`<b>${fmt(X/10,1)} ÷ ${w}</b> = ?`,big:`${fmt(X/10,1)} ÷ ${w}`,a:Q/10,show:fmt(Q/10,1),hint:"Divide as usual. Bring the decimal point straight up into the quotient.",steps:[`Divide as whole numbers: ${X} ÷ ${w} = ${Q}.`,`Bring the decimal point straight up: ${fmt(Q/10,1)}.`]};}
+  if(k===2){const N=notTen(101,999),p=r(1,3),m=Math.pow(10,p),ans=N/m;return {q:`<b>${N} ÷ ${m.toLocaleString("en-US")}</b> = ?`,big:`${N} ÷ ${m.toLocaleString("en-US")}`,a:ans,show:fmt(ans,3),hint:`Dividing by ${m} moves the decimal point ${p} place${p>1?"s":""} to the left.`,steps:[`${m} has ${p} zero${p>1?"s":""}, so move the decimal point ${p} place${p>1?"s":""} left.`,`${N} → ${fmt(ans,3)}.`]};}
+  const c=pick([25,50,75,125,150]),f=r(2,9),T=c*f/100;return {q:`Ribbon costs <b>${money(c/100)}</b> per foot. How many feet can you buy with <b>${money(T)}</b>?`,big:`${money(T)} ÷ ${money(c/100)}`,a:f,show:String(f),unit:"feet",hint:"Divide the money you have by the price for one foot.",steps:[`${money(T)} ÷ ${money(c/100)}: move both decimal points 2 places right to get ${c*f} ÷ ${c}.`,`${c*f} ÷ ${c} = ${f} feet.`]};}]]},
+{type:"scenario",t:"Bake sale kitchen",nav:"Bake sale",who:"Step",sub:"Your class is running a bake sale. Use fraction and decimal operations to cook and sell.",end:"Fractions and decimals run every kitchen.",
+ steps:[["🧈","The cookie recipe needs 2/3 cup of butter. You are making half a batch. How much butter do you need?",[["1/3 cup",1,"1/2 × 2/3 = 2/6 = 1/3 cup."],["4/3 cups",0,"That is a double batch. Half a batch means multiply by 1/2."],["2/3 cup",0,"2/3 cup is the butter for a full batch. Half of 2/3 is 1/3."]]],
+ ["🧁","You have 3 cups of frosting. Each cupcake uses 1/4 cup. How many cupcakes can you frost?",[["12 cupcakes",1,"3 ÷ 1/4 = 3 × 4 = 12. There are 4 fourths in each cup."],["3/4 of a cupcake",0,"Dividing by a fraction less than 1 gives a bigger answer, not a smaller one."],["7 cupcakes",0,"Do not add. Count how many fourths are in 3: 3 × 4 = 12."]]],
+ ["🍪","Cookies sell for $0.75 each. You sell 8 cookies. How much money do you make?",[["$6.00",1,"75 × 8 = 600. Two decimal places: $6.00."],["$60.00",0,"Count decimal places: 0.75 has 2, so 600 becomes 6.00."],["$0.60",0,"Check with an estimate: 8 cookies at about $1 is about $8, so $0.60 is too small."]]],
+ ["🎀","Ribbon for the gift bags costs $0.50 per foot. You have $4.00. How many feet can you buy?",[["8 feet",1,"4.00 ÷ 0.50 becomes 400 ÷ 50 = 8."],["2 feet",0,"That is 4 × 0.50. You need to divide: 4.00 ÷ 0.50 = 8."],["0.8 feet",0,"Move both decimal points 2 places: 400 ÷ 50 = 8 feet."]]]]}],
+sort:{t:"Bigger or smaller?",nav:"Sort it",sub:"Without solving, decide if each answer is less than or greater than the first number.",bins:["Less than the first number","Greater than the first number"],
+ items:[["12 × 3/4",0,"Multiplying by a fraction less than 1 makes it smaller: 9."],["12 ÷ 3/4",1,"Dividing by a fraction less than 1 makes it bigger: 16."],["8 × 1.5",1,"1.5 is more than 1, so the product is bigger: 12."],["8 ÷ 0.5",1,"Dividing by 0.5 doubles the number: 16."],["6 × 0.9",0,"0.9 is less than 1, so the product is smaller: 5.4."],["6 ÷ 2",0,"Dividing by a number more than 1 makes it smaller: 3."],["10 × 5/4",1,"5/4 is more than 1, so the product is bigger: 12.5."],["10 ÷ 5/4",0,"Dividing by a number more than 1 makes it smaller: 8."],["20 × 0.1",0,"0.1 is less than 1, so the product is smaller: 2."],["4 ÷ 1/3",1,"Dividing by 1/3 makes it 3 times bigger: 12."]],
+ help:"<p>Compare the second number with <b>1</b>.</p><p>Times a number <b>less than 1</b>: smaller. Times a number <b>more than 1</b>: bigger.</p><p>Divided by a number <b>less than 1</b>: bigger. Divided by a number <b>more than 1</b>: smaller.</p>"},
+order:{t:"Keep, change, flip",nav:"Put in order",sub:"Put the steps for 2/3 ÷ 4/5 in order.",steps:["Keep the first fraction: 2/3.","Change ÷ to ×.","Flip the second fraction: 4/5 becomes 5/4.","Multiply: 2/3 × 5/4 = 10/12.","Simplify: 10/12 = 5/6."],why:"Dividing by a fraction is the same as multiplying by its reciprocal. Simplify at the end."},
+cer:{q:"Sam says 4 ÷ 1/2 = 2 because dividing always makes a number smaller. Is Sam right?",
+ claim:[["Sam is wrong: 4 ÷ 1/2 = 8.",1],["Sam is right: 4 ÷ 1/2 = 2.",0],["4 ÷ 1/2 = 4, because 1/2 is less than 1.",0]],
+ ev:[["Each whole has 2 halves, so 4 wholes have 8 halves.",1],["Keep, change, flip: 4 × 2/1 = 8.",1],["Check: 8 × 1/2 = 4.",1],["Half of 4 is 2.",0],["Division always gives a smaller answer.",0]],
+ re:[["4 ÷ 1/2 asks how many halves fit in 4. Dividing by a fraction less than 1 gives a bigger quotient. Half of 4 would be 4 × 1/2, which is a different problem.",1],["Dividing by 1/2 is the same as dividing by 2.",0],["Any division problem gives an answer smaller than the first number.",0]]},
+words:[["Reciprocal","A number that multiplies with a given number to make 1. The reciprocal of 3/4 is 4/3."],["Product","The answer to a multiplication problem."],["Quotient","The answer to a division problem."],["Dividend","The number being divided."],["Divisor","The number you divide by."],["Mixed number","A whole number with a fraction, like 2 1/3."],["Estimate","An approximate answer, used to check if an answer makes sense."],["Decimal point","The dot separating whole numbers from parts."]],
+quiz:[["2/3 × 4/5 = ?",["8/15","6/8","10/12","8/5"],"Multiply the numerators (2 × 4 = 8) and the denominators (3 × 5 = 15)."],
+ ["What is the reciprocal of 5/6?",["6/5","5/6","1/6","−5/6"],"Flip the fraction: 5/6 × 6/5 = 1."],
+ ["3 ÷ 1/4 = ?",["12","3/4","4/3","7"],"There are 4 fourths in each whole, so 3 × 4 = 12."],
+ ["3/8 ÷ 3/4 = ?",["1/2","9/32","2","3/4"],"3/8 × 4/3 = 12/24 = 1/2."],
+ ["1 1/2 × 2 2/3 = ?",["4","2 1/3","3 1/3","2 1/6"],"3/2 × 8/3 = 24/6 = 4."],
+ ["2.3 × 0.15 = ?",["0.345","3.45","34.5","0.0345"],"23 × 15 = 345, and there are 1 + 2 = 3 decimal places: 0.345."],
+ ["10.8 ÷ 0.9 = ?",["12","1.2","0.12","120"],"Move both decimal points 1 place: 108 ÷ 9 = 12."],
+ ["Which product is less than 12?",["12 × 3/4","12 × 1 1/4","12 × 2","12 × 5/3"],"Only 3/4 is less than 1, so only 12 × 3/4 is less than 12."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

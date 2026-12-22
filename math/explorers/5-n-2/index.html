@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Digit Division · 5.N.2</title>
+<meta name="description" content="Split big numbers into equal groups with an area model, and decide if a remainder means one more van or a leftover cookie.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,mixed}=MXK;
+/* partial-quotient steps for d ÷ s (q = whole quotient) */
+function pq(d,s){const q=Math.floor(d/s),parts=[Math.floor(q/100)*100,Math.floor(q%100/10)*10,q%10].filter(x=>x>0);let cur=d;const st=[];
+ parts.forEach(p=>{st.push(`Take ${p} groups of ${s}: ${s} × ${p} = ${fmt(s*p)}. ${fmt(cur)} − ${fmt(s*p)} = ${fmt(cur-s*p)} left.`);cur-=s*p;});
+ st.push(`Add the partial quotients: ${parts.join(" + ")} = ${q}${cur?`, with ${cur} left over`:""}. Check: ${q} × ${s}${cur?" + "+cur:""} = ${fmt(d)}.`);return st;}
+const r10=x=>Math.round(x/10)*10;
+window.EX=MXK.make({code:"5.N.2",grade:5,dom:"num",unit:"math5-n2",short:"Multi-digit division",title:"Multi-Digit Division",
+std:"Divide multi-digit whole numbers by one- and two-digit divisors with long division and partial quotients, estimate with compatible numbers, and decide what a remainder means in a word problem.",
+card:"Split big numbers into equal groups with an area model, and decide if a remainder means one more van or a leftover cookie.",
+lede:"Division splits a number into <b>equal groups</b>. Big problems get easy when you take away groups in friendly chunks, like 10 or 100 at a time. Click each card to see how it works.",
+posterTitle:"Sharing Into Equal Groups",
+tiles:[["parts","÷","Parts of Division","Dividend, divisor, quotient","In 156 ÷ 6 = 26, <b>156</b> is the dividend (the number being divided), <b>6</b> is the divisor (the number you divide by), and <b>26</b> is the quotient (the answer).","156 ÷ 6 = 26 means 156 split into 6 equal groups gives 26 in each group."],
+["long","🔁","Long Division","Divide, multiply, subtract","Long division repeats four steps: <b>divide, multiply, subtract, bring down</b>. Keep going until no digits are left.","156 ÷ 6: 15 ÷ 6 = 2, 2 × 6 = 12, 15 − 12 = 3. Bring down the 6 to make 36. 36 ÷ 6 = 6. The answer is 26."],
+["partial","🧱","Partial Quotients","Take away easy groups","Subtract easy groups of the divisor, like 10 or 100 groups, until you can't. Then add the partial quotients.","156 ÷ 6: take 20 groups (120), 36 is left. Take 6 groups (36), 0 is left. 20 + 6 = 26."],
+["two","23","Two-Digit Divisors","Round to estimate","Round the divisor to estimate. If a product is too big, try a smaller digit. If what is left is bigger than the divisor, try a bigger digit.","1,035 ÷ 23: think 1,000 ÷ 20 = 50. That is too big, so try 45. 23 × 45 = 1,035. It fits exactly."],
+["rem","R","Remainders","What is left over","When division does not come out evenly, the amount left over is the <b>remainder</b>. It is always less than the divisor.","29 ÷ 4 = 7 R1, because 4 × 7 = 28 and 1 is left."],
+["interp","🚐","What Remainders Mean","Round up, drop, or use it","In a word problem, decide what the remainder means. <b>Round up</b> so everyone fits, <b>drop it</b> when only full groups count, use it as the answer, or write it as a fraction.","29 students in vans of 4 need 8 vans. 29 cookies in bags of 4 make 7 full bags with 1 left. 29 pizzas for 4 friends is 7 1/4 each."],
+["est","≈","Estimate First","Compatible numbers","Use <b>compatible numbers</b>, numbers that divide easily, to estimate. Then check that your exact answer is close.","412 ÷ 8 is close to 400 ÷ 8 = 50. The exact answer, 51 R4, makes sense."],
+["check","✔️","Check by Multiplying","Inverse operation","Multiplication undoes division. Quotient × divisor + remainder should equal the dividend.","For 29 ÷ 4 = 7 R1: 7 × 4 + 1 = 29. It checks."]],
+sims:[
+{type:"model",t:"Area model division",nav:"Area model",sub:"Pick a dividend and a divisor. The rectangle is split into friendly chunks of groups. Add the chunks to get the quotient.",
+ ctl:[{k:"d",l:"Dividend",min:100,max:999,v:156},{k:"s",l:"Divisor",min:2,max:9,v:6}],
+ draw(v){const d=v.d,s=v.s,q=Math.floor(d/s),rem=d%s,parts=[Math.floor(q/100)*100,Math.floor(q%100/10)*10,q%10].filter(x=>x>0);
+  const x0=90,W=520,rw=rem?78:0,free=W-rw-parts.length*104;let g="",x=x0;
+  g+=S.t(x0-26,138,String(s),{s:30,w:800,c:"#ffd27a"})+S.t(x0-26,160,"groups",{s:13,c:"#cfe8d4"});
+  g+=S.t(320,34,"Partial quotients",{s:15,c:"#cfe8d4"});
+  parts.forEach((p,i)=>{const w=104+free*p/q,col=["#9be07a","#7ad0e0","#f7a8ff"][i];
+   g+=`<rect x="${x}" y="80" width="${w-6}" height="110" rx="8" fill="${col}33" stroke="${col}" stroke-width="3"/>`;
+   g+=S.t(x+(w-6)/2,68,String(p),{s:22,w:800,c:col})+S.t(x+(w-6)/2,128,`${s} × ${p}`,{s:16,c:"#fff"})+S.t(x+(w-6)/2,154,`= ${fmt(s*p)}`,{s:18,w:800,c:"#fff"});x+=w;});
+  if(rem){g+=`<rect x="${x}" y="80" width="${rw-6}" height="110" rx="8" fill="none" stroke="#ffb36b" stroke-width="3" stroke-dasharray="7 5"/>`+S.t(x+(rw-6)/2,128,String(rem),{s:24,w:800,c:"#ffb36b"})+S.t(x+(rw-6)/2,152,"left",{s:14,c:"#ffb36b"});}
+  g+=S.t(320,244,`${fmt(d)} ÷ ${s} = ${q}${rem?" R "+rem:""}`,{s:36,w:800});
+  g+=S.t(320,284,`${parts.join(" + ")} = ${q}`,{s:19,c:"#ffd27a"});
+  g+=S.t(320,318,`Check: ${q} × ${s}${rem?" + "+rem:""} = ${fmt(d)}`,{s:16,c:"#cfe8d4"});
+  return {svg:g,read:[["Quotient",String(q)],["Remainder",String(rem)],["Check",`${q} × ${s}${rem?" + "+rem:""} = ${fmt(d)}`]],
+   big:["Friendly chunks",`Each chunk is a number of groups of ${s} that is easy to multiply. The chunks use up ${fmt(q*s)} of ${fmt(d)}.${rem?` ${rem} is left over. That is less than ${s}, so no more full groups fit.`:" Nothing is left over, so it divides evenly."}`]};}},
+{type:"model",t:"What does the remainder mean?",nav:"Remainders",sub:"Make equal groups, then pick a story. The same division can have a different answer depending on the question.",
+ ctl:[{k:"n",l:"Total",min:10,max:60,v:29},{k:"g",l:"Group size",min:2,max:9,v:4}],
+ btns:[["up","Vans: round up"],["drop","Bags: drop it"],["left","Leftovers"],["frac","Share: fraction"]],
+ draw(v){const n=v.n,gs=v.g,q=Math.floor(n/gs),rem=n%gs,cols=Math.min(gs,3),rows=Math.ceil(gs/cols),bw=cols*14+10,bh=rows*14+10,per=Math.floor(588/(bw+8));let g="";
+  const box=(i,k,col,dash)=>{const x=30+(i%per)*(bw+8),y=26+Math.floor(i/per)*(bh+10);let s=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6" fill="${col}22" stroke="${col}" stroke-width="2"${dash?' stroke-dasharray="5 4"':""}/>`;
+   for(let j=0;j<k;j++)s+=`<circle cx="${x+12+(j%cols)*14}" cy="${y+12+Math.floor(j/cols)*14}" r="5.5" fill="${col}"/>`;return s;};
+  for(let i=0;i<q;i++)g+=box(i,gs,"#9be07a");if(rem)g+=box(q,rem,"#ffb36b",1);
+  let story,ans,why;
+  if(v.btn==="up"){story=`${n} students ride in vans that hold ${gs} each.`;ans=`Vans needed: ${q+(rem?1:0)}`;why=rem?`Round up. The ${rem} extra student${rem>1?"s":""} still need${rem>1?"":"s"} a van.`:"No one is left out, so no extra van is needed.";}
+  else if(v.btn==="drop"){story=`${n} cookies are packed in bags of ${gs}.`;ans=`Full bags: ${q}`;why=rem?`Drop the remainder. ${rem} cookie${rem>1?"s are":" is"} not enough for a full bag.`:"Every cookie fits in a full bag.";}
+  else if(v.btn==="left"){story=`${n} cookies are packed in bags of ${gs}.`;ans=`Cookies left over: ${rem}`;why="The remainder is the answer, because the question asks what is left.";}
+  else{story=`${n} pizzas are shared equally by ${gs} friends.`;ans=`Each friend gets ${mixed(n,gs)} pizzas`;why=`Each box is one round: every friend gets 1 pizza.${rem?` The ${rem} left over are cut into ${gs} equal parts.`:""}`;}
+  g+=S.t(320,292,story,{s:18,c:"#cfe8d4"})+S.t(320,330,ans,{s:26,w:800,c:"#ffd27a"});
+  return {svg:g,read:[["Division",`${n} ÷ ${gs} = ${q}${rem?" R"+rem:""}`],["Full groups",String(q)],["Left over",String(rem)]],big:["What it means",why]};}},
+{type:"practice",t:"Practice it",nav:"Practice",tip:"Type your answer and press <b>Check</b>. Write a remainder like <b>15 R1</b>.",kinds:[
+ ["1-digit divisor",()=>{const s=r(3,9),q=r(12,199),rem=Math.random()<0.5?0:r(1,s-1),d=q*s+rem,a=rem?`${q} R${rem}`:String(q);
+  return {q:`Find <b>${fmt(d)} ÷ ${s}</b>.${rem?" Write the remainder with R.":""}`,big:`${fmt(d)} ÷ ${s}`,a:rem?[a,`${q}R${rem}`,`${q} r ${rem}`]:a,show:a,text:true,hint:`Start with ${s} × 10 = ${s*10}${q>=100?` or ${s} × 100 = ${s*100}`:""}. How many of those fit in ${fmt(d)}?`,steps:pq(d,s)};}],
+ ["2-digit divisor",()=>{const s=r(12,48),q=r(11,60),d=q*s;
+  return {q:`Find <b>${fmt(d)} ÷ ${s}</b>.`,big:`${fmt(d)} ÷ ${s}`,a:q,hint:`Round ${s} to ${r10(s)} to estimate: about ${fmt(r10(d))} ÷ ${r10(s)}.`,steps:[`Estimate: ${s} is close to ${r10(s)}, so the answer is about ${Math.round(d/r10(s))}.`].concat(pq(d,s))};}],
+ ["Remainder stories",()=>{const gs=r(3,9),q=r(4,15),rem=r(1,gs-1),n=q*gs+rem,k=pick(["up","drop","left","frac"]);
+  const base=`${n} ÷ ${gs} = ${q} R${rem}.`;
+  if(k==="up")return {q:`${n} students go on a field trip. Each van holds ${gs} students. How many vans are needed?`,big:"How many vans?",a:q+1,hint:"Everyone must ride. What happens to the students left over?",steps:[base,`${q} vans are full and ${rem} student${rem>1?"s are":" is"} left, so round up.`,`${q+1} vans are needed.`]};
+  if(k==="drop")return {q:`${n} cookies are packed ${gs} to a bag. How many <b>full</b> bags can be made?`,big:"How many full bags?",a:q,hint:"Only full bags count. Do the leftover cookies make a full bag?",steps:[base,`The ${rem} leftover cookie${rem>1?"s do":" does"} not make a full bag, so drop the remainder.`,`${q} full bags.`]};
+  if(k==="left")return {q:`${n} markers are shared equally by ${gs} students. How many markers are <b>left over</b>?`,big:"How many left over?",a:rem,hint:"The question asks what is left, so the remainder is the answer.",steps:[base,`Each student gets ${q}, and ${rem} marker${rem>1?"s are":" is"} left over.`]};
+  return {q:`${n} pizzas are shared equally by ${gs} friends. How many pizzas does each friend get? Write a mixed number.`,big:"Pizzas each?",a:n/gs,show:mixed(n,gs),hint:"Share the whole pizzas first. Then cut the leftover pizzas into equal parts.",steps:[base,`Each friend gets ${q} whole pizzas. The ${rem} left over are cut into ${gs} parts: ${rem}/${gs} more each.`,`${q} ${rem}/${gs}${mixed(n,gs)!==q+" "+rem+"/"+gs?" = "+mixed(n,gs):""} pizzas each.`]};}],
+ ["Estimate",()=>{const two=Math.random()<0.5,k=r(2,9);let s,sc,base,d;
+  if(two){sc=r(2,6)*10;s=sc+pick([-2,-1,1,2]);base=sc*k*10;d=base+r(-12,12);}else{s=r(3,9);sc=s;base=s*k*10;d=base+pick([-1,1])*r(1,s);}
+  const right=`About ${k*10}`;return {q:`Which is the best estimate for <b>${fmt(d)} ÷ ${s}</b>?`,big:`${fmt(d)} ÷ ${s} ≈ ?`,choices:[right,`About ${k*100}`,`About ${k}`],a:right,text:true,hint:`Change ${fmt(d)} to a nearby number that ${sc} divides easily.`,steps:[`Compatible numbers: ${fmt(d)} ≈ ${fmt(base)}${two?` and ${s} ≈ ${sc}`:""}.`,`${fmt(base)} ÷ ${sc} = ${k*10}, so the answer is about ${k*10}.`]};}]]},
+{type:"scenario",t:"Field trip to the zoo",nav:"Field trip",who:"Plan",sub:"Your school is taking a field trip to the zoo in Oklahoma City. Use division to plan the day.",end:"Always ask: what does the remainder mean here?",
+ steps:[["🚌","130 students are going. Each bus holds 48 students. How many buses should the school order?",[["3 buses",1,"130 ÷ 48 = 2 R34. Two buses leave 34 students behind, so round up to 3."],["2 buses",0,"2 buses hold only 96 students. 34 students would be left behind."],["2 R34 buses",0,"You can't order part of a bus. Round up so everyone rides."]]],
+ ["🥪","The cafeteria packs 156 sandwiches and splits them equally among 6 classes. How many does each class get?",[["26 sandwiches",1,"156 ÷ 6 = 26. Check: 26 × 6 = 156."],["25 R6 sandwiches",0,"A remainder of 6 is the same as the divisor, so one more fits. The answer is 26."],["30 sandwiches",0,"30 × 6 = 180, which is more than 156."]]],
+ ["🎟️","Tickets cost $672 for a group of 24 people. Each person pays the same. How much does each person pay?",[["$28",1,"672 ÷ 24 = 28. Estimate: 600 ÷ 20 = 30, so 28 makes sense."],["$280",0,"Estimate: about 600 ÷ 20 = 30. $280 is much too big."],["$38",0,"24 × 38 = 912, which is more than 672."]]],
+ ["⭐","The gift shop gives out 100 stickers in packs of 8. How many stickers are left over after the full packs are made?",[["4 stickers",1,"100 ÷ 8 = 12 R4. The remainder, 4, is what is left over."],["12 stickers",0,"12 is the number of full packs, not the leftovers."],["12.5 stickers",0,"You can't have half a sticker left. The remainder is 4."]]]]}],
+sort:{t:"What should you do with the remainder?",nav:"Sort it",sub:"Read each story. Decide what the remainder means.",bins:["Round up","Drop the remainder","The remainder is the answer"],
+ items:[["29 students ride in vans that hold 4. How many vans are needed?",0,"Every student needs a seat, so 7 R1 rounds up to 8 vans."],["47 cookies go in bags of 8. How many full bags?",1,"Only full bags count: 5 bags. The 7 extra cookies don't make a bag."],["84 markers are shared by 9 students. How many are left over?",2,"84 ÷ 9 = 9 R3. The question asks what is left: 3."],["50 people come to dinner. Each table seats 6. How many tables so everyone sits?",0,"50 ÷ 6 = 8 R2. The 2 extra people need a table: 9."],["100 photos go in an album. Each page holds 6. How many pages are full?",1,"100 ÷ 6 = 16 R4. Only 16 pages are full."],["65 eggs go in cartons of 12. How many eggs are not in a full carton?",2,"65 ÷ 12 = 5 R5. 5 eggs are left over."],["38 campers ride in canoes that hold 3. How many canoes are needed?",0,"38 ÷ 3 = 12 R2. The 2 extra campers need a canoe: 13."],["You have $45. Kites cost $7 each. How many kites can you buy?",1,"45 ÷ 7 = 6 R3. $3 is not enough for another kite."],["70 crayons fill boxes of 8. How many crayons are left after filling the boxes?",2,"70 ÷ 8 = 8 R6. 6 crayons are left."],["125 books go on shelves that hold 20. How many shelves hold all the books?",0,"125 ÷ 20 = 6 R5. The last 5 books need a 7th shelf."]],
+ help:"<p><b>Round up</b> when everyone or everything must be included, like riders or seats.</p><p><b>Drop it</b> when only full groups count, like full bags or things you can buy.</p><p><b>Use the remainder</b> when the question asks how many are left.</p>"},
+order:{t:"Long division steps",nav:"Put in order",sub:"Put the steps of long division in the right order.",steps:["Divide","Multiply","Subtract","Bring down the next digit","Repeat until no digits are left","Check: quotient × divisor + remainder = dividend"],why:"Divide, multiply, subtract, bring down, then repeat. When you are done, check by multiplying."},
+cer:{q:"Jay worked out 156 ÷ 6 and got 25 R6. Is his answer right?",
+ claim:[["Jay is wrong: 156 ÷ 6 = 26 with no remainder.",1],["Jay is right: 25 R6 is correct.",0],["Jay is wrong: the answer is 25 R1.",0]],
+ ev:[["6 × 26 = 156.",1],["6 × 25 = 150, which leaves 6, enough for one more group of 6.",1],["25 is close to 26, so either answer is fine.",0],["A remainder can be any size.",0]],
+ re:[["A remainder must be less than the divisor. If it is not, another group fits and the quotient is too small.",1],["A remainder can be bigger than the divisor when the dividend is large.",0],["Checking by multiplying does not work when there is a remainder.",0]]},
+words:[["Dividend","The number being divided."],["Divisor","The number you divide by."],["Quotient","The answer to a division problem."],["Remainder","The amount left over after dividing."],["Estimate","A close answer found by rounding."],["Compatible numbers","Numbers that are easy to divide in your head, like 400 ÷ 8."],["Partial quotients","A way to divide by taking away groups in steps, then adding them up."],["Inverse operation","An operation that undoes another, like multiplying to check division."]],
+quiz:[["What is 280 ÷ 5?",["56","46","54","560"],"5 × 56 = 280."],
+ ["In 72 ÷ 8 = 9, which number is the divisor?",["8","72","9","1"],"The divisor is the number you divide by: 8."],
+ ["What is 76 ÷ 5?",["15 R1","15","16 R1","14 R6"],"5 × 15 = 75 and 76 − 75 = 1, so 15 R1. A remainder of 6 is too big for a divisor of 5."],
+ ["70 students ride in vans that hold 6. How many vans are needed?",["12","11","11 R4","10"],"70 ÷ 6 = 11 R4. The 4 extra students need a van, so 12."],
+ ["Which is the best estimate for 412 ÷ 8?",["About 50","About 5","About 500","About 80"],"412 is close to 400, and 400 ÷ 8 = 50."],
+ ["To estimate 812 ÷ 39, which numbers are compatible?",["800 ÷ 40","812 ÷ 39","900 ÷ 30","810 ÷ 9"],"812 is close to 800 and 39 is close to 40. 800 ÷ 40 = 20 is easy."],
+ ["How can you check that 546 ÷ 26 = 21?",["Multiply 21 × 26","Add 21 + 26","Subtract 546 − 26","Divide 26 ÷ 21"],"Multiplying undoes dividing: 21 × 26 = 546."],
+ ["A school orders 561 pencils in boxes of 17. How many boxes?",["33","32","35","43"],"561 ÷ 17 = 33. Check: 17 × 33 = 561."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

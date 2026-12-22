@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rational Numbers &amp; Absolute Value · 7.N.1</title>
+<meta name="description" content="Slide two points on a number line, measure distance from zero, and run a division machine that shows which decimals stop or repeat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,fr,gcd}=MXK;
+/* long division: whole part, digits before the repeat, repeating digits, remainders seen */
+function dec(n,d){const neg=n<0;n=Math.abs(n);const w=Math.floor(n/d);let rem=n%d;const seen={},digs=[],rems=[];
+ while(rem!==0&&seen[rem]==null&&digs.length<24){seen[rem]=digs.length;rems.push(rem);rem*=10;digs.push(Math.floor(rem/d));rem%=d;}
+ if(rem===0)return {neg,w,pre:digs.join(""),rep:"",rems,end:0};
+ const st=seen[rem];return {neg,w,pre:digs.slice(0,st).join(""),rep:digs.slice(st).join(""),rems,end:rem};}
+function decStr(n,d){const o=dec(n,d);const times=o.rep.length===0?0:o.rep.length<3?3:o.rep.length<6?2:1;
+ return (o.neg?"−":"")+o.w+(o.pre||o.rep?".":"")+o.pre+o.rep.repeat(times)+(o.rep?"…":"");}
+function primes(n){const f=[];let p=2;while(n>1){while(n%p===0){f.push(p);n/=p;}p++;}return f;}
+function terminates(n,d){const s=d/gcd(n,d);return primes(s).every(p=>p===2||p===5);}
+const F=(n,d)=>fr(n,d); /* simplest fraction text with a real minus sign */
+const val=x=>typeof x==="number"?x:x[0]/x[1];
+const show=x=>typeof x==="number"?fmt(x,3):F(x[0],x[1]);
+window.EX=MXK.make({code:"7.N.1",grade:7,dom:"num",unit:"math7-n1",short:"Rational numbers",title:"Rational Numbers & Absolute Value",
+std:"Find the absolute value of rational numbers, compare and order positive and negative fractions and decimals, write fractions as terminating or repeating decimals, and use rational numbers to describe real situations.",
+card:"Slide two points on a number line, measure distance from zero, and run a division machine that shows which decimals stop or repeat.",
+lede:"A <b>rational number</b> is any number you can write as a fraction of two integers, like −3/4, 0.5, or 7. <b>Absolute value</b> tells how far a number is from 0. Click each card to see how it works.",
+posterTitle:"Every Number Has a Place",
+tiles:[["abs","|−8|","Absolute Value","Distance from zero","The <b>absolute value</b> of a number is its distance from 0 on a number line. It is written with bars. Distance is never negative, so absolute value is never negative.","|−8| = 8 and |8| = 8. Both numbers are 8 units from 0."],
+["opp","±5","Opposites","Same distance, other side","<b>Opposites</b> are the same distance from 0 on different sides. Opposites have the same absolute value.","The opposite of −6 is 6. |−6| = |6| = 6."],
+["neg","−0.4","Comparing Negatives","Closer to 0 is greater","Numbers farther right on the number line are greater. For two negative numbers, the one <b>closer to 0</b> is greater.","−0.4 &gt; −0.9 because −0.4 is closer to 0. A temperature of −4° is warmer than −9°."],
+["order","↗","Ordering","Least to greatest","Change all the numbers to the same form, like decimals. Then put the most negative first, then zero, then the positives.","−2/3, −0.7, 0.5, −1/2 → −0.7, −0.667, −0.5, 0.5"],
+["term","3/8","Terminating Decimals","Decimals that end","Divide the numerator by the denominator. If the division ends with a remainder of 0, the decimal <b>terminates</b>.","3/8 = 3 ÷ 8 = 0.375. The division stops."],
+["rep","0.3…","Repeating Decimals","Digits that go on","If a remainder comes back, the same digits repeat forever. A bar over the digits shows the repeat.","2/3 = 0.666… and 5/6 = 0.8333…, written 0.83 with a bar over the 3."],
+["rule","2·5","The 2s and 5s Rule","Predict before dividing","Write the fraction in simplest form. If the denominator's only prime factors are 2s and 5s, the decimal terminates. Any other prime factor means it repeats.","7/20: 20 = 2 × 2 × 5, so it terminates (0.35). 5/6: 6 = 2 × 3, so it repeats."],
+["real","🌡️","Numbers in Real Life","Below zero, owe, lose","Negative numbers show drops, losses, debts, and places below sea level. Absolute value tells the size without the direction.","An elevation of −30 ft is 30 ft below sea level. A balance of −$25 means you owe $25."]],
+sims:[
+{type:"model",t:"Distance from zero",nav:"Number line",sub:"Move points A and B. The colored bars show each point's distance from 0, its absolute value.",
+ ctl:[{k:"a",l:"Point A",min:-10,max:10,step:0.5,v:-6},{k:"b",l:"Point B",min:-10,max:10,step:0.5,v:3.5}],
+ draw(v){const a=v.a,b=v.b,X=x=>40+(x+10)*28,y=200;let g=S.line(-10,10,1,[],{x0:40,x1:600,y:y,every:2});
+  g+=`<line x1="${X(0)}" y1="${y-70}" x2="${X(0)}" y2="${y+80}" stroke="#ffffff55" stroke-width="2" stroke-dasharray="5 5"/>`;
+  const bar=(x,yy,c,lab,dn)=>{if(x===0)return S.t(X(0),dn?yy+24:yy-10,lab+" is at 0",{s:15,c});const x1=Math.min(X(0),X(x)),x2=Math.max(X(0),X(x));
+   return `<rect x="${x1}" y="${yy-6}" width="${x2-x1}" height="12" rx="6" fill="${c}" opacity="0.85"/>`+S.t(Math.min(560,Math.max(80,(x1+x2)/2)),dn?yy+26:yy-14,`|${lab}| = ${fmt(Math.abs(x))}`,{s:16,c});};
+  g+=bar(a,150,"#ffd27a","A")+bar(b,272,"#9be07a","B",1);
+  g+=`<circle cx="${X(-a)}" cy="${y}" r="8" fill="none" stroke="#ffb36b" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+  g+=`<circle cx="${X(a)}" cy="${y}" r="10" fill="#ffd27a" stroke="#fff" stroke-width="2"/>`+S.t(X(a),y-18,"A",{s:15,c:"#ffd27a"});
+  g+=`<circle cx="${X(b)}" cy="${y}" r="10" fill="#9be07a" stroke="#fff" stroke-width="2"/>`+S.t(X(b),y+(b===a?-36:52),"B",{s:15,c:"#9be07a"});
+  const sym=a>b?">":a<b?"<":"=";
+  g+=S.t(320,44,`A = ${fmt(a)} and B = ${fmt(b)}`,{s:22,c:"#fff"});
+  g+=S.t(320,74,a===0?"The dashed ring is the opposite of A. The opposite of 0 is 0.":`The dashed ring is the opposite of A: ${fmt(-a)}`,{s:15,c:"#ffb36b"});
+  g+=S.t(320,344,`${fmt(a)} ${sym} ${fmt(b)}`,{s:26,w:800,c:"#fff"});
+  const ga=Math.abs(a),gb=Math.abs(b);
+  let msg;if(a===b)msg="A and B are at the same spot, so they are equal and have the same absolute value.";
+  else{const big=a>b?"A":"B",far=ga>gb?"A":ga<gb?"B":null;msg=`${big} is farther right, so ${big} is greater. `+(far?`${far} is farther from 0, so ${far} has the greater absolute value.`:"They are the same distance from 0, so they have the same absolute value. They are opposites!");
+   if(a<0&&b<0)msg+=" With two negatives, the one closer to 0 is greater.";}
+  return {svg:g,read:[["|A|",fmt(ga)],["|B|",fmt(gb)],["Compare",`${fmt(a)} ${sym} ${fmt(b)}`]],big:["Greater vs. farther from 0",msg]};}},
+{type:"model",t:"The division machine",nav:"Decimal machine",sub:"Pick a fraction. The machine divides the numerator by the denominator and watches the remainders. If a remainder comes back, the digits repeat.",
+ ctl:[{k:"n",l:"Numerator",min:1,max:12,v:5},{k:"d",l:"Denominator",min:2,max:12,v:6}],
+ draw(v){const n=v.n,d=v.d,o=dec(n,d),g0=gcd(n,d),sn=n/g0,sd=d/g0,pf=primes(sd),term=o.rep==="";
+  let g=S.frac(80,96,n,d,{s:40})+S.t(140,120,"=",{s:40,w:800});
+  const chars=(String(o.w)+(o.pre||o.rep?".":"")+o.pre+o.rep).split(""),repStart=chars.length-o.rep.length,cw=24;
+  chars.forEach((c,i)=>{g+=`<text x="${180+i*cw+cw/2}" y="122" fill="${i>=repStart?"#ffb36b":"#fff"}" font-size="40" font-weight="800" text-anchor="middle">${c}</text>`;});
+  if(!term){g+=`<line x1="${180+repStart*cw+2}" y1="78" x2="${180+chars.length*cw-2}" y2="78" stroke="#ffb36b" stroke-width="4"/>`;g+=S.t(180+chars.length*cw+14,122,"…",{s:30,a:"start",c:"#ffb36b"});}
+  const remTxt=o.rems.join(", ");
+  g+=S.t(320,178,term?`Remainders: ${remTxt}, then 0. The division stops.`:`Remainders: ${remTxt}, then ${o.end} again. It loops!`,{s:16,c:"#cfe8d4"});
+  g+=S.t(320,220,sd===1?`${n}/${d} simplifies to the whole number ${sn}.`:`Simplest form: ${sn}/${sd}. Prime factors of ${sd}:`,{s:17,c:"#fff"});
+  if(sd>1){const x0=320-(pf.length*56-8)/2;pf.forEach((p,i)=>{const ok=p===2||p===5;g+=`<circle cx="${x0+i*56+24}" cy="262" r="22" fill="${ok?"#9be07a":"#ffb36b"}" stroke="#fff" stroke-width="2"/>`+`<text x="${x0+i*56+24}" y="270" fill="#13301c" font-size="22" font-weight="800" text-anchor="middle">${p}</text>`;});}
+  g+=S.t(320,326,term?"TERMINATING: it ends":"REPEATING: it goes on forever",{s:24,w:800,c:term?"#9be07a":"#ffb36b"});
+  const bad=pf.filter(p=>p!==2&&p!==5);
+  return {svg:g,read:[["Decimal",decStr(n,d)],["Type",term?"Terminating":"Repeating"],["Simplest form",fr(n,d)]],
+   big:[term?"It terminates":"It repeats",sd===1?"A whole number is a decimal that ends right away.":term?`The denominator ${sd} has no prime factors other than 2 and 5, so the division ends with a remainder of 0.`:`The denominator ${sd} has the prime factor ${[...new Set(bad)].join(" and ")}, so a remainder comes back and the digits ${o.rep} repeat.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Absolute value",()=>{const a=r(-30,-1),b=pick([r(-25,-1),r(1,25)]),f=r(0,3);
+  if(f===0){const x=pick([a,-a,r(-9,-1)-pick([0.5,0.25,0.75])]);return {q:`What is <b>|${fmt(x)}|</b>?`,big:`|${fmt(x)}|`,a:Math.abs(x),show:fmt(Math.abs(x)),hint:"Absolute value is the distance from 0. Distance is never negative.",steps:[`${fmt(x)} is ${fmt(Math.abs(x))} units from 0.`,`|${fmt(x)}| = ${fmt(Math.abs(x))}`]};}
+  if(f===1)return {q:`What is <b>|${fmt(a)}| + |${fmt(b)}|</b>?`,big:`|${fmt(a)}| + |${fmt(b)}|`,a:Math.abs(a)+Math.abs(b),show:fmt(Math.abs(a)+Math.abs(b)),hint:"Find each absolute value first, then add.",steps:[`|${fmt(a)}| = ${-a} and |${fmt(b)}| = ${Math.abs(b)}.`,`${-a} + ${Math.abs(b)} = ${Math.abs(a)+Math.abs(b)}`]};
+  if(f===2){const ans=Math.abs(a)-Math.abs(b);return {q:`What is <b>|${fmt(a)}| − |${fmt(b)}|</b>?`,big:`|${fmt(a)}| − |${fmt(b)}|`,a:ans,show:fmt(ans),hint:"Find each absolute value first, then subtract.",steps:[`|${fmt(a)}| = ${-a} and |${fmt(b)}| = ${Math.abs(b)}.`,`${-a} − ${Math.abs(b)} = ${fmt(ans)}`]};}
+  return {q:`What is <b>−|${fmt(a)}|</b>?`,big:`−|${fmt(a)}|`,a:-Math.abs(a),show:fmt(-Math.abs(a)),hint:"Find the absolute value inside the bars first. Then take the opposite.",steps:[`|${fmt(a)}| = ${-a}`,`The minus sign outside means the opposite: −${-a} = ${fmt(a)}.`]};}],
+ ["Compare",()=>{const P=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,8],[3,8],[5,8],[7,8]];
+  const mk=()=>{const t=r(0,2);if(t===0){const [n,d]=pick(P),w=r(0,2),nn=-(w*d+n);return [nn,d];}if(t===1)return -r(1,39)/10;return pick([r(1,30)/10,-r(1,9)/10]);};
+  let A=mk(),B=mk();if(r(0,4)===0&&typeof A!=="number"){B=val(A);}
+  let g=0;while(val(A)===val(B)&&typeof A==="number"&&typeof B==="number"&&g++<10)B=mk();
+  if(val(A)===val(B)&&!(typeof A!=="number"&&typeof B==="number"))B=-r(41,49)/10;
+  const va=val(A),vb=val(B),ans=Math.abs(va-vb)<1e-9?"=":va>vb?">":"<";
+  return {q:`Which symbol makes it true? <b>${show(A)} __ ${show(B)}</b>`,big:show(A)+"  ?  "+show(B),choices:[">","<","="],a:ans,hint:"Change fractions to decimals. On a number line, the number farther right is greater.",
+   steps:[`As decimals: ${fmt(va,3)} and ${fmt(vb,3)}.`,ans==="="?"They are at the same spot on the number line.":`${fmt(ans===">"?va:vb,3)} is farther right on the number line.`,`So ${show(A)} ${ans} ${show(B)}.`]};}],
+ ["Decimal form",()=>{if(r(0,1)){const [n,d]=pick([[1,8],[3,8],[5,8],[7,8],[1,4],[3,4],[1,5],[3,5],[7,20],[9,20],[3,20],[11,25],[6,25],[1,16],[3,16],[7,40],[1,2],[9,50]]),neg=r(0,2)===0,x=(neg?-1:1)*n/d,s=fmt(x,4).replace("−","-");
+   return {q:`Write <b>${neg?"−":""}${n}/${d}</b> as a decimal.`,big:`${neg?"−":""}${n}/${d}`,a:[s,s.replace(/^(-?)0\./,"$1.")],text:true,show:fmt(x,4),hint:`Divide ${n} by ${d}. Keep adding zeros until the remainder is 0.`,steps:[`${n} ÷ ${d} = ${fmt(n/d,4)}`,neg?`The fraction is negative, so the decimal is ${fmt(x,4)}.`:`So ${n}/${d} = ${fmt(x,4)}.`]};}
+  let n,d;do{d=r(3,15);n=r(1,d-1);}while(gcd(n,d)>1);const t=terminates(n,d),pf=primes(d);
+  return {q:`Will <b>${n}/${d}</b> be a terminating or a repeating decimal?`,big:`${n}/${d}`,choices:["Terminating","Repeating"],a:t?"Terminating":"Repeating",hint:"The fraction is in simplest form. Look at the prime factors of the denominator. Only 2s and 5s means it ends.",
+   steps:[pf.length===1?`${d} is a prime number.`:`${d} = ${pf.join(" × ")}`,t?"The only prime factors are 2s and 5s, so it terminates.":`${d} has a prime factor other than 2 or 5, so it repeats.`,`${n}/${d} = ${decStr(n,d)}`]};}],
+ ["In real life",()=>{const t=r(0,3);
+  if(t===0){const d=r(5,90);return {q:`A diver is at <b>−${d} feet</b>. How many feet below sea level is the diver?`,big:`Diver at −${d} ft`,a:d,unit:"feet",hint:"How far is the diver from 0, which is sea level?",steps:[`Sea level is 0.`,`|−${d}| = ${d}, so the diver is ${d} feet below sea level.`]};}
+  if(t===1){let a=-r(1,20),b=-r(1,20);while(a===b)b=-r(1,20);const ans=Math.min(a,b);return {q:`Which temperature is <b>colder</b>: ${a}°F or ${b}°F?`.replace(/-/g,"−"),big:`${fmt(a)}°F or ${fmt(b)}°F`,choices:[fmt(a)+"°F",fmt(b)+"°F"],a:fmt(ans)+"°F",hint:"Colder means lower, farther left on the number line.",steps:[`${fmt(ans)} is farther left on the number line than ${fmt(ans===a?b:a)}.`,`So ${fmt(ans)}°F is colder.`]};}
+  if(t===2){const has=r(5,40),out=has+r(3,30),ans=has-out;return {q:`Your account has <b>$${has}</b>. You spend <b>$${out}</b>. What is the new balance in dollars?`,big:`$${has} − $${out}`,a:ans,show:fmt(ans),unit:"dollars",hint:"You spend more than you have, so the balance goes below 0.",steps:[`${has} − ${out} = ${fmt(ans)}`,`A balance of ${fmt(ans)} dollars means you owe $${-ans}.`]};}
+  const s=-r(2,15),up=r(3,25),ans=s+up;return {q:`It is <b>${fmt(s)}°F</b> in the morning. By noon it is <b>${up} degrees warmer</b>. What is the noon temperature?`,big:`${fmt(s)}°F, then up ${up}°`,a:ans,show:fmt(ans),unit:"°F",hint:"Start at the morning temperature and move right on the number line.",steps:[`${fmt(s)} + ${up} = ${fmt(ans)}`,`The noon temperature is ${fmt(ans)}°F.`]};}]]},
+{type:"scenario",t:"A wild Oklahoma winter week",nav:"Winter week",who:"Day",sub:"You run the school weather and science club for a week. Use rational numbers to answer each question.",end:"Negative numbers closer to 0 are greater. Absolute value tells the size.",
+ steps:[["🥶","Monday's low in the Panhandle was −4°F. Tuesday's low was −9°F. Which night was colder?",[["Tuesday, at −9°F",1,"−9 is farther left on the number line than −4, so −9°F is colder."],["Monday, at −4°F",0,"−4 is closer to 0, so it is warmer. −9°F is colder."],["They were the same",0,"Both are below 0, but −9 and −4 are different numbers."]]],
+ ["🤿","At the lake, one diver is at −35 feet and another is at −20 feet. Who is deeper?",[["The diver at −35 feet",1,"|−35| = 35, which is farther below sea level than 20 feet."],["The diver at −20 feet",0,"−20 is closer to 0, so that diver is closer to the surface."],["You cannot tell from negative numbers",0,"You can. The absolute value tells the distance below the surface."]]],
+ ["💳","Your lunch account shows a balance of −$6.50. What does that mean?",[["You owe $6.50",1,"A negative balance means you spent more than you had. |−6.50| = 6.50 is what you owe."],["You have $6.50 left",0,"A positive balance would mean money left. Negative means you owe."],["You have $0",0,"A balance of 0 would show $0.00. This one is below 0."]]],
+ ["🥣","A recipe needs 2/3 cup of oats. Your digital scale shows decimals. What will it show?",[["0.666…, a repeating decimal",1,"2 ÷ 3 = 0.666…, and the 6 repeats forever. The 3 in the denominator makes it repeat."],["0.23",0,"The digits of a fraction are not its decimal. Divide 2 by 3."],["0.6 exactly",0,"0.6 = 3/5, which is a little less than 2/3."]]]]}],
+sort:{t:"Terminating or repeating?",nav:"Sort it",sub:"Decide if each fraction makes a decimal that ends or one that repeats.",bins:["Terminating","Repeating"],
+ items:[["3/8",0,"8 = 2 × 2 × 2, so 3/8 = 0.375."],["2/3",1,"The denominator 3 makes it repeat: 0.666..."],["7/20",0,"20 = 2 × 2 × 5, so 7/20 = 0.35."],["5/6",1,"6 = 2 × 3. The 3 makes it repeat: 0.8333..."],["1/12",1,"12 = 2 × 2 × 3. The 3 makes it repeat: 0.08333..."],["9/16",0,"16 is all 2s, so 9/16 = 0.5625."],["4/9",1,"9 = 3 × 3, so 4/9 = 0.444..."],["11/25",0,"25 = 5 × 5, so 11/25 = 0.44."],["3/11",1,"11 is prime and not 2 or 5: 3/11 = 0.2727..."],["6/15",0,"6/15 simplifies to 2/5, so it equals 0.4. Always simplify first!"]],
+ help:"<p>Write the fraction in <b>simplest form</b>. Then find the prime factors of the denominator.</p><p>Only 2s and 5s? It <b>terminates</b>. Any other prime, like 3, 7, or 11? It <b>repeats</b>.</p>"},
+order:{t:"Order the rational numbers",nav:"Put in order",sub:"Put these numbers in order from least to greatest.",steps:["−2","−3/4","−0.7","0.5","1.25"],why:"As decimals: −2, −0.75, −0.7, 0.5, 1.25. The most negative number is farthest left. −0.75 is less than −0.7 because it is farther from 0."},
+cer:{q:"Jordan says −0.9 is greater than −0.4 because 9 is greater than 4. Is Jordan right?",
+ claim:[["Jordan is wrong: −0.4 is greater than −0.9.",1],["Jordan is right: −0.9 is greater.",0],["They are equal because both are negative.",0]],
+ ev:[["On a number line, −0.4 is to the right of −0.9.",1],["−0.4 is closer to 0 than −0.9 is.",1],["|−0.9| = 0.9 is more than |−0.4| = 0.4, so −0.9 is greater.",0],["A temperature of −0.9 degrees is colder than −0.4 degrees.",1],["9 is a bigger digit than 4.",0]],
+ re:[["Greater numbers are farther right on the number line. For two negatives, the one closer to 0 is greater.",1],["The number with the bigger digits is always greater.",0],["The number with the greater absolute value is always greater.",0]]},
+words:[["Rational number","A number that can be written as a fraction of two integers, like −3/4 or 5."],["Absolute value","The distance of a number from 0. It is never negative."],["Opposite","A number the same distance from 0 on the other side, like 6 and −6."],["Integer","A whole number or its opposite: ... −2, −1, 0, 1, 2 ..."],["Terminating decimal","A decimal that ends, like 0.375."],["Repeating decimal","A decimal with digits that repeat forever, like 0.666..."],["Equivalent forms","Different ways to write the same value, like −3/4 and −0.75."],["Number line","A line where numbers are placed in order. Numbers get greater to the right."]],
+quiz:[["What is |−14|?",["14","−14","0","28"],"−14 is 14 units from 0, so |−14| = 14."],
+ ["Which number is greater: −0.4 or −0.9?",["−0.4","−0.9","They are equal","You cannot tell"],"−0.4 is closer to 0, so it is farther right on the number line."],
+ ["Which fraction makes a repeating decimal?",["5/6","3/8","7/20","9/10"],"6 = 2 × 3. The prime factor 3 makes 5/6 = 0.8333... repeat."],
+ ["Write 3/8 as a decimal.",["0.375","0.38","3.8","0.0375"],"3 ÷ 8 = 0.375."],
+ ["Which list is in order from least to greatest?",["−2, −0.5, 0.75, 2.25","−0.5, −2, 0.75, 2.25","2.25, 0.75, −0.5, −2","−2, 0.75, −0.5, 2.25"],"The most negative number comes first. −2 is less than −0.5."],
+ ["A submarine is at −60 m. How far below sea level is it?",["60 m","−60 m","0 m","120 m"],"|−60| = 60, so it is 60 meters below sea level."],
+ ["What is −3/4 written as a decimal?",["−0.75","−0.34","−3.4","0.75"],"3 ÷ 4 = 0.75, and the fraction is negative, so −0.75."],
+ ["What does a bar over the 3 in 0.3 mean?",["The 3 repeats forever","The decimal stops after the 3","The number is negative","The number was rounded"],"Bar notation shows digits that repeat: 0.333... = 1/3."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

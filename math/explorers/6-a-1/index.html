@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variables, Tables &amp; Graphs · 6.A.1</title>
+<meta name="description" content="Plot points in all four quadrants, reflect them across the axes, and run a rule machine that builds a table and a graph at the same time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,shuffle}=MXK;
+const quad=(x,y)=>x>0&&y>0?"I":x<0&&y>0?"II":x<0&&y<0?"III":x>0&&y<0?"IV":"none";
+const sg=n=>n>0?"+":n<0?"−":"0";
+const pr=(x,y)=>`(${fmt(x)}, ${fmt(y)})`;
+const moves=(x,y)=>`${x===0?"Stay at 0":(x>0?"Right ":"Left ")+Math.abs(x)}, ${y===0?"stay":(y>0?"up ":"down ")+Math.abs(y)}`;
+const nz=(a,b)=>{let v=r(a,b);while(v===0)v=r(a,b);return v;};
+const CTX={pay:["Hours worked (h)","Money earned (m)","h","m","$","Earn $ per hour","dollars per hour"],read:["Minutes (t)","Pages read (p)","t","p","","Read pages per minute","pages per minute"],bike:["Hours (h)","Miles biked (d)","h","d","","Bike miles per hour","miles per hour"]};
+function tableSvg(xs,ys,xl,yl){let g="";const cw=80,x0=320-(xs.length+1)*cw/2;
+ [[xl,xs,80],[yl,ys,140]].forEach(([lab,vals,y])=>{g+=`<rect x="${x0}" y="${y-36}" width="${cw}" height="56" fill="#ffffff18" stroke="#fff"/>`+S.t(x0+cw/2,y,lab,{s:22,c:"#ffd27a"});
+  vals.forEach((v,i)=>{g+=`<rect x="${x0+cw*(i+1)}" y="${y-36}" width="${cw}" height="56" fill="none" stroke="#fff"/>`+S.t(x0+cw*(i+1.5),y,String(v),{s:22});});});return g;}
+window.EX=MXK.make({code:"6.A.1",grade:6,dom:"alg",unit:"math6-a1",short:"Variables & graphs",title:"Variables, Tables & Graphs",
+std:"Plot and reflect ordered pairs in all four quadrants, use variables to write expressions and equations from words, and show how an independent and a dependent variable are related with tables, graphs, and equations.",
+card:"Plot points in all four quadrants, reflect them across the axes, and run a rule machine that builds a table and a graph at the same time.",
+lede:"The <b>coordinate plane</b> stretches in every direction, so points can have negative coordinates. A <b>variable</b> is a letter that stands for a number, and one variable can <b>depend</b> on another. Click each card to see how it works.",
+posterTitle:"Points, Rules and Variables",
+tiles:[["quad","IV","Four Quadrants","Numbered counterclockwise","The x-axis and y-axis split the plane into four quadrants. They are numbered I, II, III, IV counterclockwise, starting at the upper right. Points on an axis are in no quadrant.","Quadrant I is (+, +), II is (−, +), III is (−, −), and IV is (+, −)."],
+["pair","(3,5)","Ordered Pairs","(x, y)","An ordered pair (x, y) names a point. Start at the origin (0, 0). The x-coordinate tells left or right. The y-coordinate tells up or down.","To plot (−3, 5), go left 3, then up 5."],
+["refl","🪞","Reflections","Flip across an axis","Reflecting across the x-axis changes the sign of y. Reflecting across the y-axis changes the sign of x.","(7, 8) reflected across the x-axis is (7, −8)."],
+["dist","↔","Distance on a Line","Same x or same y","When two points have the same y-coordinate, find how far apart the x-coordinates are. If they are on opposite sides of 0, add their distances from 0.","(−2, −4) to (5, −4): 2 + 5 = 7 units."],
+["var","x","Variables","A letter for a number","A variable stands for an unknown or changing value. The number multiplied by a variable is its coefficient.","In 3x + 2 = 14, x is the variable and 3 is the coefficient."],
+["iv","🎛️","Independent & Dependent","Input and output","The independent variable is the input. The dependent variable depends on it. The independent variable usually goes on the x-axis.","Earning $9 per hour: hours (h) is independent and money (m) is dependent, so m = 9h."],
+["tbl","📈","Tables & Graphs","One relationship, three views","A table lists input and output pairs. A graph plots them as points. An equation gives the rule for all of them.","m = 9h: h = 1, 2, 3 gives m = 9, 18, 27, plotted as (1, 9), (2, 18), (3, 27)."],
+["words","✏️","Words to Math","Key words","Sum and more than mean +. Difference and less than mean −. Product and times mean ×. Quotient means ÷. Is or equals makes an equation.","“5 less than n” is n − 5, not 5 − n. “Three times a number is 27” is 3n = 27."]],
+sims:[
+{type:"model",t:"Four quadrant explorer",nav:"Quadrants",sub:"Move the sliders to plot a point. Watch the path from the origin, then reflect the point across an axis.",
+ btns:[["pt","Plot the point"],["rx","Reflect across x-axis"],["ry","Reflect across y-axis"]],
+ ctl:[{k:"x",l:"x-coordinate",min:-8,max:8,v:-3,f:x=>fmt(x)},{k:"y",l:"y-coordinate",min:-8,max:8,v:5,f:x=>fmt(x)}],
+ draw(v){const x=v.x,y=v.y,X=a=>150+(a+8)*20,Y=b=>340-(b+8)*20;let g="";
+  const segs=[[0,0,x,0,"#9be07a"],[x,0,x,y,"#f7a8ff"]];let pts=[{x,y,l:pr(x,y),c:"#ffd27a"}],ix=x,iy=y;
+  if(v.btn!=="pt"){ix=v.btn==="ry"?-x:x;iy=v.btn==="rx"?-y:y;pts=[{x,y,c:"#ffd27a88"},{x:ix,y:iy,l:pr(ix,iy),c:"#9be07a"}];segs.length=0;segs.push([x,y,ix,iy,"#ffffff90"]);}
+  [["I",6,7],["II",-6,7],["III",-6,-7],["IV",6,-7]].forEach(([q,a,b])=>{g+=S.t(X(a),Y(b)+8,q,{s:24,w:800,c:q===quad(ix,iy)?"#ffd27a":"#ffffff45"});});
+  g=S.plane(-8,8,-8,8,pts,segs,{L:150,R:470,T:20,B:340,every:2})+g;
+  const q=quad(ix,iy);
+  g+=S.t(555,60,v.btn==="pt"?"Point":"Image",{s:15,c:"#cfe8d4"})+S.t(555,92,pr(ix,iy),{s:24,w:800,c:v.btn==="pt"?"#ffd27a":"#9be07a"});
+  g+=S.t(555,140,q==="none"?"On an axis":"Quadrant "+q,{s:18,w:800})+S.t(555,166,q==="none"?"(no quadrant)":`(${sg(ix)}, ${sg(iy)})`,{s:16,c:"#cfe8d4"});
+  g+=S.t(75,60,"From (0, 0):",{s:15,c:"#cfe8d4"});moves(ix,iy).split(", ").forEach((m,i)=>{g+=S.t(75,92+i*28,m,{s:17,w:800,c:i?"#f7a8ff":"#9be07a"});});
+  if(v.btn!=="pt")g+=S.t(555,220,v.btn==="rx"?"y changes sign":"x changes sign",{s:15,c:"#ffd27a"});
+  return {svg:g,read:[["Ordered pair",pr(ix,iy)],["Quadrant",q==="none"?"on an axis":q],["Moves",moves(ix,iy)]],
+   big:[v.btn==="pt"?"Plotting a point":"Reflecting a point",v.btn==="pt"?`Start at the origin. The x-coordinate ${fmt(x)} says ${x===0?"do not move left or right":"go "+(x>0?"right ":"left ")+Math.abs(x)}. The y-coordinate ${fmt(y)} says ${y===0?"do not move up or down":"go "+(y>0?"up ":"down ")+Math.abs(y)}.${q==="none"?" The point is on an axis, so it is in no quadrant.":""}`:
+    `Reflecting ${pr(x,y)} across the ${v.btn==="rx"?"x-axis keeps x the same and changes the sign of y":"y-axis keeps y the same and changes the sign of x"}. The image is ${pr(ix,iy)}, the same distance from the axis on the other side.`]};}},
+{type:"model",t:"Rule machine",nav:"Rule machine",sub:"Pick a situation and a rate. The table and the graph show the same rule. Move the input slider to follow one pair.",
+ btns:[["pay","Earn $ per hour"],["read","Pages per minute"],["bike","Miles per hour"]],
+ ctl:[{k:"k",l:"Rate",min:1,max:10,v:9},{k:"h",l:"Input",min:0,max:6,v:3}],
+ draw(v){const C=CTX[v.btn]||CTX.pay,k=v.k,h=v.h,L=280,R=610,T=30,B=290,X=a=>L+a/6*(R-L),Y=b=>B-b/60*(B-T);let g="";
+  g+=S.t(115,42,`${C[3]} = ${k}${C[2]}`,{s:24,w:800,c:"#ffd27a"});
+  g+=S.t(70,78,C[2],{s:18,w:800,c:"#9be07a"})+S.t(160,78,C[3],{s:18,w:800,c:"#f7a8ff"})+`<line x1="25" y1="88" x2="205" y2="88" stroke="#fff"/><line x1="115" y1="60" x2="115" y2="335" stroke="#fff"/>`;
+  for(let i=0;i<=6;i++){const y=114+i*34;if(i===h)g+=`<rect x="25" y="${y-23}" width="180" height="32" rx="6" fill="#ffd27a40"/>`;g+=S.t(70,y,String(i),{s:18})+S.t(160,y,C[4]+(k*i),{s:18});}
+  for(let b=0;b<=60;b+=10)g+=`<line x1="${L}" y1="${Y(b)}" x2="${R}" y2="${Y(b)}" stroke="#ffffff25"/>`+S.t(L-8,Y(b)+5,String(b),{s:13,a:"end",c:"#cfd6f5"});
+  for(let a=0;a<=6;a++)g+=`<line x1="${X(a)}" y1="${T}" x2="${X(a)}" y2="${B}" stroke="#ffffff25"/>`+S.t(X(a),B+20,String(a),{s:13,c:"#cfd6f5"});
+  g+=`<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#fff" stroke-width="2.5"/><line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="#fff" stroke-width="2.5"/>`;
+  g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(6)}" y2="${Y(6*k)}" stroke="#ffd27a70" stroke-width="2"/>`;
+  for(let i=0;i<=6;i++)g+=`<circle cx="${X(i)}" cy="${Y(k*i)}" r="${i===h?9:5}" fill="${i===h?"#ffd27a":"#ffffffb0"}" stroke="#fff" stroke-width="1.5"/>`;
+  g+=`<line x1="${X(h)}" y1="${Y(k*h)}" x2="${X(h)}" y2="${B}" stroke="#9be07a" stroke-dasharray="5 4" stroke-width="2"/><line x1="${L}" y1="${Y(k*h)}" x2="${X(h)}" y2="${Y(k*h)}" stroke="#f7a8ff" stroke-dasharray="5 4" stroke-width="2"/>`;
+  const lx=Math.min(X(h)+12,540);g+=`<text x="${lx}" y="${Math.max(48,Y(k*h)-12)}" fill="#ffd27a" font-size="15" font-weight="800">(${h}, ${k*h})</text>`;
+  g+=S.t((L+R)/2,B+44,C[0]+" → independent",{s:14,c:"#9be07a"});
+  g+=`<text x="242" y="${(T+B)/2}" fill="#f7a8ff" font-size="14" font-weight="700" text-anchor="middle" transform="rotate(-90 242 ${(T+B)/2})">${C[1]} → dependent</text>`;
+  return {svg:g,read:[["Equation",`${C[3]} = ${k}${C[2]}`],["Input (independent)",`${C[2]} = ${h}`],["Output (dependent)",`${C[3]} = ${C[4]}${k*h}`]],
+   big:["Table, graph, and equation",`The rule is ${k} ${C[6]}, so ${C[3]} = ${k}${C[2]}. When ${C[2]} = ${h}, ${C[3]} = ${k} × ${h} = ${k*h}. That pair is a row in the table and the point (${h}, ${k*h}) on the graph. ${C[1].replace(/ \(.\)/,"")} depends on ${C[0].replace(/ \(.\)/,"").toLowerCase()}.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Coordinate plane",()=>{const k=r(0,3),x=nz(-9,9),y=nz(-9,9);
+  if(k===0){const q=quad(x,y);return {q:`In which quadrant is the point <b>${pr(x,y)}</b>?`,big:pr(x,y),choices:["I","II","III","IV"],a:q,hint:"Look at the signs. I (+, +), II (−, +), III (−, −), IV (+, −).",steps:[`x = ${fmt(x)} is ${x>0?"positive":"negative"} and y = ${fmt(y)} is ${y>0?"positive":"negative"}.`,`(${sg(x)}, ${sg(y)}) is Quadrant ${q}.`]};}
+  if(k===1){const H=x>0?"Right":"Left",H2=x>0?"Left":"Right",V=y>0?"up":"down",V2=y>0?"down":"up",ax=Math.abs(x),ay=Math.abs(y);
+   const o=new Set([`${H} ${ax}, ${V} ${ay}`,`${H2} ${ax}, ${V} ${ay}`,`${H} ${ax}, ${V2} ${ay}`]);o.add(ax!==ay?`${H} ${ay}, ${V} ${ax}`:`${H2} ${ax}, ${V2} ${ay}`);const ch=[...o];
+   return {q:`To plot <b>${pr(x,y)}</b>, from the origin you move…`,big:"Plot "+pr(x,y),choices:ch,a:ch[0],hint:"The first number moves left or right. The second moves up or down.",steps:[`x = ${fmt(x)}: move ${H.toLowerCase()} ${ax}.`,`y = ${fmt(y)}: move ${V} ${ay}.`]};}
+  if(k===2){const ax=r(0,1)===0,c=ax?pr(x,-y):pr(-x,y),o=new Set([c,ax?pr(-x,y):pr(x,-y),pr(-x,-y),pr(y,x)]);if(o.size<4)o.add(pr(x,y));const ch=[...o].slice(0,4);
+   return {q:`What is the reflection of <b>${pr(x,y)}</b> across the <b>${ax?"x":"y"}-axis</b>?`,big:pr(x,y)+" across the "+(ax?"x":"y")+"-axis",choices:ch,a:c,hint:ax?"Across the x-axis, x stays the same and y changes sign.":"Across the y-axis, y stays the same and x changes sign.",steps:[ax?`Keep x = ${fmt(x)}. Change the sign of y: ${fmt(y)} becomes ${fmt(-y)}.`:`Keep y = ${fmt(y)}. Change the sign of x: ${fmt(x)} becomes ${fmt(-x)}.`,`The reflection is ${c}.`]};}
+  let x2=nz(-9,9);while(x2===x)x2=nz(-9,9);const d=Math.abs(x-x2);
+  return {q:`What is the distance between <b>${pr(x,y)}</b> and <b>${pr(x2,y)}</b>?`,big:pr(x,y)+" to "+pr(x2,y),a:d,show:String(d),unit:"units",hint:"The y-coordinates match, so only the x-coordinates matter.",steps:[(x<0)!==(x2<0)?`The x-coordinates are on opposite sides of 0, so add their distances from 0: ${Math.abs(x)} + ${Math.abs(x2)} = ${d}.`:`Both x-coordinates are on the same side of 0, so subtract their distances from 0: ${Math.max(Math.abs(x),Math.abs(x2))} − ${Math.min(Math.abs(x),Math.abs(x2))} = ${d}.`,`The points are ${d} units apart.`]};}],
+ ["Tables & rules",()=>{const k=r(2,9),t=r(0,2);
+  if(t===0){const xs=[1,2,3],ys=xs.map(x=>k*x),c=`y = ${k}x`;return {q:`The table shows x: 1, 2, 3 and y: ${ys.join(", ")}. What is the rule?`,svg:tableSvg(xs,ys,"x","y")+S.t(320,250,"What rule turns each x into its y?",{s:18,c:"#cfe8d4"}),choices:[c,`y = x + ${k}`,`y = ${k+1}x`,`y = ${k}x + 1`],a:c,hint:"Check every column. What do you multiply x by to get y?",steps:[`1 × ${k} = ${k}, 2 × ${k} = ${2*k}, 3 × ${k} = ${3*k}.`,`Every y is ${k} times x, so ${c}.`]};}
+  if(t===1){const x=r(2,10);return {q:`In the table, <b>y = ${k}x</b>. What is y when x = ${x}?`,big:`y = ${k}x, x = ${x}`,a:k*x,show:String(k*x),hint:`Replace x with ${x} and multiply.`,steps:[`y = ${k} × ${x}.`,`y = ${k*x}.`]};}
+  const c=`m = ${k}h`;return {q:`You earn <b>$${k} per hour</b>. Which equation shows earnings m for h hours?`,big:`$${k} per hour`,choices:[c,`h = ${k}m`,`m = h + ${k}`,`m = h ÷ ${k}`],a:c,hint:"Money depends on hours. Each hour adds the same amount.",steps:[`Each hour earns $${k}, so h hours earn ${k} × h dollars.`,`${c}. Money m is the dependent variable.`]};}],
+ ["Words to math",()=>{const t=r(0,4),a=r(2,9);let b=r(2,9);if(b===a)b=a===9?2:a+1;let q,c,o;
+  if(t===0){q=`${a} less than n`;c=`n − ${a}`;o=[c,`${a} − n`,`n + ${a}`,`${a}n`];}
+  else if(t===1){q=`${a} times a number, increased by ${b}`;c=`${a}n + ${b}`;o=[c,`${a}(n + ${b})`,`${b}n + ${a}`,`${a}n − ${b}`];}
+  else if(t===2){q=`the quotient of a number and ${a}`;c=`n ÷ ${a}`;o=[c,`${a} ÷ n`,`${a}n`,`n − ${a}`];}
+  else if(t===3){const m=r(2,9);q=`the product of ${a} and a number is ${a*m}`;c=`${a}n = ${a*m}`;o=[c,`${a} + n = ${a*m}`,`n ÷ ${a} = ${a*m}`,`${a}n + ${a*m}`];}
+  else{q=`${a} more than twice a number`;c=`2n + ${a}`;o=[c,`2(n + ${a})`,`${a} − 2n`,`2n − ${a}`];}
+  return {q:`Which ${t===3?"equation":"expression"} means “${q}”?`,big:`“${q}”`,choices:o,a:c,hint:t===0?"“Less than” flips the order: 5 less than n starts with n.":t===3?"“Is” becomes the equal sign. “Product” means multiply.":"Find the key words for each operation.",steps:[t===0?`“${a} less than n” means start with n and take away ${a}.`:t===1?`“${a} times a number” is ${a}n. “Increased by ${b}” adds ${b}.`:t===2?"The quotient of a number and "+a+" means the number divided by "+a+".":t===3?`“The product of ${a} and a number” is ${a}n, and “is” means =.`:`“Twice a number” is 2n, and “${a} more than” adds ${a}.`,`So the answer is ${c}.`]};}],
+ ["Evaluate",()=>{if(r(0,1)===0){const a=r(2,9),b=r(1,12),x=r(2,10);return {q:`Evaluate <b>${a}x + ${b}</b> for x = ${x}.`,big:`${a}x + ${b}, x = ${x}`,a:a*x+b,show:String(a*x+b),hint:`Replace x with ${x}. Multiply first, then add.`,steps:[`${a}(${x}) + ${b}`,`= ${a*x} + ${b}`,`= ${a*x+b}`]};}
+  const a=r(2,9),m=r(2,9),n=r(1,9);return {q:`Evaluate <b>${a}m + n</b> when m = ${m} and n = ${n}.`,big:`${a}m + n`,a:a*m+n,show:String(a*m+n),hint:"Put each value in its place, then multiply before you add.",steps:[`${a}(${m}) + ${n}`,`= ${a*m} + ${n}`,`= ${a*m+n}`]};}]]},
+{type:"scenario",t:"Zoo map day",nav:"Zoo map",who:"Stop",sub:"Your class is visiting the zoo. The map is a coordinate plane with the entrance at the origin.",end:"Coordinates and variables help you find your way.",
+ steps:[["🦁","The lion exhibit is at (−4, 3) on the zoo map. Which quadrant is it in?",[["Quadrant II",1,"x is negative and y is positive: (−, +) is Quadrant II."],["Quadrant I",0,"Quadrant I needs both coordinates positive, but x = −4."],["Quadrant IV",0,"Quadrant IV is (+, −). This point is (−, +)."]]],
+ ["🗺️","You start at the entrance (0, 0). How do you walk to the gift shop at (5, −2)?",[["Right 5, then down 2",1,"x = 5 means right 5. y = −2 means down 2."],["Right 2, then down 5",0,"The first number, 5, tells how far left or right."],["Left 5, then up 2",0,"Positive x goes right and negative y goes down."]]],
+ ["🐧","The penguins are at (−3, −4) and the seals are at (5, −4). Each grid unit is 10 meters. How far apart are they?",[["80 meters",1,"From −3 to 5 is 3 + 5 = 8 units. 8 × 10 = 80 meters."],["20 meters",0,"5 − 3 = 2 ignores that −3 is on the other side of 0. The distance is 8 units."],["8 meters",0,"They are 8 units apart, and each unit is 10 meters."]]],
+ ["🎟️","Tickets for the zoo train cost $3 each. The total cost depends on how many tickets you buy. Which is the dependent variable?",[["The total cost",1,"The total cost changes because of the number of tickets, so it depends on it."],["The number of tickets",0,"You choose the number of tickets. That is the independent variable."],["The $3 price",0,"The price stays the same. It is the rate, not a variable: c = 3t."]]]]}],
+sort:{t:"Expression, equation, or inequality?",nav:"Sort it",sub:"Decide what kind of math sentence each one is.",bins:["Expression","Equation","Inequality"],
+ items:[["3x + 2",0,"No equal sign or inequality symbol, so it is an expression."],["3x + 2 = 14",1,"It has an equal sign."],["4x ≥ 29",2,"≥ means greater than or equal to."],["7y",0,"It is a math phrase with no equal sign."],["n − 5",0,"There is nothing to compare it to, so it is an expression."],["2n = 14",1,"It says two things are equal."],["x < 8",2,"< means less than."],["m = 9h",1,"It is an equation that gives a rule."],["5 + 2b",0,"No equal sign, so it is an expression."],["t > 3",2,"> means greater than."]],
+ help:"<p>An <b>expression</b> is a math phrase with no equal sign. You can evaluate it.</p><p>An <b>equation</b> says two things are equal (=). You can solve it.</p><p>An <b>inequality</b> uses &lt;, &gt;, ≤, or ≥ and usually has many solutions.</p>"},
+order:{t:"Plot a point",nav:"Put in order",sub:"Put the steps for plotting (−3, 5) in order.",steps:["Start at the origin (0, 0).","Read the x-coordinate: −3.","Move left 3 along the x-axis.","Read the y-coordinate: 5.","Move up 5 and draw the point."],why:"Always start at the origin. The x-coordinate comes first and moves left or right. The y-coordinate comes second and moves up or down."},
+cer:{q:"Tia says (4, −7) and (−7, 4) are the same point because they use the same numbers. Is Tia right?",
+ claim:[["Tia is wrong: they are different points.",1],["Tia is right: they are the same point.",0],["They are the same point because 4 + (−7) = −7 + 4.",0]],
+ ev:[["(4, −7) is right 4 and down 7, in Quadrant IV.",1],["(−7, 4) is left 7 and up 4, in Quadrant II.",1],["Both points use the numbers 4 and 7.",0],["The order of the numbers in an ordered pair does not matter.",0]],
+ re:[["In an ordered pair, the first number is always x (left or right) and the second is always y (up or down), so switching them moves the point.",1],["Points with the same numbers are always in the same place.",0],["You can read an ordered pair in either order.",0]]},
+words:[["Quadrant","One of four regions of the coordinate plane."],["Ordered pair","A pair of numbers (x, y) that names a point."],["Origin","The point (0, 0), where the axes cross."],["Variable","A symbol that represents an unknown or changing value."],["Independent variable","The input that changes on its own."],["Dependent variable","The output that depends on the input."],["Expression","A math phrase with no equal sign, like 3x + 2."],["Equation","A statement that two expressions are equal, like 3x + 2 = 14."]],
+quiz:[["In which quadrant is (−5, −2)?",["III","II","IV","I"],"Both coordinates are negative: (−, −) is Quadrant III."],
+ ["To plot (6, −3), from the origin move…",["Right 6, down 3","Left 6, up 3","Right 3, down 6","Up 6, right 3"],"x = 6 means right 6. y = −3 means down 3."],
+ ["What is the reflection of (4, 7) across the x-axis?",["(4, −7)","(−4, 7)","(7, 4)","(−4, −7)"],"Across the x-axis, x stays the same and y changes sign."],
+ ["You earn $8 per hour. Which equation shows earnings m for h hours?",["m = 8h","h = 8m","m = h + 8","m = 8 ÷ h"],"Each hour earns $8, so m = 8 × h."],
+ ["A table shows x: 1, 2, 3 and y: 5, 10, 15. What is the rule?",["y = 5x","y = x + 5","y = x + 4","y = 6x"],"Each y is 5 times x. (y = x + 4 works for x = 1 only.)"],
+ ["Which expression means “7 less than n”?",["n − 7","7 − n","7n","n + 7"],"Start with n and take away 7: n − 7."],
+ ["What is the coefficient in 9y + 4?",["9","4","y","13"],"The coefficient is the number multiplied by the variable: 9."],
+ ["The number of pages read depends on the minutes spent reading. Which is the independent variable?",["Minutes spent reading","Pages read","The title of the book","Neither one"],"Minutes is the input. Pages read depends on it."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

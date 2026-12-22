@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volume &amp; Perimeter · 5.GM.2</title>
+<meta name="description" content="Stack unit cubes into boxes, join two prisms into one shape, and find the distance around rectangles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt}=MXK;
+const SH={g:["#5fae4a","#9be07a","#3f7d32"],y:["#d9a440","#ffd27a","#a87a26"],b:["#4a92b0","#7ad0e0","#326a82"],gh:["#ffffff10","#ffffff18","#ffffff0c"]};
+/* draw unit cubes. list: [x,y,z,shade]; z goes back. returns svg and a projector */
+function cubes(list,dims,cx,cy,W,H,max){const [L,Hh,D]=dims,s=Math.min(W/(L+D*0.5),H/(Hh+D*0.38),max||60),ox=cx-(L+D*0.5)*s/2,oy=cy+(Hh+D*0.38)*s/2;
+ const P=(x,y,z)=>[ox+(x+z*0.5)*s,oy-(y+z*0.38)*s],pg=(pts,c)=>`<polygon points="${pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="${c}" stroke="#13240f" stroke-width="1.2"/>`;
+ let g="";list.slice().sort((a,b)=>b[2]-a[2]||a[1]-b[1]||a[0]-b[0]).forEach(([x,y,z,c])=>{const C=SH[c];
+  g+=pg([P(x,y,z),P(x+1,y,z),P(x+1,y+1,z),P(x,y+1,z)],C[0])+pg([P(x,y+1,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x,y+1,z+1)],C[1])+pg([P(x+1,y,z),P(x+1,y,z+1),P(x+1,y+1,z+1),P(x+1,y+1,z)],C[2]);});
+ return {g,P,s};}
+function box(l,w,h,shade){const a=[];for(let z=0;z<w;z++)for(let y=0;y<h;y++)for(let x=0;x<l;x++)a.push([x,y,z,typeof shade==="function"?shade(x,y,z):shade]);return a;}
+function comp(a,ha,b,hb,w){return box(a,w,ha,"g").concat(box(b,w,hb,"y").map(c=>[c[0]+a,c[1],c[2],c[3]]));}
+window.EX=MXK.make({code:"5.GM.2",grade:5,dom:"gm",unit:"math5-gm2",short:"Volume",title:"Volume & Perimeter",
+std:"Find the volume of rectangular prisms by counting unit cubes and with V = l × w × h and V = B × h, add the volumes of composite figures, and find and estimate perimeter.",
+card:"Stack unit cubes into boxes, join two prisms into one shape, and find the distance around rectangles.",
+lede:"<b>Volume</b> tells how much space is inside a solid. You can count unit cubes, or multiply length, width, and height. <b>Perimeter</b> is the distance around a flat shape. Click each card to see how it works.",
+posterTitle:"Space Inside, Distance Around",
+tiles:[["vol","🧊","Volume","Space inside","<b>Volume</b> is the amount of space a solid takes up. It is measured in cubic units, like cubic centimeters (cm³).","A box that holds 36 unit cubes has a volume of 36 cubic units."],
+["cube","1","Unit Cubes","No gaps, no overlaps","A <b>unit cube</b> has edges 1 unit long and a volume of 1 cubic unit. Fill a solid with unit cubes and count them.","A prism 6 cubes long, 4 wide, and 5 tall holds 120 cubes."],
+["layer","📚","Layers","Count one, multiply","Count the cubes in one layer, then multiply by the number of layers.","12 cubes in each layer × 3 layers = 36 cubes."],
+["lwh","l×w×h","V = l × w × h","Volume formula","Multiply the length, width, and height of a rectangular prism.","5 in × 3 in × 4 in = 60 cubic inches."],
+["bh","B×h","V = B × h","Base times height","B is the area of the base (l × w). Multiply it by the height.","Base area 15 in², height 4 in: V = 15 × 4 = 60 in³."],
+["missing","?","Missing Dimension","Work backward","Divide the volume by what you know to find a missing length.","V = 60 in³ and l × w = 15 in², so h = 60 ÷ 15 = 4 in."],
+["comp","🧱","Composite Figures","Split and add","Split the figure into rectangular prisms that do not overlap. Find each volume, then add.","An L-shape: 4 × 2 × 3 = 24 and 2 × 2 × 3 = 12. Total: 36 cubic units."],
+["per","▭","Perimeter","Distance around","<b>Perimeter</b> is the distance around a flat figure. For a rectangle, P = 2 × length + 2 × width. It uses plain units like ft.","A 9.8 m by 5.1 m rectangle is about 2 × 10 + 2 × 5 = 30 m around."]],
+sims:[
+{type:"model",t:"Build a box with unit cubes",nav:"Build a box",sub:"Choose the length, width, and height. Count one layer, then stack the layers.",
+ ctl:[{k:"l",l:"Length",min:1,max:6,v:4},{k:"w",l:"Width",min:1,max:5,v:3},{k:"h",l:"Height (layers)",min:1,max:5,v:2}],
+ btns:[["all","All layers"],["one","Bottom layer only"]],
+ draw(v){const {l,w,h}=v,one=v.btn==="one",list=box(l,w,one?1:h,(x,y)=>y%2?"y":"g");if(one)for(let z=0;z<w;z++)for(let y=1;y<h;y++)for(let x=0;x<l;x++)list.push([x,y,z,"gh"]);
+  const C=cubes(list,[l,h,w],228,170,290,250,62),P=C.P;let g=C.g;
+  const a=P(0,0,0),b=P(l,0,0),c=P(l,0,w),d=P(0,h,0);
+  g+=S.t((a[0]+b[0])/2,a[1]+26,`length ${l}`,{s:15,c:"#ffd27a"})+S.t((b[0]+c[0])/2+38,(b[1]+c[1])/2+14,`width ${w}`,{s:15,c:"#ffd27a",a:"start"})+S.t(a[0]-10,(a[1]+d[1])/2-4,"height",{s:15,c:"#ffd27a",a:"end"})+S.t(a[0]-10,(a[1]+d[1])/2+16,String(h),{s:15,c:"#ffd27a",a:"end"});
+  g+=S.t(530,70,"V = l × w × h",{s:19,w:800})+S.t(530,102,`= ${l} × ${w} × ${h}`,{s:19,c:"#cfe8d4"})+S.t(530,140,`= ${l*w*h} cubic units`,{s:20,w:800,c:"#9be07a"});
+  g+=S.t(530,206,"Base B = l × w",{s:16,c:"#cfe8d4"})+S.t(530,230,`= ${l*w} square unit${l*w>1?"s":""}`,{s:16,c:"#fff"})+S.t(530,270,`V = B × h = ${l*w} × ${h}`,{s:16,c:"#cfe8d4"});
+  return {svg:g,read:[["Volume",`${l*w*h} cubic units`],["Cubes in one layer",String(l*w)],["Layers",String(h)]],
+   big:[one?"One layer":"Stacked layers",one?`The bottom layer has ${l} × ${w} = ${l*w} cubes. That is the area of the base. There are ${h} layer${h>1?"s":""} in all.`:`${h} layer${h>1?"s":""} of ${l*w} cubes make ${l*w*h} cubes. Each color is one layer.`]};}},
+{type:"model",t:"Join two prisms",nav:"Composite",sub:"Two rectangular prisms are joined into one figure. Change their sizes, then find each volume and add.",
+ ctl:[{k:"a",l:"Green length",min:1,max:4,v:3},{k:"ha",l:"Green height",min:1,max:5,v:2},{k:"b",l:"Yellow length",min:1,max:4,v:2},{k:"hb",l:"Yellow height",min:1,max:5,v:4},{k:"w",l:"Width (both)",min:1,max:3,v:2}],
+ draw(v){const {a,ha,b,hb,w}=v,C=cubes(comp(a,ha,b,hb,w),[a+b,Math.max(ha,hb),w],215,165,330,250,56),P=C.P;let g=C.g;
+  const ta=P(a/2,0,0),tb=P(a+b/2,0,0);g+=S.t(ta[0],ta[1]+26,"A",{s:20,w:800,c:"#9be07a"})+S.t(tb[0],tb[1]+26,"B",{s:20,w:800,c:"#ffd27a"});
+  const VA=a*w*ha,VB=b*w*hb;
+  g+=S.t(530,80,`A: ${a} × ${w} × ${ha} = ${VA}`,{s:18,w:800,c:"#9be07a"})+S.t(530,120,`B: ${b} × ${w} × ${hb} = ${VB}`,{s:18,w:800,c:"#ffd27a"})+S.t(530,170,`Total: ${VA} + ${VB}`,{s:18,c:"#fff"})+S.t(530,202,`= ${VA+VB} cubic units`,{s:20,w:800,c:"#fff"});
+  g+=S.t(530,262,"(length × width × height)",{s:13,c:"#cfe8d4"});
+  return {svg:g,read:[["Prism A",`${VA} cubic units`],["Prism B",`${VB} cubic units`],["Total volume",`${VA+VB} cubic units`]],
+   big:["Split, then add","Find each prism's volume on its own. They do not overlap, so add them to get the volume of the whole figure."]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Count cubes",()=>{const l=r(2,5),w=r(1,4),h=r(1,4),C=cubes(box(l,w,h,(x,y)=>y%2?"y":"g"),[l,h,w],320,165,420,270,50);
+  return {q:`This prism is completely filled with unit cubes. It is ${l} cubes long, ${w} wide, and ${h} tall. How many cubes are there?`,svg:C.g,a:l*w*h,unit:"cubes",hint:"Count the cubes in one layer first. Then multiply by the number of layers.",steps:[`One layer has ${l} × ${w} = ${l*w} cubes.`,`There are ${h} layer${h>1?"s":""}: ${l*w} × ${h} = ${l*w*h} cubes.`]};}],
+ ["Volume formula",()=>{const u=pick(["cm","in","ft","m"]),t=r(1,3);
+  if(t===1){const l=r(2,12),w=r(2,9),h=r(2,9);return {q:`Find the volume of a rectangular prism <b>${l} ${u} long, ${w} ${u} wide, and ${h} ${u} tall</b>.`,big:`${l} × ${w} × ${h}`,a:l*w*h,unit:u+"³",hint:"Use V = l × w × h.",steps:[`V = ${l} × ${w} × ${h}.`,`${l} × ${w} = ${l*w}, and ${l*w} × ${h} = ${l*w*h} ${u}³.`]};}
+  if(t===2){const B=r(10,60),h=r(2,9);return {q:`A prism has a base area of <b>${B} ${u}²</b> and a height of <b>${h} ${u}</b>. What is its volume?`,big:`B = ${B}, h = ${h}`,a:B*h,unit:u+"³",hint:"Use V = B × h.",steps:[`V = B × h = ${B} × ${h}.`,`= ${B*h} ${u}³.`]};}
+  const l=r(2,9),w=r(2,9),h=r(2,9),V=l*w*h;return {q:`A box has a volume of <b>${V} ${u}³</b>. It is ${l} ${u} long and ${w} ${u} wide. How tall is it?`,big:`${V} = ${l} × ${w} × ?`,a:h,unit:u,hint:`Find the base area first, then divide the volume by it.`,steps:[`Base area: ${l} × ${w} = ${l*w} ${u}².`,`Height: ${V} ÷ ${l*w} = ${h} ${u}.`]};}],
+ ["Composite",()=>{const a=r(1,4),b=r(1,3),w=r(1,3),ha=r(1,4),hb=r(1,4),C=cubes(comp(a,ha,b,hb,w),[a+b,Math.max(ha,hb),w],320,165,420,270,50),VA=a*w*ha,VB=b*w*hb;
+  return {q:`Green prism: ${a} × ${w} × ${ha}. Yellow prism: ${b} × ${w} × ${hb}. What is the total volume?`,svg:C.g,a:VA+VB,unit:"cubic units",hint:"Find each prism's volume. Then add them.",steps:[`Green: ${a} × ${w} × ${ha} = ${VA}.`,`Yellow: ${b} × ${w} × ${hb} = ${VB}.`,`Total: ${VA} + ${VB} = ${VA+VB} cubic units.`]};}],
+ ["Perimeter",()=>{const t=r(1,3),u=pick(["ft","cm","m","in"]);
+  if(t===1){const l=r(3,20),w=r(2,l);const sc=Math.min(360/l,200/w,40),W=l*sc,H=w*sc,x=320-W/2,y=160-H/2;
+   return {q:`What is the perimeter of a rectangle <b>${l} ${u}</b> long and <b>${w} ${u}</b> wide?`,svg:`<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#ffd27a33" stroke="#ffd27a" stroke-width="4"/>`+S.t(320,y+H+30,`${l} ${u}`,{s:18})+S.t(x-12,160+6,`${w} ${u}`,{s:18,a:"end"}),a:2*l+2*w,unit:u,hint:"Add all four sides, or use P = 2 × length + 2 × width.",steps:[`P = 2 × ${l} + 2 × ${w}.`,`= ${2*l} + ${2*w} = ${2*l+2*w} ${u}.`]};}
+  if(t===2){const n=r(5,6),s=Array.from({length:n},()=>r(3,15));return {q:`A ${n===5?"pentagon":"hexagon"} has sides of <b>${s.join(", ")} ${u}</b>. What is its perimeter?`,big:s.join(" + "),a:s.reduce((p,c)=>p+c,0),unit:u,hint:"Add the lengths of all the sides.",steps:[`${s.join(" + ")}`,`= ${s.reduce((p,c)=>p+c,0)} ${u}.`]};}
+  const l=r(4,15),w=r(2,l-1),dl=pick([-0.2,-0.1,0.1,0.2,0.3]),dw=pick([-0.2,-0.1,0.1,0.2]),L=fmt(l+dl,1),Wd=fmt(w+dw,1);
+  return {q:`Estimate the perimeter of a rectangle <b>${L} m</b> by <b>${Wd} m</b>. Round each side to the nearest whole meter first.`,big:`${L} m by ${Wd} m`,a:2*l+2*w,unit:"m",hint:"Round each side to the nearest whole number. Then use P = 2 × length + 2 × width.",steps:[`${L} rounds to ${l} and ${Wd} rounds to ${w}.`,`P ≈ 2 × ${l} + 2 × ${w} = ${2*l+2*w} m.`]};}]]},
+{type:"scenario",t:"Build a garden bed",nav:"Garden bed",who:"Step",sub:"Your class is building a raised garden bed for the school. Decide when you need perimeter and when you need volume.",end:"Perimeter goes around. Volume fills up.",
+ steps:[["🌻","The bed is 8 ft long and 3 ft wide. How much fence goes all the way around it?",[["22 ft",1,"Perimeter: 2 × 8 + 2 × 3 = 16 + 6 = 22 ft."],["24 ft",0,"8 × 3 = 24 is the area of the bottom, not the distance around."],["11 ft",0,"8 + 3 = 11 is only two sides. Add all four: 22 ft."]]],
+ ["🪣","The bed is 8 ft long, 3 ft wide, and 2 ft deep. How much soil fills it?",[["48 cubic feet",1,"V = 8 × 3 × 2 = 48 cubic feet."],["13 cubic feet",0,"8 + 3 + 2 = 13. Volume multiplies: 8 × 3 × 2 = 48."],["22 cubic feet",0,"22 ft is the perimeter. The soil fills the volume: 48 cubic feet."]]],
+ ["🛍️","Each bag of soil holds 2 cubic feet. How many bags fill the 48 cubic foot bed?",[["24 bags",1,"48 ÷ 2 = 24 bags."],["96 bags",0,"That multiplies. Each bag holds 2, so divide: 48 ÷ 2 = 24."],["50 bags",0,"That adds 2. Divide to share 48 into groups of 2: 24 bags."]]],
+ ["📏","Which unit should you use to tell how much soil you bought?",[["Cubic feet",1,"Soil fills space, so measure it in cubic units."],["Feet",0,"Feet measure length or perimeter, not space."],["Square feet",0,"Square feet measure area, a flat surface. Soil fills space."]]]]}],
+sort:{t:"Perimeter, area, or volume?",nav:"Sort it",sub:"Decide what each job or unit measures.",bins:["Perimeter","Area","Volume"],
+ items:[["Fence around a yard",0,"A fence goes around the edge."],["Water to fill a fish tank",2,"Water fills the space inside."],["Carpet to cover a floor",1,"Carpet covers a flat surface."],["Trim around a picture frame",0,"Trim goes around the edge."],["Sand to fill a sandbox",2,"Sand fills the space inside."],["Paint for one wall",1,"Paint covers a flat surface."],["Cubic centimeters",2,"Cubic units measure volume."],["Square feet",1,"Square units measure area."],["Inches around a rectangle",0,"Plain units measure the distance around."],["Space inside a cereal box",2,"Space inside a solid is volume."]],
+ help:"<p><b>Perimeter</b> goes around the edge. Plain units: ft, cm.</p><p><b>Area</b> covers a flat surface. Square units: ft², cm².</p><p><b>Volume</b> fills a solid. Cubic units: ft³, cm³.</p>"},
+order:{t:"Volume of a composite figure",nav:"Put in order",sub:"Put the steps in order to find the volume of a figure made of two prisms.",steps:["Look at the figure and find the separate prisms","Split it into prisms that do not overlap","Find each prism's length, width, and height","Find each volume with V = l × w × h","Add the volumes","Label the answer in cubic units"],why:"Split the figure without overlapping, find each volume, add, and label with cubic units."},
+cer:{q:"Noah says a box 2 by 3 by 4 holds more than a box 4 by 3 by 2. Is he right?",
+ claim:[["Noah is wrong: both boxes hold 24 cubic units.",1],["Noah is right: the first box holds more.",0],["Noah is wrong: the second box holds more.",0]],
+ ev:[["2 × 3 × 4 = 24.",1],["4 × 3 × 2 = 24.",1],["The second box starts with a bigger number, so it holds more.",0],["Boxes that look different always hold different amounts.",0]],
+ re:[["Changing the order of the factors does not change the product, so the two volumes are equal.",1],["The first number tells which box is bigger.",0],["Volume depends only on the height.",0]]},
+words:[["Volume","The amount of space inside a 3-D figure."],["Cubic unit","A cube with edges 1 unit long, used to measure volume."],["Rectangular prism","A solid with 6 rectangle faces, like a box."],["Base","A face used as the bottom of a solid."],["Perimeter","The distance around a flat figure."],["Composite figure","A figure made of two or more shapes joined together."],["Length","How long something is."],["Height","How tall something is."]],
+quiz:[["A box has 6 cubes in each layer and 3 layers. What is its volume?",["18 cubic units","9 cubic units","36 cubic units","63 cubic units"],"6 cubes × 3 layers = 18 cubic units."],
+ ["Find the volume of a prism 3 ft by 6 ft by 3 ft.",["54 ft³","12 ft³","27 ft³","18 ft³"],"3 × 6 × 3 = 54 ft³."],
+ ["A prism has a base area of 37 cm² and a height of 4 cm. What is its volume?",["148 cm³","41 cm³","74 cm³","111 cm³"],"V = B × h = 37 × 4 = 148 cm³."],
+ ["A box has a volume of 72 in³, a length of 6 in, and a width of 2 in. What is its height?",["6 in","12 in","36 in","8 in"],"Base area: 6 × 2 = 12. Height: 72 ÷ 12 = 6 in."],
+ ["A figure is made of a 2 × 4 × 5 prism and a 5 × 4 × 3 prism. What is its total volume?",["100 cubic units","40 cubic units","60 cubic units","24 cubic units"],"2 × 4 × 5 = 40 and 5 × 4 × 3 = 60. 40 + 60 = 100."],
+ ["What is the perimeter of a 5 ft by 11 ft rectangle?",["32 ft","55 ft","16 ft","27 ft"],"P = 2 × 5 + 2 × 11 = 10 + 22 = 32 ft."],
+ ["Estimate the perimeter of a rectangle 9.1 m by 8.1 m.",["About 34 m","About 17 m","About 72 m","About 30 m"],"Round to 9 and 8. 2 × 9 + 2 × 8 = 34 m."],
+ ["Which unit measures volume?",["Cubic centimeters","Centimeters","Square centimeters","Degrees"],"Volume fills space, so it uses cubic units."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

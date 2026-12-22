@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expressions &amp; Equations · 5.A.2</title>
+<meta name="description" content="Step through the order of operations, balance a scale to solve for n, and test which numbers make a sentence true.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt}=MXK;
+/* expression templates for the order-of-operations model: text, first step caption, middle text, value, left-to-right value */
+const TPL={
+ e1:(a,b,c)=>({x:`${a} + ${b} × ${c}`,s1:`Multiply first: ${b} × ${c} = ${b*c}`,m:`${a} + ${b*c}`,s2:`Then add: ${a} + ${b*c} = ${a+b*c}`,v:a+b*c,w:(a+b)*c}),
+ e2:(a,b,c)=>({x:`(${a} + ${b}) × ${c}`,s1:`Parentheses first: ${a} + ${b} = ${a+b}`,m:`${a+b} × ${c}`,s2:`Then multiply: ${a+b} × ${c} = ${(a+b)*c}`,v:(a+b)*c,w:a+b*c,paren:1}),
+ e3:(a,b,c)=>({x:`${a} × ${b} + ${c}`,s1:`Multiply first: ${a} × ${b} = ${a*b}`,m:`${a*b} + ${c}`,s2:`Then add: ${a*b} + ${c} = ${a*b+c}`,v:a*b+c,w:a*b+c}),
+ e4:(a,b,c)=>({x:`${a} × (${b} + ${c})`,s1:`Parentheses first: ${b} + ${c} = ${b+c}`,m:`${a} × ${b+c}`,s2:`Then multiply: ${a} × ${b+c} = ${a*(b+c)}`,v:a*(b+c),w:a*b+c,paren:1})};
+/* equations for the balance model: left text, left value, right value, kind, how to solve */
+const EQ={q1:{t:"n + 7 = 15",L:n=>n+7,Lt:n=>`${n} + 7`,R:15,sol:"Undo + 7 by subtracting: 15 − 7 = 8."},
+ q2:{t:"6 × n = 42",L:n=>6*n,Lt:n=>`6 × ${n}`,R:42,sol:"Undo × 6 by dividing: 42 ÷ 6 = 7."},
+ q3:{t:"15 − n = 9",L:n=>15-n,Lt:n=>`15 − ${n}`,R:9,sol:"15 minus what is 9? Subtract to find it: 15 − 9 = 6."},
+ q4:{t:"3 × n > 20",L:n=>3*n,Lt:n=>`3 × ${n}`,R:20,ineq:1,sol:"3 × 7 = 21 is the first product greater than 20, so 7, 8, 9, and up all work."}};
+window.EX=MXK.make({code:"5.A.2",grade:5,dom:"alg",unit:"math5-a2",short:"Expressions",title:"Expressions & Equations",
+std:"Use the order of operations and the commutative, associative, and distributive properties to evaluate expressions, substitute values for variables, and solve and check simple equations and inequalities.",
+card:"Step through the order of operations, balance a scale to solve for n, and test which numbers make a sentence true.",
+lede:"An <b>expression</b> is a math phrase, like 3n + 2. An <b>equation</b> says two sides are equal. Rules like the <b>order of operations</b> make sure everyone gets the same answer. Click each card to see how it works.",
+posterTitle:"Math Sentences",
+tiles:[["order","1·2·3","Order of Operations","One right answer","Do <b>parentheses</b> first, then <b>multiply and divide</b> from left to right, then <b>add and subtract</b> from left to right.","8 + 2 × 5 = 8 + 10 = 18, not 50."],
+["paren","( )","Parentheses","Do this part first","Parentheses tell you to do that part first. They can change the answer.","(8 + 2) × 5 = 10 × 5 = 50."],
+["comm","⇄","Commutative Property","Order does not matter","You can switch the order of numbers you add or multiply. The answer stays the same.","6 × 9 = 9 × 6 = 54, and 7 + 4 = 4 + 7 = 11."],
+["assoc","🔗","Associative Property","Grouping does not matter","When you add or multiply three numbers, you can group them either way.","(2 × 5) × 7 = 2 × (5 × 7) = 70."],
+["dist","🧩","Distributive Property","Break apart a factor","Multiply a sum by multiplying each addend, then add the products.","4 × 23 = 4 × 20 + 4 × 3 = 80 + 12 = 92."],
+["var","n","Variables","A letter for a number","A <b>variable</b> is a letter that stands for a number. 3n means 3 times n. To evaluate, replace the variable with its value.","If n = 5, then 3n + 2 = 3 × 5 + 2 = 17."],
+["words","💬","Words to Expressions","Translate","Key words tell you the operation. 'Four less than a number' is n − 4. 'Twice a number' is 2n.","'9 more than a number' is n + 9."],
+["eq","=","Equations & Inequalities","Is it true?","An <b>equation</b> says two sides are equal. An <b>inequality</b> uses &lt;, &gt;, ≤, or ≥. Use inverse operations to solve.","n × 6 = 42, so n = 42 ÷ 6 = 7. Is 3 × 7 &gt; 20? 21 &gt; 20, so it is true."]],
+sims:[
+{type:"model",t:"Order of operations, step by step",nav:"Step by step",sub:"Pick an expression and choose the numbers. Watch which step comes first, and see what goes wrong if you just go left to right.",
+ ctl:[{k:"a",l:"a",min:1,max:9,v:8},{k:"b",l:"b",min:1,max:9,v:2},{k:"c",l:"c",min:1,max:9,v:5}],
+ btns:[["e1","a + b × c"],["e2","(a + b) × c"],["e3","a × b + c"],["e4","a × (b + c)"]],
+ draw(v){const E=TPL[v.btn||"e1"](v.a,v.b,v.c);let g="";
+  g+=S.t(320,62,E.x,{s:42,w:800})+S.t(320,102,"Step 1. "+E.s1,{s:17,c:"#ffd27a"});
+  g+=S.t(320,166,"= "+E.m,{s:42,w:800})+S.t(320,206,"Step 2. "+E.s2,{s:17,c:"#ffd27a"});
+  g+=S.t(320,268,"= "+E.v,{s:48,w:800,c:"#9be07a"});
+  g+=S.t(320,326,E.w!==E.v?`Going left to right without the rules gives ${E.w}. That is wrong!`:"Here, left to right happens to give the same answer.",{s:16,c:E.w!==E.v?"#ffb36b":"#cfe8d4"});
+  return {svg:g,read:[["Answer",String(E.v)],["Left to right",String(E.w)+(E.w!==E.v?" ✗":"")],["Do first",E.paren?"Parentheses":"Multiply"]],
+   big:["Why the rule matters",E.paren?"Parentheses mean: do this part first, even if it is addition.":"With no parentheses, multiply before you add. The order of operations gives everyone the same answer."]};}},
+{type:"model",t:"Balance the equation",nav:"Balance it",sub:"Pick an equation, then try values of n. The scale balances when both sides are equal. For the inequality, the left side must be heavier.",
+ ctl:[{k:"n",l:"Try n =",min:0,max:12,v:3}],
+ btns:[["q1","n + 7 = 15"],["q2","6 × n = 42"],["q3","15 − n = 9"],["q4","3 × n > 20"]],
+ draw(v){const E=EQ[v.btn||"q1"],n=v.n,L=E.L(n),R=E.R,diff=L-R,th=Math.max(-11,Math.min(11,diff*(E.ineq?1:2.2)))*Math.PI/180,cx=320,cy=168,arm=212;
+  const lx=cx-arm*Math.cos(th),ly=cy+arm*Math.sin(th),rx=cx+arm*Math.cos(th),ry=cy-arm*Math.sin(th),ok=E.ineq?L>R:L===R;let g="";
+  g+=`<polygon points="${cx},${cy} ${cx-34},${cy+92} ${cx+34},${cy+92}" fill="#7ad0e0"/><rect x="${cx-70}" y="${cy+92}" width="140" height="12" rx="5" fill="#7ad0e0"/>`;
+  g+=`<line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="#ffd27a"/>`;
+  const pan=(x,y,t1,t2,col)=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+34}" stroke="#fff" stroke-width="2"/><rect x="${x-82}" y="${y+34}" width="164" height="64" rx="12" fill="${col}33" stroke="${col}" stroke-width="3"/>`+S.t(x,y+62,t1,{s:19,w:800,c:col})+S.t(x,y+88,t2,{s:16,c:"#fff"});
+  g+=pan(lx,ly,E.t.split(/ [=>] /)[0],E.Lt(n)+" = "+fmt(L),"#9be07a")+pan(rx,ry,String(R),"",  "#ffd27a");
+  const rel=L===R?"=":L>R?">":"<";g+=S.t(320,44,`${fmt(L)} ${rel} ${R}`,{s:30,w:800,c:ok?"#9be07a":"#ffb36b"})+S.t(320,74,ok?(E.ineq?`True! n = ${n} works.`:`Balanced! n = ${n} is the solution.`):(E.ineq?"Not true yet. The left side must be heavier.":((L>R)===(E.L(n+1)>L)?"Not balanced. Try a smaller n.":"Not balanced. Try a bigger n.")),{s:16,c:ok?"#9be07a":"#ffb36b"});
+  g+=S.t(320,348,E.sol,{s:15,c:"#cfe8d4"});
+  return {svg:g,read:[["Left side",`${E.Lt(n)} = ${fmt(L)}`],["Right side",String(R)],["True?",ok?"yes":"no"]],
+   big:[E.ineq?"Inequality":"Equation",E.ineq?`${E.t.replace(">","&gt;")} has many solutions. Any n that makes 3 × n bigger than 20 works.`:`An equation has one value of n that balances it. ${E.sol}`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Order of operations",()=>{const t=r(1,5);let a,b,c,d,x,v,st;
+  if(t===1){a=r(2,20);b=r(2,9);c=r(2,9);x=`${a} + ${b} × ${c}`;v=a+b*c;st=[`Multiply first: ${b} × ${c} = ${b*c}.`,`Add: ${a} + ${b*c} = ${v}.`];}
+  else if(t===2){a=r(2,9);b=r(2,9);c=r(2,9);x=`(${a} + ${b}) × ${c}`;v=(a+b)*c;st=[`Parentheses first: ${a} + ${b} = ${a+b}.`,`Multiply: ${a+b} × ${c} = ${v}.`];}
+  else if(t===3){c=r(2,9);const k=r(2,9);b=c*k;a=r(k+1,40);x=`${a} − ${b} ÷ ${c}`;v=a-k;st=[`Divide first: ${b} ÷ ${c} = ${k}.`,`Subtract: ${a} − ${k} = ${v}.`];}
+  else if(t===4){a=r(2,9);b=r(2,9);c=r(2,9);d=r(2,9);x=`${a} × ${b} + ${c} × ${d}`;v=a*b+c*d;st=[`Multiply: ${a} × ${b} = ${a*b} and ${c} × ${d} = ${c*d}.`,`Add: ${a*b} + ${c*d} = ${v}.`];}
+  else{b=r(1,8);a=b+r(1,8);c=r(2,9);x=`(${a} − ${b}) × ${c}`;v=(a-b)*c;st=[`Parentheses first: ${a} − ${b} = ${a-b}.`,`Multiply: ${a-b} × ${c} = ${v}.`];}
+  return {q:`Find the value: <b>${x}</b>`,big:x,a:v,hint:"Parentheses first. Then multiply and divide. Then add and subtract.",steps:st};}],
+ ["Evaluate",()=>{const n=r(2,9),k=r(2,9),m=r(1,12),t=r(1,3);let x,v,st;
+  if(t===1){x=`${k}n + ${m}`;v=k*n+m;st=[`Replace n with ${n}: ${k} × ${n} + ${m}.`,`${k*n} + ${m} = ${v}.`];}
+  else if(t===2){const M=k*n+r(1,20);x=`${M} − ${k}n`;v=M-k*n;st=[`Replace n with ${n}: ${M} − ${k} × ${n}.`,`${M} − ${k*n} = ${v}.`];}
+  else{x=`${k} × (n + ${m})`;v=k*(n+m);st=[`Replace n with ${n}: ${k} × (${n} + ${m}).`,`Parentheses first: ${n} + ${m} = ${n+m}.`,`${k} × ${n+m} = ${v}.`];}
+  return {q:`Evaluate <b>${x}</b> when <b>n = ${n}</b>.`,big:`${x}, n = ${n}`,a:v,hint:`${k}n means ${k} times n. Put ${n} in place of n, then use the order of operations.`,steps:st};}],
+ ["Solve",()=>{const n=r(2,12),a=r(2,12),t=r(1,4);let x,st;
+  if(t===1){x=`n + ${a} = ${n+a}`;st=[`Undo + ${a} by subtracting ${a}.`,`n = ${n+a} − ${a} = ${n}.`,`Check: ${n} + ${a} = ${n+a}.`];}
+  else if(t===2){x=`n − ${a} = ${n}`;st=[`Undo − ${a} by adding ${a}.`,`n = ${n} + ${a} = ${n+a}.`,`Check: ${n+a} − ${a} = ${n}.`];return {q:`Solve: <b>${x}</b>`,big:x,a:n+a,hint:"Use the inverse operation. What undoes subtracting?",steps:st};}
+  else if(t===3){x=`${a} × n = ${a*n}`;st=[`Undo × ${a} by dividing by ${a}.`,`n = ${a*n} ÷ ${a} = ${n}.`,`Check: ${a} × ${n} = ${a*n}.`];}
+  else{x=`n ÷ ${a} = ${n}`;st=[`Undo ÷ ${a} by multiplying by ${a}.`,`n = ${n} × ${a} = ${n*a}.`,`Check: ${n*a} ÷ ${a} = ${n}.`];return {q:`Solve: <b>${x}</b>`,big:x,a:n*a,hint:"Use the inverse operation. What undoes dividing?",steps:st};}
+  return {q:`Solve: <b>${x}</b>`,big:x,a:n,hint:"Use the inverse operation to get n by itself.",steps:st};}],
+ ["Properties",()=>{const a=r(2,9),b=r(2,9),c=r(2,9),t=r(1,6);let x,p;
+  if(t===1){x=`${a} × ${b === a ? b+1 : b} = ${b === a ? b+1 : b} × ${a}`;p="Commutative";}
+  else if(t===2){x=`${a} + ${b+10} = ${b+10} + ${a}`;p="Commutative";}
+  else if(t===3){x=`(${a} × ${b}) × ${c} = ${a} × (${b} × ${c})`;p="Associative";}
+  else if(t===4){x=`(${a} + ${b+10}) + ${c} = ${a} + (${b+10} + ${c})`;p="Associative";}
+  else if(t===5){x=`${a} × (${b+10} + ${c}) = ${a} × ${b+10} + ${a} × ${c}`;p="Distributive";}
+  else{const tn=r(2,9)*10,o=r(1,9);if(Math.random()<0.5)return {q:`Use the distributive property to find <b>${a} × ${tn+o}</b>.`,big:`${a} × ${tn+o}`,a:a*(tn+o),hint:`Break ${tn+o} into ${tn} + ${o}.`,steps:[`${a} × ${tn+o} = ${a} × ${tn} + ${a} × ${o}.`,`= ${a*tn} + ${a*o} = ${a*(tn+o)}.`]};
+   x=`${a} × ${tn+o} = ${a} × ${tn} + ${a} × ${o}`;p="Distributive";}
+  const why={Commutative:"The order of the numbers is switched.",Associative:"The numbers stay in order, but the parentheses move.",Distributive:"A factor is multiplied by each part of a sum."};
+  return {q:`Which property does this show? <b>${x}</b>`,big:x,choices:["Commutative","Associative","Distributive"],a:p,text:true,hint:"Did the order change, did the grouping change, or was a number broken apart?",steps:[why[p],`So it shows the ${p.toLowerCase()} property.`]};}]]},
+{type:"scenario",t:"Planning the class party",nav:"Class party",who:"Step",sub:"You are in charge of the class party budget. Use expressions and equations to plan.",end:"Write it, follow the order of operations, then check.",
+ steps:[["🍕","You order 4 pizzas that cost $9 each, plus $6 of drinks. Which expression shows the total cost?",[["4 × 9 + 6",1,"4 pizzas at $9 is 4 × 9. Then add the $6 of drinks."],["(4 + 9) × 6",0,"That adds 4 and 9 first, which does not match the story."],["4 + 9 × 6",0,"That multiplies 9 × 6 first. The pizzas are 4 × 9."]]],
+ ["🧮","What is the value of 4 × 9 + 6?",[["$42",1,"Multiply first: 4 × 9 = 36. Then add: 36 + 6 = 42."],["$60",0,"That is 4 × (9 + 6). Without parentheses, multiply 4 × 9 first."],["$78",0,"That is (4 + 9) × 6. Multiply 4 × 9 first, then add 6."]]],
+ ["🍬","You fill 5 goody bags with the same number of candies, n. You use 35 candies. What is n?",[["7",1,"5 × n = 35. Undo × 5 by dividing: 35 ÷ 5 = 7."],["30",0,"That subtracts 5. The bags are multiplied: 5 × n = 35, so n = 35 ÷ 5 = 7."],["40",0,"That adds 5. Divide to undo multiplying: n = 7."]]],
+ ["💰","The total must be less than $50. Is 42 &lt; 50 true?",[["Yes, it is true",1,"42 is less than 50, so the party fits the budget."],["No, it is false",0,"42 is less than 50, so the inequality is true."],["You can't tell",0,"Compare the two numbers: 42 is less than 50, so it is true."]]]]}],
+sort:{t:"Expression, equation, or inequality?",nav:"Sort it",sub:"Look for an equal sign or an inequality symbol.",bins:["Expression","Equation","Inequality"],
+ items:[["3n + 2",0,"No equal sign or inequality symbol. It is a math phrase."],["4 + n = 10",1,"It has an equal sign, so it is an equation."],["n > 7",2,"It uses > (greater than), so it is an inequality."],["8 + 2 × 5",0,"A math phrase with no = or < or >."],["6 × 7 = 42",1,"Both sides are equal, shown by =."],["3 × 7 > 20",2,"It compares with >, so it is an inequality."],["2n − 1",0,"A phrase with a variable, but no = sign."],["n ÷ 4 = 9",1,"It has an equal sign."],["15 < 2n",2,"It uses < (less than)."],["(8 + 2) × 5",0,"Parentheses, but still no = sign. It is an expression."]],
+ help:"<p>An <b>expression</b> is a phrase: no = and no &lt; or &gt;.</p><p>An <b>equation</b> has an equal sign.</p><p>An <b>inequality</b> uses &lt;, &gt;, ≤, or ≥.</p>"},
+order:{t:"Evaluate (8 + 2) × 5 − 6 ÷ 3",nav:"Put in order",sub:"Put the steps in the right order to find the value.",steps:["Parentheses: 8 + 2 = 10","Multiply: 10 × 5 = 50","Divide: 6 ÷ 3 = 2","Subtract: 50 − 2 = 48"],why:"Parentheses first. Then multiply and divide from left to right. Subtract last. The value is 48."},
+cer:{q:"Ben says 8 + 2 × 5 = 50. Is he right?",
+ claim:[["Ben is wrong: 8 + 2 × 5 = 18.",1],["Ben is right: 8 + 2 × 5 = 50.",0],["Ben is wrong: 8 + 2 × 5 = 15.",0]],
+ ev:[["2 × 5 = 10 must be done before adding.",1],["8 + 10 = 18.",1],["Ben added first: 8 + 2 = 10, then 10 × 5 = 50.",1],["Addition comes first because it is written first.",0],["With no parentheses, any order works.",0]],
+ re:[["The order of operations says to multiply before you add unless parentheses say otherwise, so 8 + 2 × 5 = 8 + 10 = 18.",1],["Always work from left to right, no matter the operation.",0],["Addition always comes before multiplication.",0]]},
+words:[["Expression","A math phrase with numbers, operations, and sometimes variables, like 3n + 2."],["Equation","A number sentence with an equal sign, like 4 + n = 10."],["Inequality","A number sentence that uses <, >, ≤, or ≥."],["Variable","A letter that stands for an unknown number."],["Order of operations","The rules for which operation to do first."],["Commutative property","Changing the order of addends or factors does not change the answer."],["Associative property","Changing the grouping of addends or factors does not change the answer."],["Distributive property","Multiplying a sum by multiplying each addend, then adding."]],
+quiz:[["9 + 5 × 7 = ?",["44","98","21","63"],"Multiply first: 5 × 7 = 35. Then 9 + 35 = 44."],
+ ["(6 + 3) × 4 = ?",["36","18","13","27"],"Parentheses first: 6 + 3 = 9. Then 9 × 4 = 36."],
+ ["38 − 12 ÷ 3 = ?",["34","26","35","12"],"Divide first: 12 ÷ 3 = 4. Then 38 − 4 = 34."],
+ ["Which shows the distributive property for 6 × 23?",["6 × 20 + 6 × 3","6 × 20 + 3","6 + 20 × 3","23 × 6"],"Break 23 into 20 + 3 and multiply each part by 6."],
+ ["(8 + 3) + 7 = 8 + (3 + 7) shows which property?",["Associative","Commutative","Distributive","Order of operations"],"The order stays the same, but the grouping changes. That is the associative property."],
+ ["Evaluate 6n + 7 when n = 2.",["19","69","15","54"],"6n means 6 × n. 6 × 2 + 7 = 12 + 7 = 19."],
+ ["Which expression means 9 more than a number?",["n + 9","9n","n − 9","9 − n"],"More than means add: n + 9."],
+ ["Solve: 7 × n = 63",["9","56","70","441"],"Undo × 7 by dividing: 63 ÷ 7 = 9."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

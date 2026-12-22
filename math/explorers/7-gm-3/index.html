@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circles &amp; Unit Conversions · 7.GM.3</title>
+<meta name="description" content="Unroll a circle to see pi, fit r × r squares inside it, and climb a unit ladder from gallons to cups and tons to ounces.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,round}=MXK;
+const F=x=>fmt(x,2),PI=3.14;
+const tolOf=a=>Math.max(0.011,Math.abs(a)*0.0006);
+function nice(x){if(x>=0.01)return fmt(x,4);return String(Number(x.toPrecision(2)));}
+function circ(cx,cy,R,o){o=o||{};return `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${o.f||"#ffc46b55"}" stroke="${o.s||"#fff"}" stroke-width="${o.w||3}"/>`;}
+function ln(x1,y1,x2,y2,c,w,d){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w||3}"${d?` stroke-dasharray="${d}"`:""} stroke-linecap="round"/>`;}
+/* unit ladders: names and how many of the next unit make one of this unit */
+const LAD={cap:{n:["gallons","quarts","pints","cups","fluid oz"],m:[4,2,2,8]},wt:{n:["tons","pounds","ounces"],m:[2000,16]},mass:{n:["kilograms","grams","milligrams"],m:[1000,1000]},ml:{n:["liters","milliliters"],m:[1000]}};
+let curLad="cap";const un=(x,name)=>x===1&&/s$/.test(name)?name.slice(0,-1):name;
+window.EX=MXK.make({code:"7.GM.3",grade:7,dom:"gm",unit:"math7-gm3",short:"Circles & conversions",title:"Circles & Unit Conversions",
+std:"Find the circumference and area of circles using π ≈ 3.14, know how radius and diameter are related, and convert customary and metric units of weight, mass, and capacity.",
+card:"Unroll a circle to see pi, fit r × r squares inside it, and climb a unit ladder from gallons to cups and tons to ounces.",
+lede:"Every circle has the same secret number: <b>π ≈ 3.14</b>. The distance around any circle is about 3.14 times the distance across. You will also learn to change units, like gallons to cups.",
+posterTitle:"Circles and Measurement",
+tiles:[["rd","⭕","Radius & Diameter","d = 2r","The <b>radius</b> goes from the center to the edge. The <b>diameter</b> goes all the way across through the center, so it is 2 radii long.","A circle with radius 12 in has diameter 24 in."],
+["pi","π","Pi","About 3.14","For every circle, circumference ÷ diameter is the same number, π. We use π ≈ 3.14.","A can with diameter 10 cm has a distance around of about 31.4 cm. 31.4 ÷ 10 = 3.14."],
+["circ","C=πd","Circumference","Distance around","Circumference is the distance around a circle. C = πd, or C = 2πr.","A wheel with diameter 20 in: C ≈ 3.14 × 20 = 62.8 in."],
+["area","πr²","Area of a Circle","A = πr²","Area is the space inside the circle, in square units. Square the radius, then multiply by 3.14.","Radius 5 ft: A ≈ 3.14 × 5 × 5 = 3.14 × 25 = 78.5 ft²."],
+["oops","⚠️","Watch Out!","Radius, not diameter","For area, use the <b>radius</b>. If you are given the diameter, cut it in half first. And don't forget to square!","Diameter 10 in, so r = 5: A ≈ 3.14 × 25 = 78.5 in², not 3.14 × 100."],
+["cap","🥛","Capacity","Gallons to cups","8 fl oz = 1 cup, 2 cups = 1 pint, 2 pints = 1 quart, 4 quarts = 1 gallon.","2 gal = 8 qt = 16 pt = 32 c."],
+["wt","⚖️","Customary Weight","Ounces, pounds, tons","16 ounces = 1 pound and 2,000 pounds = 1 ton. Going to a smaller unit, multiply. Going to a bigger unit, divide.","72 oz ÷ 16 = 4.5 lb. 3 tons × 2,000 = 6,000 lb."],
+["metric","1000","Metric Units","Powers of 10","1,000 mg = 1 g, 1,000 g = 1 kg, and 1,000 mL = 1 L. Multiply or divide by 1,000.","7,500 g ÷ 1,000 = 7.5 kg. 2 L × 1,000 = 2,000 mL."]],
+sims:[
+{type:"model",t:"Circle lab",nav:"Circle lab",sub:"Change the radius. Then unroll the circle or fill it with r × r squares to see where the formulas come from.",
+ ctl:[{k:"r",l:"Radius",min:1,max:12,v:5,step:0.5,f:x=>x+(x===1?" unit":" units")}],
+ btns:[["rd","Radius & diameter"],["circ","Unroll it"],["area","Fill with squares"]],
+ draw(v){const rr=v.r,d=2*rr,C=PI*d,A=PI*rr*rr,mode=v.btn||"rd";let g="",big;
+  if(mode==="rd"){const R=20+rr*8.5,cx=190,cy=180;g+=circ(cx,cy,R)+ln(cx,cy,cx+R,cy,"#ffd27a",4)+ln(cx-R*0.5,cy-R*0.866,cx+R*0.5,cy+R*0.866,"#9be07a",4)+`<circle cx="${cx}" cy="${cy}" r="5" fill="#fff"/>`;
+   g+=S.t(cx+R/2,cy-10,"r = "+F(rr),{s:16,c:"#ffd27a"})+S.t(cx-R*0.5-6,cy-R*0.866-10,"d = "+F(d),{s:16,c:"#9be07a",a:"end"});
+   const X=400;g+=S.t(X,70,"d = 2 × r",{a:"start",s:18})+S.t(X,100,"= 2 × "+F(rr)+" = "+F(d),{a:"start",s:18,c:"#9be07a"})+S.t(X,160,"C = 3.14 × d",{a:"start",s:18})+S.t(X,190,"≈ "+F(C),{a:"start",s:18,c:"#ffd27a"})+S.t(X,250,"A = 3.14 × r²",{a:"start",s:18})+S.t(X,280,"≈ "+F(A),{a:"start",s:18,c:"#f7a8ff"});
+   big=["Two radii make a diameter",`The green diameter goes all the way across through the center. It is ${F(d)}, twice the radius of ${F(rr)}.`];}
+  else if(mode==="circ"){const R=22+rr*4.5,cx=40+R,cy=40+R,x0=40,y=300,Lp=2*Math.PI*R;g+=circ(cx,cy,R)+ln(cx-R,cy,cx+R,cy,"#9be07a",4)+S.t(cx,cy-8,"d = "+F(d),{s:15,c:"#9be07a"});
+   g+=ln(x0,y,x0+Lp,y,"#ffd27a",6);for(let i=0;i<=3;i++){const x=x0+i*2*R;g+=ln(x,y-14,x,y+14,"#fff",2.5);if(i<3)g+=S.t(x+R,y-14,"d",{s:16,c:"#9be07a"});}
+   g+=ln(x0+Lp,y-14,x0+Lp,y+14,"#ffd27a",2.5)+S.t(x0+Lp+6,y-18,"+ a bit",{s:13,c:"#ffd27a",a:"start"})+S.t(x0+Lp/2,y+38,"Circumference ≈ 3.14 × "+F(d)+" = "+F(C),{s:17,c:"#ffd27a"});
+   g+=S.t(cx+R+40,70,"Cut the circle and",{s:16,a:"start"})+S.t(cx+R+40,94,"lay it flat.",{s:16,a:"start"})+S.t(cx+R+40,134,"It is a little more",{s:16,a:"start",c:"#cfe8d4"})+S.t(cx+R+40,158,"than 3 diameters long.",{s:16,a:"start",c:"#cfe8d4"});
+   big=["Pi is about 3.14",`The yellow line is the circle cut open. Three diameters fit with a bit left over: C ≈ 3.14 × ${F(d)} = ${F(C)}.`];}
+  else{const R=25+rr*3.75,cx=30+R,cy=170;g+=circ(cx,cy,R)+`<rect x="${cx}" y="${cy-R}" width="${R}" height="${R}" fill="#f7a8ff66" stroke="#f7a8ff" stroke-width="2"/>`+ln(cx,cy,cx+R,cy,"#ffd27a",3)+S.t(cx+R/2,cy+20,"r",{s:16,c:"#ffd27a"});
+   const sx=cx+R+40;for(let i=0;i<3;i++)g+=`<rect x="${sx+i*(R+8)}" y="${cy-R/2}" width="${R}" height="${R}" fill="#f7a8ff66" stroke="#f7a8ff" stroke-width="2"/>`+S.t(sx+i*(R+8)+R/2,cy+6,"r²",{s:15,c:"#fff"});
+   g+=`<rect x="${sx+3*(R+8)}" y="${cy-R/2}" width="${(0.14*R).toFixed(1)}" height="${R}" fill="#f7a8ff66" stroke="#f7a8ff" stroke-width="2"/>`+S.t(sx+1.5*(R+8),cy-R/2-14,"3.14 squares fill the circle",{s:15,c:"#f7a8ff"});
+   g+=S.t(320,300,"A = 3.14 × r × r",{s:18})+S.t(320,330,"≈ 3.14 × "+F(rr)+" × "+F(rr)+" = "+F(A)+" square units",{s:18,c:"#f7a8ff"});
+   big=["Square the radius",`One pink square is r × r = ${F(rr*rr)}. About 3.14 of those squares fill the circle, so A ≈ 3.14 × ${F(rr*rr)} = ${F(A)}.`];}
+  return {svg:g,read:[["Diameter",F(d)],["Circumference",F(C)+" units"],["Area",F(A)+" units²"]],big};}},
+{type:"model",t:"Unit ladder",nav:"Unit ladder",sub:"Pick a kind of unit, an amount, and a starting unit. Going down the ladder to smaller units, multiply. Going up to bigger units, divide.",
+ ctl:[{k:"n",l:"Amount",min:1,max:10,v:3},{k:"s",l:"Start in",min:1,max:5,v:1,f:x=>{const N=LAD[curLad].n;return N[Math.min(x,N.length)-1];}}],
+ btns:[["cap","Capacity"],["wt","Weight"],["mass","Metric mass"],["ml","Metric capacity"]],
+ draw(v){curLad=v.btn||"cap";const L=LAD[curLad],k=L.n.length,s=Math.min(v.s,k)-1,n=v.n;
+  const val=[];val[s]=n;for(let i=s+1;i<k;i++)val[i]=val[i-1]*L.m[i-1];for(let i=s-1;i>=0;i--)val[i]=val[i+1]/L.m[i];
+  const bw=k>3?82:96,gap=k>1?Math.min(90,(600-k*bw)/(k-1)):0,tot=k*bw+(k-1)*gap,x0=320-tot/2,dy=k>3?44:60;let g="";
+  for(let i=0;i<k;i++){const x=x0+i*(bw+gap),y=40+i*dy,on=i===s;g+=`<rect x="${x}" y="${y}" width="${bw}" height="74" rx="12" fill="${on?"#ffd27a":"#ffffff18"}" stroke="${on?"#fff":"#ffffff80"}" stroke-width="${on?3:1.5}"/>`;
+   const vs=nice(val[i]);g+=S.t(x+bw/2,y+32,vs,{s:vs.length>8?14:vs.length>6?17:21,w:800,c:on?"#3a1e0c":"#fff"})+S.t(x+bw/2,y+58,un(val[i],L.n[i]),{s:14,c:on?"#3a1e0c":"#cfe8d4"});
+   if(i<k-1){const ax=x+bw,ay=y+37,bx=x+bw+gap,by=y+dy+37,mx=(ax+bx)/2,my=(ay+by)/2;g+=ln(ax+3,ay,bx-3,by,"#ffffff90",2);g+=S.t(mx+6,my-10,"× "+L.m[i].toLocaleString("en-US"),{s:15,c:"#9be07a",a:"start"})+S.t(mx-6,my+24,"÷ "+L.m[i].toLocaleString("en-US"),{s:15,c:"#ffb36b",a:"end"});}}
+  g+=S.t(320,300,"Down the ladder (smaller units): multiply ×",{s:16,c:"#9be07a"})+S.t(320,328,"Up the ladder (bigger units): divide ÷",{s:16,c:"#ffb36b"});
+  const chain=val.map((x,i)=>nice(x)+" "+un(x,L.n[i])).join(" = ");
+  return {svg:g,read:[["You start with",n+" "+un(n,L.n[s])],["Smallest unit",nice(val[k-1])+" "+un(val[k-1],L.n[k-1])],["Biggest unit",nice(val[0])+" "+un(val[0],L.n[0])]],
+   big:["All the same amount",chain+". Smaller units need bigger numbers to measure the same amount."]};}},
+{type:"practice",t:"Practice it",nav:"Practice",tip:"Use 3.14 for π. Type your answer and press <b>Check</b>.",kinds:[
+ ["Circumference",()=>{const U=pick(["cm","m","in","ft"]),useD=r(0,1),x=r(2,20),d=useD?x:2*x,C=round(PI*d,2);
+  return {q:`Find the circumference of a circle with ${useD?"diameter":"radius"} <b>${x} ${U}</b>. Use 3.14 for π.`,big:`${useD?"d":"r"} = ${x} ${U}, C = ?`,a:C,show:F(C),tol:tolOf(C),unit:U,hint:useD?"C = 3.14 × d.":"Double the radius to get the diameter, then multiply by 3.14.",
+   steps:useD?[`C = 3.14 × d`,`C = 3.14 × ${d} = ${F(C)} ${U}`]:[`d = 2 × ${x} = ${d} ${U}`,`C = 3.14 × ${d} = ${F(C)} ${U}`]};}],
+ ["Area",()=>{const U=pick(["cm","m","in","ft"]),useD=r(0,2)===0,rr=r(1,12),A=round(PI*rr*rr,2);
+  return {q:`Find the area of a circle with ${useD?"diameter":"radius"} <b>${useD?2*rr:rr} ${U}</b>. Use 3.14 for π.`,big:`${useD?"d = "+2*rr:"r = "+rr} ${U}, A = ?`,a:A,show:F(A),tol:tolOf(A),unit:U+"²",hint:useD?"Cut the diameter in half to get the radius first. Then A = 3.14 × r × r.":"A = 3.14 × r × r.",
+   steps:(useD?[`r = ${2*rr} ÷ 2 = ${rr} ${U}`]:[]).concat([`r² = ${rr} × ${rr} = ${rr*rr}`,`A = 3.14 × ${rr*rr} = ${F(A)} ${U}²`])};}],
+ ["Convert units",()=>{const T=[["gallons","cups",16,()=>r(1,6),"1 gallon = 4 quarts = 8 pints = 16 cups"],["gallons","quarts",4,()=>r(2,12),"1 gallon = 4 quarts"],["quarts","cups",4,()=>r(2,10),"1 quart = 2 pints = 4 cups"],["pints","cups",2,()=>r(2,15),"1 pint = 2 cups"],["cups","fluid ounces",8,()=>r(2,10),"1 cup = 8 fluid ounces"],["quarts","gallons",1/4,()=>2*r(1,10),"4 quarts = 1 gallon"],["pounds","ounces",16,()=>r(2,9),"1 pound = 16 ounces"],["ounces","pounds",1/16,()=>8*r(1,10),"16 ounces = 1 pound"],["tons","pounds",2000,()=>r(2,9),"1 ton = 2,000 pounds"],["pounds","tons",1/2000,()=>1000*r(1,12),"2,000 pounds = 1 ton"],["kilograms","grams",1000,()=>pick([r(2,9),r(1,8)+0.5]),"1 kilogram = 1,000 grams"],["grams","kilograms",1/1000,()=>100*r(5,95),"1,000 grams = 1 kilogram"],["liters","milliliters",1000,()=>pick([r(2,9),r(1,4)+0.5]),"1 liter = 1,000 milliliters"],["milliliters","liters",1/1000,()=>250*r(1,20),"1,000 milliliters = 1 liter"],["grams","milligrams",1000,()=>r(2,9),"1 gram = 1,000 milligrams"]];
+  const [a,b,m,gn,fact]=pick(T),n=gn(),ans=round(n*m,4),mul=m>=1,k=mul?m:Math.round(1/m);
+  return {q:`<b>${fmt(n,2)} ${a}</b> = ___ ${b}`,big:`${fmt(n,2)} ${a} = ? ${b}`,a:ans,show:fmt(ans,4),hint:`${fact}. ${mul?"Going to a smaller unit, multiply.":"Going to a bigger unit, divide."}`,
+   steps:[fact+".",mul?`Smaller unit, so multiply: ${fmt(n,2)} × ${k.toLocaleString("en-US")} = ${fmt(ans,4)} ${b}.`:`Bigger unit, so divide: ${fmt(n,2)} ÷ ${k.toLocaleString("en-US")} = ${fmt(ans,4)} ${b}.`]};}],
+ ["Circle problems",()=>{const t=r(0,3);
+  if(t===0){const d=pick([20,24,26,16,18]),n=r(5,40),D=round(PI*d*n,2);return {q:`A bike wheel has a diameter of <b>${d} in</b>. About how far does it travel in <b>${n}</b> turns? Use 3.14.`,big:`d = ${d} in, ${n} turns`,a:D,show:F(D),tol:tolOf(D),unit:"in",hint:"One turn travels one circumference: 3.14 × d.",steps:[`One turn: 3.14 × ${d} = ${F(PI*d)} in.`,`${n} turns: ${F(PI*d)} × ${n} = ${F(D)} in.`]};}
+  if(t===1){const rr=r(2,10),A=round(PI*rr*rr,2);return {q:`A round garden has a radius of <b>${rr} ft</b>. How many square feet need mulch? Use 3.14.`,big:`Garden, r = ${rr} ft`,a:A,show:F(A),tol:tolOf(A),unit:"ft²",hint:"Mulch covers the inside, so find the area.",steps:[`Mulch covers area: A = 3.14 × r².`,`A = 3.14 × ${rr*rr} = ${F(A)} ft².`]};}
+  if(t===2){const d=r(2,30),C=round(PI*d,2);return {q:`A circle has a circumference of <b>${F(C)} cm</b>. What is its diameter? Use 3.14.`,big:`C = ${F(C)} cm, d = ?`,a:d,tol:0.02,unit:"cm",hint:"C = 3.14 × d, so divide the circumference by 3.14.",steps:[`C = 3.14 × d, so d = C ÷ 3.14.`,`d = ${F(C)} ÷ 3.14 = ${d} cm.`]};}
+  const rr=r(3,15),C=round(2*PI*rr,2);return {q:`A round dog pen has a radius of <b>${rr} m</b>. How much fence goes around it? Use 3.14.`,big:`Pen, r = ${rr} m`,a:C,show:F(C),tol:tolOf(C),unit:"m",hint:"Fence goes around, so find the circumference. Remember d = 2r.",steps:[`d = 2 × ${rr} = ${2*rr} m.`,`C = 3.14 × ${2*rr} = ${F(C)} m.`]};}]]},
+{type:"scenario",t:"Pizza party prep",nav:"Pizza party",who:"Step",sub:"You are planning a class pizza party. Use circle formulas and unit conversions to get ready.",end:"Around the circle: C = 3.14 × d. Inside the circle: A = 3.14 × r².",
+ steps:[["🍕","A large pizza has a 12-inch diameter. About how much pizza is that, in square inches?",[["113.04 in²",1,"The radius is 6 in. A ≈ 3.14 × 6 × 6 = 3.14 × 36 = 113.04 in²."],["452.16 in²",0,"That used 12 as the radius. Cut the diameter in half: r = 6, so A ≈ 113.04 in²."],["37.68 in",0,"37.68 in is the crust around the edge (circumference). Area is 113.04 in²."]]],
+ ["🚲","You bike to the store. Your wheel has a 26-inch diameter. How far do you go in one full turn?",[["81.64 in",1,"One turn is the circumference: 3.14 × 26 = 81.64 in."],["40.82 in",0,"That used the radius (13). C = 3.14 × d = 3.14 × 26 = 81.64 in."],["530.66 in²",0,"That is the area of the wheel. Distance around is 81.64 in."]]],
+ ["🥤","The punch recipe makes 3 gallons. How many 1-cup servings is that?",[["48 cups",1,"1 gallon = 16 cups, so 3 × 16 = 48 cups."],["12 cups",0,"12 is the number of quarts. Each quart is 4 cups: 12 × 4 = 48 cups."],["0.75 cups",0,"Cups are smaller than gallons, so multiply: 3 × 16 = 48 cups."]]],
+ ["🧀","You buy 2.5 pounds of cheese. The recipe is in ounces. How many ounces is that?",[["40 oz",1,"1 lb = 16 oz, so 2.5 × 16 = 40 oz."],["25 oz",0,"There are 16 ounces in a pound, not 10. 2.5 × 16 = 40 oz."],["5,000 oz",0,"2,000 is pounds in a ton. Use 16 ounces per pound: 40 oz."]]]]}],
+sort:{t:"Around or inside?",nav:"Sort it",sub:"Does each job need the distance around the circle or the space inside it?",bins:["Circumference (around)","Area (inside)"],
+ items:[["Fence around a round pen",0,"A fence goes around the edge."],["The crust edge of a pizza",0,"The crust follows the edge."],["Mulch for a round garden",1,"Mulch covers the inside."],["Paint for a round sign",1,"Paint covers the surface."],["How far a wheel rolls in one turn",0,"One turn rolls out the circumference."],["Ribbon around a round cake",0,"Ribbon wraps around the edge."],["A cover for a round pool",1,"The cover spreads over the inside."],["Trim around a round mirror",0,"Trim follows the edge."],["Grass seed for a circular field",1,"Seed covers the ground inside."],["A tablecloth for a round tabletop",1,"The cloth covers the surface."]],
+ help:"<p><b>Circumference</b> is the distance around: fences, ribbon, trim, a wheel's roll. C = 3.14 × d.</p><p><b>Area</b> is the space inside: paint, seed, mulch, covers. A = 3.14 × r².</p>"},
+order:{t:"Convert 2 gallons to cups",nav:"Put in order",sub:"Put the steps in order to change 2 gallons into cups.",steps:["Start with 2 gallons","Multiply by 4 to get 8 quarts","Multiply by 2 to get 16 pints","Multiply by 2 to get 32 cups","Check: a smaller unit should give a bigger number"],why:"Go down the ladder one step at a time: gallons to quarts (×4), quarts to pints (×2), pints to cups (×2). 2 gallons = 32 cups."},
+cer:{q:"Sam says a circle with radius 5 in has an area of 3.14 × 10 = 31.4 in². Is Sam right?",
+ claim:[["Sam is wrong: the area is about 78.5 in².",1],["Sam is right: the area is 31.4 in².",0],["The area is 314 in².",0]],
+ ev:[["A = 3.14 × r², and r² = 5 × 5 = 25.",1],["3.14 × 25 = 78.5.",1],["31.4 in is the circumference, the distance around.",1],["Area always means multiplying by 2.",0],["The diameter is 25 in.",0]],
+ re:[["Area uses the radius squared (r × r), not 2 × r. Sam's 3.14 × 10 is the circumference, so the area is 3.14 × 25 = 78.5 in².",1],["Area and circumference are the same for small circles.",0],["You always use the diameter in the area formula.",0]]},
+words:[["Radius","The distance from the center of a circle to its edge."],["Diameter","The distance across a circle through its center. It is 2 times the radius."],["Circumference","The distance around a circle."],["Pi (π)","The ratio of a circle's circumference to its diameter, about 3.14."],["Area of a circle","The space inside a circle: A = πr²."],["Capacity","The amount a container can hold."],["Conversion","Changing a measurement from one unit to another."],["Ton","A unit of weight equal to 2,000 pounds."]],
+quiz:[["Find the circumference of a circle with diameter 6 cm. Use 3.14.",["18.84 cm","37.68 cm","28.26 cm","9.42 cm"],"C = 3.14 × 6 = 18.84 cm."],
+ ["Find the area of a circle with radius 4 cm. Use 3.14.",["50.24 cm²","25.12 cm²","12.56 cm²","200.96 cm²"],"A = 3.14 × 4 × 4 = 3.14 × 16 = 50.24 cm²."],
+ ["Find the area of a circle with diameter 10 in. Use 3.14.",["78.5 in²","314 in²","31.4 in²","15.7 in²"],"r = 5, so A = 3.14 × 25 = 78.5 in²."],
+ ["3 gallons = ___ cups",["48","12","24","96"],"1 gallon = 16 cups, so 3 × 16 = 48 cups."],
+ ["72 ounces = ___ pounds",["4.5","1,152","6","7.2"],"72 ÷ 16 = 4.5 pounds."],
+ ["7,500 g = ___ kg",["7.5","75","750","7,500,000"],"7,500 ÷ 1,000 = 7.5 kg."],
+ ["π is the ratio of the circumference to the…",["Diameter","Radius","Area","Center"],"C ÷ d = π for every circle."],
+ ["A wheel with diameter 20 in turns 32 times. About how far does it travel? Use 3.14.",["2,009.6 in","62.8 in","640 in","1,004.8 in"],"One turn: 3.14 × 20 = 62.8 in. 62.8 × 32 = 2,009.6 in."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

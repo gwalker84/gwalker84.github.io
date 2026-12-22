@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compound Probability · PA.D.2</title>
+<meta name="description" content="Spin two spinners to fill a sample space table, grow a tree diagram, and draw marbles with and without replacement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,fr}=MXK;
+const LET="ABCDEF",COLS=["#ffd27a","#9be07a","#6bd3ff","#f7a8ff","#ffb36b","#c9b6ff"];
+/* pie wedge for spinners */
+function wedge(cx,cy,R,a0,a1,c){if(a1-a0>=359.999)return `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${c}" stroke="#fff" stroke-width="2"/>`;const p=a=>[cx+R*Math.sin(a*Math.PI/180),cy-R*Math.cos(a*Math.PI/180)],s=p(a0),e=p(a1);
+ return `<path d="M${cx},${cy} L${s[0].toFixed(1)},${s[1].toFixed(1)} A${R},${R} 0 ${a1-a0>180?1:0} 1 ${e[0].toFixed(1)},${e[1].toFixed(1)} Z" fill="${c}" stroke="#fff" stroke-width="2"/>`;}
+function spinner(cx,cy,R,n,win,labels,c){let g="";for(let i=0;i<n;i++){g+=wedge(cx,cy,R,i*360/n,(i+1)*360/n,i<win?c:"#ffffff18");const a=(i+0.5)*360/n*Math.PI/180;g+=S.t(cx+R*0.62*Math.sin(a),cy-R*0.62*Math.cos(a)+5,labels[i],{s:14,c:i<win?"#1a1030":"#fff"});}
+ return g+`<circle cx="${cx}" cy="${cy}" r="5" fill="#fff"/><line x1="${cx}" y1="${cy}" x2="${cx+R*0.2}" y2="${cy-R*0.4}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;}
+/* marble bag */
+function bag(x,y,red,blue,o){o=o||{};const n=red+blue,per=4,rr=11;let g=`<path d="M${x+10},${y+30} Q${x},${y+200} ${x+80},${y+205} Q${x+160},${y+200} ${x+150},${y+30} Z" fill="#ffffff14" stroke="#fff" stroke-width="2.5"/><rect x="${x+30}" y="${y+14}" width="100" height="16" rx="6" fill="#ffffff30" stroke="#fff" stroke-width="2"/>`;
+ for(let i=0;i<n;i++){const row=Math.floor(i/per),col=i%per,cx=x+35+col*30,cy=y+190-row*27,isRed=i<red;g+=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${isRed?"#ff6b6b":"#6bb8ff"}" stroke="#fff" stroke-width="1.5"${o.fade===i?' opacity="0.25"':""}/>`;}
+ return g;}
+const P=(n,d)=>fr(n,d);
+window.EX=MXK.make({code:"PA.D.2",grade:8,dom:"data",unit:"math8-pad2",short:"Compound probability",title:"Compound Probability",
+std:"Show the sample space of compound events with lists, tables, and tree diagrams, use the Fundamental Counting Principle, and find probabilities of independent and dependent events, including drawing with and without replacement.",
+card:"Spin two spinners to fill a sample space table, grow a tree diagram, and draw marbles with and without replacement.",
+lede:"A <b>compound event</b> is two or more events together, like flipping a coin and rolling a number cube. First find all the outcomes. Then decide if the events are <b>independent</b> or <b>dependent</b> and multiply. Click each card to see how it works.",
+posterTitle:"Two Events, One Chance",
+tiles:[["compound","🎲","Compound Event","Two or more events","A <b>compound event</b> combines two or more simple events, like flipping a coin and rolling a number cube.","Getting heads AND rolling a 6 is a compound event."],
+["space","📋","Sample Space","All possible outcomes","The <b>sample space</b> is the list of every possible outcome. Show it with a list, a table, or a tree diagram.","Coin and cube: H1, H2, H3, H4, H5, H6, T1, T2, T3, T4, T5, T6. That is 12 outcomes."],
+["tree","🌳","Tree Diagram","Branch out outcomes","A <b>tree diagram</b> starts with the first event's outcomes, then branches each one into the second event's outcomes.","Coin then 3-color spinner: H splits into red, blue, green, and so does T. 6 outcomes."],
+["count","×","Counting Principle","Multiply the choices","The <b>Fundamental Counting Principle</b>: multiply the number of outcomes for each event to get the total.","3 shirts and 4 pants make 3 × 4 = 12 outfits. 3 coins: 2 × 2 × 2 = 8."],
+["indep","1/12","Independent Events","P(A) × P(B)","Events are <b>independent</b> when one does not affect the other. Multiply: P(A and B) = P(A) × P(B).","P(heads and a 6) = 1/2 × 1/6 = 1/12."],
+["dep","3/9","Dependent Events","The first changes the second","Events are <b>dependent</b> when the first outcome changes the chances for the second. Adjust the second probability, then multiply.","4 red, 6 blue, no putting back: P(red, red) = 4/10 × 3/9 = 12/90 = 2/15."],
+["replace","↩","With or Without Replacement","Put it back or keep it","<b>With replacement</b>, the item goes back, so the events stay independent. <b>Without replacement</b>, the sample space shrinks, so the events are dependent.","2 red, 1 blue, put it back: P(red, red) = 2/3 × 2/3 = 4/9."],
+["real","☔","Real-Life Chances","Percents work too","You can multiply percents written as decimals. Use the sample space for questions like \"at least one.\"","30% chance of rain each day: 0.3 × 0.3 = 0.09 = 9% for rain on both days."]],
+sims:[
+{type:"model",t:"Two spinners: build the sample space",nav:"Spinners",sub:"Set how many sections each spinner has and how many are winners. The table shows every outcome. The highlighted cells win on both spinners.",
+ ctl:[{k:"a",l:"Spinner 1 sections",min:2,max:6,v:4},{k:"fa",l:"Spinner 1 winners",min:1,max:6,v:1},{k:"b",l:"Spinner 2 sections",min:2,max:6,v:3},{k:"fb",l:"Spinner 2 winners",min:1,max:6,v:2}],
+ draw(v){const a=v.a,b=v.b,fa=Math.min(v.fa,a),fb=Math.min(v.fb,b);let g="";
+  g+=S.t(95,24,"Spinner 1",{s:15,c:"#ffd27a"})+spinner(95,100,62,a,fa,["1","2","3","4","5","6"],"#ffd27a");
+  g+=S.t(95,198,"Spinner 2",{s:15,c:"#9be07a"})+spinner(95,274,62,b,fb,LET.split(""),"#9be07a");
+  const cs=Math.min(64,Math.floor(380/b),Math.floor(220/a)),W=cs*b,H=cs*a,x0=240+(380-W)/2,y0=58;
+  g+=S.t(x0+W/2,26,"Spinner 2",{s:14,c:"#9be07a"})+S.t(x0-34,y0+H/2,"Spinner 1",{s:14,c:"#ffd27a"}).replace("<text ",`<text transform="rotate(-90 ${x0-34} ${y0+H/2})" `);
+  for(let j=0;j<b;j++)g+=S.t(x0+j*cs+cs/2,y0-8,LET[j],{s:14,c:j<fb?"#9be07a":"#cfe8d4"});
+  for(let i=0;i<a;i++){g+=S.t(x0-14,y0+i*cs+cs/2+5,String(i+1),{s:14,c:i<fa?"#ffd27a":"#cfe8d4"});
+   for(let j=0;j<b;j++){const win=i<fa&&j<fb,half=i<fa||j<fb;g+=`<rect x="${x0+j*cs}" y="${y0+i*cs}" width="${cs}" height="${cs}" fill="${win?"#f7a8ff":half?"#ffffff22":"#ffffff0a"}" stroke="#fff" stroke-width="1.5"/>`+S.t(x0+j*cs+cs/2,y0+i*cs+cs/2+5,(i+1)+LET[j],{s:cs>=44?15:13,c:win?"#1a1030":"#fff"});}}
+  const tot=a*b,fav=fa*fb;
+  g+=S.t(430,y0+H+34,`${a} × ${b} = ${tot} outcomes   ·   winners: ${fa} × ${fb} = ${fav}`,{s:15,c:"#fff"});
+  g+=S.t(430,y0+H+60,`P(win both) = ${fa}/${a} × ${fb}/${b} = ${fav}/${tot}${P(fav,tot)!==fav+"/"+tot?" = "+P(fav,tot):""}`,{s:16,c:"#f7a8ff"});
+  return {svg:g,read:[["Total outcomes",`${a} × ${b} = ${tot}`],["Winning outcomes",String(fav)],["P(win both)",P(fav,tot)]],
+   big:["Independent spinners",`Spinning one spinner does not change the other, so the events are independent. Count the pink cells (${fav}) out of all cells (${tot}), or multiply: P(spinner 1 wins) × P(spinner 2 wins) = ${P(fa,a)} × ${P(fb,b)} = ${P(fav,tot)}.${v.fa>a||v.fb>b?" (A spinner can't have more winners than sections, so the extra winners were left out.)":""}`]};}},
+{type:"model",t:"Marble bag: tree diagram",nav:"Tree diagram",sub:"Choose how many red and blue marbles are in the bag. Draw two marbles with or without putting the first one back. The tree shows every outcome and its probability.",
+ btns:[["with","With replacement"],["without","Without replacement"]],
+ ctl:[{k:"red",l:"Red marbles",min:1,max:8,v:4},{k:"blue",l:"Blue marbles",min:1,max:8,v:6}],
+ draw(v){const R=v.red,B=v.blue,n=R+B,w=v.btn!=="without",n2=w?n:n-1;let g=bag(14,64,R,B,{fade:w?null:R-1});
+  g+=S.t(94,40,`${R} red, ${B} blue`,{s:15,c:"#fff"})+S.t(94,300,w?"Put the first":"Keep the first",{s:14,c:"#ffd27a"})+S.t(94,320,w?"marble back":"marble out",{s:14,c:"#ffd27a"});
+  const rx=232,ry=180,l1=[["R",R,n,100],["B",B,n,260]],c={R:"#ff6b6b",B:"#6bb8ff"};
+  g+=`<circle cx="${rx}" cy="${ry}" r="6" fill="#fff"/>`+S.t(rx,ry+28,"Start",{s:13,c:"#cfe8d4"});
+  const leaves=[];
+  l1.forEach(([k,cnt,tot,y])=>{const x=352;g+=`<line x1="${rx}" y1="${ry}" x2="${x-14}" y2="${y}" stroke="${c[k]}" stroke-width="3"/>`+S.t((rx+x)/2-10,(ry+y)/2+(y<ry?-8:18),`${cnt}/${tot}`,{s:14,c:"#fff"});
+   g+=`<circle cx="${x}" cy="${y}" r="14" fill="${c[k]}" stroke="#fff" stroke-width="2"/>`+S.t(x,y+5,k,{s:14,c:"#10142a"});
+   [["R",y-40],["B",y+40]].forEach(([k2,y2])=>{const c2=w?(k2==="R"?R:B):(k2==="R"?R-(k==="R"?1:0):B-(k==="B"?1:0)),x2=468;
+    g+=`<line x1="${x+14}" y1="${y}" x2="${x2-12}" y2="${y2}" stroke="${c[k2]}" stroke-width="3"/>`+S.t((x+x2)/2+2,(y+y2)/2+(y2<y?-6:16),`${c2}/${n2}`,{s:14,c:"#fff"});
+    g+=`<circle cx="${x2}" cy="${y2}" r="12" fill="${c[k2]}" stroke="#fff" stroke-width="2"/>`+S.t(x2,y2+5,k2,{s:13,c:"#10142a"});
+    const num=cnt*c2,den=tot*n2;leaves.push([k+k2,num,den]);g+=S.t(490,y2+5,`${k},${k2}: ${P(num,den)}`,{s:14,a:"start",c:k+k2==="RR"?"#ffd27a":"#fff"});});});
+  const rr=leaves[0];
+  return {svg:g,read:[["P(red first)",P(R,n)],["P(red second | red first)",P(w?R:R-1,n2)],["P(red, red)",`${P(R,n)} × ${P(w?R:R-1,n2)} = ${P(rr[1],rr[2])}`]],
+   big:[w?"Independent: with replacement":"Dependent: without replacement",w?`The first marble goes back, so the bag has ${n} marbles again. The second draw has the same chances as the first. P(red, red) = ${R}/${n} × ${R}/${n} = ${P(rr[1],rr[2])}.`:
+    `The first marble is kept, so the bag has only ${n-1} marble${n-1===1?"":"s"} for the second draw. If the first was red, only ${R-1} red ${R-1===1?"is":"are"} left. P(red, red) = ${R}/${n} × ${R-1}/${n-1} = ${P(rr[1],rr[2])}.${R===1?" With only 1 red marble, two reds in a row is impossible!":""} The four outcomes always add up to 1.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Count outcomes",()=>{const t=r(0,3);
+  if(t===0){const e=r(3,6),s=r(2,6),d=r(2,5),n=e*s*d;return {q:`A meal deal has <b>${e}</b> entrées, <b>${s}</b> sides, and <b>${d}</b> drinks. How many different meals are possible?`,big:`${e} entrées, ${s} sides, ${d} drinks`,a:n,unit:"meals",hint:"Use the Fundamental Counting Principle: multiply the choices.",steps:[`Multiply the number of choices for each part.`,`${e} × ${s} × ${d} = ${n} meals.`]};}
+  if(t===1){const k=r(2,5),n=2**k;return {q:`How many outcomes are there when you flip <b>${k} coins</b>?`,big:`${k} coins`,a:n,unit:"outcomes",hint:"Each coin has 2 outcomes. Multiply 2 by itself once for each coin.",steps:[`Each coin has 2 outcomes: heads or tails.`,`${Array(k).fill(2).join(" × ")} = ${n} outcomes.`]};}
+  if(t===2){const s=r(3,8),n=s*6;return {q:`You spin a spinner with <b>${s}</b> equal sections and roll a number cube. How many outcomes are in the sample space?`,big:`${s}-section spinner and a number cube`,a:n,unit:"outcomes",hint:"A number cube has 6 outcomes.",steps:[`The spinner has ${s} outcomes and the cube has 6.`,`${s} × 6 = ${n} outcomes.`]};}
+  const sh=r(2,6),pa=r(2,5),sn=r(2,4),n=sh*pa*sn;return {q:`You have <b>${sh}</b> shirts, <b>${pa}</b> pairs of pants, and <b>${sn}</b> pairs of shoes. How many different outfits can you make?`,big:`${sh} shirts, ${pa} pants, ${sn} shoes`,a:n,unit:"outfits",hint:"Multiply the number of choices for each item.",steps:[`Each shirt can go with each pair of pants and each pair of shoes.`,`${sh} × ${pa} × ${sn} = ${n} outfits.`]};}],
+ ["Independent",()=>{const t=r(0,2);
+  if(t===0){const k=r(1,5),fav=6-k;return {q:`You flip a coin and roll a number cube. What is P(heads <b>and</b> a number greater than ${k})?`,big:`P(heads and > ${k})`,a:fav/12,show:P(fav,12),hint:"Find each probability, then multiply. Type a fraction like 1/4.",steps:[`P(heads) = 1/2.`,`Numbers greater than ${k}: ${Array.from({length:fav},(_,i)=>k+1+i).join(", ")}. P = ${fav}/6.`,`1/2 × ${fav}/6 = ${fav}/12${P(fav,12)!==fav+"/12"?" = "+P(fav,12):""}.`]};}
+  if(t===1){const R=r(1,5),B=r(1,6),n=R+B,two=r(0,1);const num=two?R*R:R*B,den=n*n;
+   return {q:`A bag has <b>${R} red</b> and <b>${B} blue</b> marbles. You draw one, <b>put it back</b>, and draw again. What is P(${two?"red, then red":"red, then blue"})?`,big:`${R} red, ${B} blue, with replacement`,a:num/den,show:P(num,den),hint:"With replacement, the bag is the same for both draws. Multiply.",steps:[`There are ${n} marbles each time.`,`P(red) = ${R}/${n}${two?"":` and P(blue) = ${B}/${n}`}.`,`${R}/${n} × ${two?R:B}/${n} = ${num}/${den}${P(num,den)!==num+"/"+den?" = "+P(num,den):""}.`]};}
+  const s=r(3,8);return {q:`A spinner has <b>${s}</b> equal sections numbered 1 to ${s}. What is P(landing on 1 twice in a row)?`,big:`${s} sections, spin twice`,a:1/(s*s),show:P(1,s*s),hint:"Each spin is independent. Multiply the two probabilities.",steps:[`P(1) = 1/${s} on each spin.`,`1/${s} × 1/${s} = 1/${s*s}.`]};}],
+ ["Dependent",()=>{const t=r(0,2),R=r(2,6),B=r(2,7),n=R+B;
+  if(t===0){const num=R*(R-1),den=n*(n-1);return {q:`A bag has <b>${R} red</b> and <b>${B} blue</b> marbles. You draw two marbles <b>without replacement</b>. What is P(red, red)?`,big:`${R} red, ${B} blue, no putting back`,a:num/den,show:P(num,den),hint:"After the first red is drawn, there is one less red and one less marble.",steps:[`First draw: P(red) = ${R}/${n}.`,`Second draw: ${R-1} red left out of ${n-1}, so P = ${R-1}/${n-1}.`,`${R}/${n} × ${R-1}/${n-1} = ${num}/${den}${P(num,den)!==num+"/"+den?" = "+P(num,den):""}.`]};}
+  if(t===1){const num=R*B,den=n*(n-1);return {q:`A bag has <b>${R} red</b> and <b>${B} blue</b> marbles. You draw one, keep it, then draw another. What is P(red, then blue)?`,big:`${R} red, ${B} blue, keep the first`,a:num/den,show:P(num,den),hint:"After a red is kept, all the blue marbles are still there, but the total is one less.",steps:[`First draw: P(red) = ${R}/${n}.`,`Second draw: ${B} blue out of ${n-1} marbles, so P = ${B}/${n-1}.`,`${R}/${n} × ${B}/${n-1} = ${num}/${den}${P(num,den)!==num+"/"+den?" = "+P(num,den):""}.`]};}
+  return {q:`A bag has <b>${R} red</b> and <b>${B} blue</b> marbles. One red is drawn and kept. What is P(red) on the second draw?`,big:`${R} red, ${B} blue, one red kept`,a:(R-1)/(n-1),show:P(R-1,n-1),hint:"Take away the red marble that was kept from the reds and from the total.",steps:[`Reds left: ${R} − 1 = ${R-1}. Marbles left: ${n} − 1 = ${n-1}.`,`P(red) = ${R-1}/${n-1}${P(R-1,n-1)!==(R-1)+"/"+(n-1)?" = "+P(R-1,n-1):""}.`]};}],
+ ["Real life",()=>{const t=r(0,2);
+  if(t===0){const p=pick([10,20,30,40,50,60,70,80,90]),ans=p*p/100;return {q:`There is a <b>${p}%</b> chance of rain each day. Assuming the days are independent, what is the percent chance it rains <b>both</b> days?`,big:`${p}% each day, both days`,a:ans,unit:"%",hint:`Write ${p}% as a decimal and multiply it by itself.`,steps:[`${p}% = ${fmt(p/100,2)}.`,`${fmt(p/100,2)} × ${fmt(p/100,2)} = ${fmt(ans/100,2)}.`,`${fmt(ans/100,2)} = ${ans}%.`]};}
+  if(t===1){const p=pick([10,20,30,40,50,60,70,80,90]),q=100-p,ans=q*q/100;return {q:`There is a <b>${p}%</b> chance of rain each day. Assuming the days are independent, what is the percent chance it does <b>not</b> rain on either of two days?`,big:`${p}% rain each day, no rain both days`,a:ans,unit:"%",hint:`The chance of no rain on one day is 100% − ${p}%.`,steps:[`No rain on one day: 100% − ${p}% = ${q}% = ${fmt(q/100,2)}.`,`${fmt(q/100,2)} × ${fmt(q/100,2)} = ${fmt(ans/100,2)}.`,`${fmt(ans/100,2)} = ${ans}%.`]};}
+  const k=r(2,3),tot=2**k;return {q:`You flip <b>${k} coins</b>. What is P(at least one head)?`,big:`${k} coins, at least one head`,a:(tot-1)/tot,show:P(tot-1,tot),hint:"Count all the outcomes. Only one outcome has no heads at all.",steps:[`There are ${tot} outcomes in the sample space.`,`Only ${"T".repeat(k)} has no heads, so ${tot-1} outcomes have at least one head.`,`P = ${tot-1}/${tot}.`]};}]]},
+{type:"scenario",t:"Carnival night",nav:"Carnival",who:"Booth",sub:"Your class runs booths at the school carnival to raise money. Use compound probability to plan each booth.",end:"Independent: multiply. Dependent: adjust, then multiply.",
+ steps:[["🌭","The snack booth sells meal deals: 3 kinds of hot dogs, 2 sides, and 4 drinks. How many different meal deals can people choose?",[["24",1,"3 × 2 × 4 = 24. Multiply the choices."],["9",0,"Adding gives 9. The Counting Principle says to multiply: 3 × 2 × 4 = 24."],["12",0,"That is only hot dogs and drinks. Include the sides: 3 × 2 × 4 = 24."]]],
+ ["🪙","At the coin and spinner booth, you win if you flip heads AND spin blue. The spinner has 4 equal parts and 1 is blue. What is P(win)?",[["1/8",1,"The events are independent: 1/2 × 1/4 = 1/8."],["3/4",0,"Adding 1/2 + 1/4 gives 3/4. For \"and\" with independent events, multiply."],["1/4",0,"That is only the spinner. You also need heads: 1/2 × 1/4 = 1/8."]]],
+ ["🎟️","The prize bag has 3 gold and 7 silver tickets. Two winners each draw one ticket and keep it. What is P(both gold)?",[["1/15",1,"Dependent: 3/10 × 2/9 = 6/90 = 1/15."],["9/100",0,"That would be right if the first ticket went back. It was kept, so use 3/10 × 2/9."],["3/5",0,"Adding 3/10 + 3/10 does not work. Multiply and adjust: 3/10 × 2/9 = 1/15."]]],
+ ["⛈️","The carnival runs two nights. Each night has a 40% chance of storms. Assuming independence, what is the chance of storms both nights?",[["16%",1,"0.4 × 0.4 = 0.16 = 16%."],["80%",0,"Adding 40% + 40% is too big. Multiply: 0.4 × 0.4 = 0.16."],["40%",0,"40% is one night. Both nights: 0.4 × 0.4 = 16%."]]]]}],
+sort:{t:"Independent or dependent?",nav:"Sort it",sub:"Decide whether the two events in each situation are independent or dependent.",bins:["Independent","Dependent"],
+ items:[["Flip a coin, then roll a number cube",0,"The coin does not change the cube."],["Draw a marble, keep it, then draw another",1,"Keeping the marble changes what is left in the bag."],["Draw a card, put it back, then draw again",0,"Putting it back keeps the sample space the same."],["Pick a student for a job, then pick a different student for another job",1,"The first student can't be picked again, so the choices shrink."],["Spin a spinner twice",0,"The first spin does not change the second."],["Take a cookie from a jar and eat it, then take another",1,"The jar has one less cookie for the second pick."],["Roll two number cubes",0,"One cube does not affect the other."],["Deal two cards from a deck without putting the first back",1,"The deck has one less card for the second deal."],["Rain today and rain on a day next month",0,"We usually treat days far apart as independent."],["Choose a president, then a vice president from the same club",1,"The president can't also be vice president."]],
+ help:"<p><b>Independent:</b> the first event does not change the chances of the second. Putting an item back keeps events independent.</p><p><b>Dependent:</b> the first event changes the chances of the second. Keeping an item makes events dependent.</p>"},
+order:{t:"Find a compound probability",nav:"Put in order",sub:"Put the steps in order to find P(red, then red) when you keep the first marble.",steps:["Decide if the events are independent or dependent","Find the probability of the first event","Take away the first marble from the count and the total","Find the probability of the second event","Multiply the two probabilities","Simplify the fraction"],why:"You must know if the events are dependent before you find the second probability. Without replacement, the second probability uses the smaller bag. Multiply last, then simplify."},
+cer:{q:"A bag has 4 red and 6 blue marbles. Jada draws a marble, keeps it, and draws again. She says P(red, red) = 4/10 × 4/10 = 16/100. Is she right?",
+ claim:[["She is wrong. P(red, red) = 4/10 × 3/9 = 2/15.",1],["She is right. P(red, red) = 16/100.",0],["She is wrong. P(red, red) = 4/10 + 3/9.",0]],
+ ev:[["After one red is kept, the bag has 3 red out of 9 marbles.",1],["Keeping the first marble makes the events dependent.",1],["The bag still has 10 marbles on the second draw.",0],["16/100 would be right only if she put the first marble back.",1],["The second draw always has the same chance as the first.",0]],
+ re:[["When the first marble is kept, the sample space shrinks. The second probability must be adjusted before multiplying.",1],["You always multiply the first probability by itself.",0],["For two draws, you add the probabilities.",0]]},
+words:[["Compound event","An event made of two or more simple events."],["Sample space","The set of all possible outcomes."],["Tree diagram","A diagram that branches out to show all outcomes of combined events."],["Fundamental Counting Principle","Multiply the number of choices for each event to find the total outcomes."],["Independent events","Events where one does not affect the other."],["Dependent events","Events where the first changes the probability of the second."],["With replacement","Putting an item back before the next draw."],["Without replacement","Not putting an item back before the next draw."]],
+quiz:[["How many outcomes are there when rolling two number cubes?",["36","12","6","24"],"Each cube has 6 outcomes: 6 × 6 = 36."],
+ ["A meal deal has 6 entrées, 3 sides, and 3 drinks. How many different meals?",["54","12","18","27"],"6 × 3 × 3 = 54."],
+ ["P(heads, heads) when flipping two coins is…",["1/4","1/2","2/4","3/4"],"1/2 × 1/2 = 1/4. Only HH out of HH, HT, TH, TT."],
+ ["A bag has 2 red and 1 blue. Draw, put it back, draw again. P(red, red)?",["4/9","2/3","1/3","2/9"],"With replacement: 2/3 × 2/3 = 4/9."],
+ ["A bag has 6 red and 4 blue. Draw two without replacement. P(red, red)?",["1/3","9/25","3/5","6/25"],"6/10 × 5/9 = 30/90 = 1/3."],
+ ["Drawing without replacement makes events…",["Dependent","Independent","Impossible","Certain"],"The sample space shrinks, so the first draw changes the second."],
+ ["There is a 30% chance of rain each day. Assuming independence, what is P(rain both days)?",["9%","60%","30%","15%"],"0.3 × 0.3 = 0.09 = 9%."],
+ ["What is P(at least one head) when flipping two coins?",["3/4","1/2","1/4","2/3"],"Only TT has no heads, so 3 of the 4 outcomes have at least one head."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

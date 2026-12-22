@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Step Linear Equations · PA.A.3</title>
+<meta name="description" content="Balance x-boxes on a seesaw, take away the same thing from both sides, and graph both sides to see one, none, or infinitely many solutions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt,shuffle}=MXK;const fr=(n,d)=>MXK.fr(n,d).replace(/^-/,"−");
+const lin=(a,b,v)=>{v=v||"x";let s="";if(a!==0)s=(a===1?"":a===-1?"−":fmt(a))+v;if(b!==0||!s)s+=s?(b<0?" − ":" + ")+fmt(Math.abs(b)):fmt(b);return s;};
+const par=p=>`(x ${p<0?"−":"+"} ${Math.abs(p)})`;
+const co=a=>a===1?"":a===-1?"−":fmt(a);
+const pl=(n,w)=>n+" "+w+(n===1?"":"s");
+const COL=["#9be07a","#ffd27a","#f7a8ff"];
+/* one side of the seesaw: items stack above the beam (y = 300) */
+function side(x0,boxes,units,fb,fu,colorsB,colorsU){let g="";const all=units+fu,rows=Math.ceil(all/8);
+ for(let i=0;i<all;i++){const cx=x0+20+(i%8)*28,cy=284-Math.floor(i/8)*26,f=i>=units;g+=`<circle cx="${cx}" cy="${cy}" r="10" fill="${f?"none":(colorsU?colorsU[i]:"#ffd27a")}" stroke="${f?"#ffffff70":"#fff"}" stroke-width="1.5" ${f?'stroke-dasharray="3 3"':""}/>`;if(!f)g+=`<text x="${cx}" y="${cy+4}" fill="#1a2660" font-size="13" font-weight="800" text-anchor="middle">1</text>`;}
+ const by=272-rows*26-26,nb=boxes+fb;for(let i=0;i<nb;i++){const bx=x0+6+i*38,f=i>=boxes;g+=`<rect x="${bx}" y="${by}" width="32" height="32" rx="5" fill="${f?"none":(colorsB?colorsB[i]:"#6c7bff")}" stroke="${f?"#ffffff70":"#fff"}" stroke-width="2" ${f?'stroke-dasharray="4 3"':""}/>`;if(!f)g+=`<text x="${bx+16}" y="${by+22}" fill="${colorsB?"#1a2660":"#fff"}" font-size="17" font-weight="800" text-anchor="middle">x</text>`;}
+ return g;}
+const L=160,R=480,T=20,B=340,X=x=>L+(x+8)/16*(R-L),Y=y=>B-(y+8)/16*(B-T);
+function clip(m,b){if(m===0)return Math.abs(b)<=8?[-8,b,8,b]:null;const xa=(-8-b)/m,xb=(8-b)/m,a=Math.max(-8,Math.min(xa,xb)),c=Math.min(8,Math.max(xa,xb));return a<c?[a,m*a+b,c,m*c+b]:null;}
+window.EX=MXK.make({code:"PA.A.3",grade:8,dom:"alg",unit:"math8-paa3",short:"Multi-step equations",title:"Multi-Step Linear Equations",
+std:"Solve multi-step linear equations using the distributive property, combining like terms, and getting the variable on one side, and decide whether an equation has one solution, no solution, or infinitely many.",
+card:"Balance x-boxes on a seesaw, take away the same thing from both sides, and graph both sides to see one, none, or infinitely many solutions.",
+lede:"An equation is like a <b>balanced seesaw</b>. Whatever you do to one side, you must do to the other. Clean up each side first (<b>distribute</b> and <b>combine like terms</b>), then get x alone. Click each card to see how it works.",
+posterTitle:"Keep It Balanced",
+tiles:[["dist","a(b+c)","Distributive Property","Clear the parentheses","Multiply the number outside by <b>each</b> term inside. Watch the signs with negatives.","3(x + 4) = 3x + 12. −2(x − 5) = −2x + 10."],
+["like","3x+x","Combine Like Terms","Same variable, add them","Terms with the same variable can be added or subtracted. Do this on each side before solving.","3x + 12 − x = 20 becomes 2x + 12 = 20."],
+["both","⚖️","Variables on Both Sides","Collect the x's","Subtract the smaller x-term from both sides so all the x's are on one side. Then move the numbers.","5x + 3 = 2x + 15 → 3x + 3 = 15 → 3x = 12 → x = 4."],
+["inv","↩️","Inverse Operations","Undo in reverse","Undo adding with subtracting and multiplying with dividing. Do the same thing to both sides.","2x + 12 = 20: subtract 12 to get 2x = 8, then divide by 2 to get x = 4."],
+["check","✅","Check Your Answer","Plug it back in","Put your answer into the <b>original</b> equation. Both sides should match.","x = 4 in 5x + 3 = 2x + 15: 23 = 23 ✓."],
+["one","1","One Solution","x = a number","If the x-terms do not cancel, you get exactly one answer.","2x + 1 = 7 gives x = 3."],
+["none","∅","No Solution","Never true","If the x's cancel and leave something false, like 2 = 5, no number works.","3x + 2 = 3x + 5 → 2 = 5. No solution."],
+["inf","∞","Infinitely Many","Always true","If the x's cancel and leave something always true, like 6 = 6, every number works.","2(x + 3) = 2x + 6 → 6 = 6. Infinitely many solutions."]],
+sims:[
+{type:"model",t:"Balance the seesaw",nav:"Seesaw",sub:"Set up the seesaw, then press the steps in order. Each step takes the same thing off both sides, so it stays balanced.",
+ ctl:[{k:"c",l:"x-boxes on the right",min:0,max:3,v:2},{k:"k",l:"Extra x-boxes on the left",min:1,max:3,v:3},{k:"b",l:"Units on the left",min:0,max:9,v:3},{k:"s",l:"Secret value of x",min:0,max:5,v:4}],
+ btns:[["s0","1. Start"],["s1","2. Take away x's"],["s2","3. Take away units"],["s3","4. Split into groups"]],
+ draw(v){const c=v.c,k=v.k,a=c+k,b=v.b,s=v.s,d=k*s+b,st={s0:0,s1:1,s2:2,s3:3}[v.btn]||0;let g="",eq,note;
+  g+=`<rect x="40" y="300" width="560" height="10" rx="5" fill="#cbd6f4"/><polygon points="320,310 292,345 348,345" fill="#cbd6f4"/>`;
+  if(st===0){eq=`${lin(a,b)} = ${lin(c,d)}`;note="Both sides balance. What is x?";g+=side(50,a,b,0,0)+side(352,c,d,0,0);}
+  else if(st===1){eq=`${lin(k,b)} = ${d}`;note=c?`Take ${pl(c,"x-box")} off both sides.`:"No x-boxes on the right, so nothing to take away.";g+=side(50,k,b,c,0)+side(352,0,d,c,0);}
+  else if(st===2){eq=`${lin(k,0)} = ${d-b}`;note=b?`Take ${pl(b,"unit")} off both sides.`:"No units on the left, so nothing to take away.";g+=side(50,k,0,0,b)+side(352,0,d-b,0,b);}
+  else{eq=`x = ${s}`;note=k===1?`One x-box balances ${pl(s,"unit")}, so x = ${s}.`:`Split both sides into ${k} equal groups. Each x-box = ${pl(s,"unit")}.`;
+   g+=side(50,k,0,0,0,COL.slice(0,k))+side(352,0,k*s,0,0,null,Array.from({length:k*s},(_,i)=>COL[Math.floor(i/s)]));}
+  g+=S.t(320,48,eq,{s:32,w:800,c:"#ffd27a"})+S.t(320,80,note,{s:16,c:"#cfe8d4"});
+  return {svg:g,read:[["Step",`${st+1} of 4`],["Equation now",eq],["Secret x",st===3?String(s):"hidden"]],
+   big:[["Start","Take away x's","Take away units","Split into groups"][st],st===3?`Check in the original: left ${a}(${s}) + ${b} = ${a*s+b}, right ${c}(${s}) + ${d} = ${c*s+d}. Both sides match ✓`:"Taking the same thing off both sides keeps the seesaw level. Press the next step."]};}},
+{type:"model",t:"Graph both sides",nav:"Graph it",sub:"Each side of ax + b = cx + d is a line. Where the lines cross is the solution. Parallel lines never cross. The same line crosses everywhere.",
+ ctl:[{k:"a",l:"Left: a",min:-3,max:3,v:2},{k:"b",l:"Left: b",min:-6,max:6,v:1},{k:"c",l:"Right: c",min:-3,max:3,v:-1},{k:"d",l:"Right: d",min:-6,max:6,v:4}],
+ draw(v){const {a,b,c,d}=v;let g=S.plane(-8,8,-8,8,[],[],{L,R,T,B,every:2});const s1=clip(a,b),s2=clip(c,d);
+  if(s2)g+=`<line x1="${X(s2[0])}" y1="${Y(s2[1])}" x2="${X(s2[2])}" y2="${Y(s2[3])}" stroke="#f7a8ff" stroke-width="${a===c&&b===d?9:4}" stroke-linecap="round"/>`;
+  if(s1)g+=`<line x1="${X(s1[0])}" y1="${Y(s1[1])}" x2="${X(s1[2])}" y2="${Y(s1[3])}" stroke="#9be07a" stroke-width="4" stroke-linecap="round"/>`;
+  let n,res,why;if(a!==c){const xs=(d-b)/(a-c),ys=a*xs+b;n="1";res="x = "+fr(d-b,a-c);why=`The lines cross at x = ${fr(d-b,a-c)}.`;if(Math.abs(xs)<=8&&Math.abs(ys)<=8)g+=`<circle cx="${X(xs)}" cy="${Y(ys)}" r="9" fill="#ffd27a" stroke="#fff" stroke-width="2"/>`;else why+=" That is off the screen.";}
+  else if(b!==d){n="0";res="parallel";why=`Same slope, different starts. The x's cancel and leave ${fmt(b)} = ${fmt(d)}, which is false.`;}
+  else{n="∞";res="same line";why=`Both sides are the same line. The x's cancel and leave ${fmt(b)} = ${fmt(d)}, which is always true.`;}
+  const eq=`${lin(a,b)} = ${lin(c,d)}`;
+  g+=S.t(80,40,"Solve",{s:14,c:"#cfe8d4"})+S.t(80,64,eq,{s:eq.length>18?13:15,c:"#ffd27a"});
+  g+=S.t(80,120,"left side",{s:14,c:"#9be07a"})+S.t(80,144,"y = "+lin(a,b),{s:15})+S.t(80,196,"right side",{s:14,c:"#f7a8ff"})+S.t(80,220,"y = "+lin(c,d),{s:15});
+  g+=S.t(560,120,"Solutions",{s:14,c:"#cfe8d4"})+S.t(560,172,n,{s:46,w:800,c:n==="1"?"#ffd27a":n==="0"?"#ff9b9b":"#9be07a"})+S.t(560,206,res,{s:16});
+  return {svg:g,read:[["Equation",eq],["Number of solutions",n==="1"?"One":n==="0"?"None":"Infinitely many"],["Answer",n==="1"?res:n==="0"?"no solution":"every x works"]],big:[n==="1"?"One solution":n==="0"?"No solution":"Infinitely many solutions",why]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Distribute",()=>{const s=r(-6,9),a=r(2,6);let p=r(-5,8);if(p===0)p=3;
+  if(r(0,1)){const A=pick([a,a,-a]),q=A*(s+p);return {q:`Solve <b>${co(A)}${par(p)} = ${fmt(q)}</b>.`,big:`${co(A)}${par(p)} = ${fmt(q)}`,a:s,show:fmt(s),hint:`Distribute ${fmt(A)} to both terms inside first.`,steps:[`Distribute: ${lin(A,A*p)} = ${fmt(q)}.`,`${A*p<0?"Add "+fmt(-A*p):"Subtract "+fmt(A*p)} on both sides: ${co(A)}x = ${fmt(q-A*p)}.`,`Divide by ${fmt(A)}: x = ${fmt(s)}.`]};}
+  const c=r(1,4),q=(a+c)*s+a*p;return {q:`Solve <b>${a}${par(p)} + ${co(c)}x = ${fmt(q)}</b>.`,big:`${a}${par(p)} + ${co(c)}x = ${fmt(q)}`,a:s,show:fmt(s),hint:"Distribute, then combine the x-terms.",steps:[`Distribute: ${lin(a,a*p)} + ${co(c)}x = ${fmt(q)}.`,`Combine like terms: ${lin(a+c,a*p)} = ${fmt(q)}.`,`${a*p<0?"Add "+fmt(-a*p):"Subtract "+fmt(a*p)}: ${a+c}x = ${fmt(q-a*p)}.`,`Divide by ${a+c}: x = ${fmt(s)}.`]};}],
+ ["Both sides",()=>{let a=r(1,9),c=r(1,9);while(c===a)c=r(1,9);const s=r(-5,9),b=r(-10,15),d=(a-c)*s+b,eq=`${lin(a,b)} = ${lin(c,d)}`;
+  const st=a>c?[`Subtract ${lin(c,0)} from both sides: ${lin(a-c,b)} = ${fmt(d)}.`,`${b<0?"Add "+fmt(-b):"Subtract "+fmt(b)}: ${co(a-c)}x = ${fmt(d-b)}.`,`${a-c===1?"So":"Divide by "+(a-c)+":"} x = ${fmt(s)}.`]:[`Subtract ${lin(a,0)} from both sides: ${fmt(b)} = ${lin(c-a,d)}.`,`${d<0?"Add "+fmt(-d):"Subtract "+fmt(d)}: ${fmt(b-d)} = ${co(c-a)}x.`,`${c-a===1?"So":"Divide by "+(c-a)+":"} x = ${fmt(s)}.`];
+  return {q:`Solve <b>${eq}</b>.`,big:eq,a:s,show:fmt(s),hint:"Subtract the smaller x-term from both sides so the x's are on one side.",steps:[...st,`Check: ${fmt(a*s+b)} = ${fmt(c*s+d)} ✓`]};}],
+ ["How many solutions?",()=>{const O="One solution",N="No solution",I="Infinitely many solutions",t=r(0,2),k=r(2,6);let p=r(-6,7);if(p===0)p=2;let eq,ans,st;
+  if(t===0){if(r(0,1)){eq=`${k}${par(p)} = ${lin(k,k*p)}`;st=[`Distribute: ${lin(k,k*p)} = ${lin(k,k*p)}.`,`Subtract ${k}x: ${fmt(k*p)} = ${fmt(k*p)}. Always true.`];}else{const m=r(1,3);eq=`${lin(k,0)} + ${lin(m,p)} = ${lin(k+m,p)}`;st=[`Combine like terms: ${lin(k+m,p)} = ${lin(k+m,p)}.`,"Both sides are exactly the same. Always true."];}ans=I;}
+  else if(t===1){let q=r(-9,12);if(q===k*p)q+=2;if(r(0,1)){eq=`${k}${par(p)} = ${lin(k,q)}`;st=[`Distribute: ${lin(k,k*p)} = ${lin(k,q)}.`,`Subtract ${k}x: ${fmt(k*p)} = ${fmt(q)}. Never true.`];}else{eq=`${lin(k,p)} = ${lin(k,q)}`;st=[`Subtract ${k}x from both sides: ${fmt(p)} = ${fmt(q)}.`,"That is never true."];}ans=N;}
+  else{let c=r(1,7);while(c===k)c=r(1,7);const s=r(-4,6),b=r(-8,8),d=(k-c)*s+b;eq=`${lin(k,b)} = ${lin(c,d)}`;st=[`The x-terms ${k}x and ${lin(c,0)} are different, so they don't cancel.`,`Solving gives exactly one answer: x = ${fmt(s)}.`];ans=O;}
+  return {q:`How many solutions does <b>${eq}</b> have?`,big:eq,choices:[O,N,I],a:ans,hint:"Simplify both sides. If the x's cancel, is what's left true or false?",steps:st};}],
+ ["Word problems",()=>{const t=r(0,2);
+  if(t===0){const n=r(5,40),S=3*n+3;return {q:`The sum of three consecutive integers is <b>${S}</b>. What is the smallest integer?`,big:`n + (n + 1) + (n + 2) = ${S}`,a:n,hint:"Call the smallest n. The next two are n + 1 and n + 2.",steps:[`n + (n + 1) + (n + 2) = ${S}`,`3n + 3 = ${S}, so 3n = ${S-3}.`,`n = ${n}. The integers are ${n}, ${n+1}, ${n+2}.`]};}
+  if(t===1){const w=r(3,15),k=r(1,8),P=2*w+2*(w+k);return {q:`A rectangle's length is ${k} more than its width. Its perimeter is <b>${P}</b> cm. What is the width?`,big:`2w + 2(w + ${k}) = ${P}`,a:w,unit:"cm",hint:`Let the width be w. The length is w + ${k}. Perimeter = 2w + 2(w + ${k}).`,steps:[`2w + 2(w + ${k}) = ${P}`,`2w + 2w + ${2*k} = ${P}, so 4w + ${2*k} = ${P}.`,`4w = ${P-2*k}, so w = ${w} cm.`]};}
+  const g=r(2,9),r1=r(2,6),r2=r1+r(1,4),f2=r(5,20),f1=f2+(r2-r1)*g;return {q:`Plan A costs $${f1} plus $${r1} per GB. Plan B costs $${f2} plus $${r2} per GB. At how many GB do they cost the same?`,big:`${f1} + ${r1}g = ${f2} + ${r2}g`,a:g,unit:"GB",hint:"Write an expression for each plan and set them equal.",steps:[`${f1} + ${r1}g = ${f2} + ${r2}g`,`Subtract ${r1}g: ${f1} = ${f2} + ${r2-r1}g.`,`Subtract ${f2}: ${f1-f2} = ${r2-r1}g, so g = ${g} GB.`]};}]]},
+{type:"scenario",t:"Class T-shirt order",nav:"T-shirts",who:"Step",sub:"Your class is ordering shirts for field day. Two companies have different prices. Use equations to pick the best deal.",end:"Equations help you compare deals before you spend money.",
+ steps:[["🎽","Company A charges $40 setup plus $6 per shirt. Company B charges $10 setup plus $8 per shirt. Which equation finds when they cost the same?",[["40 + 6s = 10 + 8s",1,"Each side is setup plus price per shirt times s."],["40s + 6 = 10s + 8",0,"The setup fee is paid once. The per-shirt price is multiplied by s."],["46s = 18s",0,"You can't combine a setup fee with a per-shirt price."]]],
+ ["⚖️","Solve 40 + 6s = 10 + 8s.",[["s = 15",1,"Subtract 6s: 40 = 10 + 2s. Subtract 10: 30 = 2s. So s = 15."],["s = 25",0,"Check: 40 + 6(25) = 190 but 10 + 8(25) = 210. Not equal."],["s = 3.5",0,"Collect the s-terms on one side first: 30 = 2s."]]],
+ ["💵","Your class needs 30 shirts. Which company is cheaper?",[["Company A: $220",1,"A: 40 + 6(30) = 220. B: 10 + 8(30) = 250. A is cheaper."],["Company B: $250",0,"B costs 10 + 240 = 250, which is more than A's 220."],["They cost the same",0,"They only cost the same at 15 shirts."]]],
+ ["🔁","Company C also charges $10 plus $8 per shirt. How many solutions does 10 + 8s = 10 + 8s have?",[["Infinitely many: they always cost the same",1,"Both sides are identical. Subtracting 8s leaves 10 = 10, always true."],["No solution",0,"No solution happens when you end up with something false, like 10 = 12."],["One solution, s = 0",0,"Every value of s works, not just 0."]]]]}],
+sort:{t:"How many solutions?",nav:"Sort it",sub:"Simplify each equation in your head. Decide how many solutions it has.",bins:["One solution","No solution","Infinitely many"],
+ items:[["2x + 1 = 7",0,"x = 3."],["3x + 2 = 3x + 5",1,"The x's cancel: 2 = 5 is false."],["2(x + 3) = 2x + 6",2,"Both sides are 2x + 6."],["5x + 2 = 5x + 4",1,"2 = 4 is false."],["3(x + 1) = 3x + 3",2,"Both sides are 3x + 3."],["2x + 4 = 6x + 4",0,"4x = 0, so x = 0."],["4x − 8 = 4(x − 2)",2,"Both sides are 4x − 8."],["7x + 2 = x + 44",0,"6x = 42, so x = 7."],["x + x + 1 = 2x + 9",1,"2x + 1 = 2x + 9 leaves 1 = 9."],["4x = 2x",0,"2x = 0, so x = 0."]],
+ help:"<p>If the x-terms are <b>different</b>, there is <b>one</b> solution.</p><p>If the x-terms cancel: a false statement (like 2 = 5) means <b>no solution</b>. A true statement (like 6 = 6) means <b>infinitely many</b>.</p>"},
+order:{t:"Solve 3(x + 4) − x = 20",nav:"Put in order",sub:"Put the steps in order.",steps:["Distribute: 3x + 12 − x = 20","Combine like terms: 2x + 12 = 20","Subtract 12 from both sides: 2x = 8","Divide both sides by 2: x = 4","Check: 3(4 + 4) − 4 = 20 ✓"],why:"Clean up each side first (distribute, combine like terms), then undo adding before undoing multiplying, and check at the end."},
+cer:{q:"Leo says 3x + 2 = 3x + 5 has the solution x = 0. Is Leo right?",
+ claim:[["Leo is wrong: the equation has no solution.",1],["Leo is right: x = 0.",0],["The equation has infinitely many solutions.",0]],
+ ev:[["Subtracting 3x from both sides leaves 2 = 5.",1],["If x = 0, the left side is 2 and the right side is 5.",1],["Any equation with x on both sides has exactly one solution.",0],["3x − 3x = 1.",0]],
+ re:[["The x-terms cancel and leave a false statement, 2 = 5. No value of x can ever make it true, so there is no solution.",1],["If you can't find x, the answer is always 0.",0],["When the x's cancel, every number works.",0]]},
+words:[["Distributive property","a(b + c) = ab + ac. Multiply the outside number by each term inside."],["Like terms","Terms with the same variable, like 3x and −x, that can be combined."],["Variable on both sides","An equation with x on each side of the equal sign."],["Inverse operations","Operations that undo each other, like adding and subtracting."],["No solution","An equation that is never true, like 2 = 5 after simplifying."],["Infinitely many solutions","An equation that is always true, like 6 = 6 after simplifying."],["Equivalent equations","Equations that have the same solution."],["Multi-step equation","An equation that takes several steps to solve."]],
+quiz:[["Solve 4(x + 8) = 68.",["9","15","17","25"],"4x + 32 = 68, so 4x = 36 and x = 9."],
+ ["Solve 7x + 2 = x + 44.",["7","6","5.75","42"],"Subtract x: 6x + 2 = 44. Subtract 2: 6x = 42. x = 7."],
+ ["How many solutions does 5x + 2 = 5x + 4 have?",["No solution","One solution","Infinitely many","Two solutions"],"The x's cancel and leave 2 = 4, which is false."],
+ ["3(x + 1) = 3x + 3 has…",["Infinitely many solutions","No solution","One solution, x = 1","One solution, x = 0"],"Distribute: 3x + 3 = 3x + 3. It is always true."],
+ ["What is a good first step to solve 3(x − 4) + 2x = 18?",["Distribute the 3","Add 18 to both sides","Divide 18 by 2","Subtract 3 from both sides"],"Clear the parentheses first: 3x − 12 + 2x = 18."],
+ ["−2(x − 5) is equal to…",["−2x + 10","−2x − 10","−2x − 5","2x + 10"],"−2 times x is −2x. −2 times −5 is +10."],
+ ["The sum of three consecutive integers is 72. What is the smallest?",["23","24","22","69"],"n + (n + 1) + (n + 2) = 72, so 3n = 69 and n = 23."],
+ ["An equation simplifies to 4 = 4. It has…",["Infinitely many solutions","No solution","One solution","Only the solution x = 4"],"4 = 4 is always true, so every x works."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

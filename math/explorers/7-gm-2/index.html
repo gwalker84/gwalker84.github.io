@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trapezoids &amp; Composite Figures · 7.GM.2</title>
+<meta name="description" content="Stretch a trapezoid, double it into a parallelogram, and cut odd-shaped yards into rectangles and triangles to find area and perimeter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt}=MXK;
+const F=x=>fmt(x,2);
+const UN=["m","ft","in","cm"];
+/* polygon in unit coords (y up) drawn at origin (ox,oy) with u px per unit */
+function P(pts,u,ox,oy){return pts.map(p=>[ox+p[0]*u,oy-p[1]*u]);}
+function poly(sp,f,o){o=o||{};return `<polygon points="${sp.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="${f}" stroke="${o.s||"#fff"}" stroke-width="${o.w||3}"${o.d?` stroke-dasharray="${o.d}"`:""} stroke-linejoin="round"/>`;}
+/* labels on each edge, outside a counterclockwise polygon */
+function edgeLabels(pts,u,ox,oy,labs,o){o=o||{};let g="";for(let i=0;i<pts.length;i++){const L=labs[i];if(L==null||L==="")continue;const a=pts[i],b=pts[(i+1)%pts.length],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=dy/len,ny=-dx/len,mx=ox+(a[0]+b[0])/2*u,my=oy-(a[1]+b[1])/2*u;
+ g+=S.t(mx+nx*(Math.abs(nx)>0.5?16:0),my-ny*14+5+(ny<-0.5?6:0),L,{s:o.s||15,a:Math.abs(nx)>0.5?(nx>0?"start":"end"):"middle",c:L==="?"?"#ffb36b":(o.c||"#fff")});}return g;}
+function trapPic(b1,b2,h,U,lab){const off=(b2-b1)/2,xmin=Math.min(0,off),xmax=Math.max(b2,off+b1),u=Math.min(440/(xmax-xmin),230/h),ox=320-(xmax-xmin)*u/2-xmin*u,oy=285;
+ const pts=[[0,0],[b2,0],[off+b1,h],[off,h]],hx=Math.max(off,0);
+ let g=poly(P(pts,u,ox,oy),"#ffc46b55");g+=`<line x1="${ox+hx*u}" y1="${oy}" x2="${ox+hx*u}" y2="${oy-h*u}" stroke="#9be07a" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+ g+=S.t(ox+(off+b1/2)*u,oy-h*u-12,lab[0]||(b1+" "+U),{s:17})+S.t(ox+b2/2*u,oy+26,lab[1]||(b2+" "+U),{s:17})+S.t(ox+hx*u+8,oy-h*u/2+6,lab[2]||(h+" "+U),{s:17,a:"start",c:"#9be07a"});
+ return g;}
+function shapeL(W,H,a,b){return [[0,0],[W,0],[W,H-b],[W-a,H-b],[W-a,H],[0,H]];}
+function shapeU(W,H,a,b){const L=(W-a)/2;return [[0,0],[W,0],[W,H],[L+a,H],[L+a,H-b],[L,H-b],[L,H],[0,H]];}
+function shapeHouse(W,H,t){return [[0,0],[W,0],[W,H],[W/2,H+t],[0,H]];}
+function fit(W,Ht,bw,bh,cx,cy){const u=Math.min(bw/W,bh/Ht,34);return {u,ox:cx-W*u/2,oy:cy+Ht*u/2};}
+window.EX=MXK.make({code:"7.GM.2",grade:7,dom:"gm",unit:"math7-gm2",short:"Trapezoids & composites",title:"Trapezoids & Composite Figures",
+std:"Find the area of trapezoids, find the area and perimeter of composite figures by breaking them into rectangles, triangles, and trapezoids, and use them to solve real problems.",
+card:"Stretch a trapezoid, double it into a parallelogram, and cut odd-shaped yards into rectangles and triangles to find area and perimeter.",
+lede:"A <b>trapezoid</b> has one pair of parallel sides. A <b>composite figure</b> is made of several shapes put together. Learn the trapezoid formula, then break big shapes into small ones you already know.",
+posterTitle:"Break It Into Shapes You Know",
+tiles:[["trap","⏢","Trapezoid","1 pair of parallel sides","A trapezoid is a quadrilateral with at least one pair of parallel sides. The parallel sides are the <b>bases</b>, b₁ and b₂.","A shape with a 6 m top and a 10 m bottom that are parallel is a trapezoid with bases 6 m and 10 m."],
+["formula","½","Trapezoid Area","A = ½(b₁ + b₂)h","Add the two bases, multiply by the height, then take half. That is the same as averaging the bases and multiplying by the height.","Bases 6 m and 10 m, height 4 m: A = ½(6 + 10)(4) = ½(16)(4) = 32 m²."],
+["why","▱","Why It Works","Two copies","Two copies of a trapezoid fit together into a parallelogram with base b₁ + b₂ and height h. One trapezoid is half of it.","Bases 6 and 10, height 4: parallelogram = 16 × 4 = 64. Half is 32."],
+["height","📏","The Height","Perpendicular","The height is the straight-up distance between the bases. It makes a right angle with them. It is not the slanted side.","A trapezoid with slanted sides 5 cm and a height of 4 cm uses 4 in the formula, not 5."],
+["comp","🏠","Composite Figures","Add the parts","Decompose a composite figure into shapes with known formulas. Find each area, then add.","House shape: a 10 × 6 rectangle (60) plus a triangle with base 10 and height 4 (20). Total: 80."],
+["sub","✂️","Subtract a Cutout","Big minus missing","Sometimes it is easier to find the area of a big rectangle and subtract the missing piece.","An 8 × 6 rectangle with a 2 × 2 corner cut out: 48 − 4 = 44 square units."],
+["perim","🚶","Composite Perimeter","Walk the outside","Perimeter is the distance around the outside only. Find missing sides from the sides you know. Do not count inside lines.","L-shape from a 10 × 8 rectangle with a corner cut: 10 + 8 + 10 + 8 = 36 units."],
+["real","🧱","Area or Perimeter?","Cover vs. go around","Carpet, paint, sod, and pavers use area. Fencing, trim, and borders use perimeter.","A trapezoid patio with bases 12 ft and 18 ft and height 10 ft needs ½(30)(10) = 150 ft² of pavers."]],
+sims:[
+{type:"model",t:"Trapezoid area",nav:"Trapezoid",sub:"Change the bases and the height. Then double the trapezoid or average its bases to see where the formula comes from.",
+ ctl:[{k:"b1",l:"Top base b₁",min:1,max:12,v:6},{k:"b2",l:"Bottom base b₂",min:1,max:14,v:10},{k:"h",l:"Height h",min:1,max:9,v:4}],
+ btns:[["trap","Trapezoid"],["double","Double it"],["avg","Average the bases"]],
+ draw(v){const b1=v.b1,b2=v.b2,h=v.h,mode=v.btn||"trap",off=(b2-b1)/2,dbl=mode==="double";
+  const xmin=Math.min(0,off),xmax=dbl?Math.max(b1+b2,off+b1+b2):Math.max(b2,off+b1),u=Math.min(560/(xmax-xmin),190/h,34),ox=320-(xmax-xmin)*u/2-xmin*u,oy=250;
+  const pts=[[0,0],[b2,0],[off+b1,h],[off,h]],hx=Math.max(off,0),A=(b1+b2)*h/2;let g="";
+  if(mode==="avg"){const m=(b1+b2)/2,x1=off/2;g+=poly(P(pts,u,ox,oy),"#ffc46b55")+poly(P([[x1,0],[x1+m,0],[x1+m,h],[x1,h]],u,ox,oy),"#9be07a33",{s:"#9be07a",d:"8 6",w:2.5})+`<line x1="${ox+x1*u}" y1="${oy-h*u/2}" x2="${ox+(x1+m)*u}" y2="${oy-h*u/2}" stroke="#f7a8ff" stroke-width="3"/>`+S.t(ox+(x1+m/2)*u,oy-h*u/2-8,"average = "+F(m),{s:15,c:"#f7a8ff"});}
+  else{g+=poly(P(pts,u,ox,oy),"#ffc46b88");if(dbl)g+=poly(P([[b2,0],[b2+b1,0],[off+b1+b2,h],[off+b1,h]],u,ox,oy),"#6bb8ff66",{d:"8 5"});}
+  g+=`<line x1="${ox+hx*u}" y1="${oy}" x2="${ox+hx*u}" y2="${oy-h*u}" stroke="#9be07a" stroke-width="2.5" stroke-dasharray="6 5"/><rect x="${ox+hx*u}" y="${oy-12}" width="12" height="12" fill="none" stroke="#9be07a" stroke-width="2"/>`;
+  g+=S.t(ox+(off+b1/2)*u,oy-h*u-12,"b₁ = "+b1,{s:16})+S.t(ox+b2/2*u,oy+24,"b₂ = "+b2,{s:16})+S.t(ox+hx*u+8,oy-h*u/2+(v.btn==="avg"?26:6),"h = "+h,{s:16,a:"start",c:"#9be07a"});
+  if(dbl)g+=S.t(ox+(b2+b1/2)*u,oy+24,"b₁ = "+b1,{s:16,c:"#9fd0ff"});
+  const line1=dbl?`Parallelogram: (${b1} + ${b2}) × ${h} = ${b1+b2} × ${h} = ${(b1+b2)*h}`:mode==="avg"?`Average base: (${b1} + ${b2}) ÷ 2 = ${F((b1+b2)/2)}`:`A = ½(b₁ + b₂)h`;
+  const line2=dbl?`One trapezoid is half: ${(b1+b2)*h} ÷ 2 = ${F(A)}`:mode==="avg"?`Rectangle: ${F((b1+b2)/2)} × ${h} = ${F(A)}`:`A = ½(${b1} + ${b2})(${h}) = ½(${b1+b2})(${h}) = ${F(A)}`;
+  g+=S.t(320,306,line1,{s:18,c:"#ffd27a"})+S.t(320,336,line2,{s:19,w:800});
+  return {svg:g,read:[["Area",F(A)+" units²"],["Sum of bases",String(b1+b2)],["Average base",F((b1+b2)/2)]],
+   big:dbl?["Two make a parallelogram","Flip a copy and slide it next to the first. Together they make a parallelogram with base b₁ + b₂. The trapezoid is half of it, so A = ½(b₁ + b₂)h."]:mode==="avg"?["Same area as a rectangle","Cut the corners off and fill in the gaps: the trapezoid has the same area as a rectangle whose width is the average of the bases."]:["Bases and height","The bases are the two parallel sides. The height is the dashed line, straight up and down between them. It is not the slanted side."]};}},
+{type:"model",t:"Break apart a composite figure",nav:"Composite",sub:"Pick a shape and change its size. See how it splits into parts you know, and compare the area and the perimeter.",
+ ctl:[{k:"W",l:"Width",min:4,max:12,v:10},{k:"H",l:"Height",min:3,max:8,v:6},{k:"a",l:"Cut width or roof height",min:1,max:6,v:4},{k:"b",l:"Cut depth",min:1,max:6,v:3}],
+ btns:[["L","L-shape"],["U","Notch"],["house","House"]],
+ draw(v){const W=v.W,H=v.H,mode=v.btn||"L";let g="",read,big,panel=[];
+  if(mode==="house"){const t=v.a,{u,ox,oy}=fit(W,H+t,400,270,230,180),pts=shapeHouse(W,H,t),A1=W*H,A2=W*t/2;
+   g+=S.grid(ox,oy-H*u,W,H,u,W*H,{c:"#ffc46b88"})+poly(P([[0,H],[W,H],[W/2,H+t]],u,ox,oy),"#9be07a88",{w:2})+poly(P(pts,u,ox,oy),"none");
+   g+=`<line x1="${ox+W/2*u}" y1="${oy-H*u}" x2="${ox+W/2*u}" y2="${oy-(H+t)*u}" stroke="#f7a8ff" stroke-width="2.5" stroke-dasharray="6 5"/>`+S.t(ox+W/2*u+8,oy-(H+t/2)*u+6,String(t),{s:15,a:"start",c:"#f7a8ff"});
+   g+=edgeLabels(pts,u,ox,oy,[String(W),String(H),"","",String(H)]);
+   panel=[["Rectangle",`${W} × ${H} = ${A1}`,"#ffc46b"],["Triangle",`½ × ${W} × ${t} = ${F(A2)}`,"#9be07a"],["Total area",`${A1} + ${F(A2)} = ${F(A1+A2)}`,"#fff"]];
+   read=[["Area",F(A1+A2)+" units²"],["Rectangle part",A1+" units²"],["Triangle part",F(A2)+" units²"]];
+   big=["Add the parts","The house is a rectangle plus a triangle. Find each area and add. (The slanted roof sides need a ruler to measure, so this shape is for area.)"];}
+  else if(mode==="L"){const a=Math.min(v.a,W-1),b=Math.min(v.b,H-1),{u,ox,oy}=fit(W,H,400,250,230,180),pts=shapeL(W,H,a,b),A1=(W-a)*H,A2=a*(H-b);
+   g+=S.grid(ox,oy-H*u,W-a,H,u,(W-a)*H,{c:"#ffc46b88"})+S.grid(ox+(W-a)*u,oy-(H-b)*u,a,H-b,u,a*(H-b),{c:"#9be07a88"})+poly(P([[W-a,H-b],[W,H-b],[W,H],[W-a,H]],u,ox,oy),"#ffffff08",{d:"6 6",w:2,s:"#ffffff80"})+poly(P(pts,u,ox,oy),"none");
+   g+=edgeLabels(pts,u,ox,oy,[String(W),String(H-b),String(a),String(b),String(W-a),String(H)]);
+   panel=[["Orange part",`${W-a} × ${H} = ${A1}`,"#ffc46b"],["Green part",`${a} × ${H-b} = ${A2}`,"#9be07a"],["Or subtract",`${W*H} − ${a*b} = ${A1+A2}`,"#f7a8ff"],["Perimeter",`${W}+${H-b}+${a}+${b}+${W-a}+${H} = ${2*(W+H)}`,"#fff"]];
+   read=[["Area",(A1+A2)+" units²"],["Perimeter",2*(W+H)+" units"],["Full rectangle",`${W*H} units², P = ${2*(W+H)}`]];
+   big=["Cutting a corner",`The area went down by ${a*b}, but the perimeter is still ${2*(W+H)}, the same as the full ${W} × ${H} rectangle. The cut edges just moved inward.`];}
+  else{const a=Math.min(v.a,W-2),b=Math.min(v.b,H-1),{u,ox,oy}=fit(W,H,400,250,230,180),pts=shapeU(W,H,a,b),L=(W-a)/2,A=W*H-a*b,Pm=2*(W+H)+2*b;
+   g+=S.grid(ox,oy-H*u,W,H,u,W*H,{c:"#ffc46b88"})+poly(P([[L,H-b],[L+a,H-b],[L+a,H],[L,H]],u,ox,oy),"#4a2410",{d:"6 6",w:2,s:"#ffffff80"})+poly(P(pts,u,ox,oy),"none");
+   g+=edgeLabels(pts,u,ox,oy,[String(W),String(H),F(L),String(b),String(a),String(b),F(L),String(H)],{s:14});
+   panel=[["Big rectangle",`${W} × ${H} = ${W*H}`,"#ffc46b"],["Notch",`${a} × ${b} = ${a*b}`,"#f7a8ff"],["Area",`${W*H} − ${a*b} = ${A}`,"#fff"],["Perimeter",`${2*(W+H)} + ${b} + ${b} = ${Pm}`,"#9be07a"]];
+   read=[["Area",A+" units²"],["Perimeter",Pm+" units"],["Full rectangle",`${W*H} units², P = ${2*(W+H)}`]];
+   big=["A notch adds perimeter",`The notch takes away ${a*b} square units of area, but it adds two inside walls of ${b}, so the perimeter grows by ${2*b}.`];}
+  let y=50;panel.forEach(p=>{g+=S.t(470,y,p[0],{s:14,a:"start",c:p[2]})+S.t(470,y+21,p[1],{s:p[1].length>22?13:15,a:"start"});y+=62;});
+  return {svg:g,read,big};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Trapezoid area",()=>{const U=pick(UN),b1=r(2,14);let b2=r(3,16);if(b2===b1)b2++;const h=r(2,12),A=(b1+b2)*h/2;
+  return {q:`Find the area of a trapezoid with bases <b>${b1} ${U}</b> and <b>${b2} ${U}</b> and height <b>${h} ${U}</b>.`,svg:trapPic(b1,b2,h,U,[]),a:A,show:F(A),unit:U+"²",hint:"A = ½(b₁ + b₂)h. Add the bases first.",
+   steps:[`A = ½(b₁ + b₂)h`,`b₁ + b₂ = ${b1} + ${b2} = ${b1+b2}`,`½ × ${b1+b2} × ${h} = ${F(A)} ${U}²`]};}],
+ ["Missing height",()=>{const U=pick(UN),b1=r(2,12),b2=b1+r(1,10);let h=r(2,12);if((b1+b2)*h%2)h++;const A=(b1+b2)*h/2;
+  return {q:`A trapezoid has an area of <b>${A} ${U}²</b> and bases <b>${b1} ${U}</b> and <b>${b2} ${U}</b>. What is its height?`,svg:trapPic(b1,b2,h,U,["","","h = ?"]),a:h,unit:U,hint:"½(b₁ + b₂) × h = area. Find ½(b₁ + b₂), then divide.",
+   steps:[`½(${b1} + ${b2}) = ½(${b1+b2}) = ${F((b1+b2)/2)}`,`${F((b1+b2)/2)} × h = ${A}`,`h = ${A} ÷ ${F((b1+b2)/2)} = ${h} ${U}`]};}],
+ ["Composite area",()=>{const t=r(0,2);
+  if(t===0){const W=2*r(2,6),H=r(3,8),T=r(2,6),{u,ox,oy}=fit(W,H+T,420,260,320,175),pts=shapeHouse(W,H,T),A=W*H+W*T/2;
+   const svg=poly(P(pts,u,ox,oy),"#ffc46b55")+`<line x1="${ox}" y1="${oy-H*u}" x2="${ox+W*u}" y2="${oy-H*u}" stroke="#ffffff80" stroke-width="2" stroke-dasharray="6 5"/><line x1="${ox+W/2*u}" y1="${oy-H*u}" x2="${ox+W/2*u}" y2="${oy-(H+T)*u}" stroke="#f7a8ff" stroke-width="2.5" stroke-dasharray="6 5"/>`+S.t(ox+W/2*u+8,oy-(H+T/2)*u+6,T+" ft",{s:16,a:"start",c:"#f7a8ff"})+edgeLabels(pts,u,ox,oy,[W+" ft",H+" ft","","",""],{s:16});
+   return {q:`Find the area of this house shape: a ${W} ft × ${H} ft rectangle with a triangle on top that is ${T} ft tall.`,svg,a:A,unit:"ft²",hint:"Find the rectangle and the triangle separately, then add.",steps:[`Rectangle: ${W} × ${H} = ${W*H} ft².`,`Triangle: ½ × ${W} × ${T} = ${W*T/2} ft².`,`Total: ${W*H} + ${W*T/2} = ${A} ft².`]};}
+  if(t===1){const W=r(6,14),H=r(5,10),a=r(2,W-3),b=r(2,H-2),{u,ox,oy}=fit(W,H,420,260,320,170),pts=shapeL(W,H,a,b),A=W*H-a*b;
+   const svg=poly(P(pts,u,ox,oy),"#ffc46b55")+edgeLabels(pts,u,ox,oy,[W+" m","",a+" m",b+" m","",H+" m"],{s:16});
+   return {q:`Find the area of this L-shape. It is a ${W} m by ${H} m rectangle with a ${a} m by ${b} m corner cut out.`,svg,a:A,unit:"m²",hint:"Find the area of the whole rectangle, then subtract the corner piece.",steps:[`Whole rectangle: ${W} × ${H} = ${W*H} m².`,`Cut-out corner: ${a} × ${b} = ${a*b} m².`,`Area: ${W*H} − ${a*b} = ${A} m².`]};}
+  const W=r(8,14),H=r(5,9),a=2*r(1,Math.floor((W-4)/2)),b=r(2,H-2),{u,ox,oy}=fit(W,H,420,260,320,170),pts=shapeU(W,H,a,b),A=W*H-a*b,L=(W-a)/2;
+  const svg=poly(P(pts,u,ox,oy),"#ffc46b55")+edgeLabels(pts,u,ox,oy,[W+" in",H+" in","",b+" in",a+" in","","",""],{s:16});
+  return {q:`Find the area. The shape is a ${W} in by ${H} in rectangle with a ${a} in wide, ${b} in deep notch cut from the top.`,svg,a:A,unit:"in²",hint:"Whole rectangle minus the notch.",steps:[`Whole rectangle: ${W} × ${H} = ${W*H} in².`,`Notch: ${a} × ${b} = ${a*b} in².`,`Area: ${W*H} − ${a*b} = ${A} in².`]};}],
+ ["Perimeter",()=>{if(r(0,2)===0){const L=r(10,30),W=r(8,20),c=r(2,6),Pm=2*(L+W);return {q:`Fencing costs <b>$${c}</b> per foot. How much does it cost to fence a <b>${L} ft × ${W} ft</b> yard?`,big:`Fence a ${L} × ${W} ft yard at $${c}/ft`,a:Pm*c,show:"$"+Pm*c,hint:"Fencing goes around, so find the perimeter first.",steps:[`Perimeter: 2 × (${L} + ${W}) = ${Pm} ft.`,`Cost: ${Pm} × $${c} = $${Pm*c}.`]};}
+  const W=r(6,14),H=r(5,10),a=r(2,W-3),b=r(2,H-2),{u,ox,oy}=fit(W,H,420,260,320,170),pts=shapeL(W,H,a,b);
+  const svg=poly(P(pts,u,ox,oy),"#9be07a44")+edgeLabels(pts,u,ox,oy,[W+" ft",(H-b)+" ft","?","?",(W-a)+" ft",H+" ft"],{s:16});
+  return {q:`Find the perimeter of this L-shaped garden. Two sides are missing.`,svg,a:2*(W+H),unit:"ft",hint:`The bottom (${W}) equals the top (${W-a}) plus the missing short side. The left side (${H}) equals the right side (${H-b}) plus the other missing side.`,
+   steps:[`Missing sides: ${W} − ${W-a} = ${a} ft and ${H} − ${H-b} = ${b} ft.`,`Add all six: ${W} + ${H-b} + ${a} + ${b} + ${W-a} + ${H}.`,`Perimeter = ${2*(W+H)} ft.`]};}]]},
+{type:"scenario",t:"Backyard makeover",nav:"Backyard",who:"Job",sub:"Your family is fixing up an L-shaped backyard. Pick the right math for each job.",end:"Area covers the ground. Perimeter goes around the edge.",
+ steps:[["🌱","The yard is a 20 ft by 15 ft rectangle with an 8 ft by 5 ft corner taken up by a shed. How much sod covers the rest?",[["260 ft²",1,"Whole rectangle 20 × 15 = 300. Minus the 8 × 5 = 40 corner: 260 ft²."],["300 ft²",0,"That includes the shed corner. Subtract 8 × 5 = 40: 260 ft²."],["70 ft²",0,"70 ft is the distance around. Sod covers area: 300 − 40 = 260 ft²."]]],
+ ["🪵","Now you put a fence around the outside of the L-shaped yard. How much fence do you need?",[["70 ft",1,"Cutting the corner does not change the perimeter: 2 × (20 + 15) = 70 ft."],["57 ft",0,"The two edges along the shed still count. The L-shape has the same perimeter as the rectangle: 70 ft."],["260 ft",0,"260 is the area. Fence goes around: 70 ft."]]],
+ ["🌷","A flower bed is a trapezoid with bases 6 ft and 10 ft and a height of 4 ft. How much area is that?",[["32 ft²",1,"A = ½(6 + 10)(4) = ½(16)(4) = 32 ft²."],["64 ft²",0,"That is (6 + 10) × 4 without taking half. Half of 64 is 32 ft²."],["240 ft²",0,"Don't multiply all three numbers. A = ½(b₁ + b₂)h = 32 ft²."]]],
+ ["🧱","Pavers cost $3 per square foot. The patio is a trapezoid with bases 8 ft and 12 ft and a height of 5 ft. What is the cost?",[["$150",1,"Area = ½(8 + 12)(5) = 50 ft². Cost = 50 × $3 = $150."],["$300",0,"Remember the ½. Area is 50 ft², so 50 × $3 = $150."],["$75",0,"Area = ½(20)(5) = 50 ft², and 50 × 3 = $150."]]]]}],
+sort:{t:"Area or perimeter?",nav:"Sort it",sub:"Does each job cover a surface or go around the edge?",bins:["Perimeter (around)","Area (cover)"],
+ items:[["Fencing a garden",0,"A fence goes around the edge."],["Carpet for a bedroom",1,"Carpet covers the floor."],["Trim around a window",0,"Trim follows the edge."],["Sod for a lawn",1,"Sod covers the ground."],["Border on a bulletin board",0,"A border goes around the outside."],["Paint for a wall",1,"Paint covers the surface."],["Pavers for a patio",1,"Pavers cover the patio."],["Ribbon around the edge of a frame",0,"Ribbon goes around the edge."],["Tiles for a kitchen floor",1,"Tiles cover the floor."],["Lace around a tablecloth",0,"Lace follows the edge."]],
+ help:"<p><b>Perimeter</b> is the distance around: fences, trim, borders, ribbon. It uses units like ft.</p><p><b>Area</b> is the surface covered: carpet, paint, sod, tiles. It uses square units like ft².</p>"},
+order:{t:"Steps for composite area",nav:"Put in order",sub:"Put the steps for finding the area of a composite figure in order.",steps:["Look for shapes you know inside the figure","Draw lines to split it into rectangles, triangles, or trapezoids","Find any missing side lengths","Find the area of each part","Add the parts (or subtract a cutout)","Write the answer in square units"],why:"First decompose the figure, then find missing sides so you can use each formula. Add the areas of the parts and label the answer with square units."},
+cer:{q:"Leo says cutting a square out of the corner of a 10 × 8 rectangle makes its perimeter smaller. Is he right?",
+ claim:[["Leo is wrong: the perimeter stays the same.",1],["Leo is right: the perimeter gets smaller.",0],["The perimeter gets bigger.",0]],
+ ev:[["The 10 × 8 rectangle has perimeter 10 + 8 + 10 + 8 = 36.",1],["After cutting a 4 × 3 corner, the sides are 10, 5, 4, 3, 6, 8, which add to 36.",1],["Removing part of a shape always makes every measurement smaller.",0],["The two new inside edges are just as long as the two pieces of edge that were removed.",1],["The L-shape has 6 sides, so its perimeter must be less.",0]],
+ re:[["The cut moves two edges inward, but their lengths stay the same, so the distance around is still 36. Only the area got smaller.",1],["More sides always means more perimeter.",0],["Perimeter and area always change together.",0]]},
+words:[["Trapezoid","A quadrilateral with at least one pair of parallel sides."],["Bases","The two parallel sides of a trapezoid, b₁ and b₂."],["Height","The perpendicular (straight up) distance between the bases."],["Composite figure","A figure made of two or more shapes."],["Decompose","To break a figure into smaller parts."],["Area","The amount of surface a figure covers, in square units."],["Perimeter","The distance around the outside of a figure."],["Parallel","Lines that never meet and stay the same distance apart."]],
+quiz:[["Find the area of a trapezoid with bases 11 m and 14 m and height 5 m.",["62.5 m²","125 m²","30 m²","770 m²"],"A = ½(11 + 14)(5) = ½(25)(5) = 62.5 m²."],
+ ["A trapezoid has area 100 ft² and bases 10 ft and 15 ft. What is its height?",["8 ft","4 ft","75 ft","10 ft"],"½(10 + 15) = 12.5, and 100 ÷ 12.5 = 8 ft."],
+ ["Two copies of a trapezoid can fit together to form a…",["Parallelogram","Circle","Pentagon","Cube"],"Flip one copy and slide it next to the other to make a parallelogram with base b₁ + b₂."],
+ ["A house shape is a 22 × 4 rectangle with a triangle (base 22, height 2) on top. What is its area?",["110 units²","132 units²","88 units²","44 units²"],"Rectangle 88 + triangle ½(22)(2) = 22. Total 110."],
+ ["An 8 × 6 rectangle has a 2 × 2 square cut from one corner. What is the area?",["44 units²","48 units²","40 units²","28 units²"],"48 − 4 = 44 square units."],
+ ["An L-shape is a 14 × 7 rectangle with a corner square removed. What is its perimeter?",["42 units","98 units","21 units","38 units"],"Cutting a corner does not change the perimeter: 2 × (14 + 7) = 42."],
+ ["Which job uses perimeter?",["Putting trim around a room","Painting a wall","Laying carpet","Covering a patio with pavers"],"Trim goes around the edge, so it uses perimeter."],
+ ["Fencing costs $4 per foot. How much to fence a 28 ft × 13 ft yard?",["$328","$164","$1,456","$82"],"Perimeter = 2 × (28 + 13) = 82 ft. 82 × $4 = $328."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

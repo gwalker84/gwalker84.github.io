@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Area of Polygons · 6.GM.2</title>
+<meta name="description" content="Cut a parallelogram into a rectangle, split it into triangles, and break trapezoids and L-shapes into easy pieces.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt}=MXK;
+const U=30,GX=110,GY=300,COLS=14,ROWS=8;
+const bgGrid=()=>{let g="";for(let i=0;i<=COLS;i++)g+=`<line x1="${GX+i*U}" y1="${GY-ROWS*U}" x2="${GX+i*U}" y2="${GY}" stroke="#ffffff22"/>`;for(let j=0;j<=ROWS;j++)g+=`<line x1="${GX}" y1="${GY-j*U}" x2="${GX+COLS*U}" y2="${GY-j*U}" stroke="#ffffff22"/>`;return g;};
+const pg=(pts,c,o)=>{o=o||{};return `<polygon points="${pts.map(p=>p.join(",")).join(" ")}" fill="${o.fill||c+"66"}" stroke="${c}" stroke-width="${o.sw||3}" stroke-linejoin="round"${o.dash?' stroke-dasharray="8 6"':""}/>`;};
+const dash=(x1,y1,x2,y2,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c||"#fff"}" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+const rightMark=(x,y,dir)=>`<polyline points="${x+dir*12},${y} ${x+dir*12},${y-12} ${x},${y-12}" fill="none" stroke="#fff" stroke-width="2"/>`;
+const UN=["cm","m","in","ft"];
+/* fit a list of unit-space points into the practice picture box */
+function fit(pts,box){box=box||[140,50,500,280];const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
+ const k=Math.min((box[2]-box[0])/(mxx-mnx||1),(box[3]-box[1])/(mxy-mny||1)),ox=(box[0]+box[2])/2-(mnx+mxx)/2*k,oy=(box[1]+box[3])/2+(mny+mxy)/2*k;
+ return p=>[ox+p[0]*k,oy-p[1]*k];}
+const lab=(x,y,s,o)=>S.t(x,y,s,Object.assign({s:17,c:"#ffd27a"},o||{}));
+window.EX=MXK.make({code:"6.GM.2",grade:6,dom:"gm",unit:"math6-gm2",short:"Area of polygons",title:"Area of Polygons",
+std:"Find the area of parallelograms, triangles, trapezoids, and composite figures by cutting them into rectangles and triangles, and use area to solve real problems.",
+card:"Cut a parallelogram into a rectangle, split it into triangles, and break trapezoids and L-shapes into easy pieces.",
+lede:"<b>Area</b> is the number of square units that cover a figure. Every polygon here can be cut and rearranged into rectangles, so you can always find its area. Click each card to see how it works.",
+posterTitle:"Cover It With Squares",
+tiles:[["area","🟩","What Is Area?","Square units","<b>Area</b> is the number of square units that cover a figure. Always label area in square units, like cm² or ft².","A rectangle 6 units long and 4 units wide is covered by 6 × 4 = 24 square units."],
+["para","b × h","Parallelogram","A = b × h","Cut a triangle off one side of a parallelogram and slide it to the other side. You get a rectangle with the same base and height, so <b>A = b × h</b>.","Base 8 cm, height 5 cm: A = 8 × 5 = 40 cm²."],
+["height","⊥","Height Is Perpendicular","Not the slanted side","The height must be <b>perpendicular</b> (at a right angle) to the base. The slanted side is NOT the height.","Base 9 m, height 10 m, slanted side 13 m: A = 9 × 10 = 90 m². The 13 is not used."],
+["tri","½bh","Triangle","A = ½ × b × h","Two copies of a triangle fit together to make a parallelogram. So a triangle's area is half: <b>A = ½ × b × h</b>.","Base 10 ft, height 7 ft: A = ½ × 10 × 7 = 35 ft². For a right triangle, the two legs are the base and height."],
+["trap","b₁+b₂","Trapezoid","A = ½(b₁ + b₂)h","A trapezoid has two parallel bases. Add the bases, multiply by the height, and take half. Or split it into a rectangle and triangles.","Bases 6 cm and 14 cm, height 4 cm: A = ½ × (6 + 14) × 4 = 40 cm²."],
+["comp","🧩","Composite Figures","Add the parts","A <b>composite figure</b> is made of simpler shapes. Find the area of each part, then add.","An L-shape made of a 6 × 4 rectangle and a 3 × 2 rectangle: 24 + 6 = 30 square units."],
+["sub","✂️","Subtract a Cut-Out","Big minus small","Sometimes it is easier to find the area of a big rectangle and subtract the part that is missing.","A 10 × 8 rectangle with a 2 × 2 square cut out: 80 − 4 = 76 square units."],
+["real","🏠","Area in Real Life","Floors, walls, gardens","Area tells you how much carpet, paint, tile, or soil you need. Check that all measurements use the same unit.","A room 14 ft by 6 ft has area 84 ft². At $2 per square foot, carpet costs 84 × $2 = $168."]],
+sims:[
+{type:"model",t:"Parallelograms and triangles",nav:"Cut it",sub:"Change the base, height, and slant. Then cut and slide to make a rectangle, or split the parallelogram into two triangles.",
+ ctl:[{k:"b",l:"Base",min:2,max:10,v:6,u:" units"},{k:"h",l:"Height",min:2,max:7,v:4,u:" units"},{k:"s",l:"Slant",min:0,max:4,v:2}],
+ btns:[["par","Parallelogram"],["cut","Cut and slide"],["tri","Split into triangles"]],
+ draw(v){const m=v.btn||"par",b=v.b,h=v.h,s=v.s,x0=GX+Math.floor((COLS-b-s)/2)*U,P=(x,y)=>[x0+x*U,GY-y*U];let g=bgGrid(),A,f;
+  const side=Math.sqrt(s*s+h*h);
+  if(m==="par"){g+=pg([P(0,0),P(b,0),P(b+s,h),P(s,h)],"#9be07a");A=b*h;f=`A = b × h = ${b} × ${h} = ${A} square units`;}
+  else if(m==="cut"){g+=pg([P(s,0),P(b,0),P(b,h),P(s,h)],"#9be07a");
+   if(s>0){g+=pg([P(0,0),P(s,0),P(s,h)],"#ffffff",{fill:"none",dash:1,sw:2})+pg([P(b,0),P(b+s,0),P(b+s,h)],"#ffb36b");
+    g+=`<line x1="${P(s/2,h/2+0.6)[0]}" y1="${P(s/2,h/2+0.6)[1]}" x2="${P(b+s/2,h/2+0.6)[0]}" y2="${P(b+s/2,h/2+0.6)[1]}" stroke="#ffb36b" stroke-width="2.5" marker-end="url(#ar)"/>`;}
+   g+=`<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffb36b"/></marker></defs>`;
+   A=b*h;f=s?`Now it is a ${b} × ${h} rectangle: A = ${A} square units`:`It is already a rectangle: A = ${b} × ${h} = ${A}`;}
+  else{g+=pg([P(0,0),P(b,0),P(s,h)],"#9be07a")+pg([P(b,0),P(b+s,h),P(s,h)],"#ffd27a",{fill:"#ffd27a22",dash:1});A=b*h/2;f=`A = ½ × b × h = ½ × ${b} × ${h} = ${fmt(A)} square units`;}
+  const hx=m==="cut"?P(s,0)[0]:P(s,0)[0];
+  g+=dash(hx,GY,hx,GY-h*U)+rightMark(hx,GY,1)+S.t(hx+8,GY-h*U/2+6,"h = "+h,{s:16,a:"start"});
+  g+=S.t((P(0,0)[0]+P(b,0)[0])/2+(m==="cut"?s*U/2:0),GY+24,"b = "+b,{s:16});
+  if(m==="par"&&s>0)g+=S.t(P(b+s/2,h/2)[0]+10,P(b+s/2,h/2)[1]+5,"side ≈ "+fmt(side,1),{s:14,c:"#cfe8d4",a:"start"});
+  g+=S.t(320,36,f,{s:19,c:"#ffd27a"});
+  if(m==="par")g+=S.t(320,352,"Count the squares: the slant does not change the area.",{s:15,c:"#cfe8d4"});
+  if(m==="tri")g+=S.t(320,352,"Two matching triangles make the parallelogram, so each is half.",{s:15,c:"#cfe8d4"});
+  if(m==="cut")g+=S.t(320,352,"Same base, same height, same area as the parallelogram.",{s:15,c:"#cfe8d4"});
+  return {svg:g,read:[["Base × height",b+" × "+h+" = "+b*h],["Area",fmt(A)+" sq units"],["Slanted side",s?"≈ "+fmt(side,1)+" (not used)":"same as height"]],
+   big:[m==="tri"?"Triangle = half":"Parallelogram = rectangle",m==="tri"?`The green triangle has the same base (${b}) and height (${h}) as the parallelogram, but only half the area: ${fmt(A)} square units.`:`Moving the orange triangle does not change the area. The height is the dashed line at a right angle to the base, not the slanted side.`]};}},
+{type:"model",t:"Trapezoids and composite figures",nav:"Break it apart",sub:"Pick a figure. Use the sliders to change its size and watch how the pieces add up.",
+ ctl:[{k:"w",l:"Bottom width",min:4,max:10,v:8,u:" units"},{k:"h",l:"Height",min:3,max:7,v:5,u:" units"},{k:"k",l:"Top width / notch width",min:1,max:9,v:4,u:" units"}],
+ btns:[["trap","Trapezoid"],["add","L-shape: add"],["sub","L-shape: subtract"]],
+ draw(v){const m=v.btn||"trap",w=v.w,h=v.h,x0=GX+Math.floor((COLS-w)/2)*U,P=(x,y)=>[x0+x*U,GY-y*U];let g=bgGrid(),A,f,read;
+  if(m==="trap"){const t=Math.min(v.k,w),o=(w-t)/2;g+=pg([P(0,0),P(w,0),P(o+t,h),P(o,h)],"#9be07a");
+   if(o>0)g+=dash(P(o,0)[0],GY,P(o,h)[0],GY-h*U,"#ffd27a")+dash(P(o+t,0)[0],GY,P(o+t,h)[0],GY-h*U,"#ffd27a");
+   A=(w+t)*h/2;f=`A = ½ × (${w} + ${t}) × ${h} = ${fmt(A)} square units`;
+   g+=S.t(P(w/2,0)[0],GY+24,"b₁ = "+w,{s:16})+S.t(P(w/2,h)[0],GY-h*U-10,"b₂ = "+t,{s:16})+S.t(P(0,0)[0]-10,GY-h*U/2+6,"h = "+h,{s:16,a:"end"});
+   const rect=t*h,tris=(w-t)*h/2;
+   read=[["Rectangle part",t+" × "+h+" = "+rect],["Two triangles",fmt(tris)],["Total area",fmt(A)]];
+   g+=S.t(320,352,o>0?`Split: rectangle ${rect} + triangles ${fmt(tris)} = ${fmt(A)}`:"The bases are equal, so this trapezoid is a rectangle.",{s:15,c:"#cfe8d4"});}
+  else{const nw=Math.min(v.k,w-2),nh=Math.floor(h/2),L=[P(0,0),P(w,0),P(w,h-nh),P(w-nw,h-nh),P(w-nw,h),P(0,h)];
+   const a1=(w-nw)*h,a2=nw*(h-nh);A=w*h-nw*nh;
+   if(m==="add"){g+=pg([P(0,0),P(w-nw,0),P(w-nw,h),P(0,h)],"#9be07a")+pg([P(w-nw,0),P(w,0),P(w,h-nh),P(w-nw,h-nh)],"#ffd27a");
+    g+=S.t(P((w-nw)/2,h/2)[0],P(0,h/2)[1]+6,a1+"",{s:20})+S.t(P(w-nw/2,(h-nh)/2)[0],P(0,(h-nh)/2)[1]+6,a2+"",{s:20});
+    f=`${w-nw} × ${h} + ${nw} × ${h-nh} = ${a1} + ${a2} = ${A}`;read=[["Green part",(w-nw)+" × "+h+" = "+a1],["Yellow part",nw+" × "+(h-nh)+" = "+a2],["Total area",String(A)]];}
+   else{g+=pg([P(0,0),P(w,0),P(w,h),P(0,h)],"#ffffff",{fill:"none",dash:1,sw:2})+pg(L,"#9be07a")+pg([P(w-nw,h-nh),P(w,h-nh),P(w,h),P(w-nw,h)],"#ff8a8a",{fill:"#ff8a8a44",dash:1});
+    g+=S.t(P(w-nw/2,h-nh/2)[0],P(0,h-nh/2)[1]+7,"−"+nw*nh,{s:18,c:"#ff8a8a"});
+    f=`${w} × ${h} − ${nw} × ${nh} = ${w*h} − ${nw*nh} = ${A}`;read=[["Whole rectangle",w+" × "+h+" = "+w*h],["Cut-out",nw+" × "+nh+" = "+nw*nh],["Total area",String(A)]];}
+   g+=S.t(P(w/2,0)[0],GY+24,String(w),{s:16})+S.t(P(0,0)[0]-10,GY-h*U/2+6,String(h),{s:16,a:"end"})+S.t(P(w-nw/2,h)[0],GY-h*U-10,"notch "+nw+" × "+nh,{s:14,c:"#cfe8d4"});
+   g+=S.t(320,352,m==="add"?"Cut the L into two rectangles and add.":"Find the big rectangle, then take away the missing corner.",{s:15,c:"#cfe8d4"});}
+  g+=S.t(320,36,f,{s:19,c:"#ffd27a"});
+  return {svg:g,read,big:[m==="trap"?"Trapezoid":"Composite figure",m==="trap"?"A trapezoid is a rectangle in the middle with a triangle on each side. The formula ½ × (b₁ + b₂) × h gives the same total.":"Adding the parts and subtracting the cut-out always give the same area. Pick whichever is easier."]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Parallelogram",()=>{const u=pick(UN);if(Math.random()<0.65){const b=r(3,15),h=r(2,12),sd=h+r(1,4),sh=Math.sqrt(sd*sd-h*h),T=fit([[0,0],[b,0],[b+sh,h],[sh,h]]);
+   const svg=pg([T([0,0]),T([b,0]),T([b+sh,h]),T([sh,h])],"#9be07a")+dash(T([sh,0])[0],T([0,0])[1],T([sh,h])[0],T([sh,h])[1])+rightMark(T([sh,0])[0],T([0,0])[1],1)+lab((T([0,0])[0]+T([b,0])[0])/2,T([0,0])[1]+28,b+" "+u)+lab(T([sh,0])[0]+10,(T([0,0])[1]+T([sh,h])[1])/2+6,h+" "+u,{a:"start"})+lab(T([sh/2,h/2])[0]-10,T([sh/2,h/2])[1],sd+" "+u,{a:"end",c:"#cfe8d4"});
+   return {q:`A parallelogram has base ${b} ${u}, height ${h} ${u}, and slanted side ${sd} ${u}. What is its area?`,svg,a:b*h,unit:u+"²",hint:"Use the base and the perpendicular height. The slanted side is not the height.",steps:[`A = b × h`,`A = ${b} × ${h} = ${b*h} ${u}²`,`The slanted side (${sd} ${u}) is not used.`]};}
+  const b=r(3,12),h=r(2,12),A=b*h;return {q:`A parallelogram has area ${A} ${u}² and base ${b} ${u}. What is its height?`,a:h,unit:u,hint:"Area = base × height, so height = area ÷ base.",steps:[`${A} = ${b} × h`,`h = ${A} ÷ ${b} = ${h} ${u}`]};}],
+ ["Triangle",()=>{const u=pick(UN),t=r(1,3);
+  if(t===3){let b=r(2,14),h=r(2,12);if(b*h%2)b++;const A=b*h/2;return {q:`A triangle has area ${A} ${u}² and base ${b} ${u}. What is its height?`,a:h,unit:u,hint:"A = ½ × b × h. Double the area, then divide by the base.",steps:[`${A} = ½ × ${b} × h`,`Double both sides: ${2*A} = ${b} × h`,`h = ${2*A} ÷ ${b} = ${h} ${u}`]};}
+  const b=r(2,16),h=r(2,14),A=b*h/2,right=t===2,ax=right?0:r(1,b-1),T=fit([[0,0],[b,0],[ax,h]]);
+  const svg=pg([T([0,0]),T([b,0]),T([ax,h])],"#9be07a")+(right?rightMark(T([0,0])[0],T([0,0])[1],1):dash(T([ax,0])[0],T([0,0])[1],T([ax,h])[0],T([ax,h])[1])+rightMark(T([ax,0])[0],T([0,0])[1],1))+lab((T([0,0])[0]+T([b,0])[0])/2,T([0,0])[1]+28,b+" "+u)+lab(T([ax,0])[0]+(right?-10:10),(T([0,0])[1]+T([ax,h])[1])/2+6,h+" "+u,{a:right?"end":"start"});
+  return {q:right?`A right triangle has legs ${b} ${u} and ${h} ${u}. What is its area?`:`Find the area of a triangle with base ${b} ${u} and height ${h} ${u}.`,svg,a:A,show:fmt(A),unit:u+"²",hint:right?"In a right triangle, the legs are the base and the height.":"A = ½ × b × h.",steps:[`A = ½ × b × h`,`A = ½ × ${b} × ${h} = ½ × ${b*h}`,`A = ${fmt(A)} ${u}²`]};}],
+ ["Trapezoid",()=>{const u=pick(UN);let b1=r(2,12),b2=r(b1+1,b1+10),h=r(2,10);if((b1+b2)*h%2)h++;const A=(b1+b2)*h/2,o=r(0,b2-b1),T=fit([[0,0],[b2,0],[o+b1,h],[o,h]]);
+  const svg=pg([T([0,0]),T([b2,0]),T([o+b1,h]),T([o,h])],"#9be07a")+dash(T([o,0])[0],T([0,0])[1],T([o,h])[0],T([o,h])[1])+lab((T([0,0])[0]+T([b2,0])[0])/2,T([0,0])[1]+28,b2+" "+u)+lab((T([o,h])[0]+T([o+b1,h])[0])/2,T([o,h])[1]-12,b1+" "+u)+lab(T([o,0])[0]+10,(T([0,0])[1]+T([o,h])[1])/2+6,h+" "+u,{a:"start"});
+  return {q:`A trapezoid has bases ${b1} ${u} and ${b2} ${u} and height ${h} ${u}. What is its area?`,svg,a:A,unit:u+"²",hint:"Add the two bases, multiply by the height, then take half.",steps:[`A = ½ × (b₁ + b₂) × h`,`A = ½ × (${b1} + ${b2}) × ${h} = ½ × ${b1+b2} × ${h}`,`A = ½ × ${(b1+b2)*h} = ${A} ${u}²`]};}],
+ ["Composite",()=>{if(Math.random()<0.55){const W=r(6,14),H=r(5,12),nw=r(2,W-3),nh=r(2,H-3),a1=(W-nw)*H,a2=nw*(H-nh),A=a1+a2,pts=[[0,0],[W,0],[W,H-nh],[W-nw,H-nh],[W-nw,H],[0,H]],T=fit(pts);
+   const svg=pg(pts.map(T),"#9be07a")+lab((T([0,0])[0]+T([W,0])[0])/2,T([0,0])[1]+26,String(W))+lab(T([0,0])[0]-10,(T([0,0])[1]+T([0,H])[1])/2+6,String(H),{a:"end"})+lab((T([0,H])[0]+T([W-nw,H])[0])/2,T([0,H])[1]-10,String(W-nw))+lab(T([W,0])[0]+10,(T([W,0])[1]+T([W,H-nh])[1])/2+6,String(H-nh),{a:"start"});
+   return {q:"Find the area of this L-shaped figure. All corners are right angles. Lengths are in units.",big:"Find the area",svg,a:A,unit:"square units",hint:"Cut the L into two rectangles. Find each area, then add.",steps:[`Left rectangle: ${W-nw} × ${H} = ${a1}`,`Right rectangle: ${nw} × ${H-nh} = ${a2}`,`Total: ${a1} + ${a2} = ${A} square units`]};}
+  const W=r(8,16),H=r(6,12),c=r(2,Math.min(4,H-3)),A=W*H-c*c,T=fit([[0,0],[W,0],[W,H],[0,H]]),cx=(W-c)/2,cy=(H-c)/2;
+  const svg=pg([[0,0],[W,0],[W,H],[0,H]].map(T),"#9be07a")+pg([[cx,cy],[cx+c,cy],[cx+c,cy+c],[cx,cy+c]].map(T),"#ff8a8a",{fill:"#4a2410"})+lab((T([0,0])[0]+T([W,0])[0])/2,T([0,0])[1]+26,W+" ft")+lab(T([0,0])[0]-10,(T([0,0])[1]+T([0,H])[1])/2+6,H+" ft",{a:"end"})+lab(T([cx+c/2,0])[0],T([0,cy+c])[1]-8,c+" × "+c,{s:15,c:"#ff8a8a"});
+  return {q:`A ${W} ft by ${H} ft patio has a ${c} ft by ${c} ft square hole cut out for a tree. What is the area of the patio that is left?`,svg,a:A,unit:"ft²",hint:"Find the area of the whole rectangle, then subtract the square.",steps:[`Whole rectangle: ${W} × ${H} = ${W*H} ft²`,`Square hole: ${c} × ${c} = ${c*c} ft²`,`Left: ${W*H} − ${c*c} = ${A} ft²`]};}]]},
+{type:"scenario",t:"Fixing up the school",nav:"School makeover",who:"Job",sub:"Your class is helping fix up the school. Use area to plan each job.",end:"Area tells you how much to buy. Always use square units.",
+ steps:[["🧶","The reading room is 14 ft by 6 ft. Carpet costs $2 per square foot. How much will the carpet cost?",[["$168",1,"Area = 14 × 6 = 84 ft². Cost = 84 × $2 = $168."],["$80",0,"That uses the perimeter, 40 ft. Carpet covers the area: 14 × 6 = 84 ft², and 84 × $2 = $168."],["$84",0,"84 ft² is the area. Each square foot costs $2, so multiply by 2."]]],
+ ["⛵","The art club makes a triangle-shaped banner with base 10 ft and height 9 ft. How much fabric does it cover?",[["45 ft²",1,"A = ½ × 10 × 9 = 45 ft²."],["90 ft²",0,"90 is base × height. A triangle is half of that."],["19 ft²",0,"Adding the base and height does not give area."]]],
+ ["🎨","A wall is 15 ft by 11 ft. One can of paint covers 40 ft². How many cans should you buy?",[["5 cans",1,"Area = 165 ft². 165 ÷ 40 = 4.125, so 4 cans is not enough. Buy 5."],["4 cans",0,"4 cans cover only 160 ft². The wall is 165 ft², so you need one more can."],["26 cans",0,"Area means multiply 15 × 11, not add."]]],
+ ["🌻","The new garden is an L-shape: a 10 ft by 8 ft rectangle joined to a 2 ft by 2 ft square. What is its total area?",[["84 ft²",1,"80 + 4 = 84 ft². Find each part and add."],["80 ft²",0,"That is only the big rectangle. Add the small square too."],["76 ft²",0,"Subtract only when a part is cut out. Here the square is added on."]]]]}],
+sort:{t:"Which formula?",nav:"Sort it",sub:"Pick the area formula you would use for each figure.",bins:["A = b × h","A = ½ × b × h","A = ½ × (b₁ + b₂) × h"],
+ items:[["A rectangle 6 by 4",0,"A rectangle is a parallelogram: base times height."],["A parallelogram with base 9 and height 5",0,"A parallelogram uses base times height."],["A right triangle with legs 3 and 8",1,"A triangle is half of base times height."],["A triangle-shaped sail",1,"Any triangle uses one half times base times height."],["A shape with exactly one pair of parallel sides",2,"That is a trapezoid."],["A square floor tile",0,"A square is a rectangle: base times height."],["Half of a rectangle cut along its diagonal",1,"Cutting a rectangle on a diagonal makes two triangles."],["A trapezoid-shaped garden bed",2,"Trapezoids add the two bases, times height, then half."],["A rhombus with base 5 and height 4",0,"A rhombus is a parallelogram."],["A yield sign shape",1,"A yield sign is a triangle."]],
+ help:"<p>Parallelograms, rectangles, squares, and rhombuses: <b>b × h</b>.</p><p>Triangles: <b>half</b> of b × h.</p><p>Trapezoids: add the two parallel bases, multiply by h, then take half.</p>"},
+order:{t:"Area of a composite figure",nav:"Put in order",sub:"Put the steps for finding the area of a composite figure in order.",steps:["Look for simpler shapes inside the figure.","Draw lines to split it into rectangles and triangles.","Find any missing side lengths.","Find the area of each part.","Add the areas of the parts.","Label the answer in square units."],why:"Break the figure into shapes you know, find each area, then add them. Area is always in square units."},
+cer:{q:"Riley says a parallelogram with base 8 cm, slanted side 6 cm, and height 5 cm has an area of 48 cm². Is Riley right?",
+ claim:[["Riley is wrong. The area is 40 cm².",1],["Riley is right. The area is 48 cm².",0],["The area is 30 cm².",0]],
+ ev:[["The height must be perpendicular to the base, and the slanted side is not.",1],["Cutting a triangle off one end and sliding it makes an 8 by 5 rectangle.",1],["8 × 6 = 48, so the area must be 48.",0],["The slanted side is longer, so it gives the true area.",0]],
+ re:[["Area uses the base and the perpendicular height, so A = 8 × 5 = 40 cm². The slanted side is not part of the formula.",1],["You can use any two sides of a parallelogram to find its area.",0],["The longest measurement is always the height.",0]]},
+words:[["Area","The number of square units that cover a figure."],["Parallelogram","A quadrilateral with two pairs of parallel sides."],["Base","A side used to measure a figure's area."],["Height","The perpendicular distance from the base to the opposite side or vertex."],["Perpendicular","Meeting at a right angle."],["Trapezoid","A quadrilateral with at least one pair of parallel sides."],["Composite figure","A figure made of simpler shapes."],["Square unit","A square with sides 1 unit long, used to measure area."]],
+quiz:[["A parallelogram has base 9 m, height 10 m, and slanted side 13 m. What is its area?",["90 m²","117 m²","130 m²","45 m²"],"Use base × height: 9 × 10 = 90 m². The slanted side is not the height."],
+ ["What is the area of a triangle with base 10 ft and height 7 ft?",["35 ft²","70 ft²","17 ft²","24 ft²"],"½ × 10 × 7 = 35 ft²."],
+ ["A trapezoid has bases 6 cm and 14 cm and height 4 cm. What is its area?",["40 cm²","80 cm²","24 cm²","56 cm²"],"½ × (6 + 14) × 4 = ½ × 80 = 40 cm²."],
+ ["A parallelogram has area 84 in² and base 12 in. What is its height?",["7 in","72 in","14 in","96 in"],"Height = area ÷ base = 84 ÷ 12 = 7 in."],
+ ["A 10 × 8 rectangle has a 2 × 2 square cut out. What area is left?",["76 square units","84 square units","80 square units","72 square units"],"80 − 4 = 76 square units."],
+ ["Why is a triangle's area ½ × b × h?",["Two matching triangles make a parallelogram","A triangle has 3 sides","The height is always half the base","A triangle is half of a square"],"Two copies of the same triangle fit together into a parallelogram with area b × h."],
+ ["The height of a parallelogram is…",["Perpendicular to the base","The slanted side","Always the longest side","Parallel to the base"],"Height is measured at a right angle to the base."],
+ ["Area is labeled in…",["Square units","Cubic units","Plain units","Degrees"],"Area counts squares, so it uses square units like ft²."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

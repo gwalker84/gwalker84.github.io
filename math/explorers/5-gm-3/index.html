@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angles &amp; Measurement · 5.GM.3</title>
+<meta name="description" content="Swing a ray on a protractor, find the partner angle on a straight line, and stretch feet into inches and meters into centimeters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt}=MXK;
+const RAD=Math.PI/180;
+/* point at angle a (degrees, counterclockwise from the right) and distance d from (cx,cy) */
+const P=(cx,cy,a,d)=>[cx+d*Math.cos(a*RAD),cy-d*Math.sin(a*RAD)];
+const f1=x=>x.toFixed(1);
+const cls=a=>a<90?"Acute":a===90?"Right":a<180?"Obtuse":"Straight";
+const ray=(cx,cy,a,d,c,w)=>{const p=P(cx,cy,a,d);return `<line x1="${cx}" y1="${cy}" x2="${f1(p[0])}" y2="${f1(p[1])}" stroke="${c||"#ffd27a"}" stroke-width="${w||4}" stroke-linecap="round"/>`;};
+/* arc from angle a to angle b (b > a, b - a at most 180) */
+function arc(cx,cy,a,b,rad,c){if(b-a<0.5)return "";const p=P(cx,cy,a,rad),q=P(cx,cy,b,rad);
+ if(Math.abs(b-a-90)<1e-9){const u=P(cx,cy,a,rad*0.55),v=P(cx,cy,b,rad*0.55),w=[u[0]+v[0]-cx,u[1]+v[1]-cy];return `<polyline points="${f1(u[0])},${f1(u[1])} ${f1(w[0])},${f1(w[1])} ${f1(v[0])},${f1(v[1])}" fill="none" stroke="${c}" stroke-width="3"/>`;}
+ return `<path d="M${f1(p[0])} ${f1(p[1])} A${rad} ${rad} 0 0 0 ${f1(q[0])} ${f1(q[1])}" fill="none" stroke="${c}" stroke-width="3.5"/>`;}
+/* a protractor centered at (cx,cy) */
+function prot(cx,cy,R){let g=`<path d="M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy} Z" fill="#ffffff12" stroke="#cfe8d4" stroke-width="2"/>`;
+ for(let a=0;a<=180;a+=5){const o=P(cx,cy,a,R),i=P(cx,cy,a,R-(a%10?8:16));g+=`<line x1="${f1(o[0])}" y1="${f1(o[1])}" x2="${f1(i[0])}" y2="${f1(i[1])}" stroke="#cfe8d4" stroke-width="${a%10?1:2}"/>`;
+  if(a%10===0){const t=P(cx,cy,a,R-30);g+=S.t(f1(t[0]),f1(a%180?t[1]+5:t[1]-10),String(a),{s:13,c:"#cfe8d4",w:700});}}
+ return g+`<circle cx="${cx}" cy="${cy}" r="5" fill="#fff"/>`;}
+/* an angle picture: vertex (cx,cy), first ray at rot, opening th, optional label */
+function angPic(cx,cy,rot,th,len,lab){let g=ray(cx,cy,rot,len)+ray(cx,cy,rot+th,len)+arc(cx,cy,rot,rot+th,42,"#9be07a")+`<circle cx="${cx}" cy="${cy}" r="6" fill="#fff"/>`;
+ if(lab){const t=P(cx,cy,rot+th/2,78);g+=S.t(f1(t[0]),f1(t[1]+7),lab,{s:22,w:800,c:"#9be07a"});}return g;}
+/* unit ladder data: [big unit, small unit, how many small in one big, marks drawn per big unit] */
+const UN={ft:["ft","in",12,12],yd:["yd","ft",3,3],m:["m","cm",100,10],cm:["cm","mm",10,10]};
+window.EX=MXK.make({code:"5.GM.3",grade:5,dom:"gm",unit:"math5-gm3",short:"Angles & units",title:"Angles & Measurement",
+std:"Measure and classify angles with a protractor, find a missing angle on a straight line, and convert lengths within the customary and metric systems to solve problems.",
+card:"Swing a ray on a protractor, find the partner angle on a straight line, and stretch feet into inches and meters into centimeters.",
+lede:"An <b>angle</b> is measured in <b>degrees</b> with a protractor. A length can be written in different <b>units</b>, like feet or inches. Click each card to see how it works.",
+posterTitle:"Turning and Measuring",
+tiles:[["angle","∠","Angles & Degrees","Two rays, one vertex","An <b>angle</b> is made by two rays that share an endpoint called the <b>vertex</b>. Angles are measured in <b>degrees</b> (°).","A quarter turn is 90°. A half turn is 180°."],
+["prot","📐","Using a Protractor","Line up, then read","Put the center mark on the vertex. Line up one ray with 0°. Read the number where the other ray crosses the scale.","A ray that crosses at 40° makes a 40° angle."],
+["kinds","90°","Kinds of Angles","Acute, right, obtuse","<b>Acute</b>: less than 90°. <b>Right</b>: exactly 90°. <b>Obtuse</b>: between 90° and 180°. <b>Straight</b>: exactly 180°.","47° is acute. 142° is obtuse. The corner of a sheet of paper is a right angle."],
+["line","180°","Straight-Line Pairs","They add to 180°","Two angles that make a straight line add up to 180°. Subtract to find the missing one.","One angle is 85°. The other is 180° − 85° = 95°."],
+["cust","📏","Customary Length","Inches, feet, yards","1 foot = 12 inches. 1 yard = 3 feet = 36 inches. 1 mile = 5,280 feet.","4 ft = 4 × 12 = 48 in."],
+["metric","cm","Metric Length","Powers of 10","1 cm = 10 mm. 1 m = 100 cm. 1 km = 1,000 m. The metric system is built on 10s.","3 m = 300 cm. 450 cm = 4.5 m."],
+["muldiv","× ÷","Multiply or Divide?","Big or small unit","Going to a <b>smaller</b> unit, you need more of them, so <b>multiply</b>. Going to a <b>larger</b> unit, you need fewer, so <b>divide</b>.","5 yd = 5 × 3 = 15 ft. 15 ft = 15 ÷ 3 = 5 yd."],
+["mixed","ft+in","Mixed Units","Same unit first","Before you add, subtract, or compare, change everything to the same unit.","6 ft − 18 in: 6 ft = 72 in, so 72 − 18 = 54 in."]],
+sims:[
+{type:"model",t:"Protractor",nav:"Protractor",sub:"Swing the yellow ray. Read the angle on the protractor and see what kind of angle it is.",
+ ctl:[{k:"a",l:"Angle",min:5,max:180,v:50,u:"°"}],btns:[["one","Measure the angle"],["pair","Show the straight-line partner"]],
+ draw(v){const a=v.a,cx=320,cy=320,R=230,pair=v.btn==="pair",k=cls(a);let g=prot(cx,cy,R);
+  if(pair){g+=ray(cx,cy,180,R+15,"#cfe8d4",3);if(a<180){g+=arc(cx,cy,a,180,78,"#f7a8ff");if(180-a>=20){const t=P(cx,cy,(a+180)/2,112);g+=S.t(f1(t[0]),f1(t[1]+7),(180-a)+"°",{s:20,w:800,c:"#f7a8ff"});}}}
+  g+=ray(cx,cy,0,R+15)+ray(cx,cy,a,R+15)+arc(cx,cy,0,a,58,"#9be07a");
+  const la=a>=20?a/2:a+14,t=P(cx,cy,la,100);g+=S.t(f1(t[0]),f1(t[1]+7),a+"°",{s:20,w:800,c:"#9be07a"});
+  g+=`<circle cx="${cx}" cy="${cy}" r="6" fill="#fff"/>`;
+  g+=S.t(320,40,pair?(a<180?`${a}° + ${180-a}° = 180°`:"180°: the angle is already a straight line"):`${a}° is ${k==="Acute"||k==="Obtuse"?"an":"a"} ${k.toLowerCase()} angle`,{s:22,w:800});
+  return {svg:g,read:[["Angle",a+"°"],["Kind",k],["Straight-line partner",(180-a)+"°"]],
+   big:pair?["Angles on a straight line",a<180?`The yellow angle and the pink angle sit on one straight line, so they add to 180°. 180 − ${a} = ${180-a}.`:"A straight angle is 180°. There is no room left for a partner angle."]:
+    [k+" angle",k==="Acute"?"Less than 90°. It is narrower than the corner of a sheet of paper.":k==="Right"?"Exactly 90°, like the corner of a sheet of paper. The small square marks a right angle.":k==="Obtuse"?"More than 90° but less than 180°. It is wider than a corner of paper.":"Exactly 180°. The two rays make a straight line."]};}},
+{type:"model",t:"Unit ladder",nav:"Unit ladder",sub:"Pick two units. Make the length longer and watch how many small units fit inside.",
+ ctl:[{k:"n",l:"Big units",min:1,max:6,v:3},{k:"x",l:"Extra small units",min:0,max:11,v:0}],btns:[["ft","Feet to inches"],["yd","Yards to feet"],["m","Meters to centimeters"],["cm","Centimeters to millimeters"]],
+ draw(v){const [B,Sm,k,marks]=UN[v.btn]||UN.ft,n=v.n,x=Math.min(v.x,k-1),tot=n*k+x,sw=Math.min(140,520/(n+1)),len=(n+x/k)*sw,x0=320-len/2,y=110,h=56;let g="";
+  for(let i=0;i<n;i++){const X=x0+i*sw;g+=`<rect x="${f1(X)}" y="${y}" width="${f1(sw)}" height="${h}" fill="${i%2?"#ffd27a":"#9be07a"}" fill-opacity="0.85" stroke="#fff" stroke-width="2"/>`;
+   for(let j=1;j<marks;j++){const mx=X+j*sw/marks;g+=`<line x1="${f1(mx)}" y1="${y+h}" x2="${f1(mx)}" y2="${y+h-14}" stroke="#13240f" stroke-width="1.5"/>`;}
+   g+=S.t(f1(X+sw/2),y-12,"1 "+B,{s:15,c:"#fff"});g+=S.t(f1(X+sw),y+h+24,fmt((i+1)*k),{s:14,c:"#cfe8d4"});}
+  if(x){const X=x0+n*sw,w=x/k*sw;g+=`<rect x="${f1(X)}" y="${y}" width="${f1(Math.max(w,3))}" height="${h}" fill="#f7a8ff" stroke="#fff" stroke-width="2"/>`;g+=S.t(f1(X+Math.max(w,3)/2),y-12,"+"+x,{s:15,c:"#f7a8ff"});}
+  g+=S.t(f1(x0),y+h+24,"0",{s:14,c:"#cfe8d4"})+S.t(320,y+h+50,`Numbers under the bar are ${Sm}${marks<k?`. Each mark is ${k/marks} ${Sm}`:""}.`,{s:14,c:"#cfe8d4"});
+  const big=x?`${n} ${B} ${x} ${Sm}`:`${n} ${B}`;
+  g+=S.t(320,266,`1 ${B} = ${fmt(k)} ${Sm}`,{s:18,c:"#ffd27a"});
+  g+=S.t(320,304,`${big} = ${n} × ${fmt(k)}${x?" + "+x:""} = ${fmt(tot)} ${Sm}`,{s:22,w:800});
+  g+=S.t(320,338,x?`Big to small: multiply, then add the extra ${Sm}.`:`Back again: ${fmt(tot)} ÷ ${fmt(k)} = ${n} ${B}`,{s:16,c:"#cfe8d4"});
+  return {svg:g,read:[["Length",big],["In "+Sm,fmt(tot)+" "+Sm],["One "+B,fmt(k)+" "+Sm]],
+   big:["More small units, fewer big units",`A ${B} is bigger than a ${Sm}, so it takes ${fmt(k)} ${Sm} to make 1 ${B}. To change ${B} to ${Sm}, multiply by ${fmt(k)}. To change ${Sm} to ${B}, divide by ${fmt(k)}.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Classify",()=>{const k=pick(["Acute","Right","Obtuse","Straight"]),a=k==="Acute"?r(10,80):k==="Right"?90:k==="Obtuse"?r(100,170):180,rot=pick([0,0,15,30,-15]);
+  return {q:`What kind of angle measures <b>${a}°</b>?`,svg:angPic(320,200,rot,a,135,a+"°"),choices:["Acute","Right","Obtuse","Straight"],a:k,
+   hint:"Compare with 90° (a corner) and 180° (a straight line).",steps:[a<90?`${a}° is less than 90°.`:a===90?"It is exactly 90°.":a<180?`${a}° is more than 90° but less than 180°.`:"It is exactly 180°.",`So it is ${k.toLowerCase()}.`]};}],
+ ["Measure",()=>{if(r(0,1)){const a=r(2,34)*5,cx=320,cy=315,R=220;let g=prot(cx,cy,R)+ray(cx,cy,0,R+12)+ray(cx,cy,a,R+12)+arc(cx,cy,0,a,50,"#9be07a")+`<circle cx="${cx}" cy="${cy}" r="6" fill="#fff"/>`;
+   return {q:"The protractor is lined up on the vertex and one ray is on 0°. What does the angle measure?",svg:g,a:a,unit:"°",hint:"Start at 0° on the bottom ray. Follow the numbers up to where the other ray crosses.",steps:[`The other ray crosses between ${Math.floor(a/10)*10} and ${Math.floor(a/10)*10+10}${a%10?`, at the middle mark`:", on a big mark"}.`,`The angle measures ${a}°. That is ${cls(a).toLowerCase()}.`]};}
+  const x=r(25,155),cx=320,cy=250;let g=`<line x1="90" y1="${cy}" x2="550" y2="${cy}" stroke="#ffd27a" stroke-width="4" stroke-linecap="round"/>`+ray(cx,cy,x,190)+arc(cx,cy,0,x,48,"#9be07a")+arc(cx,cy,x,180,66,"#f7a8ff")+`<circle cx="${cx}" cy="${cy}" r="6" fill="#fff"/>`;
+  const t1=P(cx,cy,x/2,88),t2=P(cx,cy,(x+180)/2,104);g+=S.t(f1(t1[0]),f1(t1[1]+7),x+"°",{s:22,w:800,c:"#9be07a"})+S.t(f1(t2[0]),f1(t2[1]+7),"?",{s:26,w:800,c:"#f7a8ff"});
+  return {q:`Two angles make a straight line. One is <b>${x}°</b>. What is the other angle?`,svg:g,a:180-x,unit:"°",hint:"Angles on a straight line add to 180°.",steps:["The two angles add to 180°.",`180 − ${x} = ${180-x}°.`]};}],
+ ["Convert",()=>{const t=r(1,12);let n,q,a,u,h,st;
+  if(t===1){n=r(2,12);q=`${n} feet = ___ inches`;a=n*12;u="in";h="1 foot = 12 inches. Feet to inches is big to small, so multiply.";st=[`1 ft = 12 in.`,`${n} × 12 = ${a} in.`];}
+  else if(t===2){n=r(2,15);q=`${n} yards = ___ feet`;a=n*3;u="ft";h="1 yard = 3 feet. Multiply to go to the smaller unit.";st=[`1 yd = 3 ft.`,`${n} × 3 = ${a} ft.`];}
+  else if(t===3){a=r(2,10);n=a*12;q=`${n} inches = ___ feet`;u="ft";h="12 inches make 1 foot. Inches to feet is small to big, so divide.";st=[`12 in = 1 ft.`,`${n} ÷ 12 = ${a} ft.`];}
+  else if(t===4){a=r(2,12);n=a*3;q=`${n} feet = ___ yards`;u="yd";h="3 feet make 1 yard. Divide to go to the larger unit.";st=[`3 ft = 1 yd.`,`${n} ÷ 3 = ${a} yd.`];}
+  else if(t===5){const f=r(2,6),i=r(1,11);a=f*12+i;q=`${f} ft ${i} in = ___ inches`;u="in";h="Change the feet to inches first, then add the extra inches.";st=[`${f} ft = ${f} × 12 = ${f*12} in.`,`${f*12} + ${i} = ${a} in.`];}
+  else if(t===6){n=r(1,5);a=n*36;q=`${n} yard${n>1?"s":""} = ___ inches`;u="in";h="1 yard = 36 inches.";st=[`1 yd = 36 in.`,`${n} × 36 = ${a} in.`];}
+  else if(t===7){n=r(2,12);a=n*100;q=`${n} meters = ___ centimeters`;u="cm";h="1 meter = 100 centimeters. Multiply by 100.";st=[`1 m = 100 cm.`,`${n} × 100 = ${a} cm.`];}
+  else if(t===8){n=r(3,60);a=n*10;q=`${n} centimeters = ___ millimeters`;u="mm";h="1 centimeter = 10 millimeters. Multiply by 10.";st=[`1 cm = 10 mm.`,`${n} × 10 = ${a} mm.`];}
+  else if(t===9){n=r(2,9);a=n*1000;q=`${n} kilometers = ___ meters`;u="m";h="1 kilometer = 1,000 meters. Multiply by 1,000.";st=[`1 km = 1,000 m.`,`${n} × 1,000 = ${fmt(a)} m.`];}
+  else if(t===10){n=r(101,999);a=n/100;q=`${n} centimeters = ___ meters`;u="m";h="100 centimeters make 1 meter. Divide by 100: move the decimal point 2 places left.";st=[`100 cm = 1 m.`,`${n} ÷ 100 = ${fmt(a,2)} m.`];}
+  else if(t===11){n=r(11,99);a=n/10;q=`${n} millimeters = ___ centimeters`;u="cm";h="10 millimeters make 1 centimeter. Divide by 10.";st=[`10 mm = 1 cm.`,`${n} ÷ 10 = ${fmt(a,1)} cm.`];}
+  else{const d=r(11,59);n=d/10;a=d*10;q=`${fmt(n,1)} meters = ___ centimeters`;u="cm";h="1 meter = 100 centimeters. Multiply by 100: move the decimal point 2 places right.";st=[`1 m = 100 cm.`,`${fmt(n,1)} × 100 = ${a} cm.`];}
+  return {q:`<b>${q}</b>`,big:q,a:a,show:fmt(a,2),unit:u,hint:h,steps:st};}],
+ ["Word problems",()=>{const t=r(1,5);
+  if(t===1){const L=r(5,9),c=r(5,30),a=L*12-c;return {q:`A board is <b>${L} ft</b> long. You cut off <b>${c} in</b>. How many inches are left?`,big:`${L} ft − ${c} in`,a,unit:"in",hint:"Change the feet to inches first.",steps:[`${L} ft = ${L} × 12 = ${L*12} in.`,`${L*12} − ${c} = ${a} in.`]};}
+  if(t===2){const A=r(2,6),B=r(20,95),a=A*100-B;return {q:`Rope A is <b>${A} m</b> long. Rope B is <b>${B} cm</b> long. How much longer is Rope A, in centimeters?`,big:`${A} m vs ${B} cm`,a,unit:"cm",hint:"Change meters to centimeters first. 1 m = 100 cm.",steps:[`${A} m = ${A*100} cm.`,`${A*100} − ${B} = ${a} cm.`]};}
+  if(t===3){const y=r(2,9),f=r(1,2),a=y*3+f;return {q:`Kai runs <b>${y} yd</b> and then <b>${f} ft</b> more. How many feet does Kai run in all?`,big:`${y} yd + ${f} ft`,a,unit:"ft",hint:"1 yard = 3 feet. Change the yards to feet, then add.",steps:[`${y} yd = ${y} × 3 = ${y*3} ft.`,`${y*3} + ${f} = ${a} ft.`]};}
+  if(t===4){const n=r(3,6),c=r(21,49),a=n*c/100;return {q:`${n} pieces of tape are each <b>${c} cm</b> long. What is the total length in <b>meters</b>?`,big:`${n} × ${c} cm`,a,show:fmt(a,2),unit:"m",hint:"Find the total in centimeters, then divide by 100.",steps:[`${n} × ${c} = ${n*c} cm.`,`${n*c} ÷ 100 = ${fmt(a,2)} m.`]};}
+  const A=r(12,35),B=r(60,340),Acm=A*10;if(B===Acm)return {q:`A red ribbon is <b>${fmt(A/10,1)} m</b> long. A blue ribbon is <b>${B+5} cm</b> long. How much longer is the blue ribbon, in centimeters?`,big:`${fmt(A/10,1)} m vs ${B+5} cm`,a:5,unit:"cm",hint:"Change meters to centimeters first.",steps:[`${fmt(A/10,1)} m = ${Acm} cm.`,`${B+5} − ${Acm} = 5 cm.`]};
+  const red=Acm>B,a=Math.abs(Acm-B);return {q:`A red ribbon is <b>${fmt(A/10,1)} m</b> long. A blue ribbon is <b>${B} cm</b> long. How much longer is the ${red?"red":"blue"} ribbon, in centimeters?`,big:`${fmt(A/10,1)} m vs ${B} cm`,a,unit:"cm",hint:"Change meters to centimeters first. 1 m = 100 cm.",steps:[`${fmt(A/10,1)} m = ${fmt(A/10,1)} × 100 = ${Acm} cm.`,red?`${Acm} − ${B} = ${a} cm.`:`${B} − ${Acm} = ${a} cm.`]};}]]},
+{type:"scenario",t:"Build a birdhouse",nav:"Birdhouse",who:"Step",sub:"You are building a birdhouse for the school garden. Use angles and unit conversions to follow the plans.",end:"Convert to the same unit, then do the math.",
+ steps:[["🪵","Your board is 6 ft long. The plans are written in inches. How long is the board in inches?",[["72 in",1,"1 ft = 12 in, so 6 × 12 = 72 in."],["18 in",0,"6 × 3 = 18 changes yards to feet. A foot has 12 inches: 6 × 12 = 72 in."],["60 in",0,"A foot has 12 inches, not 10. 6 × 12 = 72 in."]]],
+ ["🪚","You cut 18 in off the 72 in board for the floor. How much board is left?",[["54 in",1,"72 − 18 = 54 in. That is 4 ft 6 in."],["90 in",0,"Cutting takes length away. Subtract: 72 − 18 = 54 in."],["12 in",0,"18 − 6 mixes feet and inches. Use 72 in: 72 − 18 = 54 in."]]],
+ ["🏠","The two roof boards meet at the top at a 100° angle. What kind of angle is that?",[["Obtuse",1,"100° is more than 90° but less than 180°, so it is obtuse."],["Acute",0,"Acute angles are less than 90°. 100° is more than 90°."],["Right",0,"A right angle is exactly 90°. 100° is wider."]]],
+ ["🐦","The entrance hole should be 38 mm wide. Your ruler shows centimeters. How wide is the hole in centimeters?",[["3.8 cm",1,"10 mm = 1 cm, so 38 ÷ 10 = 3.8 cm."],["380 cm",0,"Millimeters to centimeters is small to big, so divide, not multiply."],["0.38 cm",0,"That divides by 100. A centimeter has 10 millimeters: 38 ÷ 10 = 3.8 cm."]]]]}],
+sort:{t:"Acute, right, or obtuse?",nav:"Sort it",sub:"Decide what kind of angle each one is.",bins:["Acute","Right","Obtuse"],
+ items:[["47°",0,"47° is less than 90°."],["142°",2,"142° is between 90° and 180°."],["90°",1,"Exactly 90° is a right angle."],["89°",0,"89° is just under 90°, so it is acute."],["91°",2,"91° is just over 90°, so it is obtuse."],["179°",2,"179° is less than 180°, so it is still obtuse."],["The corner of a sheet of paper",1,"Paper corners are square: 90°."],["Clock hands at 3:00",1,"The hands make a quarter turn: 90°."],["Clock hands at 1:00",0,"The hands are close together: 30°."],["Clock hands at 5:00",2,"The hands are far apart: 150°."]],
+ help:"<p><b>Acute</b>: less than 90°.</p><p><b>Right</b>: exactly 90°, like a paper corner.</p><p><b>Obtuse</b>: more than 90° but less than 180°.</p>"},
+order:{t:"Measure with a protractor",nav:"Put in order",sub:"Put the steps in order to measure an angle with a protractor.",steps:["Find the vertex of the angle","Place the center mark of the protractor on the vertex","Line up one ray with the 0° line","Follow the scale that starts at 0 on that ray","Read the number where the other ray crosses the scale","Write the measure with the degree symbol"],why:"The center mark goes on the vertex and one ray goes on 0°. Then you read the same scale up to the other ray."},
+cer:{q:"Jada says 3 m is shorter than 250 cm because 3 is less than 250. Is she right?",
+ claim:[["Jada is wrong: 3 m is longer than 250 cm.",1],["Jada is right: 3 m is shorter.",0],["They are the same length.",0]],
+ ev:[["1 m = 100 cm, so 3 m = 300 cm.",1],["300 cm is more than 250 cm.",1],["3 is less than 250, so 3 m must be shorter.",0],["A meter is a much longer unit than a centimeter.",1],["Meters and centimeters are the same size.",0]],
+ re:[["You must change both lengths to the same unit before you compare. 3 m = 300 cm, and 300 is more than 250.",1],["The bigger number is always the longer length.",0],["Metric units cannot be compared.",0]]},
+words:[["Angle","Two rays that share an endpoint, called the vertex."],["Protractor","A tool used to measure angles in degrees."],["Acute angle","An angle less than 90°."],["Right angle","An angle that measures exactly 90°."],["Obtuse angle","An angle greater than 90° but less than 180°."],["Straight angle","An angle that measures 180°. It looks like a straight line."],["Convert","To change a measurement to a different unit."],["Metric system","A measurement system based on powers of 10, like cm and m."]],
+quiz:[["Classify a 135° angle.",["Obtuse","Acute","Right","Straight"],"135° is more than 90° but less than 180°, so it is obtuse."],
+ ["Two angles form a straight line. One is 65°. What is the other?",["115°","25°","295°","65°"],"Angles on a straight line add to 180°. 180 − 65 = 115°."],
+ ["8 feet = ___ inches",["96","20","80","24"],"1 ft = 12 in, so 8 × 12 = 96 in."],
+ ["6 ft 4 in = ___ inches",["76","64","10","72"],"6 × 12 = 72 in, and 72 + 4 = 76 in."],
+ ["7 meters = ___ centimeters",["700","70","7,000","107"],"1 m = 100 cm, so 7 × 100 = 700 cm."],
+ ["350 centimeters = ___ meters",["3.5","35","0.35","35,000"],"100 cm = 1 m, so 350 ÷ 100 = 3.5 m."],
+ ["A board is 5 ft long. You cut off 14 in. How many inches are left?",["46","74","9","60"],"5 ft = 60 in, and 60 − 14 = 46 in."],
+ ["What is the measure of a straight angle?",["180°","90°","360°","100°"],"A straight angle makes a straight line: 180°."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

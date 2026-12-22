@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proportions &amp; Percent Problems · 7.A.2</title>
+<meta name="description" content="Stretch and shrink price tags with discounts, tax, tips, and markups, grow savings with simple interest, and solve proportions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt}=MXK;
+const $=x=>"$"+Number(x).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const c2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const dec=p=>fmt(p/100,4); /* 8% -> 0.08 */
+window.EX=MXK.make({code:"7.A.2",grade:7,dom:"alg",unit:"math7-a2",short:"Percent problems",title:"Proportions & Percent Problems",
+std:"Solve proportions, find percent increase and decrease, and solve real-world percent problems with sales tax, tips, discounts, markups, and simple interest.",
+card:"Stretch and shrink price tags with discounts, tax, tips, and markups, grow savings with simple interest, and solve proportions.",
+lede:"Percents are everywhere: sale signs, receipts, tips, and bank accounts. A <b>proportion</b> says two ratios are equal, and a percent is a ratio out of 100. Click each card to see how it works.",
+posterTitle:"Percents in Real Life",
+tiles:[["prop","3/5=x/40","Proportions","Two equal ratios","A <b>proportion</b> says two ratios are equal. Find the scale factor, or use cross products, to find a missing value.","3/5 = x/40. 5 × 8 = 40, so x = 3 × 8 = 24. Cross products: 3 × 40 = 5x, so x = 24."],
+["change","%","Percent Change","Divide by the original","Percent change = amount of change ÷ <b>original</b> amount × 100. Always divide by the original amount.","$40 to $50: change $10. 10 ÷ 40 = 0.25, a 25% increase."],
+["down","📉","Percent Decrease","When it goes down","Find how much it dropped, then divide by the original amount.","200 students to 170: change 30. 30 ÷ 200 = 0.15, a 15% decrease."],
+["tax","🧾","Sales Tax","Added to the price","Sales tax is a percent of the price that is <b>added</b> on.","7% tax on $30: 0.07 × 30 = $2.10. Total: $32.10."],
+["tip","🍽️","Tips","Added for service","A tip is a percent of the bill that you add.","A 20% tip on a $50 bill: 0.20 × 50 = $10."],
+["disc","🏷️","Discounts","Taken off the price","A discount is <b>subtracted</b>. You can also multiply by the percent you still pay.","30% off $50: save $15, pay $35. Or 0.70 × 50 = $35."],
+["mark","🏪","Markups","Store price increase","A <b>markup</b> is the amount a store adds to what it paid, to set its selling price.","A $20 cost with a 40% markup: 0.40 × 20 = $8. It sells for $28."],
+["int","🏦","Simple Interest","I = prt","Simple interest: I = prt. p is the principal (starting money), r is the yearly rate as a decimal, and t is the time in years.","$500 at 4% for 3 years: I = 500 × 0.04 × 3 = $60. Balance: $560."]],
+sims:[
+{type:"model",t:"Price tag lab",nav:"Price tags",sub:"Set a price and a percent. Pick discount, tax, tip, or markup. The bar shows 100% of the price and what is taken off or added on.",
+ ctl:[{k:"p",l:"Price",min:10,max:200,step:5,v:40,f:x=>"$"+x},{k:"pc",l:"Percent",min:0,max:50,step:5,v:25,u:"%"}],btns:[["disc","🏷️ Discount"],["tax","🧾 Tax"],["tip","🍽️ Tip"],["mark","🏪 Markup"]],
+ draw(v){const p=v.p,pc=v.pc,m=v.btn||"disc",down=m==="disc",amt=c2(p*pc/100),nw=down?c2(p-amt):c2(p+amt),W=360,x0=60,name={disc:"Discount",tax:"Tax",tip:"Tip",mark:"Markup"}[m];
+  let g=S.t(320,28,`${m==="mark"?"Store cost":"Price"}: ${$(p)}`,{s:18,c:"#fff"});
+  for(let i=0;i<=15;i++){const x=x0+i*W/10;g+=`<line x1="${x}" y1="60" x2="${x}" y2="67" stroke="#cfd6f5" stroke-width="1.5"/>`+(i%5===0?S.t(x,56,i*10+"%",{s:13,c:"#cfd6f5"}):"");}
+  g+=`<rect x="${x0}" y="72" width="${W}" height="50" rx="6" fill="#2f4fa8" stroke="#fff" stroke-width="2"/>`+S.t(x0+W/2,104,`${$(p)} = 100%`,{s:18});
+  const y2=170,keep=W*(down?100-pc:100)/100,ex=W*pc/100;
+  g+=`<rect x="${x0}" y="${y2}" width="${Math.max(keep,0)}" height="50" rx="6" fill="#9be07a"/>`;
+  if(pc>0){if(down)g+=`<rect x="${x0+keep}" y="${y2}" width="${ex}" height="50" rx="6" fill="none" stroke="#ffb36b" stroke-width="3" stroke-dasharray="7 5"/>`;
+   else g+=`<rect x="${x0+W}" y="${y2}" width="${ex}" height="50" rx="6" fill="#ffd27a"/>`;}
+  if(keep>=110)g+=S.t(x0+keep/2,y2+32,down?`Pay ${100-pc}%`:"100%",{s:17,c:"#16204a"});
+  if(pc>=10)g+=S.t(down?x0+keep+ex/2:x0+W+ex/2,y2+32,(down?"−":"+")+pc+"%",{s:16,c:down?"#ffb36b":"#16204a"});
+  const mult=fmt((down?100-pc:100+pc)/100,2);
+  g+=S.t(320,262,`${name}: ${pc}% of ${$(p)} = ${dec(pc)} × ${p} = ${$(amt)}`,{s:17,c:"#ffd27a"});
+  g+=S.t(320,298,`${down?"Sale price":m==="mark"?"Selling price":"Total"}: ${$(p)} ${down?"−":"+"} ${$(amt)} = ${$(nw)}`,{s:20,w:800});
+  g+=S.t(320,332,`Shortcut: ${mult} × ${p} = ${$(nw)}`,{s:16,c:"#cfe8d4"});
+  return {svg:g,read:[[name,$(amt)],[down?"Sale price":m==="mark"?"Selling price":"Total",$(nw)],["Percent change",(down&&pc?"−":"+")+pc+"%"]],
+   big:[down?"Taken off":"Added on",down?`A ${pc}% discount means you pay ${100-pc}% of the price. Multiply by ${mult} to get the sale price in one step.`:`A ${pc}% ${name.toLowerCase()} means you pay 100% + ${pc}% = ${100+pc}% of the ${m==="mark"?"cost":"price"}. Multiply by ${mult} in one step.`]};}},
+{type:"model",t:"Simple interest bank",nav:"Interest bank",sub:"Save money in a bank that pays simple interest. Each year you earn the same amount of interest, so the balance grows in equal steps.",
+ ctl:[{k:"P",l:"Principal",min:100,max:2000,step:100,v:500,f:x=>"$"+x},{k:"rt",l:"Rate per year",min:1,max:10,v:4,u:"%"},{k:"t",l:"Time",min:1,max:10,v:3,u:" years"}],
+ draw(v){const P=v.P,rt=v.rt,t=v.t,I1=P*rt/100,I=I1*t,tot=P+I,L=90,R=610,T=70,B=300,max=tot,bw=(R-L)/(t+1);
+  let g=S.t(320,36,`I = prt = ${P} × ${dec(rt)} × ${t} = ${$(I)}`,{s:22,w:800,c:"#ffd27a"});
+  g+=`<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#fff" stroke-width="2"/>`;
+  for(let y=0;y<=t;y++){const hP=P/max*(B-T),hI=I1*y/max*(B-T),x=L+y*bw+bw*0.15,w=bw*0.7;
+   g+=`<rect x="${x}" y="${B-hP}" width="${w}" height="${hP}" fill="#2f4fa8" stroke="#fff" stroke-width="1"/>`;
+   if(y)g+=`<rect x="${x}" y="${B-hP-hI}" width="${w}" height="${hI}" fill="#ffd27a" stroke="#fff" stroke-width="1"/>`;
+   g+=S.t(x+w/2,B+20,String(y),{s:13,c:"#cfd6f5"});}
+  g+=S.t((L+R)/2,B+42,"Years",{s:14,c:"#fff"});
+  const lx=L+t*bw+bw/2;g+=S.t(Math.min(lx,560),T-10,$(tot),{s:16,w:800,c:"#9be07a"});
+  g+=S.t(L-8,B-P/max*(B-T)/2,"$"+P,{s:13,a:"end",c:"#cfd6f5"});
+  return {svg:g,read:[["Interest each year",$(I1)],["Total interest",$(I)],["Balance",$(tot)]],
+   big:["Same interest every year",`Blue is your principal, ${$(P)}. Each gold piece is one year of interest: ${dec(rt)} × ${P} = ${$(I1)}. After ${t} year${t>1?"s":""}, you have ${$(P)} + ${$(I)} = ${$(tot)}.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",kinds:[
+ ["Proportions",()=>{let a,b;do{a=r(1,9);b=r(2,10);}while(a===b);const m=r(2,8),t=r(0,1);
+  if(t===0)return {q:`Solve the proportion: <b>${a}/${b} = x/${b*m}</b>`,big:`${a}/${b} = x/${b*m}`,a:a*m,hint:`What do you multiply ${b} by to get ${b*m}? Do the same to ${a}.`,steps:[`${b} × ${m} = ${b*m}, so the scale factor is ${m}.`,`x = ${a} × ${m} = ${a*m}`,`Check with cross products: ${a} × ${b*m} = ${a*b*m} and ${b} × ${a*m} = ${a*b*m} ✓`]};
+  return {q:`Solve the proportion: <b>${a*m}/x = ${a}/${b}</b>`,big:`${a*m}/x = ${a}/${b}`,a:b*m,hint:"Use cross products: multiply across and set them equal.",steps:[`Cross products: ${a} × x = ${a*m} × ${b}`,`${a}x = ${a*m*b}`,`x = ${a*m*b} ÷ ${a} = ${b*m}`]};}],
+ ["Percent change",()=>{const pc=pick([5,10,15,20,25,30,40,50,60,75]),o=pick([20,40,60,80,100,120,160,200,240,300,400,500]),c=o*pc/100,u=r(0,1),n=u?o+c:o-c;
+  return {q:`A price goes from <b>$${o}</b> to <b>$${n}</b>. What is the percent ${u?"increase":"decrease"}?`,big:`$${o} → $${n}`,a:pc,unit:"%",hint:"Find the amount of change, then divide by the ORIGINAL amount.",steps:[`Change: ${Math.max(o,n)} − ${Math.min(o,n)} = ${c}`,`${c} ÷ ${o} = ${fmt(c/o,4)}`,`${fmt(c/o,4)} × 100 = ${pc}% ${u?"increase":"decrease"}`]};}],
+ ["Shopping",()=>{const t=r(0,4),p=pick([12,16,24,30,36,40,45,48,50,60,64,75,80,90,120]);
+  if(t===0){const pc=pick([5,6,7,8,9,10]),tax=c2(p*pc/100),tot=c2(p+tax);return {q:`A <b>$${p}</b> item has <b>${pc}%</b> sales tax. What is the total cost?`,big:`$${p} + ${pc}% tax`,a:tot,show:tot.toFixed(2),unit:"dollars",tol:0.005,hint:`Find ${pc}% of ${p}, then add it on.`,steps:[`Tax: ${dec(pc)} × ${p} = $${tax.toFixed(2)}`,`Total: $${p} + $${tax.toFixed(2)} = $${tot.toFixed(2)}`]};}
+  if(t===1){const pc=pick([10,15,20,25,30,40,50]),off=c2(p*pc/100),s=c2(p-off);return {q:`A <b>$${p}</b> jacket is <b>${pc}% off</b>. What is the sale price?`,big:`$${p}, ${pc}% off`,a:s,show:s.toFixed(2),unit:"dollars",tol:0.005,hint:`Find ${pc}% of ${p} and subtract. Or multiply by ${100-pc}%.`,steps:[`Discount: ${dec(pc)} × ${p} = $${off.toFixed(2)}`,`Sale price: $${p} − $${off.toFixed(2)} = $${s.toFixed(2)}`,`Shortcut: ${dec(100-pc)} × ${p} = $${s.toFixed(2)}`]};}
+  if(t===2){const pc=pick([15,18,20,25]),tip=c2(p*pc/100);return {q:`Leave a <b>${pc}%</b> tip on a <b>$${p}</b> bill. How much is the tip?`,big:`${pc}% of $${p}`,a:tip,show:tip.toFixed(2),unit:"dollars",tol:0.005,hint:`Change ${pc}% to a decimal and multiply.`,steps:[`${pc}% = ${dec(pc)}`,`${dec(pc)} × ${p} = $${tip.toFixed(2)}`]};}
+  if(t===3){const pc=pick([20,25,30,40,50,60,75,100]),mk=c2(p*pc/100),s=c2(p+mk);return {q:`A store pays <b>$${p}</b> for a game and marks it up <b>${pc}%</b>. What is the selling price?`,big:`$${p} + ${pc}% markup`,a:s,show:s.toFixed(2),unit:"dollars",tol:0.005,hint:"Find the markup amount and add it to the store's cost.",steps:[`Markup: ${dec(pc)} × ${p} = $${mk.toFixed(2)}`,`Selling price: $${p} + $${mk.toFixed(2)} = $${s.toFixed(2)}`]};}
+  const p2=pick([40,60,80,100,120]),pc=pick([20,25,50]),tx=pick([5,8,10]),s=c2(p2*(100-pc)/100),tax=c2(s*tx/100),tot=c2(s+tax);
+  return {q:`A <b>$${p2}</b> pair of shoes is <b>${pc}% off</b>. Then <b>${tx}%</b> tax is added to the sale price. What is the total?`,big:`$${p2}, ${pc}% off, ${tx}% tax`,a:tot,show:tot.toFixed(2),unit:"dollars",tol:0.005,hint:"Take the discount first. Then find the tax on the sale price.",steps:[`Sale price: ${dec(100-pc)} × ${p2} = $${s.toFixed(2)}`,`Tax: ${dec(tx)} × ${s.toFixed(2)} = $${tax.toFixed(2)}`,`Total: $${s.toFixed(2)} + $${tax.toFixed(2)} = $${tot.toFixed(2)}`]};}],
+ ["Simple interest",()=>{const P=pick([200,300,400,500,600,800,1000,1200,1500,2000]),rt=r(2,8),t=r(1,6),I=P*rt*t/100,tot=P+I,ask=r(0,1);
+  return {q:`<b>$${P}</b> is saved at <b>${rt}%</b> simple interest for <b>${t} year${t>1?"s":""}</b>. ${ask?"What is the total balance?":"How much interest is earned?"}`,big:`$${P} at ${rt}% for ${t} yr`,a:ask?tot:I,show:(ask?tot:I).toFixed(2),unit:"dollars",tol:0.005,hint:"Use I = prt. Write the rate as a decimal.",steps:[`I = prt = ${P} × ${dec(rt)} × ${t}`,`I = $${I.toFixed(2)}`].concat(ask?[`Balance = $${P} + $${I.toFixed(2)} = $${tot.toFixed(2)}`]:[])};}]]},
+{type:"scenario",t:"Back-to-school shopping",nav:"Shopping trip",who:"Stop",sub:"You have saved up for back-to-school shopping. Use percents to make smart choices at each stop.",end:"Discounts come off. Tax, tips, and interest go on.",
+ steps:[["👟","Shoes that cost $60 are 25% off. What is the sale price?",[["$45",1,"25% of 60 is 15. $60 − $15 = $45. Or 0.75 × 60 = 45."],["$35",0,"That takes $25 off. The discount is 25% of $60, which is $15."],["$15",0,"$15 is the discount, not the price you pay."]]],
+ ["🧾","The sales tax is 8% of the sale price, $45. What is your total?",[["$48.60",1,"0.08 × 45 = 3.60. $45 + $3.60 = $48.60."],["$64.80",0,"The tax is on the sale price, $45, not the original $60."],["$53.00",0,"That adds $8. The tax is 8% of $45, which is $3.60."]]],
+ ["🍕","Lunch costs $20. You leave a 15% tip. How much is the tip?",[["$3.00",1,"0.15 × 20 = 3.00. 10% is $2 and 5% is $1, so 15% is $3."],["$15.00",0,"15% does not mean $15. It means 15 out of every 100."],["$23.00",0,"$23 is the total with the tip. The tip itself is $3."]]],
+ ["🏦","You put $200 in savings at 3% simple interest for 2 years. How much interest do you earn?",[["$12",1,"I = prt = 200 × 0.03 × 2 = $12."],["$6",0,"$6 is one year of interest. Multiply by 2 years."],["$1,200",0,"The rate must be a decimal: 3% = 0.03, not 3."]]]]}],
+sort:{t:"Increase or decrease?",nav:"Sort it",sub:"Does each one make the amount go up or down?",bins:["Increase","Decrease"],
+ items:[["A 20% markup",0,"A markup is added to the store's cost."],["Sales tax of 8%",0,"Tax is added to the price."],["A 15% tip",0,"A tip is added to the bill."],["A 30% discount",1,"A discount is taken off the price."],["Clearance: 50% off",1,"Off means subtract."],["Interest earned on savings",0,"Interest adds money to your balance."],["A price drops from $80 to $60",1,"The new price is lower, a 25% decrease."],["A town grows from 500 to 550 people",0,"550 is more than 500, a 10% increase."],["Multiply the price by 0.75",1,"0.75 is less than 1, so you pay only 75%."],["Multiply the price by 1.08",0,"1.08 is more than 1. It adds 8%."]],
+ help:"<p>Tax, tips, markups, and interest are <b>added</b>. Discounts and sales are <b>taken off</b>.</p><p>A multiplier more than 1 increases. A multiplier less than 1 decreases.</p>"},
+order:{t:"Discount, then tax",nav:"Put in order",sub:"A $40 game is 25% off, and there is 8% sales tax. Put the steps in order.",steps:["Read the price: $40","Find the discount: 25% of $40 is $10","Subtract: the sale price is $30","Find the tax on the sale price: 8% of $30 is $2.40","Add: the total is $32.40"],why:"Stores take the discount first. Then the tax is found on the lower sale price, not on the original price."},
+cer:{q:"A price drops from $80 to $60. Leo divides 20 by 60 and says it is a 33% decrease. Is Leo right?",
+ claim:[["Leo is wrong: it is a 25% decrease.",1],["Leo is right: it is a 33% decrease.",0],["It is a 20% decrease.",0]],
+ ev:[["The change is $80 − $60 = $20.",1],["The original price is $80, so 20 ÷ 80 = 0.25.",1],["20 ÷ 60 is about 0.33.",0],["The price went down $20, so it is a 20% decrease.",0],["25% of $80 is $20, which matches the drop.",1]],
+ re:[["Percent change is the change divided by the ORIGINAL amount. The original is $80, so the decrease is 25%.",1],["Percent change is the change divided by the new amount.",0],["The amount of change in dollars is the same as the percent.",0]]},
+words:[["Proportion","An equation that says two ratios are equal, like 3/4 = 12/16."],["Cross products","The products you get by multiplying across a proportion."],["Percent increase","How much an amount went up, as a percent of the original."],["Percent decrease","How much an amount went down, as a percent of the original."],["Discount","An amount taken off the original price."],["Markup","The amount added to a store's cost to get the selling price."],["Sales tax","An amount added to a purchase, found as a percent of the price."],["Simple interest","Interest paid only on the principal: I = prt."]],
+quiz:[["Solve: 9/5 = x/40",["72","45","36","8"],"5 × 8 = 40, so x = 9 × 8 = 72."],
+ ["A population falls from 80 to 60. What is the percent decrease?",["25%","20%","33%","75%"],"The change is 20, and 20 ÷ 80 = 0.25."],
+ ["When you find percent change, you divide by…",["the original amount","the new amount","100","the sum of both amounts"],"Percent change always compares the change to the original."],
+ ["An $80 meal has 8% tax. What is the total?",["$86.40","$88.00","$80.08","$6.40"],"0.08 × 80 = 6.40, and $80 + $6.40 = $86.40."],
+ ["A $50 jacket is 30% off. What is the sale price?",["$35.00","$15.00","$20.00","$47.00"],"30% of 50 is 15. $50 − $15 = $35."],
+ ["A store pays $20 and uses a 40% markup. What is the selling price?",["$28","$8","$60","$24"],"0.40 × 20 = 8, and $20 + $8 = $28."],
+ ["Find the simple interest on $1,000 at 4% for 5 years.",["$200","$20","$2,000","$1,200"],"I = 1,000 × 0.04 × 5 = $200."],
+ ["In I = prt, what is p?",["The principal, the starting money","The percent","The profit","The price per year"],"p is the principal, the amount you start with."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>

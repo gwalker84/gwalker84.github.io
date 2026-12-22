@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transformations &amp; Symmetry · 6.GM.1</title>
+<meta name="description" content="Slide, flip, and turn a shape on a grid, then fold figures to hunt for every line of symmetry.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="../../../explorers/shared/explorer.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="../kit.js"></script>
+<script>
+(function(){const {S,r,pick,fmt}=MXK;
+/* coordinate plane: x −8..8, y −6..6, 25 px per unit */
+const PL={L:120,R:520,T:30,B:330,every:2},X=x=>PL.L+(x+8)*25,Y=y=>PL.B-(y+6)*25;
+const PL2={L:120,R:520,T:20,B:320,every:2},X2=x=>PL2.L+(x+8)*25,Y2=y=>PL2.B-(y+6)*25;
+const pc=(x,y)=>`(${fmt(x)}, ${fmt(y)})`,ans=(x,y)=>[`(${x},${y})`,`${x},${y}`,`(${x}, ${y})`];
+const poly=(pts,fx,fy,c,o)=>{o=o||{};return `<polygon points="${pts.map(p=>fx(p[0])+","+fy(p[1])).join(" ")}" fill="${c}${o.op||"55"}" stroke="${c}" stroke-width="3" stroke-linejoin="round"${o.dash?' stroke-dasharray="7 5"':""}/>`;};
+const LSH=[[1,3],[2,3],[2,1],[3,1],[3,0],[1,0]];
+const MOVES={tr:"Translate",ry:"Reflect over y-axis",rx:"Reflect over x-axis",cw:"Rotate 90° clockwise",h:"Rotate 180°",ccw:"Rotate 90° counterclockwise"};
+const F={tr:(p,v)=>[p[0]+v.dx,p[1]+v.dy],ry:p=>[-p[0],p[1]],rx:p=>[p[0],-p[1]],cw:p=>[p[1],-p[0]],h:p=>[-p[0],-p[1]],ccw:p=>[-p[1],p[0]]};
+const z=n=>n===0?0:n;
+function moveWords(dx,dy){const P=[];if(dx)P.push(`${Math.abs(dx)} unit${Math.abs(dx)>1?"s":""} ${dx>0?"right":"left"}`);if(dy)P.push(`${Math.abs(dy)} unit${Math.abs(dy)>1?"s":""} ${dy>0?"up":"down"}`);return P.join(" and ");}
+/* symmetry shapes, vertices in units around the center */
+const ring=(n,start,rad)=>Array.from({length:n},(_,k)=>{const a=(start+360*k/n)*Math.PI/180;return [rad*Math.cos(a),rad*Math.sin(a)];});
+const SH={sq:["Square",ring(4,45,1.35)],re:["Rectangle",[[-1.5,-0.85],[1.5,-0.85],[1.5,0.85],[-1.5,0.85]]],eq:["Equilateral triangle",ring(3,90,1.25)],is:["Isosceles triangle",[[0,1.15],[-0.75,-0.85],[0.75,-0.85]]],hx:["Regular hexagon",ring(6,0,1.2)],pa:["Parallelogram",[[-1.5,-0.8],[0.6,-0.8],[1.5,0.8],[-0.6,0.8]]],ci:["Circle",null]};
+const refl=(p,t)=>{const c=Math.cos(t),s=Math.sin(t),d=p[0]*c+p[1]*s;return [2*d*c-p[0],2*d*s-p[1]];};
+const isLine=(pts,deg)=>{if(!pts)return true;const t=deg*Math.PI/180;return pts.every(p=>{const q=refl(p,t);return pts.some(o=>Math.hypot(o[0]-q[0],o[1]-q[1])<1e-6);});};
+window.EX=MXK.make({code:"6.GM.1",grade:6,dom:"gm",unit:"math6-gm1",short:"Transformations",title:"Transformations & Symmetry",
+std:"Describe and perform translations, reflections, and rotations of figures, recognize that the image is congruent to the original, and find lines of symmetry.",
+card:"Slide, flip, and turn a shape on a grid, then fold figures to hunt for every line of symmetry.",
+lede:"A <b>transformation</b> moves a figure to a new spot. A <b>translation</b> slides it, a <b>reflection</b> flips it, and a <b>rotation</b> turns it. None of them change the size or shape. Click each card to see how it works.",
+posterTitle:"Slide, Flip, Turn",
+tiles:[["transform","🔄","Transformations","Moving a figure","A <b>transformation</b> moves a figure. The original figure is the <b>preimage</b>. The new figure is the <b>image</b>. Image points get a prime mark: A becomes A'.","Triangle ABC slides to a new spot and becomes triangle A'B'C'. ABC is the preimage and A'B'C' is the image."],
+["slide","➡️","Translation","A slide","A translation slides every point the <b>same distance</b> in the <b>same direction</b>. The figure does not turn or flip.","Point (1, 4) translated 5 right and 2 up lands at (1 + 5, 4 + 2) = (6, 6)."],
+["flip","🪞","Reflection","A flip","A reflection flips a figure over a <b>line of reflection</b>. Each point and its image are the same distance from that line.","Reflect (3, 2) over the y-axis to get (−3, 2). Reflect it over the x-axis to get (3, −2)."],
+["turn","🎡","Rotation","A turn","A rotation turns a figure around a fixed point called the <b>center of rotation</b>. Describe it with an angle and a direction.","A quarter turn is 90°, a half turn is 180°, and a full turn is 360°. A 90° clockwise turn is the same as 270° counterclockwise."],
+["congruent","≅","Congruent Figures","Same size and shape","Figures are <b>congruent</b> when they have exactly the same size and shape. Translations, reflections, and rotations always make a congruent image.","If one triangle can be turned so it fits exactly on top of another, the two triangles are congruent."],
+["symmetry","🦋","Line of Symmetry","Mirror halves","A <b>line of symmetry</b> splits a figure into two halves that are mirror images. Fold on that line and the halves match.","A square has 4 lines of symmetry, a rectangle has 2, an equilateral triangle has 3, and a circle has infinitely many."],
+["orient","b d","Orientation","Which way it faces","A translation keeps the figure facing the same way. A rotation turns it. Only a reflection makes a <b>mirror image</b>, so it reverses the orientation.","Reflect the letter b over a vertical line and it looks like d. Reflect it over a horizontal line and it looks like p."],
+["dilate","🔍","Not a Dilation","Size changes","A <b>dilation</b> makes a figure bigger or smaller. The shape stays the same but the size changes, so the image is not congruent.","Enlarging a photo to twice its size is a dilation. It is not a slide, flip, or turn."]],
+sims:[
+{type:"model",t:"Slide, flip, and turn",nav:"Move it",sub:"Pick a move. For Translate, use the sliders to choose how far to slide. Watch where vertex A lands.",
+ ctl:[{k:"dx",l:"Slide right (+) or left (−)",min:-5,max:5,v:4},{k:"dy",l:"Slide up (+) or down (−)",min:-5,max:3,v:2}],
+ btns:Object.entries(MOVES),
+ draw(v){const m=v.btn||"tr",img=LSH.map(p=>F[m](p,v).map(z)),A=LSH[0],A2=img[0];
+  let g=S.plane(-8,8,-6,6,[],[],PL);
+  if(m==="ry")g+=`<line x1="${X(0)}" y1="${PL.T}" x2="${X(0)}" y2="${PL.B}" stroke="#f7a8ff" stroke-width="4"/>`;
+  if(m==="rx")g+=`<line x1="${PL.L}" y1="${Y(0)}" x2="${PL.R}" y2="${Y(0)}" stroke="#f7a8ff" stroke-width="4"/>`;
+  g+=poly(LSH,X,Y,"#9be07a")+poly(img,X,Y,"#ffd27a");
+  g+=`<line x1="${X(A[0])}" y1="${Y(A[1])}" x2="${X(A2[0])}" y2="${Y(A2[1])}" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/>`;
+  g+=`<circle cx="${X(A[0])}" cy="${Y(A[1])}" r="6" fill="#9be07a" stroke="#fff" stroke-width="2"/><circle cx="${X(A2[0])}" cy="${Y(A2[1])}" r="6" fill="#ffd27a" stroke="#fff" stroke-width="2"/>`;
+  g+=S.t(X(A[0])-12,Y(A[1])-10,"A",{s:16,c:"#9be07a",a:"end"})+S.t(X(A2[0])+(A2[0]>=0?12:-12),Y(A2[1])-10,"A'",{s:16,c:"#ffd27a",a:A2[0]>=0?"start":"end"});
+  if(m==="cw"||m==="h"||m==="ccw")g+=`<circle cx="${X(0)}" cy="${Y(0)}" r="7" fill="#f7a8ff" stroke="#fff" stroke-width="2"/>`+S.t(X(0)-10,Y(0)+36,"center",{s:13,c:"#f7a8ff",a:"end"});
+  g+=S.t(530,60,"Preimage",{s:15,c:"#9be07a",a:"start"})+S.t(530,84,"Image",{s:15,c:"#ffd27a",a:"start"});
+  g+=S.t(60,60,MOVES[m].split(" ")[0],{s:15,c:"#fff"});
+  const how={tr:`Every point slid ${moveWords(v.dx,v.dy)||"0 units (no move)"}. Add the slide to each coordinate.`,
+   ry:"The figure flipped over the y-axis. Each point keeps its y and its x changes sign. It is now a mirror image.",
+   rx:"The figure flipped over the x-axis. Each point keeps its x and its y changes sign. It is now a mirror image.",
+   cw:"The figure turned a quarter turn (90°) clockwise around the center (0, 0).",
+   h:"The figure turned a half turn (180°) around the center (0, 0). Both coordinates change sign.",
+   ccw:"The figure turned a quarter turn (90°) counterclockwise around the center (0, 0)."}[m];
+  const face=m==="tr"?"Same way":m[0]==="r"?"Mirror image":"Turned";
+  return {svg:g,read:[["A → A'",pc(A[0],A[1])+" → "+pc(A2[0],A2[1])],["Faces",face],["Size and shape","Same (congruent)"]],big:[MOVES[m],how+" The image is congruent to the preimage."]};}},
+{type:"model",t:"Fold to find symmetry",nav:"Fold it",sub:"Pick a shape, then turn the fold line. If the flipped copy (dashed) lands exactly on the shape, you found a line of symmetry.",
+ ctl:[{k:"a",l:"Fold line angle",min:0,max:165,v:90,step:15,u:"°"}],
+ btns:Object.entries(SH).map(([k,s])=>[k,s[0]]),
+ draw(v){const k=v.btn||"sq",[name,pts]=SH[k],cx=320,cy=180,U=95,P=p=>[cx+p[0]*U,cy-p[1]*U],t=v.a*Math.PI/180;
+  let total=0;for(let d=0;d<180;d+=15)if(isLine(pts,d))total++;
+  const ok=isLine(pts,v.a);let g="";
+  if(pts){g+=`<polygon points="${pts.map(p=>P(p).join(",")).join(" ")}" fill="#9be07a55" stroke="#9be07a" stroke-width="3"/>`;
+   const q=pts.map(p=>refl(p,t));g+=`<polygon points="${q.map(p=>P(p).join(",")).join(" ")}" fill="none" stroke="#ffb36b" stroke-width="3" stroke-dasharray="8 6"/>`;}
+  else g+=`<circle cx="${cx}" cy="${cy}" r="${1.25*U}" fill="#9be07a55" stroke="#9be07a" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="${1.25*U}" fill="none" stroke="#ffb36b" stroke-width="3" stroke-dasharray="8 6"/>`;
+  const L=150,dx=Math.cos(t)*L,dy=Math.sin(t)*L;
+  g+=`<line x1="${cx-dx}" y1="${cy+dy}" x2="${cx+dx}" y2="${cy-dy}" stroke="${ok?"#ffd27a":"#f7a8ff"}" stroke-width="4" stroke-dasharray="${ok?"0":"10 6"}"/>`;
+  g+=S.t(320,352,ok?"Line of symmetry! The halves match.":"Not a line of symmetry. The copy does not match.",{s:18,c:ok?"#ffd27a":"#f7a8ff"});
+  g+=S.t(24,40,name,{s:17,a:"start"})+S.t(616,40,"Dashed = flipped copy",{s:14,c:"#ffb36b",a:"end"});
+  return {svg:g,read:[["Fold at "+v.a+"°",ok?"Matches ✓":"No match"],["Lines of symmetry",pts?String(total):"Infinitely many"],["Shape",name]],
+   big:["Line of symmetry",`Turn the fold line and count every angle where the flipped copy fits exactly. A ${name.toLowerCase()} has ${pts?total+" line"+(total===1?"":"s"):"infinitely many lines"} of symmetry.`]};}},
+{type:"practice",t:"Practice it",nav:"Practice",tip:"Type points like (3, −2). Use a minus sign for negatives.",kinds:[
+ ["Translate",()=>{const x=r(-4,4),y=r(-3,3);let dx=r(-4,4),dy=r(-3,3);if(!dx&&!dy)dx=3;const x2=x+dx,y2=y+dy;
+  return {q:`Point P${pc(x,y)} is translated ${moveWords(dx,dy)}. Where is the image P'?`,svg:S.plane(-8,8,-6,6,[{x,y,l:"P"}],[],PL2),a:ans(x2,y2),show:pc(x2,y2),text:true,
+   hint:"Right and left change x. Up and down change y.",steps:[`x: ${fmt(x)} ${dx<0?"−":"+"} ${Math.abs(dx)} = ${fmt(x2)}`,`y: ${fmt(y)} ${dy<0?"−":"+"} ${Math.abs(dy)} = ${fmt(y2)}`,`P' = ${pc(x2,y2)}`]};}],
+ ["Reflect",()=>{let x=r(1,6)*pick([1,-1]),y=r(1,5)*pick([1,-1]);const ax=pick(["x","y"]),x2=ax==="y"?-x:x,y2=ax==="x"?-y:y;
+  const axis=ax==="x"?`<line x1="${PL2.L}" y1="${Y2(0)}" x2="${PL2.R}" y2="${Y2(0)}" stroke="#f7a8ff" stroke-width="4"/>`:`<line x1="${X2(0)}" y1="${PL2.T}" x2="${X2(0)}" y2="${PL2.B}" stroke="#f7a8ff" stroke-width="4"/>`;
+  return {q:`Reflect point P${pc(x,y)} over the <b>${ax}-axis</b>. Where is the image P'?`,svg:S.plane(-8,8,-6,6,[],[],PL2)+axis+`<circle cx="${X2(x)}" cy="${Y2(y)}" r="7" fill="#ffd27a" stroke="#fff" stroke-width="2"/>`+S.t(X2(x)+10,Y2(y)-10,"P",{s:15,c:"#ffd27a",a:"start"}),a:ans(x2,y2),show:pc(x2,y2),text:true,
+   hint:ax==="x"?"Over the x-axis, x stays the same and y changes sign.":"Over the y-axis, y stays the same and x changes sign.",
+   steps:[`P is ${Math.abs(ax==="x"?y:x)} units from the ${ax}-axis, so P' is ${Math.abs(ax==="x"?y:x)} units away on the other side.`,ax==="x"?`Keep x = ${fmt(x)}. Change y: ${fmt(y)} becomes ${fmt(y2)}.`:`Keep y = ${fmt(y)}. Change x: ${fmt(x)} becomes ${fmt(x2)}.`,`P' = ${pc(x2,y2)}`]};}],
+ ["Name the move",()=>{const ox=r(0,3),oy=r(0,2),pre=LSH.map(p=>[p[0]+ox,p[1]+oy]),kind=pick(["Translation","Reflection","Rotation"]);let img,why;
+  if(kind==="Translation"){const d=r(4,8),e=-r(0,5);img=pre.map(p=>[p[0]-d,p[1]+e]);why="The image faces the same way. It only slid to a new spot.";}
+  else if(kind==="Reflection"){const ax=pick(["x","y"]);img=pre.map(p=>ax==="y"?[-p[0],p[1]]:[p[0],-p[1]]);why="The image is a mirror image of the preimage, flipped over an axis.";}
+  else{const t=pick(["cw","h","ccw"]);img=pre.map(F[t]);why="The image is turned around a point. It is not a mirror image.";}
+  const svg=S.plane(-8,8,-6,6,[],[],PL2)+poly(pre,X2,Y2,"#9be07a")+poly(img,X2,Y2,"#ffd27a")+S.t(530,50,"Preimage",{s:15,c:"#9be07a",a:"start"})+S.t(530,74,"Image",{s:15,c:"#ffd27a",a:"start"});
+  return {q:"The green figure was moved to the yellow figure. Which transformation was it?",svg,choices:["Translation","Reflection","Rotation"],a:kind,
+   hint:"Same direction means a slide. A mirror image means a flip. Turned means a turn.",steps:[why,`So it is a ${kind.toLowerCase()}.`]};}],
+ ["Symmetry",()=>{const L=[["a square",4,ring(4,45,1.3)],["a rectangle (not a square)",2,[[-1.5,-0.85],[1.5,-0.85],[1.5,0.85],[-1.5,0.85]]],["an equilateral triangle",3,ring(3,90,1.3)],["a regular hexagon",6,ring(6,0,1.25)],["a regular pentagon",5,ring(5,90,1.3)],["a regular octagon",8,ring(8,22.5,1.3)],["an isosceles triangle (not equilateral)",1,[[0,1.2],[-0.75,-0.9],[0.75,-0.9]]],["a parallelogram (not a rectangle)",0,[[-1.5,-0.8],[0.6,-0.8],[1.5,0.8],[-0.6,0.8]]],["the letter A",1,"A"],["the letter H",2,"H"],["the letter F",0,"F"],["the letter E",1,"E"]],[nm,n,sh]=pick(L);
+  const svg=typeof sh==="string"?`<text x="320" y="250" fill="#9be07a" font-size="220" font-weight="800" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">${sh}</text>`:`<polygon points="${sh.map(p=>(320+p[0]*100)+","+(170-p[1]*100)).join(" ")}" fill="#9be07a55" stroke="#9be07a" stroke-width="3"/>`;
+  return {q:`How many lines of symmetry does ${nm} have?`,svg,a:n,hint:"Imagine folding it. Count every fold line where the two halves match exactly.",
+   steps:["A line of symmetry splits a figure into two mirror-image halves.",`${nm[0].toUpperCase()+nm.slice(1)} has ${n} line${n===1?"":"s"} of symmetry.`]};}]]},
+{type:"scenario",t:"Game level designer",nav:"Game designer",who:"Level",sub:"You are building a video game level on a coordinate grid. Choose the right transformation for each part.",end:"Slides, flips, and turns move things without changing their size or shape.",
+ steps:[["🕹️","Your hero must slide 3 squares to the right without turning around. Which move is that?",[["A translation",1,"A translation slides every point the same distance in the same direction."],["A rotation",0,"A rotation turns the hero. The hero should not turn."],["A reflection",0,"A reflection would flip the hero to face the other way."]]],
+ ["📍","The hero stands at (2, 1). It moves 4 units right and 3 units up. Where does it land?",[["(6, 4)",1,"Add 4 to x and 3 to y: (2 + 4, 1 + 3) = (6, 4)."],["(5, 5)",0,"That adds 3 to x and 4 to y. Right and left change x, so add 4 to x."],["(−2, −2)",0,"Moving right and up makes the numbers bigger, not smaller."]]],
+ ["🐉","You need a twin dragon on the other side of a river, facing the opposite way like a mirror image. Which move?",[["Reflect it over the river line",1,"A reflection makes a mirror image, and each point stays the same distance from the line."],["Translate it across the river",0,"A translation keeps the dragon facing the same way, not like a mirror."],["Rotate it 360°",0,"A full turn puts the dragon right back where it started."]]],
+ ["⚙️","A spinning gear makes a quarter turn every second. How many degrees does it turn each second?",[["90°",1,"A full turn is 360°, so a quarter turn is 360° ÷ 4 = 90°."],["180°",0,"180° is a half turn."],["45°",0,"45° is only an eighth of a full turn."]]]]}],
+sort:{t:"Slide, flip, or turn?",nav:"Sort it",sub:"Decide which transformation each real-life motion shows.",bins:["Translation (slide)","Reflection (flip)","Rotation (turn)"],
+ items:[["A book pushed straight across a desk",0,"It moves without turning or flipping."],["Your face in a mirror",1,"A mirror makes a mirror image."],["A Ferris wheel going around",2,"It turns around a center point."],["The letter b becoming d",1,"Flipping b over a vertical line gives d."],["The hands of a clock moving",2,"The hands turn around the center of the clock."],["An elevator going up",0,"Every part moves the same distance straight up."],["Turning a doorknob",2,"The knob turns around its center."],["A chess rook moving along a row",0,"It slides in one direction."],["The left and right wings of a butterfly",1,"Each wing is a mirror image of the other."],["A spinning pinwheel",2,"It turns around a fixed point."]],
+ help:"<p>A <b>translation</b> slides with no turning. A <b>reflection</b> makes a mirror image. A <b>rotation</b> turns around a point.</p>"},
+order:{t:"Translate a figure",nav:"Put in order",sub:"Put the steps for translating a figure on a grid in order.",steps:["Write the coordinates of each vertex.","Add the right or left move to each x-coordinate.","Add the up or down move to each y-coordinate.","Plot the new vertices.","Connect the new vertices to draw the image.","Check that the image is the same size and shape."],why:"Each vertex moves the same way. Change x for right and left, change y for up and down, then plot and connect. The image should be congruent to the preimage."},
+cer:{q:"Jordan says a reflection makes a figure a different size, because the mirror image looks different. Is Jordan right?",
+ claim:[["Jordan is wrong. A reflected figure is congruent to the original.",1],["Jordan is right. A reflection changes the size.",0],["A reflection always makes the figure bigger.",0]],
+ ev:[["Each point and its image are the same distance from the line of reflection.",1],["The side lengths of the image match the side lengths of the preimage.",1],["The image faces the opposite way, so it must be a new size.",0],["Mirrors in a fun house stretch things, so all reflections stretch.",0]],
+ re:[["A reflection only flips the figure. Flipping changes which way it faces, but not its size or shape, so the image is congruent.",1],["If a figure looks different, it must have a different size.",0],["Only translations keep figures congruent.",0]]},
+words:[["Transformation","A change in a figure's position, size, or orientation."],["Translation","A slide of a figure without turning or flipping."],["Reflection","A flip of a figure over a line."],["Rotation","A turn of a figure around a point."],["Congruent","Having exactly the same size and shape."],["Line of symmetry","A line that divides a figure into two mirror-image halves."],["Image","The figure after a transformation."],["Preimage","The original figure before a transformation."]],
+quiz:[["Point (2, 5) is translated 3 units right and 1 unit down. Where is the image?",["(5, 4)","(5, 6)","(−1, 4)","(3, 8)"],"Add 3 to x and subtract 1 from y: (2 + 3, 5 − 1) = (5, 4)."],
+ ["Which transformation makes a mirror image?",["Reflection","Translation","Rotation","Dilation"],"A reflection flips a figure over a line, like a mirror."],
+ ["A quarter turn is…",["90°","45°","180°","360°"],"A full turn is 360°. One quarter of 360° is 90°."],
+ ["How many lines of symmetry does a rectangle (not a square) have?",["2","4","1","0"],"You can fold a rectangle in half the long way or the short way. The diagonals do not work."],
+ ["The letter b reflected over a vertical line looks like…",["d","p","q","b"],"Flipping left to right turns b into d."],
+ ["After a translation, reflection, or rotation, the image is…",["Congruent to the preimage","Larger than the preimage","Smaller than the preimage","A different shape"],"These moves never change size or shape."],
+ ["A 90° clockwise turn is the same as a ___ counterclockwise turn.",["270°","90°","180°","360°"],"Going the other way around, you need 360° − 90° = 270°."],
+ ["Point (4, −3) is reflected over the x-axis. Where is the image?",["(4, 3)","(−4, −3)","(−4, 3)","(3, 4)"],"Over the x-axis, x stays the same and y changes sign."]]
+});
+})();
+</script>
+<script src="../../../explorers/shared/explorer.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>
