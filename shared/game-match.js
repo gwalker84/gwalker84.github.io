@@ -36,6 +36,10 @@
       "6.PS1.4": "Solve The Frozen Pipe by thinking about how particles move as water freezes.",
       "7.PS1.2": "Solve The Rusty Bike: decide whether a chemical reaction happened.",
       "8.PS2.2": "Solve The Runaway Cart using forces, mass and motion." }],
+    ["ptable", "🧪", "Periodic Table Explorer", "/virtual-labs/periodic-table/", "sci", "Game", {
+      "5.PS1.1": "Open any element to see the protons, neutrons and electrons that make up one of its atoms.",
+      "5.PS1.3": "Sort elements and their properties into metals, nonmetals and metalloids, and color the table by state.",
+      "7.PS1.1": "Tap all 118 elements to see each atom's particles and Bohr model, then play Find It, Symbol Match, Count the Particles and Mystery Element." }],
     ["elements", "⚛️", "Element Card Battles", "/virtual-labs/element-battles/", "sci", "Game", {
       "5.PS1.3": "Win battles by comparing real properties like melting point and density.",
       "7.PS1.1": "Collect element cards and learn what makes each kind of atom different.",

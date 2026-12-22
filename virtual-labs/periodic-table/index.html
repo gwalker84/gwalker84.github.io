@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Periodic Table Explorer · Walker Labs</title>
+<meta name="description" content="Periodic Table Explorer: tap any of the 118 elements to see its atom (protons, neutrons, electrons and a Bohr model), its family, state and everyday uses. Then play five quiz games.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f5fb,#0e1424);--card:light-dark(#fff,#18213a);--ink:light-dark(#16203a,#e8eeff);--mut:light-dark(#56607a,#aab4cf);--line:light-dark(#d8deeb,#2f3b5c);--soft:light-dark(#f5f7fc,#1f2a47);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);
+--am:light-dark(#ffd1d1,#5c2424);--ae:light-dark(#ffe0bd,#5c3a17);--tm:light-dark(#fff0b3,#4d4316);--pt:light-dark(#d5f0c8,#25472b);--md:light-dark(#c9ede6,#164540);--nm:light-dark(#d2e4ff,#1d3659);--hl:light-dark(#e2d9ff,#382c63);--ng:light-dark(#f9d3ee,#53234a);--la:light-dark(#eedfcf,#4a3a2a);--ac:light-dark(#e7d6dc,#45323a);
+--s:light-dark(#e3e7ef,#2c3448);--l:light-dark(#bcd9ff,#1d4370);--g:light-dark(#ffe6a3,#5a4714);--u:light-dark(#f4f4f4,#1a2134);
+--metal:light-dark(#cddfff,#223e6b);--metalloid:light-dark(#c8eedd,#1b4b39);--nonmetal:light-dark(#ffdcbc,#5c3816);--plain:light-dark(#eef1f7,#222c48)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#17306b,#2f6fde 55%,#0b8a8f);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffde}
+main{max-width:1280px;margin:auto;padding:12px max(2vw,10px) 120px}.save{font-size:14px;color:var(--mut);margin:0 0 8px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.tabs button{background:var(--card);color:var(--ink);border-color:var(--line)}.tabs button[aria-pressed="true"]{background:#2f6fde;border-color:#2f6fde;color:#fff}
+.tools{display:grid;gap:8px;margin-bottom:10px}
+.trow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.trow input{flex:1 1 240px;min-height:44px;font:16px Lexend,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px}
+.seg{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.seg span{font-size:14px;color:var(--mut);margin-right:2px}
+.seg button{min-height:40px;font-size:14px;padding:4px 11px;background:var(--card);color:var(--ink);border-color:var(--line)}.seg button[aria-pressed="true"]{border-color:#2f6fde;box-shadow:inset 0 0 0 2px #2f6fde}
+.legend{display:flex;gap:6px;flex-wrap:wrap}.legend button{min-height:36px;font-size:13.5px;font-weight:400;padding:3px 10px 3px 6px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--line);display:inline-flex;gap:6px;align-items:center}
+.legend button i{width:16px;height:16px;border-radius:5px;display:inline-block;border:1px solid #0002}.legend button[aria-pressed="true"]{border-color:#2f6fde;box-shadow:inset 0 0 0 2px #2f6fde;font-weight:600}
+.prog{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mut);white-space:nowrap}.bar{flex:0 1 220px;min-width:110px;height:10px;border-radius:9px;background:var(--soft);border:1px solid var(--line);overflow:hidden}.bar i{display:block;height:100%;background:#2f6fde;width:var(--p,0%)}
+/* table */
+.tw{overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.pt{display:grid;grid-template-columns:repeat(18,minmax(44px,1fr));gap:3px;min-width:860px}
+.el{position:relative;aspect-ratio:1/1.08;min-height:48px;border-radius:8px;border:1px solid #00000022;background:var(--c,var(--plain));color:var(--ink);padding:2px 3px;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;font-weight:400;cursor:pointer;text-align:center;overflow:hidden;line-height:1.05}
+.el:hover{transform:translateY(-1px);box-shadow:0 3px 8px #0002}.el .n{justify-self:start;font-size:clamp(9px,.85vw,12px);opacity:.85}.el .y{font:700 clamp(15px,1.75vw,24px) Fredoka,Lexend,sans-serif}.el .nm{font-size:clamp(7.5px,.7vw,10.5px);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el .st{position:absolute;right:3px;top:2px;font-size:9.5px;opacity:.8}
+.el.seen::after{content:"";position:absolute;right:3px;bottom:3px;width:7px;height:7px;border-radius:50%;background:#2f6fde;opacity:.9}
+.el.u{border-style:dashed}
+.pt.dim .el:not(.hit){opacity:.22}.pt.dim .el.hit{box-shadow:0 0 0 3px #f2b632}
+.el.ok{box-shadow:0 0 0 4px #2e9d52 inset}.el.no{box-shadow:0 0 0 4px #c92a2a inset}.el.show{box-shadow:0 0 0 4px #f2b632;animation:pulse 1s ease-in-out 2}
+.ph{display:grid;place-items:center;font-size:11px;color:var(--mut);border:1px dashed var(--line);border-radius:8px;text-align:center;padding:2px}
+.gap{grid-column:1/-1;height:10px}
+.fl{grid-column:1/3;display:flex;align-items:center;justify-content:flex-end;font-size:11px;color:var(--mut);padding-right:4px;text-align:right}
+.pt.plain .el{background:var(--plain)}.pt.plain .el.seen::after{display:none}
+@keyframes pulse{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.el,.el.show{animation:none!important;transition:none}.el:hover{transform:none}}
+.hint{font-size:13.5px;color:var(--mut);margin:6px 2px}.swipe{display:none;font-size:13.5px;color:var(--mut);margin:0 2px 4px}
+@media(max-width:900px){.swipe{display:block}.legend button{font-size:12.5px;min-height:32px;padding:2px 8px 2px 5px}.seg button{font-size:13px}}
+/* dialog */
+dialog{border:none;border-radius:20px;padding:0;max-width:min(860px,96vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0b1020aa}
+.dh{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
+.dh .nav{display:flex;gap:6px}.dbody{padding:12px 14px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:14px}
+@media(max-width:720px){.dbody{grid-template-columns:1fr}}
+.big{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.btile{width:104px;height:112px;border-radius:14px;background:var(--c);border:1px solid #0002;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:6px}
+.btile .n{justify-self:start;font-size:14px}.btile .y{font:700 42px Fredoka,Lexend,sans-serif;align-self:center}.btile .m{font-size:12px}
+.big h2{font-size:clamp(26px,4vw,34px)}.big p{margin:2px 0;color:var(--mut)}
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.parts div{border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--soft);text-align:center}.parts b{display:block;font:700 28px Fredoka,Lexend,sans-serif}
+.parts .p b{color:light-dark(#c0362c,#ff8f86)}.parts .ne b{color:light-dark(#5a6378,#c8d0e4)}.parts .e b{color:light-dark(#1d5fd1,#86b4ff)}
+.parts small{display:block;font-size:12.5px;color:var(--mut);line-height:1.3}
+.facts{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}.facts li{border-bottom:1px dashed var(--line);padding:3px 0 6px;font-size:15px}.facts li b{font-weight:600}
+.box{border-radius:14px;border:1px solid var(--line);padding:10px 12px;margin:8px 0;background:var(--soft)}.box h3{font-size:18px;margin-bottom:2px}.box p{margin:2px 0}
+.pred{border-color:#d99a00}
+.bohr{display:grid;justify-items:center;align-content:start;text-align:center}.bohr svg{width:100%;max-width:300px;height:auto}.bohr p{margin:4px 0;font-size:14px;color:var(--mut)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.links a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);color:inherit;text-decoration:none;font-weight:600;font-size:14.5px}
+/* quiz */
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.games button{display:grid;gap:4px;justify-items:start;align-content:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);border-top:6px solid var(--c,#2f6fde);font-weight:400;padding:12px}
+.games button .e{font-size:36px;line-height:1}.games button b{font:600 19px Fredoka,Lexend,sans-serif}.games button small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.stars{color:#d99a00;letter-spacing:2px}.k{color:var(--mut);font-size:14px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.qq{font:600 clamp(20px,3vw,26px) Fredoka,Lexend,sans-serif;margin:6px 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px;margin:10px 0}
+.opts button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600;font-size:17px;min-height:52px}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}.opts button:disabled{opacity:1;cursor:default}
+.fb{border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}.fb b.okt{color:var(--ok)}.fb b.not{color:var(--no)}
+.qtile{display:inline-grid;width:110px;height:118px;border-radius:14px;background:var(--plain);border:2px solid var(--line);grid-template-rows:auto 1fr auto;justify-items:center;padding:6px;margin:6px 0}
+.qtile .n{justify-self:start;font-size:15px}.qtile .y{font:700 44px Fredoka,Lexend,sans-serif;align-self:center}.qtile .m{font-size:13px}
+.clues{margin:6px 0;padding-left:22px}.clues li{margin:4px 0}
+.lvl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.lvl button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}.lvl button[aria-pressed="true"]{border-color:#2f6fde;box-shadow:inset 0 0 0 2px #2f6fde;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:14px 0 30px}
+.sr{position:absolute;left:-9999px}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>⚛️ Periodic Table Explorer</h1><p>Tap any element to see its atom, its family and where you find it. Then test yourself with five quiz games.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="tabs" role="group" aria-label="Choose what to do">
+ <button type="button" id="tabX" aria-pressed="true">🔍 Explore the table</button>
+ <button type="button" id="tabQ" aria-pressed="false">🎮 Quiz games</button>
+</div>
+<section id="quiz" class="card hide" aria-live="polite"></section>
+<section id="tools" class="tools">
+ <div class="trow"><label class="sr" for="find">Find an element</label><input id="find" type="search" placeholder="Find an element: name, symbol or number" autocomplete="off">
+  <div class="prog" id="prog"></div></div>
+ <div class="seg" role="group" aria-label="Color the table by"><span>Color by:</span>
+  <button type="button" data-view="fam" aria-pressed="true">Family</button><button type="button" data-view="met" aria-pressed="false">Metal, nonmetal or metalloid</button><button type="button" data-view="state" aria-pressed="false">State at room temperature</button></div>
+ <div class="legend" id="legend" role="group" aria-label="Legend. Press one to highlight it on the table."></div>
+</section>
+<p class="swipe" id="swipe">↔ Swipe the table sideways to see all 18 groups.</p>
+<div class="tw" id="tw"><div class="pt" id="pt" role="group" aria-label="Periodic table of the elements"></div></div>
+<p class="hint" id="hint">Tip: the table is ordered by atomic number, which is the number of protons in each atom. Rows are periods. Columns are groups, and elements in the same group act alike.</p>
+<footer>Walker Labs · Periodic Table Explorer · 5.PS1.1 · 5.PS1.3 · 7.PS1.1</footer>
+</main>
+<dialog id="dlg" aria-labelledby="dName"><div class="dh"><div class="nav"><button type="button" class="g" id="dPrev" aria-label="Previous element">◀</button><button type="button" class="g" id="dNext" aria-label="Next element">▶</button></div><button type="button" class="g" id="dClose">Close ✕</button></div><div id="dBody"></div></dialog>
+<p class="sr" id="say" aria-live="assertive"></p>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="elements.js"></script>
+<script src="game.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>
