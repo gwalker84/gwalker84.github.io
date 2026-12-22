@@ -46,7 +46,7 @@
   <a class="back" href="../">← Math Lab</a>
   <h1>Mr. Walker's Math Test Center</h1>
   <p>Self-grading tests and Review practice for every 5th–8th grade math standard, built from the Math worksheets and aligned to the Oklahoma Academic Standards.</p>
-  <nav id="tabs"><a href="../../tests/benchmark/?a=math">🗓️ 9 Weeks &amp; Semester</a><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a><a class="xlink" href="../worksheets/">Math Worksheets →</a></nav>
+  <nav id="tabs"><a href="../../tests/benchmark/?a=math">🗓️ 9 Weeks &amp; Semester</a><a href="#g5">5th Grade</a><a href="#g6">6th Grade</a><a href="#g7">7th Grade</a><a href="#g8">8th Grade</a><a href="#vocab">Vocab Tests</a><a class="xlink" href="../worksheets/">Math Worksheets →</a></nav>
 </div></header>
 <main class="main">
   <div class="tools"><h2 id="gh"></h2><input id="q" type="search" placeholder="Search a topic or standard" aria-label="Search units"></div>
@@ -56,6 +56,7 @@
     <ul>
       <li><b>Review</b> asks one question at a time and shows the right answer right away.</li>
       <li><b>Take test</b> is 10 multiple choice (6 pts each) and 5 fill in the blank with a word bank (8 pts each) for 100 points, plus a 10-point bonus. It grades itself and sends the score to Mr. Walker.</li>
+      <li><b>Vocab tests</b> cover the 8 words on each standard's vocab sheet: 10 multiple choice, 5 fill in the blank from math examples, and a bonus.</li>
       <li>Every standard also has four online <a href="../worksheets/">worksheets</a> and a <a href="../slides/">slide deck</a>.</li>
     </ul>
   </section>
@@ -73,8 +74,7 @@ const hasV=id=>U.some(v=>v.id==="v-"+id);
 function card(u){
   const link=(m,id)=>`../../tests/take/?u=${encodeURIComponent(id||u.id)}&m=${m}`,V=/vocab/.test(u.subj);
   return `<article class="u ${V?"vocab":u.d}"><span class="std"><span>${u.g}th Grade</span></span><h3>${esc(u.t)}</h3><div class="std"><span>${esc(u.s)}</span></div><p>${esc(u.desc)}</p>
-  ${!V&&hasV(u.id)?`<a class="extra" href="${link("sheet","v-"+u.id)}">📝 Vocab sheet</a> <a class="extra" href="${link("test","v-"+u.id)}">📖 Vocab test</a>`:""}
-  ${u.words&&u.words.length?`<a class="extra" href="${link("sheet")}">📝 Vocabulary sheet</a>`:""}
+  ${u.words&&u.words.length?`<a class="extra" href="${link("sheet",V?u.id.replace(/^v-/,""):u.id)}">📝 Vocabulary sheet</a>`:""}${!V&&hasV(u.id)?` <a class="extra" href="${link("test","v-"+u.id)}">📖 Vocab test</a>`:""}
   <div class="go"><a href="${link("review")}">Review</a><a class="t" href="${link("test")}">Take test</a></div></article>`;
 }
 function render(){

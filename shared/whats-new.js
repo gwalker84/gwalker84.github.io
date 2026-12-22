@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-22', i: '📖', n: 'Math vocab tests', k: 'feature', h: '/math/test-center/#vocab',
+    t: 'Every math standard now has a vocab test for the 8 words on its vocab sheet: match words to meanings, then name the word each math example shows. Use Review to practice first.' },
   { d: '2026-12-21', i: '🌊', n: 'Deep Sea Dive', k: 'game', h: '/virtual-labs/deep-sea-dive/',
     t: 'Pilot a submarine down through the ocean zones, all the way to the deepest place on Earth. Watch the light fade color by color, pick a hull for the pressure, use sonar to find a hidden vent, and log 29 deep-sea animals and other finds.' },
   { d: '2026-12-21', i: '🐹', n: '11 new nameplate animals', k: 'upgrade', h: '/labs/progress/?tab=shop',
