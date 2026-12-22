@@ -7,7 +7,7 @@ window.RESULTS_URL = "https://script.google.com/macros/s/AKfycbw6iV9Dlg_DQlH2wE8
   var P = null; try { P = JSON.parse(localStorage.getItem("mwPreview") || "null"); } catch (e) {}
   if (!P || window.__mwPreviewGuard || /\/teacher(\/|$)/.test(location.pathname)) return;
   window.__mwPreviewGuard = 1; window.MW_PREVIEW = P;
-  var READ = /^(my|mine|absentDay|docGet|npGet|xpBoard|ptMine|goalList|lqState|ver|accGet|lpInfo|lpRead|qotdState|qotdWall|qotdMine|qotdQuiz|qotdCheck|qotdList|etGet)$/;
+  var READ = /^(my|mine|absentDay|docGet|npGet|xpBoard|ptMine|goalList|lqState|ver|accGet|lpInfo|lpRead|qotdState|qotdWall|qotdMine|qotdQuiz|qotdCheck|qotdList|etGet|wcMine)$/;
   function isWrite(u, body) {
     if (!/script\.google\.com/.test(String(u))) return false;
     try { var d = JSON.parse(typeof body === "string" ? body : ""); return !READ.test(d.action || ""); } catch (e) { return true; }
@@ -44,12 +44,18 @@ window.RESULTS_URL = "https://script.google.com/macros/s/AKfycbw6iV9Dlg_DQlH2wE8
   if (window.__mwOutbox || window.MW_PREVIEW || /\/teacher(\/|$)/.test(location.pathname)) return;
   window.__mwOutbox = 1;
   var K = "mwOutbox", LOCK = "mwOutboxLock", SHAKY = "mwOutboxShaky", MAXAGE = 10 * 864e5;
-  var TURNIN = /^(etSubmit|qotdSubmit|qotdCheckSubmit|qotdQuizSubmit|diveSubmit)$/;
+  var TURNIN = /^(etSubmit|qotdSubmit|qotdCheckSubmit|qotdQuizSubmit|diveSubmit|wcSubmit)$/;
   var f = window.fetch && window.fetch.bind(window); if (!f) return;
   function api(u) { return /script\.google\.com/.test(String(u)); }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
   function read() { var q; try { q = JSON.parse(ls(K) || "[]"); } catch (e) { q = []; } if (!Array.isArray(q)) q = []; var old = Date.now() - MAXAGE; return q.filter(function (x) { return x && x.b && x.t > old; }); }
-  function write(q) { ls(K, q.length ? JSON.stringify(q.slice(-200)) : null); }
+  function write(q) {
+    q = q.slice(-200); if (!q.length) return ls(K, null);
+    try { localStorage.setItem(K, JSON.stringify(q)); return; } catch (e) {}
+    /* out of room on this device: drop the writing replays (then the work counts) from waiting work, never the work itself */
+    ["rp", "sig"].some(function (f) { q.forEach(function (x) { try { var d = JSON.parse(x.b); if (d && d[f] !== undefined) { delete d[f]; x.b = JSON.stringify(d); } } catch (e) {} });
+      try { localStorage.setItem(K, JSON.stringify(q)); return true; } catch (e) { return false; } });
+  }
   function put(it) { var q = read().filter(function (x) { return x.k !== it.k; }); q.push(it); write(q); }
   function drop(it) { write(read().filter(function (x) { return !(x.k === it.k && x.t === it.t); })); }
   function shaky() { return Date.now() - (+ls(SHAKY) || 0) < 180000; }

@@ -50,6 +50,7 @@
 <section class="wl-hero"><div class="wl-hero-in" style="padding-bottom:34px"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1>📋 My Assignments</h1><p>Work Mr. Walker gave you, what's due, and how you did.</p></div></section>
 <main class="wl-main">
   <section class="wl-card top" id="who" aria-live="polite"></section>
+  <div id="ci" aria-live="polite" style="margin-top:12px"></div>
   <div id="sum" class="sum" hidden></div>
   <div class="bar" id="bar" hidden>
     <div class="chips" role="group" aria-label="Show" id="fStatus">
@@ -181,11 +182,14 @@ function demoData(){var d=function(n){var x=new Date();x.setDate(x.getDate()+n);
     {title:'Photosynthesis Lab',type:'Lab',link:'/virtual-labs/photosynthesis/',due:'',tracked:false,done:'',note:''}],
    rows:[{id:'g5-matter',test:'Matter & Chemical Changes — Unit Test',at:new Date().toISOString(),score:88,adj:'',note:'Great job explaining particle motion!'}]}}
 var busy=0;
+/* a check-in from the teacher: a couple of quick questions about the student's own answer (server file v36) */
+function checkIns(s){post({action:'wcMine',name:s.name,hour:s.hour}).then(function(j){var it=j&&j.ok&&Array.isArray(j.items)?j.items:[];
+  $('ci').innerHTML=it.map(function(c){return '<a class="wl-card" href="/labs/check-in/?id='+encodeURIComponent(c.id)+'" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;margin-bottom:12px;border-left:6px solid var(--wl-primary)"><span style="font-size:28px" aria-hidden="true">📝</span><span><b>Quick check-in: tell your teacher more about your answer</b><br><span class="wl-mut" style="font-size:15px">'+esc(c.title)+' · '+(c.qs||[]).length+' short question'+((c.qs||[]).length===1?'':'s')+', not graded</span></span></a>'}).join('')},function(){})}
 function load(){if(DEMO){var dd=demoData();$('who').innerHTML='<div><b>Sample student</b><div class="wl-mut" style="font-size:14px">This is a sample view with made-up work. Nothing is saved.</div></div>';loadCat().then(function(){S.items=dd.items;S.rows=dd.rows;$('bar').hidden=false;render()});return}
   who();var s=me();
-  if(!s){$('out').innerHTML='';$('sum').hidden=$('bar').hidden=$('fSub').hidden=$('hint').hidden=true;return}
+  if(!s){$('out').innerHTML=$('ci').innerHTML='';$('sum').hidden=$('bar').hidden=$('fSub').hidden=$('hint').hidden=true;return}
   if(!window.RESULTS_URL){$('out').innerHTML='<section class="wl-card"><p>Assignments are not connected yet.</p></section>';return}
-  var my=++busy;
+  var my=++busy;checkIns(s);
   var cache=ls('wlMyCache');if(cache&&cache.n===s.name&&cache.h===s.hour&&Array.isArray(cache.items)){S.items=cache.items;$('bar').hidden=false;$('hint').hidden=false;render()}
   else $('out').innerHTML='<p class="wl-mut">Loading your assignments…</p>';
   Promise.all([post({action:'my',name:s.name,hour:s.hour,grade:s.grade}),post({action:'mine',name:s.name,hour:s.hour}).catch(function(){return{ok:false}}),loadCat()]).then(function(r){

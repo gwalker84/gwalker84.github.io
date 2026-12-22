@@ -1,0 +1,172 @@
+/**
+ * Walker Labs add-on — VERSION 36 (AI Use Signals: evidence to look at when work might have come from AI or a classmate).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v36"), at the VERY BOTTOM, below every other file
+ * (below v35 too). Do not change the other files. It does not change doPost, so it works with or without v33.
+ *
+ * What it keeps, in three new tabs (each is made the first time it's needed)
+ * - "Work Signals": one row for each worksheet, test or quiz turned in after this is installed, with only numbers:
+ *   seconds on the page and away from it, times they left it, letters typed, pastes and letters pasted, letters that
+ *   showed up without typing, copies, deletes, and how long the answers are.
+ * - "Writing Replays": how the written answers were typed (what was added or deleted, and when), so you can play an
+ *   answer back and see snapshots of it. Only the answer boxes, never anything else on the device. Up to 45,000
+ *   characters each.
+ * - "Writing Checks": students' in-class Writing Samples (the baseline new work is compared with), and the two-question
+ *   Check-ins you send a student about their own answer, with what they wrote back.
+ * The oldest Work Signals and Writing Replays rows are removed once a tab gets big, so the sheet stays small.
+ *
+ * Who can see it
+ * - Only signed-in teachers, on the AI Use Signals page and Turned-In Work, for the subjects their account can see.
+ *   A student only gets back the questions of a Check-in sent to them. Families and the parent page can't ask for any of it.
+ *   With v33, each teacher only sees their own group's students.
+ * - Anyone who can open this Google Sheet itself (you, and anyone you share the sheet with) can read the tabs.
+ */
+/* ---------- version 36: work signals, writing replays, writing samples and check-ins ---------- */
+const WS_TAB = "Work Signals", WS_HEAD = ["Submitted", "Student", "Hour", "Grade", "Area", "Title", "Test ID", "Submission ID", "Signals"];
+const RP_TAB = "Writing Replays", RP_HEAD = ["Submitted", "Student", "Hour", "Area", "Test ID", "Submission ID", "Replay"];
+const WC_TAB = "Writing Checks", WC_HEAD = ["ID", "Created", "Kind", "Student", "Hour", "Grade", "Area", "Title", "About (submission ID)", "Questions or prompt", "Answers", "Answered", "Signals", "Sent by", "Status"];
+const WS_KEYS = ["wall", "act", "away", "lv", "ks", "pc", "pch", "ins", "big", "cp", "dl", "rs", "wc", "vis", "fi", "re"];
+const RP_MAX = 45000, WC_MAX = 3000;
+function wsClean_(s) {
+  if (!s || typeof s !== "object") return null;
+  const o = { v: 1 };
+  WS_KEYS.forEach(k => { const n = Number(s[k]); o[k] = isFinite(n) && n > 0 ? Math.min(Math.round(n), 9999999) : 0; });
+  return o;
+}
+/* a replay is only kept if it is the shape the website makes */
+function rpClean_(s) {
+  s = String(s || ""); if (!s || s.length > RP_MAX) return "";
+  try { const j = JSON.parse(s); if (!j || j.v !== 1 || !Array.isArray(j.b) || j.b.length > 120) return ""; } catch (e) { return ""; }
+  return /^[=+\-@]/.test(s) ? "" : s;
+}
+function wcText_(v) { let s = String(v == null ? "" : v).replace(/\r\n?/g, "\n").slice(0, WC_MAX); if (/^[=+\-@]/.test(s)) s = "'" + s; return s; }
+function wcList_(a, max) { return (Array.isArray(a) ? a : []).slice(0, max).map(x => String(x == null ? "" : x).replace(/\r\n?/g, "\n").slice(0, WC_MAX)); }
+function rpSave_(d, sid) {
+  const rp = rpClean_(d.rp); if (!rp) return;
+  const sh = tab_(RP_TAB, RP_HEAD);
+  if (sh.getLastRow() > 3000) sh.deleteRows(2, 500);
+  sh.appendRow([new Date(), text_(d.name), text_(d.hour), area_(d.area), text_(d.id), sid, rp]);
+}
+
+/* save the counts and the replay next to the turned-in work (recordResult_ already runs inside the script lock) */
+recordResult_ = (function (orig) {
+  return function (d) {
+    const res = orig(d);
+    try {
+      const sig = wsClean_(d && d.sig), sid = text_(d && d.sid);
+      if (!sig || !sid || /^lab-/.test(sid)) return res;
+      const j = JSON.parse(res.getContent());
+      if (!j || !j.ok || j.duplicate || j.updated) return res;
+      const sh = tab_(WS_TAB, WS_HEAD);
+      if (sh.getLastRow() > 6000) sh.deleteRows(2, 1000);
+      sh.appendRow([new Date(), text_(d.name), text_(d.hour), text_(d.grade), area_(d.area), text_(d.test), text_(d.id), sid, JSON.stringify(sig)]);
+      rpSave_(d, sid);
+    } catch (e) {}
+    return res;
+  };
+})(recordResult_);
+
+function wsRows_(area, days) {
+  const sh = tab_(WS_TAB, WS_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  const cut = Date.now() - days * 864e5, start = Math.max(2, last - 5999);
+  return sh.getRange(start, 1, last - start + 1, WS_HEAD.length).getValues()
+    .filter(r => r[4] === area && r[0] instanceof Date && r[0].getTime() >= cut)
+    .map(r => { let s = null; try { s = JSON.parse(String(r[8] || "")); } catch (e) {}
+      return { at: r[0].toISOString(), name: String(r[1]), hour: String(r[2]), grade: String(r[3]), area: area, id: String(r[6]), sid: String(r[7]), sig: s }; })
+    .filter(x => x.sig);
+}
+/* which turned-in work has a replay (so the page can show a Replay button without loading them all) */
+function rpIndex_(area, days) {
+  const sh = tab_(RP_TAB, RP_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  const cut = Date.now() - days * 864e5;
+  return sh.getRange(2, 1, last - 1, 6).getValues().filter(r => r[3] === area && r[0] instanceof Date && r[0].getTime() >= cut)
+    .map(r => ({ sid: String(r[5]), name: String(r[1]), hour: String(r[2]) }));
+}
+function rpGet_(area, sid) {
+  const sh = tab_(RP_TAB, RP_HEAD), last = sh.getLastRow(); if (last < 2 || !sid) return null;
+  const ids = sh.getRange(2, 6, last - 1, 1).getValues();
+  for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === sid) {
+    const r = sh.getRange(i + 2, 1, 1, RP_HEAD.length).getValues()[0]; if (r[3] !== area) return null;
+    return { sid: sid, name: String(r[1]), hour: String(r[2]), rp: String(r[6]) };
+  }
+  return null;
+}
+function wcRows_() {
+  const sh = tab_(WC_TAB, WC_HEAD), last = sh.getLastRow(); if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, WC_HEAD.length).getValues().map((r, i) => {
+    const js = v => { try { return JSON.parse(String(v || "").replace(/^'/, "")); } catch (e) { return null; } };
+    return { row: i + 2, id: String(r[0]), at: iso_(r[1]), kind: String(r[2]), name: String(r[3]), hour: String(r[4]), grade: String(r[5]), area: String(r[6]),
+      title: String(r[7]), ref: String(r[8]), qs: js(r[9]) || [], ans: js(r[10]), done: iso_(r[11]), sig: js(r[12]), by: String(r[13]), status: String(r[14]) };
+  }).filter(x => x.id);
+}
+function wcOut_(x) { const o = Object.assign({}, x); delete o.row; return o; }
+
+function v36Api_(d) {
+  const a = String(d.action || "");
+  if (!/^(sigList|rpGet|wc(List|Ask|Del|Mine|Submit))$/.test(a)) return null;
+
+  /* ---- student side: the Check-ins sent to me, and turning in a Writing Sample or a Check-in ---- */
+  if (a === "wcMine") {
+    const name = nmz_(d.name), hour = String(d.hour || ""); if (!name || !hour) return out_({ ok: true, v36: true, items: [] });
+    const items = wcRows_().filter(x => x.kind === "ask" && !x.done && x.status !== "closed" && nmz_(x.name) === name && x.hour === hour)
+      .map(x => ({ id: x.id, title: x.title, qs: x.qs, at: x.at }));
+    return out_({ ok: true, v36: true, items: items });
+  }
+  if (a === "wcSubmit") {
+    const name = cleanName_(d.name), hour = text_(String(d.hour || "")).slice(0, 40); if (name.length < 2 || !hour) return out_({ ok: false, error: "name" });
+    const ans = wcList_(d.answers, 6); if (!ans.some(x => x.trim())) return out_({ ok: false, error: "empty" });
+    const sig = wsClean_(d.sig), lk = LockService.getScriptLock(); lk.waitLock(15000);
+    try {
+      const sh = tab_(WC_TAB, WC_HEAD);
+      if (String(d.kind) === "ask") {
+        const x = wcRows_().find(r => r.id === String(d.id || "") && r.kind === "ask");
+        if (!x || nmz_(x.name) !== nmz_(name) || x.hour !== hour) return out_({ ok: false, error: "missing" });
+        if (x.done) return out_({ ok: true, duplicate: true });
+        sh.getRange(x.row, 11, 1, 3).setValues([[wcText_(JSON.stringify(ans)), new Date(), sig ? JSON.stringify(sig) : ""]]);
+        rpSave_({ rp: d.rp, name: name, hour: hour, area: x.area, id: "wc:" + x.id }, "wc-" + x.id);
+        return out_({ ok: true });
+      }
+      /* a Writing Sample (once per student per day is plenty) */
+      const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+      if (wcRows_().some(r => r.kind === "sample" && nmz_(r.name) === nmz_(name) && r.hour === hour && String(r.at).slice(0, 10) === today && r.title === text_(d.title))) return out_({ ok: true, duplicate: true });
+      const id = "s" + Utilities.getUuid().replace(/-/g, "").slice(0, 14), now = new Date();
+      sh.appendRow([id, now, "sample", name, hour, text_(d.grade), area_(d.area), text_(d.title || "Writing Sample"), "", wcText_(JSON.stringify(wcList_([d.prompt], 1))),
+        wcText_(JSON.stringify(ans)), now, sig ? JSON.stringify(sig) : "", "", ""]);
+      rpSave_({ rp: d.rp, name: name, hour: hour, area: d.area, id: "wc:" + id }, "wc-" + id);
+      return out_({ ok: true });
+    } finally { lk.releaseLock(); }
+  }
+
+  /* ---- teacher side ---- */
+  const o = readToken_(d.token); if (!o) return out_({ ok: false, error: "signin" });
+  const area = area_(d.area); if (!canSee_(o, area)) return out_({ ok: false, error: "access" });
+  const days = Math.max(1, Math.min(400, Number(d.days) || 30));
+  if (a === "sigList") return out_({ ok: true, v36: true, rows: wsRows_(area, days), replays: rpIndex_(area, days) });
+  if (a === "rpGet") { const r = rpGet_(area, String(d.sid || "")); return out_(r ? { ok: true, item: r } : { ok: false, error: "missing" }); }
+  if (a === "wcList") return out_({ ok: true, v36: true, items: wcRows_().filter(x => x.area === area).map(wcOut_) });
+  const lk = LockService.getScriptLock(); lk.waitLock(15000);
+  try {
+    const sh = tab_(WC_TAB, WC_HEAD);
+    if (a === "wcDel") {
+      const x = wcRows_().find(r => r.id === String(d.id || "") && r.area === area); if (!x) return out_({ ok: false, error: "missing" });
+      sh.deleteRow(x.row); return out_({ ok: true });
+    }
+    /* wcAsk: send a student two questions about their own answer */
+    const name = cleanName_(d.name), hour = text_(String(d.hour || "")).slice(0, 40), qs = wcList_(d.qs, 3).map(q => q.trim()).filter(Boolean);
+    if (name.length < 2 || !hour) return out_({ ok: false, error: "name" });
+    if (!qs.length) return out_({ ok: false, error: "empty" });
+    const id = "c" + Utilities.getUuid().replace(/-/g, "").slice(0, 14), now = new Date();
+    sh.appendRow([id, now, "ask", name, hour, text_(d.grade), area, text_(d.title || "Check-in"), text_(d.ref), wcText_(JSON.stringify(qs)), "", "", "", text_(o.n || o.u), "open"]);
+    return out_({ ok: true, id: id });
+  } finally { lk.releaseLock(); }
+}
+
+/* add these to the normal request handler, and say "v36 is installed" on the version check */
+api_ = (function (orig) {
+  return function (d) {
+    const r = v36Api_(d); if (r) return r;
+    const res = orig(d);
+    if (String(d && d.action || "") !== "ver") return res;
+    try { const j = JSON.parse(res.getContent()); if (j && j.ok) { j.sig36 = true; return out_(j); } } catch (e) {}
+    return res;
+  };
+})(api_);

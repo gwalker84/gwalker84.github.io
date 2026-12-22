@@ -44,6 +44,7 @@ details.key div{font-size:14.5px;padding:4px 0 0}
 .saved{opacity:.75}.saved .act,.saved .ans,.saved .wr,.saved .qq,.saved .det,.saved details{display:none}
 .more{display:block;margin:14px auto;min-height:44px}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center}
+.sgd summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:36px;font-weight:600;font-size:14.5px}.sgd .sig-why{margin:6px 0 0;padding:0 0 0 20px;background:none;border:0;font-weight:400;font-size:15px}.sgd .sig-why li{background:none;padding:0}
 .ar{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;color:var(--mut)}
 @media(max-width:600px){.hd p{font-size:15px}.tabs button{flex:1 1 45%}.act .cm{min-width:100%}.ih .ic{font-size:20px}}
 @media print{.hd,.ctl,.tabs,.tools,footer,#tt-who,.act,.more{display:none!important}.itm{break-inside:avoid}}
@@ -92,6 +93,7 @@ details.key div{font-size:14.5px;padding:4px 0 0}
 <script src="/shared/science-fair.js"></script>
 <script src="../comment-bank.js"></script>
 <script src="/shared/rubric.js"></script>
+<script src="../signals.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP;
@@ -104,7 +106,7 @@ const gOf=v=>(String(v||"").match(/[5-8]/)||[""])[0];
 const blank=v=>v===""||v==null;
 const tyOf=id=>/^qotdc:/.test(String(id||""))?"QOTD check":X.typeOf(id);
 const CAT={};(window.MW_CAT||[]).forEach(c=>{if(c.k&&c.h)CAT[c.k]=c.h});
-let ITEMS=[],VIEW=[],SHOWN=60,STAT="todo",AREAS=[],KEYS={};
+let ITEMS=[],VIEW=[],SHOWN=60,STAT="todo",AREAS=[],KEYS={},SIGOK=false;
 let PREF={};try{PREF=JSON.parse(localStorage.getItem("mwReview")||"{}")||{}}catch(e){}
 const savePref=()=>{try{localStorage.setItem("mwReview",JSON.stringify({a:$("fA").value,k:$("fK").value,h:$("fH").value,g:$("fG").value,d:$("fD").value,o:$("fO").value,s:STAT}))}catch(e){}};
 
@@ -116,7 +118,7 @@ TT.start(()=>{
   [["k","fK"],["h","fH"],["g","fG"],["d","fD"],["o","fO"]].forEach(([k,id])=>{if(PREF[k]!=null&&[...$(id).options].some(o=>o.value===PREF[k]))$(id).value=PREF[k]});
   if(PREF.d==null)$("fD").value="14";
   if(PREF.s&&STATUS.some(s=>s[0]===PREF.s))STAT=PREF.s;
-  const qs=new URLSearchParams(location.search);if(qs.get("show")&&STATUS.some(s=>s[0]===qs.get("show")))STAT=qs.get("show");if(qs.get("kind")&&[...$("fK").options].some(o=>o.value===qs.get("kind")))$("fK").value=qs.get("kind");
+  const qs=new URLSearchParams(location.search);if(qs.get("show")&&STATUS.some(s=>s[0]===qs.get("show")))STAT=qs.get("show");if(qs.get("kind")&&[...$("fK").options].some(o=>o.value===qs.get("kind")))$("fK").value=qs.get("kind");if(qs.get("find")){$("fS").value=qs.get("find");$("fD").value="";$("fK").value="all"}
   ["fK","fH","fG","fD","fO"].forEach(id=>$(id).onchange=()=>{savePref();SHOWN=60;draw()});
   let t=null;$("fS").oninput=()=>{clearTimeout(t);t=setTimeout(()=>{SHOWN=60;draw()},200)};
   $("fA").onchange=()=>{savePref();load()};$("rl").onclick=load;$("bulk").onclick=bulk;$("cbEd").onclick=()=>window.CB&&CB.edit();
@@ -131,7 +133,9 @@ async function load(){
   const errs=[];
   const qp=AREAS.includes("sci")?TT.api({action:"qotdList",day:0}).catch(e=>({ok:false,error:e.message})):Promise.resolve(null);
   const gp=GR.load().catch(()=>null);
-  const rp=Promise.all(AREAS.map(a=>Promise.all([TT.api({action:"gb",area:a}),TT.api({action:"results",area:a})]).then(([g,r])=>({a,g,r})).catch(e=>({a,g:{ok:false,error:e.message},r:{ok:false}}))));
+  const soft=p=>p.catch(e=>({ok:false,error:e.message}));
+  const rp=Promise.all(AREAS.map(a=>Promise.all([TT.api({action:"gb",area:a}),TT.api({action:"results",area:a}),window.SIG?soft(TT.api({action:"sigList",area:a,days:120})):null,window.SIG?soft(TT.api({action:"wcList",area:a})):null]).then(([g,r,sg,wc])=>({a,g,r,sg,wc})).catch(e=>({a,g:{ok:false,error:e.message},r:{ok:false}}))));
+  if(window.SIG)SIG.loadDismissed();
   let q,res;try{[q,res]=await Promise.all([qp,rp,gp])}catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Couldn't load turned-in work</h2><p>${esc(e.message||e)}</p></section>`;return}
   const qok=!!(q&&q.ok);if(q&&!q.ok)errs.push("Question of the Day ("+(q.error||"error")+")");
   const out=[];
@@ -146,6 +150,10 @@ async function load(){
     });
   });
   if(qok)q.rows.forEach(x=>{if(!x.name)return;out.push({src:"q",area:"sci",key:"q|"+x.day+"|"+nk(x.name)+"|"+x.hour,name:x.name,hour:x.hour,grade:gOf(x.grade),type:"Question of the Day",title:"Question of the Day #"+x.day,day:x.day,at:x.t,q:x.q,answer:x.answer,mark:x.mark||"",comment:x.comment||""})});
+  /* AI Use Signals: signs worth a second look on each piece of work (teacher only, never shown to students) */
+  if(window.SIG){try{const P=SIG.prepare(res.filter(x=>x.g.ok).map(x=>({a:x.a,gb:x.g.rows,res:x.r&&x.r.ok?x.r.rows:[],sig:x.sg&&x.sg.ok?x.sg.rows:[],rps:x.sg&&x.sg.ok?x.sg.replays:[],wc:x.wc&&x.wc.ok?x.wc.items:[]})));
+    const by={};P.items.forEach(x=>{if(x.sid)by[x.area+"|"+x.sid]=x});SIGOK=res.some(x=>x.sg&&x.sg.ok&&x.sg.v36);
+    out.forEach(it=>{if(it.src==="r"&&it.last){const x=by[it.area+"|"+it.last.sid];if(x&&(x.f.level||x.rsid))it.sg=x}})}catch(e){}}
   out.forEach(status);ITEMS=out;SHOWN=60;
   $("note").textContent=errs.length?"Couldn't load: "+errs.join(", ")+". The rest is below.":"";
   draw();
@@ -217,11 +225,17 @@ function card(it,i){
     const adjV=a?String(a.adj):"";
     act=`<div class="act"><input class="sc" inputmode="decimal" value="${esc(adjV)}" placeholder="${s==null?"0–100":s}" aria-label="Score for ${esc(it.name)}"><button type="button" class="pri sv">Save score</button>${s!=null&&!a?`<button type="button" class="ok">✓ Looks good</button>`:""}<button type="button" class="ex" title="Excuse it: it won't count">EX</button><button type="button" class="rbb" title="Score it with a rubric">📋 ${esc(rbLabel(L.note))}</button><input class="cm nt" value="${esc(L.note||"")}" maxlength="200" placeholder="Feedback for the student (optional)" aria-label="Feedback for ${esc(it.name)}" title="Students see this as Feedback on My Assignments"></div>`;
   }
-  return `<article class="itm st-${it.st}" data-i="${i}">${head}${body}${act}<p class="msg" aria-live="polite"></p></article>`;
+  return `<article class="itm st-${it.st}" data-i="${i}">${head}${body}${sigBlock(it)}${act}<p class="msg" aria-live="polite"></p></article>`;
 }
+function sigBlock(it){const x=it.sg;if(!x)return "";const f=x.f,dis=SIG.dismissed(x.sid),on=f.level&&!dis;
+  if(!on)return x.rsid?`<p class="det"><button type="button" class="sgr" style="min-height:36px">▶ Replay how it was typed</button>${dis?" · You marked the signs on this as looked at.":""}</p>`:"";
+  return `<details class="sgd"><summary><span class="sig-pill ${f.level}">🔎 ${f.level==="several"?"Several signs":"Worth a look"}</span> ${f.list.length} sign${f.list.length===1?"":"s"} of possible AI use or copying</summary><ul class="sig-why">${f.list.map(r=>`<li class="${r.strong?"st":""}">${r.text}</li>`).join("")}</ul>
+    <div class="act" style="margin-top:6px">${x.rsid?`<button type="button" class="sgr">▶ Replay</button>`:""}${SIGOK?`<button type="button" class="sgc">📝 Send a check-in</button>`:""}<button type="button" class="sgx">👍 Looked at it, it's fine</button><a class="lk" href="../signals/?find=${encodeURIComponent(it.name)}">🔎 AI Use Signals</a></div><p class="sub" style="margin:4px 0 0">Signs to look into, not proof. Students don't see this.</p></details>`}
+function sigWire(el,it){const x=it.sg;if(!x)return;const r=el.querySelectorAll(".sgr");r.forEach(b=>b.onclick=()=>SIG.replay(x));const c=el.querySelector(".sgc");if(c)c.onclick=()=>SIG.checkIn(x);
+  const d=el.querySelector(".sgx");if(d)d.onclick=async()=>{d.disabled=true;try{await SIG.dismiss(x.sid,true);const sd=el.querySelector(".sgd");if(sd)sd.outerHTML=sigBlock(it);sigWire(el,it)}catch(e){d.disabled=false}}}
 const ANS={};
 function wire(el,it){
-  const msg=el.querySelector(".msg");
+  const msg=el.querySelector(".msg");if(window.SIG)sigWire(el,it);
   const done=t=>{status(it);el.className="itm st-"+it.st+(inStat(it,STAT)?"":" saved");el.querySelector(".st").className="st "+it.st;el.querySelector(".st").textContent=label(it);msg.textContent=t;
     if(!inStat(it,STAT)){let n=el.nextElementSibling;while(n&&!(n.classList&&n.classList.contains("itm")))n=n.nextElementSibling;if(n){const f=n.querySelector(".act button,.act input");if(f)f.focus({preventScroll:false})}}
     recount()};

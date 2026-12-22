@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check-in · Walker Labs</title>
+<meta name="description" content="A couple of quick questions from your teacher about your own work.">
+<meta name="robots" content="noindex">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/wl.css?v=2">
+<style>
+[hidden]{display:none!important}
+.ci h2{font:700 24px var(--wl-head);margin:0 0 4px}
+.q{border-top:1px solid var(--wl-line);padding:14px 0 4px}.q:first-of-type{border-top:0}
+.q label{display:block;font:600 18px/1.45 var(--wl-font);margin:0 0 8px}
+textarea{width:100%;box-sizing:border-box;min-height:120px;font:17px/1.6 var(--wl-font);padding:10px 12px;border-radius:var(--wl-r-sm);border:2px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink)}
+textarea:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.msg{font-weight:600;font-size:16px;margin:10px 0 0;min-height:1.2em}.msg:empty{display:none}
+.tip{background:var(--wl-blue-bg);border-radius:var(--wl-r-sm);padding:10px 14px;font-size:16px;line-height:1.5;margin:10px 0}
+</style></head><body class="wl">
+<section class="wl-hero"><div class="wl-hero-in" style="padding-bottom:34px"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1>📝 Check-in</h1><p>A couple of quick questions about your own work, so your teacher can hear your thinking. It isn't graded.</p></div></section>
+<main class="wl-main"><div id="out" aria-live="polite"><section class="wl-card"><p class="wl-mut" style="margin:0">Loading…</p></section></div></main>
+<script>window.MW_NO_LAB_ROW = true; /* this page saves its own way */</script>
+<script src="/tests/shared/config.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/work-signals.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},want=new URLSearchParams(location.search).get('id')||'';
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function post(d){return fetch(window.RESULTS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(r){return r.json()})}
+function me(){try{return JSON.parse(localStorage.getItem('mwStudent')||'null')}catch(e){return null}}
+function card(h){$('out').innerHTML='<section class="wl-card">'+h+'</section>'}
+function load(){
+  var s=me();
+  if(!s||!s.name){card('<h2 style="margin:0 0 6px">Sign in first</h2><p style="margin:0 0 12px">Sign in the same way you do on labs and tests to see your check-in.</p><button type="button" class="wl-btn" id="sin">Sign in</button>');$('sin').onclick=function(){if(window.mwStudent)mwStudent.signIn()};return}
+  if(!window.RESULTS_URL){card('<p style="margin:0">Check-ins aren\'t connected yet.</p>');return}
+  post({action:'wcMine',name:s.name,hour:s.hour}).then(function(j){
+    var items=j&&j.ok&&Array.isArray(j.items)?j.items:[];
+    if(want)items=items.filter(function(x){return x.id===want}).concat(items.filter(function(x){return x.id!==want}));
+    if(!items.length){card('<h2 style="margin:0 0 6px">You\'re all caught up</h2><p style="margin:0">There\'s no check-in waiting for you right now.</p><p style="margin:12px 0 0"><a class="wl-btn ghost" href="/assignments/">📋 My assignments</a></p>');return}
+    $('out').innerHTML=items.map(function(c,i){return '<section class="wl-card ci" data-i="'+i+'"><h2>About: '+esc(c.title)+'</h2><p class="tip">Answer in your own words, the way you\'d explain it out loud. Short answers are fine. Pasting is turned off here.</p>'+
+      (c.qs||[]).map(function(q,k){return '<div class="q"><label for="a'+i+'_'+k+'">'+(k+1)+'. '+esc(q)+'</label><textarea id="a'+i+'_'+k+'" spellcheck="false" autocomplete="off"></textarea></div>'}).join('')+
+      '<button type="button" class="wl-btn go">Send my answers</button><p class="msg" aria-live="polite"></p></section>'}).join('');
+    $('out').querySelectorAll('.ci').forEach(function(el){var c=items[+el.dataset.i],msg=el.querySelector('.msg');
+      el.querySelectorAll('textarea').forEach(function(t){['paste','drop'].forEach(function(ev){t.addEventListener(ev,function(e){e.preventDefault();msg.textContent='Pasting is turned off here. Type it in your own words.'})})});
+      el.querySelector('.go').onclick=function(){var b=this,ans=[].map.call(el.querySelectorAll('textarea'),function(t){return t.value.trim()});
+        if(!ans.some(Boolean)){msg.textContent='Write an answer first.';return}
+        b.disabled=true;msg.textContent='Sending…';var sig=window.MW_SIG?MW_SIG.take():null,rp=window.MW_SIG?MW_SIG.replay():'';
+        post({action:'wcSubmit',kind:'ask',id:c.id,code:c.id,name:s.name,hour:s.hour,grade:s.grade,answers:ans,sig:sig,rp:rp}).then(function(r){
+          if(r&&r.ok){if(window.MW_SIG)MW_SIG.reset();el.innerHTML='<h2>✓ Sent</h2><p style="margin:0">Thanks! Your teacher will read your answers about '+esc(c.title)+'.</p>';return}
+          b.disabled=false;msg.textContent=r&&r.queued?'📶 No Wi-Fi right now. It will send by itself when the Wi-Fi is back.':r&&r.error==='missing'?'This check-in isn\'t open anymore.':'Couldn\'t send it. Try again in a minute.'},
+          function(){b.disabled=false;msg.textContent='Couldn\'t reach the server. Check the Wi-Fi and try again.'})}});
+  },function(){card('<p style="margin:0">Couldn\'t load your check-in. Check the Wi-Fi, then refresh the page.</p>')});
+}
+load();addEventListener('mwstudent',load);
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

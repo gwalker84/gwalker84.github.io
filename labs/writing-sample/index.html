@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writing Sample · Walker Labs</title>
+<meta name="description" content="A short piece of writing in your own words, written in class.">
+<meta name="robots" content="noindex">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/wl.css?v=2">
+<style>
+[hidden]{display:none!important}
+.pr{font:600 19px/1.5 var(--wl-font);margin:0 0 12px;max-width:72ch}
+textarea{width:100%;box-sizing:border-box;min-height:260px;font:17px/1.6 var(--wl-font);padding:12px 14px;border-radius:var(--wl-r-sm);border:2px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink)}
+textarea:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.cnt{color:var(--wl-mut);font-size:15px}
+.msg{font-weight:600;font-size:16px;margin:10px 0 0;min-height:1.4em}
+.tip{background:var(--wl-blue-bg);border-radius:var(--wl-r-sm);padding:10px 14px;font-size:16px;line-height:1.5;margin:0 0 14px}
+</style></head><body class="wl">
+<section class="wl-hero"><div class="wl-hero-in" style="padding-bottom:34px"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1>✍️ Writing Sample</h1><p>Write in your own words, the way you normally write. There's no grade on this one.</p></div></section>
+<main class="wl-main">
+  <section class="wl-card" id="box">
+    <p class="tip">Type it yourself, start to finish, without help from websites, apps or classmates. Pasting is turned off on this page. Your teacher uses it to get to know how you write.</p>
+    <p class="pr" id="pr">Loading the prompt…</p>
+    <label for="tx" class="wl-mut" style="font-size:15px;font-weight:600">Your writing</label>
+    <textarea id="tx" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="sentences" aria-describedby="cnt"></textarea>
+    <div class="row"><button type="button" class="wl-btn" id="go">Turn it in</button><span class="cnt" id="cnt">0 words</span></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </section>
+  <section class="wl-card" id="done" hidden><h2 style="margin:0 0 6px">✓ Turned in</h2><p style="margin:0">Thanks! Your writing sample was saved for <span class="tw">Mr. Walker</span>.</p><p style="margin:12px 0 0"><a class="wl-btn ghost" href="/assignments/">📋 My assignments</a> <a class="wl-btn ghost" href="/labs/">🧪 Walker Labs</a></p></section>
+</main>
+<script>window.MW_NO_LAB_ROW = true; /* this page saves its own way */</script>
+<script src="/tests/shared/config.js"></script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/work-signals.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},q=new URLSearchParams(location.search),area=['sci','ss','ela','math'].indexOf(q.get('a'))>=0?q.get('a'):'sci';
+var DEF="Write about something you are really good at, like a sport, a game, a hobby or a chore. Explain how you do it and how you learned it, so someone else could try it. Write at least 6 sentences in your own words.";
+var PROMPT=DEF,KEY='mwWS:'+area;
+function post(d){return fetch(window.RESULTS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(r){return r.json()})}
+function words(){return ($('tx').value.match(/[A-Za-z0-9'’-]+/g)||[]).length}
+function cnt(){var n=words();$('cnt').textContent=n+' word'+(n===1?'':'s')+(n<40?' · aim for at least 40':'');try{localStorage.setItem(KEY,$('tx').value)}catch(e){}}
+try{var tch=JSON.parse(localStorage.getItem('mwStudent')||'null');if(tch&&tch.tch)document.querySelectorAll('.tw').forEach(function(e){e.textContent='your teacher'})}catch(e){}
+try{$('tx').value=localStorage.getItem(KEY)||''}catch(e){}
+cnt();$('tx').addEventListener('input',cnt);
+/* typed by hand: no pasting or dropping text in */
+['paste','drop'].forEach(function(ev){$('tx').addEventListener(ev,function(e){e.preventDefault();$('msg').textContent='Pasting is turned off for the writing sample. Type it in your own words.'})});
+if(window.RESULTS_URL)post({action:'docGet',key:'unit:sig-prompt'}).then(function(j){if(j&&j.ok&&j.doc&&j.doc.p)PROMPT=String(j.doc.p);$('pr').textContent=PROMPT},function(){$('pr').textContent=PROMPT});else $('pr').textContent=PROMPT;
+$('go').onclick=function(){
+  var s=null;try{s=JSON.parse(localStorage.getItem('mwStudent')||'null')}catch(e){}
+  if(!s||!s.name){$('msg').textContent='Sign in first (the yellow bar at the top), so your writing is saved for your teacher.';if(window.mwStudent)mwStudent.signIn();return}
+  var t=$('tx').value.trim();if(words()<20){$('msg').textContent='Write a little more first: at least 20 words.';$('tx').focus();return}
+  var b=this;b.disabled=true;$('msg').textContent='Turning it in…';
+  var sig=window.MW_SIG?MW_SIG.take():null,rp=window.MW_SIG?MW_SIG.replay():'';
+  post({action:'wcSubmit',kind:'sample',code:'ws-'+Date.now(),name:s.name,hour:s.hour,grade:s.grade,area:area,title:'Writing Sample',prompt:PROMPT,answers:[t],sig:sig,rp:rp}).then(function(j){
+    if(j&&j.ok){if(window.MW_SIG)MW_SIG.reset();try{localStorage.removeItem(KEY)}catch(e){}$('box').hidden=true;$('done').hidden=false;var h=$('done').querySelector('h2');h.setAttribute('tabindex','-1');h.focus();return}
+    b.disabled=false;$('msg').textContent=j&&j.queued?'📶 No Wi-Fi right now. It will send by itself when the Wi-Fi is back.':j&&(j.error==='action'||j.error==='signin'||j.error==='admin')?'Writing samples aren\'t turned on yet. Tell your teacher.':'Couldn\'t turn it in. Try again in a minute.';
+  },function(){b.disabled=false;$('msg').textContent='Couldn\'t reach the server. Check the Wi-Fi and try again.'});
+};
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>
