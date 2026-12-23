@@ -259,6 +259,14 @@
       "6.2.2": "Ride the trade winds west and the westerlies home, and cross the calm doldrums near the equator.",
       "6.3.2": "Meet the Taíno, Tupi, Tehuelche, St. Lawrence Iroquoians and Cree, and learn how Domagaya's cure saved Cartier's crew.",
       "6.5.2": "See the Columbian Exchange begin, and how disease, captivity and conquest followed the explorers." }],
+    ["spiro", "🐚", "Spiro Mound Traders", "/geography/spiro-traders/", "ss", "Game", {
+      "5.1": "Trade as a member of the Spiro community around 1200 and learn about the ancestors of the Caddo and Wichita nations.",
+      "6.1.2": "Plan canoe trips on a map of North American rivers and tell which direction each trade partner is from Spiro.",
+      "6.2.1": "Paddle the Arkansas, Mississippi, Ohio and Tennessee rivers to the Gulf of Mexico, the Appalachians and Lake Superior.",
+      "6.2.3": "Trade for resources where they are found: bois d'arc wood, Gulf shells, Great Lakes copper and Appalachian mica.",
+      "6.3.2": "Meet Caddoan towns, Plains bison hunters, Cahokia and Gulf Coast peoples, and read the Spiro Story.",
+      "6.3.9": "Barter without money, and see how supply, demand and a drought change what goods are worth.",
+      "6.5.3": "See how Spiro and its trade partners depended on each other for goods they could not get at home." }],
     ["migration", "🧳", "Migration Lab", "/geography/migration/", "ss", "Lab", {
       "6.3.4": "Sort push and pull factors and follow families during the Dust Bowl.",
       "6.3.3": "See what makes people move to a new place." }],

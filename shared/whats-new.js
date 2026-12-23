@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-23', i: '🐚', n: 'Spiro Mound Traders', k: 'game', h: '/geography/spiro-traders/',
+    t: 'Paddle the community canoe from Spiro on the Arkansas River around the year 1200. Barter (no money!) for bois d\'arc wood from the Red River towns, whelk shells from the Gulf of Mexico, copper from Lake Superior, mica from the Appalachians and bison robes from the Plains, then help Spiro\'s craftworkers make bows, shell cups and copper plates. Five missions, Free Trade, and the Spiro Story about the ancestors of the Caddo and Wichita nations.' },
   { d: '2026-12-23', i: '💥', n: 'Cart Crash Canyon', k: 'game', h: '/virtual-labs/cart-crash/',
     t: 'Send Bumper the test buddy rolling down red canyon hills in a cart. Pick the start height, sandbags, wheels, bumper and seat belt, predict what will happen, then crash into box walls, hay bales, an ice wall, a parked cart and a concrete crash-test wall. Eight levels on gravity, potential and kinetic energy, friction and Newton\'s laws, plus Free Crash with a run log.' },
   { d: '2026-12-23', i: '🌋', n: 'Compound Island: a much bigger island', k: 'upgrade', h: '/virtual-labs/compound-island/',
