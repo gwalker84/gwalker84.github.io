@@ -91,6 +91,10 @@
       "8.LS4.6": "Be the bird and watch the best-hidden bugs take over the population.",
       "8.LS4.5": "Be the bird and see which bug traits get passed on over many generations.",
       "8.LS4.4": "See how one helpful trait helps bugs survive and have more young." }],
+    ["bridge", "🌉", "Bridge Builder", "/virtual-labs/bridge-builder/", "sci", "Game", {
+      "8.PS2.2": "See that a bridge stands still because the pushes and pulls at every joint add up to zero, and watch it move the moment a piece breaks and the forces become unbalanced.",
+      "8.PS2.1": "Read how hard the bridge pushes down on each bank, pier and tower and how hard each one pushes back, and see a cable and the road pull on each other.",
+      "5.PS2.1": "Watch gravity pull every truck and every piece of the bridge straight down, and design a bridge that pushes back up." }],
     ["rocket", "🚀", "Rocket Launch Lab", "/virtual-labs/rocket-lab/", "sci", "Game", {
       "8.PS2.1": "See the rocket push exhaust down while the exhaust pushes the rocket up, then design a docking bumper so a capsule and the space station collide gently.",
       "8.PS2.2": "Compare thrust with weight, add mass and watch acceleration drop, and see why astronauts feel heavier as fuel burns off.",

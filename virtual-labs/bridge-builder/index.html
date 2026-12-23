@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bridge Builder · Walker Labs</title>
+<meta name="description" content="Bridge Builder: design a bridge on a budget with wood, steel and cables, then load-test it with a school class, a pickup, a hay truck and a school bus. See which pieces are pulled (tension) and squeezed (compression), why triangles are strong, and where unbalanced forces break a bridge (8.PS2.2, 8.PS2.1, 5.PS2.1).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3fb,#0b1020);--card:light-dark(#fff,#141c33);--ink:light-dark(#14203a,#e6ecfa);--mut:light-dark(#4f5d7a,#a7b3cf);--line:light-dark(#d3dcee,#2a3657);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--soft:light-dark(#eef2fb,#1c2542);--acc:light-dark(#2f5fc4,#8fb2ff);
+--sky1:light-dark(#9fd3ff,#0d1838);--sky2:light-dark(#e6f4ff,#26365e);--hill:light-dark(#b9dca0,#1f3a33);--grass:light-dark(#6fae4f,#3c7a45);--dirt:light-dark(#b9784a,#6b4430);--rock:light-dark(#9a8576,#5a4d46);--water:light-dark(#4b9fe0,#1f4f8a);--water2:light-dark(#8fc8f2,#3c6fae);--dot:light-dark(#2a3657,#c9d4ee);--cable:light-dark(#222,#e8e8e8);--jnt:light-dark(#fff,#1b2440);--tower:light-dark(#b8bfca,#5d6577);--warn:light-dark(#7a1d10,#ffcf70)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#5a2f12,#b5431f 45%,#2f6fde);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1240px;margin:auto;padding:14px max(2vw,10px) 120px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible,svg.scene:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+textarea{font:16px Lexend,sans-serif;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%;min-height:80px;resize:vertical}
+select{font:16px Lexend,sans-serif;min-height:44px;padding:4px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}@media(max-width:980px){.wrap{grid-template-columns:1fr}}@media(min-width:981px){.side{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;background:var(--card)}
+.pill.warn{border-color:#c92a2a;color:var(--no)}.pill.good{border-color:#2e9d52;color:var(--ok)}
+.stage h2{font-size:clamp(22px,3.6vw,28px);margin-bottom:6px}.stage p{margin:6px 0}.stage h3{font-size:19px;margin:12px 0 4px}
+.k{color:var(--mut);font-size:14px}.stars{color:#d99a00;letter-spacing:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.stage .row.end{justify-content:flex-end}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.chaps button{display:grid;gap:3px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:12px}
+.chaps button .e{font-size:34px;line-height:1}.chaps button b{font:600 18px Fredoka,Lexend,system-ui,sans-serif}.chaps button small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.chaps button.next{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63255}
+.goals{display:grid;gap:4px;margin:6px 0;padding:0;list-style:none}.goals li{border:1px solid var(--line);border-radius:12px;padding:4px 10px;background:var(--soft)}
+.goals li.ok{border-color:#2e9d52}.goals li.no{border-color:#c92a2a}
+.fb{border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}
+.fb b.okt{color:var(--ok)}.fb b.not{color:var(--no)}.fb p{margin:4px 0}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.opts button.ok:disabled{opacity:1}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.shake{animation:shake .3s}
+/* building */
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 8px}
+.tools .mat{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600;padding:4px 10px;display:flex;gap:6px;align-items:center}
+.tools .mat small{font-weight:400;color:var(--mut);font-size:12.5px}
+.tools .mat[aria-pressed="true"]{border-color:#f2b632;background:light-dark(#fff4d6,#3a2f12);box-shadow:0 0 0 3px #f2b63255}
+.tools .sp{flex:1}
+.scenebox{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+svg.scene{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+svg.scene.view{cursor:pointer}
+.status{min-height:26px;font-size:15px;margin:6px 2px 0}.status b{color:var(--acc)}
+.selbox{border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:8px 10px;margin-top:8px}
+.selbox p{margin:2px 0}
+.keys{font-size:13px;color:var(--mut);margin:6px 0 0}
+.legend{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13.5px;margin:6px 0}.legend span{display:flex;gap:6px;align-items:center}.legend i{display:inline-block;width:26px;height:8px;border-radius:4px}
+.res{display:grid;gap:6px;margin-top:8px}
+.scrub{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.scrub input{flex:1;min-width:180px;min-height:32px;accent-color:#f2b632}
+table.log{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}table.log th,table.log td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}table.log th{font-weight:600;color:var(--mut)}
+.logw{overflow-x:auto}
+.side h3{font-size:18px;margin:4px 0}.side p,.side li{font-size:14.5px}.side ul{padding-left:18px;margin:4px 0 10px}
+.side details{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}.side summary{cursor:pointer;font-weight:600}
+.side table{width:100%;border-collapse:collapse;font-size:13.5px}.side td,.side th{padding:2px 2px;border-bottom:1px solid var(--line);text-align:left}.side td:not(:first-child),.side th:not(:first-child){text-align:right}
+.big{font:700 clamp(26px,5vw,36px) Fredoka,Lexend,sans-serif}
+.free{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-top:8px}.free label{display:grid;gap:2px;font-size:14px;color:var(--mut)}
+@media(max-width:600px){.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.tools .sp{display:none}.tools .mat{flex-direction:column;gap:0;padding:4px 6px;font-size:14px;line-height:1.2}.tools .g{min-height:40px}}
+@media(hover:none){.keys{display:none}}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+.sr{position:absolute;left:-9999px}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🌉 Bridge Builder</h1><p>Design a bridge on a budget, load-test it, and see where the forces break it.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div class="wrap"><section class="card stage" id="stage"></section><aside class="card side" id="side"></aside></div>
+<footer>Walker Labs · Bridge Builder · 8.PS2.2 · 8.PS2.1 · 5.PS2.1 · engineering design</footer>
+</main>
+<p class="sr" id="say" aria-live="assertive"></p>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="data.js"></script>
+<script src="truss.js"></script>
+<script src="draw.js"></script>
+<script src="game.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

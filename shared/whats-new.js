@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-23', i: '🌉', n: 'Bridge Builder', k: 'game', h: '/virtual-labs/bridge-builder/',
+    t: 'Design bridges on a budget with wood, steel and cables, then load-test them: your class on a footbridge, a pickup, a hay truck, a tractor under power lines, a horse trailer over a canyon, and a full school bus. Pulled pieces turn blue, squeezed pieces turn orange, and you see exactly which piece breaks and why. Plus Free Build.' },
   { d: '2026-12-23', i: '⭐', n: 'Game of the Week', k: 'feature', h: '/labs/',
     t: 'Every week a different Walker Labs game is the Game of the Week, so every game gets a turn. Play it for up to 60 bonus Lab Coins: 20 for 5 minutes of play, 20 for 10 right answers, and 20 for playing it on 3 different days. Find it on your home page under This week.' },
   { d: '2026-12-23', i: '🏝️', n: 'Compound Island: reactions, ice and steam, and a journal', k: 'upgrade', h: '/virtual-labs/compound-island/',
