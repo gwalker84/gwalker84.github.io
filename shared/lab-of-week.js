@@ -52,7 +52,8 @@
     ['trade', '🍇', 'Trade Game: Chile', '/geography/trade-game/', 'Trade Chile\'s goods with other countries and see who gains', 'ss'],
     ['solar', '☀️', 'Solar Cooker Challenge', '/virtual-labs/solar-cooker/', 'Design a solar cooker and test how much heat it traps', 'sci'],
     ['typing', '⌨️', 'Typing Quest', '/typing/', 'Learn to type across 9 islands and beat a boss on each one', 'sci'],
-    ['bridge', '🌉', 'Bridge Builder', '/virtual-labs/bridge-builder/', 'Design a bridge on a budget and load-test it with a school bus', 'sci']
+    ['bridge', '🌉', 'Bridge Builder', '/virtual-labs/bridge-builder/', 'Design a bridge on a budget and load-test it with a school bus', 'sci'],
+    ['rhound', '💎', 'Rock Hound', '/virtual-labs/rock-hound/', 'Test minerals for streak, hardness and luster, then sort Oklahoma rocks into types', 'sci']
   ];
   /* the three weekly bonuses: each is a "pr:gotw:<week>:<k>" results row worth 20 XP and 20 Lab Coins (the Practice rule: 5 + 15% of 100) */
   var BONUS = [

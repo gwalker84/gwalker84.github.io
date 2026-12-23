@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rock Hound · Walker Labs</title>
+<meta name="description" content="Rock Hound: be a mineral detective across Oklahoma. Use a field kit to test luster, streak and hardness (plus magnet, vinegar, water, heft and cleavage), record what you see in a field notebook, and name 15 real minerals with a field key at the Great Salt Plains, the Tri-State Mines at Picher, the Wichita Mountains and Rose Rock Country. Then sort 13 Oklahoma rocks into igneous, sedimentary and metamorphic (5.PS1.3, 6.ESS2.1, 7.ESS3.1).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1f8,#110e18);--card:light-dark(#fff,#1c1726);--ink:light-dark(#221a33,#ece6f6);--mut:light-dark(#5d5470,#b3a9c6);--line:light-dark(#ddd5ea,#3a3150);--soft:light-dark(#f2edf9,#251f33);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--acc:light-dark(#5b3aa0,#b79cff)}
+html[data-wl-theme="light"]{color-scheme:light}html[data-wl-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#3d2370,#6b3fa0 45%,#a8542a);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+h2.sec{font-size:24px;margin:18px 0 0}h3{font-size:19px;margin:14px 0 6px}
+main{max-width:1240px;margin:auto;padding:14px max(2vw,10px) 120px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{-webkit-tap-highlight-color:transparent;font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:var(--card);color:var(--ink);border-color:var(--line)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,summary:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}
+.k{color:var(--mut);font-size:14px}.stars{color:#c48a00;letter-spacing:2px}.big{font:600 40px Fredoka,Lexend,sans-serif;margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.row.end{justify-content:flex-end}p.end{text-align:right;margin:4px 0 0}
+.okt{color:var(--ok)}.not{color:var(--no)}
+/* menu */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:16px;align-items:center}@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.hero h2{font-size:clamp(24px,4vw,32px)}.hero p{margin:8px 0}
+svg.map{width:100%;height:auto;display:block}.pin{cursor:pointer}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.chaps button{display:grid;gap:3px;justify-items:start;align-content:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:12px}
+.chaps button .e{font-size:34px;line-height:1}.chaps button b{font:600 19px Fredoka,Lexend,sans-serif}.chaps button small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.chaps button.next{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63255}
+.teach{margin-top:14px}.teach summary{cursor:pointer;font-weight:600}.teach p{font-size:14.5px}
+/* play */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;align-items:start}@media(max-width:940px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage h2{font-size:clamp(22px,3.6vw,28px);margin:4px 0 6px}.stage p{margin:6px 0}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14.5px;background:var(--soft)}.pill.gold{border-color:#f2b632;background:light-dark(#fff4d6,#3a2f12)}
+.coach{border-left:6px solid #f2b632;background:light-dark(#fff8e4,#2d2614);border-radius:12px;padding:8px 12px;margin:0 0 10px}
+.labgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}@media(max-width:620px){.labgrid{grid-template-columns:1fr}}
+.specbox{margin:0;border:1px solid var(--line);border-radius:16px;padding:8px;background:radial-gradient(circle at 50% 40%,light-dark(#fbf8ff,#2a2338),light-dark(#e9e2f4,#17131f));text-align:center}
+.specbox figcaption{font-size:15px}
+svg.spec{width:100%;max-width:300px;height:auto;display:block;margin:auto}
+.benchbox{border:2px dashed var(--line);border-radius:16px;padding:8px 10px;min-height:190px;display:grid;align-content:center;color:var(--ink)}
+.benchbox p{margin:4px 0 0}.benchbox .empty{text-align:center;color:var(--mut)}
+svg.bench{width:100%;max-width:420px;height:auto;display:block;margin:auto}
+.kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px}
+.kit button{display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600;font-size:14px;padding:6px 8px;text-align:left;line-height:1.2}
+.kit button .ti{font-size:20px}.kit button[aria-pressed="true"]{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63266}.kit .dn{color:var(--ok);margin-left:auto}
+table.nb{width:100%;border-collapse:collapse;font-size:15px}table.nb th{text-align:left;width:110px;vertical-align:top;padding:8px 6px;color:var(--mut);font-weight:600}table.nb td{padding:6px;border-bottom:1px solid var(--line)}table.nb th{border-bottom:1px solid var(--line)}
+td.okv{color:var(--ok);font-weight:600}.ex{margin:0;padding-left:18px}
+.rec{display:flex;flex-wrap:wrap;gap:6px}.rec button{background:var(--card);color:var(--ink);border-color:var(--acc);font-size:14px;min-height:40px;padding:4px 10px}
+@media(max-width:520px){table.nb th{width:76px;font-size:13.5px}.rec button{font-size:13.5px}}
+.fb{border-radius:12px;padding:8px 12px;margin:10px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}
+.side h3{font-size:18px;margin:2px 0 4px}.side ul{padding-left:18px;margin:4px 0 10px;font-size:14.5px}.side li{margin:3px 0}
+/* key */
+.keytop{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center}
+svg.ico{width:100%;height:auto;display:block}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}
+.kc{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--soft);display:grid;gap:6px;align-content:start}
+.kh{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center}.kh b{font:600 18px Fredoka,Lexend,sans-serif}
+.kc dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:0;font-size:14px}.kc dt{color:var(--mut);font-weight:600}.kc dd{margin:0}
+.kc button{justify-self:stretch}.kc button:disabled{background:var(--card);border-color:var(--line);color:var(--mut)}
+/* found + questions */
+.fgrid{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:16px;align-items:center}@media(max-width:620px){.fgrid{grid-template-columns:1fr}}
+svg.rock{width:100%;height:auto;display:block}svg.rock.big{max-width:340px;margin:auto}
+.opts{display:grid;gap:8px;margin:8px 0}.opts button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok,.types button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24);opacity:1}.opts button.no,.types button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}@media(max-width:620px){.types{grid-template-columns:1fr}}
+.types button{display:grid;gap:3px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:10px}
+.types button .e{font-size:28px;line-height:1}.types button b{font:600 18px Fredoka,Lexend,sans-serif}.types button small{color:var(--mut);font-size:13px;line-height:1.3}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}@media(max-width:620px){.bins{grid-template-columns:1fr}}
+.bin{border:1px dashed var(--line);border-radius:12px;padding:8px;font-size:14px}.bin>div{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:1px 9px;background:var(--soft);font-size:13.5px}
+svg.granite{width:100%;max-width:560px;height:auto;display:block;margin:8px auto;border-radius:14px}
+.starlist{padding-left:4px;list-style:none}.starlist li{margin:4px 0}
+/* dialog */
+dialog{border:none;border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(820px,96vw);max-height:92vh;box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0a0614aa}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}.dh h2{font-size:24px}
+.db{padding:12px 16px 18px;overflow:auto}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.bk{border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:grid;grid-template-columns:60px 1fr;gap:8px;align-items:start;font-size:14px}
+.bk b{font:600 17px Fredoka,Lexend,sans-serif}.bk small{display:block;color:var(--mut);line-height:1.35;margin-top:2px}.bk small b{font:600 13px Lexend,sans-serif;color:var(--ink)}
+.bk.lock{background:var(--soft)}.qm{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--line);font:700 26px Fredoka,sans-serif;color:var(--mut)}
+table.t{border-collapse:collapse;width:100%;font-size:15px}table.t td,table.t th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}table.t tr.tool td{background:light-dark(#fff6dc,#2f2814);font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>💎 Rock Hound</h1><p>Test minerals like a geologist, name them with a field key, then sort Oklahoma's rocks.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div id="app"></div>
+<p id="live" class="sr" aria-live="polite"></p>
+<dialog id="dlg" aria-label="Reference"></dialog>
+</main>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

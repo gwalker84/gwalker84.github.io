@@ -111,6 +111,10 @@
     ["fdig", "⛏️", "Fossil Dig", "/virtual-labs/fossil-dig/", "sci", "Game", {
       "6.ESS1.4": "Dig rock layers one at a time, then use superposition, cross-cutting dikes and faults, erosion gaps and index fossils to order and date them.",
       "8.LS4.1": "Find where ammonites and mosasaurs disappear, compare horse teeth through time, and read the fossil record graph in the Museum of Deep Time." }],
+    ["rhound", "💎", "Rock Hound", "/virtual-labs/rock-hound/", "sci", "Game", {
+      "5.PS1.3": "Identify 15 real minerals by their properties: luster, streak, hardness, magnetism, fizzing, dissolving, heft and how they break.",
+      "6.ESS2.1": "Find the minerals that make up Wichita Mountains granite, sort 13 Oklahoma rocks into igneous, sedimentary and metamorphic, and trace how the rock cycle connects them.",
+      "7.ESS3.1": "See why salt and gypsum lie under western Oklahoma, why lead and zinc ore formed near Picher, and why some places have mineral resources and others don't." }],
     ["pang", "🧩", "Pangaea Puzzle", "/virtual-labs/pangaea-puzzle/", "sci", "Game", {
       "6.ESS2.3": "Drag the continents back together by matching fossils, mountain belts, rocks and glacier scratches, then read the seafloor ages.",
       "6.ESS1.4": "Match rock layers across two continents and run a time machine from Pangaea 250 million years ago to today." }],

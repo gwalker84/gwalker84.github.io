@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-23', i: '💎', n: 'Rock Hound', k: 'game', h: '/virtual-labs/rock-hound/',
+    t: 'Be a mineral detective across Oklahoma. Use your field kit to test luster, streak and hardness, write what you see in your field notebook, and name 15 real minerals at the Great Salt Plains, the old Picher mines, the Wichita Mountains and Rose Rock Country. Then sort Oklahoma rocks into igneous, sedimentary and metamorphic, or open the Mystery Box for endless practice.' },
   { d: '2026-12-23', i: '🔁', n: 'Comeback Questions', k: 'feature', h: '/labs/comeback/',
     t: 'A quick warm-up made of questions you missed before on tests, worksheets, games and practice. Each one comes back a few days later. Get it right and it comes back less and less, until it is gone for good. Earn up to 20 Lab Coins a day. It never changes your grade. Find it in Today\'s assignments on your home page.' },
   { d: '2026-12-23', i: '🌉', n: 'Bridge Builder', k: 'game', h: '/virtual-labs/bridge-builder/',
