@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-23', i: '🧭', n: "Explorer's Voyage", k: 'game', h: '/geography/explorers-voyage/',
+    t: 'Sail the first voyages of the Age of Exploration with Columbus, Cabot, Magellan, Cartier and Hudson, make the choices the real captains faced, and see what really happened, including what it meant for the Native peoples they met. Or play the Captain\'s Challenge and steer your own ship between real ports with latitude, longitude, the trade winds and the westerlies. Either way, pack and ration food, water and supplies to keep your crew alive.' },
   { d: '2026-12-23', i: '🩸', n: 'Blood Cell Run', k: 'game', h: '/virtual-labs/blood-cell-run/',
     t: 'Ride along as Rubi, a red blood cell. Find the way through the four rooms of the heart, drop off carbon dioxide and load oxygen in the lungs, then deliver it to muscle, brain, intestine and skin cells. Six missions: a recess sprint, test day, lunch break, a scraped knee with platelets and white blood cells, and a hike up Pikes Peak. Plus Free Swim and a Body Book.' },
   { d: '2026-12-23', i: '🌍', n: 'Nations of 1450', k: 'game', h: '/geography/nations-1450/',

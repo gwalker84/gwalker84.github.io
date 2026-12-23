@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explorer's Voyage · Walker Labs</title>
+<meta name="description" content="Explorer's Voyage: sail the first voyages of Columbus, Cabot, Magellan, Cartier and Hudson, or captain your own ship across the Atlantic using latitude, longitude, trade winds, westerlies and currents. Pack and ration food, water and supplies to keep your crew alive.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1f5f8,#0b1520);--card:light-dark(#fff,#13212f);--ink:light-dark(#13212e,#e6eef5);--mut:light-dark(#4d6070,#9db1c2);--line:light-dark(#d2dde6,#26394b);--soft:light-dark(#edf3f7,#192b3c);--ac:#0b6e7a;--ok:light-dark(#2e7d4f,#5fd08a);--bad:light-dark(#c92a2a,#ff8a8a);--warn:light-dark(#9a5b00,#f2b632);
+--sea:light-dark(#cfe6f5,#0f2c44);--land:light-dark(#e8dcc0,#3a4a3a);--coast:light-dark(#9c8a62,#7f9a7c);--grid:light-dark(#2f6fde33,#8fb8ff2a);--eq:light-dark(#c92a2a88,#ff8a8a88);--lbl:light-dark(#2c4a63,#bcd3e6);--halo:light-dark(#ffffffd0,#0b1520d0);--wind:light-dark(#4b5fa8,#a9b8ff);--cur:light-dark(#0b8a8f,#4fd4d8);--trail:light-dark(#c2410c,#ffb070);--route:light-dark(#22354f99,#e6eef599)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#0b4f7a,#0b6e7a 55%,#7a4b14);color:#fff;padding:14px max(4vw,14px) 16px}
+header a{color:#fff;font-size:14px}h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffde;max-width:900px}
+main{max-width:1280px;margin:auto;padding:16px max(3vw,12px) 40px}
+.save{font-size:14px;color:var(--mut);margin:0 0 12px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button.sm{min-height:38px;padding:4px 10px;font-size:14px}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible,#map:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.card h3{font-size:20px;margin-bottom:6px}
+.hide{display:none!important}.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grp{margin-top:16px}.grp h3{font-size:21px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:8px}
+.modes button{min-height:126px;text-align:left;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:6px solid var(--c,#0b6e7a);padding:12px 16px;font-weight:400;display:block;width:100%}
+.modes b{font:700 21px Fredoka,sans-serif;display:block}.modes small{color:var(--mut);display:block;font-size:14px}.modes .st{color:var(--warn);font-weight:600}
+.big2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:10px}
+.big2 button{min-height:150px;text-align:left;border-radius:18px;background:var(--card);color:var(--ink);border:2px solid var(--line);padding:14px 18px;font-weight:400}
+.big2 button[aria-pressed=true]{border-color:#0b6e7a;background:light-dark(#e1f2f4,#123440)}
+.big2 b{font:700 24px Fredoka,sans-serif;display:block;margin-bottom:4px}.big2 small{display:block;color:var(--mut);font-size:15px}
+.rec{display:inline-block;margin-left:6px;font-size:13px;font-weight:600;background:#f2b632;color:#231a00;border-radius:99px;padding:1px 10px;vertical-align:middle}
+.how{margin-top:12px}.how summary{cursor:pointer;font-weight:600}.how ul{margin:6px 0 0;padding-left:20px}
+.cont{border:2px dashed #0b6e7a;border-radius:16px;padding:10px 14px;margin-top:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px;font-weight:600;font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:14px;align-items:start}
+.mapc{padding:8px;position:sticky;top:8px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.mapc{position:static}}
+#map{display:block;width:100%;height:auto;max-height:calc(100vh - 150px);margin:auto;border-radius:12px;background:var(--sea);touch-action:manipulation}
+#map .land{fill:var(--land);stroke:var(--coast);stroke-width:1;vector-effect:non-scaling-stroke}
+#map .gl{stroke:var(--grid);stroke-width:1;vector-effect:non-scaling-stroke;fill:none}
+#map .eq{stroke:var(--eq);stroke-width:1.5;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;fill:none}
+#map .trop{stroke:var(--eq);stroke-width:1;stroke-dasharray:2 5;vector-effect:non-scaling-stroke;fill:none;opacity:.7}
+#map text{font-family:Lexend,sans-serif;paint-order:stroke;stroke:var(--halo);stroke-linejoin:round}
+#map .gt{fill:var(--lbl)}#map .pt{fill:var(--ink);font-weight:600}
+#map .route{stroke:var(--route);stroke-dasharray:5 6;fill:none;vector-effect:non-scaling-stroke;stroke-width:2}
+#map .trail{stroke:var(--trail);fill:none;vector-effect:non-scaling-stroke;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+#map .wa{stroke:var(--wind);fill:none;vector-effect:non-scaling-stroke;stroke-width:1.6;stroke-linecap:round}
+#map .ca{stroke:var(--cur);fill:none;vector-effect:non-scaling-stroke;stroke-width:2.2;stroke-linecap:round}
+#map .port{fill:#fff;stroke:#22354f;stroke-width:2;vector-effect:non-scaling-stroke}#map .port.st{fill:#f2b632}#map .port.go{fill:#c92a2a}
+#map .ship{pointer-events:none}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 4px 0}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{display:inline-block;width:18px;height:0;border-top:3px solid var(--c)}
+.cap{margin:6px 4px 0;font-size:14px;color:var(--mut)}
+.tog{display:flex;gap:8px;flex-wrap:wrap;margin:6px 4px 0}.tog button{min-height:38px;font-size:14px;padding:4px 10px;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}.tog button[aria-pressed=true]{border-color:#0b6e7a;background:light-dark(#e1f2f4,#123440);font-weight:600}
+.side{display:grid;gap:12px}
+.met{display:grid;grid-template-columns:26px minmax(80px,auto) 1fr 92px;gap:6px;align-items:center;font-size:15px;padding:2px 0}
+.met .em{font-size:19px;text-align:center}.meter{height:12px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--c,#0b6e7a);border-radius:99px}
+.met b{text-align:right;font-size:14px}
+.stores td,.stores th{padding:4px 5px;font-size:14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.stores{border-collapse:collapse;width:100%}.stores th{font-weight:600;color:var(--mut);font-size:13px}
+.stores .low{color:var(--bad);font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.seg button{min-height:40px;font-size:14px;padding:4px 10px;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}.seg button[aria-pressed=true]{border-color:#0b6e7a;background:light-dark(#e1f2f4,#123440);font-weight:600}
+.lbl{font-weight:600;font-size:15px;display:block;margin-top:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.log{margin:0;padding-left:18px;font-size:14px;max-height:220px;overflow:auto}.log li{margin:2px 0}
+.compass{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:330px;margin:6px 0 8px}
+.compass button{min-height:54px;padding:2px 4px;font-size:14px;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600;line-height:1.15}
+.compass button small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.compass button[aria-pressed=true]{border-color:#0b6e7a;background:light-dark(#e1f2f4,#123440)}
+.compass .mid{display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:12px;font-size:13px;text-align:center;padding:2px;color:var(--mut)}
+.sp-fast{color:var(--ok)!important}.sp-slow{color:var(--warn)!important}.sp-no{color:var(--bad)!important}
+.prov{display:grid;gap:8px;margin:10px 0}
+.pv{display:grid;grid-template-columns:34px 1fr auto;gap:4px 10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card)}
+.pv .i{font-size:24px;text-align:center}.pv small{display:block;color:var(--mut);font-size:13px}
+.pv .ctl{display:flex;gap:4px;align-items:center}.pv .ctl button{min-width:44px;padding:4px 6px}.pv .ctl output{min-width:42px;text-align:center;font-weight:700}
+.pv .read{grid-column:2/4;font-size:14px}
+.tot{display:grid;gap:6px;margin:8px 0}.tot .meter{height:14px}
+.ov{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;z-index:2147483000}
+.box{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;max-width:620px;width:100%;max-height:92vh;overflow:auto;border:1px solid var(--line)}
+.box h2{font-size:25px;margin-bottom:6px}.qopts{display:grid;gap:8px;margin:12px 0}.qopts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}
+.qopts button:disabled{opacity:1}.qopts button.right{border-color:#2e9d52;background:light-dark(#e3f4ea,#173826)}.qopts button.wrong{border-color:#c92a2a;background:light-dark(#fde8e8,#3a1616)}
+.qopts .hist{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:0 8px;margin-left:6px;background:light-dark(#efe6d3,#3b3220);color:inherit}
+.fb{margin:8px 0;font-size:15px}
+.msg{background:var(--soft);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:15px}.msg.bad{border-left:5px solid #c92a2a;color:var(--ink)}.msg.good{border-left:5px solid #2e9d52}
+.cmp{border-collapse:collapse;width:100%;margin:8px 0}.cmp td,.cmp th{border-bottom:1px solid var(--line);padding:6px;text-align:left;font-size:15px}.cmp th{color:var(--mut);font-weight:600;font-size:14px}
+.real li{margin:6px 0}
+textarea{width:100%;min-height:80px;font:16px Lexend,sans-serif;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+@media(max-width:600px){.met{grid-template-columns:24px auto 1fr 82px}.box{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🧭 Explorer's Voyage</h1><p>Sail the first voyages of the Age of Exploration, or captain your own ship across the Atlantic. Pack and ration food, water and supplies, read the winds, and keep your crew alive.</p></header>
+<main>
+<p class="save" id="save"></p>
+<section id="menu">
+<div class="card"><h2>Choose your voyage</h2>
+<div id="cont"></div>
+<div class="big2" role="group" aria-label="Game mode">
+ <button id="mode-hist" aria-pressed="true"><b>📜 The First Voyages</b><small>Sail five real voyages from 1492 to 1610. Make the choices the real captains faced, then see what really happened, including what it meant for the Native peoples they met.</small></button>
+ <button id="mode-nav" aria-pressed="false"><b>🗺️ Captain's Challenge</b><small>Command your own ship between real ports. Steer with latitude and longitude, use the trade winds, westerlies and currents, and stop at islands to restock.</small></button>
+</div>
+<div class="grp" id="list-hist"><h3>📜 The First Voyages <small class="mut">(in order, oldest first)</small><span class="rec hide" id="rec-6">6th grade</span></h3><div class="modes" id="m-hist"></div></div>
+<div class="grp hide" id="list-nav"><h3>🗺️ Captain's Challenge <small class="mut">(start with First Command)</small></h3><div class="modes" id="m-nav"></div></div>
+<details class="how"><summary>How to play</summary><ul>
+<li><b>Pack before you sail.</b> Your hold has limited space and you have limited money. Food, water, wood and rope, and fresh food all take space.</li>
+<li><b>Ration to make it last.</b> Full rations keep your crew healthy and happy. Half and short rations stretch your food and water, but sailors get weaker and angrier.</li>
+<li><b>Watch your crew.</b> Health falls with hunger, thirst and scurvy (weeks without fresh food). Morale falls with hunger, storms and long weeks out of sight of land. If morale drops too low, the crew may mutiny.</li>
+<li><b>Read the wind.</b> Sailing ships go fast with the wind behind or beside them, and barely move into it. The trade winds blow toward the west near the tropics. The westerlies blow toward the east farther north and south.</li>
+<li><b>Stars:</b> finish the voyage, keep your crew alive, and answer the questions about geography and history.</li>
+</ul></details>
+</div>
+</section>
+
+<section id="game" class="hide">
+<div class="bar" id="bar"></div>
+<div class="wrap">
+<div class="card mapc"><svg id="map" viewBox="0 0 1000 700" role="img" aria-label="Map of the voyage"></svg>
+<div class="tog" role="group" aria-label="Map layers"><button id="t-wind" aria-pressed="true">🌬️ Winds</button><button id="t-cur" aria-pressed="false">🌊 Currents</button><button id="t-grid" aria-pressed="true"># Latitude and longitude</button></div>
+<div class="legend" id="legend"></div>
+<p class="cap" id="mapcap">Simplified map for learning. North is up. Coastlines from Natural Earth.</p></div>
+<div class="side" id="side"></div>
+</div>
+</section>
+
+<section id="done" class="hide"></section>
+</main>
+<div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true" aria-labelledby="boxh"></div></div>
+<p class="sr" id="live" aria-live="polite"></p>
+<footer>Explorer's Voyage · Walker Labs · Mr. Walker's Social Studies Lab · Routes, dates and numbers come from the explorers' journals and historians, simplified for learning. Map data: Natural Earth (public domain).</footer>
+<script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=2"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script src="land.js?v=1"></script><script src="voyages.js?v=1"></script><script src="navigate.js?v=1"></script><script src="game.js?v=1"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

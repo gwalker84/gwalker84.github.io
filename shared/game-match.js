@@ -245,6 +245,13 @@
       "7.3": "Irrigate Mesopotamia, dam the Nile and survive Yangtze floods, then see what each choice costs.",
       "7.4": "See why people crowd into river valleys and deltas and leave the deserts nearly empty.",
       "7.5": "Find out why the first civilizations grew in river valleys." }],
+    ["evoy", "🧭", "Explorer's Voyage", "/geography/explorers-voyage/", "ss", "Game", {
+      "5.1": "Sail with Columbus and Cabot, meet the Taíno and Beothuk, and see how European voyages changed Native nations.",
+      "6.1.2": "Steer a ship by latitude and longitude and answer navigator questions about direction and hemispheres.",
+      "6.2.1": "Find the straits, bays, rivers and oceans the explorers sailed, from the Strait of Magellan to Hudson Bay.",
+      "6.2.2": "Ride the trade winds west and the westerlies home, and cross the calm doldrums near the equator.",
+      "6.3.2": "Meet the Taíno, Tupi, Tehuelche, St. Lawrence Iroquoians and Cree, and learn how Domagaya's cure saved Cartier's crew.",
+      "6.5.2": "See the Columbian Exchange begin, and how disease, captivity and conquest followed the explorers." }],
     ["migration", "🧳", "Migration Lab", "/geography/migration/", "ss", "Lab", {
       "6.3.4": "Sort push and pull factors and follow families during the Dust Bowl.",
       "6.3.3": "See what makes people move to a new place." }],
