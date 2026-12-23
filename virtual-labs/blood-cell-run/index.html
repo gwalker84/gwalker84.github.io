@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood Cell Run · Walker Labs</title>
+<meta name="description" content="Blood Cell Run: ride along as Rubi, a red blood cell. Find the way through the four rooms of the heart, load oxygen in the lungs, drop off carbon dioxide, and deliver oxygen to muscle, brain, intestine and skin cells while white blood cells chase germs. Six missions: resting arm, recess sprint, test day brain, lunch break, scraped knee and a Pikes Peak hike (6.LS1.3, 6.LS1.2, 7.LS1.7).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf3f2,#140b0d);--card:light-dark(#fff,#21141a);--ink:light-dark(#2a1418,#f4e6e8);--mut:light-dark(#6b5257,#c3aab0);--line:light-dark(#ecd6d8,#43282f);--soft:light-dark(#fbeeee,#2c1a20);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--acc:light-dark(#b3203a,#ff7d93)}
+html[data-wl-theme="light"]{color-scheme:light}html[data-wl-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#5a0f1f,#b3203a 50%,#d9573f);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+h2.sec{font-size:24px;margin:18px 0 0}h3{font-size:19px;margin:14px 0 6px}
+main{max-width:1180px;margin:auto;padding:14px max(2vw,10px) 120px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{-webkit-tap-highlight-color:transparent;font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:var(--card);color:var(--ink);border-color:var(--line)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}
+.k{color:var(--mut);font-size:14px}.stars{color:#c48a00;letter-spacing:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.row.end{justify-content:flex-end}
+.okt{color:var(--ok)}.not{color:var(--no)}
+/* menu */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:16px;align-items:center}@media(max-width:800px){.hero{grid-template-columns:1fr}}
+.hero h2{font-size:clamp(24px,4vw,32px)}.hero p{margin:8px 0}
+svg.rubi{width:100%;max-width:min(330px,70vw);height:auto;display:block;margin:auto}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.chaps button{display:grid;gap:3px;justify-items:start;align-content:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:12px}
+.chaps button .e{font-size:34px;line-height:1}.chaps button b{font:600 19px Fredoka,Lexend,sans-serif}.chaps button small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.chaps button.next{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63255}
+.teach{margin-top:14px}.teach summary{cursor:pointer;font-weight:600}.teach p,.teach li{font-size:14.5px}
+/* play */
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14.5px;background:var(--soft)}.pill.gold{border-color:#f2b632;background:light-dark(#fff4d6,#3a2f12)}
+.hud .sp{flex:1}
+.coach{border-left:6px solid #f2b632;background:light-dark(#fff8e4,#2d2614);border-radius:12px;padding:8px 12px;margin:0 0 10px}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:760px){.mapgrid{grid-template-columns:1fr}}
+svg.map{width:100%;height:auto;display:block;max-width:520px;margin:auto}
+.opts{display:grid;gap:8px;margin:8px 0}.opts button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24);opacity:1}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.order{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.order button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600}
+.order button.done{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24);opacity:1}
+ol.path{margin:6px 0;padding-left:22px}ol.path li{margin:2px 0}
+.fb{border-radius:12px;padding:8px 12px;margin:10px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}
+.swim{position:relative}
+canvas#cv{display:block;width:100%;border-radius:18px;touch-action:none;background:#3a0f16;cursor:pointer}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.ctl .sp{flex:1}
+.ctl .arrow{min-width:64px;font-size:20px}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:#0008;border-radius:18px;color:#fff;text-align:center;padding:12px}
+.over[hidden]{display:none}.over div{max-width:520px}.over h3{font-size:26px;margin:0 0 6px}.over p{margin:4px 0 10px}
+.keys{font-size:14px;color:var(--mut);margin-top:6px}
+@media(max-width:640px){.swimcoach{display:none}.keys{display:none}}
+/* finish + book */
+.fgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:center}@media(max-width:640px){.fgrid{grid-template-columns:1fr}}
+.fgrid svg.rubi{max-width:min(280px,55vw)}
+.starlist{padding-left:4px;list-style:none}.starlist li{margin:4px 0}
+.big{font:600 40px Fredoka,Lexend,sans-serif;margin:6px 0}
+dialog{border:none;border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(860px,96vw);max-height:92vh;box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#14060aaa}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}.dh h2{font-size:24px}
+.db{padding:12px 16px 18px;overflow:auto}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.bk{border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:start;font-size:14px}
+.bk .e{font-size:30px;line-height:1.1}.bk b{font:600 17px Fredoka,Lexend,sans-serif}.bk p{margin:2px 0 0;line-height:1.4}
+.bk.lock{background:var(--soft);color:var(--mut)}
+.newcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🩸 Blood Cell Run</h1><p>Ride with Rubi the red blood cell through the heart, the lungs and the body.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div id="app"></div>
+<p id="live" class="sr" aria-live="polite"></p>
+<dialog id="dlg" aria-label="Body Book"></dialog>
+</main>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

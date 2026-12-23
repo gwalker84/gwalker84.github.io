@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-23', i: '🩸', n: 'Blood Cell Run', k: 'game', h: '/virtual-labs/blood-cell-run/',
+    t: 'Ride along as Rubi, a red blood cell. Find the way through the four rooms of the heart, drop off carbon dioxide and load oxygen in the lungs, then deliver it to muscle, brain, intestine and skin cells. Six missions: a recess sprint, test day, lunch break, a scraped knee with platelets and white blood cells, and a hike up Pikes Peak. Plus Free Swim and a Body Book.' },
   { d: '2026-12-23', i: '🌍', n: 'Nations of 1450', k: 'game', h: '/geography/nations-1450/',
     t: 'Lead a real nation of the year 1450, from Portugal, Ming China and Mali to the Mexica, the Inca, the Caddo and the Wichita. Trade, explore, make allies and learn new ideas for 80 years, and see how the Columbian Exchange changed the whole world.' },
   { d: '2026-12-23', i: '🚶', n: 'Compound Island: walk the island in first person', k: 'upgrade', h: '/virtual-labs/compound-island/',
