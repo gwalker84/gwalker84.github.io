@@ -5,7 +5,7 @@
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
   { d: '2026-12-23', i: '🚶', n: 'Compound Island: walk the island in first person', k: 'upgrade', h: '/virtual-labs/compound-island/',
-    t: 'Walk around Compound Island with your own eyes. Use W A S D or the arrow keys to walk, Space to jump, and F to fly. Click to look with the mouse, then left click to collect or use your tool and right click to put down a block. On a phone or touchscreen, use the stick to walk and drag to look. Press the map button any time for the view from above.' },
+    t: 'Walk around Compound Island with your own eyes. Use W A S D or the arrow keys to walk, Space to jump, and F to fly. Click to look with the mouse, then left click to collect or use your tool and right click to put down a block. On a phone or touchscreen, use the stick to walk and drag to look. Press the map button any time for the view from above. 🖐 Collect now picks up grass, red earth, stone, sand, wood and leaves too, so you can dig and build with them, and each one tells you what it is made of.' },
   { d: '2026-12-23', i: '💎', n: 'Rock Hound', k: 'game', h: '/virtual-labs/rock-hound/',
     t: 'Be a mineral detective across Oklahoma. Use your field kit to test luster, streak and hardness, write what you see in your field notebook, and name 15 real minerals at the Great Salt Plains, the old Picher mines, the Wichita Mountains and Rose Rock Country. Then sort Oklahoma rocks into igneous, sedimentary and metamorphic, or open the Mystery Box for endless practice.' },
   { d: '2026-12-23', i: '🔁', n: 'Comeback Questions', k: 'feature', h: '/labs/comeback/',

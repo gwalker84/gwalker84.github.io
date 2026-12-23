@@ -48,7 +48,7 @@ var R = null, cam = null, dirty = true;
 
 function saveRun() {
   if (!S.w) return;
-  var o = { w: S.w.save(), atoms: S.atoms, inv: S.inv, fails: S.fails, tfirst: S.tfirst, bonus: S.bonus, done: S.done, cam: [cam.t, cam.yaw, cam.pitch, cam.dist], fp: [cam.p, cam.yaw, cam.look, !!S.fly] };
+  var o = { w: S.w.save(), atoms: S.atoms, inv: S.inv, nat: S.nat, fails: S.fails, tfirst: S.tfirst, bonus: S.bonus, done: S.done, cam: [cam.t, cam.yaw, cam.pitch, cam.dist], fp: [cam.p, cam.yaw, cam.look, !!S.fly] };
   if (S.ch) P.chw[S.ch.code] = o; else if (S.free) P.free = o; else P.cur[S.m.id] = o;
   store();
 }
@@ -114,8 +114,8 @@ function startFree() { play(null, P.free || null); }
 function play(m, saved, ch) {
   stopTick(); S.m = m; S.free = !m; S.ch = ch || null; S.sel = null; S.hover = null; S.ghost = null; S.kbd = false; S.fx = []; S.rustT = {};
   S.w = ch ? V.challengeWorld() : V.makeIsland(m, m ? 11 + CI.M.indexOf(m) * 7 : 99);
-  S.atoms = {}; S.inv = {}; S.fails = {}; S.tfirst = {}; S.bonus = false; S.done = false;
-  if (saved) { try { S.w.load(saved.w); } catch (e) {} S.atoms = saved.atoms || {}; S.inv = saved.inv || {}; S.fails = saved.fails || {}; S.tfirst = saved.tfirst || {}; S.bonus = !!saved.bonus; S.done = !!saved.done; }
+  S.atoms = {}; S.inv = {}; S.nat = {}; S.fails = {}; S.tfirst = {}; S.bonus = false; S.done = false;
+  if (saved) { try { S.w.load(saved.w); } catch (e) {} S.atoms = saved.atoms || {}; S.inv = saved.inv || {}; S.nat = saved.nat || {}; S.fails = saved.fails || {}; S.tfirst = saved.tfirst || {}; S.bonus = !!saved.bonus; S.done = !!saved.done; }
   S.tool = S.free ? 'build' : 'take';
   app.innerHTML = '<div class="play"><div><div class="view" id="view"><canvas id="cv" tabindex="0" role="application" aria-label="3D view of Compound Island. In first person, W A S D or the arrow keys walk, Space jumps, and Enter uses your tool on the block in the middle. Press V for the overview." aria-describedby="kbhelp"></canvas>' +
     '<div class="hud"><div class="tag" id="tag"></div><div class="topbtns"><button type="button" id="benchB" aria-label="Open the Bonding Bench">⚗️ Bench</button><button type="button" id="bookB2" aria-label="Open the Compound Journal">📓</button><button type="button" id="viewB" aria-pressed="false"></button><button type="button" id="helpB" aria-label="How to play">?</button><button type="button" id="menuB" aria-label="Back to missions">☰</button></div></div>' +
@@ -271,7 +271,7 @@ function camBtn(c) {
 }
 function setTool(t) {
   S.tool = t; app.querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === t)); });
-  if (t === 'build' && !S.sel) { var first = Object.keys(S.inv).find(function (k) { return S.inv[k] > 0; }) || (S.free ? Object.keys(P.disc)[0] : null); if (first) S.sel = first; refreshHot(); }
+  if (t === 'build' && !S.sel) { var first = Object.keys(S.inv).find(function (k) { return S.inv[k] > 0; }) || (S.free ? Object.keys(P.disc)[0] : null) || (function () { var k = Object.keys(S.nat || {}).find(function (k) { return S.nat[k] > 0; }); return k ? 'n' + k : null; })(); if (first) S.sel = first; refreshHot(); }
   S.ghost = null; dirty = true;
 }
 
@@ -371,6 +371,24 @@ function inZone(x, z) { var q = zone(); return x >= q[0] && x < q[0] + q[2] && z
 
 /* ---------- acting on a block ---------- */
 var TOOLS = { heat: { id: 25, n: 'Heater', e: '🔥' }, cold: { id: 26, n: 'Cooler', e: '❄️' } };
+/* island blocks students can collect and build with again */
+var NAT = {
+  1: { n: 'Grass', fact: 'Grass grows in soil, a mix of tiny bits of rock, water, air and rotted plants.' },
+  2: { n: 'Red earth', fact: 'Oklahoma red dirt gets its color from iron oxide (Fe₂O₃), the same compound as rust.' },
+  3: { n: 'Stone', fact: 'Rock is made of minerals. Two of the most common are quartz (SiO₂) and calcite (CaCO₃).' },
+  4: { n: 'Sand', fact: 'Most sand is tiny grains of quartz, which is silicon dioxide (SiO₂).' },
+  6: { n: 'Wood', fact: 'Wood is mostly cellulose, long chains of carbon, hydrogen and oxygen atoms that the tree made from sugar.' },
+  7: { n: 'Leaves', fact: 'Leaves are green because of chlorophyll, which plants use for photosynthesis.' }
+};
+function natOf(sel) { return typeof sel === 'string' && sel.charAt(0) === 'n' && NAT[+sel.slice(1)] ? +sel.slice(1) : 0; }
+function collectNat(h) {
+  if (S.ch) { toast('In the class challenge, build with compounds you make at the ⚗️ Bench.'); return; }
+  if (h.y <= V.SEA) { toast('That is the bottom of the island. Dig somewhere higher.'); return; }
+  var a = V.BT[S.w.get(h.x, h.y + 1, h.z)];
+  if (a && a.kind === 'dep') { toast('An atom crystal sits on that block. Collect the crystal first.'); return; }
+  S.w.set(h.x, h.y, h.z, 0); S.nat[h.id] = (S.nat[h.id] || 0) + 1; changed();
+  toast('+1 ' + NAT[h.id].n + ' block. ' + NAT[h.id].fact);
+}
 function act(h) {
   if (!h) { toast('Tap a block on the island.'); return; }
   var b = V.BT[h.id];
@@ -383,12 +401,15 @@ function act(h) {
     }
     if (b.kind === 'tool') { S.w.set(h.x, h.y, h.z, 0); changed(); toast('Took away the ' + b.n + '. You always have more.'); return; }
     if (h.id === 27) { S.w.set(h.x, h.y, h.z, 0); S.inv.h2o = (S.inv.h2o || 0) + 1; changed(); toast('The ice melted in your hands. You got 1 Water block.'); return; }
+    if (NAT[h.id]) { collectNat(h); return; }
     showInfo(h); toast(b.n + ' is part of the island. You can collect atom crystals and pick up blocks you built.'); return;
   }
   if (S.tool === 'build') {
     if (b.kind === 'dep' && !S.sel) { collect(h, b); return; }
-    if (!S.sel) { toast('Make blocks at the Bonding Bench first, then pick one below.'); return; }
-    if (!TOOLS[S.sel] && !S.free && !(S.inv[S.sel] > 0)) { toast('You are out of ' + CI.RID[S.sel].bn + ' blocks. Make more at the Bonding Bench.'); return; }
+    if (!S.sel) { toast('Make blocks at the Bonding Bench, or collect island blocks with 🖐 Collect, then pick one below.'); return; }
+    var natId = natOf(S.sel);
+    if (natId && !(S.nat[natId] > 0)) { toast('You are out of ' + NAT[natId].n + ' blocks. Collect more with 🖐 Collect.'); return; }
+    if (!TOOLS[S.sel] && !natId && !S.free && !(S.inv[S.sel] > 0)) { toast('You are out of ' + CI.RID[S.sel].bn + ' blocks. Make more at the Bonding Bench.'); return; }
     var x = h.px, y = h.py, z = h.pz, cur = S.w.get(x, y, z);
     if (!S.w.inb(x, y, z)) { toast('That is past the edge of the island map.'); return; }
     if (cur && !V.BT[cur].sea) { toast('Something is already there.'); return; }
@@ -396,6 +417,7 @@ function act(h) {
     if (cam && cam.fp && V.cellInBody(cam.p, x, y, z)) { toast('You are standing there. Step back to put a block there.'); return; }
     if (S.ch && (!inZone(x, z) || y > V.GROUND + V.CH)) { toast('Build inside the gold outline, up to ' + V.CH + ' blocks tall.'); return; }
     if (TOOLS[S.sel]) { S.w.set(x, y, z, TOOLS[S.sel].id); changed(); return; }
+    if (natId) { S.w.set(x, y, z, natId); S.nat[natId]--; changed(); return; }
     S.w.set(x, y, z, V.recId(S.sel)); if (!S.free) S.inv[S.sel]--;
     changed();
   }
@@ -423,6 +445,7 @@ function showInfo(h) {
     html = '<h3>' + esc(r.bn) + ' · ' + r.f + '</h3><p class="k">' + esc(r.n) + ' · ' + (r.k === 'cmp' ? 'compound' : r.k === 'mol' ? 'molecule of one element' : 'element') + ' · ' + atomWords(r.a) + '</p><p>' + esc(r.fact) + '</p><p class="k">Real uses: ' + esc(r.use) + '</p>';
   } else if (b.kind === 'tool') html = '<h3>' + (h.id === 25 ? '🔥' : '❄️') + ' ' + b.n + '</h3><p>' + (h.id === 25 ? 'A Heater warms the blocks it touches. Ice melts into water, and water boils into steam.' : 'A Cooler chills the blocks it touches. Water freezes into ice, and steam condenses back into water.') + '</p>';
   else if (h.id === 27) html = '<h3>🧊 Ice · H₂O</h3><p>Ice is solid water. The molecules are locked in place, but each one is still 2 hydrogen atoms and 1 oxygen atom.</p>';
+  else if (NAT[h.id]) html = '<h3>' + NAT[h.id].n + '</h3><p>' + NAT[h.id].fact + '</p><p class="k">' + (S.ch ? 'Part of the island. Build on top of it.' : 'Collect it with 🖐 Collect to get a block you can build with somewhere else.') + '</p>';
   else html = '<h3>' + b.n + '</h3><p class="k">Part of the island. Build on top of it.</p>';
   el.innerHTML = html;
 }
@@ -452,7 +475,14 @@ function refreshHot() {
     b.setAttribute('aria-label', t.n + ', always available. It ' + (k === 'heat' ? 'heats' : 'cools') + ' the blocks it touches.');
     b.onclick = function () { S.sel = k; setTool('build'); refreshHot(); }; el.appendChild(b);
   });
-  if (!ids.length) { el.insertAdjacentHTML('beforeend', '<span class="k" style="padding:8px">Your blocks show up here after you make them at the ⚗️ Bonding Bench.</span>'); return; }
+  Object.keys(NAT).forEach(function (k) {
+    var c = (S.nat || {})[k] || 0, key = 'n' + k; if (!c && S.sel !== key) return;
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(S.sel === key));
+    b.appendChild(V.blockIcon(+k, 34)); var sp = document.createElement('span'); sp.innerHTML = NAT[k].n + '<br><span class="n">×' + c + '</span>'; b.appendChild(sp);
+    b.setAttribute('aria-label', NAT[k].n + ' island block, ' + c + ' blocks');
+    b.onclick = function () { S.sel = key; setTool('build'); refreshHot(); }; el.appendChild(b); ids.nat = 1;
+  });
+  if (!ids.length && !ids.nat) { el.insertAdjacentHTML('beforeend', '<span class="k" style="padding:8px">Your blocks show up here after you make them at the ⚗️ Bonding Bench or collect island blocks.</span>'); return; }
   ids.forEach(function (id) {
     var r = CI.RID[id], b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(S.sel === id));
     b.appendChild(V.blockIcon(V.recId(id), 34));
@@ -751,6 +781,7 @@ function help(first) {
     '<li><b>Bond them.</b> Open ⚗️ Bench. Tap atoms to put ONE molecule\'s worth on the bench (water is 2 H and 1 O), pick how many blocks, and press ⚡ Bond.</li>' +
     '<li><b>Build.</b> Pick 🧱 Build and a block from your bar. Tap the top or side of any block to put your block next to it.' + (S.free ? '' : ' Build inside the gold outline.') + '</li>' +
     '<li><b>Fix mistakes.</b> 🖐 Pick up gives back a block you placed. 🔍 Look tells you about any block.</li>' +
+    (S.ch ? '' : '<li><b>Dig and move the island.</b> 🖐 Collect also picks up grass, red earth, stone, sand, wood and leaves. They go in your bar so you can build with them, and each one tells you what it is made of.</li>') +
     '<li><b>Experiment.</b> Put Water next to a 🔥 Heater or ❄️ Cooler to change its state. Put Baking soda touching Vinegar, or Iron touching Water, to see a reaction. Your 📓 journal keeps track.</li></ol>' +
     '<p><b>First person (🚶):</b> walk with W A S D or the arrow keys, Space jumps, F turns flying on and off (Space rises, Shift sinks). On a computer, click the island to look with the mouse: left click uses your tool on the block in the middle (+), right click puts down your block, the mouse wheel or keys 1 to 9 pick a block, and Esc gives your mouse back. On a touchscreen, use the stick in the corner to walk, drag to look, and tap a block. Press 🗺️ (or V) for the overview from above.</p>' +
     '<p class="k">Overview (🗺️): drag to turn, pinch or scroll to zoom, two fingers or right-drag to slide, or use the arrow buttons. ⌂ goes back to the building area. Keyboard: click the island, then arrows move the gold box, Enter uses your tool, Delete picks up, Q and E turn, + and − zoom.</p>';
