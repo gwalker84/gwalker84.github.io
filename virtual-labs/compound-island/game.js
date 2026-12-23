@@ -60,7 +60,7 @@ function menu() {
   var nd = Object.keys(P.disc).length;
   app.innerHTML = '<div class="card hero"><div><h2>Build an island out of real chemistry</h2>' +
     '<p>Every block on Compound Island is made of atoms. Tap atom crystals to collect atoms. Take them to the <b>Bonding Bench</b> and join them into real compounds like water (H₂O), salt (NaCl) and limestone (CaCO₃). Then build with the blocks you made.</p>' +
-    '<p class="k">Drag to turn the island. Pinch or scroll to zoom. Two fingers or right-drag to slide. Keyboard: arrows move the gold box, Enter uses your tool, Q and E turn, + and − zoom.</p>' +
+    '<p class="k">Walk the island in first person: W A S D or the arrow keys walk, Space jumps, F flies. Click to look with the mouse, left click uses your tool, right click puts down a block. On a touchscreen, the stick walks and you drag to look. The 🗺️ button shows the island from above.</p>' +
     '<div class="row"><button type="button" id="bookB" class="g">📓 Compound Journal (' + nd + ' of ' + CI.R.length + ')</button><button type="button" id="freeB" class="g">🏗️ Free Build</button><button type="button" id="chB" class="g">🏆 Class Build Challenge</button></div></div>' +
     '<canvas class="heropic" id="heroCv" aria-label="A small block island with a lighthouse"></canvas></div>' +
     '<h2 style="margin-top:18px">Missions</h2><div class="chaps">' + CI.M.map(function (m, i) {
