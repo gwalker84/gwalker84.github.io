@@ -110,17 +110,17 @@ function start(){
   if(left>0&&!done&&!confirm(`You have ${left} question${left===1?"":"s"} left blank. Turn in anyway?`))return;
   try{localStorage.setItem("mwStudent",JSON.stringify(Object.assign(stu,{name,hour:o.hr,grade:String(W.g)})))}catch(e){}
   let mOk=0,fOk=0,vOk=0;const miss={mc:[],fib:[],v:[]};
-  mc.forEach((m,k)=>{const ok=o["m"+k]===m.right;if(ok)mOk++;else miss.mc.push(k+1);$("mc"+k).querySelectorAll(".opt").forEach(l=>{const v=l.querySelector("input").value;l.classList.toggle("ok",v===m.right);l.classList.toggle("no",!ok&&v===o["m"+k]);});$("mf"+k).innerHTML=ok?"✓ Correct":"✗ The answer is: <b>"+m.right+"</b>";});
-  W.fib.forEach((f,k)=>{const ok=o["f"+k]===f[1];if(ok)fOk++;else miss.fib.push(k+1);$("f"+k).classList.toggle("ok",ok);$("f"+k).classList.toggle("no",!ok);$("ff"+k).innerHTML=ok?"✓ Correct":"✗ The answer is: <b>"+f[1]+"</b>";});
-  W.v.forEach((v,k)=>{const ok=o["v"+k]===v[1];if(ok)vOk++;else miss.v.push(v[0]);$("v"+k).classList.toggle("ok",ok);$("v"+k).classList.toggle("no",!ok);$("vf"+k).innerHTML=ok?"✓ Correct":"✗ "+esc(v[0])+" means: <b>"+v[1]+"</b>";});
+  mc.forEach((m,k)=>{const ok=o["m"+k]===m.right;if(ok)mOk++;else miss.mc.push(k+1);$("mc"+k).querySelectorAll(".opt").forEach(l=>{const v=l.querySelector("input").value;l.classList.toggle("ok",ok&&v===o["m"+k]);l.classList.toggle("no",!ok&&v===o["m"+k]);});$("mf"+k).innerHTML=ok?"✓ Correct":"✗ Not quite";});
+  W.fib.forEach((f,k)=>{const ok=o["f"+k]===f[1];if(ok)fOk++;else miss.fib.push(k+1);$("f"+k).classList.toggle("ok",ok);$("f"+k).classList.toggle("no",!ok);$("ff"+k).innerHTML=ok?"✓ Correct":"✗ Not quite";});
+  W.v.forEach((v,k)=>{const ok=o["v"+k]===v[1];if(ok)vOk++;else miss.v.push(v[0]);$("v"+k).classList.toggle("ok",ok);$("v"+k).classList.toggle("no",!ok);$("vf"+k).innerHTML=ok?"✓ Correct":"✗ Not quite";});
   const pts=mOk+fOk+vOk,max=mc.length+W.fib.length+W.v.length,pct=Math.round(100*pts/max);
   done=true;
   $("score").textContent=`${pts} / ${max} · ${pct}%`;$("msg").textContent="Sending to Mr. Walker…";$("turn").disabled=true;
   const missed=[miss.mc.length?"MC "+miss.mc.join(","):"",miss.fib.length?"Blanks "+miss.fib.join(","):"",miss.v.length?"Vocab: "+miss.v.join(", "):""].filter(Boolean).join(" · ")||"none";
   const written=W.w.map((q,k)=>`${k+1}. ${q.replace(/<[^>]+>/g,"")}\n→ ${(o["w"+k]||"").trim()||"(blank)"}`).join("\n\n");
   const st=window.sendResult?await window.sendResult({area:"sci",name,hour:o.hr,grade:String(W.g),test:`Careers ${W.std} Lesson ${W.n}: ${W.t}`,standards:W.std,mc:mOk,fib:fOk,lab:vOk,bonus:"",score:pct,total:pct,missed:"Multiple choice "+mOk+"/"+mc.length+" · Blanks "+fOk+"/"+W.fib.length+" · Vocab "+vOk+"/"+W.v.length+" · Missed: "+missed,id:"ws:"+W.id,written}):"off";
-  $("msg").innerHTML=st==="saved"?"✓ Turned in! Mr. Walker can see your work. Check the answers in green and red above.":st==="queued"?"📶 No Wi-Fi right now. Your work is saved on this device and will send to Mr. Walker by itself when the Wi-Fi is back.":"Scored on this device only.";
-  $("turn").disabled=false;$("turn").textContent="📤 Turn in again";
+  $("msg").innerHTML=st==="saved"?"✓ Turned in! Mr. Walker can see your work. Your first turn-in is your grade. Green ✓ means right and red ✗ means not quite.":st==="queued"?"📶 No Wi-Fi right now. Your work is saved on this device and will send to Mr. Walker by itself when the Wi-Fi is back.":"Scored on this device only.";
+  if(st==="saved"||st==="queued"){$("turn").disabled=true;$("turn").textContent="✓ Turned in";}else{$("turn").disabled=false;$("turn").textContent="📤 Turn in again";} /* first turn-in is the grade (Dec 2026) */
   $("res").scrollIntoView({block:"nearest"});
  };
 }

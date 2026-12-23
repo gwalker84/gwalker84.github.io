@@ -37,7 +37,7 @@
     return 20 + Math.round(sc * 0.6);
   }
   /* one entry per item: { key: {id, title, type, best, xp, tries, first, last, scores[], std[], adj } }
-     The item's score is the best try, unless the teacher entered a score in the Gradebook: then the teacher's score counts. */
+     The item's score is the best try (a worksheet's is its first scored turn-in), unless the teacher entered a score in the Gradebook: then the teacher's score counts. */
   function items(rows) {
     var cat = catMap(), g = {};
     rows.slice().sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); }).forEach(function (r) { var k = r.id || r.test; (g[k] = g[k] || []).push(r); });
@@ -52,9 +52,11 @@
       });
       var t = null; rs.forEach(function (r) { if (r.adj !== "" && r.adj != null) t = r; });
       if (t) { it.adj = t.adj; it.note = t.note || ""; var sc = scoreOf(t); if (sc === null) { it.excused = true; return; } it.best = sc; it.xp = xpItem(t.id, sc, t); it.missed = t.missed || ""; return; }
-      var wait = false;
+      var wait = false, first1 = it.type === "Worksheet";
       rs.forEach(function (r) { if (pending(r)) { wait = true; var x0 = xpItem(r.id, 0, r); if (x0 > it.xp) it.xp = x0; return; } /* same XP as the server gives it */
-        var sc = scoreOf(r); if (sc === null) return; var x = xpItem(r.id, sc, r); if (x > it.xp) it.xp = x; if (it.best === null || sc >= it.best) { it.best = sc; it.missed = r.missed || ""; } });
+        var sc = scoreOf(r); if (sc === null) return;
+        if (first1 && it.best !== null) return; /* worksheets: the first scored turn-in is the grade (Dec 2026) */
+        var x = xpItem(r.id, sc, r); if (x > it.xp) it.xp = x; if (it.best === null || sc >= it.best) { it.best = sc; it.missed = r.missed || ""; } });
       if (wait && it.best === null) it.pending = true; /* turned in, not graded yet: no score, counts in no average */
     });
     return m;
