@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-23', i: '💥', n: 'Cart Crash Canyon', k: 'game', h: '/virtual-labs/cart-crash/',
+    t: 'Send Bumper the test buddy rolling down red canyon hills in a cart. Pick the start height, sandbags, wheels, bumper and seat belt, predict what will happen, then crash into box walls, hay bales, an ice wall, a parked cart and a concrete crash-test wall. Eight levels on gravity, potential and kinetic energy, friction and Newton\'s laws, plus Free Crash with a run log.' },
   { d: '2026-12-23', i: '🌋', n: 'Compound Island: a much bigger island', k: 'upgrade', h: '/virtual-labs/compound-island/',
     t: 'Compound Island is about 7 times bigger. Walk out of the home meadow to explore a forest, a swamp, red rock mesas capped with gypsum, a desert with salt flats, granite mountains with snow, and a volcano with a lava crater. Each place has its own blocks to collect, each block tells you what it is made of, and atom crystals show up where those elements are found in nature.' },
   { d: '2026-12-23', i: '🧭', n: "Explorer's Voyage", k: 'game', h: '/geography/explorers-voyage/',

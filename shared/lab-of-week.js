@@ -56,7 +56,8 @@
     ['rhound', '💎', 'Rock Hound', '/virtual-labs/rock-hound/', 'Test minerals for streak, hardness and luster, then sort Oklahoma rocks into types', 'sci'],
     ['n1450', '🌍', 'Nations of 1450', '/geography/nations-1450/', 'Lead a real nation of 1450 through trade, exploration and the Columbian Exchange', 'ss'],
     ['bcrun', '🩸', 'Blood Cell Run', '/virtual-labs/blood-cell-run/', 'Ride a red blood cell through the heart and lungs and deliver oxygen to cells', 'sci'],
-    ['evoy', '🧭', 'Explorer\'s Voyage', '/geography/explorers-voyage/', 'Sail the first voyages of exploration and ration food and water to keep your crew alive', 'ss']
+    ['evoy', '🧭', 'Explorer\'s Voyage', '/geography/explorers-voyage/', 'Sail the first voyages of exploration and ration food and water to keep your crew alive', 'ss'],
+    ['ccrash', '💥', 'Cart Crash Canyon', '/virtual-labs/cart-crash/', 'Send Bumper the test buddy crashing down canyon hills and learn the physics of every crash', 'sci']
   ];
   /* the three weekly bonuses: each is a "pr:gotw:<week>:<k>" results row worth 20 XP and 20 Lab Coins (the Practice rule: 5 + 15% of 100) */
   var BONUS = [

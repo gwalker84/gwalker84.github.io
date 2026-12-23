@@ -12,7 +12,7 @@ const SKIP_PATH = /\/(teacher|admin|class-tools|test-center)\//;
 export const GAMES = [
   '/play/', '/play/draw/', '/hidden-treasure/', '/virtual-labs/science-dash/', '/virtual-labs/science-alchemy/',
   '/geography/map-mystery/', '/geography/trade-route-tycoon/', '/geography/settle-the-river/', '/geography/explorers-voyage/', '/geography/nations-1450/', '/virtual-labs/ecosystem-builder/', '/virtual-labs/food-web-survival/', '/virtual-labs/pet-genetics/', '/virtual-labs/microscope/', '/virtual-labs/rocket-lab/', '/virtual-labs/mars-rover/', '/virtual-labs/mars-colony/', '/virtual-labs/volcano-watch/', '/virtual-labs/outbreak/', '/virtual-labs/kitchen-chemistry/', '/virtual-labs/deep-sea-dive/', '/virtual-labs/night-sky/', '/virtual-labs/rock-cycle-run/', '/virtual-labs/pangaea-puzzle/', '/virtual-labs/fossil-dig/', '/virtual-labs/rock-hound/', '/virtual-labs/immune-defense/',
-  '/virtual-labs/blood-cell-run/', '/virtual-labs/bridge-builder/', '/virtual-labs/compound-island/', '/virtual-labs/periodic-table/', '/virtual-labs/element-battles/', '/virtual-labs/science-detective/', '/virtual-labs/power-grid/', '/virtual-labs/roller-coaster/',
+  '/virtual-labs/blood-cell-run/', '/virtual-labs/bridge-builder/', '/virtual-labs/cart-crash/', '/virtual-labs/compound-island/', '/virtual-labs/periodic-table/', '/virtual-labs/element-battles/', '/virtual-labs/science-detective/', '/virtual-labs/power-grid/', '/virtual-labs/roller-coaster/',
   '/virtual-labs/quick-tools/', '/virtual-labs/escape-rooms/', '/labs/vocab-wordle/', '/virtual-labs/mini-escapes/', '/geography/escape-rooms/', '/math/escape-rooms/', '/geography/capital-finder/', '/geography/build-a-city/', '/ela/sentence-fixer/'
 ];
 const HUBS = {

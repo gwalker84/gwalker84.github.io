@@ -91,6 +91,13 @@
       "8.LS4.6": "Be the bird and watch the best-hidden bugs take over the population.",
       "8.LS4.5": "Be the bird and see which bug traits get passed on over many generations.",
       "8.LS4.4": "See how one helpful trait helps bugs survive and have more young." }],
+    ["ccrash", "💥", "Cart Crash Canyon", "/virtual-labs/cart-crash/", "sci", "Game", {
+      "5.PS2.1": "Let go of a cart at the top of a hill and watch gravity pull it down the slope, then watch flying boxes and a jumping cart curve back down to the ground.",
+      "7.PS3.2": "Find out that a cart can never climb higher than where it started: a higher start stores more potential energy for the climb up a mesa.",
+      "7.PS3.1": "Add sandbags to shove heavy hay bales and use speed alone to smash an ice wall, comparing kinetic energy in a run log.",
+      "7.PS3.5": "Watch the heat bar grow as rusty wheels turn the cart's kinetic energy into thermal energy on a long track.",
+      "8.PS2.1": "Crash into a parked cart and read the equal and opposite forces, then design a bumper and seat belt that keep a test buddy safe in a crash.",
+      "8.PS2.2": "See that heavy and light carts fly the same path off a jump, and that an unbelted rider keeps moving when the cart stops." }],
     ["bridge", "🌉", "Bridge Builder", "/virtual-labs/bridge-builder/", "sci", "Game", {
       "8.PS2.2": "See that a bridge stands still because the pushes and pulls at every joint add up to zero, and watch it move the moment a piece breaks and the forces become unbalanced.",
       "8.PS2.1": "Read how hard the bridge pushes down on each bank, pier and tower and how hard each one pushes back, and see a cable and the road pull on each other.",
