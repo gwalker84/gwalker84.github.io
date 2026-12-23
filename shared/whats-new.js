@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-23', i: '🌍', n: 'Nations of 1450', k: 'game', h: '/geography/nations-1450/',
+    t: 'Lead a real nation of the year 1450, from Portugal, Ming China and Mali to the Mexica, the Inca, the Caddo and the Wichita. Trade, explore, make allies and learn new ideas for 80 years, and see how the Columbian Exchange changed the whole world.' },
   { d: '2026-12-23', i: '🚶', n: 'Compound Island: walk the island in first person', k: 'upgrade', h: '/virtual-labs/compound-island/',
     t: 'Walk around Compound Island with your own eyes. Use W A S D or the arrow keys to walk, Space to jump, and F to fly. Click to look with the mouse, then left click to collect or use your tool and right click to put down a block. On a phone or touchscreen, use the stick to walk and drag to look. Press the map button any time for the view from above. 🖐 Collect now picks up grass, red earth, stone, sand, wood and leaves too, so you can dig and build with them, and each one tells you what it is made of.' },
   { d: '2026-12-23', i: '💎', n: 'Rock Hound', k: 'game', h: '/virtual-labs/rock-hound/',

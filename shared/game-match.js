@@ -220,6 +220,15 @@
       "6.5.3": "Pay tariffs or skip them with USMCA and Mercosur, and see how trade makes regions depend on each other.",
       "6.5.4": "See car factories move to Mexico to cut costs (outsourcing).",
       "6.5.5": "Deal with a lumber tariff fight between the United States and Canada." }],
+    ["n1450", "🌍", "Nations of 1450", "/geography/nations-1450/", "ss", "Game", {
+      "5.1": "Lead the Caddo, Wichita, Cherokee or Haudenosaunee in 1450 and see how first contact with Europeans changed American Indian nations.",
+      "6.1": "Use latitude and longitude to compare places as you explore a world map of 1450.",
+      "6.3": "Lead the Mexica, the Inca or another nation of the Americas, and follow the Columbian Exchange of crops, animals and diseases.",
+      "6.5": "Compare monarchies, empires, confederacies and chiefdoms of 1450 and make choices as a leader.",
+      "6.6": "Open trade routes, use money like cacao and shells, and see why nations trade for what they lack.",
+      "7.2": "Sail around Africa, across the Indian Ocean and through straits like Malacca to reach trade centers.",
+      "7.5": "Watch printing, crops and ideas spread from nation to nation along trade routes.",
+      "7.7": "Trade gold, salt, silk, spices and porcelain and see how trade made some nations rich." }],
     ["settle", "🏞️", "Settle the River", "/geography/settle-the-river/", "ss", "Game", {
       "6.2.1": "Read a river valley map of floodplains, bluffs, hills and confluences before you pick a town site.",
       "6.2.3": "Weigh water, farmland, forests and stone when you choose where your town will grow.",

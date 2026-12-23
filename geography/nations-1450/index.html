@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nations of 1450 · Walker Labs</title>
+<meta name="description" content="Nations of 1450: lead a real nation of 1450, from Portugal and the Ottomans to the Mexica, the Inca, the Caddo and the Wichita, through 80 years of trade, diplomacy, exploration and the Columbian Exchange.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#10141c);--card:light-dark(#fff,#18202c);--ink:light-dark(#1d2330,#e8ecf3);--mut:light-dark(#566072,#a3afc2);--line:light-dark(#dcd5c6,#2c3646);--soft:light-dark(#f2ede3,#202a38);--ac:#0b8a8f;--ok:light-dark(#2e7d4f,#5fd08a);--bad:light-dark(#c92a2a,#ff8a8a);--warn:light-dark(#9a5b00,#f2b632);
+--sea:light-dark(#cfe3ef,#16283c);--land:light-dark(#efe2c4,#3a3a2e);--coast:light-dark(#b9a57d,#6f6a50);--halo:light-dark(#fffffff0,#10141ce8)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#0b6e7a,#6b3fa0 55%,#b8571f);color:#fff;padding:14px max(4vw,14px) 16px}
+header a{color:#fff;font-size:14px}h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffe0;max-width:900px}
+main{max-width:1320px;margin:auto;padding:14px max(2vw,10px) 40px}
+.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button.sm{min-height:40px;padding:4px 10px;font-size:14px}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,summary:focus-visible,#map:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.hide{display:none!important}.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.small{font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* menu */
+.intro{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}@media(max-width:820px){.intro{grid-template-columns:1fr}}
+.intro h2{font-size:26px;margin-bottom:6px}.intro ul{margin:6px 0;padding-left:20px}
+.grpH{margin:16px 0 6px;font-size:20px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.nat{display:grid;grid-template-columns:44px 1fr;gap:2px 10px;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:10px 12px;font-weight:400}
+.nat:hover{border-color:var(--c)}.nat .ni{grid-row:span 2;font-size:32px;line-height:1.1}.nat b{font-weight:600}.nat small{color:var(--mut);font-size:13px}
+#cont{margin:10px 0 0}
+details.how{margin-top:12px}details.how summary{font-weight:600;cursor:pointer;min-height:40px}
+/* game */
+.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+.top h2{font-size:22px}.yr{font-weight:600;color:var(--mut)}
+#stats{display:flex;flex-wrap:wrap;gap:6px}.st{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:15px}.st small{color:var(--mut);font-size:12px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:12px;align-items:start}
+@media(max-width:899px){.wrap{grid-template-columns:1fr}}
+.mapc{padding:8px;position:relative}
+#map{display:block;width:100%;height:auto;aspect-ratio:1140/444;border-radius:12px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+@media(max-width:899px){#map{aspect-ratio:1140/820}}
+.sea{fill:var(--sea)}.land{fill:var(--land);stroke:var(--coast);stroke-width:.4px;stroke-linejoin:round}
+.ln{stroke:light-dark(#7d8596,#8d97aa);stroke-opacity:.55;fill:none}.ln.coast{stroke-dasharray:3 2}.ln.ocean{stroke-dasharray:6 4;stroke:light-dark(#2f6fde,#7fb0ff)}
+.ln.can{stroke:#f2b632;stroke-opacity:1;stroke-dasharray:none;filter:drop-shadow(0 0 2px #f2b632)}
+.rt{stroke:#f2b632;stroke-opacity:.3;stroke-linecap:round}.rt.mine{stroke-opacity:1}
+.rg{cursor:pointer}.rg circle{stroke:light-dark(#fff,#10141c)}.rg.mine circle{stroke:#f2b632}.rg.far circle{opacity:.6;stroke-dasharray:2 1}
+.rg text{text-anchor:middle;font-family:Lexend,sans-serif;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--halo);stroke-linejoin:round;pointer-events:none}
+.mapbtns{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:6px}
+.mapbtns button{min-height:40px;min-width:40px;padding:2px 8px;background:var(--card);color:var(--ink);border-color:var(--line)}
+.cap{margin:6px 4px 0;font-size:13px;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut);margin:4px}.legend i{display:inline-block;width:18px;height:0;border-top:3px solid #f2b632;vertical-align:middle;margin-right:4px}.legend i.o{border-top:2px dashed #2f6fde}.legend i.c{border-top:2px dashed #7d8596}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#ordLeft{font-weight:600}
+#endTurn.pulse{animation:pl 1.6s infinite}@keyframes pl{50%{box-shadow:0 0 0 6px #f2b63255}}
+.panel{padding:0;overflow:hidden}
+#tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--soft)}
+.tab{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--ink);font-weight:600;flex:1 0 auto;min-height:46px}
+.tab.on{border-bottom-color:#0b8a8f;background:var(--card)}
+#pbody{padding:12px 14px;max-height:calc(100vh - 210px);overflow:auto}
+@media(max-width:899px){#pbody{max-height:none}}
+#pbody h3{font-size:19px;margin:10px 0 6px}#pbody p{margin:6px 0}
+.ords{display:grid;gap:8px}
+.ord,.row-btn{display:grid;grid-template-columns:34px 1fr;gap:2px 8px;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:400;border-radius:14px;padding:8px 12px;align-items:start;width:100%}
+.ord .oi{grid-row:span 2;font-size:24px;line-height:1.2}.ord b{font-weight:600}.ord small,.row-btn small{display:block;color:var(--mut);font-size:13px}
+.ord:not(:disabled):hover,.row-btn:not(:disabled):hover{border-color:#0b8a8f}
+.row-btn{margin:6px 0}.row-btn>span:first-child{font-size:22px}.row-btn b{font-weight:600}
+.dip{border-bottom:1px solid var(--line);padding:8px 0;display:grid;gap:6px}.dip small{color:var(--mut)}
+details.mini{padding:8px 12px;margin:6px 0;border-radius:12px}details.mini summary{cursor:pointer;font-weight:600}details.mini small{color:var(--mut);font-weight:400}details.mini p{font-size:15px}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:0 8px;background:light-dark(#fff3d6,#3a2f12);border:1px solid #f2b632}
+ul.lg{padding-left:18px;margin:6px 0}ul.lg li{margin:3px 0;font-size:15px}ul.lg li.mine{font-weight:600}
+ul.goals{list-style:none;padding:0}ul.goals li{margin:6px 0}ul.goals li.ok{color:var(--ok)}
+/* modal */
+.ov{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px;z-index:2147483000;overflow:auto}
+.box{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;max-width:640px;width:100%;max-height:94vh;overflow:auto;border:1px solid var(--line)}
+.box h2{font-size:25px;margin:2px 0 8px}.box h3{font-size:18px;margin:12px 0 6px}.box p{margin:8px 0}
+.kick{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0!important}
+.mhd{display:flex;gap:12px;align-items:center;border-left:6px solid var(--c);padding-left:10px;margin-bottom:8px}.mhd .big{font-size:44px}
+.choices{display:grid;gap:8px;margin:12px 0}.choice{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600}.choice small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:2px}
+.choice:not(:disabled):hover{border-color:#0b8a8f}.choice.right{border-color:#2e9d52;background:light-dark(#e3f4ea,#173826);opacity:1}.choice.wrong{border-color:#c92a2a;background:light-dark(#fde8e8,#3a1616);text-decoration:line-through}
+.picked{font-size:15px}.stars{font-size:40px;color:#f2b632;margin:0!important;letter-spacing:4px}.stars .dim{color:var(--line)}.big2{font-size:18px}.big2 b{font:700 30px Fredoka,sans-serif}
+.tbl{border-collapse:collapse;width:100%}.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;font-size:14px}.tbl tr.me{font-weight:700;background:var(--soft)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--card);color:var(--ink);border:2px solid #0b8a8f;border-radius:14px;padding:10px 14px;max-width:min(560px,92vw);box-shadow:0 6px 24px #0004;transition:.25s;z-index:2147482000;pointer-events:none;font-size:15px}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+body.ingame header{padding:8px max(4vw,14px)}body.ingame header p{display:none}body.ingame header h1{font-size:24px}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 12px 70px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🌍 Nations of 1450</h1><p>Lead a real nation of the year 1450 for 80 years. Trade, make friends, explore, learn new ideas, and see how the Columbian Exchange changes the whole world.</p></header>
+<main>
+<p class="save" id="save"></p>
+<section id="menu">
+<div class="intro">
+<div class="card"><h2>The world in 1450</h2>
+<p>In 1450 the people of the Americas and the people of Europe, Africa and Asia do not know about each other. Each side has great cities, rich trade and its own ideas. In the next 80 years, everything changes.</p>
+<p>Pick a nation below. You might be a sailor king in Portugal, the Sapa Inca in the Andes, or the Caddo and Wichita villages of what is now Oklahoma.</p>
+<div class="row"><button type="button" id="cont" class="hide"><span id="contTxt">Continue</span></button><button type="button" class="g" id="howBtn">How to play</button></div>
+</div>
+<div class="card"><h2>One class period</h2><ul>
+<li>16 turns, 5 years each, from 1450 to 1530.</li>
+<li>Each turn: 2 orders, then a history card with one question.</li>
+<li>Your game saves on this device, so you can finish another day.</li>
+<li>Meet your nation's 3 goals for 3 stars.</li></ul></div>
+</div>
+<div id="nations"></div>
+<details class="how card" id="how"><summary>How to play</summary><ul>
+<li><b>Orders.</b> Each turn you give 2 orders: <b>Trade</b>, <b>Explore</b>, <b>Diplomacy</b>, <b>Build</b>, <b>Learn</b>, <b>Festival</b> or <b>Dispute a border</b>.</li>
+<li><b>Trade</b> earns wealth every turn. Crops, animals and ideas (like maize, horses and the printing press) spread along trade routes. That is cultural diffusion.</li>
+<li><b>Explore</b> to meet new nations. Coasts need coastal navigation. The open ocean needs open-ocean navigation and a harbor.</li>
+<li><b>The Columbian Exchange.</b> When the two halves of the world meet, crops and animals cross the ocean. So do diseases, and nations of the Americas suffer terrible epidemics, just as in real history.</li>
+<li><b>History cards.</b> Every turn brings a real event and a question. A right answer on the first try earns 2 knowledge.</li>
+<li><b>Disputes</b> are possible but costly. They lower harmony and make other nations trust you less. Most goals are won by trade, friendship and learning.</li>
+<li><b>Score.</b> At 1530 you earn legacy points for goals, regions, trade, allies, knowledge, wealth, harmony and right answers.</li>
+<li>Drag the map to move it. Pinch, use the mouse wheel, or press + and − to zoom. Tap a place to read about it.</li>
+</ul>
+<h3 style="margin-top:10px">For teachers</h3>
+<p class="small">Standards: 6.1 (latitude, longitude and maps), 6.2 (land and climate), 6.3 (early civilizations of the Americas, the Columbian Exchange, migration), 6.5 (governments), 6.6 (trade and money), 7.2 and 7.3 (Eastern Hemisphere places and resources), 7.5 (cultural diffusion), 7.7 (economies and trade), 5.1 (the first American Indian nations). Scores save to your results sheet like other Walker Labs games. Nations of the Americas are full nations with their own governments, trade and choices. Facts are simplified for a game, and real-history notes are marked on each card. Map coastlines from Natural Earth (public domain).</p>
+</details>
+</section>
+
+<section id="game" class="hide">
+<div class="top"><h2 id="gTitle"></h2><span class="yr" id="gYear"></span><div id="stats"></div></div>
+<div class="wrap">
+<div>
+<div class="card mapc"><svg id="map" role="img" aria-label="World map of 1450. Places your people know are marked with dots in their nation's color. Use the Orders and Nations tabs to act without the map."></svg>
+<div class="mapbtns"><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zOut" aria-label="Zoom out">−</button><button type="button" id="zMine" aria-label="Show my nation">🏠</button><button type="button" id="zWorld" aria-label="Show the whole world">🌍</button></div>
+<div class="legend"><span><i></i>Trade route</span><span><i class="c"></i>Coast route</span><span><i class="o"></i>Ocean route</span><span>Gold ring: your lands</span><span>Faded dot: heard of, not visited</span></div>
+<p class="cap">Simplified map for learning. North is up. Only places your people know about are shown.</p></div>
+<div class="ctrl"><span id="ordLeft" aria-live="polite"></span><button type="button" id="endTurn">End turn ▶</button><button type="button" class="g sm" id="toMenu">Save and leave</button></div>
+</div>
+<div class="card panel" id="panel"><div id="tabs" role="tablist" aria-label="Game panels"></div><div id="pbody"></div></div>
+</div>
+</section>
+</main>
+<div class="ov hide" id="modal"><div class="box" id="mbody" role="dialog" aria-modal="true" aria-label="Game card"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<footer>Nations of 1450 · Walker Labs · Mr. Walker's Social Studies Lab · An original strategy game. History is simplified for learning.</footer>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script src="map.js?v=1"></script><script src="data.js?v=1"></script><script src="cards.js?v=1"></script><script src="game.js?v=1"></script>
+</body></html>

@@ -53,7 +53,8 @@
     ['solar', '☀️', 'Solar Cooker Challenge', '/virtual-labs/solar-cooker/', 'Design a solar cooker and test how much heat it traps', 'sci'],
     ['typing', '⌨️', 'Typing Quest', '/typing/', 'Learn to type across 9 islands and beat a boss on each one', 'sci'],
     ['bridge', '🌉', 'Bridge Builder', '/virtual-labs/bridge-builder/', 'Design a bridge on a budget and load-test it with a school bus', 'sci'],
-    ['rhound', '💎', 'Rock Hound', '/virtual-labs/rock-hound/', 'Test minerals for streak, hardness and luster, then sort Oklahoma rocks into types', 'sci']
+    ['rhound', '💎', 'Rock Hound', '/virtual-labs/rock-hound/', 'Test minerals for streak, hardness and luster, then sort Oklahoma rocks into types', 'sci'],
+    ['n1450', '🌍', 'Nations of 1450', '/geography/nations-1450/', 'Lead a real nation of 1450 through trade, exploration and the Columbian Exchange', 'ss']
   ];
   /* the three weekly bonuses: each is a "pr:gotw:<week>:<k>" results row worth 20 XP and 20 Lab Coins (the Practice rule: 5 + 15% of 100) */
   var BONUS = [
