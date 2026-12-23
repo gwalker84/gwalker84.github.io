@@ -4,7 +4,10 @@
 'use strict';
 var G = typeof window !== 'undefined' ? window : globalThis;
 var CI = G.CI;
-var W = 36, H = 20, D = 36, SEA = 3, GROUND = 5;
+var W = 96, H = 28, D = 96, SEA = 3, GROUND = 5;
+/* The old 36 x 36 island now sits in the middle of the big island, so mission areas move by OFF. */
+var OFF = 30, FREEZ = [12 + OFF, 12 + OFF, 12, 12], RIVER = [17 + OFF, 20 + OFF], SIZE = W + 'x' + H + 'x' + D;
+if (CI && CI.M) CI.M.forEach(function (m) { if (!m._off) { m.zone = [m.zone[0] + OFF, m.zone[1] + OFF, m.zone[2], m.zone[3]]; m._off = 1; } });
 
 /* ---------- block types ---------- */
 var BT = [];
@@ -21,6 +24,16 @@ def(25, { n: 'Heater', kind: 'tool', tool: 'heat', top: 'heater', side: 'heater'
 def(26, { n: 'Cooler', kind: 'tool', tool: 'cold', top: 'cooler', side: 'cooler', bot: 'cooler' });
 def(27, { n: 'Ice', kind: 'state', rid: 'h2o', trans: 1, grp: 'ice', top: 'ice', side: 'ice', bot: 'ice' });
 def(28, { n: 'Steam', kind: 'state', rid: 'h2o', trans: 1, gas: 1, grp: 'steam', top: 'steam', side: 'steam', bot: 'steam' });
+def(64, { n: 'Sandstone', kind: 't', top: 'sandstone', side: 'sandstone', bot: 'sandstone' });
+def(65, { n: 'Cactus', kind: 't', top: 'cactustop', side: 'cactus', bot: 'cactustop' });
+def(66, { n: 'Snow', kind: 't', top: 'snow', side: 'snowside', bot: 'granite' });
+def(67, { n: 'Basalt', kind: 't', top: 'basalt', side: 'basalt', bot: 'basalt' });
+def(68, { n: 'Lava', kind: 't', hot: 1, top: 'lava', side: 'lava', bot: 'lava' });
+def(69, { n: 'Mud', kind: 't', top: 'mud', side: 'mud', bot: 'mud' });
+def(70, { n: 'Clay', kind: 't', top: 'clay', side: 'clay', bot: 'clay' });
+def(71, { n: 'Gypsum', kind: 't', top: 'gypsum', side: 'gypsum', bot: 'gypsum' });
+def(72, { n: 'Salt crust', kind: 't', top: 'salt', side: 'salt', bot: 'salt' });
+def(73, { n: 'Granite', kind: 't', top: 'granite', side: 'granite', bot: 'granite' });
 var DEP0 = 10, REC0 = 32;
 CI.EL_ORDER.forEach(function (e, k) { def(DEP0 + k, { n: CI.EL[e].n + ' atom crystal', kind: 'dep', el: e, top: 'dep:' + e, side: 'dep:' + e, bot: 'dep:' + e }); });
 CI.R.forEach(function (r, k) {
@@ -31,97 +44,177 @@ function depId(e) { return DEP0 + CI.EL_ORDER.indexOf(e); }
 function recId(rid) { return REC0 + CI.RID[rid].i; }
 
 /* ---------- world ---------- */
-function World() { this.c = new Uint8Array(W * H * D); this.dep = {}; this.ver = 0; }
+var CS = 16, CW = Math.ceil(W / CS), CDn = Math.ceil(D / CS);
+function World() { this.c = new Uint8Array(W * H * D); this.dep = {}; this.ver = 0; this.dirty = {}; this.allDirty = true; this.bio = null; }
+World.prototype.mark = function (x, z) {
+  var a = x >> 4, b = z >> 4; this.dirty[a + b * CW] = 1;
+  if ((x & 15) === 0 && a > 0) this.dirty[a - 1 + b * CW] = 1; if ((x & 15) === 15 && a < CW - 1) this.dirty[a + 1 + b * CW] = 1;
+  if ((z & 15) === 0 && b > 0) this.dirty[a + (b - 1) * CW] = 1; if ((z & 15) === 15 && b < CDn - 1) this.dirty[a + (b + 1) * CW] = 1;
+};
 World.prototype.idx = function (x, y, z) { return x + z * W + y * W * D; };
 World.prototype.inb = function (x, y, z) { return x >= 0 && y >= 0 && z >= 0 && x < W && y < H && z < D; };
 World.prototype.get = function (x, y, z) { return this.inb(x, y, z) ? this.c[x + z * W + y * W * D] : 0; };
-World.prototype.set = function (x, y, z, v) { if (this.inb(x, y, z)) { this.c[x + z * W + y * W * D] = v; this.ver++; } };
+World.prototype.set = function (x, y, z, v) { if (this.inb(x, y, z)) { this.c[x + z * W + y * W * D] = v; this.ver++; if (!this.allDirty) this.mark(x, z); } };
 World.prototype.top = function (x, z) { for (var y = H - 1; y >= 0; y--) { var v = this.get(x, y, z); if (v && v !== 5) return y; } return -1; };
 World.prototype.save = function () {
   /* run-length: pairs of [count, id], count up to 255 */
   var out = [], c = this.c, i = 0;
   while (i < c.length) { var v = c[i], n = 1; while (i + n < c.length && c[i + n] === v && n < 255) n++; out.push(n, v); i += n; }
   var s = ''; for (var k = 0; k < out.length; k++) s += String.fromCharCode(out[k]);
-  return { r: btoa(s), d: this.dep };
+  return { r: btoa(s), d: this.dep, s: SIZE };
 };
 World.prototype.load = function (o) {
+  if (o.s !== SIZE) throw new Error('old size');
   var s = atob(o.r), p = 0;
   for (var k = 0; k + 1 < s.length; k += 2) { var n = s.charCodeAt(k), v = s.charCodeAt(k + 1); this.c.fill(v, p, p + n); p += n; }
-  this.dep = o.d || {}; this.ver++;
+  this.dep = o.d || {}; this.ver++; this.allDirty = true;
 };
 
 /* seeded random */
 function rng(seed) { var s = seed >>> 0 || 1; return function () { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+/* smooth value noise for hills and environment edges */
+function noise2(seed) {
+  function h(ix, iz) { var n = Math.sin(ix * 127.1 + iz * 311.7 + seed * 74.7) * 43758.5453; return n - Math.floor(n); }
+  return function (x, z) {
+    var ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+    var a = h(ix, iz), b = h(ix + 1, iz), c = h(ix, iz + 1), d = h(ix + 1, iz + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+}
+function sstep(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+
+/* Environments around the home meadow, in order going around the island. */
+var BIOMES = [
+  { id: 'meadow', n: 'Home Meadow', e: '🌼', about: 'Your building area is here.' },
+  { id: 'forest', n: 'Forest', e: '🌲', about: 'Tall trees grow in dark soil. Look for carbon crystals.' },
+  { id: 'mountains', n: 'Granite Mountains', e: '🏔️', about: 'Granite peaks with snow on top. Look for titanium, copper and gold crystals.' },
+  { id: 'volcano', n: 'Volcano', e: '🌋', about: 'Dark basalt rock around a lava crater. Look for sulfur crystals.' },
+  { id: 'desert', n: 'Desert', e: '🌵', about: 'Sand dunes, sandstone, cactus and salt flats. Look for sodium, chlorine and silicon crystals.' },
+  { id: 'redrock', n: 'Red Rock Mesas', e: '🏜️', about: 'Red earth mesas capped with gypsum. Look for calcium, iron and barium crystals.' },
+  { id: 'swamp', n: 'Swamp', e: '🐸', about: 'Mud, clay and shallow water. Look for hydrogen and aluminum crystals.' },
+  { id: 'beach', n: 'Beach', e: '🏖️', about: 'Sand at the edge of the sea.' }
+];
+var RING = [1, 6, 5, 4, 3, 2]; /* forest, swamp, red rock, desert, volcano, mountains */
+var AFF = { H: 6, O: 0, C: 1, N: 0, Na: 4, Cl: 4, Si: 4, S: 3, Al: 6, Ca: 5, Ti: 2, Fe: 5, Cu: 2, Ba: 5, Au: 2 };
+var HOME_R = 17;
 
 /* Build the island for a mission (or free build when m is null). */
 function makeIsland(m, seed) {
-  var w = new World(), R = rng(seed || 7), cx = (W - 1) / 2, cz = (D - 1) / 2;
-  var ph = [R() * 6.28, R() * 6.28, R() * 6.28];
-  var zone = m ? m.zone : [12, 12, 12, 12];
+  var w = new World(), R = rng(seed || 7), cx = (W - 1) / 2, cz = (D - 1) / 2, sd = (seed || 7) * 13.37;
+  var N1 = noise2(sd + 1), N2 = noise2(sd + 2), N3 = noise2(sd + 3), N4 = noise2(sd + 4);
+  var zone = m ? m.zone : FREEZ, f = m ? m.feature : 'flat', rot = R() * 0.4;
   function inZone(x, z, pad) { return x >= zone[0] - pad && x < zone[0] + zone[2] + pad && z >= zone[1] - pad && z < zone[1] + zone[3] + pad; }
+  function inRiver(x, pad) { return f === 'river' && x >= RIVER[0] - pad && x <= RIVER[1] + pad; }
+  var bio = new Uint8Array(W * D), tops = new Int16Array(W * D);
+  /* where the volcano cone sits: middle of its slice of the ring */
+  var vk = RING.indexOf(3), va = -Math.PI + (vk + 0.5 + rot) * Math.PI / 3, vx = cx + Math.cos(va) * 30, vz = cz + Math.sin(va) * 30;
+  function fbm(n, x, z, s) { return n(x / s, z / s) * 0.65 + n(x / (s / 2.2), z / (s / 2.2)) * 0.35; }
+  function heightFor(b, x, z) {
+    /* returns [height above GROUND, top block, under block, deep block] */
+    if (b === 1) return [Math.round(fbm(N1, x, z, 9) * 4), 1, 2, 3];
+    if (b === 2) { var rd = 1 - Math.abs(fbm(N2, x, z, 11) * 2 - 1), hh = Math.round(2 + rd * rd * 14 + fbm(N1, x, z, 5) * 2); return [hh, hh >= 9 ? 66 : 73, 73, 73]; }
+    if (b === 3) {
+      var dv = Math.hypot(x - vx, z - vz), ch = Math.max(0, 15 - dv * 1.05) + fbm(N3, x, z, 6) * 1.5;
+      if (dv < 3.2) return [Math.round(8 + dv * 0.6), 68, 67, 67];
+      return [Math.round(Math.max(0.5, ch)), 67, 67, 67];
+    }
+    if (b === 4) { if (fbm(N4, x, z, 13) > 0.66) return [0, 72, 64, 64]; return [Math.round(0.5 + fbm(N1, x, z, 7) * 3), 4, 64, 64]; }
+    if (b === 5) {
+      var ms = fbm(N3, x, z, 10);
+      if (ms > 0.6) { var mh = ms > 0.66 ? 8 : 5; return [mh, mh === 8 ? 71 : 2, 2, 3]; }
+      return [Math.round(fbm(N1, x, z, 8) * 1.5), 2, 2, 3];
+    }
+    if (b === 6) { var sw = fbm(N2, x, z, 6); return [sw > 0.56 ? -3 : -1, 69, 70, 70]; }
+    return [0, 1, 2, 3];
+  }
   for (var x = 0; x < W; x++) for (var z = 0; z < D; z++) {
     var dx = x - cx, dz = z - cz, r = Math.sqrt(dx * dx + dz * dz), a = Math.atan2(dz, dx);
-    var edge = 14.2 + 1.1 * Math.sin(a * 3 + ph[0]) + 0.7 * Math.sin(a * 5 + ph[1]);
-    var top, mat;
-    if (r > edge + 1.5) { top = r > edge + 4 ? 0 : 1; mat = 4; }
-    else if (r > edge - 1) { top = 4; mat = 4; }
+    var edge = 44 + 2.2 * Math.sin(a * 3 + sd) + 1.6 * Math.sin(a * 7 + sd * 2) + (N4(x / 9, z / 9) - 0.5) * 3;
+    var top, mat, sub = 2, deep = 3, b;
+    if (r > edge + 1.5) { top = r > edge + 4 ? 0 : 1; mat = 4; sub = 4; b = 7; }
+    else if (r > edge - 1.5) { top = SEA + 1; mat = 4; sub = 4; b = 7; }
     else {
-      top = GROUND; mat = 1;
-      if (r > 8.5 && !inZone(x, z, 3)) {
-        var hh = Math.sin(x * 0.55 + ph[2]) + Math.cos(z * 0.5 + ph[0]) + Math.sin((x + z) * 0.3);
-        top += Math.max(0, Math.min(3, Math.round(hh * 0.9 + (r - 8.5) * 0.12)));
-      }
+      var home = HOME_R + (N3(x / 8, z / 8) - 0.5) * 5;
+      var sa = (a + Math.PI) / (Math.PI / 3) - rot + (N1(x / 14, z / 14) - 0.5) * 0.9, si = Math.floor(sa), sf = sa - si;
+      var bA = RING[((si % 6) + 6) % 6], hA = heightFor(bA, x, z), hgt = hA[0];
+      if (sf > 0.8) { var hB = heightFor(RING[(((si + 1) % 6) + 6) % 6], x, z); hgt = hgt + (hB[0] - hgt) * (sf - 0.8) / 0.4; }
+      else if (sf < 0.2) { var hP = heightFor(RING[(((si - 1) % 6) + 6) % 6], x, z); hgt = hgt + (hP[0] - hgt) * (0.2 - sf) / 0.4; }
+      /* home meadow in the middle, flat around the building area */
+      var hm = 0;
+      if (!inZone(x, z, 3) && r > 9) { var hh2 = Math.sin(x * 0.55 + sd) + Math.cos(z * 0.5 + sd) + Math.sin((x + z) * 0.3); hm = Math.max(0, Math.min(2, Math.round(hh2 * 0.7 + (r - 9) * 0.1))); }
+      var t = sstep(home, home + 7, r);
+      hgt = hm + (hgt - hm) * t;
+      /* slope down to the beach */
+      var ce = sstep(edge - 2, edge - 9, r); hgt = hgt * ce + (1 - ce) * (-1);
+      top = Math.round(GROUND + hgt); if (top > H - 6) top = H - 6; if (top < 1) top = 1;
+      if (r < home + 1.5) { b = 0; mat = 1; sub = 2; deep = 3; if (hA[1] === 66 && top >= GROUND + 9) { mat = 66; sub = 73; deep = 73; } }
+      else { b = bA; mat = hA[1]; sub = hA[2]; deep = hA[3]; }
+      if (b === 2 && top < GROUND + 9 && mat === 66) mat = 73;
+      if (b === 2 && top >= GROUND + 9) mat = 66;
+      if (ce < 0.6 && b !== 3) { mat = 4; sub = 4; }
+      if (b === 6 && top < SEA + 1 && ce >= 0.6) mat = 69;
     }
-    for (var y = 0; y <= top; y++) w.set(x, y, z, y === top ? mat : (y >= top - 1 && mat === 1 ? 2 : (mat === 4 && y >= top - 1 ? 4 : 3)));
+    if (inZone(x, z, 0) || (r < 8 && b === 0)) { top = GROUND; mat = 1; sub = 2; deep = 3; }
+    bio[x + z * W] = b; tops[x + z * W] = top;
+    for (var y = 0; y <= top; y++) w.set(x, y, z, y === top ? mat : (y >= top - 1 ? (mat === 72 ? 64 : sub) : deep));
+    if (mat === 71) w.set(x, top - 1, z, 71);
     for (y = top + 1; y <= SEA; y++) w.set(x, y, z, 5);
   }
+  w.bio = bio;
   /* mission features */
-  var f = m ? m.feature : 'flat';
   if (f === 'pond') {
     for (x = zone[0]; x < zone[0] + zone[2]; x++) for (z = zone[1]; z < zone[1] + zone[3]; z++) w.set(x, GROUND, z, 0), w.set(x, GROUND - 1, z, 2);
   }
   if (f === 'river') {
-    for (z = 0; z < D; z++) for (x = 17; x <= 20; x++) {
+    for (z = 0; z < D; z++) for (x = RIVER[0]; x <= RIVER[1]; x++) {
       for (y = 2; y < H; y++) w.set(x, y, z, y <= SEA ? 5 : 0);
       w.set(x, 1, z, 4); w.set(x, 2, z, 4);
     }
   }
-  /* trees */
-  var trees = 0, tries = 0;
-  while (trees < (m ? 7 : 9) && tries++ < 400) {
-    x = 2 + Math.floor(R() * (W - 4)); z = 2 + Math.floor(R() * (D - 4));
-    if (inZone(x, z, 3) || (f === 'river' && x >= 15 && x <= 22) || (x - cx) * 0.64 + (z - cz) * 0.76 > 2) continue;
-    var t = w.top(x, z); if (t < GROUND || w.get(x, t, z) !== 1) continue;
-    var bad = false; for (var ax = -2; ax <= 2; ax++) for (var az = -2; az <= 2; az++) { var tv = w.get(x + ax, t + 1, z + az); if (tv) bad = true; }
-    if (bad) continue;
-    for (y = t + 1; y <= t + 3; y++) w.set(x, y, z, 6);
-    for (ax = -1; ax <= 1; ax++) for (az = -1; az <= 1; az++) for (var ay = 3; ay <= 5; ay++) {
-      if (Math.abs(ax) + Math.abs(az) + Math.abs(ay - 4) > 2) continue;
-      if (!w.get(x + ax, t + ay, z + az)) w.set(x + ax, t + ay, z + az, 7);
+  function clearAround(x, t, z, rad, hgt) { for (var ax = -rad; ax <= rad; ax++) for (var az = -rad; az <= rad; az++) for (var ay = 1; ay <= hgt; ay++) if (w.get(x + ax, t + ay, z + az)) return false; return true; }
+  function okSpot(x, z, pad) { return !inZone(x, z, pad) && !inRiver(x, 2); }
+  function oak(x, t, z, tall) { for (var yy = t + 1; yy <= t + tall; yy++) w.set(x, yy, z, 6); for (var ax = -1; ax <= 1; ax++) for (var az = -1; az <= 1; az++) for (var ay = tall; ay <= tall + 2; ay++) { if (Math.abs(ax) + Math.abs(az) + Math.abs(ay - tall - 1) > 2) continue; if (!w.get(x + ax, t + ay, z + az)) w.set(x + ax, t + ay, z + az, 7); } }
+  function pine(x, t, z) { for (var yy = t + 1; yy <= t + 4; yy++) w.set(x, yy, z, 6); for (var ay = 2; ay <= 5; ay++) { var rr2 = ay <= 3 ? 1 : 0; for (var ax = -rr2; ax <= rr2; ax++) for (var az = -rr2; az <= rr2; az++) if (!w.get(x + ax, t + ay, z + az)) w.set(x + ax, t + ay, z + az, 7); } w.set(x, t + 6, z, 7); }
+  /* plants for each environment: [environment, how many, kind, ground blocks] */
+  var PL = [[0, m ? 7 : 9, 'oak', [1]], [1, 85, 'oak', [1]], [6, 26, 'oak', [69]], [2, 18, 'pine', [73]], [4, 34, 'cactus', [4]], [5, 6, 'oak', [2, 1]]];
+  PL.forEach(function (p) {
+    var made = 0, tries = 0;
+    while (made < p[1] && tries++ < p[1] * 60) {
+      x = 2 + Math.floor(R() * (W - 4)); z = 2 + Math.floor(R() * (D - 4));
+      if (bio[x + z * W] !== p[0] || !okSpot(x, z, 3)) continue;
+      var t = w.top(x, z); if (t <= SEA || p[3].indexOf(w.get(x, t, z)) < 0) continue;
+      if (p[0] === 0 && (x - cx) * 0.64 + (z - cz) * 0.76 > 2) continue;
+      if (!clearAround(x, t, z, p[2] === 'cactus' ? 1 : 2, 1)) continue;
+      if (p[2] === 'oak') oak(x, t, z, p[0] === 6 ? 2 : 3 + (R() < 0.3 ? 1 : 0));
+      else if (p[2] === 'pine') pine(x, t, z);
+      else { var ct = 2 + (R() < 0.4 ? 1 : 0); for (var yy = 1; yy <= ct; yy++) w.set(x, t + yy, z, 65); }
+      made++;
     }
-    trees++;
-  }
-  /* atom crystals */
+  });
+  /* atom crystals: some near home, the rest where each element is found in nature */
   if (m) {
-    var list = []; m.dep.forEach(function (d) { for (var k = 0; k < d[1]; k++) list.push(d[0]); });
-    var placed = [];
-    tries = 0;
-    while (list.length && tries++ < 3000) {
+    var list = [];
+    m.dep.forEach(function (d) { var home = AFF[d[0]] === 0 ? d[1] : Math.ceil(d[1] / 2); for (var k = 0; k < d[1]; k++) list.push([d[0], k < home ? 0 : AFF[d[0]]]); if (AFF[d[0]] !== 0) list.push([d[0], AFF[d[0]]]); });
+    var placed = [], tries = 0;
+    while (list.length && tries++ < 9000) {
+      var it = list[0], want = it[1];
       x = 3 + Math.floor(R() * (W - 6)); z = 3 + Math.floor(R() * (D - 6));
-      var ddx = x - cx, ddz = z - cz, rr = Math.sqrt(ddx * ddx + ddz * ddz);
-      if (rr > 11.5 || inZone(x, z, 1) || (f === 'river' && x >= 16 && x <= 21)) continue;
+      var rr = Math.hypot(x - cx, z - cz), bb = bio[x + z * W];
+      if (want === 0 ? (rr > 14 || bb !== 0) : (bb !== want && tries < 6000)) continue;
+      if (!okSpot(x, z, 1)) continue;
       t = w.top(x, z); var tv2 = w.get(x, t, z);
-      if (t < GROUND || (tv2 !== 1 && tv2 !== 2) || w.top(x, z) !== t) continue;
-      var crowd = false; for (var ox = -1; ox <= 1; ox++) for (var oz = -1; oz <= 1; oz++) for (var oy = 1; oy <= 6; oy++) if (w.get(x + ox, t + oy, z + oz)) crowd = true;
+      if (t <= SEA || [6, 7, 65, 68, 5].indexOf(tv2) >= 0 || BT[tv2].kind === 'dep') continue;
+      var crowd = false; for (var ox = -1; ox <= 1; ox++) for (var oz = -1; oz <= 1; oz++) for (var oy = 1; oy <= 4; oy++) if (w.get(x + ox, t + oy, z + oz)) crowd = true;
       if (crowd) continue;
       var near = placed.some(function (p) { return Math.abs(p[0] - x) + Math.abs(p[1] - z) < 3; });
-      if (near && tries < 2500) continue;
-      var e = list.shift(); w.set(x, t + 1, z, depId(e)); w.dep[w.idx(x, t + 1, z)] = 3; placed.push([x, z]);
+      if (near && tries < 7000) continue;
+      list.shift(); w.set(x, t + 1, z, depId(it[0])); w.dep[w.idx(x, t + 1, z)] = 3; placed.push([x, z]);
     }
   }
-  w.ver++;
+  w.ver++; w.allDirty = true;
   return w;
 }
+function biomeAt(w, x, z) { x = Math.floor(x); z = Math.floor(z); if (!w.bio || x < 0 || z < 0 || x >= W || z >= D) return BIOMES[7]; return BIOMES[w.bio[x + z * W]]; }
 
 /* ---------- textures ---------- */
 var TS = 64, AT = 1024, PER = AT / TS;
@@ -159,6 +252,18 @@ function drawTile(g, name, x, y) {
   else if (name === 'wood') { g.fillStyle = '#7d5434'; g.fillRect(x, y, TS, TS); g.fillStyle = '#a5734b'; rr(g, x + 8, y - 4, 48, 72, 14); g.fill(); g.strokeStyle = '#8f6240'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 24, y + 6); g.lineTo(x + 24, y + 58); g.moveTo(x + 40, y + 10); g.lineTo(x + 40, y + 54); g.stroke(); }
   else if (name === 'woodtop') { g.fillStyle = '#7d5434'; g.fillRect(x, y, TS, TS); g.fillStyle = '#c99a6c'; g.beginPath(); g.arc(x + 32, y + 32, 24, 0, 6.283); g.fill(); g.strokeStyle = '#a5734b'; g.lineWidth = 3; g.beginPath(); g.arc(x + 32, y + 32, 13, 0, 6.283); g.stroke(); }
   else if (name === 'leaf') { g.fillStyle = '#2f8a6a'; g.fillRect(x, y, TS, TS); g.fillStyle = '#46a884'; rr(g, x + 3, y + 3, 58, 58, 20); g.fill(); g.fillStyle = '#6cc7a3'; g.beginPath(); g.arc(x + 22, y + 20, 9, 0, 6.283); g.fill(); }
+  else if (name === 'sandstone') { g.fillStyle = '#c99b5c'; g.fillRect(x, y, TS, TS); g.fillStyle = '#ddb57a'; rr(g, x + 3, y + 3, 58, 58, 10); g.fill(); g.fillStyle = '#c4945a'; g.fillRect(x + 3, y + 22, 58, 4); g.fillRect(x + 3, y + 42, 58, 3); }
+  else if (name === 'cactus') { g.fillStyle = '#2d7a3c'; g.fillRect(x, y, TS, TS); g.fillStyle = '#44a052'; rr(g, x + 6, y - 4, 52, 72, 14); g.fill(); g.strokeStyle = '#2f8540'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 22, y); g.lineTo(x + 22, y + 64); g.moveTo(x + 42, y); g.lineTo(x + 42, y + 64); g.stroke(); g.fillStyle = '#f4f1d0'; [[14, 14], [32, 30], [50, 46], [14, 50], [50, 12]].forEach(function (q) { g.fillRect(x + q[0], y + q[1], 3, 3); }); }
+  else if (name === 'cactustop') { g.fillStyle = '#2d7a3c'; g.fillRect(x, y, TS, TS); g.fillStyle = '#58b265'; g.beginPath(); g.arc(x + 32, y + 32, 24, 0, 6.283); g.fill(); g.fillStyle = '#f4f1d0'; g.beginPath(); g.arc(x + 32, y + 32, 4, 0, 6.283); g.fill(); }
+  else if (name === 'snow') { g.fillStyle = '#dfe8f2'; g.fillRect(x, y, TS, TS); g.fillStyle = '#f7fbff'; rr(g, x + 3, y + 3, 58, 58, 14); g.fill(); dots(g, x, y, '#e4eef8', 5, 2, 23); }
+  else if (name === 'snowside') { g.fillStyle = '#958985'; g.fillRect(x, y, TS, TS); g.fillStyle = '#ab9f9a'; rr(g, x + 3, y + 3, 58, 58, 12); g.fill(); g.fillStyle = '#f7fbff'; rr(g, x + 2, y + 2, 60, 20, 8); g.fill(); }
+  else if (name === 'granite') { g.fillStyle = '#958985'; g.fillRect(x, y, TS, TS); g.fillStyle = '#ab9f9a'; rr(g, x + 3, y + 3, 58, 58, 12); g.fill(); dots(g, x, y, '#4a4446', 9, 2.2, 31); dots(g, x, y, '#efe7e2', 7, 2, 37); dots(g, x, y, '#c98f84', 5, 2.4, 41); }
+  else if (name === 'basalt') { g.fillStyle = '#2c3036'; g.fillRect(x, y, TS, TS); g.fillStyle = '#41464e'; rr(g, x + 3, y + 3, 58, 58, 8); g.fill(); g.strokeStyle = '#2c3036'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 22, y + 3); g.lineTo(x + 22, y + 61); g.moveTo(x + 42, y + 3); g.lineTo(x + 42, y + 61); g.stroke(); }
+  else if (name === 'lava') { g.fillStyle = '#d93c0b'; g.fillRect(x, y, TS, TS); g.fillStyle = '#ff7a1a'; rr(g, x + 3, y + 3, 58, 58, 16); g.fill(); g.strokeStyle = '#ffd34d'; g.lineWidth = 4; g.beginPath(); g.moveTo(x + 8, y + 20); g.quadraticCurveTo(x + 30, y + 30, x + 56, y + 16); g.moveTo(x + 10, y + 46); g.quadraticCurveTo(x + 34, y + 36, x + 54, y + 50); g.stroke(); }
+  else if (name === 'mud') { g.fillStyle = '#5a4130'; g.fillRect(x, y, TS, TS); g.fillStyle = '#6f523b'; rr(g, x + 3, y + 3, 58, 58, 14); g.fill(); g.fillStyle = 'rgba(140,170,190,0.45)'; g.beginPath(); g.ellipse(x + 40, y + 40, 12, 6, 0, 0, 6.283); g.fill(); dots(g, x, y, '#4c372a', 5, 2, 43); }
+  else if (name === 'clay') { g.fillStyle = '#9c8e82'; g.fillRect(x, y, TS, TS); g.fillStyle = '#b8aa9d'; rr(g, x + 3, y + 3, 58, 58, 12); g.fill(); g.fillStyle = '#c7bbaf'; rr(g, x + 9, y + 9, 30, 8, 4); g.fill(); }
+  else if (name === 'gypsum') { g.fillStyle = '#ddd2c6'; g.fillRect(x, y, TS, TS); g.fillStyle = '#f2ebe3'; rr(g, x + 3, y + 3, 58, 58, 10); g.fill(); g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 12, y + 44); g.lineTo(x + 30, y + 14); g.moveTo(x + 30, y + 52); g.lineTo(x + 48, y + 22); g.stroke(); }
+  else if (name === 'salt') { g.fillStyle = '#e6e2d8'; g.fillRect(x, y, TS, TS); g.fillStyle = '#faf8f2'; rr(g, x + 3, y + 3, 58, 58, 8); g.fill(); g.strokeStyle = '#d8d2c4'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 6, y + 24); g.lineTo(x + 26, y + 30); g.lineTo(x + 34, y + 8); g.moveTo(x + 26, y + 30); g.lineTo(x + 30, y + 56); g.moveTo(x + 30, y + 40); g.lineTo(x + 58, y + 36); g.stroke(); }
   else if (name === 'sea') { g.fillStyle = 'rgba(52,140,214,0.62)'; g.fillRect(x, y, TS, TS); g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 2; for (k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x + 6, y + 14 + k * 18); g.quadraticCurveTo(x + 20, y + 8 + k * 18, x + 32, y + 14 + k * 18); g.quadraticCurveTo(x + 44, y + 20 + k * 18, x + 58, y + 14 + k * 18); g.stroke(); } }
   else if (name === 'heater') { g.fillStyle = '#7a2a12'; g.fillRect(x, y, TS, TS); g.fillStyle = '#d9481c'; rr(g, x + 3, y + 3, 58, 58, 10); g.fill(); g.fillStyle = '#ffb02e'; g.beginPath(); g.moveTo(x + 32, y + 10); g.quadraticCurveTo(x + 50, y + 30, x + 42, y + 46); g.quadraticCurveTo(x + 32, y + 56, x + 22, y + 46); g.quadraticCurveTo(x + 14, y + 30, x + 32, y + 10); g.fill(); g.fillStyle = '#fff1b8'; g.beginPath(); g.arc(x + 32, y + 42, 7, 0, 6.283); g.fill(); }
   else if (name === 'cooler') { g.fillStyle = '#123f73'; g.fillRect(x, y, TS, TS); g.fillStyle = '#2f7fd6'; rr(g, x + 3, y + 3, 58, 58, 10); g.fill(); g.strokeStyle = '#e8f6ff'; g.lineWidth = 4; g.lineCap = 'round'; for (k = 0; k < 3; k++) { var an = k * Math.PI / 3; g.beginPath(); g.moveTo(x + 32 - 20 * Math.cos(an), y + 32 - 20 * Math.sin(an)); g.lineTo(x + 32 + 20 * Math.cos(an), y + 32 + 20 * Math.sin(an)); g.stroke(); } g.lineCap = 'butt'; }
@@ -236,9 +341,10 @@ var FACES = [
   { n: [0, 0, -1], c: [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]], s: 0.66, t: 1 }
 ];
 function isTrans(id) { var b = BT[id]; return !id || (b && (b.trans || b.sea)); }
-function buildMesh(w) {
-  var op = [], tr = [];
-  for (var y = 0; y < H; y++) for (var z = 0; z < D; z++) for (var x = 0; x < W; x++) {
+function buildMesh(w, ck) {
+  var op = [], tr = [], x0 = 0, x1 = W, z0 = 0, z1 = D;
+  if (ck != null) { x0 = (ck % CW) * CS; z0 = Math.floor(ck / CW) * CS; x1 = Math.min(W, x0 + CS); z1 = Math.min(D, z0 + CS); }
+  for (var y = 0; y < H; y++) for (var z = z0; z < z1; z++) for (var x = x0; x < x1; x++) {
     var id = w.c[x + z * W + y * W * D]; if (!id) continue; var b = BT[id]; if (!b || b.sea) continue;
     for (var f = 0; f < 6; f++) {
       var F = FACES[f], nx = x + F.n[0], ny = y + F.n[1], nz = z + F.n[2];
@@ -249,7 +355,8 @@ function buildMesh(w) {
       var ti = F.t === 0 ? b.t0 : F.t === 2 ? b.t2 : b.t1, u0 = (ti % PER) / PER, v0 = Math.floor(ti / PER) / PER, du = 1 / PER;
       var pad = 1.5 / AT, U = [u0 + pad, u0 + du - pad, u0 + du - pad, u0 + pad], V = [v0 + du - pad, v0 + du - pad, v0 + pad, v0 + pad];
       var out = b.trans ? tr : op, ord = [0, 1, 2, 0, 2, 3];
-      for (var k = 0; k < 6; k++) { var q = ord[k], cc = F.c[q]; out.push(x + cc[0], y + cc[1], z + cc[2], U[q], V[q], F.s); }
+      var shd = b.hot ? 1.15 : F.s;
+      for (var k = 0; k < 6; k++) { var q = ord[k], cc = F.c[q]; out.push(x + cc[0], y + cc[1], z + cc[2], U[q], V[q], shd); }
     }
   }
   return { op: new Float32Array(op), tr: new Float32Array(tr) };
@@ -257,7 +364,7 @@ function buildMesh(w) {
 
 /* ---------- renderer ---------- */
 var VS = 'attribute vec3 p;attribute vec2 uv;attribute float s;uniform mat4 m;uniform vec3 eye;varying vec2 vu;varying float vs;varying float vd;void main(){vu=uv;vs=s;vd=distance(p,eye);gl_Position=m*vec4(p,1.0);}';
-var FS = 'precision mediump float;uniform sampler2D tx;uniform vec3 fog;uniform float lit;uniform float am;varying vec2 vu;varying float vs;varying float vd;void main(){vec4 c=texture2D(tx,vu);if(c.a<0.04)discard;float f=clamp((vd-38.0)/50.0,0.0,0.85);gl_FragColor=vec4(mix(c.rgb*vs*lit,fog,f),c.a*am);}';
+var FS = 'precision mediump float;uniform sampler2D tx;uniform vec3 fog;uniform float lit;uniform float am;varying vec2 vu;varying float vs;uniform float fs;varying float vd;void main(){vec4 c=texture2D(tx,vu);if(c.a<0.04)discard;float f=clamp((vd-fs)/46.0,0.0,0.9);gl_FragColor=vec4(mix(c.rgb*vs*lit,fog,f),c.a*am);}';
 var LVS = 'attribute vec3 p;uniform mat4 m;void main(){gl_Position=m*vec4(p,1.0);}';
 var LFS = 'precision mediump float;uniform vec4 col;void main(){gl_FragColor=col;}';
 function Renderer(canvas) {
@@ -268,10 +375,10 @@ function Renderer(canvas) {
   function sh(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
   function prog(v, f) { var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); return p; }
   this.p = prog(VS, FS); this.lp = prog(LVS, LFS);
-  this.loc = { p: gl.getAttribLocation(this.p, 'p'), uv: gl.getAttribLocation(this.p, 'uv'), s: gl.getAttribLocation(this.p, 's'), m: gl.getUniformLocation(this.p, 'm'), eye: gl.getUniformLocation(this.p, 'eye'), fog: gl.getUniformLocation(this.p, 'fog'), lit: gl.getUniformLocation(this.p, 'lit'), am: gl.getUniformLocation(this.p, 'am'), tx: gl.getUniformLocation(this.p, 'tx'),
+  this.loc = { p: gl.getAttribLocation(this.p, 'p'), uv: gl.getAttribLocation(this.p, 'uv'), s: gl.getAttribLocation(this.p, 's'), m: gl.getUniformLocation(this.p, 'm'), eye: gl.getUniformLocation(this.p, 'eye'), fog: gl.getUniformLocation(this.p, 'fog'), lit: gl.getUniformLocation(this.p, 'lit'), am: gl.getUniformLocation(this.p, 'am'), fs: gl.getUniformLocation(this.p, 'fs'), tx: gl.getUniformLocation(this.p, 'tx'),
     lpp: gl.getAttribLocation(this.lp, 'p'), lm: gl.getUniformLocation(this.lp, 'm'), lc: gl.getUniformLocation(this.lp, 'col') };
-  this.bo = gl.createBuffer(); this.bt = gl.createBuffer(); this.bs = gl.createBuffer(); this.bl = gl.createBuffer();
-  this.no = 0; this.nt = 0;
+  this.bs = gl.createBuffer(); this.bl = gl.createBuffer();
+  this.ch = []; this.w = null;
   this.tex = gl.createTexture(); this.uploadAtlas();
   /* ocean plane */
   var su = tiles.sea, u0 = (su % PER) / PER, v0 = Math.floor(su / PER) / PER, du = 1 / PER, sea = [], yy = SEA + 1, N = 6, S = 24;
@@ -288,11 +395,18 @@ Renderer.prototype.uploadAtlas = function () {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 };
+/* the world is drawn in 16 x 16 chunks, so changing one block only rebuilds its chunk */
+Renderer.prototype.buildChunk = function (w, k) {
+  var gl = this.gl, m = buildMesh(w, k), c = this.ch[k];
+  if (!c) c = this.ch[k] = { bo: gl.createBuffer(), bt: gl.createBuffer(), no: 0, nt: 0 };
+  gl.bindBuffer(gl.ARRAY_BUFFER, c.bo); gl.bufferData(gl.ARRAY_BUFFER, m.op, gl.DYNAMIC_DRAW); c.no = m.op.length / 6;
+  gl.bindBuffer(gl.ARRAY_BUFFER, c.bt); gl.bufferData(gl.ARRAY_BUFFER, m.tr, gl.DYNAMIC_DRAW); c.nt = m.tr.length / 6;
+};
 Renderer.prototype.setWorld = function (w) {
-  var gl = this.gl, m = buildMesh(w);
-  gl.bindBuffer(gl.ARRAY_BUFFER, this.bo); gl.bufferData(gl.ARRAY_BUFFER, m.op, gl.DYNAMIC_DRAW); this.no = m.op.length / 6;
-  gl.bindBuffer(gl.ARRAY_BUFFER, this.bt); gl.bufferData(gl.ARRAY_BUFFER, m.tr, gl.DYNAMIC_DRAW); this.nt = m.tr.length / 6;
-  this.ver = w.ver;
+  var all = this.w !== w || w.allDirty, k;
+  if (all) { for (k = 0; k < CW * CDn; k++) this.buildChunk(w, k); }
+  else for (k in w.dirty) this.buildChunk(w, +k);
+  w.dirty = {}; w.allDirty = false; this.w = w; this.ver = w.ver;
 };
 Renderer.prototype.resize = function () {
   var c = this.cv, dpr = Math.min(G.devicePixelRatio || 1, 1.75), w = Math.max(1, Math.round(c.clientWidth * dpr)), h = Math.max(1, Math.round(c.clientHeight * dpr));
@@ -305,15 +419,16 @@ Renderer.prototype.draw = function (cam, extra) {
   gl.clearColor(sky[0], sky[1], sky[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
   var mvp = cam.mvp(this.cv.width / this.cv.height);
-  gl.useProgram(this.p); gl.uniformMatrix4fv(L.m, false, mvp); gl.uniform3fv(L.eye, cam.eye()); gl.uniform3fv(L.fog, sky); gl.uniform1f(L.lit, this.dark ? 0.82 : 1.0);
+  gl.useProgram(this.p); gl.uniformMatrix4fv(L.m, false, mvp); gl.uniform3fv(L.eye, cam.eye()); gl.uniform3fv(L.fog, sky); gl.uniform1f(L.lit, this.dark ? 0.82 : 1.0); gl.uniform1f(L.fs, cam.fp ? 30.0 : cam.dist + 22.0);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.uniform1i(L.tx, 0);
   function bind(buf) { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(L.p); gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(L.uv); gl.vertexAttribPointer(L.uv, 2, gl.FLOAT, false, 24, 12); gl.enableVertexAttribArray(L.s); gl.vertexAttribPointer(L.s, 1, gl.FLOAT, false, 24, 20); }
   gl.uniform1f(L.am, 1); gl.disable(gl.BLEND); gl.depthMask(true);
-  if (this.no) { bind(this.bo); gl.drawArrays(gl.TRIANGLES, 0, this.no); }
+  var chs = this.ch, i;
+  for (i = 0; i < chs.length; i++) if (chs[i] && chs[i].no) { bind(chs[i].bo); gl.drawArrays(gl.TRIANGLES, 0, chs[i].no); }
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   gl.disable(gl.CULL_FACE); gl.depthMask(false);
   bind(this.bs); gl.drawArrays(gl.TRIANGLES, 0, this.ns);
-  if (this.nt) { bind(this.bt); gl.drawArrays(gl.TRIANGLES, 0, this.nt); }
+  for (i = 0; i < chs.length; i++) if (chs[i] && chs[i].nt) { bind(chs[i].bt); gl.drawArrays(gl.TRIANGLES, 0, chs[i].nt); }
   gl.depthMask(true);
   gl.disableVertexAttribArray(L.uv); gl.disableVertexAttribArray(L.s);
   /* outlines */
@@ -347,7 +462,7 @@ Camera.prototype.eye = function () { if (this.fp) return [this.p[0], this.p[1] +
 Camera.prototype.mvp = function (asp) { this.asp = asp; if (this.fp) this.fpAim(); return mul(persp(this.fp ? 1.15 : this.fov, asp, this.fp ? 0.08 : 0.3, 400), lookAt(this.eye(), this.t, [0, 1, 0])); };
 Camera.prototype.clamp = function () {
   if (this.fp) { this.look = Math.max(-1.5, Math.min(1.5, this.look)); this.fpAim(); return; }
-  this.pitch = Math.max(0.18, Math.min(1.45, this.pitch)); this.dist = Math.max(7, Math.min(60, this.dist));
+  this.pitch = Math.max(0.18, Math.min(1.45, this.pitch)); this.dist = Math.max(7, Math.min(120, this.dist));
   this.t[0] = Math.max(0, Math.min(W, this.t[0])); this.t[2] = Math.max(0, Math.min(D, this.t[2])); this.t[1] = Math.max(1, Math.min(H, this.t[1]));
 };
 Camera.prototype.pan = function (dx, dz) { var s = Math.sin(this.yaw), c = Math.cos(this.yaw); this.t[0] += dx * c + dz * s; this.t[2] += -dx * s + dz * c; this.clamp(); };
@@ -376,7 +491,7 @@ function pick(w, o, d) {
 }
 
 /* ---------- class challenge builds: a 10 x 10 x 10 space packed into a short text ---------- */
-var CZ = [13, 13, 10, 10], CH = 10, B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+var CZ = [13 + OFF, 13 + OFF, 10, 10], CH = 10, B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 function cellCode(id) { var b = BT[id]; if (!b || !id) return 0; if (b.kind === 'rec') return CI.RID[b.rid].i + 1; if (id === 25) return 60; if (id === 26) return 61; if (id === 27) return 62; return 0; }
 function codeCell(c) { if (!c) return 0; if (c === 60) return 25; if (c === 61) return 26; if (c === 62) return 27; return c - 1 < CI.R.length ? REC0 + c - 1 : 0; }
 function encodeBuild(w) {
@@ -396,10 +511,13 @@ function decodeBuild(d, w) {
   }
   return n;
 }
+var chBase = null;
 function challengeWorld() {
-  var w = makeIsland({ zone: CZ, feature: 'flat', dep: [] }, 5);
-  for (var x = CZ[0] - 1; x <= CZ[0] + CZ[2]; x++) for (var z = CZ[1] - 1; z <= CZ[1] + CZ[3]; z++) for (var y = GROUND + 1; y < H; y++) w.set(x, y, z, 0);
-  w.dep = {}; return w;
+  if (!chBase) {
+    chBase = makeIsland({ zone: CZ, feature: 'flat', dep: [] }, 5);
+    for (var x = CZ[0] - 1; x <= CZ[0] + CZ[2]; x++) for (var z = CZ[1] - 1; z <= CZ[1] + CZ[3]; z++) for (var y = GROUND + 1; y < H; y++) chBase.set(x, y, z, 0);
+  }
+  var w = new World(); w.c.set(chBase.c); w.bio = chBase.bio; w.dep = {}; w.allDirty = true; return w;
 }
 
 /* first-person body: 0.6 wide, 1.8 tall. Water, steam and air are not solid. */
@@ -412,7 +530,7 @@ function boxHits(w, x, y, z) {
 function inWater(w, x, y, z) { var id = w.get(Math.floor(x), Math.floor(y + 0.4), Math.floor(z)); return !!id && (BT[id].sea || BT[id].grp === 'w'); }
 function cellInBody(p, x, y, z) { return x + 1 > p[0] - 0.3 && x < p[0] + 0.3 && z + 1 > p[2] - 0.3 && z < p[2] + 0.3 && y + 1 > p[1] && y < p[1] + 1.8; }
 
-G.CIV = { solid: solid, boxHits: boxHits, inWater: inWater, cellInBody: cellInBody, EYE: EYE, CZ: CZ, CH: CH, encodeBuild: encodeBuild, decodeBuild: decodeBuild, challengeWorld: challengeWorld, W: W, H: H, D: D, SEA: SEA, GROUND: GROUND, BT: BT, DEP0: DEP0, REC0: REC0, depId: depId, recId: recId, World: World, makeIsland: makeIsland,
+G.CIV = { OFF: OFF, FREEZ: FREEZ, RIVER: RIVER, SIZE: SIZE, BIOMES: BIOMES, biomeAt: biomeAt, solid: solid, boxHits: boxHits, inWater: inWater, cellInBody: cellInBody, EYE: EYE, CZ: CZ, CH: CH, encodeBuild: encodeBuild, decodeBuild: decodeBuild, challengeWorld: challengeWorld, W: W, H: H, D: D, SEA: SEA, GROUND: GROUND, BT: BT, DEP0: DEP0, REC0: REC0, depId: depId, recId: recId, World: World, makeIsland: makeIsland,
   Renderer: Renderer, Camera: Camera, pick: pick, boxLines: boxLines, rectLines: rectLines, blockIcon: blockIcon, buildMesh: buildMesh };
 if (typeof module !== 'undefined') module.exports = G.CIV;
 })();

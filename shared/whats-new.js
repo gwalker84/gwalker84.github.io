@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-23', i: '🌋', n: 'Compound Island: a much bigger island', k: 'upgrade', h: '/virtual-labs/compound-island/',
+    t: 'Compound Island is about 7 times bigger. Walk out of the home meadow to explore a forest, a swamp, red rock mesas capped with gypsum, a desert with salt flats, granite mountains with snow, and a volcano with a lava crater. Each place has its own blocks to collect, each block tells you what it is made of, and atom crystals show up where those elements are found in nature.' },
   { d: '2026-12-23', i: '🧭', n: "Explorer's Voyage", k: 'game', h: '/geography/explorers-voyage/',
     t: 'Sail the first voyages of the Age of Exploration with Columbus, Cabot, Magellan, Cartier and Hudson, make the choices the real captains faced, and see what really happened, including what it meant for the Native peoples they met. Or play the Captain\'s Challenge and steer your own ship between real ports with latitude, longitude, the trade winds and the westerlies. Either way, pack and ration food, water and supplies to keep your crew alive.' },
   { d: '2026-12-23', i: '🩸', n: 'Blood Cell Run', k: 'game', h: '/virtual-labs/blood-cell-run/',

@@ -60,7 +60,7 @@ function menu() {
   var nd = Object.keys(P.disc).length;
   app.innerHTML = '<div class="card hero"><div><h2>Build an island out of real chemistry</h2>' +
     '<p>Every block on Compound Island is made of atoms. Tap atom crystals to collect atoms. Take them to the <b>Bonding Bench</b> and join them into real compounds like water (H₂O), salt (NaCl) and limestone (CaCO₃). Then build with the blocks you made.</p>' +
-    '<p class="k">Walk the island in first person: W A S D or the arrow keys walk, Space jumps, F flies. Click to look with the mouse, left click uses your tool, right click puts down a block. On a touchscreen, the stick walks and you drag to look. The 🗺️ button shows the island from above.</p>' +
+    '<p class="k">Explore a big island with a forest, swamp, desert, red rock mesas, granite mountains and a volcano. Walk in first person: W A S D or the arrow keys walk, Space jumps, F flies. Click to look with the mouse, left click uses your tool, right click puts down a block. On a touchscreen, the stick walks and you drag to look. The 🗺️ button shows the island from above.</p>' +
     '<div class="row"><button type="button" id="bookB" class="g">📓 Compound Journal (' + nd + ' of ' + CI.R.length + ')</button><button type="button" id="freeB" class="g">🏗️ Free Build</button><button type="button" id="chB" class="g">🏆 Class Build Challenge</button></div></div>' +
     '<canvas class="heropic" id="heroCv" aria-label="A small block island with a lighthouse"></canvas></div>' +
     '<h2 style="margin-top:18px">Missions</h2><div class="chaps">' + CI.M.map(function (m, i) {
@@ -115,14 +115,15 @@ function play(m, saved, ch) {
   stopTick(); S.m = m; S.free = !m; S.ch = ch || null; S.sel = null; S.hover = null; S.ghost = null; S.kbd = false; S.fx = []; S.rustT = {};
   S.w = ch ? V.challengeWorld() : V.makeIsland(m, m ? 11 + CI.M.indexOf(m) * 7 : 99);
   S.atoms = {}; S.inv = {}; S.nat = {}; S.fails = {}; S.tfirst = {}; S.bonus = false; S.done = false;
-  if (saved) { try { S.w.load(saved.w); } catch (e) {} S.atoms = saved.atoms || {}; S.inv = saved.inv || {}; S.nat = saved.nat || {}; S.fails = saved.fails || {}; S.tfirst = saved.tfirst || {}; S.bonus = !!saved.bonus; S.done = !!saved.done; }
+  var sameSize = !!(saved && saved.w && saved.w.s === V.SIZE);
+  if (saved) { if (sameSize) { try { S.w.load(saved.w); } catch (e) {} } S.atoms = saved.atoms || {}; S.inv = saved.inv || {}; S.nat = saved.nat || {}; S.fails = saved.fails || {}; S.tfirst = saved.tfirst || {}; S.bonus = !!saved.bonus; S.done = !!saved.done; }
   S.tool = S.free ? 'build' : 'take';
   app.innerHTML = '<div class="play"><div id="playL"><div class="view" id="view"><canvas id="cv" tabindex="0" role="application" aria-label="3D view of Compound Island. In first person, W A S D or the arrow keys walk, Space jumps, and Enter uses your tool on the block in the middle. Press V for the overview." aria-describedby="kbhelp"></canvas>' +
     '<div class="hud"><div class="tag" id="tag"></div><div class="topbtns"><button type="button" id="benchB" aria-label="Open the Bonding Bench">⚗️ Bench</button><button type="button" id="bookB2" aria-label="Open the Compound Journal">📓</button><button type="button" id="viewB" aria-pressed="false"></button><button type="button" id="fsB" aria-pressed="false" aria-label="Full screen" title="Full screen">⛶</button><button type="button" id="helpB" aria-label="How to play">?</button><button type="button" id="menuB" aria-label="Back to missions">☰</button></div></div>' +
     '<div class="xh" aria-hidden="true"></div><div class="fphint" id="fphint"></div>' +
     '<div class="joy" id="joy" aria-hidden="true"><i></i></div>' +
     '<div class="pad fppad" role="group" aria-label="Moving"><button type="button" data-f="up" aria-label="Jump, or fly up">⤒</button><button type="button" data-f="fly" aria-pressed="false" aria-label="Fly on or off">🕊️</button><button type="button" data-f="dn" aria-label="Fly down">⤓</button>' +
-    '<button type="button" data-f="tl" aria-label="Turn left">⟲</button><button type="button" data-f="act" aria-label="Use your tool on the block in the middle">✋</button><button type="button" data-f="tr" aria-label="Turn right">⟳</button></div>' +
+    '<button type="button" data-f="tl" aria-label="Turn left">⟲</button><button type="button" data-f="home" aria-label="Go back to the building area">⌂</button><button type="button" data-f="tr" aria-label="Turn right">⟳</button></div>' +
     '<div class="pad orbpad" role="group" aria-label="Camera"><button type="button" data-c="rl" aria-label="Turn left">⟲</button><button type="button" data-c="up" aria-label="Slide away">▲</button><button type="button" data-c="rr" aria-label="Turn right">⟳</button>' +
     '<button type="button" data-c="lf" aria-label="Slide left">◀</button><button type="button" data-c="dn" aria-label="Slide closer">▼</button><button type="button" data-c="rt" aria-label="Slide right">▶</button>' +
     '<button type="button" data-c="zi" aria-label="Zoom in">＋</button><button type="button" data-c="ho" aria-label="Back to the building area">⌂</button><button type="button" data-c="zo" aria-label="Zoom out">－</button></div>' +
@@ -136,16 +137,18 @@ function play(m, saved, ch) {
   try { R = new V.Renderer($('#cv')); } catch (e) { $('#view').innerHTML = '<div class="nogl"><h3>3D is turned off on this device</h3><p>This game needs WebGL, which this browser has turned off. Try it in Chrome on a school Chromebook, or ask Mr. Walker to check the device settings.</p></div>'; wirePanel(); refreshAll(); return; }
   R.dark = isDark();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (R) { R.uploadAtlas(); dirty = true; } refreshHot(); });
-  cam = new V.Camera(); homeCam(); if (saved && saved.cam) { cam.t = saved.cam[0]; cam.yaw = saved.cam[1]; cam.pitch = saved.cam[2]; cam.dist = saved.cam[3]; cam.clamp(); }
+  cam = new V.Camera(); homeCam(); if (sameSize && saved.cam) { cam.t = saved.cam[0]; cam.yaw = saved.cam[1]; cam.pitch = saved.cam[2]; cam.dist = saved.cam[3]; cam.clamp(); }
   S.fly = false; S.keys = {}; S.joy = [0, 0]; S.vy = 0;
-  if (saved && saved.fp && saved.fp[0]) { S.fpSaved = saved.fp; } else S.fpSaved = null;
+  if (sameSize && saved.fp && saved.fp[0]) { S.fpSaved = saved.fp; } else S.fpSaved = null;
+  S.bioNow = null; S.bioCand = null;
+  if (saved && !sameSize) setTimeout(function () { toast('🏝️ The island grew! Your atoms and blocks are still here, but builds from the small island did not carry over.'); }, 400);
   setView(P.view === 'orbit' ? 'orbit' : 'fp', true);
   var z = zone(); S.cur = { x: z[0] + (z[2] >> 1), z: z[1] + (z[3] >> 1) };
   wireView(); wirePanel();
   setTool(S.tool); refreshAll(); startLoop(); startTick();
   if (!saved && !ch) setTimeout(function () { help(true); }, 50);
 }
-function zone() { return S.ch ? V.CZ : S.m ? S.m.zone : [12, 12, 12, 12]; }
+function zone() { return S.ch ? V.CZ : S.m ? S.m.zone : V.FREEZ; }
 /* ---------- first person ---------- */
 var TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0, REACH = 7;
 function spawn() {
@@ -236,7 +239,7 @@ function wirePanel() {
       var on = function (v) { return function (e) { e.preventDefault(); if (f === 'up') S.btnUp = v; else S.btnDn = v; }; };
       b.addEventListener('pointerdown', on(true)); b.addEventListener('pointerup', on(false)); b.addEventListener('pointerleave', on(false)); b.addEventListener('pointercancel', on(false));
       b.onclick = function () { if (f === 'up' && S.ground && !S.fly) S.vy = 7.6; };
-    } else b.onclick = function () { if (f === 'fly') { S.fly = !S.fly; b.setAttribute('aria-pressed', String(S.fly)); toast(S.fly ? '🕊️ Flying: hold ⤒ or Space to rise, ⤓ or Shift to sink.' : '🚶 Walking again.'); } else if (f === 'act') actCenter(); else camBtn(f === 'tl' ? 'rl' : 'rr'); };
+    } else b.onclick = function () { if (f === 'fly') { S.fly = !S.fly; b.setAttribute('aria-pressed', String(S.fly)); toast(S.fly ? '🕊️ Flying: hold ⤒ or Space to rise, ⤓ or Shift to sink.' : '🚶 Walking again.'); } else if (f === 'home') { spawn(); toast('⌂ Back at the building area.'); } else camBtn(f === 'tl' ? 'rl' : 'rr'); };
   });
   var joy = $('#joy');
   if (joy) {
@@ -252,7 +255,14 @@ function findCrystal() {
   var ks = Object.keys(S.w.dep);
   if (!ks.length) { toast('All the atom crystals are used up. You can pick up blocks you built to get them back.'); return; }
   var i = +ks[findI++ % ks.length], x = i % V.W, z = Math.floor(i / V.W) % V.D, y = Math.floor(i / (V.W * V.D)), id = S.w.get(x, y, z);
-  if (cam.fp) { var dist = fpLookAt(x + 0.5, y + 0.5, z + 0.5); S.hover = { x: x, y: y, z: z }; if (S.tool === 'build') setTool('take'); toast('📍 You are now facing a ' + V.BT[id].n + ', about ' + dist + ' steps away. Walk up to it and tap it with 🖐 Collect.'); return; }
+  if (cam.fp) {
+    var best = null, bd = 1e9; ks.forEach(function (k2) { k2 = +k2; var xx = k2 % V.W, zz = Math.floor(k2 / V.W) % V.D, d2 = Math.hypot(xx - cam.p[0], zz - cam.p[2]); if (d2 < bd) { bd = d2; best = k2; } });
+    if (best != null && findI % 2 === 1) { i = best; x = i % V.W; z = Math.floor(i / V.W) % V.D; y = Math.floor(i / (V.W * V.D)); id = S.w.get(x, y, z); }
+    var bio = V.biomeAt(S.w, x, z);
+    var dist = fpLookAt(x + 0.5, y + 0.5, z + 0.5);
+    S.hover = { x: x, y: y, z: z }; if (S.tool === 'build') setTool('take');
+    toast('📍 You are now facing a ' + V.BT[id].n + (bio.id === 'meadow' ? '' : ' in the ' + bio.e + ' ' + bio.n) + ', about ' + dist + ' steps away. Walk up to it and tap it with 🖐 Collect.'); return;
+  }
   cam.t = [x + 0.5, y + 0.5, z + 0.5]; cam.dist = Math.min(cam.dist, 16); cam.pitch = Math.max(cam.pitch, 1.0); cam.clamp();
   /* turn until nothing blocks the view of it */
   var y0 = cam.yaw, seen = false;
@@ -380,7 +390,16 @@ var NAT = {
   3: { n: 'Stone', fact: 'Rock is made of minerals. Two of the most common are quartz (SiO₂) and calcite (CaCO₃).' },
   4: { n: 'Sand', fact: 'Most sand is tiny grains of quartz, which is silicon dioxide (SiO₂).' },
   6: { n: 'Wood', fact: 'Wood is mostly cellulose, long chains of carbon, hydrogen and oxygen atoms that the tree made from sugar.' },
-  7: { n: 'Leaves', fact: 'Leaves are green because of chlorophyll, which plants use for photosynthesis.' }
+  7: { n: 'Leaves', fact: 'Leaves are green because of chlorophyll, which plants use for photosynthesis.' },
+  64: { n: 'Sandstone', fact: 'Sandstone is sand grains, mostly quartz (SiO₂), pressed and cemented together over a very long time.' },
+  65: { n: 'Cactus', fact: 'A cactus stores water in its thick stem. It is made mostly of water and cellulose.' },
+  66: { n: 'Snow', fact: 'Snow is frozen water (H₂O) in tiny six-sided crystals.' },
+  67: { n: 'Basalt', fact: 'Basalt is dark rock made when lava cools fast. It is full of minerals with iron, magnesium, silicon and oxygen.' },
+  69: { n: 'Mud', fact: 'Mud is soil mixed with water. Swamp mud is full of rotting plants, so it has lots of carbon.' },
+  70: { n: 'Clay', fact: 'Clay is made of tiny mineral grains with aluminum, silicon and oxygen. People bake it into bricks and pottery.' },
+  71: { n: 'Gypsum', fact: 'Gypsum is calcium sulfate with water in it (CaSO₄·2H₂O). Oklahoma\'s Gloss Mountains are red rock capped with shiny gypsum.' },
+  72: { n: 'Salt crust', fact: 'Salt crust is halite, sodium chloride (NaCl), left behind when salty water dries up, like at Oklahoma\'s Great Salt Plains.' },
+  73: { n: 'Granite', fact: 'Granite is made of quartz, feldspar and mica crystals. The Wichita Mountains in southwest Oklahoma are granite.' }
 };
 function natOf(sel) { return typeof sel === 'string' && sel.charAt(0) === 'n' && NAT[+sel.slice(1)] ? +sel.slice(1) : 0; }
 function collectNat(h) {
@@ -404,6 +423,7 @@ function act(h) {
     if (b.kind === 'tool') { S.w.set(h.x, h.y, h.z, 0); changed(); toast('Took away the ' + b.n + '. You always have more.'); return; }
     if (h.id === 27) { S.w.set(h.x, h.y, h.z, 0); S.inv.h2o = (S.inv.h2o || 0) + 1; changed(); toast('The ice melted in your hands. You got 1 Water block.'); return; }
     if (NAT[h.id]) { collectNat(h); return; }
+    if (h.id === 68) { showInfo(h); toast('🌋 Too hot to touch! Lava is melted rock, about 1,100 °C (2,000 °F).'); return; }
     showInfo(h); toast(b.n + ' is part of the island. You can collect atom crystals and pick up blocks you built.'); return;
   }
   if (S.tool === 'build') {
@@ -447,6 +467,7 @@ function showInfo(h) {
     html = '<h3>' + esc(r.bn) + ' · ' + r.f + '</h3><p class="k">' + esc(r.n) + ' · ' + (r.k === 'cmp' ? 'compound' : r.k === 'mol' ? 'molecule of one element' : 'element') + ' · ' + atomWords(r.a) + '</p><p>' + esc(r.fact) + '</p><p class="k">Real uses: ' + esc(r.use) + '</p>';
   } else if (b.kind === 'tool') html = '<h3>' + (h.id === 25 ? '🔥' : '❄️') + ' ' + b.n + '</h3><p>' + (h.id === 25 ? 'A Heater warms the blocks it touches. Ice melts into water, and water boils into steam.' : 'A Cooler chills the blocks it touches. Water freezes into ice, and steam condenses back into water.') + '</p>';
   else if (h.id === 27) html = '<h3>🧊 Ice · H₂O</h3><p>Ice is solid water. The molecules are locked in place, but each one is still 2 hydrogen atoms and 1 oxygen atom.</p>';
+  else if (h.id === 68) html = '<h3>🌋 Lava</h3><p>Lava is melted rock that comes up from deep underground. It is about 1,100 °C (2,000 °F). When it cools fast it hardens into basalt.</p>';
   else if (NAT[h.id]) html = '<h3>' + NAT[h.id].n + '</h3><p>' + NAT[h.id].fact + '</p><p class="k">' + (S.ch ? 'Part of the island. Build on top of it.' : 'Collect it with 🖐 Collect to get a block you can build with somewhere else.') + '</p>';
   else html = '<h3>' + b.n + '</h3><p class="k">Part of the island. Build on top of it.</p>';
   el.innerHTML = html;
@@ -503,7 +524,7 @@ function check() {
   var res = m.req.map(function (q) { return { id: q[0], need: q[1], have: Math.min(q[1], cnt[q[0]] || 0), ok: (cnt[q[0]] || 0) >= q[1] }; });
   var hOk = !m.h || top >= m.h, span = true, gaps = 0;
   if (m.span) {
-    for (x = 17; x <= 20; x++) {
+    for (x = V.RIVER[0]; x <= V.RIVER[1]; x++) {
       var any = false; for (zz = z[1]; zz < z[1] + z[3]; zz++) for (y = V.SEA + 1; y <= V.GROUND + 1; y++) { var bb = V.BT[S.w.get(x, y, zz)]; if (bb && bb.kind === 'rec') any = true; }
       if (!any) { span = false; gaps++; }
     }
@@ -575,6 +596,10 @@ function frame() {
   var tnow = performance.now(), dt = Math.min(0.05, lastT ? (tnow - lastT) / 1000 : 0.016); lastT = tnow;
   if (cam.fp) {
     fpStep(dt);
+    var bnow = V.biomeAt(S.w, cam.p[0], cam.p[2]);
+    if (bnow !== S.bioNow) { if (S.bioCand !== bnow) { S.bioCand = bnow; S.bioT = tnow; } else if (tnow - S.bioT > 900) { var first = S.bioNow === null; S.bioNow = bnow; if (!first) toast(bnow.e + ' ' + bnow.n + ': ' + bnow.about); } }
+    var under = S.w.get(Math.floor(cam.p[0]), Math.floor(cam.p[1] - 0.05), Math.floor(cam.p[2]));
+    if (under === 68 && !S.fly) { toast('🌋 Ouch! Lava is about 1,100 °C. Back to the building area.'); spawn(); }
     if (dirty) { var hc = pickAt(0.5, 0.5); if (hc) { var e0 = cam.eye(), dd = Math.hypot(hc.x + 0.5 - e0[0], hc.y + 0.5 - e0[1], hc.z + 0.5 - e0[2]); if (dd > REACH) hc = null; } S.hover = hc; S.ghost = hc && S.tool === 'build' ? [hc.px, hc.py, hc.pz] : null; }
   }
   var cv = R.cv, sz = cv.clientWidth + 'x' + cv.clientHeight; if (sz !== lastSize) { lastSize = sz; dirty = true; }
@@ -623,7 +648,7 @@ function tick() {
       if (nbr(x, y, z, cold)) { ch.push([x, y, z, 27]); ev.push(['st', 'freeze', x, y, z]); }
       else if (nbr(x, y, z, heat)) { ch.push([x, y, z, 28]); ev.push(['st', 'boil', x, y, z]); }
       else { var fe = nbr(x, y, z, function (q) { return q === ID.fe; }); if (fe) { var k = fe.join(','); S.rustT[k] = (S.rustT[k] || 0) + 1; if (S.rustT[k] >= 6) { delete S.rustT[k]; ch.push([fe[0], fe[1], fe[2], ID.rust]); ev.push(['rx', 'rust', fe[0], fe[1], fe[2]]); } } }
-    } else if (id === 27) {
+    } else if (id === 27 || id === 66) {
       if (nbr(x, y, z, heat)) { ch.push([x, y, z, ID.water]); ev.push(['st', 'melt', x, y, z]); }
     } else if (id === 28) {
       if (nbr(x, y, z, cold)) { ch.push([x, y, z, ID.water]); ev.push(['st', 'condense', x, y, z]); }
@@ -801,7 +826,8 @@ function help(first) {
     '<li><b>Bond them.</b> Open ⚗️ Bench. Tap atoms to put ONE molecule\'s worth on the bench (water is 2 H and 1 O), pick how many blocks, and press ⚡ Bond.</li>' +
     '<li><b>Build.</b> Pick 🧱 Build and a block from your bar. Tap the top or side of any block to put your block next to it.' + (S.free ? '' : ' Build inside the gold outline.') + '</li>' +
     '<li><b>Fix mistakes.</b> 🖐 Pick up gives back a block you placed. 🔍 Look tells you about any block.</li>' +
-    (S.ch ? '' : '<li><b>Dig and move the island.</b> 🖐 Collect also picks up grass, red earth, stone, sand, wood and leaves. They go in your bar so you can build with them, and each one tells you what it is made of.</li>') +
+    (S.ch ? '' : '<li><b>Explore.</b> Walk out of the meadow to find the forest, swamp, red rock mesas, desert, granite mountains and volcano. Each one has its own blocks and atom crystals. ⌂ brings you back to the building area.</li>') +
+    (S.ch ? '' : '<li><b>Dig and move the island.</b> 🖐 Collect also picks up grass, sand, rock, snow, mud, clay, gypsum, salt crust, wood and more. They go in your bar so you can build with them, and each one tells you what it is made of.</li>') +
     '<li><b>Experiment.</b> Put Water next to a 🔥 Heater or ❄️ Cooler to change its state. Put Baking soda touching Vinegar, or Iron touching Water, to see a reaction. Your 📓 journal keeps track.</li></ol>' +
     '<p><b>First person (🚶):</b> walk with W A S D or the arrow keys, Space jumps, F turns flying on and off (Space rises, Shift sinks). On a computer, click the island to look with the mouse: left click uses your tool on the block in the middle (+), right click puts down your block, the mouse wheel or keys 1 to 9 pick a block, and Esc gives your mouse back. On a touchscreen, use the stick in the corner to walk, drag to look, and tap a block. Press 🗺️ (or V) for the overview from above, and ⛶ to play full screen.</p>' +
     '<p class="k">Overview (🗺️): drag to turn, pinch or scroll to zoom, two fingers or right-drag to slide, or use the arrow buttons. ⌂ goes back to the building area. Keyboard: click the island, then arrows move the gold box, Enter uses your tool, Delete picks up, Q and E turn, + and − zoom.</p>';
@@ -1032,6 +1058,6 @@ function chEnd() {
 
 addEventListener('pagehide', function () { if (S.w) saveRun(); });
 function project(x, y, z) { var m = cam.mvp(R.cv.width / R.cv.height), v = [x, y, z, 1], o = [0, 0, 0, 0]; for (var j = 0; j < 4; j++) o[j] = m[j] * v[0] + m[4 + j] * v[1] + m[8 + j] * v[2] + m[12 + j]; var rc = R.cv.getBoundingClientRect(); return [rc.left + (o[0] / o[3] * 0.5 + 0.5) * rc.width, rc.top + (0.5 - o[1] / o[3] * 0.5) * rc.height]; }
-window.CIgame = { setView: function (v) { setView(v, true); }, fpStep: function (d) { return fpStep(d); }, actCenter: function (t) { actCenter(t); }, spawn: function () { spawn(); }, S: S, P: P, B: B, tick: function () { tick(); }, chState: function () { return CH; }, chJoin: function (c) { chJoin(c); }, renderBook: function () { renderBook(); }, act: act, bond: bond, check: check, project: project, pickAt: pickAt, findCrystal: findCrystal, cam: function () { return cam; }, menu: menu, play: play, intro: intro };
+window.CIgame = { redraw: function () { dirty = true; }, setView: function (v) { setView(v, true); }, fpStep: function (d) { return fpStep(d); }, actCenter: function (t) { actCenter(t); }, spawn: function () { spawn(); }, S: S, P: P, B: B, tick: function () { tick(); }, chState: function () { return CH; }, chJoin: function (c) { chJoin(c); }, renderBook: function () { renderBook(); }, act: act, bond: bond, check: check, project: project, pickAt: pickAt, findCrystal: findCrystal, cam: function () { return cam; }, menu: menu, play: play, intro: intro };
 menu();
 })();
