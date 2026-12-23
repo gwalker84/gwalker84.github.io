@@ -117,8 +117,8 @@ function play(m, saved, ch) {
   S.atoms = {}; S.inv = {}; S.nat = {}; S.fails = {}; S.tfirst = {}; S.bonus = false; S.done = false;
   if (saved) { try { S.w.load(saved.w); } catch (e) {} S.atoms = saved.atoms || {}; S.inv = saved.inv || {}; S.nat = saved.nat || {}; S.fails = saved.fails || {}; S.tfirst = saved.tfirst || {}; S.bonus = !!saved.bonus; S.done = !!saved.done; }
   S.tool = S.free ? 'build' : 'take';
-  app.innerHTML = '<div class="play"><div><div class="view" id="view"><canvas id="cv" tabindex="0" role="application" aria-label="3D view of Compound Island. In first person, W A S D or the arrow keys walk, Space jumps, and Enter uses your tool on the block in the middle. Press V for the overview." aria-describedby="kbhelp"></canvas>' +
-    '<div class="hud"><div class="tag" id="tag"></div><div class="topbtns"><button type="button" id="benchB" aria-label="Open the Bonding Bench">⚗️ Bench</button><button type="button" id="bookB2" aria-label="Open the Compound Journal">📓</button><button type="button" id="viewB" aria-pressed="false"></button><button type="button" id="helpB" aria-label="How to play">?</button><button type="button" id="menuB" aria-label="Back to missions">☰</button></div></div>' +
+  app.innerHTML = '<div class="play"><div id="playL"><div class="view" id="view"><canvas id="cv" tabindex="0" role="application" aria-label="3D view of Compound Island. In first person, W A S D or the arrow keys walk, Space jumps, and Enter uses your tool on the block in the middle. Press V for the overview." aria-describedby="kbhelp"></canvas>' +
+    '<div class="hud"><div class="tag" id="tag"></div><div class="topbtns"><button type="button" id="benchB" aria-label="Open the Bonding Bench">⚗️ Bench</button><button type="button" id="bookB2" aria-label="Open the Compound Journal">📓</button><button type="button" id="viewB" aria-pressed="false"></button><button type="button" id="fsB" aria-pressed="false" aria-label="Full screen" title="Full screen">⛶</button><button type="button" id="helpB" aria-label="How to play">?</button><button type="button" id="menuB" aria-label="Back to missions">☰</button></div></div>' +
     '<div class="xh" aria-hidden="true"></div><div class="fphint" id="fphint"></div>' +
     '<div class="joy" id="joy" aria-hidden="true"><i></i></div>' +
     '<div class="pad fppad" role="group" aria-label="Moving"><button type="button" data-f="up" aria-label="Jump, or fly up">⤒</button><button type="button" data-f="fly" aria-pressed="false" aria-label="Fly on or off">🕊️</button><button type="button" data-f="dn" aria-label="Fly down">⤓</button>' +
@@ -229,6 +229,7 @@ function wirePanel() {
   if (S.ch) $('#menuB').setAttribute('aria-label', 'Leave the challenge');
   app.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { camBtn(b.dataset.c); }; });
   var vb = $('#viewB'); if (vb) vb.onclick = function () { setView(cam.fp ? 'orbit' : 'fp'); };
+  var fsb = $('#fsB'); if (fsb) fsb.onclick = function () { setFs(!document.body.classList.contains('cifs')); };
   app.querySelectorAll('[data-f]').forEach(function (b) {
     var f = b.dataset.f;
     if (f === 'up' || f === 'dn') {
@@ -329,6 +330,7 @@ function wireView() {
   cv.addEventListener('blur', function () { S.keys = {}; S.joy = [0, 0]; });
   cv.addEventListener('keydown', function (e) {
     var k = e.key, used = true;
+    if (k === 'Escape' && document.body.classList.contains('cifs') && !fsEl()) { setFs(false); e.preventDefault(); return; }
     if (cam.fp) {
       var kl = k.toLowerCase();
       if (FPK[kl]) { S.keys[kl] = 1; e.preventDefault(); dirty = true; return; }
@@ -546,8 +548,26 @@ function toast(t) { var fh = document.getElementById('fphint'); if (fh) fh.class
 
 /* ---------- drawing loop ---------- */
 var raf = 0, lastVer = -1;
-function startLoop() { stopLoop(); lastVer = -1; var f = function () { raf = requestAnimationFrame(f); frame(); }; raf = requestAnimationFrame(f); }
-function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+function startLoop() { if (raf) cancelAnimationFrame(raf); raf = 0; lastVer = -1; var f = function () { raf = requestAnimationFrame(f); frame(); }; raf = requestAnimationFrame(f); }
+function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = 0; setFs(false); }
+/* ---------- full screen (browser full screen where allowed, and the game fills the screen either way) ---------- */
+var realFs = false;
+function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function setFs(on) {
+  var was = document.body.classList.contains('cifs');
+  document.body.classList.toggle('cifs', !!on);
+  var b = document.getElementById('fsB');
+  if (b) { b.setAttribute('aria-pressed', String(!!on)); b.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen'); b.title = b.getAttribute('aria-label'); b.textContent = on ? '✕' : '⛶'; }
+  if (on && !fsEl()) {
+    var el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (rq) { try { var pr = rq.call(el, { navigationUI: 'hide' }); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
+  }
+  if (!on && was && fsEl()) { var ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) { try { var p2 = ex.call(document); if (p2 && p2.catch) p2.catch(function () {}); } catch (e) {} } }
+  if (!on) realFs = false;
+  dirty = true; window.scrollTo(0, 0);
+}
+function onFsChange() { if (fsEl()) realFs = true; else if (realFs) { realFs = false; if (document.body.classList.contains('cifs')) setFs(false); } dirty = true; }
+document.addEventListener('fullscreenchange', onFsChange); document.addEventListener('webkitfullscreenchange', onFsChange);
 var lastSize = '';
 var lastT = 0;
 function frame() {
@@ -783,7 +803,7 @@ function help(first) {
     '<li><b>Fix mistakes.</b> 🖐 Pick up gives back a block you placed. 🔍 Look tells you about any block.</li>' +
     (S.ch ? '' : '<li><b>Dig and move the island.</b> 🖐 Collect also picks up grass, red earth, stone, sand, wood and leaves. They go in your bar so you can build with them, and each one tells you what it is made of.</li>') +
     '<li><b>Experiment.</b> Put Water next to a 🔥 Heater or ❄️ Cooler to change its state. Put Baking soda touching Vinegar, or Iron touching Water, to see a reaction. Your 📓 journal keeps track.</li></ol>' +
-    '<p><b>First person (🚶):</b> walk with W A S D or the arrow keys, Space jumps, F turns flying on and off (Space rises, Shift sinks). On a computer, click the island to look with the mouse: left click uses your tool on the block in the middle (+), right click puts down your block, the mouse wheel or keys 1 to 9 pick a block, and Esc gives your mouse back. On a touchscreen, use the stick in the corner to walk, drag to look, and tap a block. Press 🗺️ (or V) for the overview from above.</p>' +
+    '<p><b>First person (🚶):</b> walk with W A S D or the arrow keys, Space jumps, F turns flying on and off (Space rises, Shift sinks). On a computer, click the island to look with the mouse: left click uses your tool on the block in the middle (+), right click puts down your block, the mouse wheel or keys 1 to 9 pick a block, and Esc gives your mouse back. On a touchscreen, use the stick in the corner to walk, drag to look, and tap a block. Press 🗺️ (or V) for the overview from above, and ⛶ to play full screen.</p>' +
     '<p class="k">Overview (🗺️): drag to turn, pinch or scroll to zoom, two fingers or right-drag to slide, or use the arrow buttons. ⌂ goes back to the building area. Keyboard: click the island, then arrows move the gold box, Enter uses your tool, Delete picks up, Q and E turn, + and − zoom.</p>';
   openD('dHelp');
 }
