@@ -36,6 +36,14 @@
       "6.PS1.4": "Solve The Frozen Pipe by thinking about how particles move as water freezes.",
       "7.PS1.2": "Solve The Rusty Bike: decide whether a chemical reaction happened.",
       "8.PS2.2": "Solve The Runaway Cart using forces, mass and motion." }],
+    ["cisle", "🏝️", "Compound Island", "/virtual-labs/compound-island/", "sci", "Game", {
+      "5.PS1.1": "Collect atoms too small to see and join them into the molecules that every block on the island is made of.",
+      "5.PS1.2": "See that rust weighs exactly as much as the iron and oxygen that made it.",
+      "5.PS1.4": "Join sodium and chlorine into salt and see that a new substance has new properties.",
+      "7.PS1.1": "Read formulas like H₂O, CaCO₃ and C₆H₁₂O₆, count the atoms, and build each molecule atom by atom at the Bonding Bench.",
+      "7.PS1.2": "Compare the properties of elements before and after they join to tell when a new substance formed.",
+      "7.PS1.3": "Turn natural resources into materials: sand into glass, natural gas into plastic, rocks into white paint.",
+      "7.PS1.5": "Balance the equations for rusting and photosynthesis with a live atom count on both sides." }],
     ["ptable", "🧪", "Periodic Table Explorer", "/virtual-labs/periodic-table/", "sci", "Game", {
       "5.PS1.1": "Open any element to see the protons, neutrons and electrons that make up one of its atoms.",
       "5.PS1.3": "Sort elements and their properties into metals, nonmetals and metalloids, and color the table by state.",

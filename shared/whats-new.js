@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-23', i: '🏝️', n: 'Compound Island', k: 'game', h: '/virtual-labs/compound-island/',
+    t: 'A 3D block island built from real chemistry. Collect atoms, join them at the Bonding Bench into compounds like water (H₂O), salt (NaCl) and limestone (CaCO₃), then build a pond, a lighthouse, a bridge, a greenhouse and an Oklahoma rock museum. Or build anything in Free Build.' },
   { d: '2026-12-22', i: '🔭', n: 'Night Sky Planetarium', k: 'game', h: '/virtual-labs/night-sky/',
     t: 'The real night sky over Marble City for any date and time. Find the North Star, Orion and the planets, play the night to watch the stars turn, and see why the sky changes with the seasons in 7 missions.' },
   { d: '2026-12-22', i: '🚀', n: 'Rocket Launch Lab', k: 'game', h: '/virtual-labs/rocket-lab/',
