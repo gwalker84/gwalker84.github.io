@@ -64,6 +64,7 @@ for (const f of walk(ROOT)) {
   if (SKIP_PATH.test(p)) continue;
   const html = fs.readFileSync(f, 'utf8');
   if (/<meta[^>]+http-equiv="refresh"/i.test(html) && html.length < 4000) continue; // redirect stubs
+  if (/<meta\s+name="wl-unlisted"/i.test(html)) continue; // pages Mr. Walker keeps off every list and search
   const title = clean((html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1]);
   const h1 = clean((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]);
   const desc = dec((html.match(/<meta\s+name="description"\s+content="([^"]*)"/i) || [])[1]);

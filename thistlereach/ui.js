@@ -1,0 +1,397 @@
+/* Thistlereach: menus, panels, HUD and the title screen. */
+(function () {
+'use strict';
+var TR = window.TR, G = TR.G;
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var ui = TR.ui = {}, cur = null, curArg = null, needs = false, lastRender = 0, sel = null, npc = null, npcTab = null, hotPick = null, craftMat = {}, logEl, packFilter = 'all';
+var RAR = ['', 'r1', 'r2', 'r3'];
+function fmt1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
+
+ui.dirty = function () { needs = true; };
+ui.log = function (t, k) {
+  if (!logEl) return; var d = document.createElement('div'); d.className = 'm ' + (k || ''); d.textContent = t; logEl.appendChild(d);
+  while (logEl.children.length > 7) logEl.removeChild(logEl.firstChild);
+  setTimeout(function () { d.classList.add('old'); }, 9000);
+};
+var toastT = 0;
+ui.toast = function (t) { var el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 2600); };
+var regT = 0;
+ui.region = function (t) { var el = $('#region'); el.textContent = t; el.classList.add('on'); clearTimeout(regT); regT = setTimeout(function () { el.classList.remove('on'); }, 2600); };
+ui.mapChanged = function () { if (cur === 'map') render(); };
+ui.isOpen = function () { return !!cur; };
+ui.panelHasFocus = function () { var a = document.activeElement; return !!(a && $('#panel').contains(a) && a.tagName !== 'DIV' && a.tagName !== 'SECTION'); };
+ui.modalKeys = function () { return false; };
+ui.closeTop = function () { if (hotPick) { hotPick = null; render(); return true; } if (cur) { ui.close(); return true; } ui.open('menu'); return true; };
+ui.toggle = function (n) { if (cur === n) ui.close(); else ui.open(n); };
+ui.open = function (n, arg) { cur = n; curArg = arg || null; sel = null; hotPick = null; if (n !== 'npc') npc = null; if (arg && n === 'craft') craftTab = arg; $('#panel').hidden = false; document.body.classList.add('panel-open'); render(true); var h = $('#panel h2'); h && h.focus(); };
+ui.close = function () { cur = null; npc = null; hotPick = null; $('#panel').hidden = true; document.body.classList.remove('panel-open'); $('#view').focus({ preventScroll: true }); };
+ui.openNpc = function (def, tab) { npc = def; npcTab = tab || defaultTab(def); if (def.id === 'pell') TR.guideDone('talk'); ui.open('npc'); };
+function defaultTab(d) { return { guild: 'bounty', shop: 'buy', smith: 'buy', healer: 'heal', bank: 'bank' }[d.role]; }
+
+/* ---------------- HUD ---------------- */
+var hudCache = {};
+ui.frame = function () {
+  var p = G.p; if (!p) return;
+  function bar(id, v, max) { var k = Math.round(v) + '/' + max; if (hudCache[id] === k) return; hudCache[id] = k; var el = $('#' + id); el.querySelector('i').style.width = (100 * TR.clamp(v / max, 0, 1)) + '%'; el.querySelector('b').textContent = Math.max(0, Math.round(v)) + ' / ' + max; }
+  bar('hpb', p.hp, TR.maxHp()); bar('mpb', p.mana, TR.maxMana()); bar('spb', p.stam, TR.maxStam());
+  var st = []; if (p.poisonT > G.now) st.push('☠️ Poisoned'); if (p.buffs.ward > G.now) st.push('🪨 Ward'); if (p.buffs.might > G.now) st.push('💪 Might'); if (p.buffs.insight > G.now) st.push('🧠 Insight'); if (p.slowT > G.now) st.push('🐌 Slowed'); if (p.food && p.food.until > G.now) st.push('🍖 Eating'); if (TR.packWeight() > TR.maxWeight()) st.push('🎒 Heavy');
+  var sk = st.join(' · ') + '|' + p.gold; if (hudCache.st !== sk) { hudCache.st = sk; $('#buffs').textContent = st.join('  '); $('#gold').textContent = '🪙 ' + p.gold; }
+  var t = G.target && G.target.hp > 0 ? G.target : null, tk = t ? t.M.name + Math.round(t.hp) : '';
+  if (hudCache.t !== tk) { hudCache.t = tk; var te = $('#target'); te.hidden = !t; if (t) { te.querySelector('span').textContent = t.M.name + (t.M.boss ? ' (boss)' : ''); te.querySelector('i').style.width = (100 * t.hp / t.max) + '%'; te.querySelector('i').style.background = TR.hostile(t) ? '#e24a3a' : '#e8c34a'; } }
+  // hotbar
+  var hk = p.hot.map(function (h) { if (!h) return '-'; if (h.i) return h.i + TR.count(h.i); var S = TR.SPELL[h.s]; return h.s + (p.mana >= S.mana ? 1 : 0) + (TR.skill('spellcraft') >= S.req ? 1 : 0); }).join(',');
+  if (hudCache.hot !== hk) { hudCache.hot = hk; drawHot(); }
+  if (needs && cur && performance.now() - lastRender > 250) render();
+  ui.mini();
+};
+function drawHot() {
+  var p = G.p, el = $('#hot'); el.innerHTML = '';
+  p.hot.forEach(function (h, i) {
+    var b = document.createElement('button'); b.className = 'hs'; b.dataset.k = i;
+    if (!h) { b.innerHTML = '<small>' + (i + 1) + '</small>'; b.setAttribute('aria-label', 'Empty hotbar slot ' + (i + 1)); b.classList.add('empty'); }
+    else if (h.i) { var n = TR.count(h.i); b.innerHTML = '<small>' + (i + 1) + '</small><span>' + TR.ITEMS[h.i].icon + '</span><em>' + n + '</em>'; b.setAttribute('aria-label', TR.ITEMS[h.i].name + ', ' + n + ' left, key ' + (i + 1)); if (!n) b.classList.add('off'); }
+    else { var S = TR.SPELL[h.s]; b.innerHTML = '<small>' + (i + 1) + '</small><span>' + S.icon + '</span><em>' + S.mana + '</em>'; b.setAttribute('aria-label', 'Cast ' + S.name + ', ' + S.mana + ' mana, key ' + (i + 1)); if (p.mana < S.mana || TR.skill('spellcraft') < S.req) b.classList.add('off'); }
+    b.onclick = function () { TR.audio(); TR.useHot(i); };
+    el.appendChild(b);
+  });
+}
+var miniT = 0;
+ui.mini = function () {
+  var c = $('#mini'); if (!c || c.offsetParent === null) return; if (performance.now() - miniT < 400) return; miniT = performance.now();
+  var g = c.getContext('2d'), m = G.map, p = G.p, R = m.kind === 'world' ? 38 : 26, s = c.width / (R * 2);
+  g.fillStyle = '#0a0f14'; g.fillRect(0, 0, c.width, c.height);
+  for (var y = -R; y < R; y++) for (var x = -R; x < R; x++) {
+    var tx = Math.floor(p.x) + x, ty = Math.floor(p.y) + y; if (tx < 0 || ty < 0 || tx >= m.w || ty >= m.h) continue; var i = ty * m.w + tx;
+    if (!TR.isExplored(m.id, m, i)) continue; g.fillStyle = tileColor(m, m.t[i]); g.fillRect((x + R) * s, (y + R) * s, Math.ceil(s), Math.ceil(s));
+  }
+  m.mobs.forEach(function (e) { if (e.hp <= 0) return; var x2 = e.x - p.x + R, y2 = e.y - p.y + R; if (x2 < 0 || y2 < 0 || x2 > R * 2 || y2 > R * 2) return; g.fillStyle = e.M.ag === 0 ? '#e8e0a0' : e.M.boss ? '#ff40ff' : '#ff4a3a'; g.fillRect(x2 * s - 1.5, y2 * s - 1.5, 3, 3); });
+  g.fillStyle = '#fff'; g.fillRect(c.width / 2 - 2, c.height / 2 - 2, 4, 4); g.strokeStyle = '#000'; g.strokeRect(c.width / 2 - 2.5, c.height / 2 - 2.5, 5, 5);
+};
+var TCOL = {};
+function tileColor(m, t) {
+  var T = TR.T, th = TR.THEMES[m.theme] || TR.THEMES.crypt;
+  if (m.kind !== 'world') return t === T.CWALL ? th.w : t === T.UP || t === T.DOWN ? '#ffd34d' : th.f;
+  return TCOL[t] || (TCOL[t] = ({ 0: '#25588f', 1: '#3a87c2', 2: '#e2cd8e', 3: '#5c9a42', 4: '#2f7a34', 5: '#9a8a66', 6: '#6e665a', 7: '#4f6b3c', 8: '#eaf2f7', 9: '#245a3c', 10: '#b38c5c', 11: '#9a9a94', 12: '#5e5a55', 13: '#a0703f', 14: '#8a5e34', 15: '#58504d', 16: '#e85a14', 19: '#ffd34d', 21: '#3c6634', 22: '#6aab4c', 23: '#7a4a24', 24: '#8f99a2', 25: '#2e2828', 26: '#1f3d24', 27: '#56703a', 28: '#7a5530' })[t] || '#888');
+}
+TR.tileColor = tileColor;
+
+/* ---------------- panel rendering ---------------- */
+var craftTab = 'mining';
+function render(force) {
+  if (!cur) return; needs = false; lastRender = performance.now();
+  var body = $('#panel .body'), title = $('#panel h2');
+  var af = document.activeElement, fk = af && af.dataset ? af.dataset.fk : null, sc = body.scrollTop;
+  var html = '', t = '';
+  switch (cur) {
+    case 'pack': t = '🎒 Backpack'; html = packHtml(); break;
+    case 'gear': t = '🛡️ Character'; html = gearHtml(); break;
+    case 'skills': t = '📜 Skills'; html = skillsHtml(); break;
+    case 'craft': t = '🔨 Craft'; html = craftHtml(); break;
+    case 'spells': t = '✨ Spells'; html = spellsHtml(); break;
+    case 'map': t = '🗺️ Map'; html = '<canvas id="bigmap" width="560" height="560" aria-label="Map of the places you have explored"></canvas><p class="mut small" id="maplegend"></p>'; break;
+    case 'quests': t = '📌 Quests'; html = questsHtml(); break;
+    case 'help': t = '❓ How to play'; html = helpHtml(); break;
+    case 'menu': t = '⚙️ Menu'; html = menuHtml(); break;
+    case 'npc': t = npc.name; html = npcHtml(); break;
+  }
+  title.textContent = t; body.innerHTML = html; body.scrollTop = sc;
+  if (hotPick) { var hp = document.createElement('div'); hp.className = 'hotpick'; hp.innerHTML = '<p><b>Put on which hotbar slot?</b></p><div class="row">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var h = G.p.hot[i], lab = h ? (h.i ? TR.ITEMS[h.i].icon : TR.SPELL[h.s].icon) : '·'; return '<button data-act="hotset" data-v="' + i + '" data-fk="hp' + i + '" aria-label="Slot ' + (i + 1) + '">' + (i + 1) + ' ' + lab + '</button>'; }).join('') + '</div><button class="g sm" data-act="hotcancel">Cancel</button>'; body.prepend(hp); }
+  if (fk) { var el = body.querySelector('[data-fk="' + fk + '"]'); if (el) el.focus({ preventScroll: true }); }
+  if (cur === 'map') drawBigMap();
+}
+ui.render = render;
+
+function itemRow(it, i, extra) {
+  var n = it.n > 1 ? ' <em>×' + it.n + '</em>' : '', r = TR.rarity(it);
+  return '<button class="it ' + RAR[r] + (sel === it ? ' sel' : '') + '" data-act="sel" data-v="' + i + '" data-fk="it' + i + '"><span class="ic">' + TR.itemIcon(it) + '</span><span class="nm">' + esc(TR.itemName(it)) + n + '</span>' + (extra || '') + '</button>';
+}
+function sortPack(list) {
+  var order = { weapon: 0, shield: 1, head: 2, chest: 3, legs: 4, hands: 5, feet: 6, neck: 7, ring: 8 }, tord = { pot: 10, food: 11, use: 12, ammo: 13, tool: 14, reag: 15, res: 16, misc: 17, gem: 18 };
+  return list.map(function (it, i) { return { it: it, i: i, o: it.g ? order[TR.GEAR[it.g].slot] : tord[TR.ITEMS[it.id].t] || 20 }; }).sort(function (a, b) { return a.o - b.o || TR.itemName(a.it).localeCompare(TR.itemName(b.it)); });
+}
+var FILTERS = [['all', 'All'], ['gear', 'Gear'], ['use', 'Use'], ['res', 'Materials'], ['tool', 'Tools']];
+function packHtml() {
+  var p = G.p, w = TR.packWeight(), mw = TR.maxWeight();
+  var h = '<div class="row between"><span>🪙 <b>' + p.gold + '</b> gold</span><span class="' + (w > mw ? 'bad' : '') + '">Weight ' + w + ' / ' + mw + '</span></div>';
+  h += '<div class="wbar"><i style="width:' + Math.min(100, w / mw * 100) + '%;' + (w > mw ? 'background:#e24a3a' : '') + '"></i></div>';
+  h += '<div class="chips" role="group" aria-label="Show">' + FILTERS.map(function (f) { return '<button class="chip" aria-pressed="' + (packFilter === f[0]) + '" data-act="pf" data-v="' + f[0] + '" data-fk="pf' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>';
+  if (sel && p.pack.indexOf(sel) >= 0) h += detailHtml(sel, 'pack');
+  var list = sortPack(p.pack).filter(function (x) { var it = x.it; if (packFilter === 'all') return true; if (packFilter === 'gear') return !!it.g; var t = it.id && TR.ITEMS[it.id].t; if (packFilter === 'use') return ['pot', 'food', 'use', 'ammo'].indexOf(t) >= 0; if (packFilter === 'tool') return t === 'tool'; return ['res', 'reag', 'misc', 'gem'].indexOf(t) >= 0; });
+  h += '<div class="list">' + (list.length ? list.map(function (x) { return itemRow(x.it, x.i); }).join('') : '<p class="mut">Nothing here.</p>') + '</div>';
+  return h;
+}
+function detailHtml(it, where) {
+  var h = '<div class="detail ' + RAR[TR.rarity(it)] + '"><h3>' + TR.itemIcon(it) + ' ' + esc(TR.itemName(it)) + (it.n > 1 ? ' ×' + it.n : '') + '</h3><ul>' + TR.describe(it).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul><div class="row">';
+  if (where === 'pack') {
+    if (it.g) h += '<button data-act="equip" data-fk="d-eq">Equip</button>';
+    else { var t = TR.ITEMS[it.id].t; if (['pot', 'food', 'use'].indexOf(t) >= 0) h += '<button data-act="use" data-fk="d-use">Use</button>'; if (['pot', 'food', 'use'].indexOf(t) >= 0) h += '<button class="g" data-act="hot" data-fk="d-hot">Put on hotbar</button>'; }
+    h += '<button class="g danger" data-act="drop" data-fk="d-drop">' + (G.dropAsk === it ? 'Yes, throw away' : 'Throw away') + '</button>';
+  }
+  return h + '</div></div>';
+}
+function gearHtml() {
+  var p = G.p, w = TR.weapon();
+  var h = '<div class="grid2"><div><h3>Wearing</h3><div class="list">';
+  TR.SLOTS.forEach(function (s) { var it = p.eq[s.id]; h += '<div class="slot"><span class="mut">' + s.name + '</span>' + (it ? '<span class="' + RAR[TR.rarity(it)] + '">' + TR.itemIcon(it) + ' ' + esc(TR.itemName(it)) + '</span><button class="g sm" data-act="uneq" data-v="' + s.id + '" data-fk="u' + s.id + '" aria-label="Take off ' + esc(TR.itemName(it)) + '">Take off</button>' : '<span class="mut">empty</span>') + '</div>'; });
+  h += '</div></div><div><h3>' + esc(p.name) + '</h3><table class="stats">';
+  var rows = [['Strength', TR.stat('str')], ['Dexterity', TR.stat('dex')], ['Intelligence', TR.stat('int')], ['Health', TR.maxHp()], ['Mana', TR.maxMana()], ['Stamina', TR.maxStam()], ['Armor', TR.armor()],
+    ['Damage', w.s.dmg[0] + '–' + w.s.dmg[1] + (w.s.bow ? ' (bow)' : '')], ['Spell power', Math.round(TR.spellPower() * 100) + '%'], ['Mana per second', fmt1(TR.manaRegen())], ['Weight', TR.packWeight() + ' / ' + TR.maxWeight()], ['Gold', p.gold], ['Monsters defeated', p.kills], ['Times fallen', p.deaths]];
+  rows.forEach(function (r) { h += '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; });
+  h += '</table><p class="mut small">Stats: ' + (p.str + p.dex + p.int) + ' / ' + TR.STAT_CAP + '. They grow when the skills that use them grow.</p></div></div>';
+  return h;
+}
+function skillsHtml() {
+  var p = G.p, tot = TR.skillTotal();
+  var h = '<div class="row between"><span>Skill points used</span><b class="' + (tot >= TR.SKILL_CAP ? 'warn' : '') + '">' + fmt1(tot) + ' / ' + TR.SKILL_CAP + '</b></div><div class="wbar"><i style="width:' + (tot / TR.SKILL_CAP * 100) + '%"></i></div>';
+  h += '<p class="mut small">Skills grow when you use them. Each skill goes up to 100. Your total can not go over ' + TR.SKILL_CAP + ', so once you reach it, set a skill you care less about to ▼ (go down) and it will make room. 🔒 keeps a skill where it is.</p>';
+  ['Combat', 'Gathering', 'Crafting'].forEach(function (cat) {
+    h += '<h3>' + cat + '</h3><div class="list">';
+    TR.SKILLS.filter(function (s) { return s.cat === cat; }).forEach(function (s) {
+      var v = p.skills[s.id] || 0, bonus = TR.skill(s.id) - v, lk = p.locks[s.id] || 0, lkLab = ['▲ going up', '▼ going down', '🔒 locked'][lk];
+      h += '<div class="sk"><span class="ic">' + s.icon + '</span><div class="grow"><div class="row between"><b>' + s.name + '</b><span>' + fmt1(v) + (bonus ? ' <span class="good">+' + fmt1(bonus) + '</span>' : '') + '</span></div><div class="wbar thin"><i style="width:' + v + '%"></i></div><small class="mut">' + s.d + '</small></div><button class="lock l' + lk + '" data-act="lock" data-v="' + s.id + '" data-fk="lk' + s.id + '" aria-label="' + s.name + ' is ' + lkLab + '. Change it." title="' + lkLab + '">' + ['▲', '▼', '🔒'][lk] + '</button></div>';
+    });
+    h += '</div>';
+  });
+  return h;
+}
+var CRAFT_TABS = [['mining', 'Smelting', '⛏️'], ['smithing', 'Smithing', '🔨'], ['bowyery', 'Bowcraft', '🪵'], ['tailoring', 'Tailoring', '🧵'], ['cooking', 'Cooking', '🍳'], ['alchemy', 'Alchemy', '⚗️']];
+function craftHtml() {
+  var h = '<div class="tabs" role="tablist">' + CRAFT_TABS.map(function (c) { return '<button role="tab" aria-selected="' + (craftTab === c[0]) + '" data-act="ctab" data-v="' + c[0] + '" data-fk="ct' + c[0] + '">' + c[2] + ' ' + c[1] + '</button>'; }).join('') + '</div>';
+  var sk = craftTab, list = TR.RECIPES.filter(function (r) { return r.skill === sk; });
+  var mats = []; list.forEach(function (r) { if (r.mat && mats.indexOf(r.mat) < 0) mats.push(r.mat); });
+  h += '<p class="small">Your ' + TR.SKILL[sk].name + ': <b>' + fmt1(TR.skill(sk)) + '</b>. ' + ({ mining: 'Smelt ore at a forge (the smithy in Thistlereach).', smithing: 'Stand at an anvil (outside the smithy) with a smith hammer.', bowyery: 'Carve anywhere with a carving knife.', tailoring: 'Sew anywhere with a sewing kit.', cooking: 'Cook at the stone oven in Thistlereach, or build your own campfire.', alchemy: 'Brew anywhere with a mortar and pestle. Each potion needs an empty bottle.' }[sk]) + '</p>';
+  if (mats.length > 1) {
+    var cm = craftMat[sk] || mats.filter(function (mt) { return list.some(function (r) { return r.mat === mt && TR.recipeChance(r) > 0; }); }).pop() || mats[0]; craftMat[sk] = cm;
+    h += '<div class="chips" role="group" aria-label="Material">' + mats.map(function (mt) { var nm = TR.METAL[mt] ? TR.METAL[mt].name : TR.WOOD[mt] ? TR.WOOD[mt].name : TR.CLOTH[mt] ? TR.CLOTH[mt].name : mt === 'tools' ? 'Tools' : 'Basics'; return '<button class="chip" aria-pressed="' + (cm === mt) + '" data-act="cmat" data-v="' + mt + '" data-fk="cm' + mt + '">' + nm + '</button>'; }).join('') + '</div>';
+    list = list.filter(function (r) { return r.mat === cm; });
+  }
+  h += '<div class="list">';
+  list.forEach(function (r) {
+    var i = TR.RECIPES.indexOf(r), why = TR.recipeBlock(r), ch = Math.round(TR.recipeChance(r) * 100);
+    var needs2 = r.need.map(function (n) { var have = TR.count(n[0]); return '<span class="' + (have >= n[1] ? 'good' : 'bad') + '">' + n[1] + ' ' + esc(TR.ITEMS[n[0]].name) + ' (' + have + ')</span>'; }).join(', ');
+    var icon = r.gear ? TR.GEAR[r.gear].icon : r.camp ? '🔥' : TR.ITEMS[r.out[0]].icon;
+    h += '<div class="rec' + (why ? ' no' : '') + '"><span class="ic">' + icon + '</span><div class="grow"><b>' + esc(TR.recipeName(r)) + '</b> <small class="mut">needs skill ' + r.req + ' · ' + ch + '% chance</small><br><small>' + needs2 + '</small>' + (why ? '<br><small class="warn">' + esc(why) + '</small>' : '') + '</div>' +
+      '<div class="col"><button class="sm" data-act="make" data-v="' + i + '" data-fk="mk' + i + '"' + (why ? ' disabled' : '') + '>Make</button>' + (r.camp ? '' : '<button class="sm g" data-act="make5" data-v="' + i + '" data-fk="m5' + i + '"' + (why ? ' disabled' : '') + '>Make 5</button>') + '</div></div>';
+  });
+  return h + '</div>';
+}
+function spellsHtml() {
+  var s = TR.skill('spellcraft'), h = '<p class="small">Your Spellcraft: <b>' + fmt1(s) + '</b> · Spell power ' + Math.round(TR.spellPower() * 100) + '%. New spells open as your skill grows. A spell can fizzle if your skill is close to what it needs.</p><div class="list">';
+  TR.SPELLS.forEach(function (S) {
+    var ok = s >= S.req;
+    h += '<div class="rec' + (ok ? '' : ' no') + '"><span class="ic">' + S.icon + '</span><div class="grow"><b>' + S.name + '</b> <small class="mut">needs ' + S.req + ' · ' + S.mana + ' mana</small><br><small>' + esc(S.d) + (S.reag ? ' You have ' + TR.count(S.reag[0]) + '.' : '') + '</small></div><div class="col"><button class="sm" data-act="cast" data-v="' + S.id + '" data-fk="cs' + S.id + '"' + (ok ? '' : ' disabled') + '>Cast</button><button class="sm g" data-act="hotspell" data-v="' + S.id + '" data-fk="hs' + S.id + '">Hotbar</button></div></div>';
+  });
+  return h + '</div>';
+}
+function questsHtml() {
+  var p = G.p, h = '<h3>Guide</h3><ul class="guide">';
+  TR.GUIDE.forEach(function (g) { var d = p.guide[g.id]; h += '<li class="' + (d ? 'done' : '') + '">' + (d ? '✅ ' : '⬜ ') + esc(g.t) + '</li>'; });
+  h += '</ul><h3>Bounties</h3>';
+  if (!p.bounties.length) h += '<p class="mut">No bounties yet. Guildmaster Pell posts them on the board in Thistlereach.</p>';
+  p.bounties.forEach(function (b) { var B = TR.BOUNTIES[b.i], have = B.k === 'kill' ? b.have : TR.count(B.item); h += '<div class="rec"><span class="ic">' + (B.k === 'kill' ? '⚔️' : '📦') + '</span><div class="grow"><b>' + esc(TR.bountyText(B)) + '</b><br><small>' + Math.min(have, B.n) + ' / ' + B.n + ' · pays ' + B.gold + ' gold' + (TR.bountyReady(b) ? ' · <span class="good">ready to turn in to Pell</span>' : '') + '</small></div></div>'; });
+  var bk = Object.keys(p.bossKills || {}); if (bk.length) h += '<h3>Bosses beaten</h3><p>' + bk.map(function (k) { return esc(TR.MONSTERS[k].name) + ' ×' + p.bossKills[k]; }).join(', ') + '</p>';
+  h += '<h3>Dungeons</h3><ul class="guide">' + TR.DUNGEONS.map(function (d) { return '<li>' + esc(d.name) + ' <span class="mut">(' + d.level + ')</span></li>'; }).join('') + '</ul><p class="mut small">The Old Crypt is northeast of town, the Webbed Hollow is in the southwest swamp woods, Frostfang Caverns are far north in the snow, and the Ember Deep is in the southeast Cinder Waste. Roads lead to all four.</p>';
+  return h;
+}
+function helpHtml() {
+  return '<h3>Moving and acting</h3><ul>' +
+    '<li><b>Walk:</b> WASD or arrow keys, or tap/click where you want to go. On a phone, use the stick in the bottom-left corner.</li>' +
+    '<li><b>Use (E or ✋):</b> chop the tree, dig the rock, fish the water, pick the plant, open the chest or talk to the person next to you. You can also just tap them.</li>' +
+    '<li><b>Fight (Space or ⚔):</b> attacks the nearest monster. Tap or click a monster to target it. Tab switches targets.</li>' +
+    '<li><b>Hotbar (1–8):</b> bandages, potions, food and spells.</li>' +
+    '<li><b>Menus:</b> I backpack, C character, K skills, R craft, B spells, M map, J quests, Esc menu, + and − zoom.</li></ul>' +
+    '<h3>Skills and skill points</h3><p>You get better at what you do. Every swing, chop, cast or craft can raise that skill a little, up to 100. All your skills together can not go over ' + TR.SKILL_CAP + ' points, so you can master about seven skills. In the Skills menu, set skills to ▲ up, ▼ down or 🔒 locked to choose what you become. Guildmaster Pell can also teach any skill up to ' + TR.TRAIN_MAX + ' for gold.</p>' +
+    '<h3>Gathering and crafting</h3><p>Buy a pickaxe, hatchet, fishing pole and other tools from Mabel. Smelt ore into ingots at the forge, then make weapons and armor at the anvil. Better materials (iron, silver, titanium, emberite; oak, ash, yew, ironwood) need more skill and are found farther from town or deep in dungeons.</p>' +
+    '<h3>Danger</h3><p>No monster can enter Thistlereach. If you fall, you wake up beside Healer Wren. Your backpack and half your gold stay where you fell, marked with ❗ on your map. Your tools and the gear you wear stay with you. Keep valuables in the bank.</p>' +
+    '<h3>Saving</h3><p>The game saves by itself on this device and browser every few seconds.</p>';
+}
+function menuHtml() {
+  var p = G.p, o = G.opts, mins = Math.round(p.played / 60);
+  var h = '<div class="list">' +
+    '<label class="tog"><input type="checkbox" data-act="opt" data-v="music" data-fk="om"' + (o.music ? ' checked' : '') + '> Music</label>' +
+    '<label class="tog"><input type="checkbox" data-act="opt" data-v="sfx" data-fk="os"' + (o.sfx ? ' checked' : '') + '> Sound effects</label>' +
+    '<label class="tog"><input type="checkbox" data-act="opt" data-v="autoloot" data-fk="oa"' + (o.autoloot ? ' checked' : '') + '> Pick up loot when I walk next to it</label>' +
+    '<div class="row"><span>Zoom</span><button class="sm g" data-act="zoom" data-v="-1" data-fk="z-" aria-label="Zoom out">−</button><button class="sm g" data-act="zoom" data-v="1" data-fk="z+" aria-label="Zoom in">+</button><button class="sm g" data-act="zoom" data-v="0" data-fk="z0">Auto</button></div>' +
+    '</div><p class="small mut">' + esc(p.name) + ' · played ' + (mins < 60 ? mins + ' minutes' : Math.floor(mins / 60) + ' h ' + mins % 60 + ' min') + ' · ' + fmt1(TR.skillTotal()) + ' skill points</p>' +
+    '<div class="row"><button data-act="savenow" data-fk="sv">Save now</button><button class="g" data-act="help" data-fk="hl">How to play</button><button class="g" data-act="full" data-fk="fs">Full screen</button></div>' +
+    '<div class="row"><button class="g danger" data-act="newchar" data-fk="nc">' + (G.newAsk ? 'Yes, delete ' + esc(p.name) + ' and start over' : 'Start a new character') + '</button></div>';
+  return h;
+}
+function npcHtml() {
+  var d = npc, tabs = { guild: [['bounty', 'Bounties'], ['train', 'Training'], ['buy', 'Buy'], ['sell', 'Sell']], shop: [['buy', 'Buy'], ['sell', 'Sell']], smith: [['buy', 'Buy'], ['sell', 'Sell']], healer: [['heal', 'Healing'], ['buy', 'Buy'], ['sell', 'Sell']], bank: [['bank', 'Bank box']] }[d.role];
+  var h = '<p class="greet">“' + esc(d.greet) + '”</p><div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" aria-selected="' + (npcTab === t[0]) + '" data-act="ntab" data-v="' + t[0] + '" data-fk="nt' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  var p = G.p; h += '<p class="small">🪙 You have <b>' + p.gold + '</b> gold.</p>';
+  if (npcTab === 'buy') {
+    h += '<div class="list">' + TR.SHOP[d.role].map(function (s, i) { var it = shopItem(s), pr = buyPrice(it); return '<div class="rec"><span class="ic">' + TR.itemIcon(it) + '</span><div class="grow"><b>' + esc(TR.itemName(it)) + '</b><br><small class="mut">' + esc(TR.describe(it)[0] || '') + '</small></div><div class="col"><button class="sm" data-act="buy" data-v="' + i + '" data-fk="b' + i + '"' + (p.gold < pr ? ' disabled' : '') + '>Buy ' + pr + 'g</button>' + (TR.isStack(it) ? '<button class="sm g" data-act="buy10" data-v="' + i + '" data-fk="bt' + i + '"' + (p.gold < pr * 10 ? ' disabled' : '') + '>10 for ' + pr * 10 + 'g</button>' : '') + '</div></div>'; }).join('') + '</div>';
+  } else if (npcTab === 'sell') {
+    var list = sortPack(p.pack);
+    h += '<p class="small mut">' + esc(d.name.split(' ')[0]) + ' pays half of what things are worth.</p><div class="list">' + (list.length ? list.map(function (x) { var it = x.it, pr = sellPrice(it); return '<div class="rec"><span class="ic">' + TR.itemIcon(it) + '</span><div class="grow ' + RAR[TR.rarity(it)] + '"><b>' + esc(TR.itemName(it)) + '</b>' + (it.n > 1 ? ' ×' + it.n : '') + '<br><small class="mut">' + pr + ' gold' + (it.n > 1 ? ' each' : '') + '</small></div><div class="col"><button class="sm" data-act="sell" data-v="' + x.i + '" data-fk="s' + x.i + '">Sell</button>' + (it.n > 1 ? '<button class="sm g" data-act="sellall" data-v="' + x.i + '" data-fk="sa' + x.i + '">All ' + pr * it.n + 'g</button>' : '') + '</div></div>'; }).join('') : '<p class="mut">Your pack is empty.</p>') + '</div>';
+  } else if (npcTab === 'heal') {
+    h += '<p>Wren heals you for free and takes away poison.</p><button data-act="healme" data-fk="hm">Heal me</button>';
+  } else if (npcTab === 'bank') {
+    h += '<p class="small mut">Things in your bank are safe, even if you fall. Bank: ' + p.bank.length + ' kinds of things.</p><button class="sm g" data-act="depres" data-fk="dr">Put all materials in the bank</button>';
+    h += '<div class="grid2"><div><h3>Backpack</h3><div class="list">' + sortPack(p.pack).map(function (x) { return '<button class="it ' + RAR[TR.rarity(x.it)] + '" data-act="dep" data-v="' + x.i + '" data-fk="dp' + x.i + '"><span class="ic">' + TR.itemIcon(x.it) + '</span><span class="nm">' + esc(TR.itemName(x.it)) + (x.it.n > 1 ? ' ×' + x.it.n : '') + '</span><span class="mut small">store →</span></button>'; }).join('') + '</div></div>';
+    h += '<div><h3>Bank box</h3><div class="list">' + (p.bank.length ? sortPack(p.bank).map(function (x) { return '<button class="it ' + RAR[TR.rarity(x.it)] + '" data-act="wd" data-v="' + x.i + '" data-fk="wd' + x.i + '"><span class="mut small">← take</span><span class="ic">' + TR.itemIcon(x.it) + '</span><span class="nm">' + esc(TR.itemName(x.it)) + (x.it.n > 1 ? ' ×' + x.it.n : '') + '</span></button>'; }).join('') : '<p class="mut">Empty.</p>') + '</div></div></div>';
+  } else if (npcTab === 'train') {
+    h += '<p class="small">I can teach any skill up to ' + TR.TRAIN_MAX + ' for ' + TR.TRAIN_COST + ' gold a point. After that, you learn by doing.</p><div class="list">';
+    TR.SKILLS.forEach(function (s) { var v = p.skills[s.id] || 0; if (v >= TR.TRAIN_MAX) return; var to = Math.floor(TR.TRAIN_MAX - v), cost = Math.ceil(TR.TRAIN_MAX - v) * TR.TRAIN_COST; h += '<div class="rec"><span class="ic">' + s.icon + '</span><div class="grow"><b>' + s.name + '</b> <small class="mut">' + fmt1(v) + '</small></div><div class="col"><button class="sm" data-act="train1" data-v="' + s.id + '" data-fk="t1' + s.id + '"' + (p.gold < TR.TRAIN_COST ? ' disabled' : '') + '>+1 for ' + TR.TRAIN_COST + 'g</button><button class="sm g" data-act="trainmax" data-v="' + s.id + '" data-fk="tm' + s.id + '"' + (p.gold < cost ? ' disabled' : '') + '>To ' + TR.TRAIN_MAX + ' for ' + cost + 'g</button></div></div>'; });
+    h += '</div>';
+  } else if (npcTab === 'bounty') {
+    h += '<h3>Your bounties (' + p.bounties.length + ' / 3)</h3>';
+    if (!p.bounties.length) h += '<p class="mut">None yet.</p>';
+    p.bounties.forEach(function (b, k) { var B = TR.BOUNTIES[b.i], have = B.k === 'kill' ? b.have : TR.count(B.item); h += '<div class="rec"><span class="ic">' + (B.k === 'kill' ? '⚔️' : '📦') + '</span><div class="grow"><b>' + esc(TR.bountyText(B)) + '</b><br><small>' + Math.min(have, B.n) + ' / ' + B.n + ' · ' + B.gold + ' gold</small></div><div class="col"><button class="sm" data-act="turnin" data-v="' + k + '" data-fk="ti' + k + '"' + (TR.bountyReady(b) ? '' : ' disabled') + '>Turn in</button><button class="sm g" data-act="drop-b" data-v="' + k + '" data-fk="db' + k + '">Give up</button></div></div>'; });
+    h += '<h3>On the board</h3>';
+    TR.bountyOffers().forEach(function (i) { var B = TR.BOUNTIES[i]; h += '<div class="rec"><span class="ic">📜</span><div class="grow"><b>' + esc(TR.bountyText(B)) + '</b><br><small>Pays ' + B.gold + ' gold</small></div><button class="sm" data-act="accept" data-v="' + i + '" data-fk="ac' + i + '"' + (p.bounties.length >= 3 ? ' disabled' : '') + '>Take it</button></div>'; });
+  }
+  return h;
+}
+function shopItem(s) { if (s.indexOf('g:') === 0) { var q = s.split(':'); return TR.mkGear(q[1], q[2]); } return { id: s, n: 1 }; }
+function buyPrice(it) { return Math.max(1, Math.round(TR.itemValue(it) * (it.g ? 1.2 : 1.3))); }
+function sellPrice(it) { return Math.max(1, Math.floor(TR.itemValue(it) * 0.5)); }
+
+/* ---------------- big map ---------------- */
+function drawBigMap() {
+  var c = $('#bigmap'); if (!c) return; var g = c.getContext('2d'), m = G.map, p = G.p, s = c.width / Math.max(m.w, m.h);
+  g.fillStyle = '#05080b'; g.fillRect(0, 0, c.width, c.height);
+  var img = g.createImageData(m.w, m.h), d = img.data;
+  for (var i = 0; i < m.w * m.h; i++) { if (!TR.isExplored(m.id, m, i)) continue; var col = tileColor(m, m.t[i]); var n = parseInt(col.slice(1), 16); d[i * 4] = n >> 16; d[i * 4 + 1] = (n >> 8) & 255; d[i * 4 + 2] = n & 255; d[i * 4 + 3] = 255; }
+  var tmp = document.createElement('canvas'); tmp.width = m.w; tmp.height = m.h; tmp.getContext('2d').putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = false; g.drawImage(tmp, 0, 0, m.w * s, m.h * s);
+  g.font = '600 13px Lexend, sans-serif'; g.textAlign = 'center';
+  function label(x, y, t, col) { g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.8)'; g.strokeText(t, x * s, y * s); g.fillStyle = col || '#fff'; g.fillText(t, x * s, y * s); }
+  var leg = [];
+  if (m.kind === 'world') {
+    var tc = TR.TOWN; label(tc.x + tc.w / 2, tc.y - 1, '🏘️ Thistlereach', '#ffe9a8');
+    Object.keys(m.entrances).forEach(function (k) { var e = m.entrances[k]; if (TR.isExplored(m.id, m, e.y * m.w + e.x)) { var D = TR.DUNGEONS.filter(function (x) { return x.id === k; })[0]; label(e.x, e.y - 1, '⛩️ ' + D.name, '#ffd34d'); } });
+  } else { if (m.up) label(m.up.x + 0.5, m.up.y, '⬆', '#ffd34d'); if (m.down && TR.isExplored(m.id, m, m.down.y * m.w + m.down.x)) label(m.down.x + 0.5, m.down.y, '⬇', '#ffd34d'); }
+  if (p.lost && p.lost.map === m.id) { label(p.lost.x + 0.5, p.lost.y + 0.5, '❗', '#ff5a4a'); leg.push('❗ your lost pack'); }
+  else if (p.lost) leg.push('❗ Your lost pack is in ' + (p.lost.map === 'world' ? 'the open world' : TR.getMap(p.lost.map).dun.name + ', floor ' + p.lost.map.split('-')[1]) + '.');
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x * s, p.y * s, 5, 0, 7); g.fill(); g.strokeStyle = '#e24a3a'; g.lineWidth = 2; g.stroke();
+  $('#maplegend').textContent = (m.kind === 'world' ? 'The white dot is you. Places appear as you explore them.' : m.dun.name + ', floor ' + m.floor + '. ⬆ way up, ⬇ way down.') + (leg.length ? ' ' + leg.join(' ') : '');
+}
+
+/* ---------------- panel clicks ---------------- */
+function onPanel(e) {
+  var b = e.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act, v = b.dataset.v, p = G.p;
+  TR.audio();
+  if (b.tagName === 'INPUT' && e.type === 'click') return;
+  switch (a) {
+    case 'sel': var it = p.pack[+v]; sel = sel === it ? null : it; G.dropAsk = null; break;
+    case 'pf': packFilter = v; break;
+    case 'equip': if (sel) TR.equip(sel); sel = null; break;
+    case 'use': if (sel) { TR.useItem(sel); if (p.pack.indexOf(sel) < 0) sel = null; } break;
+    case 'hot': if (sel) hotPick = { i: sel.id }; break;
+    case 'hotspell': hotPick = { s: v }; break;
+    case 'hotset': p.hot[+v] = hotPick; hotPick = null; TR.msg('Hotbar slot ' + (+v + 1) + ' set.', 'info'); break;
+    case 'hotcancel': hotPick = null; break;
+    case 'drop': if (G.dropAsk === sel) { var k = p.pack.indexOf(sel); if (k >= 0) p.pack.splice(k, 1); TR.msg('You throw away ' + TR.itemName(sel) + '.', 'info'); sel = null; G.dropAsk = null; } else G.dropAsk = sel; break;
+    case 'uneq': TR.unequip(v); break;
+    case 'lock': p.locks[v] = ((p.locks[v] || 0) + 1) % 3; break;
+    case 'ctab': craftTab = v; break;
+    case 'cmat': craftMat[craftTab] = v; break;
+    case 'make': TR.craft(TR.RECIPES[+v]); break;
+    case 'make5': for (var n = 0; n < 5; n++) if (!TR.craft(TR.RECIPES[+v])) break; break;
+    case 'cast': TR.cast(v); break;
+    case 'ntab': npcTab = v; break;
+    case 'buy': case 'buy10':
+      var si = shopItem(TR.SHOP[npc.role][+v]), q = a === 'buy10' ? 10 : 1, pr = buyPrice(si) * q;
+      if (p.gold < pr) { TR.msg('Not enough gold.', 'warn'); break; }
+      p.gold -= pr; if (si.id) TR.give(si.id, q); else { TR.addItem(p.pack, si); TR.msg('You bought ' + TR.itemName(si) + '.', 'loot'); } TR.sfx('coin'); break;
+    case 'sell': case 'sellall':
+      var s2 = p.pack[+v]; if (!s2) break; var cnt = a === 'sellall' ? s2.n : 1, gp = sellPrice(s2) * (cnt || 1);
+      if (s2.id) TR.take(s2.id, cnt || 1); else p.pack.splice(+v, 1);
+      p.gold += gp; TR.sfx('coin'); TR.msg('Sold for ' + gp + ' gold.', 'loot'); break;
+    case 'healme': p.hp = TR.maxHp(); p.poisonT = 0; TR.healP(0); TR.sfx('heal'); TR.msg('Wren heals all your wounds.', 'info'); break;
+    case 'dep': var d = p.pack.splice(+v, 1)[0]; if (d) TR.addItem(p.bank, d); break;
+    case 'wd': var w2 = p.bank.splice(+v, 1)[0]; if (w2) TR.addItem(p.pack, w2); break;
+    case 'depres': for (var i = p.pack.length - 1; i >= 0; i--) { var x = p.pack[i]; if (x.id && ['res', 'reag', 'gem', 'misc'].indexOf(TR.ITEMS[x.id].t) >= 0) { TR.addItem(p.bank, x); p.pack.splice(i, 1); } } TR.msg('Materials stored in your bank.', 'info'); break;
+    case 'train1': case 'trainmax':
+      var cur2 = p.skills[v] || 0, pts = a === 'train1' ? Math.min(1, TR.TRAIN_MAX - cur2) : TR.TRAIN_MAX - cur2, cost = Math.ceil(pts) * TR.TRAIN_COST;
+      if (TR.skillTotal() + pts > TR.SKILL_CAP) { TR.msg('That would go over your ' + TR.SKILL_CAP + ' skill point cap.', 'warn'); break; }
+      if (p.gold < cost) { TR.msg('Not enough gold.', 'warn'); break; }
+      p.gold -= cost; p.skills[v] = Math.round((cur2 + pts) * 10) / 10; TR.msg('Pell teaches you. Your ' + TR.SKILL[v].name + ' is now ' + fmt1(p.skills[v]) + '.', 'gain'); TR.sfx('gain'); break;
+    case 'accept': TR.acceptBounty(+v); break;
+    case 'turnin': TR.turnIn(+v); break;
+    case 'drop-b': p.bounties.splice(+v, 1); p.offers = []; break;
+    case 'opt': G.opts[v] = b.checked; if (v === 'music') TR.setMusic(b.checked); TR.saveOpts(); break;
+    case 'zoom': G.opts.zoom = +v === 0 ? 0 : TR.clamp((G.opts.zoom || TR.zoom()) + 0.25 * +v, 0.75, 2.5); TR.saveOpts(); break;
+    case 'savenow': TR.save(); ui.toast('Saved.'); break;
+    case 'help': ui.open('help'); return;
+    case 'full': try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); } catch (x2) {} break;
+    case 'newchar': if (G.newAsk) { TR.deleteSave(); G.noSave = true; location.reload(); return; } G.newAsk = true; break;
+  }
+  render();
+}
+
+/* ---------------- death ---------------- */
+ui.showDeath = function () { $('#death').hidden = false; setTimeout(function () { $('#death button').focus(); }, 50); };
+
+/* ---------------- title / character creation ---------------- */
+var LOOKS = { tunic: ['#3a6abf', '#bf3a3a', '#3f8a4a', '#8a3abf', '#d88a2a', '#2a8a8a', '#555b66'], hair: ['#2a1a10', '#6b3a1a', '#c9a04a', '#b0442a', '#e8e0d0', '#1a1a2a'], skin: ['#f2cfa8', '#e0b48a', '#c08a5a', '#8a5a3a', '#5a3a24'] };
+var make = { name: '', tmpl: 'warrior', look: { tunic: '#3a6abf', hair: '#6b3a1a', skin: '#e0b48a' }, custom: ['blades', 'mining', 'smithing'] };
+function titleScreen() {
+  document.body.classList.add('title');
+  var t = $('#title'), info = TR.savedInfo();
+  t.innerHTML = '<div class="tcard"><h1>Thistlereach</h1><p class="tag">A wide world of skills, crafting, monsters and dungeons.</p>' +
+    (info ? '<button class="big" id="cont">Continue as ' + esc(info.name) + ' <small>(' + fmt1(info.total) + ' skill points)</small></button><button class="g" id="newc">Start a new character</button>' : '<button class="big" id="newc">Make your character</button>') +
+    '<p class="mut small">Works with a keyboard, a mouse or touch. Your game saves on this device.</p></div>';
+  if (info) $('#cont').onclick = function () { var p = TR.load(); if (!p) { TR.deleteSave(); titleScreen(); return; } go(p); };
+  $('#newc').onclick = function () { if (info && !confirmNew) { confirmNew = true; this.textContent = 'This replaces ' + info.name + '. Press again to start over.'; return; } creator(); };
+}
+var confirmNew = false;
+function creator() {
+  var t = $('#title');
+  t.innerHTML = '<div class="tcard wide"><h1>Your character</h1>' +
+    '<label class="fld">Name <input id="cname" maxlength="16" autocomplete="off" value="' + esc(make.name) + '" placeholder="Wanderer"></label>' +
+    '<h2>Choose how you start</h2><div class="tmpls" role="radiogroup" aria-label="Starting skills">' +
+    TR.TEMPLATES.map(function (tp) { return '<button role="radio" aria-checked="' + (make.tmpl === tp.id) + '" data-t="' + tp.id + '"><b>' + tp.icon + ' ' + tp.name + '</b><small>' + esc(tp.d) + '</small></button>'; }).join('') +
+    '<button role="radio" aria-checked="' + (make.tmpl === 'custom') + '" data-t="custom"><b>🎲 Your own mix</b><small>Pick any three skills: 50, 30 and 20 points.</small></button></div>' +
+    '<div id="customBox"' + (make.tmpl === 'custom' ? '' : ' hidden') + ' class="row">' + [50, 30, 20].map(function (pts, i) { return '<label class="fld">' + pts + ' points <select data-c="' + i + '">' + TR.SKILLS.map(function (s) { return '<option value="' + s.id + '"' + (make.custom[i] === s.id ? ' selected' : '') + '>' + s.name + '</option>'; }).join('') + '</select></label>'; }).join('') + '</div>' +
+    '<h2>Look</h2><div class="looks"><canvas id="prev" width="150" height="150" aria-hidden="true"></canvas><div>' +
+    Object.keys(LOOKS).map(function (k) { return '<div class="sw" role="group" aria-label="' + { tunic: 'Clothes', hair: 'Hair', skin: 'Skin' }[k] + '"><span>' + { tunic: 'Clothes', hair: 'Hair', skin: 'Skin' }[k] + '</span>' + LOOKS[k].map(function (c, i) { return '<button data-l="' + k + '" data-c="' + c + '" aria-pressed="' + (make.look[k] === c) + '" aria-label="' + { tunic: 'Clothes', hair: 'Hair', skin: 'Skin' }[k] + ' color ' + (i + 1) + '" style="background:' + c + '"></button>'; }).join('') + '</div>'; }).join('') +
+    '</div></div><p id="cerr" class="bad" aria-live="polite"></p><div class="row"><button class="big" id="startg">Start in Thistlereach</button><button class="g" id="back">Back</button></div></div>';
+  TR.drawPreview($('#prev'), make.look);
+  $('#cname').oninput = function () { make.name = this.value; };
+  t.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { make.tmpl = b.dataset.t; creator(); var f = $('[data-t="' + make.tmpl + '"]'); f && f.focus(); }; });
+  t.querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () { make.look[b.dataset.l] = b.dataset.c; creator(); var f = $('[data-l="' + b.dataset.l + '"][data-c="' + b.dataset.c + '"]'); f && f.focus(); }; });
+  t.querySelectorAll('select[data-c]').forEach(function (s) { s.onchange = function () { make.custom[+s.dataset.c] = s.value; }; });
+  $('#back').onclick = titleScreen;
+  $('#startg').onclick = function () {
+    var name = (make.name || '').trim().replace(/[<>]/g, '') || 'Wanderer', skills, stats;
+    if (make.tmpl === 'custom') {
+      var c = make.custom; if (c[0] === c[1] || c[1] === c[2] || c[0] === c[2]) { $('#cerr').textContent = 'Pick three different skills.'; return; }
+      skills = {}; skills[c[0]] = 50; skills[c[1]] = 30; skills[c[2]] = 20;
+      stats = { str: 10, dex: 10, int: 10 }; var left = 50; [[c[0], 25], [c[1], 15], [c[2], 10]].forEach(function (q) { stats[TR.SKILL[q[0]].stat] += q[1]; left -= q[1]; });
+    } else { var tp = TR.TEMPLATES.filter(function (x) { return x.id === make.tmpl; })[0]; skills = tp.skills; stats = tp.stats; }
+    TR.deleteSave(); G.noSave = false;
+    go(TR.newPlayer({ name: name, look: JSON.parse(JSON.stringify(make.look)), skills: skills, stats: stats }), true);
+  };
+  setTimeout(function () { $('#cname').focus(); }, 30);
+}
+function go(p, fresh) {
+  document.body.classList.remove('title'); $('#title').innerHTML = '';
+  TR.audio();
+  TR.start(p); TR.run(); drawHot();
+  $('#pname').textContent = p.name;
+  if (fresh) { setTimeout(function () { ui.toast('Welcome to Thistlereach!'); }, 300); TR.msg('Welcome, ' + p.name + '! Walk up to Guildmaster Pell (in the big building to the northwest) and press E or tap him. Press H any time for help.', 'quest'); }
+  else TR.msg('Welcome back, ' + p.name + '.', 'quest');
+  $('#view').focus({ preventScroll: true });
+}
+
+/* ---------------- init ---------------- */
+ui.init = function () {
+  logEl = $('#log');
+  $('#panel').addEventListener('click', onPanel);
+  $('#panel').addEventListener('change', function (e) { if (e.target.matches('input[data-act]')) onPanel(e); });
+  $('#panel .x').onclick = ui.close;
+  document.querySelectorAll('#menu [data-p]').forEach(function (b) { b.onclick = function () { TR.audio(); ui.toggle(b.dataset.p); }; });
+  $('#bAtk').onclick = function () { TR.audio(); TR.attackKey(); };
+  $('#bUse').onclick = function () { TR.audio(); TR.useKey(); };
+  $('#death button').onclick = function () { $('#death').hidden = true; TR.respawn(); };
+  if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) document.body.classList.add('touch');
+  addEventListener('pagehide', function () { TR.save(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') TR.save(); });
+  titleScreen();
+};
+})();

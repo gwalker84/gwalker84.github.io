@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="wl-unlisted" content="1">
+<title>Thistlereach</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f3ead8;--mut:#b9ac92;--card:#1f1a14f2;--card2:#2a231b;--line:#5a4a34;--gold:#f2b632;--good:#7dff9a;--bad:#ff7a6a;--warn:#ffcf6a;--r1:#6ab0ff;--r2:#ffd34d;--r3:#d08aff}
+[hidden]{display:none!important}*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0f14;color:var(--ink);font:15px/1.4 Lexend,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0 0 6px;line-height:1.15}
+button{font:600 14px Lexend,sans-serif;min-height:40px;padding:6px 12px;border-radius:10px;border:2px solid #b8862a;background:linear-gradient(#f2c14a,#d9992a);color:#2a1a00;cursor:pointer}
+button.g{background:#2f271d;color:var(--ink);border-color:var(--line)}button.sm{min-height:36px;padding:4px 10px;font-size:13px}
+button.danger{border-color:#8a3a2a;color:#ffb0a0}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,h2:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+body.title #hud,body.title #view{visibility:hidden}
+#hud{position:fixed;inset:0;pointer-events:none}#hud>*{pointer-events:auto}
+#stats{position:absolute;left:10px;top:10px;width:230px;background:#0008;border:1px solid #fff2;border-radius:12px;padding:7px 9px;font-size:12px}
+#stats .nm{display:flex;justify-content:space-between;font-weight:600;margin-bottom:3px}
+.bar{position:relative;height:15px;background:#0009;border-radius:6px;overflow:hidden;margin-top:3px}.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}.bar b{position:relative;display:block;text-align:center;font-size:11px;line-height:15px;text-shadow:0 1px 2px #000}
+#hpb i{background:linear-gradient(#e85a4a,#b02a1a)}#mpb i{background:linear-gradient(#5a8aff,#2a4ab0)}#spb i{background:linear-gradient(#e8c34a,#a07a1a)}
+#buffs{min-height:0;margin-top:3px;font-size:11px;color:var(--warn)}
+#target{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:220px;background:#0009;border:1px solid #fff3;border-radius:10px;padding:5px 9px;text-align:center;font-size:13px;font-weight:600}
+#target .bar{height:8px}#target .bar i{background:#e24a3a}
+#menu{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:560px}
+#menu button{min-width:44px;min-height:44px;padding:4px 8px;font-size:18px;background:#0009;border:1px solid #fff3;color:#fff}#menu button span{font-size:11px;display:block;line-height:1}
+#mini{position:absolute;right:10px;top:66px;width:150px;height:150px;border:2px solid #5a4a34;border-radius:10px;background:#000;image-rendering:pixelated}
+#log{position:absolute;left:10px;bottom:84px;width:min(460px,calc(100% - 20px));font-size:12.5px;pointer-events:none}
+#log .m{background:#000a;border-radius:6px;padding:2px 7px;margin-top:3px;width:fit-content;max-width:100%;transition:opacity 1s}#log .m.old{opacity:.0}
+#log .gain{color:var(--good)}#log .stat{color:#8fd0ff}#log .warn{color:var(--warn)}#log .loot{color:#ffe9a8}#log .quest{color:#ffd34d;font-weight:600}#log .down{color:#ffb0a0}#log .kill{color:#fff}
+#hot{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:5px}
+.hs{position:relative;width:52px;height:52px;min-height:0;padding:0;background:#000a;border:2px solid #b8862a88;color:#fff;border-radius:10px;font-size:22px}
+.hs small{position:absolute;left:4px;top:1px;font-size:10px;color:#ccc}.hs em{position:absolute;right:4px;bottom:1px;font-size:11px;font-style:normal;color:#ffe9a8}.hs.off{opacity:.45}.hs.empty{border-style:dashed}
+#region,#toast{position:absolute;left:50%;transform:translateX(-50%);background:#000b;border:1px solid #f2b63266;border-radius:12px;padding:8px 18px;font:600 18px Fredoka,sans-serif;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+#region{top:64px;color:#ffe9a8}#toast{top:38%;color:#fff;font-size:20px}#region.on,#toast.on{opacity:1}
+#joy{display:none;position:absolute;left:18px;bottom:96px;width:130px;height:130px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff30;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#ffffff40;border:2px solid #fff6}
+#actbtns{display:none;position:absolute;right:16px;bottom:96px;gap:12px;flex-direction:column}
+#actbtns button{width:72px;height:72px;border-radius:50%;font-size:30px;padding:0;background:#000a;border:2px solid #f2b632aa;color:#fff}
+body.touch #joy{display:block}body.touch #actbtns{display:flex}body.touch #log{bottom:240px;font-size:11.5px}
+#panel{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,96vw);max-height:min(86vh,820px);display:flex;flex-direction:column;background:var(--card);border:2px solid #8a6a3a;border-radius:16px;box-shadow:0 10px 40px #000a}
+#panel[hidden]{display:none}#panel header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}#panel header h2{margin:0;font-size:22px}
+#panel .x{min-width:44px;font-size:18px}#panel .body{overflow:auto;padding:10px 14px 16px;overscroll-behavior:contain}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.between{justify-content:space-between}.grow{flex:1;min-width:0}.col{display:flex;flex-direction:column;gap:4px}
+.mut{color:var(--mut)}.small{font-size:12.5px}.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.wbar{height:8px;background:#0008;border-radius:5px;overflow:hidden;margin:4px 0 8px}.wbar i{display:block;height:100%;background:linear-gradient(90deg,#d9992a,#f2c14a)}.wbar.thin{height:5px;margin:3px 0}
+.list{display:flex;flex-direction:column;gap:5px}
+.it{display:flex;align-items:center;gap:8px;text-align:left;background:var(--card2);color:var(--ink);border:1px solid var(--line);font-weight:400;min-height:42px}
+.it.sel{border-color:var(--gold);background:#3a2f20}.it .nm{flex:1}.it em{font-style:normal;color:var(--mut)}
+.ic{font-size:20px;width:28px;text-align:center;flex:none}
+.r1,.r1 .nm,.r1 b{color:var(--r1)}.r2,.r2 .nm,.r2 b{color:var(--r2)}.r3,.r3 .nm,.r3 b{color:var(--r3)}
+.detail{background:#3a2f20;border:1px solid var(--gold);border-radius:12px;padding:8px 12px;margin:6px 0 10px}.detail h3{font-size:18px}.detail ul{margin:4px 0;padding-left:18px;color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.chip{min-height:34px;padding:3px 10px;background:#2f271d;color:var(--ink);border:1px solid var(--line);font-size:13px}.chip[aria-pressed=true]{background:var(--gold);color:#2a1a00}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.tabs button{background:#2f271d;color:var(--ink);border:1px solid var(--line);min-height:38px;font-size:13px}.tabs button[aria-selected=true]{background:var(--gold);color:#2a1a00}
+.rec,.sk,.slot{display:flex;gap:8px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 9px}.rec.no{opacity:.7}
+.slot{justify-content:space-between}.slot>span:first-child{width:62px;flex:none}.slot>span:nth-child(2){flex:1}
+.lock{min-width:44px;font-size:16px;background:#2f271d;color:var(--good);border:1px solid var(--line)}.lock.l1{color:#ffb0a0}.lock.l2{color:#ddd}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stats{width:100%;border-collapse:collapse;font-size:13px}.stats th{text-align:left;font-weight:400;color:var(--mut);padding:2px 0}.stats td{text-align:right;font-weight:600}
+.guide{padding-left:4px;list-style:none;margin:4px 0}.guide li{margin:4px 0}.guide .done{color:var(--mut)}
+.greet{font-style:italic;color:#ffe9a8}.tog{display:flex;align-items:center;gap:10px;min-height:40px}.tog input{width:22px;height:22px;accent-color:#f2b632}
+.hotpick{background:#3a2f20;border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin-bottom:10px}
+#bigmap{width:100%;max-width:560px;aspect-ratio:1;display:block;margin:auto;border-radius:10px;image-rendering:pixelated}
+#death{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:#300a0acc}#death[hidden]{display:none}
+#death .tcard{text-align:center;max-width:440px}
+#title{position:fixed;inset:0;z-index:7;display:none;place-items:center;overflow:auto;padding:16px;background:radial-gradient(circle at 50% 30%,#3a5a3a,#0b1410 70%)}
+body.title #title{display:grid}
+.tcard{background:var(--card);border:2px solid #8a6a3a;border-radius:18px;padding:20px 22px;max-width:520px;width:100%;box-shadow:0 10px 40px #000a}.tcard.wide{max-width:760px}
+.tcard h1{font-size:44px;color:#ffd34d;text-shadow:0 3px 0 #6b4a1a;margin-bottom:2px}.tcard h2{font-size:19px;margin-top:14px}.tag{color:#ffe9a8;margin-top:0}
+.tcard .big{display:block;width:100%;font-size:18px;min-height:54px;margin:10px 0 8px}.tcard>.g{width:100%}
+.fld{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}.fld input,.fld select{font:16px Lexend,sans-serif;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#120f0b;color:var(--ink);min-height:44px}
+.tmpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.tmpls button{text-align:left;background:var(--card2);color:var(--ink);border:2px solid var(--line);font-weight:400;min-height:76px}.tmpls button[aria-checked=true]{border-color:var(--gold);background:#3a2f20}.tmpls b{display:block;font-size:16px}.tmpls small{color:var(--mut)}
+.looks{display:flex;gap:14px;align-items:center;flex-wrap:wrap}#prev{background:#2a3a2a;border-radius:14px}.sw{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}.sw span{width:64px;font-size:13px;color:var(--mut)}
+.sw button{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:3px solid #0006}.sw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
+@media (max-width:700px){#mini{display:none}#stats{width:170px;padding:5px 7px}#menu{max-width:calc(100% - 196px)}#menu button{min-width:40px;min-height:40px;font-size:16px;padding:2px 5px}#menu button span{display:none}
+ #panel{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;top:0;left:0;transform:none;background:#1f1a14}.grid2{grid-template-columns:1fr}.hs{width:42px;height:42px;font-size:18px}#hot{gap:3px;bottom:8px}#target{top:auto;bottom:62px;width:200px}
+ body.touch #joy{bottom:62px;width:116px;height:116px}body.touch #actbtns{bottom:62px}#region{top:118px}}
+@media (max-height:500px) and (orientation:landscape){#log{display:none}body.touch #joy,body.touch #actbtns{bottom:12px}#hot{left:auto;right:110px;transform:none;flex-wrap:wrap;width:190px}#mini{display:none}}
+@media (prefers-reduced-motion:reduce){#log .m,#region,#toast{transition:none}}
+</style></head>
+<body class="title">
+<canvas id="view" tabindex="0" aria-label="Thistlereach game world. Use WASD or arrows to walk, E to use, Space to fight, H for help."></canvas>
+<div id="hud">
+  <div id="stats"><div class="nm"><span id="pname"></span><span id="gold"></span></div>
+    <div class="bar" id="hpb" title="Health"><i></i><b></b></div><div class="bar" id="mpb" title="Mana"><i></i><b></b></div><div class="bar" id="spb" title="Stamina"><i></i><b></b></div><div id="buffs"></div></div>
+  <div id="target" hidden><span></span><div class="bar"><i></i></div></div>
+  <nav id="menu" aria-label="Menus">
+    <button data-p="pack" aria-label="Backpack (I)">🎒<span>Pack</span></button><button data-p="gear" aria-label="Character (C)">🛡️<span>Gear</span></button><button data-p="skills" aria-label="Skills (K)">📜<span>Skills</span></button><button data-p="craft" aria-label="Craft (R)">🔨<span>Craft</span></button><button data-p="spells" aria-label="Spells (B)">✨<span>Spells</span></button><button data-p="map" aria-label="Map (M)">🗺️<span>Map</span></button><button data-p="quests" aria-label="Quests (J)">📌<span>Quests</span></button><button data-p="menu" aria-label="Menu (Esc)">⚙️<span>Menu</span></button>
+  </nav>
+  <canvas id="mini" width="150" height="150" aria-hidden="true"></canvas>
+  <div id="region" aria-live="polite"></div><div id="toast" role="status" aria-live="polite"></div>
+  <div id="log" aria-live="polite" aria-relevant="additions"></div>
+  <div id="hot" aria-label="Hotbar"></div>
+  <div id="joy" aria-label="Movement stick"><i></i></div>
+  <div id="actbtns"><button id="bAtk" aria-label="Fight the nearest monster">⚔️</button><button id="bUse" aria-label="Use or gather">✋</button></div>
+</div>
+<section id="panel" role="dialog" aria-modal="false" aria-labelledby="ptitle" hidden><header><h2 id="ptitle" tabindex="-1"></h2><button class="g x" aria-label="Close">✕</button></header><div class="body"></div></section>
+<div id="death" hidden><div class="tcard"><h1>You have fallen</h1><p>You wake up beside Healer Wren in Thistlereach. Your backpack and half your gold stay where you fell, marked with ❗ on your map. Your tools and the gear you wear stay with you.</p><button class="big">Wake up at the healer</button></div></div>
+<div id="title"></div>
+<script src="data.js?v=1"></script><script src="world.js?v=1"></script><script src="art.js?v=1"></script><script src="game.js?v=1"></script><script src="main.js?v=1"></script><script src="ui.js?v=1"></script>
+<script>TR.initMain();TR.ui.init();</script>
+</body></html>
