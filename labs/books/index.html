@@ -54,12 +54,13 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #f2b
 }
 </style></head><body>
 <div class="bar"><a href="/labs/">← Walker Labs</a><b id="bt">📚 Class Books</b>
- <span id="bk" class="noprint" hidden><select id="selB" aria-label="Choose a book"></select> <label style="font-size:14px"><input type="checkbox" id="key"> Answer key</label> <button id="pdf">🖨 Print / Save as PDF</button></span></div>
+ <span id="bk" class="noprint" hidden><select id="selB" aria-label="Choose a book"></select> <label id="keyL" style="font-size:14px" hidden><input type="checkbox" id="key"> Answer key</label> <button id="pdf">🖨 Print / Save as PDF</button></span></div>
 <div class="shelf" id="shelf"></div>
 <div class="book" id="book" hidden></div>
 <script src="/shared/std-titles.js"></script>
 <script>
 {
+const TCH=(()=>{try{if(sessionStorage.getItem("mwTeacherToken"))return true;const r=JSON.parse(localStorage.getItem("mwTeacherRemember")||"null");return !!(r&&r.token&&r.exp>Date.now())}catch(e){return false}})();
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const SUB={sci:{n:"Science",dir:"/virtual-labs/worksheets/data/",ic:"🔬",c:["#1f7a5a","#0b6e7a","#5b3fa0","#a33a2a"]},ss:{n:"Social Studies",dir:"/geography/worksheets/data/",ic:"🌎",c:["#8a4b14","#2a5d8a","#6a3b7a","#7a1f2b"]}};
 const SSN={5:"U.S. History: Colonies to the New Nation",6:"Geography of the Western Hemisphere",7:"Geography of the Eastern Hemisphere",8:"U.S. History: Revolution to Reconstruction"};
@@ -96,10 +97,11 @@ async function book(){
       return `<li>${esc(m[0])}<span class="ch4">${opts.map((x,j)=>`${L2[j]}. ${esc(x.o)}`).join("&nbsp;&nbsp; ")}</span></li>`}).join("")}</ol></div></section>`});
   const G2=Object.values(gl).sort((a,b)=>a.t.localeCompare(b.t));
   h+=`<section class="pg gl" id="glossary"><h2 style="font:700 34px Fredoka,sans-serif;color:var(--c)">Glossary</h2><dl>${G2.map(x=>`<dt>${esc(x.t)}</dt><dd>${esc(x.d)} <span>(Ch. ${x.c})</span></dd>`).join("")}</dl></section>`;
-  h+=`<section class="pg keyp" id="akey" hidden><h2 style="font:700 28px Fredoka,sans-serif;color:var(--c)">Answer Key · Chapter Reviews</h2><ol style="list-style:none;padding:0">${key.map(k=>`<li>${esc(k)}</li>`).join("")}</ol></section>`;
+  if(TCH)h+=`<section class="pg keyp" id="akey" hidden><h2 style="font:700 28px Fredoka,sans-serif;color:var(--c)">Answer Key · Chapter Reviews</h2><ol style="list-style:none;padding:0">${key.map(k=>`<li>${esc(k)}</li>`).join("")}</ol></section>`;
   $("book").innerHTML=h;
 }
 $("selB").onchange=()=>{const [s,g]=$("selB").value.split("|");location.search="?s="+s+"&g="+g};
+$("keyL").hidden=!TCH; /* answer key: teachers signed in on this device only (Dec 2026) */
 $("key").onchange=()=>{const k=$("akey");if(k)k.hidden=!$("key").checked};
 $("pdf").onclick=()=>print();
 if(S&&G)book();else shelf();
