@@ -174,6 +174,8 @@
   addEventListener('pagehide', function () { flush(true); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(true); });
   setInterval(function () { if (document.visibilityState === 'visible' && Date.now() - lastAct < 120000) flush(false); }, 120000);
-  function start() { bar(); watch(); loadCfg(); }
+  /* Game of the Week bonuses (does nothing unless this page is this week's game) */
+  function gotw() { if (document.querySelector('script[src^="/shared/gotw.js"]')) return; var g = document.createElement('script'); g.src = '/shared/gotw.js?v=1'; g.async = true; document.head.appendChild(g); }
+  function start() { bar(); watch(); loadCfg(); gotw(); }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();

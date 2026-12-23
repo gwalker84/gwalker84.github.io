@@ -163,7 +163,7 @@ footer .tl:hover,footer .tl:focus-visible{color:var(--wl-ink);border-color:var(-
 <script src="/shared/qotd-today.js?v=1"></script>
 <script src="/shared/whats-new.js?v=1"></script>
 <script src="/shared/wl-icons.js?v=1"></script>
-<script src="/shared/lab-of-week.js?v=1"></script>
+<script src="/shared/lab-of-week.js?v=2"></script>
 <script src="/shared/pacing-data.js"></script>
 <script src="/shared/std-titles.js"></script>
 <script src="/shared/game-match.js?v=1"></script>
@@ -262,16 +262,14 @@ function week(){var s=me(),G=window.MWGames;if(!s||!G)return null;var k=G.classF
   return{r:r,ss:ss&&ss.games[0]?ss:null}}
 /* game of the week: a game made for this week's standard first, then Science Dash on that standard, then anything else */
 function topGame(W){var g=W.r.games,f=function(t){return g.filter(t)[0]};return f(function(x){return x.k==='Game'&&!/^(esc|dash|alchemy|treasure)$/.test(x.id)})||f(function(x){return x.id==='dash'})||f(function(x){return x.k==='Game'})||g[0]}
-function weekBlock(){var W=week();if(!W)return'';var top=topGame(W),r0=recent()[0],list=W.r.games.filter(function(x){return x!==top&&!(r0&&r0.h===x.h)});if(W.ss)list.push(W.ss.games[0]);if(!list.length)return'';
-  return'<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--wl-line)"><b style="font-size:15px">Also for this week in class</b>'+MWGames.html(list)+'</div>'}
+function weekBlock(){var W=week();if(!W)return'';var r0=recent()[0],list=W.r.games.filter(function(x){return!(r0&&r0.h===x.h)});if(W.ss)list.push(W.ss.games[0]);if(!list.length)return'';
+  return'<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--wl-line)"><b style="font-size:15px">For this week in class</b>'+MWGames.html(list)+'</div>'}
 
-/* featured game: the game that fits this week's science, or the site's Lab of the Week */
-var FEAT=window.WL_FEAT;
-function feat(){var W=week();
-  if(W){var g=topGame(W);$('feat').href=g.h;
-    $('feat').innerHTML='<span class="e" aria-hidden="true">'+g.i+'</span><span><span class="wl-pill purple" style="margin-bottom:4px">Game of the week</span><br><b style="font:700 19px var(--wl-head)">'+esc(g.n)+'</b><br><small class="wl-mut">'+esc(g.d)+'</small><br><small class="wl-mut" style="font-weight:600">Week '+W.r.n+' in class: '+esc(W.r.w.t)+'</small></span>';return}
-  var d=new Date(),wk=Math.floor((d-new Date(d.getFullYear(),0,1))/6048e5),f=FEAT[wk%FEAT.length];$('feat').href=f[2];
-  $('feat').innerHTML='<span class="e" aria-hidden="true">'+f[0]+'</span><span><span class="wl-pill purple" style="margin-bottom:4px">Lab of the Week</span><br><b style="font:700 19px var(--wl-head)">'+esc(f[1])+'</b><br><small class="wl-mut">'+esc(f[3])+'</small></span>'}
+/* Game of the Week: one featured game for everyone, in a rotation so every game gets a turn, with bonus Lab Coins (/shared/lab-of-week.js, /shared/gotw.js) */
+function feat(){var G=window.WL_GOTW;if(!G){$('feat').hidden=true;return}var g=G.now(),n=G.mine(me());$('feat').href=g.h;
+  var bon=g.off?'':(n===3?'<span class="wl-pill green" style="margin-top:4px">✅ All 3 bonuses earned this week</span>':'<small style="font-weight:700">🪙 Up to 60 bonus Lab Coins this week'+(n?' · '+n+' of 3 earned':'')+'</small>');
+  $('feat').innerHTML='<span class="e" aria-hidden="true">'+g.i+'</span><span><span class="wl-pill" style="margin-bottom:4px;background:var(--wl-gold);color:#231a00">⭐ Game of the Week</span><br><b style="font:700 19px var(--wl-head)">'+esc(g.n)+'</b><br><small class="wl-mut">'+esc(g.d)+'</small>'+(bon?'<br>'+bon:'')+'</span>'}
+if(window.WL_GOTW)WL_GOTW.load().then(feat);
 
 (function(){var d=$('moreAll');if(!d)return;try{d.open=localStorage.getItem('wlMoreOpen')==='1'}catch(e){}d.addEventListener('toggle',function(){try{localStorage.setItem('wlMoreOpen',d.open?'1':'0')}catch(e){}})})();
 function render(){hello();loadAs();showRecent();showProg();feat()}

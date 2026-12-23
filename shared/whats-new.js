@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-23', i: '⭐', n: 'Game of the Week', k: 'feature', h: '/labs/',
+    t: 'Every week a different Walker Labs game is the Game of the Week, so every game gets a turn. Play it for up to 60 bonus Lab Coins: 20 for 5 minutes of play, 20 for 10 right answers, and 20 for playing it on 3 different days. Find it on your home page under This week.' },
   { d: '2026-12-23', i: '🏝️', n: 'Compound Island: reactions, ice and steam, and a journal', k: 'upgrade', h: '/virtual-labs/compound-island/',
     t: 'Put baking soda next to vinegar and watch it fizz, let iron rust, or feed a plant carbon dioxide and water. Heaters and coolers turn water into ice or steam. Your new Compound Journal keeps every compound, reaction and change, and new rows of the periodic table unlock as you finish missions. Your class can also hold a Build Challenge and vote on builds.' },
   { d: '2026-12-23', i: '🏝️', n: 'Compound Island', k: 'game', h: '/virtual-labs/compound-island/',

@@ -51,7 +51,7 @@
     window.mwLiveProgress = function () { var w = ''; try { w = o.where ? o.where() : ''; } catch (e) {} return (w ? w + ' · ' : '') + L.c + ' of ' + L.n + ' right this visit'; };
     var t = null;
     return {
-      answer: function (code, ok) { L.n++; if (ok) L.c++; if (code) { var v = L.std[code] || (L.std[code] = [0, 0]); v[1]++; if (ok) v[0]++; } L.dirty = true; clearTimeout(t); t = setTimeout(function () { if (L.dirty) send(false); }, 20000); },
+      answer: function (code, ok) { try { dispatchEvent(new CustomEvent('mwgameanswer', { detail: { ok: !!ok, code: code || '' } })); } catch (e) {} L.n++; if (ok) L.c++; if (code) { var v = L.std[code] || (L.std[code] = [0, 0]); v[1]++; if (ok) v[0]++; } L.dirty = true; clearTimeout(t); t = setTimeout(function () { if (L.dirty) send(false); }, 20000); },
       run: function (txt) { L.runs.push(String(txt).slice(0, 80)); L.dirty = true; send(false); },
       box: function (el) { if (el && L.boxes.indexOf(el) < 0) L.boxes.push(el); paint(); setTimeout(paint, 1500); setTimeout(paint, 4000); },
       student: stu

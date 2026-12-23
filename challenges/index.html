@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Challenges · Walker Labs</title>
-<meta name="description" content="Daily Challenge, Question of the Day, Lab of the Week, weekly challenge, mystery challenges, and your badge gallery in Walker Labs.">
+<meta name="description" content="Daily Challenge, Question of the Day, Game of the Week, weekly challenge, mystery challenges, and your badge gallery in Walker Labs.">
 <script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
@@ -51,7 +51,7 @@
   <div class="wl-sec"><h2>Every day and every week</h2></div>
   <div class="wl-grid">
     <a class="wl-tile" href="/virtual-labs/bell-ringers/" style="--c:#b0571f"><span class="i">💡</span><b>Question of the Day</b><small>Answer today's question and see how the class did</small></a>
-    <a class="wl-tile" id="low" href="/games/" style="--c:#6b3fa0"><span class="i">🧪</span><span class="wl-pill purple">Lab of the Week</span><b>Loading…</b><small></small></a>
+    <a class="wl-tile" id="low" href="/games/" style="--c:#6b3fa0"><span class="i">🧪</span><span class="wl-pill" style="background:var(--wl-gold);color:#231a00">⭐ Game of the Week</span><b>Loading…</b><small></small></a>
     <a class="wl-tile" href="/labs/progress/?tab=wk" style="--c:#1d6fb8"><span class="i">📅</span><b>This week's challenge</b><small>Your daily XP goal and the weekly challenge, in My Progress</small></a>
     <a class="wl-tile" href="/labs/progress/?tab=aq" style="--c:#0b6e7a"><span class="i">🤿</span><b>Daily Dive and Collections</b><small>One dive a day, plus the collections you're building</small></a>
   </div>
@@ -72,7 +72,8 @@
   </div>
 </main>
 <script src="/shared/encyclopedia.js?v=2"></script>
-<script src="/shared/lab-of-week.js?v=1"></script>
+<script src="/tests/shared/config.js"></script>
+<script src="/shared/lab-of-week.js?v=2"></script>
 <script>
 (function(){
 var E=window.WL_ENC;function $(id){return document.getElementById(id)}
@@ -82,8 +83,9 @@ function cap(w){return w.charAt(0).toUpperCase()+w.slice(1)}
 function slug(w){return 'w-'+w.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 
-/* Lab of the Week, the same one the dashboard shows */
-if(window.WL_featNow){var f=WL_featNow(),l=$('low');l.href=f[2];l.querySelector('.i').textContent=f[0];l.querySelector('b').textContent=f[1];l.querySelector('small').textContent=f[3];var mm=$('mm');if(mm&&f[2]===mm.getAttribute('href'))mm.hidden=true}
+/* Game of the Week, the same one the dashboard shows (bonus Lab Coins for playing it) */
+function gotw(){if(!window.WL_GOTW)return;var g=WL_GOTW.now(),l=$('low');l.href=g.h;l.querySelector('.i').textContent=g.i;l.querySelector('b').textContent=g.n;l.querySelector('small').textContent=g.d+(g.off?'':'. Play it for up to 60 bonus Lab Coins this week.');var mm=$('mm');if(mm)mm.hidden=g.h===mm.getAttribute('href')}
+gotw();if(window.WL_GOTW)WL_GOTW.load().then(gotw);
 
 /* Daily Challenge: five words picked by today's date and grade, so the whole grade gets the same five */
 var KEY='wlDaily',TODAY=dkey(new Date());

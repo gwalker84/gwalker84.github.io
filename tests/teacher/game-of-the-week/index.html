@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Game of the Week · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#7a5a00}.hd .top,.wrap{max-width:1100px}
+.now{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.now .e{font-size:64px;line-height:1}
+.now h2{font:700 28px Fredoka,sans-serif;margin:0}
+.now .tag{display:inline-block;background:#f2b632;color:#231a00;font-weight:700;font-size:13px;border-radius:99px;padding:2px 10px;margin-bottom:4px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}.bar select{width:auto;min-height:44px;max-width:100%}
+.bon{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.bon div{border:1px solid var(--line,#d3dfdd);border-radius:12px;padding:10px 12px}.bon b{display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line,#d3dfdd);vertical-align:middle}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut)}
+td select{min-height:40px;width:100%;max-width:320px}
+.sched td:first-child{white-space:nowrap;font-weight:600}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px}
+.games label{display:flex;gap:8px;align-items:center;min-height:40px;font-weight:500}.games input{width:22px;height:22px;min-height:0;flex:none}
+.games label.off{opacity:.55;text-decoration:line-through}
+.sw{display:flex;gap:10px;align-items:center;font-weight:600}.sw input{width:24px;height:24px;min-height:0}
+#msg{font-weight:700;min-height:1.4em}
+.ok{color:#1f6b41}.bad{color:#a51f1f}
+.hr{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cnt{font-weight:700}
+/* projector view */
+#stage{position:fixed;inset:0;z-index:50;background:#10233f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;padding:3vh 4vw;text-align:center}
+#stage[hidden]{display:none}
+#stage .t{font:700 clamp(26px,3.4vw,44px) Fredoka,sans-serif;color:#ffd257}
+#stage .e{font-size:clamp(90px,15vw,200px);line-height:1}
+#stage h1{font:700 clamp(40px,6vw,84px) Fredoka,sans-serif;margin:0}
+#stage p{font-size:clamp(18px,2.2vw,30px);margin:0;max-width:1100px}
+#stage .bl{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center;margin-top:1vh}
+#stage .bl div{background:#ffffff14;border:2px solid #f2b632;border-radius:18px;padding:1.6vh 2vw;font-size:clamp(16px,1.8vw,26px);max-width:360px}
+#stage .bl b{display:block;color:#ffd257;font-size:1.15em}
+#stage .ctl{position:absolute;top:12px;right:16px}#stage .ctl button{background:#ffffff22;color:#fff;border-color:#ffffff55}
+@media(max-width:640px){.now .e{font-size:48px}.now h2{font-size:23px}th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>⭐ Game of the Week</h1>
+  <p>One featured game for everyone each week, in a rotation so every game gets a turn. Students earn bonus Lab Coins for playing it.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card">
+      <div class="now" id="now"></div>
+      <div class="bar">
+        <label style="font-weight:600">Feature this week <select id="pickNow"></select></label>
+        <button class="pri" id="show">📺 Show on the board</button>
+        <a class="btnlink" id="open" target="_blank" rel="noopener">Open the game ↗</a>
+      </div>
+      <div class="bon" id="bon"></div>
+      <p class="sub" style="margin:10px 0 0">Each bonus is worth 20 XP and 20 Lab Coins (60 a week in all). It shows in the Gradebook under Not graded as Practice, so it never changes a grade. Play time counts only while a student is clicking, tapping or typing in the game, and only for students who are signed in. A new game starts every Monday at 12:00 AM.</p>
+    </section>
+
+    <section class="card">
+      <h2>Who earned bonuses this week</h2>
+      <div class="hr" id="hrs"></div>
+      <div id="who"><p class="sub">Loading…</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Coming up</h2>
+      <p class="sub">Change any week to feature a different game. The game it bumps moves to the next week, so every game still gets its turn.</p>
+      <div style="overflow-x:auto"><table class="sched"><thead><tr><th>Week of</th><th>Game</th><th>How it was picked</th></tr></thead><tbody id="sched"></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <h2>Games in the rotation</h2>
+      <p class="sub">Untick a game to skip it. Ticked games take turns in this order, one each week. A change here starts next week; this week's game stays the same.</p>
+      <div class="games" id="games"></div>
+    </section>
+
+    <section class="card">
+      <label class="sw"><input type="checkbox" id="on"> Bonus Lab Coins are on for students</label>
+      <p class="sub" style="margin:6px 0 12px">Turn this off to hide the Game of the Week bonuses everywhere. The featured game still shows on the student home page.</p>
+      <button class="pri" id="save">Save changes</button> <span id="msg" aria-live="polite"></span>
+    </section>
+  </div>
+</main>
+<div id="stage" hidden aria-live="polite"></div>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/lab-of-week.js?v=2"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,W=window.WL_GOTW,HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+let CFG=W.clean(null),ROWS=[],HR="",dirty=false;
+const opt=(sel,none)=>(none?`<option value="">${esc(none)}</option>`:"")+W.ROT.map(g=>`<option value="${g[0]}"${g[0]===sel?" selected":""}>${g[1]} ${esc(g[2])}</option>`).join("");
+const rot=w=>{const c=JSON.parse(JSON.stringify(CFG));delete c.pick[w];return W.now(w,c).n};
+const mark=()=>{dirty=true;$("msg").className="";$("msg").textContent="You have changes. Press Save changes."};
+function draw(){
+  const g=W.now(null,CFG);
+  $("now").innerHTML=`<span class="e" aria-hidden="true">${g.i}</span><div><span class="tag">This week · ${esc(W.label(g.week))}</span><h2>${esc(g.n)}</h2><p class="sub" style="margin:2px 0 0">${esc(g.d)}${g.picked?" · You picked this one.":""}${CFG.off?" · Bonuses are off.":""}</p></div>`;
+  $("pickNow").innerHTML=opt(CFG.pick[g.week]||"","From the rotation ("+rot(g.week)+")");
+  $("open").href=g.h;
+  $("bon").innerHTML=W.BONUS.map(b=>`<div><b>${b.i} ${esc(b.n)} · +${b.coins} Lab Coins</b><span class="sub">${esc(b.how)}</span></div>`).join("");
+  $("sched").innerHTML=W.schedule(10,CFG).map((x,i)=>`<tr><td>${i===0?"This week":esc(W.label(x.week))}</td><td><select data-w="${x.week}" aria-label="Game for the week of ${esc(W.label(x.week))}">${opt(CFG.pick[x.week]||"","From the rotation ("+rot(x.week)+")")}</select></td><td>${x.picked?"You picked it":"Rotation"}</td></tr>`).join("");
+  $("sched").querySelectorAll("select").forEach(s=>s.onchange=()=>{if(s.value)CFG.pick[s.dataset.w]=s.value;else delete CFG.pick[s.dataset.w];mark();draw()});
+  $("games").innerHTML=W.ROT.map((x,i)=>{const off=CFG.skip.includes(x[0]);return `<label class="${off?"off":""}"><input type="checkbox" data-g="${x[0]}"${off?"":" checked"}> ${i+1}. ${x[1]} ${esc(x[2])}</label>`}).join("");
+  $("games").querySelectorAll("input").forEach(c=>c.onchange=()=>{const id=c.dataset.g,cur=W.week().key,was=W.now(cur,CFG).id;CFG.skip=CFG.skip.filter(x=>x!==id);if(!c.checked)CFG.skip.push(id);if(CFG.skip.length>=W.ROT.length){CFG.skip=CFG.skip.filter(x=>x!==id);c.checked=true;alert("Keep at least one game in the rotation.");}
+    /* students already have this week's game: keep it, so the change starts next week */
+    if(!CFG.pick[cur]&&W.now(cur,CFG).id!==was)CFG.pick[cur]=was;mark();draw()});
+  $("on").checked=!CFG.off;
+  who();
+}
+$("pickNow").onchange=()=>{const w=W.week().key,v=$("pickNow").value;if(v)CFG.pick[w]=v;else delete CFG.pick[w];mark();draw()};
+$("on").onchange=()=>{CFG.off=!$("on").checked;mark();draw()};
+function who(){
+  const w=W.week().key,P="pr:gotw:"+w+":",by={};
+  ROWS.filter(r=>String(r.id||"").indexOf(P)===0).forEach(r=>{const k=String(r.name).toLowerCase().trim()+"|"+r.hour,o=by[k]||(by[k]={name:r.name,hour:r.hour,got:{}});o.got[String(r.id).slice(P.length)]=1});
+  const all=Object.values(by),list=all.filter(s=>!HR||s.hour===HR).sort((a,b)=>HOURS.indexOf(a.hour)-HOURS.indexOf(b.hour)||a.name.localeCompare(b.name));
+  $("hrs").innerHTML=["",...HOURS].map(h=>{const n=all.filter(s=>!h||s.hour===h).length;return `<button type="button" aria-pressed="${h===HR}" data-h="${h}"${h===HR?' class="pri"':""}>${h?esc(h)+" hour":"All hours"} <span class="cnt">${n}</span></button>`}).join("");
+  $("hrs").querySelectorAll("button").forEach(b=>b.onclick=()=>{HR=b.dataset.h;who()});
+  $("who").innerHTML=list.length?`<div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Hour</th>${W.BONUS.map(b=>`<th>${b.i} ${esc(b.n)}</th>`).join("")}</tr></thead><tbody>${list.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.hour)}</td>${W.BONUS.map(b=>`<td>${s.got[b.k]?"✅ Yes":"<span class='sub'>Not yet</span>"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+    :`<p class="sub">No one${HR?" in "+esc(HR)+" hour":""} has earned a bonus this week yet. Bonuses show here a few seconds after a student earns one.</p>`;
+}
+function stage(){
+  const g=W.now(null,CFG),S=$("stage");S.hidden=false;
+  S.innerHTML=`<div class="ctl"><button id="sX">✕ Close</button></div><div class="t">⭐ Game of the Week</div><div class="e" aria-hidden="true">${g.i}</div><h1>${esc(g.n)}</h1><p>${esc(g.d)}</p>
+   ${CFG.off?"":`<div class="bl">${W.BONUS.map(b=>`<div><b>${b.i} ${esc(b.n)} +${b.coins}</b>${esc(b.how)}</div>`).join("")}</div><p>Up to 60 bonus Lab Coins this week. Find it on the Walker Labs home page.</p>`}`;
+  $("sX").onclick=close;$("sX").focus();try{if(!document.fullscreenElement)document.documentElement.requestFullscreen()}catch(e){}
+}
+function close(){$("stage").hidden=true;try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}$("show").focus()}
+addEventListener("keydown",e=>{if(!$("stage").hidden&&e.key==="Escape")close()});
+$("show").onclick=stage;
+addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+$("save").onclick=async()=>{
+  $("save").disabled=true;$("msg").className="";$("msg").textContent="Saving…";
+  try{
+    const j=await TT.api({action:"docSave",key:W.KEY,title:"Game of the Week settings",doc:CFG});
+    if(!j.ok)throw new Error(j.error==="big"?"the settings are too big to save":j.error);
+    W.setCfg(CFG);dirty=false;$("msg").className="ok";$("msg").textContent="✓ Saved. Students see the change within 5 minutes.";
+  }catch(e){if(e.message!=="signin"){$("msg").className="bad";$("msg").textContent="Couldn't save: "+e.message}}
+  $("save").disabled=false;
+};
+TT.start(async()=>{
+  try{const j=await TT.api({action:"docGet",key:W.KEY});if(j&&j.ok)CFG=W.setCfg(j.doc)}catch(e){if(e.message==="signin")return}
+  draw();
+  if(!TT.areas().includes("sci")){$("who").innerHTML=`<p class="sub">Bonuses are saved with the science scores, so this list shows for teachers who can see science.</p>`;return}
+  try{const r=await TT.api({action:"gb",area:"sci"});if(!r.ok)throw new Error(r.error);ROWS=r.rows||[];who()}
+  catch(e){if(e.message!=="signin")$("who").innerHTML=`<p class="bad">Couldn't load this week's bonuses: ${esc(e.message)}</p>`}
+});
+}
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>
