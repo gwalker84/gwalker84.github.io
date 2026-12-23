@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Compound Island Build Challenge · Host</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:linear-gradient(110deg,#123a6b,#2f6fde 45%,#17a39a)}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end}
+.setup label{display:grid;gap:4px;font-weight:600;font-size:14px}.setup select,.setup input{min-height:44px;font:16px Lexend,sans-serif}
+#stage{position:fixed;inset:0;background:#0f1a3d;color:#fff;z-index:50;display:flex;flex-direction:column;font-size:clamp(16px,2vw,24px)}
+#stage[hidden]{display:none}
+.st-top{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;gap:12px;background:#0003}.st-top b{font-family:Fredoka,sans-serif}
+.st-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:16px 3vw;gap:clamp(8px,1.6vh,18px);overflow:auto;text-align:center}
+.st-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.st-btns button{font-size:clamp(16px,1.6vw,22px);min-height:54px;padding:10px 26px;border:0}
+.code{font:700 clamp(60px,12vw,170px)/1 Fredoka,sans-serif;letter-spacing:.08em;color:#f2b632}
+.join{font:600 clamp(20px,2.6vw,36px) Fredoka,sans-serif;max-width:1100px;margin:0}
+.theme{font:600 clamp(22px,3vw,40px) Fredoka,sans-serif;background:#ffffff14;border-radius:16px;padding:8px 22px;margin:0}
+.players{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1200px}.players span{background:#ffffff1f;border-radius:999px;padding:4px 14px}.players span.in{background:#2e9d52}
+.timer{font:700 clamp(30px,4vw,54px) Fredoka,sans-serif}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;width:min(1300px,100%)}
+.gal label{background:#ffffff14;border-radius:14px;padding:8px;display:grid;gap:6px;text-align:left;font-size:.75em;cursor:pointer}.gal img{width:100%;border-radius:10px;background:#9fd0f5;aspect-ratio:4/3;object-fit:cover}
+.gal input{width:22px;height:22px}
+.vote{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,1fr);gap:18px;width:min(1400px,100%);align-items:start}@media(max-width:900px){.vote{grid-template-columns:1fr}}
+.vbox{position:relative;border-radius:16px;overflow:hidden;background:#9fd0f5;aspect-ratio:4/3}.vbox canvas{width:100%;height:100%;display:block}.vbox b{position:absolute;left:10px;top:10px;background:#0d1a33cc;border-radius:10px;padding:4px 12px;font-family:Fredoka,sans-serif}
+.bars{display:grid;gap:8px;text-align:left}.vbar{display:grid;grid-template-columns:5.5em 1fr 3em;gap:10px;align-items:center}.vbar .t{height:clamp(22px,3vh,34px);border-radius:10px;background:#ffffff1a;overflow:hidden}.vbar .t i{display:block;height:100%;background:#f2b632;transition:width .5s}
+.vbar small{grid-column:1/-1;opacity:.8;margin-top:-6px;font-size:.6em}
+@media (prefers-reduced-motion:reduce){.vbar .t i{transition:none}}
+.sub2{font-size:.7em;opacity:.85;max-width:1000px;margin:0}
+#stage button.ob{background:transparent!important;color:#fff!important;border:2px solid #ffffff88!important;box-shadow:none!important}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🏝️ Compound Island Build Challenge</h1>
+  <p>Put this on the projector. Students open <b>Compound Island → 🏆 Class Build Challenge</b> and type the code. Everyone builds for the same theme, turns in a build, then the class votes on the builds with no names shown.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card">
+      <h2>Set up a challenge</h2>
+      <div class="setup">
+        <label>Theme <select id="thm">
+          <option>A house that stays cool in an Oklahoma summer</option>
+          <option>A lighthouse to keep boats safe</option>
+          <option>A bridge strong enough for trucks</option>
+          <option>A science museum for Compound Island</option>
+          <option>A build made of at least 5 different compounds</option>
+          <option>A greenhouse that can grow food all winter</option>
+          <option value="__own">My own theme…</option></select></label>
+        <label id="ownL" hidden>Your theme <input id="own" maxlength="80" placeholder="Type a theme"></label>
+        <label>Building time <select id="bmin"><option value="300">5 minutes</option><option value="600" selected>10 minutes</option><option value="900">15 minutes</option><option value="1200">20 minutes</option></select></label>
+        <label>Voting time <select id="vsec"><option value="60">1 minute</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option></select></label>
+      </div>
+      <p><button class="pri" type="button" id="open">🏆 Open the challenge</button></p>
+      <p class="sub">Each turned-in build also saves to your results as "Compound Island Class Challenge" with the number of blocks. Students build in a 10 by 10 space with every element, and they make their blocks at the Bonding Bench. Voting is anonymous: students see Build A, Build B and so on, and they can't vote for their own build. Only this screen can show the names.</p>
+    </section>
+  </div>
+</main>
+<div id="stage" hidden aria-live="polite"><div class="st-top"><b>🏝️ Build Challenge</b><span id="stInfo"></span><button type="button" id="stX" class="ob">✕ Close</button></div><div class="st-body" id="sb"></div></div>
+<footer>Mr. Walker's Test Center · Compound Island Build Challenge</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/virtual-labs/compound-island/data.js"></script>
+<script src="/virtual-labs/compound-island/voxel.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,V=window.CIV,RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let CODE="",ST=null,PLAYERS=[],ANS={},TICK=null,OFF=0,busy=false,BUILDS=[],SEL={},NAMES=false,VI=0,VTIMER=0,collected=false;
+const now=()=>Date.now()+OFF,theme=()=>$("thm").value==="__own"?($("own").value.trim()||"Build anything you like"):$("thm").value;
+const left=()=>ST&&ST.opens?Math.max(0,Math.ceil((ST.opens+ST.limit*1000-now())/1000)):0,mmss=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+$("thm").onchange=()=>{$("ownL").hidden=$("thm").value!=="__own"};
+TT.start(()=>{$("open").onclick=openCh;$("stX").onclick=()=>{if(ST&&ST.phase==="q"&&!confirm("Close the challenge? Students will stop."))return;stopCh()}});
+async function host(state,extra){const j=await TT.api(Object.assign({action:"lqHost",code:CODE,state},extra||{}));if(j.ok){CODE=j.code;if(j.now)OFF=j.now-Date.now();if(j.opens)state.opens=j.opens}return j}
+/* one hidden 3D view makes the pictures for the gallery; another shows builds on the board */
+let PR=null,PC=null,VR=null,VC=null,VRAF=0;
+function picture(d){try{if(!PR){const c=document.createElement("canvas");c.width=480;c.height=360;c.style.cssText="position:absolute;left:-9999px;width:480px;height:360px";document.body.appendChild(c);PR=new V.Renderer(c);PC=new V.Camera();PC.t=[V.CZ[0]+5,V.GROUND+3,V.CZ[1]+5];PC.dist=15;PC.pitch=.62;PC.yaw=.7}
+  const w=V.challengeWorld();V.decodeBuild(d,w);PR.setWorld(w);PR.draw(PC,[]);return PR.cv.toDataURL("image/jpeg",.8)}catch(e){return ""}}
+function boardView(canvas){try{VR=new V.Renderer(canvas);VC=new V.Camera();VC.t=[V.CZ[0]+5,V.GROUND+3,V.CZ[1]+5];VC.dist=15;VC.pitch=.62;VC.yaw=.7;cancelAnimationFrame(VRAF);const f=()=>{VRAF=requestAnimationFrame(f);if(!RM)VC.yaw+=.005;VR.draw(VC,[])};VRAF=requestAnimationFrame(f)}catch(e){VR=null}}
+function showOnBoard(d){if(!VR)return;const w=V.challengeWorld();V.decodeBuild(d,w);VR.setWorld(w);VR.draw(VC,[])}
+async function openCh(){
+  $("open").disabled=true;CODE="";PLAYERS=[];ANS={};BUILDS=[];SEL={};NAMES=false;collected=false;
+  ST={kind:"cisle",stage:"lobby",phase:"lobby",theme:theme(),n:-1,nMax:0,round:0,names:[],q:{text:"This is a Compound Island Build Challenge. Join it in Compound Island → Class Build Challenge.",choices:[]}};
+  try{const j=await host(ST);if(!j.ok){alert("Could not open the challenge: "+j.error);$("open").disabled=false;return}}catch(e){$("open").disabled=false;return}
+  $("open").disabled=false;$("stage").hidden=false;draw();clearInterval(TICK);TICK=setInterval(tick,2500);
+}
+function stopCh(){clearInterval(TICK);clearInterval(VTIMER);cancelAnimationFrame(VRAF);$("stage").hidden=true;if(CODE&&ST){ST.phase="end";ST.stage="end";host(ST).catch(()=>{})}ST=null}
+async function tick(){
+  if(busy||!ST)return;busy=true;
+  try{
+    const j=await TT.api({action:"lqPoll",code:CODE,n:ST.phase==="q"?ST.n:-1});
+    if(j.ok){if(j.now)OFF=j.now-Date.now();PLAYERS=j.players||PLAYERS;ANS=j.answers||{};
+      const names=PLAYERS.map(p=>p.name);if(ST.stage==="lobby"&&names.join("|")!==ST.names.join("|")){ST.names=names;await host(ST)}
+      if(ST.stage==="build"&&!left()&&!collected){collected=true;await collect();return}
+      if(ST.stage==="vote"&&!left()){await endVote();return}
+      update()}
+  }catch(e){}finally{busy=false}
+}
+async function startBuild(){ST.stage="build";ST.phase="q";ST.n=++ST.nMax;ST.limit=+$("bmin").value;ST.theme=theme();ANS={};collected=false;const j=await host(ST,{stamp:true,wait:3000});if(!j.ok)alert("Could not start: "+j.error);draw()}
+async function collect(){
+  $("sb").innerHTML='<p class="join">Getting the builds…</p>';
+  try{const j=await TT.api({action:"results",area:"sci"});const rows=j.ok?j.rows:[],by={};
+    rows.filter(r=>String(r.id)==="cisle-ch:"+CODE&&String(r.written||"").indexOf("CIB1:")===0).forEach(r=>{by[(r.name+"|"+r.hour).toLowerCase()]=r});
+    BUILDS=Object.values(by).map(r=>({name:String(r.name),hour:String(r.hour||""),d:String(r.written),n:+r.mc||0}));BUILDS.forEach(b=>{b.img=picture(b.d);SEL[b.d]=b.n>0});
+  }catch(e){BUILDS=[]}
+  ST.stage="gallery";draw()}
+async function startVote(){
+  const pick=BUILDS.filter(b=>SEL[b.d]);if(!pick.length){alert("Pick at least one build.");return}
+  const mix=pick.slice();for(let i=mix.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[mix[i],mix[k]]=[mix[k],mix[i]]}
+  const L="ABCDEFGHIJKLMNOPQRSTUVWXYZ";mix.forEach((b,i)=>b.l=i<26?L[i]:"Z"+(i-25));
+  ST.builds=mix.map(b=>({l:b.l,d:b.d}));ST.voteOrder=mix;ST.stage="vote";ST.phase="q";ST.n=++ST.nMax;ST.round++;ST.limit=+$("vsec").value;ANS={};VI=0;
+  const j=await host(Object.assign({},ST,{voteOrder:undefined}),{stamp:true,wait:1000});if(!j.ok){alert("Could not start the vote: "+j.error);return}if(j.opens)ST.opens=j.opens;draw()}
+function tally(){const v=(ST.builds||[]).map(()=>0);Object.values(ANS).forEach(a=>{const c=Math.round(+a.c);if(c>=0&&c<v.length)v[c]++});return v}
+async function endVote(){const v=tally();ST.res=(ST.builds||[]).map((b,i)=>({l:b.l,v:v[i]})).sort((a,b)=>b.v-a.v);ST.stage="end";ST.phase="end";await host(Object.assign({},ST,{voteOrder:undefined}));clearInterval(VTIMER);draw()}
+function nameOf(l){const b=(ST.voteOrder||[]).find(x=>x.l===l);return b?b.name+(b.hour?" ("+b.hour+")":""):""}
+function draw(){
+  if(!ST)return;const B=$("sb");$("stInfo").textContent="Code "+CODE+" · "+PLAYERS.length+" builder"+(PLAYERS.length===1?"":"s");cancelAnimationFrame(VRAF);clearInterval(VTIMER);
+  if(ST.stage==="lobby"){
+    B.innerHTML=`<p class="join">Open <b>Compound Island</b> on Walker Labs → <b>🏆 Class Build Challenge</b>, and type this code:</p><div class="code">${esc(CODE)}</div><p class="theme">Theme: ${esc(ST.theme)}</p>
+    <div class="players" id="pl"></div><div class="st-btns"><button class="pri" type="button" id="go">🧱 Start building (${mmss(+$("bmin").value)})</button></div>`;
+    $("go").onclick=startBuild;update();return}
+  if(ST.stage==="build"){
+    B.innerHTML=`<p class="theme">Theme: ${esc(ST.theme)}</p><div class="timer" id="tm"></div><p class="sub2" id="cnt"></p><div class="players" id="pl"></div>
+    <p class="sub2">Late joiners can still use code <b>${esc(CODE)}</b>. Green names have turned in a build.</p>
+    <div class="st-btns"><button type="button" class="pri" id="col">📥 Stop building and get the builds</button></div>`;
+    $("col").onclick=async()=>{collected=true;ST.limit=Math.max(0,Math.ceil((now()-ST.opens)/1000));await host(ST);await collect()};update();return}
+  if(ST.stage==="gallery"){
+    B.innerHTML=`<p class="theme">Theme: ${esc(ST.theme)}</p><p class="join">${BUILDS.length} build${BUILDS.length===1?"":"s"} turned in. Pick which ones go to the vote.</p>
+    <div class="gal">${BUILDS.map((b,i)=>`<label><img alt="Build by ${esc(b.name)}" src="${b.img}"><span><input type="checkbox" data-b="${i}" ${SEL[b.d]?"checked":""}> ${NAMES?esc(b.name)+(b.hour?" ("+esc(b.hour)+")":""):"Build "+(i+1)} · ${b.n} blocks</span></label>`).join("")||'<p>No builds yet. Students press 📤 Turn in my build.</p>'}</div>
+    <div class="st-btns"><button class="pri" type="button" id="vote" ${BUILDS.length?"":"disabled"}>🗳️ Start the vote (${mmss(+$("vsec").value)})</button><button type="button" class="ob" id="nm">${NAMES?"Hide names":"Show names"}</button><button type="button" class="ob" id="re">🔄 Check for new builds</button></div>`;
+    B.querySelectorAll("[data-b]").forEach(x=>x.onchange=()=>{SEL[BUILDS[+x.dataset.b].d]=x.checked});
+    $("vote").onclick=startVote;$("nm").onclick=()=>{NAMES=!NAMES;draw()};$("re").onclick=collect;return}
+  if(ST.stage==="vote"){
+    B.innerHTML=`<p class="theme">Vote: ${esc(ST.theme)}</p><div class="timer" id="tm"></div><div class="vote"><div class="vbox"><canvas id="vc" aria-label="The build students are looking at"></canvas><b id="vl"></b></div><div class="bars" id="bars"></div></div>
+    <p class="sub2">Students vote on their own screens. Builds change here every 6 seconds.</p><div class="st-btns"><button type="button" class="ob" id="nxt">Next build ▶</button><button class="pri" type="button" id="end">🏆 End the vote</button></div>`;
+    boardView($("vc"));const shw=()=>{const b=ST.builds[VI%ST.builds.length];if(b){showOnBoard(b.d);$("vl").textContent="Build "+b.l}};shw();
+    VTIMER=setInterval(()=>{VI++;shw()},6000);$("nxt").onclick=()=>{VI++;shw()};$("end").onclick=endVote;update();return}
+  const res=ST.res||[],top=res[0];
+  B.innerHTML=`<h2 style="font:700 clamp(30px,4vw,54px) Fredoka,sans-serif;margin:0">🏆 The class picked Build ${esc(top?top.l:"?")}</h2><p class="theme">${esc(ST.theme)}</p>
+  <div class="vote"><div class="vbox"><canvas id="vc" aria-label="The winning build"></canvas><b>Build ${esc(top?top.l:"")}${NAMES&&top?" · "+esc(nameOf(top.l)):""}</b></div><div class="bars" id="bars"></div></div>
+  <div class="st-btns"><button type="button" class="ob" id="nm">${NAMES?"Hide names":"Show names"}</button><button class="pri" type="button" id="again">🔁 New challenge (same code)</button><button type="button" class="ob" id="done">Done</button></div>`;
+  boardView($("vc"));if(top){const b=ST.builds.find(x=>x.l===top.l);if(b)showOnBoard(b.d)}update();
+  $("nm").onclick=()=>{NAMES=!NAMES;draw()};$("done").onclick=stopCh;
+  $("again").onclick=async()=>{ST.theme=theme();ST.stage="lobby";ST.phase="lobby";ST.builds=[];ST.res=null;ST.voteOrder=null;ST.round++;ST.names=PLAYERS.map(p=>p.name);BUILDS=[];await host(ST);draw()};
+}
+function update(){
+  if(!ST)return;const pl=$("pl"),tm=$("tm");$("stInfo").textContent="Code "+CODE+" · "+PLAYERS.length+" builder"+(PLAYERS.length===1?"":"s");
+  if(pl)pl.innerHTML=PLAYERS.map((p,i)=>`<span class="${ST.stage==="build"&&ANS[i]?"in":""}">${esc(p.name)}${ST.stage==="build"&&ANS[i]?" ✓":""}</span>`).join("")||'<span style="opacity:.7">Waiting for builders…</span>';
+  if(tm){const pre=now()<ST.opens;tm.textContent=pre?"Get ready…":"⏱ "+mmss(left())}
+  const cnt=$("cnt");if(cnt)cnt.textContent=Object.keys(ANS).length+" of "+PLAYERS.length+" turned in";
+  const bars=$("bars");if(bars){const v=ST.stage==="end"?(ST.builds||[]).map(b=>{const r=(ST.res||[]).find(x=>x.l===b.l);return r?r.v:0}):tally(),max=Math.max(1,...v),tot=v.reduce((a,b)=>a+b,0);
+    const order=(ST.builds||[]).map((b,i)=>({b,v:v[i]}));if(ST.stage==="end")order.sort((a,b)=>b.v-a.v);
+    bars.innerHTML=`<p class="sub2" style="margin:0">${tot} vote${tot===1?"":"s"} of ${PLAYERS.length}</p>`+order.map(o=>`<div class="vbar"><b>Build ${esc(o.b.l)}</b><div class="t"><i style="width:${Math.round(100*o.v/max)}%"></i></div><span>${o.v}</span>${NAMES?`<small>${esc(nameOf(o.b.l))}</small>`:""}</div>`).join("")}
+}
+setInterval(()=>{if(ST&&!$("stage").hidden&&(ST.stage==="build"||ST.stage==="vote")){const tm=$("tm");if(tm)tm.textContent=now()<ST.opens?"Get ready…":"⏱ "+mmss(left())}},500);
+}
+</script>
+</body>
+</html>

@@ -105,8 +105,80 @@ var R = [
     fact: 'Sulfur is a yellow nonmetal found near volcanoes and hot springs.',
     use: 'Making rubber tires strong, and fertilizer.', clue: 'Yellow element from volcanoes.' },
   { id: 'ti', f: 'Ti', n: 'Titanium', bn: 'Titanium', k: 'el', a: { Ti: 1 }, b: { c: '#a7adb6', lab: 'Ti' },
-    fact: 'Titanium is as strong as steel but almost half as heavy.', use: 'Airplanes, bike frames and bone implants.', clue: 'Strong, light metal for airplanes.' }
+    fact: 'Titanium is as strong as steel but almost half as heavy.', use: 'Airplanes, bike frames and bone implants.', clue: 'Strong, light metal for airplanes.' },
+  { id: 'vinegar', f: 'CH₃COOH', n: 'Acetic acid (vinegar)', bn: 'Vinegar', k: 'cmp', a: { C: 2, H: 4, O: 2 }, b: { c: '#e8d9a0', lab: 'CH₃COOH', jar: 1 },
+    fact: 'Vinegar is mostly water with a little acetic acid in it. The acid gives vinegar its sour taste and smell.',
+    use: 'Cooking, pickles and salad dressing, and cleaning.', clue: 'Sour liquid for pickles. Same atoms as plastic\'s building block, plus 2 oxygen.' },
+  { id: 'naac', f: 'NaCH₃COO', n: 'Sodium acetate', bn: 'Sodium acetate', k: 'cmp', a: { Na: 1, C: 2, H: 3, O: 2 }, b: { c: '#e7eef7', lab: 'NaCH₃COO' },
+    fact: 'Sodium acetate is left behind when baking soda and vinegar react. It is used in reusable hand warmers ("hot ice") that warm up when they turn solid.',
+    use: 'Reusable hand warmers and salt-and-vinegar chip flavor.', clue: 'Left over after baking soda meets vinegar.' }
 ];
+/* Where each one is found in the real world, for the Compound Journal. */
+var WHERE = {
+  h2o: 'Oceans, lakes, rivers, clouds, ice caps, and inside every living thing.',
+  nacl: 'Seawater, salt lakes, underground salt beds, and the Great Salt Plains in northwest Oklahoma.',
+  sio2: 'Beach sand, quartz crystals, and most rocks in Earth\'s crust.',
+  caco3: 'Limestone, chalk, marble, seashells, coral reefs and eggshells. Oklahoma\'s Arbuckle Mountains are full of limestone.',
+  fe2o3: 'Rust on old metal, red rocks and red soil like Oklahoma red dirt, and iron ore mines.',
+  al2o3: 'Gem mines (rubies and sapphires) and bauxite, the rock aluminum comes from.',
+  tio2: 'Minerals called rutile and ilmenite, often in beach sands, then factories.',
+  baso4: 'Rose rocks in the red sandstone around Norman, Oklahoma, and barite mines.',
+  caso4: 'Gypsum beds, the Gloss Mountains, and selenite crystals at Great Salt Plains State Park.',
+  co2: 'The air (a tiny part of it), your breath, soda bubbles, and volcanoes.',
+  ch4: 'Natural gas wells deep underground (Oklahoma has many), swamps, and cow burps.',
+  nh3: 'Fertilizer plants and farms. Tiny amounts form when living things break down.',
+  c6h12o6: 'Inside plants, fruits and honey, and in your blood as blood sugar.',
+  nahco3: 'Kitchens (boxes of baking soda) and a mineral called nahcolite.',
+  c2h4: 'Natural gas and oil, made into plastic at chemical plants. Ripening fruit gives off a little too.',
+  h2: 'Mostly in water and natural gas, joined with other atoms. The Sun is mostly hydrogen.',
+  o2: 'The air: about 21 out of every 100 molecules. Plants make it.',
+  n2: 'The air: about 78 out of every 100 molecules.',
+  o3: 'The ozone layer, 15 to 35 km up in the sky.',
+  fe: 'Iron ore in rocks, meteorites, and Earth\'s core. Pure iron is made in steel mills.',
+  cu: 'Copper ore in rocks, mined in places like Arizona.',
+  al: 'Bauxite rock, turned into pure aluminum in factories.',
+  au: 'Tiny flakes in rocks and riverbeds, found by gold miners.',
+  c: 'Diamonds form deep underground under huge pressure. Graphite is mined too.',
+  si: 'Sand and quartz, turned into pure silicon in factories.',
+  s: 'Near volcanoes and hot springs, and deep salt domes.',
+  ti: 'Rutile and ilmenite minerals, turned into metal in factories.',
+  vinegar: 'Kitchens and grocery stores. Bacteria make it from fruit juice or alcohol.',
+  naac: 'Hand warmers and food flavors. Made by joining baking soda and vinegar.'
+};
+R.forEach(function (r) { r.where = WHERE[r.id] || ''; });
+
+/* Safe everyday reactions that happen when blocks touch. Every one keeps the same atoms (balanced). */
+var RX = [
+  { id: 'fizz', e: '🫧', n: 'Baking soda + vinegar', eq: 'NaHCO₃ + CH₃COOH → NaCH₃COO + H₂O + CO₂',
+    how: 'Put a Baking soda block touching a Vinegar block.',
+    sign: 'Fizzing bubbles! The bubbles are a new gas, carbon dioxide. A gas forming is a clue that a chemical reaction happened.',
+    atoms: 'Left: 1 Na, 3 C, 5 H, 5 O. Right: 1 Na, 2 + 1 = 3 C, 3 + 2 = 5 H, 2 + 1 + 2 = 5 O. Same atoms, new substances.' },
+  { id: 'rust', e: '🟫', n: 'Iron + water and air', eq: '4 Fe + 3 O₂ → 2 Fe₂O₃',
+    how: 'Put an Iron block touching a Water block and wait a few seconds.',
+    sign: 'The gray iron turns into red-brown rust. A color change is a clue that a new substance formed. Water speeds up rusting, and the oxygen comes from the air.',
+    atoms: 'Left: 4 Fe and 3 × 2 = 6 O. Right: 2 × 2 = 4 Fe and 2 × 3 = 6 O.' },
+  { id: 'photo', e: '🌿', n: 'Photosynthesis', eq: '6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂',
+    how: 'Put a CO₂ tank and a Water block both touching a leaf block (trees and greenhouse plants are leaves). Sunlight does the rest.',
+    sign: 'The plant uses sunlight to turn carbon dioxide and water into sugar and oxygen, and it grows a new leaf.',
+    atoms: 'Left: 6 C, 12 H, 18 O. Right: 6 C, 12 H, 6 + 12 = 18 O.' }
+];
+/* States of matter changes. */
+var ST = [
+  { id: 'freeze', e: '🧊', n: 'Water freezes into ice', how: 'Put a Water block touching a Cooler.', why: 'The cold slows the water molecules down until they lock into place. Ice is still H₂O. Only the state changed, so it is a physical change, not a new substance.' },
+  { id: 'melt', e: '💧', n: 'Ice melts into water', how: 'Put an Ice block touching a Heater.', why: 'Heat makes the molecules move faster, so they slide past each other again. Still H₂O.' },
+  { id: 'boil', e: '♨️', n: 'Water boils into steam', how: 'Put a Water block touching a Heater.', why: 'Even more heat makes the molecules move so fast they fly apart into a gas. The steam rises and spreads out. Still H₂O!' },
+  { id: 'condense', e: '🌧️', n: 'Steam condenses into water', how: 'Let rising steam touch a Cooler.', why: 'Cooling the gas slows the molecules so they come back together as liquid water, just like dew on a cold glass.' }
+];
+/* Element unlocks: rows of the periodic table open up as missions are finished. pos = [period, group]. */
+var UNLOCK = [
+  { after: 0, row: 'Periods 1 and 2', els: ['H', 'C', 'N', 'O'] },
+  { after: 1, row: 'Period 3', els: ['Na', 'Al', 'Si', 'S', 'Cl'] },
+  { after: 2, row: 'Period 4', els: ['Ca', 'Ti', 'Fe', 'Cu'] },
+  { after: 3, row: 'Periods 5 and 6', els: ['Ba', 'Au'] }
+];
+var POS = { H: [1, 1], C: [2, 14], N: [2, 15], O: [2, 16], Na: [3, 1], Al: [3, 13], Si: [3, 14], S: [3, 16], Cl: [3, 17], Ca: [4, 2], Ti: [4, 4], Fe: [4, 8], Cu: [4, 11], Ba: [6, 2], Au: [6, 11] };
+var ZNUM = { H: 1, C: 6, N: 7, O: 8, Na: 11, Al: 13, Si: 14, S: 16, Cl: 17, Ca: 20, Ti: 22, Fe: 26, Cu: 29, Ba: 56, Au: 79 };
+
 var RID = {}; R.forEach(function (r, i) { r.i = i; RID[r.id] = r; });
 
 /* Real substances that are not building blocks here, with a friendly note. Keyed by sorted atom key. */
@@ -218,6 +290,6 @@ var M = [
     ] }
 ];
 
-G.CI = { EL: EL, EL_ORDER: EL_ORDER, R: R, RID: RID, KNOWN: KNOWN, REACTIVE: REACTIVE, M: M };
+G.CI = { EL: EL, EL_ORDER: EL_ORDER, R: R, RID: RID, KNOWN: KNOWN, REACTIVE: REACTIVE, M: M, RX: RX, ST: ST, UNLOCK: UNLOCK, POS: POS, ZNUM: ZNUM };
 if (typeof module !== 'undefined') module.exports = G.CI;
 })();

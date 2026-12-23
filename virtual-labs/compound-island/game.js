@@ -1,18 +1,18 @@
-/* Compound Island: menus, missions, Bonding Bench, Compound Book, questions, saving. */
+/* Compound Island: menus, missions, Bonding Bench, Compound Journal, questions, saving. */
 (function () {
 'use strict';
 var CI = window.CI, V = window.CIV, $ = function (s, r) { return (r || document).querySelector(s); };
 var app = $('#app'), KEY = 'compoundIsland1', ATOMS_PER_TAP = 6;
 var GS = window.MWGame ? MWGame({ name: 'Compound Island', key: 'cisle', area: 'sci', site: 'Science Lab',
   where: function () { return S.m ? S.m.n : (S.free ? 'Free Build' : 'Menu'); },
-  notes: function () { var d = Object.keys(P.disc); return d.length ? 'Compounds and molecules discovered (' + d.length + '): ' + d.map(function (id) { return CI.RID[id].f; }).join(', ') : ''; } })
+  notes: function () { var d = Object.keys(P.disc), r = CI.RX.filter(function (x) { return P.rx[x.id]; }).map(function (x) { return x.n; }), t = CI.ST.filter(function (x) { return P.st[x.id]; }).map(function (x) { return x.n; }); return (d.length ? 'Compounds and molecules discovered (' + d.length + '): ' + d.map(function (id) { return CI.RID[id].f; }).join(', ') : '') + (r.length ? '\nReactions seen: ' + r.join('; ') : '') + (t.length ? '\nState changes seen: ' + t.join('; ') : ''); } })
   : { answer: function () {}, run: function () {}, box: function () {} };
 GS.box($('#save'));
 var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- saved progress ---------- */
 var P = (function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
-P.stars = P.stars || {}; P.disc = P.disc || {}; P.cur = P.cur || {};
+P.stars = P.stars || {}; P.disc = P.disc || {}; P.cur = P.cur || {}; P.made = P.made || {}; P.first = P.first || {}; P.rx = P.rx || {}; P.st = P.st || {}; P.chw = P.chw || {};
 function store() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
 var saveT = null; function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveRun, 600); }
 
@@ -29,6 +29,17 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 function dot(e, big) { var x = CI.EL[e]; return '<span class="dot" style="background:' + x.c + ';color:' + (x.ink === '#ffffff' ? '#fff' : x.ink) + '"' + (big ? ' aria-hidden="true"' : '') + '>' + e + '</span>'; }
 function atomWords(a) { return Object.keys(a).map(function (e) { return a[e] + ' ' + CI.EL[e].n.toLowerCase() + (a[e] > 1 ? ' atoms' : ' atom'); }).join(', '); }
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function teacherHere() { try { if (sessionStorage.getItem('mwTeacherToken')) return true; var r = JSON.parse(localStorage.getItem('mwTeacherRemember') || 'null'); return !!(r && r.token && r.exp > Date.now()); } catch (e) { return false; } }
+function missionsDone() { var n = 0; for (var i = 0; i < CI.M.length; i++) { if (P.stars[CI.M[i].id]) n = i + 1; } return n; }
+function unlockedEls() { var d = teacherHere() ? 99 : missionsDone(), o = []; CI.UNLOCK.forEach(function (u) { if (u.after <= d) o = o.concat(u.els); }); return o; }
+function unlockOf(e) { var u = CI.UNLOCK.find(function (x) { return x.els.indexOf(e) >= 0; }); return u ? u.after : 0; }
+function missionOpen(i) { return i === 0 || teacherHere() || !!P.stars[CI.M[i].id] || !!P.cur[CI.M[i].id] || !!P.stars[CI.M[i - 1].id]; }
+function ptable(small) {
+  var ok = unlockedEls(), cells = '';
+  CI.EL_ORDER.forEach(function (e) { var p = CI.POS[e], on = ok.indexOf(e) >= 0, x = CI.EL[e];
+    cells += '<span class="pt' + (on ? '' : ' lock') + '" style="grid-row:' + (p[0] === 6 ? 5 : p[0]) + ';grid-column:' + p[1] + ';' + (on ? 'background:' + x.c + ';color:' + (x.ink === '#ffffff' ? '#fff' : x.ink) : '') + '" title="' + x.n + (on ? '' : ': unlocks after Mission ' + unlockOf(e)) + '"><b>' + e + '</b>' + (small ? '' : '<small>' + CI.ZNUM[e] + '</small>') + (on ? '' : '<i aria-hidden="true">🔒</i>') + '</span>'; });
+  return '<div class="ptab" role="img" aria-label="Periodic table with ' + ok.length + ' of 15 game elements unlocked: ' + ok.join(', ') + '">' + cells + '</div>';
+}
 function isDark() { var t = document.documentElement.getAttribute('data-wl-theme'); return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); }
 
 /* ---------- run state ---------- */
@@ -38,29 +49,33 @@ var R = null, cam = null, dirty = true;
 function saveRun() {
   if (!S.w) return;
   var o = { w: S.w.save(), atoms: S.atoms, inv: S.inv, fails: S.fails, tfirst: S.tfirst, bonus: S.bonus, done: S.done, cam: [cam.t, cam.yaw, cam.pitch, cam.dist] };
-  if (S.free) P.free = o; else P.cur[S.m.id] = o;
+  if (S.ch) P.chw[S.ch.code] = o; else if (S.free) P.free = o; else P.cur[S.m.id] = o;
   store();
 }
 
 /* ---------- menu ---------- */
 function menu() {
-  stopLoop(); R = null; S.m = null; S.free = false; S.w = null;
+  stopLoop(); stopTick(); stopCh(); R = null; S.m = null; S.free = false; S.ch = null; S.w = null;
   var next = CI.M.find(function (m) { return !P.stars[m.id]; });
   var nd = Object.keys(P.disc).length;
   app.innerHTML = '<div class="card hero"><div><h2>Build an island out of real chemistry</h2>' +
     '<p>Every block on Compound Island is made of atoms. Tap atom crystals to collect atoms. Take them to the <b>Bonding Bench</b> and join them into real compounds like water (H₂O), salt (NaCl) and limestone (CaCO₃). Then build with the blocks you made.</p>' +
     '<p class="k">Drag to turn the island. Pinch or scroll to zoom. Two fingers or right-drag to slide. Keyboard: arrows move the gold box, Enter uses your tool, Q and E turn, + and − zoom.</p>' +
-    '<div class="row"><button type="button" id="bookB" class="g">📖 Compound Book (' + nd + ' of ' + CI.R.length + ')</button><button type="button" id="freeB" class="g">🏗️ Free Build</button></div></div>' +
+    '<div class="row"><button type="button" id="bookB" class="g">📓 Compound Journal (' + nd + ' of ' + CI.R.length + ')</button><button type="button" id="freeB" class="g">🏗️ Free Build</button><button type="button" id="chB" class="g">🏆 Class Build Challenge</button></div></div>' +
     '<canvas class="heropic" id="heroCv" aria-label="A small block island with a lighthouse"></canvas></div>' +
     '<h2 style="margin-top:18px">Missions</h2><div class="chaps">' + CI.M.map(function (m, i) {
-      var st = P.stars[m.id] || 0, has = !!P.cur[m.id];
+      var st = P.stars[m.id] || 0, has = !!P.cur[m.id], open = missionOpen(i);
+      if (!open) return '<button type="button" disabled data-lock="' + i + '"><span class="e" aria-hidden="true">🔒</span><b>' + (i + 1) + '. ' + m.n + '</b><small>Finish Mission ' + i + ' to open this one.</small></button>';
       return '<button type="button" data-m="' + i + '"' + (next === m ? ' class="next"' : '') + '><span class="e" aria-hidden="true">' + m.e + '</span><b>' + (i + 1) + '. ' + m.n + '</b><small>' + esc(m.goal) + '</small>' +
         '<span class="stars" aria-label="' + st + ' of 3 stars">' + '★'.repeat(st) + '<span style="opacity:.3">' + '★'.repeat(3 - st) + '</span></span>' + (has && !st ? '<small>In progress</small>' : '') + '</button>';
     }).join('') + '</div>' +
+    '<div class="card" style="margin-top:14px"><h2>🔓 Element unlocks</h2><p class="k" style="margin:4px 0 8px">New rows of the periodic table open as you finish missions. Unlocked elements are yours to use in Free Build.' + (teacherHere() ? ' You are signed in as a teacher, so everything is open on this device.' : '') + '</p>' + ptable() +
+    '<p class="k" style="margin:8px 0 0">' + CI.UNLOCK.map(function (u) { return (u.after ? 'After Mission ' + u.after : 'From the start') + ': ' + u.row + ' (' + u.els.join(', ') + ')'; }).join(' · ') + '</p></div>' +
     '<div class="safe">🧪 In the game you snap atoms together at the bench. Real chemists join elements with reactions in a lab, with safety gear. Never mix chemicals at home.</div>';
   app.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { intro(CI.M[+b.dataset.m]); }; });
   $('#bookB').onclick = function () { openBook(); };
   $('#freeB').onclick = function () { startFree(); };
+  $('#chB').onclick = function () { chJoinScreen(); };
   heroPic();
 }
 function heroPic() {
@@ -96,14 +111,14 @@ function intro(m) {
 function startFree() { play(null, P.free || null); }
 
 /* ---------- play screen ---------- */
-function play(m, saved) {
-  S.m = m; S.free = !m; S.sel = null; S.hover = null; S.ghost = null; S.kbd = false;
-  S.w = V.makeIsland(m, m ? 11 + CI.M.indexOf(m) * 7 : 99);
+function play(m, saved, ch) {
+  stopTick(); S.m = m; S.free = !m; S.ch = ch || null; S.sel = null; S.hover = null; S.ghost = null; S.kbd = false; S.fx = []; S.rustT = {};
+  S.w = ch ? V.challengeWorld() : V.makeIsland(m, m ? 11 + CI.M.indexOf(m) * 7 : 99);
   S.atoms = {}; S.inv = {}; S.fails = {}; S.tfirst = {}; S.bonus = false; S.done = false;
   if (saved) { try { S.w.load(saved.w); } catch (e) {} S.atoms = saved.atoms || {}; S.inv = saved.inv || {}; S.fails = saved.fails || {}; S.tfirst = saved.tfirst || {}; S.bonus = !!saved.bonus; S.done = !!saved.done; }
   S.tool = S.free ? 'build' : 'take';
   app.innerHTML = '<div class="play"><div><div class="view" id="view"><canvas id="cv" tabindex="0" role="application" aria-label="3D view of Compound Island. Drag to turn. Use the arrow keys to move the gold box and Enter to use your tool." aria-describedby="kbhelp"></canvas>' +
-    '<div class="hud"><div class="tag" id="tag"></div><div class="topbtns"><button type="button" id="benchB" aria-label="Open the Bonding Bench">⚗️ Bench</button><button type="button" id="bookB2" aria-label="Open the Compound Book">📖</button><button type="button" id="helpB" aria-label="How to play">?</button><button type="button" id="menuB" aria-label="Back to missions">☰</button></div></div>' +
+    '<div class="hud"><div class="tag" id="tag"></div><div class="topbtns"><button type="button" id="benchB" aria-label="Open the Bonding Bench">⚗️ Bench</button><button type="button" id="bookB2" aria-label="Open the Compound Journal">📓</button><button type="button" id="helpB" aria-label="How to play">?</button><button type="button" id="menuB" aria-label="Back to missions">☰</button></div></div>' +
     '<div class="pad" role="group" aria-label="Camera"><button type="button" data-c="rl" aria-label="Turn left">⟲</button><button type="button" data-c="up" aria-label="Slide away">▲</button><button type="button" data-c="rr" aria-label="Turn right">⟳</button>' +
     '<button type="button" data-c="lf" aria-label="Slide left">◀</button><button type="button" data-c="dn" aria-label="Slide closer">▼</button><button type="button" data-c="rt" aria-label="Slide right">▶</button>' +
     '<button type="button" data-c="zi" aria-label="Zoom in">＋</button><button type="button" data-c="ho" aria-label="Back to the building area">⌂</button><button type="button" data-c="zo" aria-label="Zoom out">－</button></div>' +
@@ -112,23 +127,23 @@ function play(m, saved) {
     '<div class="hot" id="hot" role="group" aria-label="Your blocks"></div>' +
     '<p class="sr" id="kbhelp">Arrow keys move the gold box. Enter uses your tool there. Q and E turn the island. Plus and minus zoom.</p></div>' +
     '<div class="side"><div class="card goal" id="goal"></div><div class="card"><h3>Your atoms</h3><div class="atoms" id="atoms" style="margin-top:6px"></div>' +
-    '<div class="row"><button type="button" id="benchB2">⚗️ Open the Bonding Bench</button>' + (m ? '<button type="button" class="g" id="findB">📍 Find an atom crystal</button>' : '') + '</div></div><div class="card" id="info" aria-live="polite"></div></div></div>' +
+    '<div class="row"><button type="button" id="benchB2">⚗️ Open the Bonding Bench</button>' + (m ? '<button type="button" class="g" id="findB">📍 Find an atom crystal</button>' : '') + '</div></div><div class="card" id="info" aria-live="polite"><h3>Try this</h3><p class="k">Put a Water block next to a ❄️ Cooler or 🔥 Heater. Put Baking soda next to Vinegar. The 📓 journal lists every reaction to find.</p></div></div></div>' +
     dialogs();
-  try { R = new V.Renderer($('#cv')); } catch (e) { $('#view').innerHTML = '<div class="nogl"><h3>3D is turned off on this device</h3><p>This game needs WebGL. Try Chrome, or ask Mr. Walker to check the device settings.</p></div>'; return; }
+  try { R = new V.Renderer($('#cv')); } catch (e) { $('#view').innerHTML = '<div class="nogl"><h3>3D is turned off on this device</h3><p>This game needs WebGL, which this browser has turned off. Try it in Chrome on a school Chromebook, or ask Mr. Walker to check the device settings.</p></div>'; wirePanel(); refreshAll(); return; }
   R.dark = isDark();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (R) { R.uploadAtlas(); dirty = true; } refreshHot(); });
   cam = new V.Camera(); homeCam(); if (saved && saved.cam) { cam.t = saved.cam[0]; cam.yaw = saved.cam[1]; cam.pitch = saved.cam[2]; cam.dist = saved.cam[3]; cam.clamp(); }
   var z = zone(); S.cur = { x: z[0] + (z[2] >> 1), z: z[1] + (z[3] >> 1) };
   wireView(); wirePanel();
-  setTool(S.tool); refreshAll(); startLoop();
-  if (!saved) setTimeout(function () { help(true); }, 50);
+  setTool(S.tool); refreshAll(); startLoop(); startTick();
+  if (!saved && !ch) setTimeout(function () { help(true); }, 50);
 }
-function zone() { return S.m ? S.m.zone : [12, 12, 12, 12]; }
+function zone() { return S.ch ? V.CZ : S.m ? S.m.zone : [12, 12, 12, 12]; }
 function homeCam() { var z = zone(); cam.t = [z[0] + z[2] / 2, V.GROUND + 1, z[1] + z[3] / 2]; cam.dist = S.m && S.m.feature === 'river' ? 24 : 22; cam.pitch = 0.8; cam.yaw = 0.7; cam.clamp(); dirty = true; }
 
 function dialogs() {
   return '<dialog id="dBench" aria-labelledby="dBenchH"><div class="dh"><h2 id="dBenchH">⚗️ Bonding Bench</h2><button type="button" class="g" data-close>Close</button></div><div class="db" id="benchBody"></div></dialog>' +
-    '<dialog id="dBook" aria-labelledby="dBookH"><div class="dh"><h2 id="dBookH">📖 Compound Book</h2><button type="button" class="g" data-close>Close</button></div><div class="db" id="bookBody"></div></dialog>' +
+    '<dialog id="dBook" aria-labelledby="dBookH"><div class="dh"><h2 id="dBookH">📓 Compound Journal</h2><button type="button" class="g" data-close>Close</button></div><div class="db" id="bookBody"></div></dialog>' +
     '<dialog id="dQ" aria-labelledby="dQH"><div class="dh"><h2 id="dQH">Mission check</h2><button type="button" class="g" data-close>Not yet</button></div><div class="db" id="qBody"></div></dialog>' +
     '<dialog id="dHelp" aria-labelledby="dHelpH"><div class="dh"><h2 id="dHelpH">How to play</h2><button type="button" class="g" data-close>Got it</button></div><div class="db" id="helpBody"></div></dialog>';
 }
@@ -141,6 +156,7 @@ function wirePanel() {
   var fb = $('#findB'); if (fb) fb.onclick = findCrystal;
   $('#helpB').onclick = function () { help(false); };
   $('#menuB').onclick = function () { saveRun(); menu(); };
+  if (S.ch) $('#menuB').setAttribute('aria-label', 'Leave the challenge');
   app.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { camBtn(b.dataset.c); }; });
 }
 var findI = 0;
@@ -245,6 +261,7 @@ function hoverAt(e) {
 function inZone(x, z) { var q = zone(); return x >= q[0] && x < q[0] + q[2] && z >= q[1] && z < q[1] + q[3]; }
 
 /* ---------- acting on a block ---------- */
+var TOOLS = { heat: { id: 25, n: 'Heater', e: '🔥' }, cold: { id: 26, n: 'Cooler', e: '❄️' } };
 function act(h) {
   if (!h) { toast('Tap a block on the island.'); return; }
   var b = V.BT[h.id];
@@ -255,16 +272,20 @@ function act(h) {
       S.w.set(h.x, h.y, h.z, 0); S.inv[b.rid] = (S.inv[b.rid] || 0) + 1; changed();
       toast('Picked up 1 ' + b.n + ' block.'); return;
     }
+    if (b.kind === 'tool') { S.w.set(h.x, h.y, h.z, 0); changed(); toast('Took away the ' + b.n + '. You always have more.'); return; }
+    if (h.id === 27) { S.w.set(h.x, h.y, h.z, 0); S.inv.h2o = (S.inv.h2o || 0) + 1; changed(); toast('The ice melted in your hands. You got 1 Water block.'); return; }
     showInfo(h); toast(b.n + ' is part of the island. You can collect atom crystals and pick up blocks you built.'); return;
   }
   if (S.tool === 'build') {
     if (b.kind === 'dep' && !S.sel) { collect(h, b); return; }
     if (!S.sel) { toast('Make blocks at the Bonding Bench first, then pick one below.'); return; }
-    if (!S.free && !(S.inv[S.sel] > 0)) { toast('You are out of ' + CI.RID[S.sel].bn + ' blocks. Make more at the Bonding Bench.'); return; }
+    if (!TOOLS[S.sel] && !S.free && !(S.inv[S.sel] > 0)) { toast('You are out of ' + CI.RID[S.sel].bn + ' blocks. Make more at the Bonding Bench.'); return; }
     var x = h.px, y = h.py, z = h.pz, cur = S.w.get(x, y, z);
     if (!S.w.inb(x, y, z)) { toast('That is past the edge of the island map.'); return; }
     if (cur && !V.BT[cur].sea) { toast('Something is already there.'); return; }
     if (y >= V.H - 1) { toast('That is as high as you can build.'); return; }
+    if (S.ch && (!inZone(x, z) || y > V.GROUND + V.CH)) { toast('Build inside the gold outline, up to ' + V.CH + ' blocks tall.'); return; }
+    if (TOOLS[S.sel]) { S.w.set(x, y, z, TOOLS[S.sel].id); changed(); return; }
     S.w.set(x, y, z, V.recId(S.sel)); if (!S.free) S.inv[S.sel]--;
     changed();
   }
@@ -290,7 +311,9 @@ function showInfo(h) {
   } else if (b.kind === 'rec') {
     var r = CI.RID[b.rid];
     html = '<h3>' + esc(r.bn) + ' · ' + r.f + '</h3><p class="k">' + esc(r.n) + ' · ' + (r.k === 'cmp' ? 'compound' : r.k === 'mol' ? 'molecule of one element' : 'element') + ' · ' + atomWords(r.a) + '</p><p>' + esc(r.fact) + '</p><p class="k">Real uses: ' + esc(r.use) + '</p>';
-  } else html = '<h3>' + b.n + '</h3><p class="k">Part of the island. Build on top of it.</p>';
+  } else if (b.kind === 'tool') html = '<h3>' + (h.id === 25 ? '🔥' : '❄️') + ' ' + b.n + '</h3><p>' + (h.id === 25 ? 'A Heater warms the blocks it touches. Ice melts into water, and water boils into steam.' : 'A Cooler chills the blocks it touches. Water freezes into ice, and steam condenses back into water.') + '</p>';
+  else if (h.id === 27) html = '<h3>🧊 Ice · H₂O</h3><p>Ice is solid water. The molecules are locked in place, but each one is still 2 hydrogen atoms and 1 oxygen atom.</p>';
+  else html = '<h3>' + b.n + '</h3><p class="k">Part of the island. Build on top of it.</p>';
   el.innerHTML = html;
 }
 var WHERE = { H: 'in water and in natural gas.', C: 'in coal, oil, living things and limestone.', N: 'in the air. About 78% of air is nitrogen.', O: 'in the air, in water and in most rocks.', Na: 'in salt and seawater, joined with other elements.',
@@ -302,7 +325,8 @@ function realWhere(e) { return WHERE[e] || 'in rocks.'; }
 function refreshAll() { refreshAtoms(); refreshHot(); refreshGoal(); }
 function refreshAtoms() {
   var el = $('#atoms'); if (!el) return;
-  if (S.free) { el.innerHTML = '<span class="k">Free Build: you have all the atoms you want. Make any compound you discover, then build as much as you like.</span>'; return; }
+  if (S.ch) { el.innerHTML = '<span class="k">Class challenge: you have every element. Join them into compounds at the Bonding Bench.</span>'; return; }
+  if (S.free) { el.innerHTML = '<span class="k">Free Build: you have all the atoms you want of every element you have unlocked (' + unlockedEls().length + ' of 15). Make any compound you discover, then build as much as you like.</span>'; return; }
   var ks = CI.EL_ORDER.filter(function (e) { return S.atoms[e] > 0; });
   el.innerHTML = ks.length ? ks.map(function (e) { return '<span class="atom">' + dot(e) + '<b>' + S.atoms[e] + '</b><span class="sr"> ' + CI.EL[e].n + ' atoms</span></span>'; }).join('') : '<span class="k">None yet. Use 🖐 Collect and tap the glowing atom crystals on the island.</span>';
 }
@@ -310,7 +334,13 @@ function refreshHot() {
   var el = $('#hot'); if (!el) return;
   var ids = S.free ? CI.R.filter(function (r) { return P.disc[r.id]; }).map(function (r) { return r.id; }) : CI.R.filter(function (r) { return S.inv[r.id] > 0 || r.id === S.sel; }).map(function (r) { return r.id; });
   el.innerHTML = '';
-  if (!ids.length) { el.innerHTML = '<span class="k" style="padding:8px">Your blocks show up here after you make them at the ⚗️ Bonding Bench.</span>'; return; }
+  Object.keys(TOOLS).forEach(function (k) {
+    var t = TOOLS[k], b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(S.sel === k));
+    b.appendChild(V.blockIcon(t.id, 34)); var sp = document.createElement('span'); sp.innerHTML = t.n + '<br><span class="n">∞</span>'; b.appendChild(sp);
+    b.setAttribute('aria-label', t.n + ', always available. It ' + (k === 'heat' ? 'heats' : 'cools') + ' the blocks it touches.');
+    b.onclick = function () { S.sel = k; setTool('build'); refreshHot(); }; el.appendChild(b);
+  });
+  if (!ids.length) { el.insertAdjacentHTML('beforeend', '<span class="k" style="padding:8px">Your blocks show up here after you make them at the ⚗️ Bonding Bench.</span>'); return; }
   ids.forEach(function (id) {
     var r = CI.RID[id], b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(S.sel === id));
     b.appendChild(V.blockIcon(V.recId(id), 34));
@@ -338,9 +368,10 @@ function check() {
 }
 function refreshGoal() {
   var el = $('#goal'), tag = $('#tag'); if (!el) return;
+  if (S.ch) { chGoal(el, tag); return; }
   if (S.free) {
     tag.innerHTML = '<b>🏗️ Free Build</b>';
-    el.innerHTML = '<h3>Free Build</h3><p>Build anything you want. Every compound you discover in the Compound Book becomes a block you can use as much as you like.</p><p class="k">' + Object.keys(P.disc).length + ' of ' + CI.R.length + ' discovered.</p>' +
+    el.innerHTML = '<h3>Free Build</h3><p>Build anything you want. Every compound you discover in the Compound Journal becomes a block you can use as much as you like.</p><p class="k">' + Object.keys(P.disc).length + ' of ' + CI.R.length + ' discovered.</p>' +
       '<div class="row"><button type="button" class="g" id="clearFree">Start a fresh island</button></div>';
     $('#clearFree').onclick = function () { var bt = $('#clearFree'); if (bt.dataset.sure) { P.free = null; store(); play(null, null); } else { bt.dataset.sure = '1'; bt.textContent = 'Press again to clear your Free Build'; } };
     return;
@@ -383,7 +414,15 @@ function frame() {
   if (S.w.ver !== lastVer) { R.setWorld(S.w); lastVer = S.w.ver; dirty = true; }
   if (!dirty) return; dirty = false;
   var ex = [], z = zone();
-  if (!S.free) {
+  if (S.ch) { var cl = V.rectLines(z[0], z[1], z[2], z[3], V.GROUND + 1); [[z[0], z[1]], [z[0] + z[2], z[1]], [z[0], z[1] + z[3]], [z[0] + z[2], z[1] + z[3]]].forEach(function (c) { cl.push(c[0], V.GROUND + 1, c[1], c[0], V.GROUND + 1 + V.CH, c[1]); }); ex.push({ v: cl, c: [0.95, 0.71, 0.2, 1], top: true }); }
+  if (S.fx && S.fx.length) {
+    var now = performance.now(), fl = [];
+    S.fx = S.fx.filter(function (f) { return now - f.t < 1800; });
+    S.fx.forEach(function (f) { var a = (now - f.t) / 1800; for (var k = 0; k < 5; k++) { var px = f.x + 0.2 + ((k * 37) % 7) / 10, pz = f.z + 0.2 + ((k * 53) % 7) / 10, py = f.y + 1 + a * 1.8 + k * 0.15; fl = fl.concat(V.boxLines(px, py, pz, -0.42)); } });
+    if (fl.length) ex.push({ v: fl, c: [1, 1, 1, 0.9] });
+    if (S.fx.length) dirty = true;
+  }
+  if (S.m) {
     var zy = S.m.feature === 'pond' ? V.GROUND : V.GROUND + 1, zl = V.rectLines(z[0], z[1], z[2], z[3], zy).concat(V.rectLines(z[0] + 0.06, z[1] + 0.06, z[2] - 0.12, z[3] - 0.12, zy));
     [[z[0], z[1]], [z[0] + z[2], z[1]], [z[0], z[1] + z[3]], [z[0] + z[2], z[1] + z[3]]].forEach(function (c) { zl.push(c[0], zy, c[1], c[0], zy + 1.6, c[1]); });
     ex.push({ v: zl, c: [0.95, 0.71, 0.2, 1], top: true });
@@ -399,13 +438,67 @@ function frame() {
   R.draw(cam, ex);
 }
 
+/* ---------- reactions and states of matter (checked twice a second) ---------- */
+var tickT = 0;
+function startTick() { stopTick(); tickT = setInterval(tick, 550); }
+function stopTick() { if (tickT) clearInterval(tickT); tickT = 0; }
+var NB = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+function nbr(x, y, z, test) { for (var k = 0; k < 6; k++) { var a = x + NB[k][0], b = y + NB[k][1], c = z + NB[k][2], id = S.w.get(a, b, c); if (id && test(id)) return [a, b, c]; } return null; }
+function tick() {
+  if (!S.w || !R || document.hidden) return;
+  var w = S.w, W = V.W, D = V.D, ID = { water: V.recId('h2o'), soda: V.recId('nahco3'), vin: V.recId('vinegar'), naac: V.recId('naac'), fe: V.recId('fe'), rust: V.recId('fe2o3'), co2: V.recId('co2'), sugar: V.recId('c6h12o6'), o2: V.recId('o2') };
+  var ev = [], ch = [], moved = {};
+  var heat = function (id) { return id === 25; }, cold = function (id) { return id === 26; };
+  for (var y = 1; y < V.H; y++) for (var z = 0; z < D; z++) for (var x = 0; x < W; x++) {
+    var i = x + z * W + y * W * D, id = w.c[i]; if (!id || moved[i]) continue;
+    if (id === ID.water) {
+      if (nbr(x, y, z, cold)) { ch.push([x, y, z, 27]); ev.push(['st', 'freeze', x, y, z]); }
+      else if (nbr(x, y, z, heat)) { ch.push([x, y, z, 28]); ev.push(['st', 'boil', x, y, z]); }
+      else { var fe = nbr(x, y, z, function (q) { return q === ID.fe; }); if (fe) { var k = fe.join(','); S.rustT[k] = (S.rustT[k] || 0) + 1; if (S.rustT[k] >= 6) { delete S.rustT[k]; ch.push([fe[0], fe[1], fe[2], ID.rust]); ev.push(['rx', 'rust', fe[0], fe[1], fe[2]]); } } }
+    } else if (id === 27) {
+      if (nbr(x, y, z, heat)) { ch.push([x, y, z, ID.water]); ev.push(['st', 'melt', x, y, z]); }
+    } else if (id === 28) {
+      if (nbr(x, y, z, cold)) { ch.push([x, y, z, ID.water]); ev.push(['st', 'condense', x, y, z]); }
+      else if (y >= V.GROUND + 9 || w.get(x, y + 1, z)) { ch.push([x, y, z, 0]); if (!S.steamTold) { S.steamTold = 1; toast('♨️ The steam spread out into the air as water vapor. The water molecules are still there, just too spread out to see.'); } }
+      else { ch.push([x, y, z, 0], [x, y + 1, z, 28]); moved[i + W * D] = 1; }
+    } else if (id === ID.soda) {
+      var v = nbr(x, y, z, function (q) { return q === ID.vin; });
+      if (v) { ch.push([x, y, z, ID.naac], [v[0], v[1], v[2], ID.water]); moved[v[0] + v[2] * W + v[1] * W * D] = 1; S.inv.co2 = (S.inv.co2 || 0) + 1; ev.push(['rx', 'fizz', x, y, z], ['fx', '', v[0], v[1], v[2]]); P.disc.naac = 1; P.disc.co2 = 1; }
+    } else if (id === 7) {
+      var c2 = nbr(x, y, z, function (q) { return q === ID.co2; }), h2 = nbr(x, y, z, function (q) { return q === ID.water; });
+      if (c2 && h2) { ch.push([c2[0], c2[1], c2[2], ID.sugar], [h2[0], h2[1], h2[2], ID.o2]); moved[c2[0] + c2[2] * W + c2[1] * W * D] = moved[h2[0] + h2[2] * W + h2[1] * W * D] = 1;
+        var up = [[0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]].find(function (d) { return !w.get(x + d[0], y + d[1], z + d[2]) && w.inb(x + d[0], y + d[1], z + d[2]); });
+        if (up) ch.push([x + up[0], y + up[1], z + up[2], 7]);
+        P.disc.c6h12o6 = 1; P.disc.o2 = 1; ev.push(['rx', 'photo', x, y, z]); }
+    }
+  }
+  if (!ch.length) return;
+  ch.forEach(function (c) { w.set(c[0], c[1], c[2], c[3]); });
+  var said = false;
+  ev.forEach(function (e) {
+    if (e[0] !== 'st' || !RM) S.fx.push({ x: e[2], y: e[3], z: e[4], t: performance.now() });
+    if (e[0] === 'fx' || said) return;
+    var list = e[0] === 'rx' ? CI.RX : CI.ST, it = list.find(function (q) { return q.id === e[1]; }), book = e[0] === 'rx' ? P.rx : P.st, isNew = !book[e[1]];
+    book[e[1]] = 1; said = true;
+    if (e[0] === 'rx') { toast(it.e + ' ' + (isNew ? 'New reaction! ' : '') + it.n + ': ' + it.sign.split('. ')[0] + '.'); showRx(it); }
+    else { toast(it.e + ' ' + it.n + '. Still H₂O!'); if (isNew) showSt(it); }
+  });
+  store(); changed();
+}
+function showRx(it) {
+  var el = $('#info'); if (!el) return;
+  el.innerHTML = '<h3>' + it.e + ' Reaction: ' + esc(it.n) + '</h3><p class="big" style="font-size:20px">' + it.eq + '</p><p>' + esc(it.sign) + '</p><p class="k">Count the atoms. ' + esc(it.atoms) + '</p>' + (it.id === 'fizz' ? '<p class="k">The CO₂ gas went into your blocks as 1 CO₂ tank.</p>' : '');
+}
+function showSt(it) { var el = $('#info'); if (el) el.innerHTML = '<h3>' + it.e + ' ' + esc(it.n) + '</h3><p>' + esc(it.why) + '</p>'; }
+
 /* ---------- Bonding Bench ---------- */
 var B = { a: {}, n: 1, fb: '', ok: 0 };
 function openBench() { B.fb = ''; renderBench(); openD('dBench'); }
 function have(e) { return S.free ? Infinity : (S.atoms[e] || 0); }
 function renderBench() {
   var m = S.m, body = $('#benchBody');
-  var els = S.free ? CI.EL_ORDER : CI.EL_ORDER.filter(function (e) { return S.atoms[e] > 0 || B.a[e]; });
+  var ul = S.ch ? CI.EL_ORDER : unlockedEls(), locked = S.free && !S.ch ? CI.EL_ORDER.filter(function (e) { return ul.indexOf(e) < 0; }) : [];
+  var els = S.free ? CI.EL_ORDER.filter(function (e) { return ul.indexOf(e) >= 0; }) : CI.EL_ORDER.filter(function (e) { return S.atoms[e] > 0 || B.a[e]; });
   var tg = m ? m.targets.map(function (id) {
     var r = CI.RID[id];
     return '<div class="tcard"><b>' + r.f + '</b> ' + esc(r.bn) + (m.clue === 'full' ? '<br><span class="k">' + atomWords(r.a) + '</span>' : '<br><button type="button" class="g" style="min-height:34px;font-size:13px;padding:2px 8px" data-read="' + id + '">How do I read ' + r.f + '?</button><span class="k" id="rd-' + id + '"></span>') + '</div>';
@@ -417,7 +510,7 @@ function renderBench() {
     '<h3>Tap an atom to add it</h3>' + (els.length ? '<div class="pick">' + els.map(function (e) {
       var hv = have(e), left = hv === Infinity ? '∞' : Math.max(0, hv - (B.a[e] || 0) * B.n);
       return '<button type="button" data-add="' + e + '" aria-label="Add one ' + CI.EL[e].n + ' atom' + (hv === Infinity ? '' : ', you have ' + hv) + '">' + dot(e, 1) + '<span>' + CI.EL[e].n + '</span><span class="k">' + (hv === Infinity ? '∞' : hv) + '</span></button>';
-    }).join('') + '</div>' : '<p class="k">You have no atoms yet. Close the bench and tap atom crystals with 🖐 Collect.</p>') +
+    }).join('') + locked.map(function (e) { return '<button type="button" disabled aria-label="' + CI.EL[e].n + ' is locked until you finish Mission ' + unlockOf(e) + '"><span class="dot" style="width:34px;height:34px;background:#8894a8;color:#fff" aria-hidden="true">' + e + '</span><span>🔒 ' + CI.EL[e].n + '</span><span class="k">Mission ' + unlockOf(e) + '</span></button>'; }).join('') + '</div>' : '<p class="k">You have no atoms yet. Close the bench and tap atom crystals with 🖐 Collect.</p>') +
     '<div class="benchbox"><canvas id="mol" width="400" height="320" aria-hidden="true"></canvas><div>' +
     '<p class="big" aria-live="polite">' + (t ? fmt(B.a) : '—') + '</p><p class="k" style="margin:2px 0 8px">' + (t ? t + ' atoms: ' + atomWords(B.a) : 'The bench is empty.') + '</p>' +
     '<div class="chiprow">' + Object.keys(B.a).map(function (e) { return '<span class="chip">' + dot(e) + ' ×' + B.a[e] + ' <button type="button" data-rem="' + e + '" aria-label="Take off one ' + CI.EL[e].n + ' atom">−</button><button type="button" data-add="' + e + '" aria-label="Add one ' + CI.EL[e].n + ' atom">+</button></span>'; }).join('') + '</div>' +
@@ -447,7 +540,7 @@ function bond() {
     if (!S.free) { for (var e in a) if (a[e] * n > (S.atoms[e] || 0)) { B.fb = 'Not enough atoms to make ' + n + '. You need ' + a[e] * n + ' ' + e + ' and have ' + (S.atoms[e] || 0) + '. Try a smaller number.'; B.ok = -1; renderBench(); return; } }
     if (!S.free) for (e in a) S.atoms[e] -= a[e] * n;
     S.inv[r.id] = (S.inv[r.id] || 0) + n;
-    var isNew = !P.disc[r.id]; P.disc[r.id] = 1; store();
+    var isNew = !P.disc[r.id]; P.disc[r.id] = 1; P.made[r.id] = (P.made[r.id] || 0) + n; if (!P.first[r.id]) P.first[r.id] = new Date().toISOString().slice(0, 10); store();
     if (S.m && S.m.targets.indexOf(r.id) >= 0 && !S.tfirst[r.id]) { S.tfirst[r.id] = 1; GS.answer('7.PS1.1', !S.fails[k2set(a)]); }
     if (S.m && r.id === S.m.bonus && !S.bonus) { S.bonus = true; }
     S.sel = r.id;
@@ -471,15 +564,15 @@ function bond() {
     B.fb = 'No real compound in this game has exactly ' + atomWords(a) + '. With these elements you can make ' + x.f + ' (' + x.bn + '): ' + atomWords(x.a) + ' in each molecule.';
   } else {
     var tgt = S.m ? S.m.targets.map(function (id) { return CI.RID[id].f; }).join(' or ') : '';
-    B.fb = 'These atoms don\'t make a building block in this game. Check the formula' + (tgt ? ' (' + tgt + ')' : '') + ' and count each kind of atom. The 📖 Compound Book has clues.';
+    B.fb = 'These atoms don\'t make a building block in this game. Check the formula' + (tgt ? ' (' + tgt + ')' : '') + ' and count each kind of atom. The 📓 Compound Journal has clues.';
   }
   renderBench();
 }
 function REACT(e) { return CI.REACTIVE[e] || null; }
 function k2set(a) { return Object.keys(a).sort().join('+'); }
 /* atom picture: atoms packed in a hex spiral, the rarest non-hydrogen atom in the middle */
-function drawMol(c, a) {
-  if (!c) return; var g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+function drawMol(c, a, mini) {
+  if (!c) return; var g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); if (mini) g.setTransform(0.5, 0, 0, 0.5, 20, -20);
   var list = [], els = Object.keys(a).sort(function (x, y) { var hx = x === 'H' ? 1 : 0, hy = y === 'H' ? 1 : 0; return hx - hy || a[x] - a[y]; });
   els.forEach(function (e) { for (var i = 0; i < a[e]; i++) list.push(e); });
   if (!list.length) { g.fillStyle = '#8894a8'; g.font = '600 26px Lexend, sans-serif'; g.textAlign = 'center'; g.fillText('Add atoms', 200, 168); return; }
@@ -494,22 +587,43 @@ function drawMol(c, a) {
   }
 }
 
-/* ---------- Compound Book ---------- */
+/* ---------- Compound Journal ---------- */
+var JT = 'cmp';
 function openBook() {
   var b = $('#bookBody');
   if (!b) { app.insertAdjacentHTML('beforeend', dialogs()); b = $('#bookBody'); }
-  var n = Object.keys(P.disc).length;
-  var group = function (k, t) {
-    return '<h3 style="margin:12px 0 6px">' + t + '</h3><div class="book">' + CI.R.filter(function (r) { return r.k === k; }).map(function (r) {
-      if (!P.disc[r.id]) return '<div class="bk lock"><span class="dot" style="width:40px;height:40px;background:#8894a8;color:#fff">?</span><div><b>???</b><small>' + esc(r.clue) + '</small></div></div>';
-      var ic = '<span id="bi-' + r.id + '"></span>';
-      return '<div class="bk">' + ic + '<div><b>' + r.f + '</b> · ' + esc(r.bn) + '<small>' + esc(r.n) + '. ' + atomWords(r.a) + '.</small><small>' + esc(r.fact) + '</small><small>Uses: ' + esc(r.use) + '</small></div></div>';
+  renderBook(); openD('dBook');
+}
+function renderBook() {
+  var b = $('#bookBody'), n = Object.keys(P.disc).length, nrx = CI.RX.filter(function (x) { return P.rx[x.id]; }).length, nst = CI.ST.filter(function (x) { return P.st[x.id]; }).length;
+  var tabs = [['cmp', '🧪 Compounds (' + CI.R.filter(function (r) { return r.k === 'cmp' && P.disc[r.id]; }).length + ')'], ['mol', '🫧 Molecules & elements'], ['rx', '⚡ Reactions (' + nrx + ' of ' + CI.RX.length + ')'], ['st', '🧊 States (' + nst + ' of ' + CI.ST.length + ')'], ['el', '🔓 Elements']];
+  var body = '';
+  if (JT === 'cmp' || JT === 'mol') {
+    body = '<div class="book">' + CI.R.filter(function (r) { return JT === 'cmp' ? r.k === 'cmp' : r.k !== 'cmp'; }).map(function (r) {
+      if (!P.disc[r.id]) return '<div class="bk lock"><span class="dot" style="width:40px;height:40px;background:#8894a8;color:#fff" aria-hidden="true">?</span><div><b>??? Not found yet</b><small>Clue: ' + esc(r.clue) + '</small><small>' + Object.keys(r.a).length + ' kind' + (Object.keys(r.a).length > 1 ? 's' : '') + ' of atom' + (Object.keys(r.a).length > 1 ? 's' : '') + '.</small></div></div>';
+      return '<div class="bk"><span id="bi-' + r.id + '"></span><div><b>' + r.f + '</b> · ' + esc(r.bn) + '<small>' + esc(r.n) + ' · ' + (r.k === 'cmp' ? 'compound' : r.k === 'mol' ? 'molecule of one element' : 'element') + '</small><canvas class="jmol" width="240" height="120" data-mol="' + r.id + '" aria-hidden="true"></canvas>' +
+        '<small><b>Atoms:</b> ' + atomWords(r.a) + '</small><small><b>Where it is found:</b> ' + esc(r.where) + '</small><small><b>Uses:</b> ' + esc(r.use) + '</small><small>' + esc(r.fact) + '</small>' +
+        '<small class="k">' + (P.made[r.id] ? 'You have made ' + P.made[r.id] + ' block' + (P.made[r.id] > 1 ? 's' : '') : 'Found') + (P.first[r.id] ? ' · first made ' + P.first[r.id] : '') + '</small></div></div>';
     }).join('') + '</div>';
-  };
-  b.innerHTML = '<p style="margin-top:0">You have discovered <b>' + n + ' of ' + CI.R.length + '</b>. Locked ones show a clue. Try their atoms at the Bonding Bench!</p>' +
-    group('cmp', 'Compounds: two or more kinds of atoms joined') + group('mol', 'Molecules of one element') + group('el', 'Element blocks: one kind of atom');
-  CI.R.forEach(function (r) { var s = $('#bi-' + r.id); if (s) s.appendChild(V.blockIcon(V.recId(r.id), 40)); });
-  openD('dBook');
+  } else if (JT === 'rx') {
+    body = '<p class="k">Reactions happen when the right blocks touch on the island. Every one keeps the same atoms on both sides.</p><div class="book">' + CI.RX.map(function (x) {
+      if (!P.rx[x.id]) return '<div class="bk lock"><span class="dot" style="width:40px;height:40px;background:#8894a8;color:#fff" aria-hidden="true">?</span><div><b>' + x.e + ' ' + esc(x.n) + '</b><small>How to see it: ' + esc(x.how) + '</small></div></div>';
+      return '<div class="bk"><span style="font-size:32px" aria-hidden="true">' + x.e + '</span><div><b>' + esc(x.n) + '</b><small style="font-size:15px;color:inherit">' + x.eq + '</small><small><b>What you saw:</b> ' + esc(x.sign) + '</small><small><b>Atom count:</b> ' + esc(x.atoms) + '</small></div></div>';
+    }).join('') + '</div>';
+  } else if (JT === 'st') {
+    body = '<p class="k">Heating and cooling water changes its state, not what it is made of. It stays H₂O the whole time.</p><div class="book">' + CI.ST.map(function (x) {
+      if (!P.st[x.id]) return '<div class="bk lock"><span class="dot" style="width:40px;height:40px;background:#8894a8;color:#fff" aria-hidden="true">?</span><div><b>' + x.e + ' ' + esc(x.n) + '</b><small>How to see it: ' + esc(x.how) + '</small></div></div>';
+      return '<div class="bk"><span style="font-size:32px" aria-hidden="true">' + x.e + '</span><div><b>' + esc(x.n) + '</b><small>' + esc(x.why) + '</small></div></div>';
+    }).join('') + '</div>';
+  } else {
+    body = '<p class="k">Finish missions to open new rows of the periodic table.</p>' + ptable() + '<ul>' + CI.UNLOCK.map(function (u) { var on = u.els.every(function (e) { return unlockedEls().indexOf(e) >= 0; }); return '<li>' + (on ? '✓ ' : '🔒 ') + (u.after ? 'After Mission ' + u.after : 'From the start') + ': ' + u.row + ' (' + u.els.map(function (e) { return CI.EL[e].n; }).join(', ') + ')</li>'; }).join('') + '</ul>';
+  }
+  b.innerHTML = '<p style="margin-top:0">You have discovered <b>' + n + ' of ' + CI.R.length + '</b> compounds and blocks, ' + nrx + ' reactions and ' + nst + ' changes of state.</p>' +
+    '<div class="tools" role="tablist" aria-label="Journal pages">' + tabs.map(function (t) { return '<button type="button" role="tab" aria-selected="' + (JT === t[0]) + '" aria-pressed="' + (JT === t[0]) + '" data-jt="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '<button type="button" class="g" id="jPrint">🖨️ Print</button></div>' + body;
+  b.querySelectorAll('[data-jt]').forEach(function (x) { x.onclick = function () { JT = x.dataset.jt; renderBook(); var f = $('#bookBody [data-jt="' + JT + '"]'); if (f) f.focus(); }; });
+  $('#jPrint').onclick = function () { document.body.classList.add('printj'); window.print(); setTimeout(function () { document.body.classList.remove('printj'); }, 500); };
+  CI.R.forEach(function (r) { var sp = $('#bi-' + r.id); if (sp) sp.appendChild(V.blockIcon(V.recId(r.id), 40)); });
+  b.querySelectorAll('[data-mol]').forEach(function (c) { drawMol(c, CI.RID[c.dataset.mol].a, true); });
 }
 
 /* ---------- help ---------- */
@@ -518,7 +632,8 @@ function help(first) {
     (S.free ? '' : '<li><b>Collect atoms.</b> Pick 🖐 Collect, then tap the glowing atom crystals. Each tap gives 6 atoms.</li>') +
     '<li><b>Bond them.</b> Open ⚗️ Bench. Tap atoms to put ONE molecule\'s worth on the bench (water is 2 H and 1 O), pick how many blocks, and press ⚡ Bond.</li>' +
     '<li><b>Build.</b> Pick 🧱 Build and a block from your bar. Tap the top or side of any block to put your block next to it.' + (S.free ? '' : ' Build inside the gold outline.') + '</li>' +
-    '<li><b>Fix mistakes.</b> 🖐 Pick up gives back a block you placed. 🔍 Look tells you about any block.</li></ol>' +
+    '<li><b>Fix mistakes.</b> 🖐 Pick up gives back a block you placed. 🔍 Look tells you about any block.</li>' +
+    '<li><b>Experiment.</b> Put Water next to a 🔥 Heater or ❄️ Cooler to change its state. Put Baking soda touching Vinegar, or Iron touching Water, to see a reaction. Your 📓 journal keeps track.</li></ol>' +
     '<p class="k">Move: drag to turn, pinch or scroll to zoom, two fingers or right-drag to slide, or use the arrow buttons. ⌂ goes back to the building area. Keyboard: click the island, then arrows move the gold box, Enter uses your tool, Delete picks up, Q and E turn, + and − zoom.</p>';
   openD('dHelp');
 }
@@ -590,15 +705,18 @@ function qResult(ok, q, ui) {
   }
 }
 function finish() {
-  var m = S.m, st = 1 + (Q.first === Q.list.length ? 1 : 0) + (S.bonus ? 1 : 0);
+  var m = S.m, st = 1 + (Q.first === Q.list.length ? 1 : 0) + (S.bonus ? 1 : 0), before = unlockedEls();
+  S.newEls = null;
   S.done = true; S.stars = st; S.qfirst = Q.first; P.stars[m.id] = Math.max(P.stars[m.id] || 0, st); store(); saveRun();
   GS.run('Mission ' + (CI.M.indexOf(m) + 1) + ' ' + m.n + ': ' + st + ' stars');
+  var after = unlockedEls().filter(function (e) { return before.indexOf(e) < 0; }); if (after.length) S.newEls = after;
   $('#dQ').close(); results(); refreshGoal();
 }
 function results() {
   var m = S.m, i = CI.M.indexOf(m), st = S.stars || P.stars[m.id] || 1, nx = CI.M[i + 1];
   $('#qBody').innerHTML = '<p class="stars" style="font-size:40px;margin:0" aria-label="' + st + ' of 3 stars">' + '★'.repeat(st) + '<span style="opacity:.25">' + '★'.repeat(3 - st) + '</span></p>' +
     '<h3>' + m.e + ' ' + m.n + ' complete!</h3><ul><li>✓ Build finished</li><li>' + (S.qfirst === m.qs.length ? '✓' : '○') + ' Questions right on the first try' + (S.qfirst != null ? ' (' + S.qfirst + ' of ' + m.qs.length + ')' : '') + '</li><li>' + (S.bonus ? '✓ Bonus found: ' + CI.RID[m.bonus].f : '○ Bonus: ' + esc(m.bonusHint)) + '</li></ul>' +
+    (S.newEls ? '<div class="note"><b>🔓 New elements unlocked:</b> ' + S.newEls.map(function (e) { return dot(e) + ' ' + CI.EL[e].n; }).join(', ') + '. Use them in Free Build.</div>' + ptable(true) : '') +
     '<div class="row">' + (nx ? '<button type="button" id="rNext">Next: ' + nx.e + ' ' + nx.n + '</button>' : '<button type="button" id="rFree">🏗️ Try Free Build</button>') + '<button type="button" class="g" id="rStay">Keep building here</button><button type="button" class="g" id="rMenu">Missions</button></div>';
   $('#dQH').textContent = 'Mission complete';
   openD('dQ');
@@ -607,8 +725,143 @@ function results() {
   $('#rMenu').onclick = function () { $('#dQ').close(); saveRun(); menu(); };
 }
 
+/* ---------- Class Build Challenge (student side) ----------
+   Mr. Walker opens a challenge on the projector (Teacher Home → Compound Island Build Challenge). It uses the Live Class Quiz
+   join codes (lqJoin, lqState, lqAnswer): no extra server file. A turned-in build is a results row ("Compound Island Class
+   Challenge") with the build packed into the written answers; the vote is one lqAnswer with the build's number. */
+var CH = null, chPoll = 0, chClock = 0;
+function api(body) {
+  return new Promise(function (res) {
+    var go = function (n) { var u = window.RESULTS_URL; if (!u) { if (n > 20) return res({ ok: false, error: 'offline' }); return setTimeout(function () { go(n + 1); }, 250); }
+      fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(res).catch(function () { res({ ok: false, error: 'net' }); }); };
+    go(0);
+  });
+}
+function stu() { try { var s = window.mwStudent && window.mwStudent.get(); return s && s.name ? s : null; } catch (e) { return null; } }
+function stopCh() { clearInterval(chPoll); clearInterval(chClock); chPoll = chClock = 0; CH = null; if (VR) { VR.stop(); VR = null; } }
+function chNow() { return Date.now() + (CH ? CH.off : 0); }
+function chJoinScreen(msg) {
+  stopLoop(); stopTick(); stopCh(); R = null; S.w = null; S.ch = null;
+  var s = stu();
+  app.innerHTML = '<div class="card" style="max-width:640px"><h2 style="font-size:28px">🏆 Class Build Challenge</h2><p>When Mr. Walker puts a Build Challenge on the board, type its code here. Everyone builds for the same theme, then the class votes on the builds.</p>' +
+    (s ? '<p class="k">Joining as <b>' + esc(s.name) + '</b>' + (s.hour ? ', ' + esc(s.hour) + ' hour' : '') + '.</p>' : '<div class="note">Sign in first so Mr. Walker knows whose build is whose. <button type="button" id="chSign">Sign in</button></div>') +
+    '<div class="row"><label for="chCode"><b>Code</b></label><input id="chCode" inputmode="numeric" maxlength="6" autocomplete="off" style="font:600 24px Lexend,sans-serif;width:8em;min-height:48px;border-radius:12px;border:2px solid var(--line);padding:4px 10px;background:var(--card);color:var(--ink)"><button type="button" id="chGo"' + (s ? '' : ' disabled') + '>Join</button><button type="button" class="g" id="chBack">← Back</button></div>' +
+    '<p class="fb" role="status" aria-live="polite" id="chMsg">' + esc(msg || '') + '</p></div>';
+  if ($('#chSign')) $('#chSign').onclick = function () { if (window.mwStudent) window.mwStudent.signIn(); };
+  addEventListener('mwstudent', function once() { removeEventListener('mwstudent', once); if (!S.w && $('#chCode')) chJoinScreen(); });
+  $('#chBack').onclick = menu;
+  $('#chGo').onclick = function () { chJoin($('#chCode').value); };
+  $('#chCode').onkeydown = function (e) { if (e.key === 'Enter' && !$('#chGo').disabled) chJoin($('#chCode').value); };
+  if (s) $('#chCode').focus();
+}
+function chJoin(code) {
+  code = String(code || '').replace(/\D/g, ''); var s = stu(), m = $('#chMsg');
+  if (code.length < 4) { m.textContent = 'Type the 4-digit code from the board.'; return; }
+  m.textContent = 'Joining…';
+  api({ action: 'lqJoin', code: code, name: s.name, hour: s.hour, grade: s.grade }).then(function (r) {
+    if (!r.ok) { m.textContent = r.error === 'nogame' ? 'No challenge has that code. Check the board and try again.' : r.error === 'full' ? 'That challenge is full.' : 'Could not join right now. Try again in a moment.'; return; }
+    if (!r.state || r.state.kind !== 'cisle') { m.textContent = 'That code is for a different game. Check the board for the Build Challenge code.'; return; }
+    P.chSent = P.chSent || {}; var ks = Object.keys(P.chw); while (ks.length > 3) { var old = ks.shift(); if (old !== code) { delete P.chw[old]; delete P.chSent[old]; } } store();
+    CH = { code: code, slot: r.slot, st: r.state, off: (r.now || Date.now()) - Date.now(), stage: '', sent: P.chSent[code] || '', voted: -1 };
+    chPoll = setInterval(chPollOnce, 3500); chClock = setInterval(chTick, 1000); chRoute();
+  });
+}
+function chPollOnce() {
+  if (!CH || CH.busy) return; CH.busy = true; var me = CH;
+  api({ action: 'lqState', code: CH.code, slot: CH.slot }).then(function (r) {
+    me.busy = false; if (CH !== me || !r.ok) { if (CH === me && r.error === 'nogame') { saveRun(); chJoinScreen('The challenge was closed.'); } return; }
+    CH.st = r.state; if (r.now) CH.off = r.now - Date.now(); chRoute();
+  });
+}
+function chStage() { var st = CH.st || {}, g = st.stage || (st.phase === 'end' ? 'end' : 'lobby'); return g === 'gallery' ? 'build' : g; }
+function chLeft() { var st = CH.st; return st && st.opens ? Math.max(0, Math.ceil((st.opens + st.limit * 1000 - chNow()) / 1000)) : 0; }
+function mmss(t) { return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+function chTick() { if (!CH) return; var el = $('#chTime'); if (el) { var t = chLeft(); el.textContent = t ? mmss(t) + ' left' : 'Time is up'; } }
+function chRoute() {
+  var stg = chStage(); if (stg === CH.stage && stg !== 'vote' && stg !== 'end') return;
+  if (stg === CH.stage && (stg === 'vote' || stg === 'end') && CH.round === (CH.st.round || 0)) { return; }
+  var prev = CH.stage; CH.stage = stg; CH.round = CH.st.round || 0;
+  if (prev === 'build' && S.w) { saveRun(); stopLoop(); stopTick(); R = null; S.w = null; }
+  if (VR) { VR.stop(); VR = null; }
+  if (stg === 'lobby') { app.innerHTML = '<div class="card" style="max-width:700px"><h2>🏆 You\'re in! Code ' + esc(CH.code) + '</h2><p class="note"><b>Theme:</b> ' + esc(CH.st.theme || 'Wait for Mr. Walker') + '</p><p>Get ready. Building starts when Mr. Walker presses Start on the board.</p><div class="row"><button type="button" class="g" id="chLeave">Leave</button></div></div>'; $('#chLeave').onclick = menu; return; }
+  if (stg === 'build') { var keep = CH; play(null, P.chw[CH.code] || null, keep); CH = keep; toast('🏆 Theme: ' + (CH.st.theme || '')); return; }
+  if (stg === 'vote') { chVote(); return; }
+  chEnd();
+}
+function chGoal(el, tag) {
+  var st = CH.st || {}, n = V.encodeBuild(S.w).n, t = chLeft();
+  tag.innerHTML = '<b>🏆 ' + esc(st.theme || 'Class Build Challenge') + '</b><br><span id="chTime">' + (t ? mmss(t) + ' left' : 'Time is up') + '</span>';
+  el.innerHTML = '<h3>🏆 Class Build Challenge</h3><div class="note"><b>Theme:</b> ' + esc(st.theme || '') + '</div><p class="k">Build inside the gold outline, up to ' + V.CH + ' blocks tall. You have every element here. Make compounds at the Bonding Bench, then build. Your classmates will vote, and they won\'t see your name.</p>' +
+    '<p><b>' + n + '</b> block' + (n === 1 ? '' : 's') + ' in your build.' + (CH.sent ? ' ✅ Turned in' + (CH.sent === V.encodeBuild(S.w).d ? '.' : ', but you changed it since. Turn it in again to send the new one.') : '') + '</p>' +
+    '<div class="row"><button type="button" id="chTurn"' + (n ? '' : ' disabled') + '>📤 ' + (CH.sent ? 'Turn in again' : 'Turn in my build') + '</button><button type="button" class="g" id="homeB">⌂ Find the building area</button></div>';
+  $('#chTurn').onclick = chTurnIn; $('#homeB').onclick = function () { homeCam(); };
+}
+function chTurnIn() {
+  var s = stu(), e = V.encodeBuild(S.w), st = CH.st || {}; if (!s) { toast('Sign in first.'); return; }
+  if (!e.n) { toast('Build something first.'); return; }
+  var b = $('#chTurn'); if (b) { b.disabled = true; b.textContent = 'Sending…'; }
+  var row = { name: s.name, hour: s.hour, grade: s.grade, test: 'Compound Island Class Challenge', standards: 'Science Lab', mc: e.n, fib: '', score: '', total: '',
+    missed: ('Build turned in: ' + e.n + ' blocks · Theme: ' + (st.theme || '')).slice(0, 190), id: 'cisle-ch:' + CH.code, sid: 'lab-cisle-ch-' + CH.code + '-' + String(s.name + s.hour).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40), written: e.d, area: 'sci' };
+  api(row).then(function (r) {
+    if (r && r.ok === false && r.error) { toast('Could not send it. Try again.'); refreshGoal(); return; }
+    CH.sent = e.d; P.chSent[CH.code] = e.d; store(); saveRun();
+    api({ action: 'lqAnswer', code: CH.code, slot: CH.slot, n: st.n, c: e.n });
+    toast('📤 Your build is turned in! You can keep building and turn it in again before time is up.'); refreshGoal();
+  });
+}
+/* viewer for someone's build (vote and results) */
+var VR = null;
+function viewer(canvas) {
+  var r; try { r = new V.Renderer(canvas); } catch (e) { return null; }
+  var c = new V.Camera(); c.t = [V.CZ[0] + 5, V.GROUND + 3, V.CZ[1] + 5]; c.dist = 15; c.pitch = 0.62; c.yaw = 0.7;
+  var o = { r: r, c: c, raf: 0, spin: !RM, show: function (d) { var w = V.challengeWorld(); V.decodeBuild(d, w); r.setWorld(w); r.dark = isDark(); r.draw(c, []); },
+    stop: function () { cancelAnimationFrame(o.raf); } };
+  var f = function () { o.raf = requestAnimationFrame(f); if (o.spin) { c.yaw += 0.006; r.draw(c, []); } }; o.raf = requestAnimationFrame(f);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { r.uploadAtlas(); r.draw(c, []); });
+  return o;
+}
+function chVote() {
+  var st = CH.st, bs = st.builds || [], i = CH.vi || 0;
+  app.innerHTML = '<div class="card"><h2>🗳️ Vote for the best build</h2><p class="note"><b>Theme:</b> ' + esc(st.theme || '') + '</p><p class="k">Look at each build, then vote for the one that fits the theme best. You can\'t vote for your own. <span id="chTime"></span></p>' +
+    '<div class="view" style="height:min(56vh,480px)"><canvas id="vcv" aria-label="3D picture of one classmate build"></canvas><div class="hud"><div class="tag"><b id="vLab"></b></div></div>' +
+    '<div class="pad" style="grid-template-columns:repeat(2,44px)"><button type="button" id="vl" aria-label="Turn left">⟲</button><button type="button" id="vr" aria-label="Turn right">⟳</button></div></div>' +
+    '<div class="row"><button type="button" class="g" id="vPrev">◀ Previous</button><button type="button" class="g" id="vNext">Next ▶</button><button type="button" id="vGo"></button></div><p class="fb" role="status" aria-live="polite" id="vMsg"></p>' +
+    '<div class="row" id="vList"></div></div>';
+  VR = viewer($('#vcv'));
+  function show() {
+    i = CH.vi = (i + bs.length) % bs.length; var b = bs[i]; if (!b) { $('#vMsg').textContent = 'No builds to vote on yet.'; return; }
+    $('#vLab').textContent = 'Build ' + b.l + ' (' + (i + 1) + ' of ' + bs.length + ')'; if (VR) VR.show(b.d);
+    var mine = CH.sent && b.d === CH.sent, g = $('#vGo');
+    g.disabled = mine || CH.voted >= 0; g.textContent = CH.voted >= 0 ? '✅ You voted for Build ' + bs[CH.voted].l : mine ? 'This is your build' : '🗳️ Vote for Build ' + b.l;
+    $('#vList').innerHTML = bs.map(function (x, k) { return '<button type="button" class="g" data-vb="' + k + '" aria-pressed="' + (k === i) + '">Build ' + x.l + '</button>'; }).join('');
+    $('#vList').querySelectorAll('[data-vb]').forEach(function (x) { x.onclick = function () { i = +x.dataset.vb; show(); }; });
+  }
+  $('#vPrev').onclick = function () { i--; show(); }; $('#vNext').onclick = function () { i++; show(); };
+  $('#vl').onclick = function () { if (VR) { VR.spin = false; VR.c.yaw -= 0.4; VR.r.draw(VR.c, []); } };
+  $('#vr').onclick = function () { if (VR) { VR.spin = false; VR.c.yaw += 0.4; VR.r.draw(VR.c, []); } };
+  $('#vGo').onclick = function () {
+    var g = $('#vGo'); g.disabled = true;
+    api({ action: 'lqAnswer', code: CH.code, slot: CH.slot, n: st.n, c: i }).then(function (r) {
+      if (r.ok) { CH.voted = i; $('#vMsg').textContent = 'Thanks! Your vote for Build ' + bs[i].l + ' is in. Watch the board for the winner.'; }
+      else { $('#vMsg').textContent = r.error === 'late' ? 'Voting is closed.' : 'Could not send your vote. Try again.'; g.disabled = false; }
+      show();
+    });
+  };
+  show(); chTick();
+}
+function chEnd() {
+  var st = CH.st || {}, res = (st.res || []).slice(), bs = st.builds || [], top = res[0];
+  var max = Math.max.apply(null, res.map(function (x) { return x.v; }).concat([1]));
+  app.innerHTML = '<div class="card"><h2>🏆 Challenge results</h2><p class="note"><b>Theme:</b> ' + esc(st.theme || '') + '</p>' +
+    (top ? '<p style="font-size:20px">The class picked <b>Build ' + esc(top.l) + '</b>' + (CH.sent && bs.some(function (b) { return b.l === top.l && b.d === CH.sent; }) ? ', and that\'s yours! 🎉' : '!') + '</p><div class="view" style="height:min(50vh,420px)"><canvas id="vcv" aria-label="3D picture of the winning build"></canvas></div>' : '<p>Thanks for building!</p>') +
+    '<div style="margin-top:10px">' + res.map(function (x) { return '<div class="row" style="margin-top:4px"><b style="width:5.5em">Build ' + esc(x.l) + '</b><div class="meter" style="flex:1;height:16px;border-radius:9px;background:var(--soft);overflow:hidden"><i style="display:block;height:100%;width:' + Math.round(100 * x.v / max) + '%;background:#f2b632"></i></div><span>' + x.v + ' vote' + (x.v === 1 ? '' : 's') + '</span></div>'; }).join('') + '</div>' +
+    '<div class="row"><button type="button" id="chDone">Back to Compound Island</button></div></div>';
+  if (top) { VR = viewer($('#vcv')); var wb = bs.find(function (b) { return b.l === top.l; }); if (VR && wb) VR.show(wb.d); }
+  $('#chDone').onclick = menu;
+}
+
 addEventListener('pagehide', function () { if (S.w) saveRun(); });
 function project(x, y, z) { var m = cam.mvp(R.cv.width / R.cv.height), v = [x, y, z, 1], o = [0, 0, 0, 0]; for (var j = 0; j < 4; j++) o[j] = m[j] * v[0] + m[4 + j] * v[1] + m[8 + j] * v[2] + m[12 + j]; var rc = R.cv.getBoundingClientRect(); return [rc.left + (o[0] / o[3] * 0.5 + 0.5) * rc.width, rc.top + (0.5 - o[1] / o[3] * 0.5) * rc.height]; }
-window.CIgame = { S: S, P: P, B: B, act: act, bond: bond, check: check, project: project, pickAt: pickAt, findCrystal: findCrystal, cam: function () { return cam; }, menu: menu, play: play, intro: intro };
+window.CIgame = { S: S, P: P, B: B, tick: function () { tick(); }, chState: function () { return CH; }, chJoin: function (c) { chJoin(c); }, renderBook: function () { renderBook(); }, act: act, bond: bond, check: check, project: project, pickAt: pickAt, findCrystal: findCrystal, cam: function () { return cam; }, menu: menu, play: play, intro: intro };
 menu();
 })();

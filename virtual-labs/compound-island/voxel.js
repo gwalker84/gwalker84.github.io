@@ -17,11 +17,15 @@ def(4, { n: 'Sand', kind: 't', top: 'sand', side: 'sand', bot: 'sand' });
 def(5, { n: 'Sea water', kind: 'sea', sea: 1 });
 def(6, { n: 'Tree trunk', kind: 't', top: 'woodtop', side: 'wood', bot: 'woodtop' });
 def(7, { n: 'Leaves', kind: 't', top: 'leaf', side: 'leaf', bot: 'leaf' });
+def(25, { n: 'Heater', kind: 'tool', tool: 'heat', top: 'heater', side: 'heater', bot: 'heater' });
+def(26, { n: 'Cooler', kind: 'tool', tool: 'cold', top: 'cooler', side: 'cooler', bot: 'cooler' });
+def(27, { n: 'Ice', kind: 'state', rid: 'h2o', trans: 1, grp: 'ice', top: 'ice', side: 'ice', bot: 'ice' });
+def(28, { n: 'Steam', kind: 'state', rid: 'h2o', trans: 1, gas: 1, grp: 'steam', top: 'steam', side: 'steam', bot: 'steam' });
 var DEP0 = 10, REC0 = 32;
 CI.EL_ORDER.forEach(function (e, k) { def(DEP0 + k, { n: CI.EL[e].n + ' atom crystal', kind: 'dep', el: e, top: 'dep:' + e, side: 'dep:' + e, bot: 'dep:' + e }); });
 CI.R.forEach(function (r, k) {
   var t = r.b.t ? 1 : 0;
-  def(REC0 + k, { n: r.bn, kind: 'rec', rid: r.id, trans: t, grp: r.id === 'h2o' ? 'w' : r.id, top: 'rec:' + r.id + (r.b.tank || r.b.sack ? ':top' : ''), side: 'rec:' + r.id, bot: 'rec:' + r.id + (r.b.tank || r.b.sack ? ':top' : '') });
+  def(REC0 + k, { n: r.bn, kind: 'rec', rid: r.id, trans: t, grp: r.id === 'h2o' ? 'w' : r.id, top: 'rec:' + r.id + (r.b.tank || r.b.sack || r.b.jar ? ':top' : ''), side: 'rec:' + r.id, bot: 'rec:' + r.id + (r.b.tank || r.b.sack || r.b.jar ? ':top' : '') });
 });
 function depId(e) { return DEP0 + CI.EL_ORDER.indexOf(e); }
 function recId(rid) { return REC0 + CI.RID[rid].i; }
@@ -156,6 +160,10 @@ function drawTile(g, name, x, y) {
   else if (name === 'woodtop') { g.fillStyle = '#7d5434'; g.fillRect(x, y, TS, TS); g.fillStyle = '#c99a6c'; g.beginPath(); g.arc(x + 32, y + 32, 24, 0, 6.283); g.fill(); g.strokeStyle = '#a5734b'; g.lineWidth = 3; g.beginPath(); g.arc(x + 32, y + 32, 13, 0, 6.283); g.stroke(); }
   else if (name === 'leaf') { g.fillStyle = '#2f8a6a'; g.fillRect(x, y, TS, TS); g.fillStyle = '#46a884'; rr(g, x + 3, y + 3, 58, 58, 20); g.fill(); g.fillStyle = '#6cc7a3'; g.beginPath(); g.arc(x + 22, y + 20, 9, 0, 6.283); g.fill(); }
   else if (name === 'sea') { g.fillStyle = 'rgba(52,140,214,0.62)'; g.fillRect(x, y, TS, TS); g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 2; for (k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x + 6, y + 14 + k * 18); g.quadraticCurveTo(x + 20, y + 8 + k * 18, x + 32, y + 14 + k * 18); g.quadraticCurveTo(x + 44, y + 20 + k * 18, x + 58, y + 14 + k * 18); g.stroke(); } }
+  else if (name === 'heater') { g.fillStyle = '#7a2a12'; g.fillRect(x, y, TS, TS); g.fillStyle = '#d9481c'; rr(g, x + 3, y + 3, 58, 58, 10); g.fill(); g.fillStyle = '#ffb02e'; g.beginPath(); g.moveTo(x + 32, y + 10); g.quadraticCurveTo(x + 50, y + 30, x + 42, y + 46); g.quadraticCurveTo(x + 32, y + 56, x + 22, y + 46); g.quadraticCurveTo(x + 14, y + 30, x + 32, y + 10); g.fill(); g.fillStyle = '#fff1b8'; g.beginPath(); g.arc(x + 32, y + 42, 7, 0, 6.283); g.fill(); }
+  else if (name === 'cooler') { g.fillStyle = '#123f73'; g.fillRect(x, y, TS, TS); g.fillStyle = '#2f7fd6'; rr(g, x + 3, y + 3, 58, 58, 10); g.fill(); g.strokeStyle = '#e8f6ff'; g.lineWidth = 4; g.lineCap = 'round'; for (k = 0; k < 3; k++) { var an = k * Math.PI / 3; g.beginPath(); g.moveTo(x + 32 - 20 * Math.cos(an), y + 32 - 20 * Math.sin(an)); g.lineTo(x + 32 + 20 * Math.cos(an), y + 32 + 20 * Math.sin(an)); g.stroke(); } g.lineCap = 'butt'; }
+  else if (name === 'ice') { g.fillStyle = 'rgba(200,236,255,0.72)'; g.fillRect(x, y, TS, TS); g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 3; g.strokeRect(x + 3, y + 3, 58, 58); g.lineWidth = 2; g.beginPath(); g.moveTo(x + 12, y + 20); g.lineTo(x + 30, y + 34); g.lineTo(x + 26, y + 52); g.moveTo(x + 30, y + 34); g.lineTo(x + 50, y + 28); g.stroke(); label(g, x, y, 'H₂O', '#2a5d7a', 16, 18); }
+  else if (name === 'steam') { g.clearRect(x, y, TS, TS); g.fillStyle = 'rgba(255,255,255,0.55)'; [[22, 24, 14], [42, 30, 13], [30, 44, 12]].forEach(function (c) { g.beginPath(); g.arc(x + c[0], y + c[1], c[2], 0, 6.283); g.fill(); }); }
   else if (p[0] === 'dep') {
     var e = CI.EL[p[1]];
     g.fillStyle = shade(e.d, -0.45); g.fillRect(x, y, TS, TS);
@@ -168,8 +176,9 @@ function drawTile(g, name, x, y) {
     var r = CI.RID[p[1]], b = r.b, ink = lum(b.c) > 0.6 ? '#1f2633' : '#ffffff';
     if (b.t && r.id === 'h2o') { g.fillStyle = 'rgba(52,140,214,0.6)'; g.fillRect(x, y, TS, TS); g.strokeStyle = 'rgba(255,255,255,0.4)'; g.lineWidth = 2; for (k = 0; k < 2; k++) { g.beginPath(); g.moveTo(x + 8, y + 18 + k * 22); g.quadraticCurveTo(x + 32, y + 8 + k * 22, x + 56, y + 18 + k * 22); g.stroke(); } label(g, x, y, b.lab, 'rgba(255,255,255,0.9)', 20, 10); }
     else if (b.t) { g.fillStyle = 'rgba(220,240,250,0.22)'; g.fillRect(x, y, TS, TS); g.strokeStyle = r.id === 'caso4' ? 'rgba(235,245,250,0.95)' : 'rgba(255,255,255,0.95)'; g.lineWidth = 5; g.strokeRect(x + 3, y + 3, 58, 58); g.lineWidth = 2; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(x + 14, y + 40); g.lineTo(x + 26, y + 16); g.moveTo(x + 22, y + 46); g.lineTo(x + 36, y + 18); g.stroke(); g.globalAlpha = 1; if (r.id === 'caso4') { g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.moveTo(x + 32, y + 8); g.lineTo(x + 50, y + 32); g.lineTo(x + 32, y + 56); g.lineTo(x + 14, y + 32); g.fill(); } label(g, x, y, b.lab, '#1f4150', 16, 18); }
-    else if ((b.tank || b.sack) && p[2] === 'top') { g.fillStyle = shade(b.c, -0.2); g.fillRect(x, y, TS, TS); g.fillStyle = b.c; g.beginPath(); g.arc(x + 32, y + 32, 26, 0, 6.283); g.fill(); g.fillStyle = shade(b.c, -0.35); g.beginPath(); g.arc(x + 32, y + 32, 8, 0, 6.283); g.fill(); }
+    else if ((b.tank || b.sack || b.jar) && p[2] === 'top') { g.fillStyle = shade(b.c, -0.2); g.fillRect(x, y, TS, TS); g.fillStyle = b.c; g.beginPath(); g.arc(x + 32, y + 32, 26, 0, 6.283); g.fill(); g.fillStyle = shade(b.c, -0.35); g.beginPath(); g.arc(x + 32, y + 32, 8, 0, 6.283); g.fill(); }
     else if (b.tank) { g.fillStyle = shade(b.c, -0.25); g.fillRect(x, y, TS, TS); g.fillStyle = b.c; rr(g, x + 8, y + 2, 48, 60, 16); g.fill(); g.fillStyle = shade(b.c, 0.35); rr(g, x + 14, y + 8, 8, 46, 4); g.globalAlpha = 0.6; g.fill(); g.globalAlpha = 1; label(g, x, y, b.lab, ink, 22); }
+    else if (b.jar) { g.fillStyle = shade(b.c, -0.3); g.fillRect(x, y, TS, TS); g.fillStyle = 'rgba(255,255,255,0.75)'; rr(g, x + 8, y + 6, 48, 56, 10); g.fill(); g.fillStyle = b.c; rr(g, x + 8, y + 26, 48, 36, 10); g.fill(); g.fillStyle = '#7a5a2a'; g.fillRect(x + 12, y + 2, 40, 8); label(g, x, y, b.lab, '#3b2f00', 15, 10); }
     else if (b.sack) { g.fillStyle = shade(b.c, -0.25); g.fillRect(x, y, TS, TS); g.fillStyle = '#e8dcbc'; rr(g, x + 5, y + 6, 54, 56, 12); g.fill(); g.fillStyle = b.c; g.fillRect(x + 5, y + 22, 54, 20); label(g, x, y, b.lab, '#ffffff', 20); }
     else if (r.k === 'el' && r.id !== 'c' && r.id !== 's') {
       var gr = g.createLinearGradient(x, y, x + 64, y + 64); gr.addColorStop(0, shade(b.c, 0.35)); gr.addColorStop(0.5, b.c); gr.addColorStop(1, shade(b.c, -0.25));
@@ -353,7 +362,7 @@ function pick(w, o, d) {
   var px = x, py = y, pz = z, t = 0;
   for (var k = 0; k < 400 && t < 160; k++) {
     var id = w.get(x, y, z);
-    if (id && !BT[id].sea && w.inb(x, y, z)) return { x: x, y: y, z: z, px: px, py: py, pz: pz, id: id };
+    if (id && !BT[id].sea && !BT[id].gas && w.inb(x, y, z)) return { x: x, y: y, z: z, px: px, py: py, pz: pz, id: id };
     px = x; py = y; pz = z;
     if (tx < ty && tx < tz) { x += sx; t = tx; tx += tdx; } else if (ty < tz) { y += sy; t = ty; ty += tdy; } else { z += sz; t = tz; tz += tdz; }
     if (y < -1 && sy < 0) break;
@@ -361,7 +370,34 @@ function pick(w, o, d) {
   return null;
 }
 
-G.CIV = { W: W, H: H, D: D, SEA: SEA, GROUND: GROUND, BT: BT, DEP0: DEP0, REC0: REC0, depId: depId, recId: recId, World: World, makeIsland: makeIsland,
+/* ---------- class challenge builds: a 10 x 10 x 10 space packed into a short text ---------- */
+var CZ = [13, 13, 10, 10], CH = 10, B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function cellCode(id) { var b = BT[id]; if (!b || !id) return 0; if (b.kind === 'rec') return CI.RID[b.rid].i + 1; if (id === 25) return 60; if (id === 26) return 61; if (id === 27) return 62; return 0; }
+function codeCell(c) { if (!c) return 0; if (c === 60) return 25; if (c === 61) return 26; if (c === 62) return 27; return c - 1 < CI.R.length ? REC0 + c - 1 : 0; }
+function encodeBuild(w) {
+  var raw = '', n = 0;
+  for (var y = GROUND + 1; y <= GROUND + CH; y++) for (var z = CZ[1]; z < CZ[1] + CZ[3]; z++) for (var x = CZ[0]; x < CZ[0] + CZ[2]; x++) { var c = cellCode(w.get(x, y, z)); if (c) n++; raw += B64[c]; }
+  var out = '', i = 0;
+  while (i < raw.length) { var ch = raw[i], k = 1; while (i + k < raw.length && raw[i + k] === ch && k < 1295) k++; if (k >= 4) { out += '!' + ch + ('0' + k.toString(36)).slice(-2); } else out += raw.substr(i, k); i += k; }
+  return { d: 'CIB1:' + out, n: n };
+}
+function decodeBuild(d, w) {
+  if (!d || d.indexOf('CIB1:') !== 0) return 0;
+  var s = d.slice(5), raw = '', i = 0, n = 0;
+  while (i < s.length) { if (s[i] === '!') { raw += new Array(parseInt(s.substr(i + 2, 2), 36) + 1).join(s[i + 1]); i += 4; } else raw += s[i++]; }
+  var k = 0;
+  for (var y = GROUND + 1; y <= GROUND + CH; y++) for (var z = CZ[1]; z < CZ[1] + CZ[3]; z++) for (var x = CZ[0]; x < CZ[0] + CZ[2]; x++) {
+    var c = B64.indexOf(raw[k++] || 'A'), id = codeCell(c < 0 ? 0 : c); if (id) { w.set(x, y, z, id); n++; }
+  }
+  return n;
+}
+function challengeWorld() {
+  var w = makeIsland({ zone: CZ, feature: 'flat', dep: [] }, 5);
+  for (var x = CZ[0] - 1; x <= CZ[0] + CZ[2]; x++) for (var z = CZ[1] - 1; z <= CZ[1] + CZ[3]; z++) for (var y = GROUND + 1; y < H; y++) w.set(x, y, z, 0);
+  w.dep = {}; return w;
+}
+
+G.CIV = { CZ: CZ, CH: CH, encodeBuild: encodeBuild, decodeBuild: decodeBuild, challengeWorld: challengeWorld, W: W, H: H, D: D, SEA: SEA, GROUND: GROUND, BT: BT, DEP0: DEP0, REC0: REC0, depId: depId, recId: recId, World: World, makeIsland: makeIsland,
   Renderer: Renderer, Camera: Camera, pick: pick, boxLines: boxLines, rectLines: rectLines, blockIcon: blockIcon, buildMesh: buildMesh };
 if (typeof module !== 'undefined') module.exports = G.CIV;
 })();
