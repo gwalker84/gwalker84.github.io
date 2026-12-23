@@ -212,6 +212,9 @@ function menuHtml() {
     '<label class="tog"><input type="checkbox" data-act="opt" data-v="music" data-fk="om"' + (o.music ? ' checked' : '') + '> Music</label>' +
     '<label class="tog"><input type="checkbox" data-act="opt" data-v="sfx" data-fk="os"' + (o.sfx ? ' checked' : '') + '> Sound effects</label>' +
     '<label class="tog"><input type="checkbox" data-act="opt" data-v="autoloot" data-fk="oa"' + (o.autoloot ? ' checked' : '') + '> Pick up loot when I walk next to it</label>' +
+    '<div class="row" role="group" aria-label="Graphics"><span>Graphics</span><button class="chip" aria-pressed="' + (o.fx !== 'simple') + '" data-act="fx" data-v="full" data-fk="fxf">Full</button><button class="chip" aria-pressed="' + (o.fx === 'simple') + '" data-act="fx" data-v="simple" data-fk="fxs">Simple (faster)</button></div>' +
+    '<label class="tog"><input type="checkbox" data-act="opt" data-v="daynight" data-fk="od"' + (o.daynight !== false ? ' checked' : '') + '> Day and night</label>' +
+    '<div class="row" role="group" aria-label="Skill-up text size"><span>Skill-up text</span>' + TR.GAIN_SIZES.map(function (s, i) { return '<button class="chip" aria-pressed="' + ((o.gainSize === undefined ? 1 : o.gainSize) === i) + '" data-act="gsize" data-v="' + i + '" data-fk="gs' + i + '">' + s.n + '</button>'; }).join('') + '</div>' +
     '<div class="row"><span>Zoom</span><button class="sm g" data-act="zoom" data-v="-1" data-fk="z-" aria-label="Zoom out">−</button><button class="sm g" data-act="zoom" data-v="1" data-fk="z+" aria-label="Zoom in">+</button><button class="sm g" data-act="zoom" data-v="0" data-fk="z0">Auto</button></div>' +
     '</div><p class="small mut">' + esc(p.name) + ' · played ' + (mins < 60 ? mins + ' minutes' : Math.floor(mins / 60) + ' h ' + mins % 60 + ' min') + ' · ' + fmt1(TR.skillTotal()) + ' skill points</p>' +
     '<div class="row"><button data-act="savenow" data-fk="sv">Save now</button><button class="g" data-act="help" data-fk="hl">How to play</button><button class="g" data-act="full" data-fk="fs">Full screen</button></div>' +
@@ -315,6 +318,8 @@ function onPanel(e) {
     case 'turnin': TR.turnIn(+v); break;
     case 'drop-b': p.bounties.splice(+v, 1); p.offers = []; break;
     case 'opt': G.opts[v] = b.checked; if (v === 'music') TR.setMusic(b.checked); TR.saveOpts(); break;
+    case 'fx': G.opts.fx = v; TR.saveOpts(); break;
+    case 'gsize': G.opts.gainSize = +v; TR.saveOpts(); if (+v) TR.floatText(p.x, p.y - 1.2, '+0.5 ' + TR.SKILL.blades.name, '#7dff9a', TR.GAIN_SIZES[+v].s); break;
     case 'zoom': G.opts.zoom = +v === 0 ? 0 : TR.clamp((G.opts.zoom || TR.zoom()) + 0.25 * +v, 0.75, 2.5); TR.saveOpts(); break;
     case 'savenow': TR.save(); ui.toast('Saved.'); break;
     case 'help': ui.open('help'); return;

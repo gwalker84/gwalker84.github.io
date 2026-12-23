@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 var TR = window.TR, T = TR.T, TS = TR.TS;
-var G = TR.G = { maps: {}, proj: [], fx: [], time: 0, now: 0, keys: {}, joy: { x: 0, y: 0 }, msgs: [], opts: { music: true, sfx: true, autoloot: true, zoom: 0 } };
+var G = TR.G = { maps: {}, proj: [], fx: [], time: 0, now: 0, keys: {}, joy: { x: 0, y: 0 }, msgs: [], opts: { music: true, sfx: true, autoloot: true, zoom: 0, gainSize: 1, fx: 'full', daynight: true } };
 var SAVE_KEY = 'thistlereach-save-1', OPT_KEY = 'thistlereach-opts-1';
 function rnd(a, b) { return a + Math.random() * (b - a); }
 function rint(a, b) { return Math.floor(a + Math.random() * (b - a + 1)); }
@@ -88,9 +88,10 @@ TR.maxWeight = function () { return Math.round(60 + stat('str') * 3); };
 /* ---------------- messages and effects ---------------- */
 function msg(t, kind) { G.msgs.push({ t: t, k: kind || '', at: G.now }); if (G.msgs.length > 60) G.msgs.shift(); if (TR.ui) TR.ui.log(t, kind); }
 TR.msg = msg;
-function floatText(x, y, t, c) { G.fx.push({ k: 'txt', x: x, y: y, t: t, c: c || '#fff', life: 1.1, max: 1.1 }); }
+function floatText(x, y, t, c, sc) { G.fx.push({ k: 'txt', x: x, y: y, t: t, c: c || '#fff', life: 1.1, max: 1.1, sc: sc || 1 }); }
 function sparks(x, y, c, n) { for (var i = 0; i < (n || 6); i++) G.fx.push({ k: 'pt', x: x, y: y, vx: rnd(-2, 2), vy: rnd(-3, 0.5), c: c, life: rnd(0.3, 0.7), max: 0.7 }); }
 TR.floatText = floatText;
+TR.GAIN_SIZES = [{ n: 'Off', s: 0 }, { n: 'Small', s: 0.62 }, { n: 'Medium', s: 0.85 }, { n: 'Large', s: 1.15 }];
 
 /* ---------------- audio ---------------- */
 var AC = null, master = null, musicGain = null, musicNext = 0, musicStep = 0;
@@ -180,7 +181,7 @@ TR.gain = function (id, diff, ok) {
   p.skills[id] = Math.round((s + amt) * 10) / 10;
   msg('Your ' + TR.SKILL[id].name + ' skill went up by ' + amt.toFixed(1) + '. It is now ' + p.skills[id].toFixed(1) + '.', 'gain');
   sfx('gain');
-  floatText(p.x, p.y - 1.2, '+' + amt.toFixed(1) + ' ' + TR.SKILL[id].name, '#7dff9a');
+  var gs = TR.GAIN_SIZES[G.opts.gainSize === undefined ? 1 : G.opts.gainSize]; if (gs && gs.s) floatText(p.x, p.y - 1.2, '+' + amt.toFixed(1) + ' ' + TR.SKILL[id].name, '#7dff9a', gs.s);
   // stat gain
   var sk = TR.SKILL[id].stat, tot2 = p.str + p.dex + p.int;
   if (tot2 < TR.STAT_CAP && p[sk] < TR.STAT_MAX && Math.random() < 0.3) { p[sk]++; msg('Your ' + { str: 'Strength', dex: 'Dexterity', int: 'Intelligence' }[sk] + ' went up to ' + p[sk] + '.', 'stat'); }
@@ -823,7 +824,7 @@ TR.update = function (dt) {
       if (wt > mw * 1.5) { spd = 0; if (!G.heavyWarn || G.now - G.heavyWarn > 4) { msg('Your pack is far too heavy to move! Drop or bank something.', 'warn'); G.heavyWarn = G.now; } }
       else if (wt > mw) { spd *= 0.55; if (!G.heavyWarn || G.now - G.heavyWarn > 12) { msg('Your pack is heavy, so you walk slowly.', 'warn'); G.heavyWarn = G.now; } }
       if (p.slowT > G.now) spd *= 0.6;
-      if (moveBody(m, p, mx * spd * dt, my * spd * dt, 0.3)) p.step += dt * 12; else if (p.path) { p.path = null; }
+      if (moveBody(m, p, mx * spd * dt, my * spd * dt, 0.3)) { p.step += dt * 12; p.dustT = (p.dustT || 0) - dt; if (p.dustT <= 0) { p.dustT = 0.22; TR.dustAt && TR.dustAt(p.x, p.y); } } else if (p.path) { p.path = null; }
       if (Math.abs(mx) > 0.2) p.dir = mx > 0 ? 1 : -1;
       p.back = my < -0.5 && Math.abs(mx) < 0.5; p.faceY = Math.abs(my) > 0.5 && Math.abs(mx) < 0.5 ? Math.sign(my) : 0;
       if (p.act && p.act.kind !== 'bandage') p.act = null;
@@ -871,7 +872,7 @@ TR.update = function (dt) {
     q.x += dx / d2 * step; q.y += dy / d2 * step;
     if (TR.solidAt(m, Math.floor(q.x), Math.floor(q.y + 0.3)) && TR.TILE[TR.tileAt(m, Math.floor(q.x), Math.floor(q.y + 0.3))].solid && !TR.TILE[TR.tileAt(m, Math.floor(q.x), Math.floor(q.y + 0.3))].water) { sparks(q.x, q.y, q.c, 3); G.proj.splice(i, 1); }
   }
-  for (i = G.fx.length - 1; i >= 0; i--) { var f2 = G.fx[i]; f2.life -= dt; if (f2.k === 'pt') { f2.x += f2.vx * dt; f2.y += f2.vy * dt; f2.vy += 6 * dt; } else if (f2.k === 'txt') f2.y -= dt * 0.9; if (f2.life <= 0) G.fx.splice(i, 1); }
+  for (i = G.fx.length - 1; i >= 0; i--) { var f2 = G.fx[i]; f2.life -= dt; if (f2.k === 'pt') { f2.x += f2.vx * dt; f2.y += f2.vy * dt; f2.vy += 6 * dt; } else if (f2.k === 'txt') f2.y -= dt * 0.9; else if (f2.k === 'dust') f2.y -= dt * 0.3; if (f2.life <= 0) G.fx.splice(i, 1); }
   // autosave
   G.saveT = (G.saveT || 0) + dt; if (G.saveT > 15) { G.saveT = 0; save(); }
 };

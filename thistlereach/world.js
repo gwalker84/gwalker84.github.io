@@ -136,6 +136,7 @@ TR.makeWorld = function () {
   obj(TW.x + 8, TW.y + 11, { k: 'board', solid: 1, name: 'Bounty board' });
   obj(cx + 5, cy + 2, { k: 'crate', solid: 1, name: 'Crates' });
   obj(cx - 5, cy + 2, { k: 'barrel', solid: 1, name: 'Barrel' });
+  [[cx - 2, cy - 3], [cx + 2, cy - 3], [cx - 2, cy + 4], [cx + 2, cy + 4], [TW.x + 2, cy - 2], [TW.x + TW.w - 3, cy - 2], [cx - 2, TW.y + 2], [cx + 2, TW.y + TW.h - 3]].forEach(function (q) { if (!m.objs[q[1] * W + q[0]] && m.t[q[1] * W + q[0]] === T.COBBLE) obj(q[0], q[1], { k: 'lamp', solid: 1, name: 'Street lamp' }); });
   m.home = { x: TW.x + 25.5, y: TW.y + 21.5 }; // outside the healer
   m.start = { x: cx + 0.5, y: cy + 1.5 };
   // roads to dungeons
@@ -210,6 +211,14 @@ TR.oresAt = function (m, x, y) {
   return x + y > 230 || y < 80 ? ['copper', 'iron', 'silver'] : ['copper', 'iron'];
 };
 
+/* Which tree picture a tree tile uses (cached per map) */
+TR.treeKindAt = function (m, x, y) {
+  if (!m.tk) m.tk = new Uint8Array(m.w * m.h).fill(255);
+  var i = y * m.w + x, v = m.tk[i]; if (v !== 255) return TR.TREE_KINDS[v];
+  var t = m.t[i], k = t === T.SNOWTREE ? 'snowpine' : t === T.SWAMPTREE ? 'swamp' : TR.woodAt(m, x, y);
+  m.tk[i] = TR.TREE_KINDS.indexOf(k); return k;
+};
+
 /* Dungeon floor */
 TR.makeDungeon = function (dunId, floor) {
   var D = TR.DUNGEONS.filter(function (d) { return d.id === dunId; })[0];
@@ -277,6 +286,8 @@ TR.makeDungeon = function (dunId, floor) {
     var kind = decor[Math.floor(R() * decor.length)];
     m.objs[k2] = { k: kind, solid: kind === 'coffin' || kind === 'crystal' || kind === 'lavapit' ? 1 : 0, name: { bones: 'Bones', coffin: 'Stone coffin', candle: 'Candles', web: 'Cobweb', icicle: 'Ice', crystal: 'Crystal', lavapit: 'Lava pit' }[kind] };
   }
+  // torches in the corners of rooms
+  rooms.forEach(function (r) { [[r.x, r.y], [r.x + r.w - 1, r.y]].forEach(function (q) { var k3 = q[1] * W + q[0]; if (!m.objs[k3] && m.t[k3] === T.CFLOOR && R() < 0.8) m.objs[k3] = { k: 'torch', solid: 1, name: 'Torch' }; }); });
   // dungeon herbs
   for (i = 0; i < 6; i++) {
     rr = rooms[Math.floor(R() * rooms.length)]; x = rr.x + Math.floor(R() * rr.w); y = rr.y + Math.floor(R() * rr.h); k2 = y * W + x;
