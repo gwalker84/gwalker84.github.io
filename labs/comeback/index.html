@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comeback Questions · Walker Labs</title>
+<meta name="description" content="A daily warm-up made of the questions you missed before. Get them right and they go away.">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/wl.css?v=2">
+<style>
+.cb{margin-top:-30px;position:relative;max-width:760px;margin-left:auto;margin-right:auto}
+.cb h2{margin:0 0 6px;font:700 24px/1.25 var(--wl-head)}
+.cb p{line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.stats div{background:var(--wl-card-2);border:1px solid var(--wl-line);border-radius:var(--wl-r-sm);padding:12px 14px}
+.stats b{display:block;font:700 28px var(--wl-head)}
+.stats span{color:var(--wl-mut);font-size:14.5px}
+.how{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.how li{display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.how li span{flex:none;font-size:20px;line-height:1.3}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--wl-mut);font-size:14.5px;font-weight:600}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--wl-line);display:block}
+.dots i.now{background:var(--wl-primary)}.dots i.r{background:var(--wl-green)}.dots i.h{background:var(--wl-gold)}.dots i.w{background:var(--wl-red)}
+.from{display:inline-block;margin:14px 0 0;background:var(--wl-blue-bg);color:var(--wl-ink);border-radius:var(--wl-r-pill);padding:4px 12px;font-size:14.5px;font-weight:600}
+.qt{font:700 clamp(20px,3.2vw,25px)/1.35 var(--wl-head);margin:12px 0 16px}
+.ch{display:grid;gap:10px}
+.ch button{display:flex;gap:10px;align-items:center;text-align:left;width:100%;min-height:52px;padding:10px 14px;border-radius:var(--wl-r-sm);border:2px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink);font:600 17px/1.4 var(--wl-font);cursor:pointer}
+.ch button:hover:not(:disabled){border-color:var(--wl-primary)}
+.ch button:focus-visible{outline:3px solid var(--wl-gold);outline-offset:2px}
+.ch button .k{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--wl-gray-bg);font-size:15px}
+.ch button.no{border-color:var(--wl-red);background:var(--wl-red-bg);text-decoration:line-through;opacity:.8}
+.ch button.yes{border-color:var(--wl-green);background:var(--wl-green-bg)}
+.ch button:disabled{cursor:default}
+.fb{margin:14px 0 0;padding:12px 14px;border-radius:var(--wl-r-sm);font-weight:600;line-height:1.5}
+.fb.good{background:var(--wl-green-bg);color:var(--wl-ink);border:2px solid var(--wl-green)}
+.fb.again{background:var(--wl-orange-bg);color:var(--wl-ink);border:2px solid var(--wl-orange)}
+.fb.miss{background:var(--wl-red-bg);color:var(--wl-ink);border:2px solid var(--wl-red)}
+.fb small{display:block;font-weight:400;margin-top:4px}
+.go{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.wl-btn{min-height:44px}
+.end{text-align:center}
+.end .big{font-size:56px;line-height:1;display:block;margin:0 auto 6px}
+.end h2{display:block;text-align:center}
+.note{font-size:14.5px;color:var(--wl-mut)}
+.list{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.list li{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--wl-line);padding:8px 0;font-size:15.5px}
+.list li span:last-child{color:var(--wl-mut)}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.97);opacity:.6}to{transform:none;opacity:1}}}
+footer{text-align:center;color:var(--wl-mut);font-size:14px;padding:30px 16px 110px}
+</style></head><body class="wl">
+<section class="wl-hero"><div class="wl-hero-in" style="padding-bottom:34px"><div class="wl-tagline">Warm-up</div><h1>🔁 Comeback Questions</h1><p>Questions you missed before come back a few days later. Get them right and they go away.</p></div></section>
+<main class="wl-main">
+  <section class="wl-card cb" id="out" aria-live="polite"><p class="wl-mut">Loading your questions…</p></section>
+</main>
+<footer>Comeback Questions are practice. They never change a grade.</footer>
+<script>window.MW_NO_LAB_ROW=true</script>
+<script src="/tests/shared/config.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="/shared/explain.js?v=2"></script>
+<script src="/shared/edits.js"></script>
+<script src="/shared/accom.js"></script>
+<script src="/shared/comeback.js?v=1"></script>
+<script>
+{
+const $=id=>document.getElementById(id),C=window.MWComeback,O=$("out");
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const KEYS="ABCD";
+let S=null,R=null,DAY=null,saving=null;
+const DEMO=/[?&]demo=1/.test(location.search);
+const me=()=>{try{const s=JSON.parse(localStorage.getItem("mwStudent")||"null");return s&&s.name&&s.hour?s:null}catch(e){return null}};
+const post=d=>fetch(window.RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(r=>r.json());
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const coins=p=>5+Math.round(p*0.15);
+
+function signin(){O.innerHTML=`<h2>Sign in first</h2><p>Sign in with your first and last name and your class hour, the same way you do on worksheets and tests. Then your missed questions can find you.</p><button class="wl-btn" id="sin">Sign in</button>`;
+  $("sin").onclick=()=>window.mwStudent&&window.mwStudent.signIn()}
+function fail(msg){O.innerHTML=`<h2>Couldn't load your questions</h2><p>${esc(msg)}</p><button class="wl-btn" id="rt">Try again</button>`;$("rt").onclick=()=>start()}
+
+async function start(){
+  S=me();if(!S&&!DEMO)return signin();
+  O.innerHTML=`<p class="wl-mut">Finding the questions you missed…</p>`;
+  const cfg=await C.load();
+  if(cfg.off){O.innerHTML=`<h2>Comeback Questions are off right now</h2><p>Mr. Walker has turned off Comeback Questions for now. Your missed questions are still saved, so they will be here when they come back on.</p><a class="wl-btn sec" href="/labs/">Back to Walker Labs</a>`;return}
+  let rows=[];
+  if(DEMO){S={name:"Sample Student",hour:"1st",grade:"6"};rows=demoRows()}
+  else{
+    if(!window.RESULTS_URL)return fail("Walker Labs is not connected to the results sheet yet.");
+    try{const r=await post({action:"mine",name:S.name,hour:S.hour});if(!r.ok)throw new Error(r.error==="action"?"Mr. Walker needs to finish a server update first.":r.error||"The server didn't answer.");rows=r.rows||[]}
+    catch(e){return fail((e&&e.message)||"Check the Wi-Fi, then try again.")}
+  }
+  try{R=await C.build({s:S,rows,its:window.MW_XP?MW_XP.items(rows):{}})}catch(e){console.warn(e);return fail("Something went wrong while finding your questions.")}
+  DAY=C.pickToday(S,R);
+  const left=DAY.qs.filter(q=>!q.res).length;
+  if(DAY.qs.length&&!left)return end();
+  intro();
+}
+function statBox(){
+  return `<div class="stats"><div><b>${R.due.length}</b><span>ready to fix today</span></div><div><b>${R.waiting.length}</b><span>coming back later</span></div><div><b>${R.retired}</b><span>gone for good</span></div></div>`}
+function how(){return `<ul class="how"><li><span>🎯</span><div>Every question here is one you missed on a test, worksheet, game or practice.</div></li><li><span>✅</span><div>Right on the first try: it comes back in 3 days, then in 7 days. Get it right 3 times and it's gone for good.</div></li><li><span>🔄</span><div>Wrong? You get one more try. If it's still not right, it comes back tomorrow.</div></li><li><span>🪙</span><div>Earn up to 20 Lab Coins a day. This is practice, so it never changes your grade.</div></li></ul>`}
+function intro(){
+  const n=DAY.qs.filter(q=>!q.res).length,started=DAY.qs.some(q=>q.res);
+  if(!DAY.qs.length){
+    const none=!R.all.length;
+    O.innerHTML=`<h2>${none?"No comeback questions yet":"🎉 Nothing to fix today"}</h2>
+     <p>${none?"When you miss a question on a test, worksheet, game or practice, it will come back here a few days later so you can get it right.":R.answeredToday?"You finished today's warm-up. Nice work!":R.next?"Your next comeback question is ready on "+esc(C.nice(R.next))+".":"Every question you missed is fixed. Great job!"}</p>
+     ${none?"":statBox()}${how()}<div class="go"><a class="wl-btn" href="/labs/">Back to Walker Labs</a><a class="wl-btn sec" href="/labs/progress/">My Progress</a></div>`;
+    return}
+  O.innerHTML=`<h2>${started?"Pick up where you left off":"Today's warm-up: "+plural(n,"question")}</h2>
+   <p>${started?plural(n,"question")+" left today.":"These are questions you missed before. Show them you've got it now."}</p>
+   ${statBox()}${how()}
+   <div class="go"><button class="wl-btn" id="go">${started?"Keep going":"Start the warm-up"}</button>${DEMO?`<span class="note">Sample questions. Nothing is saved.</span>`:""}</div>`;
+  $("go").onclick=()=>{DAY.i=DAY.qs.findIndex(q=>!q.res);if(DAY.i<0)DAY.i=0;show();$("out").scrollIntoView({block:"start"})};
+  $("go").focus();
+}
+function dots(){return `<div class="dots" aria-hidden="true">${DAY.qs.map((q,i)=>`<i class="${q.res==="+"?"r":q.res==="~"?"h":q.res==="-"?"w":i===DAY.i?"now":""}"></i>`).join("")}</div>`}
+function show(){
+  const q=DAY.qs[DAY.i];if(!q)return end();
+  const tried=q.tries||[],done=!!q.res;
+  let fb="";
+  if(q.res==="+")fb=`<div class="fb good">✅ You got it! ${q.b+1>=C.RETIRE?"That's 3 times right. This question is gone for good.":"It comes back in "+C.GAP[q.b+1]+" days to make sure it sticks."}</div>`;
+  else if(q.res==="~")fb=`<div class="fb good">✅ Right on your second try. It comes back tomorrow so you can get it on the first try.</div>`;
+  else if(q.res==="-")fb=`<div class="fb miss">Not this time. This one comes back tomorrow.<small>${q.link?`Look back at <a href="${esc(q.link)}">${esc(q.from)}</a> to see where it came from.`:`Think about ${esc(q.from||"where you saw it")} and try again tomorrow.`}</small></div>`;
+  else if(tried.length)fb=`<div class="fb again">Not quite. Try once more.</div>`;
+  O.innerHTML=`<div class="top"><span>🔁 Question ${DAY.i+1} of ${DAY.qs.length}</span>${dots()}</div>
+   <span class="from">From ${esc(q.from||"Walker Labs")}${q.at?" · "+esc(C.nice(q.at)):""}${q.std?" · "+esc(q.std):""}</span>
+   <p class="qt pop" id="qt">${esc(q.t)}</p>
+   <div class="ch" role="group" aria-labelledby="qt">${q.ch.map((c,i)=>{const no=tried.includes(i),yes=done&&q.res!=="-"&&i===q.ok;
+     return `<button type="button" data-i="${i}" class="${no?"no":yes?"yes":""}" ${done||no?"disabled":""} aria-label="${KEYS[i]}. ${esc(c)}${no?". Not right":yes?". Right":""}"><span class="k">${no?"✘":yes?"✔":KEYS[i]}</span><span>${esc(c)}</span></button>`}).join("")}</div>
+   <div id="fb" aria-live="assertive">${fb}</div>
+   ${done?`<div class="go"><button class="wl-btn" id="nx">${DAY.qs.slice(DAY.i+1).some(x=>!x.res)?"Next question →":"See how I did"}</button><span class="note" id="sv">${saving||""}</span></div>`:""}`;
+  O.querySelectorAll(".ch button").forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+  if($("nx")){$("nx").onclick=()=>{const k=DAY.qs.findIndex((x,i)=>i>DAY.i&&!x.res);DAY.i=k<0?DAY.qs.findIndex(x=>!x.res):k;C.saveDay(S,DAY);if(DAY.i<0)return end();show();$("out").scrollIntoView({block:"start"})};$("nx").focus()}
+  else{const f=O.querySelector(".ch button:not(:disabled)");if(f&&tried.length)f.focus()}
+}
+async function pick(i){
+  const q=DAY.qs[DAY.i];if(q.res||(q.tries||[]).includes(i))return;
+  if(i===q.ok)q.res=q.tries.length?"~":"+";
+  else{q.tries.push(i);if(q.tries.length>=2||q.ch.length-q.tries.length<=1)q.res="-"}
+  C.saveDay(S,DAY);
+  if(q.res&&!DEMO){saving="Saving…";show();const st=await C.record(S,DAY);saving=st==="saved"?"✓ Saved":st==="queued"?"📶 Saved on this device. It sends when the Wi-Fi is back.":"";const e=$("sv");if(e)e.textContent=saving}
+  else show();
+}
+function end(){
+  const done=DAY.qs.filter(q=>q.res),first=done.filter(q=>q.res==="+").length,second=done.filter(q=>q.res==="~").length,pct=done.length?Math.round(100*first/done.length):0;
+  const gone=done.filter(q=>q.res==="+"&&q.b+1>=C.RETIRE).length;
+  O.innerHTML=`<div class="end"><div class="big" aria-hidden="true">${first===done.length?"🏆":first?"💪":"🔁"}</div><h2>${first} of ${done.length} right on the first try</h2>
+   <p>${first===done.length?"You fixed every one!":second?plural(second,"question")+" right on the second try. Those come back tomorrow.":"The ones you missed come back tomorrow. You'll get them."}${gone?" "+plural(gone,"question")+" "+(gone===1?"is":"are")+" gone for good.":""}</p>
+   ${DEMO?`<p class="note">Sample only. Nothing was saved.</p>`:`<p><span class="wl-pill orange">🪙 +${coins(pct)} Lab Coins</span> <span class="note">Not graded. Coins show in My Progress in a minute or two.</span></p>`}</div>
+   <ul class="list">${done.map(q=>`<li><span>${q.res==="+"?"✅":q.res==="~"?"🟡":"🔁"} ${esc(q.t.length>80?q.t.slice(0,78)+"…":q.t)}</span><span>${q.res==="+"?(q.b+1>=C.RETIRE?"Gone for good":"Back in "+C.GAP[q.b+1]+" days"):"Back tomorrow"}</span></li>`).join("")}</ul>
+   <div class="go" style="justify-content:center"><a class="wl-btn" href="/labs/">Back to Walker Labs</a><a class="wl-btn sec" href="/assignments/">My Assignments</a></div>`;
+}
+/* sample data for ?demo=1 (teacher preview): two test questions and two worksheet questions, missed last week */
+function demoRows(){const d=C.addDays(C.ymd(),-7)+"T15:00:00.000Z";
+  return [{id:"g6-thermal",test:"Particle Motion & Thermal Energy",standards:"6.PS1.4",score:70,total:70,missed:"#1, #3, #12",at:d,area:"sci"},
+    {id:"ws:6-ps1-4-1",test:"Worksheet 1: Particles in Constant Motion",standards:"6.PS1.4",score:80,total:80,missed:"Multiple choice 8/10 · Blanks 4/5 · Vocab 5/5 · Missed: MC 2,4 · Blanks 3",at:d,area:"sci"}]}
+addEventListener("mwstudent",()=>{if(!DEMO)start()});
+start();
+}
+</script>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

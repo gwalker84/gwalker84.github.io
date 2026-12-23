@@ -162,6 +162,7 @@ footer .tl:hover,footer .tl:focus-visible{color:var(--wl-ink);border-color:var(-
 <footer>Walker Labs · Mr. Walker · Marble City Schools<br><a class="tl" href="/teacher/">🔒 Teacher login</a></footer>
 <script src="/tests/shared/config.js"></script>
 <script src="/shared/qotd-today.js?v=1"></script>
+<script src="/shared/comeback.js?v=1"></script>
 <script src="/shared/whats-new.js?v=1"></script>
 <script src="/shared/wl-icons.js?v=1"></script>
 <script src="/shared/lab-of-week.js?v=2"></script>
@@ -176,7 +177,7 @@ var ls=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem
 var ic=function(n,s){return window.WLIcon?WLIcon(n,s||20):''};
 [].forEach.call(document.querySelectorAll('[data-ic]'),function(e){e.innerHTML=ic(e.getAttribute('data-ic'),e.classList.contains('ic')?24:20)});
 var AREA={sci:'Science',ss:'Social Studies',math:'Math',ela:'ELA',car:'Careers',test:'Test Center',typ:'Typing'};
-var ICON={"Weekly quiz":"📝","Vocab quiz":"📖","Worksheet":"📄","Unit test":"✅","Vocab test":"📖","Vocab sheet":"📝","Escape room":"🔐","Lab":"🔬","Explorer":"🔭","Review":"🔁","Link":"🔗","Choice board":"🧩","Science fair":"🔬","Question of the Day":"💡"};
+var ICON={"Weekly quiz":"📝","Vocab quiz":"📖","Worksheet":"📄","Unit test":"✅","Vocab test":"📖","Vocab sheet":"📝","Escape room":"🔐","Lab":"🔬","Explorer":"🔭","Review":"🔁","Link":"🔗","Choice board":"🧩","Science fair":"🔬","Question of the Day":"💡","Warm-up":"🔁"};
 function me(){var s=ls('mwStudent');return s&&s.name?s:null}
 /* Peer Feedback tile shows only when Mr. Walker has turned it on (off by default) */
 (function(){var t=$('peerTile');if(!t||!window.RESULTS_URL)return;var c=null;try{c=JSON.parse(sessionStorage.getItem('wlPeerOn')||'null')}catch(e){}
@@ -214,7 +215,7 @@ function status(a){var d=dueInfo(a.due);
 function asRow(a){var d=dueInfo(a.due),go=a.done?'Open':started(a.link)?'Resume':'Start';
   return'<div class="wl-row"><span class="as-ic" aria-hidden="true">'+(ICON[a.type]||'📌')+'</span><div class="grow"><div class="t">'+esc(a.title)+'</div><div class="m">'+status(a)+'<span>'+esc(a.type||'')+'</span>'+(d?'<span>· '+(d.days<=1&&!a.done?'<b>'+d.txt+'</b>':d.txt)+'</span>':'')+'</div></div><a class="wl-btn sm'+(a.done?' ghost':'')+'" href="'+esc(a.link)+'">'+go+'<span class="wl-sr">: '+esc(a.title)+'</span></a></div>'}
 var AS_LAST=null;addEventListener('mwqotd',function(){if(AS_LAST)showAs(AS_LAST)});
-function showAs(items){AS_LAST=items;if(window.MWQOTD)items=MWQOTD.add(items,me());
+function showAs(items){AS_LAST=items;if(window.MWQOTD)items=MWQOTD.add(items,me());if(window.MWComeback)items=MWComeback.add(items,me());
   var todo=items.filter(function(a){return!a.done}).sort(function(a,b){var x=dueInfo(a.due),y=dueInfo(b.due);return(x?x.t:9e15)-(y?y.t:9e15)});
   var wk=Date.now()-7*864e5,doneWk=items.filter(function(a){return a.done&&new Date(a.done).getTime()>wk}).length;
   if(!todo.length){$('asList').innerHTML='<p class="empty">🎉 You\'re all caught up!'+(doneWk?' You turned in '+doneWk+' this week.':'')+' Try a game or lab below.</p>';return}
@@ -271,9 +272,17 @@ function feat(){var G=window.WL_GOTW;if(!G){$('feat').hidden=true;return}var g=G
   var bon=g.off?'':(n===3?'<span class="wl-pill green" style="margin-top:4px">✅ All 3 bonuses earned this week</span>':'<small style="font-weight:700">🪙 Up to 60 bonus Lab Coins this week'+(n?' · '+n+' of 3 earned':'')+'</small>');
   $('feat').innerHTML='<span class="e" aria-hidden="true">'+g.i+'</span><span><span class="wl-pill" style="margin-bottom:4px;background:var(--wl-gold);color:#231a00">⭐ Game of the Week</span><br><b style="font:700 19px var(--wl-head)">'+esc(g.n)+'</b><br><small class="wl-mut">'+esc(g.d)+'</small>'+(bon?'<br>'+bon:'')+'</span>'}
 if(window.WL_GOTW)WL_GOTW.load().then(feat);
+/* Comeback Questions warm-up: settings, then (once a day) count the student's ready questions in the background */
+var cbTried='';
+function cbFresh(){var C=window.MWComeback,s=me();if(!C||!s||!s.hour||!window.RESULTS_URL||C.cfg().off)return;var v=C.summary(s),t=C.ymd(),k=s.name+'|'+s.hour;if((v&&v.d===t)||cbTried===k)return;cbTried=k;
+  var need=function(src,g){return window[g]?Promise.resolve():new Promise(function(ok){var x=document.createElement('script');x.src=src;x.onload=x.onerror=ok;document.head.appendChild(x)})};
+  setTimeout(function(){Promise.all([need('/shared/xp.js','MW_XP'),need('/shared/explain.js?v=2','MWExplain')]).then(function(){
+    return fetch(RESULTS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'mine',name:s.name,hour:s.hour})}).then(function(r){return r.json()})}).then(function(r){
+    if(!r||!r.ok||!window.MW_XP)return;var cur=me();if(!cur||cur.name!==s.name||cur.hour!==s.hour)return;return C.build({s:s,rows:r.rows||[],its:MW_XP.items(r.rows||[])}).then(function(){if(AS_LAST)showAs(AS_LAST)})}).catch(function(){})},3500)}
+if(window.MWComeback)MWComeback.load().then(function(){if(AS_LAST)showAs(AS_LAST);cbFresh()});
 
 (function(){var d=$('moreAll');if(!d)return;try{d.open=localStorage.getItem('wlMoreOpen')==='1'}catch(e){}d.addEventListener('toggle',function(){try{localStorage.setItem('wlMoreOpen',d.open?'1':'0')}catch(e){}})})();
-function render(){hello();loadAs();showRecent();showProg();feat()}
+function render(){hello();loadAs();showRecent();showProg();feat();cbFresh()}
 addEventListener('mwstudent',render);addEventListener('mwstreak',function(){hello();showProg()});
 addEventListener('pageshow',function(e){if(e.persisted)render()});
 render();

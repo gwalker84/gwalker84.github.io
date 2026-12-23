@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Comeback Questions · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#1f4f8a}.hd .top,.wrap{max-width:1100px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.how div{border:1px solid var(--line,#d3dfdd);border-radius:12px;padding:10px 12px;line-height:1.5}.how b{display:block}
+.set{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin:10px 0}
+.set label{font-weight:600;display:grid;gap:4px}.set select{min-height:44px;width:auto}
+.sw{display:flex;gap:10px;align-items:center;font-weight:600}.sw input{width:24px;height:24px;min-height:0}
+#msg{font-weight:700;min-height:1.4em}
+.ok{color:#1f6b41}.bad{color:#a51f1f}
+.hr{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cnt{font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line,#d3dfdd);vertical-align:middle}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut)}
+td.d{text-align:center;white-space:nowrap}th.d{text-align:center}
+.wk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+@media(max-width:640px){.hide-s{display:none}}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🔁 Comeback Questions</h1>
+  <p>A daily warm-up for every student, made of the questions they missed before. A missed question keeps coming back until they get it right.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card">
+      <h2>How it works</h2>
+      <div class="how">
+        <div><b>🎯 Where the questions come from</b>Questions missed on unit tests and on the first turn-in of a worksheet (every subject), plus questions missed in games, practice and the Daily Dive on the student's device.</div>
+        <div><b>📅 When they come back</b>A few days after the miss. Right on the first try: back in 3 days, then 7 days, then gone. Wrong: one more try, then back the next day.</div>
+        <div><b>🔒 Answer keys stay private</b>Students only see right or wrong. A wrong pick is crossed out, and the right answer is never shown.</div>
+        <div><b>🪙 Not graded</b>Up to 20 Lab Coins a day. It shows in the Gradebook under Not graded as Practice and never changes a grade or mastery.</div>
+      </div>
+      <p class="sub" style="margin:12px 0 0">Students find it at the top of Today's assignments on the Walker Labs home page, or at <b>gwalker84.github.io/labs/comeback/</b>. <a href="/labs/comeback/?demo=1" target="_blank" rel="noopener">Try it with sample questions ↗</a></p>
+    </section>
+
+    <section class="card">
+      <h2>Warm-ups this week</h2>
+      <div class="wk"><button type="button" id="prev">← Last week</button><b id="wkL"></b><button type="button" id="next">This week →</button></div>
+      <div class="hr" id="hrs"></div>
+      <div id="who"><p class="sub">Loading…</p></div>
+      <p class="sub" style="margin:10px 0 0">Each day shows right on the first try out of the questions answered. "Fixed" counts every comeback question a student got right on the first try this year.</p>
+    </section>
+
+    <section class="card">
+      <h2>Settings</h2>
+      <label class="sw"><input type="checkbox" id="on"> Comeback Questions are on for students</label>
+      <div class="set">
+        <label>Questions a day <select id="n"><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></label>
+        <label>First comeback after <select id="first"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="5">5 days</option><option value="7">1 week</option></select></label>
+      </div>
+      <button class="pri" id="save">Save changes</button> <span id="msg" aria-live="polite"></span>
+      <p class="sub" style="margin:8px 0 0">Changes reach students within 5 minutes. Turning it off hides the warm-up, and every missed question stays saved for when you turn it back on.</p>
+    </section>
+  </div>
+</main>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/comeback.js?v=1"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,C=window.MWComeback,HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+let CFG=C.clean(null),ROWS=[],HR="",WK=0,dirty=false;
+const mark=()=>{dirty=true;$("msg").className="";$("msg").textContent="You have changes. Press Save changes."};
+function monday(off){const d=new Date();d.setHours(12,0,0,0);const w=d.getDay();d.setDate(d.getDate()-((w+6)%7)+7*off);return C.ymd(d)}
+function draw(){
+  $("on").checked=!CFG.off;$("n").value=String(CFG.n);if(!$("n").value){$("n").insertAdjacentHTML("beforeend",`<option>${CFG.n}</option>`);$("n").value=String(CFG.n)}$("first").value=String(CFG.first);
+  if(!$("first").value){$("first").insertAdjacentHTML("beforeend",`<option value="${CFG.first}">${CFG.first} days</option>`);$("first").value=String(CFG.first)}
+}
+["on","n","first"].forEach(id=>$(id).onchange=()=>{CFG=C.clean({off:!$("on").checked,n:+$("n").value,first:+$("first").value});mark()});
+function who(){
+  const m=monday(WK),days=[0,1,2,3,4].map(i=>C.addDays(m,i)),by={};
+  $("wkL").textContent=(WK===0?"This week":"Week of")+" · "+C.nice(m)+" to "+C.nice(days[4]);$("next").disabled=WK>=0;
+  ROWS.forEach(r=>{const p=C.parseRow(r);if(!p)return;const k=String(r.name).toLowerCase().trim()+"|"+r.hour,o=by[k]||(by[k]={name:r.name,hour:r.hour,day:{},fix:0});
+    const ev=Object.values(p.ev),f=ev.filter(x=>x==="+").length;o.fix+=f;if(days.includes(p.d))o.day[p.d]={f,n:ev.length}});
+  const all=Object.values(by).filter(s=>days.some(d=>s.day[d])),list=all.filter(s=>!HR||s.hour===HR).sort((a,b)=>HOURS.indexOf(a.hour)-HOURS.indexOf(b.hour)||String(a.name).localeCompare(String(b.name)));
+  $("hrs").innerHTML=["",...HOURS].map(h=>{const n=all.filter(s=>!h||s.hour===h).length;return `<button type="button" aria-pressed="${h===HR}" data-h="${h}"${h===HR?' class="pri"':""}>${h?esc(h)+" hour":"All hours"} <span class="cnt">${n}</span></button>`}).join("");
+  $("hrs").querySelectorAll("button").forEach(b=>b.onclick=()=>{HR=b.dataset.h;who()});
+  const wd=d=>new Date(d+"T12:00").toLocaleDateString(undefined,{weekday:"short"});
+  $("who").innerHTML=list.length?`<div style="overflow-x:auto"><table><thead><tr><th>Student</th><th class="hide-s">Hour</th>${days.map(d=>`<th class="d">${wd(d)}</th>`).join("")}<th class="d">Fixed</th></tr></thead><tbody>${list.map(s=>`<tr><td>${esc(s.name)}</td><td class="hide-s">${esc(s.hour)}</td>${days.map(d=>{const x=s.day[d];return `<td class="d">${x?`${x.f} of ${x.n}`:"<span class='sub'>–</span>"}</td>`}).join("")}<td class="d"><b>${s.fix}</b></td></tr>`).join("")}</tbody></table></div>`
+    :`<p class="sub">No one${HR?" in "+esc(HR)+" hour":""} did a Comeback Questions warm-up ${WK===0?"this week yet":"that week"}. Warm-ups show here a few seconds after a student answers.</p>`;
+}
+$("prev").onclick=()=>{WK--;who()};$("next").onclick=()=>{if(WK<0){WK++;who()}};
+addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+$("save").onclick=async()=>{
+  $("save").disabled=true;$("msg").className="";$("msg").textContent="Saving…";
+  try{const j=await TT.api({action:"docSave",key:C.KEY,title:"Comeback Questions settings",doc:CFG});if(!j.ok)throw new Error(j.error);
+    C.setCfg(CFG);dirty=false;$("msg").className="ok";$("msg").textContent="✓ Saved. Students see the change within 5 minutes."}
+  catch(e){if(e.message!=="signin"){$("msg").className="bad";$("msg").textContent="Couldn't save: "+e.message}}
+  $("save").disabled=false;
+};
+TT.start(async()=>{
+  try{const j=await TT.api({action:"docGet",key:C.KEY});if(j&&j.ok)CFG=C.setCfg(j.doc)}catch(e){if(e.message==="signin")return}
+  draw();
+  if(!TT.areas().includes("sci")){$("who").innerHTML=`<p class="sub">Warm-ups are saved with the science scores, so this list shows for teachers who can see science.</p>`;return}
+  try{const r=await TT.api({action:"gb",area:"sci"});if(!r.ok)throw new Error(r.error);ROWS=r.rows||[];who()}
+  catch(e){if(e.message!=="signin")$("who").innerHTML=`<p class="bad">Couldn't load the warm-ups: ${esc(e.message)}</p>`}
+});
+}
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>
