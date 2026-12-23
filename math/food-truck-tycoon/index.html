@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food Truck Tycoon · Walker Labs</title>
+<meta name="description" content="Food Truck Tycoon: run a food truck across Oklahoma. Forecast your crowd with ratios, find the better buy with unit rates, set your prices with percent markup, serve customers, close the books and spend your profit on upgrades. Math levels for grades 5 to 8 (5.N.2, 5.N.3, 6.N.3, 6.N.4, 7.A.1, 7.A.2, 7.N.2, PA.A.1, PA.A.2, PA.A.3).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ef,#16110b);--card:light-dark(#fff,#221a12);--ink:light-dark(#2b1d0e,#f6ebdd);--mut:light-dark(#6b5844,#c8b49c);--line:light-dark(#ecdcc6,#473724);--soft:light-dark(#fdf1e2,#2d2216);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--acc:light-dark(#c2560c,#ffa45c)}
+html[data-wl-theme="light"]{color-scheme:light}html[data-wl-theme="dark"]{color-scheme:dark}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#7a2e06,#e8701a 55%,#f2b632);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffe6;max-width:900px}
+h2{font-size:24px}h2.sec{margin:20px 0 8px}h3{font-size:20px;margin:0 0 6px}
+main{max-width:1180px;margin:auto;padding:14px max(2vw,10px) 110px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{-webkit-tap-highlight-color:transparent;font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:var(--card);color:var(--ink);border-color:var(--line)}button.sm{min-height:40px;padding:4px 10px;font-size:14px}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0;margin-bottom:12px}
+.k{color:var(--mut);font-size:14.5px}.stars{color:#c48a00;letter-spacing:2px}.okt{color:var(--ok)}.not{color:var(--no)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.row.end{justify-content:flex-end}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tag{display:inline-block;font:600 12.5px Lexend,sans-serif;background:#f2b632;color:#231a00;border-radius:99px;padding:1px 10px;vertical-align:3px}
+.coach{border-left:6px solid #f2b632;background:light-dark(#fff8e4,#2d2614);border-radius:12px;padding:8px 12px;margin:0 0 12px}.coach ul{margin:4px 0 0;padding-left:20px}
+/* menu */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:center}@media(max-width:800px){.hero{grid-template-columns:1fr}}
+.hero h2{font-size:clamp(24px,4vw,32px)}.hero p{margin:8px 0}svg.hero-truck{width:100%;height:auto;display:block}
+.nm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600;margin:6px 0}.nm input{font:inherit;font-weight:400;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;max-width:100%}
+.cont{border:2px dashed #e8701a;border-radius:16px;padding:10px 14px;margin-top:10px}.cont button{margin-left:6px}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.levels button{display:grid;gap:3px;justify-items:start;align-content:start;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:7px solid var(--c);border-radius:18px;padding:12px 14px;font-weight:400;min-height:150px}
+.levels b{font:700 22px Fredoka,Lexend,sans-serif}.levels .sub{font-weight:600}.levels small{color:var(--mut);font-size:14px;line-height:1.4}.levels .bst{font-size:13.5px;color:var(--mut);margin-top:4px}
+.warnc{border:2px solid #e8701a;margin-top:12px}
+.how{margin-top:12px}.how summary{cursor:pointer;font-weight:600}.how li,.how p{font-size:15px}
+/* day */
+.hud{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14.5px;background:var(--soft)}.pill.gold{border-color:#f2b632;background:light-dark(#fff4d6,#3a2f12);font-weight:600}.hud .sp{flex:1}
+.steps{display:flex;gap:4px;list-style:none;padding:0;margin:0 0 4px;flex-wrap:wrap}.steps li{flex:1;min-width:58px;text-align:center;font-size:13.5px;padding:4px 6px;border-radius:99px;background:var(--soft);color:var(--mut)}
+.steps li.done{background:light-dark(#e3f6e8,#173a24);color:var(--ok)}.steps li.done::before{content:"✓ "}.steps li.on{background:#e8701a;color:#fff;font-weight:600}
+.lvl{margin:0 0 10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}@media(max-width:820px){.two{grid-template-columns:1fr}}
+.facts{padding-left:4px;list-style:none;margin:8px 0}.facts li{margin:4px 0}
+/* math check */
+.qcard{background:var(--card);border:2px solid #e8701a;border-radius:18px;padding:14px;margin-bottom:12px}
+.qh{font:600 18px Fredoka,Lexend,sans-serif;color:var(--acc);margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}.qh .std{font:400 13px Lexend,sans-serif;color:var(--mut)}
+.qt{font-size:17px}.qt b{color:var(--ink)}
+.bill{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--soft);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:15px;line-height:1.6}
+.ans{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}.ans .u{font:600 20px Lexend,sans-serif}.ans .u.w{font-size:15px;font-weight:400;color:var(--mut)}
+.ans input{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:150px;min-height:48px}
+.opts{display:grid;gap:8px;margin:10px 0}.opts button{text-align:left;font-weight:400}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24);opacity:1}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.fb{border-radius:12px;padding:8px 12px;margin:10px 0 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}
+table.tb{border-collapse:collapse;margin:8px 0;font-size:15px}.tb th,.tb td{border:1px solid var(--line);padding:4px 10px;text-align:left}.tb th{background:var(--soft)}
+.tw{overflow-x:auto}.tb.wide{min-width:560px;width:100%}
+/* shop + price */
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.shopi.spec,.pri.spec{border:2px solid #f2b632}
+.deal{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0;font-size:15px;flex-wrap:wrap}
+.step{display:flex;gap:6px;align-items:center}.step span{min-width:70px;text-align:center;font-weight:600}.step.big span{font:700 26px Fredoka,Lexend,sans-serif;min-width:96px}
+.tot{margin:6px 0 0;font-size:15px}.cart{position:sticky;bottom:8px;box-shadow:0 6px 24px #0002;z-index:2;padding:10px 14px}.cart p{margin:2px 0}.cart .row{margin-top:4px}.cart.unstick{position:static;box-shadow:none}#payNote:empty,#qbox2:empty,#lockNote:empty{display:none}
+/* open */
+.sceneW{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:12px;align-items:start}@media(max-width:860px){.sceneW{grid-template-columns:1fr}}
+.scene svg{width:100%;height:auto;display:block;border-radius:18px}
+.live .clock{font:700 28px Fredoka,Lexend,sans-serif}.live .ln{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:5px 0;font-size:15px}.live .ln.tot{font-weight:600}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.evc{border:2px solid #f2b632;margin-top:12px}.evdone{margin:10px 0}
+/* books + upgrades */
+.big{font:700 40px Fredoka,Lexend,sans-serif;margin:4px 0}.why{margin:4px 0 10px;padding-left:20px;font-size:15px}
+.ups{display:grid;gap:10px;margin-top:10px}.up{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px}
+.up .e{font-size:32px}.up p{margin:2px 0 0;font-size:14.5px;color:var(--mut)}.up.own{background:var(--soft)}
+.starlist{padding-left:4px;list-style:none}.starlist li{margin:6px 0}.stars.big{font-size:44px}
+figure.chart{margin:10px 0}figure.chart svg{width:100%;max-width:680px;height:auto;display:block}
+dialog{border:none;border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(860px,96vw);max-height:92vh;box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#1a0e04aa}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
+.db{padding:12px 16px 18px;overflow:auto}
+@media(max-width:520px){.qt{font-size:16px}.big{font-size:32px}.pill{font-size:13.5px;padding:2px 9px}}
+</style>
+</head><body>
+<header><a href="/labs/">← Walker Labs</a> · <a href="/math/">Math Lab</a><h1>🚚 Food Truck Tycoon</h1><p>Run a food truck across Oklahoma. Find the better buy, set your prices, serve the crowd and use math to turn a profit.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div id="app"></div>
+<p id="live" class="sr" aria-live="polite"></p>
+<dialog id="dlg" aria-label="Ledger"></dialog>
+</main>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

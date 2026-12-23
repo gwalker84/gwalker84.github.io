@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-23', i: '🚚', n: 'Food Truck Tycoon', k: 'game', h: '/math/food-truck-tycoon/',
+    t: 'Run your own food truck across Oklahoma for a six-day season, from Marble City Park to the State Fair. Forecast your crowd, find the better buy at two stores, set your prices, serve customers and close the books. Pick your math level: 5th grade decimals and money, 6th grade ratios and unit rates, 7th grade proportions and percent markup, or 8th grade linear functions and break-even. Spend your profit on new menu items and upgrades.' },
   { d: '2026-12-23', i: '🐚', n: 'Spiro Mound Traders', k: 'game', h: '/geography/spiro-traders/',
     t: 'Paddle the community canoe from Spiro on the Arkansas River around the year 1200. Barter (no money!) for bois d\'arc wood from the Red River towns, whelk shells from the Gulf of Mexico, copper from Lake Superior, mica from the Appalachians and bison robes from the Plains, then help Spiro\'s craftworkers make bows, shell cups and copper plates. Five missions, Free Trade, and the Spiro Story about the ancestors of the Caddo and Wichita nations.' },
   { d: '2026-12-23', i: '💥', n: 'Cart Crash Canyon', k: 'game', h: '/virtual-labs/cart-crash/',

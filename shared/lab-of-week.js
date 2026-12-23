@@ -58,7 +58,8 @@
     ['bcrun', '🩸', 'Blood Cell Run', '/virtual-labs/blood-cell-run/', 'Ride a red blood cell through the heart and lungs and deliver oxygen to cells', 'sci'],
     ['evoy', '🧭', 'Explorer\'s Voyage', '/geography/explorers-voyage/', 'Sail the first voyages of exploration and ration food and water to keep your crew alive', 'ss'],
     ['ccrash', '💥', 'Cart Crash Canyon', '/virtual-labs/cart-crash/', 'Send Bumper the test buddy crashing down canyon hills and learn the physics of every crash', 'sci'],
-    ['spiro', '🐚', 'Spiro Mound Traders', '/geography/spiro-traders/', 'Trade by canoe from Spiro around 1200 for shells, copper and bison robes', 'ss']
+    ['spiro', '🐚', 'Spiro Mound Traders', '/geography/spiro-traders/', 'Trade by canoe from Spiro around 1200 for shells, copper and bison robes', 'ss'],
+    ['ftruck', '🚚', 'Food Truck Tycoon', '/math/food-truck-tycoon/', 'Run a food truck: find the better buy, set your prices and turn a profit with math', 'math']
   ];
   /* the three weekly bonuses: each is a "pr:gotw:<week>:<k>" results row worth 20 XP and 20 Lab Coins (the Practice rule: 5 + 15% of 100) */
   var BONUS = [

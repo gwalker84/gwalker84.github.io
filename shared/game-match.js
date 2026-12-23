@@ -10,6 +10,17 @@
 
   /* [id, icon, name, link, area, kind, {standard: what you do for it}] */
   var G = [
+    ["ftruck", "🚚", "Food Truck Tycoon", "/math/food-truck-tycoon/", "math", "Game", {
+      "5.N.2": "Split the crowd into equal groups to plan how many tacos and lemonades people will want.",
+      "5.N.3": "Add up your supply bill, make change for customers and subtract costs to find your profit.",
+      "6.N.3": "Plan with ratios, find the better buy with unit rates and work out percents of prices and orders.",
+      "6.N.4": "Multiply the number you sold by your decimal price to find each day's sales.",
+      "7.A.1": "Forecast your crowd with proportions and find the constant of proportionality in a cost table.",
+      "7.A.2": "Set your percent markup, then give group discounts and figure tips on real orders.",
+      "7.N.2": "Add sales and costs as positive and negative numbers to find a day's profit or loss.",
+      "PA.A.1": "Use a sales function to predict how many customers will want today's special.",
+      "PA.A.2": "Read the slope and y-intercept of your cost and profit lines and find your rate of sales.",
+      "PA.A.3": "Solve an equation to find how many you must sell to break even." }],
     ["fws", "🦊", "Food Web Survival", "/virtual-labs/food-web-survival/", "sci", "Game", {
       "5.LS2.1": "Play as an animal and follow the matter in your food from plants to animals to decomposers.",
       "5.LS2.2": "Watch the food web shift when one species disappears, then predict what happens next.",
