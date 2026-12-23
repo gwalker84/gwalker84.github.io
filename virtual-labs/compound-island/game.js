@@ -48,7 +48,7 @@ var R = null, cam = null, dirty = true;
 
 function saveRun() {
   if (!S.w) return;
-  var o = { w: S.w.save(), atoms: S.atoms, inv: S.inv, fails: S.fails, tfirst: S.tfirst, bonus: S.bonus, done: S.done, cam: [cam.t, cam.yaw, cam.pitch, cam.dist] };
+  var o = { w: S.w.save(), atoms: S.atoms, inv: S.inv, fails: S.fails, tfirst: S.tfirst, bonus: S.bonus, done: S.done, cam: [cam.t, cam.yaw, cam.pitch, cam.dist], fp: [cam.p, cam.yaw, cam.look, !!S.fly] };
   if (S.ch) P.chw[S.ch.code] = o; else if (S.free) P.free = o; else P.cur[S.m.id] = o;
   store();
 }
@@ -117,15 +117,19 @@ function play(m, saved, ch) {
   S.atoms = {}; S.inv = {}; S.fails = {}; S.tfirst = {}; S.bonus = false; S.done = false;
   if (saved) { try { S.w.load(saved.w); } catch (e) {} S.atoms = saved.atoms || {}; S.inv = saved.inv || {}; S.fails = saved.fails || {}; S.tfirst = saved.tfirst || {}; S.bonus = !!saved.bonus; S.done = !!saved.done; }
   S.tool = S.free ? 'build' : 'take';
-  app.innerHTML = '<div class="play"><div><div class="view" id="view"><canvas id="cv" tabindex="0" role="application" aria-label="3D view of Compound Island. Drag to turn. Use the arrow keys to move the gold box and Enter to use your tool." aria-describedby="kbhelp"></canvas>' +
-    '<div class="hud"><div class="tag" id="tag"></div><div class="topbtns"><button type="button" id="benchB" aria-label="Open the Bonding Bench">⚗️ Bench</button><button type="button" id="bookB2" aria-label="Open the Compound Journal">📓</button><button type="button" id="helpB" aria-label="How to play">?</button><button type="button" id="menuB" aria-label="Back to missions">☰</button></div></div>' +
-    '<div class="pad" role="group" aria-label="Camera"><button type="button" data-c="rl" aria-label="Turn left">⟲</button><button type="button" data-c="up" aria-label="Slide away">▲</button><button type="button" data-c="rr" aria-label="Turn right">⟳</button>' +
+  app.innerHTML = '<div class="play"><div><div class="view" id="view"><canvas id="cv" tabindex="0" role="application" aria-label="3D view of Compound Island. In first person, W A S D or the arrow keys walk, Space jumps, and Enter uses your tool on the block in the middle. Press V for the overview." aria-describedby="kbhelp"></canvas>' +
+    '<div class="hud"><div class="tag" id="tag"></div><div class="topbtns"><button type="button" id="benchB" aria-label="Open the Bonding Bench">⚗️ Bench</button><button type="button" id="bookB2" aria-label="Open the Compound Journal">📓</button><button type="button" id="viewB" aria-pressed="false"></button><button type="button" id="helpB" aria-label="How to play">?</button><button type="button" id="menuB" aria-label="Back to missions">☰</button></div></div>' +
+    '<div class="xh" aria-hidden="true"></div><div class="fphint" id="fphint"></div>' +
+    '<div class="joy" id="joy" aria-hidden="true"><i></i></div>' +
+    '<div class="pad fppad" role="group" aria-label="Moving"><button type="button" data-f="up" aria-label="Jump, or fly up">⤒</button><button type="button" data-f="fly" aria-pressed="false" aria-label="Fly on or off">🕊️</button><button type="button" data-f="dn" aria-label="Fly down">⤓</button>' +
+    '<button type="button" data-f="tl" aria-label="Turn left">⟲</button><button type="button" data-f="act" aria-label="Use your tool on the block in the middle">✋</button><button type="button" data-f="tr" aria-label="Turn right">⟳</button></div>' +
+    '<div class="pad orbpad" role="group" aria-label="Camera"><button type="button" data-c="rl" aria-label="Turn left">⟲</button><button type="button" data-c="up" aria-label="Slide away">▲</button><button type="button" data-c="rr" aria-label="Turn right">⟳</button>' +
     '<button type="button" data-c="lf" aria-label="Slide left">◀</button><button type="button" data-c="dn" aria-label="Slide closer">▼</button><button type="button" data-c="rt" aria-label="Slide right">▶</button>' +
     '<button type="button" data-c="zi" aria-label="Zoom in">＋</button><button type="button" data-c="ho" aria-label="Back to the building area">⌂</button><button type="button" data-c="zo" aria-label="Zoom out">－</button></div>' +
     '<div class="toast" id="toast" role="status" aria-live="polite"></div></div>' +
     '<div class="tools" role="group" aria-label="Tool"><button type="button" data-t="take" aria-pressed="false">🖐 Collect / pick up</button><button type="button" data-t="build" aria-pressed="false">🧱 Build</button><button type="button" data-t="look" aria-pressed="false">🔍 Look</button></div>' +
     '<div class="hot" id="hot" role="group" aria-label="Your blocks"></div>' +
-    '<p class="sr" id="kbhelp">Arrow keys move the gold box. Enter uses your tool there. Q and E turn the island. Plus and minus zoom.</p></div>' +
+    '<p class="sr" id="kbhelp">First person: W A S D or arrow keys walk, Q and E turn, Page Up and Page Down look up and down, Space jumps, F flies, Enter uses your tool on the block in the middle, B puts down your block, Delete picks up, 1 to 9 pick a block. V switches to the overview, where arrow keys move a gold box and Enter uses your tool there.</p></div>' +
     '<div class="side"><div class="card goal" id="goal"></div><div class="card"><h3>Your atoms</h3><div class="atoms" id="atoms" style="margin-top:6px"></div>' +
     '<div class="row"><button type="button" id="benchB2">⚗️ Open the Bonding Bench</button>' + (m ? '<button type="button" class="g" id="findB">📍 Find an atom crystal</button>' : '') + '</div></div><div class="card" id="info" aria-live="polite"><h3>Try this</h3><p class="k">Put a Water block next to a ❄️ Cooler or 🔥 Heater. Put Baking soda next to Vinegar. The 📓 journal lists every reaction to find.</p></div></div></div>' +
     dialogs();
@@ -133,13 +137,79 @@ function play(m, saved, ch) {
   R.dark = isDark();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (R) { R.uploadAtlas(); dirty = true; } refreshHot(); });
   cam = new V.Camera(); homeCam(); if (saved && saved.cam) { cam.t = saved.cam[0]; cam.yaw = saved.cam[1]; cam.pitch = saved.cam[2]; cam.dist = saved.cam[3]; cam.clamp(); }
+  S.fly = false; S.keys = {}; S.joy = [0, 0]; S.vy = 0;
+  if (saved && saved.fp && saved.fp[0]) { S.fpSaved = saved.fp; } else S.fpSaved = null;
+  setView(P.view === 'orbit' ? 'orbit' : 'fp', true);
   var z = zone(); S.cur = { x: z[0] + (z[2] >> 1), z: z[1] + (z[3] >> 1) };
   wireView(); wirePanel();
   setTool(S.tool); refreshAll(); startLoop(); startTick();
   if (!saved && !ch) setTimeout(function () { help(true); }, 50);
 }
 function zone() { return S.ch ? V.CZ : S.m ? S.m.zone : [12, 12, 12, 12]; }
-function homeCam() { var z = zone(); cam.t = [z[0] + z[2] / 2, V.GROUND + 1, z[1] + z[3] / 2]; cam.dist = S.m && S.m.feature === 'river' ? 24 : 22; cam.pitch = 0.8; cam.yaw = 0.7; cam.clamp(); dirty = true; }
+/* ---------- first person ---------- */
+var TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0, REACH = 7;
+function spawn() {
+  var z = zone(), cx = Math.floor(z[0] + z[2] / 2), best = null;
+  for (var d = 2; d < 12 && !best; d++) {
+    [[cx, z[1] + z[3] + d - 1], [cx, z[1] - d], [z[0] + z[2] + d - 1, Math.floor(z[1] + z[3] / 2)], [z[0] - d, Math.floor(z[1] + z[3] / 2)]].forEach(function (c) {
+      if (best || c[0] < 1 || c[1] < 1 || c[0] >= V.W - 1 || c[1] >= V.D - 1) return; var t = S.w.top(c[0], c[1]), tv = S.w.get(c[0], t, c[1]); if (t >= V.GROUND - 1 && tv !== 7 && tv !== 6 && !V.boxHits(S.w, c[0] + 0.5, t + 1, c[1] + 0.5)) best = [c[0] + 0.5, t + 1, c[1] + 0.5]; });
+  }
+  best = best || [V.W / 2, V.H - 3, V.D / 2];
+  cam.p = best; var tx = z[0] + z[2] / 2 - best[0], tz = z[1] + z[3] / 2 - best[2]; cam.yaw = Math.atan2(-tx, -tz); cam.look = -0.32; S.vy = 0; cam.clamp(); dirty = true;
+}
+function setView(v, quiet) {
+  var fp = v === 'fp', vw = $('#view');
+  if (!fp && document.pointerLockElement) document.exitPointerLock();
+  if (fp) {
+    var oy = cam.yaw; cam.fp = true;
+    if (S.fpSaved) { cam.p = S.fpSaved[0]; cam.yaw = S.fpSaved[1]; cam.look = S.fpSaved[2]; S.fly = !!S.fpSaved[3]; S.fpSaved = null; cam.clamp(); } else if (!cam.p || quiet !== 'keep') spawn();
+  } else {
+    if (cam.fp) { cam.t = [cam.p[0], cam.p[1], cam.p[2]]; cam.dist = 18; cam.pitch = 0.8; } cam.fp = false; cam.clamp();
+  }
+  P.view = fp ? 'fp' : 'orbit'; store();
+  if (vw) { vw.classList.toggle('fp', fp); vw.classList.toggle('touch', TOUCH); }
+  var b = $('#viewB'); if (b) { b.textContent = fp ? '🗺️' : '🚶'; b.setAttribute('aria-label', fp ? 'Switch to the overview from above' : 'Switch to first person and walk around'); b.title = b.getAttribute('aria-label'); }
+  fpHint(); S.hover = null; S.ghost = null; dirty = true;
+  if (!quiet) toast(fp ? '🚶 First person: walk with W A S D or the arrow keys.' : '🗺️ Overview: drag to turn the island.');
+}
+var hintT = 0;
+function fpHint() {
+  var h = $('#fphint'); if (!h) return; h.classList.remove('gone'); clearTimeout(hintT); hintT = setTimeout(function () { h.classList.add('gone'); }, document.pointerLockElement ? 4000 : 9000);
+  h.textContent = !cam.fp ? '' : document.pointerLockElement ? 'Esc gives you your mouse back' : TOUCH ? 'Left stick walks · drag to look · tap a block to use your tool' : 'Click the island to look with the mouse · W A S D or arrows to walk · Space to jump';
+}
+function fpReach(h) { if (!h) return null; var e = cam.eye(), dx = h.x + 0.5 - e[0], dy = h.y + 0.5 - e[1], dz = h.z + 0.5 - e[2]; if (dx * dx + dy * dy + dz * dz > REACH * REACH) { toast('Walk closer. You can reach blocks up to ' + REACH + ' steps away.'); return null; } return h; }
+function actCenter(tool) { var h0 = pickAt(0.5, 0.5); if (!h0) { toast('Point the + in the middle at a block.'); return; } var h = fpReach(h0); if (!h) return; var t0 = S.tool; if (tool) S.tool = tool; act(h); S.tool = t0; }
+function fpStep(dt) {
+  var k = S.keys, w = S.w, p = cam.p, f = 0, r = 0;
+  if (k.w || k.arrowup) f += 1; if (k.s || k.arrowdown) f -= 1; if (k.d || k.arrowright) r += 1; if (k.a || k.arrowleft) r -= 1;
+  f -= S.joy[1]; r += S.joy[0];
+  if (k.q) cam.yaw += 2.2 * dt; if (k.e) cam.yaw -= 2.2 * dt; if (k.pageup) cam.look += 1.6 * dt; if (k.pagedown) cam.look -= 1.6 * dt;
+  var len = Math.hypot(f, r); if (len > 1) { f /= len; r /= len; }
+  var water = V.inWater(w, p[0], p[1], p[2]), sp = S.fly ? 7 : water ? 2.6 : 4.3;
+  var sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), dx = (-sy * f + cy * r) * sp * dt, dz = (-cy * f - sy * r) * sp * dt;
+  var up = k[' '] || S.btnUp, down = k.shift || k.c || S.btnDn;
+  if (S.fly) S.vy = (up ? 6 : 0) - (down ? 6 : 0);
+  else if (water) { S.vy += -6 * dt; if (up) S.vy = 3; S.vy = Math.max(S.vy, -3); }
+  else { S.vy -= 24 * dt; if (up && S.ground) { S.vy = 7.6; S.ground = false; } S.vy = Math.max(S.vy, -30); }
+  var moved = !!(dx || dz || S.vy);
+  function tryMove(ax, d) {
+    if (!d) return; var n = p.slice(); n[ax] += d;
+    if (ax !== 1) { n[ax] = Math.max(0.35, Math.min((ax === 0 ? V.W : V.D) - 0.35, n[ax])); }
+    if (!V.boxHits(w, n[0], n[1], n[2])) { p[ax] = n[ax]; return; }
+    if (ax !== 1 && S.ground && !S.fly) { var st = n.slice(); st[1] = Math.floor(p[1] + 1.001) + 0.001; if (st[1] - p[1] <= 1.05 && !V.boxHits(w, st[0], st[1], st[2]) && !V.boxHits(w, p[0], st[1], p[2])) { p[0] = st[0]; p[1] = st[1]; p[2] = st[2]; return; } }
+    if (ax === 1) { if (d < 0) { S.ground = true; p[1] = Math.floor(p[1] + d + 1) + 0.0001; if (V.boxHits(w, p[0], p[1], p[2])) p[1] = Math.ceil(p[1]); } S.vy = 0; }
+  }
+  tryMove(0, dx); tryMove(2, dz);
+  var wasG = S.ground; S.ground = false; tryMove(1, S.vy * dt); if (!S.ground && S.vy === 0 && wasG) S.ground = true;
+  if (!S.fly && !water && !S.ground && V.boxHits(w, p[0], p[1] - 0.05, p[2])) S.ground = true;
+  if (p[1] < -4) { toast('You fell off the island! Back to the building area.'); spawn(); }
+  if (p[1] > V.H + 4) p[1] = V.H + 4;
+  if (k.q || k.e || k.pageup || k.pagedown) moved = true;
+  if (moved) { cam.clamp(); dirty = true; }
+  return moved;
+}
+function fpLookAt(x, y, z) { var e = cam.eye(), dx = x - e[0], dy = y - e[1], dz = z - e[2]; cam.yaw = Math.atan2(-dx, -dz); cam.look = Math.atan2(dy, Math.hypot(dx, dz)); cam.clamp(); dirty = true; return Math.round(Math.hypot(dx, dz)); }
+function homeCam() { if (cam.fp) { spawn(); return; } var z = zone(); cam.t = [z[0] + z[2] / 2, V.GROUND + 1, z[1] + z[3] / 2]; cam.dist = S.m && S.m.feature === 'river' ? 24 : 22; cam.pitch = 0.8; cam.yaw = 0.7; cam.clamp(); dirty = true; }
 
 function dialogs() {
   return '<dialog id="dBench" aria-labelledby="dBenchH"><div class="dh"><h2 id="dBenchH">⚗️ Bonding Bench</h2><button type="button" class="g" data-close>Close</button></div><div class="db" id="benchBody"></div></dialog>' +
@@ -158,12 +228,30 @@ function wirePanel() {
   $('#menuB').onclick = function () { saveRun(); menu(); };
   if (S.ch) $('#menuB').setAttribute('aria-label', 'Leave the challenge');
   app.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { camBtn(b.dataset.c); }; });
+  var vb = $('#viewB'); if (vb) vb.onclick = function () { setView(cam.fp ? 'orbit' : 'fp'); };
+  app.querySelectorAll('[data-f]').forEach(function (b) {
+    var f = b.dataset.f;
+    if (f === 'up' || f === 'dn') {
+      var on = function (v) { return function (e) { e.preventDefault(); if (f === 'up') S.btnUp = v; else S.btnDn = v; }; };
+      b.addEventListener('pointerdown', on(true)); b.addEventListener('pointerup', on(false)); b.addEventListener('pointerleave', on(false)); b.addEventListener('pointercancel', on(false));
+      b.onclick = function () { if (f === 'up' && S.ground && !S.fly) S.vy = 7.6; };
+    } else b.onclick = function () { if (f === 'fly') { S.fly = !S.fly; b.setAttribute('aria-pressed', String(S.fly)); toast(S.fly ? '🕊️ Flying: hold ⤒ or Space to rise, ⤓ or Shift to sink.' : '🚶 Walking again.'); } else if (f === 'act') actCenter(); else camBtn(f === 'tl' ? 'rl' : 'rr'); };
+  });
+  var joy = $('#joy');
+  if (joy) {
+    var jid = null, knob = joy.querySelector('i'), setJ = function (e) { var rc = joy.getBoundingClientRect(), r = rc.width / 2, x = (e.clientX - rc.left - r) / r, y = (e.clientY - rc.top - r) / r, l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } S.joy = [Math.abs(x) < 0.15 ? 0 : x, Math.abs(y) < 0.15 ? 0 : y]; knob.style.transform = 'translate(' + x * r * 0.55 + 'px,' + y * r * 0.55 + 'px)'; };
+    joy.addEventListener('pointerdown', function (e) { e.preventDefault(); jid = e.pointerId; joy.setPointerCapture && joy.setPointerCapture(jid); setJ(e); });
+    joy.addEventListener('pointermove', function (e) { if (e.pointerId === jid) setJ(e); });
+    var endJ = function (e) { if (e.pointerId !== jid) return; jid = null; S.joy = [0, 0]; knob.style.transform = ''; };
+    joy.addEventListener('pointerup', endJ); joy.addEventListener('pointercancel', endJ);
+  }
 }
 var findI = 0;
 function findCrystal() {
   var ks = Object.keys(S.w.dep);
   if (!ks.length) { toast('All the atom crystals are used up. You can pick up blocks you built to get them back.'); return; }
   var i = +ks[findI++ % ks.length], x = i % V.W, z = Math.floor(i / V.W) % V.D, y = Math.floor(i / (V.W * V.D)), id = S.w.get(x, y, z);
+  if (cam.fp) { var dist = fpLookAt(x + 0.5, y + 0.5, z + 0.5); S.hover = { x: x, y: y, z: z }; if (S.tool === 'build') setTool('take'); toast('📍 You are now facing a ' + V.BT[id].n + ', about ' + dist + ' steps away. Walk up to it and tap it with 🖐 Collect.'); return; }
   cam.t = [x + 0.5, y + 0.5, z + 0.5]; cam.dist = Math.min(cam.dist, 16); cam.pitch = Math.max(cam.pitch, 1.0); cam.clamp();
   /* turn until nothing blocks the view of it */
   var y0 = cam.yaw, seen = false;
@@ -175,6 +263,7 @@ function findCrystal() {
   toast('📍 Here is a ' + V.BT[id].n + '. Tap it with 🖐 Collect.');
 }
 function camBtn(c) {
+  if (cam.fp) { if (c === 'rl') cam.yaw += Math.PI / 8; else if (c === 'rr') cam.yaw -= Math.PI / 8; else if (c === 'ho') spawn(); cam.clamp(); dirty = true; return; }
   var st = Math.PI / 8;
   if (c === 'rl') cam.yaw -= st; else if (c === 'rr') cam.yaw += st; else if (c === 'zi') cam.dist /= 1.2; else if (c === 'zo') cam.dist *= 1.2;
   else if (c === 'up') cam.pan(0, -2); else if (c === 'dn') cam.pan(0, 2); else if (c === 'lf') cam.pan(-2, 0); else if (c === 'rt') cam.pan(2, 0); else if (c === 'ho') homeCam();
@@ -190,7 +279,11 @@ function setTool(t) {
 function wireView() {
   var cv = $('#cv'), pts = {}, start = null, moved = false, last = null, pinch = null;
   cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  document.addEventListener('pointerlockchange', function () { fpHint(); if (!document.pointerLockElement) S.keys = {}; dirty = true; });
+  document.addEventListener('mousemove', function (e) { if (cam && cam.fp && document.pointerLockElement === cv) { cam.yaw -= e.movementX * 0.0026; cam.look -= e.movementY * 0.0026; cam.clamp(); dirty = true; } });
+  cv.addEventListener('mousedown', function (e) { if (cam.fp && document.pointerLockElement === cv) { e.preventDefault(); if (e.button === 2) actCenter('build'); else actCenter(e.button === 1 ? 'look' : null); } });
   cv.addEventListener('pointerdown', function (e) {
+    if (cam.fp && document.pointerLockElement === cv) return;
     cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
     pts[e.pointerId] = [e.clientX, e.clientY]; S.kbd = false;
     var ids = Object.keys(pts);
@@ -198,10 +291,10 @@ function wireView() {
     else if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; moved = true; }
   });
   cv.addEventListener('pointermove', function (e) {
-    if (!pts[e.pointerId]) { if (e.pointerType === 'mouse') hoverAt(e); return; }
+    if (!pts[e.pointerId]) { if (e.pointerType === 'mouse' && !cam.fp) hoverAt(e); return; }
     pts[e.pointerId] = [e.clientX, e.clientY];
     var ids = Object.keys(pts);
-    if (ids.length >= 2 && pinch) {
+    if (ids.length >= 2 && pinch && !cam.fp) {
       var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
       if (d > 10) cam.dist *= pinch.d / d;
       cam.pan(-(mx - pinch.mx) * cam.dist / 500, -(my - pinch.my) * cam.dist / 500);
@@ -210,6 +303,7 @@ function wireView() {
     if (!start) return;
     var dx = e.clientX - last[0], dy = e.clientY - last[1];
     if (Math.abs(e.clientX - start.x) + Math.abs(e.clientY - start.y) > 8) moved = true;
+    if (moved && cam.fp) { cam.yaw -= dx * 0.006; cam.look -= dy * 0.006; cam.clamp(); dirty = true; last = [e.clientX, e.clientY]; return; }
     if (moved) {
       if (start.b === 2 || start.sh) cam.pan(-dx * cam.dist / 500, -dy * cam.dist / 500);
       else { cam.yaw -= dx * 0.008; cam.pitch += dy * 0.006; }
@@ -221,15 +315,30 @@ function wireView() {
     var was = pts[e.pointerId]; delete pts[e.pointerId];
     if (Object.keys(pts).length < 2) pinch = null;
     if (was && start && !moved && Object.keys(pts).length === 0 && Date.now() - start.t < 700 && start.b !== 2) {
-      var rc = cv.getBoundingClientRect(); act(pickAt((e.clientX - rc.left) / rc.width, (e.clientY - rc.top) / rc.height));
+      var rc = cv.getBoundingClientRect(), h = pickAt((e.clientX - rc.left) / rc.width, (e.clientY - rc.top) / rc.height);
+      if (cam.fp) { if (e.pointerType === 'mouse' && !TOUCH && cv.requestPointerLock && !S.noLock) { try { var pr = cv.requestPointerLock(); if (pr && pr.catch) pr.catch(function () { S.noLock = true; }); } catch (x) { S.noLock = true; } } h = fpReach(h); if (h) act(h); }
+      else act(h);
     }
     if (!Object.keys(pts).length) start = null;
   }
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function (e) { delete pts[e.pointerId]; start = null; pinch = null; });
   cv.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !pts[e.pointerId]) { S.hover = null; S.ghost = null; dirty = true; } });
-  cv.addEventListener('wheel', function (e) { e.preventDefault(); cam.dist *= e.deltaY > 0 ? 1.1 : 1 / 1.1; cam.clamp(); dirty = true; }, { passive: false });
+  cv.addEventListener('wheel', function (e) { e.preventDefault(); if (cam.fp) { hotStep(e.deltaY > 0 ? 1 : -1); return; } cam.dist *= e.deltaY > 0 ? 1.1 : 1 / 1.1; cam.clamp(); dirty = true; }, { passive: false });
+  var FPK = { w: 1, a: 1, s: 1, d: 1, arrowup: 1, arrowdown: 1, arrowleft: 1, arrowright: 1, ' ': 1, shift: 1, c: 1, q: 1, e: 1, pageup: 1, pagedown: 1 };
+  cv.addEventListener('keyup', function (e) { if (S.keys) { var k = e.key.toLowerCase(); delete S.keys[k]; if (k === 'shift') delete S.keys.shift; } });
+  cv.addEventListener('blur', function () { S.keys = {}; S.joy = [0, 0]; });
   cv.addEventListener('keydown', function (e) {
     var k = e.key, used = true;
+    if (cam.fp) {
+      var kl = k.toLowerCase();
+      if (FPK[kl]) { S.keys[kl] = 1; e.preventDefault(); dirty = true; return; }
+      if (kl === 'enter' || kl === 'x') actCenter(); else if (k === 'Delete' || k === 'Backspace') actCenter('take'); else if (kl === 'b') actCenter('build');
+      else if (kl === 'f') { S.fly = !S.fly; var fb = app.querySelector('[data-f="fly"]'); if (fb) fb.setAttribute('aria-pressed', String(S.fly)); toast(S.fly ? '🕊️ Flying: Space to rise, Shift to sink. F to stop.' : '🚶 Walking again.'); }
+      else if (kl === 'v') setView('orbit'); else if (/^[1-9]$/.test(k)) hotPick(+k - 1);
+      else used = false;
+      if (used) { e.preventDefault(); dirty = true; } return;
+    }
+    if (k === 'v' || k === 'V') { setView('fp'); e.preventDefault(); return; }
     if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight') {
       var fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), mx = 0, mz = 0;
       if (k === 'ArrowUp') { mx = fx; mz = fz; } else if (k === 'ArrowDown') { mx = -fx; mz = -fz; } else if (k === 'ArrowLeft') { mx = -rx; mz = -rz; } else { mx = rx; mz = rz; }
@@ -284,6 +393,7 @@ function act(h) {
     if (!S.w.inb(x, y, z)) { toast('That is past the edge of the island map.'); return; }
     if (cur && !V.BT[cur].sea) { toast('Something is already there.'); return; }
     if (y >= V.H - 1) { toast('That is as high as you can build.'); return; }
+    if (cam && cam.fp && V.cellInBody(cam.p, x, y, z)) { toast('You are standing there. Step back to put a block there.'); return; }
     if (S.ch && (!inZone(x, z) || y > V.GROUND + V.CH)) { toast('Build inside the gold outline, up to ' + V.CH + ' blocks tall.'); return; }
     if (TOOLS[S.sel]) { S.w.set(x, y, z, TOOLS[S.sel].id); changed(); return; }
     S.w.set(x, y, z, V.recId(S.sel)); if (!S.free) S.inv[S.sel]--;
@@ -330,6 +440,8 @@ function refreshAtoms() {
   var ks = CI.EL_ORDER.filter(function (e) { return S.atoms[e] > 0; });
   el.innerHTML = ks.length ? ks.map(function (e) { return '<span class="atom">' + dot(e) + '<b>' + S.atoms[e] + '</b><span class="sr"> ' + CI.EL[e].n + ' atoms</span></span>'; }).join('') : '<span class="k">None yet. Use 🖐 Collect and tap the glowing atom crystals on the island.</span>';
 }
+function hotPick(i) { var bs = app.querySelectorAll('#hot button'); if (bs[i]) bs[i].click(); }
+function hotStep(d) { var bs = Array.prototype.slice.call(app.querySelectorAll('#hot button')); if (!bs.length) return; var i = bs.findIndex(function (b) { return b.getAttribute('aria-pressed') === 'true'; }); bs[(i + d + bs.length) % bs.length].click(); }
 function refreshHot() {
   var el = $('#hot'); if (!el) return;
   var ids = S.free ? CI.R.filter(function (r) { return P.disc[r.id]; }).map(function (r) { return r.id; }) : CI.R.filter(function (r) { return S.inv[r.id] > 0 || r.id === S.sel; }).map(function (r) { return r.id; });
@@ -400,15 +512,21 @@ function grow() {
 
 /* ---------- toast ---------- */
 var toastT = null;
-function toast(t) { var el = $('#toast'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 3200); }
+function toast(t) { var fh = document.getElementById('fphint'); if (fh) fh.classList.add('gone'); var el = $('#toast'); if (!el) return; el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 3200); }
 
 /* ---------- drawing loop ---------- */
 var raf = 0, lastVer = -1;
 function startLoop() { stopLoop(); lastVer = -1; var f = function () { raf = requestAnimationFrame(f); frame(); }; raf = requestAnimationFrame(f); }
 function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
 var lastSize = '';
+var lastT = 0;
 function frame() {
   if (!R || !S.w) return;
+  var tnow = performance.now(), dt = Math.min(0.05, lastT ? (tnow - lastT) / 1000 : 0.016); lastT = tnow;
+  if (cam.fp) {
+    fpStep(dt);
+    if (dirty) { var hc = pickAt(0.5, 0.5); if (hc) { var e0 = cam.eye(), dd = Math.hypot(hc.x + 0.5 - e0[0], hc.y + 0.5 - e0[1], hc.z + 0.5 - e0[2]); if (dd > REACH) hc = null; } S.hover = hc; S.ghost = hc && S.tool === 'build' ? [hc.px, hc.py, hc.pz] : null; }
+  }
   var cv = R.cv, sz = cv.clientWidth + 'x' + cv.clientHeight; if (sz !== lastSize) { lastSize = sz; dirty = true; }
   var dk = isDark(); if (dk !== R.dark) { R.dark = dk; dirty = true; }
   if (S.w.ver !== lastVer) { R.setWorld(S.w); lastVer = S.w.ver; dirty = true; }
@@ -432,7 +550,7 @@ function frame() {
   }
   if (S.hover && S.w.get(S.hover.x, S.hover.y, S.hover.z)) ex.push({ v: V.boxLines(S.hover.x, S.hover.y, S.hover.z), c: [1, 1, 1, 0.9] });
   if (S.ghost) ex.push({ v: V.boxLines(S.ghost[0], S.ghost[1], S.ghost[2], 0.04), c: [0.95, 0.71, 0.2, 1] });
-  if (S.kbd || document.activeElement === cv) {
+  if (!cam.fp && (S.kbd || document.activeElement === cv)) {
     var h = curHit(); if (h) { var g = S.tool === 'build' ? [h.px, h.py, h.pz] : [h.x, h.y, h.z]; ex.push({ v: V.boxLines(g[0], g[1], g[2], 0.06), c: [0.95, 0.71, 0.2, 1], top: true }); }
   }
   R.draw(cam, ex);
@@ -634,7 +752,8 @@ function help(first) {
     '<li><b>Build.</b> Pick 🧱 Build and a block from your bar. Tap the top or side of any block to put your block next to it.' + (S.free ? '' : ' Build inside the gold outline.') + '</li>' +
     '<li><b>Fix mistakes.</b> 🖐 Pick up gives back a block you placed. 🔍 Look tells you about any block.</li>' +
     '<li><b>Experiment.</b> Put Water next to a 🔥 Heater or ❄️ Cooler to change its state. Put Baking soda touching Vinegar, or Iron touching Water, to see a reaction. Your 📓 journal keeps track.</li></ol>' +
-    '<p class="k">Move: drag to turn, pinch or scroll to zoom, two fingers or right-drag to slide, or use the arrow buttons. ⌂ goes back to the building area. Keyboard: click the island, then arrows move the gold box, Enter uses your tool, Delete picks up, Q and E turn, + and − zoom.</p>';
+    '<p><b>First person (🚶):</b> walk with W A S D or the arrow keys, Space jumps, F turns flying on and off (Space rises, Shift sinks). On a computer, click the island to look with the mouse: left click uses your tool on the block in the middle (+), right click puts down your block, the mouse wheel or keys 1 to 9 pick a block, and Esc gives your mouse back. On a touchscreen, use the stick in the corner to walk, drag to look, and tap a block. Press 🗺️ (or V) for the overview from above.</p>' +
+    '<p class="k">Overview (🗺️): drag to turn, pinch or scroll to zoom, two fingers or right-drag to slide, or use the arrow buttons. ⌂ goes back to the building area. Keyboard: click the island, then arrows move the gold box, Enter uses your tool, Delete picks up, Q and E turn, + and − zoom.</p>';
   openD('dHelp');
 }
 
@@ -862,6 +981,6 @@ function chEnd() {
 
 addEventListener('pagehide', function () { if (S.w) saveRun(); });
 function project(x, y, z) { var m = cam.mvp(R.cv.width / R.cv.height), v = [x, y, z, 1], o = [0, 0, 0, 0]; for (var j = 0; j < 4; j++) o[j] = m[j] * v[0] + m[4 + j] * v[1] + m[8 + j] * v[2] + m[12 + j]; var rc = R.cv.getBoundingClientRect(); return [rc.left + (o[0] / o[3] * 0.5 + 0.5) * rc.width, rc.top + (0.5 - o[1] / o[3] * 0.5) * rc.height]; }
-window.CIgame = { S: S, P: P, B: B, tick: function () { tick(); }, chState: function () { return CH; }, chJoin: function (c) { chJoin(c); }, renderBook: function () { renderBook(); }, act: act, bond: bond, check: check, project: project, pickAt: pickAt, findCrystal: findCrystal, cam: function () { return cam; }, menu: menu, play: play, intro: intro };
+window.CIgame = { setView: function (v) { setView(v, true); }, fpStep: function (d) { return fpStep(d); }, actCenter: function (t) { actCenter(t); }, spawn: function () { spawn(); }, S: S, P: P, B: B, tick: function () { tick(); }, chState: function () { return CH; }, chJoin: function (c) { chJoin(c); }, renderBook: function () { renderBook(); }, act: act, bond: bond, check: check, project: project, pickAt: pickAt, findCrystal: findCrystal, cam: function () { return cam; }, menu: menu, play: play, intro: intro };
 menu();
 })();

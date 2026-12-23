@@ -339,17 +339,22 @@ function boxLines(x, y, z, e) {
 function rectLines(x0, z0, w, d, y) { var v = [], x1 = x0 + w, z1 = z0 + d; y += 0.04; v.push(x0, y, z0, x1, y, z0, x1, y, z0, x1, y, z1, x1, y, z1, x0, y, z1, x0, y, z1, x0, y, z0); return v; }
 
 /* ---------- camera ---------- */
-function Camera() { this.t = [W / 2, GROUND + 1, D / 2]; this.yaw = 0.7; this.pitch = 0.78; this.dist = 26; this.fov = 0.9; }
-Camera.prototype.eye = function () { var c = Math.cos(this.pitch); return [this.t[0] + this.dist * c * Math.sin(this.yaw), this.t[1] + this.dist * Math.sin(this.pitch), this.t[2] + this.dist * c * Math.cos(this.yaw)]; };
-Camera.prototype.mvp = function (asp) { this.asp = asp; return mul(persp(this.fov, asp, 0.3, 400), lookAt(this.eye(), this.t, [0, 1, 0])); };
+function Camera() { this.t = [W / 2, GROUND + 1, D / 2]; this.yaw = 0.7; this.pitch = 0.78; this.dist = 26; this.fov = 0.9; this.fp = false; this.p = [W / 2, GROUND + 1, D / 2]; this.look = 0; }
+var EYE = 1.6;
+/* first person: p = feet, yaw turns, look = up/down angle; t is kept one step ahead of the eye so ray() and lookAt still work */
+Camera.prototype.fpAim = function () { var c = Math.cos(this.look); this.t = [this.p[0] - Math.sin(this.yaw) * c, this.p[1] + EYE + Math.sin(this.look), this.p[2] - Math.cos(this.yaw) * c]; };
+Camera.prototype.eye = function () { if (this.fp) return [this.p[0], this.p[1] + EYE, this.p[2]]; var c = Math.cos(this.pitch); return [this.t[0] + this.dist * c * Math.sin(this.yaw), this.t[1] + this.dist * Math.sin(this.pitch), this.t[2] + this.dist * c * Math.cos(this.yaw)]; };
+Camera.prototype.mvp = function (asp) { this.asp = asp; if (this.fp) this.fpAim(); return mul(persp(this.fp ? 1.15 : this.fov, asp, this.fp ? 0.08 : 0.3, 400), lookAt(this.eye(), this.t, [0, 1, 0])); };
 Camera.prototype.clamp = function () {
+  if (this.fp) { this.look = Math.max(-1.5, Math.min(1.5, this.look)); this.fpAim(); return; }
   this.pitch = Math.max(0.18, Math.min(1.45, this.pitch)); this.dist = Math.max(7, Math.min(60, this.dist));
   this.t[0] = Math.max(0, Math.min(W, this.t[0])); this.t[2] = Math.max(0, Math.min(D, this.t[2])); this.t[1] = Math.max(1, Math.min(H, this.t[1]));
 };
 Camera.prototype.pan = function (dx, dz) { var s = Math.sin(this.yaw), c = Math.cos(this.yaw); this.t[0] += dx * c + dz * s; this.t[2] += -dx * s + dz * c; this.clamp(); };
 /* ray through canvas point (0..1, 0..1) */
 Camera.prototype.ray = function (fx, fy) {
-  var e = this.eye(), f = norm(sub(this.t, e)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f), th = Math.tan(this.fov / 2), nx = fx * 2 - 1, ny = 1 - fy * 2;
+  if (this.fp) this.fpAim();
+  var e = this.eye(), f = norm(sub(this.t, e)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f), th = Math.tan((this.fp ? 1.15 : this.fov) / 2), nx = fx * 2 - 1, ny = 1 - fy * 2;
   var d = norm([f[0] + r[0] * nx * th * this.asp + u[0] * ny * th, f[1] + r[1] * nx * th * this.asp + u[1] * ny * th, f[2] + r[2] * nx * th * this.asp + u[2] * ny * th]);
   return { o: e, d: d };
 };
@@ -397,7 +402,17 @@ function challengeWorld() {
   w.dep = {}; return w;
 }
 
-G.CIV = { CZ: CZ, CH: CH, encodeBuild: encodeBuild, decodeBuild: decodeBuild, challengeWorld: challengeWorld, W: W, H: H, D: D, SEA: SEA, GROUND: GROUND, BT: BT, DEP0: DEP0, REC0: REC0, depId: depId, recId: recId, World: World, makeIsland: makeIsland,
+/* first-person body: 0.6 wide, 1.8 tall. Water, steam and air are not solid. */
+function solid(w, x, y, z) { var id = w.get(x, y, z); if (!id) return y < 0; var b = BT[id]; return !(b.sea || b.gas || b.grp === 'w'); }
+function boxHits(w, x, y, z) {
+  var r = 0.3, x0 = Math.floor(x - r), x1 = Math.floor(x + r), y0 = Math.floor(y), y1 = Math.floor(y + 1.79), z0 = Math.floor(z - r), z1 = Math.floor(z + r);
+  for (var a = x0; a <= x1; a++) for (var b = y0; b <= y1; b++) for (var c = z0; c <= z1; c++) if (solid(w, a, b, c)) return true;
+  return false;
+}
+function inWater(w, x, y, z) { var id = w.get(Math.floor(x), Math.floor(y + 0.4), Math.floor(z)); return !!id && (BT[id].sea || BT[id].grp === 'w'); }
+function cellInBody(p, x, y, z) { return x + 1 > p[0] - 0.3 && x < p[0] + 0.3 && z + 1 > p[2] - 0.3 && z < p[2] + 0.3 && y + 1 > p[1] && y < p[1] + 1.8; }
+
+G.CIV = { solid: solid, boxHits: boxHits, inWater: inWater, cellInBody: cellInBody, EYE: EYE, CZ: CZ, CH: CH, encodeBuild: encodeBuild, decodeBuild: decodeBuild, challengeWorld: challengeWorld, W: W, H: H, D: D, SEA: SEA, GROUND: GROUND, BT: BT, DEP0: DEP0, REC0: REC0, depId: depId, recId: recId, World: World, makeIsland: makeIsland,
   Renderer: Renderer, Camera: Camera, pick: pick, boxLines: boxLines, rectLines: rectLines, blockIcon: blockIcon, buildMesh: buildMesh };
 if (typeof module !== 'undefined') module.exports = G.CIV;
 })();
