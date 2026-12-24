@@ -253,6 +253,28 @@ function heart(g, x, y, s, c) { g.fillStyle = c; g.beginPath(); g.moveTo(x, y + 
 function rr(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
 
 /* humanoid: o = {skin, hair, tunic, legs, hat, weapon (gear base id), shield, dir (-1/1), back (facing up), step, hurt, time, moving} */
+// a person on a horse, in a boat, or hiding (faded)
+TR.drawAvatar = function (g, o, st) {
+  st = st || {}; var a0 = g.globalAlpha; if (st.hidden) g.globalAlpha = a0 * 0.38;
+  if (st.sail) {
+    var bob = Math.sin((o.time || 0) * 2.2) * 1.2, dir = o.dir < 0 ? -1 : 1;
+    g.save(); g.globalAlpha *= 0.5; g.strokeStyle = '#dff4ff'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(0, 12, 22 + Math.sin((o.time || 0) * 3) * 2, 5, 0, 0, 7); g.stroke(); g.restore();
+    TR.drawPerson(g, 0, -2 + bob, Object.assign({}, o, { moving: false }));
+    g.save(); g.translate(0, bob); g.scale(dir, 1);
+    var big = st.sail === 2, hl = big ? 22 : 17;
+    g.fillStyle = '#7a4e2a'; g.beginPath(); g.moveTo(-hl, 2); g.lineTo(hl + 4, 2); g.quadraticCurveTo(hl, 14, hl - 6, 14); g.lineTo(-hl + 5, 14); g.quadraticCurveTo(-hl - 2, 10, -hl, 2); g.fill();
+    g.fillStyle = '#9a6a3a'; g.fillRect(-hl + 2, 2, hl * 2, 3); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-hl + 4, 9); g.lineTo(hl - 2, 9); g.stroke();
+    if (big) { g.fillStyle = '#5a3a20'; g.fillRect(-12, -26, 2, 28); g.fillStyle = '#f2ead6'; g.beginPath(); g.moveTo(-10, -25); g.quadraticCurveTo(4, -14, -10, -2); g.fill(); }
+    g.restore(); g.globalAlpha = a0; return;
+  }
+  if (st.ride) {
+    var H = st.horse || { c1: '#8a5a32', c2: '#2a1a10' };
+    TR.drawMonster(g, 0, 6, { shape: 'horse', c1: H.c1, c2: H.c2, size: 1.05 }, { dir: o.dir, step: o.step, moving: o.moving, time: o.time, seed: 1 });
+    TR.drawPerson(g, -1 * (o.dir < 0 ? -1 : 1), -12, Object.assign({}, o, { moving: false, bob: 0 }));
+    g.globalAlpha = a0; return;
+  }
+  TR.drawPerson(g, 0, 0, o); g.globalAlpha = a0;
+};
 TR.drawPerson = function (g, x, y, o) {
   var s = o.scale || 1, t = o.time || 0, ph = o.step || 0, mv = o.moving !== false, st = mv ? Math.sin(ph) * 3 : 0;
   var skin = o.skin || '#e0b48a', hair = o.hair || '#4a2a14', tunic = o.tunic || '#3a6abf', legs = o.legs || '#4a3a2a', boots = o.boots || '#3a2a1a';
@@ -348,6 +370,17 @@ TR.drawMonster = function (g, x, y, M, o) {
     case 'crawler': ell(g, 0, 4, 12, 6, c1); circ(g, 10, 1, 5, c1); g.strokeStyle = c1; g.lineWidth = 2; for (i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-8 + i * 5, 7); g.lineTo(-10 + i * 5 + st, 12); g.stroke(); } eyes(g, 11, 0, 1.5, '#d0ff40'); break;
     case 'spider': g.strokeStyle = c1; g.lineWidth = 2; for (i = 0; i < 4; i++) { var ly = -2 + i * 3, lw = Math.sin((o.step || 0) + i) * 2; g.beginPath(); g.moveTo(-3, ly); g.lineTo(-11, ly - 5 + lw); g.lineTo(-14, ly + 6); g.moveTo(3, ly); g.lineTo(11, ly - 5 - lw); g.lineTo(14, ly + 6); g.stroke(); } ell(g, -5, 2, 8, 7, c1); circ(g, 5, 0, 5, c1); g.fillStyle = c2; g.beginPath(); g.moveTo(-7, -2); g.lineTo(-4, 2); g.lineTo(-7, 6); g.lineTo(-10, 2); g.fill(); eyes(g, 7, -1, 1.5, '#ff3030'); circ(g, 8.5, 1, 0.8, '#ff3030'); break;
     case 'beetle': ell(g, 0, 2, 11, 8, c1); g.strokeStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.moveTo(-1, -6); g.lineTo(-1, 10); g.stroke(); ell(g, -4, -1, 3, 2, c2); ell(g, 4, 3, 3, 2, c2); circ(g, 10, 0, 4, '#2a4a6a'); g.strokeStyle = '#2a4a6a'; g.lineWidth = 2; g.beginPath(); g.moveTo(13, -2); g.lineTo(17, -6); g.moveTo(13, 2); g.lineTo(17, 5); g.stroke(); break;
+    case 'horse': g.fillStyle = shade(c1, -18); g.fillRect(-9, 1, 3, 10 - st); g.fillRect(6, 1, 3, 10 + st); g.fillStyle = c1; g.fillRect(-7, 1, 3, 10 + st); g.fillRect(8, 1, 3, 10 - st);
+      g.fillStyle = '#2a1a10'; g.fillRect(-7, 10 + st, 3, 2); g.fillRect(8, 10 - st, 3, 2);
+      ell(g, 0, -1, 12, 6, c1); g.fillStyle = c1; g.beginPath(); g.moveTo(6, -4); g.lineTo(11, -15); g.lineTo(15, -13); g.lineTo(12, -1); g.fill();
+      ell(g, 15, -14, 5.5, 3.2, c1); circ(g, 19, -13, 1.2, '#2a1a10');
+      g.fillStyle = c2; g.beginPath(); g.moveTo(10, -16); g.lineTo(6, -4); g.lineTo(8, -4); g.lineTo(12, -15); g.fill(); g.beginPath(); g.moveTo(12, -18); g.lineTo(13, -21); g.lineTo(14, -17); g.fill();
+      g.strokeStyle = c2; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(-11, -3); g.quadraticCurveTo(-17, 0 + Math.sin(t * 3 + sd) * 2, -15, 8); g.stroke();
+      eyes(g, 15, -15, 0.1); break;
+    case 'crab': g.strokeStyle = shade(c1, -25); g.lineWidth = 2; g.lineCap = 'round'; for (i = 0; i < 3; i++) { var cl = Math.sin((o.step || 0) * 2 + i) * 2; g.beginPath(); g.moveTo(-5, 4 + i); g.lineTo(-12, 8 + i * 1.5 + cl); g.moveTo(5, 4 + i); g.lineTo(12, 8 + i * 1.5 - cl); g.stroke(); }
+      ell(g, 0, 3, 10, 6.5, c1); ell(g, -2, 1, 5, 2.5, shade(c1, 22));
+      var pn = Math.abs(Math.sin(t * 3 + sd)) * 2; circ(g, -11, -3, 4.2, c1); circ(g, 11, -3, 4.2, c1); g.fillStyle = c2; g.beginPath(); g.moveTo(-13, -6); g.lineTo(-17, -9 - pn); g.lineTo(-12, -7); g.fill(); g.beginPath(); g.moveTo(13, -6); g.lineTo(17, -9 - pn); g.lineTo(12, -7); g.fill();
+      g.strokeStyle = shade(c1, -25); g.beginPath(); g.moveTo(-3, -2); g.lineTo(-4, -7); g.moveTo(3, -2); g.lineTo(4, -7); g.stroke(); circ(g, -4, -8, 1.6, '#111'); circ(g, 4, -8, 1.6, '#111'); break;
     case 'wyrm': var wv = Math.sin(t * 3); g.fillStyle = c1; for (i = 5; i >= 0; i--) circ(g, -14 + i * 5, 4 + Math.sin(t * 3 + i) * 2, 5 + i * 0.6, i % 2 ? c1 : c2); g.beginPath(); g.moveTo(-2, -2); g.lineTo(-12, -16 - wv * 3); g.lineTo(4, -6); g.fill(); circ(g, 14, -4, 6, c1); g.beginPath(); g.moveTo(17, -4); g.lineTo(23, -2); g.lineTo(17, 0); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(11, -9); g.lineTo(9, -15); g.lineTo(14, -10); g.fill(); eyes(g, 16, -6, 0.1, '#3a7bd0'); break;
   }
   if (o.hurt) hurtGlow(g, 0, -1, 14, 12, o.hurt);

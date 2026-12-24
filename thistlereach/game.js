@@ -149,7 +149,7 @@ function stat(k) { var p = G.p; var v = p[k] + eqMods(k); if (k === 'str' && p.b
 TR.stat = stat; TR.eqMods = eqMods;
 TR.skill = function (id) { var v = G.p.skills[id] || 0; for (var s in G.p.eq) { var it = G.p.eq[s]; if (it && it.mods && it.mods.sk && it.mods.sk.s === id) v += it.mods.sk.v; } return v; };
 TR.skillTotal = function () { var t = 0; for (var k in G.p.skills) t += G.p.skills[k]; return Math.round(t * 10) / 10; };
-TR.maxHp = function () { return Math.round(40 + stat('str') + eqMods('hp')); };
+TR.maxHp = function () { return Math.round(40 + stat('str') + eqMods('hp') + (TR.adv ? TR.adv.hpBonus() : 0)); };
 TR.maxStam = function () { return Math.round(20 + stat('dex')); };
 TR.maxMana = function () { return Math.round(20 + stat('int')); };
 TR.armor = function () {
@@ -163,7 +163,7 @@ TR.manaRegen = function () {
   ['chest', 'legs'].forEach(function (s) { var it = G.p.eq[s]; if (it && it.g) { var st = TR.gearStats(it); if (st.heavy) r -= 0.18; if (st.regen) r += st.regen; } });
   var med = TR.skill('meditation'); r += med / 250;
   if (G.p.act && G.p.act.kind === 'meditate') { var heavy = ['chest', 'legs'].some(function (s) { var it = G.p.eq[s]; return it && it.g && TR.gearStats(it).heavy; }); r *= heavy ? 1.3 + med / 100 : 1.6 + med / 50; }
-  if (G.p.buffs.insight > G.now) r *= 1.5; return Math.max(0.08, r);
+  if (G.p.buffs.insight > G.now) r *= 1.5; if (TR.adv) r *= TR.adv.manaMult(); return Math.max(0.08, r);
 };
 TR.tier = function () { var b = Math.max(TR.skill('blades'), TR.skill('archery'), TR.skill('spellcraft')); return b < 30 ? 0 : b < 50 ? 1 : b < 70 ? 2 : b < 85 ? 3 : 4; };
 
@@ -281,7 +281,7 @@ TR.enterMap = function (id, x, y) {
   var p = G.p, carry = null;
   if (G.map && TR.pets) { TR.savePets(); carry = p.pets; G.map.mobs = G.map.mobs.filter(function (e) { return !e.pet; }); }
   var m = TR.getMap(id), mir = !!(TR.net && TR.net.willMirror(id));
-  G.map = m; p.mapId = id; p.x = x; p.y = y; G.target = null;
+  G.map = m; p.mapId = id; p.x = x; p.y = y; G.target = null; p.sailing = false; p.hidden = false; if (m.kind !== 'world') p.riding = false;
   if (!openTile(m, Math.floor(x), Math.floor(y))) { var cs = TR.clearSpot(m, x, y, 8); if (cs) { p.x = cs.x; p.y = cs.y; } }
   p.x = clamp(p.x, 0.5, m.w - 0.5); p.y = clamp(p.y, 0.5, m.h - 0.5); p.path = null; p.act = null; p.engage = null; G.proj = [];
   if (mir) m.mobs = m.mobs.filter(function (e) { return e.pet; }); else m.mobs.forEach(function (e) { if (e.net) { delete e.net; e.hp = 0; } });
@@ -320,7 +320,7 @@ function mobBlocked(m, x, y) {
   return false;
 }
 function moveBody(m, e, dx, dy, r, isMob) {
-  var blocked = isMob ? function (x, y) { return mobBlocked(m, x, y); } : function (x, y) { return TR.solidAt(m, x, y); };
+  var blocked = isMob ? function (x, y) { return mobBlocked(m, x, y); } : (e === G.p && e.sailing && TR.adv) ? function (x, y) { return TR.adv.boatBlocked(m, x, y); } : function (x, y) { return TR.solidAt(m, x, y); };
   function hits(nx, ny) {
     var x0 = Math.floor(nx - r), x1 = Math.floor(nx + r), y0 = Math.floor(ny - r), y1 = Math.floor(ny + r);
     for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) if (blocked(x, y)) return true; return false;
@@ -358,7 +358,7 @@ function updateMobs(dt) {
     if (e.hp <= 0) { m.mobs.splice(i, 1); continue; }
     if (e.pet) { TR.updatePet(e, dt, m, me, moveBody); continue; }
     if (e.net) { if (NET) NET.lerpMob(e, dt); e.hurtT = Math.max(0, e.hurtT - dt * 3); continue; }
-    var p = NET ? NET.closest(e, m) : me, alive = !p.dead;
+    var p = NET ? NET.closest(e, m) : me, alive = !p.dead && !(TR.adv && TR.adv.isHidden(p));
     var d = dist(e, p);
     if (m.kind === 'world' && d > 44 && e.st !== 'chase' && !M.guard) { m.mobs.splice(i, 1); continue; }
     if (d > 34) continue;
@@ -434,6 +434,7 @@ function hurtPlayer(dmg, e, unblockable) {
   var p = G.p, M = e.M, sh = p.eq.shield;
   if (sh && !unblockable) { var bc = TR.gearStats(sh).block * (0.6 + TR.skill('defense') / 100); if (Math.random() < bc) { dmg = Math.ceil(dmg * 0.3); floatText(p.x, p.y - 1.4, 'blocked', '#9cf'); TR.gain('defense', M.sk + 10, true); } }
   var arm = TR.armor(); dmg = Math.max(1, Math.round(dmg * (1 - arm / (arm + 50))));
+  if (TR.adv) TR.adv.reveal('You are struck and lose your hiding spot.');
   p.hp -= dmg; p.hurtT = 0.6; p.lastHit = G.now; floatText(p.x, p.y - 1, '-' + dmg, '#ff6b6b'); sfx('hurt');
   if (p.act && p.act.kind === 'bandage' && Math.random() < 0.3) { p.act.until += 0.6; }
   if (p.act && p.act.kind === 'recall') { p.act = null; msg('You are struck and lose your focus. The return fails.', 'warn'); }
@@ -531,6 +532,7 @@ function tryAttack(e) {
   var p = G.p; if (p.dead || !e || e.hp <= 0) return false;
   var w = TR.weapon(), d = dist(p, e), reach = TR.attackRange() + (e.M.size || 0.8) * 0.4;
   if (d > reach) return false;
+  if (TR.adv && G.p.hidden && !(G.inTown && G.map.kind === 'world')) TR.adv.reveal('You leap out of hiding to attack!');
   if (w.s.bow && !lineClear(G.map, p, e)) return false;
   if (G.inTown && G.map.kind === 'world') { msg('No fighting inside town.', 'warn'); p.engage = null; return true; }
   if (p.atkCd > 0) return true;
@@ -547,7 +549,7 @@ function resolveHit(e, w) {
   var ch = clamp(0.55 + (s - M.sk) / 250, 0.15, 0.95), ok = Math.random() < ch;
   TR.gain(sk, M.sk, ok);
   if (!ok) { floatText(e.x, e.y - 1, 'miss', '#ccc'); sfx('miss'); if (M.ag !== 0) { e.angry = true; e.st = 'chase'; } else e.hurtBy = 1; return; }
-  var dmg = rnd(w.s.dmg[0], w.s.dmg[1]) * (1 + eqMods('dmgp') / 100) * (1 + (sk === 'archery' ? stat('dex') : stat('str')) / 220) * (1 + s / 220);
+  var dmg = rnd(w.s.dmg[0], w.s.dmg[1]) * (TR.adv ? TR.adv.dmgMult() : 1) * (1 + eqMods('dmgp') / 100) * (1 + (sk === 'archery' ? stat('dex') : stat('str')) / 220) * (1 + s / 220);
   dmg = Math.max(1, Math.round(dmg * (1 - M.arm / (M.arm + 60))));
   var mods = w.it && w.it.mods || {};
   if (mods.poison && Math.random() < 0.3) e.poisonT = 6; if (mods.frost && Math.random() < 0.35) e.slowT = 3;
@@ -558,6 +560,7 @@ TR.useHot = function (k) {
   var h = G.p.hot[k]; if (!h) return;
   if (h.a === 'tame') { TR.tame(); return; }
   if (h.a === 'meditate') { TR.meditate(); return; }
+  if (TR.adv && TR.adv.useHot(h.a)) return;
   if (h.s) TR.cast(h.s); else if (h.i) { var it = G.p.pack.filter(function (x) { return x.id === h.i; })[0]; if (!it) { msg('You have no ' + TR.ITEMS[h.i].name + ' left.', 'warn'); return; } TR.useItem(it); }
 };
 TR.useItem = function (it) {
@@ -569,7 +572,7 @@ TR.useItem = function (it) {
   if (it.id === 'scroll_return' || it.id === 'waystone') { TR.startRecall(it.id); return; }
   if (I.t === 'food') {
     p.food = { left: I.heal, rate: I.heal / 10, mana: (I.mana || 0) / 10, until: G.now + 10 }; p.stam = Math.min(TR.maxStam(), p.stam + (I.stam || 10));
-    TR.take(it.id, 1); msg('You eat the ' + I.name + '.', 'info'); sfx('pick'); TR.ui.dirty(); return;
+    TR.take(it.id, 1); msg('You eat the ' + I.name + '.', 'info'); sfx('pick'); if (TR.adv) TR.adv.eat(I); TR.ui.dirty(); return;
   }
   if (I.t === 'pot') {
     if (/heal/.test(it.id) && p.potCd > G.now) { msg('You must wait ' + Math.ceil(p.potCd - G.now) + ' more seconds before another healing potion.', 'warn'); return; }
@@ -611,6 +614,7 @@ TR.cast = function (id) {
   var sk = TR.skill('spellcraft');
   if (sk < S.req) { msg('You need ' + S.req + ' Spellcraft to cast ' + S.name + '.', 'warn'); return; }
   if (p.castCd > G.now + 5) p.castCd = 0;
+  if (TR.adv && p.hidden && p.castCd <= G.now) TR.adv.reveal('Casting a spell shows where you are.');
   if (p.castCd > G.now) return;
   if (p.act && p.act.kind === 'meditate') { p.act = null; msg('You stop meditating to cast.', 'info'); }
   if (p.mana < S.mana) { msg('Not enough mana for ' + S.name + '.', 'warn'); return; }
@@ -681,6 +685,7 @@ TR.gatherKind = gatherKind;
 TR.startGather = function (x, y) {
   var p = G.p, k = gatherKind(x, y); if (!k || p.dead) return false;
   var need = { wood: 'hatchet', ore: 'pickaxe', fish: 'fishing_pole' }[k];
+  if (TR.adv && p.hidden && (!need || TR.hasTool(need))) TR.adv.reveal('You come out of hiding to work.');
   if (need && !TR.hasTool(need)) { msg('You need a ' + TR.ITEMS[need].name + ' for that. Mabel the Provisioner sells them in Thistlereach.', 'warn'); return true; }
   p.dir = x + 0.5 >= p.x ? 1 : -1;
   p.act = { kind: k, x: x, y: y, until: G.now + (k === 'fish' ? 2.4 : k === 'forage' ? 1.0 : 1.4), start: G.now };
@@ -715,7 +720,7 @@ function finishGather(a) {
     again = n.n > 0;
   } else if (k === 'fish') {
     var deep = TR.TILE[TR.tileAt(m, x, y)].water === 2, s4 = TR.skill('fishing'); sfx('splash');
-    var fish = TR.FISH.filter(function (f) { return f.req <= s4 + 5 && (deep || !f.deep); }); if (!fish.length) fish = [TR.FISH[0]];
+    var sea = m.b && m.b[y * m.w + x] === TR.B.SEA, fish = TR.FISH.filter(function (f) { return f.req <= s4 + 5 && (deep || !f.deep) && (sea || !f.sea); }); if (!fish.length) fish = [TR.FISH[0]];
     var f = fish[Math.random() < 0.5 ? fish.length - 1 : rint(0, fish.length - 1)];
     var ok4 = Math.random() < clamp((s4 - f.req + 30) / 60, 0.15, 0.92); TR.gain('fishing', f.req + 10, ok4);
     if (ok4) { n.n--; TR.give(f.item, 1); guideDone('gather'); if (Math.random() < 0.015) { var gg = rint(10, 40); p.gold += gg; msg('You also hook a soggy pouch with ' + gg + ' gold inside!', 'loot'); sfx('coin'); } }
@@ -872,7 +877,7 @@ TR.clearSpot = function (m, x, y, maxR) {
 TR.unstuck = function () {
   var p = G.p, m = G.map; if (p.dead) return;
   if (G.unstuckAt && G.now - G.unstuckAt < 20) { msg('You just used Unstuck. Try again in ' + Math.ceil(20 - (G.now - G.unstuckAt)) + ' seconds.', 'warn'); return; }
-  G.unstuckAt = G.now; p.path = null; p.act = null; p.engage = null; TR.ui && TR.ui.close();
+  G.unstuckAt = G.now; p.path = null; p.act = null; p.engage = null; p.sailing = false; TR.ui && TR.ui.close();
   var s = TR.clearSpot(m, p.x, p.y, 12);
   if (s && (Math.abs(s.x - p.x) > 0.01 || Math.abs(s.y - p.y) > 0.01)) { p.x = s.x; p.y = s.y; G.lastTile = -1; msg('You find your way to an open spot nearby.', 'info'); return; }
   if (s && TR.packWeight() <= TR.maxWeight() * 1.5) { var t0 = TR.clearSpot(m, p.x + 2, p.y, 12); if (t0) { p.x = t0.x; p.y = t0.y; G.lastTile = -1; } msg('You look open where you stand. If you still can\'t move, check your pack weight.', 'info'); return; }
@@ -919,6 +924,7 @@ function updateNpcs(dt) {
 TR.update = function (dt) {
   var p = G.p, m = G.map; G.time += dt; G.now += dt; p.played += dt;
   musicTick();
+  if (TR.adv) TR.adv.tick(dt);
   if (!p.dead) {
     var mx = 0, my = 0, K = G.keys;
     if (K.ArrowLeft || K.a || K.A) mx -= 1; if (K.ArrowRight || K.d || K.D) mx += 1; if (K.ArrowUp || K.w || K.W) my -= 1; if (K.ArrowDown || K.s || K.S) my += 1;
@@ -946,6 +952,7 @@ TR.update = function (dt) {
       if (wt > mw * 1.5) { spd *= 0.25; if (!G.heavyWarn || G.now - G.heavyWarn > 6) { msg('Your pack is far too heavy, so you can barely move. Drop or bank something.', 'warn'); G.heavyWarn = G.now; } }
       else if (wt > mw) { spd *= 0.55; if (!G.heavyWarn || G.now - G.heavyWarn > 12) { msg('Your pack is heavy, so you walk slowly.', 'warn'); G.heavyWarn = G.now; } }
       if (p.slowT > G.now) spd *= 0.6;
+      if (TR.adv) spd *= TR.adv.speedMult();
       if (moveBody(m, p, mx * spd * dt, my * spd * dt, 0.3)) { p.step += dt * 12; p.dustT = (p.dustT || 0) - dt; if (p.dustT <= 0) { p.dustT = 0.22; TR.dustAt && TR.dustAt(p.x, p.y); } } else if (p.path) { p.path = null; }
       if (Math.abs(mx) > 0.2) p.dir = mx > 0 ? 1 : -1;
       p.back = my < -0.5 && Math.abs(mx) < 0.5; p.faceY = Math.abs(my) > 0.5 && Math.abs(mx) < 0.5 ? Math.sign(my) : 0;
@@ -1045,7 +1052,7 @@ TR.load = function () {
     o.pack = o.pack.filter(function (it, i, a) { return !isStone(it) || a.findIndex(isStone) === i; });
     var st0 = o.pack.filter(isStone)[0]; if (st0) st0.n = 1; else o.pack.push({ id: 'waystone', n: 1 });
     var bf = {}; for (var bk in (o.buffs || {})) { var bv = o.buffs[bk]; if (bv && typeof bv === 'object' && bv.left > 0) bf[bk] = G.now + Math.min(bv.left, 600); } o.buffs = bf;
-    o.castCd = 0; o.potCd = 0; o.lastHit = -99; o.slowT = 0; o.poisonT = 0; o.food = null; o.medT = 0; o.atkCd = 0;
+    o.sailing = false; o.hidden = false; o.castCd = 0; o.potCd = 0; o.lastHit = -99; o.slowT = 0; o.poisonT = 0; o.food = null; o.medT = 0; o.atkCd = 0;
     o.dead = false; o.pets = o.pets || []; o.tq = o.tq || {}; o.home = o.home || null; o.buffs = o.buffs || {}; o.lost = o.lost || null; o.base0 = o.base0 || {}; o.bossKills = o.bossKills || {};
     TR.SKILLS.forEach(function (s) { if (o.skills[s.id] === undefined) o.skills[s.id] = 0; if (o.locks[s.id] === undefined) o.locks[s.id] = 0; });
     return o;
@@ -1060,7 +1067,7 @@ TR.start = function (p) {
   placeNpcs();
   var id = p.mapId || 'world', m = TR.getMap(id);
   var x = p.x, y = p.y;
-  if (x === undefined || TR.solidAt(m, Math.floor(x), Math.floor(y))) { x = m.start.x; y = m.start.y; }
+  if (x === undefined) { x = m.start.x; y = m.start.y; } else if (TR.solidAt(m, Math.floor(x), Math.floor(y))) { var cs0 = m.kind === 'world' ? TR.clearSpot(m, x, y, 20) : null; if (cs0) { x = cs0.x; y = cs0.y; } else { x = m.start.x; y = m.start.y; } }
   if (m.kind !== 'world') { x = m.start.x; y = m.start.y; }
   p.hpSaved = p.hp; p.hp = p.hp > 0 ? Math.min(p.hp, TR.maxHp()) : TR.maxHp(); p.mana = p.mana >= 0 ? p.mana : TR.maxMana(); p.stam = p.stam >= 0 ? p.stam : TR.maxStam();
   var wasDead = !(p.hpSaved > 0) && p.hpSaved !== undefined; delete p.hpSaved;

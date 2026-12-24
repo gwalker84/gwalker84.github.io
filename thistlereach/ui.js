@@ -21,6 +21,7 @@ var regT = 0;
 ui.region = function (t) { var el = $('#region'); el.textContent = t; el.classList.add('on'); clearTimeout(regT); regT = setTimeout(function () { el.classList.remove('on'); }, 2600); };
 ui.mapChanged = function () { if (cur === 'map') render(); };
 ui.isOpen = function () { return !!cur; };
+ui.current = function () { return cur; };
 ui.panelHasFocus = function () { var a = document.activeElement; return !!(a && $('#panel').contains(a) && a.tagName !== 'DIV' && a.tagName !== 'SECTION'); };
 ui.modalKeys = function () { return false; };
 ui.closeTop = function () { if (hotPick) { hotPick = null; render(); return true; } if (cur) { ui.close(); return true; } ui.open('menu'); return true; };
@@ -36,7 +37,7 @@ ui.frame = function () {
   var p = G.p; if (!p) return;
   function bar(id, v, max) { var k = Math.round(v) + '/' + max; if (hudCache[id] === k) return; hudCache[id] = k; var el = $('#' + id); el.querySelector('i').style.width = (100 * TR.clamp(v / max, 0, 1)) + '%'; el.querySelector('b').textContent = Math.max(0, Math.round(v)) + ' / ' + max; }
   bar('hpb', p.hp, TR.maxHp()); bar('mpb', p.mana, TR.maxMana()); bar('spb', p.stam, TR.maxStam());
-  var st = []; if (p.poisonT > G.now) st.push('☠️ Poisoned'); if (p.buffs.ward > G.now) st.push('🪨 Ward'); if (p.buffs.might > G.now) st.push('💪 Might'); if (p.buffs.insight > G.now) st.push('🧠 Insight'); if (p.slowT > G.now) st.push('🐌 Slowed'); if (p.food && p.food.until > G.now) st.push('🍖 Eating'); if (TR.packWeight() > TR.maxWeight()) st.push('🎒 Heavy');
+  var st = []; if (p.poisonT > G.now) st.push('☠️ Poisoned'); if (p.buffs.ward > G.now) st.push('🪨 Ward'); if (p.buffs.might > G.now) st.push('💪 Might'); if (p.buffs.insight > G.now) st.push('🧠 Insight'); if (p.slowT > G.now) st.push('🐌 Slowed'); if (p.food && p.food.until > G.now) st.push('🍖 Eating'); if (TR.packWeight() > TR.maxWeight()) st.push('🎒 Heavy'); if (TR.adv) st = st.concat(TR.adv.statusLine());
   var sk = st.join(' · ') + '|' + p.gold; if (hudCache.st !== sk) { hudCache.st = sk; $('#buffs').textContent = st.join('  '); $('#gold').textContent = '🪙 ' + p.gold; }
   var t = G.target && G.target.hp > 0 ? G.target : null, tk = t ? t.M.name + Math.round(t.hp) : '';
   if (hudCache.t !== tk) { hudCache.t = tk; var te = $('#target'); te.hidden = !t; if (t) { te.querySelector('span').textContent = t.M.name + (t.M.boss ? ' (boss)' : ''); te.querySelector('i').style.width = (100 * t.hp / t.max) + '%'; te.querySelector('i').style.background = TR.hostile(t) ? '#e24a3a' : '#e8c34a'; } }
@@ -46,12 +47,14 @@ ui.frame = function () {
   if (needs && cur && performance.now() - lastRender > 250) render();
   ui.mini();
 };
+ui.drawHot = function () { drawHot(); };
 function drawHot() {
   var p = G.p, el = $('#hot'); el.innerHTML = '';
   p.hot.forEach(function (h, i) {
     var b = document.createElement('button'); b.className = 'hs'; b.dataset.k = i;
     if (!h) { b.innerHTML = '<small>' + (i + 1) + '</small>'; b.setAttribute('aria-label', 'Empty hotbar slot ' + (i + 1)); b.classList.add('empty'); }
     else if (h.i) { var n = TR.count(h.i); b.innerHTML = '<small>' + (i + 1) + '</small><span>' + TR.ITEMS[h.i].icon + '</span><em>' + n + '</em>'; b.setAttribute('aria-label', TR.ITEMS[h.i].name + ', ' + n + ' left, key ' + (i + 1)); if (!n) b.classList.add('off'); }
+    else if (TR.adv && TR.adv.ICONS[h.a]) { b.innerHTML = '<small>' + (i + 1) + '</small><span>' + TR.adv.ICONS[h.a] + '</span><em>' + TR.adv.KEYS[h.a] + '</em>'; b.setAttribute('aria-label', TR.adv.NAMES[h.a] + ', key ' + (i + 1)); }
     else if (h.a === 'meditate') { b.innerHTML = '<small>' + (i + 1) + '</small><span>🧘</span><em>G</em>'; b.setAttribute('aria-label', 'Meditate to get mana back faster, key ' + (i + 1)); }
     else if (h.a === 'tame') { b.innerHTML = '<small>' + (i + 1) + '</small><span>🐾</span><em>T</em>'; b.setAttribute('aria-label', 'Tame the animal you are targeting, key ' + (i + 1)); }
     else { var S = TR.SPELL[h.s]; b.innerHTML = '<small>' + (i + 1) + '</small><span>' + S.icon + '</span><em>' + S.mana + '</em>'; b.setAttribute('aria-label', 'Cast ' + S.name + ', ' + S.mana + ' mana, key ' + (i + 1)); if (p.mana < S.mana || TR.skill('spellcraft') < S.req) b.classList.add('off'); }
@@ -82,7 +85,9 @@ TR.tileColor = tileColor;
 /* ---------------- panel rendering ---------------- */
 var craftTab = 'mining';
 function render(force) {
-  if (!cur) return; needs = false; lastRender = performance.now();
+  if (!cur) return;
+  // don't rebuild the room panel while someone is typing a code (phones lose what they typed)
+  if (!force && cur === 'mp' && document.activeElement && document.activeElement.id === 'mpcode') { needs = true; return; } needs = false; lastRender = performance.now();
   var body = $('#panel .body'), title = $('#panel h2');
   var af = document.activeElement, fk = af && af.dataset ? af.dataset.fk : null, sc = body.scrollTop;
   var html = '', t = '';
@@ -105,12 +110,13 @@ function render(force) {
     case 'tmap': t = '🗺️ Treasure Map'; html = '<canvas id="tmapc" width="320" height="320" aria-label="Treasure map with a red X"></canvas><p id="tmaphint"></p><p class="mut small">Stand on the X with a pickaxe in your pack, then use the map again to dig. A guardian will try to stop you.</p>'; break;
   }
   title.textContent = t; body.innerHTML = html; body.scrollTop = sc;
-  if (hotPick) { var hp = document.createElement('div'); hp.className = 'hotpick'; hp.innerHTML = '<p><b>Put on which hotbar slot?</b></p><div class="row">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var h = G.p.hot[i], lab = h ? (h.a ? (h.a === 'meditate' ? '🧘' : '🐾') : h.i ? TR.ITEMS[h.i].icon : TR.SPELL[h.s].icon) : '·'; return '<button data-act="hotset" data-v="' + i + '" data-fk="hp' + i + '" aria-label="Slot ' + (i + 1) + '">' + (i + 1) + ' ' + lab + '</button>'; }).join('') + '</div><button class="g sm" data-act="hotcancel">Cancel</button>'; body.prepend(hp); }
+  if (hotPick) { var hp = document.createElement('div'); hp.className = 'hotpick'; hp.innerHTML = '<p><b>Put on which hotbar slot?</b></p><div class="row">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var h = G.p.hot[i], lab = h ? (h.a ? (h.a === 'meditate' ? '🧘' : TR.adv && TR.adv.ICONS[h.a] ? TR.adv.ICONS[h.a] : '🐾') : h.i ? TR.ITEMS[h.i].icon : TR.SPELL[h.s].icon) : '·'; return '<button data-act="hotset" data-v="' + i + '" data-fk="hp' + i + '" aria-label="Slot ' + (i + 1) + '">' + (i + 1) + ' ' + lab + '</button>'; }).join('') + '</div><button class="g sm" data-act="hotcancel">Cancel</button>'; body.prepend(hp); }
   if (fk) { var el = body.querySelector('[data-fk="' + fk + '"]'); if (el) el.focus({ preventScroll: true }); }
   if (cur === 'map') drawBigMap();
+  if (cur === 'gear') drawDoll();
   if (cur === 'tmap') drawTMap();
   var mv = $('#mvol'); if (mv) mv.oninput = function () { G.opts.musicVol = +mv.value; var mt = $('#mvolv'); if (mt) mt.textContent = mv.value + '%'; TR.saveOpts(); };
-  var mi = $('#mpcode'); if (mi) { mi.oninput = function () { mpCode = mi.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (mi.value !== mpCode) mi.value = mpCode; }; mi.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); TR.net.join(mpCode); render(); } }; }
+  var mi = $('#mpcode'); if (mi) { mi.oninput = function () { mpCode = mi.value; }; mi.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); mpCode = mi.value; mi.blur(); TR.net.join(mpCode); render(true); } }; }
 }
 ui.render = render;
 
@@ -136,18 +142,68 @@ function packHtml() {
 function detailHtml(it, where) {
   var h = '<div class="detail ' + RAR[TR.rarity(it)] + '"><h3>' + TR.itemIcon(it) + ' ' + esc(TR.itemName(it)) + (it.n > 1 ? ' ×' + it.n : '') + '</h3><ul>' + TR.describe(it).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul><div class="row">';
   if (where === 'pack') {
-    if (it.g) h += '<button data-act="equip" data-fk="d-eq">Equip</button>';
+    if (it.g) h += compareHtml(it, G.p.eq[TR.GEAR[it.g].slot]) + '<button data-act="equip" data-fk="d-eq">Equip</button>';
     else { var t = TR.ITEMS[it.id].t; if (t === 'map') h += '<button data-act="use" data-fk="d-use">Read or dig</button>'; if (it.id === 'scroll_return' || it.id === 'waystone') { var sl = it.id === 'waystone' ? TR.stoneLeft() : 0; if (sl > 0) h += '<p class="small mut">Resting. Ready again in ' + TR.fmtLeft(sl) + '.</p>'; h += '<button data-act="recall" data-v="town" data-fk="d-rt"' + (sl > 0 ? ' disabled' : '') + '>Go to Thistlereach</button>'; if (G.p.home && G.p.home.built) h += '<button data-act="recall" data-v="home" data-fk="d-rh"' + (sl > 0 ? ' disabled' : '') + '>Go to my home</button>'; } else if (['pot', 'food', 'use'].indexOf(t) >= 0) h += '<button data-act="use" data-fk="d-use">Use</button>'; if (['pot', 'food', 'use'].indexOf(t) >= 0) h += '<button class="g" data-act="hot" data-fk="d-hot">Put on hotbar</button>'; }
     if (TR.net && TR.net.on && TR.net.canGive(it)) { var nb = TR.net.nearby(); if (nb.length) h += '<div class="row"><span class="small mut">Give to:</span>' + nb.map(function (r, i) { return '<button class="sm g" data-act="give" data-v="' + esc(r.id) + '" data-fk="gv' + i + '">🎁 ' + esc(r.n) + '</button>'; }).join('') + '</div>'; else h += '<p class="small mut">Stand next to a friend to give them this.</p>'; }
     if (!(it.id && TR.ITEMS[it.id].bound)) h += '<button class="g danger" data-act="drop" data-fk="d-drop">' + (G.dropAsk === it ? 'Yes, throw away' : 'Throw away') + '</button>';
   }
   return h + '</div></div>';
 }
+/* ---------------- paper doll and gear comparison ---------------- */
+var dollSlot = null;
+var DOLL_L = ['head', 'neck', 'chest', 'hands', 'ring'], DOLL_R = ['weapon', 'shield', 'legs', 'feet'];
+function gearNums(it) {
+  var o = {}; if (!it || !it.g) return o; var s = TR.gearStats(it);
+  if (s.dmg) { o['Damage'] = (s.dmg[0] + s.dmg[1]) / 2; o['Swing time'] = s.spd; }
+  if (s.arm) o['Armor'] = s.arm;
+  if (s.block) o['Block'] = Math.round(s.block * 100);
+  if (s.spell) o['Spell power'] = Math.round(s.spell * 100);
+  if (s.regen) o['Mana'] = Math.round(s.regen * 100);
+  if (it.mods) Object.keys(it.mods).forEach(function (k) { var M = TR.MODS.filter(function (x) { return x.k === k; })[0]; if (!M) return; if (k === 'sk') o[TR.SKILL[it.mods.sk.s].name + ' skill'] = it.mods.sk.v; else if (typeof it.mods[k] === 'number') o[M.name] = it.mods[k]; });
+  if (s.heavy && (s.slot === 'chest' || s.slot === 'legs')) o['Heavy'] = 1;
+  return o;
+}
+TR.compareGear = function (it, worn) {
+  var a = gearNums(it), b = gearNums(worn), keys = Object.keys(a); Object.keys(b).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+  return keys.map(function (k) { var va = a[k] || 0, vb = b[k] || 0, d = va - vb, lowGood = k === 'Swing time' || k === 'Heavy'; return { k: k, a: va, b: vb, d: d, better: d === 0 ? 0 : (lowGood ? d < 0 : d > 0) ? 1 : -1 }; }).filter(function (r) { return r.d !== 0 || r.a; });
+};
+function fmtNum(k, v) { v = Math.round(v * 10) / 10; if (k === 'Heavy') return v ? 'yes' : 'no'; if (k === 'Swing time') return v + 's'; if (k === 'Block' || k === 'Spell power' || k === 'Mana' || k === 'Damage %' || k === 'Swing Speed') return v + '%'; return String(v); }
+function compareHtml(it, worn) {
+  if (!it || !it.g) return '';
+  var rows = TR.compareGear(it, worn); if (!rows.length) return '';
+  var h = '<div class="cmp"><p class="small mut">' + (worn ? 'Compared with your ' + esc(TR.itemName(worn)) + ':' : 'You wear nothing there now.') + '</p><table class="cmpt"><tr><th></th><th>This</th><th>Worn</th><th></th></tr>';
+  rows.forEach(function (r) { h += '<tr class="' + (r.better > 0 ? 'up' : r.better < 0 ? 'down' : '') + '"><th>' + esc(r.k) + '</th><td>' + fmtNum(r.k, r.a) + '</td><td>' + fmtNum(r.k, r.b) + '</td><td>' + (r.better > 0 ? '▲ better' : r.better < 0 ? '▼ worse' : 'same') + '</td></tr>'; });
+  var up = rows.filter(function (r) { return r.better > 0; }).length, dn = rows.filter(function (r) { return r.better < 0; }).length;
+  h += '</table><p class="small ' + (up && !dn ? 'good' : dn && !up ? 'bad' : 'mut') + '">' + (up && !dn ? 'An upgrade in every way.' : dn && !up ? 'Worse than what you wear.' : up && dn ? 'Better in some ways, worse in others.' : 'About the same.') + '</p></div>';
+  return h;
+}
+TR.compareHtml = compareHtml;
+function slotItemsFor(slot) { return G.p.pack.map(function (it, i) { return { it: it, i: i }; }).filter(function (x) { return x.it.g && TR.GEAR[x.it.g].slot === slot; }); }
+function dollBtn(id) {
+  var p = G.p, it = p.eq[id], S = TR.SLOTS.filter(function (s) { return s.id === id; })[0], n = slotItemsFor(id).length;
+  return '<button class="dslot ' + (it ? RAR[TR.rarity(it)] : 'empty') + (dollSlot === id ? ' on' : '') + '" data-act="dslot" data-v="' + id + '" data-fk="ds' + id + '" aria-label="' + S.name + ': ' + (it ? esc(TR.itemName(it)) : 'empty') + (n ? ', ' + n + ' in your pack fit here' : '') + '"><span class="ic">' + (it ? TR.itemIcon(it) : '·') + '</span><span class="dn"><small>' + S.name + '</small>' + (it ? esc(TR.itemName(it)) : '<i>empty</i>') + '</span>' + (n ? '<em>' + n + '</em>' : '') + '</button>';
+}
+function dollHtml() {
+  var p = G.p, h = '<div class="doll"><div class="dcol">' + DOLL_L.map(dollBtn).join('') + '</div><div class="dmid"><canvas id="dollc" width="150" height="210" aria-hidden="true"></canvas><div class="small mut">Armor ' + Math.round(TR.armor()) + ' · Health ' + TR.maxHp() + '</div></div><div class="dcol">' + DOLL_R.map(dollBtn).join('') + '</div></div>';
+  if (dollSlot) {
+    var S = TR.SLOTS.filter(function (s) { return s.id === dollSlot; })[0], worn = p.eq[dollSlot], fits = slotItemsFor(dollSlot);
+    h += '<div class="detail"><h3>' + S.name + '</h3>';
+    if (worn) h += '<p><b class="' + RAR[TR.rarity(worn)] + '">' + TR.itemIcon(worn) + ' ' + esc(TR.itemName(worn)) + '</b></p><ul>' + TR.describe(worn).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul><button class="g sm" data-act="uneq" data-v="' + dollSlot + '" data-fk="du">Take off</button>';
+    else h += '<p class="mut">Nothing here yet.</p>';
+    h += fits.length ? '<h3>In your pack</h3><div class="list">' + fits.map(function (x) { return '<div class="rec col"><div class="row" style="justify-content:space-between;width:100%"><b class="' + RAR[TR.rarity(x.it)] + '">' + TR.itemIcon(x.it) + ' ' + esc(TR.itemName(x.it)) + '</b><button class="sm" data-act="dwear" data-v="' + x.i + '" data-fk="dw' + x.i + '">Wear</button></div>' + compareHtml(x.it, worn) + '</div>'; }).join('') + '</div>' : '<p class="small mut">Nothing in your pack fits here.</p>';
+    h += '</div>';
+  } else h += '<p class="small mut">Tap a spot on your character to see what you wear there, compare it with your pack, and swap.</p>';
+  return h;
+}
+function drawDoll() {
+  var c = $('#dollc'); if (!c || !TR.lookOf) return; var g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+  var lk = TR.lookOf(G.p); lk.scale = 3.6; lk.dir = 1; lk.moving = false; lk.time = G.time; lk.bob = 0;
+  g.save(); TR.drawPerson(g, 75, 152, lk); g.restore();
+}
 function gearHtml() {
   var p = G.p, w = TR.weapon();
-  var h = '<div class="grid2"><div><h3>Wearing</h3><div class="list">';
-  TR.SLOTS.forEach(function (s) { var it = p.eq[s.id]; h += '<div class="slot"><span class="mut">' + s.name + '</span>' + (it ? '<span class="' + RAR[TR.rarity(it)] + '">' + TR.itemIcon(it) + ' ' + esc(TR.itemName(it)) + '</span><button class="g sm" data-act="uneq" data-v="' + s.id + '" data-fk="u' + s.id + '" aria-label="Take off ' + esc(TR.itemName(it)) + '">Take off</button>' : '<span class="mut">empty</span>') + '</div>'; });
-  h += '</div></div><div><h3>' + esc(p.name) + '</h3><table class="stats">';
+  var h = dollHtml();
+  h += '<div><div><h3>' + esc(p.name) + '</h3><table class="stats">';
   var rows = [['Strength', TR.stat('str')], ['Dexterity', TR.stat('dex')], ['Intelligence', TR.stat('int')], ['Health', TR.maxHp()], ['Mana', TR.maxMana()], ['Stamina', TR.maxStam()], ['Armor', TR.armor()],
     ['Damage', w.s.dmg[0] + '–' + w.s.dmg[1] + (w.s.bow ? ' (bow)' : '')], ['Spell power', Math.round(TR.spellPower() * 100) + '%'], ['Mana per second', fmt1(TR.manaRegen())], ['Weight', TR.packWeight() + ' / ' + TR.maxWeight()], ['Gold', p.gold], ['Monsters defeated', p.kills], ['Times fallen', p.deaths]];
   rows.forEach(function (r) { h += '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; });
@@ -157,6 +213,10 @@ function gearHtml() {
   pets.forEach(function (e, i) { h += '<div class="rec"><span class="ic">🐾</span><div class="grow"><b>' + esc(e.petName) + '</b><br><small class="mut">' + esc(e.M.name) + ' · ' + Math.round(e.hp) + ' / ' + e.max + ' health</small></div><button class="sm g" data-act="release" data-v="' + esc(e.petName) + '" data-fk="rl' + i + '">Release</button></div>'; });
   if (!pets.length) h += '<p class="mut small">No pets yet. Rabbits and hens are easy to tame. Wolves need about 40 Taming.</p>';
   h += '</div><button class="g sm" data-act="hottame" data-fk="htm">Put Tame on hotbar</button>';
+  h += '<h3>🧭 Getting around</h3><div class="list">' +
+    '<div class="rec"><span class="ic">🐴</span><div class="grow"><b>' + (p.mount ? esc(p.mount.name) : 'No horse yet') + '</b><br><small class="mut">' + (p.mount ? (p.riding ? 'You are riding. ' : '') + 'Press V to ride or get off.' : 'Buy one from Hollis the Stablehand in town, or tame a wild horse on the plains (about 30 Taming).') + '</small></div>' + (p.mount ? '<div class="col"><button class="sm" data-act="advride" data-fk="ar">' + (p.riding ? 'Get off' : 'Ride') + '</button><button class="sm g" data-act="hotadv" data-v="ride" data-fk="har">Hotbar</button></div>' : '') + '</div>' +
+    '<div class="rec"><span class="ic">⛵</span><div class="grow"><b>' + (p.boat ? esc(p.boat.name) : 'No boat yet') + '</b><br><small class="mut">' + (p.boat ? 'Stand at the edge of water and press N to sail. Press N next to land to get out.' : 'Nell the Shipwright at the dock sells boats. Sail to Gull Rock or Wrackstone Isle for new dungeons.') + '</small></div>' + (p.boat ? '<div class="col"><button class="sm" data-act="advsail" data-fk="as">' + (p.sailing ? 'Get out' : 'Sail') + '</button><button class="sm g" data-act="hotadv" data-v="sail" data-fk="has">Hotbar</button></div>' : '') + '</div>' +
+    '<div class="rec"><span class="ic">🙈</span><div class="grow"><b>Hide</b><br><small class="mut">Hiding ' + fmt1(TR.skill('hiding')) + ' · Stealth ' + fmt1(TR.skill('stealth')) + '. Press X to hide when no monster is right next to you.</small></div><div class="col"><button class="sm" data-act="advhide" data-fk="ah">' + (p.hidden ? 'Stop hiding' : 'Hide') + '</button><button class="sm g" data-act="hotadv" data-v="hide" data-fk="hah">Hotbar</button></div></div></div>';
   return h;
 }
 function skillsHtml() {
@@ -222,11 +282,13 @@ function helpHtml() {
     '<li><b>Use (E or ✋):</b> chop the tree, dig the rock, fish the water, pick the plant, open the chest or talk to the person next to you. You can also just tap them.</li>' +
     '<li><b>Fight (Space or ⚔):</b> attacks the nearest monster. Tap or click a monster to target it. Tab switches targets.</li>' +
     '<li><b>Hotbar (1–8):</b> bandages, potions, food and spells.</li>' +
-    '<li><b>Menus:</b> I backpack, C character, K skills, R craft, B spells, M map, J quests, T tame, G meditate, Esc menu, + and − zoom.</li></ul>' +
+    '<li><b>Menus:</b> I backpack, C character, K skills, R craft, B spells, M map, J quests, T tame, G meditate, V ride, N sail, X hide, Esc menu, + and − zoom.</li></ul>' +
     '<h3>Skills and skill points</h3><p>You get better at what you do. Every swing, chop, cast or craft can raise that skill a little, up to 100. All your skills together can not go over ' + TR.SKILL_CAP + ' points, so you can master about seven skills. In the Skills menu, set skills to ▲ up, ▼ down or 🔒 locked to choose what you become. Guildmaster Pell can also teach any skill up to ' + TR.TRAIN_MAX + ' for gold.</p>' +
     '<h3>Gathering and crafting</h3><p>Buy a pickaxe, hatchet, fishing pole and other tools from Mabel. Smelt ore into ingots at the forge, then make weapons and armor at the anvil. Better materials (iron, silver, titanium, emberite; oak, ash, yew, ironwood) need more skill and are found farther from town or deep in dungeons.</p>' +
     '<h3>Danger</h3><p>No monster can enter Thistlereach. If you fall, you wake up beside Healer Wren. Your backpack and half your gold stay where you fell, marked with ❗ on your map. Your tools and the gear you wear stay with you. Keep valuables in the bank.</p>' +
     '<h3>Pets, home and treasure</h3><p>Raise Taming by taming animals (T). Up to ' + TR.MAX_PETS + ' pets follow you and fight beside you. Buy the fenced plot east of town from Guildmaster Pell for ' + TR.HOME.deed + ' gold, build a cottage, keep a chest, show off things on stands and add a hearth, garden or forge. Treasure maps come from dungeon chests and bosses: read one, walk to the X and dig with a pickaxe. Townsfolk with a ❗ over their heads have quests for you.</p>' +
+    '<h3>Horses, boats and hiding</h3><p>Hollis the Stablehand in town sells horses, and you can tame wild horses on the plains. Press V to ride; horses wait outside dungeons. Nell the Shipwright at the dock sells boats: stand at the water\'s edge and press N to sail, and press N next to land to get out. Two islands far out at sea each hide a dungeon. Press X to hide when no monster is right next to you. Moving while hidden needs Stealth, and a sharp-eyed monster may still spot you.</p>' +
+    '<h3>Meals</h3><p>Cook fish with herbs at a fire for meals that heal you and then give a 5-minute boost: more health, more damage, faster mana or faster walking. Saltmarsh Eels and Bluefin only bite in the sea, and the end of the dock reaches deep water.</p>' +
     '<h3>Meditation</h3><p>Meditation brings your mana back faster. It always helps a little, and while you meditate (G, the 🧘 hotbar button, or Meditate in the Spells panel) mana returns two to three times faster. Stay still: moving, fighting or getting hit stops it, and heavy armor makes it weaker. The skill grows while your mana fills.</p>' +
     '<h3>Getting home</h3><p>Everyone carries a Wayfarer\'s Stone. Use it and stand still for 6 seconds to return to Thistlereach, or to your home if you built one. It rests for 30 minutes after each use. Mabel the Provisioner sells Scrolls of Returning that do the same in 3 seconds. Moving or getting hit breaks the return. If you ever can\'t walk, choose Unstuck in the Menu.</p>' +
     '<h3>Playing with friends</h3><p>In the Menu, choose Play with friends. One person opens a room and shares the 6-character code, and friends type it to join. Friends close by fight the same monsters and share kill credit for bounties and quests. Talk with set phrases and emotes (Q). Each character still saves on its own device.</p>' +
@@ -240,7 +302,7 @@ function mpHtml() {
     h += '<p>Play Thistlereach with friends. One person opens a room and shares its code. Everyone else types the code to join. A room holds up to 8 players.</p>';
     h += '<p class="small mut">Share the code only with people you know. Everyone in the room can see your character\'s name. Players talk only with set phrases and emotes, never typing. Each character still saves on its own device.</p>';
     if (N.connecting) h += '<p class="warn" role="status">' + esc(N.status) + '</p><button class="g" data-act="mpleave" data-fk="mpc">Cancel</button>';
-    else h += '<div class="row"><button data-act="mpstart" data-fk="mps">Open a room</button></div><h3>Join a room</h3><div class="row"><input id="mpcode" data-fk="mpcode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code" value="' + esc(mpCode) + '" style="font:600 20px Lexend,sans-serif;letter-spacing:4px;text-transform:uppercase;width:8.5em;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#120f0b;color:var(--ink)"><button data-act="mpjoin" data-fk="mpj">Join</button></div>';
+    else h += '<div class="row"><button data-act="mpstart" data-fk="mps">Open a room</button></div><h3>Join a room</h3><div class="row"><input id="mpcode" data-fk="mpcode" maxlength="10" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="CODE" aria-label="Room code" value="' + esc(mpCode) + '" style="font:600 20px Lexend,sans-serif;letter-spacing:4px;text-transform:uppercase;width:8.5em;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#120f0b;color:var(--ink)"><button data-act="mpjoin" data-fk="mpj">Join</button></div>';
     if (N.err) h += '<p class="bad" role="alert">' + esc(N.err) + '</p>';
     return h;
   }
@@ -276,7 +338,7 @@ function menuHtml() {
   return h;
 }
 function npcHtml() {
-  var d = npc, tabs = { guild: [['bounty', 'Bounties'], ['train', 'Training'], ['land', 'Land'], ['buy', 'Buy'], ['sell', 'Sell']], folk: [['quest', 'Quest']], shop: [['buy', 'Buy'], ['sell', 'Sell']], smith: [['buy', 'Buy'], ['sell', 'Sell']], healer: [['heal', 'Healing'], ['buy', 'Buy'], ['sell', 'Sell']], bank: [['bank', 'Bank box']] }[d.role];
+  var d = npc, tabs = { guild: [['bounty', 'Bounties'], ['train', 'Training'], ['land', 'Land'], ['buy', 'Buy'], ['sell', 'Sell']], folk: [['quest', 'Quest']], shop: [['buy', 'Buy'], ['sell', 'Sell']], smith: [['buy', 'Buy'], ['sell', 'Sell']], healer: [['heal', 'Healing'], ['buy', 'Buy'], ['sell', 'Sell']], bank: [['bank', 'Bank box']], stable: [['stable', 'Horses']], dock: [['boats', 'Boats'], ['buy', 'Buy'], ['sell', 'Sell']] }[d.role];
   var h = '<p class="greet">“' + esc(d.greet) + '”</p><div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" aria-selected="' + (npcTab === t[0]) + '" data-act="ntab" data-v="' + t[0] + '" data-fk="nt' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   var p = G.p; h += '<p class="small">🪙 You have <b>' + p.gold + '</b> gold.</p>';
   if (npcTab === 'buy') {
@@ -289,6 +351,10 @@ function npcHtml() {
     if (!st) h += '<p>“Thank you for everything. Thistlereach is lucky to have you.”</p><p class="mut">All of ' + esc(d.name) + '\'s quests are done.</p>';
     else if (!q.on) h += '<p>“' + esc(st.intro) + '”</p><p class="small"><b>' + esc(TR.tqText(st)) + '</b> · pays ' + st.gold + ' gold' + (st.reward ? ' and a special reward' : '') + '</p><button data-act="tqaccept" data-fk="tqa">I\'ll do it</button>';
     else { var rdy = TR.tqReady(d.id); h += '<p>“' + esc(st.intro) + '”</p><p class="small"><b>' + esc(TR.tqText(st)) + '</b>' + (st.k === 'kill' ? ' (' + Math.min(q.have, st.n) + ' / ' + st.n + ')' : '') + '</p><button data-act="tqturnin" data-fk="tqt"' + (rdy ? '' : ' disabled') + '>' + (rdy ? 'Turn it in' : 'Not done yet') + '</button>'; }
+  } else if (npcTab === 'stable') {
+    h += TR.adv.stableHtml();
+  } else if (npcTab === 'boats') {
+    h += TR.adv.boatsHtml();
   } else if (npcTab === 'land') {
     h += homeHtml();
   } else if (npcTab === 'heal') {
@@ -381,6 +447,8 @@ function onPanel(e) {
     case 'sel': var it = p.pack[+v]; sel = sel === it ? null : it; G.dropAsk = null; break;
     case 'pf': packFilter = v; break;
     case 'equip': if (sel) TR.equip(sel); sel = null; break;
+    case 'dslot': dollSlot = dollSlot === v ? null : v; break;
+    case 'dwear': var dw = p.pack[+v]; if (dw && dw.g) TR.equip(dw); break;
     case 'meditate': TR.meditate(); break;
     case 'recall': if (sel) { TR.startRecall(sel.id, v); sel = null; } break;
     case 'unstuck': TR.unstuck(); break;
@@ -427,7 +495,7 @@ function onPanel(e) {
     case 'help': ui.open('help'); return;
     case 'mp': ui.open('mp'); return;
     case 'mpstart': TR.net.start(); break;
-    case 'mpjoin': var ci = $('#mpcode'); if (ci) mpCode = ci.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); TR.net.join(mpCode); break;
+    case 'mpjoin': var ci = $('#mpcode'); if (ci) { mpCode = ci.value; ci.blur(); } TR.net.join(mpCode); break;
     case 'mpleave': TR.net.leave(); break;
     case 'mpgo': TR.net.goTo(v); return;
     case 'say': ui.open('say'); return;
@@ -446,6 +514,12 @@ function onPanel(e) {
     case 'stake': var sk2 = curArg && p.home.disp[curArg.idx]; if (sk2) { TR.addItem(p.pack, sk2); p.home.disp[curArg.idx] = null; curArg.icon = ''; TR.save(); } break;
     case 'release': TR.releasePet(v); break;
     case 'hottame': hotPick = { a: 'tame' }; break;
+    case 'hotadv': hotPick = { a: v }; break;
+    case 'advride': TR.adv.ride(); break;
+    case 'advsail': TR.adv.sail(); break;
+    case 'advhide': TR.adv.hide(); break;
+    case 'buyhorse': TR.adv.buyHorse(v); break;
+    case 'buyboat': TR.adv.buyBoat(v); break;
     case 'hotmed': hotPick = { a: 'meditate' }; break;
     case 'full': try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); } catch (x2) {} break;
     case 'newchar': TR.save(); if (TR.net && TR.net.on && TR.net.leave) try { TR.net.leave(); } catch (e) { } G.noSave = true; location.reload(); return;

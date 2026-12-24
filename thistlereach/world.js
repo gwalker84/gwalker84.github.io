@@ -292,7 +292,7 @@ TR.makeDungeon = function (dunId, floor) {
     m.objs[cyp * W + cxp] = { k: 'chest', solid: 1, tier: D.tier + floor - 1, name: 'Old chest' };
   }
   if (m.boss) { var bc = m.boss.room; m.objs[(bc.y + 1) * W + bc.x + bc.w - 2] = { k: 'chest', solid: 1, tier: D.tier + 3, big: 1, name: 'Treasure chest' }; }
-  var decor = { crypt: ['bones', 'coffin', 'candle'], hollow: ['web', 'web', 'bones'], frost: ['icicle', 'crystal', 'bones'], ember: ['crystal', 'bones', 'lavapit'] }[D.theme];
+  var decor = { crypt: ['bones', 'coffin', 'candle'], hollow: ['web', 'web', 'bones'], frost: ['icicle', 'crystal', 'bones'], ember: ['crystal', 'bones', 'lavapit'], grotto: ['crystal', 'bones', 'web'], keep: ['bones', 'coffin', 'candle'] }[D.theme] || ['bones'];
   for (i = 0; i < 40; i++) {
     var rr = rooms[Math.floor(R() * rooms.length)], x = rr.x + Math.floor(R() * rr.w), y = rr.y + Math.floor(R() * rr.h);
     var k2 = y * W + x; if (m.objs[k2] || m.t[k2] !== T.CFLOOR) continue;
@@ -306,7 +306,7 @@ TR.makeDungeon = function (dunId, floor) {
   for (i = 0; i < 6; i++) {
     rr = rooms[Math.floor(R() * rooms.length)]; x = rr.x + Math.floor(R() * rr.w); y = rr.y + Math.floor(R() * rr.h); k2 = y * W + x;
     if (m.objs[k2] || m.t[k2] !== T.CFLOOR) continue;
-    var pp = { crypt: 'redcap', hollow: 'redcap', frost: 'moonpetal', ember: 'ashroot' }[D.theme];
+    var pp = { crypt: 'redcap', hollow: 'redcap', frost: 'moonpetal', ember: 'ashroot', grotto: 'bluesage', keep: 'moonpetal' }[D.theme] || 'redcap';
     m.objs[k2] = { k: 'plant', p: pp, name: TR.PLANTS[pp].name };
   }
   m.start = { x: m.up.x + 0.5, y: m.up.y + 1.5 };

@@ -26,16 +26,17 @@ function peerOpts() {
   return o;
 }
 var T_SERVER = 'I couldn\'t reach the connection server. The network you are on may be blocking it. You can still play on your own.';
-var T_LINK = 'I couldn\'t link to that room. The network you are on may be blocking direct links between devices. You can still play on your own.';
+var T_LINK = 'I found the room but couldn\'t link to it. This often happens when the two devices are on different networks, like home Wi-Fi and phone data, or the network blocks direct links. Try putting both devices on the same Wi-Fi.';
 function errText(e) {
   var t = e && e.type;
-  if (t === 'peer-unavailable') return 'No open room has that code. Check the code with the person who made the room.';
+  if (t === 'peer-unavailable') return 'No open room has that code right now. Check the code, and make sure your friend still has the game open on their screen. A phone closes the room when the game goes into the background or the screen turns off.';
   if (t === 'browser-incompatible') return 'This browser can\'t make direct links. Try Chrome, Edge or Safari.';
   if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') return T_SERVER;
   return T_LINK;
 }
 function fail(text) {
-  clearTimeout(joinTimer); N.connecting = false; N.status = ''; N.err = text; msg(text, 'warn');
+  clearTimeout(joinTimer); clearInterval(N.tickT); N.connecting = false; N.status = ''; N.err = text; msg(text, 'warn');
+  if (TR.ui) { TR.ui.toast(N.wasJoin ? 'Couldn\'t join the room' : 'Couldn\'t open a room'); if (!TR.ui.isOpen() || TR.ui.current && TR.ui.current() !== 'mp') TR.ui.open('mp'); }
   if (peer) { try { peer.destroy(); } catch (x) {} } peer = null; hostConn = null; dirty();
 }
 function send(d) {
@@ -51,7 +52,7 @@ N.start = function () {
   hostTries = 0; N.err = ''; openRoom();
 };
 function openRoom() {
-  var c = code6(); N.connecting = true; N.status = 'Opening a room...'; dirty();
+  N.wasJoin = false; var c = code6(); N.connecting = true; N.status = 'Opening a room...'; dirty();
   peer = new window.Peer(PREFIX + c, peerOpts());
   clearTimeout(joinTimer); joinTimer = setTimeout(function () { if (!N.on) fail(T_SERVER); }, 15000);
   peer.on('open', function (id) {
@@ -60,7 +61,8 @@ function openRoom() {
   });
   peer.on('error', function (e) {
     if (e.type === 'unavailable-id' && !N.on && hostTries++ < 3) { try { peer.destroy(); } catch (x) {} openRoom(); return; }
-    if (!N.on) { clearTimeout(joinTimer); fail(errText(e)); }
+    if (!N.on) { clearTimeout(joinTimer); fail(errText(e)); return; }
+    if (N.host && (e.type === 'unavailable-id' || e.type === 'network' || e.type === 'server-error')) { msg('Your room lost its link to the connection server, so friends can\'t join right now. Leave the room and open a new one.', 'warn'); TR.ui && TR.ui.toast('Your room needs reopening'); }
   });
   peer.on('connection', onHostConn);
   peer.on('disconnected', function () { if (N.on && !leaving && peer && !peer.destroyed) { try { peer.reconnect(); } catch (x) {} } });
@@ -105,16 +107,21 @@ function route(d, fromId) {
 
 /* ---------- join a room ---------- */
 N.join = function (code) {
-  if (N.on || N.connecting) return;
   code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (code.length !== 6) { N.err = 'Room codes have 6 letters and numbers.'; dirty(); return; }
+  if (N.on) { N.err = N.host ? 'You have your own room open. Leave it first, then type your friend\'s code.' : 'You are already in a room. Leave it first.'; msg(N.err, 'warn'); dirty(); return; }
+  if (N.connecting) { try { if (peer) peer.destroy(); } catch (x) {} peer = null; hostConn = null; N.connecting = false; }
+  if (code.length !== 6) { N.err = code.length ? 'Room codes have 6 letters and numbers. You typed ' + code.length + '.' : 'Type the 6-letter room code first.'; msg(N.err, 'warn'); dirty(); return; }
+  if (/[OI01]/.test(code)) { N.err = 'Room codes never use the letters O or I or the numbers 0 or 1. Check the code again.'; msg(N.err, 'warn'); dirty(); return; }
+  N.wasJoin = true;
   if (!window.Peer) { fail('The part of the game that links players did not load. Refresh the page and try again.'); return; }
-  N.connecting = true; N.err = ''; N.status = 'Looking for room ' + code + '...'; dirty();
+  N.connecting = true; N.err = ''; N.status = 'Reaching the connection server...'; dirty();
+  var t0 = Date.now(), stage = 'server'; clearInterval(N.tickT); N.tickT = setInterval(function () { if (!N.connecting) { clearInterval(N.tickT); return; } N.status = (stage === 'server' ? 'Reaching the connection server' : 'Linking to room ' + code) + '... ' + Math.round((Date.now() - t0) / 1000) + 's'; dirty(); }, 1000);
   peer = new window.Peer(peerOpts());
-  clearTimeout(joinTimer); joinTimer = setTimeout(function () { if (!N.on) fail(T_LINK); }, 16000);
+  clearTimeout(joinTimer); joinTimer = setTimeout(function () { if (!N.on) fail(stage === 'server' ? T_SERVER : T_LINK); }, 20000);
   peer.on('open', function (id) {
-    N.me = id; N.status = 'Linking to room ' + code + '...'; dirty();
+    N.me = id; stage = 'link'; N.status = 'Linking to room ' + code + '...'; dirty();
     hostConn = peer.connect(PREFIX + code, { reliable: true });
+    hostConn.on('iceStateChanged', function (s) { if ((s === 'failed' || s === 'closed') && !N.on && N.connecting) fail(T_LINK); });
     hostConn.on('open', function () { sendTo(hostConn, { t: 'hello', ver: VER }); });
     hostConn.on('data', clientRecv);
     hostConn.on('close', hostGone); hostConn.on('error', hostGone);
@@ -166,9 +173,9 @@ function becomeMirror() { N.own = false; G.map.mobs = G.map.mobs.filter(function
 function becomeOwner() { N.own = true; G.map.mobs.forEach(function (e) { if (e.net) { delete e.net; e.x = e.tx; e.y = e.ty; e.cd = 1; if (e.st === 'chase') e.angry = true; if (e.hp <= 0.5) e.hp = 1; } }); }
 // the nearest living player to a monster: you, or a friend on the same map
 N.closest = function (e, m) {
-  var p = G.p, best = p, bd = p.dead ? 1e9 : dist(e, p);
+  var p = G.p, best = p, bd = p.dead || p.hidden ? 1e9 : dist(e, p);
   if (!N.on) return p;
-  remotesOn(m.id).forEach(function (r) { if (r.dead) return; var d = dist(e, r); if (d < bd) { bd = d; best = r; } });
+  remotesOn(m.id).forEach(function (r) { if (r.dead || r.hd) return; var d = dist(e, r); if (d < bd) { bd = d; best = r; } });
   return best;
 };
 N.spawnCenter = function () { if (!N.on) return G.p; var c = [G.p].concat(remotesOn(G.map.id).filter(function (r) { return !r.dead; })); return c[Math.floor(Math.random() * c.length)]; };
@@ -232,7 +239,7 @@ function handle(d) {
       var wasMap = r.map;
       r.n = clean(d.n); r.map = String(d.map).slice(0, 16); r.tx = x; r.ty = y; if (wasMap !== r.map || dist(r, { x: x, y: y }) > 5) { r.x = x; r.y = y; }
       r.dir = d.d < 0 ? -1 : 1; r.back = !!d.b; r.step = +d.s || 0; r.mv = !!d.mv; r.swing = Math.min(1, +d.sw || 0); r.hurtT = Math.min(1, +d.h || 0); r.dead = !!d.dead;
-      r.hp = +d.hp || 0; r.mh = +d.mh || 1; r.inTown = !!d.town; r.own = !!d.own; r.o = +d.o || 0; r.seen = performance.now(); if (d.lk) r.lk = readLook(d.lk);
+      r.rd = !!d.rd; r.sl = d.sl === 2 ? 2 : d.sl ? 1 : 0; r.hd = !!d.hd; r.hc = Array.isArray(d.hc) && /^#[0-9a-fA-F]{6}$/.test(d.hc[0]) && /^#[0-9a-fA-F]{6}$/.test(d.hc[1]) ? { c1: d.hc[0], c2: d.hc[1] } : null; r.hp = +d.hp || 0; r.mh = +d.mh || 1; r.inTown = !!d.town; r.own = !!d.own; r.o = +d.o || 0; r.seen = performance.now(); if (d.lk) r.lk = readLook(d.lk);
       r.pets = Array.isArray(d.pets) ? d.pets.slice(0, 2).filter(function (q) { return Array.isArray(q) && TR.MONSTERS[q[0]]; }).map(function (q) { return { id: q[0], x: +q[1], y: +q[2], dir: q[3] < 0 ? -1 : 1, step: +q[4] || 0, name: clean(q[5], 12) }; }) : [];
       return;
     case 'left': if (N.remotes[d.id]) { msg(N.remotes[d.id].n + ' left the room.', 'info'); delete N.remotes[d.id]; dirty(); } return;
@@ -354,6 +361,7 @@ function myState() {
   var p = G.p, lk = TR.lookOf ? TR.lookOf(p) : {}, l = {};
   ['skin', 'hair', 'tunic', 'legs', 'boots', 'armor', 'helm', 'hat', 'wcol', 'shield', 'weapon'].forEach(function (k) { if (lk[k]) l[k] = lk[k]; });
   return { t: 'st', id: N.me, n: clean(p.name), map: G.map.id, x: r2(p.x), y: r2(p.y), d: p.dir, b: p.back ? 1 : 0, s: r2(p.step), mv: G.keyMoved || p.path ? 1 : 0, sw: r2(p.swing || 0), h: r2(p.hurtT || 0), dead: p.dead ? 1 : 0, hp: Math.round(p.hp), mh: TR.maxHp(), town: G.inTown ? 1 : 0, own: N.own ? 1 : 0, o: N.order, lk: l,
+    rd: p.riding ? 1 : 0, sl: p.sailing && p.boat ? p.boat.sail : 0, hd: p.hidden ? 1 : 0, hc: p.riding && p.mount ? [String(p.mount.c1).slice(0, 7), String(p.mount.c2).slice(0, 7)] : 0,
     pets: TR.pets ? TR.pets().map(function (e) { return [e.id, r2(e.x), r2(e.y), e.dir, r2(e.step), e.petName]; }) : [] };
 }
 N.tick = function (dt) {

@@ -15,7 +15,7 @@ TR.tame = function () {
   if (!t) { msg('There is no animal close enough to tame. Tap or click one first.', 'info'); return; }
   if (t.M.tame === undefined || t.M.boss) { msg('The ' + t.M.name + ' can not be tamed.', 'warn'); return; }
   if (dist(t, p) > 4) { msg('Get closer to the ' + t.M.name + ' to tame it.', 'info'); return; }
-  if (TR.pets().length >= TR.MAX_PETS) { msg('You already have ' + TR.MAX_PETS + ' pets. Release one in the Character menu to tame another.', 'warn'); return; }
+  if (TR.pets().length >= TR.MAX_PETS && !t.M.mount) { msg('You already have ' + TR.MAX_PETS + ' pets. Release one in the Character menu to tame another.', 'warn'); return; }
   var s = TR.skill('taming'); if (s < t.M.tame - 25) { msg('The ' + t.M.name + ' is too wild for you. It needs about ' + t.M.tame + ' Taming.', 'warn'); return; }
   G.target = t; p.engage = null; p.path = null;
   p.act = { kind: 'tame', mob: t, until: G.now + 3, start: G.now };
@@ -28,6 +28,7 @@ TR.finishTame = function (a) {
   if (!ok) { msg('The ' + t.M.name + ' does not trust you yet.', 'info'); if (t.M.ag !== 0) { t.angry = true; t.st = 'chase'; } return; }
   var used = TR.pets().map(function (e) { return e.petName; }).concat([p.name]), names = TR.PET_NAMES.filter(function (n) { return used.indexOf(n) < 0; });
   if (t.net && TR.net) TR.net.tamed(t);
+  if (t.M.mount && TR.adv) { TR.adv.tamedMount(t); TR.sfx('heal'); TR.ui.dirty(); return; }
   makePet(t, names[Math.floor(Math.random() * names.length)]);
   TR.sfx('heal'); msg('The ' + t.M.name + ' trusts you! Meet ' + t.petName + ', your new pet.', 'quest'); TR.ui.toast(t.petName + ' the ' + t.M.name + ' is your pet!');
   savePets(); TR.ui.dirty();

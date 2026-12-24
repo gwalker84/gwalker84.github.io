@@ -367,7 +367,7 @@ function drawNpc(n, ts, z) {
 function drawPlayer(p, ts, z) {
   var sx = p.x * ts - cam.x, sy = p.y * ts - cam.y;
   var lk = lookOf(p); lk.time = G.time; lk.moving = !!(G.keyMoved || p.path || (p.engage && Math.hypot(p.engage.x - p.x, p.engage.y - p.y) > 1.3)); if (!lk.moving) lk.bob = Math.sin(G.time * 2.2) * 0.6;
-  ctx.save(); ctx.translate(sx, sy); ctx.scale(z, z); TR.drawPerson(ctx, 0, 0, lk); ctx.restore();
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(z, z); TR.drawAvatar(ctx, lk, { ride: p.riding && p.mount, sail: p.sailing && p.boat ? p.boat.sail : 0, hidden: p.hidden, horse: p.mount }); ctx.restore();
   if (p.swing > 0.05 && G.opts.fx !== 'simple' && !(p.eq.weapon && TR.GEAR[p.eq.weapon.g].bow)) { ctx.strokeStyle = 'rgba(255,255,255,' + (p.swing * 0.7).toFixed(2) + ')'; ctx.lineWidth = 3 * z; ctx.beginPath(); var d0 = p.dir > 0 ? 0 : Math.PI; ctx.arc(sx, sy - 4 * z, 17 * z, d0 - 1.1 + (1 - p.swing) * 0.8 * p.dir, d0 + 0.6 * p.dir, p.dir < 0); ctx.stroke(); }
   if (TR.net && TR.net.on && TR.net.mySay && G.now < TR.net.mySay.until) bubble(sx, sy - 34 * z, TR.net.mySay, z);
   if (p.buffs.ward > G.now) { ctx.strokeStyle = 'rgba(200,180,130,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy - 4 * z, 16 * z, 0, 7); ctx.stroke(); }
@@ -383,7 +383,7 @@ function bubble(x, y, s, z) {
 function drawRemote(r, ts, z) {
   var sx = r.x * ts - cam.x, sy = r.y * ts - cam.y, lk = r.lk || {};
   var o = { skin: lk.skin, hair: lk.hair, tunic: lk.tunic, legs: lk.legs, boots: lk.boots, armor: lk.armor, helm: lk.helm, hat: lk.hat, weapon: lk.weapon, wcol: lk.wcol, shield: lk.shield, dir: r.dir, back: r.back, step: r.step, moving: r.mv, swing: r.swing, hurt: r.hurtT, time: G.time, seed: r.x };
-  ctx.save(); if (r.dead) ctx.globalAlpha = 0.35; ctx.translate(sx, sy); ctx.scale(z, z); TR.drawPerson(ctx, 0, 0, o); ctx.restore();
+  ctx.save(); if (r.dead) ctx.globalAlpha = 0.35; ctx.translate(sx, sy); ctx.scale(z, z); TR.drawAvatar(ctx, o, { ride: r.rd, sail: r.sl, hidden: r.hd, horse: r.hc }); ctx.restore();
   ctx.font = '600 ' + Math.round(11 * z) + 'px Lexend, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)';
   var label = r.n + (r.dead ? ' (fallen)' : ''); ctx.strokeText(label, sx, sy - 30 * z); ctx.fillStyle = '#9fe0ff'; ctx.fillText(label, sx, sy - 30 * z);
   hpBar(sx, sy - 27 * z, 28 * z, r.hp / (r.mh || 1), '#5ad06a');
@@ -418,7 +418,8 @@ TR.run = function () { if (running) return; running = true; last = performance.n
 function screenToWorld(sx, sy) { var ts = TS * cam.z; return { x: (sx + cam.x) / ts, y: (sy + cam.y) / ts }; }
 TR.screenToWorld = screenToWorld;
 function walkTo(tx, ty, near, then) {
-  var p = G.p, path = TR.findPath(G.map, p.x, p.y, tx, ty, 50, near || 0);
+  var p = G.p; if (p.sailing) { p.engage = null; p.act = null; p.path = [{ x: tx + 0.5, y: ty + 0.5 }]; p.onArrive = null; return true; }
+  var path = TR.findPath(G.map, p.x, p.y, tx, ty, 50, near || 0);
   p.engage = null; p.act = null;
   if (path === null) { TR.msg('You cannot get there from here.', 'info'); return false; }
   p.path = path; p.onArrive = then || null; if (!path.length && then) { p.path = null; p.onArrive = null; then(); }
@@ -477,6 +478,9 @@ function keyDown(e) {
   else if (k === 'h' || k === 'H' || k === '?') TR.ui.toggle('help');
   else if (k === 't' || k === 'T') TR.tame();
   else if (k === 'g' || k === 'G') TR.meditate();
+  else if (k === 'v' || k === 'V') TR.adv.ride();
+  else if (k === 'n' || k === 'N') TR.adv.sail();
+  else if (k === 'x' || k === 'X') TR.adv.hide();
   else if (k === '+' || k === '=') { G.opts.zoom = TR.clamp((G.opts.zoom || zoom()) + 0.25, 0.75, 2.5); TR.saveOpts(); }
   else if (k === '-' || k === '_') { G.opts.zoom = TR.clamp((G.opts.zoom || zoom()) - 0.25, 0.75, 2.5); TR.saveOpts(); }
   else used = false;
