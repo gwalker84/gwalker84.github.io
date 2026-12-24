@@ -307,6 +307,7 @@ function mpHtml() {
     if (N.connecting) h += '<p class="warn" role="status">' + esc(N.status) + '</p><button class="g" data-act="mpleave" data-fk="mpc">Cancel</button>';
     else h += '<div class="row"><button data-act="mpstart" data-fk="mps">Open a room</button></div><h3>Join a room</h3><div class="row"><input id="mpcode" data-fk="mpcode" maxlength="10" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="CODE" aria-label="Room code" value="' + esc(mpCode) + '" style="font:600 20px Lexend,sans-serif;letter-spacing:4px;text-transform:uppercase;width:8.5em;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#120f0b;color:var(--ink)"><button data-act="mpjoin" data-fk="mpj">Join</button></div>';
     if (N.err) h += '<p class="bad" role="alert">' + esc(N.err) + '</p>';
+    h += '<div class="row"><button class="g sm" data-act="mptest" data-fk="mpt"' + (N.testing ? ' disabled' : '') + '>📶 Check my connection</button></div>' + (N.testOut ? '<p class="small" role="status">' + esc(N.testOut) + '</p>' : '');
     return h;
   }
   h += '<p>Room code: <b style="font-size:26px;letter-spacing:4px">' + esc(N.code) + '</b></p><p class="small mut">' + (N.host ? 'You opened this room. If you leave or close the game, the room closes for everyone.' : 'If the person who opened the room leaves, the room closes.') + ' Share the code only with people you know.</p>';
@@ -528,6 +529,7 @@ function onPanel(e) {
     case 'buyhorse': TR.adv.buyHorse(v); break;
     case 'buyboat': TR.adv.buyBoat(v); break;
     case 'coach': TR.frontier.coach(v); break;
+    case 'mptest': TR.net.selfTest(); break;
     case 'hotmed': hotPick = { a: 'meditate' }; break;
     case 'full': try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); } catch (x2) {} break;
     case 'savecode': ui.open('code'); return;

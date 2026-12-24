@@ -51,7 +51,7 @@ var UA = navigator.userAgent || '';
 N.inApp = /FBAN|FBAV|FB_IAB|FBIOS|FB4A|Messenger|Instagram|Snapchat|TikTok|musical_ly|BytedanceWebview|Line\/|; wv\)/.test(UA);
 N.appName = /Messenger|Orca/.test(UA) ? 'Messenger' : /Instagram/.test(UA) ? 'Instagram' : /FBAN|FBAV|FB_IAB|FB4A|FBIOS/.test(UA) ? 'Facebook' : /Snapchat/.test(UA) ? 'Snapchat' : /TikTok|musical_ly|Bytedance/.test(UA) ? 'TikTok' : 'another app';
 N.inAppText = function () { return 'You opened the game inside ' + N.appName + ', and its built-in browser often blocks linking to friends. Tap the ⋯ menu at the top and choose Open in Chrome (or Open in browser), then try again. Characters you made in here stay in here, because each browser keeps its own saves.'; };
-var T_LINK0 = 'I found the room but couldn\'t link to it. If either of you opened the game inside Messenger, Facebook or Instagram, open it in Chrome instead. Otherwise the two devices may be on networks that block links, like a school network or phone data. Putting both devices on the same Wi-Fi usually works.';
+var T_LINK0 = 'I found your friend\'s room but couldn\'t link the two devices, even through the relay. Putting both devices on the same Wi-Fi usually works. If it keeps happening, tap Check my connection below on both devices.';
 var T_LINK = T_LINK0;
 if (N.inApp) T_LINK = 'I found the room but couldn\'t link to it. ' + N.inAppText();
 function errText(e) {
@@ -144,17 +144,57 @@ N.join = function (code) {
   N.connecting = true; N.err = ''; N.status = 'Reaching the connection server...'; dirty();
   var t0 = Date.now(), stage = 'server'; clearInterval(N.tickT); N.tickT = setInterval(function () { if (!N.connecting) { clearInterval(N.tickT); return; } N.status = (stage === 'server' ? 'Reaching the connection server' : 'Linking to room ' + code) + '... ' + Math.round((Date.now() - t0) / 1000) + 's'; dirty(); }, 1000);
   peer = new window.Peer(peerOpts());
-  clearTimeout(joinTimer); joinTimer = setTimeout(function () { if (!N.on) fail(stage === 'server' ? T_SERVER : T_LINK); }, 20000);
+  clearTimeout(joinTimer); joinTimer = setTimeout(function () { if (N.on) return; if (stage === 'server') fail(T_SERVER + ' (Code: J-SERVER)'); else linkFail('TIME'); }, 20000);
   peer.on('open', function (id) {
     N.me = id; stage = 'link'; N.status = 'Linking to room ' + code + '...'; dirty();
     hostConn = peer.connect(PREFIX + code, { reliable: true });
-    hostConn.on('iceStateChanged', function (s) { if ((s === 'failed' || s === 'closed') && !N.on && N.connecting) fail(T_LINK); });
+    hostConn.on('iceStateChanged', function (s) { if ((s === 'failed' || s === 'closed') && !N.on && N.connecting) linkFail('ICE'); });
     hostConn.on('open', function () { sendTo(hostConn, { t: 'hello', ver: VER }); });
     hostConn.on('data', clientRecv);
     hostConn.on('close', hostGone); hostConn.on('error', hostGone);
   });
-  peer.on('error', function (e) { if (!N.on) { clearTimeout(joinTimer); fail(errText(e)); } });
+  peer.on('error', function (e) { if (!N.on) { clearTimeout(joinTimer); var t = e && e.type; if (t === 'peer-unavailable') fail(errText(e) + ' (Code: J-NOROOM)'); else if (stage === 'link' && !/network|server-error|socket/.test(t || '')) linkFail('ERR'); else fail(errText(e) + ' (Code: J-' + (stage === 'server' ? 'SERVER' : 'LINK') + '-' + String(t || 'x').slice(0, 12) + ')'); } });
   peer.on('disconnected', function () { if (N.on && !leaving && peer && !peer.destroyed) { try { peer.reconnect(); } catch (x) {} } });
+};
+/* when the two devices found each other but couldn't link: say which part broke, with a short code to pass on */
+function iceCounts(pc) {
+  if (!pc || !pc.getStats) return Promise.resolve(null);
+  return pc.getStats().then(function (st) {
+    var c = { lh: 0, ls: 0, lr: 0, rh: 0, rs: 0, rr: 0 };
+    st.forEach(function (r) {
+      if (r.type !== 'local-candidate' && r.type !== 'remote-candidate') return;
+      var k = (r.type === 'local-candidate' ? 'l' : 'r') + ({ host: 'h', srflx: 's', prflx: 's', relay: 'r' }[r.candidateType] || 'h'); c[k]++;
+    });
+    return c;
+  }).catch(function () { return null; });
+}
+function linkFail(why) {
+  if (!N.connecting) return; var pc = hostConn && hostConn.peerConnection; clearTimeout(joinTimer); N.connecting = false;
+  iceCounts(pc).then(function (c) {
+    N.connecting = true; // let fail() finish its cleanup
+    if (N.inApp) { fail('I found the room but couldn\'t link to it. ' + N.inAppText() + ' (Code: J-INAPP)'); return; }
+    var code = 'J-' + why + (c ? '-' + c.lh + c.ls + c.lr + '-' + c.rh + c.rs + c.rr : '');
+    var why2 = !c ? '' : !c.lr ? ' The relay didn\'t answer this device, so its network may be blocking it.' : !c.rh && !c.rs && !c.rr ? ' Your friend\'s device didn\'t send its address back. Your friend\'s game may need a refresh.' : !c.rr ? ' The relay answered this device but not your friend\'s, so your friend\'s network may be blocking it.' : ' Both devices reached the relay, but the link still didn\'t open.';
+    fail(T_LINK0.replace(' If it keeps happening', why2 + ' If it keeps happening') + ' (Code: ' + code + ')');
+  });
+}
+/* Check my connection: tests this device alone, no friend needed */
+N._lf = linkFail; // for tests
+N.selfTest = function () {
+  if (N.testing) return; N.testing = true; N.testOut = 'Checking... this takes up to 10 seconds.'; dirty();
+  var cfg = peerOpts().config || {}, pc, c = { h: 0, s: 0, r: 0 }, done = false;
+  function finish() {
+    if (done) return; done = true; try { pc.close(); } catch (x) {} N.testing = false;
+    N.testOut = (c.h ? '✅ This device can make links.' : '❌ This device couldn\'t make any links.') + ' ' + (c.s ? '✅ It can link across the internet.' : '⚠️ It couldn\'t find its internet address, so it may only link on the same Wi-Fi.') + ' ' + (c.r ? '✅ The relay answered.' : '❌ The relay didn\'t answer, so this network may block it.') + ' (Code: T-' + c.h + c.s + c.r + (N.relay ? '' : '-NOKEY') + ')';
+    dirty();
+  }
+  try {
+    pc = new RTCPeerConnection({ iceServers: cfg.iceServers || [] });
+    pc.createDataChannel('t');
+    pc.onicecandidate = function (e) { if (!e.candidate) { finish(); return; } var m = / typ (host|srflx|prflx|relay)/.exec(e.candidate.candidate || ''); if (m) c[m[1] === 'host' ? 'h' : m[1] === 'relay' ? 'r' : 's']++; };
+    pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).catch(function () { finish(); });
+    setTimeout(finish, 10000);
+  } catch (x) { N.testing = false; N.testOut = 'This browser can\'t make links. Try Chrome. (Code: T-NORTC)'; dirty(); }
 };
 function clientRecv(d) {
   if (!d || typeof d !== 'object' || typeof d.t !== 'string') return;
@@ -169,7 +209,7 @@ function clientRecv(d) {
 function hostGone() {
   if (leaving) return;
   if (N.on) { msg('The room closed because the player who opened it left. You can keep playing on your own.', 'warn'); TR.ui && TR.ui.toast('The room closed'); endRoom(); }
-  else if (N.connecting) fail(T_LINK);
+  else if (N.connecting) linkFail('CLOSED');
 }
 
 /* ---------- leave ---------- */
