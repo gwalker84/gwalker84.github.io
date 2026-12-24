@@ -3,7 +3,14 @@
 'use strict';
 var TR = window.TR, T = TR.T, TS = TR.TS;
 var G = TR.G = { maps: {}, proj: [], fx: [], time: 0, now: 0, keys: {}, joy: { x: 0, y: 0 }, msgs: [], opts: { music: true, sfx: true, autoloot: true, zoom: 0, gainSize: 1, fx: 'full', daynight: true } };
-var SAVE_KEY = 'thistlereach-save-1', OPT_KEY = 'thistlereach-opts-1';
+var SAVE_KEY = 'thistlereach-save-1', OPT_KEY = 'thistlereach-opts-1', SLOT_KEY = 'thistlereach-slot';
+// character slots: slot 1 keeps the original save key, so older characters carry over
+TR.CHAR_SLOTS = 8;
+function slotKey(n) { return n === 1 ? 'thistlereach-save-1' : 'thistlereach-save-slot-' + n; }
+TR.slot = 1;
+try { var ls0 = +localStorage.getItem(SLOT_KEY); if (ls0 >= 1 && ls0 <= TR.CHAR_SLOTS) TR.slot = ls0; } catch (e) {}
+SAVE_KEY = slotKey(TR.slot);
+TR.setSlot = function (n) { TR.slot = n; SAVE_KEY = slotKey(n); try { localStorage.setItem(SLOT_KEY, String(n)); } catch (e) {} };
 function rnd(a, b) { return a + Math.random() * (b - a); }
 function rint(a, b) { return Math.floor(a + Math.random() * (b - a + 1)); }
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -993,8 +1000,8 @@ function save() {
 }
 TR.save = save;
 TR.hasSave = function () { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
-TR.savedInfo = function () { try { var o = JSON.parse(localStorage.getItem(SAVE_KEY)); return o ? { name: o.name, total: Object.keys(o.skills).reduce(function (s, k) { return s + o.skills[k]; }, 0) } : null; } catch (e) { return null; } };
-TR.deleteSave = function () { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} };
+TR.savedInfo = function (n) { try { var o = JSON.parse(localStorage.getItem(n ? slotKey(n) : SAVE_KEY)); return o ? { name: o.name, total: Object.keys(o.skills).reduce(function (s, k) { return s + o.skills[k]; }, 0), look: o.look, at: o.savedAt || 0 } : null; } catch (e) { return null; } };
+TR.deleteSave = function (n) { try { localStorage.removeItem(n ? slotKey(n) : SAVE_KEY); } catch (e) {} };
 TR.load = function () {
   try {
     var o = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!o) return null;

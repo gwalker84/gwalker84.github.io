@@ -268,7 +268,7 @@ function menuHtml() {
     '<div class="row"><button data-act="unstuck" data-fk="ust">🧱 Unstuck</button><span class="small mut">Moves you to open ground if you can\'t walk.</span></div>' +
     '<div class="row"><button data-act="mp" data-fk="mpo">👥 Play with friends' + (TR.net && TR.net.on ? ' (room ' + esc(TR.net.code) + ')' : '') + '</button></div>' +
     '<div class="row"><button data-act="savenow" data-fk="sv">Save now</button><button class="g" data-act="help" data-fk="hl">How to play</button><button class="g" data-act="full" data-fk="fs">Full screen</button></div>' +
-    '<div class="row"><button class="g danger" data-act="newchar" data-fk="nc">' + (G.newAsk ? 'Yes, delete ' + esc(p.name) + ' and start over' : 'Start a new character') + '</button></div>';
+    '<div class="row"><button class="g" data-act="newchar" data-fk="nc">👤 Change character</button><span class="small mut">Saves ' + esc(p.name) + ' and goes back to your characters.</span></div>';
   return h;
 }
 function npcHtml() {
@@ -441,7 +441,7 @@ function onPanel(e) {
     case 'release': TR.releasePet(v); break;
     case 'hottame': hotPick = { a: 'tame' }; break;
     case 'full': try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); } catch (x2) {} break;
-    case 'newchar': if (G.newAsk) { TR.deleteSave(); G.noSave = true; location.reload(); return; } G.newAsk = true; break;
+    case 'newchar': TR.save(); if (TR.net && TR.net.on && TR.net.leave) try { TR.net.leave(); } catch (e) { } G.noSave = true; location.reload(); return;
   }
   render();
 }
@@ -454,13 +454,21 @@ var LOOKS = { tunic: ['#3a6abf', '#bf3a3a', '#3f8a4a', '#8a3abf', '#d88a2a', '#2
 var make = { name: '', tmpl: 'warrior', look: { tunic: '#3a6abf', hair: '#6b3a1a', skin: '#e0b48a' }, custom: ['blades', 'mining', 'smithing'] };
 function titleScreen() {
   document.body.classList.add('title');
-  var t = $('#title'), info = TR.savedInfo();
+  var t = $('#title'), rows = [], firstEmpty = 0;
+  for (var n = 1; n <= TR.CHAR_SLOTS; n++) { var inf = TR.savedInfo(n); rows.push({ n: n, info: inf }); if (!inf && !firstEmpty) firstEmpty = n; }
+  var used = rows.filter(function (r) { return r.info; });
   t.innerHTML = '<div class="tcard"><h1>Thistlereach</h1><p class="tag">A wide world of skills, crafting, monsters and dungeons.</p>' +
-    (info ? '<button class="big" id="cont">Continue as ' + esc(info.name) + ' <small>(' + fmt1(info.total) + ' skill points)</small></button><button class="g" id="newc">Start a new character</button>' : '<button class="big" id="newc">Make your character</button>') +
+    (used.length ? '<h2>Your characters</h2>' : '') + '<div class="slots">' + rows.map(function (r) {
+      if (r.info) return '<div class="cslot"><button class="big" data-play="' + r.n + '"' + (r.n === TR.slot ? ' id="cont"' : '') + '>' + esc(r.info.name) + '<br><small>' + fmt1(r.info.total) + ' skill points</small></button><button class="g sm danger" data-del="' + r.n + '" aria-label="Delete ' + esc(r.info.name) + '">' + (delAsk === r.n ? 'Yes, delete' : 'Delete') + '</button></div>';
+      return '';
+    }).join('') + '</div>' +
+    (firstEmpty ? '<button class="' + (used.length ? 'g' : 'big') + '" id="newc" data-new="' + firstEmpty + '">' + (used.length ? 'Make a new character' : 'Make your character') + ' <small>(' + used.length + ' of ' + TR.CHAR_SLOTS + ' slots used)</small></button>' : '<p class="mut small">All ' + TR.CHAR_SLOTS + ' character slots are full. Delete one to make another.</p>') +
     '<p class="mut small">Works with a keyboard, a mouse or touch. Your game saves on this device.</p></div>';
-  if (info) $('#cont').onclick = function () { var p = TR.load(); if (!p) { TR.deleteSave(); titleScreen(); return; } go(p); };
-  $('#newc').onclick = function () { if (info && !confirmNew) { confirmNew = true; this.textContent = 'This replaces ' + info.name + '. Press again to start over.'; return; } creator(); };
+  t.querySelectorAll('[data-play]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.play; TR.setSlot(n); var p = TR.load(); if (!p) { TR.deleteSave(n); titleScreen(); return; } go(p); }; });
+  t.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.del; if (delAsk !== n) { delAsk = n; titleScreen(); var f = $('[data-del="' + n + '"]'); f && f.focus(); return; } delAsk = 0; TR.deleteSave(n); titleScreen(); }; });
+  var nb = $('#newc'); if (nb) nb.onclick = function () { newSlot = +nb.dataset.new; delAsk = 0; creator(); };
 }
+var delAsk = 0, newSlot = 1;
 var confirmNew = false;
 function creator() {
   var t = $('#title');
@@ -486,7 +494,7 @@ function creator() {
       skills = {}; skills[c[0]] = 50; skills[c[1]] = 30; skills[c[2]] = 20;
       stats = { str: 10, dex: 10, int: 10 }; var left = 50; [[c[0], 25], [c[1], 15], [c[2], 10]].forEach(function (q) { stats[TR.SKILL[q[0]].stat] += q[1]; left -= q[1]; });
     } else { var tp = TR.TEMPLATES.filter(function (x) { return x.id === make.tmpl; })[0]; skills = tp.skills; stats = tp.stats; }
-    TR.deleteSave(); G.noSave = false;
+    TR.setSlot(newSlot); TR.deleteSave(); G.noSave = false;
     go(TR.newPlayer({ name: name, look: JSON.parse(JSON.stringify(make.look)), skills: skills, stats: stats }), true);
   };
   setTimeout(function () { $('#cname').focus(); }, 30);
