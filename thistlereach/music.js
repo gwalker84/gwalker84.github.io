@@ -132,7 +132,7 @@ function context() {
   if (G.inTown) return 'town';
   var night = TR.nightAmount ? TR.nightAmount() : 0; if (night > 0.55) return 'starfall';
   var b = m.b[Math.floor(p.y) * m.w + Math.floor(p.x)], B = TR.B;
-  if (b === B.SNOW) return 'frost'; if (b === B.ASH) return 'cinder'; if (b === B.FOREST || b === B.SWAMP || b === B.GROVE) return 'mossway';
+  if (b === B.SNOW) return 'frost'; if (b === B.ASH || b === B.CRATER) return 'cinder'; if (b === B.AUTUMN || b === B.MOOR) return 'mossway'; if (b === B.FOREST || b === B.SWAMP || b === B.GROVE) return 'mossway';
   return 'wilds';
 }
 var POOLS = { town: ['market', 'hearth'], wilds: ['meadow', 'hills'], starfall: ['starfall'], frost: ['frost'], cinder: ['cinder'], mossway: ['mossway', 'hills'], deep: ['deep'], hollow: ['hollow'], clash: ['clash'] };

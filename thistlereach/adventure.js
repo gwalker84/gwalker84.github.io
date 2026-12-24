@@ -124,7 +124,7 @@ TR.makeWorld = function () {
     m.dock = { x: sx, y: sy, end: { x: px, y: py }, d: d };
     var nx = sx - d[0] * 2, ny = sy - d[1] * 2; if (TR.TILE[at(nx, ny)].solid) { nx = sx; ny = sy; }
     m.npcSpots.nell = { x: nx + 0.5, y: ny + 0.5 };
-    var sgx = sx - d[0] * 2 + (d[1] ? -1 : 0), sgy = sy - d[1] * 2 + (d[0] ? -1 : 0); if (!TR.TILE[at(sgx, sgy)].solid) m.objs[sgy * W + sgx] = { k: 'sign', solid: 1, name: 'Dock sign' };
+    var sgx = sx - d[0] * 2 + (d[1] ? -1 : 0), sgy = sy - d[1] * 2 + (d[0] ? -1 : 0); if (!TR.TILE[at(sgx, sgy)].solid) m.objs[sgy * W + sgx] = { k: 'sign', solid: 1, txt: 'DOCK', name: 'Dock sign. Nell the Shipwright sells boats here' };
   } else m.npcSpots.nell = { x: cx - 3.5, y: TW.y + TW.h - 3.5 };
   // two islands far out at sea, each with a dungeon
   var used = [];

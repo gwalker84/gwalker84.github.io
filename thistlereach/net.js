@@ -22,11 +22,23 @@ function peerOpts() {
   var o = { debug: 0 };
   // test hook: a local connection server, only when the page itself runs on this computer
   var q = /[?&]peerhost=(localhost|127\.0\.0\.1):(\d{2,5})/.exec(location.search);
-  if (q && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { o.host = q[1]; o.port = +q[2]; o.path = '/'; o.secure = false; o.config = { iceServers: [] }; }
+  if (q && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { o.host = q[1]; o.port = +q[2]; o.path = '/'; o.secure = false; o.config = { iceServers: [] }; return o; }
+  // finding a path between two devices: public address lookups, then the free PeerJS relay (normal and TCP, for networks that block the normal way)
+  o.config = { iceServers: [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] },
+    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478?transport=tcp', 'turn:us-0.turn.peerjs.com:3478?transport=tcp'], username: 'peerjs', credential: 'peerjsp' }
+  ], sdpSemantics: 'unified-plan', iceCandidatePoolSize: 2 };
   return o;
 }
 var T_SERVER = 'I couldn\'t reach the connection server. The network you are on may be blocking it. You can still play on your own.';
-var T_LINK = 'I found the room but couldn\'t link to it. This often happens when the two devices are on different networks, like home Wi-Fi and phone data, or the network blocks direct links. Try putting both devices on the same Wi-Fi.';
+// games opened from a link inside Messenger, Facebook, Instagram and similar apps run in that app's own small browser, which often blocks linking to friends
+var UA = navigator.userAgent || '';
+N.inApp = /FBAN|FBAV|FB_IAB|FBIOS|FB4A|Messenger|Instagram|Snapchat|TikTok|musical_ly|BytedanceWebview|Line\/|; wv\)/.test(UA);
+N.appName = /Messenger|Orca/.test(UA) ? 'Messenger' : /Instagram/.test(UA) ? 'Instagram' : /FBAN|FBAV|FB_IAB|FB4A|FBIOS/.test(UA) ? 'Facebook' : /Snapchat/.test(UA) ? 'Snapchat' : /TikTok|musical_ly|Bytedance/.test(UA) ? 'TikTok' : 'another app';
+N.inAppText = function () { return 'You opened the game inside ' + N.appName + ', and its built-in browser often blocks linking to friends. Tap the ⋯ menu at the top and choose Open in Chrome (or Open in browser), then try again. Characters you made in here stay in here, because each browser keeps its own saves.'; };
+var T_LINK0 = 'I found the room but couldn\'t link to it. If either of you opened the game inside Messenger, Facebook or Instagram, open it in Chrome instead. Otherwise the two devices may be on networks that block links, like a school network or phone data. Putting both devices on the same Wi-Fi usually works.';
+var T_LINK = T_LINK0;
+if (N.inApp) T_LINK = 'I found the room but couldn\'t link to it. ' + N.inAppText();
 function errText(e) {
   var t = e && e.type;
   if (t === 'peer-unavailable') return 'No open room has that code right now. Check the code, and make sure your friend still has the game open on their screen. A phone closes the room when the game goes into the background or the screen turns off.';

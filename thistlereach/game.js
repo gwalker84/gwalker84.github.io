@@ -268,8 +268,10 @@ TR.getMap = function (id) {
   var m = id === 'world' ? TR.makeWorld() : TR.makeDungeon(id.split('-')[0], +id.split('-')[1]);
   G.maps[id] = m; if (id === 'world' && G.p && TR.applyHome) TR.applyHome(m); return m;
 };
-function exploredFor(id, m) { var e = G.p.explored[id]; if (!e || e.length !== Math.ceil(m.w * m.h / 8)) e = G.p.explored[id] = new Uint8Array(Math.ceil(m.w * m.h / 8)); return e; }
-TR.isExplored = function (id, m, i) { var e = G.p.explored[id]; return e && (e[i >> 3] & (1 << (i & 7))); };
+function exploredFor(id, m) { var e = G.p.explored[id];
+  // the world got bigger: move what you had explored into the new layout
+  if (e && id === 'world' && m.w !== TR.OLD_W && e.length === Math.ceil(TR.OLD_W * TR.OLD_W / 8)) { var ne = new Uint8Array(Math.ceil(m.w * m.h / 8)), OW = TR.OLD_W; for (var oi = 0; oi < OW * OW; oi++) if (e[oi >> 3] & (1 << (oi & 7))) { var ni = Math.floor(oi / OW) * m.w + (oi % OW); ne[ni >> 3] |= 1 << (ni & 7); } e = G.p.explored[id] = ne; } if (!e || e.length !== Math.ceil(m.w * m.h / 8)) e = G.p.explored[id] = new Uint8Array(Math.ceil(m.w * m.h / 8)); return e; }
+TR.isExplored = function (id, m, i) { var e = G.p.explored[id]; if (e && m && m.w && e.length !== Math.ceil(m.w * m.h / 8)) e = exploredFor(id, m); return e && (e[i >> 3] & (1 << (i & 7))); };
 function explore() {
   var m = G.map, e = exploredFor(m.id, m), r = m.kind === 'world' ? 10 : 7, px = Math.floor(G.p.x), py = Math.floor(G.p.y);
   for (var y = py - r; y <= py + r; y++) for (var x = px - r; x <= px + r; x++) {
@@ -771,7 +773,7 @@ TR.interactObj = function (o, key) {
   if (o.k === 'corpse' || o.k === 'lostpack') { lootObj(o, key); return; }
   if (o.k === 'chest') { openChest(o); return; }
   if (o.k === 'tchest') { TR.openTChest(o, key); return; }
-  if (o.k === 'sign') { TR.ui.open('home'); return; }
+  if (o.k === 'sign') { if (o.post && TR.frontier) TR.frontier.openCoach(); else if (o.txt) msg(o.name + '.', 'info'); else TR.ui.open('home'); return; }
   if (o.k === 'homechest') { TR.ui.open('homechest'); return; }
   if (o.k === 'bed') { TR.sleep(); return; }
   if (o.k === 'stand') { TR.ui.open('stand', o); return; }
@@ -815,9 +817,10 @@ TR.respawn = function () {
   if (p.lost) placeLost();
   p.gold -= Math.floor(p.gold / 2); p.pack = keep;
   p.dead = false; p.hp = Math.round(TR.maxHp() * 0.6); p.mana = TR.maxMana() / 2; p.stam = TR.maxStam(); p.poisonT = 0; p.slowT = 0;
-  leaveMap(); var w = TR.getMap('world'), atHome = p.home && p.home.built && p.home.bed, hp2 = TR.homePos ? TR.homePos() : null;
-  if (atHome) TR.enterMap('world', hp2.hx + 4.5, hp2.hy + 3.5); else TR.enterMap('world', w.home.x, w.home.y);
-  msg((atHome ? 'You wake up in your own bed.' : 'You wake up next to Healer Wren.') + ' Your pack and half your gold were left where you fell (marked on your map). Your tools and the gear you wear are still with you.', 'quest');
+  var wake = TR.frontier ? TR.frontier.wakeTown(G.map, p.x, p.y) : null;
+  leaveMap(); var w = TR.getMap('world'), atHome = p.home && p.home.built && p.home.bed && (!wake || wake.id === 'thistle'), hp2 = TR.homePos ? TR.homePos() : null;
+  if (atHome) TR.enterMap('world', hp2.hx + 4.5, hp2.hy + 3.5); else if (wake) TR.enterMap('world', wake.home.x, wake.home.y); else TR.enterMap('world', w.home.x, w.home.y);
+  msg((atHome ? 'You wake up in your own bed.' : 'You wake up next to ' + (wake ? wake.healer : 'Healer Wren') + (wake && wake.id !== 'thistle' ? ' in ' + wake.name : '') + '.') + ' Your pack and half your gold were left where you fell (marked on your map). Your tools and the gear you wear are still with you.', 'quest');
   save();
 };
 /* ---------------- going home: return scrolls, the Wayfarer's Stone, Unstuck ---------------- */
@@ -899,6 +902,7 @@ function worldSpawns(dt) {
     if (x < 1 || y < 1 || x >= m.w - 1 || y >= m.h - 1) continue;
     if (mobBlocked(m, x, y)) continue; var b = m.b[y * m.w + x]; if (b === TR.B.TOWN || b === TR.B.SEA) continue;
     var tc = TR.TOWN; if (x > tc.x - 6 && x < tc.x + tc.w + 6 && y > tc.y - 6 && y < tc.y + tc.h + 6) continue;
+    if (TR.townAt && TR.townAt(x, y, 6)) continue;
     var tab = TR.SPAWNS[TR.BIOME_SPAWN[b]]; if (!tab) continue;
     var tot = tab.reduce(function (s, q) { return s + q[1]; }, 0), rr = Math.random() * tot, id = tab[0][0];
     for (var i = 0; i < tab.length; i++) { rr -= tab[i][1]; if (rr <= 0) { id = tab[i][0]; break; } }
@@ -983,8 +987,9 @@ TR.update = function (dt) {
     if (ti !== G.lastTile) {
       G.lastTile = ti; explore();
       if (m.kind === 'world') {
-        var b = m.b[ti], tc = TR.TOWN; G.inTown = p.x > tc.x && p.x < tc.x + tc.w && p.y > tc.y && p.y < tc.y + tc.h;
-        var rn = G.inTown ? TR.REGION_NAME[9] : TR.REGION_NAME[b];
+        var b = m.b[ti], tw = TR.townAt ? TR.townAt(p.x, p.y) : null, tc = TR.TOWN; if (!TR.townAt) tw = p.x > tc.x && p.x < tc.x + tc.w && p.y > tc.y && p.y < tc.y + tc.h ? { name: TR.REGION_NAME[9] } : null;
+        G.inTown = !!tw; G.town = tw; if (tw && TR.frontier) TR.frontier.visit(tw);
+        var rn = tw ? tw.name : TR.REGION_NAME[b];
         if (rn !== G.region) { G.region = rn; if (TR.ui) TR.ui.region(rn); }
       } else { G.inTown = false; if (G.region !== m.dun.name) { G.region = m.dun.name; TR.ui && TR.ui.region(m.dun.name + ' · floor ' + m.floor); } }
       if (TR.TILE[m.t[ti]].lava) { hurtPlayer(10, { M: { name: 'lava', sk: 0 } }, true); }

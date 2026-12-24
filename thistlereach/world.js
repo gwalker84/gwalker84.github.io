@@ -4,7 +4,8 @@
 var TR = window.TR = window.TR || {};
 
 var T = TR.T = { DEEP: 0, SHALLOW: 1, SAND: 2, GRASS: 3, TREE: 4, HILL: 5, MOUNT: 6, SWAMP: 7, SNOW: 8, SNOWTREE: 9, ROAD: 10, COBBLE: 11, WALL: 12, WOOD: 13, BRIDGE: 14,
-  ASH: 15, LAVA: 16, CFLOOR: 17, CWALL: 18, DOWN: 19, UP: 20, DARK: 21, FLOWERS: 22, DOOR: 23, SNOWMOUNT: 24, BASALT: 25, DARKTREE: 26, SWAMPTREE: 27, FENCE: 28 };
+  ASH: 15, LAVA: 16, CFLOOR: 17, CWALL: 18, DOWN: 19, UP: 20, DARK: 21, FLOWERS: 22, DOOR: 23, SNOWMOUNT: 24, BASALT: 25, DARKTREE: 26, SWAMPTREE: 27, FENCE: 28,
+  LEAVES: 29, AMBERTREE: 30, DUNE: 31, CACTUS: 32, MESA: 33, HEATH: 34, GLASS: 35, SHARD: 36 };
 TR.TILE = [];
 function td(id, o) { TR.TILE[id] = o; }
 td(T.DEEP, { name: 'Deep water', solid: 1, water: 2 });
@@ -36,6 +37,14 @@ td(T.BASALT, { name: 'Basalt cliff', solid: 1, rock: 1 });
 td(T.DARKTREE, { name: 'Old tree', solid: 1, tree: 1 });
 td(T.SWAMPTREE, { name: 'Swamp tree', solid: 1, tree: 1 });
 td(T.FENCE, { name: 'Fence', solid: 1 });
+td(T.LEAVES, { name: 'Fallen leaves' });
+td(T.AMBERTREE, { name: 'Amber maple', solid: 1, tree: 1 });
+td(T.DUNE, { name: 'Dunes', slow: 0.88 });
+td(T.CACTUS, { name: 'Cactus', solid: 1, tree: 1 });
+td(T.MESA, { name: 'Red rock', solid: 1, rock: 1 });
+td(T.HEATH, { name: 'Heather' });
+td(T.GLASS, { name: 'Starglass' });
+td(T.SHARD, { name: 'Star crystal', solid: 1, rock: 1 });
 
 /* biomes (for spawns and region names) */
 var B = TR.B = { SEA: 0, SAND: 1, GRASS: 2, FOREST: 3, SWAMP: 4, HILLS: 5, SNOW: 6, ASH: 7, GROVE: 8, TOWN: 9 };
@@ -56,7 +65,8 @@ function vnoise(x, y, s) {
 }
 function fbm(x, y, s) { var v = 0, amp = 0.5, f = 1, tot = 0; for (var o = 0; o < 4; o++) { v += vnoise(x * f, y * f, s + o * 17) * amp; tot += amp; amp *= 0.5; f *= 2; } return v / tot; }
 
-TR.WORLD_W = 192; TR.WORLD_H = 192;
+TR.WORLD_W = 320; TR.WORLD_H = 320;
+TR.OLD_W = 192; // the first lands keep their shape and places; newer lands lie east and south of them
 TR.TOWN = { x: 80, y: 84, w: 33, h: 25 };
 TR.PLOT = { x: 116, y: 99, w: 12, h: 10 };
 TR.ENTRANCES = { crypt: { x: 124, y: 70 }, hollow: { x: 50, y: 134 }, frost: { x: 100, y: 25 }, ember: { x: 160, y: 158 } };
@@ -76,8 +86,10 @@ TR.makeWorld = function () {
   forced.push({ x: TR.PLOT.x + 6, y: TR.PLOT.y + 5, r: 10, e: 0.45 });
   Object.keys(TR.ENTRANCES).forEach(function (k) { var p = TR.ENTRANCES[k]; forced.push({ x: p.x, y: p.y, r: 6, e: 0.55 }); });
   var L = new Float32Array(W * H), E = new Float32Array(W * H), MO = new Float32Array(W * H);
+  var OW = TR.OLD_W;
   for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
-    var dx = x / W - 0.5, dy = y / H - 0.5, d = Math.sqrt(dx * dx + dy * dy) * 2;
+    if (x >= OW || y >= OW) { L[y * W + x] = -1; E[y * W + x] = 0.4; MO[y * W + x] = 0.4; continue; }
+    var dx = x / OW - 0.5, dy = y / OW - 0.5, d = Math.sqrt(dx * dx + dy * dy) * 2;
     var l = 1.02 - 1.22 * d + (fbm(x / 28, y / 28, S) - 0.5) * 0.8 + (fbm(x / 8, y / 8, S + 3) - 0.5) * 0.15;
     var e = fbm(x / 20, y / 20, S + 5) * 0.8 + fbm(x / 6, y / 6, S + 6) * 0.2;
     forced.forEach(function (f) { var dd = Math.hypot(x - f.x, y - f.y); if (dd < f.r) { var k = Math.min(1, (1 - dd / f.r) * 1.8); e = e * (1 - k) + 0.42 * k; l = Math.max(l, 0.35 * k + l * (1 - k)); } });
@@ -292,7 +304,7 @@ TR.makeDungeon = function (dunId, floor) {
     m.objs[cyp * W + cxp] = { k: 'chest', solid: 1, tier: D.tier + floor - 1, name: 'Old chest' };
   }
   if (m.boss) { var bc = m.boss.room; m.objs[(bc.y + 1) * W + bc.x + bc.w - 2] = { k: 'chest', solid: 1, tier: D.tier + 3, big: 1, name: 'Treasure chest' }; }
-  var decor = { crypt: ['bones', 'coffin', 'candle'], hollow: ['web', 'web', 'bones'], frost: ['icicle', 'crystal', 'bones'], ember: ['crystal', 'bones', 'lavapit'], grotto: ['crystal', 'bones', 'web'], keep: ['bones', 'coffin', 'candle'] }[D.theme] || ['bones'];
+  var decor = { crypt: ['bones', 'coffin', 'candle'], hollow: ['web', 'web', 'bones'], frost: ['icicle', 'crystal', 'bones'], ember: ['crystal', 'bones', 'lavapit'], grotto: ['crystal', 'bones', 'web'], keep: ['bones', 'coffin', 'candle'], rootdeep: ['web', 'bones', 'crystal'], sunvault: ['bones', 'coffin', 'candle'], barrow: ['coffin', 'bones', 'candle'], spire: ['crystal', 'crystal', 'bones'] }[D.theme] || ['bones'];
   for (i = 0; i < 40; i++) {
     var rr = rooms[Math.floor(R() * rooms.length)], x = rr.x + Math.floor(R() * rr.w), y = rr.y + Math.floor(R() * rr.h);
     var k2 = y * W + x; if (m.objs[k2] || m.t[k2] !== T.CFLOOR) continue;
@@ -306,7 +318,7 @@ TR.makeDungeon = function (dunId, floor) {
   for (i = 0; i < 6; i++) {
     rr = rooms[Math.floor(R() * rooms.length)]; x = rr.x + Math.floor(R() * rr.w); y = rr.y + Math.floor(R() * rr.h); k2 = y * W + x;
     if (m.objs[k2] || m.t[k2] !== T.CFLOOR) continue;
-    var pp = { crypt: 'redcap', hollow: 'redcap', frost: 'moonpetal', ember: 'ashroot', grotto: 'bluesage', keep: 'moonpetal' }[D.theme] || 'redcap';
+    var pp = { crypt: 'redcap', hollow: 'redcap', frost: 'moonpetal', ember: 'ashroot', grotto: 'bluesage', keep: 'moonpetal', rootdeep: 'redcap', sunvault: 'ashroot', barrow: 'moonpetal', spire: 'moonpetal' }[D.theme] || 'redcap';
     m.objs[k2] = { k: 'plant', p: pp, name: TR.PLANTS[pp].name };
   }
   m.start = { x: m.up.x + 0.5, y: m.up.y + 1.5 };

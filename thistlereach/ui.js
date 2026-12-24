@@ -26,10 +26,11 @@ ui.panelHasFocus = function () { var a = document.activeElement; return !!(a && 
 ui.modalKeys = function () { return false; };
 ui.closeTop = function () { if (hotPick) { hotPick = null; render(); return true; } if (cur) { ui.close(); return true; } ui.open('menu'); return true; };
 ui.toggle = function (n) { if (cur === n) ui.close(); else ui.open(n); };
-ui.open = function (n, arg) { cur = n; curArg = arg || null; sel = null; hotPick = null; if (n !== 'npc') npc = null; if (arg && n === 'craft') craftTab = arg; $('#panel').hidden = false; document.body.classList.add('panel-open'); render(true); var h = $('#panel h2'); h && h.focus(); };
+var codeShown = false;
+ui.open = function (n, arg) { codeShown = false; cur = n; curArg = arg || null; sel = null; hotPick = null; if (n !== 'npc') npc = null; if (arg && n === 'craft') craftTab = arg; $('#panel').hidden = false; document.body.classList.add('panel-open'); render(true); var h = $('#panel h2'); h && h.focus(); };
 ui.close = function () { cur = null; npc = null; hotPick = null; $('#panel').hidden = true; document.body.classList.remove('panel-open'); $('#view').focus({ preventScroll: true }); };
 ui.openNpc = function (def, tab) { npc = def; npcTab = tab || defaultTab(def); if (def.id === 'pell') TR.guideDone('talk'); ui.open('npc'); };
-function defaultTab(d) { return { guild: 'bounty', shop: 'buy', smith: 'buy', healer: 'heal', bank: 'bank', folk: 'quest' }[d.role]; }
+function defaultTab(d) { return { guild: 'bounty', shop: 'buy', smith: 'buy', healer: 'heal', bank: 'bank', folk: 'quest', stable: 'stable', dock: 'boats', coach: 'coach' }[d.role]; }
 
 /* ---------------- HUD ---------------- */
 var hudCache = {};
@@ -78,7 +79,7 @@ var TCOL = {};
 function tileColor(m, t) {
   var T = TR.T, th = TR.THEMES[m.theme] || TR.THEMES.crypt;
   if (m.kind !== 'world') return t === T.CWALL ? th.w : t === T.UP || t === T.DOWN ? '#ffd34d' : th.f;
-  return TCOL[t] || (TCOL[t] = ({ 0: '#25588f', 1: '#3a87c2', 2: '#e2cd8e', 3: '#5c9a42', 4: '#2f7a34', 5: '#9a8a66', 6: '#6e665a', 7: '#4f6b3c', 8: '#eaf2f7', 9: '#245a3c', 10: '#b38c5c', 11: '#9a9a94', 12: '#5e5a55', 13: '#a0703f', 14: '#8a5e34', 15: '#58504d', 16: '#e85a14', 19: '#ffd34d', 21: '#3c6634', 22: '#6aab4c', 23: '#7a4a24', 24: '#8f99a2', 25: '#2e2828', 26: '#1f3d24', 27: '#56703a', 28: '#7a5530' })[t] || '#888');
+  return TCOL[t] || (TCOL[t] = ({ 0: '#25588f', 1: '#3a87c2', 2: '#e2cd8e', 3: '#5c9a42', 4: '#2f7a34', 5: '#9a8a66', 6: '#6e665a', 7: '#4f6b3c', 8: '#eaf2f7', 9: '#245a3c', 10: '#b38c5c', 11: '#9a9a94', 12: '#5e5a55', 13: '#a0703f', 14: '#8a5e34', 15: '#58504d', 16: '#e85a14', 19: '#ffd34d', 21: '#3c6634', 22: '#6aab4c', 23: '#7a4a24', 24: '#8f99a2', 25: '#2e2828', 26: '#1f3d24', 27: '#56703a', 28: '#7a5530', 29: '#b08a3a', 30: '#c8642a', 31: '#e6c27e', 32: '#5a8a3a', 33: '#a5553a', 34: '#7a6a88', 35: '#3a3050', 36: '#8a5cff' })[t] || '#888');
 }
 TR.tileColor = tileColor;
 
@@ -92,6 +93,7 @@ function render(force) {
   var af = document.activeElement, fk = af && af.dataset ? af.dataset.fk : null, sc = body.scrollTop;
   var html = '', t = '';
   switch (cur) {
+    case 'code': if (!force && codeShown) return; codeShown = true; title.textContent = '🔑 Save code'; body.innerHTML = TR.codes.viewHtml(G.p.name); TR.codes.bindView(body, TR.slot, G.p.name); return;
     case 'pack': t = '🎒 Backpack'; html = packHtml(); break;
     case 'gear': t = '🛡️ Character'; html = gearHtml(); break;
     case 'skills': t = '📜 Skills'; html = skillsHtml(); break;
@@ -300,6 +302,7 @@ function mpHtml() {
   var N = TR.net, h = '';
   if (!N.on) {
     h += '<p>Play Thistlereach with friends. One person opens a room and shares its code. Everyone else types the code to join. A room holds up to 8 players.</p>';
+    if (N.inApp) h += '<p class="warn" role="note">⚠️ ' + esc(N.inAppText()) + '</p>';
     h += '<p class="small mut">Share the code only with people you know. Everyone in the room can see your character\'s name. Players talk only with set phrases and emotes, never typing. Each character still saves on its own device.</p>';
     if (N.connecting) h += '<p class="warn" role="status">' + esc(N.status) + '</p><button class="g" data-act="mpleave" data-fk="mpc">Cancel</button>';
     else h += '<div class="row"><button data-act="mpstart" data-fk="mps">Open a room</button></div><h3>Join a room</h3><div class="row"><input id="mpcode" data-fk="mpcode" maxlength="10" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="CODE" aria-label="Room code" value="' + esc(mpCode) + '" style="font:600 20px Lexend,sans-serif;letter-spacing:4px;text-transform:uppercase;width:8.5em;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#120f0b;color:var(--ink)"><button data-act="mpjoin" data-fk="mpj">Join</button></div>';
@@ -334,11 +337,12 @@ function menuHtml() {
     '<div class="row"><button data-act="unstuck" data-fk="ust">🧱 Unstuck</button><span class="small mut">Moves you to open ground if you can\'t walk.</span></div>' +
     '<div class="row"><button data-act="mp" data-fk="mpo">👥 Play with friends' + (TR.net && TR.net.on ? ' (room ' + esc(TR.net.code) + ')' : '') + '</button></div>' +
     '<div class="row"><button data-act="savenow" data-fk="sv">Save now</button><button class="g" data-act="help" data-fk="hl">How to play</button><button class="g" data-act="full" data-fk="fs">Full screen</button></div>' +
+    '<div class="row"><button class="g" data-act="savecode" data-fk="scd">🔑 Save code</button><span class="small mut">A code you can paste on another device to bring ' + esc(p.name) + ' there.</span></div>' +
     '<div class="row"><button class="g" data-act="newchar" data-fk="nc">👤 Change character</button><span class="small mut">Saves ' + esc(p.name) + ' and goes back to your characters.</span></div>';
   return h;
 }
 function npcHtml() {
-  var d = npc, tabs = { guild: [['bounty', 'Bounties'], ['train', 'Training'], ['land', 'Land'], ['buy', 'Buy'], ['sell', 'Sell']], folk: [['quest', 'Quest']], shop: [['buy', 'Buy'], ['sell', 'Sell']], smith: [['buy', 'Buy'], ['sell', 'Sell']], healer: [['heal', 'Healing'], ['buy', 'Buy'], ['sell', 'Sell']], bank: [['bank', 'Bank box']], stable: [['stable', 'Horses']], dock: [['boats', 'Boats'], ['buy', 'Buy'], ['sell', 'Sell']] }[d.role];
+  var d = npc, tabs = { guild: [['bounty', 'Bounties'], ['train', 'Training'], ['land', 'Land'], ['buy', 'Buy'], ['sell', 'Sell']], folk: [['quest', 'Quest']], shop: [['buy', 'Buy'], ['sell', 'Sell']], smith: [['buy', 'Buy'], ['sell', 'Sell']], healer: [['heal', 'Healing'], ['buy', 'Buy'], ['sell', 'Sell']], bank: [['bank', 'Bank box']], stable: [['stable', 'Horses']], dock: [['boats', 'Boats'], ['buy', 'Buy'], ['sell', 'Sell']], coach: [['coach', 'Travel']] }[d.role] || [['buy', 'Buy']];
   var h = '<p class="greet">“' + esc(d.greet) + '”</p><div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" aria-selected="' + (npcTab === t[0]) + '" data-act="ntab" data-v="' + t[0] + '" data-fk="nt' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   var p = G.p; h += '<p class="small">🪙 You have <b>' + p.gold + '</b> gold.</p>';
   if (npcTab === 'buy') {
@@ -355,10 +359,12 @@ function npcHtml() {
     h += TR.adv.stableHtml();
   } else if (npcTab === 'boats') {
     h += TR.adv.boatsHtml();
+  } else if (npcTab === 'coach') {
+    h += TR.frontier.coachHtml();
   } else if (npcTab === 'land') {
     h += homeHtml();
   } else if (npcTab === 'heal') {
-    h += '<p>Wren heals you for free and takes away poison.</p><button data-act="healme" data-fk="hm">Heal me</button>';
+    h += '<p>' + esc(d.name.replace(/^Healer /, '').split(' ')[0]) + ' heals you for free and takes away poison.</p><button data-act="healme" data-fk="hm">Heal me</button>';
   } else if (npcTab === 'bank') {
     h += '<p class="small mut">Things in your bank are safe, even if you fall. Bank: ' + p.bank.length + ' kinds of things.</p><button class="sm g" data-act="depres" data-fk="dr">Put all materials in the bank</button>';
     h += '<div class="grid2"><div><h3>Backpack</h3><div class="list">' + sortPack(p.pack).map(function (x) { return '<button class="it ' + RAR[TR.rarity(x.it)] + '" data-act="dep" data-v="' + x.i + '" data-fk="dp' + x.i + '"><span class="ic">' + TR.itemIcon(x.it) + '</span><span class="nm">' + esc(TR.itemName(x.it)) + (x.it.n > 1 ? ' ×' + x.it.n : '') + '</span><span class="mut small">store →</span></button>'; }).join('') + '</div></div>';
@@ -429,6 +435,7 @@ function drawBigMap() {
   var leg = [];
   if (m.kind === 'world') {
     var tc = TR.TOWN; label(tc.x + tc.w / 2, tc.y - 1, '🏘️ Thistlereach', '#ffe9a8');
+    (m.towns || []).forEach(function (q) { if (q.id !== 'thistle' && TR.isExplored(m.id, m, Math.floor(q.y + q.h / 2) * m.w + Math.floor(q.x + q.w / 2))) label(q.x + q.w / 2, q.y - 1, '🏘️ ' + q.name, '#ffe9a8'); });
     var PL = TR.PLOT; label(PL.x + PL.w / 2, PL.y - 0.5, p.home ? '🏡 Home' : '🪧 Plot for sale', '#ffe9a8');
     Object.keys(m.entrances).forEach(function (k) { var e = m.entrances[k]; if (TR.isExplored(m.id, m, e.y * m.w + e.x)) { var D = TR.DUNGEONS.filter(function (x) { return x.id === k; })[0]; label(e.x, e.y - 1, '⛩️ ' + D.name, '#ffd34d'); } });
   } else { if (m.up) label(m.up.x + 0.5, m.up.y, '⬆', '#ffd34d'); if (m.down && TR.isExplored(m.id, m, m.down.y * m.w + m.down.x)) label(m.down.x + 0.5, m.down.y, '⬇', '#ffd34d'); }
@@ -474,7 +481,7 @@ function onPanel(e) {
       var s2 = p.pack[+v]; if (!s2) break; var cnt = a === 'sellall' ? s2.n : 1, gp = sellPrice(s2) * (cnt || 1);
       if (s2.id) TR.take(s2.id, cnt || 1); else p.pack.splice(+v, 1);
       p.gold += gp; TR.sfx('coin'); TR.msg('Sold for ' + gp + ' gold.', 'loot'); break;
-    case 'healme': p.hp = TR.maxHp(); p.poisonT = 0; TR.healP(0); TR.sfx('heal'); TR.msg('Wren heals all your wounds.', 'info'); break;
+    case 'healme': p.hp = TR.maxHp(); p.poisonT = 0; TR.healP(0); TR.sfx('heal'); TR.msg((npc && npc.name ? npc.name.replace(/^Healer /, '').split(' ')[0] : 'Wren') + ' heals all your wounds.', 'info'); break;
     case 'dep': if (p.pack[+v] && p.pack[+v].id && TR.ITEMS[p.pack[+v].id].bound) { TR.msg('Keep your Wayfarer\'s Stone with you.', 'info'); break; } var d = p.pack.splice(+v, 1)[0]; if (d) TR.addItem(p.bank, d); break;
     case 'wd': var w2 = p.bank.splice(+v, 1)[0]; if (w2) TR.addItem(p.pack, w2); break;
     case 'depres': for (var i = p.pack.length - 1; i >= 0; i--) { var x = p.pack[i]; if (x.id && ['res', 'reag', 'gem', 'misc'].indexOf(TR.ITEMS[x.id].t) >= 0) { TR.addItem(p.bank, x); p.pack.splice(i, 1); } } TR.msg('Materials stored in your bank.', 'info'); break;
@@ -520,8 +527,10 @@ function onPanel(e) {
     case 'advhide': TR.adv.hide(); break;
     case 'buyhorse': TR.adv.buyHorse(v); break;
     case 'buyboat': TR.adv.buyBoat(v); break;
+    case 'coach': TR.frontier.coach(v); break;
     case 'hotmed': hotPick = { a: 'meditate' }; break;
     case 'full': try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); } catch (x2) {} break;
+    case 'savecode': ui.open('code'); return;
     case 'newchar': TR.save(); if (TR.net && TR.net.on && TR.net.leave) try { TR.net.leave(); } catch (e) { } G.noSave = true; location.reload(); return;
   }
   render();
@@ -540,14 +549,25 @@ function titleScreen() {
   var used = rows.filter(function (r) { return r.info; });
   t.innerHTML = '<div class="tcard"><h1>Thistlereach</h1><p class="tag">A wide world of skills, crafting, monsters and dungeons.</p>' +
     (used.length ? '<h2>Your characters</h2>' : '') + '<div class="slots">' + rows.map(function (r) {
-      if (r.info) return '<div class="cslot"><button class="big" data-play="' + r.n + '"' + (r.n === TR.slot ? ' id="cont"' : '') + '>' + esc(r.info.name) + '<br><small>' + fmt1(r.info.total) + ' skill points</small></button><button class="g sm danger" data-del="' + r.n + '" aria-label="Delete ' + esc(r.info.name) + '">' + (delAsk === r.n ? 'Yes, delete' : 'Delete') + '</button></div>';
+      if (r.info) return '<div class="cslot"><button class="big" data-play="' + r.n + '"' + (r.n === TR.slot ? ' id="cont"' : '') + '>' + esc(r.info.name) + '<br><small>' + fmt1(r.info.total) + ' skill points</small></button><button class="g sm" data-codeof="' + r.n + '" aria-label="Save code for ' + esc(r.info.name) + '">🔑 Code</button><button class="g sm danger" data-del="' + r.n + '" aria-label="Delete ' + esc(r.info.name) + '">' + (delAsk === r.n ? 'Yes, delete' : 'Delete') + '</button></div>';
       return '';
     }).join('') + '</div>' +
     (firstEmpty ? '<button class="' + (used.length ? 'g' : 'big') + '" id="newc" data-new="' + firstEmpty + '">' + (used.length ? 'Make a new character' : 'Make your character') + ' <small>(' + used.length + ' of ' + TR.CHAR_SLOTS + ' slots used)</small></button>' : '<p class="mut small">All ' + TR.CHAR_SLOTS + ' character slots are full. Delete one to make another.</p>') +
-    '<p class="mut small">Works with a keyboard, a mouse or touch. Your game saves on this device.</p></div>';
+    '<button class="g" id="restorec" style="width:100%;margin-top:8px">🔑 Restore from a save code</button>' +
+    '<p class="mut small">Works with a keyboard, a mouse or touch. Your game saves on this device. Make a save code to move a character to another device.</p></div>';
   t.querySelectorAll('[data-play]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.play; TR.setSlot(n); var p = TR.load(); if (!p) { TR.deleteSave(n); titleScreen(); return; } go(p); }; });
   t.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.del; if (delAsk !== n) { delAsk = n; titleScreen(); var f = $('[data-del="' + n + '"]'); f && f.focus(); return; } delAsk = 0; TR.deleteSave(n); titleScreen(); }; });
   var nb = $('#newc'); if (nb) nb.onclick = function () { newSlot = +nb.dataset.new; delAsk = 0; creator(); };
+  t.querySelectorAll('[data-codeof]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.codeof, inf = TR.savedInfo(n); delAsk = 0; codeScreen(n, inf ? inf.name : 'this character'); }; });
+  var rb = $('#restorec'); if (rb) rb.onclick = function () { delAsk = 0; restoreScreen(); };
+}
+function codeScreen(n, name) {
+  var t = $('#title'); t.innerHTML = '<div class="tcard"><h2>🔑 Save code for ' + esc(name) + '</h2>' + TR.codes.viewHtml(name) + '<button class="g" id="codeback" style="width:100%;margin-top:10px">Back to your characters</button></div>';
+  TR.codes.bindView(t, n, name); $('#codeback').onclick = titleScreen; t.scrollTop = 0;
+}
+function restoreScreen() {
+  var t = $('#title'); t.innerHTML = '<div class="tcard"><h2>🔑 Restore from a save code</h2>' + TR.codes.restoreHtml() + '<button class="g" id="codeback" style="width:100%;margin-top:10px">Back to your characters</button></div>';
+  TR.codes.bindRestore(t, function () { setTimeout(titleScreen, 1400); }); $('#codeback').onclick = titleScreen; t.scrollTop = 0;
 }
 var delAsk = 0, newSlot = 1;
 var confirmNew = false;

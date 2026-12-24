@@ -30,7 +30,7 @@ var CH = 16, chunks = new Map(), CHMAX = 36;
 var RANK = {}; (function () { var r = { 0: 0, 1: 0, 2: 1, 10: 2, 5: 3, 15: 4, 7: 5, 27: 5, 3: 6, 22: 6, 4: 6, 21: 7, 26: 7, 8: 8, 9: 8 }; for (var k in r) RANK[k] = r[k]; })();
 var BASECOL = { 2: '#e2cd8e', 10: '#b38c5c', 5: '#9a8a66', 15: '#58504d', 7: '#4f6b3c', 27: '#4f6b3c', 3: '#5c9a42', 22: '#5c9a42', 4: '#5c9a42', 21: '#3c6634', 26: '#3c6634', 8: '#eaf2f7', 9: '#eaf2f7' };
 function vnoise(x, y) { var xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); var a = TR.hash(xi, yi, 51), b = TR.hash(xi + 1, yi, 51), c = TR.hash(xi, yi + 1, 51), d = TR.hash(xi + 1, yi + 1, 51); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; }
-function isRock(t) { return t === T.MOUNT || t === T.SNOWMOUNT || t === T.BASALT; }
+function isRock(t) { return t === T.MOUNT || t === T.SNOWMOUNT || t === T.BASALT || t === T.MESA || t === T.SHARD; }
 function isWater(t) { return t === T.DEEP || t === T.SHALLOW; }
 function buildChunk(m, cx, cy) {
   var c = document.createElement('canvas'); c.width = c.height = CH * TS; var g = c.getContext('2d'), dung = m.kind !== 'world';
@@ -163,9 +163,9 @@ function lighting(m, ts, z, x0, y0, x1, y1) {
 }
 function hexA(h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
 TR.dustAt = function (x, y) {
-  if (G.opts.fx === 'simple') return; var t = TR.tileAt(G.map, Math.floor(x), Math.floor(y)), c = t === T.SAND ? '#e8d7a0' : t === T.SNOW ? '#ffffff' : t === T.ROAD || t === T.HILL ? '#c8a878' : t === T.ASH ? '#8a8280' : t === T.CFLOOR ? '#8a8a8a' : null;
+  if (G.opts.fx === 'simple') return; var t = TR.tileAt(G.map, Math.floor(x), Math.floor(y)), c = t === T.SAND || t === T.DUNE ? '#e8d7a0' : t === T.SNOW ? '#ffffff' : t === T.ROAD || t === T.HILL ? '#c8a878' : t === T.ASH ? '#8a8280' : t === T.CFLOOR ? '#8a8a8a' : null;
   if (c) G.fx.push({ k: 'dust', x: x + (Math.random() - 0.5) * 0.3, y: y + 0.35, c: c, life: 0.5, max: 0.5 });
-  if (t === T.SNOW || t === T.SAND) { TR.dustAt.n = (TR.dustAt.n || 0) + 1; G.fx.push({ k: 'print', x: x + (TR.dustAt.n % 2 ? -0.08 : 0.08), y: y + 0.36, life: 6, max: 6, snow: t === T.SNOW }); }
+  if (t === T.SNOW || t === T.SAND || t === T.DUNE) { TR.dustAt.n = (TR.dustAt.n || 0) + 1; G.fx.push({ k: 'print', x: x + (TR.dustAt.n % 2 ? -0.08 : 0.08), y: y + 0.36, life: 6, max: 6, snow: t === T.SNOW }); }
 };
 
 /* ---------------- richer world: water, grass, clouds, weather, dungeon mood ---------------- */
