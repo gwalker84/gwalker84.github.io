@@ -119,7 +119,8 @@ var SFX = {
   spell: function () { tone(500, 0.3, 'sine', 0.1, 1400); }, heal: function () { tone(523, 0.15, 'sine', 0.09); setTimeout(function () { tone(784, 0.2, 'sine', 0.08); }, 100); },
   craft: function () { tone(330, 0.08, 'square', 0.07); setTimeout(function () { tone(440, 0.1, 'square', 0.06); }, 70); }, fail: function () { tone(200, 0.2, 'sawtooth', 0.06, 120); },
   coin: function () { tone(1320, 0.05, 'square', 0.05); setTimeout(function () { tone(1760, 0.08, 'square', 0.05); }, 50); }, bow: function () { tone(400, 0.08, 'triangle', 0.08, 900); },
-  die: function () { tone(300, 0.6, 'sawtooth', 0.1, 60); }, door: function () { tone(120, 0.25, 'triangle', 0.1, 60); }, boss: function () { tone(110, 0.6, 'sawtooth', 0.12, 55); tone(82, 0.8, 'square', 0.06); }
+  die: function () { tone(300, 0.6, 'sawtooth', 0.1, 60); }, door: function () { tone(120, 0.25, 'triangle', 0.1, 60); }, boss: function () { tone(110, 0.6, 'sawtooth', 0.12, 55); tone(82, 0.8, 'square', 0.06); },
+  thunder: function () { noise(1.6, 0.16, 40); tone(48, 1.4, 'sine', 0.12, 28); }
 };
 function sfx(k) { if (!G.opts.sfx || !AC) return; try { SFX[k](); } catch (e) {} }
 TR.sfx = sfx;
@@ -422,7 +423,7 @@ function dmgMob(e, dmg, src, col) {
   if (e.hp <= 0) killMob(e);
 }
 function killMob(e) {
-  var M = e.M, p = G.p; e.hp = 0; p.kills++; sparks(e.x, e.y, '#fff', 10);
+  var M = e.M, p = G.p; e.hp = 0; p.kills++; sparks(e.x, e.y, '#fff', 10); G.fx.push({ k: 'puff', x: e.x, y: e.y, c: M.c1 && M.c1.length === 7 ? M.c1 : '#cccccc', life: 0.6, max: 0.6, r0: Math.random() * 6 });
   msg('You defeated ' + (M.boss ? '' : 'a ') + M.name + '!', M.boss ? 'quest' : 'kill');
   if (G.target === e) G.target = null; if (p.engage === e) p.engage = null;
   bountyKill(e.id);
