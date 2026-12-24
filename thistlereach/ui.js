@@ -94,6 +94,8 @@ function render(force) {
     case 'quests': t = '📌 Quests'; html = questsHtml(); break;
     case 'help': t = '❓ How to play'; html = helpHtml(); break;
     case 'menu': t = '⚙️ Menu'; html = menuHtml(); break;
+    case 'mp': t = '👥 Play with friends'; html = mpHtml(); break;
+    case 'say': t = '💬 Say something'; html = sayHtml(); break;
     case 'npc': t = npc.name; html = npcHtml(); break;
     case 'home': t = '🏡 Your Home'; html = homeHtml(); break;
     case 'homechest': t = '📦 Home Chest'; html = homeChestHtml(); break;
@@ -105,6 +107,7 @@ function render(force) {
   if (fk) { var el = body.querySelector('[data-fk="' + fk + '"]'); if (el) el.focus({ preventScroll: true }); }
   if (cur === 'map') drawBigMap();
   if (cur === 'tmap') drawTMap();
+  var mi = $('#mpcode'); if (mi) { mi.oninput = function () { mpCode = mi.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (mi.value !== mpCode) mi.value = mpCode; }; mi.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); TR.net.join(mpCode); render(); } }; }
 }
 ui.render = render;
 
@@ -132,6 +135,7 @@ function detailHtml(it, where) {
   if (where === 'pack') {
     if (it.g) h += '<button data-act="equip" data-fk="d-eq">Equip</button>';
     else { var t = TR.ITEMS[it.id].t; if (t === 'map') h += '<button data-act="use" data-fk="d-use">Read or dig</button>'; if (['pot', 'food', 'use'].indexOf(t) >= 0) h += '<button data-act="use" data-fk="d-use">Use</button>'; if (['pot', 'food', 'use'].indexOf(t) >= 0) h += '<button class="g" data-act="hot" data-fk="d-hot">Put on hotbar</button>'; }
+    if (TR.net && TR.net.on && TR.net.canGive(it)) { var nb = TR.net.nearby(); if (nb.length) h += '<div class="row"><span class="small mut">Give to:</span>' + nb.map(function (r, i) { return '<button class="sm g" data-act="give" data-v="' + esc(r.id) + '" data-fk="gv' + i + '">🎁 ' + esc(r.n) + '</button>'; }).join('') + '</div>'; else h += '<p class="small mut">Stand next to a friend to give them this.</p>'; }
     h += '<button class="g danger" data-act="drop" data-fk="d-drop">' + (G.dropAsk === it ? 'Yes, throw away' : 'Throw away') + '</button>';
   }
   return h + '</div></div>';
@@ -220,7 +224,31 @@ function helpHtml() {
     '<h3>Gathering and crafting</h3><p>Buy a pickaxe, hatchet, fishing pole and other tools from Mabel. Smelt ore into ingots at the forge, then make weapons and armor at the anvil. Better materials (iron, silver, titanium, emberite; oak, ash, yew, ironwood) need more skill and are found farther from town or deep in dungeons.</p>' +
     '<h3>Danger</h3><p>No monster can enter Thistlereach. If you fall, you wake up beside Healer Wren. Your backpack and half your gold stay where you fell, marked with ❗ on your map. Your tools and the gear you wear stay with you. Keep valuables in the bank.</p>' +
     '<h3>Pets, home and treasure</h3><p>Raise Taming by taming animals (T). Up to ' + TR.MAX_PETS + ' pets follow you and fight beside you. Buy the fenced plot east of town from Guildmaster Pell for ' + TR.HOME.deed + ' gold, build a cottage, keep a chest, show off things on stands and add a hearth, garden or forge. Treasure maps come from dungeon chests and bosses: read one, walk to the X and dig with a pickaxe. Townsfolk with a ❗ over their heads have quests for you.</p>' +
+    '<h3>Playing with friends</h3><p>In the Menu, choose Play with friends. One person opens a room and shares the 6-character code, and friends type it to join. Friends close by fight the same monsters and share kill credit for bounties and quests. Talk with set phrases and emotes (Q). Each character still saves on its own device.</p>' +
     '<h3>Saving</h3><p>The game saves by itself on this device and browser every few seconds.</p>';
+}
+var mpCode = '';
+function where(mapId) { if (mapId === 'world') return 'Out in the world'; var d = TR.DUNGEONS.filter(function (x) { return x.id === String(mapId).split('-')[0]; })[0]; return d ? d.name + ', floor ' + String(mapId).split('-')[1] : 'Somewhere'; }
+function mpHtml() {
+  var N = TR.net, h = '';
+  if (!N.on) {
+    h += '<p>Play Thistlereach with friends. One person opens a room and shares its code. Everyone else types the code to join. A room holds up to 8 players.</p>';
+    h += '<p class="small mut">Share the code only with people you know. Everyone in the room can see your character\'s name. Players talk only with set phrases and emotes, never typing. Each character still saves on its own device.</p>';
+    if (N.connecting) h += '<p class="warn" role="status">' + esc(N.status) + '</p><button class="g" data-act="mpleave" data-fk="mpc">Cancel</button>';
+    else h += '<div class="row"><button data-act="mpstart" data-fk="mps">Open a room</button></div><h3>Join a room</h3><div class="row"><input id="mpcode" data-fk="mpcode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code" value="' + esc(mpCode) + '" style="font:600 20px Lexend,sans-serif;letter-spacing:4px;text-transform:uppercase;width:8.5em;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#120f0b;color:var(--ink)"><button data-act="mpjoin" data-fk="mpj">Join</button></div>';
+    if (N.err) h += '<p class="bad" role="alert">' + esc(N.err) + '</p>';
+    return h;
+  }
+  h += '<p>Room code: <b style="font-size:26px;letter-spacing:4px">' + esc(N.code) + '</b></p><p class="small mut">' + (N.host ? 'You opened this room. If you leave or close the game, the room closes for everyone.' : 'If the person who opened the room leaves, the room closes.') + ' Share the code only with people you know.</p>';
+  h += '<h3>Players (' + (Object.keys(N.remotes).length + 1) + ' / 8)</h3><div class="list"><div class="rec"><span class="ic">🙂</span><div class="grow"><b>' + esc(G.p.name) + ' (you)</b><br><small class="mut">' + esc(where(G.map.id)) + '</small></div></div>';
+  Object.keys(N.remotes).forEach(function (id, i) { var r = N.remotes[id]; h += '<div class="rec"><span class="ic">' + (r.dead ? '💀' : '🧑') + '</span><div class="grow"><b>' + esc(r.n) + '</b><br><small class="mut">' + esc(where(r.map)) + ' · ' + Math.max(0, Math.round(r.hp)) + ' / ' + r.mh + ' health</small></div><button class="sm g" data-act="mpgo" data-v="' + esc(id) + '" data-fk="mg' + i + '">Go to</button></div>'; });
+  if (!Object.keys(N.remotes).length) h += '<p class="mut small">Waiting for friends to join with the code.</p>';
+  h += '</div><p class="small mut">Monsters, kills and bounties are shared with friends close by. To give an item, stand next to a friend, open your backpack and pick it.</p><div class="row"><button data-act="say" data-fk="mpsay">💬 Say something</button><button class="g danger" data-act="mpleave" data-fk="mpl">Leave room</button></div>';
+  return h;
+}
+function sayHtml() {
+  if (!TR.net.on) return '<p>Join a room first. Then you can talk to friends with these phrases and emotes.</p>';
+  return '<p class="small mut">Everyone in your room sees it above your head. Press Q to open this.</p><div class="row">' + TR.PHRASES.map(function (t, i) { return '<button class="sm g" data-act="sayp" data-v="' + i + '" data-fk="sp' + i + '">' + esc(t) + '</button>'; }).join('') + '</div><div class="row">' + TR.EMOTES.map(function (t, i) { return '<button class="sm g" style="font-size:20px" data-act="saye" data-v="' + i + '" data-fk="se' + i + '" aria-label="Emote ' + (i + 1) + '">' + t + '</button>'; }).join('') + '</div>';
 }
 function menuHtml() {
   var p = G.p, o = G.opts, mins = Math.round(p.played / 60);
@@ -234,6 +262,7 @@ function menuHtml() {
     '<div class="row" role="group" aria-label="Skill-up text size"><span>Skill-up text</span>' + TR.GAIN_SIZES.map(function (s, i) { return '<button class="chip" aria-pressed="' + ((o.gainSize === undefined ? 1 : o.gainSize) === i) + '" data-act="gsize" data-v="' + i + '" data-fk="gs' + i + '">' + s.n + '</button>'; }).join('') + '</div>' +
     '<div class="row"><span>Zoom</span><button class="sm g" data-act="zoom" data-v="-1" data-fk="z-" aria-label="Zoom out">−</button><button class="sm g" data-act="zoom" data-v="1" data-fk="z+" aria-label="Zoom in">+</button><button class="sm g" data-act="zoom" data-v="0" data-fk="z0">Auto</button></div>' +
     '</div><p class="small mut">' + esc(p.name) + ' · played ' + (mins < 60 ? mins + ' minutes' : Math.floor(mins / 60) + ' h ' + mins % 60 + ' min') + ' · ' + fmt1(TR.skillTotal()) + ' skill points</p>' +
+    '<div class="row"><button data-act="mp" data-fk="mpo">👥 Play with friends' + (TR.net && TR.net.on ? ' (room ' + esc(TR.net.code) + ')' : '') + '</button></div>' +
     '<div class="row"><button data-act="savenow" data-fk="sv">Save now</button><button class="g" data-act="help" data-fk="hl">How to play</button><button class="g" data-act="full" data-fk="fs">Full screen</button></div>' +
     '<div class="row"><button class="g danger" data-act="newchar" data-fk="nc">' + (G.newAsk ? 'Yes, delete ' + esc(p.name) + ' and start over' : 'Start a new character') + '</button></div>';
   return h;
@@ -384,6 +413,15 @@ function onPanel(e) {
     case 'zoom': G.opts.zoom = +v === 0 ? 0 : TR.clamp((G.opts.zoom || TR.zoom()) + 0.25 * +v, 0.75, 2.5); TR.saveOpts(); break;
     case 'savenow': TR.save(); ui.toast('Saved.'); break;
     case 'help': ui.open('help'); return;
+    case 'mp': ui.open('mp'); return;
+    case 'mpstart': TR.net.start(); break;
+    case 'mpjoin': var ci = $('#mpcode'); if (ci) mpCode = ci.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); TR.net.join(mpCode); break;
+    case 'mpleave': TR.net.leave(); break;
+    case 'mpgo': TR.net.goTo(v); return;
+    case 'say': ui.open('say'); return;
+    case 'sayp': TR.net.say('p', +v); ui.close(); return;
+    case 'saye': TR.net.say('e', +v); ui.close(); return;
+    case 'give': var gi = p.pack.indexOf(sel); if (gi >= 0) { TR.net.give(v, gi); sel = null; } break;
     case 'tqaccept': TR.tqAccept(npc.id); break;
     case 'tqturnin': TR.tqTurnIn(npc.id); break;
     case 'buydeed': TR.buyDeed(); break;

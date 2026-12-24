@@ -27,12 +27,13 @@ TR.finishTame = function (a) {
   TR.gain('taming', t.M.tame + 10, ok);
   if (!ok) { msg('The ' + t.M.name + ' does not trust you yet.', 'info'); if (t.M.ag !== 0) { t.angry = true; t.st = 'chase'; } return; }
   var used = TR.pets().map(function (e) { return e.petName; }).concat([p.name]), names = TR.PET_NAMES.filter(function (n) { return used.indexOf(n) < 0; });
+  if (t.net && TR.net) TR.net.tamed(t);
   makePet(t, names[Math.floor(Math.random() * names.length)]);
   TR.sfx('heal'); msg('The ' + t.M.name + ' trusts you! Meet ' + t.petName + ', your new pet.', 'quest'); TR.ui.toast(t.petName + ' the ' + t.M.name + ' is your pet!');
   savePets(); TR.ui.dirty();
 };
 function makePet(e, name) {
-  e.pet = true; e.petName = name; e.st = 'pet'; e.angry = false; e.max = Math.round(e.M.hp * 1.5 + 10); e.hp = Math.min(e.max, Math.max(e.hp, e.max * 0.6)); e.foe = null;
+  delete e.net; delete e.nid; e.pet = true; e.petName = name; e.st = 'pet'; e.angry = false; e.max = Math.round(e.M.hp * 1.5 + 10); e.hp = Math.min(e.max, Math.max(e.hp, e.max * 0.6)); e.foe = null;
   if (G.target === e) G.target = null;
 }
 function savePets() { G.p.pets = TR.pets().map(function (e) { return { id: e.id, hp: Math.round(e.hp), name: e.petName }; }); }
@@ -113,6 +114,7 @@ TR.finishDig = function (a) {
   p.pack.splice(i, 1); TR.sfx('mine'); TR.gain('mining', 30 + it.tier * 20, true);
   var k = it.ty * m.w + it.tx, chest = { k: 'tchest', solid: 1, locked: 1, tier: it.tier, name: 'Buried treasure' };
   m.objs[k] = chest; if (Math.floor(p.y) === it.ty && Math.floor(p.x) === it.tx) { p.y += 1; if (TR.solidAt(m, Math.floor(p.x), Math.floor(p.y))) p.y -= 2; }
+  if (TR.net && TR.net.mirror()) { TR.net.spawnReq('guardian' + it.tier, it.tx + 0.5 + 1.5, it.ty + 0.5, it.tx + 0.5, it.ty + 0.5); TR.sfx('boss'); msg('You hit something hard... a chest! A Treasure Guardian rises to protect it!', 'warn'); return; }
   var g = TR.spawnMob(m, 'guardian' + it.tier, it.tx + 0.5 + (Math.random() < 0.5 ? 1.5 : -1.5), it.ty + 0.5);
   if (TR.solidAt(m, Math.floor(g.x), Math.floor(g.y))) { g.x = it.tx + 0.5; g.y = it.ty + 1.5; }
   g.angry = true; g.st = 'chase'; g.chest = chest; g.sx = it.tx + 0.5; g.sy = it.ty + 0.5;
@@ -196,12 +198,12 @@ TR.tqTurnIn = function (id) {
   if (st.reward) { var U = TR.UNIQUES[st.reward], it = TR.mkGear(U.base, U.mat, { name: U.name, mods: JSON.parse(JSON.stringify(U.mods)), rar: 3, d: U.d }); TR.addItem(p.pack, it); msg('You received ' + U.name + '!', 'loot'); TR.ui.toast('Reward: ' + U.name); }
   q.s++; q.on = false; q.have = 0; p.tqDone = (p.tqDone || 0) + 1; TR.ui.dirty(); TR.save();
 };
-TR.tqOnKill = function (e) {
+TR.tqOnKill = function (e, creditOnly) {
   var p = G.p, extra = [];
   Object.keys(TR.TQUESTS).forEach(function (id) {
     var q = tq(id), st = TR.tqStep(id); if (!st || !q.on) return;
     if (st.k === 'kill' && st.mob === e.id && q.have < st.n) { q.have++; if (q.have === st.n) { msg('Quest ready: go back to ' + TR.NPCS.filter(function (n) { return n.id === id; })[0].name + '.', 'quest'); TR.ui.toast('Quest ready to turn in!'); } }
-    if (st.k === 'find' && TR.count(st.item) < 1 && !e.pet) {
+    if (!creditOnly && st.k === 'find' && TR.count(st.item) < 1 && !e.pet) {
       var here = st.where === 'world-thornling' ? (G.map.kind === 'world' && e.id === 'thornling') : (G.map.dun && G.map.dun.id === st.where && e.M.ag !== 0);
       if (here && Math.random() < st.chance) extra.push({ id: st.item, n: 1 });
     }

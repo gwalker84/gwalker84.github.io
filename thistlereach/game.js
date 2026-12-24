@@ -276,10 +276,12 @@ function explore() {
 TR.enterMap = function (id, x, y) {
   var p = G.p, carry = null;
   if (G.map && TR.pets) { TR.savePets(); carry = p.pets; G.map.mobs = G.map.mobs.filter(function (e) { return !e.pet; }); }
-  var m = TR.getMap(id);
+  var m = TR.getMap(id), mir = !!(TR.net && TR.net.willMirror(id));
   G.map = m; p.mapId = id; p.x = x; p.y = y; G.target = null; p.path = null; p.act = null; p.engage = null; G.proj = [];
+  if (mir) m.mobs = m.mobs.filter(function (e) { return e.pet; }); else m.mobs.forEach(function (e) { if (e.net) { delete e.net; e.hp = 0; } });
+  if (TR.net) TR.net.entered(id, mir);
   if (m.kind !== 'world') {
-    if (!m.visited || G.now - (m.leftAt || 0) > 240) { m.mobs = []; m.spawns.forEach(function (s) { if (s.boss && m.bossDeadAt && G.now - m.bossDeadAt < 600) return; spawnMob(m, s.id, s.x, s.y); }); }
+    if (!mir && (!m.visited || G.now - (m.leftAt || 0) > 240)) { m.mobs = []; m.spawns.forEach(function (s) { if (s.boss && m.bossDeadAt && G.now - m.bossDeadAt < 600) return; spawnMob(m, s.id, s.x, s.y); }); }
     m.visited = 1;
     Object.keys(m.objs).forEach(function (k) { var o = m.objs[k]; if (o.k === 'chest' && o.open && G.now - o.openAt > 600) o.open = 0; });
     if (!p.guide.dungeon) guideDone('dungeon');
@@ -330,20 +332,33 @@ TR.lineClear = lineClear;
 function hostile(mob) { return !mob.pet && mob.M.ag !== 0 && mob.hp > 0; }
 TR.hostile = hostile;
 TR.dmgMob = function (e, d, s, c) { dmgMob(e, d, s, c); };
+TR.killMob = function (e) { killMob(e); };
+TR.bountyKill = function (id) { bountyKill(id); };
+// a monster in a friend's game reached you
+TR.netHurt = function (M, dmg, unblockable, ranged) {
+  var p = G.p; if (p.dead) return; var fake = { M: M };
+  if (unblockable) { hurtPlayer(dmg, fake, true); return; }
+  var def = TR.skill('defense'), chance = ranged ? clamp(0.6 + (M.sk - def) / 250, 0.15, 0.95) : clamp(0.55 + (M.sk - def) / 250, 0.1, 0.92), hit = Math.random() < chance;
+  TR.gain('defense', M.sk, !hit);
+  if (!hit) { floatText(p.x, p.y - 1, 'dodge', '#cde'); sfx('miss'); return; }
+  hurtPlayer(dmg, fake);
+};
 
 function updateMobs(dt) {
-  var m = G.map, p = G.p, alive = !p.dead;
+  var m = G.map, me = G.p, NET = TR.net && TR.net.on ? TR.net : null;
   for (var i = m.mobs.length - 1; i >= 0; i--) {
     var e = m.mobs[i], M = e.M;
     if (e.hp <= 0) { m.mobs.splice(i, 1); continue; }
-    if (e.pet) { TR.updatePet(e, dt, m, p, moveBody); continue; }
+    if (e.pet) { TR.updatePet(e, dt, m, me, moveBody); continue; }
+    if (e.net) { if (NET) NET.lerpMob(e, dt); e.hurtT = Math.max(0, e.hurtT - dt * 3); continue; }
+    var p = NET ? NET.closest(e, m) : me, alive = !p.dead;
     var d = dist(e, p);
     if (m.kind === 'world' && d > 44 && e.st !== 'chase' && !M.guard) { m.mobs.splice(i, 1); continue; }
     if (d > 34) continue;
     e.cd -= dt; e.hurtT = Math.max(0, e.hurtT - dt * 3);
     if (e.poisonT > 0) { e.poisonT -= dt; e.pTick = (e.pTick || 0) - dt; if (e.pTick <= 0) { e.pTick = 1; dmgMob(e, 3 + Math.floor(TR.skill('blades') / 25), null, '#9bff5a'); } }
     var spd = M.spd * (e.slowT > 0 ? 0.5 : 1); e.slowT -= dt;
-    var town = G.inTown && m.kind === 'world';
+    var town = (p === me ? G.inTown : p.inTown) && m.kind === 'world';
     // decide state
     if (M.ag === 0) { if (e.hurtBy || (alive && d < 2.5)) { e.st = 'flee'; e.fleeT = 3; } }
     else if (alive && !town && (e.angry || (M.ag > 0 && d < M.ag))) { if (e.st !== 'chase') { e.st = 'chase'; if (M.boss) { msg(M.name + ' turns to face you!', 'warn'); sfx('boss'); } } }
@@ -388,6 +403,7 @@ function bossSpecial(e, d) {
     else if (G.now >= e.slamAt) {
       e.slamAt = 0; e.special = G.now + rnd(6, 9); sparks(e.x, e.y, '#ffb02e', 18); sfx('hit');
       if (dist(e, G.p) < 2.6 && !G.p.dead) hurtPlayer(Math.round(rnd(M.dmg[0], M.dmg[1]) * 1.3), e, true);
+      if (TR.net && TR.net.on) TR.net.remotesOn(G.map.id).forEach(function (r) { if (!r.dead && dist(e, r) < 2.6) TR.net.hurt(r, e, true, Math.round(rnd(M.dmg[0], M.dmg[1]) * 1.3)); });
     }
   }
   if (M.summon && G.now > e.summonT && e.hp < e.max * 0.75) {
@@ -399,6 +415,7 @@ function bossSpecial(e, d) {
 function shoot(e, tgt, M) { G.proj.push({ x: e.x, y: e.y - 0.3, tx: tgt, sp: 7, c: M.bolt || '#fff', from: e, dmg: rint(M.dmg[0], M.dmg[1]), kind: 'mob', life: 3 }); }
 function mobAttack(e, tg) {
   var M = e.M, p = G.p;
+  if (tg && tg.remote !== undefined) { e.rangedHit = 0; TR.net.hurt(tg, e, false); return; }
   if (tg && tg.pet) { if (Math.random() < 0.7) TR.petHurt(tg, Math.max(1, Math.round(rint(M.dmg[0], M.dmg[1]) * 0.8)), e); else floatText(tg.x, tg.y - 1, 'dodge', '#cde'); return; }
   if (p.dead) return;
   var def = TR.skill('defense'), chance = clamp(0.55 + (M.sk - def) / 250, 0.1, 0.92);
@@ -418,6 +435,7 @@ function hurtPlayer(dmg, e, unblockable) {
   TR.ui && TR.ui.dirty();
 }
 function dmgMob(e, dmg, src, col) {
+  if (e.net) { e.hp = Math.max(0.5, e.hp - dmg); e.hurtT = 0.6; floatText(e.x, e.y - (e.M.size || 0.8) - 0.4, String(dmg), col || '#ffe066'); TR.net.hit(e, dmg); return; }
   e.hp -= dmg; e.hurtT = 0.6; floatText(e.x, e.y - (e.M.size || 0.8) - 0.4, String(dmg), col || '#ffe066');
   if (e.M.ag !== 0) { e.angry = true; e.st = 'chase'; } else { e.hurtBy = 1; }
   if (e.hp <= 0) killMob(e);
@@ -425,6 +443,7 @@ function dmgMob(e, dmg, src, col) {
 function killMob(e) {
   var M = e.M, p = G.p; e.hp = 0; p.kills++; sparks(e.x, e.y, '#fff', 10); G.fx.push({ k: 'puff', x: e.x, y: e.y, c: M.c1 && M.c1.length === 7 ? M.c1 : '#cccccc', life: 0.6, max: 0.6, r0: Math.random() * 6 });
   msg('You defeated ' + (M.boss ? '' : 'a ') + M.name + '!', M.boss ? 'quest' : 'kill');
+  if (TR.net && TR.net.on && !e.netKill && TR.net.own) TR.net.dead(e);
   if (G.target === e) G.target = null; if (p.engage === e) p.engage = null;
   bountyKill(e.id);
   if (M.ag !== 0) { p.killsHostile = (p.killsHostile || 0) + 1; if (p.killsHostile >= 3) guideDone('kill3'); }
@@ -790,7 +809,8 @@ var spawnT = 0;
 function worldSpawns(dt) {
   var m = G.map; if (m.kind !== 'world') return;
   spawnT -= dt; if (spawnT > 0) return; spawnT = 1.2;
-  var p = G.p, near2 = m.mobs.filter(function (e) { return !e.pet && dist(e, p) < 26; }).length;
+  if (TR.net && TR.net.mirror()) return;
+  var p = TR.net && TR.net.on ? TR.net.spawnCenter() : G.p, near2 = m.mobs.filter(function (e) { return !e.pet && dist(e, p) < 26; }).length;
   if (near2 >= 14) return;
   for (var tries = 0; tries < 8; tries++) {
     var a = Math.random() * 7, r = rnd(13, 24), x = Math.floor(p.x + Math.cos(a) * r), y = Math.floor(p.y + Math.sin(a) * r);
@@ -885,12 +905,13 @@ TR.update = function (dt) {
   // projectiles
   for (var i = G.proj.length - 1; i >= 0; i--) {
     var q = G.proj[i]; q.life -= dt; var tg = q.tx;
-    if (q.life <= 0 || (tg.hp !== undefined && tg !== p && tg.hp <= 0) || (tg === p && p.dead)) { G.proj.splice(i, 1); continue; }
+    if (q.life <= 0 || (tg.remote === undefined && tg.hp !== undefined && tg !== p && tg.hp <= 0) || (tg === p && p.dead) || (tg.remote !== undefined && (tg.dead || !TR.net.on || !TR.net.remotes[tg.id]))) { G.proj.splice(i, 1); continue; }
     var dx = tg.x - q.x, dy = (tg.y - 0.3) - q.y, d2 = Math.hypot(dx, dy), step = q.sp * dt;
     if (d2 <= step + 0.2) {
       G.proj.splice(i, 1);
       if (q.kind === 'arrow') resolveHit(tg, q.w);
       else if (q.kind === 'spell') { sparks(tg.x, tg.y - 0.3, q.c, q.big ? 16 : 7); dmgMob(tg, Math.max(1, Math.round(q.dmg * (1 - tg.M.arm / (tg.M.arm + 120)))), p, '#bfe8ff'); if (q.slow) tg.slowT = 4; }
+      else if (q.kind === 'mob' && tg.remote !== undefined) { q.from.rangedHit = 1; TR.net.hurt(tg, q.from, false, q.dmg); q.from.rangedHit = 0; sparks(tg.x, tg.y - 0.3, q.c, 6); }
       else if (q.kind === 'mob') { var def = TR.skill('defense'), M = q.from.M; TR.gain('defense', M.sk, false); if (Math.random() < clamp(0.6 + (M.sk - def) / 250, 0.15, 0.95)) hurtPlayer(q.dmg, q.from); else floatText(p.x, p.y - 1, 'dodge', '#cde'); sparks(p.x, p.y - 0.3, q.c, 6); }
       continue;
     }

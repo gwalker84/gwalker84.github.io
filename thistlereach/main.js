@@ -12,6 +12,7 @@ function resize() {
 function zoom() { return G.opts.zoom || TR.clamp(Math.min(W, H) / 560, 1, 1.5); }
 TR.zoom = zoom;
 
+TR.lookOf = function (p) { return lookOf(p); };
 function lookOf(p) {
   var e = p.eq, ch = e.chest, mat = ch && TR.matOf(ch);
   var o = { skin: p.look.skin, hair: p.look.hair, tunic: p.look.tunic, legs: '#4a3a2a', dir: p.dir, back: p.back, step: p.step, hurt: p.hurtT, swing: p.swing };
@@ -313,6 +314,7 @@ function render() {
   m.mobs.forEach(function (e) { if (e.hp > 0 && e.x * ts > cam.x - ts * 3 && e.x * ts < cam.x + W + ts * 3 && e.y * ts > cam.y - ts * 3 && e.y * ts < cam.y + H + ts * 3) ents.push({ y: e.y, f: function () { drawMob(e, ts, z); } }); });
   (m.npcs || []).forEach(function (n) { ents.push({ y: n.y, f: function () { drawNpc(n, ts, z); } }); });
   if (!p.dead) ents.push({ y: p.y, f: function () { drawPlayer(p, ts, z); } });
+  if (TR.net && TR.net.on) TR.net.remotesOn(m.id).forEach(function (r) { ents.push({ y: r.y, f: function () { drawRemote(r, ts, z); } }); (r.pets || []).forEach(function (q) { ents.push({ y: q.y, f: function () { drawRemotePet(q, r, ts, z); } }); }); });
   tall.forEach(function (q) { ents.push({ y: q[1] + 0.85, f: function () { ctx.save(); ctx.translate(Math.floor(q[0] * ts - cam.x), Math.floor(q[1] * ts - cam.y)); ctx.scale(z, z); TR.drawObj(ctx, q[2], 0, 0, G.time, theme); ctx.restore(); } }); });
   if (!dung) for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) {
     if (x < 0 || y < 0 || x >= m.w || y >= m.h) continue; var tt = m.t[y * m.w + x]; if (!TR.TILE[tt].tree) continue;
@@ -367,7 +369,32 @@ function drawPlayer(p, ts, z) {
   var lk = lookOf(p); lk.time = G.time; lk.moving = !!(G.keyMoved || p.path || (p.engage && Math.hypot(p.engage.x - p.x, p.engage.y - p.y) > 1.3)); if (!lk.moving) lk.bob = Math.sin(G.time * 2.2) * 0.6;
   ctx.save(); ctx.translate(sx, sy); ctx.scale(z, z); TR.drawPerson(ctx, 0, 0, lk); ctx.restore();
   if (p.swing > 0.05 && G.opts.fx !== 'simple' && !(p.eq.weapon && TR.GEAR[p.eq.weapon.g].bow)) { ctx.strokeStyle = 'rgba(255,255,255,' + (p.swing * 0.7).toFixed(2) + ')'; ctx.lineWidth = 3 * z; ctx.beginPath(); var d0 = p.dir > 0 ? 0 : Math.PI; ctx.arc(sx, sy - 4 * z, 17 * z, d0 - 1.1 + (1 - p.swing) * 0.8 * p.dir, d0 + 0.6 * p.dir, p.dir < 0); ctx.stroke(); }
+  if (TR.net && TR.net.on && TR.net.mySay && G.now < TR.net.mySay.until) bubble(sx, sy - 34 * z, TR.net.mySay, z);
   if (p.buffs.ward > G.now) { ctx.strokeStyle = 'rgba(200,180,130,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy - 4 * z, 16 * z, 0, 7); ctx.stroke(); }
+}
+function bubble(x, y, s, z) {
+  ctx.save(); var fs = Math.round((s.emo ? 20 : 12) * z); ctx.font = '600 ' + fs + 'px Lexend, system-ui, sans-serif'; ctx.textAlign = 'center';
+  var w = ctx.measureText(s.t).width + 14 * z, h = fs + 10 * z, a = Math.min(1, (s.until - G.now) * 2);
+  ctx.globalAlpha = a; ctx.fillStyle = 'rgba(255,252,240,.95)'; ctx.strokeStyle = 'rgba(60,40,20,.7)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h, w, h, 8 * z); else ctx.rect(x - w / 2, y - h, w, h); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 5 * z, y - 1); ctx.lineTo(x, y + 6 * z); ctx.lineTo(x + 5 * z, y - 1); ctx.fill();
+  ctx.fillStyle = '#2a1a0a'; ctx.fillText(s.t, x, y - h / 2 + fs * 0.36); ctx.restore();
+}
+function drawRemote(r, ts, z) {
+  var sx = r.x * ts - cam.x, sy = r.y * ts - cam.y, lk = r.lk || {};
+  var o = { skin: lk.skin, hair: lk.hair, tunic: lk.tunic, legs: lk.legs, boots: lk.boots, armor: lk.armor, helm: lk.helm, hat: lk.hat, weapon: lk.weapon, wcol: lk.wcol, shield: lk.shield, dir: r.dir, back: r.back, step: r.step, moving: r.mv, swing: r.swing, hurt: r.hurtT, time: G.time, seed: r.x };
+  ctx.save(); if (r.dead) ctx.globalAlpha = 0.35; ctx.translate(sx, sy); ctx.scale(z, z); TR.drawPerson(ctx, 0, 0, o); ctx.restore();
+  ctx.font = '600 ' + Math.round(11 * z) + 'px Lexend, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)';
+  var label = r.n + (r.dead ? ' (fallen)' : ''); ctx.strokeText(label, sx, sy - 30 * z); ctx.fillStyle = '#9fe0ff'; ctx.fillText(label, sx, sy - 30 * z);
+  hpBar(sx, sy - 27 * z, 28 * z, r.hp / (r.mh || 1), '#5ad06a');
+  if (r.swing > 0.05 && G.opts.fx !== 'simple' && !(lk.weapon && TR.GEAR[lk.weapon] && TR.GEAR[lk.weapon].bow)) { ctx.strokeStyle = 'rgba(255,255,255,' + (r.swing * 0.6).toFixed(2) + ')'; ctx.lineWidth = 3 * z; ctx.beginPath(); var d0 = r.dir > 0 ? 0 : Math.PI; ctx.arc(sx, sy - 4 * z, 17 * z, d0 - 1.1 + (1 - r.swing) * 0.8 * r.dir, d0 + 0.6 * r.dir, r.dir < 0); ctx.stroke(); }
+  if (r.say && G.now < r.say.until) bubble(sx, sy - 40 * z, r.say, z);
+}
+function drawRemotePet(q, r, ts, z) {
+  var sx = q.x * ts - cam.x, sy = q.y * ts - cam.y, M = TR.MONSTERS[q.id]; if (!M) return;
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(z, z); TR.drawMonster(ctx, 0, 0, M, { dir: q.dir, step: q.step, time: G.time, pet: true, seed: q.x }); ctx.restore();
+  ctx.font = '600 ' + Math.round(10 * z) + 'px Lexend, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)';
+  var ly = sy - (M.size || 0.8) * 24 * z - 8 * z; ctx.strokeText('♥ ' + q.name, sx, ly); ctx.fillStyle = '#ffb0c8'; ctx.fillText('♥ ' + q.name, sx, ly);
 }
 TR.drawPreview = function (c, look) {
   var g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.save(); g.translate(c.width / 2, c.height * 0.62); g.scale(3, 3);
@@ -381,6 +408,7 @@ function loop(t) {
   if (!running) return;
   var dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
   if (!G.paused) TR.update(dt);
+  if (TR.net) TR.net.tick(dt);
   render();
   requestAnimationFrame(loop);
 }
@@ -445,6 +473,7 @@ function keyDown(e) {
   else if (k === 'b' || k === 'B') TR.ui.toggle('spells');
   else if (k === 'm' || k === 'M') TR.ui.toggle('map');
   else if (k === 'j' || k === 'J') TR.ui.toggle('quests');
+  else if ((k === 'q' || k === 'Q') && TR.net && TR.net.on) TR.ui.toggle('say');
   else if (k === 'h' || k === 'H' || k === '?') TR.ui.toggle('help');
   else if (k === 't' || k === 'T') TR.tame();
   else if (k === '+' || k === '=') { G.opts.zoom = TR.clamp((G.opts.zoom || zoom()) + 0.25, 0.75, 2.5); TR.saveOpts(); }
