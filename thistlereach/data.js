@@ -11,6 +11,7 @@ TR.SKILLS = [
   { id: 'blades', name: 'Blades', cat: 'Combat', stat: 'str', icon: '🗡️', d: 'Fighting with swords, daggers, axes and staffs. Use it by hitting monsters up close.' },
   { id: 'archery', name: 'Archery', cat: 'Combat', stat: 'dex', icon: '🏹', d: 'Shooting a bow. Needs arrows in your pack.' },
   { id: 'spellcraft', name: 'Spellcraft', cat: 'Combat', stat: 'int', icon: '✨', d: 'Casting spells. Higher skill opens new spells and makes them stronger.' },
+  { id: 'meditation', name: 'Meditation', cat: 'Combat', stat: 'int', icon: '🧘', d: 'Calming your mind so mana comes back faster. Mana always returns a bit faster as this grows, and much faster while you meditate (G, or Meditate in the Spells panel). Moving, fighting or getting hit stops it. Heavy armor makes it harder.' },
   { id: 'defense', name: 'Defense', cat: 'Combat', stat: 'dex', icon: '🛡️', d: 'Blocking and dodging hits. A shield blocks far more often.' },
   { id: 'healing', name: 'Healing', cat: 'Combat', stat: 'int', icon: '🩹', d: 'Using bandages. Higher skill heals more and faster.' },
   { id: 'mining', name: 'Mining', cat: 'Gathering', stat: 'str', icon: '⛏️', d: 'Digging ore from mountains and cave walls, and smelting ore into ingots at a forge. Needs a pickaxe.' },

@@ -51,6 +51,7 @@ function drawHot() {
     var b = document.createElement('button'); b.className = 'hs'; b.dataset.k = i;
     if (!h) { b.innerHTML = '<small>' + (i + 1) + '</small>'; b.setAttribute('aria-label', 'Empty hotbar slot ' + (i + 1)); b.classList.add('empty'); }
     else if (h.i) { var n = TR.count(h.i); b.innerHTML = '<small>' + (i + 1) + '</small><span>' + TR.ITEMS[h.i].icon + '</span><em>' + n + '</em>'; b.setAttribute('aria-label', TR.ITEMS[h.i].name + ', ' + n + ' left, key ' + (i + 1)); if (!n) b.classList.add('off'); }
+    else if (h.a === 'meditate') { b.innerHTML = '<small>' + (i + 1) + '</small><span>🧘</span><em>G</em>'; b.setAttribute('aria-label', 'Meditate to get mana back faster, key ' + (i + 1)); }
     else if (h.a === 'tame') { b.innerHTML = '<small>' + (i + 1) + '</small><span>🐾</span><em>T</em>'; b.setAttribute('aria-label', 'Tame the animal you are targeting, key ' + (i + 1)); }
     else { var S = TR.SPELL[h.s]; b.innerHTML = '<small>' + (i + 1) + '</small><span>' + S.icon + '</span><em>' + S.mana + '</em>'; b.setAttribute('aria-label', 'Cast ' + S.name + ', ' + S.mana + ' mana, key ' + (i + 1)); if (p.mana < S.mana || TR.skill('spellcraft') < S.req) b.classList.add('off'); }
     b.onclick = function () { TR.audio(); TR.useHot(i); };
@@ -103,7 +104,7 @@ function render(force) {
     case 'tmap': t = '🗺️ Treasure Map'; html = '<canvas id="tmapc" width="320" height="320" aria-label="Treasure map with a red X"></canvas><p id="tmaphint"></p><p class="mut small">Stand on the X with a pickaxe in your pack, then use the map again to dig. A guardian will try to stop you.</p>'; break;
   }
   title.textContent = t; body.innerHTML = html; body.scrollTop = sc;
-  if (hotPick) { var hp = document.createElement('div'); hp.className = 'hotpick'; hp.innerHTML = '<p><b>Put on which hotbar slot?</b></p><div class="row">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var h = G.p.hot[i], lab = h ? (h.a ? '🐾' : h.i ? TR.ITEMS[h.i].icon : TR.SPELL[h.s].icon) : '·'; return '<button data-act="hotset" data-v="' + i + '" data-fk="hp' + i + '" aria-label="Slot ' + (i + 1) + '">' + (i + 1) + ' ' + lab + '</button>'; }).join('') + '</div><button class="g sm" data-act="hotcancel">Cancel</button>'; body.prepend(hp); }
+  if (hotPick) { var hp = document.createElement('div'); hp.className = 'hotpick'; hp.innerHTML = '<p><b>Put on which hotbar slot?</b></p><div class="row">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var h = G.p.hot[i], lab = h ? (h.a ? (h.a === 'meditate' ? '🧘' : '🐾') : h.i ? TR.ITEMS[h.i].icon : TR.SPELL[h.s].icon) : '·'; return '<button data-act="hotset" data-v="' + i + '" data-fk="hp' + i + '" aria-label="Slot ' + (i + 1) + '">' + (i + 1) + ' ' + lab + '</button>'; }).join('') + '</div><button class="g sm" data-act="hotcancel">Cancel</button>'; body.prepend(hp); }
   if (fk) { var el = body.querySelector('[data-fk="' + fk + '"]'); if (el) el.focus({ preventScroll: true }); }
   if (cur === 'map') drawBigMap();
   if (cur === 'tmap') drawTMap();
@@ -193,7 +194,7 @@ function craftHtml() {
   return h + '</div>';
 }
 function spellsHtml() {
-  var s = TR.skill('spellcraft'), h = '<p class="small">Your Spellcraft: <b>' + fmt1(s) + '</b> · Spell power ' + Math.round(TR.spellPower() * 100) + '%. New spells open as your skill grows. A spell can fizzle if your skill is close to what it needs.</p><div class="list">';
+  var s = TR.skill('spellcraft'), h = '<p class="small">Your Spellcraft: <b>' + fmt1(s) + '</b> · Spell power ' + Math.round(TR.spellPower() * 100) + '%. New spells open as your skill grows. A spell can fizzle if your skill is close to what it needs.</p><div class="row"><button data-act="meditate" data-fk="med">🧘 ' + (G.p.act && G.p.act.kind === 'meditate' ? 'Stop meditating' : 'Meditate') + '</button><button class="g sm" data-act="hotmed" data-fk="hmd">Put on hotbar</button><span class="small mut">Meditation ' + fmt1(TR.skill('meditation')) + ' · Mana ' + Math.floor(G.p.mana) + ' / ' + TR.maxMana() + ' · Stand still to get mana back faster (G).</span></div><div class="list">';
   TR.SPELLS.forEach(function (S) {
     var ok = s >= S.req;
     h += '<div class="rec' + (ok ? '' : ' no') + '"><span class="ic">' + S.icon + '</span><div class="grow"><b>' + S.name + '</b> <small class="mut">needs ' + S.req + ' · ' + S.mana + ' mana</small><br><small>' + esc(S.d) + (S.reag ? ' You have ' + TR.count(S.reag[0]) + '.' : '') + '</small></div><div class="col"><button class="sm" data-act="cast" data-v="' + S.id + '" data-fk="cs' + S.id + '"' + (ok ? '' : ' disabled') + '>Cast</button><button class="sm g" data-act="hotspell" data-v="' + S.id + '" data-fk="hs' + S.id + '">Hotbar</button></div></div>';
@@ -220,11 +221,12 @@ function helpHtml() {
     '<li><b>Use (E or ✋):</b> chop the tree, dig the rock, fish the water, pick the plant, open the chest or talk to the person next to you. You can also just tap them.</li>' +
     '<li><b>Fight (Space or ⚔):</b> attacks the nearest monster. Tap or click a monster to target it. Tab switches targets.</li>' +
     '<li><b>Hotbar (1–8):</b> bandages, potions, food and spells.</li>' +
-    '<li><b>Menus:</b> I backpack, C character, K skills, R craft, B spells, M map, J quests, T tame, Esc menu, + and − zoom.</li></ul>' +
+    '<li><b>Menus:</b> I backpack, C character, K skills, R craft, B spells, M map, J quests, T tame, G meditate, Esc menu, + and − zoom.</li></ul>' +
     '<h3>Skills and skill points</h3><p>You get better at what you do. Every swing, chop, cast or craft can raise that skill a little, up to 100. All your skills together can not go over ' + TR.SKILL_CAP + ' points, so you can master about seven skills. In the Skills menu, set skills to ▲ up, ▼ down or 🔒 locked to choose what you become. Guildmaster Pell can also teach any skill up to ' + TR.TRAIN_MAX + ' for gold.</p>' +
     '<h3>Gathering and crafting</h3><p>Buy a pickaxe, hatchet, fishing pole and other tools from Mabel. Smelt ore into ingots at the forge, then make weapons and armor at the anvil. Better materials (iron, silver, titanium, emberite; oak, ash, yew, ironwood) need more skill and are found farther from town or deep in dungeons.</p>' +
     '<h3>Danger</h3><p>No monster can enter Thistlereach. If you fall, you wake up beside Healer Wren. Your backpack and half your gold stay where you fell, marked with ❗ on your map. Your tools and the gear you wear stay with you. Keep valuables in the bank.</p>' +
     '<h3>Pets, home and treasure</h3><p>Raise Taming by taming animals (T). Up to ' + TR.MAX_PETS + ' pets follow you and fight beside you. Buy the fenced plot east of town from Guildmaster Pell for ' + TR.HOME.deed + ' gold, build a cottage, keep a chest, show off things on stands and add a hearth, garden or forge. Treasure maps come from dungeon chests and bosses: read one, walk to the X and dig with a pickaxe. Townsfolk with a ❗ over their heads have quests for you.</p>' +
+    '<h3>Meditation</h3><p>Meditation brings your mana back faster. It always helps a little, and while you meditate (G, the 🧘 hotbar button, or Meditate in the Spells panel) mana returns two to three times faster. Stay still: moving, fighting or getting hit stops it, and heavy armor makes it weaker. The skill grows while your mana fills.</p>' +
     '<h3>Getting home</h3><p>Everyone carries a Wayfarer\'s Stone. Use it and stand still for 6 seconds to return to Thistlereach, or to your home if you built one. It rests for 30 minutes after each use. Mabel the Provisioner sells Scrolls of Returning that do the same in 3 seconds. Moving or getting hit breaks the return. If you ever can\'t walk, choose Unstuck in the Menu.</p>' +
     '<h3>Playing with friends</h3><p>In the Menu, choose Play with friends. One person opens a room and shares the 6-character code, and friends type it to join. Friends close by fight the same monsters and share kill credit for bounties and quests. Talk with set phrases and emotes (Q). Each character still saves on its own device.</p>' +
     '<h3>Saving</h3><p>The game saves by itself on this device and browser every few seconds.</p>';
@@ -377,6 +379,7 @@ function onPanel(e) {
     case 'sel': var it = p.pack[+v]; sel = sel === it ? null : it; G.dropAsk = null; break;
     case 'pf': packFilter = v; break;
     case 'equip': if (sel) TR.equip(sel); sel = null; break;
+    case 'meditate': TR.meditate(); break;
     case 'recall': if (sel) { TR.startRecall(sel.id, v); sel = null; } break;
     case 'unstuck': TR.unstuck(); break;
     case 'use': if (sel) { TR.useItem(sel); if (p.pack.indexOf(sel) < 0) sel = null; } break;
@@ -440,6 +443,7 @@ function onPanel(e) {
     case 'stake': var sk2 = curArg && p.home.disp[curArg.idx]; if (sk2) { TR.addItem(p.pack, sk2); p.home.disp[curArg.idx] = null; curArg.icon = ''; TR.save(); } break;
     case 'release': TR.releasePet(v); break;
     case 'hottame': hotPick = { a: 'tame' }; break;
+    case 'hotmed': hotPick = { a: 'meditate' }; break;
     case 'full': try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); } catch (x2) {} break;
     case 'newchar': TR.save(); if (TR.net && TR.net.on && TR.net.leave) try { TR.net.leave(); } catch (e) { } G.noSave = true; location.reload(); return;
   }
@@ -497,7 +501,7 @@ function creator() {
     TR.setSlot(newSlot); TR.deleteSave(); G.noSave = false;
     go(TR.newPlayer({ name: name, look: JSON.parse(JSON.stringify(make.look)), skills: skills, stats: stats }), true);
   };
-  setTimeout(function () { $('#cname').focus(); }, 30);
+  setTimeout(function () { var c = $('#cname'); if (c) c.focus(); }, 30);
 }
 function go(p, fresh) {
   document.body.classList.remove('title'); $('#title').innerHTML = '';

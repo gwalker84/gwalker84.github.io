@@ -347,7 +347,7 @@ function render() {
   // soft dark edges around the screen
   if (G.opts.fx !== 'simple') { var vk = W + 'x' + H; if (vk !== vigKey) { vigKey = vk; vig = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75); vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,.32)'); } ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H); }
   // action bar over the player
-  if (p.act) { var pr = TR.clamp((G.now - p.act.start) / (p.act.until - p.act.start), 0, 1), bx = p.x * ts - cam.x - 16 * z, by = p.y * ts - cam.y - 30 * z; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(bx, by, 32 * z, 5 * z); ctx.fillStyle = p.act.kind === 'bandage' ? '#7dff9a' : '#ffd34d'; ctx.fillRect(bx + z, by + z, (30 * z) * pr, 3 * z); }
+  if (p.act) { var pr = p.act.kind === 'meditate' ? TR.clamp(p.mana / TR.maxMana(), 0, 1) : TR.clamp((G.now - p.act.start) / (p.act.until - p.act.start), 0, 1), bx = p.x * ts - cam.x - 16 * z, by = p.y * ts - cam.y - 30 * z; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(bx, by, 32 * z, 5 * z); ctx.fillStyle = p.act.kind === 'bandage' ? '#7dff9a' : p.act.kind === 'meditate' ? '#6fb6ff' : '#ffd34d'; ctx.fillRect(bx + z, by + z, (30 * z) * pr, 3 * z); }
   if (TR.ui) TR.ui.frame();
 }
 function hpBar(x, y, w, frac, col) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(x - w / 2, y, w, 5); ctx.fillStyle = col; ctx.fillRect(x - w / 2 + 1, y + 1, (w - 2) * TR.clamp(frac, 0, 1), 3); }
@@ -476,6 +476,7 @@ function keyDown(e) {
   else if ((k === 'q' || k === 'Q') && TR.net && TR.net.on) TR.ui.toggle('say');
   else if (k === 'h' || k === 'H' || k === '?') TR.ui.toggle('help');
   else if (k === 't' || k === 'T') TR.tame();
+  else if (k === 'g' || k === 'G') TR.meditate();
   else if (k === '+' || k === '=') { G.opts.zoom = TR.clamp((G.opts.zoom || zoom()) + 0.25, 0.75, 2.5); TR.saveOpts(); }
   else if (k === '-' || k === '_') { G.opts.zoom = TR.clamp((G.opts.zoom || zoom()) - 0.25, 0.75, 2.5); TR.saveOpts(); }
   else used = false;

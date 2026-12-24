@@ -158,6 +158,8 @@ TR.spellPower = function () { var w = G.p.eq.weapon, sp = 1 + TR.skill('spellcra
 TR.manaRegen = function () {
   var r = 0.25 + stat('int') / 160 + TR.skill('spellcraft') / 260;
   ['chest', 'legs'].forEach(function (s) { var it = G.p.eq[s]; if (it && it.g) { var st = TR.gearStats(it); if (st.heavy) r -= 0.18; if (st.regen) r += st.regen; } });
+  var med = TR.skill('meditation'); r += med / 250;
+  if (G.p.act && G.p.act.kind === 'meditate') { var heavy = ['chest', 'legs'].some(function (s) { var it = G.p.eq[s]; return it && it.g && TR.gearStats(it).heavy; }); r *= heavy ? 1.3 + med / 100 : 1.6 + med / 50; }
   if (G.p.buffs.insight > G.now) r *= 1.5; return Math.max(0.08, r);
 };
 TR.tier = function () { var b = Math.max(TR.skill('blades'), TR.skill('archery'), TR.skill('spellcraft')); return b < 30 ? 0 : b < 50 ? 1 : b < 70 ? 2 : b < 85 ? 3 : 4; };
@@ -250,7 +252,7 @@ TR.newPlayer = function (o) {
   var hot = [];
   if (has('spellcraft')) hot.push({ s: 'spark' });
   hot.push({ i: 'bandage' }, { i: 'pot_heal' }, { i: 'cooked_meat' });
-  if (has('spellcraft')) hot.push({ s: 'mend' });
+  if (has('spellcraft')) hot.push({ s: 'mend' }, { a: 'meditate' });
   if (has('taming')) hot.push({ a: 'tame' });
   while (hot.length < 8) hot.push(null);
   p.hot = hot;
@@ -432,6 +434,7 @@ function hurtPlayer(dmg, e, unblockable) {
   p.hp -= dmg; p.hurtT = 0.6; p.lastHit = G.now; floatText(p.x, p.y - 1, '-' + dmg, '#ff6b6b'); sfx('hurt');
   if (p.act && p.act.kind === 'bandage' && Math.random() < 0.3) { p.act.until += 0.6; }
   if (p.act && p.act.kind === 'recall') { p.act = null; msg('You are struck and lose your focus. The return fails.', 'warn'); }
+  if (p.act && p.act.kind === 'meditate') { p.act = null; msg('You are struck and stop meditating.', 'warn'); }
   if (M.poison && Math.random() < M.poison) { if (!p.poisonT || p.poisonT < G.now) msg('You are poisoned!', 'warn'); p.poisonT = G.now + 8; p.poisonDmg = Math.max(1, Math.round(M.dmg[0] / 3)); }
   if (M.slowHit) p.slowT = G.now + 2.5;
   if (p.hp <= 0) die();
@@ -551,6 +554,7 @@ function resolveHit(e, w) {
 TR.useHot = function (k) {
   var h = G.p.hot[k]; if (!h) return;
   if (h.a === 'tame') { TR.tame(); return; }
+  if (h.a === 'meditate') { TR.meditate(); return; }
   if (h.s) TR.cast(h.s); else if (h.i) { var it = G.p.pack.filter(function (x) { return x.id === h.i; })[0]; if (!it) { msg('You have no ' + TR.ITEMS[h.i].name + ' left.', 'warn'); return; } TR.useItem(it); }
 };
 TR.useItem = function (it) {
@@ -811,6 +815,15 @@ var STONE_REST = 30 * 60 * 1000;
 TR.stoneLeft = function () { return Math.max(0, (G.p.stoneAt || 0) - Date.now()); };
 TR.fmtLeft = function (ms) { var mn = Math.ceil(ms / 60000); return mn >= 2 ? mn + ' minutes' : Math.ceil(ms / 1000) + ' seconds'; };
 TR.recallDest = function () { var p = G.p; return p.home && p.home.built ? 'home' : 'town'; };
+TR.meditate = function () {
+  var p = G.p; if (p.dead) return;
+  if (p.act && p.act.kind === 'meditate') { p.act = null; msg('You stop meditating.', 'info'); return; }
+  if (p.mana >= TR.maxMana() - 0.01) { msg('Your mana is already full.', 'info'); return; }
+  if (G.now - (p.lastHit || -99) < 3) { msg('You are too shaken from the fight to meditate. Try again in a moment.', 'warn'); return; }
+  p.path = null; p.engage = null; G.keyMoved = false;
+  p.act = { kind: 'meditate', until: G.now + 1e6, start: G.now }; p.medT = Math.min(p.medT || 0, 2);
+  msg('You sit and calm your mind. Your mana comes back faster while you stay still.', 'info'); TR.ui && TR.ui.close();
+};
 TR.startRecall = function (id, dest) {
   var p = G.p; if (p.dead) return; dest = dest || TR.recallDest();
   if (id === 'waystone' && TR.stoneLeft() > 0) { msg('Your Wayfarer\'s Stone is still resting. It is ready again in ' + TR.fmtLeft(TR.stoneLeft()) + '.', 'warn'); return; }
@@ -906,7 +919,7 @@ TR.update = function (dt) {
     if (K.ArrowLeft || K.a || K.A) mx -= 1; if (K.ArrowRight || K.d || K.D) mx += 1; if (K.ArrowUp || K.w || K.W) my -= 1; if (K.ArrowDown || K.s || K.S) my += 1;
     if (G.joy.x || G.joy.y) { mx = G.joy.x; my = G.joy.y; }
     G.keyMoved = !!(mx || my);
-    if (G.keyMoved) { p.path = null; p.engage = null; if (p.act && p.act.kind === 'recall') msg('You moved, so the return was broken.', 'warn'); if (p.act && p.act.kind !== 'bandage') p.act = null; }
+    if (G.keyMoved) { p.path = null; p.engage = null; if (p.act && p.act.kind === 'recall') msg('You moved, so the return was broken.', 'warn'); if (p.act && p.act.kind === 'meditate') msg('You stop meditating.', 'info'); if (p.act && p.act.kind !== 'bandage') p.act = null; }
     // follow a path or chase a target
     if (!G.keyMoved && p.engage) {
       var e = p.engage; if (e.hp <= 0 || !G.map.mobs.includes(e)) p.engage = null;
@@ -941,6 +954,15 @@ TR.update = function (dt) {
     var inCombat = G.now - (p.lastHit || -99) < 5;
     p.hp = Math.min(TR.maxHp(), p.hp + dt * (0.12 + eqMods('regen') * 0.25 + (inCombat ? 0 : 0.35) + TR.skill('healing') / 600));
     p.mana = Math.min(TR.maxMana(), p.mana + dt * TR.manaRegen());
+    // meditation: skill gains while mana is filling, glow while meditating
+    if (p.mana < TR.maxMana() - 0.01) {
+      p.medT = (p.medT || 0) - dt;
+      if (p.medT <= 0) { var medOn = p.act && p.act.kind === 'meditate'; p.medT = medOn ? 4 : 14; TR.gain('meditation', 20 + (1 - p.mana / TR.maxMana()) * 60, medOn); }
+    }
+    if (p.act && p.act.kind === 'meditate') {
+      p.medFx = (p.medFx || 0) - dt; if (p.medFx <= 0) { p.medFx = 0.5; sparks(p.x, p.y - 0.7, '#9cc8ff', 2); }
+      if (p.mana >= TR.maxMana() - 0.01) { p.act = null; msg('Your mind is clear and your mana is full.', 'info'); }
+    }
     p.stam = Math.min(TR.maxStam(), p.stam + dt * 2.5);
     if (p.food && p.food.until > G.now) { p.hp = Math.min(TR.maxHp(), p.hp + p.food.rate * dt); p.mana = Math.min(TR.maxMana(), p.mana + p.food.mana * dt); }
     if (p.poisonT > G.now) { p.pTick = (p.pTick || 0) - dt; if (p.pTick <= 0) { p.pTick = 1.5; p.hp -= p.poisonDmg; floatText(p.x, p.y - 1, '-' + p.poisonDmg, '#9bff5a'); if (p.hp <= 0) die(); } }
