@@ -139,6 +139,7 @@ function hostGone() {
 }
 
 /* ---------- leave ---------- */
+N.escrow = function () { return Object.keys(offers).map(function (k) { return offers[k].it; }); };
 N.leave = function () {
   if (!N.on && !N.connecting) return;
   leaving = true;

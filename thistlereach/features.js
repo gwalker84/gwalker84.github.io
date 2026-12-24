@@ -113,12 +113,28 @@ TR.finishDig = function (a) {
   var p = G.p, it = a.it, m = G.map, i = p.pack.indexOf(it); if (i < 0) return;
   p.pack.splice(i, 1); TR.sfx('mine'); TR.gain('mining', 30 + it.tier * 20, true);
   var k = it.ty * m.w + it.tx, chest = { k: 'tchest', solid: 1, locked: 1, tier: it.tier, name: 'Buried treasure' };
-  m.objs[k] = chest; if (Math.floor(p.y) === it.ty && Math.floor(p.x) === it.tx) { p.y += 1; if (TR.solidAt(m, Math.floor(p.x), Math.floor(p.y))) p.y -= 2; }
+  m.objs[k] = chest; p.digs = (p.digs || []).filter(function (d) { return d.tx !== it.tx || d.ty !== it.ty; }); p.digs.push({ tx: it.tx, ty: it.ty, tier: it.tier }); if (Math.floor(p.y) === it.ty && Math.floor(p.x) === it.tx) { p.y += 1; if (TR.solidAt(m, Math.floor(p.x), Math.floor(p.y))) p.y -= 2; }
   if (TR.net && TR.net.mirror()) { TR.net.spawnReq('guardian' + it.tier, it.tx + 0.5 + 1.5, it.ty + 0.5, it.tx + 0.5, it.ty + 0.5); TR.sfx('boss'); msg('You hit something hard... a chest! A Treasure Guardian rises to protect it!', 'warn'); return; }
   var g = TR.spawnMob(m, 'guardian' + it.tier, it.tx + 0.5 + (Math.random() < 0.5 ? 1.5 : -1.5), it.ty + 0.5);
   if (TR.solidAt(m, Math.floor(g.x), Math.floor(g.y))) { g.x = it.tx + 0.5; g.y = it.ty + 1.5; }
   g.angry = true; g.st = 'chase'; g.chest = chest; g.sx = it.tx + 0.5; g.sy = it.ty + 0.5;
   TR.sfx('boss'); msg('You hit something hard... a chest! A Treasure Guardian rises to protect it!', 'warn'); TR.ui.toast('A Treasure Guardian appears!');
+};
+// dug-up chests are kept with the character, so closing the page before opening one doesn't lose it
+TR.restoreDigs = function () {
+  var p = G.p, w = TR.getMap('world'); if (!p.digs || !p.digs.length) return;
+  p.digs.forEach(function (d) { var k = d.ty * w.w + d.tx; if (!w.objs[k]) w.objs[k] = { k: 'tchest', solid: 1, locked: 1, tier: d.tier, name: 'Buried treasure' }; });
+};
+// a sealed chest whose guardian is gone (closed page, wandered off) gets a new guardian when you come near
+TR.checkDigs = function () {
+  var p = G.p, m = G.map; if (!p.digs || !p.digs.length || m.kind !== 'world' || (TR.net && TR.net.mirror())) return;
+  p.digs.forEach(function (d) {
+    var o = m.objs[d.ty * m.w + d.tx]; if (!o || o.k !== 'tchest' || !o.locked) return;
+    if (Math.hypot(d.tx + 0.5 - p.x, d.ty + 0.5 - p.y) > 9) return;
+    if (m.mobs.some(function (e) { return e.chest === o && e.hp > 0; })) return;
+    var g = TR.spawnMob(m, 'guardian' + d.tier, d.tx + 2, d.ty + 0.5); if (TR.solidAt(m, Math.floor(g.x), Math.floor(g.y))) { g.x = d.tx + 0.5; g.y = d.ty + 1.5; }
+    g.chest = o; g.sx = d.tx + 0.5; g.sy = d.ty + 0.5; msg('A Treasure Guardian rises to protect the buried chest!', 'warn');
+  });
 };
 TR.openTChest = function (o, key) {
   if (o.locked) { msg('The chest is sealed. Defeat the Treasure Guardian first.', 'warn'); return; }
@@ -126,7 +142,7 @@ TR.openTChest = function (o, key) {
   for (var i = 0; i < 1 + t; i++) items.push(TR.randomGear(t + 1, i === 0 ? 2 : 0));
   items.push({ id: ['gem_amethyst', 'gem_sapphire', 'gem_ruby'][Math.min(2, t - 1)], n: TR.rint(1, 2 + t) });
   if (Math.random() < 0.15) { var mp = TR.makeTreasureMap(Math.min(3, t + 1)); if (mp) items.push(mp); }
-  delete G.map.objs[key];
+  delete G.map.objs[key]; var kx = key % G.map.w, ky = Math.floor(key / G.map.w); G.p.digs = (G.p.digs || []).filter(function (d) { return d.tx !== kx || d.ty !== ky; });
   TR.lootObj({ k: 'chest', items: items, gold: gold }, null);
   msg('You found the buried treasure!', 'quest'); G.p.treasures = (G.p.treasures || 0) + 1; TR.save();
 };

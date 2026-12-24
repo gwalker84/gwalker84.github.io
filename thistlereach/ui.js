@@ -335,7 +335,7 @@ function standHtml() {
   var p = G.p, o = curArg, it = p.home && o && p.home.disp[o.idx];
   var h = '<p class="small mut">Show off something you made or found. It sits on the stand in your cottage.</p>';
   if (it) h += detailHtml(it, 'stand') + '<button data-act="stake" data-fk="stk">Take it back</button>';
-  else { var l = sortPack(p.pack).filter(function (x) { return x.it.g || ['quest', 'map'].indexOf(TR.ITEMS[x.it.id].t) < 0; }); h += '<h3>Pick something to show</h3><div class="list">' + (l.length ? l.map(function (x) { return '<button class="it ' + RAR[TR.rarity(x.it)] + '" data-act="sput" data-v="' + x.i + '" data-fk="sp' + x.i + '"><span class="ic">' + TR.itemIcon(x.it) + '</span><span class="nm">' + esc(TR.itemName(x.it)) + '</span></button>'; }).join('') : '<p class="mut">Your pack is empty.</p>') + '</div>'; }
+  else { var l = sortPack(p.pack).filter(function (x) { return x.it.g || (['quest', 'map'].indexOf(TR.ITEMS[x.it.id].t) < 0 && !TR.ITEMS[x.it.id].bound); }); h += '<h3>Pick something to show</h3><div class="list">' + (l.length ? l.map(function (x) { return '<button class="it ' + RAR[TR.rarity(x.it)] + '" data-act="sput" data-v="' + x.i + '" data-fk="sp' + x.i + '"><span class="ic">' + TR.itemIcon(x.it) + '</span><span class="nm">' + esc(TR.itemName(x.it)) + '</span></button>'; }).join('') : '<p class="mut">Your pack is empty.</p>') + '</div>'; }
   return h;
 }
 function drawTMap() {
@@ -440,9 +440,9 @@ function onPanel(e) {
     case 'buildhome': TR.buildHome(); break;
     case 'buyup': TR.buyUpgrade(v); break;
     case 'bedopt': p.home.bed = b.checked; TR.save(); break;
-    case 'hdep': var hd = p.pack[+v]; if (!hd) break; if (p.home.chest.length >= TR.homeCap() && !(hd.id && TR.isStack(hd) && p.home.chest.some(function (x) { return x.id === hd.id; }))) { TR.msg('Your home chest is full.', 'warn'); break; } p.pack.splice(+v, 1); TR.addItem(p.home.chest, hd); TR.save(); break;
+    case 'hdep': var hd = p.pack[+v]; if (!hd) break; if (hd.id && TR.ITEMS[hd.id].bound) { TR.msg('Keep your Wayfarer\'s Stone with you.', 'info'); break; } if (p.home.chest.length >= TR.homeCap() && !(hd.id && TR.isStack(hd) && p.home.chest.some(function (x) { return x.id === hd.id; }))) { TR.msg('Your home chest is full.', 'warn'); break; } p.pack.splice(+v, 1); TR.addItem(p.home.chest, hd); TR.save(); break;
     case 'hwd': var hw = p.home.chest.splice(+v, 1)[0]; if (hw) TR.addItem(p.pack, hw); TR.save(); break;
-    case 'sput': var sp = p.pack[+v]; if (!sp || !curArg) break; if (sp.id && sp.n > 1) { TR.take(sp.id, 1); sp = { id: sp.id, n: 1 }; } else p.pack.splice(+v, 1); p.home.disp[curArg.idx] = sp; curArg.icon = TR.itemIcon(sp); TR.msg('You set ' + TR.itemName(sp) + ' on the stand.', 'info'); TR.save(); break;
+    case 'sput': var sp = p.pack[+v]; if (!sp || !curArg) break; if (sp.id && TR.ITEMS[sp.id].bound) { TR.msg('Keep your Wayfarer\'s Stone with you.', 'info'); break; } if (sp.id && sp.n > 1) { TR.take(sp.id, 1); sp = { id: sp.id, n: 1 }; } else p.pack.splice(+v, 1); p.home.disp[curArg.idx] = sp; curArg.icon = TR.itemIcon(sp); TR.msg('You set ' + TR.itemName(sp) + ' on the stand.', 'info'); TR.save(); break;
     case 'stake': var sk2 = curArg && p.home.disp[curArg.idx]; if (sk2) { TR.addItem(p.pack, sk2); p.home.disp[curArg.idx] = null; curArg.icon = ''; TR.save(); } break;
     case 'release': TR.releasePet(v); break;
     case 'hottame': hotPick = { a: 'tame' }; break;

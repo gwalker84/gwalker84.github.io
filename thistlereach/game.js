@@ -103,11 +103,14 @@ TR.GAIN_SIZES = [{ n: 'Off', s: 0 }, { n: 'Small', s: 0.62 }, { n: 'Medium', s: 
 /* ---------------- audio ---------------- */
 var AC = null, master = null, musicGain = null, musicNext = 0, musicStep = 0;
 function audio() {
-  if (AC) return AC;
+  if (AC) { if (AC.state !== 'running' && AC.resume) try { AC.resume(); } catch (e) { } return AC; }
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination); musicGain = AC.createGain(); musicGain.gain.value = G.opts.music ? 0.5 : 0; musicGain.connect(master); } catch (e) { AC = null; }
   return AC;
 }
 TR.audio = audio;
+// phones pause sound when you switch apps or lock the screen; wake it on the next touch or key
+['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { addEventListener(ev, function () { if (AC && AC.state !== 'running') audio(); }, { passive: true, capture: true }); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && AC && AC.state !== 'running') audio(); });
 function tone(f, d, type, vol, slide, dest) {
   if (!AC) return; var t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
   o.type = type || 'square'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, slide), t + d);
@@ -984,7 +987,7 @@ TR.update = function (dt) {
   }
   // objects that expire or regrow
   G.objT = (G.objT || 0) - dt;
-  if (G.objT <= 0) { G.objT = 1; Object.keys(m.objs).forEach(function (k) { var o = m.objs[k]; if (o.until && G.now > o.until) delete m.objs[k]; if (o.k === 'plant' && o.empty && G.now > o.regrow) o.empty = 0; }); }
+  if (G.objT <= 0) { G.objT = 1; if (TR.checkDigs) TR.checkDigs(); Object.keys(m.objs).forEach(function (k) { var o = m.objs[k]; if (o.until && G.now > o.until) delete m.objs[k]; if (o.k === 'plant' && o.empty && G.now > o.regrow) o.empty = 0; }); }
   updateMobs(dt); updateNpcs(dt); worldSpawns(dt);
   // projectiles
   for (var i = G.proj.length - 1; i >= 0; i--) {
@@ -1016,7 +1019,9 @@ function save() {
   try {
     var p = G.p, o = JSON.parse(JSON.stringify(p, function (k, v) { return k === 'explored' || k === 'path' || k === 'engage' || k === 'act' || k === 'onArrive' ? undefined : v; }));
     o.explored = {}; for (var id in p.explored) o.explored[id] = b64(p.explored[id]);
-    o.x = p.x; o.y = p.y; o.savedAt = Date.now();
+    o.x = p.x; o.y = p.y; o.savedAt = Date.now(); if (p.dead) o.hp = 0;
+    // items offered to a friend and not yet taken stay yours if the page closes
+    if (TR.net && TR.net.escrow) TR.net.escrow().forEach(function (it) { o.pack.push(JSON.parse(JSON.stringify(it))); });
     // timers count from when the page opened, so keep buffs as time left and drop the rest
     o.buffs = {}; for (var bk in p.buffs) { var left = p.buffs[bk] - G.now; if (left > 0) o.buffs[bk] = { left: left }; }
     ['castCd', 'potCd', 'lastHit', 'slowT', 'poisonT', 'food', 'medT', 'medFx', 'atkCd', 'pTick'].forEach(function (k2) { delete o[k2]; });
@@ -1033,7 +1038,12 @@ TR.load = function () {
   try {
     var o = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!o) return null;
     var ex = {}; for (var id in o.explored) ex[id] = unb64(o.explored[id]); o.explored = ex;
-    if (!o.pack.some(function (it) { return it.id === 'waystone'; }) && !(o.bank || []).some(function (it) { return it.id === 'waystone'; })) o.pack.push({ id: 'waystone', n: 1 });
+    // exactly one Wayfarer's Stone, kept in the pack
+    var isStone = function (it) { return it && it.id === 'waystone'; };
+    o.bank = (o.bank || []).filter(function (it) { return !isStone(it); });
+    if (o.home) { if (o.home.chest) o.home.chest = o.home.chest.filter(function (it) { return !isStone(it); }); if (o.home.disp) o.home.disp = o.home.disp.map(function (it) { return isStone(it) ? null : it; }); }
+    o.pack = o.pack.filter(function (it, i, a) { return !isStone(it) || a.findIndex(isStone) === i; });
+    var st0 = o.pack.filter(isStone)[0]; if (st0) st0.n = 1; else o.pack.push({ id: 'waystone', n: 1 });
     var bf = {}; for (var bk in (o.buffs || {})) { var bv = o.buffs[bk]; if (bv && typeof bv === 'object' && bv.left > 0) bf[bk] = G.now + Math.min(bv.left, 600); } o.buffs = bf;
     o.castCd = 0; o.potCd = 0; o.lastHit = -99; o.slowT = 0; o.poisonT = 0; o.food = null; o.medT = 0; o.atkCd = 0;
     o.dead = false; o.pets = o.pets || []; o.tq = o.tq || {}; o.home = o.home || null; o.buffs = o.buffs || {}; o.lost = o.lost || null; o.base0 = o.base0 || {}; o.bossKills = o.bossKills || {};
@@ -1052,9 +1062,12 @@ TR.start = function (p) {
   var x = p.x, y = p.y;
   if (x === undefined || TR.solidAt(m, Math.floor(x), Math.floor(y))) { x = m.start.x; y = m.start.y; }
   if (m.kind !== 'world') { x = m.start.x; y = m.start.y; }
-  p.hp = p.hp > 0 ? Math.min(p.hp, TR.maxHp()) : TR.maxHp(); p.mana = p.mana >= 0 ? p.mana : TR.maxMana(); p.stam = p.stam >= 0 ? p.stam : TR.maxStam();
+  p.hpSaved = p.hp; p.hp = p.hp > 0 ? Math.min(p.hp, TR.maxHp()) : TR.maxHp(); p.mana = p.mana >= 0 ? p.mana : TR.maxMana(); p.stam = p.stam >= 0 ? p.stam : TR.maxStam();
+  var wasDead = !(p.hpSaved > 0) && p.hpSaved !== undefined; delete p.hpSaved;
   if (p.lost) placeLost();
+  if (TR.restoreDigs) TR.restoreDigs();
   TR.enterMap(id, x, y);
+  if (wasDead) { p.hp = 0; TR.respawn(); }
   save();
 };
 })();
