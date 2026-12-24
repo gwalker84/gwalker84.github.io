@@ -224,7 +224,7 @@ TR.turnIn = function (k) {
 TR.newPlayer = function (o) {
   var tm = o.skills, st = o.stats;
   var p = { v: 1, name: o.name, look: o.look, str: st.str, dex: st.dex, int: st.int, skills: {}, locks: {}, pack: [], bank: [], eq: {}, gold: 100,
-    hot: [], buffs: {}, guide: {}, bounties: [], offers: [], kills: 0, deaths: 0, played: 0, bossKills: {}, explored: {}, lost: null, mapId: 'world' };
+    hot: [], buffs: {}, guide: {}, bounties: [], offers: [], pets: [], home: null, tq: {}, kills: 0, deaths: 0, played: 0, bossKills: {}, explored: {}, lost: null, mapId: 'world' };
   TR.SKILLS.forEach(function (s) { p.skills[s.id] = tm[s.id] || 0; p.locks[s.id] = 0; });
   p.base0 = JSON.parse(JSON.stringify(p.skills));
   function give(id, n) { TR.addItem(p.pack, { id: id, n: n }); }
@@ -251,6 +251,7 @@ TR.newPlayer = function (o) {
   if (has('spellcraft')) hot.push({ s: 'spark' });
   hot.push({ i: 'bandage' }, { i: 'pot_heal' }, { i: 'cooked_meat' });
   if (has('spellcraft')) hot.push({ s: 'mend' });
+  if (has('taming')) hot.push({ a: 'tame' });
   while (hot.length < 8) hot.push(null);
   p.hot = hot;
   return p;
@@ -260,7 +261,7 @@ TR.newPlayer = function (o) {
 TR.getMap = function (id) {
   if (G.maps[id]) return G.maps[id];
   var m = id === 'world' ? TR.makeWorld() : TR.makeDungeon(id.split('-')[0], +id.split('-')[1]);
-  G.maps[id] = m; return m;
+  G.maps[id] = m; if (id === 'world' && G.p && TR.applyHome) TR.applyHome(m); return m;
 };
 function exploredFor(id, m) { var e = G.p.explored[id]; if (!e || e.length !== Math.ceil(m.w * m.h / 8)) e = G.p.explored[id] = new Uint8Array(Math.ceil(m.w * m.h / 8)); return e; }
 TR.isExplored = function (id, m, i) { var e = G.p.explored[id]; return e && (e[i >> 3] & (1 << (i & 7))); };
@@ -272,7 +273,9 @@ function explore() {
   }
 }
 TR.enterMap = function (id, x, y) {
-  var m = TR.getMap(id), p = G.p;
+  var p = G.p, carry = null;
+  if (G.map && TR.pets) { TR.savePets(); carry = p.pets; G.map.mobs = G.map.mobs.filter(function (e) { return !e.pet; }); }
+  var m = TR.getMap(id);
   G.map = m; p.mapId = id; p.x = x; p.y = y; G.target = null; p.path = null; p.act = null; p.engage = null; G.proj = [];
   if (m.kind !== 'world') {
     if (!m.visited || G.now - (m.leftAt || 0) > 240) { m.mobs = []; m.spawns.forEach(function (s) { if (s.boss && m.bossDeadAt && G.now - m.bossDeadAt < 600) return; spawnMob(m, s.id, s.x, s.y); }); }
@@ -281,6 +284,7 @@ TR.enterMap = function (id, x, y) {
     if (!p.guide.dungeon) guideDone('dungeon');
     msg(m.dun.name + ', floor ' + m.floor + (m.floor === 3 ? '. Something big waits deeper inside...' : '.'), 'info');
   }
+  if (TR.bringPets) TR.bringPets(carry || p.pets);
   explore(); G.lastTile = -1;
   if (TR.ui) { TR.ui.dirty(); TR.ui.mapChanged(); }
 };
@@ -322,16 +326,18 @@ function lineClear(m, a, b) {
   return true;
 }
 TR.lineClear = lineClear;
-function hostile(mob) { return mob.M.ag !== 0 && mob.hp > 0; }
+function hostile(mob) { return !mob.pet && mob.M.ag !== 0 && mob.hp > 0; }
 TR.hostile = hostile;
+TR.dmgMob = function (e, d, s, c) { dmgMob(e, d, s, c); };
 
 function updateMobs(dt) {
   var m = G.map, p = G.p, alive = !p.dead;
   for (var i = m.mobs.length - 1; i >= 0; i--) {
     var e = m.mobs[i], M = e.M;
     if (e.hp <= 0) { m.mobs.splice(i, 1); continue; }
+    if (e.pet) { TR.updatePet(e, dt, m, p, moveBody); continue; }
     var d = dist(e, p);
-    if (m.kind === 'world' && d > 44 && e.st !== 'chase') { m.mobs.splice(i, 1); continue; }
+    if (m.kind === 'world' && d > 44 && e.st !== 'chase' && !M.guard) { m.mobs.splice(i, 1); continue; }
     if (d > 34) continue;
     e.cd -= dt; e.hurtT = Math.max(0, e.hurtT - dt * 3);
     if (e.poisonT > 0) { e.poisonT -= dt; e.pTick = (e.pTick || 0) - dt; if (e.pTick <= 0) { e.pTick = 1; dmgMob(e, 3 + Math.floor(TR.skill('blades') / 25), null, '#9bff5a'); } }
@@ -345,17 +351,18 @@ function updateMobs(dt) {
     if (e.st === 'flee') {
       e.fleeT -= dt; var ax = e.x - p.x, ay = e.y - p.y, al = Math.hypot(ax, ay) || 1; mx = ax / al; my = ay / al; if (e.fleeT <= 0 && d > 6) { e.st = 'idle'; e.hurtBy = 0; }
     } else if (e.st === 'chase') {
-      if (M.rng && d <= M.rng && d > 1.8 && lineClear(m, e, p)) {
-        if (e.cd <= 0) { e.cd = M.atk; shoot(e, p, M); }
-      } else if (d > range) {
-        if (lineClear(m, e, p) && d < 6) { mx = (p.x - e.x) / d; my = (p.y - e.y) / d; e.path = null; }
+      var tg = (e.foe && e.foe.pet && e.foe.hp > 0 && m.mobs.indexOf(e.foe) >= 0 && dist(e, e.foe) < 8) ? e.foe : p, dg = dist(e, tg);
+      if (M.rng && dg <= M.rng && dg > 1.8 && lineClear(m, e, tg)) {
+        if (e.cd <= 0) { e.cd = M.atk; shoot(e, tg, M); }
+      } else if (dg > range) {
+        if (lineClear(m, e, tg) && dg < 6) { mx = (tg.x - e.x) / dg; my = (tg.y - e.y) / dg; e.path = null; }
         else {
           e.pathT = (e.pathT || 0) - dt;
-          if (!e.path || e.pathT <= 0) { e.path = pathToward(m, e, p); e.pathT = 0.7 + Math.random() * 0.3; }
+          if (!e.path || e.pathT <= 0) { e.path = pathToward(m, e, tg); e.pathT = 0.7 + Math.random() * 0.3; }
           if (e.path && e.path.length) { var n0 = e.path[0], nd = Math.hypot(n0.x - e.x, n0.y - e.y); if (nd < 0.2) e.path.shift(); else { mx = (n0.x - e.x) / nd; my = (n0.y - e.y) / nd; } }
-          else if (d > 0.01) { mx = (p.x - e.x) / d; my = (p.y - e.y) / d; }
+          else if (dg > 0.01) { mx = (tg.x - e.x) / dg; my = (tg.y - e.y) / dg; }
         }
-      } else if (e.cd <= 0) { e.cd = M.atk; mobAttack(e); }
+      } else if (e.cd <= 0) { e.cd = M.atk; mobAttack(e, tg); }
       if (M.boss) bossSpecial(e, d);
     } else if (e.st === 'return') {
       var hd = Math.hypot(e.sx - e.x, e.sy - e.y); if (hd < 0.6) { e.st = 'idle'; e.hp = e.max; e.path = null; }
@@ -389,8 +396,10 @@ function bossSpecial(e, d) {
   }
 }
 function shoot(e, tgt, M) { G.proj.push({ x: e.x, y: e.y - 0.3, tx: tgt, sp: 7, c: M.bolt || '#fff', from: e, dmg: rint(M.dmg[0], M.dmg[1]), kind: 'mob', life: 3 }); }
-function mobAttack(e) {
-  var M = e.M, p = G.p; if (p.dead) return;
+function mobAttack(e, tg) {
+  var M = e.M, p = G.p;
+  if (tg && tg.pet) { if (Math.random() < 0.7) TR.petHurt(tg, Math.max(1, Math.round(rint(M.dmg[0], M.dmg[1]) * 0.8)), e); else floatText(tg.x, tg.y - 1, 'dodge', '#cde'); return; }
+  if (p.dead) return;
   var def = TR.skill('defense'), chance = clamp(0.55 + (M.sk - def) / 250, 0.1, 0.92);
   TR.gain('defense', M.sk, Math.random() > chance);
   if (Math.random() > chance) { floatText(p.x, p.y - 1, 'dodge', '#cde'); sfx('miss'); return; }
@@ -422,6 +431,9 @@ function killMob(e) {
   var items = [], luck = 1 + eqMods('luck') / 100;
   (M.loot || []).forEach(function (l) { if (Math.random() < l[1] * luck) items.push({ id: l[0], n: rint(l[2], l[3]) }); });
   var gold = M.gold ? Math.round(rint(M.gold[0], M.gold[1]) * luck) : 0;
+  if (TR.tqOnKill) items = items.concat(TR.tqOnKill(e));
+  if (M.guard && e.chest) { e.chest.locked = 0; msg('The guardian crumbles. The treasure chest is open!', 'quest'); TR.ui && TR.ui.toast('The treasure chest is open!'); }
+  if (G.map.dun && TR.makeTreasureMap && (M.boss || (G.map.floor === 3 && M.ag !== 0 && Math.random() < 0.03))) { var tmp = TR.makeTreasureMap(Math.min(3, G.map.dun.tier)); if (tmp) items.push(tmp); }
   var tier = M.tier || (G.map.kind === 'world' ? Math.max(1, Math.round(M.sk / 25)) : G.map.dun.tier + G.map.floor - 1);
   if (!M.boss && M.ag !== 0 && Math.random() < (0.05 + (M.chest || 0)) * luck) items.push(randomGear(tier));
   if (M.boss) {
@@ -437,6 +449,7 @@ function killMob(e) {
   var c = { k: 'corpse', name: 'Remains of ' + M.name, items: items, gold: gold, until: G.now + 120 };
   G.map.objs[spot.y * G.map.w + spot.x] = c;
   if (G.opts.autoloot && dist(e, p) < 2.2) lootObj(c, spot.y * G.map.w + spot.x);
+  if (TR.savePets) TR.savePets();
 }
 function freeSpot(m, x, y) {
   for (var r = 0; r < 4; r++) for (var yy = y - r; yy <= y + r; yy++) for (var xx = x - r; xx <= x + r; xx++) { if (TR.solidAt(m, xx, yy) || m.objs[yy * m.w + xx]) continue; var t = TR.tileAt(m, xx, yy); if (TR.TILE[t].stairs) continue; return { x: xx, y: yy }; }
@@ -478,6 +491,7 @@ function openChest(o) {
   var res = [['pot_heal', 1, 3], ['pot_mana', 1, 2], ['bandage', 5, 15], ['ore_' + G.map.ores[1], 2, 5], ['gem_amethyst', 1, 1], ['herb_moonpetal', 1, 3], ['arrow', 10, 30]];
   for (i = 0; i < 2; i++) { var r = res[rint(0, res.length - 1)]; items.push({ id: r[0], n: rint(r[1], r[2]) }); }
   if (tier >= 3 && Math.random() < 0.5) items.push({ id: ['gem_sapphire', 'gem_ruby'][rint(0, 1)], n: 1 });
+  if (Math.random() < (o.big ? 0.6 : 0.3)) { var mp = TR.makeTreasureMap(Math.min(3, G.map.dun.tier)); if (mp) items.push(mp); }
   lootObj({ k: 'chest', items: items, gold: gold }, null);
 }
 
@@ -513,12 +527,14 @@ function resolveHit(e, w) {
 }
 TR.useHot = function (k) {
   var h = G.p.hot[k]; if (!h) return;
+  if (h.a === 'tame') { TR.tame(); return; }
   if (h.s) TR.cast(h.s); else if (h.i) { var it = G.p.pack.filter(function (x) { return x.id === h.i; })[0]; if (!it) { msg('You have no ' + TR.ITEMS[h.i].name + ' left.', 'warn'); return; } TR.useItem(it); }
 };
 TR.useItem = function (it) {
   var p = G.p; if (p.dead) return;
   if (it.g) { TR.equip(it); return; }
   var I = TR.ITEMS[it.id];
+  if (it.id === 'tmap') { TR.useTreasureMap(it); return; }
   if (it.id === 'bandage') { bandage(); return; }
   if (I.t === 'food') {
     p.food = { left: I.heal, rate: I.heal / 10, mana: (I.mana || 0) / 10, until: G.now + 10 }; p.stam = Math.min(TR.maxStam(), p.stam + (I.stam || 10));
@@ -590,19 +606,19 @@ TR.cast = function (id) {
 };
 function nearestHostile(r) {
   var best = null, bd = r, p = G.p;
-  G.map.mobs.forEach(function (e) { if (e.hp <= 0) return; var d = dist(e, p); if (d < bd && (e.M.ag !== 0 || e === G.target)) { bd = d; best = e; } });
+  G.map.mobs.forEach(function (e) { if (e.hp <= 0 || e.pet) return; var d = dist(e, p); if (d < bd && (e.M.ag !== 0 || e === G.target)) { bd = d; best = e; } });
   return best;
 }
 TR.nearestHostile = nearestHostile;
 TR.attackKey = function () {
   var p = G.p; if (p.dead) return;
   var t = G.target && G.target.hp > 0 && dist(G.target, p) < 12 ? G.target : nearestHostile(10);
-  if (!t) { G.map.mobs.forEach(function (e) { if (!t && e.hp > 0 && dist(e, p) < 4) t = e; }); }
+  if (!t) { G.map.mobs.forEach(function (e) { if (!t && e.hp > 0 && !e.pet && dist(e, p) < 4) t = e; }); }
   if (!t) { msg('Nothing to fight nearby.', 'info'); return; }
   G.target = t; p.engage = t; p.path = null; p.act = null;
 };
 TR.cycleTarget = function () {
-  var p = G.p, list = G.map.mobs.filter(function (e) { return e.hp > 0 && dist(e, p) < 12; }).sort(function (a, b) { return dist(a, p) - dist(b, p); });
+  var p = G.p, list = G.map.mobs.filter(function (e) { return e.hp > 0 && !e.pet && dist(e, p) < 12; }).sort(function (a, b) { return dist(a, p) - dist(b, p); });
   if (!list.length) return; var i = list.indexOf(G.target); G.target = list[(i + 1) % list.length];
 };
 
@@ -716,6 +732,13 @@ TR.interactObj = function (o, key) {
   var p = G.p;
   if (o.k === 'corpse' || o.k === 'lostpack') { lootObj(o, key); return; }
   if (o.k === 'chest') { openChest(o); return; }
+  if (o.k === 'tchest') { TR.openTChest(o, key); return; }
+  if (o.k === 'sign') { TR.ui.open('home'); return; }
+  if (o.k === 'homechest') { TR.ui.open('homechest'); return; }
+  if (o.k === 'bed') { TR.sleep(); return; }
+  if (o.k === 'stand') { TR.ui.open('stand', o); return; }
+  if (o.k === 'planter') { TR.pickPlanter(o); return; }
+  if (o.k === 'trophywall') { var bk = Object.keys(p.bossKills || {}); msg(bk.length ? 'Your trophies: ' + bk.map(function (k2) { return TR.MONSTERS[k2].name; }).join(', ') + '.' : 'The wall is empty. Beat a dungeon boss to hang your first trophy.', 'info'); return; }
   if (o.k === 'bankbox') { TR.ui.openNpc(TR.NPCS.filter(function (n) { return n.id === 'odessa'; })[0], 'bank'); return; }
   if (o.k === 'board') { TR.ui.openNpc(TR.NPCS[0], 'bounty'); return; }
   if (o.k === 'entrance' || o.k === 'stairs') { TR.useStairs(o); return; }
@@ -754,8 +777,9 @@ TR.respawn = function () {
   if (p.lost) placeLost();
   p.gold -= Math.floor(p.gold / 2); p.pack = keep;
   p.dead = false; p.hp = Math.round(TR.maxHp() * 0.6); p.mana = TR.maxMana() / 2; p.stam = TR.maxStam(); p.poisonT = 0; p.slowT = 0;
-  leaveMap(); var w = TR.getMap('world'); TR.enterMap('world', w.home.x, w.home.y);
-  msg('You wake up next to Healer Wren. Your pack and half your gold were left where you fell (marked on your map). Your tools and the gear you wear are still with you.', 'quest');
+  leaveMap(); var w = TR.getMap('world'), atHome = p.home && p.home.built && p.home.bed, hp2 = TR.homePos ? TR.homePos() : null;
+  if (atHome) TR.enterMap('world', hp2.hx + 4.5, hp2.hy + 3.5); else TR.enterMap('world', w.home.x, w.home.y);
+  msg((atHome ? 'You wake up in your own bed.' : 'You wake up next to Healer Wren.') + ' Your pack and half your gold were left where you fell (marked on your map). Your tools and the gear you wear are still with you.', 'quest');
   save();
 };
 function placeLost() { var L = G.p.lost; if (!L) return; var m = TR.getMap(L.map); m.objs[L.y * m.w + L.x] = { k: 'lostpack', name: 'Your lost pack', items: L.items, gold: L.gold }; }
@@ -765,7 +789,7 @@ var spawnT = 0;
 function worldSpawns(dt) {
   var m = G.map; if (m.kind !== 'world') return;
   spawnT -= dt; if (spawnT > 0) return; spawnT = 1.2;
-  var p = G.p, near2 = m.mobs.filter(function (e) { return dist(e, p) < 26; }).length;
+  var p = G.p, near2 = m.mobs.filter(function (e) { return !e.pet && dist(e, p) < 26; }).length;
   if (near2 >= 14) return;
   for (var tries = 0; tries < 8; tries++) {
     var a = Math.random() * 7, r = rnd(13, 24), x = Math.floor(p.x + Math.cos(a) * r), y = Math.floor(p.y + Math.sin(a) * r);
@@ -830,7 +854,7 @@ TR.update = function (dt) {
       if (p.act && p.act.kind !== 'bandage') p.act = null;
     }
     // actions
-    if (p.act && G.now >= p.act.until) { var a = p.act; p.act = null; if (a.kind === 'bandage') finishBandage(); else finishGather(a); }
+    if (p.act && G.now >= p.act.until) { var a = p.act; p.act = null; if (a.kind === 'bandage') finishBandage(); else if (a.kind === 'tame') TR.finishTame(a); else if (a.kind === 'dig') TR.finishDig(a); else finishGather(a); }
     p.atkCd = (p.atkCd || 0) - dt; p.swing = Math.max(0, (p.swing || 0) - dt * 4); p.hurtT = Math.max(0, (p.hurtT || 0) - dt * 2);
     // regen
     var inCombat = G.now - (p.lastHit || -99) < 5;
@@ -882,6 +906,7 @@ function b64(u8) { var s = ''; for (var i = 0; i < u8.length; i++) s += String.f
 function unb64(s, n) { var b = atob(s), u = new Uint8Array(n || b.length); for (var i = 0; i < b.length && i < u.length; i++) u[i] = b.charCodeAt(i); return u; }
 function save() {
   if (!G.p || G.noSave) return;
+  if (TR.savePets && G.map) TR.savePets();
   try {
     var p = G.p, o = JSON.parse(JSON.stringify(p, function (k, v) { return k === 'explored' || k === 'path' || k === 'engage' || k === 'act' || k === 'onArrive' ? undefined : v; }));
     o.explored = {}; for (var id in p.explored) o.explored[id] = b64(p.explored[id]);
@@ -899,7 +924,7 @@ TR.load = function () {
   try {
     var o = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!o) return null;
     var ex = {}; for (var id in o.explored) ex[id] = unb64(o.explored[id]); o.explored = ex;
-    o.dead = false; o.buffs = o.buffs || {}; o.lost = o.lost || null; o.base0 = o.base0 || {}; o.bossKills = o.bossKills || {};
+    o.dead = false; o.pets = o.pets || []; o.tq = o.tq || {}; o.home = o.home || null; o.buffs = o.buffs || {}; o.lost = o.lost || null; o.base0 = o.base0 || {}; o.bossKills = o.bossKills || {};
     TR.SKILLS.forEach(function (s) { if (o.skills[s.id] === undefined) o.skills[s.id] = 0; if (o.locks[s.id] === undefined) o.locks[s.id] = 0; });
     return o;
   } catch (e) { return null; }

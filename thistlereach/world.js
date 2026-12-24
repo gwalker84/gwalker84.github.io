@@ -58,6 +58,7 @@ function fbm(x, y, s) { var v = 0, amp = 0.5, f = 1, tot = 0; for (var o = 0; o 
 
 TR.WORLD_W = 192; TR.WORLD_H = 192;
 TR.TOWN = { x: 80, y: 84, w: 33, h: 25 };
+TR.PLOT = { x: 116, y: 99, w: 12, h: 10 };
 TR.ENTRANCES = { crypt: { x: 124, y: 70 }, hollow: { x: 50, y: 134 }, frost: { x: 100, y: 25 }, ember: { x: 160, y: 158 } };
 var GROVE = { x: 38, y: 112, r: 14 }, ASHC = { x: 158, y: 156 };
 
@@ -72,6 +73,7 @@ TR.makeWorld = function () {
   var W = TR.WORLD_W, H = TR.WORLD_H, m = mkMap('world', W, H, 'world');
   var S = 9241, R = TR.rng(S);
   var forced = [{ x: TR.TOWN.x + TR.TOWN.w / 2, y: TR.TOWN.y + TR.TOWN.h / 2, r: 22, e: 0.5 }];
+  forced.push({ x: TR.PLOT.x + 6, y: TR.PLOT.y + 5, r: 10, e: 0.45 });
   Object.keys(TR.ENTRANCES).forEach(function (k) { var p = TR.ENTRANCES[k]; forced.push({ x: p.x, y: p.y, r: 6, e: 0.55 }); });
   var L = new Float32Array(W * H), E = new Float32Array(W * H), MO = new Float32Array(W * H);
   for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
@@ -129,6 +131,7 @@ TR.makeWorld = function () {
   building(TW.x + 21, TW.y + 14, 8, 6, 'wren');
   var bank = building(TW.x + 13, TW.y + 3, 6, 5, 'odessa');
   obj(TW.x + 14, TW.y + 4, { k: 'bankbox', solid: 1, name: 'Bank box' });
+  m.npcSpots.fenna = { x: cx - 5.5, y: cy + 4.5 }; m.npcSpots.tobin = { x: TW.x + 12.5, y: TW.y + 20.5 }; m.npcSpots.morrow = { x: cx + 6.5, y: cy - 3.5 }; m.npcSpots.ilsa = { x: cx + 0.5, y: TW.y + TW.h - 3.5 };
   obj(smithy.door.x + 2, smithy.door.y + 1, { k: 'forge', solid: 1, name: 'Forge' });
   obj(smithy.door.x + 3, smithy.door.y + 1, { k: 'anvil', solid: 1, name: 'Anvil' });
   obj(cx + 3, cy - 1, { k: 'oven', solid: 1, name: 'Stone oven' });
@@ -173,6 +176,17 @@ TR.makeWorld = function () {
     obj(p.x - 1, p.y - 1, { k: 'pillar', solid: 1, theme: k, name: 'Old stone' }); obj(p.x + 1, p.y - 1, { k: 'pillar', solid: 1, theme: k, name: 'Old stone' });
     m.entrances[k] = p;
   });
+  // the plot of land for sale east of town
+  var PL = TR.PLOT;
+  for (y = PL.y - 1; y <= PL.y + PL.h; y++) for (x = PL.x - 1; x <= PL.x + PL.w; x++) { var j2 = y * W + x; m.t[j2] = T.GRASS; m.b[j2] = B.TOWN; delete m.objs[j2]; }
+  for (x = PL.x - 1; x <= PL.x + PL.w; x++) { m.t[(PL.y - 1) * W + x] = T.FENCE; m.t[(PL.y + PL.h) * W + x] = T.FENCE; }
+  for (y = PL.y - 1; y <= PL.y + PL.h; y++) { m.t[y * W + PL.x - 1] = T.FENCE; m.t[y * W + PL.x + PL.w] = T.FENCE; }
+  m.t[(PL.y + 4) * W + PL.x - 1] = T.ROAD; m.t[(PL.y + 5) * W + PL.x - 1] = T.ROAD;
+  road({ x: TW.x + TW.w, y: cy }, { x: PL.x - 2, y: PL.y + 4 });
+  for (y = PL.y + 4; y <= PL.y + 5; y++) for (x = TW.x + TW.w; x < PL.x; x++) { var j3 = y * W + x; if (TR.TILE[m.t[j3]].solid && m.t[j3] !== T.FENCE) m.t[j3] = T.ROAD; else if (m.t[j3] !== T.FENCE) m.t[j3] = T.ROAD; delete m.objs[j3]; }
+  m.t[(PL.y + 4) * W + PL.x - 1] = T.ROAD; m.t[(PL.y + 5) * W + PL.x - 1] = T.ROAD;
+  obj(PL.x, PL.y + 3, { k: 'sign', solid: 1, name: 'Plot sign' });
+  m.plot = PL;
   // plants and graves
   for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
     i = y * W + x; t = m.t[i]; if (m.objs[i] || m.b[i] === B.TOWN) continue;

@@ -72,6 +72,7 @@ function buildChunk(m, cx, cy) {
   }
   return c;
 }
+TR.clearChunks = function () { chunks.clear(); };
 function chunk(m, cx, cy) {
   var k = m.id + ':' + cx + ':' + cy, c = chunks.get(k);
   if (c) { chunks.delete(k); chunks.set(k, c); return c; }
@@ -228,13 +229,15 @@ function hpBar(x, y, w, frac, col) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fill
 function drawMob(e, ts, z) {
   var sx = e.x * ts - cam.x, sy = e.y * ts - cam.y, M = e.M;
   ctx.save(); ctx.translate(sx, sy); ctx.scale(z, z); TR.drawMonster(ctx, 0, 0, M, { dir: e.dir, step: e.step, time: G.time, hurt: e.hurtT }); ctx.restore();
-  if (e.hp < e.max || e === G.target) hpBar(sx, sy - (M.size || 0.8) * 24 * z - 10 * z, (M.boss ? 60 : 30) * z, e.hp / e.max, M.ag === 0 ? '#ffe066' : '#ff5a4a');
+  if (e.pet) { var ly = sy - (M.size || 0.8) * 24 * z - 12 * z; hpBar(sx, ly, 30 * z, e.hp / e.max, '#5ad06a'); ctx.font = '600 ' + Math.round(10 * z) + 'px Lexend, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText('♥ ' + e.petName, sx, ly - 3 * z); ctx.fillStyle = '#ffb0c8'; ctx.fillText('♥ ' + e.petName, sx, ly - 3 * z); return; }
+  if (e.hp < e.max || e === G.target) hpBar(sx, sy - (M.size || 0.8) * 24 * z - 10 * z, (M.boss || M.guard ? 60 : 30) * z, e.hp / e.max, M.ag === 0 ? '#ffe066' : '#ff5a4a');
   if (e.poisonT > 0) { ctx.fillStyle = '#9bff5a'; ctx.fillRect(sx - 2, sy - (M.size || 0.8) * 24 * z - 16 * z, 4, 4); }
 }
 function drawNpc(n, ts, z) {
   var sx = n.x * ts - cam.x, sy = n.y * ts - cam.y, d = n.def;
-  ctx.save(); ctx.translate(sx, sy); ctx.scale(z, z); TR.drawPerson(ctx, 0, 0, { skin: '#d9a77a', hair: '#5a3a24', tunic: d.col, hat: d.hat, dir: n.dir, step: n.step, bob: Math.sin(G.time * 2 + n.sx) * 0.5 }); ctx.restore();
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(z, z); TR.drawPerson(ctx, 0, 0, { skin: d.id === 'ilsa' ? '#b07a52' : d.id === 'morrow' ? '#8a5a3a' : '#d9a77a', hair: d.id === 'fenna' || d.id === 'morrow' ? '#d8d8d0' : d.id === 'tobin' ? '#c9702a' : '#5a3a24', tunic: d.col, hat: d.hat, dir: n.dir, step: n.step, bob: Math.sin(G.time * 2 + n.sx) * 0.5, scale: d.id === 'tobin' ? 0.82 : 1, helm: d.id === 'ilsa' ? '#9aa4ae' : undefined }); ctx.restore();
   if (Math.hypot(n.x - G.p.x, n.y - G.p.y) < 7) { ctx.font = '600 ' + Math.round(11 * z) + 'px Lexend, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(d.name, sx, sy - 26 * z); ctx.fillStyle = '#ffe9a8'; ctx.fillText(d.name, sx, sy - 26 * z); }
+  var mk = d.role === 'folk' && TR.folkMark ? TR.folkMark(d.id) : ''; if (mk) { var by = sy - 40 * z + Math.sin(G.time * 4) * 2 * z; ctx.font = '700 ' + Math.round(20 * z) + 'px Fredoka, Lexend, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.strokeText(mk, sx, by); ctx.fillStyle = mk === '?' ? '#7dff9a' : '#ffd34d'; ctx.fillText(mk, sx, by); }
 }
 function drawPlayer(p, ts, z) {
   var sx = p.x * ts - cam.x, sy = p.y * ts - cam.y;
@@ -275,13 +278,13 @@ function tap(sx, sy) {
   var p = G.p, m = G.map; if (!p || p.dead || G.paused) return;
   TR.audio();
   var w = screenToWorld(sx, sy), best = null, bd = 9;
-  m.mobs.forEach(function (e) { if (e.hp <= 0) return; var d = Math.hypot(e.x - w.x, e.y - 0.25 - w.y); if (d < 0.55 + (e.M.size || 0.8) * 0.45 && d < bd) { bd = d; best = e; } });
-  if (best) { G.target = best; p.engage = best; p.path = null; p.act = null; return; }
+  m.mobs.forEach(function (e) { if (e.hp <= 0 || e.pet) return; var d = Math.hypot(e.x - w.x, e.y - 0.25 - w.y); if (d < 0.55 + (e.M.size || 0.8) * 0.45 && d < bd) { bd = d; best = e; } });
+  if (best) { if (best.M.ag === 0 && G.target !== best) { G.target = best; TR.msg('Targeted ' + best.M.name + '. Tap it again to attack, or press Tame (T).', 'info'); return; } G.target = best; p.engage = best; p.path = null; p.act = null; return; }
   var npc = TR.npcAt(w.x, w.y, 0.9);
   if (npc) { if (Math.hypot(npc.x - p.x, npc.y - p.y) < 1.8) TR.ui.openNpc(npc.def); else walkTo(npc.x, npc.y, 1, function () { TR.ui.openNpc(npc.def); }); return; }
   var tx = Math.floor(w.x), ty = Math.floor(w.y), k = ty * m.w + tx, o = m.objs[k];
   var adj = Math.abs(tx + 0.5 - p.x) < 1.6 && Math.abs(ty + 0.5 - p.y) < 1.6;
-  if (o && ['corpse', 'lostpack', 'chest', 'bankbox', 'board', 'entrance', 'stairs', 'forge', 'anvil', 'oven', 'campfire', 'plant', 'well'].indexOf(o.k) >= 0) {
+  if (o && ['corpse', 'lostpack', 'chest', 'bankbox', 'board', 'entrance', 'stairs', 'forge', 'anvil', 'oven', 'campfire', 'plant', 'well', 'tchest', 'sign', 'homechest', 'bed', 'stand', 'planter', 'trophywall'].indexOf(o.k) >= 0) {
     var go = function () { TR.interactObj(o, k); };
     if (adj && (o.solid || o.k === 'plant')) go(); else if (!o.solid) walkTo(tx, ty, 0, go); else walkTo(tx, ty, 1, go);
     return;
@@ -320,6 +323,7 @@ function keyDown(e) {
   else if (k === 'm' || k === 'M') TR.ui.toggle('map');
   else if (k === 'j' || k === 'J') TR.ui.toggle('quests');
   else if (k === 'h' || k === 'H' || k === '?') TR.ui.toggle('help');
+  else if (k === 't' || k === 'T') TR.tame();
   else if (k === '+' || k === '=') { G.opts.zoom = TR.clamp((G.opts.zoom || zoom()) + 0.25, 0.75, 2.5); TR.saveOpts(); }
   else if (k === '-' || k === '_') { G.opts.zoom = TR.clamp((G.opts.zoom || zoom()) - 0.25, 0.75, 2.5); TR.saveOpts(); }
   else used = false;

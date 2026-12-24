@@ -16,6 +16,7 @@ TR.SKILLS = [
   { id: 'mining', name: 'Mining', cat: 'Gathering', stat: 'str', icon: '⛏️', d: 'Digging ore from mountains and cave walls, and smelting ore into ingots at a forge. Needs a pickaxe.' },
   { id: 'woodcut', name: 'Woodcutting', cat: 'Gathering', stat: 'str', icon: '🪓', d: 'Chopping logs from trees. Needs a hatchet.' },
   { id: 'fishing', name: 'Fishing', cat: 'Gathering', stat: 'dex', icon: '🎣', d: 'Catching fish from the shore. Needs a fishing pole. Deep water holds bigger fish.' },
+  { id: 'taming', name: 'Taming', cat: 'Gathering', stat: 'int', icon: '🐾', d: 'Making wild animals into pets that follow you and help in fights. Target an animal and use Tame (T).' },
   { id: 'foraging', name: 'Foraging', cat: 'Gathering', stat: 'int', icon: '🌿', d: 'Picking flax and herbs. Each land grows different plants.' },
   { id: 'smithing', name: 'Smithing', cat: 'Crafting', stat: 'str', icon: '🔨', d: 'Making metal weapons, armor and tools at a forge and anvil. Needs a smith hammer.' },
   { id: 'bowyery', name: 'Bowcraft', cat: 'Crafting', stat: 'dex', icon: '🪵', d: 'Carving bows, arrows, staffs and wooden shields. Needs a carving knife.' },
@@ -245,26 +246,26 @@ TR.SPELL = byId(TR.SPELLS);
    rng: ranged attack range, loot: [[id, chance, min, max]], gold: [min,max], shape/colors for art */
 var M = TR.MONSTERS = {};
 function mon(id, o) { o.id = id; M[id] = o; }
-mon('rabbit', { name: 'Rabbit', hp: 6, dmg: [0, 0], arm: 0, sk: 5, spd: 3.2, atk: 2, ag: 0, flee: 1, loot: [['raw_meat', 1, 1, 1], ['hide', 0.3, 1, 1]], gold: [0, 0], shape: 'rabbit', c1: '#b49a7a', size: 0.5 });
-mon('hen', { name: 'Prairie Hen', hp: 8, dmg: [0, 0], arm: 0, sk: 5, spd: 2.6, atk: 2, ag: 0, flee: 1, loot: [['feather', 1, 4, 10], ['raw_meat', 0.6, 1, 1]], gold: [0, 0], shape: 'bird', c1: '#a8763e', c2: '#e3c27a', size: 0.5 });
-mon('deer', { name: 'Deer', hp: 22, dmg: [0, 0], arm: 0, sk: 15, spd: 3.5, atk: 2, ag: 0, flee: 1, loot: [['raw_meat', 1, 2, 3], ['hide', 1, 1, 3]], gold: [0, 0], shape: 'deer', c1: '#9a6a3c', size: 0.85 });
-mon('mudrat', { name: 'Mud Rat', hp: 12, dmg: [1, 3], arm: 0, sk: 12, spd: 2.4, atk: 1.6, ag: 4, loot: [['raw_meat', 0.3, 1, 1], ['hide', 0.2, 1, 1]], gold: [1, 6], shape: 'rat', c1: '#6e5a48', size: 0.55 });
-mon('boar', { name: 'Tusk Boar', hp: 32, dmg: [3, 6], arm: 2, sk: 28, spd: 2.6, atk: 1.9, ag: -1, loot: [['raw_meat', 1, 2, 3], ['hide', 1, 1, 2]], gold: [0, 0], shape: 'boar', c1: '#5a4030', size: 0.75 });
-mon('wolf', { name: 'Bramble Wolf', hp: 42, dmg: [4, 8], arm: 2, sk: 38, spd: 3.1, atk: 1.7, ag: 6, loot: [['hide', 1, 1, 2], ['raw_meat', 0.5, 1, 2]], gold: [3, 12], shape: 'wolf', c1: '#6b6f5a', c2: '#3f4436', size: 0.8 });
-mon('thornling', { name: 'Thornling', hp: 36, dmg: [3, 7], arm: 4, sk: 32, spd: 1.8, atk: 2, ag: 5, loot: [['herb_redcap', 0.7, 1, 3], ['flax', 0.5, 2, 5], ['log_oak', 0.3, 1, 2]], gold: [4, 14], shape: 'plant', c1: '#3f8a3a', c2: '#c04a7a', size: 0.7 });
-mon('toad', { name: 'Mire Toad', hp: 46, dmg: [4, 9], arm: 3, sk: 40, spd: 2.0, atk: 2.2, ag: 5, poison: 0.3, loot: [['herb_bluesage', 0.8, 1, 3]], gold: [5, 18], shape: 'toad', c1: '#5d7a3a', c2: '#c9d36a', size: 0.75 });
+mon('rabbit', { tame: 0, name: 'Rabbit', hp: 6, dmg: [0, 0], arm: 0, sk: 5, spd: 3.2, atk: 2, ag: 0, flee: 1, loot: [['raw_meat', 1, 1, 1], ['hide', 0.3, 1, 1]], gold: [0, 0], shape: 'rabbit', c1: '#b49a7a', size: 0.5 });
+mon('hen', { tame: 5, name: 'Prairie Hen', hp: 8, dmg: [0, 0], arm: 0, sk: 5, spd: 2.6, atk: 2, ag: 0, flee: 1, loot: [['feather', 1, 4, 10], ['raw_meat', 0.6, 1, 1]], gold: [0, 0], shape: 'bird', c1: '#a8763e', c2: '#e3c27a', size: 0.5 });
+mon('deer', { tame: 15, name: 'Deer', hp: 22, dmg: [0, 0], arm: 0, sk: 15, spd: 3.5, atk: 2, ag: 0, flee: 1, loot: [['raw_meat', 1, 2, 3], ['hide', 1, 1, 3]], gold: [0, 0], shape: 'deer', c1: '#9a6a3c', size: 0.85 });
+mon('mudrat', { tame: 10, name: 'Mud Rat', hp: 12, dmg: [1, 3], arm: 0, sk: 12, spd: 2.4, atk: 1.6, ag: 4, loot: [['raw_meat', 0.3, 1, 1], ['hide', 0.2, 1, 1]], gold: [1, 6], shape: 'rat', c1: '#6e5a48', size: 0.55 });
+mon('boar', { tame: 25, name: 'Tusk Boar', hp: 32, dmg: [3, 6], arm: 2, sk: 28, spd: 2.6, atk: 1.9, ag: -1, loot: [['raw_meat', 1, 2, 3], ['hide', 1, 1, 2]], gold: [0, 0], shape: 'boar', c1: '#5a4030', size: 0.75 });
+mon('wolf', { tame: 40, name: 'Bramble Wolf', hp: 42, dmg: [4, 8], arm: 2, sk: 38, spd: 3.1, atk: 1.7, ag: 6, loot: [['hide', 1, 1, 2], ['raw_meat', 0.5, 1, 2]], gold: [3, 12], shape: 'wolf', c1: '#6b6f5a', c2: '#3f4436', size: 0.8 });
+mon('thornling', { tame: 35, name: 'Thornling', hp: 36, dmg: [3, 7], arm: 4, sk: 32, spd: 1.8, atk: 2, ag: 5, loot: [['herb_redcap', 0.7, 1, 3], ['flax', 0.5, 2, 5], ['log_oak', 0.3, 1, 2]], gold: [4, 14], shape: 'plant', c1: '#3f8a3a', c2: '#c04a7a', size: 0.7 });
+mon('toad', { tame: 45, name: 'Mire Toad', hp: 46, dmg: [4, 9], arm: 3, sk: 40, spd: 2.0, atk: 2.2, ag: 5, poison: 0.3, loot: [['herb_bluesage', 0.8, 1, 3]], gold: [5, 18], shape: 'toad', c1: '#5d7a3a', c2: '#c9d36a', size: 0.75 });
 mon('golem', { name: 'Stoneback Golem', hp: 95, dmg: [8, 14], arm: 14, sk: 55, spd: 1.5, atk: 2.6, ag: 4, loot: [['ore_iron', 0.8, 2, 5], ['ore_silver', 0.35, 1, 3], ['gem_amethyst', 0.15, 1, 1]], gold: [10, 30], shape: 'golem', c1: '#7d7a72', c2: '#5d8a4a', size: 1.0 });
-mon('wisp', { name: 'Frost Wisp', hp: 52, dmg: [6, 10], arm: 4, sk: 60, spd: 2.4, atk: 2.4, ag: 7, rng: 6, bolt: '#9fe3ff', slowHit: 1, loot: [['glowdust', 0.9, 1, 2], ['herb_moonpetal', 0.3, 1, 1]], gold: [10, 26], shape: 'wisp', c1: '#bdeeff', size: 0.6 });
+mon('wisp', { tame: 68, name: 'Frost Wisp', hp: 52, dmg: [6, 10], arm: 4, sk: 60, spd: 2.4, atk: 2.4, ag: 7, rng: 6, bolt: '#9fe3ff', slowHit: 1, loot: [['glowdust', 0.9, 1, 2], ['herb_moonpetal', 0.3, 1, 1]], gold: [10, 26], shape: 'wisp', c1: '#bdeeff', size: 0.6 });
 mon('troll', { name: 'Snow Troll', hp: 150, dmg: [12, 20], arm: 10, sk: 70, spd: 2.2, atk: 2.6, ag: 6, loot: [['frost_pelt', 0.6, 1, 2], ['hide', 0.8, 2, 3], ['gem_sapphire', 0.12, 1, 1]], gold: [20, 55], shape: 'troll', c1: '#dfe9ef', c2: '#7aa0b8', size: 1.15 });
 mon('imp', { name: 'Ember Imp', hp: 64, dmg: [7, 12], arm: 5, sk: 72, spd: 2.8, atk: 2.2, ag: 7, rng: 6, bolt: '#ff8a3d', loot: [['ember_shard', 0.8, 1, 2], ['herb_ashroot', 0.4, 1, 2]], gold: [14, 34], shape: 'imp', c1: '#d8452a', c2: '#ffcf4a', size: 0.65 });
-mon('hound', { name: 'Lava Hound', hp: 120, dmg: [11, 18], arm: 9, sk: 78, spd: 3.2, atk: 1.9, ag: 7, loot: [['ember_shard', 0.5, 1, 2], ['hide', 0.7, 1, 3], ['gem_ruby', 0.08, 1, 1]], gold: [20, 45], shape: 'wolf', c1: '#3a2a26', c2: '#ff6a2a', size: 0.9 });
+mon('hound', { tame: 82, name: 'Lava Hound', hp: 120, dmg: [11, 18], arm: 9, sk: 78, spd: 3.2, atk: 1.9, ag: 7, loot: [['ember_shard', 0.5, 1, 2], ['hide', 0.7, 1, 3], ['gem_ruby', 0.08, 1, 1]], gold: [20, 45], shape: 'wolf', c1: '#3a2a26', c2: '#ff6a2a', size: 0.9 });
 // dungeon dwellers
-mon('bat', { name: 'Cave Bat', hp: 16, dmg: [2, 4], arm: 0, sk: 25, spd: 3.6, atk: 1.3, ag: 6, loot: [], gold: [1, 6], shape: 'bat', c1: '#4a3a52', size: 0.55 });
+mon('bat', { tame: 30, name: 'Cave Bat', hp: 16, dmg: [2, 4], arm: 0, sk: 25, spd: 3.6, atk: 1.3, ag: 6, loot: [], gold: [1, 6], shape: 'bat', c1: '#4a3a52', size: 0.55 });
 mon('skeleton', { name: 'Skeleton', hp: 44, dmg: [4, 9], arm: 5, sk: 40, spd: 2.2, atk: 1.9, ag: 6, loot: [['bone', 0.9, 1, 3], ['arrow', 0.3, 3, 10]], gold: [6, 20], shape: 'skeleton', c1: '#e9e3cf', size: 0.8, chest: 0.05 });
 mon('crawler', { name: 'Grave Crawler', hp: 60, dmg: [6, 11], arm: 6, sk: 48, spd: 2.0, atk: 2.1, ag: 6, poison: 0.2, loot: [['bone', 0.6, 1, 2], ['herb_redcap', 0.4, 1, 2]], gold: [10, 28], shape: 'crawler', c1: '#6c7a5a', size: 0.85, chest: 0.06 });
-mon('spider', { name: 'Giant Spider', hp: 72, dmg: [6, 12], arm: 5, sk: 58, spd: 2.9, atk: 1.9, ag: 7, poison: 0.35, loot: [['silk', 0.9, 1, 3]], gold: [12, 30], shape: 'spider', c1: '#3b2f2a', c2: '#c94a3a', size: 0.95, chest: 0.06 });
-mon('webling', { name: 'Webling', hp: 24, dmg: [3, 6], arm: 2, sk: 45, spd: 3.4, atk: 1.4, ag: 7, poison: 0.2, loot: [['silk', 0.5, 1, 1]], gold: [2, 8], shape: 'spider', c1: '#5a4a40', c2: '#e2c25a', size: 0.55 });
-mon('beetle', { name: 'Ice Beetle', hp: 90, dmg: [9, 15], arm: 20, sk: 66, spd: 1.9, atk: 2.2, ag: 6, loot: [['ore_silver', 0.5, 1, 3], ['ore_titanium', 0.3, 1, 2], ['gem_sapphire', 0.08, 1, 1]], gold: [16, 40], shape: 'beetle', c1: '#5fa8d8', c2: '#dff4ff', size: 0.9, chest: 0.07 });
+mon('spider', { tame: 62, name: 'Giant Spider', hp: 72, dmg: [6, 12], arm: 5, sk: 58, spd: 2.9, atk: 1.9, ag: 7, poison: 0.35, loot: [['silk', 0.9, 1, 3]], gold: [12, 30], shape: 'spider', c1: '#3b2f2a', c2: '#c94a3a', size: 0.95, chest: 0.06 });
+mon('webling', { tame: 50, name: 'Webling', hp: 24, dmg: [3, 6], arm: 2, sk: 45, spd: 3.4, atk: 1.4, ag: 7, poison: 0.2, loot: [['silk', 0.5, 1, 1]], gold: [2, 8], shape: 'spider', c1: '#5a4a40', c2: '#e2c25a', size: 0.55 });
+mon('beetle', { tame: 72, name: 'Ice Beetle', hp: 90, dmg: [9, 15], arm: 20, sk: 66, spd: 1.9, atk: 2.2, ag: 6, loot: [['ore_silver', 0.5, 1, 3], ['ore_titanium', 0.3, 1, 2], ['gem_sapphire', 0.08, 1, 1]], gold: [16, 40], shape: 'beetle', c1: '#5fa8d8', c2: '#dff4ff', size: 0.9, chest: 0.07 });
 mon('cinder', { name: 'Cinder Golem', hp: 160, dmg: [14, 22], arm: 18, sk: 82, spd: 1.7, atk: 2.6, ag: 6, loot: [['ore_titanium', 0.6, 1, 3], ['ore_emberite', 0.3, 1, 2], ['ember_shard', 0.6, 1, 3]], gold: [30, 70], shape: 'golem', c1: '#3a2c2a', c2: '#ff7a2a', size: 1.1, chest: 0.08 });
 // bosses
 mon('warden', { name: 'The Bone Warden', boss: 1, hp: 420, dmg: [12, 22], arm: 10, sk: 60, spd: 2.0, atk: 2.2, ag: 9, slam: 1, summon: 'skeleton', loot: [['trophy_warden', 1, 1, 1], ['gem_amethyst', 1, 1, 3]], unique: 'u_gravewall', gold: [150, 260], shape: 'skeleton', c1: '#f4e9c4', c2: '#8a5cff', size: 1.6, tier: 2 });
@@ -313,6 +314,7 @@ TR.TEMPLATES = [
   { id: 'ranger', name: 'Ranger', icon: '🏹', d: 'Archery, Woodcutting, Bowcraft. Shoots from far away and makes arrows.', skills: { archery: 50, woodcut: 25, bowyery: 25 }, stats: { str: 25, dex: 45, int: 10 } },
   { id: 'mage', name: 'Mage', icon: '✨', d: 'Spellcraft, Alchemy, Foraging. Casts spells and brews potions.', skills: { spellcraft: 50, alchemy: 25, foraging: 25 }, stats: { str: 15, dex: 15, int: 50 } },
   { id: 'smith', name: 'Smith', icon: '🔨', d: 'Mining, Smithing, Blades. Digs ore and makes metal gear.', skills: { mining: 40, smithing: 40, blades: 20 }, stats: { str: 45, dex: 20, int: 15 } },
+  { id: 'tamer', name: 'Beast Friend', icon: '🐾', d: 'Taming, Archery, Healing. Starts able to tame wolves that fight beside you.', skills: { taming: 50, archery: 25, healing: 25 }, stats: { str: 20, dex: 30, int: 30 } },
   { id: 'wanderer', name: 'Wanderer', icon: '🎣', d: 'Fishing, Cooking, Tailoring. Lives off the land and sews armor.', skills: { fishing: 40, cooking: 30, tailoring: 30 }, stats: { str: 25, dex: 30, int: 25 } }
 ];
 
@@ -349,6 +351,68 @@ TR.BOUNTIES = [
   { k: 'bring', item: 'herb_moonpetal', n: 6, gold: 120, tier: 2 }, { k: 'bring', item: 'cooked_bass', n: 5, gold: 120, tier: 2 },
   { k: 'bring', item: 'ingot_titanium', n: 5, gold: 300, tier: 3 }, { k: 'bring', item: 'silk', n: 10, gold: 220, tier: 2 }
 ];
+
+/* ---------- taming ---------- */
+TR.MAX_PETS = 2;
+TR.PET_NAMES = ['Pip', 'Bramble', 'Clover', 'Juniper', 'Ember', 'Scout', 'Pebble', 'Willow', 'Biscuit', 'Thistle', 'Rusty', 'Maple', 'Sprout', 'Comet', 'Hazel', 'Mossy'];
+
+/* ---------- treasure maps ---------- */
+item('tmap', { name: 'Treasure Map', t: 'map', icon: '🗺️', w: 0.1, v: 60, d: 'An old map with an X on it. Read it to see where to dig, then stand on the spot with a pickaxe and use the map.' });
+mon('guardian1', { name: 'Treasure Guardian', guard: 1, hp: 120, dmg: [7, 13], arm: 8, sk: 50, spd: 2.2, atk: 2.0, ag: 12, loot: [], gold: [0, 0], shape: 'golem', c1: '#8a7a5a', c2: '#ffd34d', size: 1.1 });
+mon('guardian2', { name: 'Treasure Guardian', guard: 1, hp: 260, dmg: [12, 20], arm: 14, sk: 70, spd: 2.3, atk: 2.0, ag: 12, loot: [], gold: [0, 0], shape: 'golem', c1: '#6a6a7a', c2: '#8fd8ff', size: 1.3 });
+mon('guardian3', { name: 'Treasure Guardian', guard: 1, hp: 480, dmg: [18, 28], arm: 20, sk: 88, spd: 2.4, atk: 2.0, ag: 12, loot: [], gold: [0, 0], shape: 'golem', c1: '#3a2c2a', c2: '#ff7a2a', size: 1.5 });
+
+/* ---------- a home of your own ---------- */
+TR.HOME = {
+  deed: 400,                                                  // gold to buy the plot from Pell
+  build: [['log_pine', 40], ['ingot_copper', 10]],            // to build the cottage
+  ups: [
+    { id: 'hearth', name: 'Stone Hearth', d: 'Cook at home.', gold: 120, need: [['log_pine', 15]] },
+    { id: 'garden', name: 'Herb Garden', d: 'Four planters that grow herbs you can pick every few minutes.', gold: 200, need: [['herb_redcap', 5], ['herb_bluesage', 3]] },
+    { id: 'forge', name: 'Forge and Anvil', d: 'Smelt and smith at home.', gold: 350, need: [['ingot_iron', 20], ['log_oak', 10]] },
+    { id: 'storage', name: 'Bigger Storage', d: 'Your home chest holds twice as much.', gold: 250, need: [['log_oak', 20], ['ingot_iron', 6]] },
+    { id: 'trophy', name: 'Trophy Wall', d: 'Shows the boss trophies you have earned.', gold: 300, need: [['log_ash', 10], ['ingot_silver', 4]] }
+  ],
+  chest: 40, chestBig: 80, stands: 6
+};
+
+/* ---------- townsfolk quests ---------- */
+item('q_compass', { name: 'Brass Compass', t: 'quest', icon: '🧭', w: 0.2, v: 0, d: 'Old Fenna\'s lost compass. It still points north.' });
+item('q_pages', { name: 'Torn Journal Pages', t: 'quest', icon: '📜', w: 0.1, v: 0, d: 'Pages from Sage Morrow\'s journal, chewed by spiders.' });
+item('q_badge', { name: 'Watch Badge', t: 'quest', icon: '🎖️', w: 0.1, v: 0, d: 'A dented badge of the town watch.' });
+TR.UNIQUES.u_lens = { base: 'ring', mat: null, name: "Morrow's Lens", mods: { int: 8, spell: 15, sk: { s: 'spellcraft', v: 5 } }, d: 'A ring with a tiny glass lens set in silver.' };
+TR.UNIQUES.u_watch = { base: 'kiteshield', mat: 'silver', name: 'Shield of the Watch', mods: { armp: 30, hp: 15, str: 4 }, d: 'Captain Ilsa\'s old shield.' };
+TR.UNIQUES.u_fenna = { base: 'amulet', mat: null, name: "Fenna's Lucky Charm", mods: { luck: 25, hp: 10, regen: 2 }, d: 'A charm woven from flax and a little brass.' };
+TR.UNIQUES.u_tobin = { base: 'gloves', mat: 'leather', name: "Tobin's Work Gloves", mods: { sk: { s: 'smithing', v: 6 }, dex: 5 }, d: 'A little scorched, but well made.' };
+TR.NPCS.push(
+  { id: 'fenna', name: 'Old Fenna', role: 'folk', col: '#8a6a3a', hat: '#d9cfb8', greet: 'Oh, a new face! These old bones could use some help around the farm.' },
+  { id: 'tobin', name: 'Tobin the Apprentice', role: 'folk', col: '#c9702a', hat: null, greet: 'Hi! I\'m learning to be a smith like Torvin. Someday I\'ll make a sword all by myself.' },
+  { id: 'morrow', name: 'Sage Morrow', role: 'folk', col: '#4a3a8a', hat: '#2a2a5a', greet: 'Knowledge is the best treasure, friend. Well... most days.' },
+  { id: 'ilsa', name: 'Captain Ilsa', role: 'folk', col: '#5a6a7a', hat: '#8a8a94', greet: 'The town watch keeps monsters out of Thistlereach. Out there, it is up to people like you.' }
+);
+/* k: bring (items given up), have (show it, keep it), kill, find (a quest item that drops in a place) */
+TR.TQUESTS = {
+  fenna: [
+    { k: 'bring', item: 'flax', n: 12, gold: 40, intro: 'My loom has gone quiet. Could you bring me 12 flax from the meadows?', done: 'Lovely! I will weave a scarf before the snow comes.' },
+    { k: 'kill', mob: 'wolf', n: 5, gold: 90, intro: 'Bramble wolves keep sniffing around my hens at night. Could you scare off 5 of them for good?', done: 'The hens are laying again. Thank you, dear.' },
+    { k: 'find', item: 'q_compass', where: 'crypt', chance: 0.3, gold: 120, reward: 'u_fenna', intro: 'My late husband\'s brass compass was lost in the Old Crypt years ago. The skeletons there pick up anything shiny. Would you look for it?', done: 'His compass! You have made an old woman very happy. Take this charm. It always brought him luck.' }
+  ],
+  tobin: [
+    { k: 'bring', item: 'fish_perch', n: 3, gold: 25, intro: 'The town cat looks hungry. Can you catch 3 perch for her?', done: 'She loves them! She is purring so loud.' },
+    { k: 'bring', item: 'ore_copper', n: 10, gold: 50, intro: 'Torvin says I can practice if I find my own copper. Could you bring me 10 copper ore?', done: 'Now I can practice all week!' },
+    { k: 'have', gear: 'dagger', mat: 'iron', gold: 80, reward: 'u_tobin', intro: 'Could you show me an iron dagger? I want to see how a real one is made. You can keep it after.', done: 'Wow, look at that edge! Here, take my old work gloves. They help you hold a hammer steady.' }
+  ],
+  morrow: [
+    { k: 'bring', item: 'bone', n: 5, gold: 45, intro: 'I study the old ones who built the Crypt. Bring me 5 bones from inside, and do mind the skeletons.', done: 'Fascinating. These are much older than I thought.' },
+    { k: 'find', item: 'q_pages', where: 'hollow', chance: 0.3, gold: 160, intro: 'Spiders in the Webbed Hollow carried off pages of my journal. Would you look for them?', done: 'A bit chewed, but readable. Thank you!' },
+    { k: 'kill', mob: 'silkmother', n: 1, gold: 300, reward: 'u_lens', intro: 'My notes say the Silkmother is behind all the trouble in the Hollow. Could you face her?', done: 'You did it! Please take my lens. It helps the mind focus.' }
+  ],
+  ilsa: [
+    { k: 'kill', mob: 'mudrat', n: 10, gold: 40, intro: 'Mud rats keep chewing the road signs. Thin them out, would you? Ten should do.', done: 'Good work. The signs thank you.' },
+    { k: 'find', item: 'q_badge', where: 'world-thornling', chance: 0.35, gold: 90, intro: 'One of my watchmen dropped his badge in the woods, and a thornling grabbed it. Thornlings grab anything bright.', done: 'That is the badge. He will be so relieved.' },
+    { k: 'kill', mob: 'warden', n: 1, gold: 260, reward: 'u_watch', intro: 'The Bone Warden in the Old Crypt is the real danger. Beat it, and you will have the thanks of the whole watch.', done: 'The Warden is gone? Then take my old shield. You have earned it.' }
+  ]
+};
 
 TR.GUIDE = [
   { id: 'talk', t: 'Talk to Guildmaster Pell in the guild hall (walk up to him and press Use).' },

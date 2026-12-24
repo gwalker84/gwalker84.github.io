@@ -27,7 +27,7 @@ ui.toggle = function (n) { if (cur === n) ui.close(); else ui.open(n); };
 ui.open = function (n, arg) { cur = n; curArg = arg || null; sel = null; hotPick = null; if (n !== 'npc') npc = null; if (arg && n === 'craft') craftTab = arg; $('#panel').hidden = false; document.body.classList.add('panel-open'); render(true); var h = $('#panel h2'); h && h.focus(); };
 ui.close = function () { cur = null; npc = null; hotPick = null; $('#panel').hidden = true; document.body.classList.remove('panel-open'); $('#view').focus({ preventScroll: true }); };
 ui.openNpc = function (def, tab) { npc = def; npcTab = tab || defaultTab(def); if (def.id === 'pell') TR.guideDone('talk'); ui.open('npc'); };
-function defaultTab(d) { return { guild: 'bounty', shop: 'buy', smith: 'buy', healer: 'heal', bank: 'bank' }[d.role]; }
+function defaultTab(d) { return { guild: 'bounty', shop: 'buy', smith: 'buy', healer: 'heal', bank: 'bank', folk: 'quest' }[d.role]; }
 
 /* ---------------- HUD ---------------- */
 var hudCache = {};
@@ -40,7 +40,7 @@ ui.frame = function () {
   var t = G.target && G.target.hp > 0 ? G.target : null, tk = t ? t.M.name + Math.round(t.hp) : '';
   if (hudCache.t !== tk) { hudCache.t = tk; var te = $('#target'); te.hidden = !t; if (t) { te.querySelector('span').textContent = t.M.name + (t.M.boss ? ' (boss)' : ''); te.querySelector('i').style.width = (100 * t.hp / t.max) + '%'; te.querySelector('i').style.background = TR.hostile(t) ? '#e24a3a' : '#e8c34a'; } }
   // hotbar
-  var hk = p.hot.map(function (h) { if (!h) return '-'; if (h.i) return h.i + TR.count(h.i); var S = TR.SPELL[h.s]; return h.s + (p.mana >= S.mana ? 1 : 0) + (TR.skill('spellcraft') >= S.req ? 1 : 0); }).join(',');
+  var hk = p.hot.map(function (h) { if (!h) return '-'; if (h.a) return h.a; if (h.i) return h.i + TR.count(h.i); var S = TR.SPELL[h.s]; return h.s + (p.mana >= S.mana ? 1 : 0) + (TR.skill('spellcraft') >= S.req ? 1 : 0); }).join(',');
   if (hudCache.hot !== hk) { hudCache.hot = hk; drawHot(); }
   if (needs && cur && performance.now() - lastRender > 250) render();
   ui.mini();
@@ -51,6 +51,7 @@ function drawHot() {
     var b = document.createElement('button'); b.className = 'hs'; b.dataset.k = i;
     if (!h) { b.innerHTML = '<small>' + (i + 1) + '</small>'; b.setAttribute('aria-label', 'Empty hotbar slot ' + (i + 1)); b.classList.add('empty'); }
     else if (h.i) { var n = TR.count(h.i); b.innerHTML = '<small>' + (i + 1) + '</small><span>' + TR.ITEMS[h.i].icon + '</span><em>' + n + '</em>'; b.setAttribute('aria-label', TR.ITEMS[h.i].name + ', ' + n + ' left, key ' + (i + 1)); if (!n) b.classList.add('off'); }
+    else if (h.a === 'tame') { b.innerHTML = '<small>' + (i + 1) + '</small><span>🐾</span><em>T</em>'; b.setAttribute('aria-label', 'Tame the animal you are targeting, key ' + (i + 1)); }
     else { var S = TR.SPELL[h.s]; b.innerHTML = '<small>' + (i + 1) + '</small><span>' + S.icon + '</span><em>' + S.mana + '</em>'; b.setAttribute('aria-label', 'Cast ' + S.name + ', ' + S.mana + ' mana, key ' + (i + 1)); if (p.mana < S.mana || TR.skill('spellcraft') < S.req) b.classList.add('off'); }
     b.onclick = function () { TR.audio(); TR.useHot(i); };
     el.appendChild(b);
@@ -94,11 +95,16 @@ function render(force) {
     case 'help': t = '❓ How to play'; html = helpHtml(); break;
     case 'menu': t = '⚙️ Menu'; html = menuHtml(); break;
     case 'npc': t = npc.name; html = npcHtml(); break;
+    case 'home': t = '🏡 Your Home'; html = homeHtml(); break;
+    case 'homechest': t = '📦 Home Chest'; html = homeChestHtml(); break;
+    case 'stand': t = '🏺 Display Stand'; html = standHtml(); break;
+    case 'tmap': t = '🗺️ Treasure Map'; html = '<canvas id="tmapc" width="320" height="320" aria-label="Treasure map with a red X"></canvas><p id="tmaphint"></p><p class="mut small">Stand on the X with a pickaxe in your pack, then use the map again to dig. A guardian will try to stop you.</p>'; break;
   }
   title.textContent = t; body.innerHTML = html; body.scrollTop = sc;
-  if (hotPick) { var hp = document.createElement('div'); hp.className = 'hotpick'; hp.innerHTML = '<p><b>Put on which hotbar slot?</b></p><div class="row">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var h = G.p.hot[i], lab = h ? (h.i ? TR.ITEMS[h.i].icon : TR.SPELL[h.s].icon) : '·'; return '<button data-act="hotset" data-v="' + i + '" data-fk="hp' + i + '" aria-label="Slot ' + (i + 1) + '">' + (i + 1) + ' ' + lab + '</button>'; }).join('') + '</div><button class="g sm" data-act="hotcancel">Cancel</button>'; body.prepend(hp); }
+  if (hotPick) { var hp = document.createElement('div'); hp.className = 'hotpick'; hp.innerHTML = '<p><b>Put on which hotbar slot?</b></p><div class="row">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var h = G.p.hot[i], lab = h ? (h.a ? '🐾' : h.i ? TR.ITEMS[h.i].icon : TR.SPELL[h.s].icon) : '·'; return '<button data-act="hotset" data-v="' + i + '" data-fk="hp' + i + '" aria-label="Slot ' + (i + 1) + '">' + (i + 1) + ' ' + lab + '</button>'; }).join('') + '</div><button class="g sm" data-act="hotcancel">Cancel</button>'; body.prepend(hp); }
   if (fk) { var el = body.querySelector('[data-fk="' + fk + '"]'); if (el) el.focus({ preventScroll: true }); }
   if (cur === 'map') drawBigMap();
+  if (cur === 'tmap') drawTMap();
 }
 ui.render = render;
 
@@ -107,7 +113,7 @@ function itemRow(it, i, extra) {
   return '<button class="it ' + RAR[r] + (sel === it ? ' sel' : '') + '" data-act="sel" data-v="' + i + '" data-fk="it' + i + '"><span class="ic">' + TR.itemIcon(it) + '</span><span class="nm">' + esc(TR.itemName(it)) + n + '</span>' + (extra || '') + '</button>';
 }
 function sortPack(list) {
-  var order = { weapon: 0, shield: 1, head: 2, chest: 3, legs: 4, hands: 5, feet: 6, neck: 7, ring: 8 }, tord = { pot: 10, food: 11, use: 12, ammo: 13, tool: 14, reag: 15, res: 16, misc: 17, gem: 18 };
+  var order = { weapon: 0, shield: 1, head: 2, chest: 3, legs: 4, hands: 5, feet: 6, neck: 7, ring: 8 }, tord = { pot: 10, food: 11, use: 12, ammo: 13, tool: 14, reag: 15, res: 16, misc: 17, gem: 18, map: 19, quest: 21 };
   return list.map(function (it, i) { return { it: it, i: i, o: it.g ? order[TR.GEAR[it.g].slot] : tord[TR.ITEMS[it.id].t] || 20 }; }).sort(function (a, b) { return a.o - b.o || TR.itemName(a.it).localeCompare(TR.itemName(b.it)); });
 }
 var FILTERS = [['all', 'All'], ['gear', 'Gear'], ['use', 'Use'], ['res', 'Materials'], ['tool', 'Tools']];
@@ -117,7 +123,7 @@ function packHtml() {
   h += '<div class="wbar"><i style="width:' + Math.min(100, w / mw * 100) + '%;' + (w > mw ? 'background:#e24a3a' : '') + '"></i></div>';
   h += '<div class="chips" role="group" aria-label="Show">' + FILTERS.map(function (f) { return '<button class="chip" aria-pressed="' + (packFilter === f[0]) + '" data-act="pf" data-v="' + f[0] + '" data-fk="pf' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>';
   if (sel && p.pack.indexOf(sel) >= 0) h += detailHtml(sel, 'pack');
-  var list = sortPack(p.pack).filter(function (x) { var it = x.it; if (packFilter === 'all') return true; if (packFilter === 'gear') return !!it.g; var t = it.id && TR.ITEMS[it.id].t; if (packFilter === 'use') return ['pot', 'food', 'use', 'ammo'].indexOf(t) >= 0; if (packFilter === 'tool') return t === 'tool'; return ['res', 'reag', 'misc', 'gem'].indexOf(t) >= 0; });
+  var list = sortPack(p.pack).filter(function (x) { var it = x.it; if (packFilter === 'all') return true; if (packFilter === 'gear') return !!it.g; var t = it.id && TR.ITEMS[it.id].t; if (packFilter === 'use') return ['pot', 'food', 'use', 'ammo'].indexOf(t) >= 0; if (packFilter === 'tool') return t === 'tool'; return ['res', 'reag', 'misc', 'gem', 'map', 'quest'].indexOf(t) >= 0; });
   h += '<div class="list">' + (list.length ? list.map(function (x) { return itemRow(x.it, x.i); }).join('') : '<p class="mut">Nothing here.</p>') + '</div>';
   return h;
 }
@@ -125,7 +131,7 @@ function detailHtml(it, where) {
   var h = '<div class="detail ' + RAR[TR.rarity(it)] + '"><h3>' + TR.itemIcon(it) + ' ' + esc(TR.itemName(it)) + (it.n > 1 ? ' ×' + it.n : '') + '</h3><ul>' + TR.describe(it).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul><div class="row">';
   if (where === 'pack') {
     if (it.g) h += '<button data-act="equip" data-fk="d-eq">Equip</button>';
-    else { var t = TR.ITEMS[it.id].t; if (['pot', 'food', 'use'].indexOf(t) >= 0) h += '<button data-act="use" data-fk="d-use">Use</button>'; if (['pot', 'food', 'use'].indexOf(t) >= 0) h += '<button class="g" data-act="hot" data-fk="d-hot">Put on hotbar</button>'; }
+    else { var t = TR.ITEMS[it.id].t; if (t === 'map') h += '<button data-act="use" data-fk="d-use">Read or dig</button>'; if (['pot', 'food', 'use'].indexOf(t) >= 0) h += '<button data-act="use" data-fk="d-use">Use</button>'; if (['pot', 'food', 'use'].indexOf(t) >= 0) h += '<button class="g" data-act="hot" data-fk="d-hot">Put on hotbar</button>'; }
     h += '<button class="g danger" data-act="drop" data-fk="d-drop">' + (G.dropAsk === it ? 'Yes, throw away' : 'Throw away') + '</button>';
   }
   return h + '</div></div>';
@@ -139,6 +145,11 @@ function gearHtml() {
     ['Damage', w.s.dmg[0] + '–' + w.s.dmg[1] + (w.s.bow ? ' (bow)' : '')], ['Spell power', Math.round(TR.spellPower() * 100) + '%'], ['Mana per second', fmt1(TR.manaRegen())], ['Weight', TR.packWeight() + ' / ' + TR.maxWeight()], ['Gold', p.gold], ['Monsters defeated', p.kills], ['Times fallen', p.deaths]];
   rows.forEach(function (r) { h += '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; });
   h += '</table><p class="mut small">Stats: ' + (p.str + p.dex + p.int) + ' / ' + TR.STAT_CAP + '. They grow when the skills that use them grow.</p></div></div>';
+  var pets = TR.pets();
+  h += '<h3>🐾 Pets (' + pets.length + ' / ' + TR.MAX_PETS + ')</h3><p class="small mut">Your Taming: ' + fmt1(TR.skill('taming')) + '. Target an animal and press T (or the 🐾 hotbar button) to try to tame it. Pets follow you and help you fight.</p><div class="list">';
+  pets.forEach(function (e, i) { h += '<div class="rec"><span class="ic">🐾</span><div class="grow"><b>' + esc(e.petName) + '</b><br><small class="mut">' + esc(e.M.name) + ' · ' + Math.round(e.hp) + ' / ' + e.max + ' health</small></div><button class="sm g" data-act="release" data-v="' + esc(e.petName) + '" data-fk="rl' + i + '">Release</button></div>'; });
+  if (!pets.length) h += '<p class="mut small">No pets yet. Rabbits and hens are easy to tame. Wolves need about 40 Taming.</p>';
+  h += '</div><button class="g sm" data-act="hottame" data-fk="htm">Put Tame on hotbar</button>';
   return h;
 }
 function skillsHtml() {
@@ -187,7 +198,11 @@ function spellsHtml() {
 function questsHtml() {
   var p = G.p, h = '<h3>Guide</h3><ul class="guide">';
   TR.GUIDE.forEach(function (g) { var d = p.guide[g.id]; h += '<li class="' + (d ? 'done' : '') + '">' + (d ? '✅ ' : '⬜ ') + esc(g.t) + '</li>'; });
-  h += '</ul><h3>Bounties</h3>';
+  h += '</ul><h3>Townsfolk</h3>';
+  TR.NPCS.filter(function (n) { return n.role === 'folk'; }).forEach(function (n) { var st = TR.tqStep(n.id), q = TR.tq(n.id), rd = st && TR.tqReady(n.id); h += '<div class="rec"><span class="ic">' + (!st ? '🎉' : rd ? '✅' : q.on ? '⏳' : '❗') + '</span><div class="grow"><b>' + esc(n.name) + '</b><br><small>' + (!st ? 'All their quests are done.' : q.on ? esc(TR.tqText(st)) + (st.k === 'kill' ? ' (' + Math.min(q.have, st.n) + ' / ' + st.n + ')' : '') + (rd ? ' · <span class="good">ready to turn in</span>' : '') : 'Has a quest for you. Go talk to them in town.') + '</small></div></div>'; });
+  var maps = p.pack.filter(function (it) { return it.id === 'tmap'; });
+  if (maps.length) { h += '<h3>Treasure maps</h3>'; maps.forEach(function (it) { h += '<p class="small">🗺️ ' + esc(TR.mapHint(it)) + '</p>'; }); }
+  h += '<h3>Bounties</h3>';
   if (!p.bounties.length) h += '<p class="mut">No bounties yet. Guildmaster Pell posts them on the board in Thistlereach.</p>';
   p.bounties.forEach(function (b) { var B = TR.BOUNTIES[b.i], have = B.k === 'kill' ? b.have : TR.count(B.item); h += '<div class="rec"><span class="ic">' + (B.k === 'kill' ? '⚔️' : '📦') + '</span><div class="grow"><b>' + esc(TR.bountyText(B)) + '</b><br><small>' + Math.min(have, B.n) + ' / ' + B.n + ' · pays ' + B.gold + ' gold' + (TR.bountyReady(b) ? ' · <span class="good">ready to turn in to Pell</span>' : '') + '</small></div></div>'; });
   var bk = Object.keys(p.bossKills || {}); if (bk.length) h += '<h3>Bosses beaten</h3><p>' + bk.map(function (k) { return esc(TR.MONSTERS[k].name) + ' ×' + p.bossKills[k]; }).join(', ') + '</p>';
@@ -200,10 +215,11 @@ function helpHtml() {
     '<li><b>Use (E or ✋):</b> chop the tree, dig the rock, fish the water, pick the plant, open the chest or talk to the person next to you. You can also just tap them.</li>' +
     '<li><b>Fight (Space or ⚔):</b> attacks the nearest monster. Tap or click a monster to target it. Tab switches targets.</li>' +
     '<li><b>Hotbar (1–8):</b> bandages, potions, food and spells.</li>' +
-    '<li><b>Menus:</b> I backpack, C character, K skills, R craft, B spells, M map, J quests, Esc menu, + and − zoom.</li></ul>' +
+    '<li><b>Menus:</b> I backpack, C character, K skills, R craft, B spells, M map, J quests, T tame, Esc menu, + and − zoom.</li></ul>' +
     '<h3>Skills and skill points</h3><p>You get better at what you do. Every swing, chop, cast or craft can raise that skill a little, up to 100. All your skills together can not go over ' + TR.SKILL_CAP + ' points, so you can master about seven skills. In the Skills menu, set skills to ▲ up, ▼ down or 🔒 locked to choose what you become. Guildmaster Pell can also teach any skill up to ' + TR.TRAIN_MAX + ' for gold.</p>' +
     '<h3>Gathering and crafting</h3><p>Buy a pickaxe, hatchet, fishing pole and other tools from Mabel. Smelt ore into ingots at the forge, then make weapons and armor at the anvil. Better materials (iron, silver, titanium, emberite; oak, ash, yew, ironwood) need more skill and are found farther from town or deep in dungeons.</p>' +
     '<h3>Danger</h3><p>No monster can enter Thistlereach. If you fall, you wake up beside Healer Wren. Your backpack and half your gold stay where you fell, marked with ❗ on your map. Your tools and the gear you wear stay with you. Keep valuables in the bank.</p>' +
+    '<h3>Pets, home and treasure</h3><p>Raise Taming by taming animals (T). Up to ' + TR.MAX_PETS + ' pets follow you and fight beside you. Buy the fenced plot east of town from Guildmaster Pell for ' + TR.HOME.deed + ' gold, build a cottage, keep a chest, show off things on stands and add a hearth, garden or forge. Treasure maps come from dungeon chests and bosses: read one, walk to the X and dig with a pickaxe. Townsfolk with a ❗ over their heads have quests for you.</p>' +
     '<h3>Saving</h3><p>The game saves by itself on this device and browser every few seconds.</p>';
 }
 function menuHtml() {
@@ -222,14 +238,21 @@ function menuHtml() {
   return h;
 }
 function npcHtml() {
-  var d = npc, tabs = { guild: [['bounty', 'Bounties'], ['train', 'Training'], ['buy', 'Buy'], ['sell', 'Sell']], shop: [['buy', 'Buy'], ['sell', 'Sell']], smith: [['buy', 'Buy'], ['sell', 'Sell']], healer: [['heal', 'Healing'], ['buy', 'Buy'], ['sell', 'Sell']], bank: [['bank', 'Bank box']] }[d.role];
+  var d = npc, tabs = { guild: [['bounty', 'Bounties'], ['train', 'Training'], ['land', 'Land'], ['buy', 'Buy'], ['sell', 'Sell']], folk: [['quest', 'Quest']], shop: [['buy', 'Buy'], ['sell', 'Sell']], smith: [['buy', 'Buy'], ['sell', 'Sell']], healer: [['heal', 'Healing'], ['buy', 'Buy'], ['sell', 'Sell']], bank: [['bank', 'Bank box']] }[d.role];
   var h = '<p class="greet">“' + esc(d.greet) + '”</p><div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" aria-selected="' + (npcTab === t[0]) + '" data-act="ntab" data-v="' + t[0] + '" data-fk="nt' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   var p = G.p; h += '<p class="small">🪙 You have <b>' + p.gold + '</b> gold.</p>';
   if (npcTab === 'buy') {
     h += '<div class="list">' + TR.SHOP[d.role].map(function (s, i) { var it = shopItem(s), pr = buyPrice(it); return '<div class="rec"><span class="ic">' + TR.itemIcon(it) + '</span><div class="grow"><b>' + esc(TR.itemName(it)) + '</b><br><small class="mut">' + esc(TR.describe(it)[0] || '') + '</small></div><div class="col"><button class="sm" data-act="buy" data-v="' + i + '" data-fk="b' + i + '"' + (p.gold < pr ? ' disabled' : '') + '>Buy ' + pr + 'g</button>' + (TR.isStack(it) ? '<button class="sm g" data-act="buy10" data-v="' + i + '" data-fk="bt' + i + '"' + (p.gold < pr * 10 ? ' disabled' : '') + '>10 for ' + pr * 10 + 'g</button>' : '') + '</div></div>'; }).join('') + '</div>';
   } else if (npcTab === 'sell') {
-    var list = sortPack(p.pack);
+    var list = sortPack(p.pack).filter(function (x) { return !(x.it.id && TR.ITEMS[x.it.id].t === 'quest'); });
     h += '<p class="small mut">' + esc(d.name.split(' ')[0]) + ' pays half of what things are worth.</p><div class="list">' + (list.length ? list.map(function (x) { var it = x.it, pr = sellPrice(it); return '<div class="rec"><span class="ic">' + TR.itemIcon(it) + '</span><div class="grow ' + RAR[TR.rarity(it)] + '"><b>' + esc(TR.itemName(it)) + '</b>' + (it.n > 1 ? ' ×' + it.n : '') + '<br><small class="mut">' + pr + ' gold' + (it.n > 1 ? ' each' : '') + '</small></div><div class="col"><button class="sm" data-act="sell" data-v="' + x.i + '" data-fk="s' + x.i + '">Sell</button>' + (it.n > 1 ? '<button class="sm g" data-act="sellall" data-v="' + x.i + '" data-fk="sa' + x.i + '">All ' + pr * it.n + 'g</button>' : '') + '</div></div>'; }).join('') : '<p class="mut">Your pack is empty.</p>') + '</div>';
+  } else if (npcTab === 'quest') {
+    var st = TR.tqStep(d.id), q = TR.tq(d.id);
+    if (!st) h += '<p>“Thank you for everything. Thistlereach is lucky to have you.”</p><p class="mut">All of ' + esc(d.name) + '\'s quests are done.</p>';
+    else if (!q.on) h += '<p>“' + esc(st.intro) + '”</p><p class="small"><b>' + esc(TR.tqText(st)) + '</b> · pays ' + st.gold + ' gold' + (st.reward ? ' and a special reward' : '') + '</p><button data-act="tqaccept" data-fk="tqa">I\'ll do it</button>';
+    else { var rdy = TR.tqReady(d.id); h += '<p>“' + esc(st.intro) + '”</p><p class="small"><b>' + esc(TR.tqText(st)) + '</b>' + (st.k === 'kill' ? ' (' + Math.min(q.have, st.n) + ' / ' + st.n + ')' : '') + '</p><button data-act="tqturnin" data-fk="tqt"' + (rdy ? '' : ' disabled') + '>' + (rdy ? 'Turn it in' : 'Not done yet') + '</button>'; }
+  } else if (npcTab === 'land') {
+    h += homeHtml();
   } else if (npcTab === 'heal') {
     h += '<p>Wren heals you for free and takes away poison.</p><button data-act="healme" data-fk="hm">Heal me</button>';
   } else if (npcTab === 'bank') {
@@ -253,6 +276,42 @@ function shopItem(s) { if (s.indexOf('g:') === 0) { var q = s.split(':'); return
 function buyPrice(it) { return Math.max(1, Math.round(TR.itemValue(it) * (it.g ? 1.2 : 1.3))); }
 function sellPrice(it) { return Math.max(1, Math.floor(TR.itemValue(it) * 0.5)); }
 
+function homeHtml() {
+  var p = G.p, H = TR.HOME, ho = p.home;
+  function need(n) { var have = TR.count(n[0]); return '<span class="' + (have >= n[1] ? 'good' : 'bad') + '">' + n[1] + ' ' + esc(TR.ITEMS[n[0]].name) + ' (you have ' + have + ')</span>'; }
+  if (!ho) return '<p>The fenced plot just east of town is for sale. Own it, and you can build a cottage to keep your things, show off what you make and rest.</p><p><b>Price:</b> ' + H.deed + ' gold. You have ' + p.gold + '.</p><button data-act="buydeed" data-fk="bd"' + (p.gold < H.deed ? ' disabled' : '') + '>Buy the plot</button>';
+  if (!ho.built) return '<p>The plot east of town is yours. Gather these to build your cottage:</p><ul><li>' + H.build.map(need).join('</li><li>') + '</li></ul><button data-act="buildhome" data-fk="bh">Build the cottage</button>';
+  var h = '<p>Your cottage stands on the plot east of town. Inside: a chest for ' + TR.homeCap() + ' kinds of things, ' + H.stands + ' display stands and a bed.</p>';
+  h += '<label class="tog"><input type="checkbox" data-act="bedopt" data-fk="bo"' + (ho.bed ? ' checked' : '') + '> Wake up in my bed if I fall (instead of beside Healer Wren)</label><h3>Add to your home</h3><div class="list">';
+  H.ups.forEach(function (U) { var have = ho.up[U.id]; h += '<div class="rec"><span class="ic">' + (have ? '✅' : '🔨') + '</span><div class="grow"><b>' + esc(U.name) + '</b><br><small>' + esc(U.d) + (have ? '' : ' Costs ' + U.gold + ' gold and ' + U.need.map(need).join(', ') + '.') + '</small></div>' + (have ? '' : '<button class="sm" data-act="buyup" data-v="' + U.id + '" data-fk="bu' + U.id + '">Add</button>') + '</div>'; });
+  return h + '</div>';
+}
+function homeChestHtml() {
+  var p = G.p, ho = p.home; if (!ho) return '';
+  var h = '<p class="small mut">' + ho.chest.length + ' / ' + TR.homeCap() + ' kinds of things stored. Your home chest is safe, even if you fall.</p>';
+  h += '<div class="grid2"><div><h3>Backpack</h3><div class="list">' + sortPack(p.pack).map(function (x) { return '<button class="it ' + RAR[TR.rarity(x.it)] + '" data-act="hdep" data-v="' + x.i + '" data-fk="hd' + x.i + '"><span class="ic">' + TR.itemIcon(x.it) + '</span><span class="nm">' + esc(TR.itemName(x.it)) + (x.it.n > 1 ? ' ×' + x.it.n : '') + '</span><span class="mut small">store →</span></button>'; }).join('') + '</div></div>';
+  h += '<div><h3>Home chest</h3><div class="list">' + (ho.chest.length ? sortPack(ho.chest).map(function (x) { return '<button class="it ' + RAR[TR.rarity(x.it)] + '" data-act="hwd" data-v="' + x.i + '" data-fk="hw' + x.i + '"><span class="mut small">← take</span><span class="ic">' + TR.itemIcon(x.it) + '</span><span class="nm">' + esc(TR.itemName(x.it)) + (x.it.n > 1 ? ' ×' + x.it.n : '') + '</span></button>'; }).join('') : '<p class="mut">Empty.</p>') + '</div></div></div>';
+  return h;
+}
+function standHtml() {
+  var p = G.p, o = curArg, it = p.home && o && p.home.disp[o.idx];
+  var h = '<p class="small mut">Show off something you made or found. It sits on the stand in your cottage.</p>';
+  if (it) h += detailHtml(it, 'stand') + '<button data-act="stake" data-fk="stk">Take it back</button>';
+  else { var l = sortPack(p.pack).filter(function (x) { return x.it.g || ['quest', 'map'].indexOf(TR.ITEMS[x.it.id].t) < 0; }); h += '<h3>Pick something to show</h3><div class="list">' + (l.length ? l.map(function (x) { return '<button class="it ' + RAR[TR.rarity(x.it)] + '" data-act="sput" data-v="' + x.i + '" data-fk="sp' + x.i + '"><span class="ic">' + TR.itemIcon(x.it) + '</span><span class="nm">' + esc(TR.itemName(x.it)) + '</span></button>'; }).join('') : '<p class="mut">Your pack is empty.</p>') + '</div>'; }
+  return h;
+}
+function drawTMap() {
+  var c = $('#tmapc'), it = curArg; if (!c || !it) return; var g = c.getContext('2d'), w = TR.getMap('world'), R = 13, s = c.width / (R * 2 + 1);
+  var cx = it.tx + it.ox, cy = it.ty + it.oy;
+  g.fillStyle = '#e8d8a8'; g.fillRect(0, 0, c.width, c.height);
+  for (var y = -R; y <= R; y++) for (var x = -R; x <= R; x++) { var tx = cx + x, ty = cy + y; if (tx < 0 || ty < 0 || tx >= w.w || ty >= w.h) continue; g.fillStyle = tileColor(w, w.t[ty * w.w + tx]); g.globalAlpha = 0.55; g.fillRect((x + R) * s, (y + R) * s, Math.ceil(s), Math.ceil(s)); }
+  g.globalAlpha = 1; var xs = (it.tx - cx + R + 0.5) * s, ys = (it.ty - cy + R + 0.5) * s;
+  g.strokeStyle = '#c0392b'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(xs - 9, ys - 9); g.lineTo(xs + 9, ys + 9); g.moveTo(xs + 9, ys - 9); g.lineTo(xs - 9, ys + 9); g.stroke();
+  g.strokeStyle = '#8a6a3a'; g.lineWidth = 6; g.strokeRect(3, 3, c.width - 6, c.height - 6);
+  g.fillStyle = '#5a3a20'; g.font = 'bold 16px Lexend, sans-serif'; g.textAlign = 'center'; g.fillText('N', c.width - 20, 26);
+  $('#tmaphint').textContent = TR.mapHint(it);
+}
+
 /* ---------------- big map ---------------- */
 function drawBigMap() {
   var c = $('#bigmap'); if (!c) return; var g = c.getContext('2d'), m = G.map, p = G.p, s = c.width / Math.max(m.w, m.h);
@@ -266,6 +325,7 @@ function drawBigMap() {
   var leg = [];
   if (m.kind === 'world') {
     var tc = TR.TOWN; label(tc.x + tc.w / 2, tc.y - 1, '🏘️ Thistlereach', '#ffe9a8');
+    var PL = TR.PLOT; label(PL.x + PL.w / 2, PL.y - 0.5, p.home ? '🏡 Home' : '🪧 Plot for sale', '#ffe9a8');
     Object.keys(m.entrances).forEach(function (k) { var e = m.entrances[k]; if (TR.isExplored(m.id, m, e.y * m.w + e.x)) { var D = TR.DUNGEONS.filter(function (x) { return x.id === k; })[0]; label(e.x, e.y - 1, '⛩️ ' + D.name, '#ffd34d'); } });
   } else { if (m.up) label(m.up.x + 0.5, m.up.y, '⬆', '#ffd34d'); if (m.down && TR.isExplored(m.id, m, m.down.y * m.w + m.down.x)) label(m.down.x + 0.5, m.down.y, '⬇', '#ffd34d'); }
   if (p.lost && p.lost.map === m.id) { label(p.lost.x + 0.5, p.lost.y + 0.5, '❗', '#ff5a4a'); leg.push('❗ your lost pack'); }
@@ -323,6 +383,18 @@ function onPanel(e) {
     case 'zoom': G.opts.zoom = +v === 0 ? 0 : TR.clamp((G.opts.zoom || TR.zoom()) + 0.25 * +v, 0.75, 2.5); TR.saveOpts(); break;
     case 'savenow': TR.save(); ui.toast('Saved.'); break;
     case 'help': ui.open('help'); return;
+    case 'tqaccept': TR.tqAccept(npc.id); break;
+    case 'tqturnin': TR.tqTurnIn(npc.id); break;
+    case 'buydeed': TR.buyDeed(); break;
+    case 'buildhome': TR.buildHome(); break;
+    case 'buyup': TR.buyUpgrade(v); break;
+    case 'bedopt': p.home.bed = b.checked; TR.save(); break;
+    case 'hdep': var hd = p.pack[+v]; if (!hd) break; if (p.home.chest.length >= TR.homeCap() && !(hd.id && TR.isStack(hd) && p.home.chest.some(function (x) { return x.id === hd.id; }))) { TR.msg('Your home chest is full.', 'warn'); break; } p.pack.splice(+v, 1); TR.addItem(p.home.chest, hd); TR.save(); break;
+    case 'hwd': var hw = p.home.chest.splice(+v, 1)[0]; if (hw) TR.addItem(p.pack, hw); TR.save(); break;
+    case 'sput': var sp = p.pack[+v]; if (!sp || !curArg) break; if (sp.id && sp.n > 1) { TR.take(sp.id, 1); sp = { id: sp.id, n: 1 }; } else p.pack.splice(+v, 1); p.home.disp[curArg.idx] = sp; curArg.icon = TR.itemIcon(sp); TR.msg('You set ' + TR.itemName(sp) + ' on the stand.', 'info'); TR.save(); break;
+    case 'stake': var sk2 = curArg && p.home.disp[curArg.idx]; if (sk2) { TR.addItem(p.pack, sk2); p.home.disp[curArg.idx] = null; curArg.icon = ''; TR.save(); } break;
+    case 'release': TR.releasePet(v); break;
+    case 'hottame': hotPick = { a: 'tame' }; break;
     case 'full': try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); } catch (x2) {} break;
     case 'newchar': if (G.newAsk) { TR.deleteSave(); G.noSave = true; location.reload(); return; } G.newAsk = true; break;
   }

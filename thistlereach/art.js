@@ -166,11 +166,12 @@ TR.drawObj = function (g, o, x, y, time, theme) {
       g.fillStyle = '#f4ecd6'; g.fillRect(x + 5, y + 5, 8, 10); g.fillRect(x + 16, y + 6, 10, 8); g.fillStyle = '#c0392b'; g.fillRect(x + 8, y + 5, 2, 2); g.fillRect(x + 20, y + 6, 2, 2); break;
     case 'crate': shadow(g, cx, y + 29, 12); g.fillStyle = '#a0703f'; g.fillRect(x + 5, y + 8, 22, 20); g.strokeStyle = '#6b4a2c'; g.lineWidth = 2; g.strokeRect(x + 5, y + 8, 22, 20); g.beginPath(); g.moveTo(x + 5, y + 8); g.lineTo(x + 27, y + 28); g.stroke(); g.lineWidth = 1; break;
     case 'barrel': shadow(g, cx, y + 29, 10); g.fillStyle = '#8a5e34'; g.fillRect(x + 8, y + 6, 16, 22); g.fillStyle = '#4a4a4a'; g.fillRect(x + 8, y + 10, 16, 2); g.fillRect(x + 8, y + 22, 16, 2); g.fillStyle = '#6b4a2c'; g.beginPath(); g.ellipse(cx, y + 6, 8, 3, 0, 0, 7); g.fill(); break;
-    case 'bankbox': case 'chest':
+    case 'bankbox': case 'chest': case 'homechest': case 'tchest':
       shadow(g, cx, y + 28, 12);
-      var gold = o.k === 'bankbox' || o.big; g.fillStyle = o.open ? '#5a3a20' : (gold ? '#7a4a1a' : '#8a5e34'); g.fillRect(x + 5, y + 12, 22, 15);
+      var gold = o.k === 'bankbox' || o.big || o.k === 'homechest' || o.k === 'tchest'; g.fillStyle = o.open ? '#5a3a20' : (gold ? '#7a4a1a' : '#8a5e34'); g.fillRect(x + 5, y + 12, 22, 15);
       g.fillStyle = gold ? '#e8c34a' : '#9a9a9a'; g.fillRect(x + 5, y + 16, 22, 2); g.fillRect(x + 14, y + 14, 4, 6);
       if (!o.open) { g.fillStyle = gold ? '#9a5a24' : '#a0703f'; g.beginPath(); g.moveTo(x + 5, y + 12); g.quadraticCurveTo(cx, y + 3, x + 27, y + 12); g.fill(); }
+      if (o.k === 'tchest' && o.locked) { g.strokeStyle = 'rgba(143,216,255,' + (0.5 + 0.4 * Math.sin(time * 4)) + ')'; g.lineWidth = 2; g.beginPath(); g.arc(cx, y + 18, 13, 0, 7); g.stroke(); g.lineWidth = 1; }
       break;
     case 'plant':
       if (o.empty) { g.fillStyle = '#6a5a3a'; g.fillRect(cx - 3, y + 24, 6, 2); break; }
@@ -198,6 +199,22 @@ TR.drawObj = function (g, o, x, y, time, theme) {
     case 'lamp':
       shadow(g, cx, y + 29, 6); g.fillStyle = '#2f2f34'; g.fillRect(cx - 1.5, y + 4, 3, 25); g.fillRect(cx - 4, y + 27, 8, 2);
       g.fillStyle = '#3a3a40'; g.fillRect(cx - 5, y - 4, 10, 2); g.fillStyle = '#ffe9a0'; g.fillRect(cx - 4, y - 2, 8, 7); g.strokeStyle = '#2f2f34'; g.strokeRect(cx - 4, y - 2, 8, 7); g.fillStyle = '#3a3a40'; g.beginPath(); g.moveTo(cx - 5, y - 4); g.lineTo(cx, y - 8); g.lineTo(cx + 5, y - 4); g.fill(); break;
+    case 'sign':
+      shadow(g, cx, y + 29, 7); g.fillStyle = '#6b4a2c'; g.fillRect(cx - 1.5, y + 12, 3, 17); g.fillStyle = '#a0703f'; g.fillRect(x + 4, y + 4, 24, 12); g.strokeStyle = '#5a3a20'; g.strokeRect(x + 4.5, y + 4.5, 23, 11);
+      g.fillStyle = '#3a2a1a'; g.font = 'bold 7px sans-serif'; g.textAlign = 'center'; g.fillText(TR.G.p && TR.G.p.home ? 'HOME' : 'FOR SALE', cx, y + 13); break;
+    case 'bed':
+      shadow(g, cx, y + 29, 12); g.fillStyle = '#6b4a2c'; g.fillRect(x + 6, y + 2, 20, 27); g.fillStyle = '#f4ecd6'; g.fillRect(x + 8, y + 4, 16, 7); g.fillStyle = '#3a6abf'; g.fillRect(x + 7, y + 11, 18, 16); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(x + 7, y + 11, 18, 2); break;
+    case 'stand':
+      shadow(g, cx, y + 29, 10); g.fillStyle = '#7a5530'; g.fillRect(x + 6, y + 18, 20, 11); g.fillStyle = '#9a6a3a'; g.fillRect(x + 4, y + 16, 24, 4); g.fillStyle = 'rgba(200,230,255,.25)'; g.fillRect(x + 6, y + 2, 20, 14); g.strokeStyle = 'rgba(255,255,255,.5)'; g.strokeRect(x + 6.5, y + 2.5, 19, 13);
+      if (o.icon) { g.font = '13px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.icon, cx, y + 10); g.textBaseline = 'alphabetic'; } break;
+    case 'planter':
+      shadow(g, cx, y + 29, 11); g.fillStyle = '#8a5e34'; g.fillRect(x + 4, y + 18, 24, 10); g.fillStyle = '#4a3020'; g.fillRect(x + 6, y + 18, 20, 3);
+      var ready = TR.G.p && TR.G.p.home && Date.now() >= TR.G.p.home.garden[o.idx], pc = TR.PLANTS[o.herb].col;
+      g.strokeStyle = '#3a7a3a'; g.lineWidth = 2; for (var q = 0; q < 3; q++) { g.beginPath(); g.moveTo(x + 10 + q * 6, y + 19); g.lineTo(x + 9 + q * 6, ready ? y + 7 : y + 14); g.stroke(); if (ready) { g.fillStyle = pc; g.beginPath(); g.arc(x + 9 + q * 6, y + 7, 3, 0, 7); g.fill(); } } g.lineWidth = 1; break;
+    case 'trophywall':
+      g.fillStyle = '#5a3a20'; g.fillRect(x + 3, y + 2, 26, 20); g.fillStyle = '#7a5530'; g.fillRect(x + 5, y + 4, 22, 16);
+      var bk = TR.G.p ? Object.keys(TR.G.p.bossKills || {}) : [], ic = { warden: '👑', silkmother: '🔮', wyrm: '❄️', magmaw: '🌋' }; g.font = '9px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      bk.forEach(function (k, i) { g.fillText(ic[k] || '🏆', x + 10 + (i % 2) * 12, y + 8 + Math.floor(i / 2) * 9); }); g.textBaseline = 'alphabetic'; break;
     case 'lostpack': case 'corpse':
       shadow(g, cx, y + 27, 9); g.fillStyle = o.k === 'lostpack' ? '#8a5e34' : '#6b5a48'; g.beginPath(); g.arc(cx, y + 20, 8, 0, 7); g.fill(); g.fillStyle = o.k === 'lostpack' ? '#6b4a2c' : '#4a3a30'; g.fillRect(cx - 3, y + 10, 6, 5);
       if (o.k === 'lostpack') { g.fillStyle = '#ffd34d'; g.font = 'bold 12px sans-serif'; g.textAlign = 'center'; g.fillText('!', cx, y + 6 + Math.sin(time * 4) * 2); }
