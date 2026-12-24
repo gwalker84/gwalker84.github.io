@@ -107,6 +107,7 @@ function render(force) {
   if (fk) { var el = body.querySelector('[data-fk="' + fk + '"]'); if (el) el.focus({ preventScroll: true }); }
   if (cur === 'map') drawBigMap();
   if (cur === 'tmap') drawTMap();
+  var mv = $('#mvol'); if (mv) mv.oninput = function () { G.opts.musicVol = +mv.value; var mt = $('#mvolv'); if (mt) mt.textContent = mv.value + '%'; TR.saveOpts(); };
   var mi = $('#mpcode'); if (mi) { mi.oninput = function () { mpCode = mi.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (mi.value !== mpCode) mi.value = mpCode; }; mi.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); TR.net.join(mpCode); render(); } }; }
 }
 ui.render = render;
@@ -134,9 +135,9 @@ function detailHtml(it, where) {
   var h = '<div class="detail ' + RAR[TR.rarity(it)] + '"><h3>' + TR.itemIcon(it) + ' ' + esc(TR.itemName(it)) + (it.n > 1 ? ' ×' + it.n : '') + '</h3><ul>' + TR.describe(it).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul><div class="row">';
   if (where === 'pack') {
     if (it.g) h += '<button data-act="equip" data-fk="d-eq">Equip</button>';
-    else { var t = TR.ITEMS[it.id].t; if (t === 'map') h += '<button data-act="use" data-fk="d-use">Read or dig</button>'; if (['pot', 'food', 'use'].indexOf(t) >= 0) h += '<button data-act="use" data-fk="d-use">Use</button>'; if (['pot', 'food', 'use'].indexOf(t) >= 0) h += '<button class="g" data-act="hot" data-fk="d-hot">Put on hotbar</button>'; }
+    else { var t = TR.ITEMS[it.id].t; if (t === 'map') h += '<button data-act="use" data-fk="d-use">Read or dig</button>'; if (it.id === 'scroll_return' || it.id === 'waystone') { var sl = it.id === 'waystone' ? TR.stoneLeft() : 0; if (sl > 0) h += '<p class="small mut">Resting. Ready again in ' + TR.fmtLeft(sl) + '.</p>'; h += '<button data-act="recall" data-v="town" data-fk="d-rt"' + (sl > 0 ? ' disabled' : '') + '>Go to Thistlereach</button>'; if (G.p.home && G.p.home.built) h += '<button data-act="recall" data-v="home" data-fk="d-rh"' + (sl > 0 ? ' disabled' : '') + '>Go to my home</button>'; } else if (['pot', 'food', 'use'].indexOf(t) >= 0) h += '<button data-act="use" data-fk="d-use">Use</button>'; if (['pot', 'food', 'use'].indexOf(t) >= 0) h += '<button class="g" data-act="hot" data-fk="d-hot">Put on hotbar</button>'; }
     if (TR.net && TR.net.on && TR.net.canGive(it)) { var nb = TR.net.nearby(); if (nb.length) h += '<div class="row"><span class="small mut">Give to:</span>' + nb.map(function (r, i) { return '<button class="sm g" data-act="give" data-v="' + esc(r.id) + '" data-fk="gv' + i + '">🎁 ' + esc(r.n) + '</button>'; }).join('') + '</div>'; else h += '<p class="small mut">Stand next to a friend to give them this.</p>'; }
-    h += '<button class="g danger" data-act="drop" data-fk="d-drop">' + (G.dropAsk === it ? 'Yes, throw away' : 'Throw away') + '</button>';
+    if (!(it.id && TR.ITEMS[it.id].bound)) h += '<button class="g danger" data-act="drop" data-fk="d-drop">' + (G.dropAsk === it ? 'Yes, throw away' : 'Throw away') + '</button>';
   }
   return h + '</div></div>';
 }
@@ -224,6 +225,7 @@ function helpHtml() {
     '<h3>Gathering and crafting</h3><p>Buy a pickaxe, hatchet, fishing pole and other tools from Mabel. Smelt ore into ingots at the forge, then make weapons and armor at the anvil. Better materials (iron, silver, titanium, emberite; oak, ash, yew, ironwood) need more skill and are found farther from town or deep in dungeons.</p>' +
     '<h3>Danger</h3><p>No monster can enter Thistlereach. If you fall, you wake up beside Healer Wren. Your backpack and half your gold stay where you fell, marked with ❗ on your map. Your tools and the gear you wear stay with you. Keep valuables in the bank.</p>' +
     '<h3>Pets, home and treasure</h3><p>Raise Taming by taming animals (T). Up to ' + TR.MAX_PETS + ' pets follow you and fight beside you. Buy the fenced plot east of town from Guildmaster Pell for ' + TR.HOME.deed + ' gold, build a cottage, keep a chest, show off things on stands and add a hearth, garden or forge. Treasure maps come from dungeon chests and bosses: read one, walk to the X and dig with a pickaxe. Townsfolk with a ❗ over their heads have quests for you.</p>' +
+    '<h3>Getting home</h3><p>Everyone carries a Wayfarer\'s Stone. Use it and stand still for 6 seconds to return to Thistlereach, or to your home if you built one. It rests for 30 minutes after each use. Mabel the Provisioner sells Scrolls of Returning that do the same in 3 seconds. Moving or getting hit breaks the return. If you ever can\'t walk, choose Unstuck in the Menu.</p>' +
     '<h3>Playing with friends</h3><p>In the Menu, choose Play with friends. One person opens a room and shares the 6-character code, and friends type it to join. Friends close by fight the same monsters and share kill credit for bounties and quests. Talk with set phrases and emotes (Q). Each character still saves on its own device.</p>' +
     '<h3>Saving</h3><p>The game saves by itself on this device and browser every few seconds.</p>';
 }
@@ -254,6 +256,7 @@ function menuHtml() {
   var p = G.p, o = G.opts, mins = Math.round(p.played / 60);
   var h = '<div class="list">' +
     '<label class="tog"><input type="checkbox" data-act="opt" data-v="music" data-fk="om"' + (o.music ? ' checked' : '') + '> Music</label>' +
+    '<div class="row"><label for="mvol">Music volume</label><input type="range" id="mvol" data-fk="mvol" min="0" max="100" step="5" value="' + (o.musicVol === undefined ? 60 : o.musicVol) + '" style="flex:1;min-width:140px;accent-color:#f2b632"><span class="small mut" id="mvolv">' + (o.musicVol === undefined ? 60 : o.musicVol) + '%</span></div>' + (TR.musicNow && TR.musicNow().piece && o.music ? '<p class="small mut">Now playing: ' + esc(TR.musicNow().piece) + '</p>' : '') +
     '<label class="tog"><input type="checkbox" data-act="opt" data-v="sfx" data-fk="os"' + (o.sfx ? ' checked' : '') + '> Sound effects</label>' +
     '<label class="tog"><input type="checkbox" data-act="opt" data-v="autoloot" data-fk="oa"' + (o.autoloot ? ' checked' : '') + '> Pick up loot when I walk next to it</label>' +
     '<div class="row" role="group" aria-label="Graphics"><span>Graphics</span><button class="chip" aria-pressed="' + (o.fx !== 'simple') + '" data-act="fx" data-v="full" data-fk="fxf">Full</button><button class="chip" aria-pressed="' + (o.fx === 'simple') + '" data-act="fx" data-v="simple" data-fk="fxs">Simple (faster)</button></div>' +
@@ -262,6 +265,7 @@ function menuHtml() {
     '<div class="row" role="group" aria-label="Skill-up text size"><span>Skill-up text</span>' + TR.GAIN_SIZES.map(function (s, i) { return '<button class="chip" aria-pressed="' + ((o.gainSize === undefined ? 1 : o.gainSize) === i) + '" data-act="gsize" data-v="' + i + '" data-fk="gs' + i + '">' + s.n + '</button>'; }).join('') + '</div>' +
     '<div class="row"><span>Zoom</span><button class="sm g" data-act="zoom" data-v="-1" data-fk="z-" aria-label="Zoom out">−</button><button class="sm g" data-act="zoom" data-v="1" data-fk="z+" aria-label="Zoom in">+</button><button class="sm g" data-act="zoom" data-v="0" data-fk="z0">Auto</button></div>' +
     '</div><p class="small mut">' + esc(p.name) + ' · played ' + (mins < 60 ? mins + ' minutes' : Math.floor(mins / 60) + ' h ' + mins % 60 + ' min') + ' · ' + fmt1(TR.skillTotal()) + ' skill points</p>' +
+    '<div class="row"><button data-act="unstuck" data-fk="ust">🧱 Unstuck</button><span class="small mut">Moves you to open ground if you can\'t walk.</span></div>' +
     '<div class="row"><button data-act="mp" data-fk="mpo">👥 Play with friends' + (TR.net && TR.net.on ? ' (room ' + esc(TR.net.code) + ')' : '') + '</button></div>' +
     '<div class="row"><button data-act="savenow" data-fk="sv">Save now</button><button class="g" data-act="help" data-fk="hl">How to play</button><button class="g" data-act="full" data-fk="fs">Full screen</button></div>' +
     '<div class="row"><button class="g danger" data-act="newchar" data-fk="nc">' + (G.newAsk ? 'Yes, delete ' + esc(p.name) + ' and start over' : 'Start a new character') + '</button></div>';
@@ -274,7 +278,7 @@ function npcHtml() {
   if (npcTab === 'buy') {
     h += '<div class="list">' + TR.SHOP[d.role].map(function (s, i) { var it = shopItem(s), pr = buyPrice(it); return '<div class="rec"><span class="ic">' + TR.itemIcon(it) + '</span><div class="grow"><b>' + esc(TR.itemName(it)) + '</b><br><small class="mut">' + esc(TR.describe(it)[0] || '') + '</small></div><div class="col"><button class="sm" data-act="buy" data-v="' + i + '" data-fk="b' + i + '"' + (p.gold < pr ? ' disabled' : '') + '>Buy ' + pr + 'g</button>' + (TR.isStack(it) ? '<button class="sm g" data-act="buy10" data-v="' + i + '" data-fk="bt' + i + '"' + (p.gold < pr * 10 ? ' disabled' : '') + '>10 for ' + pr * 10 + 'g</button>' : '') + '</div></div>'; }).join('') + '</div>';
   } else if (npcTab === 'sell') {
-    var list = sortPack(p.pack).filter(function (x) { return !(x.it.id && TR.ITEMS[x.it.id].t === 'quest'); });
+    var list = sortPack(p.pack).filter(function (x) { return !(x.it.id && (TR.ITEMS[x.it.id].t === 'quest' || TR.ITEMS[x.it.id].bound)); });
     h += '<p class="small mut">' + esc(d.name.split(' ')[0]) + ' pays half of what things are worth.</p><div class="list">' + (list.length ? list.map(function (x) { var it = x.it, pr = sellPrice(it); return '<div class="rec"><span class="ic">' + TR.itemIcon(it) + '</span><div class="grow ' + RAR[TR.rarity(it)] + '"><b>' + esc(TR.itemName(it)) + '</b>' + (it.n > 1 ? ' ×' + it.n : '') + '<br><small class="mut">' + pr + ' gold' + (it.n > 1 ? ' each' : '') + '</small></div><div class="col"><button class="sm" data-act="sell" data-v="' + x.i + '" data-fk="s' + x.i + '">Sell</button>' + (it.n > 1 ? '<button class="sm g" data-act="sellall" data-v="' + x.i + '" data-fk="sa' + x.i + '">All ' + pr * it.n + 'g</button>' : '') + '</div></div>'; }).join('') : '<p class="mut">Your pack is empty.</p>') + '</div>';
   } else if (npcTab === 'quest') {
     var st = TR.tqStep(d.id), q = TR.tq(d.id);
@@ -373,12 +377,14 @@ function onPanel(e) {
     case 'sel': var it = p.pack[+v]; sel = sel === it ? null : it; G.dropAsk = null; break;
     case 'pf': packFilter = v; break;
     case 'equip': if (sel) TR.equip(sel); sel = null; break;
+    case 'recall': if (sel) { TR.startRecall(sel.id, v); sel = null; } break;
+    case 'unstuck': TR.unstuck(); break;
     case 'use': if (sel) { TR.useItem(sel); if (p.pack.indexOf(sel) < 0) sel = null; } break;
     case 'hot': if (sel) hotPick = { i: sel.id }; break;
     case 'hotspell': hotPick = { s: v }; break;
     case 'hotset': p.hot[+v] = hotPick; hotPick = null; TR.msg('Hotbar slot ' + (+v + 1) + ' set.', 'info'); break;
     case 'hotcancel': hotPick = null; break;
-    case 'drop': if (G.dropAsk === sel) { var k = p.pack.indexOf(sel); if (k >= 0) p.pack.splice(k, 1); TR.msg('You throw away ' + TR.itemName(sel) + '.', 'info'); sel = null; G.dropAsk = null; } else G.dropAsk = sel; break;
+    case 'drop': if (sel && sel.id && TR.ITEMS[sel.id].bound) break; if (G.dropAsk === sel) { var k = p.pack.indexOf(sel); if (k >= 0) p.pack.splice(k, 1); TR.msg('You throw away ' + TR.itemName(sel) + '.', 'info'); sel = null; G.dropAsk = null; } else G.dropAsk = sel; break;
     case 'uneq': TR.unequip(v); break;
     case 'lock': p.locks[v] = ((p.locks[v] || 0) + 1) % 3; break;
     case 'ctab': craftTab = v; break;
@@ -396,7 +402,7 @@ function onPanel(e) {
       if (s2.id) TR.take(s2.id, cnt || 1); else p.pack.splice(+v, 1);
       p.gold += gp; TR.sfx('coin'); TR.msg('Sold for ' + gp + ' gold.', 'loot'); break;
     case 'healme': p.hp = TR.maxHp(); p.poisonT = 0; TR.healP(0); TR.sfx('heal'); TR.msg('Wren heals all your wounds.', 'info'); break;
-    case 'dep': var d = p.pack.splice(+v, 1)[0]; if (d) TR.addItem(p.bank, d); break;
+    case 'dep': if (p.pack[+v] && p.pack[+v].id && TR.ITEMS[p.pack[+v].id].bound) { TR.msg('Keep your Wayfarer\'s Stone with you.', 'info'); break; } var d = p.pack.splice(+v, 1)[0]; if (d) TR.addItem(p.bank, d); break;
     case 'wd': var w2 = p.bank.splice(+v, 1)[0]; if (w2) TR.addItem(p.pack, w2); break;
     case 'depres': for (var i = p.pack.length - 1; i >= 0; i--) { var x = p.pack[i]; if (x.id && ['res', 'reag', 'gem', 'misc'].indexOf(TR.ITEMS[x.id].t) >= 0) { TR.addItem(p.bank, x); p.pack.splice(i, 1); } } TR.msg('Materials stored in your bank.', 'info'); break;
     case 'train1': case 'trainmax':

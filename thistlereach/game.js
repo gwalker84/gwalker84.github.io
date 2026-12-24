@@ -97,7 +97,7 @@ TR.GAIN_SIZES = [{ n: 'Off', s: 0 }, { n: 'Small', s: 0.62 }, { n: 'Medium', s: 
 var AC = null, master = null, musicGain = null, musicNext = 0, musicStep = 0;
 function audio() {
   if (AC) return AC;
-  try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination); musicGain = AC.createGain(); musicGain.gain.value = G.opts.music ? 0.09 : 0; musicGain.connect(master); } catch (e) { AC = null; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination); musicGain = AC.createGain(); musicGain.gain.value = G.opts.music ? 0.5 : 0; musicGain.connect(master); } catch (e) { AC = null; }
   return AC;
 }
 TR.audio = audio;
@@ -124,22 +124,14 @@ var SFX = {
 };
 function sfx(k) { if (!G.opts.sfx || !AC) return; try { SFX[k](); } catch (e) {} }
 TR.sfx = sfx;
-// gentle made-up tune: a pentatonic wander over a slow bass
-var SCALES = { world: [0, 2, 4, 7, 9, 12, 14, 16], dungeon: [0, 3, 5, 7, 10, 12, 15], town: [0, 2, 4, 5, 7, 9, 11, 12] };
-var mnote = 3;
+// the music itself lives in music.js
 function musicTick() {
-  if (!AC || !G.opts.music) return;
-  var now = AC.currentTime; if (musicNext < now) musicNext = now + 0.05;
-  while (musicNext < now + 0.3) {
-    var kind = G.map && G.map.kind !== 'world' ? 'dungeon' : (G.inTown ? 'town' : 'world'), sc = SCALES[kind], root = kind === 'dungeon' ? 196 : 262;
-    var beat = 0.36;
-    if (musicStep % 8 === 0) playAt(root / 2 * Math.pow(2, [0, 5, 7, 3][(musicStep / 8 | 0) % 4] / 12), beat * 7, 'triangle', 0.5);
-    if (Math.random() < 0.72) { mnote = clamp(mnote + rint(-2, 2), 0, sc.length - 1); playAt(root * Math.pow(2, sc[mnote] / 12), beat * (Math.random() < 0.3 ? 2 : 1), kind === 'dungeon' ? 'sine' : 'triangle', 0.35); }
-    musicNext += beat; musicStep++;
-  }
-  function playAt(f, d, type, vol) { var o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, musicNext); g.gain.linearRampToValueAtTime(vol, musicNext + 0.03); g.gain.exponentialRampToValueAtTime(0.001, musicNext + d); o.connect(g); g.connect(musicGain); o.start(musicNext); o.stop(musicNext + d + 0.05); }
+  if (!AC || !G.opts.music || !TR.musicTick) return;
+  var v = G.opts.musicVol === undefined ? 60 : G.opts.musicVol;
+  try { TR.musicTick(AC, musicGain, Math.pow(v / 100, 1.4) * 0.65); } catch (e) { }
 }
-TR.setMusic = function (on) { G.opts.music = on; if (musicGain) musicGain.gain.value = on ? 0.09 : 0; saveOpts(); };
+TR.stinger = function (id) { if (AC && G.opts.music && TR.musicStinger) try { TR.musicStinger(id); } catch (e) { } };
+TR.setMusic = function (on) { G.opts.music = on; if (musicGain) musicGain.gain.value = on ? 0.5 : 0; saveOpts(); };
 
 /* ---------------- player stats ---------------- */
 function eqMods(k) { var v = 0; for (var s in G.p.eq) { var it = G.p.eq[s]; if (it && it.mods && typeof it.mods[k] === 'number') v += it.mods[k]; } return v; }
@@ -229,7 +221,7 @@ TR.newPlayer = function (o) {
   TR.SKILLS.forEach(function (s) { p.skills[s.id] = tm[s.id] || 0; p.locks[s.id] = 0; });
   p.base0 = JSON.parse(JSON.stringify(p.skills));
   function give(id, n) { TR.addItem(p.pack, { id: id, n: n }); }
-  give('cooked_meat', 6); give('bandage', 10); give('pot_heal', 2);
+  give('cooked_meat', 6); give('bandage', 10); give('pot_heal', 2); give('waystone', 1); give('scroll_return', 2);
   var has = function (k) { return (tm[k] || 0) > 0; };
   if (has('blades')) p.eq.weapon = TR.mkGear(tm.blades >= 40 ? 'shortsword' : 'dagger', 'copper');
   if (has('archery')) { p.eq.weapon = TR.mkGear('shortbow', 'pine'); give('arrow', 80); }
@@ -277,7 +269,9 @@ TR.enterMap = function (id, x, y) {
   var p = G.p, carry = null;
   if (G.map && TR.pets) { TR.savePets(); carry = p.pets; G.map.mobs = G.map.mobs.filter(function (e) { return !e.pet; }); }
   var m = TR.getMap(id), mir = !!(TR.net && TR.net.willMirror(id));
-  G.map = m; p.mapId = id; p.x = x; p.y = y; G.target = null; p.path = null; p.act = null; p.engage = null; G.proj = [];
+  G.map = m; p.mapId = id; p.x = x; p.y = y; G.target = null;
+  if (!openTile(m, Math.floor(x), Math.floor(y))) { var cs = TR.clearSpot(m, x, y, 8); if (cs) { p.x = cs.x; p.y = cs.y; } }
+  p.x = clamp(p.x, 0.5, m.w - 0.5); p.y = clamp(p.y, 0.5, m.h - 0.5); p.path = null; p.act = null; p.engage = null; G.proj = [];
   if (mir) m.mobs = m.mobs.filter(function (e) { return e.pet; }); else m.mobs.forEach(function (e) { if (e.net) { delete e.net; e.hp = 0; } });
   if (TR.net) TR.net.entered(id, mir);
   if (m.kind !== 'world') {
@@ -319,6 +313,7 @@ function moveBody(m, e, dx, dy, r, isMob) {
     var x0 = Math.floor(nx - r), x1 = Math.floor(nx + r), y0 = Math.floor(ny - r), y1 = Math.floor(ny + r);
     for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) if (blocked(x, y)) return true; return false;
   }
+  if (!isMob && hits(e.x, e.y)) { e.x = clamp(e.x + dx, 0.5, m.w - 0.5); e.y = clamp(e.y + dy, 0.5, m.h - 0.5); return dx !== 0 || dy !== 0; }
   var nx = e.x + dx; if (!hits(nx, e.y)) e.x = nx; else dx = 0;
   var ny = e.y + dy; if (!hits(e.x, ny)) e.y = ny; else dy = 0;
   return dx !== 0 || dy !== 0;
@@ -429,6 +424,7 @@ function hurtPlayer(dmg, e, unblockable) {
   var arm = TR.armor(); dmg = Math.max(1, Math.round(dmg * (1 - arm / (arm + 50))));
   p.hp -= dmg; p.hurtT = 0.6; p.lastHit = G.now; floatText(p.x, p.y - 1, '-' + dmg, '#ff6b6b'); sfx('hurt');
   if (p.act && p.act.kind === 'bandage' && Math.random() < 0.3) { p.act.until += 0.6; }
+  if (p.act && p.act.kind === 'recall') { p.act = null; msg('You are struck and lose your focus. The return fails.', 'warn'); }
   if (M.poison && Math.random() < M.poison) { if (!p.poisonT || p.poisonT < G.now) msg('You are poisoned!', 'warn'); p.poisonT = G.now + 8; p.poisonDmg = Math.max(1, Math.round(M.dmg[0] / 3)); }
   if (M.slowHit) p.slowT = G.now + 2.5;
   if (p.hp <= 0) die();
@@ -461,7 +457,7 @@ function killMob(e) {
     items.push(randomGear(tier + 1, 2)); items.push(randomGear(tier + 1, 1));
     if (first || Math.random() < 0.4) { var U = TR.UNIQUES[M.unique]; items.push(TR.mkGear(U.base, U.mat, { name: U.name, mods: JSON.parse(JSON.stringify(U.mods)), rar: 3, d: U.d })); }
     if (e.id === 'warden') guideDone('warden');
-    TR.ui && TR.ui.toast(M.name + ' is defeated!');
+    TR.ui && TR.ui.toast(M.name + ' is defeated!'); TR.stinger('victory');
     save();
   }
   if (!items.length && !gold) return;
@@ -556,6 +552,7 @@ TR.useItem = function (it) {
   var I = TR.ITEMS[it.id];
   if (it.id === 'tmap') { TR.useTreasureMap(it); return; }
   if (it.id === 'bandage') { bandage(); return; }
+  if (it.id === 'scroll_return' || it.id === 'waystone') { TR.startRecall(it.id); return; }
   if (I.t === 'food') {
     p.food = { left: I.heal, rate: I.heal / 10, mana: (I.mana || 0) / 10, until: G.now + 10 }; p.stam = Math.min(TR.maxStam(), p.stam + (I.stam || 10));
     TR.take(it.id, 1); msg('You eat the ' + I.name + '.', 'info'); sfx('pick'); TR.ui.dirty(); return;
@@ -785,12 +782,12 @@ TR.useKey = function () {
 /* ---------------- death ---------------- */
 function die() {
   var p = G.p; if (p.dead) return; p.dead = true; p.hp = 0; p.deaths++; p.act = null; p.engage = null; p.path = null; sfx('die');
-  msg('You have fallen!', 'warn');
+  msg('You have fallen!', 'warn'); TR.stinger('fall');
   TR.ui && TR.ui.showDeath();
 }
 TR.respawn = function () {
-  var p = G.p, items = p.pack.filter(function (it) { return !(it.id && TR.ITEMS[it.id].t === 'tool'); });
-  var keep = p.pack.filter(function (it) { return it.id && TR.ITEMS[it.id].t === 'tool'; });
+  var p = G.p, kept = function (it) { return it.id && (TR.ITEMS[it.id].t === 'tool' || TR.ITEMS[it.id].bound); }, items = p.pack.filter(function (it) { return !kept(it); });
+  var keep = p.pack.filter(kept);
   var spot = freeSpot(G.map, Math.floor(p.x), Math.floor(p.y));
   if (p.lost) { var om = G.maps[p.lost.map]; if (om) delete om.objs[p.lost.y * om.w + p.lost.x]; p.lost.items.forEach(function (it) { TR.addItem(items, it); }); }
   p.lost = items.length || p.gold ? { map: G.map.id, x: spot.x, y: spot.y, items: items, gold: Math.floor(p.gold / 2) } : null;
@@ -801,6 +798,61 @@ TR.respawn = function () {
   if (atHome) TR.enterMap('world', hp2.hx + 4.5, hp2.hy + 3.5); else TR.enterMap('world', w.home.x, w.home.y);
   msg((atHome ? 'You wake up in your own bed.' : 'You wake up next to Healer Wren.') + ' Your pack and half your gold were left where you fell (marked on your map). Your tools and the gear you wear are still with you.', 'quest');
   save();
+};
+/* ---------------- going home: return scrolls, the Wayfarer's Stone, Unstuck ---------------- */
+var STONE_REST = 30 * 60 * 1000;
+TR.stoneLeft = function () { return Math.max(0, (G.p.stoneAt || 0) - Date.now()); };
+TR.fmtLeft = function (ms) { var mn = Math.ceil(ms / 60000); return mn >= 2 ? mn + ' minutes' : Math.ceil(ms / 1000) + ' seconds'; };
+TR.recallDest = function () { var p = G.p; return p.home && p.home.built ? 'home' : 'town'; };
+TR.startRecall = function (id, dest) {
+  var p = G.p; if (p.dead) return; dest = dest || TR.recallDest();
+  if (id === 'waystone' && TR.stoneLeft() > 0) { msg('Your Wayfarer\'s Stone is still resting. It is ready again in ' + TR.fmtLeft(TR.stoneLeft()) + '.', 'warn'); return; }
+  if (id === 'scroll_return' && !TR.count('scroll_return')) { msg('You have no Scrolls of Returning.', 'warn'); return; }
+  if (G.now - (p.lastHit || -99) < 3) { msg('You are too shaken from the fight to focus. Try again in a moment.', 'warn'); return; }
+  p.path = null; p.engage = null; G.keyMoved = false;
+  p.act = { kind: 'recall', id: id, dest: dest, until: G.now + (id === 'waystone' ? 6 : 3), start: G.now };
+  sfx('spell'); msg((id === 'waystone' ? 'You hold your Wayfarer\'s Stone' : 'You read the Scroll of Returning') + ' and think of ' + (dest === 'home' ? 'your home' : 'Thistlereach') + '. Stand still...', 'info');
+  TR.ui && TR.ui.close();
+};
+TR.homeSpot = function (dest) {
+  var w = TR.getMap('world'), hp = TR.homePos ? TR.homePos() : null;
+  if (dest === 'home' && G.p.home && G.p.home.built && hp) return { x: hp.hx + 4.5, y: hp.hy + 6.5 };
+  return { x: w.home.x, y: w.home.y };
+};
+function finishRecall(a) {
+  var p = G.p;
+  if (a.id === 'scroll_return') { if (!TR.count('scroll_return')) return; TR.take('scroll_return', 1); }
+  else { if (TR.stoneLeft() > 0) return; p.stoneAt = Date.now() + STONE_REST; }
+  sparks(p.x, p.y - 0.4, '#bfe8ff', 18); sfx('heal');
+  var s = TR.homeSpot(a.dest); leaveMap(); TR.enterMap('world', s.x, s.y); sparks(G.p.x, G.p.y - 0.4, '#bfe8ff', 18);
+  msg(a.dest === 'home' ? 'You arrive at your home.' : 'You arrive in Thistlereach.', 'quest'); TR.ui && TR.ui.dirty(); save();
+}
+// is a tile a fair place to stand: open, dry, no lava, not boxed into a tiny pocket
+function openTile(m, x, y) {
+  if (x < 1 || y < 1 || x >= m.w - 1 || y >= m.h - 1) return false;
+  var t = TR.TILE[TR.tileAt(m, x, y)]; if (t.solid || t.lava || t.stairs) return false;
+  var o = m.objs[y * m.w + x]; return !(o && o.solid);
+}
+function roomy(m, x, y) {
+  var d = TR.bfs(m, x, y, 10), n = 0; for (var i = 0; i < d.length && n < 40; i++) if (d[i] >= 0) n++; return n >= 40;
+}
+TR.clearSpot = function (m, x, y, maxR) {
+  x = Math.floor(x); y = Math.floor(y); var tries = 0;
+  for (var r = 0; r <= (maxR || 12); r++) for (var yy = y - r; yy <= y + r; yy++) for (var xx = x - r; xx <= x + r; xx++) {
+    if (Math.max(Math.abs(xx - x), Math.abs(yy - y)) !== r || !openTile(m, xx, yy)) continue;
+    if (++tries > 25) return null; if (roomy(m, xx, yy)) return { x: xx + 0.5, y: yy + 0.5 };
+  }
+  return null;
+};
+TR.unstuck = function () {
+  var p = G.p, m = G.map; if (p.dead) return;
+  if (G.unstuckAt && G.now - G.unstuckAt < 20) { msg('You just used Unstuck. Try again in ' + Math.ceil(20 - (G.now - G.unstuckAt)) + ' seconds.', 'warn'); return; }
+  G.unstuckAt = G.now; p.path = null; p.act = null; p.engage = null; TR.ui && TR.ui.close();
+  var s = TR.clearSpot(m, p.x, p.y, 12);
+  if (s && (Math.abs(s.x - p.x) > 0.01 || Math.abs(s.y - p.y) > 0.01)) { p.x = s.x; p.y = s.y; G.lastTile = -1; msg('You find your way to an open spot nearby.', 'info'); return; }
+  if (s && TR.packWeight() <= TR.maxWeight() * 1.5) { var t0 = TR.clearSpot(m, p.x + 2, p.y, 12); if (t0) { p.x = t0.x; p.y = t0.y; G.lastTile = -1; } msg('You look open where you stand. If you still can\'t move, check your pack weight.', 'info'); return; }
+  if (s) { msg('Your pack is far too heavy, which is why you can barely move. Drop or bank something.', 'warn'); return; }
+  var h = TR.homeSpot('town'); leaveMap(); TR.enterMap('world', h.x, h.y); msg('There was no open ground nearby, so you are taken back to Thistlereach.', 'info'); save();
 };
 function placeLost() { var L = G.p.lost; if (!L) return; var m = TR.getMap(L.map); m.objs[L.y * m.w + L.x] = { k: 'lostpack', name: 'Your lost pack', items: L.items, gold: L.gold }; }
 
@@ -847,7 +899,7 @@ TR.update = function (dt) {
     if (K.ArrowLeft || K.a || K.A) mx -= 1; if (K.ArrowRight || K.d || K.D) mx += 1; if (K.ArrowUp || K.w || K.W) my -= 1; if (K.ArrowDown || K.s || K.S) my += 1;
     if (G.joy.x || G.joy.y) { mx = G.joy.x; my = G.joy.y; }
     G.keyMoved = !!(mx || my);
-    if (G.keyMoved) { p.path = null; p.engage = null; if (p.act && p.act.kind !== 'bandage') p.act = null; }
+    if (G.keyMoved) { p.path = null; p.engage = null; if (p.act && p.act.kind === 'recall') msg('You moved, so the return was broken.', 'warn'); if (p.act && p.act.kind !== 'bandage') p.act = null; }
     // follow a path or chase a target
     if (!G.keyMoved && p.engage) {
       var e = p.engage; if (e.hp <= 0 || !G.map.mobs.includes(e)) p.engage = null;
@@ -866,7 +918,7 @@ TR.update = function (dt) {
     if (mx || my) {
       var spd = 4.3 * (TR.TILE[TR.tileAt(m, Math.floor(p.x), Math.floor(p.y))].slow || 1) * (TR.TILE[TR.tileAt(m, Math.floor(p.x), Math.floor(p.y))].fast || 1);
       var wt = TR.packWeight(), mw = TR.maxWeight();
-      if (wt > mw * 1.5) { spd = 0; if (!G.heavyWarn || G.now - G.heavyWarn > 4) { msg('Your pack is far too heavy to move! Drop or bank something.', 'warn'); G.heavyWarn = G.now; } }
+      if (wt > mw * 1.5) { spd *= 0.25; if (!G.heavyWarn || G.now - G.heavyWarn > 6) { msg('Your pack is far too heavy, so you can barely move. Drop or bank something.', 'warn'); G.heavyWarn = G.now; } }
       else if (wt > mw) { spd *= 0.55; if (!G.heavyWarn || G.now - G.heavyWarn > 12) { msg('Your pack is heavy, so you walk slowly.', 'warn'); G.heavyWarn = G.now; } }
       if (p.slowT > G.now) spd *= 0.6;
       if (moveBody(m, p, mx * spd * dt, my * spd * dt, 0.3)) { p.step += dt * 12; p.dustT = (p.dustT || 0) - dt; if (p.dustT <= 0) { p.dustT = 0.22; TR.dustAt && TR.dustAt(p.x, p.y); } } else if (p.path) { p.path = null; }
@@ -875,7 +927,8 @@ TR.update = function (dt) {
       if (p.act && p.act.kind !== 'bandage') p.act = null;
     }
     // actions
-    if (p.act && G.now >= p.act.until) { var a = p.act; p.act = null; if (a.kind === 'bandage') finishBandage(); else if (a.kind === 'tame') TR.finishTame(a); else if (a.kind === 'dig') TR.finishDig(a); else finishGather(a); }
+    if (p.act && G.now >= p.act.until) { var a = p.act; p.act = null; if (a.kind === 'bandage') finishBandage(); else if (a.kind === 'recall') finishRecall(a); else if (a.kind === 'tame') TR.finishTame(a); else if (a.kind === 'dig') TR.finishDig(a); else finishGather(a); }
+    if (G.map !== m) return;
     p.atkCd = (p.atkCd || 0) - dt; p.swing = Math.max(0, (p.swing || 0) - dt * 4); p.hurtT = Math.max(0, (p.hurtT || 0) - dt * 2);
     // regen
     var inCombat = G.now - (p.lastHit || -99) < 5;
@@ -946,6 +999,7 @@ TR.load = function () {
   try {
     var o = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!o) return null;
     var ex = {}; for (var id in o.explored) ex[id] = unb64(o.explored[id]); o.explored = ex;
+    if (!o.pack.some(function (it) { return it.id === 'waystone'; }) && !(o.bank || []).some(function (it) { return it.id === 'waystone'; })) o.pack.push({ id: 'waystone', n: 1 });
     o.dead = false; o.pets = o.pets || []; o.tq = o.tq || {}; o.home = o.home || null; o.buffs = o.buffs || {}; o.lost = o.lost || null; o.base0 = o.base0 || {}; o.bossKills = o.bossKills || {};
     TR.SKILLS.forEach(function (s) { if (o.skills[s.id] === undefined) o.skills[s.id] = 0; if (o.locks[s.id] === undefined) o.locks[s.id] = 0; });
     return o;

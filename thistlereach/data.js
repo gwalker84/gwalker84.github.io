@@ -79,6 +79,8 @@ item('herb_bluesage', { name: 'Blue Sage', t: 'reag', icon: '💠', w: 0.1, v: 7
 item('herb_ashroot', { name: 'Ashroot', t: 'reag', icon: '🥕', w: 0.1, v: 7, stack: 1, d: 'A tough root from rocky hills and the Cinder Waste. Used for stamina potions.' });
 item('herb_moonpetal', { name: 'Moonpetal', t: 'reag', icon: '🌸', w: 0.1, v: 12, stack: 1, d: 'A pale flower that grows in snow and in the Old Grove. Used for cure potions and the Homeward spell.' });
 item('bottle', { name: 'Empty Bottle', t: 'misc', icon: '🫙', w: 0.2, v: 3, stack: 1, d: 'Alchemy needs one bottle for each potion.' });
+item('scroll_return', { name: 'Scroll of Returning', t: 'use', icon: '📜', w: 0.1, v: 25, stack: 1, d: 'Read it and stand still for 3 seconds to be carried back to Thistlereach, or to your own home if you have built one. The scroll is used up.' });
+item('waystone', { name: 'Wayfarer\'s Stone', t: 'use', icon: '🪨', w: 0, v: 0, bound: 1, d: 'Your own stone. Hold it for 6 seconds to return to Thistlereach or your home. It rests for 30 minutes after each use, even while you are away. It can\'t be lost, sold, dropped or given away.' });
 item('bandage', { name: 'Bandage', t: 'use', icon: '🩹', w: 0.05, v: 2, stack: 1, d: 'Heals you over a few seconds. Uses your Healing skill.' });
 item('arrow', { name: 'Arrow', t: 'ammo', icon: '➶', w: 0.05, v: 1, stack: 1, d: 'Ammunition for bows.' });
 item('gem_amethyst', { name: 'Amethyst', t: 'gem', icon: '💜', w: 0.1, v: 40, stack: 1, d: 'A purple kind of quartz. Sell it for gold.' });
@@ -327,7 +329,7 @@ TR.NPCS = [
 ];
 
 TR.SHOP = {
-  shop: ['pickaxe', 'hatchet', 'fishing_pole', 'carving_knife', 'sewing_kit', 'mortar', 'bottle', 'bandage', 'arrow', 'feather', 'flax', 'cloth', 'log_pine', 'cooked_meat', 'herb_redcap', 'herb_bluesage', 'herb_ashroot', 'herb_moonpetal'],
+  shop: ['pickaxe', 'hatchet', 'fishing_pole', 'carving_knife', 'sewing_kit', 'mortar', 'bottle', 'scroll_return', 'bandage', 'arrow', 'feather', 'flax', 'cloth', 'log_pine', 'cooked_meat', 'herb_redcap', 'herb_bluesage', 'herb_ashroot', 'herb_moonpetal'],
   smith: ['smith_hammer', 'ingot_copper', 'ingot_iron', 'g:dagger:copper', 'g:shortsword:copper', 'g:kiteshield:copper', 'g:helm:copper'],
   healer: ['bandage', 'pot_heal', 'pot_cure', 'pot_mana', 'pot_stamina', 'bottle'],
   guild: ['g:shortbow:pine', 'g:staff:pine', 'g:tunic:leather', 'g:robe:cloth', 'g:hood:cloth', 'arrow']

@@ -292,7 +292,7 @@ function readItem(it) {
   }
   return null;
 }
-N.canGive = function (it) { return !(it.id && TR.ITEMS[it.id] && TR.ITEMS[it.id].t === 'quest'); };
+N.canGive = function (it) { return !(it.id && TR.ITEMS[it.id] && (TR.ITEMS[it.id].t === 'quest' || TR.ITEMS[it.id].bound)); };
 N.nearby = function () { var p = G.p; return remotesOn(G.map.id).filter(function (r) { return !r.dead && dist(p, r) < 5; }); };
 N.give = function (rid, idx) {
   var p = G.p, it = p.pack[idx], r = N.remotes[rid]; if (!it || !r || !N.canGive(it)) return;
