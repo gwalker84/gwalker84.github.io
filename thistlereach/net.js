@@ -18,6 +18,20 @@ function r2(v) { return Math.round(v * 100) / 100; }
 function clean(s, n) { return String(s == null ? '' : s).replace(/[^A-Za-z0-9 '\-]/g, '').replace(/\s+/g, ' ').slice(0, n || 16).trim() || 'Friend'; }
 function code6() { var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 6; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
 function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+/* A relay for when two devices can't link straight to each other (different networks, school or phone networks).
+   It uses the Open Relay Project's free public relay with its published shared key; the link stays encrypted end to end. */
+var OPEN_RELAY = true;
+function makeRelay() {
+  if (!OPEN_RELAY || !(window.crypto && crypto.subtle && window.TextEncoder)) return;
+  var user = Math.floor(Date.now() / 1000 + 24 * 3600) + ':thistlereach', enc = new TextEncoder();
+  crypto.subtle.importKey('raw', enc.encode('openrelayprojectsecret'), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']).then(function (k) { return crypto.subtle.sign('HMAC', k, enc.encode(user)); }).then(function (sig) {
+    var b = new Uint8Array(sig), t = ''; for (var i = 0; i < b.length; i++) t += String.fromCharCode(b[i]);
+    var h = 'staticauth.openrelay.metered.ca';
+    N.relay = { urls: ['turn:' + h + ':80', 'turn:' + h + ':80?transport=tcp', 'turn:' + h + ':443', 'turns:' + h + ':443?transport=tcp'], username: user, credential: btoa(t) };
+    N.relayAt = Date.now();
+  }).catch(function () {});
+}
+makeRelay(); setInterval(function () { if (!N.relayAt || Date.now() - N.relayAt > 12 * 3600 * 1000) makeRelay(); }, 600000);
 function peerOpts() {
   var o = { debug: 0 };
   // test hook: a local connection server, only when the page itself runs on this computer
@@ -26,8 +40,9 @@ function peerOpts() {
   // finding a path between two devices: public address lookups, then the free PeerJS relay (normal and TCP, for networks that block the normal way)
   o.config = { iceServers: [
     { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] },
-    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478?transport=tcp', 'turn:us-0.turn.peerjs.com:3478?transport=tcp'], username: 'peerjs', credential: 'peerjsp' }
+    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }
   ], sdpSemantics: 'unified-plan', iceCandidatePoolSize: 2 };
+  if (N.relay) o.config.iceServers.push(N.relay);
   return o;
 }
 var T_SERVER = 'I couldn\'t reach the connection server. The network you are on may be blocking it. You can still play on your own.';
