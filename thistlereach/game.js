@@ -607,7 +607,9 @@ TR.cast = function (id) {
   var p = G.p, S = TR.SPELL[id]; if (p.dead) return;
   var sk = TR.skill('spellcraft');
   if (sk < S.req) { msg('You need ' + S.req + ' Spellcraft to cast ' + S.name + '.', 'warn'); return; }
+  if (p.castCd > G.now + 5) p.castCd = 0;
   if (p.castCd > G.now) return;
+  if (p.act && p.act.kind === 'meditate') { p.act = null; msg('You stop meditating to cast.', 'info'); }
   if (p.mana < S.mana) { msg('Not enough mana for ' + S.name + '.', 'warn'); return; }
   if (S.reag && TR.count(S.reag[0]) < S.reag[1]) { msg(S.name + ' needs ' + S.reag[1] + ' ' + TR.ITEMS[S.reag[0]].name + '.', 'warn'); return; }
   var tgt = null;
@@ -1015,6 +1017,9 @@ function save() {
     var p = G.p, o = JSON.parse(JSON.stringify(p, function (k, v) { return k === 'explored' || k === 'path' || k === 'engage' || k === 'act' || k === 'onArrive' ? undefined : v; }));
     o.explored = {}; for (var id in p.explored) o.explored[id] = b64(p.explored[id]);
     o.x = p.x; o.y = p.y; o.savedAt = Date.now();
+    // timers count from when the page opened, so keep buffs as time left and drop the rest
+    o.buffs = {}; for (var bk in p.buffs) { var left = p.buffs[bk] - G.now; if (left > 0) o.buffs[bk] = { left: left }; }
+    ['castCd', 'potCd', 'lastHit', 'slowT', 'poisonT', 'food', 'medT', 'medFx', 'atkCd', 'pTick'].forEach(function (k2) { delete o[k2]; });
     // remember open chests / boss timers are not saved (they reset)
     localStorage.setItem(SAVE_KEY, JSON.stringify(o));
     G.lastSaved = Date.now();
@@ -1029,6 +1034,8 @@ TR.load = function () {
     var o = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!o) return null;
     var ex = {}; for (var id in o.explored) ex[id] = unb64(o.explored[id]); o.explored = ex;
     if (!o.pack.some(function (it) { return it.id === 'waystone'; }) && !(o.bank || []).some(function (it) { return it.id === 'waystone'; })) o.pack.push({ id: 'waystone', n: 1 });
+    var bf = {}; for (var bk in (o.buffs || {})) { var bv = o.buffs[bk]; if (bv && typeof bv === 'object' && bv.left > 0) bf[bk] = G.now + Math.min(bv.left, 600); } o.buffs = bf;
+    o.castCd = 0; o.potCd = 0; o.lastHit = -99; o.slowT = 0; o.poisonT = 0; o.food = null; o.medT = 0; o.atkCd = 0;
     o.dead = false; o.pets = o.pets || []; o.tq = o.tq || {}; o.home = o.home || null; o.buffs = o.buffs || {}; o.lost = o.lost || null; o.base0 = o.base0 || {}; o.bossKills = o.bossKills || {};
     TR.SKILLS.forEach(function (s) { if (o.skills[s.id] === undefined) o.skills[s.id] = 0; if (o.locks[s.id] === undefined) o.locks[s.id] = 0; });
     return o;
