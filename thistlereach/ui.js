@@ -4,6 +4,7 @@
 var TR = window.TR, G = TR.G;
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+function applyTextOpts() { var b = document.body, o = G.opts, g = o.gainSize === undefined ? 1 : o.gainSize, l = o.logSize === undefined ? 1 : o.logSize; [0, 1, 2, 3].forEach(function (i) { b.classList.toggle('gs-' + i, i === g); b.classList.toggle('ls-' + i, i === l); }); }
 var ui = TR.ui = {}, cur = null, curArg = null, needs = false, lastRender = 0, sel = null, npc = null, npcTab = null, hotPick = null, craftMat = {}, logEl, packFilter = 'all';
 var RAR = ['', 'r1', 'r2', 'r3'];
 function fmt1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
@@ -264,6 +265,7 @@ function menuHtml() {
     '<div class="row" role="group" aria-label="Graphics"><span>Graphics</span><button class="chip" aria-pressed="' + (o.fx !== 'simple') + '" data-act="fx" data-v="full" data-fk="fxf">Full</button><button class="chip" aria-pressed="' + (o.fx === 'simple') + '" data-act="fx" data-v="simple" data-fk="fxs">Simple (faster)</button></div>' +
     '<label class="tog"><input type="checkbox" data-act="opt" data-v="daynight" data-fk="od"' + (o.daynight !== false ? ' checked' : '') + '> Day and night</label>' +
     '<label class="tog"><input type="checkbox" data-act="opt" data-v="weather" data-fk="ow"' + (o.weather !== false ? ' checked' : '') + '> Weather (rain, fog and snowstorms)</label>' +
+    '<div class="row" role="group" aria-label="Message text size"><span>Message text</span>' + ['Small', 'Medium', 'Large'].map(function (n, i) { return '<button class="chip" aria-pressed="' + ((o.logSize === undefined ? 1 : o.logSize) === i) + '" data-act="lsize" data-v="' + i + '" data-fk="ls' + i + '">' + n + '</button>'; }).join('') + '</div>' +
     '<div class="row" role="group" aria-label="Skill-up text size"><span>Skill-up text</span>' + TR.GAIN_SIZES.map(function (s, i) { return '<button class="chip" aria-pressed="' + ((o.gainSize === undefined ? 1 : o.gainSize) === i) + '" data-act="gsize" data-v="' + i + '" data-fk="gs' + i + '">' + s.n + '</button>'; }).join('') + '</div>' +
     '<div class="row"><span>Zoom</span><button class="sm g" data-act="zoom" data-v="-1" data-fk="z-" aria-label="Zoom out">−</button><button class="sm g" data-act="zoom" data-v="1" data-fk="z+" aria-label="Zoom in">+</button><button class="sm g" data-act="zoom" data-v="0" data-fk="z0">Auto</button></div>' +
     '</div><p class="small mut">' + esc(p.name) + ' · played ' + (mins < 60 ? mins + ' minutes' : Math.floor(mins / 60) + ' h ' + mins % 60 + ' min') + ' · ' + fmt1(TR.skillTotal()) + ' skill points</p>' +
@@ -418,7 +420,8 @@ function onPanel(e) {
     case 'drop-b': p.bounties.splice(+v, 1); p.offers = []; break;
     case 'opt': G.opts[v] = b.checked; if (v === 'music') TR.setMusic(b.checked); TR.saveOpts(); break;
     case 'fx': G.opts.fx = v; TR.saveOpts(); break;
-    case 'gsize': G.opts.gainSize = +v; TR.saveOpts(); if (+v) TR.floatText(p.x, p.y - 1.2, '+0.5 ' + TR.SKILL.blades.name, '#7dff9a', TR.GAIN_SIZES[+v].s); break;
+    case 'lsize': G.opts.logSize = +v; TR.saveOpts(); applyTextOpts(); break;
+    case 'gsize': G.opts.gainSize = +v; TR.saveOpts(); applyTextOpts(); if (+v) TR.floatText(p.x, p.y - 1.2, '+0.5 ' + TR.SKILL.blades.name, '#7dff9a', TR.GAIN_SIZES[+v].s); break;
     case 'zoom': G.opts.zoom = +v === 0 ? 0 : TR.clamp((G.opts.zoom || TR.zoom()) + 0.25 * +v, 0.75, 2.5); TR.saveOpts(); break;
     case 'savenow': TR.save(); ui.toast('Saved.'); break;
     case 'help': ui.open('help'); return;
@@ -523,6 +526,7 @@ ui.init = function () {
   $('#bAtk').onclick = function () { TR.audio(); TR.attackKey(); };
   $('#bUse').onclick = function () { TR.audio(); TR.useKey(); };
   $('#death button').onclick = function () { $('#death').hidden = true; TR.respawn(); };
+  applyTextOpts();
   if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) document.body.classList.add('touch');
   addEventListener('pagehide', function () { TR.save(); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') TR.save(); });
