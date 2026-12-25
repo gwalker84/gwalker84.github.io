@@ -443,7 +443,7 @@ function hurtPlayer(dmg, e, unblockable) {
   if (p.act && p.act.kind === 'meditate') { p.act = null; msg('You are struck and stop meditating.', 'warn'); }
   if (M.poison && Math.random() < M.poison) { if (!p.poisonT || p.poisonT < G.now) msg('You are poisoned!', 'warn'); p.poisonT = G.now + 8; p.poisonDmg = Math.max(1, Math.round(M.dmg[0] / 3)); }
   if (M.slowHit) p.slowT = G.now + 2.5;
-  if (p.hp <= 0) die();
+  if (p.hp <= 0) { if (TR.soc && TR.soc.spare()) { TR.ui && TR.ui.dirty(); return; } die(); }
   TR.ui && TR.ui.dirty();
 }
 function dmgMob(e, dmg, src, col) {

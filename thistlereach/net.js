@@ -230,6 +230,7 @@ function endRoom() {
   clearTimeout(joinTimer);
   Object.keys(offers).forEach(function (k) { TR.addItem(G.p.pack, offers[k].it); }); offers = {};
   if (N.offerIn) { N.offerIn = null; offerBox(); }
+  if (G.map) G.map.mobs = G.map.mobs.filter(function (e) { return !e.duel; });
   if (G.map) G.map.mobs.forEach(function (e) { if (e.net) { delete e.net; e.st = 'idle'; e.angry = false; if (e.hp <= 0.5) e.hp = 1; } });
   try { if (peer) peer.destroy(); } catch (x) {}
   peer = null; hostConn = null; conns = {}; N.on = false; N.host = false; N.connecting = false; N.code = ''; N.remotes = {}; N.own = true; N.status = '';
@@ -244,7 +245,7 @@ N.mirror = function () { return N.on && !N.own; };
 N.willMirror = function (mapId) { return N.on && remotesOn(mapId).some(function (r) { return r.own; }); };
 N.entered = function (mapId, mir) { if (!N.on) return; N.own = !mir; stT = 0; };
 function becomeMirror() { N.own = false; G.map.mobs = G.map.mobs.filter(function (e) { return e.pet; }); G.proj = G.proj.filter(function (q) { return q.kind !== 'mob'; }); if (G.target && !G.target.pet) G.target = null; G.p.engage = null; }
-function becomeOwner() { N.own = true; G.map.mobs.forEach(function (e) { if (e.net) { delete e.net; e.x = e.tx; e.y = e.ty; e.cd = 1; if (e.st === 'chase') e.angry = true; if (e.hp <= 0.5) e.hp = 1; } }); }
+function becomeOwner() { N.own = true; G.map.mobs.forEach(function (e) { if (e.net && !e.duel) { delete e.net; e.x = e.tx; e.y = e.ty; e.cd = 1; if (e.st === 'chase') e.angry = true; if (e.hp <= 0.5) e.hp = 1; } }); }
 // the nearest living player to a monster: you, or a friend on the same map
 N.closest = function (e, m) {
   var p = G.p, best = p, bd = p.dead || p.hidden ? 1e9 : dist(e, p);
@@ -278,7 +279,7 @@ function applyMobs(d) {
     e.tx = x; e.ty = y; if (dist(e, { x: x, y: y }) > 4) { e.x = x; e.y = y; }
     if (!e.dying) e.hp = Math.max(0.5, +q[4]); e.max = +q[5] || e.max; e.dir = q[6] < 0 ? -1 : 1; e.step = +q[7]; e.st = q[8] ? 'chase' : 'idle'; e.sx = +q[9]; e.sy = +q[10];
   });
-  for (var i = m.mobs.length - 1; i >= 0; i--) { var e2 = m.mobs[i]; if (e2.net && !seen[e2.nid]) { e2.hp = 0; m.mobs.splice(i, 1); if (G.target === e2) G.target = null; } }
+  for (var i = m.mobs.length - 1; i >= 0; i--) { var e2 = m.mobs[i]; if (e2.net && !e2.duel && !seen[e2.nid]) { e2.hp = 0; m.mobs.splice(i, 1); if (G.target === e2) G.target = null; } }
 }
 N.lerpMob = function (e, dt) { if (e.tx === undefined) return; var k = Math.min(1, dt * 10); e.x += (e.tx - e.x) * k; e.y += (e.ty - e.y) * k; };
 // you hit a monster that a friend's game is running
@@ -314,7 +315,7 @@ function handle(d) {
       var wasMap = r.map;
       r.n = clean(d.n); r.sg = d.sg !== 0; r.ti = TR.ex && typeof d.ti === 'string' ? TR.ex.titleText(d.ti) : ''; r.map = String(d.map).slice(0, 16); r.tx = x; r.ty = y; if (wasMap !== r.map || dist(r, { x: x, y: y }) > 5) { r.x = x; r.y = y; }
       r.dir = d.d < 0 ? -1 : 1; r.back = !!d.b; r.step = +d.s || 0; r.mv = !!d.mv; r.swing = Math.min(1, +d.sw || 0); r.hurtT = Math.min(1, +d.h || 0); r.dead = !!d.dead;
-      r.rd = !!d.rd; r.sl = d.sl === 2 ? 2 : d.sl ? 1 : 0; r.hd = !!d.hd; r.hc = Array.isArray(d.hc) && /^#[0-9a-fA-F]{6}$/.test(d.hc[0]) && /^#[0-9a-fA-F]{6}$/.test(d.hc[1]) ? { c1: d.hc[0], c2: d.hc[1] } : null; r.hp = +d.hp || 0; r.mh = +d.mh || 1; r.inTown = !!d.town; r.own = !!d.own; r.o = +d.o || 0; r.seen = performance.now(); if (d.lk) r.lk = readLook(d.lk);
+      r.rd = !!d.rd; r.sl = d.sl === 2 ? 2 : d.sl ? 1 : 0; r.hd = !!d.hd; r.hc = Array.isArray(d.hc) && /^#[0-9a-fA-F]{6}$/.test(d.hc[0]) && /^#[0-9a-fA-F]{6}$/.test(d.hc[1]) ? { c1: d.hc[0], c2: d.hc[1] } : null; r.hp = +d.hp || 0; r.mh = +d.mh || 1; r.inTown = !!d.town; r.own = !!d.own; r.o = +d.o || 0; r.seen = performance.now(); if (d.lk) r.lk = readLook(d.lk); if (TR.soc) TR.soc.stateIn(r, d.ex);
       r.pets = Array.isArray(d.pets) ? d.pets.slice(0, 2).filter(function (q) { return Array.isArray(q) && TR.MONSTERS[q[0]]; }).map(function (q) { return { id: q[0], x: +q[1], y: +q[2], dir: q[3] < 0 ? -1 : 1, step: +q[4] || 0, name: clean(q[5], 12) }; }) : [];
       return;
     case 'left': if (N.remotes[d.id]) { msg(N.remotes[d.id].n + ' left the room.', 'info'); delete N.remotes[d.id]; dirty(); } return;
@@ -375,6 +376,7 @@ function readItem(it) {
   }
   return null;
 }
+N.readItem = readItem;
 N.canGive = function (it) { return !(it.id && TR.ITEMS[it.id] && (TR.ITEMS[it.id].t === 'quest' || TR.ITEMS[it.id].bound)); };
 N.nearby = function () { var p = G.p; return remotesOn(G.map.id).filter(function (r) { return !r.dead && dist(p, r) < 5; }); };
 N.give = function (rid, idx) {
@@ -437,6 +439,7 @@ function myState() {
   ['skin', 'hair', 'tunic', 'legs', 'boots', 'armor', 'helm', 'hat', 'wcol', 'shield', 'weapon'].forEach(function (k) { if (lk[k]) l[k] = lk[k]; });
   return { t: 'st', id: N.me, n: clean(p.name), map: G.map.id, x: r2(p.x), y: r2(p.y), d: p.dir, b: p.back ? 1 : 0, s: r2(p.step), mv: G.keyMoved || p.path ? 1 : 0, sw: r2(p.swing || 0), h: r2(p.hurtT || 0), dead: p.dead ? 1 : 0, ti: p.title && TR.ex && TR.ex.titleText(p.title) ? p.title : undefined, hp: Math.round(p.hp), mh: TR.maxHp(), sg: G.opts.shareGold === false ? 0 : 1, town: G.inTown ? 1 : 0, own: N.own ? 1 : 0, o: N.order, lk: l,
     rd: p.riding ? 1 : 0, sl: p.sailing && p.boat ? p.boat.sail : 0, hd: p.hidden ? 1 : 0, hc: p.riding && p.mount ? [String(p.mount.c1).slice(0, 7), String(p.mount.c2).slice(0, 7)] : 0,
+    ex: TR.soc ? TR.soc.stateOut() : undefined,
     pets: TR.pets ? TR.pets().map(function (e) { return [e.id, r2(e.x), r2(e.y), e.dir, r2(e.step), e.petName]; }) : [] };
 }
 N.tick = function (dt) {

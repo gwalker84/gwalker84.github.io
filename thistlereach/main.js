@@ -87,13 +87,13 @@ function chunk(m, cx, cy) {
 
 /* ---------------- light, weather and day/night ---------------- */
 var lc = null, lg = null, LS = 4, vig = null, vigKey = '';
-var LIGHTS = { candle: [3, '#ffb040'], torch: [4.2, '#ff9a30'], lamp: [4.5, '#ffd880'], campfire: [5, '#ff8a20'], forge: [4.2, '#ff7a20'], oven: [3, '#ff9a30'], lavapit: [4, '#ff5a10'], crystal: [2.6, null], lostpack: [1.5, null] };
+var LIGHTS = { candle: [3, '#ffb040'], torch: [4.2, '#ff9a30'], lamp: [4.5, '#ffd880'], campfire: [5, '#ff8a20'], forge: [4.2, '#ff7a20'], oven: [3, '#ff9a30'], lavapit: [4, '#ff5a10'], crystal: [2.6, null], ftree: [4, '#ffd880'], lostpack: [1.5, null] };
 TR.nightAmount = function () { if (G.opts.daynight === false || G.opts.fx === 'simple') return 0; var t = ((G.time + 320) / 960) % 1, c = Math.cos(t * Math.PI * 2); return TR.clamp((c - 0.25) / 0.75, 0, 1); };
 var amb = [];
 function ambient(dt, m, z, ts) {
   if (G.opts.fx === 'simple') { amb.length = 0; return; }
   var p = G.p, kind = null, night = TR.nightAmount();
-  if (m.kind === 'world') { var b = m.b[Math.floor(p.y) * m.w + Math.floor(p.x)]; kind = b === TR.B.SNOW ? 'snow' : b === TR.B.ASH ? 'ember' : (b === TR.B.FOREST || b === TR.B.GROVE) ? (night > 0.3 ? 'firefly' : 'leaf') : (b === TR.B.GRASS && night > 0.3) ? 'firefly' : null; }
+  if (m.kind === 'world') { var b = m.b[Math.floor(p.y) * m.w + Math.floor(p.x)]; kind = b === TR.B.SNOW || (b === TR.B.TOWN && TR.soc && TR.soc.townSnow()) ? 'snow' : b === TR.B.ASH ? 'ember' : (b === TR.B.FOREST || b === TR.B.GROVE) ? (night > 0.3 ? 'firefly' : 'leaf') : (b === TR.B.GRASS && night > 0.3) ? 'firefly' : null; }
   else kind = m.theme === 'frost' ? 'snow' : m.theme === 'ember' ? 'ember' : 'dust';
   var want = { snow: 70, ember: 40, leaf: 14, firefly: 22, dust: 26 }[kind] || 0, vw = W / ts, vh = H / ts;
   if (amb.length < want && Math.random() < 0.6) {
@@ -311,9 +311,10 @@ function render() {
   if (G.target && G.target.hp > 0) { var tg = G.target, r = (tg.M.size || 0.8) * 0.55 * ts; ctx.strokeStyle = TR.hostile(tg) ? '#ff5a4a' : '#ffe066'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(tg.x * ts - cam.x, (tg.y + 0.32) * ts - cam.y, r, r * 0.4, 0, 0, 7); ctx.stroke(); }
   // everything that stands up, sorted by depth: creatures, people, trees and tall objects
   var ents = [];
-  m.mobs.forEach(function (e) { if (e.hp > 0 && e.x * ts > cam.x - ts * 3 && e.x * ts < cam.x + W + ts * 3 && e.y * ts > cam.y - ts * 3 && e.y * ts < cam.y + H + ts * 3) ents.push({ y: e.y, f: function () { drawMob(e, ts, z); } }); });
+  m.mobs.forEach(function (e) { if (e.hp > 0 && !e.duel && e.x * ts > cam.x - ts * 3 && e.x * ts < cam.x + W + ts * 3 && e.y * ts > cam.y - ts * 3 && e.y * ts < cam.y + H + ts * 3) ents.push({ y: e.y, f: function () { drawMob(e, ts, z); } }); });
   (m.npcs || []).forEach(function (n) { ents.push({ y: n.y, f: function () { drawNpc(n, ts, z); } }); });
   if (!p.dead) ents.push({ y: p.y, f: function () { drawPlayer(p, ts, z); } });
+  if (TR.soc) TR.soc.ents(ents, ts, z, cam, ctx);
   if (TR.net && TR.net.on) TR.net.remotesOn(m.id).forEach(function (r) { ents.push({ y: r.y, f: function () { drawRemote(r, ts, z); } }); (r.pets || []).forEach(function (q) { ents.push({ y: q.y, f: function () { drawRemotePet(q, r, ts, z); } }); }); });
   tall.forEach(function (q) { ents.push({ y: q[1] + 0.85, f: function () { ctx.save(); ctx.translate(Math.floor(q[0] * ts - cam.x), Math.floor(q[1] * ts - cam.y)); ctx.scale(z, z); TR.drawObj(ctx, q[2], 0, 0, G.time, theme); ctx.restore(); } }); });
   if (!dung) for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) {
@@ -386,7 +387,7 @@ function drawRemote(r, ts, z) {
   ctx.save(); if (r.dead) ctx.globalAlpha = 0.35; ctx.translate(sx, sy); ctx.scale(z, z); TR.drawAvatar(ctx, o, { ride: r.rd, sail: r.sl, hidden: r.hd, horse: r.hc }); ctx.restore();
   ctx.font = '600 ' + Math.round(11 * z) + 'px Lexend, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)';
   var label = r.n + (r.dead ? ' (fallen)' : ''); ctx.strokeText(label, sx, sy - 30 * z); ctx.fillStyle = '#9fe0ff'; ctx.fillText(label, sx, sy - 30 * z);
-  if (r.ti) { var f0 = ctx.font; ctx.font = f0.replace(/\d+px/, function (m) { return Math.round(parseInt(m, 10) * 0.78) + 'px'; }); ctx.strokeText(r.ti, sx, sy - 40 * z); ctx.fillStyle = '#ffe29a'; ctx.fillText(r.ti, sx, sy - 40 * z); ctx.font = f0; }
+  var tl = (r.gt ? '[' + r.gt + '] ' : '') + (r.ti || ''); if (tl) { var f0 = ctx.font; ctx.font = f0.replace(/\d+px/, function (m) { return Math.round(parseInt(m, 10) * 0.78) + 'px'; }); ctx.strokeText(tl, sx, sy - 40 * z); ctx.fillStyle = '#ffe29a'; ctx.fillText(tl, sx, sy - 40 * z); ctx.font = f0; }
   hpBar(sx, sy - 27 * z, 28 * z, r.hp / (r.mh || 1), '#5ad06a');
   if (r.swing > 0.05 && G.opts.fx !== 'simple' && !(lk.weapon && TR.GEAR[lk.weapon] && TR.GEAR[lk.weapon].bow)) { ctx.strokeStyle = 'rgba(255,255,255,' + (r.swing * 0.6).toFixed(2) + ')'; ctx.lineWidth = 3 * z; ctx.beginPath(); var d0 = r.dir > 0 ? 0 : Math.PI; ctx.arc(sx, sy - 4 * z, 17 * z, d0 - 1.1 + (1 - r.swing) * 0.8 * r.dir, d0 + 0.6 * r.dir, r.dir < 0); ctx.stroke(); }
   if (r.say && G.now < r.say.until) bubble(sx, sy - 40 * z, r.say, z);

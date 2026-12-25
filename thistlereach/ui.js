@@ -30,7 +30,7 @@ var codeShown = false;
 ui.open = function (n, arg) { codeShown = false; cur = n; curArg = arg || null; sel = null; hotPick = null; if (n !== 'npc') npc = null; if (arg && n === 'craft') craftTab = arg; $('#panel').hidden = false; document.body.classList.add('panel-open'); render(true); var h = $('#panel h2'); h && h.focus(); };
 ui.close = function () { cur = null; npc = null; hotPick = null; $('#panel').hidden = true; document.body.classList.remove('panel-open'); $('#view').focus({ preventScroll: true }); };
 ui.openNpc = function (def, tab) { npc = def; npcTab = tab || defaultTab(def); if (def.id === 'pell') TR.guideDone('talk'); ui.open('npc'); };
-function defaultTab(d) { return { guild: 'bounty', shop: 'buy', smith: 'buy', healer: 'heal', bank: 'bank', folk: 'quest', stable: 'stable', dock: 'boats', coach: 'coach' }[d.role]; }
+function defaultTab(d) { return { guild: 'bounty', shop: 'buy', smith: 'buy', healer: 'heal', bank: 'bank', folk: 'quest', stable: 'stable', dock: 'boats', coach: 'coach', fest: 'fest' }[d.role]; }
 
 /* ---------------- HUD ---------------- */
 var hudCache = {};
@@ -88,7 +88,7 @@ var craftTab = 'mining';
 function render(force) {
   if (!cur) return;
   // don't rebuild the room panel while someone is typing a code (phones lose what they typed)
-  if (!force && (cur === 'mp' || cur === 'trade') && document.activeElement && (document.activeElement.id === 'mpcode' || document.activeElement.id === 'trgold')) { needs = true; return; } needs = false; lastRender = performance.now();
+  if (!force && (cur === 'mp' || cur === 'trade' || cur === 'stall') && document.activeElement && (document.activeElement.id === 'mpcode' || document.activeElement.id === 'trgold' || document.activeElement.id === 'stprice')) { needs = true; return; } needs = false; lastRender = performance.now();
   var body = $('#panel .body'), title = $('#panel h2');
   var af = document.activeElement, fk = af && af.dataset ? af.dataset.fk : null, sc = body.scrollTop;
   var html = '', t = '';
@@ -111,6 +111,7 @@ function render(force) {
     case 'home': t = '🏡 Your Home'; html = homeHtml(); break;
     case 'homechest': t = '📦 Home Chest'; html = homeChestHtml(); break;
     case 'stand': t = '🏺 Display Stand'; html = standHtml(); break;
+    default: var so = TR.soc && TR.soc.panel(cur); if (so) { t = so[0]; html = so[1]; } break;
     case 'tmap': t = '🗺️ Treasure Map'; html = '<canvas id="tmapc" width="320" height="320" aria-label="Treasure map with a red X"></canvas><p id="tmaphint"></p><p class="mut small">Stand on the X with a pickaxe in your pack, then use the map again to dig. A guardian will try to stop you.</p>'; break;
   }
   title.textContent = t; body.innerHTML = html; body.scrollTop = sc;
@@ -297,6 +298,11 @@ function helpHtml() {
     '<h3>Spellbook</h3><p>Most spells open as your Spellcraft grows. Six more come from scrolls: healers sell four, and two are found in dungeons. Read a scroll to keep the spell for good.</p>' +
     '<h3>Journal</h3><p>Press L for your bestiary and titles. Every creature you or a friend close by defeats fills in a page. Titles you earn can show above your name for friends.</p>' +
     '<h3>Parties and trading</h3><p>Everyone in your room is your party. Kills and bounty credit are shared with friends close by, and you can split the gold from kills. To trade, stand next to a friend and press Trade beside their name in Play with friends.</p>' +
+    '<h3>World bosses</h3><p>Every half hour, a giant world boss rises near one of the four towns and stays for 15 minutes. The game tells you a couple of minutes ahead, and the ⚡ on your map shows where. Everyone close by who helps beat it gets a Stormcache to open.</p>' +
+    '<h3>Guilds</h3><p>Start a guild with Guildmaster Pell (Guilds tab) and pick its name. Your guild tag shows beside your name for friends. Invite friends from Play with friends. Pell keeps a guild bank chest that every member can use.</p>' +
+    '<h3>Duels</h3><p>Press Duel beside a friend in Play with friends. If they accept, a ring appears around you both. Stay inside it. Nobody falls and nobody loses items: the first one worn down loses, and both heal up after.</p>' +
+    '<h3>Market stalls</h3><p>Build a Market Stall at your home (a home upgrade), then put things up for sale with a price. Friends who have been in a room with you can shop there from Play with friends, even while you are away.</p>' +
+    '<h3>Frostfair</h3><p>From December 15 to January 6, snow falls in the towns and lit trees stand in every square. Frostkeeper Edda in Thistlereach has three festival quests and a Frostfair Scarf for anyone who finishes them.</p>' +
     '<h3>Meditation</h3><p>Meditation brings your mana back faster. It always helps a little, and while you meditate (G, the 🧘 hotbar button, or Meditate in the Spells panel) mana returns two to three times faster. Stay still: moving, fighting or getting hit stops it, and heavy armor makes it weaker. The skill grows while your mana fills.</p>' +
     '<h3>Getting home</h3><p>Everyone carries a Wayfarer\'s Stone. Use it and stand still for 6 seconds to return to Thistlereach, or to your home if you built one. It rests for 30 minutes after each use. Mabel the Provisioner sells Scrolls of Returning that do the same in 3 seconds. Moving or getting hit breaks the return. If you ever can\'t walk, choose Unstuck in the Menu.</p>' +
     '<h3>Playing with friends</h3><p>In the Menu, choose Play with friends. One person opens a room and shares the 6-character code, and friends type it to join. Friends close by fight the same monsters and share kill credit for bounties and quests. Talk with set phrases and emotes (Q). Each character still saves on its own device.</p>' +
@@ -318,9 +324,9 @@ function mpHtml() {
   }
   h += '<p>Room code: <b style="font-size:26px;letter-spacing:4px">' + esc(N.code) + '</b></p><p class="small mut">' + (N.host ? 'You opened this room. If you leave or close the game, the room closes for everyone.' : 'If the person who opened the room leaves, the room closes.') + ' Share the code only with people you know.</p>';
   h += '<h3>Players (' + (Object.keys(N.remotes).length + 1) + ' / 8)</h3><div class="list"><div class="rec"><span class="ic">🙂</span><div class="grow"><b>' + esc(G.p.name) + ' (you)</b><br><small class="mut">' + esc(where(G.map.id)) + '</small></div></div>';
-  Object.keys(N.remotes).forEach(function (id, i) { var r = N.remotes[id]; h += '<div class="rec"><span class="ic">' + (r.dead ? '💀' : '🧑') + '</span><div class="grow"><b>' + esc(r.n) + '</b><br><small class="mut">' + esc(where(r.map)) + ' · ' + Math.max(0, Math.round(r.hp)) + ' / ' + r.mh + ' health</small></div><div class="col"><button class="sm g" data-act="mpgo" data-v="' + esc(id) + '" data-fk="mg' + i + '">Go to</button><button class="sm g" data-act="trwith" data-v="' + esc(id) + '" data-fk="tw' + i + '">🤝 Trade</button></div></div>'; });
+  Object.keys(N.remotes).forEach(function (id, i) { var r = N.remotes[id]; h += '<div class="rec"><span class="ic">' + (r.dead ? '💀' : '🧑') + '</span><div class="grow"><b>' + esc(r.n) + '</b><br><small class="mut">' + esc(where(r.map)) + ' · ' + Math.max(0, Math.round(r.hp)) + ' / ' + r.mh + ' health</small></div><div class="col"><button class="sm g" data-act="mpgo" data-v="' + esc(id) + '" data-fk="mg' + i + '">Go to</button><button class="sm g" data-act="trwith" data-v="' + esc(id) + '" data-fk="tw' + i + '">🤝 Trade</button>' + (TR.soc ? TR.soc.mpButtons(id, r, i) : '') + '</div></div>'; });
   if (!Object.keys(N.remotes).length) h += '<p class="mut small">Waiting for friends to join with the code.</p>';
-  h += '</div><div class="row"><span class="small">🪙 Share gold from kills with friends close by:</span><button class="sm' + (TR.ex.shareOn() ? '' : ' g') + '" data-act="share" data-v="1" data-fk="sh1">On</button><button class="sm' + (TR.ex.shareOn() ? ' g' : '') + '" data-act="share" data-v="0" data-fk="sh0">Off</button></div>' + (TR.ex.tradeState() ? '<div class="row"><button class="g" data-act="opentrade" data-fk="otr">🤝 Back to your trade</button></div>' : '') + '<p class="small mut">Monsters, kills and bounties are shared with friends close by. To give an item, stand next to a friend, open your backpack and pick it.</p><div class="row"><button data-act="say" data-fk="mpsay">💬 Say something</button><button class="g danger" data-act="mpleave" data-fk="mpl">Leave room</button></div>';
+  h += '</div><div class="row"><span class="small">🪙 Share gold from kills with friends close by:</span><button class="sm' + (TR.ex.shareOn() ? '' : ' g') + '" data-act="share" data-v="1" data-fk="sh1">On</button><button class="sm' + (TR.ex.shareOn() ? ' g' : '') + '" data-act="share" data-v="0" data-fk="sh0">Off</button></div>' + (TR.ex.tradeState() ? '<div class="row"><button class="g" data-act="opentrade" data-fk="otr">🤝 Back to your trade</button></div>' : '') + '' + (TR.soc ? TR.soc.mpExtra() : '') + '<p class="small mut">Monsters, kills and bounties are shared with friends close by. To give an item, stand next to a friend, open your backpack and pick it.</p><div class="row"><button data-act="say" data-fk="mpsay">💬 Say something</button><button class="g danger" data-act="mpleave" data-fk="mpl">Leave room</button></div>';
   return h;
 }
 function sayHtml() {
@@ -349,7 +355,7 @@ function menuHtml() {
   return h;
 }
 function npcHtml() {
-  var d = npc, tabs = { guild: [['bounty', 'Bounties'], ['train', 'Training'], ['land', 'Land'], ['buy', 'Buy'], ['sell', 'Sell']], folk: [['quest', 'Quest']], shop: [['buy', 'Buy'], ['sell', 'Sell']], smith: [['buy', 'Buy'], ['sell', 'Sell']], healer: [['heal', 'Healing'], ['buy', 'Buy'], ['sell', 'Sell']], bank: [['bank', 'Bank box']], stable: [['stable', 'Horses']], dock: [['boats', 'Boats'], ['buy', 'Buy'], ['sell', 'Sell']], coach: [['coach', 'Travel']] }[d.role] || [['buy', 'Buy']];
+  var d = npc, tabs = { guild: [['bounty', 'Bounties'], ['train', 'Training'], ['land', 'Land'], ['guildp', 'Guilds'], ['buy', 'Buy'], ['sell', 'Sell']], fest: [['fest', 'Frostfair'], ['buy', 'Treats']], folk: [['quest', 'Quest']], shop: [['buy', 'Buy'], ['sell', 'Sell']], smith: [['buy', 'Buy'], ['sell', 'Sell']], healer: [['heal', 'Healing'], ['buy', 'Buy'], ['sell', 'Sell']], bank: [['bank', 'Bank box']], stable: [['stable', 'Horses']], dock: [['boats', 'Boats'], ['buy', 'Buy'], ['sell', 'Sell']], coach: [['coach', 'Travel']] }[d.role] || [['buy', 'Buy']];
   var h = '<p class="greet">“' + esc(d.greet) + '”</p><div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" aria-selected="' + (npcTab === t[0]) + '" data-act="ntab" data-v="' + t[0] + '" data-fk="nt' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   var p = G.p; h += '<p class="small">🪙 You have <b>' + p.gold + '</b> gold.</p>';
   if (npcTab === 'buy') {
@@ -368,6 +374,8 @@ function npcHtml() {
     h += TR.adv.boatsHtml();
   } else if (npcTab === 'coach') {
     h += TR.frontier.coachHtml();
+  } else if (npcTab === 'guildp' || npcTab === 'fest') {
+    h += TR.soc.npcTab(npcTab, d);
   } else if (npcTab === 'land') {
     h += homeHtml();
   } else if (npcTab === 'heal') {
@@ -446,6 +454,7 @@ function drawBigMap() {
     var PL = TR.PLOT; label(PL.x + PL.w / 2, PL.y - 0.5, p.home ? '🏡 Home' : '🪧 Plot for sale', '#ffe9a8');
     Object.keys(m.entrances).forEach(function (k) { var e = m.entrances[k]; if (TR.isExplored(m.id, m, e.y * m.w + e.x)) { var D = TR.DUNGEONS.filter(function (x) { return x.id === k; })[0]; label(e.x, e.y - 1, '⛩️ ' + D.name, '#ffd34d'); } });
   } else { if (m.up) label(m.up.x + 0.5, m.up.y, '⬆', '#ffd34d'); if (m.down && TR.isExplored(m.id, m, m.down.y * m.w + m.down.x)) label(m.down.x + 0.5, m.down.y, '⬇', '#ffd34d'); }
+  if (TR.soc) TR.soc.mapMarks(m, label, leg);
   if (p.lost && p.lost.map === m.id) { label(p.lost.x + 0.5, p.lost.y + 0.5, '❗', '#ff5a4a'); leg.push('❗ your lost pack'); }
   else if (p.lost) leg.push('❗ Your lost pack is in ' + (p.lost.map === 'world' ? 'the open world' : TR.getMap(p.lost.map).dun.name + ', floor ' + p.lost.map.split('-')[1]) + '.');
   g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x * s, p.y * s, 5, 0, 7); g.fill(); g.strokeStyle = '#e24a3a'; g.lineWidth = 2; g.stroke();
@@ -551,6 +560,7 @@ function onPanel(e) {
     case 'hotmed': hotPick = { a: 'meditate' }; break;
     case 'full': try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); } catch (x2) {} break;
     case 'savecode': ui.open('code'); return;
+    default: if (TR.soc) { var sr = TR.soc.act(a, v, b); if (sr === 'stop') return; } break;
     case 'newchar': TR.save(); if (TR.net && TR.net.on && TR.net.leave) try { TR.net.leave(); } catch (e) { } G.noSave = true; location.reload(); return;
   }
   render();

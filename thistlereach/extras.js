@@ -108,6 +108,7 @@ var TITLES = [
 BOSSES.forEach(function (k) { TITLES.push({ id: 'bane_' + k, name: 'Bane of ' + M[k].name.replace(/^The /, 'the ').replace(/,.*$/, ''), how: 'Defeat ' + M[k].name, ok: function (p) { return (p.bestiary || {})[k] > 0; } }); });
 TR.SKILLS.forEach(function (s) { TITLES.push({ id: 'm_' + s.id, name: 'Master of ' + s.name, how: 'Reach 90 ' + s.name, ok: function (p) { return (p.skills[s.id] || 0) >= 90; } }); });
 var TITLE = {}; TITLES.forEach(function (t) { TITLE[t.id] = t; });
+X.addTitle = function (t) { if (TITLE[t.id]) return; TITLES.push(t); TITLE[t.id] = t; };
 X.titleText = function (id) { return TITLE[id] ? TITLE[id].name : ''; };
 X.titles = function () { var p = G.p; return TITLES.filter(function (t) { return t.ok(p); }); };
 function checkTitles() {
@@ -174,7 +175,7 @@ X.tradeWith = function (rid) {
 X.netMsg = function (d, from) {
   var r = remote(from), p = G.p;
   if (d.t === 'xg') { if (!X.shareOn()) return true; var g = Math.max(0, Math.min(5000, Math.floor(+d.g || 0))); if (!g) return true; p.gold += g; msg((r ? r.n : 'A friend') + ' shared ' + g + ' gold from ' + (M[d.mob] ? 'a ' + M[d.mob].name : 'a kill') + '.', 'info'); TR.ui && TR.ui.dirty(); return true; }
-  if (d.t !== 'xt') return false;
+  if (d.t !== 'xt') return TR.soc ? TR.soc.netMsg(d, from) : false;
   var a = d.a;
   if (a === 'ask') {
     if (tr || !r) { tsend(from, { a: 'busy' }); return true; }
@@ -249,5 +250,7 @@ setInterval(function () {
   if (!N || !N.on || !G.p || document.body.classList.contains('title') || (document.body.classList.contains('panel-open') && innerWidth < 900)) { if (bar.innerHTML) bar.innerHTML = ''; return; }
   var html = Object.keys(N.remotes).slice(0, 7).map(function (k) { var r = N.remotes[k], f = r.mh ? Math.max(0, Math.min(1, r.hp / r.mh)) : 0, same = r.map === G.map.id; return '<div style="background:rgba(20,16,10,.72);border-radius:7px;padding:3px 6px;width:118px' + (same ? '' : ';opacity:.6') + '"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (r.dead ? '💀 ' : '') + esc(r.n) + '</div><div style="height:4px;background:#3a2a20;border-radius:2px;margin-top:2px"><div style="height:4px;width:' + Math.round(f * 100) + '%;background:#d94a3a;border-radius:2px"></div></div></div>'; }).join('');
   if (bar.innerHTML !== html) bar.innerHTML = html;
+  // sit just under the stats box, whatever its height on this screen
+  var st = document.getElementById('stats'), rc = st && st.getBoundingClientRect(); if (rc && rc.height) { bar.style.top = Math.round(rc.bottom + 6) + 'px'; bar.style.left = Math.round(rc.left) + 'px'; }
 }, 500);
 })();
