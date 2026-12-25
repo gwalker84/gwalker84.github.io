@@ -38,7 +38,7 @@ ui.frame = function () {
   var p = G.p; if (!p) return;
   function bar(id, v, max) { var k = Math.round(v) + '/' + max; if (hudCache[id] === k) return; hudCache[id] = k; var el = $('#' + id); el.querySelector('i').style.width = (100 * TR.clamp(v / max, 0, 1)) + '%'; el.querySelector('b').textContent = Math.max(0, Math.round(v)) + ' / ' + max; }
   bar('hpb', p.hp, TR.maxHp()); bar('mpb', p.mana, TR.maxMana()); bar('spb', p.stam, TR.maxStam());
-  var st = []; if (p.poisonT > G.now) st.push('☠️ Poisoned'); if (p.buffs.ward > G.now) st.push('🪨 Ward'); if (p.buffs.might > G.now) st.push('💪 Might'); if (p.buffs.insight > G.now) st.push('🧠 Insight'); if (p.slowT > G.now) st.push('🐌 Slowed'); if (p.food && p.food.until > G.now) st.push('🍖 Eating'); if (TR.packWeight() > TR.maxWeight()) st.push('🎒 Heavy'); if (TR.adv) st = st.concat(TR.adv.statusLine());
+  var st = []; if (TR.ex && G.map && G.map.kind === 'world' && TR.ex.isNight()) st.push('🌙 Night'); if (p.poisonT > G.now) st.push('☠️ Poisoned'); if (p.buffs.ward > G.now) st.push('🪨 Ward'); if (p.buffs.might > G.now) st.push('💪 Might'); if (p.buffs.insight > G.now) st.push('🧠 Insight'); if (p.slowT > G.now) st.push('🐌 Slowed'); if (p.food && p.food.until > G.now) st.push('🍖 Eating'); if (TR.packWeight() > TR.maxWeight()) st.push('🎒 Heavy'); if (TR.adv) st = st.concat(TR.adv.statusLine());
   var sk = st.join(' · ') + '|' + p.gold; if (hudCache.st !== sk) { hudCache.st = sk; $('#buffs').textContent = st.join('  '); $('#gold').textContent = '🪙 ' + p.gold; }
   var t = G.target && G.target.hp > 0 ? G.target : null, tk = t ? t.M.name + Math.round(t.hp) : '';
   if (hudCache.t !== tk) { hudCache.t = tk; var te = $('#target'); te.hidden = !t; if (t) { te.querySelector('span').textContent = t.M.name + (t.M.boss ? ' (boss)' : ''); te.querySelector('i').style.width = (100 * t.hp / t.max) + '%'; te.querySelector('i').style.background = TR.hostile(t) ? '#e24a3a' : '#e8c34a'; } }
@@ -88,17 +88,19 @@ var craftTab = 'mining';
 function render(force) {
   if (!cur) return;
   // don't rebuild the room panel while someone is typing a code (phones lose what they typed)
-  if (!force && cur === 'mp' && document.activeElement && document.activeElement.id === 'mpcode') { needs = true; return; } needs = false; lastRender = performance.now();
+  if (!force && (cur === 'mp' || cur === 'trade') && document.activeElement && (document.activeElement.id === 'mpcode' || document.activeElement.id === 'trgold')) { needs = true; return; } needs = false; lastRender = performance.now();
   var body = $('#panel .body'), title = $('#panel h2');
   var af = document.activeElement, fk = af && af.dataset ? af.dataset.fk : null, sc = body.scrollTop;
   var html = '', t = '';
   switch (cur) {
     case 'code': if (!force && codeShown) return; codeShown = true; title.textContent = '🔑 Save code'; body.innerHTML = TR.codes.viewHtml(G.p.name); TR.codes.bindView(body, TR.slot, G.p.name); return;
+    case 'journal': t = '📖 Journal'; html = TR.ex.journalHtml(); break;
+    case 'trade': t = '🤝 Trade'; html = TR.ex.tradeHtml(); break;
     case 'pack': t = '🎒 Backpack'; html = packHtml(); break;
     case 'gear': t = '🛡️ Character'; html = gearHtml(); break;
     case 'skills': t = '📜 Skills'; html = skillsHtml(); break;
     case 'craft': t = '🔨 Craft'; html = craftHtml(); break;
-    case 'spells': t = '✨ Spells'; html = spellsHtml(); break;
+    case 'spells': t = '✨ Spellbook'; html = spellsHtml(); break;
     case 'map': t = '🗺️ Map'; html = '<canvas id="bigmap" width="560" height="560" aria-label="Map of the places you have explored"></canvas><p class="mut small" id="maplegend"></p>'; break;
     case 'quests': t = '📌 Quests'; html = questsHtml(); break;
     case 'help': t = '❓ How to play'; html = helpHtml(); break;
@@ -259,13 +261,13 @@ function craftHtml() {
 function spellsHtml() {
   var s = TR.skill('spellcraft'), h = '<p class="small">Your Spellcraft: <b>' + fmt1(s) + '</b> · Spell power ' + Math.round(TR.spellPower() * 100) + '%. New spells open as your skill grows. A spell can fizzle if your skill is close to what it needs.</p><div class="row"><button data-act="meditate" data-fk="med">🧘 ' + (G.p.act && G.p.act.kind === 'meditate' ? 'Stop meditating' : 'Meditate') + '</button><button class="g sm" data-act="hotmed" data-fk="hmd">Put on hotbar</button><span class="small mut">Meditation ' + fmt1(TR.skill('meditation')) + ' · Mana ' + Math.floor(G.p.mana) + ' / ' + TR.maxMana() + ' · Stand still to get mana back faster (G).</span></div><div class="list">';
   TR.SPELLS.forEach(function (S) {
-    var ok = s >= S.req;
-    h += '<div class="rec' + (ok ? '' : ' no') + '"><span class="ic">' + S.icon + '</span><div class="grow"><b>' + S.name + '</b> <small class="mut">needs ' + S.req + ' · ' + S.mana + ' mana</small><br><small>' + esc(S.d) + (S.reag ? ' You have ' + TR.count(S.reag[0]) + '.' : '') + '</small></div><div class="col"><button class="sm" data-act="cast" data-v="' + S.id + '" data-fk="cs' + S.id + '"' + (ok ? '' : ' disabled') + '>Cast</button><button class="sm g" data-act="hotspell" data-v="' + S.id + '" data-fk="hs' + S.id + '">Hotbar</button></div></div>';
+    var known = !S.scroll || (G.p.spellbook || []).indexOf(S.id) >= 0, ok = s >= S.req && known;
+    h += '<div class="rec' + (ok ? '' : ' no') + '"><span class="ic">' + S.icon + '</span><div class="grow"><b>' + S.name + '</b> <small class="mut">needs ' + S.req + ' · ' + S.mana + ' mana' + (S.scroll ? (known ? ' · 📜 learned' : ' · 📜 learn from its scroll' + (S.rare ? ', found in dungeons' : ', sold by healers')) : '') + '</small><br><small>' + esc(S.d) + (S.reag ? ' You have ' + TR.count(S.reag[0]) + '.' : '') + '</small></div><div class="col"><button class="sm" data-act="cast" data-v="' + S.id + '" data-fk="cs' + S.id + '"' + (ok ? '' : ' disabled') + '>Cast</button><button class="sm g" data-act="hotspell" data-v="' + S.id + '" data-fk="hs' + S.id + '">Hotbar</button></div></div>';
   });
   return h + '</div>';
 }
 function questsHtml() {
-  var p = G.p, h = '<h3>Guide</h3><ul class="guide">';
+  var p = G.p, h = '<div class="row"><button class="g" data-act="journal" data-fk="jr">📖 Bestiary and titles</button></div><h3>Guide</h3><ul class="guide">';
   TR.GUIDE.forEach(function (g) { var d = p.guide[g.id]; h += '<li class="' + (d ? 'done' : '') + '">' + (d ? '✅ ' : '⬜ ') + esc(g.t) + '</li>'; });
   h += '</ul><h3>Townsfolk</h3>';
   TR.NPCS.filter(function (n) { return n.role === 'folk'; }).forEach(function (n) { var st = TR.tqStep(n.id), q = TR.tq(n.id), rd = st && TR.tqReady(n.id); h += '<div class="rec"><span class="ic">' + (!st ? '🎉' : rd ? '✅' : q.on ? '⏳' : '❗') + '</span><div class="grow"><b>' + esc(n.name) + '</b><br><small>' + (!st ? 'All their quests are done.' : q.on ? esc(TR.tqText(st)) + (st.k === 'kill' ? ' (' + Math.min(q.have, st.n) + ' / ' + st.n + ')' : '') + (rd ? ' · <span class="good">ready to turn in</span>' : '') : 'Has a quest for you. Go talk to them in town.') + '</small></div></div>'; });
@@ -284,13 +286,17 @@ function helpHtml() {
     '<li><b>Use (E or ✋):</b> chop the tree, dig the rock, fish the water, pick the plant, open the chest or talk to the person next to you. You can also just tap them.</li>' +
     '<li><b>Fight (Space or ⚔):</b> attacks the nearest monster. Tap or click a monster to target it. Tab switches targets.</li>' +
     '<li><b>Hotbar (1–8):</b> bandages, potions, food and spells.</li>' +
-    '<li><b>Menus:</b> I backpack, C character, K skills, R craft, B spells, M map, J quests, T tame, G meditate, V ride, N sail, X hide, Esc menu, + and − zoom.</li></ul>' +
+    '<li><b>Menus:</b> I backpack, C character, K skills, R craft, B spells, M map, J quests, L journal (bestiary and titles), T tame, G meditate, V ride, N sail, X hide, Esc menu, + and − zoom.</li></ul>' +
     '<h3>Skills and skill points</h3><p>You get better at what you do. Every swing, chop, cast or craft can raise that skill a little, up to 100. All your skills together can not go over ' + TR.SKILL_CAP + ' points, so you can master about seven skills. In the Skills menu, set skills to ▲ up, ▼ down or 🔒 locked to choose what you become. Guildmaster Pell can also teach any skill up to ' + TR.TRAIN_MAX + ' for gold.</p>' +
     '<h3>Gathering and crafting</h3><p>Buy a pickaxe, hatchet, fishing pole and other tools from Mabel. Smelt ore into ingots at the forge, then make weapons and armor at the anvil. Better materials (iron, silver, titanium, emberite; oak, ash, yew, ironwood) need more skill and are found farther from town or deep in dungeons.</p>' +
     '<h3>Danger</h3><p>No monster can enter Thistlereach. If you fall, you wake up beside Healer Wren. Your backpack and half your gold stay where you fell, marked with ❗ on your map. Your tools and the gear you wear stay with you. Keep valuables in the bank.</p>' +
     '<h3>Pets, home and treasure</h3><p>Raise Taming by taming animals (T). Up to ' + TR.MAX_PETS + ' pets follow you and fight beside you. Buy the fenced plot east of town from Guildmaster Pell for ' + TR.HOME.deed + ' gold, build a cottage, keep a chest, show off things on stands and add a hearth, garden or forge. Treasure maps come from dungeon chests and bosses: read one, walk to the X and dig with a pickaxe. Townsfolk with a ❗ over their heads have quests for you.</p>' +
     '<h3>Horses, boats and hiding</h3><p>Hollis the Stablehand in town sells horses, and you can tame wild horses on the plains. Press V to ride; horses wait outside dungeons. Nell the Shipwright at the dock sells boats: stand at the water\'s edge and press N to sail, and press N next to land to get out. Two islands far out at sea each hide a dungeon. Press X to hide when no monster is right next to you. Moving while hidden needs Stealth, and a sharp-eyed monster may still spot you.</p>' +
     '<h3>Meals</h3><p>Cook fish with herbs at a fire for meals that heal you and then give a 5-minute boost: more health, more damage, faster mana or faster walking. Saltmarsh Eels and Bluefin only bite in the sea, and the end of the dock reaches deep water.</p>' +
+    '<h3>Night</h3><p>When the sky goes dark, stronger night creatures come out and Nightbloom flowers open for picking. They fade away when the sun rises.</p>' +
+    '<h3>Spellbook</h3><p>Most spells open as your Spellcraft grows. Six more come from scrolls: healers sell four, and two are found in dungeons. Read a scroll to keep the spell for good.</p>' +
+    '<h3>Journal</h3><p>Press L for your bestiary and titles. Every creature you or a friend close by defeats fills in a page. Titles you earn can show above your name for friends.</p>' +
+    '<h3>Parties and trading</h3><p>Everyone in your room is your party. Kills and bounty credit are shared with friends close by, and you can split the gold from kills. To trade, stand next to a friend and press Trade beside their name in Play with friends.</p>' +
     '<h3>Meditation</h3><p>Meditation brings your mana back faster. It always helps a little, and while you meditate (G, the 🧘 hotbar button, or Meditate in the Spells panel) mana returns two to three times faster. Stay still: moving, fighting or getting hit stops it, and heavy armor makes it weaker. The skill grows while your mana fills.</p>' +
     '<h3>Getting home</h3><p>Everyone carries a Wayfarer\'s Stone. Use it and stand still for 6 seconds to return to Thistlereach, or to your home if you built one. It rests for 30 minutes after each use. Mabel the Provisioner sells Scrolls of Returning that do the same in 3 seconds. Moving or getting hit breaks the return. If you ever can\'t walk, choose Unstuck in the Menu.</p>' +
     '<h3>Playing with friends</h3><p>In the Menu, choose Play with friends. One person opens a room and shares the 6-character code, and friends type it to join. Friends close by fight the same monsters and share kill credit for bounties and quests. Talk with set phrases and emotes (Q). Each character still saves on its own device.</p>' +
@@ -312,9 +318,9 @@ function mpHtml() {
   }
   h += '<p>Room code: <b style="font-size:26px;letter-spacing:4px">' + esc(N.code) + '</b></p><p class="small mut">' + (N.host ? 'You opened this room. If you leave or close the game, the room closes for everyone.' : 'If the person who opened the room leaves, the room closes.') + ' Share the code only with people you know.</p>';
   h += '<h3>Players (' + (Object.keys(N.remotes).length + 1) + ' / 8)</h3><div class="list"><div class="rec"><span class="ic">🙂</span><div class="grow"><b>' + esc(G.p.name) + ' (you)</b><br><small class="mut">' + esc(where(G.map.id)) + '</small></div></div>';
-  Object.keys(N.remotes).forEach(function (id, i) { var r = N.remotes[id]; h += '<div class="rec"><span class="ic">' + (r.dead ? '💀' : '🧑') + '</span><div class="grow"><b>' + esc(r.n) + '</b><br><small class="mut">' + esc(where(r.map)) + ' · ' + Math.max(0, Math.round(r.hp)) + ' / ' + r.mh + ' health</small></div><button class="sm g" data-act="mpgo" data-v="' + esc(id) + '" data-fk="mg' + i + '">Go to</button></div>'; });
+  Object.keys(N.remotes).forEach(function (id, i) { var r = N.remotes[id]; h += '<div class="rec"><span class="ic">' + (r.dead ? '💀' : '🧑') + '</span><div class="grow"><b>' + esc(r.n) + '</b><br><small class="mut">' + esc(where(r.map)) + ' · ' + Math.max(0, Math.round(r.hp)) + ' / ' + r.mh + ' health</small></div><div class="col"><button class="sm g" data-act="mpgo" data-v="' + esc(id) + '" data-fk="mg' + i + '">Go to</button><button class="sm g" data-act="trwith" data-v="' + esc(id) + '" data-fk="tw' + i + '">🤝 Trade</button></div></div>'; });
   if (!Object.keys(N.remotes).length) h += '<p class="mut small">Waiting for friends to join with the code.</p>';
-  h += '</div><p class="small mut">Monsters, kills and bounties are shared with friends close by. To give an item, stand next to a friend, open your backpack and pick it.</p><div class="row"><button data-act="say" data-fk="mpsay">💬 Say something</button><button class="g danger" data-act="mpleave" data-fk="mpl">Leave room</button></div>';
+  h += '</div><div class="row"><span class="small">🪙 Share gold from kills with friends close by:</span><button class="sm' + (TR.ex.shareOn() ? '' : ' g') + '" data-act="share" data-v="1" data-fk="sh1">On</button><button class="sm' + (TR.ex.shareOn() ? ' g' : '') + '" data-act="share" data-v="0" data-fk="sh0">Off</button></div>' + (TR.ex.tradeState() ? '<div class="row"><button class="g" data-act="opentrade" data-fk="otr">🤝 Back to your trade</button></div>' : '') + '<p class="small mut">Monsters, kills and bounties are shared with friends close by. To give an item, stand next to a friend, open your backpack and pick it.</p><div class="row"><button data-act="say" data-fk="mpsay">💬 Say something</button><button class="g danger" data-act="mpleave" data-fk="mpl">Leave room</button></div>';
   return h;
 }
 function sayHtml() {
@@ -530,6 +536,18 @@ function onPanel(e) {
     case 'buyboat': TR.adv.buyBoat(v); break;
     case 'coach': TR.frontier.coach(v); break;
     case 'mptest': TR.net.selfTest(); break;
+    case 'journal': ui.open('journal'); return;
+    case 'opentrade': ui.open('trade'); return;
+    case 'settitle': TR.ex.setTitle(v); break;
+    case 'share': TR.ex.setShare(v === '1'); break;
+    case 'trwith': TR.ex.tradeWith(v); return;
+    case 'tryes': TR.ex.tradeAnswer(true); break;
+    case 'trno': TR.ex.tradeAnswer(false); return;
+    case 'tradd': TR.ex.tradeAdd(+v); break;
+    case 'trrem': TR.ex.tradeRemove(+v); break;
+    case 'trgold': var tg = $('#trgold'); if (tg) { tg.blur(); TR.ex.tradeGold(tg.value); } break;
+    case 'trok': TR.ex.tradeOk(); break;
+    case 'trcancel': TR.ex.tradeCancel(); break;
     case 'hotmed': hotPick = { a: 'meditate' }; break;
     case 'full': try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); } catch (x2) {} break;
     case 'savecode': ui.open('code'); return;

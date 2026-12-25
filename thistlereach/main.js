@@ -386,6 +386,7 @@ function drawRemote(r, ts, z) {
   ctx.save(); if (r.dead) ctx.globalAlpha = 0.35; ctx.translate(sx, sy); ctx.scale(z, z); TR.drawAvatar(ctx, o, { ride: r.rd, sail: r.sl, hidden: r.hd, horse: r.hc }); ctx.restore();
   ctx.font = '600 ' + Math.round(11 * z) + 'px Lexend, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)';
   var label = r.n + (r.dead ? ' (fallen)' : ''); ctx.strokeText(label, sx, sy - 30 * z); ctx.fillStyle = '#9fe0ff'; ctx.fillText(label, sx, sy - 30 * z);
+  if (r.ti) { var f0 = ctx.font; ctx.font = f0.replace(/\d+px/, function (m) { return Math.round(parseInt(m, 10) * 0.78) + 'px'; }); ctx.strokeText(r.ti, sx, sy - 40 * z); ctx.fillStyle = '#ffe29a'; ctx.fillText(r.ti, sx, sy - 40 * z); ctx.font = f0; }
   hpBar(sx, sy - 27 * z, 28 * z, r.hp / (r.mh || 1), '#5ad06a');
   if (r.swing > 0.05 && G.opts.fx !== 'simple' && !(lk.weapon && TR.GEAR[lk.weapon] && TR.GEAR[lk.weapon].bow)) { ctx.strokeStyle = 'rgba(255,255,255,' + (r.swing * 0.6).toFixed(2) + ')'; ctx.lineWidth = 3 * z; ctx.beginPath(); var d0 = r.dir > 0 ? 0 : Math.PI; ctx.arc(sx, sy - 4 * z, 17 * z, d0 - 1.1 + (1 - r.swing) * 0.8 * r.dir, d0 + 0.6 * r.dir, r.dir < 0); ctx.stroke(); }
   if (r.say && G.now < r.say.until) bubble(sx, sy - 40 * z, r.say, z);
@@ -474,6 +475,7 @@ function keyDown(e) {
   else if (k === 'b' || k === 'B') TR.ui.toggle('spells');
   else if (k === 'm' || k === 'M') TR.ui.toggle('map');
   else if (k === 'j' || k === 'J') TR.ui.toggle('quests');
+  else if (k === 'l' || k === 'L') TR.ui.toggle('journal');
   else if ((k === 'q' || k === 'Q') && TR.net && TR.net.on) TR.ui.toggle('say');
   else if (k === 'h' || k === 'H' || k === '?') TR.ui.toggle('help');
   else if (k === 't' || k === 'T') TR.tame();

@@ -283,6 +283,7 @@ A.speedMult = function () {
   if (p.sailing && p.boat) s *= p.boat.speed; else if (p.riding && p.mount) s *= p.mount.speed;
   if (p.hidden) s *= 0.75;
   if (k === 'swift') s *= 1.15; else if (k === 'feast') s *= 1.08;
+  if (p.buffs && p.buffs.haste > G.now) s *= 1.2;
   return s;
 };
 

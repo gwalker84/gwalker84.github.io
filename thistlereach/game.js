@@ -154,7 +154,7 @@ TR.maxStam = function () { return Math.round(20 + stat('dex')); };
 TR.maxMana = function () { return Math.round(20 + stat('int')); };
 TR.armor = function () {
   var a = 0; for (var s in G.p.eq) { var it = G.p.eq[s]; if (it && it.g) { var st = TR.gearStats(it); if (st.arm) a += st.arm; } }
-  a *= 1 + eqMods('armp') / 100; if (G.p.buffs.ward > G.now) a += 15; return Math.round(a);
+  a *= 1 + eqMods('armp') / 100; if (G.p.buffs.ward > G.now) a += 15; if (G.p.buffs.ironskin > G.now) a += 30; return Math.round(a);
 };
 TR.weapon = function () { var w = G.p.eq.weapon; if (!w) return { g: 'fists', s: TR.gearStats({ g: 'fists' }) }; return { g: w.g, it: w, s: TR.gearStats(w) }; };
 TR.spellPower = function () { var w = G.p.eq.weapon, sp = 1 + TR.skill('spellcraft') / 200 + stat('int') / 300 + eqMods('spell') / 100; if (w && TR.GEAR[w.g].spell) sp += TR.gearStats(w).spell; return sp; };
@@ -453,7 +453,7 @@ function dmgMob(e, dmg, src, col) {
   if (e.hp <= 0) killMob(e);
 }
 function killMob(e) {
-  var M = e.M, p = G.p; e.hp = 0; p.kills++; sparks(e.x, e.y, '#fff', 10); G.fx.push({ k: 'puff', x: e.x, y: e.y, c: M.c1 && M.c1.length === 7 ? M.c1 : '#cccccc', life: 0.6, max: 0.6, r0: Math.random() * 6 });
+  var M = e.M, p = G.p; e.hp = 0; p.kills++; if (TR.ex) TR.ex.onKill(e.id, true); sparks(e.x, e.y, '#fff', 10); G.fx.push({ k: 'puff', x: e.x, y: e.y, c: M.c1 && M.c1.length === 7 ? M.c1 : '#cccccc', life: 0.6, max: 0.6, r0: Math.random() * 6 });
   msg('You defeated ' + (M.boss ? '' : 'a ') + M.name + '!', M.boss ? 'quest' : 'kill');
   if (TR.net && TR.net.on && !e.netKill && TR.net.own) TR.net.dead(e);
   if (G.target === e) G.target = null; if (p.engage === e) p.engage = null;
@@ -476,6 +476,7 @@ function killMob(e) {
     TR.ui && TR.ui.toast(M.name + ' is defeated!'); TR.stinger('victory');
     save();
   }
+  if (TR.ex) { items = items.concat(TR.ex.extraLoot(e)); gold = TR.ex.shareGold(gold, e); }
   if (!items.length && !gold) return;
   var spot = freeSpot(G.map, Math.floor(e.x), Math.floor(e.y));
   var c = { k: 'corpse', name: 'Remains of ' + M.name, items: items, gold: gold, until: G.now + 120 };
@@ -572,6 +573,7 @@ TR.useItem = function (it) {
   if (it.id === 'tmap') { TR.useTreasureMap(it); return; }
   if (it.id === 'bandage') { bandage(); return; }
   if (it.id === 'scroll_return' || it.id === 'waystone') { TR.startRecall(it.id); return; }
+  if (I.learn && TR.ex) { TR.ex.learn(it); return; }
   if (I.t === 'food') {
     p.food = { left: I.heal, rate: I.heal / 10, mana: (I.mana || 0) / 10, until: G.now + 10 }; p.stam = Math.min(TR.maxStam(), p.stam + (I.stam || 10));
     TR.take(it.id, 1); msg('You eat the ' + I.name + '.', 'info'); sfx('pick'); if (TR.adv) TR.adv.eat(I); TR.ui.dirty(); return;
@@ -615,6 +617,7 @@ TR.cast = function (id) {
   var p = G.p, S = TR.SPELL[id]; if (p.dead) return;
   var sk = TR.skill('spellcraft');
   if (sk < S.req) { msg('You need ' + S.req + ' Spellcraft to cast ' + S.name + '.', 'warn'); return; }
+  if (S.scroll && (p.spellbook || []).indexOf(id) < 0) { msg('You haven\'t learned ' + S.name + ' yet. Read its scroll to add it to your spellbook.', 'warn'); return; }
   if (p.castCd > G.now + 5) p.castCd = 0;
   if (TR.adv && p.hidden && p.castCd <= G.now) TR.adv.reveal('Casting a spell shows where you are.');
   if (p.castCd > G.now) return;
@@ -636,9 +639,9 @@ TR.cast = function (id) {
   if (!ok) { p.mana -= Math.ceil(S.mana / 2); msg('The spell fizzles.', 'info'); sfx('fail'); sparks(p.x, p.y - 0.5, '#999', 6); return; }
   p.mana -= S.mana; if (S.reag) TR.take(S.reag[0], S.reag[1]); sfx('spell');
   var sp = TR.spellPower();
-  if (S.kind === 'bolt') G.proj.push({ x: p.x, y: p.y - 0.4, tx: tgt, sp: 11, c: S.col, kind: 'spell', life: 2, dmg: Math.round(rnd(S.dmg[0], S.dmg[1]) * sp), slow: S.slow, big: S.id === 'meteor' });
+  if (S.kind === 'bolt') G.proj.push({ x: p.x, y: p.y - 0.4, tx: tgt, sp: 11, c: S.col, kind: 'spell', life: 2, dmg: Math.round(rnd(S.dmg[0], S.dmg[1]) * sp), slow: S.slow, poison: S.poison, big: S.id === 'meteor' });
   else if (S.kind === 'heal') { healP(Math.round(rnd(S.heal[0], S.heal[1]) * sp)); if (S.cure) p.poisonT = 0; sparks(p.x, p.y - 0.5, '#7dff9a', 10); }
-  else if (S.kind === 'buff') { p.buffs.ward = G.now + 60; msg('Stone Ward: +15 armor for 60 seconds.', 'info'); sparks(p.x, p.y - 0.5, '#c9b68a', 10); }
+  else if (S.kind === 'buff') { var bk = S.buff || 'ward'; p.buffs[bk] = G.now + (S.time || 60); msg(S.name + ': ' + (S.bmsg || '+15 armor for 60 seconds.'), 'info'); sparks(p.x, p.y - 0.5, S.col || '#c9b68a', 10); }
   else if (S.kind === 'home') { var w = TR.getMap('world'); leaveMap(); TR.enterMap('world', w.start.x, w.start.y); msg('You are back in Thistlereach.', 'info'); }
   else if (S.kind === 'nova') { G.fx.push({ k: 'ring', x: p.x, y: p.y, r: 4, life: 0.5, max: 0.5, c: 'rgba(160,200,255,' }); G.map.mobs.slice().forEach(function (e) { if (e.hp > 0 && e.M.ag !== 0 && dist(e, p) < 4) { sparks(e.x, e.y, '#bff', 5); dmgMob(e, Math.round(rnd(S.dmg[0], S.dmg[1]) * sp * (1 - e.M.arm / (e.M.arm + 120)))); } }); }
   TR.ui.dirty();
@@ -689,6 +692,7 @@ TR.startGather = function (x, y) {
   var need = { wood: 'hatchet', ore: 'pickaxe', fish: 'fishing_pole' }[k];
   if (TR.adv && p.hidden && (!need || TR.hasTool(need))) TR.adv.reveal('You come out of hiding to work.');
   if (need && !TR.hasTool(need)) { msg('You need a ' + TR.ITEMS[need].name + ' for that. Mabel the Provisioner sells them in Thistlereach.', 'warn'); return true; }
+  if (k === 'forage' && TR.ex && TR.ex.closedPlant(x, y)) return true;
   p.dir = x + 0.5 >= p.x ? 1 : -1;
   p.act = { kind: k, x: x, y: y, until: G.now + (k === 'fish' ? 2.4 : k === 'forage' ? 1.0 : 1.4), start: G.now };
   return true;
@@ -903,7 +907,7 @@ function worldSpawns(dt) {
     if (mobBlocked(m, x, y)) continue; var b = m.b[y * m.w + x]; if (b === TR.B.TOWN || b === TR.B.SEA) continue;
     var tc = TR.TOWN; if (x > tc.x - 6 && x < tc.x + tc.w + 6 && y > tc.y - 6 && y < tc.y + tc.h + 6) continue;
     if (TR.townAt && TR.townAt(x, y, 6)) continue;
-    var tab = TR.SPAWNS[TR.BIOME_SPAWN[b]]; if (!tab) continue;
+    var tab = TR.SPAWNS[TR.BIOME_SPAWN[b]]; if (TR.ex) tab = TR.ex.spawnTable(b, tab); if (!tab) continue;
     var tot = tab.reduce(function (s, q) { return s + q[1]; }, 0), rr = Math.random() * tot, id = tab[0][0];
     for (var i = 0; i < tab.length; i++) { rr -= tab[i][1]; if (rr <= 0) { id = tab[i][0]; break; } }
     var M = TR.MONSTERS[id]; var n = id === 'wolf' && Math.random() < 0.5 ? 2 : 1;
@@ -1009,7 +1013,7 @@ TR.update = function (dt) {
     if (d2 <= step + 0.2) {
       G.proj.splice(i, 1);
       if (q.kind === 'arrow') resolveHit(tg, q.w);
-      else if (q.kind === 'spell') { sparks(tg.x, tg.y - 0.3, q.c, q.big ? 16 : 7); dmgMob(tg, Math.max(1, Math.round(q.dmg * (1 - tg.M.arm / (tg.M.arm + 120)))), p, '#bfe8ff'); if (q.slow) tg.slowT = 4; }
+      else if (q.kind === 'spell') { sparks(tg.x, tg.y - 0.3, q.c, q.big ? 16 : 7); dmgMob(tg, Math.max(1, Math.round(q.dmg * (1 - tg.M.arm / (tg.M.arm + 120)))), p, '#bfe8ff'); if (q.slow) tg.slowT = 4; if (q.poison) tg.poisonT = 6; }
       else if (q.kind === 'mob' && tg.remote !== undefined) { q.from.rangedHit = 1; TR.net.hurt(tg, q.from, false, q.dmg); q.from.rangedHit = 0; sparks(tg.x, tg.y - 0.3, q.c, 6); }
       else if (q.kind === 'mob') { var def = TR.skill('defense'), M = q.from.M; TR.gain('defense', M.sk, false); if (Math.random() < clamp(0.6 + (M.sk - def) / 250, 0.15, 0.95)) hurtPlayer(q.dmg, q.from); else floatText(p.x, p.y - 1, 'dodge', '#cde'); sparks(p.x, p.y - 0.3, q.c, 6); }
       continue;
@@ -1034,6 +1038,7 @@ function save() {
     o.x = p.x; o.y = p.y; o.savedAt = Date.now(); if (p.dead) o.hp = 0;
     // items offered to a friend and not yet taken stay yours if the page closes
     if (TR.net && TR.net.escrow) TR.net.escrow().forEach(function (it) { o.pack.push(JSON.parse(JSON.stringify(it))); });
+    if (TR.ex && TR.ex.escrow) TR.ex.escrow().forEach(function (it) { o.pack.push(JSON.parse(JSON.stringify(it))); });
     // timers count from when the page opened, so keep buffs as time left and drop the rest
     o.buffs = {}; for (var bk in p.buffs) { var left = p.buffs[bk] - G.now; if (left > 0) o.buffs[bk] = { left: left }; }
     ['castCd', 'potCd', 'lastHit', 'slowT', 'poisonT', 'food', 'medT', 'medFx', 'atkCd', 'pTick'].forEach(function (k2) { delete o[k2]; });

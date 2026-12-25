@@ -32,6 +32,9 @@ function makeRelay() {
   }).catch(function () {});
 }
 makeRelay(); setInterval(function () { if (!N.relayAt || Date.now() - N.relayAt > 12 * 3600 * 1000) makeRelay(); }, 600000);
+/* Firebase when its address is set in firebase-config.js, otherwise direct links */
+function PeerCls() { return TR.fbURL && TR.FirePeer ? TR.FirePeer : window.Peer; }
+N.mode = function () { return TR.fbURL && TR.FirePeer ? 'firebase' : 'direct'; };
 function peerOpts() {
   var o = { debug: 0 };
   // test hook: a local connection server, only when the page itself runs on this computer
@@ -57,6 +60,7 @@ if (N.inApp) T_LINK = 'I found the room but couldn\'t link to it. ' + N.inAppTex
 function errText(e) {
   var t = e && e.type;
   if (t === 'peer-unavailable') return 'No open room has that code right now. Check the code, and make sure your friend still has the game open on their screen. A phone closes the room when the game goes into the background or the screen turns off.';
+  if (t === 'fb-rules') return 'The game\'s database turned the game away. Its rules may not be published yet. (Code: F-RULES)';
   if (t === 'browser-incompatible') return 'This browser can\'t make direct links. Try Chrome, Edge or Safari.';
   if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') return T_SERVER;
   return T_LINK;
@@ -75,12 +79,12 @@ function sendTo(conn, d) { if (conn && conn.open) { try { conn.send(d); } catch 
 /* ---------- open a room ---------- */
 N.start = function () {
   if (N.on || N.connecting) return;
-  if (!window.Peer) { fail('The part of the game that links players did not load. Refresh the page and try again.'); return; }
+  if (!PeerCls()) { fail('The part of the game that links players did not load. Refresh the page and try again.'); return; }
   hostTries = 0; N.err = ''; openRoom();
 };
 function openRoom() {
   N.wasJoin = false; var c = code6(); N.connecting = true; N.status = 'Opening a room...'; dirty();
-  peer = new window.Peer(PREFIX + c, peerOpts());
+  peer = new (PeerCls())(PREFIX + c, peerOpts());
   clearTimeout(joinTimer); joinTimer = setTimeout(function () { if (!N.on) fail(T_SERVER); }, 15000);
   peer.on('open', function (id) {
     clearTimeout(joinTimer); N.on = true; N.host = true; N.connecting = false; N.code = c; N.me = id; N.order = 0; N.own = true; N.status = ''; N.err = ''; N.remotes = {};
@@ -140,10 +144,10 @@ N.join = function (code) {
   if (code.length !== 6) { N.err = code.length ? 'Room codes have 6 letters and numbers. You typed ' + code.length + '.' : 'Type the 6-letter room code first.'; msg(N.err, 'warn'); dirty(); return; }
   if (/[OI01]/.test(code)) { N.err = 'Room codes never use the letters O or I or the numbers 0 or 1. Check the code again.'; msg(N.err, 'warn'); dirty(); return; }
   N.wasJoin = true;
-  if (!window.Peer) { fail('The part of the game that links players did not load. Refresh the page and try again.'); return; }
+  if (!PeerCls()) { fail('The part of the game that links players did not load. Refresh the page and try again.'); return; }
   N.connecting = true; N.err = ''; N.status = 'Reaching the connection server...'; dirty();
   var t0 = Date.now(), stage = 'server'; clearInterval(N.tickT); N.tickT = setInterval(function () { if (!N.connecting) { clearInterval(N.tickT); return; } N.status = (stage === 'server' ? 'Reaching the connection server' : 'Linking to room ' + code) + '... ' + Math.round((Date.now() - t0) / 1000) + 's'; dirty(); }, 1000);
-  peer = new window.Peer(peerOpts());
+  peer = new (PeerCls())(peerOpts());
   clearTimeout(joinTimer); joinTimer = setTimeout(function () { if (N.on) return; if (stage === 'server') fail(T_SERVER + ' (Code: J-SERVER)'); else linkFail('TIME'); }, 20000);
   peer.on('open', function (id) {
     N.me = id; stage = 'link'; N.status = 'Linking to room ' + code + '...'; dirty();
@@ -172,6 +176,7 @@ function linkFail(why) {
   if (!N.connecting) return; var pc = hostConn && hostConn.peerConnection; clearTimeout(joinTimer); N.connecting = false;
   iceCounts(pc).then(function (c) {
     N.connecting = true; // let fail() finish its cleanup
+    if (N.mode() === 'firebase') { fail('Your friend\'s room didn\'t answer. Make sure your friend still has the game open on their screen, then try again. (Code: F-' + why + ')'); return; }
     if (N.inApp) { fail('I found the room but couldn\'t link to it. ' + N.inAppText() + ' (Code: J-INAPP)'); return; }
     var code = 'J-' + why + (c ? '-' + c.lh + c.ls + c.lr + '-' + c.rh + c.rs + c.rr : '');
     var why2 = !c ? '' : !c.lr ? ' The relay didn\'t answer this device, so its network may be blocking it.' : !c.rh && !c.rs && !c.rr ? ' Your friend\'s device didn\'t send its address back. Your friend\'s game may need a refresh.' : !c.rr ? ' The relay answered this device but not your friend\'s, so your friend\'s network may be blocking it.' : ' Both devices reached the relay, but the link still didn\'t open.';
@@ -181,7 +186,8 @@ function linkFail(why) {
 /* Check my connection: tests this device alone, no friend needed */
 N._lf = linkFail; // for tests
 N.selfTest = function () {
-  if (N.testing) return; N.testing = true; N.testOut = 'Checking... this takes up to 10 seconds.'; dirty();
+  if (N.testing) return;
+  if (N.mode() === 'firebase') { N.testing = true; N.testOut = 'Checking...'; dirty(); TR.fbCheck().then(function (r) { N.testing = false; N.testOut = r === 'ok' ? '✅ This device reached the game\'s database, so it can play with friends. (Code: F-OK)' : r === 'rules' ? '❌ The database turned this device away. Its rules may not be published yet. (Code: F-RULES)' : '❌ This device couldn\'t reach the game\'s database. This network may be blocking it. (Code: F-NET)'; dirty(); }); return; } N.testing = true; N.testOut = 'Checking... this takes up to 10 seconds.'; dirty();
   var cfg = peerOpts().config || {}, pc, c = { h: 0, s: 0, r: 0 }, done = false;
   function finish() {
     if (done) return; done = true; try { pc.close(); } catch (x) {} N.testing = false;
@@ -233,6 +239,7 @@ function endRoom() {
 /* ---------- who simulates the monsters on a map ---------- */
 function remotesOn(mapId) { var out = []; for (var k in N.remotes) { var r = N.remotes[k]; if (r.map === mapId) out.push(r); } return out; }
 N.remotesOn = remotesOn;
+N.sendMsg = function (d) { send(d); };
 N.mirror = function () { return N.on && !N.own; };
 N.willMirror = function (mapId) { return N.on && remotesOn(mapId).some(function (r) { return r.own; }); };
 N.entered = function (mapId, mir) { if (!N.on) return; N.own = !mir; stT = 0; };
@@ -286,7 +293,7 @@ N.dead = function (e, by) { send({ t: 'dead', map: G.map.id, nid: e.nid || '', i
 N.tamed = function (e) { if (e.nid) send({ t: 'tamed', map: G.map.id, nid: e.nid }); };
 N.spawnReq = function (id, x, y, sx, sy) { send({ t: 'spawn', map: G.map.id, id: id, x: r2(x), y: r2(y), sx: sx, sy: sy }); };
 function unlockNear(x, y) { var m = G.map; for (var k in m.objs) { var o = m.objs[k]; if (o.k === 'tchest' && o.locked) { var ox = k % m.w, oy = Math.floor(k / m.w); if (Math.hypot(ox + 0.5 - x, oy + 0.5 - y) < 3) { o.locked = 0; msg('The guardian crumbles. The treasure chest is open!', 'quest'); } } } }
-function partyCredit(mobId, x, y) { var p = G.p; if (p.dead || Math.hypot(p.x - x, p.y - y) > 14) return; if (TR.bountyKill) TR.bountyKill(mobId); if (TR.tqOnKill) TR.tqOnKill({ id: mobId, M: TR.MONSTERS[mobId] }, true); }
+function partyCredit(mobId, x, y) { var p = G.p; if (p.dead || Math.hypot(p.x - x, p.y - y) > 14) return; if (TR.ex) TR.ex.onKill(mobId, false); if (TR.bountyKill) TR.bountyKill(mobId); if (TR.tqOnKill) TR.tqOnKill({ id: mobId, M: TR.MONSTERS[mobId] }, true); }
 function puff(x, y, M) { G.fx.push({ k: 'puff', x: x, y: y, c: M && M.c1 && M.c1.length === 7 ? M.c1 : '#cccccc', life: 0.6, max: 0.6, r0: Math.random() * 6 }); }
 
 /* ---------- messages ---------- */
@@ -298,13 +305,14 @@ function readLook(lk) {
 var sayAt = {};
 function handle(d) {
   var from = d.from, r; N.rx[d.t] = (N.rx[d.t] || 0) + 1;
+  if (typeof d.t === 'string' && d.t.charAt(0) === 'x' && TR.ex) { if (from && from !== N.me) TR.ex.netMsg(d, from); return; }
   switch (d.t) {
     case 'st':
       if (!from || from === N.me) return;
       r = N.remotes[from]; var x = +d.x, y = +d.y; if (!isFinite(x) || !isFinite(y)) return;
       if (!r) { r = N.remotes[from] = { id: from, x: x, y: y, remote: true }; msg(clean(d.n) + ' is in the room.', 'info'); dirty(); }
       var wasMap = r.map;
-      r.n = clean(d.n); r.map = String(d.map).slice(0, 16); r.tx = x; r.ty = y; if (wasMap !== r.map || dist(r, { x: x, y: y }) > 5) { r.x = x; r.y = y; }
+      r.n = clean(d.n); r.sg = d.sg !== 0; r.ti = TR.ex && typeof d.ti === 'string' ? TR.ex.titleText(d.ti) : ''; r.map = String(d.map).slice(0, 16); r.tx = x; r.ty = y; if (wasMap !== r.map || dist(r, { x: x, y: y }) > 5) { r.x = x; r.y = y; }
       r.dir = d.d < 0 ? -1 : 1; r.back = !!d.b; r.step = +d.s || 0; r.mv = !!d.mv; r.swing = Math.min(1, +d.sw || 0); r.hurtT = Math.min(1, +d.h || 0); r.dead = !!d.dead;
       r.rd = !!d.rd; r.sl = d.sl === 2 ? 2 : d.sl ? 1 : 0; r.hd = !!d.hd; r.hc = Array.isArray(d.hc) && /^#[0-9a-fA-F]{6}$/.test(d.hc[0]) && /^#[0-9a-fA-F]{6}$/.test(d.hc[1]) ? { c1: d.hc[0], c2: d.hc[1] } : null; r.hp = +d.hp || 0; r.mh = +d.mh || 1; r.inTown = !!d.town; r.own = !!d.own; r.o = +d.o || 0; r.seen = performance.now(); if (d.lk) r.lk = readLook(d.lk);
       r.pets = Array.isArray(d.pets) ? d.pets.slice(0, 2).filter(function (q) { return Array.isArray(q) && TR.MONSTERS[q[0]]; }).map(function (q) { return { id: q[0], x: +q[1], y: +q[2], dir: q[3] < 0 ? -1 : 1, step: +q[4] || 0, name: clean(q[5], 12) }; }) : [];
@@ -427,7 +435,7 @@ function hud() {
 function myState() {
   var p = G.p, lk = TR.lookOf ? TR.lookOf(p) : {}, l = {};
   ['skin', 'hair', 'tunic', 'legs', 'boots', 'armor', 'helm', 'hat', 'wcol', 'shield', 'weapon'].forEach(function (k) { if (lk[k]) l[k] = lk[k]; });
-  return { t: 'st', id: N.me, n: clean(p.name), map: G.map.id, x: r2(p.x), y: r2(p.y), d: p.dir, b: p.back ? 1 : 0, s: r2(p.step), mv: G.keyMoved || p.path ? 1 : 0, sw: r2(p.swing || 0), h: r2(p.hurtT || 0), dead: p.dead ? 1 : 0, hp: Math.round(p.hp), mh: TR.maxHp(), town: G.inTown ? 1 : 0, own: N.own ? 1 : 0, o: N.order, lk: l,
+  return { t: 'st', id: N.me, n: clean(p.name), map: G.map.id, x: r2(p.x), y: r2(p.y), d: p.dir, b: p.back ? 1 : 0, s: r2(p.step), mv: G.keyMoved || p.path ? 1 : 0, sw: r2(p.swing || 0), h: r2(p.hurtT || 0), dead: p.dead ? 1 : 0, ti: p.title && TR.ex && TR.ex.titleText(p.title) ? p.title : undefined, hp: Math.round(p.hp), mh: TR.maxHp(), sg: G.opts.shareGold === false ? 0 : 1, town: G.inTown ? 1 : 0, own: N.own ? 1 : 0, o: N.order, lk: l,
     rd: p.riding ? 1 : 0, sl: p.sailing && p.boat ? p.boat.sail : 0, hd: p.hidden ? 1 : 0, hc: p.riding && p.mount ? [String(p.mount.c1).slice(0, 7), String(p.mount.c2).slice(0, 7)] : 0,
     pets: TR.pets ? TR.pets().map(function (e) { return [e.id, r2(e.x), r2(e.y), e.dir, r2(e.step), e.petName]; }) : [] };
 }
@@ -444,12 +452,13 @@ N.tick = function (dt) {
   var others = remotesOn(G.map.id);
   if (N.own) { if (others.some(function (q) { return q.own && q.o < N.order; })) becomeMirror(); }
   else if (!others.some(function (q) { return q.own; })) { var lo = N.order; others.forEach(function (q) { lo = Math.min(lo, q.o); }); if (lo === N.order) becomeOwner(); }
-  stT -= dt; if (stT <= 0) { stT = 0.12; var s = myState(); if (N.host) N.hostState = s; else send(s); }
-  if (N.own && others.length) { mobT -= dt; if (mobT <= 0) { mobT = 0.12; send({ t: 'mobs', map: G.map.id, l: mobList() }); } }
+  var RT = N.mode() === 'firebase' ? 0.15 : 0.12;
+  stT -= dt; if (stT <= 0) { stT = RT; var s = myState(); if (N.host) N.hostState = s; else send(s); }
+  if (N.own && others.length) { mobT -= dt; if (mobT <= 0) { mobT = RT * 1.6; send({ t: 'mobs', map: G.map.id, l: mobList() }); } }
   if (N.host) {
     batchT -= dt;
     if (batchT <= 0) {
-      batchT = 0.12; var hs = N.hostState || myState();
+      batchT = RT; var hs = N.hostState || myState();
       Object.keys(conns).forEach(function (cid) {
         var l = [hs]; for (var k2 in N.remotes) if (k2 !== cid) { var q = N.remotes[k2]; if (q.raw) l.push(q.raw); }
         sendTo(conns[cid], { t: 'S', l: l });
@@ -463,4 +472,6 @@ N.tick = function (dt) {
 var baseHandle = handle;
 handle = function (d) { if (d.t === 'st' && N.host && d.from && d.from !== N.me) { baseHandle(d); var r = N.remotes[d.from]; if (r) { d.id = d.from; delete d.from; r.raw = d; } return; } baseHandle(d); };
 addEventListener('beforeunload', function () { if (N.on && !N.host && hostConn && hostConn.open) sendTo(hostConn, { t: 'bye' }); });
+// with Firebase, close the room or seat right away so friends aren't left waiting on it
+addEventListener('pagehide', function () { if (N.mode() === 'firebase' && peer) { try { if (!N.host && hostConn && hostConn.open) { hostConn.send({ t: 'bye' }); peer._flush && peer._flush(); } peer.destroy(); } catch (x) {} } });
 })();
