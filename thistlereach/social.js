@@ -53,6 +53,7 @@ function ask(text, yesLabel, onYes, onNo) {
   askBox.querySelector('p').textContent = text; askBox.querySelector('button').textContent = yesLabel; askBox.hidden = false; TR.sfx && TR.sfx('coin');
   askBox.querySelectorAll('button').forEach(function (b) { b.onclick = function () { answer(b.dataset.a === '1'); }; });
 }
+S.ask = function (t, y, a, b) { ask(t, y, a, b); };
 function answer(yes) { var a = askCur; if (!a) return; askCur = null; askBox.hidden = true; if (yes) a.yes && a.yes(); else a.no && a.no(false); }
 setInterval(function () { if (askCur && Date.now() > askCur.until) answer(false); }, 1000);
 

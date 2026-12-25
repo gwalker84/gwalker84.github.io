@@ -30,7 +30,8 @@ var codeShown = false;
 ui.open = function (n, arg) { codeShown = false; cur = n; curArg = arg || null; sel = null; hotPick = null; if (n !== 'npc') npc = null; if (arg && n === 'craft') craftTab = arg; $('#panel').hidden = false; document.body.classList.add('panel-open'); render(true); var h = $('#panel h2'); h && h.focus(); };
 ui.close = function () { cur = null; npc = null; hotPick = null; $('#panel').hidden = true; document.body.classList.remove('panel-open'); $('#view').focus({ preventScroll: true }); };
 ui.openNpc = function (def, tab) { npc = def; npcTab = tab || defaultTab(def); if (def.id === 'pell') TR.guideDone('talk'); ui.open('npc'); };
-function defaultTab(d) { return { guild: 'bounty', shop: 'buy', smith: 'buy', healer: 'heal', bank: 'bank', folk: 'quest', stable: 'stable', dock: 'boats', coach: 'coach', fest: 'fest' }[d.role]; }
+function defaultTab(d) { return { guild: 'bounty', shop: 'buy', smith: 'buy', healer: 'heal', bank: 'bank', folk: 'quest', stable: 'stable', dock: 'boats', coach: 'coach', fest: 'fest' }[d.role] || (TR.NPC_TABS && TR.NPC_TABS[d.role] ? TR.NPC_TABS[d.role][0][0] : 'buy'); }
+ui.npcDef = function () { return npc; };
 
 /* ---------------- HUD ---------------- */
 var hudCache = {};
@@ -38,7 +39,7 @@ ui.frame = function () {
   var p = G.p; if (!p) return;
   function bar(id, v, max) { var k = Math.round(v) + '/' + max; if (hudCache[id] === k) return; hudCache[id] = k; var el = $('#' + id); el.querySelector('i').style.width = (100 * TR.clamp(v / max, 0, 1)) + '%'; el.querySelector('b').textContent = Math.max(0, Math.round(v)) + ' / ' + max; }
   bar('hpb', p.hp, TR.maxHp()); bar('mpb', p.mana, TR.maxMana()); bar('spb', p.stam, TR.maxStam());
-  var st = []; if (TR.ex && G.map && G.map.kind === 'world' && TR.ex.isNight()) st.push('🌙 Night'); if (p.poisonT > G.now) st.push('☠️ Poisoned'); if (p.buffs.ward > G.now) st.push('🪨 Ward'); if (p.buffs.might > G.now) st.push('💪 Might'); if (p.buffs.insight > G.now) st.push('🧠 Insight'); if (p.slowT > G.now) st.push('🐌 Slowed'); if (p.food && p.food.until > G.now) st.push('🍖 Eating'); if (TR.packWeight() > TR.maxWeight()) st.push('🎒 Heavy'); if (TR.adv) st = st.concat(TR.adv.statusLine());
+  var st = []; if (TR.lands && G.map && G.map.kind === 'world') st.push(TR.lands.status()); if (TR.ex && G.map && G.map.kind === 'world' && TR.ex.isNight()) st.push('🌙 Night'); if (TR.crafts && TR.crafts.status) TR.crafts.status().forEach(function (q) { st.push(q); }); if (p.poisonT > G.now) st.push('☠️ Poisoned'); if (p.buffs.ward > G.now) st.push('🪨 Ward'); if (p.buffs.might > G.now) st.push('💪 Might'); if (p.buffs.insight > G.now) st.push('🧠 Insight'); if (p.slowT > G.now) st.push('🐌 Slowed'); if (p.food && p.food.until > G.now) st.push('🍖 Eating'); if (TR.packWeight() > TR.maxWeight()) st.push('🎒 Heavy'); if (TR.adv) st = st.concat(TR.adv.statusLine());
   var sk = st.join(' · ') + '|' + p.gold; if (hudCache.st !== sk) { hudCache.st = sk; $('#buffs').textContent = st.join('  '); $('#gold').textContent = '🪙 ' + p.gold; }
   var t = G.target && G.target.hp > 0 ? G.target : null, tk = t ? t.M.name + Math.round(t.hp) : '';
   if (hudCache.t !== tk) { hudCache.t = tk; var te = $('#target'); te.hidden = !t; if (t) { te.querySelector('span').textContent = t.M.name + (t.M.boss ? ' (boss)' : ''); te.querySelector('i').style.width = (100 * t.hp / t.max) + '%'; te.querySelector('i').style.background = TR.hostile(t) ? '#e24a3a' : '#e8c34a'; } }
@@ -227,6 +228,7 @@ function gearHtml() {
 function skillsHtml() {
   var p = G.p, tot = TR.skillTotal();
   var h = '<div class="row between"><span>Skill points used</span><b class="' + (tot >= TR.SKILL_CAP ? 'warn' : '') + '">' + fmt1(tot) + ' / ' + TR.SKILL_CAP + '</b></div><div class="wbar"><i style="width:' + (tot / TR.SKILL_CAP * 100) + '%"></i></div>';
+  if (TR.crafts) h += '<div class="row"><button class="sm g" data-act="skillacts" data-fk="ska">🛠️ Skills to use (U)</button></div>';
   h += '<p class="mut small">Skills grow when you use them. Each skill goes up to 100. Your total can not go over ' + TR.SKILL_CAP + ', so once you reach it, set a skill you care less about to ▼ (go down) and it will make room. 🔒 keeps a skill where it is.</p>';
   ['Combat', 'Gathering', 'Crafting'].forEach(function (cat) {
     h += '<h3>' + cat + '</h3><div class="list">';
@@ -238,12 +240,12 @@ function skillsHtml() {
   });
   return h;
 }
-var CRAFT_TABS = [['mining', 'Smelting', '⛏️'], ['smithing', 'Smithing', '🔨'], ['bowyery', 'Bowcraft', '🪵'], ['tailoring', 'Tailoring', '🧵'], ['cooking', 'Cooking', '🍳'], ['alchemy', 'Alchemy', '⚗️']];
+var CRAFT_TABS = TR.CRAFT_TABS = [['mining', 'Smelting', '⛏️'], ['smithing', 'Smithing', '🔨'], ['bowyery', 'Bowcraft', '🪵'], ['tailoring', 'Tailoring', '🧵'], ['cooking', 'Cooking', '🍳'], ['alchemy', 'Alchemy', '⚗️']];
 function craftHtml() {
   var h = '<div class="tabs" role="tablist">' + CRAFT_TABS.map(function (c) { return '<button role="tab" aria-selected="' + (craftTab === c[0]) + '" data-act="ctab" data-v="' + c[0] + '" data-fk="ct' + c[0] + '">' + c[2] + ' ' + c[1] + '</button>'; }).join('') + '</div>';
   var sk = craftTab, list = TR.RECIPES.filter(function (r) { return r.skill === sk; });
   var mats = []; list.forEach(function (r) { if (r.mat && mats.indexOf(r.mat) < 0) mats.push(r.mat); });
-  h += '<p class="small">Your ' + TR.SKILL[sk].name + ': <b>' + fmt1(TR.skill(sk)) + '</b>. ' + ({ mining: 'Smelt ore at a forge (the smithy in Thistlereach).', smithing: 'Stand at an anvil (outside the smithy) with a smith hammer.', bowyery: 'Carve anywhere with a carving knife.', tailoring: 'Sew anywhere with a sewing kit.', cooking: 'Cook at the stone oven in Thistlereach, or build your own campfire.', alchemy: 'Brew anywhere with a mortar and pestle. Each potion needs an empty bottle.' }[sk]) + '</p>';
+  h += '<p class="small">Your ' + TR.SKILL[sk].name + ': <b>' + fmt1(TR.skill(sk)) + '</b>. ' + ({ mining: 'Smelt ore at a forge (the smithy in Thistlereach).', smithing: 'Stand at an anvil (outside the smithy) with a smith hammer.', bowyery: 'Carve anywhere with a carving knife.', tailoring: 'Sew anywhere with a sewing kit.', cooking: 'Cook at the stone oven in Thistlereach, or build your own campfire.', alchemy: 'Brew anywhere with a mortar and pestle. Each potion needs an empty bottle.', tinkering: 'Tinker anywhere with tinker tools (Mabel sells them).' }[sk] || '') + '</p>';
   if (mats.length > 1) {
     var cm = craftMat[sk] || mats.filter(function (mt) { return list.some(function (r) { return r.mat === mt && TR.recipeChance(r) > 0; }); }).pop() || mats[0]; craftMat[sk] = cm;
     h += '<div class="chips" role="group" aria-label="Material">' + mats.map(function (mt) { var nm = TR.METAL[mt] ? TR.METAL[mt].name : TR.WOOD[mt] ? TR.WOOD[mt].name : TR.CLOTH[mt] ? TR.CLOTH[mt].name : mt === 'tools' ? 'Tools' : 'Basics'; return '<button class="chip" aria-pressed="' + (cm === mt) + '" data-act="cmat" data-v="' + mt + '" data-fk="cm' + mt + '">' + nm + '</button>'; }).join('') + '</div>';
@@ -303,6 +305,12 @@ function helpHtml() {
     '<h3>Duels</h3><p>Press Duel beside a friend in Play with friends. If they accept, a ring appears around you both. Stay inside it. Nobody falls and nobody loses items: the first one worn down loses, and both heal up after.</p>' +
     '<h3>Market stalls</h3><p>Build a Market Stall at your home (a home upgrade), then put things up for sale with a price. Friends who have been in a room with you can shop there from Play with friends, even while you are away.</p>' +
     '<h3>Frostfair</h3><p>From December 15 to January 6, snow falls in the towns and lit trees stand in every square. Frostkeeper Edda in Thistlereach has three festival quests and a Frostfair Scarf for anyone who finishes them.</p>' +
+    '<h3>The story and the Endless Delve</h3><p>Archivist Mirelle in Thistlereach starts the story of the Fallen Star, which takes you through every town and ends in the Starfall Rift. The Endless Delve, just west of Thistlereach, makes new floors every run. A guardian waits on every fifth floor, and deeper floors hold better loot.</p>' +
+    '<h3>Innkeepers, ruins and far-off vendors</h3><p>Each town has an innkeeper with rumors (they mark ruins, vendors, wrecks and cursed altars on your map), the card game Three Crowns, hirelings and, for allies of the town, daily favors. Ruins hide vaults behind lever and rune puzzles. Four traders live far from any town and sell things no shop has.</p>' +
+    '<h3>Towns, seasons and invasions</h3><p>Quests, bounties and defending a town raise your standing there, which brings discounts. Once an hour the Gloomband attacks a town for a few minutes. The world cycles through spring, summer, fall and winter every couple of days, changing harvests, fish and weather.</p>' +
+    '<h3>The sea</h3><p>Sea serpents, eels and even the Kraken rise near boats out at sea. Buy a Ship\'s Cannon and cannonballs from Nell and press F to fire. Bubbles mark sunken wrecks you can dive for treasure.</p>' +
+    '<h3>New skills</h3><p>Fencing (daggers, rapiers), Mace Fighting (staffs, maces, war hammers), Poisoning, Musicianship (tips, calming, provoking two monsters to fight), Tracking, Lockpicking, Cartography and Tinkering. Woodcutting adds damage with axes. Press U for Skills to use.</p>' +
+    '<h3>Home, pets and goals</h3><p>Plant seeds in your garden, decorate your cottage with furniture, found treasures and boss trophies, and raise young pets from two of the same kind. Pets level up and learn tricks. The Journal holds Achievements, Pets, Leaderboards with friends, your town standing, and karma and fame. A hardcore character has one life.</p>' +
     '<h3>Meditation</h3><p>Meditation brings your mana back faster. It always helps a little, and while you meditate (G, the 🧘 hotbar button, or Meditate in the Spells panel) mana returns two to three times faster. Stay still: moving, fighting or getting hit stops it, and heavy armor makes it weaker. The skill grows while your mana fills.</p>' +
     '<h3>Getting home</h3><p>Everyone carries a Wayfarer\'s Stone. Use it and stand still for 6 seconds to return to Thistlereach, or to your home if you built one. It rests for 30 minutes after each use. Mabel the Provisioner sells Scrolls of Returning that do the same in 3 seconds. Moving or getting hit breaks the return. If you ever can\'t walk, choose Unstuck in the Menu.</p>' +
     '<h3>Playing with friends</h3><p>In the Menu, choose Play with friends. One person opens a room and shares the 6-character code, and friends type it to join. Friends close by fight the same monsters and share kill credit for bounties and quests. Talk with set phrases and emotes (Q). Each character still saves on its own device.</p>' +
@@ -355,7 +363,7 @@ function menuHtml() {
   return h;
 }
 function npcHtml() {
-  var d = npc, tabs = { guild: [['bounty', 'Bounties'], ['train', 'Training'], ['land', 'Land'], ['guildp', 'Guilds'], ['buy', 'Buy'], ['sell', 'Sell']], fest: [['fest', 'Frostfair'], ['buy', 'Treats']], folk: [['quest', 'Quest']], shop: [['buy', 'Buy'], ['sell', 'Sell']], smith: [['buy', 'Buy'], ['sell', 'Sell']], healer: [['heal', 'Healing'], ['buy', 'Buy'], ['sell', 'Sell']], bank: [['bank', 'Bank box']], stable: [['stable', 'Horses']], dock: [['boats', 'Boats'], ['buy', 'Buy'], ['sell', 'Sell']], coach: [['coach', 'Travel']] }[d.role] || [['buy', 'Buy']];
+  var d = npc, tabs = (TR.NPC_TABS && TR.NPC_TABS[d.role]) || { guild: [['bounty', 'Bounties'], ['train', 'Training'], ['land', 'Land'], ['guildp', 'Guilds'], ['buy', 'Buy'], ['sell', 'Sell']], fest: [['fest', 'Frostfair'], ['buy', 'Treats']], folk: [['quest', 'Quest']], shop: [['buy', 'Buy'], ['sell', 'Sell']], smith: [['buy', 'Buy'], ['sell', 'Sell']], healer: [['heal', 'Healing'], ['buy', 'Buy'], ['sell', 'Sell']], bank: [['bank', 'Bank box']], stable: [['stable', 'Horses']], dock: [['boats', 'Boats'], ['buy', 'Buy'], ['sell', 'Sell']], coach: [['coach', 'Travel']] }[d.role] || [['buy', 'Buy']];
   var h = '<p class="greet">“' + esc(d.greet) + '”</p><div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" aria-selected="' + (npcTab === t[0]) + '" data-act="ntab" data-v="' + t[0] + '" data-fk="nt' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   var p = G.p; h += '<p class="small">🪙 You have <b>' + p.gold + '</b> gold.</p>';
   if (npcTab === 'buy') {
@@ -374,6 +382,8 @@ function npcHtml() {
     h += TR.adv.boatsHtml();
   } else if (npcTab === 'coach') {
     h += TR.frontier.coachHtml();
+  } else if (TR.npcTabs && TR.npcTabs[npcTab]) {
+    h += TR.npcTabs[npcTab](d);
   } else if (npcTab === 'guildp' || npcTab === 'fest') {
     h += TR.soc.npcTab(npcTab, d);
   } else if (npcTab === 'land') {
@@ -398,7 +408,7 @@ function npcHtml() {
   return h;
 }
 function shopItem(s) { if (s.indexOf('g:') === 0) { var q = s.split(':'); return TR.mkGear(q[1], q[2]); } return { id: s, n: 1 }; }
-function buyPrice(it) { return Math.max(1, Math.round(TR.itemValue(it) * (it.g ? 1.2 : 1.3))); }
+function buyPrice(it) { return Math.max(1, Math.round(TR.itemValue(it) * (it.g ? 1.2 : 1.3) * (TR.lands && npc ? TR.lands.discount(npc) : 1))); }
 function sellPrice(it) { return Math.max(1, Math.floor(TR.itemValue(it) * 0.5)); }
 
 function homeHtml() {
@@ -409,7 +419,7 @@ function homeHtml() {
   var h = '<p>Your cottage stands on the plot east of town. Inside: a chest for ' + TR.homeCap() + ' kinds of things, ' + H.stands + ' display stands and a bed.</p>';
   h += '<label class="tog"><input type="checkbox" data-act="bedopt" data-fk="bo"' + (ho.bed ? ' checked' : '') + '> Wake up in my bed if I fall (instead of beside Healer Wren)</label><h3>Add to your home</h3><div class="list">';
   H.ups.forEach(function (U) { var have = ho.up[U.id]; h += '<div class="rec"><span class="ic">' + (have ? '✅' : '🔨') + '</span><div class="grow"><b>' + esc(U.name) + '</b><br><small>' + esc(U.d) + (have ? '' : ' Costs ' + U.gold + ' gold and ' + U.need.map(need).join(', ') + '.') + '</small></div>' + (have ? '' : '<button class="sm" data-act="buyup" data-v="' + U.id + '" data-fk="bu' + U.id + '">Add</button>') + '</div>'; });
-  return h + '</div>';
+  return h + '</div>' + (TR.crafts ? '<div class="row"><button class="g" data-act="decor" data-fk="hdec">🪑 Decorate your home</button><button class="g" data-act="pets" data-fk="hpet">🐾 Pets and raising young</button></div>' : '');
 }
 function homeChestHtml() {
   var p = G.p, ho = p.home; if (!ho) return '';
@@ -579,7 +589,8 @@ function titleScreen() {
   var used = rows.filter(function (r) { return r.info; });
   t.innerHTML = '<div class="tcard"><h1>Thistlereach</h1><p class="tag">A wide world of skills, crafting, monsters and dungeons.</p>' +
     (used.length ? '<h2>Your characters</h2>' : '') + '<div class="slots">' + rows.map(function (r) {
-      if (r.info) return '<div class="cslot"><button class="big" data-play="' + r.n + '"' + (r.n === TR.slot ? ' id="cont"' : '') + '>' + esc(r.info.name) + '<br><small>' + fmt1(r.info.total) + ' skill points</small></button><button class="g sm" data-codeof="' + r.n + '" aria-label="Save code for ' + esc(r.info.name) + '">🔑 Code</button><button class="g sm danger" data-del="' + r.n + '" aria-label="Delete ' + esc(r.info.name) + '">' + (delAsk === r.n ? 'Yes, delete' : 'Delete') + '</button></div>';
+      if (r.info && r.info.hcDead) return '<div class="cslot"><button class="big" disabled>💀 ' + esc(r.info.name) + '<br><small>Fallen hardcore hero · ' + fmt1(r.info.total) + ' skill points</small></button><button class="g sm danger" data-del="' + r.n + '" aria-label="Delete ' + esc(r.info.name) + '">' + (delAsk === r.n ? 'Yes, delete' : 'Delete') + '</button></div>';
+      if (r.info) return '<div class="cslot"><button class="big" data-play="' + r.n + '"' + (r.n === TR.slot ? ' id="cont"' : '') + '>' + (r.info.hc ? '❤️ ' : '') + esc(r.info.name) + '<br><small>' + fmt1(r.info.total) + ' skill points</small></button><button class="g sm" data-codeof="' + r.n + '" aria-label="Save code for ' + esc(r.info.name) + '">🔑 Code</button><button class="g sm danger" data-del="' + r.n + '" aria-label="Delete ' + esc(r.info.name) + '">' + (delAsk === r.n ? 'Yes, delete' : 'Delete') + '</button></div>';
       return '';
     }).join('') + '</div>' +
     (firstEmpty ? '<button class="' + (used.length ? 'g' : 'big') + '" id="newc" data-new="' + firstEmpty + '">' + (used.length ? 'Make a new character' : 'Make your character') + ' <small>(' + used.length + ' of ' + TR.CHAR_SLOTS + ' slots used)</small></button>' : '<p class="mut small">All ' + TR.CHAR_SLOTS + ' character slots are full. Delete one to make another.</p>') +
@@ -611,7 +622,7 @@ function creator() {
     '<div id="customBox"' + (make.tmpl === 'custom' ? '' : ' hidden') + ' class="row">' + [50, 30, 20].map(function (pts, i) { return '<label class="fld">' + pts + ' points <select data-c="' + i + '">' + TR.SKILLS.map(function (s) { return '<option value="' + s.id + '"' + (make.custom[i] === s.id ? ' selected' : '') + '>' + s.name + '</option>'; }).join('') + '</select></label>'; }).join('') + '</div>' +
     '<h2>Look</h2><div class="looks"><canvas id="prev" width="150" height="150" aria-hidden="true"></canvas><div>' +
     Object.keys(LOOKS).map(function (k) { return '<div class="sw" role="group" aria-label="' + { tunic: 'Clothes', hair: 'Hair', skin: 'Skin' }[k] + '"><span>' + { tunic: 'Clothes', hair: 'Hair', skin: 'Skin' }[k] + '</span>' + LOOKS[k].map(function (c, i) { return '<button data-l="' + k + '" data-c="' + c + '" aria-pressed="' + (make.look[k] === c) + '" aria-label="' + { tunic: 'Clothes', hair: 'Hair', skin: 'Skin' }[k] + ' color ' + (i + 1) + '" style="background:' + c + '"></button>'; }).join('') + '</div>'; }).join('') +
-    '</div></div><p id="cerr" class="bad" aria-live="polite"></p><div class="row"><button class="big" id="startg">Start in Thistlereach</button><button class="g" id="back">Back</button></div></div>';
+    '</div></div><label class="tog"><input type="checkbox" id="chard"' + (make.hard ? ' checked' : '') + '> ❤️ Hardcore: this character has one life. If they fall, their story is over.</label><p id="cerr" class="bad" aria-live="polite"></p><div class="row"><button class="big" id="startg">Start in Thistlereach</button><button class="g" id="back">Back</button></div></div>';
   TR.drawPreview($('#prev'), make.look);
   $('#cname').oninput = function () { make.name = this.value; };
   t.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { make.tmpl = b.dataset.t; creator(); var f = $('[data-t="' + make.tmpl + '"]'); f && f.focus(); }; });
@@ -626,7 +637,8 @@ function creator() {
       stats = { str: 10, dex: 10, int: 10 }; var left = 50; [[c[0], 25], [c[1], 15], [c[2], 10]].forEach(function (q) { stats[TR.SKILL[q[0]].stat] += q[1]; left -= q[1]; });
     } else { var tp = TR.TEMPLATES.filter(function (x) { return x.id === make.tmpl; })[0]; skills = tp.skills; stats = tp.stats; }
     TR.setSlot(newSlot); TR.deleteSave(); G.noSave = false;
-    go(TR.newPlayer({ name: name, look: JSON.parse(JSON.stringify(make.look)), skills: skills, stats: stats }), true);
+    var np = TR.newPlayer({ name: name, look: JSON.parse(JSON.stringify(make.look)), skills: skills, stats: stats }), hc = $('#chard'); if (hc && hc.checked) np.hardcore = 1;
+    go(np, true);
   };
   setTimeout(function () { var c = $('#cname'); if (c) c.focus(); }, 30);
 }

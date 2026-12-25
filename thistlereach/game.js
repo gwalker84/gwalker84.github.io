@@ -273,7 +273,7 @@ function exploredFor(id, m) { var e = G.p.explored[id];
   if (e && id === 'world' && m.w !== TR.OLD_W && e.length === Math.ceil(TR.OLD_W * TR.OLD_W / 8)) { var ne = new Uint8Array(Math.ceil(m.w * m.h / 8)), OW = TR.OLD_W; for (var oi = 0; oi < OW * OW; oi++) if (e[oi >> 3] & (1 << (oi & 7))) { var ni = Math.floor(oi / OW) * m.w + (oi % OW); ne[ni >> 3] |= 1 << (ni & 7); } e = G.p.explored[id] = ne; } if (!e || e.length !== Math.ceil(m.w * m.h / 8)) e = G.p.explored[id] = new Uint8Array(Math.ceil(m.w * m.h / 8)); return e; }
 TR.isExplored = function (id, m, i) { var e = G.p.explored[id]; if (e && m && m.w && e.length !== Math.ceil(m.w * m.h / 8)) e = exploredFor(id, m); return e && (e[i >> 3] & (1 << (i & 7))); };
 function explore() {
-  var m = G.map, e = exploredFor(m.id, m), r = m.kind === 'world' ? 10 : 7, px = Math.floor(G.p.x), py = Math.floor(G.p.y);
+  var m = G.map, e = exploredFor(m.id, m), r = (m.kind === 'world' ? 10 : 7) + (TR.crafts ? TR.crafts.exploreBonus() : 0), px = Math.floor(G.p.x), py = Math.floor(G.p.y);
   for (var y = py - r; y <= py + r; y++) for (var x = px - r; x <= px + r; x++) {
     if (x < 0 || y < 0 || x >= m.w || y >= m.h) continue; if ((x - px) * (x - px) + (y - py) * (y - py) > r * r) continue;
     var i = y * m.w + x; e[i >> 3] |= 1 << (i & 7);
@@ -365,7 +365,7 @@ function updateMobs(dt) {
     if (m.kind === 'world' && d > 44 && e.st !== 'chase' && !M.guard) { m.mobs.splice(i, 1); continue; }
     if (d > 34) continue;
     e.cd -= dt; e.hurtT = Math.max(0, e.hurtT - dt * 3);
-    if (e.poisonT > 0) { e.poisonT -= dt; e.pTick = (e.pTick || 0) - dt; if (e.pTick <= 0) { e.pTick = 1; dmgMob(e, 3 + Math.floor(TR.skill('blades') / 25), null, '#9bff5a'); } }
+    if (e.poisonT > 0) { e.poisonT -= dt; e.pTick = (e.pTick || 0) - dt; if (e.pTick <= 0) { e.pTick = 1; dmgMob(e, 3 + Math.floor(Math.max(TR.skill('blades'), TR.skill('poisoning')) / 25), null, '#9bff5a'); } }
     var spd = M.spd * (e.slowT > 0 ? 0.5 : 1); e.slowT -= dt;
     var town = (p === me ? G.inTown : p.inTown) && m.kind === 'world';
     // decide state
@@ -558,6 +558,7 @@ function resolveHit(e, w) {
   if (mods.poison && Math.random() < 0.3) e.poisonT = 6; if (mods.frost && Math.random() < 0.35) e.slowT = 3;
   sfx('hit'); sparks(e.x, e.y - 0.3, '#ffd34d', 4);
   dmgMob(e, dmg, p);
+  if (TR.onHit) TR.onHit(e, w, dmg);
 }
 TR.useHot = function (k) {
   var h = G.p.hot[k]; if (!h) return;
@@ -1049,7 +1050,7 @@ function save() {
 }
 TR.save = save;
 TR.hasSave = function () { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
-TR.savedInfo = function (n) { try { var o = JSON.parse(localStorage.getItem(n ? slotKey(n) : SAVE_KEY)); return o ? { name: o.name, total: Object.keys(o.skills).reduce(function (s, k) { return s + o.skills[k]; }, 0), look: o.look, at: o.savedAt || 0 } : null; } catch (e) { return null; } };
+TR.savedInfo = function (n) { try { var o = JSON.parse(localStorage.getItem(n ? slotKey(n) : SAVE_KEY)); return o ? { name: o.name, total: Object.keys(o.skills).reduce(function (s, k) { return s + o.skills[k]; }, 0), hc: !!o.hardcore, hcDead: !!o.hcDead, look: o.look, at: o.savedAt || 0 } : null; } catch (e) { return null; } };
 TR.deleteSave = function (n) { try { localStorage.removeItem(n ? slotKey(n) : SAVE_KEY); } catch (e) {} };
 TR.load = function () {
   try {

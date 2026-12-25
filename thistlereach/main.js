@@ -87,13 +87,13 @@ function chunk(m, cx, cy) {
 
 /* ---------------- light, weather and day/night ---------------- */
 var lc = null, lg = null, LS = 4, vig = null, vigKey = '';
-var LIGHTS = { candle: [3, '#ffb040'], torch: [4.2, '#ff9a30'], lamp: [4.5, '#ffd880'], campfire: [5, '#ff8a20'], forge: [4.2, '#ff7a20'], oven: [3, '#ff9a30'], lavapit: [4, '#ff5a10'], crystal: [2.6, null], ftree: [4, '#ffd880'], lostpack: [1.5, null] };
+var LIGHTS = { candle: [3, '#ffb040'], torch: [4.2, '#ff9a30'], lamp: [4.5, '#ffd880'], campfire: [5, '#ff8a20'], forge: [4.2, '#ff7a20'], oven: [3, '#ff9a30'], lavapit: [4, '#ff5a10'], crystal: [2.6, null], ftree: [4, '#ffd880'], decorlit: [3.2, '#ffd880'], lostpack: [1.5, null] };
 TR.nightAmount = function () { if (G.opts.daynight === false || G.opts.fx === 'simple') return 0; var t = ((G.time + 320) / 960) % 1, c = Math.cos(t * Math.PI * 2); return TR.clamp((c - 0.25) / 0.75, 0, 1); };
 var amb = [];
 function ambient(dt, m, z, ts) {
   if (G.opts.fx === 'simple') { amb.length = 0; return; }
   var p = G.p, kind = null, night = TR.nightAmount();
-  if (m.kind === 'world') { var b = m.b[Math.floor(p.y) * m.w + Math.floor(p.x)]; kind = b === TR.B.SNOW || (b === TR.B.TOWN && TR.soc && TR.soc.townSnow()) ? 'snow' : b === TR.B.ASH ? 'ember' : (b === TR.B.FOREST || b === TR.B.GROVE) ? (night > 0.3 ? 'firefly' : 'leaf') : (b === TR.B.GRASS && night > 0.3) ? 'firefly' : null; }
+  if (m.kind === 'world') { var b = m.b[Math.floor(p.y) * m.w + Math.floor(p.x)]; kind = b === TR.B.SNOW || (b === TR.B.TOWN && TR.soc && TR.soc.townSnow()) || (TR.lands && TR.lands.seasonSnow() && (b === TR.B.TOWN || b === TR.B.GRASS || b === TR.B.FOREST)) ? 'snow' : b === TR.B.ASH ? 'ember' : (b === TR.B.FOREST || b === TR.B.GROVE) ? (night > 0.3 ? 'firefly' : 'leaf') : (b === TR.B.GRASS && night > 0.3) ? 'firefly' : null; }
   else kind = m.theme === 'frost' ? 'snow' : m.theme === 'ember' ? 'ember' : 'dust';
   var want = { snow: 70, ember: 40, leaf: 14, firefly: 22, dust: 26 }[kind] || 0, vw = W / ts, vh = H / ts;
   if (amb.length < want && Math.random() < 0.6) {
