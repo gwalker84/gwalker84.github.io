@@ -301,7 +301,9 @@ function puff(x, y, M) { G.fx.push({ k: 'puff', x: x, y: y, c: M && M.c1 && M.c1
 function okColor(c) { return typeof c === 'string' && /^#[0-9a-fA-F]{3,6}$/.test(c) ? c : undefined; }
 function readLook(lk) {
   lk = lk || {}; var o = { skin: okColor(lk.skin) || '#e0b48a', hair: okColor(lk.hair) || '#4a2a14', tunic: okColor(lk.tunic) || '#3a6abf', legs: okColor(lk.legs), boots: okColor(lk.boots), armor: okColor(lk.armor), helm: okColor(lk.helm), hat: okColor(lk.hat), wcol: okColor(lk.wcol), shield: okColor(lk.shield), cloak: okColor(lk.cloak) };
-  if (typeof lk.weapon === 'string' && TR.GEAR[lk.weapon]) o.weapon = lk.weapon; return o;
+  if (typeof lk.weapon === 'string' && TR.GEAR[lk.weapon]) o.weapon = lk.weapon;
+  var LD = TR.LOOKDATA; if (LD) { if (LD.race[lk.race]) o.race = lk.race; if (LD.hair.some(function (h) { return h[0] === lk.hs; })) o.hs = lk.hs; if (LD.beard.some(function (h) { return h[0] === lk.beard; })) o.beard = lk.beard; o.eye = okColor(lk.eye); }
+  return o;
 }
 var sayAt = {};
 function handle(d) {
@@ -436,7 +438,7 @@ function hud() {
 /* ---------- every frame ---------- */
 function myState() {
   var p = G.p, lk = TR.lookOf ? TR.lookOf(p) : {}, l = {};
-  ['skin', 'hair', 'tunic', 'legs', 'boots', 'armor', 'helm', 'hat', 'wcol', 'shield', 'weapon', 'cloak'].forEach(function (k) { if (lk[k]) l[k] = lk[k]; });
+  ['skin', 'hair', 'tunic', 'legs', 'boots', 'armor', 'helm', 'hat', 'wcol', 'shield', 'weapon', 'cloak', 'race', 'hs', 'beard', 'eye'].forEach(function (k) { if (lk[k]) l[k] = lk[k]; });
   return { t: 'st', id: N.me, n: clean(p.name), map: G.map.id, x: r2(p.x), y: r2(p.y), d: p.dir, b: p.back ? 1 : 0, s: r2(p.step), mv: G.keyMoved || p.path ? 1 : 0, sw: r2(p.swing || 0), h: r2(p.hurtT || 0), dead: p.dead ? 1 : 0, ti: p.title && TR.ex && TR.ex.titleText(p.title) ? p.title : undefined, hp: Math.round(p.hp), mh: TR.maxHp(), sg: G.opts.shareGold === false ? 0 : 1, town: G.inTown ? 1 : 0, own: N.own ? 1 : 0, o: N.order, lk: l,
     rd: p.riding ? 1 : 0, sl: p.sailing && p.boat ? p.boat.sail : 0, hd: p.hidden ? 1 : 0, hc: p.riding && p.mount ? [String(p.mount.c1).slice(0, 7), String(p.mount.c2).slice(0, 7)] : 0,
     ex: TR.soc ? TR.soc.stateOut() : undefined,

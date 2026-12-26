@@ -270,7 +270,7 @@ TR.getMap = function (id) {
 };
 function exploredFor(id, m) { var e = G.p.explored[id];
   // the world got bigger: move what you had explored into the new layout
-  if (e && id === 'world' && m.w !== TR.OLD_W && e.length === Math.ceil(TR.OLD_W * TR.OLD_W / 8)) { var ne = new Uint8Array(Math.ceil(m.w * m.h / 8)), OW = TR.OLD_W; for (var oi = 0; oi < OW * OW; oi++) if (e[oi >> 3] & (1 << (oi & 7))) { var ni = Math.floor(oi / OW) * m.w + (oi % OW); ne[ni >> 3] |= 1 << (ni & 7); } e = G.p.explored[id] = ne; } if (!e || e.length !== Math.ceil(m.w * m.h / 8)) e = G.p.explored[id] = new Uint8Array(Math.ceil(m.w * m.h / 8)); return e; }
+  var OWs = [TR.OLD_W, TR.PREV_WORLD_W].filter(function (q) { return q && q !== m.w && e && e.length === Math.ceil(q * q / 8); }); if (e && id === 'world' && OWs.length) { var ne = new Uint8Array(Math.ceil(m.w * m.h / 8)), OW = OWs[0]; for (var oi = 0; oi < OW * OW; oi++) if (e[oi >> 3] & (1 << (oi & 7))) { var ni = Math.floor(oi / OW) * m.w + (oi % OW); ne[ni >> 3] |= 1 << (ni & 7); } e = G.p.explored[id] = ne; } if (!e || e.length !== Math.ceil(m.w * m.h / 8)) e = G.p.explored[id] = new Uint8Array(Math.ceil(m.w * m.h / 8)); return e; }
 TR.isExplored = function (id, m, i) { var e = G.p.explored[id]; if (e && m && m.w && e.length !== Math.ceil(m.w * m.h / 8)) e = exploredFor(id, m); return e && (e[i >> 3] & (1 << (i & 7))); };
 function explore() {
   var m = G.map, e = exploredFor(m.id, m), r = (m.kind === 'world' ? 10 : 7) + (TR.crafts ? TR.crafts.exploreBonus() : 0), px = Math.floor(G.p.x), py = Math.floor(G.p.y);
@@ -761,15 +761,17 @@ TR.craft = function (r) {
   var p = G.p, why = TR.recipeBlock(r); if (why) { msg(why + '.', 'warn'); return false; }
   var ch = TR.recipeChance(r), ok = Math.random() < ch;
   TR.gain(r.skill, r.req + 15, ok);
-  if (!ok) { r.need.forEach(function (n) { TR.take(n[0], Math.floor(n[1] / 2)); }); msg('You failed to make ' + TR.recipeName(r) + ' and lost some materials.', 'warn'); sfx('fail'); TR.ui.dirty(); return true; }
+  TR.lastCraftOk = ok;
+  if (!ok) { r.need.forEach(function (n) { TR.take(n[0], Math.floor(n[1] / 2)); }); msg('❌ Failed! You did not make ' + TR.recipeName(r) + ', and some materials were lost.', 'warn'); floatText(p.x, p.y - 1.4, 'Failed', '#ff8a7a', 1.1); sfx('fail'); TR.ui.dirty(); return true; }
   r.need.forEach(function (n) { TR.take(n[0], n[1]); });
   sfx('craft'); guideDone('craft');
-  if (r.camp) { var s = freeSpot(G.map, Math.floor(p.x) + 1, Math.floor(p.y)); G.map.objs[s.y * G.map.w + s.x] = { k: 'campfire', name: 'Campfire', until: G.now + 150 }; msg('You build a campfire. You can cook next to it.', 'info'); TR.ui.dirty(); return true; }
+  if (r.camp) { var s = freeSpot(G.map, Math.floor(p.x) + 1, Math.floor(p.y)); G.map.objs[s.y * G.map.w + s.x] = { k: 'campfire', name: 'Campfire', until: G.now + 150 }; msg('✅ Success! You build a campfire. You can cook next to it.', 'loot'); floatText(p.x, p.y - 1.4, 'Success!', '#9dff9a', 1.1); TR.ui.dirty(); return true; }
   if (r.gear) {
     var exc = Math.random() < clamp((TR.skill(r.skill) - r.req - 20) / 100, 0, 0.35);
     var it = TR.mkGear(r.gear, r.mat, { q: exc ? 1 : 0, by: exc ? p.name : undefined });
-    TR.addItem(p.pack, it); msg('You made ' + TR.itemName(it) + '!' + (exc ? ' It is exceptional quality.' : ''), 'loot');
-  } else TR.give(r.out[0], r.out[1]);
+    TR.addItem(p.pack, it); msg('✅ Success! You made ' + TR.itemName(it) + '.' + (exc ? ' It is exceptional quality.' : ''), 'loot');
+  } else { TR.give(r.out[0], r.out[1], true); var oi = TR.ITEMS[r.out[0]]; msg('✅ Success! You made ' + (r.out[1] > 1 ? r.out[1] + ' ' : '') + (oi ? oi.name : TR.recipeName(r)) + '.', 'loot'); }
+  floatText(p.x, p.y - 1.4, 'Success!', '#9dff9a', 1.1);
   TR.ui.dirty(); return true;
 };
 

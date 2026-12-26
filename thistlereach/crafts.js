@@ -165,7 +165,7 @@ setInterval(function () {
   p.carto = p.carto || {}; var k = Math.floor(p.x / 16) + ',' + Math.floor(p.y / 16);
   if (!p.carto[k]) { p.carto[k] = 1; TR.gain('cartography', 40, true); bump('chunks'); }
 }, 2000);
-var REGIONS = [B.GRASS, B.FOREST, B.SWAMP, B.HILLS, B.SNOW, B.ASH, B.GROVE, B.SAND, B.ISLE, B.AUTUMN, B.DESERT, B.MOOR, B.CRATER].filter(function (b) { return b !== undefined; });
+var REGIONS = [B.GRASS, B.FOREST, B.SWAMP, B.HILLS, B.SNOW, B.ASH, B.GROVE, B.SAND, B.ISLE, B.AUTUMN, B.DESERT, B.MOOR, B.CRATER, B.JUNGLE, B.HIGHLAND, B.MIST].filter(function (b) { return b !== undefined; });
 REGIONS.forEach(function (b) { item('cmap_' + b, { name: 'Map of ' + TR.REGION_NAME[b].replace(/^The /, 'the '), t: 'use', icon: '🗺️', w: 0.1, v: 60, stack: 1, cmap: b, d: 'A hand-drawn map. Read it to fill in ' + TR.REGION_NAME[b] + ' on your own map. It is used up.' }); });
 function regionStats(m) {
   var tot = {}, seen = {}; REGIONS.forEach(function (b) { tot[b] = 0; seen[b] = 0; });
@@ -182,8 +182,8 @@ function cartoHtml() {
 function drawMap(b) {
   var p = G.p; if (TR.count('blank_map') < 1) return; TR.take('blank_map', 1);
   var s = TR.skill('cartography'), ok = Math.random() < Math.min(0.95, 0.4 + s / 140); TR.gain('cartography', 45, ok);
-  if (!ok) { msg('Your lines go crooked, and the map is ruined.', 'warn'); return; }
-  TR.addItem(p.pack, { id: 'cmap_' + b, n: 1 }); bump('maps'); msg('You draw a ' + I['cmap_' + b].name + '. You can sell it, trade it, or read it.', 'loot');
+  if (!ok) { msg('❌ Failed! Your lines go crooked, and the map is ruined.', 'warn'); return; }
+  TR.addItem(p.pack, { id: 'cmap_' + b, n: 1 }); bump('maps'); msg('✅ Success! You draw a ' + I['cmap_' + b].name + '. You can sell it, trade it, or read it.', 'loot');
 }
 function readMap(b) {
   var m = TR.getMap('world'), e = G.p.explored.world; if (!e) return;

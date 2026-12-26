@@ -360,7 +360,7 @@ TR.drawObj = function (g, o, x, y, time) {
     var t = time || 0, gr = g.createLinearGradient(0, y - 8, 0, y + 30); gr.addColorStop(0, 'rgba(160,220,255,.85)'); gr.addColorStop(0.5, 'rgba(170,140,255,.75)'); gr.addColorStop(1, 'rgba(120,230,220,.8)');
     g.fillStyle = gr; g.beginPath(); g.ellipse(cx, y + 11, 8 + Math.sin(t * 2) * 0.6, 18, 0, 0, 7); g.fill();
     g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1;
-    for (var i = 0; i < 3; i++) { var ph = (t * 0.9 + i / 3) % 1; g.beginPath(); g.ellipse(cx, y + 11, 7 * ph + 1, 16 * ph + 1, 0, 0, 7); g.stroke(); }
+    for (var i = 0; i < 3; i++) { var ph = (((t * 0.9 + i / 3) % 1) + 1) % 1; g.beginPath(); g.ellipse(cx, y + 11, 7 * ph + 1, 16 * ph + 1, 0, 0, 7); g.stroke(); }
     g.fillStyle = 'rgba(255,255,255,.8)'; for (var j = 0; j < 4; j++) { var a = t * 1.5 + j * 1.6; g.fillRect(cx + Math.cos(a) * 5 - 0.6, y + 11 + Math.sin(a * 1.3) * 13 - 0.6, 1.3, 1.3); }
     return;
   }

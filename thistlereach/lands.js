@@ -16,7 +16,7 @@ function biomeAt(m, x, y) { return m.b[Math.floor(y) * m.w + Math.floor(x)]; }
 function townOf(m, id) { return (m.towns || []).filter(function (q) { return q.id === id; })[0]; }
 function townName(id) { var m = TR.getMap('world'), t = townOf(m, id); return t ? t.name : id; }
 TR.NPC_TABS = TR.NPC_TABS || {}; TR.npcTabs = TR.npcTabs || {};
-var TOWNS = ['thistle', 'amber', 'dunmere', 'greyfell'];
+var TOWNS = ['thistle', 'amber', 'dunmere', 'greyfell'].concat(TR.far ? ['marrow', 'highcrag', 'hollowmere'] : []);
 L.open3 = function (m, x, y) { return open3(m, x, y); }; L.biomeSpots = function () { return biomeSpots.apply(null, arguments); };
 L.townOfNpc = function (d) { return d && d.town ? d.town : 'thistle'; };
 
@@ -55,7 +55,7 @@ function freeCobble(m, cx, cy, r) {
 }
 
 /* ================= people ================= */
-var INNS = { thistle: ['innkeep_th', 'Innkeeper Rosa'], amber: ['innkeep_am', 'Innkeeper Bram'], dunmere: ['innkeep_du', 'Innkeeper Sefa'], greyfell: ['innkeep_gr', 'Innkeeper Moll'] };
+var INNS = { thistle: ['innkeep_th', 'Innkeeper Rosa'], amber: ['innkeep_am', 'Innkeeper Bram'], dunmere: ['innkeep_du', 'Innkeeper Sefa'], greyfell: ['innkeep_gr', 'Innkeeper Moll'], marrow: ['innkeep_ma', 'Innkeeper Juno'], highcrag: ['innkeep_hc', 'Innkeeper Gorse'], hollowmere: ['innkeep_ho', 'Innkeeper Wick'] };
 TOWNS.forEach(function (t) { TR.NPCS.push({ id: INNS[t][0], name: INNS[t][1], role: 'inn', town: t === 'thistle' ? undefined : t, col: '#8a4a2a', hat: '#e8c34a', greet: 'Pull up a stool! I hear all sorts of things, and the cards are always out.' }); });
 var STORY = [
   { id: 'mirelle', name: 'Archivist Mirelle', town: 'thistle', col: '#4a3a8a', hat: '#c9b8ff', greet: 'The stars have been falling wrong lately. I keep notes on everything.' },
@@ -250,7 +250,7 @@ TR.npcTabs.favor = function (d) {
   if (!f || f.day !== day) return '<p>“I could use your help today: defeat ' + tab.n + ' ' + esc(M[tab.mob].name) + ' near town.”</p><p class="small">Pays 300 gold and 40 standing.</p><button data-act="favorgo" data-v="' + t + '" data-fk="fv">I\'ll do it</button>';
   return '<p>“Defeat ' + tab.n + ' ' + esc(M[tab.mob].name) + '.” (' + Math.min(f.have, tab.n) + ' / ' + tab.n + ')</p><button data-act="favordone" data-v="' + t + '" data-fk="fvd"' + (f.have >= tab.n ? '' : ' disabled') + '>' + (f.have >= tab.n ? 'Turn it in' : 'Not done yet') + '</button>';
 };
-var FAVOR_MOBS = { thistle: ['wolf', 'boar', 'thornling'], amber: ['brigand', 'barkling', 'fox'], dunmere: ['scorpion', 'serpent', 'dunebeetle'], greyfell: ['harpy', 'greywolf', 'boglurker'] };
+var FAVOR_MOBS = { thistle: ['wolf', 'boar', 'thornling'], amber: ['brigand', 'barkling', 'fox'], dunmere: ['scorpion', 'serpent', 'dunebeetle'], greyfell: ['harpy', 'greywolf', 'boglurker'], marrow: ['jaguar', 'junglespider', 'vinecreeper'], highcrag: ['cragwolf', 'griffin', 'stonetroll'], hollowmere: ['mistwraith', 'bogfiend', 'mistknight'] };
 function favorFor(t, day) { var l = FAVOR_MOBS[t]; return { mob: l[day % l.length], n: 8 }; }
 function favorAct(a, t) {
   var p = G.p, day = Math.floor(Date.now() / 86400000); p.favor = p.favor || {};
@@ -531,7 +531,7 @@ function decorate(m) {
   // innkeepers and story people in the four towns
   (m.towns || []).forEach(function (t) {
     var cx = Math.floor(t.x + t.w / 2), cy = Math.floor(t.y + t.h / 2);
-    m.npcSpots[INNS[t.id][0]] = freeCobble(m, cx - 4, cy + 3, 7);
+    if (INNS[t.id]) m.npcSpots[INNS[t.id][0]] = freeCobble(m, cx - 4, cy + 3, 7);
     var st = STORY.filter(function (s) { return s.town === t.id; })[0]; if (st) m.npcSpots[st.id] = freeCobble(m, cx + 4, cy - 3, 7);
   });
   // far-off vendors

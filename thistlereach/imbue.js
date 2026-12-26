@@ -93,10 +93,10 @@ function unravel(i) {
   var p = G.p, it = p.pack[i]; if (!it || !it.g || !nearForge()) return; var n = modCount(it), s = TR.skill('imbuing');
   if (!n && it.rar !== 3) return;
   p.pack.splice(i, 1); var ok = Math.random() < clamp(0.6 + s / 150, 0.6, 0.99); TR.gain('imbuing', 20 + n * 8, ok); TR.sfx('craft');
-  if (!ok) { TR.give('ess_minor', 1); msg('The magic slips away as the ' + TR.itemName(it) + ' crumbles. You catch only a Minor Essence.', 'info'); }
-  else if (it.rar === 3) { TR.give('ess_relic', 1); msg('The ' + TR.itemName(it) + ' breaks apart into a glowing Relic Shard.', 'loot'); }
-  else if (n >= 2) { TR.give('ess_greater', 1); TR.give('ess_minor', 1); msg('You unravel the ' + TR.itemName(it) + ' into a Greater and a Minor Essence.', 'loot'); }
-  else { var k = 1 + (Math.random() < 0.3 + s / 300 ? 1 : 0); TR.give('ess_minor', k); msg('You unravel the ' + TR.itemName(it) + ' into ' + k + ' Minor Essence' + (k > 1 ? 's' : '') + '.', 'loot'); }
+  if (!ok) { TR.give('ess_minor', 1); msg('❌ Partly failed! The magic slips away as the ' + TR.itemName(it) + ' crumbles. You catch only a Minor Essence.', 'info'); }
+  else if (it.rar === 3) { TR.give('ess_relic', 1); msg('✅ Success! The ' + TR.itemName(it) + ' breaks apart into a glowing Relic Shard.', 'loot'); }
+  else if (n >= 2) { TR.give('ess_greater', 1); TR.give('ess_minor', 1); msg('✅ Success! You unravel the ' + TR.itemName(it) + ' into a Greater and a Minor Essence.', 'loot'); }
+  else { var k = 1 + (Math.random() < 0.3 + s / 300 ? 1 : 0); TR.give('ess_minor', k); msg('✅ Success! You unravel the ' + TR.itemName(it) + ' into ' + k + ' Minor Essence' + (k > 1 ? 's' : '') + '.', 'loot'); }
   fx(p.x, p.y - 0.5, '#8fd8ff', 10); p.imbStats = p.imbStats || {}; p.imbStats.unravel = (p.imbStats.unravel || 0) + 1; TR.save && TR.save();
 }
 function imbueGo(ti) {
@@ -107,10 +107,10 @@ function imbueGo(ti) {
   if (!had && modCount(it) >= 5) { msg('This item already has 5 bonuses, the most any item can hold.', 'warn'); return; }
   if (newW > cap() + 0.001) { msg('That is too much magic for this item at your skill. Raise Imbuing, or pick a lighter bonus.', 'warn'); return; }
   var s = TR.skill('imbuing'), ok = Math.random() < clamp((s - tr.req + 45) / 60, 0.3, 0.98); TR.gain('imbuing', tr.req + 25, ok);
-  if (!ok) { cost.forEach(function (c) { TR.take(c[0], Math.ceil(c[1] / 2)); }); TR.sfx('fail'); msg('The runes flicker and fade. The imbue failed, and some materials were used up. Your item is safe.', 'warn'); TR.save && TR.save(); return; }
+  if (!ok) { cost.forEach(function (c) { TR.take(c[0], Math.ceil(c[1] / 2)); }); TR.sfx('fail'); msg('❌ Failed! The runes flicker and fade. Some materials were used up, but your item is safe.', 'warn'); TR.save && TR.save(); return; }
   cost.forEach(function (c) { TR.take(c[0], c[1]); });
   it.mods = it.mods || {}; it.mods[P.k] = propValue(P, tr); it.imb = (it.imb || 0) + 1; delete it.name0;
-  TR.sfx('quest'); fx(p.x, p.y - 0.5, '#c9b8ff', 16); msg('The runeforge glows. Your ' + TR.itemName(it) + ' now has ' + (P.flag ? P.d.toLowerCase() : modDef(P.k).fmt.replace('{v}', it.mods[P.k])) + '.', 'loot');
+  TR.sfx('quest'); fx(p.x, p.y - 0.5, '#c9b8ff', 16); msg('✅ Success! The runeforge glows. Your ' + TR.itemName(it) + ' now has ' + (P.flag ? P.d.toLowerCase() : modDef(P.k).fmt.replace('{v}', it.mods[P.k])) + '.', 'loot');
   p.imbStats = p.imbStats || {}; p.imbStats.imbue = (p.imbStats.imbue || 0) + 1; p.hp = Math.min(p.hp, TR.maxHp()); TR.save && TR.save();
 }
 var baseDesc = TR.describe;

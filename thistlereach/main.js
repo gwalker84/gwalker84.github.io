@@ -15,7 +15,7 @@ TR.zoom = zoom;
 TR.lookOf = function (p) { return lookOf(p); };
 function lookOf(p) {
   var e = p.eq, ch = e.chest, mat = ch && TR.matOf(ch);
-  var o = { skin: p.look.skin, hair: p.look.hair, tunic: p.look.tunic, legs: '#4a3a2a', dir: p.dir, back: p.back, step: p.step, hurt: p.hurtT, swing: p.swing };
+  var o = { skin: p.look.skin, hair: p.look.hair, tunic: p.look.tunic, race: p.look.race, hs: p.look.hs, beard: p.look.beard, eye: p.look.eye, legs: '#4a3a2a', dir: p.dir, back: p.back, step: p.step, hurt: p.hurtT, swing: p.swing };
   if (ch && mat) { if (TR.GEAR[ch.g].kind === 'metal') o.armor = mat.col; else if (ch.g === 'robe') { o.tunic = ch.dye || (mat.col === '#d9cfb8' ? p.look.tunic : mat.col); } else o.armor = ch.dye || mat.col; }
   if (e.legs) { var lm = TR.matOf(e.legs); if (lm) o.legs = e.legs.dye || lm.col; }
   if (e.feet) { var fm = TR.matOf(e.feet); if (fm) o.boots = e.feet.dye || fm.col; }
@@ -385,7 +385,7 @@ function bubble(x, y, s, z) {
 }
 function drawRemote(r, ts, z) {
   var sx = r.x * ts - cam.x, sy = r.y * ts - cam.y, lk = r.lk || {};
-  var o = { skin: lk.skin, hair: lk.hair, tunic: lk.tunic, legs: lk.legs, boots: lk.boots, armor: lk.armor, helm: lk.helm, hat: lk.hat, weapon: lk.weapon, wcol: lk.wcol, shield: lk.shield, dir: r.dir, back: r.back, step: r.step, moving: r.mv, swing: r.swing, hurt: r.hurtT, time: G.time, seed: r.x };
+  var o = { skin: lk.skin, hair: lk.hair, tunic: lk.tunic, race: lk.race, hs: lk.hs, beard: lk.beard, eye: lk.eye, legs: lk.legs, boots: lk.boots, armor: lk.armor, helm: lk.helm, hat: lk.hat, weapon: lk.weapon, wcol: lk.wcol, shield: lk.shield, dir: r.dir, back: r.back, step: r.step, moving: r.mv, swing: r.swing, hurt: r.hurtT, time: G.time, seed: r.x };
   ctx.save(); if (r.dead) ctx.globalAlpha = 0.35; ctx.translate(sx, sy); ctx.scale(z, z); TR.drawAvatar(ctx, o, { ride: r.rd, sail: r.sl, hidden: r.hd, horse: r.hc }); ctx.restore();
   ctx.font = '600 ' + Math.round(11 * z) + 'px Lexend, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)';
   var label = r.n + (r.dead ? ' (fallen)' : ''); ctx.strokeText(label, sx, sy - 30 * z); ctx.fillStyle = '#9fe0ff'; ctx.fillText(label, sx, sy - 30 * z);
@@ -402,7 +402,7 @@ function drawRemotePet(q, r, ts, z) {
 }
 TR.drawPreview = function (c, look) {
   var g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.save(); g.translate(c.width / 2, c.height * 0.62); g.scale(3, 3);
-  TR.setArtHQ(true); TR.drawPerson(g, 0, 0, { skin: look.skin, hair: look.hair, tunic: look.tunic, dir: 1, step: 0, moving: false, time: 0.5, weapon: look.weapon, wcol: '#c8763a', armor: look.armor });
+  TR.setArtHQ(true); TR.drawPerson(g, 0, 0, { skin: look.skin, hair: look.hair, tunic: look.tunic, race: look.race, hs: look.hs, beard: look.beard, eye: look.eye, dir: 1, step: 0, moving: false, time: 0.5, weapon: look.weapon, wcol: '#c8763a', armor: look.armor });
   g.restore();
 };
 
@@ -410,7 +410,7 @@ TR.drawPreview = function (c, look) {
 var last = 0, running = false;
 function loop(t) {
   if (!running) return;
-  var dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+  var dt = Math.max(0, Math.min(0.05, (t - last) / 1000 || 0)); last = t;
   if (!G.paused) TR.update(dt);
   if (TR.net) TR.net.tick(dt);
   render();

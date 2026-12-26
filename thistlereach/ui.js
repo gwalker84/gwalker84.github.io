@@ -500,7 +500,7 @@ function onPanel(e) {
     case 'ctab': craftTab = v; break;
     case 'cmat': craftMat[craftTab] = v; break;
     case 'make': TR.craft(TR.RECIPES[+v]); break;
-    case 'make5': for (var n = 0; n < 5; n++) if (!TR.craft(TR.RECIPES[+v])) break; break;
+    case 'make5': var okN = 0, badN = 0; for (var n = 0; n < 5; n++) { if (!TR.craft(TR.RECIPES[+v])) break; if (TR.lastCraftOk) okN++; else badN++; } if (okN + badN > 1) TR.msg('Done: ' + okN + ' made' + (badN ? ', ' + badN + ' failed' : ', none failed') + '.', badN ? 'warn' : 'loot'); break;
     case 'cast': TR.cast(v); break;
     case 'ntab': npcTab = v; break;
     case 'buy': case 'buy10':
@@ -585,7 +585,19 @@ ui.showDeath = function () { $('#death').hidden = false; setTimeout(function () 
 
 /* ---------------- title / character creation ---------------- */
 var LOOKS = { tunic: ['#3a6abf', '#bf3a3a', '#3f8a4a', '#8a3abf', '#d88a2a', '#2a8a8a', '#555b66'], hair: ['#2a1a10', '#6b3a1a', '#c9a04a', '#b0442a', '#e8e0d0', '#1a1a2a'], skin: ['#f2cfa8', '#e0b48a', '#c08a5a', '#8a5a3a', '#5a3a24'] };
-var make = { name: '', tmpl: 'warrior', look: { tunic: '#3a6abf', hair: '#6b3a1a', skin: '#e0b48a' }, custom: ['blades', 'mining', 'smithing'] };
+var make = { name: '', tmpl: 'warrior', look: { tunic: '#3a6abf', hair: '#6b3a1a', skin: '#e0b48a', race: 'human', hs: 'short', beard: 'none', eye: '#3a2414' }, custom: ['blades', 'mining', 'smithing'] };
+// the look picker, shared by character creation and the barber. opts.race: show race choice; opts.noRace: hide it
+ui.lookControls = function (look, opts) {
+  opts = opts || {}; var LD = TR.LOOKDATA, h = '';
+  var sw = function (key, label, cols) { return '<div class="sw" role="group" aria-label="' + label + '"><span>' + label + '</span>' + cols.map(function (c, i) { return '<button data-act="lookset" data-v="' + key + '|' + c + '" aria-pressed="' + (look[key] === c) + '" aria-label="' + label + ' color ' + (i + 1) + '" style="background:' + c + '"></button>'; }).join('') + '</div>'; };
+  var chips = function (key, label, list) { return '<div class="sw chipsw" role="group" aria-label="' + label + '"><span>' + label + '</span><div class="chips">' + list.map(function (q) { return '<button class="chip" data-act="lookset" data-v="' + key + '|' + q[0] + '" aria-pressed="' + ((look[key] || list[0][0]) === q[0]) + '">' + q[1] + '</button>'; }).join('') + '</div></div>'; };
+  if (opts.race) { var R = LD.race[look.race || 'human']; h += '<div class="sw chipsw" role="radiogroup" aria-label="Race"><span>Race</span><div class="chips">' + LD.races.map(function (r) { return '<button class="chip" role="radio" data-act="lookset" data-v="race|' + r.id + '" aria-checked="' + ((look.race || 'human') === r.id) + '" aria-pressed="' + ((look.race || 'human') === r.id) + '">' + r.icon + ' ' + r.name + '</button>'; }).join('') + '</div></div><p class="small mut" style="margin:2px 0 6px">' + esc(R.d) + '</p>'; }
+  h += chips('hs', 'Hairstyle', LD.hair) + chips('beard', 'Beard', LD.beard);
+  h += sw('skin', 'Skin', LD.skinsFor(look.race)) + sw('hair', 'Hair', LD.hairs) + sw('eye', 'Eyes', LD.eyes);
+  if (!opts.noClothes) h += sw('tunic', 'Clothes', LD.tunics);
+  return h;
+};
+ui.lookSet = function (look, v) { var q = String(v).split('|'), k = q[0], val = q[1], LD = TR.LOOKDATA; if (k === 'race' && LD.race[val]) { look.race = val; if (LD.skinsFor(val).indexOf(look.skin) < 0) look.skin = (LD.race[val].skins || LD.skins)[0]; } else if (k === 'hs' && LD.hair.some(function (h) { return h[0] === val; })) look.hs = val; else if (k === 'beard' && LD.beard.some(function (h) { return h[0] === val; })) look.beard = val; else if (/^(skin|hair|eye|tunic)$/.test(k) && /^#[0-9a-f]{6}$/i.test(val)) look[k] = val; };
 function titleScreen() {
   document.body.classList.add('title');
   var t = $('#title'), rows = [], firstEmpty = 0;
@@ -624,13 +636,12 @@ function creator() {
     TR.TEMPLATES.map(function (tp) { return '<button role="radio" aria-checked="' + (make.tmpl === tp.id) + '" data-t="' + tp.id + '"><b>' + tp.icon + ' ' + tp.name + '</b><small>' + esc(tp.d) + '</small></button>'; }).join('') +
     '<button role="radio" aria-checked="' + (make.tmpl === 'custom') + '" data-t="custom"><b>🎲 Your own mix</b><small>Pick any three skills: 50, 30 and 20 points.</small></button></div>' +
     '<div id="customBox"' + (make.tmpl === 'custom' ? '' : ' hidden') + ' class="row">' + [50, 30, 20].map(function (pts, i) { return '<label class="fld">' + pts + ' points <select data-c="' + i + '">' + TR.SKILLS.map(function (s) { return '<option value="' + s.id + '"' + (make.custom[i] === s.id ? ' selected' : '') + '>' + s.name + '</option>'; }).join('') + '</select></label>'; }).join('') + '</div>' +
-    '<h2>Look</h2><div class="looks"><canvas id="prev" width="150" height="150" aria-hidden="true"></canvas><div>' +
-    Object.keys(LOOKS).map(function (k) { return '<div class="sw" role="group" aria-label="' + { tunic: 'Clothes', hair: 'Hair', skin: 'Skin' }[k] + '"><span>' + { tunic: 'Clothes', hair: 'Hair', skin: 'Skin' }[k] + '</span>' + LOOKS[k].map(function (c, i) { return '<button data-l="' + k + '" data-c="' + c + '" aria-pressed="' + (make.look[k] === c) + '" aria-label="' + { tunic: 'Clothes', hair: 'Hair', skin: 'Skin' }[k] + ' color ' + (i + 1) + '" style="background:' + c + '"></button>'; }).join('') + '</div>'; }).join('') +
+    '<h2>Look</h2><div class="looks"><canvas id="prev" width="150" height="150" aria-hidden="true"></canvas><div>' + ui.lookControls(make.look, { race: true }) +
     '</div></div><label class="tog"><input type="checkbox" id="chard"' + (make.hard ? ' checked' : '') + '> ❤️ Hardcore: this character has one life. If they fall, their story is over.</label><p id="cerr" class="bad" aria-live="polite"></p><div class="row"><button class="big" id="startg">Start in Thistlereach</button><button class="g" id="back">Back</button></div></div>';
   TR.drawPreview($('#prev'), make.look);
   $('#cname').oninput = function () { make.name = this.value; };
   t.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { make.tmpl = b.dataset.t; creator(); var f = $('[data-t="' + make.tmpl + '"]'); f && f.focus(); }; });
-  t.querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () { make.look[b.dataset.l] = b.dataset.c; creator(); var f = $('[data-l="' + b.dataset.l + '"][data-c="' + b.dataset.c + '"]'); f && f.focus(); }; });
+  t.querySelectorAll('[data-act=lookset]').forEach(function (b) { b.onclick = function () { var v = b.dataset.v, sy = t.scrollTop; ui.lookSet(make.look, v); creator(); t.scrollTop = sy; var f = t.querySelector('[data-act=lookset][data-v="' + v + '"]'); f && f.focus({ preventScroll: true }); }; });
   t.querySelectorAll('select[data-c]').forEach(function (s) { s.onchange = function () { make.custom[+s.dataset.c] = s.value; }; });
   $('#back').onclick = titleScreen;
   $('#startg').onclick = function () {
@@ -640,11 +651,12 @@ function creator() {
       skills = {}; skills[c[0]] = 50; skills[c[1]] = 30; skills[c[2]] = 20;
       stats = { str: 10, dex: 10, int: 10 }; var left = 50; [[c[0], 25], [c[1], 15], [c[2], 10]].forEach(function (q) { stats[TR.SKILL[q[0]].stat] += q[1]; left -= q[1]; });
     } else { var tp = TR.TEMPLATES.filter(function (x) { return x.id === make.tmpl; })[0]; skills = tp.skills; stats = tp.stats; }
+    var RC = TR.LOOKDATA.race[make.look.race || 'human']; stats = JSON.parse(JSON.stringify(stats)); skills = JSON.parse(JSON.stringify(skills)); Object.keys(RC.stats).forEach(function (k) { stats[k] = (stats[k] || 0) + RC.stats[k]; }); if (RC.skill) skills[RC.skill[0]] = Math.min(100, (skills[RC.skill[0]] || 0) + RC.skill[1]);
     TR.setSlot(newSlot); TR.deleteSave(); G.noSave = false;
-    var np = TR.newPlayer({ name: name, look: JSON.parse(JSON.stringify(make.look)), skills: skills, stats: stats }), hc = $('#chard'); if (hc && hc.checked) np.hardcore = 1;
+    var np = TR.newPlayer({ name: name, look: JSON.parse(JSON.stringify(make.look)), skills: skills, stats: stats }), hc = $('#chard'); if (hc && hc.checked) np.hardcore = 1; np.raceBonus = 1;
     go(np, true);
   };
-  setTimeout(function () { var c = $('#cname'); if (c) c.focus(); }, 30);
+  if (!make.focused) { make.focused = 1; setTimeout(function () { var c = $('#cname'); if (c) c.focus(); }, 30); }
 }
 function go(p, fresh) {
   document.body.classList.remove('title'); $('#title').innerHTML = '';
