@@ -59,7 +59,7 @@ TR.describe = function (it) {
   else {
     var s = TR.gearStats(it), G2 = TR.GEAR[it.g];
     if (s.dmg) L.push('Damage ' + s.dmg[0] + '–' + s.dmg[1] + ' · ' + G2.spd + ' s per swing · ' + TR.SKILL[s.skill].name + (s.two ? ' · two hands' : ''));
-    if (s.arm) L.push('Armor ' + s.arm + (s.block ? ' · blocks ' + Math.round(s.block * 100) + '% of hits (more with Defense)' : ''));
+    if (s.arm) L.push('Armor ' + s.arm + (s.block ? ' · blocks ' + Math.round(s.block * 100) + '% of hits (more with Defense and Parrying)' : ''));
     if (s.spell) L.push('+' + Math.round(s.spell * 100) + '% Spell Power');
     if (s.regen) L.push('Faster mana');
     if (s.heavy && (G2.slot === 'chest' || G2.slot === 'legs')) L.push('Heavy: slows your mana');
@@ -422,7 +422,7 @@ function bossSpecial(e, d) {
     msg(M.name + ' calls for help!', 'warn');
   }
 }
-function shoot(e, tgt, M) { G.proj.push({ x: e.x, y: e.y - 0.3, tx: tgt, sp: 7, c: M.bolt || '#fff', from: e, dmg: rint(M.dmg[0], M.dmg[1]), kind: 'mob', life: 3 }); }
+function shoot(e, tgt, M) { G.proj.push({ x: e.x, y: e.y - 0.3, tx: tgt, sp: 7, c: M.bolt || '#fff', from: e, dmg: Math.max(1, Math.round(rint(M.dmg[0], M.dmg[1]) * (e.discordUntil > Date.now() ? 0.65 : 1))), kind: 'mob', life: 3 }); }
 function mobAttack(e, tg) {
   var M = e.M, p = G.p;
   if (tg && tg.remote !== undefined) { e.rangedHit = 0; TR.net.hurt(tg, e, false); return; }
@@ -431,11 +431,19 @@ function mobAttack(e, tg) {
   var def = TR.skill('defense'), chance = clamp(0.55 + (M.sk - def) / 250, 0.1, 0.92);
   TR.gain('defense', M.sk, Math.random() > chance);
   if (Math.random() > chance) { floatText(p.x, p.y - 1, 'dodge', '#cde'); sfx('miss'); return; }
-  hurtPlayer(rint(M.dmg[0], M.dmg[1]), e);
+  hurtPlayer(Math.max(1, Math.round(rint(M.dmg[0], M.dmg[1]) * (e.discordUntil > Date.now() ? 0.65 : 1))), e);
 }
 function hurtPlayer(dmg, e, unblockable) {
   var p = G.p, M = e.M, sh = p.eq.shield;
-  if (sh && !unblockable) { var bc = TR.gearStats(sh).block * (0.6 + TR.skill('defense') / 100); if (Math.random() < bc) { dmg = Math.ceil(dmg * 0.3); floatText(p.x, p.y - 1.4, 'blocked', '#9cf'); TR.gain('defense', M.sk + 10, true); } }
+  if (sh && !unblockable) {
+    var par = TR.SKILL.parrying ? TR.skill('parrying') : 0, bc = TR.gearStats(sh).block * (0.6 + TR.skill('defense') / 100) * (1 + par / 150), blk = Math.random() < bc;
+    if (TR.SKILL.parrying) TR.gain('parrying', (M.sk || 40) + 5, blk);
+    if (blk) {
+      TR.gain('defense', M.sk + 10, true);
+      if (par >= 60 && Math.random() < (par - 50) / 250) { floatText(p.x, p.y - 1.4, 'perfect block!', '#bfe8ff'); sfx('miss'); p.parried = (p.parried || 0) + 1; return; }
+      dmg = Math.ceil(dmg * Math.max(0.15, 0.3 - par / 700)); floatText(p.x, p.y - 1.4, 'blocked', '#9cf'); p.parried = (p.parried || 0) + 1;
+    }
+  }
   var arm = TR.armor(); dmg = Math.max(1, Math.round(dmg * (1 - arm / (arm + 50))));
   if (TR.adv) TR.adv.reveal('You are struck and lose your hiding spot.');
   p.hp -= dmg; p.hurtT = 0.6; p.lastHit = G.now; floatText(p.x, p.y - 1, '-' + dmg, '#ff6b6b'); sfx('hurt');
@@ -555,7 +563,7 @@ function resolveHit(e, w) {
   TR.gain(sk, M.sk, ok);
   if (!ok) { floatText(e.x, e.y - 1, 'miss', '#ccc'); sfx('miss'); if (M.ag !== 0) { e.angry = true; e.st = 'chase'; } else e.hurtBy = 1; return; }
   var dmg = rnd(w.s.dmg[0], w.s.dmg[1]) * (TR.adv ? TR.adv.dmgMult() : 1) * (1 + eqMods('dmgp') / 100) * (1 + (sk === 'archery' ? stat('dex') : stat('str')) / 220) * (1 + s / 220);
-  dmg = Math.max(1, Math.round(dmg * (1 - M.arm / (M.arm + 60))));
+  var armM = M.arm * (e.discordUntil > Date.now() ? 0.6 : 1); dmg = Math.max(1, Math.round(dmg * (1 - armM / (armM + 60))));
   var mods = w.it && w.it.mods || {};
   if (mods.poison && Math.random() < 0.3) e.poisonT = 6; if (mods.frost && Math.random() < 0.35) e.slowT = 3;
   sfx('hit'); sparks(e.x, e.y - 0.3, '#ffd34d', 4);
@@ -1018,7 +1026,7 @@ TR.update = function (dt) {
     if (d2 <= step + 0.2) {
       G.proj.splice(i, 1);
       if (q.kind === 'arrow') { G.curAmmo = q.am; resolveHit(tg, q.w); G.curAmmo = null; }
-      else if (q.kind === 'spell') { sparks(tg.x, tg.y - 0.3, q.c, q.big ? 16 : 7); var sdm = Math.max(1, Math.round(q.dmg * (1 - tg.M.arm / (tg.M.arm + 120)))); dmgMob(tg, sdm, p, q.dark ? '#d0b0ff' : '#bfe8ff'); if (q.drain && TR.healP) TR.healP(Math.max(1, Math.round(sdm * q.drain))); if (q.slow) tg.slowT = 4; if (q.poison) tg.poisonT = 6; }
+      else if (q.kind === 'spell') { sparks(tg.x, tg.y - 0.3, q.c, q.big ? 16 : 7); var sdm = Math.max(1, Math.round(q.dmg * (1 - tg.M.arm * (tg.discordUntil > Date.now() ? 0.6 : 1) / (tg.M.arm + 120)))); dmgMob(tg, sdm, p, q.dark ? '#d0b0ff' : '#bfe8ff'); if (q.drain && TR.healP) TR.healP(Math.max(1, Math.round(sdm * q.drain))); if (q.slow) tg.slowT = 4; if (q.poison) tg.poisonT = 6; }
       else if (q.kind === 'mob' && tg.remote !== undefined) { q.from.rangedHit = 1; TR.net.hurt(tg, q.from, false, q.dmg); q.from.rangedHit = 0; sparks(tg.x, tg.y - 0.3, q.c, 6); }
       else if (q.kind === 'mob') { var def = TR.skill('defense'), M = q.from.M; TR.gain('defense', M.sk, false); if (Math.random() < clamp(0.6 + (M.sk - def) / 250, 0.15, 0.95)) hurtPlayer(q.dmg, q.from); else floatText(p.x, p.y - 1, 'dodge', '#cde'); sparks(p.x, p.y - 0.3, q.c, 6); }
       continue;

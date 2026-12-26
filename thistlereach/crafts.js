@@ -119,7 +119,7 @@ function peace() {
   if (!needLute()) return; if (!iRun()) { msg('A friend\'s game is running the monsters here, so your music can\'t reach them.', 'info'); return; }
   var p = G.p, s = TR.skill('musicianship'), n = 0;
   G.map.mobs.forEach(function (e) { if (e.hp <= 0 || e.pet || e.duel || e.M.ag === 0 || e.M.boss || Math.hypot(e.x - p.x, e.y - p.y) > 8) return; var ok = Math.random() < Math.max(0.1, Math.min(0.95, 0.45 + (s - e.M.sk) / 120)); TR.gain('musicianship', e.M.sk, ok); if (ok) { e.st = 'idle'; e.angry = false; e.calmUntil = Date.now() + 15000; e.path = null; n++; TR.floatText(e.x, e.y - 1.2, '♪', '#bff3ff'); } });
-  msg(n ? 'Your soothing song calms ' + n + ' monster' + (n > 1 ? 's' : '') + '.' : 'No monster listens to your song.', 'info');
+  msg(n ? 'Peacemaking: your soothing song calms ' + n + ' monster' + (n > 1 ? 's' : '') + '.' : 'No monster listens to your song.', 'info');
 }
 setInterval(function () { if (!G.map) return; var now = Date.now(); G.map.mobs.forEach(function (e) { if (e.calmUntil && e.calmUntil > now && e.st === 'chase' && !e.hurtT) { e.st = 'idle'; e.angry = false; } }); }, 300);
 function provoke() {
@@ -195,7 +195,7 @@ function spyglass() { var p = G.p, m = G.map; if (m.kind !== 'world') { msg('Use
 /* ---------- the Skills to use panel ---------- */
 function skillActsHtml() {
   var p = G.p, h = '';
-  h += '<h3>🎵 Musicianship</h3>' + (TR.count('lute') ? '<div class="row"><button class="sm" data-act="mus" data-v="tips" data-fk="mt">Play for tips</button><button class="sm" data-act="mus" data-v="peace" data-fk="mp">Calm monsters</button><button class="sm" data-act="mus" data-v="provoke" data-fk="mv">Provoke your target</button></div><p class="small mut">Provoke turns the monster you target against the nearest other monster, so the two fight each other.</p>' : '<p class="small mut">You need a lute. Mabel sells them.</p>');
+  h += '<h3>🎵 Musicianship</h3>' + (TR.count('lute') ? '<div class="row"><button class="sm" data-act="mus" data-v="tips" data-fk="mt">Play for tips</button><button class="sm" data-act="mus" data-v="peace" data-fk="mp">Peacemaking</button><button class="sm" data-act="mus" data-v="provoke" data-fk="mv">Provoke your target</button><button class="sm" data-act="mus" data-v="discord" data-fk="md">Discordance on your target</button></div><p class="small mut">Peacemaking calms the monsters around you. Provoke turns your target against the nearest other monster. Discordance weakens your target: it hits softer and its armor drops, for 30 seconds.</p>' : '<p class="small mut">You need a lute. Mabel sells them.</p>');
   h += '<h3>👣 Tracking</h3><div class="row"><button class="sm" data-act="track" data-v="animals" data-fk="ta">Animals</button><button class="sm" data-act="track" data-v="monsters" data-fk="tm">Monsters</button><button class="sm" data-act="track" data-v="players" data-fk="tp">Friends</button></div>';
   h += '<h3>🧪 Poisoning</h3>' + (p.coat ? '<p class="small">Your weapon is coated for ' + p.coat.n + ' more hits.</p>' : '') + '<button class="sm" data-act="coat" data-fk="co"' + (TR.count('poison_vial') ? '' : ' disabled') + '>Coat your weapon (' + TR.count('poison_vial') + ' vials)</button>';
   h += '<h3>🗺️ Cartography</h3><button class="sm" data-act="carto" data-fk="ca">Draw a map</button>';
@@ -571,7 +571,7 @@ TR.ui.showDeath = function () {
   };
   var ba = S.act; S.act = function (a, v, b) {
     if (a === 'skillacts' || a === 'carto' || a === 'pets' || a === 'decor' || a === 'ach' || a === 'lb') { TR.ui.open(a); return 'stop'; }
-    if (a === 'mus') { if (v === 'tips') playTips(); else if (v === 'peace') peace(); else provoke(); return 'r'; }
+    if (a === 'mus') { if (v === 'tips') playTips(); else if (v === 'peace') peace(); else if (v === 'discord') { if (needLute() && TR.discord) TR.discord(); } else provoke(); return 'r'; }
     if (a === 'track') { track(v); return 'r'; }
     if (a === 'coat') { coat(); return 'r'; }
     if (a === 'drawmap') { drawMap(+v); rsCache = null; return 'r'; }

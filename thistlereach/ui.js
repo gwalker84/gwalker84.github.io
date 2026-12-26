@@ -217,7 +217,7 @@ function gearHtml() {
   h += '</table><p class="mut small">Stats: ' + (p.str + p.dex + p.int) + ' / ' + TR.STAT_CAP + '. They grow when the skills that use them grow.</p></div></div>';
   var pets = TR.pets();
   h += '<h3>🐾 Pets (' + pets.length + ' / ' + TR.MAX_PETS + ')</h3><p class="small mut">Your Taming: ' + fmt1(TR.skill('taming')) + '. Target an animal and press T (or the 🐾 hotbar button) to try to tame it. Pets follow you and help you fight.</p><div class="list">';
-  pets.forEach(function (e, i) { h += '<div class="rec"><span class="ic">🐾</span><div class="grow"><b>' + esc(e.petName) + '</b><br><small class="mut">' + esc(e.M.name) + ' · ' + Math.round(e.hp) + ' / ' + e.max + ' health</small></div><button class="sm g" data-act="release" data-v="' + esc(e.petName) + '" data-fk="rl' + i + '">Release</button></div>'; });
+  pets.forEach(function (e, i) { h += '<div class="rec"><span class="ic">🐾</span><div class="grow"><b>' + esc(e.petName) + '</b><br><small class="mut">' + esc(e.M.name) + ' · ' + Math.round(e.hp) + ' / ' + e.max + ' health' + (TR.petModeText ? ' · ' + TR.petModeText(e) : '') + '</small>' + (TR.petCmdHtml ? TR.petCmdHtml(e, i) : '') + '</div><button class="sm g" data-act="release" data-v="' + esc(e.petName) + '" data-fk="rl' + i + '">Release</button></div>'; });
   if (!pets.length) h += '<p class="mut small">No pets yet. Rabbits and hens are easy to tame. Wolves need about 40 Taming.</p>';
   h += '</div><button class="g sm" data-act="hottame" data-fk="htm">Put Tame on hotbar</button>';
   h += '<h3>🧭 Getting around</h3><div class="list">' +
