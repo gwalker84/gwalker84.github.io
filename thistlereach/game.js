@@ -458,7 +458,7 @@ function killMob(e) {
   msg('You defeated ' + (M.boss ? '' : 'a ') + M.name + '!', M.boss ? 'quest' : 'kill');
   if (TR.net && TR.net.on && !e.netKill && TR.net.own) TR.net.dead(e);
   if (G.target === e) G.target = null; if (p.engage === e) p.engage = null;
-  bountyKill(e.id);
+  bountyKill(e.M.base || e.id);
   if (M.ag !== 0) { p.killsHostile = (p.killsHostile || 0) + 1; if (p.killsHostile >= 3) guideDone('kill3'); }
   // loot
   var items = [], luck = 1 + eqMods('luck') / 100;

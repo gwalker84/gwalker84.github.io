@@ -219,7 +219,7 @@ TR.tqOnKill = function (e, creditOnly) {
   var p = G.p, extra = [];
   Object.keys(TR.TQUESTS).forEach(function (id) {
     var q = tq(id), st = TR.tqStep(id); if (!st || !q.on) return;
-    if (st.k === 'kill' && st.mob === e.id && q.have < st.n) { q.have++; if (q.have === st.n) { msg('Quest ready: go back to ' + TR.NPCS.filter(function (n) { return n.id === id; })[0].name + '.', 'quest'); TR.ui.toast('Quest ready to turn in!'); } }
+    if (st.k === 'kill' && st.mob === (e.M && e.M.base || e.id) && q.have < st.n) { q.have++; if (q.have === st.n) { msg('Quest ready: go back to ' + TR.NPCS.filter(function (n) { return n.id === id; })[0].name + '.', 'quest'); TR.ui.toast('Quest ready to turn in!'); } }
     if (!creditOnly && st.k === 'find' && TR.count(st.item) < 1 && !e.pet) {
       var here = st.where === 'world-thornling' ? (G.map.kind === 'world' && e.id === 'thornling') : (G.map.dun && G.map.dun.id === st.where && e.M.ag !== 0);
       if (here && Math.random() < st.chance) extra.push({ id: st.item, n: 1 });

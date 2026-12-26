@@ -368,7 +368,7 @@ var DECOR = {
 };
 Object.keys(DECOR).forEach(function (k) { var D = DECOR[k]; item(k, { name: D[0], t: 'misc', icon: D[1], w: 2, v: 40, dec: 1, d: 'A decoration for your home. Place it with Decorate in your home panel.' }); });
 var FOUND = ['dec_vase', 'dec_globe', 'dec_shipbottle', 'dec_statue', 'dec_painting', 'dec_seashell', 'dec_crystal', 'dec_fern', 'dec_hourglass', 'dec_carpet'];
-TR.decor = { randomFound: function () { return FOUND[Math.floor(Math.random() * FOUND.length)]; } };
+TR.decor = { randomFound: function () { return FOUND[Math.floor(Math.random() * FOUND.length)]; }, DECOR: DECOR };
 rec({ skill: 'bowyery', cat: 'Bowcraft', mat: 'furniture', req: 15, out: ['dec_chair', 1], need: [['log_pine', 6]], tool: 'carving_knife', name: 'Wooden Chair (decoration)' });
 rec({ skill: 'bowyery', cat: 'Bowcraft', mat: 'furniture', req: 30, out: ['dec_table', 1], need: [['log_oak', 8]], tool: 'carving_knife', name: 'Oak Table (decoration)' });
 rec({ skill: 'bowyery', cat: 'Bowcraft', mat: 'furniture', req: 45, out: ['dec_bookshelf', 1], need: [['log_ash', 8]], tool: 'carving_knife', name: 'Bookshelf (decoration)' });

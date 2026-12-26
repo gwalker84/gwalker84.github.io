@@ -19,9 +19,15 @@ function addSkill(o) { if (TR.SKILL[o.id]) return; TR.SKILLS.push(o); TR.SKILL[o
 function known() { var p = G.p; p.known = p.known || { ruin: {}, vendor: {}, wreck: {}, champ: {} }; ['ruin', 'vendor', 'wreck', 'champ'].forEach(function (k) { p.known[k] = p.known[k] || {}; }); return p.known; }
 function towns() { return TR.getMap('world').towns || []; }
 function addLoot(id, l) { if (M[id]) M[id].loot = (M[id].loot || []).concat([l]); if (M['glow_' + id]) M['glow_' + id].loot = (M['glow_' + id].loot || []).concat([l]); }
-function freeCobble(m, cx, cy, r) {
+// a spot in an open square of cobbles, so that what we put there never blocks a door or a narrow street
+function openCobble(m, x, y, wd) {
+  for (var yy = y - 1; yy <= y + 1; yy++) for (var xx = x - 1; xx <= x + (wd || 1); xx++) { var j = yy * m.w + xx, o = m.objs[j]; if (m.t[j] !== T.COBBLE || (o && o.solid)) return false; }
+  for (var k in m.npcSpots) { var s = m.npcSpots[k]; if (Math.abs(s.x - 0.5 - x) < 2 && Math.abs(s.y - 0.5 - y) < 2) return false; }
+  return true;
+}
+function freeCobble(m, cx, cy, r, open, wd) {
   for (var rr = 0; rr <= r; rr++) for (var y = cy - rr; y <= cy + rr; y++) for (var x = cx - rr; x <= cx + rr; x++) {
-    var i = y * m.w + x; if (m.t[i] !== T.COBBLE || m.objs[i]) continue;
+    var i = y * m.w + x; if (m.t[i] !== T.COBBLE || m.objs[i]) continue; if (open && !openCobble(m, x, y, wd)) continue;
     var ok = true; for (var k in m.npcSpots) { var s = m.npcSpots[k]; if (Math.abs(s.x - 0.5 - x) < 1.5 && Math.abs(s.y - 0.5 - y) < 1.5) ok = false; } if (ok) return { x: x, y: y };
   }
   return null;
@@ -448,12 +454,12 @@ function placeWorld(m) {
   m.libraries = []; m.buttes = [];
   (m.towns || []).forEach(function (t) {
     var cx = Math.floor(t.x + t.w / 2), cy = Math.floor(t.y + t.h / 2);
-    var s = freeCobble(m, cx - 7, cy - 4, 8);
-    if (s && !m.objs[s.y * m.w + s.x + 1] && m.t[s.y * m.w + s.x + 1] === T.COBBLE) {
+    var s = freeCobble(m, cx - 6, cy - 3, 10, true, 2);
+    if (s) {
       m.objs[s.y * m.w + s.x] = { k: 'libshelf', solid: 1, town: t.id, name: 'Library shelf' }; m.objs[s.y * m.w + s.x + 1] = { k: 'libshelf', solid: 1, town: t.id, name: 'Library shelf', v: 1 };
       m.libraries.push({ town: t.id, x: s.x, y: s.y });
     }
-    var b = freeCobble(m, cx + 7, cy + 4, 8); if (b) { m.objs[b.y * m.w + b.x] = { k: 'butte', solid: 1, name: 'Archery target' }; m.buttes.push({ x: b.x, y: b.y }); }
+    var b = freeCobble(m, cx + 6, cy + 3, 10, true, 1); if (b) { m.objs[b.y * m.w + b.x] = { k: 'butte', solid: 1, name: 'Archery target' }; m.buttes.push({ x: b.x, y: b.y }); }
     if (t.id === 'greyfell') { var h = freeCobble(m, cx + 3, cy + 3, 8); m.npcSpots.hespera = h ? { x: h.x + 0.5, y: h.y + 0.5 } : { x: cx + 0.5, y: cy + 0.5 }; }
   });
   if (!m.npcSpots.hespera) { var t0 = m.towns && m.towns[0] || TR.TOWN; m.npcSpots.hespera = { x: t0.x + t0.w / 2 + 0.5, y: t0.y + t0.h / 2 + 2.5 }; }
