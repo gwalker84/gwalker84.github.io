@@ -317,7 +317,7 @@ function handle(d) {
       var wasMap = r.map;
       r.n = clean(d.n); r.sg = d.sg !== 0; r.ti = TR.ex && typeof d.ti === 'string' ? TR.ex.titleText(d.ti) : ''; r.map = String(d.map).slice(0, 16); r.tx = x; r.ty = y; if (wasMap !== r.map || dist(r, { x: x, y: y }) > 5) { r.x = x; r.y = y; }
       r.dir = d.d < 0 ? -1 : 1; r.back = !!d.b; r.step = +d.s || 0; r.mv = !!d.mv; r.swing = Math.min(1, +d.sw || 0); r.hurtT = Math.min(1, +d.h || 0); r.dead = !!d.dead;
-      r.rd = !!d.rd; r.sl = [2, 3, 4].indexOf(d.sl) >= 0 ? d.sl : d.sl ? 1 : 0; r.hd = !!d.hd; r.hc = Array.isArray(d.hc) && /^#[0-9a-fA-F]{6}$/.test(d.hc[0]) && /^#[0-9a-fA-F]{6}$/.test(d.hc[1]) ? { c1: d.hc[0], c2: d.hc[1] } : null; r.hp = +d.hp || 0; r.mh = +d.mh || 1; r.inTown = !!d.town; r.own = !!d.own; r.o = +d.o || 0; r.seen = performance.now(); if (d.lk) r.lk = readLook(d.lk); if (TR.soc) TR.soc.stateIn(r, d.ex);
+      r.rd = !!d.rd; r.ct = typeof d.ct === 'number' && d.ct >= 1 && d.ct < 80 ? d.ct : 0; r.sl = [2, 3, 4].indexOf(d.sl) >= 0 ? d.sl : d.sl ? 1 : 0; r.hd = !!d.hd; r.hc = Array.isArray(d.hc) && /^#[0-9a-fA-F]{6}$/.test(d.hc[0]) && /^#[0-9a-fA-F]{6}$/.test(d.hc[1]) ? { c1: d.hc[0], c2: d.hc[1] } : null; r.hp = +d.hp || 0; r.mh = +d.mh || 1; r.inTown = !!d.town; r.own = !!d.own; r.o = +d.o || 0; r.seen = performance.now(); if (d.lk) r.lk = readLook(d.lk); if (TR.soc) TR.soc.stateIn(r, d.ex);
       r.pets = Array.isArray(d.pets) ? d.pets.slice(0, 2).filter(function (q) { return Array.isArray(q) && TR.MONSTERS[q[0]]; }).map(function (q) { return { id: q[0], x: +q[1], y: +q[2], dir: q[3] < 0 ? -1 : 1, step: +q[4] || 0, name: clean(q[5], 12) }; }) : [];
       return;
     case 'left': if (N.remotes[d.id]) { msg(N.remotes[d.id].n + ' left the room.', 'info'); delete N.remotes[d.id]; dirty(); } return;
@@ -440,7 +440,7 @@ function myState() {
   var p = G.p, lk = TR.lookOf ? TR.lookOf(p) : {}, l = {};
   ['skin', 'hair', 'tunic', 'legs', 'boots', 'armor', 'helm', 'hat', 'wcol', 'shield', 'weapon', 'cloak', 'race', 'hs', 'beard', 'eye'].forEach(function (k) { if (lk[k]) l[k] = lk[k]; });
   return { t: 'st', id: N.me, n: clean(p.name), map: G.map.id, x: r2(p.x), y: r2(p.y), d: p.dir, b: p.back ? 1 : 0, s: r2(p.step), mv: G.keyMoved || p.path ? 1 : 0, sw: r2(p.swing || 0), h: r2(p.hurtT || 0), dead: p.dead ? 1 : 0, ti: p.title && TR.ex && TR.ex.titleText(p.title) ? p.title : undefined, hp: Math.round(p.hp), mh: TR.maxHp(), sg: G.opts.shareGold === false ? 0 : 1, town: G.inTown ? 1 : 0, own: N.own ? 1 : 0, o: N.order, lk: l,
-    rd: p.riding ? 1 : 0, sl: p.sailing && p.boat ? p.boat.sail : 0, hd: p.hidden ? 1 : 0, hc: p.riding && p.mount ? [String(p.mount.c1).slice(0, 7), String(p.mount.c2).slice(0, 7)] : 0,
+    rd: p.riding ? 1 : 0, ct: TR.cartFx && TR.cartFx() ? 1 + Math.round(TR.cartFx().lift) : 0, sl: p.sailing && p.boat ? p.boat.sail : 0, hd: p.hidden ? 1 : 0, hc: p.riding && p.mount ? [String(p.mount.c1).slice(0, 7), String(p.mount.c2).slice(0, 7)] : 0,
     ex: TR.soc ? TR.soc.stateOut() : undefined,
     pets: TR.pets ? TR.pets().map(function (e) { return [e.id, r2(e.x), r2(e.y), e.dir, r2(e.step), e.petName]; }) : [] };
 }

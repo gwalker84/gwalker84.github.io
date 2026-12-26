@@ -297,6 +297,7 @@ function render() {
   if (!dung) drawWater(m, ts, z, x0, y0, x1, y1);
   if (!dung && hq) drawTufts(m, ts, z, x0, y0, x1, y1);
   if (hq) drawPrints(ts, z);
+  if (TR.groundFx) TR.groundFx(ctx, m, ts, z, cam, x0, y0, x1, y1);
   // flat objects (drawn under creatures)
   var tall = [];
   for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) {
@@ -370,7 +371,7 @@ function drawNpc(n, ts, z) {
 function drawPlayer(p, ts, z) {
   var sx = p.x * ts - cam.x, sy = p.y * ts - cam.y;
   var lk = lookOf(p); lk.time = G.time; lk.moving = !!(G.keyMoved || p.path || (p.engage && Math.hypot(p.engage.x - p.x, p.engage.y - p.y) > 1.3)); if (!lk.moving) lk.bob = Math.sin(G.time * 2.2) * 0.6;
-  ctx.save(); ctx.translate(sx, sy); ctx.scale(z, z); TR.drawAvatar(ctx, lk, { ride: p.riding && p.mount, sail: p.sailing && p.boat ? p.boat.sail : 0, hidden: p.hidden, horse: p.mount }); ctx.restore();
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(z, z); TR.drawAvatar(ctx, lk, { ride: p.riding && p.mount, sail: p.sailing && p.boat ? p.boat.sail : 0, hidden: p.hidden, horse: p.mount, cart: TR.cartFx ? TR.cartFx() : 0 }); ctx.restore();
   if (p.swing > 0.05 && G.opts.fx !== 'simple' && !(p.eq.weapon && TR.GEAR[p.eq.weapon.g].bow)) { ctx.strokeStyle = 'rgba(255,255,255,' + (p.swing * 0.7).toFixed(2) + ')'; ctx.lineWidth = 3 * z; ctx.beginPath(); var d0 = p.dir > 0 ? 0 : Math.PI; ctx.arc(sx, sy - 4 * z, 17 * z, d0 - 1.1 + (1 - p.swing) * 0.8 * p.dir, d0 + 0.6 * p.dir, p.dir < 0); ctx.stroke(); }
   if (TR.net && TR.net.on && TR.net.mySay && G.now < TR.net.mySay.until) bubble(sx, sy - 34 * z, TR.net.mySay, z);
   if (p.buffs.ward > G.now) { ctx.strokeStyle = 'rgba(200,180,130,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy - 4 * z, 16 * z, 0, 7); ctx.stroke(); }
@@ -386,7 +387,7 @@ function bubble(x, y, s, z) {
 function drawRemote(r, ts, z) {
   var sx = r.x * ts - cam.x, sy = r.y * ts - cam.y, lk = r.lk || {};
   var o = { skin: lk.skin, hair: lk.hair, tunic: lk.tunic, race: lk.race, hs: lk.hs, beard: lk.beard, eye: lk.eye, legs: lk.legs, boots: lk.boots, armor: lk.armor, helm: lk.helm, hat: lk.hat, weapon: lk.weapon, wcol: lk.wcol, shield: lk.shield, dir: r.dir, back: r.back, step: r.step, moving: r.mv, swing: r.swing, hurt: r.hurtT, time: G.time, seed: r.x };
-  ctx.save(); if (r.dead) ctx.globalAlpha = 0.35; ctx.translate(sx, sy); ctx.scale(z, z); TR.drawAvatar(ctx, o, { ride: r.rd, sail: r.sl, hidden: r.hd, horse: r.hc }); ctx.restore();
+  ctx.save(); if (r.dead) ctx.globalAlpha = 0.35; ctx.translate(sx, sy); ctx.scale(z, z); TR.drawAvatar(ctx, o, { ride: r.rd, sail: r.sl, hidden: r.hd, horse: r.hc, cart: r.ct ? { lift: r.ct > 1 ? (r.ct - 1) : 0, spin: 0 } : 0 }); ctx.restore();
   ctx.font = '600 ' + Math.round(11 * z) + 'px Lexend, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)';
   var label = r.n + (r.dead ? ' (fallen)' : ''); ctx.strokeText(label, sx, sy - 30 * z); ctx.fillStyle = '#9fe0ff'; ctx.fillText(label, sx, sy - 30 * z);
   var tl = (r.gt ? '[' + r.gt + '] ' : '') + (r.ti || ''); if (tl) { var f0 = ctx.font; ctx.font = f0.replace(/\d+px/, function (m) { return Math.round(parseInt(m, 10) * 0.78) + 'px'; }); ctx.strokeText(tl, sx, sy - 40 * z); ctx.fillStyle = '#ffe29a'; ctx.fillText(tl, sx, sy - 40 * z); ctx.font = f0; }

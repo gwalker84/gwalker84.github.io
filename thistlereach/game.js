@@ -426,6 +426,7 @@ function shoot(e, tgt, M) { G.proj.push({ x: e.x, y: e.y - 0.3, tx: tgt, sp: 7, 
 function mobAttack(e, tg) {
   var M = e.M, p = G.p;
   if (tg && tg.remote !== undefined) { e.rangedHit = 0; TR.net.hurt(tg, e, false); return; }
+  if (!tg && TR.onCart && TR.onCart()) return;
   if (tg && tg.pet) { if (Math.random() < 0.7) TR.petHurt(tg, Math.max(1, Math.round(rint(M.dmg[0], M.dmg[1]) * 0.8)), e); else floatText(tg.x, tg.y - 1, 'dodge', '#cde'); return; }
   if (p.dead) return;
   var def = TR.skill('defense'), chance = clamp(0.55 + (M.sk - def) / 250, 0.1, 0.92);
@@ -434,6 +435,7 @@ function mobAttack(e, tg) {
   hurtPlayer(Math.max(1, Math.round(rint(M.dmg[0], M.dmg[1]) * (e.discordUntil > Date.now() ? 0.65 : 1))), e);
 }
 function hurtPlayer(dmg, e, unblockable) {
+  if (TR.onCart && TR.onCart()) return;
   var p = G.p, M = e.M, sh = p.eq.shield;
   if (sh && !unblockable) {
     var par = TR.SKILL.parrying ? TR.skill('parrying') : 0, bc = TR.gearStats(sh).block * (0.6 + TR.skill('defense') / 100) * (1 + par / 150), blk = Math.random() < bc;

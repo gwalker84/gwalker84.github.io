@@ -304,24 +304,26 @@ function petsHtml() {
   h += '<h3>Raise a young one</h3>';
   var nur = p.nursery;
   if (nur) { var left = nur.ready - Date.now(); h += '<p>A young ' + esc(M[nur.id].name) + ' is growing at your home' + (left > 0 ? ' and will be ready in about ' + Math.ceil(left / 60000) + ' minutes.' : '. It\'s ready!') + '</p>' + (left <= 0 ? '<button data-act="nurse" data-fk="nu"' + (atHome() ? '' : ' disabled') + '>' + (atHome() ? 'Bring it along' : 'Go home to pick it up') + '</button>' : ''); return h; }
-  var pairs = {}; l.forEach(function (e) { (pairs[e.id] = pairs[e.id] || []).push(e); });
+  var pairs = {}; l.forEach(function (e) { var bk = e.M && e.M.base || e.id; (pairs[bk] = pairs[bk] || []).push(e); });
   var ok = Object.keys(pairs).filter(function (k) { return pairs[k].length >= 2; });
   h += '<p class="small">Bring two pets of the same kind to your home. They raise a young one over 30 minutes that mixes their traits. Costs 100 gold and 4 Raw Meat.</p>';
   if (!ok.length) return h + '<p class="mut small">You need two pets of the same kind with you.</p>';
   return h + ok.map(function (k) { return '<button data-act="breed" data-v="' + k + '" data-fk="br' + k + '"' + (atHome() && p.gold >= 100 && TR.count('raw_meat') >= 4 ? '' : ' disabled') + '>Raise a young ' + esc(M[k].name) + (atHome() ? '' : ' (go home first)') + '</button>'; }).join('');
 }
 function breed(id) {
-  var p = G.p, l = realPets().filter(function (e) { return e.id === id; }); if (l.length < 2 || !atHome() || p.gold < 100 || TR.count('raw_meat') < 4 || p.nursery) return;
+  var p = G.p, l = realPets().filter(function (e) { return (e.M && e.M.base || e.id) === id; }); if (l.length < 2 || !atHome() || p.gold < 100 || TR.count('raw_meat') < 4 || p.nursery) return;
   p.gold -= 100; TR.take('raw_meat', 4);
   var tr = {}; l.slice(0, 2).forEach(function (e) { pinfo(e.petName).tr.forEach(function (t) { if (Math.random() < 0.7) tr[t] = 1; }); });
   var keys = Object.keys(TRAITS); if (Math.random() < 0.6) tr[keys[Math.floor(Math.random() * keys.length)]] = 1;
-  p.nursery = { id: id, ready: Date.now() + 30 * 60000, tr: Object.keys(tr).slice(0, 2) }; msg('Your pets settle in at home to raise a young one. Come back in 30 minutes.', 'quest'); TR.save();
+  var rareN = l.slice(0, 2).filter(function (e) { return e.M && e.M.rare; }).length, kid = id;
+  if (TR.rares && TR.rares.of(id) && Math.random() < [0.05, 0.35, 0.7][rareN]) kid = TR.rares.of(id);
+  p.nursery = { id: kid, ready: Date.now() + 30 * 60000, tr: Object.keys(tr).slice(0, 2) }; msg('Your pets settle in at home to raise a young one. Come back in 30 minutes.', 'quest'); TR.save();
 }
 function nurse() {
   var p = G.p, n = p.nursery; if (!n || Date.now() < n.ready || !atHome()) return;
   if (realPets().length >= TR.MAX_PETS) { msg('You already have ' + TR.MAX_PETS + ' pets with you. Release one first.', 'warn'); return; }
   var used = realPets().map(function (e) { return e.petName; }), names = (TR.PET_NAMES || ['Pip']).filter(function (q) { return used.indexOf(q) < 0; }), name = names[Math.floor(Math.random() * names.length)] || 'Pip';
-  TR.bringPets([{ id: n.id, name: name }]); p.petLv = p.petLv || {}; p.petLv[name] = { lv: 1, xp: 0, tr: n.tr }; p.nursery = null; bump('bred');
+  TR.bringPets([{ id: n.id, name: name }]); p.petLv = p.petLv || {}; p.petLv[name] = { lv: 1, xp: 0, tr: n.tr }; p.nursery = null; bump('bred'); if (M[n.id] && M[n.id].rare) { p.rarePets = (p.rarePets || 0) + 1; msg('🌈 The young one has its parents\' rare ' + M[n.id].rare + ' color!', 'quest'); }
   msg(name + ' the young ' + M[n.id].name + ' joins you' + (n.tr.length ? ', and it is ' + n.tr.map(function (t) { return TRAITS[t][0]; }).join(' and ') : '') + '!', 'quest'); TR.savePets && TR.savePets(); TR.save();
 }
 
