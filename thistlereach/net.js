@@ -315,7 +315,7 @@ function handle(d) {
       var wasMap = r.map;
       r.n = clean(d.n); r.sg = d.sg !== 0; r.ti = TR.ex && typeof d.ti === 'string' ? TR.ex.titleText(d.ti) : ''; r.map = String(d.map).slice(0, 16); r.tx = x; r.ty = y; if (wasMap !== r.map || dist(r, { x: x, y: y }) > 5) { r.x = x; r.y = y; }
       r.dir = d.d < 0 ? -1 : 1; r.back = !!d.b; r.step = +d.s || 0; r.mv = !!d.mv; r.swing = Math.min(1, +d.sw || 0); r.hurtT = Math.min(1, +d.h || 0); r.dead = !!d.dead;
-      r.rd = !!d.rd; r.sl = d.sl === 2 ? 2 : d.sl ? 1 : 0; r.hd = !!d.hd; r.hc = Array.isArray(d.hc) && /^#[0-9a-fA-F]{6}$/.test(d.hc[0]) && /^#[0-9a-fA-F]{6}$/.test(d.hc[1]) ? { c1: d.hc[0], c2: d.hc[1] } : null; r.hp = +d.hp || 0; r.mh = +d.mh || 1; r.inTown = !!d.town; r.own = !!d.own; r.o = +d.o || 0; r.seen = performance.now(); if (d.lk) r.lk = readLook(d.lk); if (TR.soc) TR.soc.stateIn(r, d.ex);
+      r.rd = !!d.rd; r.sl = [2, 3, 4].indexOf(d.sl) >= 0 ? d.sl : d.sl ? 1 : 0; r.hd = !!d.hd; r.hc = Array.isArray(d.hc) && /^#[0-9a-fA-F]{6}$/.test(d.hc[0]) && /^#[0-9a-fA-F]{6}$/.test(d.hc[1]) ? { c1: d.hc[0], c2: d.hc[1] } : null; r.hp = +d.hp || 0; r.mh = +d.mh || 1; r.inTown = !!d.town; r.own = !!d.own; r.o = +d.o || 0; r.seen = performance.now(); if (d.lk) r.lk = readLook(d.lk); if (TR.soc) TR.soc.stateIn(r, d.ex);
       r.pets = Array.isArray(d.pets) ? d.pets.slice(0, 2).filter(function (q) { return Array.isArray(q) && TR.MONSTERS[q[0]]; }).map(function (q) { return { id: q[0], x: +q[1], y: +q[2], dir: q[3] < 0 ? -1 : 1, step: +q[4] || 0, name: clean(q[5], 12) }; }) : [];
       return;
     case 'left': if (N.remotes[d.id]) { msg(N.remotes[d.id].n + ' left the room.', 'info'); delete N.remotes[d.id]; dirty(); } return;

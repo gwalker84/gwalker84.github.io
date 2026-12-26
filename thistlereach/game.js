@@ -293,7 +293,7 @@ TR.enterMap = function (id, x, y) {
     m.visited = 1;
     Object.keys(m.objs).forEach(function (k) { var o = m.objs[k]; if (o.k === 'chest' && o.open && G.now - o.openAt > 600) o.open = 0; });
     if (!p.guide.dungeon) guideDone('dungeon');
-    msg(m.dun.name + ', floor ' + m.floor + (m.floor === 3 ? '. Something big waits deeper inside...' : '.'), 'info');
+    msg(m.dun.noFloors ? m.dun.name + '.' : m.dun.name + ', floor ' + m.floor + (m.floor === 3 ? '. Something big waits deeper inside...' : '.'), 'info');
   }
   if (TR.bringPets) TR.bringPets(carry || p.pets);
   explore(); G.lastTile = -1;
@@ -319,6 +319,7 @@ TR.spawnMob = spawnMob;
 function mobBlocked(m, x, y) {
   if (TR.solidAt(m, x, y)) return true;
   if (m.kind === 'world' && m.b[y * m.w + x] === TR.B.TOWN) return true;
+  var sf = m.safe; if (sf && x >= sf.x && x < sf.x + sf.w && y >= sf.y && y < sf.y + sf.h) return true;
   return false;
 }
 function moveBody(m, e, dx, dy, r, isMob) {
@@ -541,9 +542,10 @@ function tryAttack(e) {
   if (p.atkCd > 0) return true;
   p.atkCd = attackCd(); p.stam = Math.max(0, p.stam - 1); p.swing = 1; p.dir = e.x >= p.x ? 1 : -1;
   if (w.s.bow) {
-    if (TR.count('arrow') < 1) { msg('You have no arrows. Make them with Bowcraft or buy them from Mabel.', 'warn'); p.engage = null; return true; }
-    TR.take('arrow', 1); sfx('bow');
-    G.proj.push({ x: p.x, y: p.y - 0.3, tx: e, sp: 13, c: '#e8d8b0', kind: 'arrow', life: 2, w: w });
+    var am = TR.ammoPick ? TR.ammoPick(w) : 'arrow';
+    if (TR.count(am) < 1) { msg(am === 'bolt' ? 'You have no crossbow bolts. Make them with Bowcraft or buy them from Mabel or Pell.' : 'You have no arrows. Make them with Bowcraft or buy them from Mabel.', 'warn'); p.engage = null; return true; }
+    TR.take(am, 1); sfx('bow');
+    G.proj.push({ x: p.x, y: p.y - 0.3, tx: e, sp: 13, c: TR.ammoCol ? TR.ammoCol(am) : '#e8d8b0', kind: 'arrow', life: 2, w: w, am: am });
   } else { sfx('swing'); resolveHit(e, w); }
   return true;
 }
@@ -996,7 +998,7 @@ TR.update = function (dt) {
         G.inTown = !!tw; G.town = tw; if (tw && TR.frontier) TR.frontier.visit(tw);
         var rn = tw ? tw.name : TR.REGION_NAME[b];
         if (rn !== G.region) { G.region = rn; if (TR.ui) TR.ui.region(rn); }
-      } else { G.inTown = false; if (G.region !== m.dun.name) { G.region = m.dun.name; TR.ui && TR.ui.region(m.dun.name + ' · floor ' + m.floor); } }
+      } else { var sf2 = m.safe; G.inTown = !!(sf2 && p.x >= sf2.x && p.x < sf2.x + sf2.w && p.y >= sf2.y && p.y < sf2.y + sf2.h); G.town = null; var rn2 = G.inTown && m.under ? 'Lanternhold' : m.dun.name; if (G.region !== rn2) { G.region = rn2; TR.ui && TR.ui.region(rn2 + (m.dun.noFloors ? '' : ' · floor ' + m.floor)); } }
       if (TR.TILE[m.t[ti]].lava) { hurtPlayer(10, { M: { name: 'lava', sk: 0 } }, true); }
     }
     // auto-loot corpses you walk next to
@@ -1013,8 +1015,8 @@ TR.update = function (dt) {
     var dx = tg.x - q.x, dy = (tg.y - 0.3) - q.y, d2 = Math.hypot(dx, dy), step = q.sp * dt;
     if (d2 <= step + 0.2) {
       G.proj.splice(i, 1);
-      if (q.kind === 'arrow') resolveHit(tg, q.w);
-      else if (q.kind === 'spell') { sparks(tg.x, tg.y - 0.3, q.c, q.big ? 16 : 7); dmgMob(tg, Math.max(1, Math.round(q.dmg * (1 - tg.M.arm / (tg.M.arm + 120)))), p, '#bfe8ff'); if (q.slow) tg.slowT = 4; if (q.poison) tg.poisonT = 6; }
+      if (q.kind === 'arrow') { G.curAmmo = q.am; resolveHit(tg, q.w); G.curAmmo = null; }
+      else if (q.kind === 'spell') { sparks(tg.x, tg.y - 0.3, q.c, q.big ? 16 : 7); var sdm = Math.max(1, Math.round(q.dmg * (1 - tg.M.arm / (tg.M.arm + 120)))); dmgMob(tg, sdm, p, q.dark ? '#d0b0ff' : '#bfe8ff'); if (q.drain && TR.healP) TR.healP(Math.max(1, Math.round(sdm * q.drain))); if (q.slow) tg.slowT = 4; if (q.poison) tg.poisonT = 6; }
       else if (q.kind === 'mob' && tg.remote !== undefined) { q.from.rangedHit = 1; TR.net.hurt(tg, q.from, false, q.dmg); q.from.rangedHit = 0; sparks(tg.x, tg.y - 0.3, q.c, 6); }
       else if (q.kind === 'mob') { var def = TR.skill('defense'), M = q.from.M; TR.gain('defense', M.sk, false); if (Math.random() < clamp(0.6 + (M.sk - def) / 250, 0.15, 0.95)) hurtPlayer(q.dmg, q.from); else floatText(p.x, p.y - 1, 'dodge', '#cde'); sparks(p.x, p.y - 0.3, q.c, 6); }
       continue;

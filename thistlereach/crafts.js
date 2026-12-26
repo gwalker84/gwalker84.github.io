@@ -272,7 +272,7 @@ item('pet_charm', { name: 'Beast Charm', t: 'use', icon: '🪶', w: 0.1, v: 120,
 var TRICKS = [[3, 'Guard', 'draws monsters away from you'], [6, 'Pounce', 'hits 15% harder'], [9, 'Mend', 'heals itself and you a little in a fight']];
 var TRAITS = { sturdy: ['Sturdy', '15% more health'], fierce: ['Fierce', '15% more damage'], swift: ['Swift', 'attacks faster'] };
 function pinfo(name) { var p = G.p; p.petLv = p.petLv || {}; if (!p.petLv[name]) p.petLv[name] = { lv: 1, xp: 0, tr: [] }; return p.petLv[name]; }
-function realPets() { return TR.pets ? TR.pets().filter(function (e) { return !e.hireling && !e.packer; }) : []; }
+function realPets() { return TR.pets ? TR.pets().filter(function (e) { return !e.hireling && !e.packer && !e.summoned; }) : []; }
 function petXp(e, n) {
   var P = pinfo(e.petName); if (P.lv >= 10) return; P.xp += n;
   while (P.lv < 10 && P.xp >= P.lv * 40) { P.xp -= P.lv * 40; P.lv++; var t = TRICKS.filter(function (q) { return q[0] === P.lv; })[0]; msg(e.petName + ' grows to level ' + P.lv + '!' + (t ? ' It learns ' + t[1] + ': it ' + t[2] + '.' : ''), 'quest'); TR.ui && TR.ui.toast(e.petName + ' is level ' + P.lv); }

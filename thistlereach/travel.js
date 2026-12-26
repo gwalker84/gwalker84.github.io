@@ -27,7 +27,7 @@ var CM = [
   { id: 'verdite', name: 'Verdite', req: 70, mult: 2.05, col: '#3fbf74', v: 55, biome: B.SWAMP, w: ['spdp', 10], a: ['regen', 2], fact: 'Verdite is made up. Real malachite is a bright green mineral that contains copper.' },
   { id: 'starsilver', name: 'Starsilver', req: 90, mult: 2.6, col: '#a8c8ff', v: 90, biome: B.SNOW, w: ['dmgp', 15], a: ['hp', 15], fact: 'Starsilver is made up. Real meteorites that fall from space are often made of iron and nickel.' }
 ];
-CM.forEach(function (m) {
+function addMetal(m) {
   m.colored = 1; TR.METALS.push(m); TR.METAL[m.id] = m;
   item('ore_' + m.id, { name: m.name + ' Ore', t: 'res', icon: '🪨', w: 2, v: m.v, stack: 1, col: m.col, d: 'A rare colored ore. ' + m.fact });
   item('ingot_' + m.id, { name: m.name + ' Ingot', t: 'res', icon: '🧱', w: 1, v: m.v * 3, stack: 1, col: m.col, d: 'A rare colored ingot. Gear made from it keeps its color and gets a bonus.' });
@@ -36,8 +36,9 @@ CM.forEach(function (m) {
     if (!TR.GEAR[g]) return;
     rec({ skill: 'smithing', cat: 'Smithing', mat: m.id, req: Math.min(99, m.req + TR.GEAR[g].req), gear: g, need: [['ingot_' + m.id, TR.GEAR[g].cost]], station: 'anvil', tool: 'smith_hammer' });
   });
-});
-V.CM = CM;
+}
+CM.forEach(addMetal);
+V.CM = CM; V.addMetal = addMetal;
 function bonusText(m) { var f = function (b) { var Mo = TR.MODS.filter(function (x) { return x.k === b[0]; })[0]; return Mo ? Mo.fmt.replace('{v}', b[1]) : ''; }; return m.w[0] === m.a[0] ? f(m.w) + ' on weapons and armor' : f(m.w) + ' on weapons, ' + f(m.a) + ' on armor'; }
 // gear made from a colored metal gets that metal's bonus
 var baseMk = TR.mkGear;
@@ -217,15 +218,17 @@ TR.describe = function (it) { var l = baseDesc.apply(this, arguments); if (it &&
 /* ================= glowing monsters ================= */
 var GLOWC = ['#7dfcff', '#c98bff', '#ffe36b', '#8bff9e', '#ff9be0'];
 item('glow_essence', { name: 'Glowing Essence', t: 'res', icon: '✨', w: 0.1, v: 60, stack: 1, d: 'A drop of shimmering light left by a glowing monster. Traders pay well for it.' });
-Object.keys(M).forEach(function (k, i) {
-  var Mo = M[k]; if (Mo.ag === 0 || Mo.boss || Mo.guard || Mo.sea || Mo.inv || Mo.hire || Mo.packer || Mo.summonOnly || /^champ_|^glow_/.test(k) || !Mo.dmg || !Mo.hp) return;
+var glowN = 0;
+V.makeGlow = function (k) {
+  var Mo = M[k], i = glowN++; if (!Mo || Mo.ag === 0 || Mo.boss || Mo.guard || Mo.sea || Mo.inv || Mo.hire || Mo.packer || Mo.summonOnly || /^champ_|^glow_/.test(k) || !Mo.dmg || !Mo.hp) return;
   var g = {}; for (var q in Mo) g[q] = Mo[q];
   g.id = 'glow_' + k; g.base = k; g.glow = GLOWC[i % GLOWC.length]; g.name = 'Glowing ' + Mo.name; g.hp = Math.round(Mo.hp * 2.5); g.dmg = [Math.round(Mo.dmg[0] * 1.5), Math.round(Mo.dmg[1] * 1.5)];
   g.arm = (Mo.arm || 0) + 4; g.sk = Math.min(100, (Mo.sk || 0) + 12); g.size = (Mo.size || 0.8) * 1.15; g.chest = (Mo.chest || 0) + 0.4; delete g.tame; delete g.mount;
   g.gold = [Math.round((Mo.gold ? Mo.gold[0] : 0) * 3 + 10), Math.round((Mo.gold ? Mo.gold[1] : 5) * 3 + 25)];
   g.loot = (Mo.loot || []).concat([['glow_essence', 1, 1, 2]]);
   M['glow_' + k] = g;
-});
+};
+Object.keys(M).forEach(function (k) { V.makeGlow(k); });
 var lastGlowMsg = -999;
 TR.glowPick = function (id, m) {
   if (!M['glow_' + id] || !m) return id;
