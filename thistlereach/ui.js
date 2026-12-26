@@ -39,7 +39,7 @@ ui.frame = function () {
   var p = G.p; if (!p) return;
   function bar(id, v, max) { var k = Math.round(v) + '/' + max; if (hudCache[id] === k) return; hudCache[id] = k; var el = $('#' + id); el.querySelector('i').style.width = (100 * TR.clamp(v / max, 0, 1)) + '%'; el.querySelector('b').textContent = Math.max(0, Math.round(v)) + ' / ' + max; }
   bar('hpb', p.hp, TR.maxHp()); bar('mpb', p.mana, TR.maxMana()); bar('spb', p.stam, TR.maxStam());
-  var st = []; if (TR.lands && G.map && G.map.kind === 'world') st.push(TR.lands.status()); if (TR.ex && G.map && G.map.kind === 'world' && TR.ex.isNight()) st.push('🌙 Night'); if (TR.crafts && TR.crafts.status) TR.crafts.status().forEach(function (q) { st.push(q); }); if (p.poisonT > G.now) st.push('☠️ Poisoned'); if (p.buffs.ward > G.now) st.push('🪨 Ward'); if (p.buffs.might > G.now) st.push('💪 Might'); if (p.buffs.insight > G.now) st.push('🧠 Insight'); if (p.slowT > G.now) st.push('🐌 Slowed'); if (p.food && p.food.until > G.now) st.push('🍖 Eating'); if (TR.packWeight() > TR.maxWeight()) st.push('🎒 Heavy'); if (TR.adv) st = st.concat(TR.adv.statusLine());
+  var st = []; if (TR.lands && G.map && G.map.kind === 'world') st.push(TR.lands.status()); if (TR.trv && TR.trv.status()) st.push(TR.trv.status()); if (TR.ex && G.map && G.map.kind === 'world' && TR.ex.isNight()) st.push('🌙 Night'); if (TR.crafts && TR.crafts.status) TR.crafts.status().forEach(function (q) { st.push(q); }); if (p.poisonT > G.now) st.push('☠️ Poisoned'); if (p.buffs.ward > G.now) st.push('🪨 Ward'); if (p.buffs.might > G.now) st.push('💪 Might'); if (p.buffs.insight > G.now) st.push('🧠 Insight'); if (p.slowT > G.now) st.push('🐌 Slowed'); if (p.food && p.food.until > G.now) st.push('🍖 Eating'); if (TR.packWeight() > TR.maxWeight()) st.push('🎒 Heavy'); if (TR.adv) st = st.concat(TR.adv.statusLine());
   var sk = st.join(' · ') + '|' + p.gold; if (hudCache.st !== sk) { hudCache.st = sk; $('#buffs').textContent = st.join('  '); $('#gold').textContent = '🪙 ' + p.gold; }
   var t = G.target && G.target.hp > 0 ? G.target : null, tk = t ? t.M.name + Math.round(t.hp) : '';
   if (hudCache.t !== tk) { hudCache.t = tk; var te = $('#target'); te.hidden = !t; if (t) { te.querySelector('span').textContent = t.M.name + (t.M.boss ? ' (boss)' : ''); te.querySelector('i').style.width = (100 * t.hp / t.max) + '%'; te.querySelector('i').style.background = TR.hostile(t) ? '#e24a3a' : '#e8c34a'; } }
@@ -140,6 +140,7 @@ function packHtml() {
   var h = '<div class="row between"><span>🪙 <b>' + p.gold + '</b> gold</span><span class="' + (w > mw ? 'bad' : '') + '">Weight ' + w + ' / ' + mw + '</span></div>';
   h += '<div class="wbar"><i style="width:' + Math.min(100, w / mw * 100) + '%;' + (w > mw ? 'background:#e24a3a' : '') + '"></i></div>';
   h += '<div class="chips" role="group" aria-label="Show">' + FILTERS.map(function (f) { return '<button class="chip" aria-pressed="' + (packFilter === f[0]) + '" data-act="pf" data-v="' + f[0] + '" data-fk="pf' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>';
+  if (TR.trv) h += TR.trv.packBtn();
   if (sel && p.pack.indexOf(sel) >= 0) h += detailHtml(sel, 'pack');
   var list = sortPack(p.pack).filter(function (x) { var it = x.it; if (packFilter === 'all') return true; if (packFilter === 'gear') return !!it.g; var t = it.id && TR.ITEMS[it.id].t; if (packFilter === 'use') return ['pot', 'food', 'use', 'ammo'].indexOf(t) >= 0; if (packFilter === 'tool') return t === 'tool'; return ['res', 'reag', 'misc', 'gem', 'map', 'quest'].indexOf(t) >= 0; });
   h += '<div class="list">' + (list.length ? list.map(function (x) { return itemRow(x.it, x.i); }).join('') : '<p class="mut">Nothing here.</p>') + '</div>';
@@ -157,7 +158,7 @@ function detailHtml(it, where) {
 }
 /* ---------------- paper doll and gear comparison ---------------- */
 var dollSlot = null;
-var DOLL_L = ['head', 'neck', 'chest', 'hands', 'ring'], DOLL_R = ['weapon', 'shield', 'legs', 'feet'];
+var DOLL_L = ['head', 'neck', 'chest', 'hands', 'ring'], DOLL_R = ['weapon', 'shield', 'back', 'legs', 'feet'];
 function gearNums(it) {
   var o = {}; if (!it || !it.g) return o; var s = TR.gearStats(it);
   if (s.dmg) { o['Damage'] = (s.dmg[0] + s.dmg[1]) / 2; o['Swing time'] = s.spd; }
@@ -310,6 +311,9 @@ function helpHtml() {
     '<h3>Towns, seasons and invasions</h3><p>Quests, bounties and defending a town raise your standing there, which brings discounts. Once an hour the Gloomband attacks a town for a few minutes. The world cycles through spring, summer, fall and winter every couple of days, changing harvests, fish and weather.</p>' +
     '<h3>The sea</h3><p>Sea serpents, eels and even the Kraken rise near boats out at sea. Buy a Ship\'s Cannon and cannonballs from Nell and press F to fire. Bubbles mark sunken wrecks you can dive for treasure.</p>' +
     '<h3>New skills</h3><p>Fencing (daggers, rapiers), Mace Fighting (staffs, maces, war hammers), Poisoning, Musicianship (tips, calming, provoking two monsters to fight), Tracking, Lockpicking, Cartography and Tinkering. Woodcutting adds damage with axes. Press U for Skills to use.</p>' +
+    '<h3>Moongates and the rune book</h3><p>Moongates stand outside every town and in three wild places. Step through to any gate you have opened. A Rune Book from Mabel or a healer marks up to 12 places with blank runes, and you can recall to them for 12 mana.</p>' +
+    '<h3>Colored ores, cloaks and dyes</h3><p>Rare glittering veins of Rose Copper, Duskiron, Sungold, Verdite and Starsilver hide in the hills, moors, desert, swamps and snow. Gear smithed from them keeps their color and gets a bonus. Tailors can sew cloaks, and a Dye Tub colors cloth and leather clothes any color.</p>' +
+    '<h3>Glowing monsters and pack animals</h3><p>Now and then a glowing monster appears. It is much tougher, but drops better loot. Hollis the Stablehand sells pack horses and llamas that follow you and carry extra things in their bags.</p>' +
     '<h3>Home, pets and goals</h3><p>Plant seeds in your garden, decorate your cottage with furniture, found treasures and boss trophies, and raise young pets from two of the same kind. Pets level up and learn tricks. The Journal holds Achievements, Pets, Leaderboards with friends, your town standing, and karma and fame. A hardcore character has one life.</p>' +
     '<h3>Meditation</h3><p>Meditation brings your mana back faster. It always helps a little, and while you meditate (G, the 🧘 hotbar button, or Meditate in the Spells panel) mana returns two to three times faster. Stay still: moving, fighting or getting hit stops it, and heavy armor makes it weaker. The skill grows while your mana fills.</p>' +
     '<h3>Getting home</h3><p>Everyone carries a Wayfarer\'s Stone. Use it and stand still for 6 seconds to return to Thistlereach, or to your home if you built one. It rests for 30 minutes after each use. Mabel the Provisioner sells Scrolls of Returning that do the same in 3 seconds. Moving or getting hit breaks the return. If you ever can\'t walk, choose Unstuck in the Menu.</p>' +

@@ -74,7 +74,7 @@ rec({ skill: 'tinkering', cat: 'Tinkering', mat: 'gadgets', req: 40, out: ['spyg
 rec({ skill: 'tinkering', cat: 'Tinkering', mat: 'gadgets', req: 55, out: ['dec_clock', 1], need: [['ingot_silver', 3], ['log_ash', 2]], tool: 'tinker_tools', name: 'Clockwork Clock (decoration)' });
 if (TR.CRAFT_TABS) TR.CRAFT_TABS.push(['tinkering', 'Tinkering', '⚙️']);
 var traps = [];
-function setTrap() { var p = G.p; if (!TR.take('trap', 1) && TR.count('trap') < 0) return; traps.push({ map: G.map.id, x: p.x, y: p.y, dmg: 25 + TR.skill('tinkering') / 2 }); TR.gain('tinkering', 30, true); msg('You set a spike trap.', 'info'); }
+function setTrap() { var p = G.p; if (TR.count('trap') < 1) return; TR.take('trap', 1); traps.push({ map: G.map.id, x: p.x, y: p.y, dmg: 25 + TR.skill('tinkering') / 2 }); TR.gain('tinkering', 30, true); msg('You set a spike trap.', 'info'); }
 setInterval(function () {
   if (!G.map || !traps.length) return;
   for (var i = traps.length - 1; i >= 0; i--) {
@@ -272,7 +272,7 @@ item('pet_charm', { name: 'Beast Charm', t: 'use', icon: '🪶', w: 0.1, v: 120,
 var TRICKS = [[3, 'Guard', 'draws monsters away from you'], [6, 'Pounce', 'hits 15% harder'], [9, 'Mend', 'heals itself and you a little in a fight']];
 var TRAITS = { sturdy: ['Sturdy', '15% more health'], fierce: ['Fierce', '15% more damage'], swift: ['Swift', 'attacks faster'] };
 function pinfo(name) { var p = G.p; p.petLv = p.petLv || {}; if (!p.petLv[name]) p.petLv[name] = { lv: 1, xp: 0, tr: [] }; return p.petLv[name]; }
-function realPets() { return TR.pets ? TR.pets().filter(function (e) { return !e.hireling; }) : []; }
+function realPets() { return TR.pets ? TR.pets().filter(function (e) { return !e.hireling && !e.packer; }) : []; }
 function petXp(e, n) {
   var P = pinfo(e.petName); if (P.lv >= 10) return; P.xp += n;
   while (P.lv < 10 && P.xp >= P.lv * 40) { P.xp -= P.lv * 40; P.lv++; var t = TRICKS.filter(function (q) { return q[0] === P.lv; })[0]; msg(e.petName + ' grows to level ' + P.lv + '!' + (t ? ' It learns ' + t[1] + ': it ' + t[2] + '.' : ''), 'quest'); TR.ui && TR.ui.toast(e.petName + ' is level ' + P.lv); }
@@ -494,6 +494,7 @@ var ACH = [
   ['invasion', 'Defender', 'Help drive off a town invasion', function (p) { return (p.invWins || 0) >= 1; }, 250],
   ['rich', 'Deep Pockets', 'Have 10,000 gold at once', function (p) { return p.gold >= 10000; }, 500]
 ];
+C.ACH = ACH;
 C.achCount = function (p) { return (p.ach || []).length; };
 setInterval(function () {
   var p = G.p; if (!p || !G.map) return; p.ach = p.ach || [];

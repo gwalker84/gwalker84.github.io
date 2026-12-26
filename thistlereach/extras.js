@@ -132,7 +132,7 @@ function homeOf(id) {
   return where.filter(function (w, i, a) { return a.indexOf(w) === i; }).slice(0, 4).join(', ') || 'somewhere out there';
 }
 X.journalHtml = function () {
-  var p = G.p, b = p.bestiary || {}, ids = Object.keys(M).filter(function (k) { return !M[k].guard; }).sort(function (a, c) { return (M[a].boss ? 1 : 0) - (M[c].boss ? 1 : 0) || M[a].sk - M[c].sk; });
+  var p = G.p, b = p.bestiary || {}, ids = Object.keys(M).filter(function (k) { return !M[k].guard && !M[k].glow && !M[k].packer; }).sort(function (a, c) { return (M[a].boss ? 1 : 0) - (M[c].boss ? 1 : 0) || M[a].sk - M[c].sk; });
   var got = X.titles(), h = '<h3>Titles</h3><p class="small">Your title shows above your name to friends in your room. Now showing: <b>' + esc(p.title && TITLE[p.title] ? TITLE[p.title].name : 'no title') + '</b>.</p><div class="list">';
   if (!got.length) h += '<p class="mut small">No titles yet. Defeat creatures, find towns and train skills to earn them.</p>';
   got.forEach(function (t) { h += '<div class="rec"><span class="ic">🏅</span><div class="grow"><b>' + esc(t.name) + '</b><br><small class="mut">' + esc(t.how) + '</small></div>' + (p.title === t.id ? '<button class="sm g" data-act="settitle" data-v="" data-fk="tt0">Hide</button>' : '<button class="sm" data-act="settitle" data-v="' + t.id + '" data-fk="tt' + t.id + '">Show</button>') + '</div>'; });

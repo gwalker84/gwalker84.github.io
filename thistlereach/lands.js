@@ -17,6 +17,7 @@ function townOf(m, id) { return (m.towns || []).filter(function (q) { return q.i
 function townName(id) { var m = TR.getMap('world'), t = townOf(m, id); return t ? t.name : id; }
 TR.NPC_TABS = TR.NPC_TABS || {}; TR.npcTabs = TR.npcTabs || {};
 var TOWNS = ['thistle', 'amber', 'dunmere', 'greyfell'];
+L.open3 = function (m, x, y) { return open3(m, x, y); }; L.biomeSpots = function () { return biomeSpots.apply(null, arguments); };
 L.townOfNpc = function (d) { return d && d.town ? d.town : 'thistle'; };
 
 /* ================= finding places in the world ================= */

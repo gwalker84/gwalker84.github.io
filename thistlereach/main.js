@@ -16,10 +16,11 @@ TR.lookOf = function (p) { return lookOf(p); };
 function lookOf(p) {
   var e = p.eq, ch = e.chest, mat = ch && TR.matOf(ch);
   var o = { skin: p.look.skin, hair: p.look.hair, tunic: p.look.tunic, legs: '#4a3a2a', dir: p.dir, back: p.back, step: p.step, hurt: p.hurtT, swing: p.swing };
-  if (ch && mat) { if (TR.GEAR[ch.g].kind === 'metal') o.armor = mat.col; else if (ch.g === 'robe') { o.tunic = mat.col === '#d9cfb8' ? p.look.tunic : mat.col; } else o.armor = mat.col; }
-  if (e.legs) { var lm = TR.matOf(e.legs); if (lm) o.legs = lm.col; }
-  if (e.feet) { var fm = TR.matOf(e.feet); if (fm) o.boots = fm.col; }
-  if (e.head) { var hm = TR.matOf(e.head); if (TR.GEAR[e.head.g].kind === 'metal') o.helm = hm.col; else o.hat = hm ? hm.col : '#555'; }
+  if (ch && mat) { if (TR.GEAR[ch.g].kind === 'metal') o.armor = mat.col; else if (ch.g === 'robe') { o.tunic = ch.dye || (mat.col === '#d9cfb8' ? p.look.tunic : mat.col); } else o.armor = ch.dye || mat.col; }
+  if (e.legs) { var lm = TR.matOf(e.legs); if (lm) o.legs = e.legs.dye || lm.col; }
+  if (e.feet) { var fm = TR.matOf(e.feet); if (fm) o.boots = e.feet.dye || fm.col; }
+  if (e.head) { var hm = TR.matOf(e.head); if (TR.GEAR[e.head.g].kind === 'metal') o.helm = hm.col; else o.hat = e.head.dye || (hm ? hm.col : '#555'); }
+  if (e.back) { var bm = TR.matOf(e.back); o.cloak = e.back.dye || (bm ? bm.col : '#6a3a2a'); }
   if (e.weapon) { o.weapon = e.weapon.g; var wm = TR.matOf(e.weapon); o.wcol = e.weapon.rar === 3 ? '#ffd34d' : wm ? wm.col : '#ccc'; }
   if (e.shield) { var sm = TR.matOf(e.shield); o.shield = e.shield.rar === 3 ? '#8a5cff' : sm ? sm.col : '#8a5e34'; }
   return o;
@@ -87,7 +88,7 @@ function chunk(m, cx, cy) {
 
 /* ---------------- light, weather and day/night ---------------- */
 var lc = null, lg = null, LS = 4, vig = null, vigKey = '';
-var LIGHTS = { candle: [3, '#ffb040'], torch: [4.2, '#ff9a30'], lamp: [4.5, '#ffd880'], campfire: [5, '#ff8a20'], forge: [4.2, '#ff7a20'], oven: [3, '#ff9a30'], lavapit: [4, '#ff5a10'], crystal: [2.6, null], ftree: [4, '#ffd880'], decorlit: [3.2, '#ffd880'], lostpack: [1.5, null] };
+var LIGHTS = { candle: [3, '#ffb040'], torch: [4.2, '#ff9a30'], lamp: [4.5, '#ffd880'], campfire: [5, '#ff8a20'], forge: [4.2, '#ff7a20'], oven: [3, '#ff9a30'], lavapit: [4, '#ff5a10'], crystal: [2.6, null], ftree: [4, '#ffd880'], decorlit: [3.2, '#ffd880'], moongate: [4, '#9ad8ff'], lostpack: [1.5, null] };
 TR.nightAmount = function () { if (G.opts.daynight === false || G.opts.fx === 'simple') return 0; var t = ((G.time + 320) / 960) % 1, c = Math.cos(t * Math.PI * 2); return TR.clamp((c - 0.25) / 0.75, 0, 1); };
 var amb = [];
 function ambient(dt, m, z, ts) {
@@ -354,6 +355,7 @@ function render() {
 function hpBar(x, y, w, frac, col) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(x - w / 2, y, w, 5); ctx.fillStyle = col; ctx.fillRect(x - w / 2 + 1, y + 1, (w - 2) * TR.clamp(frac, 0, 1), 3); }
 function drawMob(e, ts, z) {
   var sx = e.x * ts - cam.x, sy = e.y * ts - cam.y, M = e.M, mv = e.step !== e._ls; e._ls = e.step;
+  if (M.glow) { var gr0 = (M.size || 0.8) * 30 * z * (1 + Math.sin(G.time * 3 + (e.sx || 0)) * 0.08), gg0 = ctx.createRadialGradient(sx, sy - 6 * z, 2, sx, sy - 6 * z, gr0); gg0.addColorStop(0, M.glow + 'aa'); gg0.addColorStop(1, M.glow + '00'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gg0; ctx.beginPath(); ctx.arc(sx, sy - 6 * z, gr0, 0, 7); ctx.fill(); ctx.restore(); }
   ctx.save(); ctx.translate(sx, sy); ctx.scale(z, z); TR.drawMonster(ctx, 0, 0, M, { dir: e.dir, step: e.step, time: G.time, hurt: e.hurtT, seed: (e.sx || 0) * 1.7 + (e.sy || 0), pet: e.pet, moving: mv, glow: G.map.kind !== 'world' || TR.nightAmount() > 0.35 }); ctx.restore();
   if (e.pet) { var ly = sy - (M.size || 0.8) * 24 * z - 12 * z; hpBar(sx, ly, 30 * z, e.hp / e.max, '#5ad06a'); ctx.font = '600 ' + Math.round(10 * z) + 'px Lexend, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText('♥ ' + e.petName, sx, ly - 3 * z); ctx.fillStyle = '#ffb0c8'; ctx.fillText('♥ ' + e.petName, sx, ly - 3 * z); return; }
   if (e.hp < e.max || e === G.target) hpBar(sx, sy - (M.size || 0.8) * 24 * z - 10 * z, (M.boss || M.guard ? 60 : 30) * z, e.hp / e.max, M.ag === 0 ? '#ffe066' : '#ff5a4a');

@@ -289,7 +289,7 @@ TR.enterMap = function (id, x, y) {
   if (mir) m.mobs = m.mobs.filter(function (e) { return e.pet; }); else m.mobs.forEach(function (e) { if (e.net) { delete e.net; e.hp = 0; } });
   if (TR.net) TR.net.entered(id, mir);
   if (m.kind !== 'world') {
-    if (!mir && (!m.visited || G.now - (m.leftAt || 0) > 240)) { m.mobs = []; m.spawns.forEach(function (s) { if (s.boss && m.bossDeadAt && G.now - m.bossDeadAt < 600) return; spawnMob(m, s.id, s.x, s.y); }); }
+    if (!mir && (!m.visited || G.now - (m.leftAt || 0) > 240)) { m.mobs = []; m.spawns.forEach(function (s) { if (s.boss && m.bossDeadAt && G.now - m.bossDeadAt < 600) return; spawnMob(m, !s.boss && TR.glowPick ? TR.glowPick(s.id, m) : s.id, s.x, s.y); }); }
     m.visited = 1;
     Object.keys(m.objs).forEach(function (k) { var o = m.objs[k]; if (o.k === 'chest' && o.open && G.now - o.openAt > 600) o.open = 0; });
     if (!p.guide.dungeon) guideDone('dungeon');
@@ -912,7 +912,7 @@ function worldSpawns(dt) {
     var tot = tab.reduce(function (s, q) { return s + q[1]; }, 0), rr = Math.random() * tot, id = tab[0][0];
     for (var i = 0; i < tab.length; i++) { rr -= tab[i][1]; if (rr <= 0) { id = tab[i][0]; break; } }
     var M = TR.MONSTERS[id]; var n = id === 'wolf' && Math.random() < 0.5 ? 2 : 1;
-    for (var k = 0; k < n; k++) spawnMob(m, id, x + 0.5 + k * 0.6, y + 0.5);
+    for (var k = 0; k < n; k++) spawnMob(m, k === 0 && TR.glowPick ? TR.glowPick(id, m) : id, x + 0.5 + k * 0.6, y + 0.5);
     return;
   }
 }
