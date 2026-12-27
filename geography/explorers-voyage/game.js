@@ -588,6 +588,13 @@ function viewBox() {
   return b;
 }
 function arrow(x, y, vx, vy, L, cls) { var ex = x + vx * L, ey = y - vy * L, a = Math.atan2(-vy, vx), h = L * 0.35; return '<path class="' + cls + '" d="M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + ex.toFixed(1) + ' ' + ey.toFixed(1) + 'M' + (ex - h * Math.cos(a - 0.5)).toFixed(1) + ' ' + (ey - h * Math.sin(a - 0.5)).toFixed(1) + 'L' + ex.toFixed(1) + ' ' + ey.toFixed(1) + 'L' + (ex - h * Math.cos(a + 0.5)).toFixed(1) + ' ' + (ey - h * Math.sin(a + 0.5)).toFixed(1) + '"/>'; }
+function evWake(svg, fs) {
+  var t = S.trail, a = t[t.length - 1], b = t[Math.max(0, t.length - 3)], dx = X(a[0]) - X(b[0]), dy = Y(a[1]) - Y(b[1]), L = Math.hypot(dx, dy); if (L < 0.01) return;
+  var ux = dx / L, uy = dy / L, sx = X(S.pos[0]), sy = Y(S.pos[1]), g = '', NS = 'http://www.w3.org/2000/svg';
+  for (var i = 1; i <= 3; i++) { var bx = sx - ux * fs * (0.9 + i * 0.9), by = sy - uy * fs * (0.9 + i * 0.9), w = fs * (0.25 + i * 0.35);
+    g += '<path d="M' + (bx - uy * w).toFixed(1) + ' ' + (by + ux * w).toFixed(1) + 'L' + (sx - ux * fs * 0.6).toFixed(1) + ' ' + (sy - uy * fs * 0.6).toFixed(1) + 'L' + (bx + uy * w).toFixed(1) + ' ' + (by - ux * w).toFixed(1) + '" fill="none" stroke="#fff" stroke-opacity="' + (0.75 - i * 0.18).toFixed(2) + '" stroke-width="' + (fs * 0.12).toFixed(2) + '" stroke-linecap="round"/>'; }
+  var gg = document.createElementNS(NS, 'g'); gg.setAttribute('pointer-events', 'none'); gg.innerHTML = g; var ship = svg.querySelector('.ship'); svg.insertBefore(gg, ship);
+}
 function draw() {
   if (!S) return;
   var b = viewBox(); view = b;
@@ -633,6 +640,8 @@ function draw() {
   if (S.trail.length > 1) h += '<path class="trail" d="M' + S.trail.map(P).join('L') + '"/>';
   h += '<text class="ship" x="' + X(S.pos[0]) + '" y="' + (Y(S.pos[1]) + fs * 0.5) + '" text-anchor="middle" font-size="' + fs * 1.7 + '" stroke-width="0">' + (S.mode === 'nav' && S.ship ? shipDef().i : '⛵') + '</text>';
   svg.innerHTML = h;
+  if (window.WLMapArt) { var sr = svg.querySelector('rect'); if (sr && WLGfx.q.fancy) sr.setAttribute('fill', 'none'); WLMapArt.apply(svg, { W: 3600, H: 1600, lat: function (y) { return 80 - y / 10; }, lon: function (x) { return x / 10 - 180; }, land: 'path.land', res: 1800, fine: 60, shallow: 4, nonScaling: true, seaBox: [x0, y0, vw, vh] }); }
+  if (window.WLGfx && WLGfx.q.fancy && S.trail.length > 1) evWake(svg, fs);
   svg.setAttribute('aria-label', 'Map. Your ' + (S.ships > 1 ? 'fleet' : 'ship') + ' is at ' + ll(S.pos[0], S.pos[1]) + '.' + (S.mode === 'nav' ? ' The port of ' + NAV.PORTS[MI.to].s + ' is at ' + ll(NAV.PORTS[MI.to].lon, NAV.PORTS[MI.to].lat) + '.' : ''));
   $('legend').innerHTML = '<span><i style="--c:var(--trail)"></i>Your route</span>' + (S.mode === 'hist' ? '<span><i style="--c:var(--route);border-top-style:dashed"></i>Real route ahead</span>' : '<span>🎯 Destination · <span style="color:#f2b632">●</span> Island ports to restock</span>') + (lay.wind ? '<span><i style="--c:var(--wind)"></i>Wind (blows toward the arrow)</span>' : '') + (lay.cur ? '<span><i style="--c:var(--cur)"></i>Ocean current</span>' : '');
 }
@@ -826,6 +835,7 @@ document.addEventListener('keydown', function (e) {
   }
 });
 window.EV_DEBUG = { get S() { return S; }, inLand: inLand, wind: function () { return todayWind(); }, speedFor: speedFor, DIRS: DIRS, resume: function (o) { closeModal(); resume(o); } };
+if (window.WLGfx) WLGfx.onChange(function () { if (S) draw(); });
 var rt = null; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (S) draw(); }, 200); });
 menu();
 })();

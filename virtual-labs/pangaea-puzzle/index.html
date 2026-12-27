@@ -46,7 +46,8 @@ canvas.drag{cursor:grabbing}
 <script src="/shared/explain-pics.js?v=1"></script>
 <script src="/shared/explain.js?v=2"></script>
 <script src="/shared/tracker.js"></script>
-<script src="/shared/game-save.js"></script>
+<script src="/shared/game-save.js"></script><script src="/shared/wl-gfx.js?v=1">
+</script>
 <script src="/shared/home-button.js" defer></script>
 </head><body>
 <header><a href="/labs/">← Walker Labs</a> · <a href="/virtual-labs/">Science Lab</a>
@@ -180,12 +181,26 @@ function drawClues(p,t){const T=DATA.P[p].t,px=1/view.s;
     ctx.fillStyle=c.col;ctx.beginPath();ctx.moveTo(x1+Math.cos(a)*h,y1+Math.sin(a)*h);ctx.lineTo(x1+Math.cos(a+2.5)*h,y1+Math.sin(a+2.5)*h);ctx.lineTo(x1+Math.cos(a-2.5)*h,y1+Math.sin(a-2.5)*h);ctx.closePath();ctx.fill();}}
  }
  ctx.restore();}
-function drawPiece(p,t,o){o=o||{};ctx.save();setT(ctx,t);ctx.fillStyle=col[p];ctx.fill(PATH[p],"evenodd");ctx.restore();
+let PZ={tex:null,seaKey:""};
+function pzTex(){if(PZ.tex)return PZ.tex;const S=256,c=WLGfx.canvas(S,S),x=c.getContext("2d"),img=x.createImageData(S,S),d=img.data;
+ for(let y=0;y<S;y++)for(let X=0;X<S;X++){const u=X/S*6.283,v=y/S*6.283,i=(y*S+X)*4,n=WLGfx.fbm(5+Math.cos(u)*2.2,5+Math.sin(u)*2.2+Math.cos(v)*2.2,4)+(WLGfx.noise(20+Math.cos(v)*9,20+Math.sin(v)*9+Math.cos(u)*9)-.5)*.4,k=(n-.5)*2;
+  d[i]=k>0?255:30;d[i+1]=k>0?255:35;d[i+2]=k>0?240:20;d[i+3]=Math.min(255,Math.abs(k)*80);}
+ x.putImageData(img,0,0);return PZ.tex=ctx.createPattern(c,"repeat");}
+function pzSea(){const key=W+"x"+H+"|"+col.dark;if(PZ.seaKey===key)return;PZ.seaKey=key;const c=WLGfx.canvas(W,H),x=c.getContext("2d"),img=x.createImageData(W,H),d=img.data,base=col.dark?[16,44,66]:[150,200,230];
+ for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,k=(WLGfx.fbm(X/120,y/120,4)-.5)*(col.dark?22:30)+(WLGfx.noise(X/9+y/30,y/6)-.5)*(col.dark?8:12),r=Math.hypot(X-W/2,y-H/2)/Math.hypot(W/2,H/2);d[i]=base[0]+k-r*18;d[i+1]=base[1]+k-r*14;d[i+2]=base[2]+k*1.2-r*8;d[i+3]=255;}
+ x.putImageData(img,0,0);cv.style.background="url("+c.toDataURL("image/jpeg",.88)+") center/100% 100%";}
+function drawPiece(p,t,o){o=o||{};const FX=window.WLGfx&&WLGfx.q.fancy;
+ if(FX){const lift=o.sel?9:4;ctx.save();setT(ctx,{x:t.x+lift*.6/view.s,y:t.y-lift/view.s,a:t.a});ctx.fillStyle=col.dark?"rgba(0,0,0,.45)":"rgba(10,40,70,.28)";ctx.fill(PATH[p],"evenodd");ctx.restore();
+  ctx.save();setT(ctx,t);ctx.lineJoin="round";ctx.lineWidth=8/view.s;ctx.strokeStyle=col.dark?"rgba(90,160,190,.35)":"rgba(225,245,252,.7)";ctx.stroke(PATH[p]);ctx.restore();}
+ ctx.save();setT(ctx,t);ctx.fillStyle=col[p];ctx.fill(PATH[p],"evenodd");
+ if(FX){ctx.clip(PATH[p],"evenodd");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=pzTex();ctx.fillRect(0,0,W,H);const gl=ctx.createLinearGradient(0,0,W,H);gl.addColorStop(0,"rgba(255,255,255,.18)");gl.addColorStop(1,"rgba(0,0,0,.12)");ctx.fillStyle=gl;ctx.fillRect(0,0,W,H);}
+ ctx.restore();
  drawClues(p,t);
  ctx.save();setT(ctx,t);ctx.lineJoin="round";ctx.lineWidth=(o.sel?3:1.2)/view.s;ctx.strokeStyle=o.sel?"#f2b632":col.coast;ctx.stroke(PATH[p]);ctx.restore();}
 function label(p,t,fixed){const [sx,sy]=toScreen(t.x,t.y);const txt=(fixed?"🔒 ":"")+NAME[p]+(st.done&&st.done[p]&&!fixed&&mode==="puz"?" ✓":"");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.font="600 "+(W<600?12:14)+"px Lexend,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
  ctx.lineWidth=4;ctx.strokeStyle=col.halo;ctx.strokeText(txt,sx,sy);ctx.fillStyle=col.lab;ctx.fillText(txt,sx,sy);}
-function draw(){if(!W)return;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=col.sea;ctx.fillRect(0,0,cv.width,cv.height);
+function draw(){if(!W)return;ctx.setTransform(1,0,0,1,0,0);if(window.WLGfx&&WLGfx.q.fancy&&mode!=="sea"){pzSea();ctx.clearRect(0,0,cv.width,cv.height);}else{cv.style.background="";PZ.seaKey="";ctx.fillStyle=col.sea;ctx.fillRect(0,0,cv.width,cv.height);}
+if(window.WLGfx)WLGfx.onChange(()=>{try{draw();}catch(e){}});
  if(mode==="sea"){drawSea();return;}
  const list=(st.show||[]).slice().sort((a,b)=>{const ka=(a===sel?3:st.done&&!st.done[a]&&st.pieces.indexOf(a)>=0?2:1)*10+ORDER.indexOf(a)/10,kb=(b===sel?3:st.done&&!st.done[b]&&st.pieces.indexOf(b)>=0?2:1)*10+ORDER.indexOf(b)/10;return ka-kb;});
  if(ghost){ctx.save();setT(ctx,DATA.P[ghost].t);ctx.lineWidth=3/view.s;ctx.setLineDash([8/view.s,6/view.s]);ctx.strokeStyle="#f2b632";ctx.stroke(PATH[ghost]);ctx.fillStyle="#f2b63233";ctx.fill(PATH[ghost],"evenodd");ctx.restore();}
@@ -213,10 +228,10 @@ function side(){const M=MIS[mi];let h=`<h2>${M.icon} ${esc(M.name)}</h2><p class
   h+=legendHTML();}
  else if(mode==="drift"){h+=`<p>Move the time machine slider under the board. Watch for the questions as the continents move.</p>`+legendHTML()+`<div class="row" style="margin-top:10px"><button type="button" id="bSea" ${st.t>0?"disabled":""}>🌊 Seafloor proof</button><button type="button" class="g" id="bBook">📖 Clue Book</button></div>${st.t>0?'<p class="sub">Slide the time machine all the way to today to open the seafloor.</p>':""}`;}
  else if(mode==="sea"){h+=seaSide();}
- h+=`<div class="row" style="margin-top:12px"><button type="button" class="g" id="bMenu">☰ Missions</button>${mode==="puz"?'<button type="button" class="g" id="bRestart">↺ Start over</button>':""}</div>`;
+ h+=`<div class="row" style="margin-top:12px"><button type="button" class="g" id="bMenu">☰ Missions</button>${mode==="puz"?'<button type="button" class="g" id="bRestart">↺ Start over</button>':""}<button type="button" class="g" id="gfx"></button></div>`;
  $("side").innerHTML=h;
  $("side").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{select(b.dataset.p);cv.focus({preventScroll:true});});
- const q=id=>$("side").querySelector("#"+id);if(q("bHint"))q("bHint").onclick=hint;if(q("bBook"))q("bBook").onclick=book;q("bMenu").onclick=menu;if(q("bRestart"))q("bRestart").onclick=()=>start(mi);if(q("bSea"))q("bSea").onclick=seaStart;bindSea();
+ const q=id=>$("side").querySelector("#"+id);if(q("bHint"))q("bHint").onclick=hint;if(q("bBook"))q("bBook").onclick=book;q("bMenu").onclick=menu;if(q("gfx")&&window.WLGfx)WLGfx.button(q("gfx"));if(q("bRestart"))q("bRestart").onclick=()=>start(mi);if(q("bSea"))q("bSea").onclick=seaStart;bindSea();
  $("hMis").textContent=M.icon+" "+M.name;$("hPlaced").textContent=mode==="puz"?placedN()+" of "+st.pieces.length+" placed":mode==="drift"?"Time machine":"Seafloor";}
 function chips(){document.querySelectorAll(".chip[data-layer]").forEach(b=>b.setAttribute("aria-pressed",String(layers.has(b.dataset.layer))));$("bNames").setAttribute("aria-pressed",String(names));}
 document.querySelectorAll(".chip[data-layer]").forEach(b=>b.onclick=()=>{const l=b.dataset.layer;layers.has(l)?layers.delete(l):layers.add(l);chips();side();draw();});

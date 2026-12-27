@@ -46,8 +46,10 @@ function drawMap() {
   h += t('wt', [-90.8, 27.6], 'Gulf of Mexico', 'middle') + t('wt', [-87.2, 48.1], 'Lake Superior', 'middle') + t('wt', [-86.2, 43.0], 'Lake Michigan', 'end');
   h += t('gt', [-100.6, 40.2], 'Great Plains', 'middle') + t('gt', [-92.6, 37.3], 'Ozark Plateau', 'middle') + t('gt', [-81.6, 37.6], 'Appalachian Mts.', 'middle');
   h += '<g id="g-nm">' + t('rt', [-92.2, 35.5], 'Arkansas R.', 'middle') + t('rt', [-90.6, 33.0], 'Mississippi R.', 'start') + t('rt', [-86.0, 37.85], 'Ohio R.', 'middle') + t('rt', [-94.6, 39.55], 'Missouri R.', 'middle') + t('rt', [-97.2, 33.55], 'Red R.', 'middle') + t('rt', [-96.6, 35.62], 'Canadian R.', 'middle') + t('rt', [-88.45, 36.3], 'Tennessee R.', 'end') + '</g>';
+  if (window.WLGfx && WLGfx.q.fancy) { var rf = ''; MP.rivers.forEach(function (r) { if (r[1] <= 2) rf += '<path class="rivflow" d="' + r[2] + '"/>'; }); h += '<g pointer-events="none">' + rf + '</g>'; }
   h += '<g id="g-route"></g><g id="g-pl"></g><g id="g-canoe"></g>';
   m.innerHTML = h;
+  if (window.WLMapArt) WLMapArt.apply(m, { W: MP.W, H: MP.H, lat: function (y) { return MP.lat1 - y / MP.k; }, lon: function (x) { return MP.lon0 + x / (MP.c * MP.k); }, land: 'path.land', water: 'path.lake', res: 1150, pad: 120, shallow: 5, nonScaling: true });
 }
 var LAB = { red: [0, 46, 'middle'], ouach: [26, 8, 'start'], plains: [0, 46, 'middle'], cahokia: [26, 8, 'start'], gulf: [0, 46, 'middle'], apps: [0, 46, 'middle'], lakes: [0, 46, 'middle'] };
 function drawPlaces() {
@@ -564,6 +566,7 @@ function menu() {
   } else $('cont').innerHTML = '';
 }
 $('bookbtn').onclick = book;
+if (window.WLGfx) WLGfx.onChange(function () { if (!$('game').classList.contains('hide')) { drawMap(); render(); } });
 window.__spiro = { get S() { return S; }, D: D, giveVal: function (a, b) { return giveVal(a, b); }, takeVal: function (a, b) { return takeVal(a, b); } };
 menu();
 })();

@@ -27,7 +27,47 @@ button.g{background:transparent;color:inherit;border-color:var(--line)}button:di
 .opts{display:grid;gap:8px;margin:12px 0}.opts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut);margin-top:8px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 label.ck{display:flex;gap:8px;align-items:center;font-size:15px;margin:8px 0}label.ck input{width:20px;height:20px}
-.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+.hide{display:none!important}
+.gfxrow{display:flex;justify-content:center;margin:12px 0 0}
+/* Graphics: Fancy (body.gfx-simple turns all of this off). Only changes how the cards look. */
+body:not(.gfx-simple) header{background:radial-gradient(circle at 85% 20%,#6d84e0 0,transparent 40%),linear-gradient(110deg,#3b4fa0,#22354f);position:relative;overflow:hidden}
+body:not(.gfx-simple) header::after{content:"";position:absolute;right:-30px;top:-40px;width:220px;height:220px;opacity:.18;background:#fff;-webkit-mask:var(--atom) center/contain no-repeat;mask:var(--atom) center/contain no-repeat;pointer-events:none}
+body:not(.gfx-simple){--atom:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cellipse rx='44' ry='16'/%3E%3Cellipse rx='44' ry='16' transform='rotate(60)'/%3E%3Cellipse rx='44' ry='16' transform='rotate(120)'/%3E%3Ccircle r='7' fill='%23000'/%3E%3Ccircle cx='44' r='3.6' fill='%23000'/%3E%3Ccircle cx='-22' cy='-38' r='3.6' fill='%23000'/%3E%3Ccircle cx='-22' cy='38' r='3.6' fill='%23000'/%3E%3C/svg%3E")}
+body:not(.gfx-simple) #play.panel{background:radial-gradient(120% 80% at 50% 0,color-mix(in srgb,#3b4fa0 10%,var(--card)),var(--card) 70%)}
+body:not(.gfx-simple) .ec{border-width:0;padding:8px 9px;isolation:isolate;overflow:hidden;
+ background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 34%,var(--card)) 0,color-mix(in srgb,var(--fc) 10%,var(--card)) 48%,var(--card) 100%);
+ box-shadow:inset 0 0 0 3px var(--fc),inset 0 0 0 5px color-mix(in srgb,#fff 55%,var(--fc)),0 6px 14px -6px color-mix(in srgb,var(--fc) 70%,#000),0 2px 4px #0002;
+ transition:transform .18s ease,box-shadow .18s ease}
+body:not(.gfx-simple) .ec::before{content:"";position:absolute;z-index:-1;right:-26px;top:10px;width:118px;height:118px;background:var(--fc);opacity:.2;-webkit-mask:var(--atom) center/contain no-repeat;mask:var(--atom) center/contain no-repeat}
+body:not(.gfx-simple) .ec .s{display:inline-block;padding:2px 8px 4px;margin:4px 0 2px -2px;border-radius:10px;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 80%,#fff),color-mix(in srgb,var(--fc) 75%,#000));text-shadow:0 2px 0 #0004;box-shadow:inset 0 1px 0 #fff6,0 3px 8px -3px color-mix(in srgb,var(--fc) 80%,#000)}
+body:not(.gfx-simple) .ec dl{background:color-mix(in srgb,var(--card) 82%,transparent);border-radius:8px;padding:2px 4px;margin:6px -3px 0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 30%,transparent)}
+body:not(.gfx-simple) .ec[data-r="rare"],body:not(.gfx-simple) .ec[data-r="epic"]{background-size:100% 100%}
+body:not(.gfx-simple) .ec[data-r="rare"]::after,body:not(.gfx-simple) .ec[data-r="epic"]::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffffff70 42%,#c8f4ff55 48%,#ffe0fa50 54%,transparent 66%);background-size:260% 100%;background-position:120% 0;animation:ecSheen 4.5s ease-in-out infinite}
+body:not(.gfx-simple) .ec[data-r="epic"]{box-shadow:inset 0 0 0 3px var(--fc),inset 0 0 0 5px #ffd76a,0 0 16px -2px #f2b63299,0 6px 14px -6px color-mix(in srgb,var(--fc) 70%,#000)}
+body:not(.gfx-simple) .ec .r{font-size:15px;color:#f2b632;text-shadow:0 0 6px #f2b632aa}
+@keyframes ecSheen{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
+@media (hover:hover){body:not(.gfx-simple) .ec:not(:disabled):hover{transform:translateY(-6px) rotate(-1deg);box-shadow:inset 0 0 0 3px var(--fc),inset 0 0 0 5px color-mix(in srgb,#fff 55%,var(--fc)),0 14px 22px -8px color-mix(in srgb,var(--fc) 75%,#000)}}
+body:not(.gfx-simple) .ec.pick{outline:none;transform:translateY(-8px);box-shadow:inset 0 0 0 3px var(--fc),inset 0 0 0 5px #ffd76a,0 0 0 4px #f2b632,0 0 22px 2px #f2b63299}
+body:not(.gfx-simple) .ec.used{opacity:.3;filter:grayscale(.7)}
+body:not(.gfx-simple) .ec.win{box-shadow:inset 0 0 0 3px var(--fc),inset 0 0 0 5px #9be8b3,0 0 0 4px #2e9d52,0 0 26px 4px #2e9d5288;animation:ecWin .7s ease-out}
+body:not(.gfx-simple) .ec.lose{box-shadow:inset 0 0 0 3px var(--fc),0 0 0 4px #c92a2a;filter:saturate(.6) brightness(.92);animation:ecLose .45s ease-out}
+@keyframes ecWin{0%{transform:scale(.8) rotate(-6deg);opacity:.3}60%{transform:scale(1.07) rotate(1deg);opacity:1}100%{transform:none}}
+@keyframes ecLose{0%{transform:scale(.8);opacity:.3}50%{transform:translateX(-6px)}75%{transform:translateX(5px)}100%{transform:none}}
+body:not(.gfx-simple) .arena{position:relative;padding:14px 4px;border-radius:16px;background:radial-gradient(60% 90% at 50% 50%,color-mix(in srgb,#3b4fa0 16%,transparent),transparent 70%)}
+body:not(.gfx-simple) .vs{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:24px;background:radial-gradient(circle at 35% 30%,#ffd76a,#f2622a 70%);box-shadow:0 0 0 4px color-mix(in srgb,#f2b632 35%,transparent),0 6px 16px -4px #c2410c;text-shadow:0 2px 0 #0005}
+body:not(.gfx-simple) #myC>p,body:not(.gfx-simple) #aiC>p{width:150px;height:210px;margin:0;display:grid;place-items:center;text-align:center;padding:14px;border-radius:14px;font-weight:600}
+body:not(.gfx-simple) #myC>p{border:3px dashed var(--line);background:color-mix(in srgb,var(--card) 70%,transparent)}
+body:not(.gfx-simple) #aiC>p{color:#fff!important;background:radial-gradient(circle at 50% 42%,#ffffff26 0 18%,transparent 19%),repeating-linear-gradient(45deg,#ffffff12 0 6px,transparent 6px 14px),linear-gradient(160deg,#4f63c4,#22354f);box-shadow:inset 0 0 0 3px #ffffff40,inset 0 0 0 6px #22354f,0 8px 16px -6px #000a;position:relative;overflow:hidden}
+body:not(.gfx-simple) #aiC>p::before{content:"";position:absolute;inset:30px;background:#fff;opacity:.16;-webkit-mask:var(--atom) center/contain no-repeat;mask:var(--atom) center/contain no-repeat;animation:ecSpin 14s linear infinite}
+@keyframes ecSpin{to{transform:rotate(360deg)}}
+body:not(.gfx-simple) .cat{display:inline-block;margin:6px auto;padding:6px 18px;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,#3b4fa0 14%,var(--card)),var(--card));box-shadow:0 0 0 1px var(--line)}
+body:not(.gfx-simple) #play:has(.arena){text-align:center}body:not(.gfx-simple) #play:has(.arena) .score,body:not(.gfx-simple) #play:has(.arena) h3{text-align:left}
+body:not(.gfx-simple) .opp button{position:relative;overflow:hidden;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 14%,var(--card)),var(--card) 60%);box-shadow:0 6px 14px -8px color-mix(in srgb,var(--c) 70%,#000);transition:transform .18s}
+body:not(.gfx-simple) .opp button::after{content:"";position:absolute;right:-20px;bottom:-24px;width:110px;height:110px;background:var(--c);opacity:.13;-webkit-mask:var(--atom) center/contain no-repeat;mask:var(--atom) center/contain no-repeat}
+@media (hover:hover){body:not(.gfx-simple) .opp button:not(:disabled):hover{transform:translateY(-3px)}}
+body:not(.gfx-simple) .pt div.have{background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 55%,#fff),color-mix(in srgb,var(--fc) 30%,transparent));box-shadow:inset 0 1px 0 #fff8,0 2px 5px -2px color-mix(in srgb,var(--fc) 80%,#000)}
+@media (prefers-reduced-motion:reduce){body:not(.gfx-simple) .ec,body:not(.gfx-simple) .ec::after,body:not(.gfx-simple) #aiC>p::before{animation:none!important;transition:none}}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
 </style></head><body>
 <header><a href="/labs/">← Walker Labs</a><h1>⚛️ Element Card Battles</h1><p>Collect element cards and battle with their real properties. Win battles to earn new packs.</p></header>
 <main>
@@ -43,6 +83,7 @@ label.ck{display:flex;gap:8px;align-items:center;font-size:15px;margin:8px 0}lab
 <li>Turn on <b>Hide the numbers</b> to play with only names, families, and states of matter. You'll need to know your periodic table trends, and wins earn a bigger pack.</li></ol>
 <p><b>What the properties mean:</b> <b>Atomic number</b> is the number of protons in each atom. <b>Atomic mass</b> is how heavy an atom is. <b>Melting point</b> is the temperature where the solid turns to liquid. <b>Density</b> is how much mass is packed into each cubic centimeter. <b>Reactivity</b> is a game score from 0 to 10 for how easily the element reacts with other substances.</p></section>
 </main>
+<div class="gfxrow"><button class="g" id="gfx" type="button">Graphics</button></div>
 <div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
 <footer>Element Card Battles · Walker Labs · Mr. Walker's Science Lab · 7.PS1.1, 5.PS1.3</footer>
 <script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=2"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
@@ -75,7 +116,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem("ecbSave")||"null");
  const start=["H","He","C","N","O","Na","Fe","Cu"];return{col:start,wins:[0,0,0],beat:0};}
 function store(){localStorage.setItem("ecbSave",JSON.stringify(SAVE));}
 function card(e,o={}){const f=FAM[e.fam],cat=o.cat,hideN=o.hide;
- return`<button class="ec ${o.cls||""}" style="--fc:${f[1]}" ${o.dis?"disabled":""} data-s="${e.s}" aria-label="${e.n}, ${f[0]}"><span class="r" title="${rar(e)}">${RI[rar(e)]}</span><div class="z">${e.z}</div><div class="s">${e.s}</div><div class="nm">${e.n}</div><div class="fam">${f[0]} · ${e.state}</div>
+ return`<button class="ec ${o.cls||""}" data-r="${rar(e)}" style="--fc:${f[1]}" ${o.dis?"disabled":""} data-s="${e.s}" aria-label="${e.n}, ${f[0]}"><span class="r" title="${rar(e)}">${RI[rar(e)]}</span><div class="z">${e.z}</div><div class="s">${e.s}</div><div class="nm">${e.n}</div><div class="fam">${f[0]} · ${e.state}</div>
  ${hideN?"":`<dl>${CATS.map(([k,l,u])=>`<dt>${l}</dt><dd class="${cat===k?"hl":""}">${fmt(k,e[k])}${k==="den"||k==="mp"?"":""}</dd>`).join("")}</dl>`}</button>`;}
 function tab(t){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));["play","col","how"].forEach(x=>$(x).classList.toggle("hide",x!==t));if(t==="col")col();}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
@@ -127,5 +168,6 @@ function pack(n,tier){const q=question();
    $("box").innerHTML=`<h2>Your new cards</h2><div class="hand">${got.map(e=>card(e,{dis:true})).join("")}</div><p style="text-align:center">${SAVE.col.length} of ${E.length} elements collected.</p><div style="text-align:center"><button id="cl">Keep battling</button></div>`;$("cl").onclick=()=>{$("ov").classList.add("hide");menu();};$("cl").focus();};});}
 menu();
 </script>
+<script src="/shared/wl-gfx.js"></script><script>if(window.WLGfx){const sy=()=>document.body.classList.toggle("gfx-simple",!WLGfx.q.fancy);sy();WLGfx.button(document.getElementById("gfx"));WLGfx.onChange(sy);}</script>
 <script src="/shared/home-button.js" defer></script>
 </body></html>
