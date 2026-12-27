@@ -26,6 +26,11 @@ button.g{background:transparent;color:inherit;border-color:var(--line)}button:di
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .ok{color:#2e7d4f}.bad{color:#c92a2a}.hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
 canvas{width:100%;height:auto;display:block}
+.mapw{position:relative;border-radius:14px;overflow:hidden}.mapw canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:14px}
+.map.art{position:relative;background:transparent;box-shadow:inset 0 0 0 2px var(--line)}.map.art .t{background:transparent;border-color:transparent}.map.art .t:hover{background:#ffffff26;border-color:#ffffff88}.map.art .t .em{opacity:0}.map.art .t.dam .em,.map.art .t.spring .em{opacity:0}
+.map.art .t.sel{border-color:#f2b632;background:#f2b63233}.map.art .t.ok{box-shadow:inset 0 0 0 2px #1f8a45aa;background:#2e9d5214}.map.art .t small{background:#ffffffd9;color:#11202b;border-radius:6px;padding:0 3px;line-height:1.3}
+.pgbar{display:flex;justify-content:flex-end;margin:6px 0 0}
+
 </style></head><body>
 <header><a href="/labs/">← Walker Labs</a><h1>⚡ Power Grid Tycoon</h1><p>Power a growing town for 15 years. Keep the lights on, stay out of debt, and keep the air clean.</p></header>
 <main>
@@ -34,7 +39,7 @@ canvas{width:100%;height:auto;display:block}
 </main>
 <div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
 <footer>Power Grid Tycoon · Walker Labs · Mr. Walker's Science Lab</footer>
-<script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=2"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=2"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script><script src="/shared/wl-gfx.js?v=1"></script>
 <script>
 /* Plant types. mw = most it can make in one time slot. fuel = $M per MW made. co2 = smog per MW made. */
 const P={
@@ -100,8 +105,8 @@ function simYear(ev,cheap){const S=SC[G.s],ps=plants(),res=[];let bat=0,batCap=0
 const EV=[["","A normal year."],["heat","🥵 Heat wave! Air conditioners push summer day demand up 25%."],["cold","🥶 Cold snap! Heaters push winter night demand up 25%."],["still","🍃 A very still year. The wind farms barely spin."],["drought","🏜️ Drought! River levels drop, so dams make 60% less."],["gasspike","💸 Natural gas prices jump 60% this year."],["smoke","🌫️ Wildfire smoke dims the sun. Solar makes 40% less."],["factory","🏗️ A new factory is moving to town! More jobs means more people next year."]];
 function draw(){const S=SC[G.s],need=Math.round(G.pop*Math.max(...SLOTS.map(s=>s.dem))),f=firm(),ps=plants();
  app.innerHTML=`<div class="stats"><div>Year<b>${G.year} / 15</b></div><div>Money<b class="${G.money<0?"bad":""}">${fmt(G.money)}</b></div><div>Population<b>${G.pop.toFixed(0)},000</b></div><div>Happiness<b>${Math.round(G.happy)}%</b></div><div>Smog<b class="${G.smog>70?"bad":G.smog<40?"ok":""}">${Math.round(G.smog)}</b></div><div>Clean power<b>${Math.round(G.clean*100)}%</b></div></div>
- <div class="wrap"><div><div class="map" id="map" role="grid" aria-label="Town map">${G.grid.map((r,y)=>r.map((c,x)=>{const can=tool&&canBuild(tool,x,y);return`<button class="t ${c.t} ${sel&&sel[0]===x&&sel[1]===y?"sel":""} ${can?"ok":""}" data-x="${x}" data-y="${y}" aria-label="${c.p?P[c.p].n+(c.built>0?" (building)":""):{grass:"Empty land",hill:"Windy hill",water:"Water",town:"Town",dam:"Dam site",spring:"Hot spring"}[c.t]}">${c.p?P[c.p].e:{town:"🏘️",water:"",dam:"🏞️",spring:"♨️",hill:"⛰️",grass:""}[c.t]}${c.built>0?"<small>🚧</small>":c.old?"<small>old</small>":""}</button>`}).join("")).join("")}</div>
-  <p class="legend" style="margin:6px 0 0"><span>⛰️ windy hill</span><span>🏞️ dam site</span><span>♨️ hot spring</span><span>🟩 outline = you can build the selected plant there</span></p></div>
+ <div class="wrap"><div><div class="mapw"><canvas id="pgcv" aria-hidden="true"></canvas><div class="map art" id="map" role="grid" aria-label="Town map">${G.grid.map((r,y)=>r.map((c,x)=>{const can=tool&&canBuild(tool,x,y);return`<button class="t ${c.t} ${sel&&sel[0]===x&&sel[1]===y?"sel":""} ${can?"ok":""}" data-x="${x}" data-y="${y}" aria-label="${c.p?P[c.p].n+(c.built>0?" (building)":""):{grass:"Empty land",hill:"Windy hill",water:"Water",town:"Town",dam:"Dam site",spring:"Hot spring"}[c.t]}"><span class="em">${c.p?P[c.p].e:{town:"🏘️",water:"",dam:"🏞️",spring:"♨️",hill:"⛰️",grass:""}[c.t]}</span>${c.built>0?"<small>🚧</small>":c.old?"<small>old</small>":""}</button>`}).join("")).join("")}</div></div>
+  <p class="legend" style="margin:6px 0 0"><span>⛰️ windy hill</span><span>🏞️ dam site</span><span>♨️ hot spring</span><span>🟩 outline = you can build the selected plant there</span><button class="g" id="gfx" style="margin-left:auto;min-height:34px;padding:2px 10px;font-size:13px"></button></p></div>
  <div class="card"><h3>Build</h3><div class="pal">${Object.keys(P).map(k=>`<button data-k="${k}" class="${tool===k?"on":""}"><b>${P[k].e} ${P[k].n}</b><br>${P[k].kind==="Storage"?"stores "+P[k].mw+" MW":P[k].mw+" MW"} · ${fmt(P[k].cost)}</button>`).join("")}<button data-k="" class="${!tool?"on":""}"><b>🔍 Inspect</b><br>tap a plant to see or demolish it</button></div>
   <div class="info" id="info">${tool?`<b>${P[tool].e} ${P[tool].n}</b> (${P[tool].kind}): ${P[tool].d} Upkeep ${fmt(P[tool].up)}/yr${P[tool].fuel?", fuel "+fmt(P[tool].fuel*100)+" per 100 MW":""}.`:"Tap a plant on the map."}</div>
   <p style="margin:6px 0;font-size:14px">Peak demand: <b>${need} MW</b>. Power you can count on during a still winter night: <b class="${f<need?"bad":"ok"}">${f} MW</b>.</p>
@@ -111,13 +116,69 @@ function draw(){const S=SC[G.s],need=Math.round(G.pop*Math.max(...SLOTS.map(s=>s
   ${G.year>=6&&G.year<=8?`<p class="bad" style="font-size:14px;margin:8px 0 0">⚠️ Old Smoky shuts down at the end of year 8. Build replacement power before then.</p>`:""}</div></div>`;
  app.querySelectorAll(".pal button").forEach(b=>b.onclick=()=>{tool=b.dataset.k||null;sel=null;draw();});
  app.querySelectorAll(".t").forEach(b=>b.onclick=()=>tile(+b.dataset.x,+b.dataset.y));
- $("cheap").onchange=e=>G.cheap=e.target.checked;$("run").onclick=run;$("quit").onclick=menu;}
+ $("cheap").onchange=e=>G.cheap=e.target.checked;$("run").onclick=run;$("quit").onclick=menu;WLGfx.button($("gfx"));PGA.drawn="";}
 function tile(x,y){const c=G.grid[y][x];
  if(c.p){sel=[x,y];tool=null;draw();const p=P[c.p],refund=c.old?0:Math.round(p.cost*.3);$("info").innerHTML=`<b>${p.e} ${p.n}</b>${c.built>0?" (finishes next year)":""}${c.old?" (Old Smoky: shuts down after year 8)":""}. ${p.d}<br><button class="g" id="dem" style="margin-top:6px">Demolish${refund?" (get back "+fmt(refund)+")":""}</button>`;$("dem").onclick=()=>{G.money+=refund;c.p=null;c.old=false;c.built=0;sel=null;draw();};return;}
  if(!tool){$("info").textContent="Nothing built here. Pick a plant to build.";return;}
  if(!canBuild(tool,x,y)){$("info").innerHTML=`<span class="bad">Can't build a ${P[tool].n.toLowerCase()} there.</span> ${c.t==="water"?"You can't build on open water.":c.t==="town"?"That's where people live.":tool==="hydro"?"Dams go only on 🏞️ dam sites.":tool==="geo"?"Geothermal goes only on ♨️ hot springs.":tool==="nuke"?"Nuclear needs water right next to it for cooling.":c.t==="dam"?"Dam sites are saved for hydro dams.":"That spot is taken."}`;return;}
  if(G.money-P[tool].cost<-150){$("info").innerHTML=`<span class="bad">Not enough money.</span> The bank won't lend more than ${fmt(150)}.`;return;}
  G.money-=P[tool].cost;c.p=tool;c.built=tool==="nuke"?2:0;draw();}
+/* ---------- map art (drawn on a canvas under the map buttons; buttons stay the same) ---------- */
+const PGA={c:null,x:null,key:"",bg:null,t:0,last:0,dpr:1,cw:0,ch:0,cell:0,smoke:[]};
+function pgMapEls(){const m=$("map");return m?{m,c:$("pgcv")}:null;}
+function pgGeom(m){const W=m.clientWidth,H=m.clientHeight,pad=3,gap=3,cw=(W-pad*2-gap*11)/12,ch=(H-pad*2-gap*7)/8;return{W,H,pad,gap,cw,ch,cx:x=>pad+x*(cw+gap)+cw/2,cy:y=>pad+y*(ch+gap)+ch/2};}
+function pgTerrain(geo,dark){const dpr=PGA.dpr,c=WLGfx.canvas(geo.W*dpr,geo.H*dpr),x=c.getContext("2d");x.scale(dpr,dpr);const R=WLGfx.rng(G.s*97+5),m=SC[G.s].map,s=Math.min(geo.cw,geo.ch),des=G.s===2;
+ const gcol=des?(dark?"#5a4a2c":"#e2c98f"):(dark?"#2d4a24":"#a8d48a"),gcol2=des?(dark?"#4a3c22":"#d4b676"):(dark?"#24401d":"#94c676");
+ const gr=x.createLinearGradient(0,0,0,geo.H);gr.addColorStop(0,gcol);gr.addColorStop(1,gcol2);x.fillStyle=gr;x.fillRect(0,0,geo.W,geo.H);
+ if(WLGfx.q.fancy){for(let i=0;i<900;i++){const px=R()*geo.W,py=R()*geo.H,n=WLGfx.fbm(px/60,py/60,2);x.fillStyle=n>.55?"rgba(255,255,255,.07)":"rgba(0,40,0,.08)";x.beginPath();x.arc(px,py,2+R()*5,0,7);x.fill();}}
+ const T=(xx,yy)=>{const r=m[yy];return r?TER[r[xx]]:null};
+ // water bodies (connected)
+ const wc=dark?"#1f5a80":"#5aaee0",wc2=dark?"#174766":"#3f93cc";
+ for(let pass=0;pass<2;pass++)for(let yy=0;yy<8;yy++)for(let xx=0;xx<12;xx++){const t=T(xx,yy);if(t!=="water"&&t!=="dam")continue;const X=geo.cx(xx),Y=geo.cy(yy),rr=s*.62+(pass?0:5);
+  x.fillStyle=pass?wc:(des?"#c8a868":"#d9c88a");x.beginPath();x.arc(X,Y,rr,0,7);x.fill();
+  [[1,0],[0,1]].forEach(([a,b])=>{const t2=T(xx+a,yy+b);if(t2==="water"||t2==="dam"){x.beginPath();if(a)x.rect(X,Y-rr,geo.cw+geo.gap,rr*2);else x.rect(X-rr,Y,rr*2,geo.ch+geo.gap);x.fill();}});}
+ for(let yy=0;yy<8;yy++)for(let xx=0;xx<12;xx++){const t=T(xx,yy),X=geo.cx(xx),Y=geo.cy(yy);
+  if(t==="water"||t==="dam"){x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=1.2;for(let k=0;k<2;k++){const yy2=Y-s*.15+k*s*.3;x.beginPath();x.moveTo(X-s*.25,yy2);x.quadraticCurveTo(X,yy2-3,X+s*.25,yy2);x.stroke();}x.fillStyle=WLGfx.rgba(wc2,.25);x.beginPath();x.arc(X+s*.12,Y+s*.1,s*.3,0,7);x.fill();}
+  if(t==="hill"){[[-.16,.1,.5],[.22,.2,.38]].forEach(([a,b,r])=>{const hx=X+a*s,hy=Y+b*s,hr=r*s;const hg=x.createLinearGradient(hx-hr,hy-hr,hx+hr*.6,hy);hg.addColorStop(0,des?"#f0cf8a":dark?"#7a9a52":"#d9e6a0");hg.addColorStop(1,des?"#9a6a30":dark?"#2f4a20":"#5f8a3c");x.fillStyle=hg;x.beginPath();x.moveTo(hx-hr*1.2,hy+hr*.35);x.quadraticCurveTo(hx-hr*.3,hy-hr*1.3,hx+hr*.3,hy-hr*.8);x.quadraticCurveTo(hx+hr*.9,hy-hr*.4,hx+hr*1.2,hy+hr*.35);x.closePath();x.fill();});}
+  if(t==="spring"){x.fillStyle="#e8a070";x.beginPath();x.ellipse(X,Y+s*.05,s*.36,s*.24,0,0,7);x.fill();const sg=x.createRadialGradient(X,Y,1,X,Y+s*.05,s*.28);sg.addColorStop(0,"#bff3ff");sg.addColorStop(1,"#3fb4c9");x.fillStyle=sg;x.beginPath();x.ellipse(X,Y+s*.05,s*.27,s*.17,0,0,7);x.fill();}
+  if(t==="town"){const rr=WLGfx.rng(xx*13+yy*7+1);for(let k=0;k<4;k++){const hx=X+(k%2?.18:-.2)*s+(rr()-.5)*s*.08,hy=Y+(k<2?-.16:.18)*s,w=s*(.22+rr()*.06),h=w*.7,col=["#f2e6d0","#e8d3b0","#d9e4ef","#f0dada"][k];
+    x.fillStyle="rgba(0,0,0,.18)";x.fillRect(hx-w/2+2,hy-h/2+3,w,h);x.fillStyle=col;x.fillRect(hx-w/2,hy-h/2,w,h);x.fillStyle=["#b5462f","#4a5f8a","#7a4a2a","#3f7a4a"][k];x.beginPath();x.moveTo(hx-w*.62,hy-h/2+1);x.lineTo(hx,hy-h*1.15);x.lineTo(hx+w*.62,hy-h/2+1);x.closePath();x.fill();
+    x.fillStyle=dark?"#ffd66b":"#6a8bb0";x.fillRect(hx-w*.25,hy-h*.15,w*.18,h*.25);x.fillRect(hx+w*.08,hy-h*.15,w*.18,h*.25);}}
+  if(t==="grass"&&!(m[yy][xx]==="C")&&R()<.55){const n=1+Math.floor(R()*3);for(let k=0;k<n;k++){const tx=X+(R()-.5)*s*.7,ty=Y+(R()-.5)*s*.7,tr=s*(.08+R()*.06);x.fillStyle="rgba(0,0,0,.15)";x.beginPath();x.ellipse(tx+2,ty+tr*.9,tr,tr*.4,0,0,7);x.fill();
+    if(des){x.fillStyle="#5d8a3a";x.fillRect(tx-tr*.2,ty-tr*1.4,tr*.4,tr*2);x.fillRect(tx-tr*.8,ty-tr*.8,tr*.35,tr*.6);x.fillRect(tx+tr*.45,ty-tr,tr*.35,tr*.7);}
+    else{x.fillStyle="#6b4a2a";x.fillRect(tx-1,ty,2,tr*.8);const tg=x.createRadialGradient(tx-tr*.3,ty-tr*.5,1,tx,ty-tr*.2,tr*1.1);tg.addColorStop(0,dark?"#4f8a3c":"#7cc45a");tg.addColorStop(1,dark?"#1f4a1a":"#3a7a2a");x.fillStyle=tg;x.beginPath();x.arc(tx,ty-tr*.3,tr,0,7);x.fill();}}}}
+ if(WLGfx.q.fancy){const v=x.createRadialGradient(geo.W/2,geo.H/2,geo.H*.3,geo.W/2,geo.H/2,geo.W*.7);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.18)");x.fillStyle=v;x.fillRect(0,0,geo.W,geo.H);}
+ return c;}
+function pgPlant(x,k,X,Y,s,t,fancy,building,old){const A=fancy?t:0;x.save();x.translate(X,Y);x.fillStyle="rgba(0,0,0,.22)";x.beginPath();x.ellipse(0,s*.32,s*.42,s*.1,0,0,7);x.fill();
+ const box=(bx,by,w,h,c1,c2)=>{const gg=x.createLinearGradient(bx,by,bx+w,by);gg.addColorStop(0,c1);gg.addColorStop(1,c2);x.fillStyle=gg;x.fillRect(bx,by,w,h);};
+ const puff=(px,py,col,n,rate,size)=>{if(!fancy){x.fillStyle=col;x.beginPath();x.arc(px+s*.05,py-s*.12,size*s*.6,0,7);x.fill();return;}for(let i=0;i<n;i++){const ph=(A*rate+i/n)%1;x.globalAlpha=(1-ph)*.75;x.fillStyle=col;x.beginPath();x.arc(px+ph*s*.25+Math.sin(ph*6+i)*s*.03,py-ph*s*.5,size*s*(.4+ph*.9),0,7);x.fill();}x.globalAlpha=1;};
+ if(k==="coal"){box(-s*.34,-s*.02,s*.62,s*.32,old?"#8a6a5a":"#8a8f96",old?"#5a4034":"#575c63");x.fillStyle="#3a3f45";x.fillRect(-s*.34,-s*.06,s*.62,s*.05);box(s*.12,-s*.36,s*.1,s*.36,"#9a7a6a","#6a4a3a");box(-s*.12,-s*.3,s*.1,s*.3,"#9a7a6a","#6a4a3a");x.fillStyle="#fff1b0";for(let i=0;i<3;i++)x.fillRect(-s*.28+i*s*.12,s*.08,s*.06,s*.07);puff(s*.17,-s*.38,"#6d6d6d",4,.35,.09);puff(-s*.07,-s*.32,"#7d7d7d",4,.3,.08);}
+ else if(k==="gas"){box(-s*.36,0,s*.4,s*.3,"#c9ced4","#8f969e");[[s*.17,.06],[s*.31,.12]].forEach(([cx,cy])=>{const tg=x.createRadialGradient(cx-s*.04,cy*s-s*.04,1,cx,cy*s,s*.13);tg.addColorStop(0,"#ffffff");tg.addColorStop(1,"#a9b2bb");x.fillStyle=tg;x.beginPath();x.arc(cx,cy*s+s*.06,s*.12,0,7);x.fill();});box(-s*.22,-s*.26,s*.07,s*.26,"#b0b6bd","#7a8189");const f=fancy?.8+.3*Math.sin(t*18):1;x.fillStyle="#ff9a2a";x.beginPath();x.moveTo(-s*.215,-s*.27);x.quadraticCurveTo(-s*.26,-s*.36*f,-s*.185,-s*.44*f);x.quadraticCurveTo(-s*.14,-s*.34*f,-s*.15,-s*.27);x.fill();x.fillStyle="#ffe36a";x.beginPath();x.arc(-s*.185,-s*.31,s*.025,0,7);x.fill();}
+ else if(k==="nuke"){x.fillStyle="#d8dde2";x.beginPath();x.moveTo(-s*.08,s*.3);x.quadraticCurveTo(-s*.02,0,-s*.12,-s*.28);x.lineTo(s*.2,-s*.28);x.quadraticCurveTo(s*.1,0,s*.16,s*.3);x.closePath();x.fill();x.fillStyle="#a8b0b8";x.beginPath();x.moveTo(s*.06,s*.3);x.quadraticCurveTo(s*.12,0,s*.2,-s*.28);x.lineTo(s*.17,-s*.28);x.quadraticCurveTo(s*.08,0,s*.02,s*.3);x.fill();
+  const dg=x.createRadialGradient(-s*.28,s*.04,1,-s*.24,s*.12,s*.18);dg.addColorStop(0,"#f4f6f8");dg.addColorStop(1,"#9aa3ab");x.fillStyle=dg;x.beginPath();x.arc(-s*.24,s*.18,s*.15,3.14,0);x.fill();x.fillRect(-s*.39,s*.18,s*.3,s*.1);puff(s*.04,-s*.3,"#ffffff",5,.25,.12);}
+ else if(k==="solar"){x.fillStyle="#7d8a96";for(let i=0;i<2;i++)for(let j=0;j<2;j++){const px=-s*.36+i*s*.38,py=-s*.22+j*s*.28;x.fillRect(px+s*.15,py+s*.15,s*.03,s*.09);x.save();x.translate(px,py);x.transform(1,0,-.35,1,0,0);const pg=x.createLinearGradient(0,0,s*.34,s*.2);pg.addColorStop(0,"#3a6fd8");pg.addColorStop(1,"#173a8a");x.fillStyle=pg;x.fillRect(s*.05,0,s*.32,s*.17);x.strokeStyle="rgba(200,220,255,.6)";x.lineWidth=.8;x.beginPath();for(let a=1;a<4;a++){x.moveTo(s*.05+a*s*.08,0);x.lineTo(s*.05+a*s*.08,s*.17);}x.moveTo(s*.05,s*.085);x.lineTo(s*.37,s*.085);x.stroke();
+  if(fancy){const gl=(t*.3+i*.3+j*.2)%1;x.fillStyle="rgba(255,255,255,"+(.35*Math.max(0,1-Math.abs(gl-.5)*4))+")";x.fillRect(s*.05+gl*s*.32-s*.03,0,s*.06,s*.17);}x.restore();x.fillStyle="#7d8a96";}}
+ else if(k==="wind"){[[-.18,.0,1],[.18,.08,.85]].forEach(([ox,oy,sc],i)=>{const hx=ox*s,hy=oy*s-s*.18*sc,H=s*.48*sc;x.strokeStyle="#e9edf1";x.lineWidth=Math.max(1.5,s*.035);x.beginPath();x.moveTo(hx,hy);x.lineTo(hx,hy+H);x.stroke();x.fillStyle="#cfd6dc";x.beginPath();x.arc(hx,hy,s*.03,0,7);x.fill();
+  const ang=A*(2.2+i*.4)+i;x.fillStyle="#f7f9fb";x.strokeStyle="#a8b3bc";x.lineWidth=.6;for(let b=0;b<3;b++){const a=ang+b*2.094;x.save();x.translate(hx,hy);x.rotate(a);x.beginPath();x.moveTo(0,-s*.015);x.lineTo(s*.26*sc,-s*.008);x.lineTo(s*.26*sc,s*.012);x.lineTo(0,s*.02);x.closePath();x.fill();x.stroke();x.restore();}});}
+ else if(k==="hydro"){box(-s*.4,-s*.1,s*.8,s*.22,"#c8ccd0","#8f959b");x.fillStyle="#6d747a";for(let i=0;i<4;i++)x.fillRect(-s*.34+i*s*.2,-s*.08,s*.08,s*.05);x.fillStyle="#7cc8f0";const sp=fancy?(t*2)%1:0;for(let i=0;i<3;i++){x.globalAlpha=.85;x.fillRect(-s*.28+i*s*.22,s*.12,s*.1,s*.18);x.fillStyle="#ffffff";x.globalAlpha=.7;x.fillRect(-s*.28+i*s*.22,s*.12+sp*s*.16,s*.1,s*.03);x.fillStyle="#7cc8f0";}x.globalAlpha=1;}
+ else if(k==="geo"){box(-s*.3,-s*.02,s*.36,s*.28,"#d9b89a","#a8806a");x.strokeStyle="#9aa3ab";x.lineWidth=s*.05;x.beginPath();x.moveTo(s*.06,s*.12);x.lineTo(s*.34,s*.12);x.lineTo(s*.34,s*.26);x.stroke();x.fillStyle="#c2553a";x.fillRect(-s*.24,-s*.1,s*.08,s*.1);puff(-s*.2,-s*.12,"#ffffff",4,.4,.08);puff(s*.3,s*.02,"#f0f0f0",3,.5,.06);}
+ else if(k==="bat"){for(let i=0;i<3;i++){const bx=-s*.36+i*s*.25,by=-s*.12;box(bx,by,s*.21,s*.34,"#3fbf6a","#1f7a40");x.fillStyle="#2a2f35";x.fillRect(bx+s*.07,by-s*.04,s*.07,s*.04);const on=fancy?((Math.floor(t*2)+i)%3):2;for(let j=0;j<3;j++){x.fillStyle=j<=on?"#c9ffd9":"rgba(0,0,0,.25)";x.fillRect(bx+s*.04,by+s*.24-j*s*.09,s*.13,s*.05);}}}
+ if(building){x.globalAlpha=.85;x.strokeStyle="#e0a020";x.lineWidth=Math.max(1.2,s*.025);for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(i*s*.15,s*.3);x.lineTo(i*s*.15,-s*.3);x.stroke();}x.beginPath();x.moveTo(-s*.32,-s*.1);x.lineTo(s*.32,-s*.1);x.moveTo(-s*.32,s*.12);x.lineTo(s*.32,s*.12);x.stroke();x.globalAlpha=1;}
+ x.restore();}
+function pgFrame(now){requestAnimationFrame(pgFrame);WLGfx.frame(now);const els=G&&pgMapEls();if(!els||!els.c)return;const dt=Math.min(.05,(now-PGA.last)/1000||0);PGA.last=now;
+ const fancy=WLGfx.q.fancy;PGA.t+=dt;const geo=pgGeom(els.m);if(geo.W<20)return;const dpr=Math.min(2,devicePixelRatio||1),dark=WLGfx.dark();
+ const key=G.s+"|"+geo.W+"x"+geo.H+"|"+dpr+"|"+dark+"|"+fancy;const c=els.c;
+ if(c.width!==Math.round(geo.W*dpr)||c.height!==Math.round(geo.H*dpr)){c.width=Math.round(geo.W*dpr);c.height=Math.round(geo.H*dpr);PGA.drawn="";}
+ if(PGA.key!==key){PGA.dpr=dpr;PGA.url="url("+pgTerrain(geo,dark).toDataURL("image/jpeg",.9)+") center/100% 100%";PGA.key=key;PGA.drawn="";}
+ if(c.dataset.k!==key){c.style.background=PGA.url;c.dataset.k=key;PGA.drawn="";}
+ const sig=JSON.stringify(G.grid.map(r=>r.map(q=>q.p?q.p+q.built:"")));if(!fancy&&PGA.drawn===sig)return;PGA.drawn=sig;
+ const x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,geo.W,geo.H);const s=Math.min(geo.cw,geo.ch);
+ // power lines from plants to nearest town tile
+ const towns=[];G.grid.forEach((r,yy)=>r.forEach((q,xx)=>{if(q.t==="town")towns.push([xx,yy]);}));
+ x.lineWidth=1.4;G.grid.forEach((r,yy)=>r.forEach((q,xx)=>{if(!q.p||q.built>0||!towns.length)return;let b=towns[0],bd=1e9;towns.forEach(tw=>{const d=Math.hypot(tw[0]-xx,tw[1]-yy);if(d<bd){bd=d;b=tw;}});const X1=geo.cx(xx),Y1=geo.cy(yy)+s*.2,X2=geo.cx(b[0]),Y2=geo.cy(b[1]),mx=(X1+X2)/2,my=(Y1+Y2)/2+Math.min(30,bd*6);
+  x.strokeStyle=dark?"rgba(200,210,220,.5)":"rgba(60,60,70,.55)";x.beginPath();x.moveTo(X1,Y1);x.quadraticCurveTo(mx,my,X2,Y2);x.stroke();
+  if(fancy){for(let i=0;i<2;i++){const f=(PGA.t*.6+i*.5+xx*.13)%1,px=(1-f)*(1-f)*X1+2*(1-f)*f*mx+f*f*X2,py=(1-f)*(1-f)*Y1+2*(1-f)*f*my+f*f*Y2;x.fillStyle="#ffe36a";x.globalAlpha=.9;x.beginPath();x.arc(px,py,2.4,0,7);x.fill();x.globalAlpha=1;}}}));
+ G.grid.forEach((r,yy)=>r.forEach((q,xx)=>{if(q.p)pgPlant(x,q.p,geo.cx(xx),geo.cy(yy),s*1.22,PGA.t+xx*.37+yy*.21,fancy,q.built>0,q.old);}));}
 function run(){const S=SC[G.s];const ev=G.year<=1?"":EV[Math.floor(Math.random()*EV.length)][0];
  const r=simYear(ev,G.cheap);const interest=G.money<0?-G.money*.1:0,profit=r.rev-r.fuel-r.up-interest;G.money+=profit;
  G.smog=Math.min(100,G.smog*.4+r.co2/6.5);G.clean=r.clean;
@@ -155,6 +216,7 @@ function end(broke){const S=SC[G.s],last=G.out.slice(-2).every(o=>o===0),pass=!b
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="again">Play ${S.n} again</button><button class="g" id="m">Choose another town</button></div></div>`;
  $("again").onclick=()=>start(G.s);$("m").onclick=menu;}
 menu();
+requestAnimationFrame(pgFrame);WLGfx.onChange(()=>{PGA.key="";});
 </script>
 <script src="/shared/home-button.js" defer></script>
 </body></html>

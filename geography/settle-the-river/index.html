@@ -37,7 +37,12 @@ button:focus-visible,textarea:focus-visible,summary:focus-visible,#map:focus-vis
 .grid{stroke:light-dark(#00000014,#ffffff12);stroke-width:1;fill:none;pointer-events:none}
 .cur{fill:none;stroke:#f2b632;stroke-width:4;pointer-events:none}.cur.kb{stroke-dasharray:6 4}
 .pin{fill:none;stroke:light-dark(#22354f,#e6f0ef);stroke-width:2.5;stroke-dasharray:5 4;pointer-events:none}
-.farm{fill:url(#farm);pointer-events:none}.town{font-size:34px;pointer-events:none}
+.farm{fill:url(#farm);pointer-events:none}
+.rivb .riv{stroke:light-dark(#d9c58c,#2a3d2a);fill:light-dark(#d9c58c,#2a3d2a)}.rivb circle.riv{stroke:none}.rivb .rap,.rivh .rap,.rivh circle{display:none}
+.rivh line.riv{stroke:#e8f6ff;stroke-opacity:.55;stroke-width:2px;stroke-dasharray:1.5 14;stroke-linecap:round;animation:rivflow 2.4s linear infinite}
+.simple .rivh{display:none}@keyframes rivflow{to{stroke-dashoffset:-48}}@media (prefers-reduced-motion:reduce){.rivh line.riv{animation:none}}
+.towng{pointer-events:none}.gfxb{min-height:32px;padding:2px 10px;font-size:13px}
+.town{font-size:34px;pointer-events:none}
 .heat{pointer-events:none}.hl{font:700 22px sans-serif;pointer-events:none}
 .cap{margin:6px 4px 0;font-size:14px;color:var(--mut)}
 .quick{margin:8px 4px 0;font-size:15px}
@@ -93,7 +98,7 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
 <div class="wrap">
 <div class="card mapc"><svg id="map" viewBox="0 0 720 480" tabindex="0" role="application" aria-label="Valley map. Use the arrow keys to move and Enter to pick a square."></svg>
 <p class="quick" id="quick" aria-live="polite"></p>
-<div class="legend" id="legend"></div>
+<div class="legend" id="legend"></div><div style="text-align:right;margin-top:4px"><button class="g gfxb" id="gfx" type="button"></button></div>
 <p class="cap" id="mapcap">Simplified map for learning. North is up. Each square is a possible town site.</p></div>
 <div class="side" id="side"></div>
 </div>
@@ -103,7 +108,7 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
 </main>
 <div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true" aria-labelledby="boxh"></div></div>
 <footer>Settle the River · Walker Labs · Mr. Walker's Social Studies Lab · Maps, numbers and events are simplified for learning.</footer>
-<script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=2"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=2"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script><script src="/shared/wl-gfx.js?v=1"></script>
 <script src="engine.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -173,6 +178,40 @@ function deco(c,x,y){const X=x*T,Y=y*T;
   case ".":return `<path class="deco" d="M${X+14} ${Y+28}v-6 M${X+32} ${Y+36}v-6" />`;
   case "O":return `<path class="deco" d="M${X+10} ${Y+20}q5-5 10 0t10 0 M${X+16} ${Y+34}q5-5 10 0t10 0" style="stroke:#ffffff40"/>`;
  }return "";}
+/* ---------- painted terrain (one picture per valley, drawn once and reused) ---------- */
+const ART={};
+function artColor(v){const d=document.createElement("i");d.style.color=v;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();const m=c.match(/\d+(\.\d+)?/g)||[0,0,0];return m.slice(0,3).map(Number);}
+function terrainArt(){const dark=matchMedia("(prefers-color-scheme: dark)").matches,fancy=!window.WLGfx||WLGfx.q.fancy,key=M.id+"|"+dark+"|"+fancy;if(ART[key])return ART[key];
+ const SC=1.5,Wd=720*SC,Ht=480*SC,c=document.createElement("canvas");c.width=Wd;c.height=Ht;const x=c.getContext("2d"),g=M.grid,W=STR.W,H=STR.H;
+ const cs=getComputedStyle(document.documentElement),col={};["g","F","B","H","M","W","S","D","w","O"].forEach(k=>col[k]=artColor("var(--t-"+k+")"));
+ const tk=(tx,ty)=>{tx=Math.max(0,Math.min(W-1,tx));ty=Math.max(0,Math.min(H-1,ty));const ch=g[ty][tx];return STR.isRiv(ch)?bank(tx,ty):cls(ch);};
+ const img=x.createImageData(Wd,Ht),d=img.data,N=WLGfx.noise,F=WLGfx.fbm;
+ for(let py=0;py<Ht;py++)for(let px=0;px<Wd;px++){const mx=px/SC,my=py/SC;
+  const wx=mx+(F(mx/40,my/40,2)-.5)*30,wy=my+(F(mx/40+9,my/40+3,2)-.5)*30;
+  const fx=wx/T-.5,fy=wy/T-.5,x0=Math.floor(fx),y0=Math.floor(fy),ax=fx-x0,ay=fy-y0;
+  // sharpen the blend so tiles stay readable but edges are soft
+  const sx=Math.min(1,Math.max(0,(ax-.3)/.4)),sy=Math.min(1,Math.max(0,(ay-.3)/.4)),ux=sx*sx*(3-2*sx),uy=sy*sy*(3-2*sy);
+  const c00=col[tk(x0,y0)],c10=col[tk(x0+1,y0)],c01=col[tk(x0,y0+1)],c11=col[tk(x0+1,y0+1)];
+  const n=fancy?(F(mx/22,my/22,3)-.5)*26+(N(mx/3.5,my/3.5)-.5)*8:0,i=(py*Wd+px)*4;
+  for(let k=0;k<3;k++){const a=c00[k]+(c10[k]-c00[k])*ux,b=c01[k]+(c11[k]-c01[k])*ux;d[i+k]=a+(b-a)*uy+n;}d[i+3]=255;}
+ x.putImageData(img,0,0);x.scale(SC,SC);
+ const R=WLGfx.rng(M.id.length*131+7),sh=(h,a)=>WLGfx.shade(h,a);
+ const tree=(tx,ty,r,dk)=>{x.fillStyle="rgba(0,0,0,.22)";x.beginPath();x.ellipse(tx+r*.4,ty+r*.9,r*.9,r*.35,0,0,7);x.fill();const gr=x.createRadialGradient(tx-r*.35,ty-r*.4,r*.1,tx,ty,r*1.1);gr.addColorStop(0,dk?"#4f9a4a":"#86c66a");gr.addColorStop(1,dk?"#173a1c":"#2f6a2f");x.fillStyle=gr;x.beginPath();x.arc(tx,ty,r,0,7);x.fill();};
+ for(let ty=0;ty<H;ty++)for(let tx=0;tx<W;tx++){const ch=g[ty][tx],X=tx*T,Y=ty*T;if(STR.isRiv(ch))continue;const k=cls(ch),many=fancy?1:.45;
+  if(k==="W"){const n=Math.round(9*many);for(let i=0;i<n;i++)tree(X+6+R()*36,Y+8+R()*34,5+R()*4,dark);}
+  else if(k==="M"){[[14,.95],[32,.75]].forEach(([ox,s])=>{const bx=X+ox,by=Y+42,h=30*s,w=16*s;x.fillStyle=dark?"#5d616a":"#8d8f94";x.beginPath();x.moveTo(bx-w,by);x.lineTo(bx,by-h);x.lineTo(bx+w,by);x.fill();x.fillStyle=dark?"#3b3e45":"#6a6c72";x.beginPath();x.moveTo(bx,by-h);x.lineTo(bx+w,by);x.lineTo(bx+w*.2,by);x.fill();x.fillStyle="#f4f6f8";x.beginPath();x.moveTo(bx,by-h);x.lineTo(bx-w*.32,by-h*.66);x.lineTo(bx-w*.05,by-h*.72);x.lineTo(bx+w*.12,by-h*.62);x.lineTo(bx+w*.3,by-h*.68);x.closePath();x.fill();});}
+  else if(k==="H"){[[16,30,15],[33,38,12]].forEach(([ox,oy,r])=>{const bx=X+ox,by=Y+oy,gr=x.createLinearGradient(bx-r,by-r,bx+r,by);gr.addColorStop(0,sh(dark?"#7a6a4a":"#e0cc9c",0));gr.addColorStop(1,sh(dark?"#3e3424":"#97804f",0));x.fillStyle=gr;x.beginPath();x.moveTo(bx-r*1.3,by+r*.3);x.quadraticCurveTo(bx-r*.2,by-r*1.4,bx+r*1.3,by+r*.3);x.closePath();x.fill();});}
+  else if(k==="S"){x.fillStyle=dark?"rgba(60,110,130,.45)":"rgba(120,170,190,.55)";for(let i=0;i<2;i++){x.beginPath();x.ellipse(X+10+R()*28,Y+12+R()*26,7+R()*5,3+R()*2,0,0,7);x.fill();}x.strokeStyle=dark?"#6f9a6a":"#4f7a4a";x.lineWidth=1.3;for(let i=0;i<Math.round(10*many);i++){const bx=X+5+R()*38,by=Y+14+R()*30;x.beginPath();x.moveTo(bx,by);x.lineTo(bx+(R()-.5)*3,by-6-R()*6);x.stroke();}}
+  else if(k==="D"){x.strokeStyle=dark?"rgba(255,230,170,.18)":"rgba(170,130,60,.35)";x.lineWidth=1.4;for(let i=0;i<3;i++){const by=Y+10+i*13+R()*4;x.beginPath();x.moveTo(X+4,by);x.quadraticCurveTo(X+24,by-7,X+44,by+1);x.stroke();}}
+  else if(k==="B"){x.strokeStyle=dark?"#3e3424":"#9a7f4f";x.lineWidth=2;x.beginPath();x.moveTo(X+4,Y+34);for(let i=0;i<5;i++)x.lineTo(X+8+i*9,Y+(i%2?26:34));x.stroke();x.strokeStyle="rgba(0,0,0,.15)";x.lineWidth=1;for(let i=0;i<5;i++){x.beginPath();x.moveTo(X+8+i*9,Y+34);x.lineTo(X+8+i*9,Y+42);x.stroke();}}
+  else if(k==="F"){x.strokeStyle=dark?"rgba(160,220,140,.18)":"rgba(70,130,50,.25)";x.lineWidth=1;for(let i=0;i<Math.round(8*many);i++){const bx=X+4+R()*40,by=Y+8+R()*36;x.beginPath();x.moveTo(bx,by);x.lineTo(bx+1,by-4);x.moveTo(bx+2,by);x.lineTo(bx+3.5,by-3);x.stroke();}}
+  else if(k==="g"){if(R()<.35)tree(X+10+R()*28,Y+12+R()*24,4+R()*2,dark);x.strokeStyle=dark?"rgba(200,230,150,.16)":"rgba(90,120,40,.3)";x.lineWidth=1;for(let i=0;i<Math.round(5*many);i++){const bx=X+4+R()*40,by=Y+8+R()*36;x.beginPath();x.moveTo(bx,by);x.lineTo(bx-1,by-4);x.moveTo(bx+2,by);x.lineTo(bx+3,by-4);x.stroke();}}
+  else if(k==="O"||k==="w"){x.strokeStyle="rgba(255,255,255,.28)";x.lineWidth=1.4;for(let i=0;i<2;i++){const bx=X+8+R()*20,by=Y+14+i*16;x.beginPath();x.moveTo(bx,by);x.quadraticCurveTo(bx+6,by-4,bx+12,by);x.quadraticCurveTo(bx+18,by+4,bx+24,by);x.stroke();}}}
+ // shorelines for sea and lakes
+ x.lineWidth=2.2;x.strokeStyle=dark?"rgba(210,190,140,.35)":"rgba(240,225,170,.85)";for(let ty=0;ty<H;ty++)for(let tx=0;tx<W;tx++){const ch=g[ty][tx];if(ch!=="O"&&ch!=="L")continue;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const n=STR.cell(M,tx+dx,ty+dy);if(n&&!STR.isWater(n)){x.beginPath();if(dx){const ex=tx*T+(dx>0?T:0);x.moveTo(ex,ty*T);x.lineTo(ex,ty*T+T);}else{const ey=ty*T+(dy>0?T:0);x.moveTo(tx*T,ey);x.lineTo(tx*T+T,ey);}x.stroke();}});}
+ if(fancy){const v=x.createRadialGradient(360,240,160,360,240,470);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.2)");x.fillStyle=v;x.fillRect(0,0,720,480);}
+ const b64=c.toDataURL("image/jpeg",.88).split(",")[1],bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ return ART[key]=URL.createObjectURL(new Blob([u],{type:"image/jpeg"}));}
 function farmed(){
  if(!S)return[];const n=Math.min(14,Math.floor(S.pop/900));if(!n)return[];
  const c=[];for(let y=0;y<STR.H;y++)for(let x=0;x<STR.W;x++){if(x===S.x&&y===S.y)continue;const t=M.grid[y][x];if(!STR.legal(M,x,y)||t==="H"||t==="D"&&!STR.site(M,x,y).adjRiver)continue;if(t==="W"&&!S.built.clear)continue;c.push({x,y,d:Math.hypot(x-S.x,y-S.y)})}
@@ -182,10 +221,12 @@ function farmed(){
 function bank(x,y){const n={};[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].forEach(([dx,dy])=>{const c=STR.cell(M,x+dx,y+dy);if(c&&!STR.isWater(c))n[c]=(n[c]||0)+1});let b="F",bn=0;for(const k in n)if(n[k]>bn){b=k;bn=n[k]}return cls(b)}
 function draw(){
  const g=M.grid,o=[`<defs><pattern id="farm" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="10" height="10" fill="#e8c94a55"/><line x1="0" y1="0" x2="0" y2="10" stroke="#b88a1a88" stroke-width="4"/></pattern></defs>`];
- for(let y=0;y<STR.H;y++)for(let x=0;x<STR.W;x++){const c=g[y][x];o.push(`<rect class="t-${STR.isRiv(c)?bank(x,y):cls(c)}" x="${x*T}" y="${y*T}" width="${T}" height="${T}"/>`);}
- for(let y=0;y<STR.H;y++)for(let x=0;x<STR.W;x++){const c=g[y][x];if(!STR.isWater(c)||c==="O")o.push(deco(c,x,y));}
+ let art=null;try{art=window.WLGfx?terrainArt():null;}catch(e){art=null;}
+ if(art)o.push(`<image href="${art}" x="0" y="0" width="720" height="480" preserveAspectRatio="none"/>`);
+ else{for(let y=0;y<STR.H;y++)for(let x=0;x<STR.W;x++){const c=g[y][x];o.push(`<rect class="t-${STR.isRiv(c)?bank(x,y):cls(c)}" x="${x*T}" y="${y*T}" width="${T}" height="${T}"/>`);}
+ for(let y=0;y<STR.H;y++)for(let x=0;x<STR.W;x++){const c=g[y][x];if(!STR.isWater(c)||c==="O")o.push(deco(c,x,y));}}
  farmed().forEach(f=>o.push(`<rect class="farm" x="${f.x*T+3}" y="${f.y*T+3}" width="${T-6}" height="${T-6}" rx="6"/>`));
- o.push(riverLines());
+ const rl=riverLines(),rb=rl.replace(/stroke-width="(\d+)"/g,(m,w)=>`stroke-width="${+w+7}"`).replace(/ r="([\d.]+)"/g,(m,r)=>` r="${+r+3.5}"`);o.push(`<g class="rivb">${rb}</g>`,`<g class="rivm">${rl}</g>`,`<g class="rivh">${rl}</g>`);
  for(let i=1;i<STR.W;i++)o.push(`<line class="grid" x1="${i*T}" y1="0" x2="${i*T}" y2="480"/>`);for(let i=1;i<STR.H;i++)o.push(`<line class="grid" x1="0" y1="${i*T}" x2="720" y2="${i*T}"/>`);
  /* river names */
  const seen={};for(let y=0;y<STR.H;y++)for(let x=0;x<STR.W;x++){const c=g[y][x];if(STR.isNav(c)){(seen[c]=seen[c]||[]).push([x,y]);}}
@@ -196,7 +237,7 @@ function draw(){
   if(!(M.real.x===b.best.x&&M.real.y===b.best.y))o.push(`<text class="hl" x="${M.real.x*T+T/2}" y="${M.real.y*T+T/2+8}" text-anchor="middle">🏛️</text>`);
  }
  short.forEach(p=>{if(!S&&!(sel&&p.x===sel.x&&p.y===sel.y))o.push(`<rect class="pin" x="${p.x*T+5}" y="${p.y*T+5}" width="${T-10}" height="${T-10}" rx="6"/>`)});
- if(S){const rk=STR.rank(S.pop),fs=heat?22:Math.min(44,26+S.era*4);o.push(heat?`<text class="town" x="${S.x*T+11}" y="${S.y*T+20}" text-anchor="middle" style="font-size:${fs}px">📍</text>`:`<text class="town" x="${S.x*T+T/2}" y="${S.y*T+T/2+fs/3}" text-anchor="middle" style="font-size:${fs}px">${rk[0]}</text>`);}
+ if(S){const rk=STR.rank(S.pop),fs=heat?22:Math.min(44,26+S.era*4);o.push(heat?`<text class="town" x="${S.x*T+11}" y="${S.y*T+20}" text-anchor="middle" style="font-size:${fs}px">📍</text>`:`<g class="towng"><ellipse cx="${S.x*T+T/2}" cy="${S.y*T+T/2+fs*.42}" rx="${fs*.55}" ry="${fs*.18}" fill="#0000004d"/><circle cx="${S.x*T+T/2}" cy="${S.y*T+T/2}" r="${fs*.62}" fill="#fff8" stroke="#f2b632" stroke-width="3"/></g><text class="town" x="${S.x*T+T/2}" y="${S.y*T+T/2+fs/3}" text-anchor="middle" style="font-size:${fs}px">${rk[0]}</text>`);}
  if(!S&&cur)o.push(`<rect class="cur${kb?" kb":""}" x="${cur.x*T+2}" y="${cur.y*T+2}" width="${T-4}" height="${T-4}" rx="6"/>`);
  if(!S&&sel&&(!cur||sel.x!==cur.x||sel.y!==cur.y))o.push(`<rect class="cur" x="${sel.x*T+2}" y="${sel.y*T+2}" width="${T-4}" height="${T-4}" rx="6"/>`);
  $("map").innerHTML=o.join("");
@@ -331,6 +372,7 @@ let lastFocus=null;
 function modal(h,after){lastFocus=document.activeElement;$("box").innerHTML=h;$("ov").classList.remove("hide");if(after)after();}
 function closeModal(){$("ov").classList.add("hide");$("box").innerHTML="";const t=document.querySelector("#live,#map");if(t)t.focus({preventScroll:true});}
 document.addEventListener("keydown",e=>{if(e.key==="Tab"&&!$("ov").classList.contains("hide")){const f=[...$("box").querySelectorAll("button:not(:disabled),textarea,a[href]")];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
+if(window.WLGfx){WLGfx.button($("gfx"));const sm=()=>$("map").classList.toggle("simple",!WLGfx.q.fancy);sm();WLGfx.onChange(()=>{sm();if(M)draw();});}else $("gfx").remove();
 menu();
 </script>
 <script src="/shared/home-button.js" defer></script>
