@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Hollow Keep · Walker Labs</title>
+<meta name="description" content="Hollow Keep: build walls and towers, train defenders, and hold your keep against waves of monsters, alone or with up to 3 friends.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f4f1e8;--mut:#c3c9d6;--panel:rgba(20,24,38,.88);--panel2:rgba(36,42,62,.95);--line:rgba(255,255,255,.14);--gold:#f2b632;--red:#e5534b;--green:#5fd068;--blue:#4f86e8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{text-size-adjust:100%;-webkit-text-size-adjust:100%}
+html,body{margin:0;height:100%;overflow:hidden;background:#16202e;color:var(--ink);font:16px/1.4 Lexend,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.1}
+canvas#cv{position:fixed;inset:0;display:block;touch-action:none}
+button{font:600 15px Lexend,sans-serif;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:6px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:rgba(255,255,255,.35)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.gold{background:var(--gold);color:#231a00;border-color:var(--gold)}
+button.red{background:#7a2a26;border-color:#a8433d}
+button.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,182,50,.45) inset}
+.hide{display:none!important}
+/* top bar */
+#top{position:fixed;left:0;right:0;top:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:linear-gradient(#0f1422ee,#0f1422c8);border-bottom:1px solid var(--line);z-index:5}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border-radius:10px;padding:4px 9px;min-height:36px;font-weight:600;white-space:nowrap}
+#gold{color:#ffd84a;font-family:Fredoka,sans-serif;font-size:19px}
+.keepbar{width:clamp(70px,14vw,160px);height:12px;border-radius:7px;background:rgba(0,0,0,.5);overflow:hidden;border:1px solid var(--line)}
+.keepbar i{display:block;height:100%;background:linear-gradient(90deg,#4fc35b,#8fe07a);width:100%;transition:width .2s}
+#phase{flex:1;min-width:120px;justify-content:center}
+#nightBtn{min-height:36px;padding:2px 10px}
+#topR{display:flex;gap:6px;margin-left:auto}
+#topR button{min-height:36px;min-width:40px;padding:2px 8px}
+#room{font-size:14px}
+/* bottom: build bar */
+#bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(#0f1422c8,#0f1422f2);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+#build{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+#build button{flex:0 0 auto;display:grid;grid-template-rows:auto auto;justify-items:center;gap:0;min-width:74px;padding:4px 6px;line-height:1.15}
+#build button .e{font-size:22px;line-height:1}
+#build button b{font-size:12px;font-weight:600;white-space:nowrap}
+#build button small{font-size:12px;color:#ffd84a}
+#build button.lock small{color:var(--mut)}
+#build button kbd{position:absolute;margin:-2px 0 0 52px;font:600 10px Lexend;color:var(--mut)}
+/* panel for a picked building */
+#panel{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--botH,80px) + 8px);width:min(560px,calc(100vw - 16px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;backdrop-filter:blur(6px)}
+#panel h3{font-size:19px;display:flex;gap:8px;align-items:center}
+#panel .k{color:var(--mut);font-size:14px}
+#panel .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#panel .x{position:absolute;right:8px;top:8px;min-height:36px;min-width:36px;padding:0}
+.hbar{height:8px;border-radius:5px;background:rgba(0,0,0,.5);overflow:hidden;margin-top:4px}.hbar i{display:block;height:100%;background:var(--green)}
+/* touch controls */
+#joy{position:fixed;z-index:4;left:calc(14px + env(safe-area-inset-left));bottom:calc(var(--botH,80px) + 14px);width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.22);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.6);pointer-events:none}
+#side{position:fixed;z-index:4;right:calc(10px + env(safe-area-inset-right));top:calc(var(--topH,56px) + 8px);display:grid;gap:6px}
+#side button{min-width:44px;padding:0;font-size:18px;background:var(--panel)}
+#abBtn{position:fixed;z-index:4;right:calc(14px + env(safe-area-inset-right));bottom:calc(var(--botH,80px) + 14px);width:84px;height:84px;border-radius:50%;font-size:30px;padding:0;background:radial-gradient(circle at 40% 35%,#3c4566,#1c2236);border:3px solid var(--gold);overflow:hidden}
+#abBtn span{position:relative;z-index:1;display:block;margin-top:-16px}
+#abBtn small{position:absolute;left:4px;right:4px;bottom:12px;font-size:10.5px;line-height:1.05;z-index:1;text-shadow:0 1px 3px #000}
+#abBtn i{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);height:0%}
+/* messages */
+#toast{position:fixed;z-index:9;left:50%;top:calc(var(--topH,56px) + 8px);transform:translateX(-50%);max-width:min(520px,92vw);background:rgba(10,12,20,.9);border:1px solid var(--line);border-radius:12px;padding:8px 14px;text-align:center;font-size:15px;pointer-events:none;transition:opacity .25s}
+#banner{position:fixed;z-index:8;left:50%;top:30%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;text-shadow:0 3px 12px rgba(0,0,0,.8);width:92vw;transition:opacity .4s}
+#banner h2{font-size:clamp(34px,8vw,64px);color:#fff3c4}
+#banner p{margin:4px 0 0;font-size:clamp(15px,3vw,20px)}
+#chat{position:fixed;z-index:4;left:calc(10px + env(safe-area-inset-left));top:calc(var(--topH,56px) + 8px);display:grid;gap:4px;max-width:min(300px,60vw);pointer-events:none}
+#chat div{background:rgba(10,12,20,.75);border-radius:10px;padding:3px 10px;font-size:14px;transition:opacity .5s}
+#players{display:flex;gap:4px}
+#players span{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid #fff8}
+#phr{position:fixed;z-index:7;right:64px;top:calc(var(--topH,56px) + 8px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(320px,80vw)}
+#phr button{font-size:14px;min-height:40px}
+/* screens */
+.scr{position:fixed;inset:0;z-index:20;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#33407a 0%,#18203a 55%,#0d1220 100%);display:flex;justify-content:center;padding:calc(18px + env(safe-area-inset-top)) 14px 30px;touch-action:pan-y}
+.scr.dim{background:rgba(8,10,18,.78);backdrop-filter:blur(3px)}
+.box{width:min(760px,100%);margin:auto 0}
+.card{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.logo{font:700 clamp(46px,11vw,84px)/1 Fredoka,sans-serif;text-align:center;color:#ffe9a8;text-shadow:0 4px 0 #6b4a12,0 10px 30px rgba(0,0,0,.6);letter-spacing:1px}
+.tag{text-align:center;color:var(--mut);margin:8px 0 0}
+#titleArt{display:block;width:min(520px,100%);height:auto;margin:14px auto 0;border-radius:18px}
+.stack{display:grid;gap:10px;max-width:420px;margin:16px auto 0}
+.stack button{min-height:52px;font-size:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px}
+.pick{display:grid;gap:4px;text-align:left;justify-items:start;padding:12px;min-height:0}
+.pick .e{font-size:30px;line-height:1}.pick b{font:600 19px Fredoka,sans-serif}.pick small{color:var(--mut);font-weight:400;font-size:13.5px;line-height:1.35}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{font-weight:600}
+select,input[type=text]{font:600 17px Lexend,sans-serif;background:#0e1324;color:var(--ink);border:2px solid var(--line);border-radius:12px;min-height:46px;padding:4px 10px}
+#codeIn{letter-spacing:6px;text-transform:uppercase;width:9.5em;text-align:center;font-size:22px}
+.sticky{position:sticky;bottom:-30px;background:linear-gradient(transparent,#0d1220 30%);padding:14px 0 30px;margin-bottom:-30px}
+.err{color:#ffb3ad;margin-top:8px;min-height:1.4em}
+.small{font-size:14px;color:var(--mut)}
+a{color:#9cc2ff}
+.help li{margin:6px 0}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.stat div{background:rgba(255,255,255,.06);border-radius:12px;padding:8px;text-align:center}.stat b{display:block;font:700 26px Fredoka,sans-serif;color:#ffe9a8}
+@media (max-width:640px){
+  .pick{padding:10px}.pick small{font-size:12.5px}.pick .e{font-size:24px}
+  #top{gap:4px;padding-left:6px;padding-right:6px}.chip{padding:3px 7px;min-height:32px;font-size:14px}
+  #phase{order:9;flex-basis:100%;min-height:30px}
+  #build button{min-width:64px}#build button b{font-size:11px}
+  #abBtn{width:72px;height:72px;font-size:26px}
+}
+@media (prefers-reduced-motion: reduce){#banner,#toast{transition:none}}
+</style>
+</head><body>
+<canvas id="cv" aria-label="The map: your keep, buildings and monsters"></canvas>
+
+<div id="top" class="hide">
+  <div class="chip" title="Gold to build with"><span aria-hidden="true">💰</span><span id="gold">0</span></div>
+  <div class="chip" id="waveChip">Night 0 of 20</div>
+  <div class="chip" title="Keep health"><span aria-hidden="true">🏰</span><div class="keepbar" role="progressbar" aria-label="Keep health" id="keepbarW"><i id="keepbar"></i></div></div>
+  <div class="chip" id="phase"><span id="phaseTxt">Day</span> <button id="nightBtn" class="gold" type="button">Start night</button></div>
+  <div class="chip hide" id="room" title="Friends join with this code"></div>
+  <div id="topR"><div class="chip hide" id="players" aria-label="Players"></div>
+    <button id="chatBtn" class="hide" type="button" aria-label="Quick messages">💬</button>
+    <button id="menuBtn" type="button" aria-label="Menu">☰</button></div>
+</div>
+<div id="side" class="hide">
+  <button id="zin" type="button" aria-label="Zoom in">＋</button>
+  <button id="zout" type="button" aria-label="Zoom out">－</button>
+  <button id="zall" type="button" aria-label="See the whole map">🗺️</button>
+  <button id="fastBtn" type="button" aria-label="Fast speed" title="Fast speed">⏩</button>
+</div>
+<div id="chat" aria-live="polite"></div>
+<div id="phr" class="hide"></div>
+<div id="panel" class="hide" role="dialog" aria-label="Building"></div>
+<div id="joy" class="hide" aria-hidden="true"><div id="knob"></div></div>
+<button id="abBtn" class="hide" type="button" aria-label="Hero power"><span id="abI">💥</span><small id="abN"></small><i id="abCd"></i></button>
+<div id="bottom" class="hide"><div id="build" role="toolbar" aria-label="Build"></div></div>
+<div id="toast" style="opacity:0" role="status" aria-live="polite"></div>
+<div id="banner" style="opacity:0" aria-live="polite"><h2 id="banH"></h2><p id="banP"></p></div>
+
+<!-- title -->
+<div class="scr" id="title"><div class="box">
+  <div class="logo">Hollow Keep</div>
+  <p class="tag">Build walls and towers, train defenders, and hold your keep through 20 nights of monsters. Alone or with up to 3 friends.</p>
+  <canvas id="titleArt" width="1040" height="420" aria-hidden="true"></canvas>
+  <div class="stack">
+    <button class="gold" id="tSolo" type="button">⚔️ Play alone</button>
+    <button id="tCont" class="hide" type="button"></button>
+    <button id="tFriends" type="button">🤝 Play with friends</button>
+    <button id="tHelp" type="button">📖 How to play</button>
+    <div class="row" style="justify-content:space-between"><button id="tSnd" type="button" style="flex:1">🔊 Sound on</button><a href="/labs/" class="small" style="padding:10px">← Walker Labs home</a></div>
+  </div>
+</div></div>
+
+<!-- new game -->
+<div class="scr hide" id="setup"><div class="box">
+  <h2 id="setupH" style="font-size:32px">New game</h2>
+  <div class="card"><h3>Your hero</h3><div class="grid3" id="heroPick"></div>
+    <div class="row" style="margin-top:10px"><label for="nameSel">Name</label><select id="nameSel"></select><button id="nameRoll" type="button" aria-label="Pick a random name">🎲</button></div></div>
+  <div class="card" id="mapCard"><h3>Map</h3><div class="grid3" id="mapPick"></div></div>
+  <div class="card" id="diffCard"><h3>Difficulty</h3><div class="row" id="diffPick" style="margin-top:8px"></div></div>
+  <div class="card hide" id="joinCard"><h3>Room code</h3><p class="small">Ask the host for the code at the top of their screen.</p><input id="codeIn" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"></div>
+  <div class="err" id="setupErr" role="alert"></div>
+  <div class="row sticky" style="margin-top:6px"><button id="setupBack" type="button">← Back</button><button class="gold" id="setupGo" type="button" style="flex:1;min-height:52px;font-size:18px">Start</button></div>
+</div></div>
+
+<!-- friends -->
+<div class="scr hide" id="friends"><div class="box">
+  <h2 style="font-size:32px">Play with friends</h2>
+  <p class="small">Up to 4 players defend one keep together. One person hosts, and everyone else joins with the room code. You all share the gold. It works best in Chrome, with the game open on every screen.</p>
+  <div class="grid3">
+    <button class="pick" id="fHost" type="button"><span class="e">🏰</span><b>Host a game</b><small>Pick the map, then share the room code with your friends.</small></button>
+    <button class="pick" id="fJoin" type="button"><span class="e">🔑</span><b>Join a game</b><small>Type the 5-letter code from your friend's screen.</small></button>
+  </div>
+  <p class="small" id="fbState" style="margin-top:12px"></p>
+  <div class="row" style="margin-top:6px"><button id="friendsBack" type="button">← Back</button></div>
+</div></div>
+
+<!-- menu -->
+<div class="scr dim hide" id="menu"><div class="box" style="max-width:420px">
+  <h2 style="font-size:30px;text-align:center">Paused</h2>
+  <p class="small" id="menuNote" style="text-align:center"></p>
+  <div class="stack">
+    <button class="gold" id="mResume" type="button">▶ Keep playing</button>
+    <button id="mHelp" type="button">📖 How to play</button>
+    <button id="mSnd" type="button">🔊 Sound on</button>
+    <button id="mQuit" class="red" type="button">Leave this game</button>
+    <a href="/labs/" class="small" style="text-align:center;padding:8px">← Walker Labs home</a>
+  </div>
+</div></div>
+
+<!-- help -->
+<div class="scr dim hide" id="help"><div class="box">
+  <h2 style="font-size:30px">How to play</h2>
+  <div class="card help"><ul>
+    <li><b>Days and nights.</b> In the day you build. At night monsters come out of the gates and head for your keep. If the keep falls, the game is over. Make it through 20 nights to win.</li>
+    <li><b>Build.</b> Pick a building at the bottom, then tap or click a square. Drag to lay a whole line of walls. Walls make monsters walk the long way around, past your towers, or stop to smash through.</li>
+    <li><b>Towers.</b> 🏹 Archer Towers hit anything, 💣 Bombards hurt groups, ❄️ Frost Spires slow monsters down, and ⚡ Storm Rods chain lightning. Tap a building to upgrade, fix or sell it.</li>
+    <li><b>Defenders.</b> Build a ⛺ Barracks, tap it, and train Footmen, Bowmen and Clerics to guard that spot.</li>
+    <li><b>Gold.</b> You get gold for every monster, every morning, and from ⛏️ Gold Mines. Start the night early for a little extra.</li>
+    <li><b>Your hero.</b> Move with W A S D, the arrow keys, the stick on a touchscreen, or tap the ground. Your hero fights on their own. Press Space or the round button for your power. If you're knocked out, you come back at the keep.</li>
+    <li><b>Watch out for</b> fast Skitters, wall-smashing Thornbacks and Bog Brutes, Pale Wisps that fly over walls, Hexers that shoot from far away, and a boss every 5 nights.</li>
+    <li><b>With friends</b>, everyone shares the gold and anyone can build. Only the host can start the night.</li>
+  </ul>
+  <p class="small">Keys: 1 to 8 pick a building · Esc cancel · Space hero power · N start the night · U upgrade · R repair · + and − zoom</p></div>
+  <div class="row" style="margin-top:10px"><button class="gold" id="helpBack" type="button">Got it</button></div>
+</div></div>
+
+<!-- game over -->
+<div class="scr dim hide" id="over"><div class="box" style="max-width:560px">
+  <h2 id="overH" style="font-size:40px;text-align:center"></h2>
+  <p id="overP" style="text-align:center;color:var(--mut)"></p>
+  <div class="stat" id="overStats"></div>
+  <div class="stack">
+    <button class="gold hide" id="oEndless" type="button">Keep going (endless nights)</button>
+    <button class="gold" id="oAgain" type="button">Play again</button>
+    <button id="oTitle" type="button">Back to the start</button>
+  </div>
+</div></div>
+
+<script src="data.js?v=1"></script>
+<script src="sim.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="main.js?v=1"></script>
+<script src="firebase-config.js?v=1"></script>
+<script src="net.js?v=1"></script>
+<script src="ui.js?v=1"></script>
+<script>HK.initMain();HK.ui.init();</script>
+</body></html>

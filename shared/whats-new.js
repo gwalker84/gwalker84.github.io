@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-27', i: '🏰', n: 'Hollow Keep', k: 'game', h: '/hollow-keep/',
+    t: 'A castle-defense game just for fun. In the day, build walls, Archer Towers, Bombards, Frost Spires and Storm Rods, and train Footmen, Bowmen and Clerics at a barracks. At night, monsters pour out of the gates and head for your keep, with a boss every 5 nights. Pick a Knight, Ranger or Mender hero, three maps and three difficulties, and hold out for 20 nights. Play alone, or host a room and have up to 3 friends join with the code.' },
   { d: '2026-12-23', i: '🚚', n: 'Food Truck Tycoon', k: 'game', h: '/math/food-truck-tycoon/',
     t: 'Run your own food truck across Oklahoma for a six-day season, from Marble City Park to the State Fair. Forecast your crowd, find the better buy at two stores, set your prices, serve customers and close the books. Pick your math level: 5th grade decimals and money, 6th grade ratios and unit rates, 7th grade proportions and percent markup, or 8th grade linear functions and break-even. Spend your profit on new menu items and upgrades.' },
   { d: '2026-12-23', i: '🐚', n: 'Spiro Mound Traders', k: 'game', h: '/geography/spiro-traders/',
