@@ -109,7 +109,7 @@ function render(force) {
     case 'mp': t = '👥 Play with friends'; html = mpHtml(); break;
     case 'say': t = '💬 Say something'; html = sayHtml(); break;
     case 'npc': t = npc.name; html = npcHtml(); break;
-    case 'home': t = '🏡 Your Home'; html = homeHtml(); break;
+    case 'home': t = '🏡 Your Home'; html = homeHtml() + (TR.homeExtra ? TR.homeExtra() : ''); break;
     case 'homechest': t = '📦 Home Chest'; html = homeChestHtml(); break;
     case 'stand': t = '🏺 Display Stand'; html = standHtml(); break;
     default: var so = TR.soc && TR.soc.panel(cur); if (so) { t = so[0]; html = so[1]; } break;
@@ -231,7 +231,7 @@ function skillsHtml() {
   var h = '<div class="row between"><span>Skill points used</span><b class="' + (tot >= TR.SKILL_CAP ? 'warn' : '') + '">' + fmt1(tot) + ' / ' + TR.SKILL_CAP + '</b></div><div class="wbar"><i style="width:' + (tot / TR.SKILL_CAP * 100) + '%"></i></div>';
   if (TR.crafts) h += '<div class="row"><button class="sm g" data-act="skillacts" data-fk="ska">🛠️ Skills to use (U)</button></div>';
   h += '<p class="mut small">Skills grow when you use them. Each skill goes up to 100. Your total can not go over ' + TR.SKILL_CAP + ', so once you reach it, set a skill you care less about to ▼ (go down) and it will make room. 🔒 keeps a skill where it is.</p>';
-  ['Combat', 'Gathering', 'Crafting'].forEach(function (cat) {
+  ['Combat', 'Gathering', 'Crafting', 'Lore'].forEach(function (cat) {
     h += '<h3>' + cat + '</h3><div class="list">';
     TR.SKILLS.filter(function (s) { return s.cat === cat; }).forEach(function (s) {
       var v = p.skills[s.id] || 0, bonus = TR.skill(s.id) - v, lk = p.locks[s.id] || 0, lkLab = ['▲ going up', '▼ going down', '🔒 locked'][lk];
@@ -289,6 +289,7 @@ function helpHtml() {
     '<li><b>Walk:</b> WASD or arrow keys, or tap/click where you want to go. On a phone, use the stick in the bottom-left corner.</li>' +
     '<li><b>Use (E or ✋):</b> chop the tree, dig the rock, fish the water, pick the plant, open the chest or talk to the person next to you. You can also just tap them.</li>' +
     '<li><b>Fight (Space or ⚔):</b> attacks the nearest monster. Tap or click a monster to target it. Tab switches targets.</li>' +
+    '<li><b>Health bars:</b> drag a monster, pet or friend out onto the screen to make its own health bar, or press P (or 📌 on the target bar) to pin your target. Tap a bar to target it, tap again to attack, and drag it anywhere.</li>' +
     '<li><b>Hotbar (1–8):</b> bandages, potions, food and spells.</li>' +
     '<li><b>Menus:</b> I backpack, C character, K skills, R craft, B spells, M map, J quests, L journal (bestiary and titles), T tame, G meditate, V ride, N sail, X hide, Esc menu, + and − zoom.</li></ul>' +
     '<h3>Skills and skill points</h3><p>You get better at what you do. Every swing, chop, cast or craft can raise that skill a little, up to 100. All your skills together can not go over ' + TR.SKILL_CAP + ' points, so you can master about seven skills. In the Skills menu, set skills to ▲ up, ▼ down or 🔒 locked to choose what you become. Guildmaster Pell can also teach any skill up to ' + TR.TRAIN_MAX + ' for gold.</p>' +
