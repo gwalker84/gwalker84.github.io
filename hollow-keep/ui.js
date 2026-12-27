@@ -12,6 +12,8 @@ var opts = load(OPTS, {}); if (!opts || typeof opts !== 'object') opts = {};
 if (!opts.cls) opts.cls = 'knight';
 if (HK.NAMES.indexOf(opts.name) < 0) opts.name = HK.NAMES[Math.floor(Math.random() * HK.NAMES.length)];
 if (opts.snd === false) HK.sfx.on = false;
+if (opts.gfx === 'simple') HK.setHq(false);
+HK.gfxChosen = !!opts.gfx;
 var setup = { mode: 'solo', map: 'green', diff: 'normal' };
 var touch = matchMedia('(pointer: coarse)').matches;
 
@@ -22,6 +24,7 @@ U.init = function () {
   $('tHelp').onclick = function () { U.helpFrom = 'title'; show('help'); };
   $('tCont').onclick = continueGame;
   $('tSnd').onclick = $('mSnd').onclick = toggleSound;
+  $('mGfx').onclick = function () { HK.setHq(!G.hq); opts.gfx = G.hq ? 'fancy' : 'simple'; HK.gfxChosen = true; store(OPTS, opts); gfxLabel(); };
   $('fHost').onclick = function () { setup.mode = 'host'; openSetup(); };
   $('fJoin').onclick = function () { setup.mode = 'join'; openSetup(); };
   $('friendsBack').onclick = function () { show('title'); };
@@ -49,7 +52,7 @@ U.init = function () {
   $('oEndless').onclick = function () { HK.doAct({ a: 'endless' }); show(null); };
   var ph = $('phr'); HK.PHRASES.forEach(function (p, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = p; b.onclick = function () { say(i); ph.classList.add('hide'); }; ph.appendChild(b); });
   buildBar();
-  sndLabel();
+  sndLabel(); gfxLabel();
   toTitle();
   drawTitleArt();
   addEventListener('visibilitychange', function () { if (document.hidden && G.S && G.mode === 'solo' && !G.paused && G.S.ph !== 'lost' && G.S.ph !== 'won') openMenu(); });
@@ -75,6 +78,8 @@ function toTitle() {
   show('title');
 }
 function toggleSound() { HK.sfx.on = !HK.sfx.on; opts.snd = HK.sfx.on; store(OPTS, opts); sndLabel(); HK.sfx.unlock(); HK.sfx.play('click'); }
+function gfxLabel() { $('mGfx').textContent = G.hq ? '✨ Graphics: Fancy' : '⚡ Graphics: Simple (faster)'; }
+U.autoSimple = function () { gfxLabel(); U.toast('I switched to simple graphics so the game runs smoother. You can change it in the menu.', 6); };
 function sndLabel() { var t = HK.sfx.on ? '🔊 Sound on' : '🔇 Sound off'; $('tSnd').textContent = t; $('mSnd').textContent = t; }
 
 /* ---------- picking a hero, map and difficulty ---------- */
@@ -327,10 +332,11 @@ function drawTitleArt() {
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
     var z = 52; x.setTransform(z, 0, 0, z, -6.6 * z, -5.6 * z);
     x.drawImage(gimg, 0, 0, HK.W, HK.H);
-    var list = []; for (var i in S.b) list.push(S.b[i]); list.sort(function (a, b) { return a.y - b.y; });
-    list.forEach(function (b) { if (b.y <= k.y + 2) HK.art.building(x, S, b, t); });
-    HK.art.keep(x, S, t);
-    list.forEach(function (b) { if (b.y > k.y + 2) HK.art.building(x, S, b, t); });
+    var list = [], P = HK.art.pal(S); for (var i in S.b) list.push({ y: S.b[i].y + 0.9, b: S.b[i] });
+    (S.map.trees || []).forEach(function (tr) { list.push({ y: tr.y + 0.2, tr: tr }); });
+    list.push({ y: k.y + 2.9, keep: 1 });
+    list.sort(function (a, b) { return a.y - b.y; });
+    list.forEach(function (o) { if (o.tr) HK.art.tree(x, o.tr, P, S.map.pal, t, !HK.reduce); else if (o.keep) HK.art.keep(x, S, t); else HK.art.building(x, S, o.b, t, true); });
     var ms = [['gloom', 7.5, 10.5], ['thorn', 8.6, 11.2], ['skitter', 9.3, 10], ['wisp', 21.5, 9.2], ['gloom', 22.6, 10.6]];
     ms.forEach(function (a, i) { HK.art.monster(x, { id: i, t: a[0], x: a[1] + Math.sin(t * 0.8 + i) * 0.15, y: a[2], hp: 1, max: 1, walk: t, face: a[1] < 15 ? 1 : -1 }, t); });
     HK.art.person(x, { x: 15.5, y: 12.9, col: '#3f7bd8', kind: 'knight', face: 1, walk: 0, s: 1.25 }, t);
