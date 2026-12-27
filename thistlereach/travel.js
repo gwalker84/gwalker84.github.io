@@ -288,7 +288,7 @@ TR.updatePet = function (e, dt, m, p, moveBody) {
   var d = dist(e, p);
   if (d > 18 || p.dead) { e.x = p.x - 0.7; e.y = p.y + 0.7; if (TR.solidAt(m, Math.floor(e.x), Math.floor(e.y))) { e.x = p.x; e.y = p.y; } e.path = null; return; }
   if (G.now - (p.lastHit || -99) > 5) e.hp = Math.min(e.max, e.hp + dt * 2);
-  if (d <= 2.2) return;
+  if (d <= (TR.followWant ? TR.followWant + 0.4 : 2.2)) return;
   var mx = 0, my = 0;
   if (d < 6 && TR.lineClear(m, e, p)) { mx = (p.x - e.x) / d; my = (p.y - e.y) / d; }
   else { e.pathT = (e.pathT || 0) - dt; if (!e.path || e.pathT <= 0) { e.path = TR.findPath(m, e.x, e.y, p.x, p.y, 30, 0); e.pathT = 0.6; } if (e.path && e.path.length) { var n0 = e.path[0], nd = Math.hypot(n0.x - e.x, n0.y - e.y); if (nd < 0.2) e.path.shift(); else { mx = (n0.x - e.x) / nd; my = (n0.y - e.y) / nd; } } else { mx = (p.x - e.x) / d; my = (p.y - e.y) / d; } }

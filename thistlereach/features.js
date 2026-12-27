@@ -68,7 +68,7 @@ TR.updatePet = function (e, dt, m, p, moveBody) {
     e.petTarget = tg;
   }
   if (!tg && G.now - (p.lastHit || -99) > 5) e.hp = Math.min(e.max, e.hp + dt * 1.5);
-  var goal = tg || p, gd = dist(e, goal), want = tg ? 0.75 + (tg.M.size || 0.8) * 0.45 : 1.6, mx = 0, my = 0;
+  var goal = tg || p, gd = dist(e, goal), want = tg ? 0.75 + (tg.M.size || 0.8) * 0.45 : (TR.followWant || 1.6), mx = 0, my = 0;
   if (gd > want) {
     if (gd < 6 && TR.lineClear(m, e, goal)) { mx = (goal.x - e.x) / gd; my = (goal.y - e.y) / gd; }
     else { e.pathT = (e.pathT || 0) - dt; if (!e.path || e.pathT <= 0) { e.path = TR.findPath(m, e.x, e.y, goal.x, goal.y, 30, 0); e.pathT = 0.6; } if (e.path && e.path.length) { var n0 = e.path[0], nd = Math.hypot(n0.x - e.x, n0.y - e.y); if (nd < 0.2) e.path.shift(); else { mx = (n0.x - e.x) / nd; my = (n0.y - e.y) / nd; } } else { mx = (goal.x - e.x) / gd; my = (goal.y - e.y) / gd; } }
