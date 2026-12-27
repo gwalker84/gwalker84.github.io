@@ -131,7 +131,7 @@ function renderDig(){
   $("grid").onclick=e=>{const b=e.target.closest("[data-i]");if(b)digAt(+b.dataset.i);};
 }
 function sqHTML(g,i,R){const r=Math.floor(i/6)+1,c=i%6+1;
-  if(!g.dug)return `<button type="button" class="sq pat-${R.p}" data-i="${i}" aria-label="Dig row ${r}, column ${c}"></button>`;
+  if(!g.dug)return `<button type="button" class="sq pat-${R.p}" style="--i:${i}" data-i="${i}" aria-label="Dig row ${r}, column ${c}"></button>`;
   if(g.f)return `<button type="button" class="sq pat-${R.p} dug fos${g.newf?" newf":""}" data-i="${i}" aria-label="${esc(F[g.f].n)}${g.cr?", cracked":""}${g.crew?", dug by your crew":""}" disabled>${ico(g.f,g.cr)}</button>`;
   return `<button type="button" class="sq pat-${R.p} dug" data-i="${i}" aria-label="Empty, ${g.h} fossil${g.h===1?"":"s"} touching" disabled><span class="hn">${g.h||""}</span></button>`;}
 function digAt(i){

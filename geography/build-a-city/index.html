@@ -3,13 +3,13 @@
 <title>Build a City Challenge</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/lab.css">
-<style>#map{width:100%;height:auto;display:block;border-radius:14px}#map .site{cursor:pointer}textarea{width:100%;min-height:80px;font:16px Lexend,sans-serif;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}</style>
+<style>#map{width:100%;height:auto;display:block;border-radius:14px}#map .site{cursor:pointer}.rflow{fill:none;stroke:#e8f6ff;stroke-opacity:.6;stroke-width:2;stroke-dasharray:1.5 14;stroke-linecap:round;animation:rflow 2.6s linear infinite;pointer-events:none}@keyframes rflow{to{stroke-dashoffset:-31}}@media (prefers-reduced-motion:reduce){.rflow{animation:none}}.lbl text{font-family:Lexend,sans-serif;font-weight:600;fill:#fff;paint-order:stroke;stroke:#0008;stroke-width:3px;pointer-events:none} textarea{width:100%;min-height:80px;font:16px Lexend,sans-serif;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}</style>
 </head><body class="geo">
 <header class="solo"><div class="top"><a class="back" href="../">← Social Studies Lab home</a>
 <h1>Build a City Challenge</h1><p>It's 1850 and your group of settlers needs a place to build a new town. Study the map, pick the best site, and see how your town grows over 100 years.</p></div></header>
 <main><section id="city">
 <div class="grid">
-<div class="card"><svg id="map" viewBox="0 0 600 420" role="img" aria-label="Map with six possible town sites"></svg><p class="info" id="hov" style="margin:10px 0 0">Tap a lettered site to see what is there.</p></div>
+<div class="card"><svg id="map" viewBox="0 0 600 420" role="img" aria-label="Map with six possible town sites"></svg><p class="info" id="hov" style="margin:10px 0 0">Tap a lettered site to see what is there.</p><div class="row" style="justify-content:flex-end"><button id="gfx" type="button"></button></div></div>
 <div class="stack">
 <div class="card"><h3>Your reason</h3><p style="margin:0 0 6px;font-size:15px;color:var(--mut)">Before you build, explain why you picked your site.</p><textarea id="why" placeholder="I picked site __ because..."></textarea><div class="row" style="margin-top:8px"><button class="pri" id="build" disabled>Build here</button><button id="rs">Start over</button></div><p class="msg" id="msg" aria-live="polite"></p></div>
 <div class="card" id="scorec" hidden><h3>Scorecard</h3><div class="bars" id="bars"></div><div class="stats" style="margin-top:10px"><div><b id="popn">0</b><small>people after 100 years</small></div></div></div>
@@ -18,7 +18,7 @@
 <div class="try"><h3>Think about it</h3><ol><li>Why do so many cities grow beside rivers or on coasts? Name an Oklahoma city on a river.</li><li>Which site looked good but had a hidden problem?</li><li>What would change if a railroad were built through site E?</li></ol></div>
 </section></main>
 <footer><a href="../">Social Studies Lab home</a> · Mr. Walker's Social Studies Lab</footer>
-<script src="../shared/lab.js"></script>
+<script src="../shared/lab.js"></script><script src="/shared/wl-gfx.js?v=1"></script>
 <script>
 {
 const F=['Fresh water','Farmland','Transportation','Safety from floods','Building materials','Climate'];
@@ -30,14 +30,56 @@ E:{x:500,y:110,d:'In the middle of a dry desert, far from water.',s:[0,0,1,3,1,0
 F:{x:170,y:320,d:'Beside a swamp with thick reeds and mosquitoes.',s:[2,1,1,0,1,1],note:'Water is everywhere, but the land is soggy, floods often, and mosquitoes spread disease.'}};
 const K=Object.keys(S);let pick=null,built=false;
 const total=k=>S[k].s.reduce((a,b)=>a+b,0),popOf=k=>Math.round(120*Math.exp(total(k)/3.2)/10)*10;
-function draw(){let s=`<rect width="600" height="420" fill="#bcd98a"/><path d="M380 0 H600 V200 Q520 230 450 180 Q400 150 380 0Z" fill="#e8d49a"/><text x="510" y="60" class="svgmut" style="font-size:12px">desert</text>
+let BART={};
+function cityArt(){const dark=matchMedia('(prefers-color-scheme: dark)').matches,key=String(dark);if(BART[key])return BART[key];
+ const SC=1.5,c=WLGfx.canvas(600*SC,420*SC),x=c.getContext('2d'),R=WLGfx.rng(1850);x.scale(SC,SC);
+ const P=(d)=>new Path2D(d);
+ const river=P('M60 0 Q150 150 260 210 Q360 260 410 330 Q440 380 430 420'),desert=P('M380 0 H600 V200 Q520 230 450 180 Q400 150 380 0Z'),mtn=P('M0 0 H230 Q200 120 120 170 Q60 190 0 170Z'),flood=P('M260 230 Q320 270 380 300 L400 260 Q330 240 280 200Z'),ocean=P('M600 260 Q520 290 470 360 Q450 400 470 420 H600Z');
+ // grassland base with soft texture
+ const gg=x.createLinearGradient(0,0,0,420);gg.addColorStop(0,'#b8d884');gg.addColorStop(1,'#a3cc74');x.fillStyle=gg;x.fillRect(0,0,600,420);
+ const tex=(path,amt,scale,tint)=>{x.save();if(path)x.clip(path);for(let i=0;i<1400;i++){const px=R()*600,py=R()*420,n=WLGfx.fbm(px/scale,py/scale,3);x.fillStyle=n>.55?'rgba(255,255,255,'+amt+')':'rgba('+tint+','+amt*1.2+')';x.beginPath();x.arc(px,py,2+R()*6,0,7);x.fill();}x.restore();};
+ tex(null,.06,60,'40,70,10');
+ for(let i=0;i<220;i++){const px=R()*600,py=R()*420;x.strokeStyle=R()<.5?'rgba(80,120,40,.45)':'rgba(140,170,70,.5)';x.lineWidth=1;x.beginPath();x.moveTo(px,py);x.lineTo(px-1,py-4);x.moveTo(px+2,py);x.lineTo(px+3,py-4);x.stroke();}
+ // desert with dunes
+ x.save();x.clip(desert);const dg=x.createLinearGradient(380,0,600,200);dg.addColorStop(0,'#f0dca4');dg.addColorStop(1,'#e0c482');x.fillStyle=dg;x.fillRect(380,0,220,240);tex(desert,.07,40,'150,110,40');
+ for(let i=0;i<9;i++){const yy=20+i*20,xx=400+R()*60;x.strokeStyle='rgba(170,125,50,.45)';x.lineWidth=1.6;x.beginPath();x.moveTo(xx,yy);x.quadraticCurveTo(xx+50,yy-12,xx+110,yy+2);x.stroke();x.strokeStyle='rgba(255,245,210,.6)';x.beginPath();x.moveTo(xx+2,yy-2);x.quadraticCurveTo(xx+50,yy-14,xx+100,yy-1);x.stroke();}
+ [[540,150],[470,40],[575,90]].forEach(([cx,cy])=>{x.fillStyle='#5d8a3a';x.fillRect(cx-2,cy-12,4,14);x.fillRect(cx-7,cy-8,3,6);x.fillRect(cx+4,cy-9,3,6);});x.restore();
+ // mountains: rock ground, peaks, pines
+ x.save();x.clip(mtn);const mg=x.createLinearGradient(0,0,0,180);mg.addColorStop(0,'#9aa48c');mg.addColorStop(1,'#7f8f6e');x.fillStyle=mg;x.fillRect(0,0,240,190);tex(mtn,.08,30,'40,40,30');
+ const peak=(bx,by,w,h)=>{x.fillStyle='#7b8574';x.beginPath();x.moveTo(bx-w,by);x.lineTo(bx,by-h);x.lineTo(bx+w,by);x.fill();x.fillStyle='#596253';x.beginPath();x.moveTo(bx,by-h);x.lineTo(bx+w,by);x.lineTo(bx+w*.15,by);x.fill();x.fillStyle='#f4f6f2';x.beginPath();x.moveTo(bx,by-h);x.lineTo(bx-w*.3,by-h*.68);x.lineTo(bx-w*.05,by-h*.74);x.lineTo(bx+w*.12,by-h*.64);x.lineTo(bx+w*.28,by-h*.7);x.closePath();x.fill();};
+ peak(60,95,40,70);peak(150,70,45,62);peak(105,150,52,86);peak(180,160,42,70);
+ for(let i=0;i<34;i++){const px=10+R()*210,py=110+R()*70;if(py>175-px*.2+40)continue;const s=4+R()*3;x.fillStyle='#2f5a2c';x.beginPath();x.moveTo(px,py-s*2.4);x.lineTo(px-s,py);x.lineTo(px+s,py);x.fill();x.fillStyle='rgba(255,255,255,.15)';x.beginPath();x.moveTo(px,py-s*2.4);x.lineTo(px-s,py);x.lineTo(px-s*.2,py);x.fill();}
+ x.restore();
+ // swamp
+ x.save();const sw=P('M60 340 Q60 295 150 295 Q240 295 240 340 Q240 385 150 385 Q60 385 60 340Z');x.clip(sw);x.fillStyle='#6f8f5a';x.fillRect(50,290,200,100);
+ for(let i=0;i<7;i++){x.fillStyle='rgba(70,120,130,.6)';x.beginPath();x.ellipse(80+R()*140,310+R()*60,8+R()*12,4+R()*4,0,0,7);x.fill();}
+ x.strokeStyle='#3f5f3a';x.lineWidth=1.6;for(let i=0;i<50;i++){const px=70+R()*160,py=305+R()*75;x.beginPath();x.moveTo(px,py);x.lineTo(px+(R()-.5)*3,py-7-R()*6);x.stroke();if(R()<.15){x.fillStyle='#6b3e1c';x.beginPath();x.ellipse(px,py-12,1.6,4,0,0,7);x.fill();}}x.restore();
+ // floodplain and fields
+ x.fillStyle='rgba(175,205,105,.7)';x.fill(flood);
+ for(let i=0;i<8;i++){const fx=200+i%4*30,fy=140+Math.floor(i/4)*24;x.fillStyle=i%3?'#d9c45a':'#c8b44a';x.fillRect(fx,fy,24,18);x.strokeStyle='rgba(140,110,30,.55)';x.lineWidth=1;for(let k=1;k<5;k++){x.beginPath();x.moveTo(fx,fy+k*3.6);x.lineTo(fx+24,fy+k*3.6);x.stroke();}x.strokeStyle='rgba(90,70,30,.5)';x.strokeRect(fx+.5,fy+.5,23,17);}
+ // river with banks
+ x.lineCap='round';x.lineJoin='round';x.strokeStyle='#d8c58c';x.lineWidth=34;x.stroke(river);x.strokeStyle='#3d84c0';x.lineWidth=26;x.stroke(river);x.strokeStyle='#5aa3dc';x.lineWidth=16;x.stroke(river);x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=3;x.setLineDash([10,16]);x.stroke(river);x.setLineDash([]);
+ // ocean, beach, waves
+ x.strokeStyle='#ecdca6';x.lineWidth=14;x.stroke(ocean);const og=x.createLinearGradient(460,260,600,420);og.addColorStop(0,'#4a92d0');og.addColorStop(1,'#245f9e');x.fillStyle=og;x.fill(ocean);
+ x.save();x.clip(ocean);x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.5;for(let i=0;i<14;i++){const px=480+R()*110,py=290+R()*120;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+5,py-3,px+10,py);x.quadraticCurveTo(px+15,py+3,px+20,py);x.stroke();}x.restore();
+ // scattered trees on grass
+ for(let i=0;i<28;i++){const px=R()*600,py=R()*420;if(x.isPointInPath(desert,px*SC,py*SC)||x.isPointInPath(mtn,px*SC,py*SC)||x.isPointInPath(ocean,px*SC,py*SC)||x.isPointInPath(sw,px*SC,py*SC)||x.isPointInStroke&&(x.lineWidth=40,x.isPointInStroke(river,px*SC,py*SC)))continue;if(px>195&&px<325&&py>130&&py<190)continue;
+  const r=4+R()*3;x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(px+2,py+r*.8,r,r*.4,0,0,7);x.fill();const tg=x.createRadialGradient(px-r*.3,py-r*.4,1,px,py,r*1.1);tg.addColorStop(0,'#7cc45a');tg.addColorStop(1,'#2f6a2a');x.fillStyle=tg;x.beginPath();x.arc(px,py,r,0,7);x.fill();}
+ const v=x.createRadialGradient(300,210,150,300,210,400);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.18)');x.fillStyle=v;x.fillRect(0,0,600,420);
+ if(dark){x.fillStyle='rgba(10,20,30,.38)';x.fillRect(0,0,600,420);}
+ const b64=c.toDataURL('image/jpeg',.88).split(',')[1],bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ return BART[key]=URL.createObjectURL(new Blob([u],{type:'image/jpeg'}));}
+function cityHouse(x,y,i){const roof=['#b5462f','#4a5f8a','#7a4a2a','#3f7a4a'][i%4],wall=['#f2e6d0','#e8d3b0','#d9e4ef','#f0dada'][i%4];
+ return `<g><ellipse cx="${x+5}" cy="${y+10}" rx="7" ry="2" fill="#0004"/><rect x="${x}" y="${y+2}" width="10" height="8" fill="${wall}" stroke="#5a2d0c" stroke-width=".6"/><path d="M${x-1.5} ${y+2.5} L${x+5} ${y-3.5} L${x+11.5} ${y+2.5}Z" fill="${roof}" stroke="#3a1a08" stroke-width=".6"/><rect x="${x+4}" y="${y+5.5}" width="2.4" height="4.5" fill="#6a3a1a"/></g>`;}
+
+function draw(){let art=null;try{art=window.WLGfx&&WLGfx.q.fancy?cityArt():null;}catch(e){art=null;}let s=art?`<image href="${art}" x="0" y="0" width="600" height="420" preserveAspectRatio="none"/><path class="rflow" d="M60 0 Q150 150 260 210 Q360 260 410 330 Q440 380 430 420"/><g class="lbl"><text x="510" y="60" style="font-size:12px">desert</text><text x="20" y="30" style="font-size:12px">mountains</text><text x="350" y="310" style="font-size:11px">floodplain</text><text x="540" y="400" style="font-size:12px">ocean</text><text x="110" y="395" style="font-size:12px">swamp</text><text x="215" y="130" style="font-size:11px">fields</text></g>`:`<rect width="600" height="420" fill="#bcd98a"/><path d="M380 0 H600 V200 Q520 230 450 180 Q400 150 380 0Z" fill="#e8d49a"/><text x="510" y="60" class="svgmut" style="font-size:12px">desert</text>
 <path d="M0 0 H230 Q200 120 120 170 Q60 190 0 170Z" fill="#8a9a7a"/><path d="M40 150 L90 60 L140 150Z M120 160 L170 80 L210 165Z" fill="#6f7c66"/><text x="20" y="30" class="svgmut" style="font-size:12px;fill:#fff">mountains</text>
 <path d="M60 0 Q150 150 260 210 Q360 260 410 330 Q440 380 430 420" stroke="#4a90c8" stroke-width="26" fill="none"/><path d="M260 230 Q320 270 380 300 L400 260 Q330 240 280 200Z" fill="#a8c46a" opacity=".6"/><text x="350" y="310" class="svgmut" style="font-size:11px">floodplain</text>
 <path d="M600 260 Q520 290 470 360 Q450 400 470 420 H600Z" fill="#3a7fc4"/><text x="540" y="400" class="svgmut" style="font-size:12px;fill:#fff">ocean</text>
 <ellipse cx="150" cy="340" rx="90" ry="45" fill="#6f8f5a"/>${[...Array(12)].map((_,i)=>`<path d="M${90+i*10} 345 l3 -14" stroke="#3f5f3a" stroke-width="2"/>`).join('')}<text x="110" y="395" class="svgmut" style="font-size:12px">swamp</text>
 ${[...Array(8)].map((_,i)=>`<rect x="${200+i%4*30}" y="${140+Math.floor(i/4)*24}" width="24" height="18" fill="#d9c45a" opacity=".7"/>`).join('')}<text x="215" y="130" class="svgmut" style="font-size:11px">fields</text>`;
- K.forEach(k=>{const p=S[k],on=pick===k;s+=`<g class="site" data-k="${k}" role="button" tabindex="0" aria-label="Site ${k}"><circle cx="${p.x}" cy="${p.y}" r="${on?20:16}" fill="${on?'#f2b632':'#fff'}" stroke="#5a2d0c" stroke-width="3"/><text x="${p.x}" y="${p.y+6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="18" font-weight="700" fill="#5a2d0c">${k}</text></g>`;
-  if(built&&on){const n=Math.min(14,Math.round(popOf(k)/400));for(let i=0;i<n;i++)s+=`<rect x="${p.x-30+(i%5)*13}" y="${p.y+24+Math.floor(i/5)*12}" width="10" height="9" fill="#a8571a" stroke="#fff"/>`;}});
+ K.forEach(k=>{const p=S[k],on=pick===k;s+=`<g class="site" data-k="${k}" role="button" tabindex="0" aria-label="Site ${k}">${art?`<ellipse cx="${p.x+2}" cy="${p.y+15}" rx="14" ry="4" fill="#0005"/>`:''}<circle cx="${p.x}" cy="${p.y}" r="${on?20:16}" fill="${on?'#f2b632':'#fff'}" stroke="#5a2d0c" stroke-width="3"/><text x="${p.x}" y="${p.y+6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="18" font-weight="700" fill="#5a2d0c">${k}</text></g>`;
+  if(built&&on){const n=Math.min(14,Math.round(popOf(k)/400));for(let i=0;i<n;i++)s+=art?cityHouse(p.x-30+(i%5)*13,p.y+26+Math.floor(i/5)*13,i):`<rect x="${p.x-30+(i%5)*13}" y="${p.y+24+Math.floor(i/5)*12}" width="10" height="9" fill="#a8571a" stroke="#fff"/>`;}});
  $('map').innerHTML=s;}
 function sel(k){if(built)return;pick=k;$('hov').innerHTML=`<b>Site ${k}:</b> ${S[k].d}`;$('build').disabled=false;draw();}
 $('map').onclick=e=>{const g=e.target.closest('g.site');if(g)sel(g.dataset.k);};
@@ -48,7 +90,7 @@ $('build').onclick=()=>{if(!pick)return;if($('why').value.trim().length<10){$('m
  $('msg').innerHTML=(pick===best?'<span class="ok">Excellent choice!</span> ':'')+S[pick].note;
  $('cmp').hidden=false;$('ct').innerHTML=`<tr><th>Site</th>${F.map(f=>`<th class="n">${f}</th>`).join('')}<th class="n">Total</th></tr>`+K.map(k=>`<tr${k===pick?' style="font-weight:700"':''}><td>${k}</td>${S[k].s.map(v=>`<td class="n">${v}</td>`).join('')}<td class="n">${total(k)}/18</td></tr>`).join('');};
 $('rs').onclick=()=>{pick=null;built=false;$('build').disabled=true;$('scorec').hidden=true;$('cmp').hidden=true;$('msg').textContent='';$('hov').textContent='Tap a lettered site to see what is there.';draw();};
-draw();stations();
+draw();stations();if(window.WLGfx){WLGfx.button($("gfx"));WLGfx.onChange(draw);}
 }
 </script>
 <script src="/shared/home-button.js" defer></script>

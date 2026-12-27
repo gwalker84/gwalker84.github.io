@@ -44,6 +44,17 @@ function shapeOf(MAP, n) {
   return { d: blob(n.pts.map(p => MAP.proj(p[0], p[1]))), lab: MAP.proj(n.lab[0], n.lab[1]) };
 }
 function center(MAP, id) { const n = info(MAP, id); return MAP.towns ? [n.x, n.y] : MAP.proj(n.lab[0], n.lab[1]); }
+/* painted look for the maps (only when Graphics is Fancy) */
+const OBA={};
+function obTex(kind,W,H){const dark=window.WLGfx&&WLGfx.dark(),key=kind+dark+W+'x'+H;if(OBA[key])return OBA[key];const sc=Math.min(1,520/Math.max(W,H)),w=Math.round(W*sc),h=Math.round(H*sc),c=WLGfx.canvas(w,h),x=c.getContext('2d'),img=x.createImageData(w,h),d=img.data;
+ for(let y=0;y<h;y++)for(let X=0;X<w;X++){const i=(y*w+X)*4,px=X/sc,py=y/sc,n=WLGfx.fbm(px/70,py/70,4),m=WLGfx.noise(px/6,py/6);
+  if(kind==='land'){const e=WLGfx.fbm((px+4)/45,(py+4)/45,3)-WLGfx.fbm((px-4)/45,(py-4)/45,3),k=(n-.5)*1.2-e*3+(m-.5)*.25;d[i]=k>0?255:60;d[i+1]=k>0?255:55;d[i+2]=k>0?240:40;d[i+3]=Math.min(255,Math.abs(k)*(dark?45:58));}
+  else{const base=dark?[18,44,62]:[176,214,234],k=(n-.5)*(dark?20:24)+(WLGfx.noise(px/9+py/30,py/6)-.5)*(dark?8:11);d[i]=base[0]+k;d[i+1]=base[1]+k;d[i+2]=base[2]+k*1.2;d[i+3]=255;}}
+ x.putImageData(img,0,0);return OBA[key]=c.toDataURL(kind==='land'?'image/png':'image/jpeg',.88);}
+function obDefs(MAP){if(!window.WLGfx||!WLGfx.q.fancy)return{pre:'',post:''};const v=MAP.view,dark=WLGfx.dark();
+ const defs=`<defs><pattern id="obSea" patternUnits="userSpaceOnUse" x="${v[0]}" y="${v[1]}" width="${v[2]}" height="${v[3]}"><image href="${obTex('sea',v[2],v[3])}" width="${v[2]}" height="${v[3]}" preserveAspectRatio="none"/></pattern><pattern id="obLand" patternUnits="userSpaceOnUse" x="${v[0]}" y="${v[1]}" width="${v[2]}" height="${v[3]}"><image href="${obTex('land',v[2],v[3])}" width="${v[2]}" height="${v[3]}" preserveAspectRatio="none"/></pattern><filter id="obF" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="2" dy="3" stdDeviation="3" flood-color="${dark?'#000':'#0b3a55'}" flood-opacity="${dark?.55:.3}"/></filter><radialGradient id="obVig" cx="50%" cy="50%" r="70%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="${dark?.35:.16}"/></radialGradient></defs>`;
+ return{defs,sea:`<rect x="${v[0]-20}" y="${v[1]-20}" width="${v[2]+40}" height="${v[3]+40}" fill="url(#obSea)"/>`,vig:`<rect x="${v[0]}" y="${v[1]}" width="${v[2]}" height="${v[3]}" fill="url(#obVig)" pointer-events="none"/>`};}
+
 function mapSVG(MAP, label) {
   const shapes = MAP.nodes.map(n => [n, shapeOf(MAP, n)]);
   let routes = '';
@@ -62,11 +73,17 @@ function mapSVG(MAP, label) {
     routes += `<path class="rt ${type}" data-a="${a}" data-b="${b}" d="${d}"/>`;
   });
   const v = MAP.view.join(' ');
-  return `<svg viewBox="${v}" role="img" aria-label="${esc(label)}" class="${MAP.towns ? 'tw' : 'wd'}">
+  const A = obDefs(MAP), fancy = !!A.defs, shad = fancy ? `<g filter="url(#obF)" pointer-events="none">${MAP.outline ? `<path d="${blob(MAP.outline)}" fill="#556"/>` : shapes.map(([n, s]) => `<path d="${s.d}" fill="#556"/>`).join('')}</g>` : '';
+  const shallow = fancy && !MAP.towns ? `<g pointer-events="none">${shapes.map(([n, s]) => `<path d="${s.d}" fill="none" stroke="${WLGfx.dark() ? '#3f7f9a' : '#e2f4fb'}" stroke-opacity=".7" stroke-width="9" stroke-linejoin="round"/>`).join('')}</g>` : '';
+  const tex = fancy ? `<g pointer-events="none">${MAP.outline ? `<path d="${blob(MAP.outline)}" fill="url(#obLand)"/>` : ''}${shapes.map(([n, s]) => `<path d="${s.d}" fill="url(#obLand)"/>`).join('')}</g>` : '';
+  const roads = fancy && MAP.towns ? routes.replace(/class="rt road"/g, 'class="rt road rdc"') : '';
+  return `<svg viewBox="${v}" role="img" aria-label="${esc(label)}" class="${MAP.towns ? 'tw' : 'wd'}${fancy ? ' fancy' : ''}">
+    ${fancy ? A.defs + A.sea : ''}${shallow}${shad}
     ${MAP.outline ? `<path class="land" d="${blob(MAP.outline)}"/>` : ''}
-    ${MAP.towns ? routes : ''}
+    ${MAP.towns ? routes + roads : ''}
     ${shapes.map(([n, s]) => `<g class="rg" data-id="${n.id}" tabindex="-1" aria-label="${esc(n.n)}"><path class="f" d="${s.d}"/><path class="ko" d="${s.d}" opacity="0"/></g>`).join('')}
-    ${MAP.towns ? '' : routes}
+    ${tex}
+    ${MAP.towns ? '' : routes}${fancy ? A.vig : ''}
     ${shapes.map(([n, s]) => `<text x="${s.lab[0].toFixed(0)}" y="${s.lab[1].toFixed(0)}" text-anchor="middle" data-l="${n.id}">${esc(n.s)}</text><text class="ic" x="${s.lab[0].toFixed(0)}" y="${(s.lab[1] + (MAP.towns ? 26 : 21)).toFixed(0)}" text-anchor="middle" data-i="${n.id}"></text>`).join('')}
   </svg>`;
 }
