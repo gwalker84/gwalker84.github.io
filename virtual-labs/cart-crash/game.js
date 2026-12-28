@@ -310,6 +310,58 @@ function addFx(e) {
   else if (e.type === "eject") F.push({ k: "word", x: e.x, y: e.y + 1.2, w: "WHOA!", t: 0, life: 1.2 });
   else if (e.type === "jump") F.push({ k: "word", x: e.x, y: e.y + 1.6, w: "AIR!", t: 0, life: .9 });
 }
+/* ---------- Graphics: Fancy art (only changes how the canyon looks) ---------- */
+const ccFancy = () => !!(window.WLGfx && WLGfx.q.fancy);
+const CCA = {};
+function ccCv(w, h) { const c = document.createElement("canvas"); c.width = Math.max(2, Math.round(w)); c.height = Math.max(2, Math.round(h)); return c; }
+/* rock texture tile: speckles and short strata streaks */
+function ccRock() {
+  if (CCA.rock) return CCA.rock;
+  const S = 160, c = ccCv(S, S), x = c.getContext("2d");
+  for (let i = 0; i < 260; i++) { const r = rnd(i * 3.1), px = rnd(i * 7.7) * S, py = rnd(i * 5.3) * S, s = .6 + r * 2.2; x.fillStyle = r < .5 ? `rgba(60,20,5,${.08 + r * .12})` : `rgba(255,220,180,${.05 + r * .1})`; x.beginPath(); x.ellipse(px, py, s * 1.5, s, 0, 0, 7); x.fill(); }
+  x.lineCap = "round";
+  for (let i = 0; i < 18; i++) { const px = rnd(i * 11.3) * S, py = rnd(i * 13.7) * S, w = 10 + rnd(i * 2.9) * 30; x.strokeStyle = `rgba(70,25,8,${.08 + rnd(i) * .1})`; x.lineWidth = 1 + rnd(i * 4.1) * 2; for (const ox of [0, -S, S]) { x.beginPath(); x.moveTo(px + ox, py); x.lineTo(px + ox + w, py + (rnd(i * 6.6) - .5) * 3); x.stroke(); } }
+  return CCA.rock = c;
+}
+function ccCloud(seed) {
+  const k = "c" + seed; if (CCA[k]) return CCA[k];
+  const c = ccCv(220, 90), x = c.getContext("2d");
+  for (let i = 0; i < 7; i++) { const cx = 40 + rnd(seed * 9 + i) * 140, cy = 50 - rnd(seed * 5 + i) * 20, r = 18 + rnd(seed * 3 + i) * 18; const g = x.createRadialGradient(cx, cy - r * .3, r * .2, cx, cy, r); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }
+  return CCA[k] = c;
+}
+function ccSky(cx, S) {
+  /* sun glow */
+  const sx = CW * 0.72, g = ctx.createRadialGradient(sx, 54, 8, sx, 54, 90); g.addColorStop(0, "rgba(255,246,210,.85)"); g.addColorStop(.3, "rgba(255,236,180,.35)"); g.addColorStop(1, "rgba(255,236,180,0)");
+  ctx.fillStyle = g; ctx.fillRect(sx - 90, 0, 180, 150);
+  /* slow clouds */
+  const t = RM ? 0 : performance.now() / 1000;
+  for (let i = 0; i < 4; i++) { const w = 220 * (.7 + rnd(i * 4.4) * .6), span = CW + w * 2, px = ((rnd(i * 2.2) * span - cx * S * (.08 + i * .02) - t * (3 + i)) % span + span) % span - w, py = 18 + rnd(i * 8.8) * CH * .22;
+    ctx.globalAlpha = .75; ctx.drawImage(ccCloud(i), px, py, w, w * .41); }
+  ctx.globalAlpha = 1;
+  if (!RM) cur.dirty = true;
+}
+/* haze between the mesa layers */
+function ccHaze(y0, y1, a) { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, `rgba(255,226,190,0)`); g.addColorStop(1, `rgba(255,226,190,${a})`); ctx.fillStyle = g; ctx.fillRect(0, y0, CW, y1 - y0); }
+function ccGroundTex(P, X, Y, cx, cy, S) {
+  const pat = ctx.createPattern(ccRock(), "repeat");
+  if (pat.setTransform) pat.setTransform(new DOMMatrix().translate(-cx * S % 160, (cy * S) % 160));
+  ctx.save(); ctx.beginPath(); ctx.moveTo(X(P.x0), CH + 10); for (const q of P.pts) ctx.lineTo(X(q[0]), Y(q[1])); ctx.lineTo(X(P.x1), CH + 10); ctx.closePath(); ctx.clip();
+  ctx.fillStyle = pat; ctx.fillRect(0, 0, CW, CH);
+  /* sun-lit top edge and darker depth */
+  ctx.beginPath(); P.pts.forEach((q, i) => i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1])));
+  ctx.strokeStyle = "rgba(255,210,160,.45)"; ctx.lineWidth = Math.max(4, S * .5); ctx.stroke();
+  ctx.strokeStyle = "rgba(120,140,60,.55)"; ctx.lineWidth = Math.max(2, S * .14); ctx.stroke();
+  ctx.restore();
+  /* small desert bushes along the top */
+  for (let x = Math.ceil(P.x0 / 3) * 3 + 1; x < P.x1 - .5; x += 3) { const r = rnd(x * 1.7); if (r < .45) continue; const y = E.yAt(P, x); const bx = X(x + (r - .5)), by = Y(y) + 2, s = S * (.18 + r * .16);
+    ctx.fillStyle = "#6b7d3a"; ctx.beginPath(); ctx.ellipse(bx, by + s * .2, s * 1.2, s * .7, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = "#8fa352"; ctx.beginPath(); ctx.ellipse(bx - s * .3, by, s * .6, s * .4, 0, Math.PI, 0); ctx.fill(); }
+}
+function ccShadow(c, X, Y, S) {
+  if (c.mode && c.mode !== "track") return;
+  const T = cur.R.T, gy = E.groundAt ? E.groundAt(T, c.x) : null; if (gy == null || !isFinite(gy)) return;
+  const h = Math.max(0, c.y - gy), a = Math.max(0, .3 - h * .05); if (a <= 0) return;
+  ctx.fillStyle = `rgba(40,10,0,${a})`; ctx.beginPath(); ctx.ellipse(X(c.x), Y(gy) + 2, S * .7, S * .12, 0, 0, 7); ctx.fill();
+}
 // colors
 const COL = { sky1: "#6fbbe9", sky2: "#fbe2b8", far: "#d99a6c", mid: "#c4673d", dirt: "#b5502c", dirt2: "#9a4224", rail: "#5b3416", tie: "#7c4a24", water: "#2f86c9", water2: "#5fb0e8" };
 function draw(dt) {
@@ -333,11 +385,16 @@ function draw(dt) {
   // sky
   const gr = ctx.createLinearGradient(0, 0, 0, CH); gr.addColorStop(0, COL.sky1); gr.addColorStop(1, COL.sky2);
   ctx.fillStyle = gr; ctx.fillRect(0, 0, CW, CH);
+  const FZ = ccFancy();
+  if (FZ) ccSky(cx, S);
   // sun
   ctx.fillStyle = "#fff3c4"; ctx.beginPath(); ctx.arc(CW * 0.72, 54, 20, 0, 7); ctx.fill();
   // far mesas (parallax)
+  if (FZ) { mesas(cx * S * 0.12, CH * 0.5, "#e7b48e", 0.7, 3); ccHaze(CH * 0.3, CH * 0.55, .35); }
   mesas(cx * S * 0.25, CH * 0.62, COL.far, 0.9, 1);
+  if (FZ) ccHaze(CH * 0.4, CH * 0.66, .3);
   mesas(cx * S * 0.5, CH * 0.78, COL.mid, 1.25, 2);
+  if (FZ) ccHaze(CH * 0.55, CH * 0.8, .22);
   // water / canyon floor
   if (T.water) {
     ctx.fillStyle = COL.water; ctx.fillRect(0, Y(T.floor + 0.6), CW, CH);
@@ -356,6 +413,7 @@ function draw(dt) {
     ctx.save(); ctx.clip(); ctx.strokeStyle = "#0000001a"; ctx.lineWidth = Math.max(2, S * 0.25);
     for (let b = -10; b < 14; b += 1.6) { ctx.beginPath(); ctx.moveTo(0, Y(b) ); ctx.lineTo(CW, Y(b + 0.2)); ctx.stroke(); }
     ctx.restore();
+    if (FZ) ccGroundTex(P, X, Y, cx, cy, S);
   }
   // markers that belong to the level
   markers(R, X, Y, S);
@@ -379,6 +437,7 @@ function draw(dt) {
   // parked cart
   if (R.park) drawCart({ x: R.park.x, y: R.park.y, ang: R.park.ang, rot: R.park.rot }, S, X, Y, { body: "#0b8a8f", edge: "#06474a", bags: 0, bumper: "none" });
   // cart + Bumper
+  if (FZ) ccShadow(c, X, Y, S);
   const squish = R.wall && R.wall.hit && cur.setup.bumper === "foam" ? 0.35 : 0;
   drawCart(c, S, X, Y, { body: "#e8701a", edge: "#7a3410", bags: cur.setup.bags, bumper: cur.setup.bumper, squish });
   drawDummy(d, S, X, Y, d.mode === "seat" && R.belt);
@@ -444,6 +503,7 @@ function drawCart(c, S, X, Y, o) {
   ctx.fillStyle = o.body; ctx.strokeStyle = o.edge; ctx.lineWidth = Math.max(1.5, S * .06);
   rr(-L, by, 2 * L, 2 * H, Math.min(8, H * .5)); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#ffffff33"; ctx.fillRect(-L * .85, by + H * .25, L * 1.7, H * .25);
+  if (ccFancy()) { const sg = ctx.createLinearGradient(0, by, 0, by + 2 * H); sg.addColorStop(0, "rgba(255,255,255,.35)"); sg.addColorStop(.45, "rgba(255,255,255,0)"); sg.addColorStop(1, "rgba(0,0,0,.25)"); ctx.fillStyle = sg; rr(-L, by, 2 * L, 2 * H, Math.min(8, H * .5)); ctx.fill(); }
   // bumper on the front
   const fx = L, fy = by + H * .35;
   if (o.bumper === "spring") { ctx.strokeStyle = "#555"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fx, fy + H * .5); for (let i = 0; i <= 6; i++) ctx.lineTo(fx + i * S * .02, fy + (i % 2 ? 0 : H)); ctx.stroke(); ctx.fillStyle = "#777"; ctx.fillRect(fx + S * .12, fy - 2, 4, H + 4); }

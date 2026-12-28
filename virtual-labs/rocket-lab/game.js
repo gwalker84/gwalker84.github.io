@@ -192,6 +192,42 @@ function launch(){
   fly(run,done);
 }
 function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x)));const n=x/p;return (n<1.5?1:n<3?2:n<7?5:10)*p;}
+/* Graphics: Fancy art for the flight scene (sky, clouds, stars, field, launch pad, smoke). Only changes how it looks. */
+const rlFancy=()=>!!(window.WLGfx&&WLGfx.q.fancy);
+function rlRnd(n){let s=n*7919+13;return()=>{s=(s*16807)%2147483647;return s/2147483647;};}
+function rlDefs(){return `<defs><radialGradient id="rlSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe0"/><stop offset=".3" stop-color="#fff3b8" stop-opacity=".7"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></radialGradient>
+<linearGradient id="rlHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient>
+<linearGradient id="rlGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb14e"/><stop offset="1" stop-color="#2f6a2a"/></linearGradient>
+<linearGradient id="rlPad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b93a1"/><stop offset=".5" stop-color="#c9d0db"/><stop offset="1" stop-color="#6b7380"/></linearGradient></defs>`;}
+function rlSkyArt(sp){const r=rlRnd(sp?5:3);let g=rlDefs();
+  g+=`<circle cx="262" cy="30" r="34" fill="url(#rlSun)"/><circle cx="262" cy="30" r="10" fill="#fffbe6"/>`;
+  for(let i=0;i<6;i++){const w=12+r()*18,cx=w*1.5+r()*(300-w*3),cy=70+r()*260,o=(.55+r()*.35).toFixed(2);
+    g+=`<g class="rlCloud" opacity="${o}" style="animation-delay:-${(r()*30).toFixed(1)}s"><ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${(w*1.5).toFixed(0)}" ry="${(w*.42).toFixed(0)}" fill="#fff"/><ellipse cx="${(cx-w*.4).toFixed(0)}" cy="${(cy-w*.25).toFixed(0)}" rx="${(w*.6).toFixed(0)}" ry="${(w*.45).toFixed(0)}" fill="#fff"/><ellipse cx="${(cx+w*.35).toFixed(0)}" cy="${(cy-w*.32).toFixed(0)}" rx="${(w*.75).toFixed(0)}" ry="${(w*.58).toFixed(0)}" fill="#fff"/><ellipse cx="${cx.toFixed(0)}" cy="${(cy+w*.2).toFixed(0)}" rx="${(w*1.4).toFixed(0)}" ry="${(w*.14).toFixed(0)}" fill="#a9c4dc" opacity=".5"/></g>`;}
+  /* far hills and tree line at the horizon */
+  g+=`<rect y="330" width="300" height="70" fill="url(#rlHaze)"/>`;
+  g+=`<path d="M0 384 Q40 366 80 378 T160 372 T240 376 T300 368 V400 H0Z" fill="#8fb7a0" opacity=".75"/>`;
+  let t="";for(let x=-4;x<304;x+=7+r()*6){const h=6+r()*8;t+=`<ellipse cx="${x.toFixed(0)}" cy="${(394-h/2).toFixed(1)}" rx="${(4+r()*3).toFixed(1)}" ry="${(h/2+2).toFixed(1)}" fill="${r()<.5?"#3f7a3c":"#4d8b45"}"/>`;}
+  g+=t;return g;}
+function rlStars(sp){if(!sp)return"";const r=rlRnd(9);let s="";for(let i=0;i<70;i++)s+=`<circle cx="${(r()*300).toFixed(1)}" cy="${(r()*330).toFixed(1)}" r="${(.4+r()*1.1).toFixed(2)}" fill="#fff" opacity="${(.4+r()*.6).toFixed(2)}"/>`;return `<g id="rlStars" opacity="0">${s}</g>`;}
+function rlGround(){const r=rlRnd(4);let g=rlDefs()+`<rect y="400" width="300" height="40" fill="url(#rlGrass)"/>`;
+  for(let i=0;i<60;i++){const x=r()*300,y=402+r()*36;g+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} l-1.5 -4 M${x.toFixed(0)} ${y.toFixed(0)} l1.5 -4" stroke="${r()<.5?"#8fd06a":"#2c5e27"}" stroke-width="1" opacity=".7"/>`;}
+  g+=`<ellipse cx="150" cy="401" rx="26" ry="3" fill="#000" opacity=".25"/><rect x="128" y="394" width="44" height="6" rx="2" fill="url(#rlPad)" stroke="#4b525e" stroke-width=".8"/><rect x="138" y="390" width="24" height="4" rx="1" fill="#5c6370"/>`;
+  g+=`<g stroke="#c0392b" stroke-width="1.6"><path d="M176 400 V340 M186 400 V340" /><path d="M176 400 L186 388 L176 376 L186 364 L176 352 L186 340" fill="none" stroke-width="1"/></g><rect x="172" y="336" width="18" height="5" fill="#c0392b"/>`;
+  return g;}
+const rlImgs={};
+function rlImg(key,inner,y0,h){y0=y0||0;h=h||440;let u=rlImgs[key];
+  if(!u){u=rlImgs[key]=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${y0} 300 ${h}" width="600" height="${h*2}">${inner}</svg>`],{type:"image/svg+xml"}));
+    /* turn it into a plain picture once, so the browser does not redraw every shape each frame */
+    const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=600;c.height=h*2;c.getContext("2d").drawImage(im,0,0);c.toBlob(b=>{if(!b)return;const pu=URL.createObjectURL(b);rlImgs[key]=pu;document.querySelectorAll(`image[data-k="${key}"]`).forEach(e=>e.setAttribute("href",pu));});}catch(e){}};im.src=u;}
+  return `<image data-k="${key}" href="${u}" x="0" y="${y0}" width="300" height="${h}" preserveAspectRatio="none"/>`;}
+let rlSmoke=[],rlLastD=-1;
+function rlSmokeDraw(D,x,ay,burning){const el=document.getElementById("smoke");if(!el)return;
+  if(D<rlLastD-0.01)rlSmoke=[];
+  if(burning&&D-rlLastD>0.06&&rlSmoke.length<36)rlSmoke.push({x:x+(Math.random()-.5)*4,y:ay+44,d:D,s:Math.random()});
+  if(D-rlLastD>0.06||D<rlLastD)rlLastD=D;
+  let g="";rlSmoke=rlSmoke.filter(p=>D-p.d<2.1);
+  for(const p of rlSmoke){const a=D-p.d,r=3+a*9+p.s*3,o=Math.max(0,.55*(1-a/2.1));g+=`<circle cx="${(p.x+(p.s-.5)*a*14).toFixed(1)}" cy="${(p.y+a*4).toFixed(1)}" r="${r.toFixed(1)}" fill="${a<.15?"#ffd27a":"#f2f2f0"}" opacity="${o.toFixed(2)}"/>`;}
+  el.innerHTML=g;}
 function fly(run,done){
   stopAnim();
   const M=MISSIONS[cur.m],f=run.f,sp=M.kind==="engine",sc=$("sc");
@@ -209,11 +245,12 @@ function fly(run,done){
   let deco="";
   if(M.kind==="water"){const by=yOf(30);deco=`<rect x="56" y="${by}" width="36" height="${400-by}" fill="#a9b4c8" stroke="#6b768a"/>${Array.from({length:10},(_,i)=>`<rect x="61" y="${by+4+i*(400-by)/10}" width="26" height="${(400-by)/10-6}" fill="#e6f3ff" opacity=".7"/>`).join("")}<text x="74" y="${by-4}" font-size="9" text-anchor="middle" fill="#14203a" font-family="Lexend,sans-serif">10 stories</text>`;}
   if(M.field){deco+=[-M.field,M.field].map(x=>`<path d="M${xOf(x)} 400 V384 l10 4 -10 4" stroke="#14203a" fill="#d0301f"/>`).join("")+`<text x="150" y="434" text-anchor="middle" font-size="10" fill="#fff" font-family="Lexend,sans-serif">🚩 Field edges are ${M.field} m from the pad</text>`+(M.wind?`<text x="296" y="16" text-anchor="end" font-size="11" fill="#14203a" font-family="Lexend,sans-serif">Wind ${M.wind} m/s →</text>`:"");}
+  const FZ=rlFancy();rlSmoke=[];rlLastD=-1;
   sc.innerHTML=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sp?"#5aa9ef":"#7cc0f5"}"/><stop offset="1" stop-color="#d8eeff"/></linearGradient>
 ${["#e8701a","#2f6fde","#7a8496","#d0301f"].map((c,i)=>`<marker id="ar${i}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="${c}"/></marker>`).join("")}</defs>
-<rect id="skyR" width="300" height="400" fill="url(#sky)"/><rect id="skyD" width="300" height="400" fill="#050a1e" opacity="0"/>
-${ticks}${goalLines}${deco}<rect y="400" width="300" height="40" fill="#4f8a3a"/><rect x="140" y="396" width="20" height="4" fill="#555"/>
-<g id="boost"></g><g id="rk"></g><g id="arw"></g><text id="msg" x="150" y="30" text-anchor="middle" font-size="14" font-weight="700" fill="#14203a" font-family="Fredoka,Lexend,sans-serif"></text>`;
+<rect id="skyR" width="300" height="400" fill="url(#sky)"/>${FZ?rlImg("sky"+sp,rlSkyArt(sp)):""}<rect id="skyD" width="300" height="400" fill="#050a1e" opacity="0"/>${FZ?rlStars(sp):""}
+${ticks}${goalLines}${deco}${FZ?rlImg("gnd",rlGround(),334,106):`<rect y="400" width="300" height="40" fill="#4f8a3a"/><rect x="140" y="396" width="20" height="4" fill="#555"/>`}
+<g id="smoke"></g><g id="boost"></g><g id="rk"></g><g id="arw"></g><text id="msg" x="150" y="30" text-anchor="middle" font-size="14" font-weight="700" fill="#14203a" font-family="Fredoka,Lexend,sans-serif"></text>`;
   /* timeline: burn, coast up, fall */
   const pts=f.pts,tb=f.burnTime,ta=f.liftoff?f.tApogee:0,tf=sp?ta:(f.liftoff?f.tFlight:0);
   const bd=f.liftoff?clamp(4.5*tb/Math.max(ta,1e-3),1.2,2.4):1.5,cd=4.5-bd,dd=sp||!f.liftoff?0:3.5;
@@ -235,7 +272,7 @@ ${ticks}${goalLines}${deco}<rect y="400" width="300" height="40" fill="#4f8a3a"/
     $("rk").setAttribute("transform",`translate(${x},${Math.min(y,370)}) rotate(${rot}) scale(${sz})`);
     $("rk").innerHTML=rocketG(cur.m,cur.d,{flame:p.burn&&(f.liftoff||D>0.3),chute:p.chute,stageDropped:dropped,id:"f"});
     if(dropped){const dt2=t-stAt.t,hb=Math.max(0,stAt.h+stAt.v*dt2-4.9*dt2*dt2);$("boost").innerHTML=`<g transform="translate(${x-12},${yOf(hb)-10}) rotate(${Math.min(180,dt2*40)})"><rect x="-5" y="-9" width="10" height="18" fill="#2b2f3a"/></g>`;}
-    if(sp){const k=clamp(h/60000,0,1);$("skyD").setAttribute("opacity",k.toFixed(3));sc.querySelectorAll(".tk").forEach(e=>e.setAttribute("fill",k>0.5?"#fff":"#14203a"));const gl=sc.querySelector(".gl");if(gl)gl.setAttribute("fill",k>0.5?"#8fffb0":"#14532d");$("msg").setAttribute("fill",k>0.5?"#fff":"#14203a");}
+    if(sp){const k=clamp(h/60000,0,1);$("skyD").setAttribute("opacity",k.toFixed(3));const rs=$("rlStars");if(rs)rs.setAttribute("opacity",k.toFixed(3));sc.querySelectorAll(".tk").forEach(e=>e.setAttribute("fill",k>0.5?"#fff":"#14203a"));const gl=sc.querySelector(".gl");if(gl)gl.setAttribute("fill",k>0.5?"#8fffb0":"#14532d");$("msg").setAttribute("fill",k>0.5?"#fff":"#14203a");}
     /* arrows */
     const ay=Math.min(y,370);let a="";
     if(p.F>0&&f.liftoff)a+=arrow(x+16,ay+10,-alen(p.F),0,"thrust",1)+arrow(x+16,ay+66,alen(p.F),3,"gas pushed",1);
@@ -243,6 +280,7 @@ ${ticks}${goalLines}${deco}<rect y="400" width="300" height="40" fill="#4f8a3a"/
     a+=arrow(x-16,ay,alen(p.W),1,"weight",-1);
     if(p.D>p.W*0.02&&f.liftoff)a+=arrow(x-28,p.v>0?ay-24:ay+40,p.v>0?alen(p.D):-alen(p.D),2,"drag",-1);
     $("arw").innerHTML=a;
+    if(FZ)rlSmokeDraw(D,x,ay,flying);
     /* readouts */
     $("rt").textContent=t<10?t.toFixed(1)+" s":Math.round(t)+" s";const down=!f.liftoff||(!sp&&t>=tf-1e-6);$("rh").textContent=h<0.05?"0 m":fmtH(h,sp);$("rv").textContent=down?"0 m/s":fmtV(p.v);$("rm").textContent=fmtKg(p.m);
     const onGround=!f.liftoff||(!sp&&t>=tf-1e-6);

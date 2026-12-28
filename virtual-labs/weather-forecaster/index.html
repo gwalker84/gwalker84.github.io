@@ -68,7 +68,7 @@ table.d{border-collapse:collapse;width:100%;font-size:14px;margin-top:4px}table.
 <div class="grid2">
 <div class="card mapcard">
 <div class="mapwrap" id="mapwrap"><svg id="map" viewBox="0 0 750 540" role="img" aria-label="Weather map of Oklahoma and nearby states"></svg></div>
-<div class="maptools"><button id="mPlay" class="hide">▶ Replay</button><button id="mToday" class="hide">Today</button><button id="mTom" class="hide">Tomorrow</button><button id="mMeasure">📏 Measure miles</button><button id="mZoom">🔍 Zoom</button><span class="clock" id="clock">Today 3 PM</span></div>
+<div class="maptools"><button id="mPlay" class="hide">▶ Replay</button><button id="mToday" class="hide">Today</button><button id="mTom" class="hide">Tomorrow</button><button id="mMeasure">📏 Measure miles</button><button id="mZoom">🔍 Zoom</button><button id="gfx" type="button">Graphics</button><span class="clock" id="clock">Today 3 PM</span></div>
 <p class="muted" id="measureMsg" style="margin:4px 0 0;font-size:14px"></p>
 <details class="st" id="keyBox" open><summary>Map key</summary><div class="legend" id="legend"></div></details>
 <details class="st"><summary>Station readings as a table</summary><div class="tw"><table class="d" id="stTbl"></table></div></details>
@@ -80,7 +80,7 @@ table.d{border-collapse:collapse;width:100%;font-size:14px;margin-top:4px}table.
 <section id="done" class="hide"><div class="card" id="doneBox"></div></section>
 </main>
 <footer><a href="../weather-climate/">Weather &amp; Climate Lab</a> · <a href="../front-builder/">Weather Front Builder</a> · <a href="/labs/">Walker Labs</a> · Mr. Walker · Marble City Schools</footer>
-<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script src="/shared/wl-gfx.js"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -289,6 +289,19 @@ function frontSVG(g,P,kind,side,op,lbl){
  if(lbl&&L>80){const p=at(P,c,L*(kind==='stat'||kind==='dry'?0.5:0.78)),nx=p.ty*side,ny=-p.tx*side;const x=p.x+nx*34,y=p.y+ny*34;const t=el('text',{x,y:y+5,'text-anchor':'middle','font-size':14,'font-weight':700,fill:kind==='stat'?'#333':FC[kind],stroke:'#fff','stroke-width':4,'paint-order':'stroke','font-family':'Lexend,sans-serif'},gr,lbl);}
  return gr;}
 
+/* ---------- Graphics: Fancy terrain under the weather map (only changes how it looks) ---------- */
+const wxFancy=()=>!!(window.WLGfx&&WLGfx.q.fancy);let wxTer=null;
+function wxTerrain(){if(wxTer)return wxTer;const sc=.6,w=Math.round(W*sc),h=Math.round(H*sc),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),img=x.createImageData(w,h),d=img.data,G=WLGfx;
+ const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),plains=[222,204,158],prairie=[196,198,138],green=[142,176,104],forest=[104,146,86],coast=[170,196,128];
+ for(let py=0;py<h;py++)for(let px=0;px<w;px++){const X0=px/sc,Y0=py/sc,lo=LON0+X0/K+(G.fbm(X0/120,Y0/120,2)-.5)*1.6,la=LAT1-Y0/K;
+  let c0=lo<-101?plains:lo<-98?mix(plains,prairie,(lo+101)/3):lo<-95.5?mix(prairie,green,(lo+98)/2.5):mix(green,forest,Math.min(1,(lo+95.5)/2));
+  if(la<31.5)c0=mix(c0,coast,Math.min(1,(31.5-la)/1.5));
+  const hills=(lo>-95.6&&lo<-92&&la>33.8&&la<37.2)?1:(lo>-99.2&&lo<-98.2&&la>34.6&&la<35)?.6:0; /* Ozark and Ouachita hills, Wichita Mountains */
+  const e=G.fbm((X0+2)/35,(Y0+2)/35,3)-G.fbm((X0-2)/35,(Y0-2)/35,3),n=G.fbm(X0/60,Y0/60,4)-.5,k=n*22-e*(60+hills*120);
+  if(hills)c0=mix(c0,[90,128,74],.35*hills);
+  const i=(py*w+px)*4;d[i]=c0[0]+k;d[i+1]=c0[1]+k;d[i+2]=c0[2]+k;d[i+3]=255;}
+ x.putImageData(img,0,0);const v=x.createRadialGradient(w/2,h/2,h*.35,w/2,h/2,w*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(40,40,20,.22)');x.fillStyle=v;x.fillRect(0,0,w,h);
+ return wxTer=c.toDataURL('image/jpeg',.88);}
 /* ---------- map ---------- */
 const svg=$('map');
 let base,layer;
@@ -298,10 +311,10 @@ function buildBase(){svg.innerHTML='';
  for(const k in grads){const g=el('radialGradient',{id:'rg-'+k},defs);const st=grads[k];st.forEach((s,i)=>el('stop',{offset:(i/(st.length-1)*100)+'%','stop-color':s[0],'stop-opacity':s[1]},g));}
  el('filter',{id:'soft'},defs).appendChild(el('feGaussianBlur',{stdDeviation:3}));
  base=el('g',{},svg);
- el('rect',{x:0,y:0,width:W,height:H,fill:'#f1efe2'},base);
- el('polygon',{points:proj(OK).map(p=>p.join(',')).join(' '),fill:'#fbf3cf',stroke:'#a8862e','stroke-width':2.5},base);
- BORD.forEach(b=>el('polyline',{points:proj(b).map(p=>p.join(',')).join(' '),fill:'none',stroke:'#9aa39a','stroke-width':1.6},base));
- SLBL.forEach(s=>el('text',{x:X(s[1]),y:Y(s[2]),'text-anchor':'middle','font-size':s[0]==='OKLAHOMA'?17:s[0].length<8?12:15,'letter-spacing':s[0].length<8?1:3,fill:s[0]==='OKLAHOMA'?'#a8862e':'#a3aa9f','font-family':'Lexend,sans-serif','font-weight':600},base,s[0]));
+ const FZ=wxFancy();el('rect',{x:0,y:0,width:W,height:H,fill:'#f1efe2'},base);if(FZ)el('image',{href:wxTerrain(),x:0,y:0,width:W,height:H,preserveAspectRatio:'none'},base);
+ el('polygon',{points:proj(OK).map(p=>p.join(',')).join(' '),fill:FZ?'#fff1b0':'#fbf3cf','fill-opacity':FZ?.38:1,stroke:'#a8862e','stroke-width':FZ?3:2.5},base);
+ BORD.forEach(b=>el('polyline',{points:proj(b).map(p=>p.join(',')).join(' '),fill:'none',stroke:FZ?'#fffdf0':'#9aa39a','stroke-opacity':FZ?.75:1,'stroke-width':FZ?1.8:1.6},base));
+ SLBL.forEach(s=>el('text',{...(FZ?{stroke:'#ffffffb0','stroke-width':3,'paint-order':'stroke'}:{}),x:X(s[1]),y:Y(s[2]),'text-anchor':'middle','font-size':s[0]==='OKLAHOMA'?17:s[0].length<8?12:15,'letter-spacing':s[0].length<8?1:3,fill:s[0]==='OKLAHOMA'?'#a8862e':'#a3aa9f','font-family':'Lexend,sans-serif','font-weight':600},base,s[0]));
  el('text',{x:375,y:H-8,'text-anchor':'middle','font-size':13,fill:'#7c8b8f','font-family':'Lexend,sans-serif'},base,'Gulf of Mexico ↓');
  /* scale bar: 100 miles */
  const px100=100/miles([-100,31],[-99,31])*K;const sx=20,sy=H-20;el('rect',{x:sx-6,y:sy-22,width:px100+60,height:30,rx:8,fill:'#ffffffcc'},base);
@@ -476,7 +489,7 @@ $('msNext').onclick=()=>{if(mi<ms.length-1){mi++;msQ();return;}
  $('msGo').onclick=()=>start(LV[0]);$('msAgain').onclick=school;};
 $('msBack').onclick=menu;
 
-buildBase();legend();if(innerWidth<700)$('keyBox').open=false;menu();
+buildBase();if(window.WLGfx){const gb=$('gfx');if(gb)WLGfx.button(gb);WLGfx.onChange(()=>{buildBase();try{redraw()}catch(e){}});}legend();if(innerWidth<700)$('keyBox').open=false;menu();
 window.__wf={DAYS,LV,ans,CITY,X,Y,sideOf,resample,proj,cities,crossed,pcpFor,exFor,rd};
 }
 </script>

@@ -62,11 +62,17 @@ table.log{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}table.
 footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
 .sr{position:absolute;left:-9999px}
 @media (prefers-reduced-motion:reduce){.shake{animation:none}}
+body:not(.gfx-simple) .bbCloud{animation:bbDrift 60s linear infinite alternate}@keyframes bbDrift{to{transform:translateX(60px)}}
+body:not(.gfx-simple) .bbShim{animation:bbShim 3.2s ease-in-out infinite alternate}@keyframes bbShim{to{opacity:.35;transform:translateX(10px)}}
+@media (prefers-reduced-motion:reduce){.bbCloud,.bbShim{animation:none!important}}
+:root{--bbcloud:light-dark(#fff,#7a88ad)}
+.gfxrow{display:flex;justify-content:center;margin:12px 0}
 </style></head><body>
 <header><a href="/labs/">← Walker Labs</a><h1>🌉 Bridge Builder</h1><p>Design a bridge on a budget, load-test it, and see where the forces break it.</p></header>
 <main>
 <p class="save" id="save"></p>
 <div class="wrap"><section class="card stage" id="stage"></section><aside class="card side" id="side"></aside></div>
+<div class="gfxrow"><button type="button" class="g" id="gfx">Graphics</button></div>
 <footer>Walker Labs · Bridge Builder · 8.PS2.2 · 8.PS2.1 · 5.PS2.1 · engineering design</footer>
 </main>
 <p class="sr" id="say" aria-live="assertive"></p>
@@ -74,7 +80,9 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
 <script src="/shared/game-save.js"></script>
 <script src="data.js"></script>
 <script src="truss.js"></script>
-<script src="draw.js"></script>
+<script src="/shared/wl-gfx.js"></script>
+<script src="draw.js?v=2"></script>
 <script src="game.js"></script>
+<script>if(window.WLGfx){const sy=()=>document.body.classList.toggle("gfx-simple",!WLGfx.q.fancy);sy();WLGfx.button(document.getElementById("gfx"));WLGfx.onChange(()=>{sy();try{const sc=document.getElementById("scene");if(sc&&cur&&cur.G)sc.firstElementChild.innerHTML=drawSite(cur.site,cur.G);}catch(e){}});}</script>
 <script src="/shared/home-button.js" defer></script>
 </body></html>

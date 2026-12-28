@@ -188,9 +188,21 @@ function preQ(i){
 }
 
 /* ---------- landing ---------- */
+/* Graphics: Fancy art for the landing view. Only changes how it looks. */
+const mrFancy=()=>!!(window.WLGfx&&WLGfx.q.fancy);
+function mrRnd(n){let s=n*7919+11;return()=>{s=(s*16807)%2147483647;return s/2147483647;};}
+function mrLandArt(){const r=mrRnd(4);let g=`<defs><linearGradient id="mrGnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8603a"/><stop offset="1" stop-color="#6e2f18"/></linearGradient><radialGradient id="mrSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e9f2ff" stop-opacity=".9"/><stop offset=".4" stop-color="#bcd3f0" stop-opacity=".35"/><stop offset="1" stop-color="#bcd3f0" stop-opacity="0"/></radialGradient><linearGradient id="mrHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b98a" stop-opacity="0"/><stop offset="1" stop-color="#f0b98a" stop-opacity=".55"/></linearGradient></defs>`;
+  for(let i=0;i<34;i++)g+=`<circle cx="${(r()*170).toFixed(1)}" cy="${(r()*110).toFixed(1)}" r="${(.3+r()*.8).toFixed(2)}" fill="#fff" opacity="${(.25+r()*.6*(1-i/40)).toFixed(2)}"/>`;
+  g+=`<circle cx="132" cy="58" r="16" fill="url(#mrSun)"/><circle cx="132" cy="58" r="3.2" fill="#f4f8ff"/>`;
+  g+=`<path d="M0 236 L18 236 L24 226 L48 226 L54 238 L92 240 L100 230 L118 230 L124 242 L170 240 V268 H0Z" fill="#8a4a32" opacity=".55"/>`;
+  g+=`<path d="M0 250 Q30 242 60 248 T120 246 T170 244 V270 H0Z" fill="#a4553a" opacity=".8"/><rect y="200" width="170" height="70" fill="url(#mrHaze)"/>`;
+  return g;}
+function mrGndArt(){const r=mrRnd(9);let g=`<ellipse cx="120" cy="276" rx="18" ry="4" fill="#5a2412" opacity=".6"/><ellipse cx="120" cy="275" rx="18" ry="4" fill="none" stroke="#d58a5c" stroke-width="1" opacity=".6"/>`;
+  for(let i=0;i<16;i++){const x=r()*170,y=272+r()*26,w=1+r()*3;g+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w*1.4).toFixed(1)}" ry="${w.toFixed(1)}" fill="#4e1f0f" opacity=".7"/><ellipse cx="${(x-w*.3).toFixed(1)}" cy="${(y-w*.35).toFixed(1)}" rx="${(w*.6).toFixed(1)}" ry="${(w*.3).toFixed(1)}" fill="#f0a878" opacity=".45"/>`;}
+  return g;}
 function landerSVG(){
   return `<svg viewBox="0 0 170 300" role="img" aria-label="The lander descending to Mars"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1d14"/><stop offset=".55" stop-color="#b7714a"/><stop offset="1" stop-color="#e3a979"/></linearGradient></defs>
-<rect width="170" height="300" fill="url(#sky)"/><path d="M0 268 Q40 258 85 266 T170 262 V300 H0Z" fill="#9c4a2a"/><circle cx="30" cy="282" r="4" fill="#6e2f18"/><circle cx="130" cy="285" r="5" fill="#6e2f18"/>
+<rect width="170" height="300" fill="url(#sky)"/>${mrFancy()?mrLandArt():""}<path d="M0 268 Q40 258 85 266 T170 262 V300 H0Z" fill="${mrFancy()?"url(#mrGnd)":"#9c4a2a"}"/>${mrFancy()?mrGndArt():""}<circle cx="30" cy="282" r="4" fill="#6e2f18"/><circle cx="130" cy="285" r="5" fill="#6e2f18"/>
 <g id="lander" style="transform:translateY(-40px)"><g id="lchute" opacity="0"><path d="M55 20 Q85 -6 115 20 Z" fill="#f4f1ea" stroke="#c9452a" stroke-width="2"/><path d="M58 20 L80 52 M112 20 L90 52 M85 14 L85 52" stroke="#eee" stroke-width="1"/></g>
 <g id="lshield"><path d="M66 64 L104 64 L94 52 L76 52Z" fill="#ddd"/><ellipse cx="85" cy="66" rx="22" ry="6" fill="#7a4a2a"/></g>
 <g id="lbody"><rect x="72" y="52" width="26" height="14" rx="3" fill="#e9e9ef" stroke="#333"/><circle cx="76" cy="69" r="3" fill="#333"/><circle cx="85" cy="69" r="3" fill="#333"/><circle cx="94" cy="69" r="3" fill="#333"/><rect x="82" y="44" width="3" height="9" fill="#333"/><rect x="79" y="40" width="9" height="5" rx="1" fill="#333"/></g>

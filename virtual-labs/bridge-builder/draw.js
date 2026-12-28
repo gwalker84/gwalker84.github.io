@@ -14,24 +14,87 @@ function hexMix(a, b, t) {
   const A = h(a), B = h(b);
   return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("");
 }
+/* Graphics: Fancy scenery for the still parts of the site. Only changes how the picture looks. */
+function bbFancy() { return !!(window.WLGfx && WLGfx.q.fancy); }
+function bbRnd(n) { let s = n * 9301 + 49297; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+function siteFancyDefs(G) {
+  return `<defs>
+<radialGradient id="bbSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff8d6" stop-opacity=".95"/><stop offset=".35" stop-color="#fff1b0" stop-opacity=".55"/><stop offset="1" stop-color="#fff1b0" stop-opacity="0"/></radialGradient>
+<linearGradient id="bbHillF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--grass)"/><stop offset="1" style="stop-color:var(--hill)"/></linearGradient>
+<linearGradient id="bbBankL" x1="0" y1="0" x2="1" y2="0"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+<linearGradient id="bbBankR" x1="1" y1="0" x2="0" y2="0"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+<linearGradient id="bbDeep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#001a33" stop-opacity=".35"/></linearGradient>
+<pattern id="bbSoil" patternUnits="userSpaceOnUse" width="${SC * 4}" height="${SC * 2}">${(() => { const r = bbRnd(3); let p = ""; for (let i = 0; i < 26; i++) { const x = r() * SC * 4, y = r() * SC * 2, rr = 1 + r() * 2.6; p += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(rr * 1.4).toFixed(1)}" ry="${rr.toFixed(1)}" fill="${r() < .5 ? "#000" : "#fff"}" opacity="${(.06 + r() * .1).toFixed(2)}"/>`; } return p; })()}</pattern>
+</defs>`;
+}
+function siteSky(site, G) {
+  const r = bbRnd(site.span + 7); let g = "";
+  g += `<circle cx="${(G.W * .8).toFixed(0)}" cy="${(SC * 2.2).toFixed(0)}" r="${SC * 3.2}" fill="url(#bbSun)"/><circle cx="${(G.W * .8).toFixed(0)}" cy="${(SC * 2.2).toFixed(0)}" r="${SC * .9}" fill="#fff6cf"/>`;
+  for (let i = 0; i < 4; i++) {
+    const cx = (i + .3 + r() * .5) * G.W / 4, cy = SC * (1.2 + r() * 2.2), w = SC * (1.6 + r() * 1.4);
+    g += `<g class="bbCloud" style="animation-delay:-${(r() * 40).toFixed(1)}s" opacity="${(.75 + r() * .2).toFixed(2)}"><ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${(w * 1.3).toFixed(0)}" ry="${(w * .42).toFixed(0)}" style="fill:var(--bbcloud,#fff)"/><ellipse cx="${(cx - w * .45).toFixed(0)}" cy="${(cy - w * .22).toFixed(0)}" rx="${(w * .55).toFixed(0)}" ry="${(w * .45).toFixed(0)}" style="fill:var(--bbcloud,#fff)"/><ellipse cx="${(cx + w * .35).toFixed(0)}" cy="${(cy - w * .3).toFixed(0)}" rx="${(w * .7).toFixed(0)}" ry="${(w * .55).toFixed(0)}" style="fill:var(--bbcloud,#fff)"/><ellipse cx="${cx.toFixed(0)}" cy="${(cy + w * .2).toFixed(0)}" rx="${(w * 1.3).toFixed(0)}" ry="${(w * .16).toFixed(0)}" fill="#b9cde0" opacity=".45"/></g>`;
+  }
+  return g;
+}
+/* far hill line plus trees on it */
+function siteHills(site, G) {
+  const px = G.px, py = G.py, s = site, r = bbRnd(s.span); let g = "";
+  if (s.scene === "canyon") return g;
+  g += `<path d="M0 ${py(2.6)} Q${px(s.span * .35)} ${py(5.6)} ${px(s.span * .7)} ${py(3.4)} T${G.W} ${py(4.2)} L${G.W} ${py(-1)} L0 ${py(-1)} Z" style="fill:var(--hill)" opacity=".45"/>`;
+  return g;
+}
+function siteTrees(site, G) {
+  const px = G.px, py = G.py, s = site, r = bbRnd(s.span + 3); let g = "";
+  if (s.scene === "canyon") return g;
+  const hill = x => { /* rough height of the near hill */ const t = (x - G.X0) / (G.X1 - G.X0); return 1.6 + Math.sin(t * Math.PI * 1.6 + .4) * 1.1; };
+  for (let i = 0; i < 9; i++) {
+    const x = G.X0 + r() * (G.X1 - G.X0), y = .3 + r() * .9, h = .7 + r() * .6;
+    g += `<path d="M${px(x)} ${py(y)} v${SC * .25}" stroke="#5b3a1e" stroke-width="2" opacity=".7"/><ellipse cx="${px(x)}" cy="${py(y + h * .5)}" rx="${(SC * h * .35).toFixed(1)}" ry="${(SC * h * .55).toFixed(1)}" fill="#3f7d3a" opacity=".75"/><ellipse cx="${(px(x) - SC * h * .1).toFixed(1)}" cy="${py(y + h * .62)}" rx="${(SC * h * .16).toFixed(1)}" ry="${(SC * h * .28).toFixed(1)}" fill="#8fcf72" opacity=".5"/>`;
+  }
+  return g;
+}
+function siteWater(site, G) {
+  const px = G.px, py = G.py, s = site, r = bbRnd(s.span + 11); let g = "";
+  g += `<rect x="0" y="${py(s.water)}" width="${G.W}" height="${py(G.bed) - py(s.water)}" fill="url(#bbDeep)"/>`;
+  let sh = "";
+  for (let i = 0; i < 16; i++) { const x = r() * G.W, y = py(s.water - .25 - r() * (s.water - G.bed - .6)), w = SC * (.4 + r() * 1.2); sh += `<path d="M${x.toFixed(0)} ${y.toFixed(0)} h${w.toFixed(0)}" stroke="#fff" stroke-opacity="${(.25 + r() * .35).toFixed(2)}" stroke-width="2" stroke-linecap="round"/>`; }
+  g += `<g class="bbShim">${sh}</g>`;
+  /* pebbles on the riverbed */
+  for (let i = 0; i < 22; i++) { const x = r() * G.W, y = py(G.bed - .1 - r() * .5), w = 2 + r() * 5; g += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(w * 1.4).toFixed(1)}" ry="${w.toFixed(1)}" fill="${r() < .5 ? "#6f6259" : "#b3a597"}" opacity=".7"/>`; }
+  return g;
+}
+function siteBanks(site, G) {
+  const px = G.px, py = G.py, s = site, r = bbRnd(s.span + 5); let g = "";
+  const L = `M0 ${py(0)} H${px(0)} V${py(G.Ybot)} H0 Z`, R = `M${G.W} ${py(0)} H${px(s.span)} V${py(G.Ybot)} H${G.W} Z`;
+  g += `<path d="${L}" fill="url(#bbSoil)"/><path d="${R}" fill="url(#bbSoil)"/><path d="${L}" fill="url(#bbBankL)"/><path d="${R}" fill="url(#bbBankR)"/>`;
+  /* rock layers */
+  for (let y = -1.2; y > G.Ybot; y -= 1.4) g += `<path d="M0 ${py(y)} Q${px(-3)} ${py(y + .25)} ${px(0)} ${py(y - .1)} M${px(s.span)} ${py(y - .3)} Q${px(s.span + 3)} ${py(y)} ${G.W} ${py(y - .2)}" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2.5"/>`;
+  /* stones in the banks */
+  for (let i = 0; i < 14; i++) { const left = i % 2 === 0, x = left ? G.X0 + r() * (-G.X0 - .4) : s.span + .4 + r() * (G.X1 - s.span - .4), y = -.8 - r() * (-G.Ybot - 1.2), w = 3 + r() * 6; g += `<ellipse cx="${px(x)}" cy="${py(y)}" rx="${(w * 1.3).toFixed(1)}" ry="${w.toFixed(1)}" fill="#7d6a5c" opacity=".55"/><ellipse cx="${(px(x) - w * .3).toFixed(1)}" cy="${(py(y) - w * .3).toFixed(1)}" rx="${(w * .6).toFixed(1)}" ry="${(w * .35).toFixed(1)}" fill="#fff" opacity=".18"/>`; }
+  return g;
+}
 /* The still parts of the picture */
 function drawSite(site, G) {
   const px = G.px, py = G.py, s = site, rocky = s.scene === "canyon" || s.scene === "lines";
   let g = `<defs><linearGradient id="bbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
 <linearGradient id="bbWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--water2)"/><stop offset="1" style="stop-color:var(--water)"/></linearGradient></defs>`;
   g += `<rect x="0" y="0" width="${G.W}" height="${G.H}" fill="url(#bbSky)"/>`;
+  const FZ = bbFancy(); if (FZ) g += siteFancyDefs(G) + siteSky(s, G) + siteHills(s, G);
   /* far hills (or mesas for the canyon) */
   const hy = y => py(y);
   if (s.scene === "canyon") g += `<path d="M0 ${hy(3)} L${px(-2)} ${hy(3)} L${px(-1)} ${hy(6)} L${px(4)} ${hy(6)} L${px(5)} ${hy(2.5)} L${px(s.span - 4)} ${hy(2.5)} L${px(s.span - 3)} ${hy(7)} L${px(s.span + 3)} ${hy(7)} L${px(s.span + 4)} ${hy(3)} L${G.W} ${hy(3)} L${G.W} ${hy(-1)} L0 ${hy(-1)} Z" style="fill:var(--hill)" opacity=".8"/>`;
   else g += `<path d="M0 ${hy(1.5)} Q${px(s.span * .2)} ${hy(4.5)} ${px(s.span * .45)} ${hy(2)} T${px(s.span + 1)} ${hy(3)} T${G.W} ${hy(1.8)} L${G.W} ${hy(-1)} L0 ${hy(-1)} Z" style="fill:var(--hill)" opacity=".85"/>`;
+  if (FZ) g += siteTrees(s, G);
   /* water and riverbed */
   g += `<rect x="0" y="${py(s.water)}" width="${G.W}" height="${py(G.Ybot) - py(s.water)}" fill="url(#bbWater)"/>`;
   let wv = `M0 ${py(s.water)}`; for (let x = G.X0; x < G.X1; x += 1.5) wv += ` q${SC * .375} ${-SC * .18} ${SC * .75} 0 t${SC * .75} 0`;
   g += `<path d="${wv}" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="2"/>`;
+  if (FZ) g += siteWater(s, G);
   g += `<rect x="0" y="${py(G.bed)}" width="${G.W}" height="${py(G.Ybot) - py(G.bed)}" style="fill:var(--rock)" opacity=".7"/>`;
   /* banks */
   const bank = rocky ? "var(--rock)" : "var(--dirt)";
   g += `<path d="M0 ${py(0)} H${px(0)} V${py(G.Ybot)} H0 Z" style="fill:${bank}"/><path d="M${G.W} ${py(0)} H${px(s.span)} V${py(G.Ybot)} H${G.W} Z" style="fill:${bank}"/>`;
+  if (FZ) g += siteBanks(s, G);
   if (rocky) for (let y = -2; y > G.Ybot; y -= 2) g += `<path d="M${px(-3)} ${py(y)} h${SC * 2} M${px(s.span + 1)} ${py(y + 1)} h${SC * 2.5}" stroke="#00000022" stroke-width="3"/>`;
   g += `<rect x="0" y="${py(0) - 3}" width="${px(0)}" height="${SC * .35}" style="fill:var(--grass)"/><rect x="${px(s.span)}" y="${py(0) - 3}" width="${G.W - px(s.span)}" height="${SC * .35}" style="fill:var(--grass)"/>`;
   /* the road on the banks */
@@ -92,6 +155,7 @@ function drawPiece(G, m, A, B, o) {
   if (cab) g += `<line ${L} style="stroke:var(--cable)" stroke-width="${SC * .09}" stroke-linecap="round"/>`;
   else {
     const c = BASE[m.m];
+    if (bbFancy() && !o.ghost) g += `<line x1="${x1 + 2}" y1="${y1 + 4}" x2="${x2 + 2}" y2="${y2 + 4}" stroke="#000" stroke-opacity=".18" stroke-width="${SC * .3}" stroke-linecap="round"/>`;
     g += `<line ${L} stroke="${c[0]}" stroke-width="${SC * (m.m === "wood" ? .32 : .27)}" stroke-linecap="round"/><line ${L} stroke="${c[1]}" stroke-width="${SC * (m.m === "wood" ? .1 : .07)}" stroke-linecap="round" opacity=".9"/>`;
   }
   if (m.road) g += roadTop(G, A, B);
