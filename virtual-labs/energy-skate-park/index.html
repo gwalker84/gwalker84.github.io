@@ -17,18 +17,43 @@
 <div><label for="h0">Start height: <span id="h0v"></span> m</label><input type="range" id="h0" min="1" max="8" step="1" value="6"></div>
 <div><label for="m">Skater mass: <span id="mv"></span> kg</label><input type="range" id="m" min="20" max="80" step="10" value="50"></div>
 <div><label for="mu">Friction: <span id="muv"></span></label><input type="range" id="mu" min="0" max="3" step="1" value="0"></div>
-<div class="row"><button class="pri" id="go">Drop skater</button><button id="pz">Pause</button></div>
+<div class="row"><button class="pri" id="go">Drop skater</button><button id="pz">Pause</button><button id="gfx" type="button">Graphics</button></div>
 </div></div></div>
 <div class="try"><h3>Think about it</h3><ol><li>Where does the skater have the most kinetic energy? The most potential energy?</li><li>With no friction, does the total energy ever change? With friction, where does the "lost" energy go?</li><li>Double the mass. What happens to each kind of energy? Does the top speed change?</li><li>From what height must the skater start to reach a speed of about 10 m/s at the bottom?</li></ol></div>
 </section>
 </main>
 <footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs</footer>
+<script src="/shared/wl-gfx.js"></script>
 <script src="../shared/lab.js"></script>
 <script>
 {
 const g=9.8,HM=8,XM=10,h=x=>HM*(x/XM)**2,hp=x=>2*HM*x/(XM*XM);
 const MU=['none','low','medium','high'],MUV=[0,.03,.07,.12];
 let x=-10,vx=0,E0=0,th=0,run=false,t=0,trail=[];
+const spF=()=>!!(window.WLGfx&&WLGfx.q.fancy);let spBg=null;
+function spBack(W,H,L,R,T,B,sx,sy){const k=W+'x'+H;if(spBg&&spBg.k===k)return spBg.c;const d=devicePixelRatio||1,c=document.createElement('canvas');c.width=W*d;c.height=H*d;const q=c.getContext('2d');q.scale(d,d);
+ let gr=q.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#5aa8e6');gr.addColorStop(.75,'#cfe9fa');gr.addColorStop(1,'#e9f5fc');q.fillStyle=gr;q.fillRect(0,0,W,H);
+ q.fillStyle='#fff9d6';q.globalAlpha=.9;q.beginPath();q.arc(W*.84,H*.16,18,0,7);q.fill();q.globalAlpha=.25;q.beginPath();q.arc(W*.84,H*.16,38,0,7);q.fill();q.globalAlpha=1;
+ q.fillStyle='#a9c9a0';q.beginPath();q.moveTo(0,B-40);for(let X=0;X<=W;X+=20)q.lineTo(X,B-40-Math.sin(X/90)*16-Math.sin(X/37)*6);q.lineTo(W,B+40);q.lineTo(0,B+40);q.fill();
+ const R2=WLGfx.rng(3);for(let i=0;i<9;i++){const X=R2()*W,Y=B-36-R2()*8,s=8+R2()*8;q.fillStyle='#6f4a2e';q.fillRect(X-1.5,Y,3,s*.9);q.fillStyle='#4f8f45';q.beginPath();q.arc(X,Y,s,0,7);q.fill();q.fillStyle='#6aa95a';q.beginPath();q.arc(X-s*.3,Y-s*.3,s*.5,0,7);q.fill();}
+ gr=q.createLinearGradient(0,B,0,H);gr.addColorStop(0,'#6fae52');gr.addColorStop(1,'#4d8a38');q.fillStyle=gr;q.fillRect(0,B,W,H-B);
+ /* concrete ramp body */
+ q.beginPath();q.moveTo(sx(-10)-14,sy(8));q.lineTo(sx(-10),sy(8));for(let X=-10;X<=10.001;X+=.2)q.lineTo(sx(X),sy(8*(X/10)**2));q.lineTo(sx(10)+14,sy(8));q.lineTo(sx(10)+14,B+6);q.lineTo(sx(-10)-14,B+6);q.closePath();
+ gr=q.createLinearGradient(0,sy(8),0,B);gr.addColorStop(0,'#d7dadf');gr.addColorStop(1,'#aeb4bc');q.fillStyle=gr;q.fill();
+ q.save();q.clip();q.strokeStyle='#0000000d';q.lineWidth=1;for(let X=0;X<W;X+=34){q.beginPath();q.moveTo(X,0);q.lineTo(X,H);q.stroke();}q.restore();
+ /* riding surface edge, decks and coping */
+ q.strokeStyle='#8c939c';q.lineWidth=6;q.beginPath();for(let X=-10;X<=10.001;X+=.2){const P=[sx(X),sy(8*(X/10)**2)];X===-10?q.moveTo(...P):q.lineTo(...P);}q.stroke();
+ q.strokeStyle='#ffffff88';q.lineWidth=1.5;q.beginPath();for(let X=-10;X<=10.001;X+=.2){const P=[sx(X),sy(8*(X/10)**2)-3];X===-10?q.moveTo(...P):q.lineTo(...P);}q.stroke();
+ q.fillStyle='#8b5a35';q.fillRect(sx(-10)-40,sy(8)-6,40,6);q.fillRect(sx(10),sy(8)-6,40,6);q.fillStyle='#6b4527';[sx(-10)-36,sx(10)+32].forEach(X=>q.fillRect(X,sy(8),4,B-sy(8)));
+ q.fillStyle='#c9ced6';[sx(-10),sx(10)].forEach(X=>{q.beginPath();q.arc(X,sy(8)-2,4,0,7);q.fill();});
+ q.fillStyle='#00000022';q.fillRect(0,B+6,W,3);
+ spBg={k,c};return c;}
+function spSkater(){cx.fillStyle='#00000040';cx.beginPath();cx.ellipse(0,1,18,3,0,0,7);cx.fill();
+ cx.fillStyle='#2b2b33';cx.beginPath();cx.roundRect?cx.roundRect(-18,-8,36,5,2.5):cx.rect(-18,-8,36,5);cx.fill();cx.fillStyle='#f2b632';[-12,12].forEach(a=>{cx.beginPath();cx.arc(a,-2,3,0,7);cx.fill();});
+ cx.strokeStyle='#22416e';cx.lineWidth=5;cx.lineCap='round';cx.beginPath();cx.moveTo(-3,-24);cx.lineTo(-8,-15);cx.lineTo(-7,-8);cx.moveTo(3,-24);cx.lineTo(8,-15);cx.lineTo(7,-8);cx.stroke();
+ let gr=cx.createLinearGradient(-7,0,7,0);gr.addColorStop(0,'#f08a45');gr.addColorStop(1,'#c85520');cx.fillStyle=gr;cx.fillRect(-7,-38,14,16);
+ cx.strokeStyle='#e8b48a';cx.lineWidth=3.5;cx.beginPath();cx.moveTo(-6,-35);cx.lineTo(-14,-28);cx.moveTo(6,-35);cx.lineTo(14,-30);cx.stroke();
+ cx.fillStyle='#f0c49c';cx.beginPath();cx.arc(0,-44,6.5,0,7);cx.fill();cx.fillStyle='#2f6fe0';cx.beginPath();cx.arc(0,-45,7.5,Math.PI,0);cx.fill();cx.fillStyle='#ffffff66';cx.beginPath();cx.arc(-2.5,-48,2,0,7);cx.fill();cx.lineCap='butt';}
 const cv=$('cv');let cx;
 const M=()=>+$('m').value;
 function ui(){$('h0v').textContent=$('h0').value;$('mv').textContent=M();$('muv').textContent=MU[+$('mu').value];}
@@ -43,13 +68,13 @@ function step(dt){const s=hp(x),k=1+s*s;let ax=-g*s/k;const mu=MUV[+$('mu').valu
  else{const sc=ke>0?Math.sqrt(Math.max(0,E0-pe)/ke):0;vx*=sc;} // keep energy exact with no friction
  if(mu>0&&speed()<.05&&Math.abs(x)<.15){vx=0;}}
 function draw(){if(!cx)return;const W=cv.W,H=cv.H,L=40,R=W-40,T=30,B=H-40,sx=X=>L+(X+XM)/(2*XM)*(R-L),sy=Y=>B-Y/HM*(B-T);
- cx.clearRect(0,0,W,H);cx.strokeStyle=ink();cx.globalAlpha=.15;cx.lineWidth=1;cx.font='11px Lexend,sans-serif';cx.fillStyle=ink();
+ cx.clearRect(0,0,W,H);const FZ=spF(),IK=FZ?'#1d2a44':ink();if(FZ)cx.drawImage(spBack(W,H,L,R,T,B,sx,sy),0,0,W,H);cx.strokeStyle=IK;cx.globalAlpha=.15;cx.lineWidth=1;cx.font='11px Lexend,sans-serif';cx.fillStyle=IK;
  for(let y=0;y<=8;y+=2){cx.beginPath();cx.moveTo(L,sy(y));cx.lineTo(R,sy(y));cx.stroke();}cx.globalAlpha=1;cx.textAlign='right';for(let y=0;y<=8;y+=2)cx.fillText(y+' m',L-6,sy(y)+4);
- cx.strokeStyle='#7a8f99';cx.lineWidth=8;cx.beginPath();for(let X=-XM;X<=XM;X+=.2){const p=[sx(X),sy(h(X))];X===-XM?cx.moveTo(...p):cx.lineTo(...p);}cx.stroke();
- cx.fillStyle='#0f8a9a33';trail.forEach(([a,b])=>{cx.beginPath();cx.arc(a,b,3,0,7);cx.fill();});
+ if(!FZ){cx.strokeStyle='#7a8f99';cx.lineWidth=8;cx.beginPath();for(let X=-XM;X<=XM;X+=.2){const p=[sx(X),sy(h(X))];X===-XM?cx.moveTo(...p):cx.lineTo(...p);}cx.stroke();}
+ if(FZ)trail.forEach(([a,b],i)=>{cx.fillStyle='rgba(255,255,255,'+(.15+.6*i/trail.length).toFixed(2)+')';cx.beginPath();cx.arc(a,b-6,2+2*i/trail.length,0,7);cx.fill();});else{cx.fillStyle='#0f8a9a33';trail.forEach(([a,b])=>{cx.beginPath();cx.arc(a,b,3,0,7);cx.fill();});}
  const px=sx(x),py=sy(h(x)),ang=Math.atan(-hp(x)*(B-T)/HM/((R-L)/(2*XM)));
- cx.save();cx.translate(px,py);cx.rotate(ang);cx.fillStyle='#333';cx.fillRect(-16,-8,32,5);cx.fillStyle='#e0702f';cx.beginPath();cx.arc(0,-40,8,0,7);cx.fill();cx.fillRect(-6,-32,12,20);cx.strokeStyle='#2f6fe0';cx.lineWidth=5;cx.beginPath();cx.moveTo(-3,-12);cx.lineTo(-8,-6);cx.moveTo(3,-12);cx.lineTo(8,-6);cx.stroke();cx.restore();
- cx.fillStyle=ink();cx.textAlign='left';cx.font='600 12px Lexend,sans-serif';cx.fillText('start height '+$('h0').value+' m',L+4,T-10);
+ cx.save();cx.translate(px,py);cx.rotate(ang);if(FZ){spSkater();cx.restore();}else{cx.fillStyle='#333';cx.fillRect(-16,-8,32,5);cx.fillStyle='#e0702f';cx.beginPath();cx.arc(0,-40,8,0,7);cx.fill();cx.fillRect(-6,-32,12,20);cx.strokeStyle='#2f6fe0';cx.lineWidth=5;cx.beginPath();cx.moveTo(-3,-12);cx.lineTo(-8,-6);cx.moveTo(3,-12);cx.lineTo(8,-6);cx.stroke();cx.restore();}
+ cx.fillStyle=IK;cx.textAlign='left';cx.font='600 12px Lexend,sans-serif';cx.fillText('start height '+$('h0').value+' m',L+4,T-10);
  cx.setLineDash([5,5]);cx.strokeStyle='#e0702f';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(L,sy(+$('h0').value));cx.lineTo(R,sy(+$('h0').value));cx.stroke();cx.setLineDash([]);}
 cx=fit(cv,draw);
 function side(){const v=speed(),ke=.5*M()*v*v,pe=M()*g*h(x),tot=ke+pe+th,mx=80*g*8;
@@ -60,6 +85,7 @@ let k=0;loop(dt=>{if(run){for(let i=0;i<10;i++)step(dt/10);t+=dt;if(++k%3===0){c
 $('go').onclick=()=>{drop();$('pz').textContent='Pause';};
 $('pz').onclick=()=>{run=!run;$('pz').textContent=run?'Pause':'Resume';};
 ui();drop();run=false;$('pz').textContent='Resume';stations();
+if(window.WLGfx)WLGfx.button($('gfx'));
 }
 </script>
 <script src="/shared/home-button.js" defer></script>

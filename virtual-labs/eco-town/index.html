@@ -4,6 +4,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/lab.css">
 <style>
+.etB{animation:etSpin 3s linear infinite;transform-origin:0 0}body.gfx-simple .etB{animation:none}@keyframes etSpin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.etB{animation:none}}
+
 .town svg{width:100%;height:auto;display:block;border-radius:14px}
 .opt{display:grid;gap:6px;margin-bottom:12px}
 .opt .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -28,7 +30,7 @@
 <div class="stack">
 <div class="card" id="opts"></div>
 <div class="card"><h3>Year <span id="yr">0</span> report</h3><div id="meters"></div>
-<input type="range" min="0" max="20" value="20" id="yrS" aria-label="Year"><div class="row"><button class="pri" id="play">▶ Play 20 years</button></div>
+<input type="range" min="0" max="20" value="20" id="yrS" aria-label="Year"><div class="row"><button class="pri" id="play">▶ Play 20 years</button><button id="gfx" type="button">Graphics</button></div>
 <div class="info" id="verdict" style="margin-top:10px"></div></div>
 </div></div>
 <div class="try"><h3>Think about it</h3><ol><li>Which single choice made the biggest difference to air quality? How do you know?</li><li>Raise the population. Which meters get worse even with good choices? Why?</li><li>Write a plan that keeps every meter above 60 after 20 years with 15,000 people.</li></ol></div>
@@ -46,6 +48,7 @@
 </section>
 </main>
 <footer><a href="../">All virtual labs</a> · Mr. Walker's Virtual Labs · 5.ESS3.1, 7.ESS3.1, 7.ESS3.3, 7.ESS3.4</footer>
+<script src="/shared/wl-gfx.js"></script>
 <script src="../shared/lab.js"></script>
 <script>
 {
@@ -72,18 +75,18 @@ const col=v=>v>=60?'var(--ok)':v>=35?'#d99a1b':'var(--bad)';
 function show(y){const d=D[y];$('yr').textContent=y;$('meters').innerHTML=M.map(([k,n])=>`<div class="meter"><span>${n}</span><span class="t"><i style="width:${d[k]}%;background:${col(d[k])}"></i></span><span class="n">${Math.round(d[k])}</span></div>`).join('');town(d);
  const low=M.filter(([k])=>d[k]<35).map(m=>m[1].toLowerCase());
  $('verdict').innerHTML=y<20?'Keep going to see year 20.':low.length?`<b>Trouble!</b> After 20 years your town is low on: ${low.join(', ')}. Try changing one choice at a time to see what helps most.`:`<b>Great planning!</b> Every meter is above 35 after 20 years.${M.every(([k])=>d[k]>=60)?' Every meter is even above 60. Your town is a model eco town!':''}`;}
-function town(d){const haze=(100-d.air)/130,trees=Math.round(d.hab/12),wc=d.water>60?'#2f86c9':d.water>35?'#5f8f6a':'#6b6b3a';
+function town(d){const FZ=!!(window.WLGfx&&WLGfx.q.fancy);const haze=(100-d.air)/130,trees=Math.round(d.hab/12),wc=d.water>60?'#2f86c9':d.water>35?'#5f8f6a':'#6b6b3a';
  const plant={coal:`<rect x="40" y="150" width="70" height="50" fill="#6d6d6d"/><rect x="58" y="96" width="14" height="56" fill="#555"/><rect x="82" y="110" width="12" height="42" fill="#555"/><g fill="#9a9a9a" opacity=".85"><circle cx="66" cy="84" r="12"/><circle cx="76" cy="68" r="15"/><circle cx="88" cy="98" r="9"/></g>`,gas:`<rect x="40" y="160" width="70" height="40" fill="#8f8f8f"/><rect x="62" y="120" width="12" height="42" fill="#777"/><circle cx="68" cy="110" r="9" fill="#bdbdbd" opacity=".7"/>`,
- wind:[40,80,120].map(x=>`<g transform="translate(${x} 200)"><rect x="-2" y="-90" width="4" height="90" fill="#eee"/><g transform="translate(0 -90)" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M0 0 L0 -30"/><path d="M0 0 L26 15"/><path d="M0 0 L-26 15"/></g></g>`).join(''),
+ wind:[40,80,120].map(x=>`<g transform="translate(${x} 200)"><rect x="-2" y="-90" width="4" height="90" fill="#eee"/><g transform="translate(0 -90)" stroke="#fff" stroke-width="4" stroke-linecap="round"><g class="etB"><path d="M0 0 L0 -30"/><path d="M0 0 L26 15"/><path d="M0 0 L-26 15"/></g></g></g>`).join(''),
  solar:[0,1,2].map(i=>`<g transform="translate(${30+i*42} 176)"><rect width="36" height="22" fill="#24406b" stroke="#bcd" transform="skewX(-20)"/><rect x="10" y="22" width="3" height="10" fill="#777"/></g>`).join('')}[st.energy];
  const cars=st.move==='cars'?6:st.move==='bus'?3:1;
- $('town').innerHTML=`<svg viewBox="0 0 600 300" role="img" aria-label="Your town at year ${d.y}"><rect width="600" height="210" fill="#8fd0f5"/><rect width="600" height="210" fill="#8a7a66" opacity="${haze.toFixed(2)}"/><circle cx="530" cy="46" r="24" fill="#ffd34d" opacity="${(1-haze).toFixed(2)}"/>
- <rect y="200" width="600" height="100" fill="#7cb663"/><path d="M0 262 Q150 240 300 262 T600 258 L600 300 L0 300 Z" fill="${wc}"/>
+ $('town').innerHTML=`<svg viewBox="0 0 600 300" role="img" aria-label="Your town at year ${d.y}">${FZ?`<defs><linearGradient id="etSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9fe0"/><stop offset="1" stop-color="#cdeafb"/></linearGradient><linearGradient id="etGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86c26a"/><stop offset="1" stop-color="#5a9a45"/></linearGradient><radialGradient id="etTr" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#5fb35a"/><stop offset="1" stop-color="#1f6b2a"/></radialGradient><linearGradient id="etW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="600" height="210" fill="url(#etSky)"/><g fill="#fff" opacity="${(.85-haze*.6).toFixed(2)}"><circle cx="150" cy="50" r="16"/><circle cx="170" cy="44" r="20"/><circle cx="192" cy="52" r="14"/><circle cx="380" cy="34" r="12"/><circle cx="396" cy="30" r="16"/><circle cx="414" cy="36" r="11"/></g><path d="M0 200 L0 170 Q80 140 160 168 T330 160 T470 166 T600 150 L600 200Z" fill="#9cc98a"/><path d="M0 200 L0 186 Q120 168 250 184 T600 178 L600 200Z" fill="#88bd75"/>`:'<rect width="600" height="210" fill="#8fd0f5"/>'}<rect width="600" height="210" fill="#8a7a66" opacity="${haze.toFixed(2)}"/>${FZ?`<circle cx="530" cy="46" r="44" fill="#fff3b0" opacity="${((1-haze)*.35).toFixed(2)}"/>`:''}<circle cx="530" cy="46" r="24" fill="#ffd34d" opacity="${(1-haze).toFixed(2)}"/>
+ <rect y="200" width="600" height="100" fill="${FZ?'url(#etGr)':'#7cb663'}"/><path d="M0 262 Q150 240 300 262 T600 258 L600 300 L0 300 Z" fill="${wc}"/>${FZ?'<path d="M0 262 Q150 240 300 262 T600 258 L600 300 L0 300 Z" fill="url(#etW)"/><path d="M60 274 h40 M220 282 h60 M420 276 h50" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>':''}
  ${plant}
- ${[0,1,2,3].map(i=>`<g transform="translate(${200+i*52} ${150-(i%2)*20})"><rect width="40" height="${50+(i%2)*20}" fill="${['#e07a5f','#f2cc8f','#81b29a','#9a8fbf'][i]}"/><rect x="8" y="8" width="8" height="8" fill="#fff8"/><rect x="24" y="8" width="8" height="8" fill="#fff8"/></g>`).join('')}
+ ${[0,1,2,3].map(i=>`<g transform="translate(${200+i*52} ${150-(i%2)*20})"><rect width="40" height="${50+(i%2)*20}" fill="${['#e07a5f','#f2cc8f','#81b29a','#9a8fbf'][i]}"/><rect x="8" y="8" width="8" height="8" fill="#fff8"/><rect x="24" y="8" width="8" height="8" fill="#fff8"/>${FZ?`<rect x="20" width="20" height="${50+(i%2)*20}" fill="#000" opacity=".14"/><rect x="-2" y="-4" width="44" height="5" fill="#000" opacity=".25"/><rect x="8" y="24" width="8" height="8" fill="#ffe9a8"/><rect x="24" y="24" width="8" height="8" fill="#fff8"/>${i%2?'<rect x="8" y="40" width="8" height="8" fill="#fff8"/><rect x="24" y="40" width="8" height="8" fill="#ffe9a8"/>':''}<rect x="15" y="${36+(i%2)*20}" width="10" height="14" fill="#5a3a24"/>`:''}</g>`).join('')}
  ${st.land==='pave'?'<rect x="420" y="206" width="160" height="40" fill="#8b8b8b"/>':st.land==='wetland'?'<ellipse cx="500" cy="228" rx="80" ry="18" fill="#5aa38a"/><g stroke="#3d6b2f" stroke-width="3">'+[450,470,500,530,550].map(x=>`<path d="M${x} 228 v-22"/>`).join('')+'</g>':'<rect x="420" y="206" width="160" height="40" rx="10" fill="#5fb04a"/>'}
- ${Array.from({length:trees},(_,i)=>`<g transform="translate(${(i*53+20)%600} ${222+(i%3)*8})"><rect x="-2" y="-4" width="4" height="12" fill="#6b4423"/><circle cy="-12" r="10" fill="#2e7d32"/></g>`).join('')}
- ${Array.from({length:cars},(_,i)=>`<rect x="${190+i*38}" y="214" width="26" height="12" rx="4" fill="${['#d33','#36c','#fc3','#3a3','#888','#c6f'][i]}"/>`).join('')}
+ ${Array.from({length:trees},(_,i)=>`<g transform="translate(${(i*53+20)%600} ${222+(i%3)*8})">${FZ?'<ellipse cx="3" cy="8" rx="10" ry="3" fill="#000" opacity=".2"/>':''}<rect x="-2" y="-4" width="4" height="12" fill="#6b4423"/><circle cy="-12" r="10" fill="${FZ?'url(#etTr)':'#2e7d32'}"/></g>`).join('')}
+ ${Array.from({length:cars},(_,i)=>`<rect x="${190+i*38}" y="214" width="26" height="12" rx="4" fill="${['#d33','#36c','#fc3','#3a3','#888','#c6f'][i]}"/>${FZ?`<rect x="${196+i*38}" y="210" width="14" height="6" rx="2" fill="#bfe3f7"/><circle cx="${196+i*38}" cy="226" r="3" fill="#222"/><circle cx="${210+i*38}" cy="226" r="3" fill="#222"/>`:''}`).join('')}
  ${st.move!=='cars'?'<rect x="330" y="212" width="54" height="18" rx="5" fill="#f2b632"/>':''}
  ${st.trash!=='landfill'?'<g transform="translate(140 214)"><rect width="16" height="20" rx="3" fill="#2a7de1"/><text x="8" y="15" text-anchor="middle" font-size="12" fill="#fff">♻</text></g>':'<path d="M120 236 l30 -22 l30 22 z" fill="#9b8b6a"/>'}
  <text x="12" y="24" font-family="Fredoka, Lexend, sans-serif" font-size="18" fill="#123">Year ${d.y} · ${Math.round(st.pop*Math.pow(1.02,d.y)*1000).toLocaleString()} people</text></svg>`;}
@@ -115,5 +118,6 @@ map();table();
 stations();
 }
 </script>
+<script>if(window.WLGfx){const sy=()=>{document.body.classList.toggle("gfx-simple",!WLGfx.q.fancy);show(+document.getElementById("yrS").value);};WLGfx.button(document.getElementById("gfx"));WLGfx.onChange(sy);document.body.classList.toggle("gfx-simple",!WLGfx.q.fancy);}</script>
 <script src="/shared/home-button.js" defer></script>
 </body></html>
