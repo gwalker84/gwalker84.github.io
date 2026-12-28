@@ -28,9 +28,9 @@
     for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     return URL.createObjectURL(new Blob([u], { type: 'image/jpeg' }));
   }
-  function paint(W, H, lat, dark, kind, res, lon){
+  function paint(W, H, lat, dark, kind, res, lon, org){
     res = res || 700;
-    var key = kind + '|' + W + 'x' + H + '|' + dark + '|' + lat(0).toFixed(2) + '|' + lat(H).toFixed(2) + '|' + res + '|' + (lon ? lon(0).toFixed(1) + lon(W).toFixed(1) : '');
+    var key = kind + '|' + W + 'x' + H + '|' + dark + '|' + lat(0).toFixed(2) + '|' + lat(H).toFixed(2) + '|' + res + '|' + (lon ? lon(0).toFixed(1) + lon(W).toFixed(1) : '') + (org ? '|o' : '');
     if (cache[key]) return cache[key];
     var sc = Math.min(1, res / Math.max(W, H)), w = Math.max(2, Math.round(W * sc)), h = Math.max(2, Math.round(H * sc));
     var cv = WLGfx.canvas(w, h), x = cv.getContext('2d'), img = x.createImageData(w, h), d = img.data;
@@ -39,7 +39,7 @@
       if (kind === 'land') {
         var la = lat(Y + (WLGfx.fbm(X / 90 + 7, Y / 90, 2) - .5) * 60 / Math.max(.4, sc));
         c = landColor(la, dark);
-        if (lon) { var dr = dryness(lon(X), lat(Y)) * (.75 + WLGfx.fbm(X / 30, Y / 30, 2) * .5); if (dr > 0) { var sand = dark ? [118, 100, 62] : [226, 200, 140]; c = mix(c, sand, Math.min(1, dr)); } }
+        if (lon) { var LX = lon(X), LY = lat(Y); if (org) { LX += (WLGfx.fbm(LX / 9 + 4, LY / 9, 3) - .5) * 14; LY += (WLGfx.fbm(LX / 9, LY / 9 + 8, 3) - .5) * 10; } var dr = dryness(LX, LY) * (.75 + WLGfx.fbm(X / 30, Y / 30, 2) * .5); if (dr > 0) { var sand = dark ? [118, 100, 62] : [226, 200, 140]; c = mix(c, sand, Math.min(1, dr)); } }
         // relief: light from the upper left
         var e = WLGfx.fbm((X + 3) / 40, (Y + 3) / 40, 3) - WLGfx.fbm((X - 3) / 40, (Y - 3) / 40, 3), k = (n - .5) * 26 - e * 95;
         c = c.map(function(v){ return v + (dark ? k * .55 : k); });
@@ -76,7 +76,7 @@
     if (!lands.length) return;
     var defs = el('defs', {});
     var pl = el('pattern', { id: id + 'L', patternUnits: 'userSpaceOnUse', x: -pd, y: -pd, width: W, height: H });
-    pl.appendChild(el('image', { href: paint(W, H, LAT, dark, 'land', o.res, LON), x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'none' }));
+    pl.appendChild(el('image', { href: paint(W, H, LAT, dark, 'land', o.res, LON, o.organic), x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'none' }));
     var ps = el('pattern', { id: id + 'S', patternUnits: 'userSpaceOnUse', x: -pd, y: -pd, width: W, height: H });
     ps.appendChild(el('image', { href: paint(W, H, LAT, dark, 'sea', o.res), x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'none' }));
     var f = el('filter', { id: id + 'F', x: '-5%', y: '-5%', width: '110%', height: '110%' });

@@ -441,7 +441,9 @@
     var svg = $('map');
     svg.setAttribute('viewBox', view.x + ' ' + view.y + ' ' + view.w + ' ' + view.h);
     svg.innerHTML = h;
+    if (window.WLMapArt) WLMapArt.apply(svg, { W: 1140, H: 444, lat: function (y) { return 66 - y / 4; }, lon: function (x) { return x / 4 - 130; }, land: 'path.land', res: 1600, shallow: 3, nonScaling: true, pad: 120, organic: true, seaBox: [-2000, -2000, 6000, 4000] });
   }
+  if (window.WLGfx) WLGfx.onChange(function () { try { if (S && S.me) drawMap(); } catch (e) {} });
   function closest(a, b) { var best = null, bd = 1e9; regionsOf(a).forEach(function (x) { regionsOf(b).forEach(function (y) { var d = Math.pow(R[x][1] - R[y][1], 2) + Math.pow(R[x][2] - R[y][2], 2); if (d < bd) { bd = d; best = [x, y]; } }); }); return best; }
   function ratio() { var m = $('map'); return m && m.clientWidth ? m.clientHeight / m.clientWidth : 444 / 1140; }
   function clampView() { view.w = Math.max(90, Math.min(1140, view.w)); view.h = view.w * ratio(); view.x = Math.max(-40, Math.min(1180 - view.w, view.x)); if (view.h >= 484) view.y = (444 - view.h) / 2; else view.y = Math.max(-20, Math.min(464 - view.h, view.y)); }

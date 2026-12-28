@@ -458,6 +458,36 @@
   }
 
   /* ---------- art ---------- */
+  /* ---------- Graphics: Fancy art (only changes how it looks) ---------- */
+  const ftFancy = () => !!(window.WLGfx && WLGfx.q.fancy);
+  function ftRnd(n) { let s = n * 7919 + 17; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+  function ftCloud(cx, cy, w, col, op) { return `<g opacity="${op}"><ellipse cx="${cx}" cy="${cy}" rx="${w * 1.4}" ry="${w * .4}" fill="${col}"/><ellipse cx="${cx - w * .45}" cy="${cy - w * .22}" rx="${w * .55}" ry="${w * .45}" fill="${col}"/><ellipse cx="${cx + w * .3}" cy="${cy - w * .32}" rx="${w * .72}" ry="${w * .58}" fill="${col}"/><ellipse cx="${cx}" cy="${cy + w * .18}" rx="${w * 1.3}" ry="${w * .14}" fill="#000" opacity=".06"/></g>`; }
+  function ftSky(w) {
+    const sunny = w === "hot" || w === "nice", r = ftRnd(w.length + 3); let g = `<defs><radialGradient id="ftSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff7cf"/><stop offset=".35" stop-color="#ffe58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient>
+<linearGradient id="ftGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".18"/><stop offset="1" stop-color="#000000" stop-opacity=".12"/></linearGradient>
+<linearGradient id="ftRoad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d727b"/><stop offset="1" stop-color="#4b4f57"/></linearGradient></defs>`;
+    if (sunny) g += `<circle cx="80" cy="60" r="70" fill="url(#ftSun)"/><circle cx="80" cy="60" r="28" fill="#ffe066"/>`;
+    const col = w === "rain" ? "#c3cbd4" : w === "cloud" ? "#eef2f6" : "#ffffff", n = sunny ? 3 : 5;
+    for (let i = 0; i < n; i++) g += ftCloud(Math.round(160 + i * 640 / n + r() * 60), Math.round(36 + r() * 50), Math.round(26 + r() * 22), col, sunny ? .85 : .9);
+    /* far hills with a row of trees */
+    g += `<path d="M0 214 Q120 180 240 204 T480 198 T800 192 V232 H0Z" fill="#8fb89a" opacity=".55"/>`;
+    for (let x = 6; x < 800; x += 18 + r() * 16) { const h = 10 + r() * 14; g += `<ellipse cx="${x.toFixed(0)}" cy="${(226 - h / 2).toFixed(0)}" rx="${(7 + r() * 5).toFixed(0)}" ry="${(h / 2 + 3).toFixed(0)}" fill="${r() < .5 ? "#5f9a55" : "#4f8848"}" opacity=".7"/>`; }
+    return g;
+  }
+  function ftGround(ground) {
+    const r = ftRnd(9); let g = `<rect y="230" width="800" height="66" fill="${ground}"/><rect y="230" width="800" height="66" fill="url(#ftGrass)"/>`;
+    const grassy = ground !== "#a7a29a";
+    for (let i = 0; i < 70; i++) { const x = r() * 800, y = 236 + r() * 56; g += grassy ? `<path d="M${x.toFixed(0)} ${y.toFixed(0)} l-2 -6 M${x.toFixed(0)} ${y.toFixed(0)} l0 -8 M${x.toFixed(0)} ${y.toFixed(0)} l2 -6" stroke="${r() < .5 ? "#5c9a48" : "#9fd27e"}" stroke-width="1.4" stroke-linecap="round"/>` : `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(1 + r() * 1.5).toFixed(1)}" fill="#000" opacity=".08"/>`; }
+    g += `<rect y="292" width="800" height="6" fill="#c9ccd2"/><rect y="296" width="800" height="44" fill="url(#ftRoad)"/>`;
+    for (let x = 10; x < 800; x += 60) g += `<rect x="${x}" y="316" width="34" height="4" rx="2" fill="#f2d04b" opacity=".85"/>`;
+    g += `<ellipse cx="380" cy="278" rx="230" ry="12" fill="#000" opacity=".22"/>`;
+    return g;
+  }
+  function ftTruckShine() {
+    return `<path d="M164 112 H516 Q526 112 526 124 V140 H154 V124 Q154 112 164 112Z" fill="#fff" opacity=".18"/><path d="M98 164 L112 164 L96 204 L88 204Z" fill="#fff" opacity=".45"/><path d="M234 148 L262 148 L246 202 L232 202Z" fill="#fff" opacity=".22"/>
+<rect x="150" y="268" width="380" height="6" fill="#000" opacity=".15"/><rect x="66" y="262" width="22" height="10" rx="3" fill="#cfd5dc"/><rect x="518" y="262" width="20" height="10" rx="3" fill="#cfd5dc"/>
+<circle cx="205" cy="276" r="5" fill="#666"/><circle cx="465" cy="276" r="5" fill="#666"/><circle cx="198" cy="269" r="3" fill="#fff" opacity=".6"/><circle cx="458" cy="269" r="3" fill="#fff" opacity=".6"/>`;
+  }
   function truckBody(prices) {
     const name = esc(P.name);
     const lines = prices ? prices.slice(0, 5).map((p, i) => `<text x="420" y="${160 + i * 19}" font-size="15" fill="#fff" font-family="Lexend,sans-serif">${p}</text>`).join("") : "";
@@ -469,7 +499,7 @@
       <rect x="408" y="138" width="110" height="${prices ? Math.max(40, prices.slice(0, 5).length * 19 + 14) : 74}" rx="8" fill="#1f2a24" stroke="#7a3a08" stroke-width="4"/>${lines}
       <text x="340" y="262" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="Fredoka,Lexend,sans-serif">${name}</text>
       <circle cx="205" cy="276" r="24" fill="#222"/><circle cx="205" cy="276" r="10" fill="#bbb"/><circle cx="465" cy="276" r="24" fill="#222"/><circle cx="465" cy="276" r="10" fill="#bbb"/>
-      <rect x="290" y="162" width="36" height="30" rx="14" fill="#f1c7a3"/><circle cx="308" cy="160" r="14" fill="#8d5a3b"/><rect x="292" y="146" width="32" height="10" rx="4" fill="#fff"/></g>`;
+      <rect x="290" y="162" width="36" height="30" rx="14" fill="#f1c7a3"/><circle cx="308" cy="160" r="14" fill="#8d5a3b"/><rect x="292" y="146" width="32" height="10" rx="4" fill="#fff"/>${ftFancy() ? ftTruckShine() : ""}</g>`;
   }
   function truckArt() {
     return `<svg class="hero-truck" viewBox="60 60 500 250" role="img" aria-label="Your food truck">${truckBody(["🌮 Tacos", "🍋 Lemonade", "🥧 Pies"])}<rect x="60" y="298" width="500" height="10" fill="#8a8f98" opacity=".5"/></svg>`;
@@ -488,10 +518,16 @@
     const sun = w === "hot" || w === "nice" ? `<circle cx="80" cy="60" r="30" fill="#ffd34d"/>` : `<ellipse cx="120" cy="60" rx="60" ry="22" fill="#fff" opacity=".8"/><ellipse cx="420" cy="44" rx="70" ry="20" fill="#fff" opacity=".7"/>`;
     const prices = D.open.map(id => `${IT(id).e} ${$c(D.price[id])}`);
     return `<svg viewBox="0 0 800 340" role="img" aria-label="Your food truck at ${esc(D.place.t)}, with customers walking up to the window"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
-      <rect width="800" height="340" fill="url(#sky)"/>${sun}${bg}<rect y="230" width="800" height="110" fill="${ground}"/><rect y="296" width="800" height="44" fill="#8a8f98"/>
+      <rect width="800" height="340" fill="url(#sky)"/>${ftFancy() ? ftSky(w) : sun}${bg}${ftFancy() ? ftGround(ground) : `<rect y="230" width="800" height="110" fill="${ground}"/><rect y="296" width="800" height="44" fill="#8a8f98"/>`}
       <g transform="translate(40,-20)">${truckBody(prices)}</g><g id="ppl"></g>${rain}</svg>`;
   }
 
+  if (window.WLGfx) WLGfx.onChange(() => {
+    try {
+      const h = document.querySelector("svg.hero-truck"); if (h) h.outerHTML = truckArt();
+      const sc = document.querySelector(".scene svg"); if (sc && D && D.place) { const old = sc.querySelector("#ppl"), t = document.createElement("div"); t.innerHTML = sceneSVG(); const n = t.firstElementChild, np = n.querySelector("#ppl"); if (old && np) while (old.firstChild) np.appendChild(old.firstChild); sc.replaceWith(n); }
+    } catch (e) {}
+  });
   window.FTTgame = { get S() { return S; }, get D() { return D; }, menu };
   menu();
 })();

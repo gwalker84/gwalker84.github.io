@@ -28,6 +28,8 @@ canvas{width:100%;height:190px;display:block;margin-top:6px}.legend{display:flex
 .ov{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:14px;z-index:50}.box{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;width:min(520px,100%);max-height:90vh;overflow:auto}
 .opts{display:grid;gap:8px;margin:12px 0}.opts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
 .hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+body:not(.gfx-simple) svg.cyc .ebFlow{animation:ebFlow 1.4s linear infinite}@keyframes ebFlow{to{stroke-dashoffset:-32}}
+@media (prefers-reduced-motion:reduce){svg.cyc .ebFlow{animation:none}}
 </style></head><body>
 <header><a href="/labs/">← Walker Labs</a><h1>🌿 Ecosystem Builder</h1><p>Add plants, animals, and decomposers. Keep matter cycling so your habitat thrives instead of collapsing.</p></header>
 <main>
@@ -51,8 +53,9 @@ canvas{width:100%;height:190px;display:block;margin-top:6px}.legend{display:flex
 </div></section>
 </main>
 <div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<div style="display:flex;justify-content:center;margin:12px 0"><button type="button" class="g" id="gfx">Graphics</button></div>
 <footer>Ecosystem Builder · Walker Labs · Mr. Walker's Science Lab · 5.LS2.1</footer>
-<script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=2"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script src="/shared/wl-gfx.js"></script><script src="/shared/explain-pics.js?v=1"></script><script src="/shared/explain.js?v=2"></script><script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
 <script>
 const S=[
 {k:"grass",n:"Grass",e:"🌾",role:"p",m:1,r:.9,K:500,av:.3,pack:50,info:"Producer. Grows fast."},
@@ -157,11 +160,24 @@ function render(){$("season").textContent="Season "+season+" of "+C.n;$("pts").t
  $("shop").innerHTML=html;$("shop").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>add(b.dataset.a));$("shop").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>rem(b.dataset.r));
  $("hab").innerHTML=S.filter(s=>alive(st,s.k)).map(s=>{const n=cnt(st,s.k);return`<span title="${s.n}">${s.e.repeat(Math.min(5,Math.ceil(Math.log2(n+1))))}<small>×${n}</small></span>`}).join("")||'<span style="font-size:15px;color:var(--mut)">Bare ground. Add some producers first!</span>';
  cycle();chart();}
+/* Graphics: Fancy (only changes how the diagram and chart look) */
+const ebFancy=()=>!!(window.WLGfx&&WLGfx.q.fancy);
+function ebBack(st){let g=`<defs><linearGradient id="ebSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:light-dark(#bfe3ff,#12303f)"/><stop offset="1" style="stop-color:light-dark(#eef8ff,#1c3a40)"/></linearGradient><linearGradient id="ebSoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a3a"/><stop offset="1" stop-color="#5b4224"/></linearGradient><radialGradient id="ebSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c8"/><stop offset=".4" stop-color="#ffe680" stop-opacity=".6"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></radialGradient><filter id="ebSh" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".18"/></filter></defs>`;
+ g+=`<g class="ebBack"><rect width="600" height="300" rx="16" fill="url(#ebSky)"/><circle cx="545" cy="40" r="46" fill="url(#ebSun)"/><circle cx="545" cy="40" r="15" fill="#ffe680"/>`;
+ g+=`<path d="M0 196 Q120 170 240 190 T480 182 T600 186 V250 H0Z" style="fill:light-dark(#9ccf7e,#2f5a36)"/><path d="M0 214 Q150 198 300 212 T600 206 V250 H0Z" style="fill:light-dark(#7dbb5d,#284d2e)"/><rect y="244" width="600" height="56" fill="url(#ebSoil)"/>`;
+ /* roots and soil specks */
+ for(let i=0;i<14;i++){const x=20+i*42;g+=`<path d="M${x} 244 q-6 14 2 26 M${x} 250 q8 10 4 22" stroke="#3e2a14" stroke-opacity=".35" stroke-width="1.5" fill="none"/>`;}
+ for(let i=0;i<30;i++){const x=(i*97)%600,y=252+(i*37)%44;g+=`<circle cx="${x}" cy="${y}" r="${1+(i%3)*.6}" fill="#fff" opacity=".12"/>`;}
+ /* living things that match the habitat now */
+ const pl=Math.min(16,Math.round(tot(st,"p")/12)),an=Math.min(8,Math.round((tot(st,"h")+tot(st,"c"))/8));
+ for(let i=0;i<pl;i++){const x=150+((i*67)%300),y=206+((i*13)%26),h=8+(i%4)*4;g+=`<path d="M${x} ${y} v-${h}" stroke="#2f7a30" stroke-width="2"/><ellipse cx="${x-3}" cy="${y-h*.6}" rx="4" ry="2" fill="#3f9a3c" transform="rotate(-30 ${x-3} ${y-h*.6})"/><ellipse cx="${x+3}" cy="${y-h*.8}" rx="4" ry="2" fill="#4fae48" transform="rotate(30 ${x+3} ${y-h*.8})"/>`;}
+ for(let i=0;i<an;i++){const x=170+((i*83)%260),y=226+((i*11)%14);g+=`<text x="${x}" y="${y}" font-size="14" style="font-size:14px">${["🐇","🦗","🐭","🦊"][i%4]}</text>`;}
+ return g+`<rect width="600" height="300" rx="16" style="fill:light-dark(#fff,#000)" opacity=".18"/></g>`;}
 function cycle(){const v=[["☀️ Soil and air nutrients",st.N,"#5b6b8c",300,40],["🌱 Plants",tot(st,"p"),"#2e9d52",520,150],["🐇 Animals",tot(st,"h")+tot(st,"c"),"#d9822b",300,262],["🍂 Dead matter",st.D,"#8a6a3a",80,150]];
- const dec=tot(st,"d");let s=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>`;
- const arr=(x1,y1,x2,y2,lab,lx,ly,on)=>s+=`<path d="M${x1} ${y1}Q${(x1+x2)/2+(y2-y1)*.25} ${(y1+y2)/2-(x2-x1)*.25} ${x2} ${y2}" fill="none" stroke="var(--mut)" stroke-width="${on?3:1.5}" stroke-dasharray="${on?"":"5 5"}" marker-end="url(#ar)"/><text x="${lx}" y="${ly}" text-anchor="middle" style="font-size:12.5px;font-weight:400;fill:var(--mut)">${lab}</text>`;
+ const dec=tot(st,"d"),FZ=ebFancy();let s=(FZ?ebBack(st):"")+`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>`;
+ const arr=(x1,y1,x2,y2,lab,lx,ly,on)=>s+=`<path d="M${x1} ${y1}Q${(x1+x2)/2+(y2-y1)*.25} ${(y1+y2)/2-(x2-x1)*.25} ${x2} ${y2}" fill="none" stroke="var(--mut)" stroke-width="${on?3:1.5}" stroke-dasharray="${on?(FZ?"10 6":""):"5 5"}"${on&&FZ?' class="ebFlow"':""} marker-end="url(#ar)"/><text x="${lx}" y="${ly}" text-anchor="middle" style="font-size:12.5px;font-weight:400;fill:var(--mut)">${lab}</text>`;
  arr(390,62,500,118,"roots take in",475,78,has(st,"p"));arr(500,186,395,248,"animals eat plants",490,236,has(st,"h"));arr(210,250,110,186,"waste and death",120,236,true);arr(100,118,215,62,dec>0?"🍄 decomposers recycle":"no decomposers!",118,78,dec>0);
- v.forEach(([l,n,c,x,y])=>{s+=`<g><rect x="${x-95}" y="${y-28}" width="190" height="56" rx="14" fill="${c}22" stroke="${c}" stroke-width="2"/><text x="${x}" y="${y-6}" text-anchor="middle">${l}</text><text class="n" x="${x}" y="${y+18}" text-anchor="middle">${Math.round(n)}</text></g>`;});
+ v.forEach(([l,n,c,x,y])=>{s+=`<g>${FZ?`<rect x="${x-95}" y="${y-28}" width="190" height="56" rx="14" style="fill:var(--card)" filter="url(#ebSh)"/>`:""}<rect x="${x-95}" y="${y-28}" width="190" height="56" rx="14" fill="${c}${FZ?"33":"22"}" stroke="${c}" stroke-width="${FZ?2.5:2}"/><text x="${x}" y="${y-6}" text-anchor="middle">${l}</text><text class="n" x="${x}" y="${y+18}" text-anchor="middle">${Math.round(n)}</text></g>`;});
  s+=`<text x="300" y="155" text-anchor="middle" style="font-size:13px;font-weight:400;fill:var(--mut)">Numbers are units of matter</text>`;$("cyc").innerHTML=s;}
 const SER=[["p","Plants","#2e9d52"],["h","Plant-eaters","#d9822b"],["c","Meat-eaters","#c92a2a"],["d","Decomposers","#7a5c3e"],["N","Soil nutrients","#5b6b8c"],["D","Dead matter","#b59a6a"]];
 $("legend").innerHTML=SER.map(x=>`<span><i style="background:${x[2]}"></i>${x[1]}</span>`).join("");
@@ -169,7 +185,10 @@ function chart(){const cv=$("chart"),g=cv.getContext("2d"),W=cv.width,H=cv.heigh
  const max=Math.max(50,...hist.flatMap(h=>SER.map(x=>h[x[0]])));const n=Math.max(C.n,hist.length-1);
  g.strokeStyle="#8889";g.lineWidth=1;g.beginPath();g.moveTo(pad,8);g.lineTo(pad,H-pad);g.lineTo(W-8,H-pad);g.stroke();
  g.fillStyle=getComputedStyle(document.body).color||"#888";g.font="13px Lexend, sans-serif";g.fillText("Season",W/2-20,H-6);g.fillText(String(Math.round(max)),2,16);g.fillText("0",14,H-pad);
+ if(ebFancy()){g.strokeStyle="#8883";g.lineWidth=1;for(let i=1;i<4;i++){const y=8+(H-pad-8)*i/4;g.beginPath();g.moveTo(pad,y);g.lineTo(W-8,y);g.stroke();}
+  SER.forEach(([k,,col])=>{if(k==="N"||k==="D"||hist.length<2)return;const gr=g.createLinearGradient(0,10,0,H-pad);gr.addColorStop(0,col+"55");gr.addColorStop(1,col+"00");g.fillStyle=gr;g.beginPath();hist.forEach((h,i)=>{const x=pad+(W-pad-10)*i/n,y=H-pad-(H-pad-10)*h[k]/max;i?g.lineTo(x,y):g.moveTo(x,y);});g.lineTo(pad+(W-pad-10)*(hist.length-1)/n,H-pad);g.lineTo(pad,H-pad);g.closePath();g.fill();});g.lineJoin="round";g.lineCap="round";}
  SER.forEach(([k,,col])=>{g.strokeStyle=col;g.lineWidth=k==="N"||k==="D"?2:3;g.setLineDash(k==="N"||k==="D"?[6,5]:[]);g.beginPath();hist.forEach((h,i)=>{const x=pad+(W-pad-10)*i/n,y=H-pad-(H-pad-10)*h[k]/max;i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();});g.setLineDash([]);}
+if(window.WLGfx){const sy=()=>document.body.classList.toggle("gfx-simple",!WLGfx.q.fancy);sy();WLGfx.button($("gfx"));WLGfx.onChange(()=>{sy();try{if(st&&season!=null){cycle();chart();}}catch(e){}});}
 $("nextBtn").onclick=next;$("quit").onclick=()=>{if(season&&!over&&!confirm("Leave this challenge? Your habitat will reset."))return;menu();};
 menu();
 </script>

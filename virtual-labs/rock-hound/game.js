@@ -51,9 +51,26 @@ function lusterDefs(m,id){
   return`<linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".4" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>`;
 }
 const glint=(x,y,r)=>`<path d="M${x} ${y-r}L${x+r*.22} ${y-r*.22}L${x+r} ${y}L${x+r*.22} ${y+r*.22}L${x} ${y+r}L${x-r*.22} ${y+r*.22}L${x-r} ${y}L${x-r*.22} ${y-r*.22}Z" fill="#fff"/>`;
+/* Graphics: Fancy art (only changes how it looks) */
+const rhFancy=()=>!!(window.WLGfx&&WLGfx.q.fancy);let rhTer=null;
+function rhTerrain(){if(rhTer)return rhTer;const W=530,H=268,sc=1.5,w=Math.round(W*sc),h=Math.round(H*sc),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),img=x.createImageData(w,h),d=img.data,G=WLGfx;
+  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),plains=[214,186,138],red=[196,120,80],green=[130,164,96],forest=[96,138,80];
+  for(let py=0;py<h;py++)for(let px=0;px<w;px++){const X=px/sc,Y=py/sc,lo=-103.1+X/60+(G.fbm(X/70,Y/70,2)-.5)*.9,la=37.1-Y/75;
+    let c0=lo<-100?plains:lo<-97.5?mix(plains,red,(lo+100)/2.5):lo<-96?mix(red,green,(lo+97.5)/1.5):mix(green,forest,Math.min(1,(lo+96)/1.5));
+    const sm=v=>Math.max(0,Math.min(1,v)),hill=Math.max(sm(1.4-Math.sqrt((lo+98.7)**2/0.5+(la-34.75)**2/0.06)),.7*sm(1.4-Math.sqrt((lo+97)**2/0.4+(la-34.45)**2/0.05)),.8*sm((lo+95.6)/0.8)*sm((35.2-la)/0.6),.6*sm((lo+95.2)/0.8)*sm((la-35.8)/0.5));
+    const e=G.fbm((X+1)/16,(Y+1)/16,3)-G.fbm((X-1)/16,(Y-1)/16,3),n=G.fbm(X/30,Y/30,4)-.5,k=n*24-e*(50+hill*140);
+    if(hill>0)c0=mix(c0,[110,120,90],.25*hill);const i=(py*w+px)*4;d[i]=c0[0]+k;d[i+1]=c0[1]+k;d[i+2]=c0[2]+k;d[i+3]=255;}
+  x.putImageData(img,0,0);
+  /* rivers: Red River along the south edge and the Arkansas River */
+  x.scale(sc,sc);x.strokeStyle="rgba(70,130,190,.75)";x.lineCap="round";x.lineJoin="round";
+  const P=(lo,la)=>[(lo+103.1)*60,(37.1-la)*75];
+  [[[-100,34.56],[-99.4,34.4],[-99,34.2],[-98.4,34.1],[-97.95,33.86],[-97.6,33.92],[-97.2,33.83],[-96.9,33.95],[-96.4,33.78],[-95.8,33.86],[-95.2,33.9],[-94.48,33.64]],[[-97.6,37],[-97.2,36.6],[-96.6,36.3],[-96,36.1],[-95.5,35.8],[-95.1,35.5],[-94.43,35.4]],[[-100,35.8],[-99,35.6],[-98,35.4],[-97.2,35.2],[-96.4,35.3],[-95.5,35.3],[-95.1,35.5]]].forEach((r,j)=>{x.lineWidth=j===0?2.6:1.8;x.beginPath();r.forEach((q,i)=>{const p=P(q[0],q[1]);i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]);});x.stroke();});
+  return rhTer=c.toDataURL("image/jpeg",.9);}
+function rhWood(){return `<defs><linearGradient id="rhWd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99a64"/><stop offset="1" stop-color="#9a6d3f"/></linearGradient><radialGradient id="rhLamp" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient></defs><rect width="320" height="170" rx="12" fill="url(#rhWd)"/>${[18,46,77,101,133,152].map((y,i)=>`<path d="M0 ${y} Q80 ${y+(i%2?5:-4)} 160 ${y} T320 ${y+2}" stroke="#7a4f27" stroke-opacity=".22" stroke-width="${1+i%3}" fill="none"/>`).join("")}<rect width="320" height="170" rx="12" fill="url(#rhLamp)"/>`;}
 function specSVG(k,cls,label){
   const m=M[k],id=++uid,faces=SHAPES[m.sh](),lu=m.lu;
   let s=`<svg class="${cls||"spec"}" viewBox="0 0 200 160" role="img" aria-label="${esc(label||("A "+m.cw+" mineral specimen"))}"><defs>${lusterDefs(m,id)}</defs>`;
+  if(rhFancy())s+=`<defs><radialGradient id="rs${id}" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="82" rx="96" ry="78" fill="url(#rs${id})"/><ellipse cx="100" cy="149" rx="84" ry="11" fill="#2a103f" opacity=".14"/>`;
   s+=`<ellipse cx="100" cy="148" rx="72" ry="8" fill="#0002"/>`;
   faces.forEach((f,i)=>{const base=k==="gypsum"?shade(m.c,[1,.86,.94][i%3]):faceFill(m,i,faces.length);
     const op=lu==="glassy"||k==="gypsum"?' fill-opacity=".88"':"";
@@ -80,6 +97,7 @@ const mini=(k,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w*.8}" view
 function benchSVG(t,k){
   const m=M[k],lab=TESTS.find(x=>x.k===t).n;
   let s=`<svg class="bench" viewBox="0 0 320 170" role="img" aria-label="${esc(lab)} result">`;
+  if(rhFancy())s+=rhWood();
   if(t==="streak"){const S=SK[m.sk];s+=`<rect x="30" y="50" width="250" height="80" rx="8" fill="#ffffff" stroke="#b8bec8" stroke-width="2"/><text x="40" y="122" font-size="11" fill="#8b93a1" font-family="Lexend,sans-serif">streak plate</text>`;
     if(S.c)s+=`<path d="M60 92C100 82 150 98 205 86" stroke="${S.c}" stroke-width="16" stroke-linecap="round" fill="none" opacity="${m.sk==="white"?1:.92}" ${m.sk==="white"?'style="filter:drop-shadow(0 0 1px #9aa)"':""}/>`;
     else s+=`<path d="M60 92C100 84 150 96 205 88" stroke="#c9ced6" stroke-width="2" fill="none"/><path d="M62 95C100 88 150 99 204 91" stroke="#fff" stroke-width="1" fill="none"/>`;
@@ -142,7 +160,7 @@ function mapSVG(){
   const pt=(lo,la)=>[((lo+103.1)*60).toFixed(1),((37.1-la)*75).toFixed(1)];
   const ok=[[-103,37],[-94.62,37],[-94.62,36.5],[-94.43,35.4],[-94.48,33.64],[-95.2,33.9],[-95.8,33.86],[-96.4,33.78],[-96.9,33.95],[-97.2,33.83],[-97.6,33.92],[-97.95,33.86],[-98.4,34.1],[-99,34.2],[-99.4,34.4],[-99.85,34.53],[-100,34.56],[-100,36.5],[-103,36.5]].map(p=>pt(p[0],p[1]).join(",")).join(" ");
   const pins=SITES.map((S,i)=>{const st=P.stars[S.id]||0;return`<g class="pin" data-s="${i}" tabindex="-1"><circle cx="${S.x}" cy="${S.y}" r="13" fill="${st?"#f2b632":"#fff"}" stroke="#4b2d7a" stroke-width="3"/><text x="${S.x}" y="${S.y+5}" text-anchor="middle" font-size="13">${S.e}</text></g>`;}).join("");
-  return`<svg class="map" viewBox="0 0 530 268" role="img" aria-label="Map of Oklahoma with the five dig sites: Marble City, the Great Salt Plains, Picher, the Wichita Mountains and central Oklahoma"><polygon points="${ok}" fill="#c96f4a" stroke="#6e2f17" stroke-width="3"/><polygon points="${ok}" fill="url(#mapdots)" opacity=".35"/><defs><pattern id="mapdots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#fff"/></pattern></defs>${pins}</svg>`;
+  return`<svg class="map" viewBox="0 0 530 268" role="img" aria-label="Map of Oklahoma with the five dig sites: Marble City, the Great Salt Plains, Picher, the Wichita Mountains and central Oklahoma">${rhFancy()?`<defs><clipPath id="rhOK"><polygon points="${ok}"/></clipPath><filter id="rhSh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#2a103f" flood-opacity=".4"/></filter></defs><polygon points="${ok}" fill="#6e2f17" filter="url(#rhSh)"/><image href="${rhTerrain()}" width="530" height="268" clip-path="url(#rhOK)" preserveAspectRatio="none"/><polygon points="${ok}" fill="none" stroke="#5a2a14" stroke-width="2.5" stroke-linejoin="round"/>${pins.replace(/<circle /g,'<circle filter="url(#rhSh)" ')}`:`<polygon points="${ok}" fill="#c96f4a" stroke="#6e2f17" stroke-width="3"/><polygon points="${ok}" fill="url(#mapdots)" opacity=".35"/><defs><pattern id="mapdots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#fff"/></pattern></defs>${pins}`}</svg>`;
 }
 
 /* ---------- menu ---------- */

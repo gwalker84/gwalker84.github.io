@@ -80,11 +80,37 @@ function brief(){
 }
 
 /* ---------- Part 1: landing site ---------- */
+/* Graphics: Fancy painted Mars for the site map (only changes how it looks). */
+const mcFancy=()=>!!(window.WLGfx&&WLGfx.q.fancy);let mcMars=null;
+function mcPaint(){if(mcMars)return mcMars;const W=800,H=360,sc=2,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),G=WLGfx,img=x.createImageData(W,H),d=img.data;
+  for(let py=0;py<H;py++)for(let px=0;px<W;px++){const X=px/sc,Y=py/sc,n=G.fbm(X/40,Y/40,4),big=G.fbm(X/110+3,Y/110,3);
+    let c0=[184+n*30,86+n*20,44+n*10];if(big<.44){const t=Math.min(1,(.44-big)/.08);c0=c0.map((v,i)=>v+([98,48,30][i]-v)*t*.8);}
+    const e=G.fbm((X+1)/18,(Y+1)/18,3)-G.fbm((X-1)/18,(Y-1)/18,3),k=-e*70;const i=(py*W+px)*4;d[i]=c0[0]+k;d[i+1]=c0[1]+k*.8;d[i+2]=c0[2]+k*.6;d[i+3]=255;}
+  x.putImageData(img,0,0);x.scale(sc,sc);
+  const rnd=G.rng?G.rng(7):Math.random;
+  /* craters */
+  for(let i=0;i<46;i++){const cx=rnd()*400,cy=14+rnd()*152,r=1.5+Math.pow(rnd(),2)*9;
+    let g=x.createRadialGradient(cx-r*.3,cy-r*.3,r*.1,cx,cy,r);g.addColorStop(0,"rgba(60,20,8,.55)");g.addColorStop(.75,"rgba(90,35,15,.35)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+    x.strokeStyle="rgba(255,190,150,.35)";x.lineWidth=Math.max(.6,r*.18);x.beginPath();x.arc(cx,cy,r*.9,Math.PI*.15,Math.PI*1.1);x.stroke();}
+  /* Olympus Mons */
+  let g=x.createRadialGradient(78,66,2,85,74,26);g.addColorStop(0,"rgba(230,150,100,.85)");g.addColorStop(.6,"rgba(170,80,40,.6)");g.addColorStop(1,"rgba(120,50,25,0)");x.fillStyle=g;x.beginPath();x.arc(85,74,26,0,7);x.fill();
+  x.fillStyle="rgba(80,28,10,.75)";x.beginPath();x.ellipse(85,74,6,5,0,0,7);x.fill();x.strokeStyle="rgba(90,30,12,.5)";x.lineWidth=1.2;x.beginPath();x.arc(85,74,22,Math.PI*.1,Math.PI*.9);x.stroke();
+  /* Valles Marineris */
+  x.lineCap="round";x.strokeStyle="rgba(60,18,6,.85)";x.lineWidth=6;x.beginPath();x.moveTo(170,112);x.quadraticCurveTo(250,104,330,114);x.stroke();
+  x.strokeStyle="rgba(255,180,130,.45)";x.lineWidth=1.4;x.beginPath();x.moveTo(172,108.6);x.quadraticCurveTo(250,100.6,328,110.6);x.stroke();
+  x.strokeStyle="rgba(40,10,4,.5)";x.lineWidth=1.2;for(let i=0;i<9;i++){const t=i/8,px=170+t*160,py=112-Math.sin(t*Math.PI)*4;x.beginPath();x.moveTo(px,py);x.lineTo(px+(rnd()-.5)*10,py+5+rnd()*6);x.stroke();}
+  /* Tharsis rise and dust streaks */
+  x.fillStyle="rgba(255,200,150,.08)";for(let i=0;i<10;i++){x.beginPath();x.ellipse(rnd()*400,20+rnd()*140,20+rnd()*40,3+rnd()*4,-.15,0,7);x.fill();}
+  /* polar caps */
+  [[260,4,120,18],[200,182,150,14]].forEach(([cx,cy,rx,ry])=>{for(let k=0;k<5;k++){x.fillStyle=`rgba(250,246,240,${.18+k*.14})`;x.beginPath();x.ellipse(cx,cy,rx*(1-k*.12)+(rnd()-.5)*6,ry*(1-k*.1),0,0,7);x.fill();}});
+  /* soft shading toward the edges of the globe */
+  g=x.createRadialGradient(200,90,60,200,90,240);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(40,8,0,.45)");x.fillStyle=g;x.fillRect(0,0,400,180);
+  return mcMars=c.toDataURL("image/jpeg",.9);}
 function mapSVG(sel){
   return `<svg class="map" viewBox="0 0 400 180" role="group" aria-label="Map of Mars with five landing sites">
-<rect width="400" height="180" fill="#8a3a1c"/><ellipse cx="260" cy="4" rx="120" ry="18" fill="#f4efe9"/><ellipse cx="200" cy="182" rx="150" ry="14" fill="#e9e1d9"/>
+${mcFancy()?`<image href="${mcPaint()}" width="400" height="180" preserveAspectRatio="none"/><circle cx="330" cy="74" r="11" fill="none" stroke="#5a1f0e" stroke-width="2" opacity=".7"/>`:`<rect width="400" height="180" fill="#8a3a1c"/><ellipse cx="260" cy="4" rx="120" ry="18" fill="#f4efe9"/><ellipse cx="200" cy="182" rx="150" ry="14" fill="#e9e1d9"/>
 <path d="M0 44 Q100 36 200 48 T400 42" stroke="#a24a26" stroke-width="18" fill="none" opacity=".7"/><path d="M170 112 Q250 104 330 114" stroke="#5a1f0e" stroke-width="7" fill="none"/>
-<circle cx="85" cy="74" r="20" fill="#a8502a"/><circle cx="85" cy="74" r="7" fill="#6e2a12"/><circle cx="330" cy="74" r="11" fill="none" stroke="#5a1f0e" stroke-width="3"/>
+<circle cx="85" cy="74" r="20" fill="#a8502a"/><circle cx="85" cy="74" r="7" fill="#6e2a12"/><circle cx="330" cy="74" r="11" fill="none" stroke="#5a1f0e" stroke-width="3"/>`}
 <line x1="0" y1="90" x2="400" y2="90" stroke="#ffffff55" stroke-dasharray="4 5"/><text x="8" y="104" style="font-size:10px">equator</text>
 ${SITES.map(s=>`<g class="pin${s.id===sel?" on":""}" data-s="${s.id}" tabindex="-1"><circle cx="${s.x}" cy="${s.y}" r="8" fill="#2f6fde"/><text x="${s.x}" y="${s.y<40?s.y+22:s.y-13}" text-anchor="middle" style="paint-order:stroke;stroke:#5a1f0e;stroke-width:3px">${esc(s.n)}</text></g>`).join("")}</svg>`;
 }
