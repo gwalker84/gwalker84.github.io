@@ -37,13 +37,24 @@ button:focus-visible,header .home:focus-visible{outline:3px solid #f2b632;outlin
 .big .it{font-size:19px}.big .it .e{font-size:30px}
 @media print{html,body{height:auto;overflow:visible}body>*{display:none!important}body.pb #pk{display:block!important;columns:2;font-size:12px}body.pc #cert{display:flex!important;flex-direction:column;align-items:center;text-align:center;padding:60px;border:6px double #333}}
 .it:focus-visible{outline:3px solid #f2b632;outline-offset:2px}#mod>div.wide{max-width:760px}#mod>div.big2{max-width:96vw;font-size:22px}#mod>div.big2 .bk{font-size:22px}.tnav{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.tw{overflow-x:auto}.tt{border-collapse:collapse;width:100%;font-size:14px}.tt th,.tt td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left}.qc{display:grid;gap:8px}.qc button{font-size:15px;padding:10px 12px;text-align:left}.qbad{color:#b3261e}@media (prefers-color-scheme:dark){.qbad{color:#ff9d94}}.card .ce{font-size:56px;line-height:1.1}.card h2{margin:4px 0 0}.cu{margin:0;color:var(--mut);font-size:14px}.card h3{font-size:16px}[data-card]{cursor:pointer;border-radius:6px}[data-card]:hover{background:var(--bg)}[data-card]:focus-visible{outline:3px solid #f2b632}.hb{white-space:nowrap}#mod select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+/* Graphics: Fancy lab bench look (Simple keeps the plain table) */
+body:not(.gfx-simple) #ws{background:var(--saBench,#24363a) center/auto;box-shadow:inset 0 0 90px #0008}
+body:not(.gfx-simple) #hint{color:#e3ece9;text-shadow:0 1px 3px #000a}
+body:not(.gfx-simple) #ws .it{background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--panel) 93%,#000));border-color:var(--bd);box-shadow:0 3px 0 color-mix(in srgb,var(--bd) 75%,#000),0 6px 14px #0006}
+body:not(.gfx-simple) #ws .it .e{filter:drop-shadow(0 2px 2px #0005)}
+body:not(.gfx-simple) #ws .it.drag{transform:scale(1.06) rotate(-2deg);box-shadow:0 3px 0 color-mix(in srgb,var(--bd) 75%,#000),0 16px 28px #0008}
+body:not(.gfx-simple) #bar .it{background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--panel) 95%,#000));box-shadow:0 2px 0 color-mix(in srgb,var(--bd) 80%,#000)}
+.saB{position:absolute;pointer-events:none;width:0;height:0;z-index:40}
+.saB i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#fff,#f2b632 55%,#f2b63200 70%);animation:saB .7s ease-out forwards}
+.saB b{position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;border:3px solid #f2b632;animation:saR .6s ease-out forwards}
+@keyframes saB{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}@keyframes saR{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
 /* keep the Walker Labs Home/Menu buttons beside the item bar, not on top of it */
 #bar{margin-left:var(--wlDockW,0px);box-shadow:calc(-1*var(--wlDockW,0px)) 1px 0 var(--panel),calc(-1*var(--wlDockW,0px)) 0 0 var(--bd)}
 body:has(#mod[style*="flex"]) #wlDock{display:none!important}
 </style>
 <script src="/tests/shared/config.js"></script>
 </head><body>
-<header><a class="home" href="/labs/">← Walker Labs</a><h1>⚗️ Science Alchemy</h1><span class="cnt" id="cnt"></span><button id="hintBtn" title="Hint (select an item first to hint just for it)">💡 Hint</button><button onclick="undo()" title="Undo" aria-label="Undo">↩️</button><button onclick="tidy()" title="Tidy table" aria-label="Tidy table">🧹</button><button onclick="book()">📖 Book</button><button onclick="menu()">⚙️ Menu</button></header>
+<header><a class="home" href="/labs/">← Walker Labs</a><h1>⚗️ Science Alchemy</h1><span class="cnt" id="cnt"></span><button id="hintBtn" title="Hint (select an item first to hint just for it)">💡 Hint</button><button onclick="undo()" title="Undo" aria-label="Undo">↩️</button><button onclick="tidy()" title="Tidy table" aria-label="Tidy table">🧹</button><button onclick="book()">📖 Book</button><button onclick="menu()">⚙️ Menu</button><button id="gfx">Graphics</button></header>
 <div id="ws"><div id="hint">Drag items from the bar onto the table and drop one on another, or just tap two items! Right-click an item (or press I) to see its card.</div></div>
 <div id="ctl"><input id="q" placeholder="🔍 Search" aria-label="Search items"><div id="tabs"></div></div>
 <div id="bar"></div><div id="toast" role="status" aria-live="polite"></div><div id="mod"><div></div></div><div id="pk"></div><div id="cert"></div>
@@ -322,7 +333,7 @@ function combine(a,b){const res=R[[a.dataset.k,b.dataset.k].sort().join("+")],bu
 if(!res){toast("Nothing happens… try something else!");bump();return}
 if(!on(res)){toast("🔒 That one isn't part of this unit");bump();return}
 const x=(a.offsetLeft+b.offsetLeft)/2,y=(a.offsetTop+b.offsetTop)/2;a.remove();b.remove();
-const c=mk(res);wire(c);ws.appendChild(c);place(c,x,y);c.classList.add("pop");
+const c=mk(res);wire(c);ws.appendChild(c);place(c,x,y);c.classList.add("pop");window.saBurst&&saBurst(c,!found.includes(res));
 if(!found.includes(res)){found.push(res);save();render();toast("✨ New: "+I[res][1]+" = "+I[a.dataset.k][1]+" + "+I[b.dataset.k][1]+(W[res]?" — Why it works: "+W[res]:""));beep();say(I[res][1]);
 window.saFound&&saFound(res)}}
 $("#hintBtn").onclick=()=>{let o=Object.keys(R).filter(k=>{const[x,y]=k.split("+");return !found.includes(R[k])&&on(R[k])&&found.includes(x)&&found.includes(y)});
@@ -867,6 +878,20 @@ if(d&&ro&&d!==seen){seen=d;ro.observe(d)}
 if(d&&d.offsetWidth){var r=d.getBoundingClientRect(),br=b.getBoundingClientRect();if(r.bottom>br.top&&r.top<br.bottom)w=Math.ceil(r.right)+8}
 document.documentElement.style.setProperty("--wlDockW",w+"px")}
 new MutationObserver(fit).observe(document.body,{childList:true});addEventListener("resize",fit);addEventListener("load",fit);document.addEventListener("fullscreenchange",function(){setTimeout(fit,50)});fit()})();
+</script>
+<script src="/shared/wl-gfx.js"></script>
+<script>/* Graphics: lab bench backdrop and a little sparkle when two things combine (looks only) */
+(function(){if(!window.WLGfx)return;const G=WLGfx;
+function bench(){const S=256,c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d"),im=x.createImageData(S,S),d=im.data;
+  const T=(fn,X,y)=>{const a=X/S,b=y/S;return fn(X+S,y+S)*(1-a)*(1-b)+fn(X,y+S)*a*(1-b)+fn(X+S,y)*(1-a)*b+fn(X,y)*a*b;},F1=(X,y)=>G.fbm(X/48,y/48,4),F2=(X,y)=>G.fbm(X/7,y/7,2);
+  for(let y=0;y<S;y++)for(let X=0;X<S;X++){const n=T(F1,X,y),f=T(F2,X,y),k=(n-.5)*20+(f-.5)*8,i=(y*S+X)*4;d[i]=36+k;d[i+1]=54+k;d[i+2]=58+k;d[i+3]=255;}
+  x.putImageData(im,0,0);x.strokeStyle="rgba(255,255,255,.05)";x.lineWidth=1;for(let i=0;i<=S;i+=64){x.beginPath();x.moveTo(i,0);x.lineTo(i,S);x.moveTo(0,i);x.lineTo(S,i);x.stroke();}
+  return c.toDataURL("image/jpeg",.9);}
+const sy=()=>{document.body.classList.toggle("gfx-simple",!G.q.fancy);if(G.q.fancy&&!document.documentElement.style.getPropertyValue("--saBench"))document.documentElement.style.setProperty("--saBench","url("+bench()+")");};
+window.saBurst=function(c,isNew){if(!G.q.fancy)return;const b=document.createElement("div");b.className="saB";b.style.left=(c.offsetLeft+c.offsetWidth/2)+"px";b.style.top=(c.offsetTop+c.offsetHeight/2)+"px";
+  let h=isNew?"<b></b>":"";const n=isNew?14:7;for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.4,r=(isNew?60:36)+Math.random()*24;h+=`<i style="--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r).toFixed(0)}px"></i>`;}
+  b.innerHTML=h;c.parentNode.appendChild(b);setTimeout(()=>b.remove(),800);};
+G.button(document.getElementById("gfx"));G.onChange(sy);sy();})();
 </script>
 <script src="/shared/tracker.js"></script>
 <script src="/shared/home-button.js" defer></script>

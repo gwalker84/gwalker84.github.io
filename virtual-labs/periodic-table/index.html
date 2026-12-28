@@ -8,6 +8,19 @@
 --am:light-dark(#ffd1d1,#5c2424);--ae:light-dark(#ffe0bd,#5c3a17);--tm:light-dark(#fff0b3,#4d4316);--pt:light-dark(#d5f0c8,#25472b);--md:light-dark(#c9ede6,#164540);--nm:light-dark(#d2e4ff,#1d3659);--hl:light-dark(#e2d9ff,#382c63);--ng:light-dark(#f9d3ee,#53234a);--la:light-dark(#eedfcf,#4a3a2a);--ac:light-dark(#e7d6dc,#45323a);
 --s:light-dark(#e3e7ef,#2c3448);--l:light-dark(#bcd9ff,#1d4370);--g:light-dark(#ffe6a3,#5a4714);--u:light-dark(#f4f4f4,#1a2134);
 --metal:light-dark(#cddfff,#223e6b);--metalloid:light-dark(#c8eedd,#1b4b39);--nonmetal:light-dark(#ffdcbc,#5c3816);--plain:light-dark(#eef1f7,#222c48)}
+/* Graphics: Fancy tiles and atoms (Simple keeps the flat look) */
+body.gfx-simple .bnf,body:not(.gfx-simple) .bns{display:none}
+body:not(.gfx-simple) .bsh circle{fill:url(#bzE);stroke:#ffffffaa}
+body:not(.gfx-simple) .bsh{transform-origin:150px 150px;animation:bzSpin linear infinite}
+body:not(.gfx-simple) .bzt{paint-order:stroke;stroke:#0009;stroke-width:3px;font-weight:700}
+@keyframes bzSpin{to{transform:rotate(360deg)}}
+body:not(.gfx-simple) .el,body:not(.gfx-simple) .btile,body:not(.gfx-simple) .qtile{background-image:linear-gradient(160deg,#ffffff70,#ffffff00 45%,#00000010)}
+body:not(.gfx-simple) .el:not(.ok):not(.no):not(.show):not(.hit),body:not(.gfx-simple) .btile{box-shadow:inset 0 1px 0 #ffffff80,0 2px 0 #00000022,0 3px 6px #0000001a}
+body:not(.gfx-simple) .el:not(.ok):not(.no):not(.show):hover{transform:translateY(-3px) scale(1.06);box-shadow:inset 0 1px 0 #ffffff80,0 8px 16px #0003;z-index:2}
+body:not(.gfx-simple) .el .y,body:not(.gfx-simple) .btile .y{text-shadow:0 1px 0 #ffffff70}
+body:not(.gfx-simple) .pt{background:radial-gradient(600px 260px at 30% 0,light-dark(#ffffff,#1c2747),transparent);border-radius:14px;padding:6px}
+body:not(.gfx-simple) .pt.dim .el.hit{box-shadow:0 0 0 3px #f2b632,0 0 18px #f2b632aa}
+@media (prefers-reduced-motion:reduce){body:not(.gfx-simple) .bsh{animation:none}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
 header{background:linear-gradient(110deg,#17306b,#2f6fde 55%,#0b8a8f);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
 h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffde}
@@ -81,7 +94,7 @@ dialog::backdrop{background:#0b1020aa}
 .hide{display:none!important}footer{text-align:center;color:var(--mut);font-size:14px;padding:14px 0 30px}
 .sr{position:absolute;left:-9999px}
 </style></head><body>
-<header><a href="/labs/">← Walker Labs</a><h1>⚛️ Periodic Table Explorer</h1><p>Tap any element to see its atom, its family and where you find it. Then test yourself with five quiz games.</p></header>
+<header><a href="/labs/">← Walker Labs</a><h1>⚛️ Periodic Table Explorer</h1><p>Tap any element to see its atom, its family and where you find it. Then test yourself with five quiz games.</p><button type="button" id="gfx" style="background:#ffffff22;border:1px solid #ffffff66;color:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer">Graphics</button></header>
 <main>
 <p class="save" id="save"></p>
 <div class="tabs" role="group" aria-label="Choose what to do">
@@ -106,6 +119,8 @@ dialog::backdrop{background:#0b1020aa}
 <script src="/shared/tracker.js"></script>
 <script src="/shared/game-save.js"></script>
 <script src="elements.js"></script>
-<script src="game.js"></script>
+<script src="/shared/wl-gfx.js"></script>
+<script src="game.js?v=2"></script>
+<script>if(window.WLGfx){const sy=()=>document.body.classList.toggle("gfx-simple",!WLGfx.q.fancy);WLGfx.button(document.getElementById("gfx"));WLGfx.onChange(sy);sy();}</script>
 <script src="/shared/home-button.js" defer></script>
 </body></html>

@@ -155,18 +155,26 @@ pt.addEventListener('keydown', ev => { /* arrow keys move around the table */
 function bohr(e, hideNucleus) {
   const sh = e.sh, k = sh.length, cx = 150, cy = 150, inner = 36, outer = 142;
   let s = `<svg viewBox="0 0 300 300" role="img" aria-label="${hideNucleus ? 'Bohr model of a mystery atom' : 'Bohr model of ' + esc(e.name)}: ${sh.join(', ')} electrons in its shells">`;
+  s += `<defs><radialGradient id="bzE" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#bfe0ff"/><stop offset=".5" stop-color="#3d86f0"/><stop offset="1" stop-color="#1b4fb0"/></radialGradient><radialGradient id="bzP" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffb3a1"/><stop offset=".55" stop-color="#e2492b"/><stop offset="1" stop-color="#a02a14"/></radialGradient><radialGradient id="bzN" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#f1f1f1"/><stop offset=".55" stop-color="#a9adb6"/><stop offset="1" stop-color="#6c707a"/></radialGradient><radialGradient id="bzG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb35a" stop-opacity=".45"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient></defs>`;
   sh.forEach((n, i) => {
     const r = inner + (i + 1) * ((outer - inner) / k);
     s += `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>`;
     const dot = Math.max(2.2, Math.min(6.5, (2 * Math.PI * r / n) / 3.2));
+    s += `<g class="bsh" style="animation-duration:${(10 + i * 5)}s;animation-direction:${i % 2 ? 'reverse' : 'normal'}">`;
     for (let j = 0; j < n; j++) {
       const a = -Math.PI / 2 + j * 2 * Math.PI / n + i * 0.35;
       s += `<circle cx="${(cx + r * Math.cos(a)).toFixed(1)}" cy="${(cy + r * Math.sin(a)).toFixed(1)}" r="${dot.toFixed(1)}" fill="#2f6fde" stroke="#fff" stroke-width=".8"/>`;
     }
+    s += `</g>`;
   });
-  s += `<circle cx="${cx}" cy="${cy}" r="${inner - 6}" fill="#e8701a" fill-opacity=".9"/>`;
-  if (hideNucleus) s += `<text x="${cx}" y="${cy + 9}" text-anchor="middle" font-size="26" font-family="Fredoka,Lexend,sans-serif" fill="#fff">?</text>`;
-  else s += `<text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="11.5" font-family="Lexend,sans-serif" fill="#fff">${e.z} p+</text><text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="11.5" font-family="Lexend,sans-serif" fill="#fff">${e.br ? '~' : ''}${neutrons(e)} n</text>`;
+  s += `<circle class="bns" cx="${cx}" cy="${cy}" r="${inner - 6}" fill="#e8701a" fill-opacity=".9"/>`;
+  { /* Fancy nucleus: a clump of protons and neutrons (shown only when Graphics is Fancy) */
+    const np = Math.min(e.z, 18), nn = Math.min(hideNucleus ? np : Math.max(0, Math.round(neutrons(e))), 18), tot = np + nn, R0 = inner - 8, br = tot <= 2 ? 9 : Math.max(4.6, R0 / Math.sqrt(tot) * 1.05);
+    let g = `<g class="bnf"><circle cx="${cx}" cy="${cy}" r="${inner + 6}" fill="url(#bzG)"/>`;
+    for (let t = tot - 1; t >= 0; t--) { const rr = tot === 1 ? 0 : Math.sqrt((t + .5) / tot) * (R0 - br * .6), a = t * 2.39996; g += `<circle cx="${(cx + rr * Math.cos(a)).toFixed(1)}" cy="${(cy + rr * Math.sin(a)).toFixed(1)}" r="${br.toFixed(1)}" fill="url(#bz${(t % 2 === 0 && np > 0 && t / 2 < np) || nn === 0 ? 'P' : 'N'})"/>`; }
+    s += g + `</g>`; }
+  if (hideNucleus) s += `<text x="${cx}" y="${cy + 9}" text-anchor="middle" font-size="26" font-family="Fredoka,Lexend,sans-serif" fill="#fff" class="bzt">?</text>`;
+  else s += `<text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="11.5" font-family="Lexend,sans-serif" fill="#fff" class="bzt">${e.z} p+</text><text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="11.5" font-family="Lexend,sans-serif" fill="#fff" class="bzt">${e.br ? '~' : ''}${neutrons(e)} n</text>`;
   return s + '</svg>';
 }
 

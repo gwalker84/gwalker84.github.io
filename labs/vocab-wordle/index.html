@@ -38,8 +38,23 @@ button:focus-visible,select:focus-visible{outline:3px solid #f2b632;outline-offs
 .stats b{display:block;font:700 22px Fredoka,sans-serif;color:var(--ink)}
 .help{font-size:14px;color:var(--mut);text-align:center}
 .help span{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-3px}
+/* Graphics: Fancy tiles and keys (Simple keeps the flat look) */
+body:not(.gfx-simple){background:radial-gradient(900px 500px at 50% -10%,light-dark(#e3f3ea,#14302a),transparent 70%),var(--bg)}
+body:not(.gfx-simple) .t{background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 94%,#000));box-shadow:inset 0 2px 4px #0000000f}
+body:not(.gfx-simple) .t.f{box-shadow:0 3px 0 color-mix(in srgb,var(--line) 70%,#000),inset 0 1px 0 #fff3;transform:translateY(-1px)}
+body:not(.gfx-simple) .t.g,body:not(.gfx-simple) .kb button.g{background:linear-gradient(180deg,#4fb866,#2f8a43);box-shadow:0 3px 0 #23692f,inset 0 1px 0 #ffffff55;text-shadow:0 1px 1px #0005}
+body:not(.gfx-simple) .t.y,body:not(.gfx-simple) .kb button.y{background:linear-gradient(180deg,#dcb83c,#b48f1c);box-shadow:0 3px 0 #8a6c12,inset 0 1px 0 #ffffff55;text-shadow:0 1px 1px #0005}
+body:not(.gfx-simple) .t.x,body:not(.gfx-simple) .kb button.x{background:linear-gradient(180deg,light-dark(#8d9b9d,#4a595c),light-dark(#6e7d80,#334043));box-shadow:0 3px 0 light-dark(#56636a,#222c2e),inset 0 1px 0 #ffffff33}
+body:not(.gfx-simple) .kb button{background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 90%,#000));box-shadow:0 3px 0 color-mix(in srgb,var(--line) 70%,#000);transition:transform .06s,box-shadow .06s}
+body:not(.gfx-simple) .kb button:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--line) 70%,#000)}
+body:not(.gfx-simple) .row.win .t{animation:vwBounce .5s both}
+body:not(.gfx-simple) .row.win .t:nth-child(2){animation-delay:.08s}body:not(.gfx-simple) .row.win .t:nth-child(3){animation-delay:.16s}body:not(.gfx-simple) .row.win .t:nth-child(4){animation-delay:.24s}body:not(.gfx-simple) .row.win .t:nth-child(5){animation-delay:.32s}body:not(.gfx-simple) .row.win .t:nth-child(6){animation-delay:.4s}body:not(.gfx-simple) .row.win .t:nth-child(n+7){animation-delay:.48s}
+@keyframes vwBounce{40%{transform:translateY(-14px)}70%{transform:translateY(3px)}}
+.vwC{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}.vwC i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:vwFall 1.8s ease-in forwards}
+@keyframes vwFall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.8}}
+@media (prefers-reduced-motion:reduce){.vwC{display:none}body:not(.gfx-simple) .row.win .t{animation:none}}
 </style></head><body>
-<header><a href="/labs/">← Walker Labs</a><h1>🟩 Vocab Wordle</h1></header>
+<header><a href="/labs/">← Walker Labs</a><h1>🟩 Vocab Wordle</h1><button type="button" id="gfx" style="background:#ffffff22;border-color:#ffffff55;color:#fff">Graphics</button></header>
 <main>
   <div class="opts">
     <label>Subject <select id="subj"><option value="vocab">🔬 Science</option><option value="ssvocab">🌎 Social Studies</option><option value="elavocab">📚 ELA</option><option value="mathvocab">➗ Math</option><option value="all">All subjects</option></select></label>
@@ -123,6 +138,14 @@ $("kb").addEventListener("click",e=>{const b=e.target.closest("button");if(b){pr
 addEventListener("resize",()=>W&&document.documentElement.style.setProperty("--sz",Math.min(58,Math.floor((Math.min(innerWidth,600)-30)/W.w.length)-6)+"px"));
 drawStats();newGame();
 }
+</script>
+<script src="/shared/wl-gfx.js"></script>
+<script>/* Graphics: celebrate a solved word (looks only) */
+(function(){if(!window.WLGfx)return;const sy=()=>document.body.classList.toggle("gfx-simple",!WLGfx.q.fancy);WLGfx.button(document.getElementById("gfx"));WLGfx.onChange(sy);sy();
+new MutationObserver(()=>{const d=document.querySelector("#end .done b");if(!d||!WLGfx.q.fancy||!/^🎉/.test(d.textContent))return;
+  const rows=[...document.querySelectorAll("#board .row")].filter(r=>r.children.length&&[...r.children].every(t=>t.classList.contains("g")));const r=rows[rows.length-1];if(r)setTimeout(()=>r.classList.add("win"),500);
+  const c=document.createElement("div");c.className="vwC";const C=["#3a9b4f","#c9a227","#2f6fde","#e85d75","#f2b632"];let h="";for(let i=0;i<40;i++)h+=`<i style="left:${Math.random()*100}%;background:${C[i%5]};animation-delay:${(Math.random()*.6).toFixed(2)}s;--dx:${(Math.random()*120-60).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg"></i>`;
+  c.innerHTML=h;document.body.appendChild(c);setTimeout(()=>c.remove(),2800);}).observe(document.getElementById("end"),{childList:true});})();
 </script>
 <script src="/shared/tracker.js"></script>
 <script src="/shared/home-button.js" defer></script>

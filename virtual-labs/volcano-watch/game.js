@@ -335,12 +335,50 @@ function runTest() {
   $('list').onclick = menu; $('redo').onclick = build; toTop();
 }
 
+/* ---------- Graphics: Fancy pictures (only change how they look) ---------- */
+const vwFancy = () => !!(window.WLGfx && WLGfx.q.fancy);
+function vwPuff(cx, cy, r, n, c1, c2, seed) { let g = '', t = seed || 1; const R = () => { t = (t * 16807) % 2147483647; return t / 2147483647; };
+  for (let i = 0; i < n; i++) { const a = R() * 6.28, d = R() * r * .8, x = cx + Math.cos(a) * d * 1.4, y = cy + Math.sin(a) * d * .7, rr = r * (.35 + R() * .4); g += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rr.toFixed(0)}" fill="url(#vwP${c1 === c2 ? 'a' : 'b'})"/>`; }
+  return g; }
+function vwScene(kind, outcome) {
+  const quiet = kind === 'none';
+  let s = `<svg viewBox="0 0 640 260" role="img" aria-label="${quiet ? 'A quiet volcano' : 'An erupting volcano'}"><defs>
+<linearGradient id="vwSky" x1="0" y1="0" x2="0" y2="1">${quiet ? '<stop offset="0" stop-color="#6fb7e8"/><stop offset="1" stop-color="#d8eefa"/>' : '<stop offset="0" stop-color="#3a2f38"/><stop offset=".6" stop-color="#6b5058"/><stop offset="1" stop-color="#b07a5a"/>'}</linearGradient>
+<linearGradient id="vwCone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6b58"/><stop offset=".45" stop-color="#735646"/><stop offset=".55" stop-color="#5a4236"/><stop offset="1" stop-color="#4a362c"/></linearGradient>
+<linearGradient id="vwGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fae62"/><stop offset="1" stop-color="#5f7f3c"/></linearGradient>
+<radialGradient id="vwGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset=".4" stop-color="#ff7a1a" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a1a" stop-opacity="0"/></radialGradient>
+<radialGradient id="vwPa" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#c9c9c9"/><stop offset="1" stop-color="#6e6e6e"/></radialGradient>
+<radialGradient id="vwPb" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#b3aaa6"/><stop offset="1" stop-color="#55504d"/></radialGradient>
+<radialGradient id="vwSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c8"/><stop offset=".35" stop-color="#ffe27a" stop-opacity=".6"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
+<rect width="640" height="260" fill="url(#vwSky)"/>`;
+  if (quiet) s += `<circle cx="560" cy="50" r="60" fill="url(#vwSun)"/><circle cx="560" cy="50" r="22" fill="#ffe066"/>`;
+  /* far ridges */
+  s += `<path d="M0 200 L70 150 L120 175 L190 130 L240 170 L0 230Z" fill="${quiet ? '#8fa8b8' : '#5a4a50'}" opacity=".7"/><path d="M640 196 L590 140 L540 168 L480 150 L430 190 L640 230Z" fill="${quiet ? '#8fa8b8' : '#5a4a50'}" opacity=".7"/>`;
+  /* the volcano */
+  s += `<path d="M110 232 C200 170 250 110 296 72 L344 72 C392 112 440 168 530 232Z" fill="url(#vwCone)"/>`;
+  s += `<g stroke="#3b2a22" stroke-opacity=".35" stroke-width="2" fill="none"><path d="M300 80 Q280 150 230 220"/><path d="M312 78 Q305 150 290 228"/><path d="M330 78 Q345 150 360 228"/><path d="M340 80 Q370 150 420 222"/></g>`;
+  s += `<path d="M296 72 L344 72 L336 80 L304 80Z" fill="#2e211b"/>`;
+  if (kind === 'lahar') s += `<path d="M282 86 L296 72 L344 72 L360 88 L346 92 L334 84 L320 94 L304 84 L292 92Z" fill="#fff"/>`;
+  if (!quiet) s += `<ellipse cx="320" cy="74" rx="46" ry="24" fill="url(#vwGlow)"/>`;
+  s += `<path d="M0 222 Q160 214 320 224 T640 220 V260 H0Z" fill="url(#vwGround)"/>`;
+  for (let i = 0; i < 14; i++) { const x = 20 + i * 31 + (i % 3) * 7; if (x > 440 && x < 610) continue; s += `<rect x="${x - 1.5}" y="${228 + (i % 2) * 4}" width="3" height="8" fill="#4a3320"/><ellipse cx="${x}" cy="${224 + (i % 2) * 4}" rx="7" ry="10" fill="#3f6f34"/><ellipse cx="${x - 2}" cy="${221 + (i % 2) * 4}" rx="3" ry="5" fill="#6fa85a" opacity=".6"/>`; }
+  if (kind === 'lava') s += `<g class="plume"><path d="M380 228 q9 -110 18 0z" fill="#ff7a1a"/><path d="M405 228 q11 -150 22 0z" fill="#ffb020"/><path d="M432 228 q8 -90 16 0z" fill="#ff7a1a"/><path d="M356 228 q6 -60 12 0z" fill="#ffb020"/><ellipse cx="404" cy="226" rx="60" ry="14" fill="url(#vwGlow)"/></g><path class="flow" d="M400 232 C460 236 520 240 640 238" stroke="#ff5a1a" stroke-width="10" fill="none" stroke-dasharray="400"/>`;
+  if (kind === 'blast') s += `<g class="plume">${vwPuff(420, 140, 120, 26, 'a', 'b', 3)}${vwPuff(350, 92, 70, 14, 'a', 'b', 5)}</g>`;
+  if (kind === 'ash' || kind === 'lahar') s += `<g class="plume"><path d="M300 74 C280 40 290 20 320 18 C350 20 360 40 340 74Z" fill="#7d7672"/>${vwPuff(320, 22, 90, 24, 'a', 'a', 7)}</g>`;
+  if (kind === 'lahar') s += `<path class="flow" d="M320 90 C360 150 420 200 640 228" stroke="#6b4a2a" stroke-width="14" fill="none" stroke-dasharray="400"/>`;
+  if (quiet) s += `<path d="M318 68 q-6 -14 2 -26 q-4 12 6 24" fill="#fff" opacity=".8"/>`;
+  [470, 500, 530, 560, 590].forEach(x => { s += `<ellipse cx="${x + 12}" cy="225" rx="15" ry="3" fill="#000" opacity=".18"/><rect x="${x}" y="206" width="22" height="18" fill="#e6d4b4"/><rect x="${x + 11}" y="206" width="11" height="18" fill="#000" opacity=".1"/><rect x="${x + 4}" y="211" width="6" height="6" fill="#ffe9a8"/><polygon points="${x - 3},206 ${x + 11},194 ${x + 25},206" fill="#a8432e"/><polygon points="${x + 11},194 ${x + 25},206 ${x + 11},206" fill="#000" opacity=".15"/>`; });
+  return s;
+}
+function vwMapDefs() { return `<defs><filter id="vwN" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="4" seed="4"/><feColorMatrix values="0 0 0 0 .2 0 0 0 0 .3 0 0 0 0 .1 0 0 0 .5 -.12"/></filter><radialGradient id="vwMc" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b08a6a"/><stop offset="1" stop-color="#5a4030"/></radialGradient></defs><rect width="320" height="200" filter="url(#vwN)"/>`; }
 /* ---------- pictures ---------- */
 function mapSVG(v) {
   const k = v.kind;
   let s = `<svg viewBox="0 0 320 200" role="img" aria-label="Hazard map of ${esc(v.town || '')}"><rect width="320" height="200" fill="#d9e6c3"/>`;
+  const FZ = vwFancy();
   s += `<path d="M0 160 Q80 150 160 170 T320 160 V200 H0Z" fill="#c8d9ad"/>`;
-  const volc = (x, y, sz) => `<polygon points="${x - sz},${y + sz * 0.7} ${x},${y - sz * 0.6} ${x + sz},${y + sz * 0.7}" fill="#8a6a55" stroke="#5a4030"/><polygon points="${x - sz * 0.25},${y - sz * 0.3} ${x},${y - sz * 0.6} ${x + sz * 0.25},${y - sz * 0.3}" fill="${k === 'lahar' || k === 'design' ? '#ffffff' : '#c0392b'}"/>`;
+  if (FZ) s += vwMapDefs();
+  const volc = (x, y, sz) => (FZ ? `<ellipse cx="${x + 4}" cy="${y + sz * 0.75}" rx="${sz * 1.1}" ry="${sz * 0.22}" fill="#000" opacity=".2"/>` : '') + `<polygon points="${x - sz},${y + sz * 0.7} ${x},${y - sz * 0.6} ${x + sz},${y + sz * 0.7}" fill="${FZ ? 'url(#vwMc)' : '#8a6a55'}" stroke="#5a4030"/><polygon points="${x - sz * 0.25},${y - sz * 0.3} ${x},${y - sz * 0.6} ${x + sz * 0.25},${y - sz * 0.3}" fill="${k === 'lahar' || k === 'design' ? '#ffffff' : '#c0392b'}"/>`;
   const town = (x, y, n) => `<rect x="${x - 7}" y="${y - 7}" width="14" height="14" fill="#2f6fde" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 20}" text-anchor="middle" font-size="12" font-family="Lexend,sans-serif" fill="#1d2a44" font-weight="600">${esc(n)}</text>`;
   const lab = (x, y, t, c) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="11" font-family="Lexend,sans-serif" fill="${c || '#7a1f10'}" font-weight="600">${esc(t)}</text>`;
   if (k === 'lava') {
@@ -370,6 +408,7 @@ function mapSVG(v) {
 }
 function sceneSVG(kind, outcome) {
   const sky = kind === 'none' ? '#9fd0ea' : '#5b4b52';
+  if (vwFancy()) { let s = vwScene(kind, outcome); const badge = { safe: ['#1f7a3d', 'Town empty: everyone got out'], part: ['#b45309', 'Only part of the town got out'], late: ['#b42318', 'Warning came too late'], false: ['#b45309', 'False alarm: town evacuated for nothing'] }[outcome]; if (badge) s += `<rect x="16" y="16" rx="10" width="${badge[1].length * 7.6 + 24}" height="30" fill="${badge[0]}"/><text x="28" y="36" fill="#fff" font-size="15" font-family="Lexend,sans-serif" font-weight="600">${esc(badge[1])}</text>`; return s + '</svg>'; }
   let s = `<svg viewBox="0 0 640 260" role="img" aria-label="${kind === 'none' ? 'A quiet volcano' : 'An erupting volcano'}"><rect width="640" height="260" fill="${sky}"/>`;
   s += `<polygon points="120,230 300,70 340,70 520,230" fill="#6e5546"/><rect y="225" width="640" height="35" fill="#7f9a5a"/>`;
   if (kind === 'lahar') s += `<polygon points="290,82 320,62 350,82 330,90 310,90" fill="#fff"/>`;
@@ -386,3 +425,15 @@ function sceneSVG(kind, outcome) {
 }
 
 menu();
+/* Graphics switch: tag pictures so they can be redrawn in place */
+(function () {
+  const vs = sceneSVG, vm = mapSVG;
+  sceneSVG = function (k, o) { return vs(k, o).replace('<svg ', `<svg data-vs="${k}|${o || ''}" `); };
+  mapSVG = function (v) { return vm(v).replace('<svg ', `<svg data-vm="${encodeURIComponent(JSON.stringify({ kind: v.kind, town: v.town }))}" `); };
+  if (!window.WLGfx) return;
+  WLGfx.button($('gfx'));
+  WLGfx.onChange(() => {
+    document.querySelectorAll('svg[data-vs]').forEach(e => { const p = e.dataset.vs.split('|'); e.outerHTML = sceneSVG(p[0], p[1] || undefined); });
+    document.querySelectorAll('svg[data-vm]').forEach(e => { try { e.outerHTML = mapSVG(JSON.parse(decodeURIComponent(e.dataset.vm))); } catch (er) {} });
+  });
+})();

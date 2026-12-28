@@ -29,6 +29,9 @@ button:disabled{opacity:.5;cursor:default}.opts button:disabled,.ord button:disa
 .wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:14px;align-items:start}@media(max-width:860px){.wrap{grid-template-columns:1fr}}
 svg.map{width:100%;height:auto;display:block;background:var(--sea);border-radius:14px;touch-action:manipulation}
 .cty{fill:var(--land);stroke:var(--coast);stroke-width:.6}.cty.cn{fill:var(--cn)}.okout{fill:none;stroke:var(--ink);stroke-width:1.6}
+svg.map.fz{background:radial-gradient(120% 90% at 50% 40%,light-dark(#e3f1f8,#1d2f3a),light-dark(#bcd9ea,#14222b))}
+svg.map.fz .cty{fill-opacity:.1;stroke:#3b3020;stroke-opacity:.35}svg.map.fz .cty.cn{fill-opacity:.6}svg.map.fz .okout{stroke-width:2}
+svg.map.fz .town circle.v{filter:drop-shadow(0 1.5px 1.5px #0007)}svg.map.fz .mc path{filter:drop-shadow(0 1.5px 1.5px #0007)}
 .town{cursor:pointer}.town circle.v{fill:#1d5c63;stroke:#fff;stroke-width:1.6}.town circle.hit{fill:transparent;stroke:none}.town text{font:600 11px Lexend,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px;pointer-events:none}
 .town.five circle.v{fill:#8a4b14}.town:hover circle.v,.town:focus circle.v,.town.sel circle.v{fill:#f2b632;stroke:#231a00}.town:focus{outline:none}
 .town text{display:none}.town.five text,.town.sel text,.town:hover text,.town:focus text{display:block}.town.sel,.town:hover,.town:focus{position:relative}.town.dim{opacity:.25}.town.yes circle.v{fill:#2e9d52}.town.no circle.v{fill:#c92a2a}.town.ans circle.v{fill:#2e9d52;stroke:#fff}
@@ -109,7 +112,7 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 16px 60px}
 <div class="card"><div class="row" role="group" aria-label="Which map"><button type="button" class="g" id="mv-now" aria-pressed="true">Nations today</button><button type="button" class="g" id="mv-rem" aria-pressed="false">Removal of the Five Tribes</button></div></div>
 <div id="mapNow"><div class="wrap">
 <div class="card"><h2>Tribal nation capitals</h2><p class="mut small" style="margin-top:0">Each dot is a town where at least one nation has its headquarters. Click or tap a dot. Brown dots are the Five Tribes.</p>
-<div class="row" style="margin:6px 0 10px" role="group" aria-label="Show"><button type="button" class="g" data-f="all" aria-pressed="true">All 38</button><button type="button" class="g" data-f="five" aria-pressed="false">Five Tribes</button><button type="button" class="g" data-f="near" aria-pressed="false">Near Marble City</button><label class="row small" style="gap:6px;margin-left:4px"><input type="checkbox" id="cnShow" checked style="width:20px;height:20px"> Cherokee Nation Reservation counties</label></div>
+<div class="row" style="margin:6px 0 10px" role="group" aria-label="Show"><button type="button" class="g" data-f="all" aria-pressed="true">All 38</button><button type="button" class="g" data-f="five" aria-pressed="false">Five Tribes</button><button type="button" class="g" data-f="near" aria-pressed="false">Near Marble City</button><button type="button" class="g" id="gfx">Graphics</button><label class="row small" style="gap:6px;margin-left:4px"><input type="checkbox" id="cnShow" checked style="width:20px;height:20px"> Cherokee Nation Reservation counties</label></div>
 <svg class="map" id="okmap" role="group" aria-label="Map of Oklahoma with tribal nation headquarters"></svg>
 <p class="small mut">Shaded counties are all or partly inside the Cherokee Nation Reservation. The pink star is Marble City.</p></div>
 <div class="card panel" id="panel" aria-live="polite"><h3>Pick a town</h3><p class="mut">Click a dot on the map, or pick a nation from the list below.</p></div>
@@ -166,7 +169,7 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 16px 60px}
 
 </main>
 <footer>Mr. Walker · Social Studies · Marble City Schools</footer>
-<script src="map-data.js"></script><script src="nations.js"></script>
+<script src="/shared/wl-gfx.js"></script><script src="map-data.js"></script><script src="nations.js"></script>
 <script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
 <script>
 (function(){
@@ -188,6 +191,25 @@ const h=location.hash.slice(1);if(h&&$(h)&&$(h).classList.contains("pane"))show(
 /* ---------- Oklahoma map ---------- */
 function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
 function star(x,y,r){let d="";for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;d+=(i?"L":"M")+(x+rr*Math.cos(a)).toFixed(1)+" "+(y+rr*Math.sin(a)).toFixed(1);}return d+"Z";}
+/* Graphics: painted Oklahoma under the county map (Fancy only; changes nothing else) */
+let tnTer=null;
+function tnTerrain(){if(tnTer)return tnTer;const W=M.W,H=M.H,sc=1.25,w=Math.round(W*sc),h=Math.round(H*sc),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),img=x.createImageData(w,h),d=img.data,G=WLGfx;
+  const CX=[125.75827680707042,-107.47085862981535,-1.0972619130176582,0.0027141644609233184,12754.12553809138],CY=[-74.38840839993767,-111.26145719603139,-0.05515013052298647,-0.38860798381615114,377.9397468477243];
+  const P=(lo,la)=>{const a=[lo,la,lo*la,lo*lo,1];return[a.reduce((s,v,i)=>s+v*CX[i],0),a.reduce((s,v,i)=>s+v*CY[i],0)];};
+  const INV=(X,Y)=>{let lo=-103+(X-35)/733*8.57,la=37-(Y-14)/358*3.38;for(let k=0;k<3;k++){const [x0,y0]=P(lo,la),[x1,y1]=P(lo+.01,la),[x2,y2]=P(lo,la+.01),a=(x1-x0)/.01,b=(x2-x0)/.01,c=(y1-y0)/.01,d=(y2-y0)/.01,det=a*d-b*c,ex=X-x0,ey=Y-y0;lo+=(d*ex-b*ey)/det;la+=(-c*ex+a*ey)/det;}return[lo,la];};
+  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),plains=[218,192,140],red=[200,124,84],green=[132,166,98],forest=[92,136,78],sm=v=>Math.max(0,Math.min(1,v));
+  for(let py=0;py<h;py++)for(let px=0;px<w;px++){const X=px/sc,Y=py/sc,q=INV(X,Y),lo=q[0]+(G.fbm(X/80,Y/80,2)-.5)*.9,la=q[1];
+    let c0=lo<-100?plains:lo<-97.5?mix(plains,red,(lo+100)/2.5):lo<-96?mix(red,green,(lo+97.5)/1.5):mix(green,forest,Math.min(1,(lo+96)/1.5));
+    const hill=Math.max(sm(1.4-Math.sqrt((lo+98.7)**2/0.5+(la-34.75)**2/0.06)),.7*sm(1.4-Math.sqrt((lo+97)**2/0.4+(la-34.45)**2/0.05)),.8*sm((lo+95.6)/0.8)*sm((35.2-la)/0.6),.6*sm((lo+95.2)/0.8)*sm((la-35.8)/0.5));
+    const e=G.fbm((X+1)/18,(Y+1)/18,3)-G.fbm((X-1)/18,(Y-1)/18,3),n=G.fbm(X/34,Y/34,4)-.5,k=n*24-e*(50+hill*150);
+    if(hill>0)c0=mix(c0,[110,120,90],.25*hill);const i=(py*w+px)*4;d[i]=c0[0]+k;d[i+1]=c0[1]+k;d[i+2]=c0[2]+k;d[i+3]=255;}
+  x.putImageData(img,0,0);x.scale(sc,sc);x.strokeStyle="rgba(60,120,185,.8)";x.lineCap="round";x.lineJoin="round";
+  [[[-97.6,37],[-97.2,36.6],[-96.6,36.3],[-96,36.1],[-95.5,35.8],[-95.1,35.5],[-94.43,35.4]],[[-100,35.7],[-99,35.85],[-98.2,35.6],[-97.6,35.4],[-97,35.2],[-96.4,35.05],[-95.8,35.2],[-95.3,35.3],[-95.1,35.45]]].forEach((r,j)=>{x.lineWidth=j==1?1.6:2.2;x.beginPath();r.forEach((q,i)=>{const [a,b]=P(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b);});x.stroke();});
+  return tnTer=c.toDataURL("image/jpeg",.88);}
+function tnArt(svg){const on=!!(window.WLGfx&&WLGfx.q.fancy);svg.classList.toggle("fz",on);const old=svg.querySelector(".fzl");if(old)old.remove();if(!on)return;
+  const g=document.createElementNS(NS,"g");g.setAttribute("class","fzl");g.setAttribute("aria-hidden","true");const id="tnc"+(svg.id||"m");
+  g.innerHTML=`<defs><clipPath id="${id}"><path d="${M.ok}"/></clipPath><filter id="${id}s" x="-5%" y="-5%" width="110%" height="115%"><feGaussianBlur stdDeviation="5"/></filter></defs><path d="${M.ok}" transform="translate(4 7)" fill="#1a2a35" opacity=".35" filter="url(#${id}s)"/><image href="${tnTerrain()}" width="${M.W}" height="${M.H}" preserveAspectRatio="none" clip-path="url(#${id})"/>`;
+  svg.insertBefore(g,svg.firstChild);}
 function drawOK(svg,opts){
   svg.setAttribute("viewBox","0 0 "+M.W+" "+M.H);svg.innerHTML="";
   const g=el("g",{},svg);M.counties.forEach(c=>{const p=el("path",{d:c[1],class:"cty"+(c[2]&&opts.cn?" cn":"")},g);const t=el("title",{},p);t.textContent=c[0]+" County"+(c[2]?" (all or part in the Cherokee Nation Reservation)":"");});
@@ -199,10 +221,12 @@ function drawOK(svg,opts){
     el("circle",{cx:x,cy:y,r:14,class:"hit"},g2);el("circle",{cx:x,cy:y,r:ns.length>1?8.5:7,class:"v"},g2);
     if(opts.labels){const tx=el("text",{x:x+(x>M.W-90?-10:10),y:y+4,"text-anchor":x>M.W-90?"end":"start"},g2);tx.textContent=t;}
     towns[t]=g2;g2.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();opts.pick(t);}});});
+  tnArt(svg);
   svg.onclick=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svg.getScreenCTM();if(!m)return;const q=pt.matrixTransform(m.inverse());let best=null,bd=1e9;Object.keys(towns).forEach(t=>{const [x,y]=M.towns[t],d=Math.hypot(x-q.x,y-q.y);if(d<bd){bd=d;best=t;}});if(best&&bd<(innerWidth<600?34:22))opts.pick(best);};
   return towns;}
 let filt="all",selT=null;
 const TOK=drawOK($("okmap"),{cn:true,labels:true,pick:pickTown});
+if(window.WLGfx){WLGfx.button($("gfx"));WLGfx.onChange(()=>document.querySelectorAll("svg.map").forEach(m=>{if(m.id!=="remmap"&&m.childNodes.length)tnArt(m);}));}
 /* move label text overlaps: small nudges for towns that share space */
 const NUDGE={"Wyandotte":[0,-10],"Quapaw":[0,-6],"Miami":[0,8],"Grove":[0,8],"Apache":[0,10],"Binger":[0,-8],"Carnegie":[0,4],"Anadarko":[0,4],"Wetumka":[0,10],"Okemah":[0,-6],"Shawnee":[0,10],"McLoud":[0,-6],"Ponca City":[0,-4],"Kaw City":[0,-8],"Tonkawa":[0,8],"Red Rock":[0,6],"Perkins":[0,8],"Concho":[0,-6]};
 Object.keys(NUDGE).forEach(t=>{const tx=TOK[t]&&TOK[t].querySelector("text");if(tx){tx.setAttribute("y",+tx.getAttribute("y")+NUDGE[t][1]);}});
