@@ -593,6 +593,11 @@ const stdCodes=s=>{const out=[];String(s||"").split(/,\s*/).forEach(x=>{x=x.trim
 /* Mr. Walker's 2026–2027 school calendar, from his lesson plan sheet. Week 1 = Aug 10. Winter break is not numbered. */
 const CAL_2026={start:"2026-08-10",weeks:36,offWeeks:["2026-12-21","2026-12-28"],reviews:[10,19,28,36],
   dOff:{"2026-08-31":[0,0,0,0,1],"2026-09-07":[1,0,0,0,0],"2026-09-14":[0,0,0,0,1],"2026-10-12":[0,0,0,0,1],"2026-10-19":[1,0,0,0,1],"2026-11-02":[0,1,1,0,0],"2026-11-23":[0,0,1,1,1]}};
+/* the School Calendar (shared/school-cal.js, loaded by the teacher bar) when it's there */
+const calNow=()=>{if(window.MWCAL){const c=MWCAL.get();return {off:c.off.slice(),dOff:MWCAL.dOff()}}return {off:CAL_2026.offWeeks.slice(),dOff:JSON.parse(JSON.stringify(CAL_2026.dOff))}};
+/* days off on the School Calendar that a guide doesn't have yet */
+function calMissing(G){if(!window.MWCAL)return {weeks:[],days:[]};const c=MWCAL.get(),end=addD(G.start,7*60),wk=c.off.filter(m=>m>=G.start&&m<end&&!G.off.includes(m)),days=[];
+  Object.keys(c.days).sort().forEach(d=>{if(d<G.start||d>=end)return;const m=mondayOf(d),k=(parseD(d).getDay()+6)%7;if(G.off.includes(m)||wk.includes(m))return;if(!((G.dOff[m]||[])[k]))days.push(d)});return {weeks:wk,days}}
 const CLASSES={"sci5":{cls:"5th Grade Science",hour:"6th"},"sci6":{cls:"6th Grade Science",hour:"1st"},"sci78":{cls:"7th and 8th Science",hour:"3rd"},"scicr":{cls:"7th and 8th Careers",hour:"4th"},"ss6":{cls:"6th Grade History",hour:"5th"}};
 /* Careers (7th & 8th) shares the Science teacher page: its guides use class "cr" */
 const isCR=x=>/^\/careers\//.test((x&&x.h)||"");
@@ -767,7 +772,7 @@ async function pacingView(force){
   drawPacing();
 }
 function curSchoolWeek(G){const t=isoD(new Date());let n=1,i=0,wk=0;while(i<60){const s=addD(G.start,7*i);if(!G.off.includes(s)){wk++;if(addD(s,4)>=t)return wk}i++}return 1}
-function newGuide(grade){const g=grade||(TP.focus==="cr"?"cr":"6");const G={id:"",title:"",grade:g,start:CAL_2026.start,nWeeks:CAL_2026.weeks,quarters:true,reviews:CAL_2026.reviews.slice(),off:CAL_2026.offWeeks.slice(),dOff:JSON.parse(JSON.stringify(CAL_2026.dOff)),weeks:[],
+function newGuide(grade){const g=grade||(TP.focus==="cr"?"cr":"6");const G={id:"",title:"",grade:g,start:CAL_2026.start,nWeeks:CAL_2026.weeks,quarters:true,reviews:CAL_2026.reviews.slice(),off:calNow().off,dOff:calNow().dOff,weeks:[],
   opts:{hours:[],show:"day",due:"fri",fwd:true,skipTaught:true,follow:true,sheets:true,lp:{cls:"",write:true,overwrite:false}},begin:1};
   if(g==="cr")G.opts.sheets=false;const d=defaultClass(g);G.opts.lp.cls=d.cls;if(d.hour)G.opts.hours=[d.hour];G.begin=curSchoolWeek(G);return G}
 function guideStats(G){const sw=G.weeks.filter(w=>!w.off);return {teach:sw.length,taught:sw.filter(w=>w.taught).length,items:G.weeks.reduce((a,w)=>a+w.items.length,0),auto:G.weeks.reduce((a,w)=>a+w.items.filter(x=>x.a).length,0)}}
@@ -826,6 +831,7 @@ function drawPacing(){
   <label>Plan from week<input type="number" id="pB" min="1" max="40" value="${G.begin}"></label><label>Review weeks (end of each quarter)<input id="pRv" value="${esc(G.reviews.join(", "))}" placeholder="10, 19, 28, 36"></label></div>
   <p class="mini" style="margin:10px 0 4px"><b>Breaks</b> (click to mark a whole week with no school; break weeks aren't numbered):</p>
   <div class="row" style="gap:5px">${cal.map(c=>`<button class="pOff" data-d="${c.s}" style="min-height:30px;padding:2px 7px;font-size:12px${c.off?";background:var(--bad);color:#fff;border-color:var(--bad)":""}">${c.off?"Break":"W"+c.n} ${shortD(c.s)}</button>`).join("")}</div>
+  ${(()=>{const m=calMissing(G);return m.weeks.length||m.days.length?`<p class="mini" style="margin:8px 0 0">📅 Your <a href="/tests/teacher/school-calendar/" target="_blank" rel="noopener">School Calendar</a> has ${m.weeks.length?m.weeks.length+" break week"+(m.weeks.length===1?"":"s"):""}${m.weeks.length&&m.days.length?" and ":""}${m.days.length?m.days.length+" day"+(m.days.length===1?"":"s")+" off":""} this guide doesn't. <button id="pCalSync" style="min-height:30px;padding:2px 10px">Add them to this guide</button></p>`:""})()}
   <div class="row" style="gap:16px;margin-top:10px"><label class="row" style="gap:6px"><input type="checkbox" id="pQ" ${G.quarters?"checked":""} style="width:20px;height:20px;min-height:0"> Review &amp; test in the review weeks (9 Weeks tests; Semester exams at quarters 2 and 4)</label>
   <label class="row" style="gap:6px"><input type="checkbox" id="pSk" ${G.opts.skipTaught!==false?"checked":""} style="width:20px;height:20px;min-height:0"> Cross out standards that are already in my lesson plans</label></div>
   ${paceOf(G)?`<div class="row" style="gap:16px;margin-top:6px"><label class="row" style="gap:6px"><input type="checkbox" id="pFol" ${G.opts.follow!==false?"checked":""} style="width:20px;height:20px;min-height:0"> <b>Follow my state pacing guide</b> week by week (${esc((window.MW_PACE[paceKey(G)]||{src:"7th + 8th guides"}).src)})</label>
@@ -884,6 +890,9 @@ function wireEditor(){
   ["pT","pS","pN","pB","pRv","pQ","pSk","pFol","pLs"].forEach(id=>$(id)&&$(id).addEventListener("change",()=>{snapSetup();mark();if(id!=="pT")redraw()}));
   $("pB").addEventListener("change",()=>{G.beginSet=true});$("pCls").onchange=()=>{snapSetup();mark();redraw()};
   $("pG").onchange=()=>{snapSetup();G.grade=$("pG").value;const d=defaultClass(G.grade);G.opts.lp.cls=d.cls;G.opts.hours=d.hour?[d.hour]:[];mark();redraw()};
+  const cs=$("pCalSync");if(cs)cs.onclick=()=>{snapSetup();const m=calMissing(G);G.off=[...new Set(G.off.concat(m.weeks))].sort();
+    m.days.forEach(d=>{const s=mondayOf(d),k=(parseD(d).getDay()+6)%7;(G.dOff[s]=G.dOff[s]||[0,0,0,0,0])[k]=1;const w=G.weeks.find(x=>x.start===s);if(w){w.dOff[k]=1;w.items.forEach(x=>x.d=weekDayFree(w,x.d))}});
+    mark();redraw();const pm=$("pMsg");if(pm)pm.textContent=`Added ${m.weeks.length} break week${m.weeks.length===1?"":"s"} and ${m.days.length} day${m.days.length===1?"":"s"} off from your School Calendar.${m.weeks.length&&G.weeks.length?" Rebuild the guide so the weeks after a new break are replanned around it.":""} Save the guide to keep it.`};
   P.querySelectorAll(".pOff").forEach(b=>b.onclick=()=>{snapSetup();const d=b.dataset.d,s=new Set(G.off);s.has(d)?s.delete(d):s.add(d);G.off=[...s].sort();mark();redraw()});
   $("pGen").onclick=async()=>{snapSetup();if(G.weeks.length&&!confirm(`Rebuild the guide? Every week that isn't locked will be replanned.${G.weeks.some(w=>w.lock)?` Your ${G.weeks.filter(w=>w.lock).length} locked weeks stay as they are.`:" Lock any week you want to keep first."}`))return;
     const b=$("pGen");b.disabled=true;let imported=null;

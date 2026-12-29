@@ -31,7 +31,7 @@ details.lp summary{cursor:pointer;font-weight:600}
 .msg{font-weight:600;min-height:1.3em;margin:10px 0 0}
 .ok{color:#1f7a45}.bad{color:var(--bad,#c92a2a)}
 .hist li{margin:6px 0}
-@media(max-width:600px){.tw th:nth-child(3),.tw td:nth-child(3){display:none}}
+@media(max-width:600px){.tw.h3 th:nth-child(3),.tw.h3 td:nth-child(3){display:none}}
 </style>
 <link rel="stylesheet" href="/shared/wl.css?v=1">
 <link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
@@ -42,7 +42,7 @@ details.lp summary{cursor:pointer;font-weight:600}
 <header class="hd"><div class="top">
   <a class="back" href="/teacher/">← Teacher Home</a>
   <h1>⏩ Push Back</h1>
-  <p>Lost a day or fell behind? Push a class's work to later days, or move one assignment. Your lesson plan sheet and pacing guide move with it, and you can undo.</p>
+  <p>Lost a day or fell behind? Push a class's work to later days, move one assignment, or catch up by dropping or joining days. Your lesson plan sheet and pacing guide move with it, and you can undo.</p>
 </div></header>
 <main class="wrap">
   <div id="tt-gate"></div>
@@ -50,6 +50,12 @@ details.lp summary{cursor:pointer;font-weight:600}
     <p class="sub" id="tt-who"></p>
     <div id="load"><section class="card"><p>Loading your assignments, lesson plans and pacing guides…</p></section></div>
     <div id="main" hidden>
+      <section class="card" id="cS" hidden style="border:2px solid #2b6cb0">
+        <h2>❄️ Snow day</h2>
+        <p class="sub" style="margin-top:0">Every class's work for that day moves to the next school day, and everything after it moves one day too. The day goes on your School Calendar as a snow day, and students see a note on My Assignments.</p>
+        <div class="grid2"><label>No school on<input type="date" id="sDay"></label></div>
+        <p class="mini">Check the list below, then press Push back now.</p>
+      </section>
       <section class="card" id="cA">
         <h2>Push a class back</h2>
         <p class="sub" style="margin-top:0">Everything from the day you pick on moves later by school days. Weekends, breaks and No School days are skipped.</p>
@@ -80,6 +86,18 @@ details.lp summary{cursor:pointer;font-weight:600}
         <div id="bOut"></div>
       </section>
 
+      <section class="card" id="cC">
+        <h2>Catch up</h2>
+        <p class="sub" style="margin-top:0">Make up lost days: drop a day (like a review or catch-up day), or join a lesson with the day before. Everything after it moves earlier.</p>
+        <div class="grid2">
+          <label>Class<select id="cCls"></select></label>
+          <label>Starting on<input type="date" id="cFrom"></label>
+        </div>
+        <div class="btns"><button id="cLoad">Show the coming days</button></div>
+        <div id="cDays"></div>
+        <div id="cOut"></div>
+      </section>
+
       <section class="card" id="cH">
         <h2>Recent pushes</h2>
         <div id="hist"><p class="mini">Nothing pushed yet.</p></div>
@@ -91,7 +109,8 @@ details.lp summary{cursor:pointer;font-weight:600}
 <script src="../../shared/config.js"></script>
 <script src="../remember.js"></script>
 <script src="../tt.js"></script>
-<script src="/shared/push-back.js?v=1"></script>
+<script src="/shared/school-cal.js?v=1"></script>
+<script src="/shared/push-back.js?v=2"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=TT.esc,P=MWPB;
@@ -105,7 +124,8 @@ const api=async d=>{const j=await TT.api(d);if(!j.ok)throw new Error(j.error||"e
 const nm=s=>String(s||"").toLowerCase().replace(/\s+/g," ").trim();
 const same=(a,b)=>nm(a)===nm(b);
 
-TT.start(async()=>{try{await loadAll();$("load").hidden=true;$("main").hidden=false;drawA();drawB();drawHist();
+TT.start(async()=>{try{await Promise.all([loadAll(),MWCAL.load(true)]);$("load").hidden=true;$("main").hidden=false;drawA();drawB();drawC();drawHist();
+  const sq=new URLSearchParams(location.search).get("snow");if(sq!=null)snowMode(P.isDate(sq)?sq:"");if(location.hash==="#catch")setTimeout(()=>$("cC").scrollIntoView({behavior:"smooth"}),50);
   const id=new URLSearchParams(location.search).get("id");if(id&&S.asg.some(a=>a.id===id)){$("bSel").value=id;drawB();setTimeout(()=>$("cB").scrollIntoView({behavior:"smooth"}),50)}}
   catch(e){if(e.message!=="signin")$("load").innerHTML=`<section class="card"><h2>Could not load</h2><p>Check your internet, then reload this page. (${esc(e.message)})</p></section>`}});
 
@@ -122,7 +142,7 @@ async function loadAll(){
 }
 async function weeksOf(c,fresh){if(!c.cls)return [];if(S.lpw[c.cls]&&!fresh)return S.lpw[c.cls];const j=await api({action:"lpRead",cls:c.cls});S.lpw[c.cls]=P.cleanWeeks(j.weeks||[]);return S.lpw[c.cls]}
 function guidesFor(c){return S.guides.filter(g=>{const o=(g.d&&g.d.opts)||{},lp=o.lp||{};return (Array.isArray(o.hours)&&o.hours.includes(c.hour))||(c.cls&&lp.cls&&same(lp.cls,c.cls))})}
-function offFor(c){return P.makeOff(guidesFor(c).map(g=>g.d),c.cls&&S.lpw[c.cls]?P.sheetOff(S.lpw[c.cls]):{})}
+function offFor(c){const f=P.makeOff(guidesFor(c).map(g=>g.d),c.cls&&S.lpw[c.cls]?P.sheetOff(S.lpw[c.cls]):{});if(!S.except)return f;const g=d=>d===S.except?false:f(d);g.weeks=f.weeks;g.days=f.days;return g}
 function classOfHour(h){return S.classes.find(c=>c.hour===h)||{cls:"",hour:h,area:"",name:h+" hour"}}
 function hoursOf(a){if((a.students||[]).length){const hs=new Set();a.students.forEach(n=>{const r=S.roster.find(x=>same(x.name,n));if(r)hs.add(r.hour)});return [...hs]}return a.hours||[]}
 function forLabel(a){return (a.students||[]).length?a.students.length+" student"+(a.students.length===1?"":"s"):(a.hours||[]).join(", ")}
@@ -165,7 +185,7 @@ function drawPlanA(){
   const lpN=p.lp.reduce((s,x)=>s+x.r.changes.length,0);
   let h=`<h3 style="margin:18px 0 4px">What will move</h3><p class="mini" style="margin:0">From ${esc(nice(p.F))}, ${p.n} school day${p.n===1?"":"s"} later.</p>`;
   if($("aAsg").checked){h+=`<h3 style="margin:14px 0 4px">Assignments (${on.length} of ${p.asg.length})</h3>`;
-    h+=p.asg.length?`<div class="tw"><table><thead><tr><th></th><th>Assignment</th><th>For</th><th>Shows up</th><th>Due</th></tr></thead><tbody>${p.asg.map((x,i)=>{const a=x.a;
+    h+=p.asg.length?`<div class="tw h3"><table><thead><tr><th></th><th>Assignment</th><th>For</th><th>Shows up</th><th>Due</th></tr></thead><tbody>${p.asg.map((x,i)=>{const a=x.a;
       return `<tr><td><input type="checkbox" class="aI" data-i="${i}" ${x.on?"checked":""} aria-label="Move ${esc(a.title)}" style="width:20px;height:20px;min-height:0"></td><td><b>${esc(a.title)}</b><br><span class="mini">${esc(a.type)} · ${esc(SUB[a.area]||a.area)}${x.split?` · moves for ${esc(x.move.join(", "))} only; ${esc(x.keep.join(", "))} keeps its dates`:""}</span></td><td class="mini">${esc(forLabel(a))}</td>
       <td class="d">${a.start?(a.start!==x.ns?`<span class="was">${esc(nice(a.start))}</span><br><span class="arrow">→ ${esc(nice(x.ns))}</span>`:esc(nice(a.start))):"<span class='mini'>Now</span>"}</td>
       <td class="d">${a.due?(a.due!==x.nd?`<span class="was">${esc(nice(a.due))}</span><br><span class="arrow">→ ${esc(nice(x.nd))}</span>`:esc(nice(a.due))):"<span class='mini'>No due date</span>"}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="mini">No open assignments for these classes start or are due on or after ${esc(nice(p.F))}.</p>`}
@@ -200,7 +220,9 @@ async function runA(btn){
     for(const x of p.lp){if(!x.r.changes.length)continue;msg.textContent=`Writing lesson plans for ${x.c.name}…`;const W=P.toWrite(x.r.changes,x.W);
       try{for(let i=0;i<W.length;i+=8)await api({action:"lpWrite",cls:x.c.cls,overwrite:true,weeks:W.slice(i,i+8)});rec.lp.push({cls:x.c.cls,name:x.c.name,slots:x.r.slots,n:p.n})}
       catch(e){fails.push("lesson plans for "+x.c.name+": "+e.message)}}
+    if(S.snow){msg.textContent="Marking the snow day…";try{await markSnow(p.F,p.n);rec.snow=p.F;rec.kind="snow"}catch(e){fails.push("School Calendar: "+e.message)}}
     msg.textContent="Finishing…";await findSplits(rec);await saveLog(rec);await reload();
+    if(S.snow){S.snow=false;S.except="";$("cS").hidden=true}
     S.plan=null;$("aOut").innerHTML=`<p class="msg ${fails.length?"bad":"ok"}">${fails.length?"Most of it moved, but some parts did not: "+esc(fails.join("; "))+".":`✓ Pushed back ${p.n} school day${p.n===1?"":"s"}: ${rec.asg.length} assignment${rec.asg.length===1?"":"s"}, ${rec.lp.reduce((s,x)=>s+1,0)} lesson plan row${rec.lp.length===1?"":"s"}${rec.guides.length?`, ${rec.guides.length} pacing guide${rec.guides.length===1?"":"s"}`:""}.`} You can undo it under Recent pushes.</p>`}
   catch(e){msg.textContent="Could not finish: "+e.message;btn.disabled=false}
 }
@@ -274,11 +296,89 @@ async function runB(btn){
   catch(e){msg.textContent="Could not finish: "+e.message;btn.disabled=false}
 }
 
+/* ---------- snow day ---------- */
+function snowMode(day){
+  const off=P.makeOff([],{}),t=today(),d=day||(off(t)?P.nextSchool(t,off):t);
+  S.snow=true;S.except=d;$("cS").hidden=false;$("sDay").value=d;
+  document.querySelectorAll(".aC").forEach(x=>x.checked=true);$("aFrom").value=d;$("aN").value="1";$("aFill").value="Snow day: no school";
+  $("sDay").onchange=()=>{const v=$("sDay").value;if(!P.isDate(v))return;S.except=v;$("aFrom").value=v;previewA()};
+  ["aFrom"].forEach(id=>$(id).addEventListener("change",()=>{S.except=$("aFrom").value}));
+  previewA();
+}
+async function markSnow(day,n){const c=JSON.parse(JSON.stringify(MWCAL.get()));c.days[day]="Snow day";c.snow={date:day,n,note:""};const j=await MWCAL.save(c,TT.api);if(!j.ok)throw new Error(j.error)}
+async function unmarkSnow(day){const c=JSON.parse(JSON.stringify(MWCAL.get()));if(c.days[day]==="Snow day")delete c.days[day];if(c.snow&&c.snow.date===day)c.snow=null;await MWCAL.save(c,TT.api)}
+
+/* ---------- catch up ---------- */
+function drawC(){
+  $("cCls").innerHTML=S.classes.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join("");
+  if(!$("cFrom").value)$("cFrom").value=P.nextSchool(today(),P.makeOff([],{}));
+  ["cCls","cFrom"].forEach(id=>$(id).onchange=()=>{$("cDays").innerHTML="";$("cOut").innerHTML="";S.cplan=null});
+  $("cLoad").onclick=loadC;
+}
+async function loadC(){
+  const c=S.classes[+$("cCls").value],F=$("cFrom").value,box=$("cDays");$("cOut").innerHTML="";
+  if(!c||!P.isDate(F)){box.innerHTML=`<p class="msg bad">Pick a class and a day.</p>`;return}
+  box.innerHTML=`<p class="msg">Reading your lesson plans…</p>`;try{await weeksOf(c,true)}catch(e){box.innerHTML=`<p class="msg bad">Could not read your lesson plan sheet: ${esc(e.message)}</p>`;return}
+  const off=offFor(c);let days;
+  if(c.cls){days=P.slotsFrom(S.lpw[c.cls],F,off).slots.slice(0,30)}else{days=[];let d=P.nextSchool(F,off);while(days.length<30){days.push({date:d,text:""});d=P.shiftDay(d,1,off)}}
+  if(!days.length){box.innerHTML=`<p class="mini">No lesson plan days found on or after ${esc(nice(F))}.</p>`;return}
+  S.cdays={c,F,days,ops:{}};
+  box.innerHTML=`<p class="mini" style="margin:10px 0 4px">For each day you want to make up, pick <b>Drop</b> or <b>Join with day before</b>. ${c.cls?`<button id="cAuto" style="min-height:32px;padding:2px 10px">Drop the catch-up and review days</button>`:""}</p>
+   <div class="tw"><table><thead><tr><th>Day</th><th>Plan</th><th>Make up</th></tr></thead><tbody>${days.map((x,i)=>`<tr><td class="d">${esc(nice(x.date))}</td><td><div class="cell">${esc(first(x.text)||(c.cls?"(blank)":"—"))}</div></td><td><select class="cOp" data-d="${x.date}" aria-label="Make up ${esc(nice(x.date))}" style="min-height:34px;width:auto"><option value="">Keep</option><option value="drop">Drop</option>${i?`<option value="join">Join with day before</option>`:""}</select></td></tr>`).join("")}</tbody></table></div>
+   <div class="opts"><label class="ck"><input type="checkbox" id="cAsg" checked> Assignments on Walker Labs</label><label class="ck"><input type="checkbox" id="cLp" ${c.cls?"checked":"disabled"}> My lesson plan sheet</label><label class="ck"><input type="checkbox" id="cPg" ${guidesFor(c).length?"checked":"disabled"}> My pacing guide</label></div>
+   <div class="btns"><button class="pri" id="cPrev" disabled>See what will move</button><span class="mini" id="cCount" style="align-self:center">Pick at least one day.</span></div>`;
+  const upd=()=>{const n=Object.values(S.cdays.ops).filter(Boolean).length;$("cCount").textContent=n?`Makes up ${n} day${n===1?"":"s"}.`:"Pick at least one day.";$("cPrev").disabled=!n;$("cOut").innerHTML=""};
+  box.querySelectorAll(".cOp").forEach(s=>s.onchange=()=>{if(s.value)S.cdays.ops[s.dataset.d]=s.value;else delete S.cdays.ops[s.dataset.d];upd()});
+  const au=$("cAuto");if(au)au.onclick=()=>{box.querySelectorAll(".cOp").forEach(s=>{const x=days.find(y=>y.date===s.dataset.d);if(x&&/catch.?up|review day|snow day/i.test(first(x.text))){s.value="drop";S.cdays.ops[s.dataset.d]="drop"}});upd()};
+  $("cPrev").onclick=previewC;
+}
+function previewC(){
+  const D=S.cdays,c=D.c,F=D.F,off=offFor(c),HS=new Set([c.hour]);
+  const W=c.cls?S.lpw[c.cls]:[{start:P.monday(F),days:["","","","",""]}];
+  let r;if(c.cls)r=P.catchUp(W,F,D.ops,off);else{const removed=Object.keys(D.ops).sort();r={changes:[],slots:[],removed,map:d=>{if(!P.isDate(d)||d<F)return d;const n=removed.filter(x=>x<=d).length;return n?P.shiftDay(d,-n,off):d}}}
+  const plan={c,F,r,asg:[],lp:null,guides:[],W};
+  if($("cAsg").checked)S.asg.forEach(a=>{if(!a.open)return;const hs=hoursOf(a);if(!hs.includes(c.hour))return;const ns=r.map(a.start),nd=r.map(a.due);if(ns===a.start&&nd===a.due)return;
+    const split=!(a.students||[]).length&&(a.hours||[]).some(h=>!HS.has(h));plan.asg.push({a,ns,nd,split,keep:split?a.hours.filter(h=>!HS.has(h)):[],move:split?[c.hour]:a.hours,on:true})});
+  if($("cLp").checked&&c.cls)plan.lp=r;
+  if($("cPg").checked)guidesFor(c).forEach(g=>{const x=P.guideMap(g.data,F,r.map);if(x.moved)plan.guides.push({g,r:x})});
+  S.cplan=plan;
+  const ch=plan.lp?plan.lp.changes:[];
+  $("cOut").innerHTML=`<h3 style="margin:16px 0 4px">What will move</h3><p class="mini" style="margin:0">${r.removed.length} day${r.removed.length===1?"":"s"} made up in ${esc(c.name)}.</p>
+   ${$("cAsg").checked?`<h3 style="margin:12px 0 4px">Assignments (${plan.asg.length})</h3>${plan.asg.length?`<div class="tw"><table><thead><tr><th>Assignment</th><th>Shows up</th><th>Due</th></tr></thead><tbody>${plan.asg.map(x=>`<tr><td><b>${esc(x.a.title)}</b>${x.split?`<br><span class="mini">moves for ${esc(c.hour)} only; ${esc(x.keep.join(", "))} keeps its dates</span>`:""}</td><td class="d">${x.a.start!==x.ns?`<span class="was">${esc(nice(x.a.start))}</span><br><span class="arrow">→ ${esc(nice(x.ns))}</span>`:esc(x.a.start?nice(x.a.start):"Now")}</td><td class="d">${x.a.due!==x.nd?`<span class="was">${esc(nice(x.a.due))}</span><br><span class="arrow">→ ${esc(nice(x.nd))}</span>`:esc(x.a.due?nice(x.a.due):"—")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mini">No assignments move.</p>`}`:""}
+   ${plan.lp?`<h3 style="margin:12px 0 4px">Lesson plan sheet (${ch.length} day${ch.length===1?"":"s"} change)</h3><details class="lp" open><summary>${esc(c.name)}</summary><div class="tw"><table><thead><tr><th>Day</th><th>Plan now</th><th>New plan</th></tr></thead><tbody>${ch.slice(0,60).map(x=>`<tr><td class="d">${esc(nice(x.date))}</td><td><div class="cell">${esc(first(x.old)||"(blank)")}</div></td><td><div class="cell"><b>${esc(String(x.text).split("\n").filter(l=>l.trim()&&!/^https?:/.test(l.trim())).slice(0,2).join(" + ")||"(blank)")}</b></div></td></tr>`).join("")}</tbody></table></div></details>`:""}
+   ${plan.guides.length?`<p>Pacing guide: ${plan.guides.map(x=>esc(x.g.title)+" ("+x.r.moved+" item"+(x.r.moved===1?"":"s")+")").join(", ")} moves earlier to match.</p>`:""}
+   <div class="btns"><button class="pri" id="cGo">Catch up now</button></div><p class="msg" id="cMsg" aria-live="polite"></p>`;
+  $("cGo").onclick=()=>runC($("cGo"));
+}
+async function runC(btn){
+  const p=S.cplan,msg=$("cMsg"),rec={id:"pb"+Date.now().toString(36),at:new Date().toISOString(),kind:"catch",from:p.F,n:p.r.removed.length,classes:[p.c.name],asg:[],lp:[],guides:[]};btn.disabled=true;const fails=[];
+  try{
+    for(const x of p.guides){msg.textContent=`Saving pacing guide ${x.g.title}…`;const key="unit:pb-"+rec.id.slice(2)+"-"+x.g.id;let saved=false;if(String(x.g.data||"").length<44000){try{await api({action:"docSave",key,title:"Push Back: old copy of "+x.g.title,doc:{data:x.g.data}});saved=true}catch(e){}}
+      try{await api({action:"saveGuide",guide:{id:x.g.id,title:x.g.title,area:x.g.area,grade:x.g.grade,start:x.g.start,data:x.r.data}});rec.guides.push({id:x.g.id,title:x.g.title,key:saved?key:""})}catch(e){fails.push("pacing guide "+x.g.title+": "+e.message)}}
+    await moveAsg(p.asg,rec,fails,msg);
+    if(p.lp&&p.lp.changes.length){msg.textContent=`Writing lesson plans for ${p.c.name}…`;
+      try{const old=p.lp.changes.map(c=>({date:c.date,text:c.old})),keys=[];let chunk=[],size=0,k=0;
+        const flush=async()=>{if(!chunk.length)return;const key="unit:pb-"+rec.id.slice(2)+"-s"+(k++);await api({action:"docSave",key,title:"Push Back: lesson plan copy",doc:{cells:chunk}});keys.push(key);chunk=[];size=0};
+        for(const o of old){const l=JSON.stringify(o).length;if(size+l>40000)await flush();chunk.push(o);size+=l}await flush();
+        const Ww=P.toWrite(p.lp.changes,p.W);for(let i=0;i<Ww.length;i+=8)await api({action:"lpWrite",cls:p.c.cls,overwrite:true,weeks:Ww.slice(i,i+8)});rec.lp.push({cls:p.c.cls,name:p.c.name,snap:keys})}
+      catch(e){fails.push("lesson plans for "+p.c.name+": "+e.message)}}
+    msg.textContent="Finishing…";await findSplits(rec);await saveLog(rec);await reload();
+    S.cplan=null;$("cDays").innerHTML="";$("cOut").innerHTML=`<p class="msg ${fails.length?"bad":"ok"}">${fails.length?"Most of it moved, but: "+esc(fails.join("; "))+".":`✓ Caught up ${rec.n} day${rec.n===1?"":"s"} in ${esc(p.c.name)}.`} You can undo it under Recent pushes.</p>`}
+  catch(e){msg.textContent="Could not finish: "+e.message;btn.disabled=false}
+}
+async function moveAsg(list,rec,fails,msg){const on=list.filter(x=>x.on);let k=0;
+  for(const x of on){msg.textContent=`Moving assignments… ${++k} of ${on.length}`;const a=x.a;
+    try{if(x.split){await api({action:"updateAssignment",id:a.id,changes:{hours:x.keep}});
+        await api({action:"addAssignments",items:[{title:a.title,type:a.type,area:a.area,link:a.link,key:a.key,grade:a.grade,hours:x.move,due:x.nd,start:x.ns,note:a.note,guide:a.guide,open:true}]});
+        rec.asg.push({id:a.id,title:a.title,old:{hours:a.hours.slice()},split:{link:a.link,hours:x.move,start:x.ns,due:x.nd}})}
+      else{await api({action:"updateAssignment",id:a.id,changes:{start:x.ns,due:x.nd}});rec.asg.push({id:a.id,title:a.title,old:{start:a.start||"",due:a.due||""}})}}
+    catch(e){fails.push(a.title+": "+e.message)}}}
+
 /* ---------- history and undo ---------- */
 function drawHist(){
   const L=S.log;if(!L.length){$("hist").innerHTML=`<p class="mini">Nothing pushed yet.</p>`;return}
   const top=L.findIndex(x=>!x.undone);
-  $("hist").innerHTML=`<ul class="hist" style="padding-left:18px">${L.map((r,i)=>`<li><b>${esc(new Date(r.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</b> · ${r.kind==="class"?`Pushed ${esc(r.classes.join(", "))} back ${r.n} school day${r.n===1?"":"s"} from ${esc(nice(r.from))}`:`Moved “${esc(r.title)}”`} <span class="mini">(${r.asg.length} assignment${r.asg.length===1?"":"s"}${r.lp.length?", lesson plans":""}${r.guides.length?", pacing guide":""})</span>
+  $("hist").innerHTML=`<ul class="hist" style="padding-left:18px">${L.map((r,i)=>`<li><b>${esc(new Date(r.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</b> · ${r.kind==="snow"?`❄️ Snow day ${esc(nice(r.from))}: pushed ${esc(r.classes.join(", "))} back a day`:r.kind==="catch"?`Caught up ${r.n} day${r.n===1?"":"s"} in ${esc(r.classes.join(", "))} from ${esc(nice(r.from))}`:r.kind==="class"?`Pushed ${esc(r.classes.join(", "))} back ${r.n} school day${r.n===1?"":"s"} from ${esc(nice(r.from))}`:`Moved “${esc(r.title)}”`} <span class="mini">(${r.asg.length} assignment${r.asg.length===1?"":"s"}${r.lp.length?", lesson plans":""}${r.guides.length?", pacing guide":""})</span>
     ${r.undone?` <span class="mini">· undone</span>`:i===top?` <button class="hU" data-id="${esc(r.id)}" style="min-height:32px;padding:2px 12px">Undo</button>`:""}</li>`).join("")}</ul><p class="mini">Undo works on the newest push first.</p><p class="msg" id="hMsg" aria-live="polite"></p>`;
   document.querySelectorAll(".hU").forEach(b=>b.onclick=()=>undo(S.log.find(r=>r.id===b.dataset.id),b));
 }
@@ -289,11 +389,14 @@ async function undo(r,btn){
     for(const x of r.asg){msg.textContent="Putting assignments back…";try{if(x.split){if(x.newId)await api({action:"removeAssignment",id:x.newId});await api({action:"updateAssignment",id:x.id,changes:{hours:x.old.hours}})}
       else await api({action:"updateAssignment",id:x.id,changes:{start:x.old.start,due:x.old.due}})}catch(e){fails.push(x.title+": "+e.message)}}
     for(const x of r.lp){msg.textContent=`Putting lesson plans back for ${x.name}…`;try{const j=await api({action:"lpRead",cls:x.cls}),W=P.cleanWeeks(j.weeks||[]);
-      const ch=r.kind==="class"?P.pullPlan(W,x.slots,x.n):(P.moveLines(W,x.link,x.title,x.to,x.from)||[]);const Ww=P.toWrite(ch,W);for(let i=0;i<Ww.length;i+=8)await api({action:"lpWrite",cls:x.cls,overwrite:true,weeks:Ww.slice(i,i+8)})}
+      let ch;if(x.snap){ch=[];for(const k of x.snap){const d=await api({action:"docGet",key:k});((d.doc&&d.doc.cells)||[]).forEach(c=>ch.push(c))}}
+      else ch=x.slots?P.pullPlan(W,x.slots,x.n):(P.moveLines(W,x.link,x.title,x.to,x.from)||[]);const Ww=P.toWrite(ch,W);for(let i=0;i<Ww.length;i+=8)await api({action:"lpWrite",cls:x.cls,overwrite:true,weeks:Ww.slice(i,i+8)})}
       catch(e){fails.push("lesson plans for "+x.name+": "+e.message)}}
     for(const x of r.guides){if(!x.key){fails.push("pacing guide "+x.title+" was too big to keep a copy, so it was not changed back");continue}
       try{const d=await api({action:"docGet",key:x.key}),g=S.guides.find(y=>y.id===x.id);if(!d.doc||!g)throw new Error("copy not found");await api({action:"saveGuide",guide:{id:g.id,title:g.title,area:g.area,grade:g.grade,start:g.start,data:d.doc.data}});TT.api({action:"docDel",key:x.key}).catch(()=>{})}
       catch(e){fails.push("pacing guide "+x.title+": "+e.message)}}
+    if(r.snow){try{await unmarkSnow(r.snow)}catch(e){fails.push("School Calendar: "+e.message)}}
+    for(const x of r.lp)(x.snap||[]).forEach(k=>TT.api({action:"docDel",key:k}).catch(()=>{}));
     r.undone=true;await saveLog(r);S.log=S.log;await reload();drawHist();
     const m=$("hMsg");if(m){m.className="msg "+(fails.length?"bad":"ok");m.textContent=fails.length?"Mostly undone, but: "+fails.join("; ")+".":"✓ Undone. Everything is back where it was."}
     S.plan=null;$("aOut").innerHTML=""}

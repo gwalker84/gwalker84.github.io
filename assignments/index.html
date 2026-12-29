@@ -50,6 +50,7 @@
 <section class="wl-hero"><div class="wl-hero-in" style="padding-bottom:34px"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1>📋 My Assignments</h1><p>Work Mr. Walker gave you, what's due, and how you did.</p></div></section>
 <main class="wl-main">
   <section class="wl-card top" id="who" aria-live="polite"></section>
+  <div id="snow" hidden style="background:#e8f1fb;color:#123;border:2px solid #2b6cb0;border-radius:14px;padding:10px 14px;margin:12px 0;font-weight:600"></div>
   <div id="ci" aria-live="polite" style="margin-top:12px"></div>
   <div id="sum" class="sum" hidden></div>
   <div class="bar" id="bar" hidden>
@@ -70,6 +71,15 @@
 <script src="/tests/shared/config.js"></script>
 <script src="/shared/qotd-today.js?v=1"></script>
 <script src="/shared/rubric.js"></script>
+<script src="/shared/school-cal.js?v=1"></script>
+<script>
+/* snow day note from the School Calendar (shown for 3 days after it) */
+(function(){function show(c){var el=document.getElementById("snow");if(!el)return;var sn=c&&c.snow;if(!sn||!sn.date){el.hidden=true;return}
+  var t=MWCAL.ymd(new Date()),end=MWCAL.add(sn.date,4);if(t<sn.date&&MWCAL.add(t,1)<sn.date||t>end){el.hidden=true;return}
+  var d=MWCAL.pd(sn.date).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});
+  el.textContent="❄️ No school "+(t===sn.date?"today":"on "+d)+" (snow day). Mr. Walker moved your assignments "+(sn.n>1?sn.n+" school days":"one school day")+" later.";el.hidden=false}
+ if(window.MWCAL){show(MWCAL.get());MWCAL.load(true).then(show)}})();
+</script>
 <script>
 (function(){
 var $=function(id){return document.getElementById(id)};

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pacing Check · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}
+.mini{font-size:13px;color:var(--mut)}
+.cls{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:var(--card)}
+.cls h3{margin:0;font:600 19px Fredoka,sans-serif}
+.ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.pill{display:inline-block;border-radius:99px;padding:5px 14px;font-weight:700;font-size:15px}
+.ok{background:#d9f2e3;color:#14532d}.behind{background:#fde2e2;color:#7f1d1d}.slight{background:#fdf0cf;color:#5c4100}.ahead{background:#dbeafe;color:#1e3a8a}.unk{background:var(--soft);color:var(--mut)}
+.track{position:relative;height:16px;background:var(--soft);border-radius:99px;margin:14px 0 22px}
+.track i{position:absolute;top:-4px;width:4px;height:24px;border-radius:2px}
+.track span{position:absolute;top:24px;font-size:11.5px;color:var(--mut);transform:translateX(-50%);white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 16px;margin:6px 0}
+.facts div{font-size:14px}.facts b{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.set{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.btnlike{text-decoration:none;color:inherit;display:inline-grid;place-items:center;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);font-weight:600}
+.set input{width:64px;min-height:32px;padding:2px 6px}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🧭 Pacing Check</h1>
+  <p>How far each class is ahead of or behind your state pacing guide, from what your lesson plan sheet has this week.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card"><div id="head"><p>Reading your lesson plans…</p></div><div id="out"></div></section>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Pacing Check</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/pacing-data.js"></script>
+<script src="/shared/careers-pace.js"></script>
+<script src="/shared/school-cal.js?v=1"></script>
+<script src="/shared/push-back.js?v=2"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,C=MWCAL,P=MWPB,PACE=window.MW_PACE||{};
+const SET_KEY="unit:pacing-check";let SET={start:{}},ROWS=[];
+const nice=d=>d?C.pd(d).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}):"—";
+const keysOf=c=>{const n=c.toLowerCase();if(/career/.test(n))return ["careers"];if(/histor|geograph|social/.test(n))return ["ss6"];if(/7th|8th/.test(n))return ["sci7","sci8"];if(/5th/.test(n))return ["sci5"];if(/6th/.test(n))return ["sci6"];return []};
+/* standard codes in a lesson plan cell or its Standard row */
+function codesIn(t){t=String(t||"");const out=new Set();
+  (t.match(/\b\d\.[A-Z]{2,4}\d\.\d+\b/g)||[]).forEach(x=>out.add(x));(t.match(/\b6\.\d\.\d+\b/g)||[]).forEach(x=>out.add(x));(t.match(/\bCR\.\d+\b/g)||[]).forEach(x=>out.add(x));
+  t.replace(/(?:explorers|id=)\/?(\d)-([a-z]{2,4}\d)-(\d+)/gi,(m,g,d,n)=>{out.add(g+"."+d.toUpperCase()+"."+n);return m});
+  t.replace(/id=ss-6-(\d)-(\d+)/gi,(m,a,b)=>{out.add("6."+a+"."+b);return m});t.replace(/\bcr-(\d+)/gi,(m,a)=>{out.add("CR."+a);return m});
+  return [...out]}
+/* state guide weeks that teach any of these codes */
+function stateWeeks(keys,codes){const hit=new Set();keys.forEach(k=>{((PACE[k]||{}).weeks||[]).forEach(w=>{if(!w.r&&(w.s||[]).some(s=>codes.includes(s)))hit.add(w.n)})});return [...hit].sort((a,b)=>a-b)}
+/* the run of back-to-back state weeks nearest to week n */
+function nearRun(ws,n){if(!ws.length)return [];const runs=[];ws.forEach(w=>{const r=runs[runs.length-1];if(r&&w===r[r.length-1]+1)r.push(w);else runs.push([w])});
+  const dist=r=>n<r[0]?r[0]-n:n>r[r.length-1]?n-r[r.length-1]:0;return runs.sort((x,y)=>dist(x)-dist(y)||x[0]-y[0])[0]}
+function curMonday(){const t=C.ymd(new Date());let m=C.monday(t);if(C.dow(t)>4)m=C.add(m,7);let g=0;while(C.get().off.includes(m)&&g++<10)m=C.add(m,7);return m}
+TT.start(async()=>{
+  try{const [info,st]=await Promise.all([TT.api({action:"lpInfo"}),TT.api({action:"docGet",key:SET_KEY}).catch(()=>({ok:false})),C.load(true)]);
+    if(st.ok&&st.doc&&st.doc.start)SET=st.doc;
+    const classes=(info.ok&&!info.error?info.classes:[])||[];
+    if(!classes.length){$("head").innerHTML=`<p>Your lesson plan sheet isn't connected, so there's nothing to check yet. Connect it on the Teacher Page's Pacing Guide tab.</p>`;return}
+    const reads=await Promise.all(classes.map(c=>TT.api({action:"lpRead",cls:c}).catch(()=>({ok:false}))));
+    ROWS=classes.map((c,i)=>({cls:c,name:c.replace(/\s+/g," ").trim(),keys:keysOf(c),weeks:reads[i].ok?P.cleanWeeks(reads[i].weeks):null})).filter(r=>r.keys.length);
+    draw()}catch(e){if(e.message!=="signin")$("head").innerHTML=`<p>Could not load: ${esc(e.message)}</p>`}
+});
+function analyze(r){
+  const cal=C.get(),mon=curMonday(),sw=C.weekOf(mon)||0,started=+(SET.start[r.name]||1),cw=Math.max(1,sw-started+1);
+  const W=r.weeks||[],wk=W.find(w=>w.start===mon);
+  const codesW=w=>{const a=codesIn(w.standard);return a.length?a:codesIn(w.days.join("\n"))};
+  let codes=wk?codesW(wk):[],from="this week's lesson plan";
+  if(!codes.length){const before=W.filter(w=>w.start<=mon&&codesW(w).length).pop();if(before){codes=codesW(before);from="your lesson plan for the week of "+nice(before.start)}}
+  const sws=nearRun(stateWeeks(r.keys,codes),cw),lo=sws[0],hi=sws[sws.length-1];
+  let st="unk",txt="Can't tell",d=0;
+  if(sws.length){if(cw>=lo&&cw<=hi){st="ok";txt="On track"}else if(cw>hi){d=cw-hi;st=d>=2?"behind":"slight";txt=d+" week"+(d===1?"":"s")+" behind"}else{d=lo-cw;st="ahead";txt=d+" week"+(d===1?"":"s")+" ahead"}}
+  /* where the plans run out */
+  const lastW=[...W].reverse().find(w=>codesW(w).length&&w.days.some(t=>t.trim()&&!/^\s*no school/i.test(t)));
+  let endInfo=null;if(lastW){const n2=C.weekOf(lastW.start),s2=nearRun(stateWeeks(r.keys,codesW(lastW)),n2?n2-started+1:0);if(s2.length&&n2)endInfo={start:lastW.start,school:n2-started+1,state:s2[s2.length-1]}}
+  const left=Math.max(0,cal.weeks-sw+1),stateLeft=sws.length?Math.max(0,36-hi):null;
+  return {mon,sw,cw,codes,from,sws,lo,hi,st,txt,d,endInfo,left,stateLeft,started};
+}
+function draw(){
+  const mon=curMonday(),sw=C.weekOf(mon);
+  $("head").innerHTML=`<p style="margin:0">${C.weekOf(C.ymd(new Date()))?"This is":"Next up is"} <b>school week ${sw||"—"}</b> (week of ${esc(nice(mon))}) on your <a href="/tests/teacher/school-calendar/">School Calendar</a>. Each class is compared with the week of its state pacing guide that teaches what your lesson plan has.</p>`;
+  $("out").innerHTML=ROWS.map((r,i)=>{if(!r.weeks)return `<div class="cls"><h3>${esc(r.name)}</h3><p class="mini">Could not read this row of your lesson plan sheet.</p></div>`;
+    const a=analyze(r),pos=n=>Math.max(0,Math.min(100,(n-0.5)/36*100));
+    return `<div class="cls"><div class="ctop"><div><h3>${esc(r.name)}</h3><span class="mini">${a.codes.length?`Teaching ${esc(a.codes.slice(0,4).join(", "))} (from ${esc(a.from)})`:"No standard found on your lesson plan for this week"}</span></div><span class="pill ${a.st}">${esc(a.txt)}</span></div>
+     ${a.sws.length?`<div class="track" aria-hidden="true"><i style="left:${pos(a.cw)}%;background:var(--acc)"></i><span style="left:${pos(a.cw)}%">You: week ${a.cw}</span><i style="left:${pos(a.lo)}%;width:${Math.max(4,(a.hi-a.lo+1)/36*100)}%;background:#7a3fa088"></i></div>`:""}
+     <div class="facts">
+      <div><b>State guide teaches it</b>${a.sws.length?`Week ${a.lo}${a.hi>a.lo?"–"+a.hi:""}`:"—"}</div>
+      <div><b>Your class is in</b>School week ${a.cw}${a.started>1?` <span class="mini">(started in week ${a.started})</span>`:""}</div>
+      <div><b>School weeks left</b>${a.left}${a.stateLeft!=null?` · ${a.stateLeft} state guide week${a.stateLeft===1?"":"s"} after this standard`:""}</div>
+      <div><b>Your lesson plans reach</b>${a.endInfo?`State week ${a.endInfo.state} by ${esc(nice(a.endInfo.start))}`:"—"}</div>
+     </div>
+     <div class="row" style="gap:12px;margin-top:8px;flex-wrap:wrap">${a.st==="behind"||a.st==="slight"?`<a class="btnlike" href="/tests/teacher/push-back/#catch">Catch up →</a>`:""}${a.st==="ahead"?`<span class="mini">Ahead of the state guide. Push Back can give you a review day if you want one.</span>`:""}
+      <label class="set">This class started in school week <input type="number" class="pS" data-i="${i}" min="1" max="36" value="${a.started}"></label></div></div>`}).join("")||`<p>No class rows on your lesson plan sheet match a state pacing guide.</p>`;
+  document.querySelectorAll(".pS").forEach(x=>x.onchange=async()=>{const r=ROWS[+x.dataset.i],v=Math.max(1,Math.min(36,Math.round(+x.value||1)));if(v>1)SET.start[r.name]=v;else delete SET.start[r.name];draw();
+    try{await TT.api({action:"docSave",key:SET_KEY,title:"Pacing Check settings",doc:SET})}catch(e){}});
+}
+}
+</script>
+</body>
+</html>

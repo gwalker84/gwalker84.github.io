@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>School Calendar · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}
+.mini{font-size:13px;color:var(--mut)}
+.sum{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 12px}
+.sum b{font:600 22px Fredoka,sans-serif;display:block}
+.sum div{background:var(--soft);border-radius:12px;padding:8px 14px;min-width:110px}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.mo{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
+.mo h3{margin:0 0 6px;font:600 18px Fredoka,sans-serif}
+.mo table{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+.mo th{font-size:12px;color:var(--mut);font-weight:600;text-align:center}
+.mo th.wk,.mo td.wk{width:58px}
+.d{width:100%;min-height:44px;padding:2px;border-radius:9px;border:1px solid var(--line);background:var(--card);font:600 14px Lexend,sans-serif;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;cursor:pointer}
+.d small{font-size:9.5px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d.off{background:#c92a2a;border-color:#c92a2a;color:#fff}
+.d.test{background:#d4a017;border-color:#d4a017;color:#231a00}
+.d.snow{background:#2b6cb0;border-color:#2b6cb0;color:#fff}
+.d.brk{background:#7a3fa0;border-color:#7a3fa0;color:#fff}
+.d.out{visibility:hidden}
+.d.today{outline:3px solid var(--gold,#f2b632);outline-offset:1px}
+.wb{width:100%;min-height:44px;padding:2px;border-radius:9px;font:600 11.5px Lexend,sans-serif;line-height:1.1}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin:8px 0}.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
+.bar{position:sticky;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;border-radius:14px 14px 0 0;box-shadow:0 -6px 20px #0002}
+dialog{border:0;border-radius:18px;padding:0;max-width:min(440px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0008}
+dialog form{padding:20px;display:grid;gap:10px}
+.ch{display:grid;gap:6px}.ch label{display:flex;gap:8px;align-items:center;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.ch input{width:20px;height:20px;min-height:0;margin:0}
+@media(max-width:420px){.months{grid-template-columns:1fr}.mo th.wk,.mo td.wk{width:48px}.d{font-size:13px}}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>📅 School Calendar</h1>
+  <p>Mark the days with no school or no lessons: breaks, holidays, snow days and testing days. Pacing guides, Push Back, Snow Day, Catch Up, Pacing Check, choice boards and Assign a Week all follow it.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card">
+      <div class="sum" id="sum"></div>
+      <div class="leg"><span style="--c:#c92a2a">No school</span><span style="--c:#7a3fa0">Break week</span><span style="--c:#2b6cb0">Snow day</span><span style="--c:#d4a017">Testing (no lessons)</span></div>
+      <p class="mini" style="margin:0">Click a day to change it. Click a week number to make the whole week a break. Break weeks aren't counted as school weeks.</p>
+      <div class="months" id="months" style="margin-top:12px"></div>
+      <div class="bar"><button class="pri" id="save" disabled>Save calendar</button><span id="msg" class="mini" aria-live="polite">No changes yet.</span>
+        <label class="mini" style="margin-left:auto;display:inline-flex;gap:6px;align-items:center">School weeks in the year <input type="number" id="nW" min="30" max="40" style="width:70px;min-height:36px"></label></div>
+    </section>
+  </div>
+</main>
+<dialog id="dlg"><form method="dialog" id="dF"></form></dialog>
+<footer>Mr. Walker's Test Center · School Calendar</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/school-cal.js?v=1"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,C=MWCAL;
+const KINDS=["No school","Holiday","Snow day","Testing (no lessons)","Teacher work day"];
+let S=null,dirty=false;
+const today=()=>C.ymd(new Date());
+const kindOf=t=>/snow/i.test(t)?"snow":/test/i.test(t)?"test":"off";
+TT.start(async()=>{S=JSON.parse(JSON.stringify(C.get()));draw();const c=await C.load(true);if(!dirty){S=JSON.parse(JSON.stringify(c));draw()}
+  $("save").onclick=save;$("nW").onchange=()=>{S.weeks=Math.max(30,Math.min(40,+$("nW").value||36));mark();draw()}});
+function mark(){dirty=true;$("save").disabled=false;$("msg").textContent="Unsaved changes."}
+function endDate(){let n=0;for(let s=S.start,g=0;g<80;s=C.add(s,7),g++){if(S.off.includes(s))continue;if(++n===S.weeks)return C.add(s,4)}return C.add(S.start,7*S.weeks-3)}
+function draw(){
+  const end=endDate(),wk={};let n=0;for(let s=S.start,g=0;s<=end&&g<80;s=C.add(s,7),g++){if(S.off.includes(s))continue;wk[s]=++n}
+  let days=0;for(let s=S.start;s<=end;s=C.add(s,1)){const k=C.dow(s);if(k>4||S.off.includes(C.monday(s))||S.days[s])continue;days++}
+  const nd=Object.keys(S.days).filter(d=>d>=S.start&&d<=end&&!S.off.includes(C.monday(d))).length;
+  $("nW").value=S.weeks;
+  $("sum").innerHTML=`<div><b>${days}</b><span class="mini">school days</span></div><div><b>${S.weeks}</b><span class="mini">school weeks</span></div><div><b>${S.off.length}</b><span class="mini">break weeks</span></div><div><b>${nd}</b><span class="mini">single days off</span></div><div><b>${esc(C.pd(end).toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</b><span class="mini">last day of Week ${S.weeks}</span></div>`;
+  const months=[];{const d=C.pd(S.start);d.setDate(1);const last=C.pd(end);while(d<=last){months.push([d.getFullYear(),d.getMonth()]);d.setMonth(d.getMonth()+1)}}
+  const t=today();
+  $("months").innerHTML=months.map(([y,m])=>{const first=new Date(y,m,1,12),lastD=new Date(y,m+1,0,12);let mon=C.monday(C.ymd(first));const rows=[];
+    while(mon<=C.ymd(lastD)){const brk=S.off.includes(mon),cells=[0,1,2,3,4].map(k=>{const d=C.add(mon,k),inM=C.pd(d).getMonth()===m;if(!inM)return `<td><span class="d out"></span></td>`;
+        const lbl=brk?(S.weekLabels[mon]||"Break"):S.days[d]||"",cls=brk?"brk":lbl?kindOf(lbl):"";
+        return `<td><button type="button" class="d ${cls}${d===t?" today":""}" data-d="${d}" aria-label="${esc(C.pd(d).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}))}${lbl?": "+esc(lbl):": school day"}">${C.pd(d).getDate()}${lbl?`<small>${esc(lbl)}</small>`:""}</button></td>`}).join("");
+      const inRange=mon>=C.monday(S.start)&&mon<=C.monday(end);
+      rows.push(`<tr><td class="wk">${inRange?`<button type="button" class="wb" data-w="${mon}" title="${brk?"Make it a school week":"Make the whole week a break"}">${brk?"Break":wk[mon]?"Wk "+wk[mon]:"—"}</button>`:""}</td>${cells}</tr>`);mon=C.add(mon,7)}
+    return `<div class="mo"><h3>${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h3><table><thead><tr><th class="wk">Week</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`}).join("");
+  document.querySelectorAll(".d[data-d]").forEach(b=>b.onclick=()=>dayDlg(b.dataset.d));
+  document.querySelectorAll(".wb").forEach(b=>b.onclick=()=>weekDlg(b.dataset.w));
+}
+function dayDlg(d){
+  const mon=C.monday(d);if(S.off.includes(mon))return weekDlg(mon);
+  const cur=S.days[d]||"",isK=KINDS.includes(cur);
+  $("dF").innerHTML=`<h2 style="margin:0">${esc(C.pd(d).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}))}</h2>
+   <div class="ch"><label><input type="radio" name="k" value="" ${!cur?"checked":""}> School day</label>${KINDS.map(k=>`<label><input type="radio" name="k" value="${esc(k)}" ${cur===k?"checked":""}> ${esc(k)}</label>`).join("")}
+   <label><input type="radio" name="k" value="*" ${cur&&!isK?"checked":""}> Other: <input id="kO" maxlength="40" value="${esc(cur&&!isK?cur:"")}" placeholder="Fall break" style="flex:1;min-height:34px"></label></div>
+   <div class="row"><button class="pri" type="button" id="dOk">Done</button><button value="x">Cancel</button></div>`;
+  $("dlg").showModal();$("kO").onfocus=()=>{document.querySelector('input[name=k][value="*"]').checked=true};
+  $("dOk").onclick=()=>{const v=(document.querySelector("input[name=k]:checked")||{}).value||"";const t=v==="*"?($("kO").value.trim()||"No school"):v;if(t)S.days[d]=t;else delete S.days[d];$("dlg").close();mark();draw()};
+}
+function weekDlg(mon){
+  const brk=S.off.includes(mon);
+  $("dF").innerHTML=`<h2 style="margin:0">Week of ${esc(C.pd(mon).toLocaleDateString(undefined,{month:"long",day:"numeric"}))}</h2>
+   <div class="ch"><label><input type="radio" name="w" value="" ${!brk?"checked":""}> School week</label><label><input type="radio" name="w" value="b" ${brk?"checked":""}> Whole week off: <input id="wL" maxlength="40" value="${esc(S.weekLabels[mon]||"Spring break")}" style="flex:1;min-height:34px"></label></div>
+   <p class="mini" style="margin:0">A break week isn't counted, so the school weeks after it move one week later on the calendar.</p>
+   <div class="row"><button class="pri" type="button" id="wOk">Done</button><button value="x">Cancel</button></div>`;
+  $("dlg").showModal();$("wL").onfocus=()=>{document.querySelector('input[name=w][value="b"]').checked=true};
+  $("wOk").onclick=()=>{const b=(document.querySelector("input[name=w]:checked")||{}).value==="b";S.off=S.off.filter(x=>x!==mon);delete S.weekLabels[mon];if(b){S.off.push(mon);S.off.sort();S.weekLabels[mon]=$("wL").value.trim()||"Break"}$("dlg").close();mark();draw()};
+}
+async function save(){$("save").disabled=true;$("msg").textContent="Saving…";
+  try{const j=await C.save(S,TT.api);if(!j.ok)throw new Error(j.error);S=JSON.parse(JSON.stringify(C.get()));dirty=false;draw();$("msg").textContent="✓ Saved. Your pacing guides, Push Back and the other planning tools use it now."}
+  catch(e){$("save").disabled=false;$("msg").textContent="Could not save: "+e.message}}
+}
+</script>
+</body>
+</html>

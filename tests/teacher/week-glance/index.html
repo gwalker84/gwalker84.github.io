@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Week at a Glance · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#3a2f5c}
+.mini{font-size:13px;color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.ctl select{width:auto;min-height:42px}
+.ctl label.ck{display:inline-flex;gap:6px;align-items:center;font-weight:600}.ctl .ck input{width:20px;height:20px;min-height:0;margin:0}
+#sheet h2{margin:0 0 2px;font:600 22px Fredoka,sans-serif}
+.gl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.gl th,.gl td{border:1px solid var(--line);padding:6px 7px;vertical-align:top;text-align:left}
+.gl thead th{background:var(--soft);font-size:13px}
+.gl th.c{width:150px;background:var(--soft)}
+.gl td{white-space:pre-wrap;word-break:break-word}
+.gl td.off{background:var(--soft);color:var(--mut);font-style:italic}
+.gl tr.obj td{font-size:12px;color:var(--mut);white-space:normal}
+.gl .t{font-weight:600;display:block;margin-bottom:2px}
+.stack{display:none}
+.stack .cl{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}
+.stack h3{margin:0 0 6px;font:600 17px Fredoka,sans-serif}
+.stack .dy{margin:6px 0;white-space:pre-wrap;font-size:14px}
+.stack .dy b{display:block}
+@media(max-width:760px){.gl{display:none}.stack{display:block}}
+@media print{
+  @page{size:landscape;margin:10mm}
+  header.hd,.wlt-bar,#tt-who,.ctl,footer,.noprint,#wlt,nav{display:none !important}
+  body{background:#fff;color:#000}.wrap{max-width:none;padding:0}.card{box-shadow:none;border:0;padding:0}
+  .gl{display:table !important;font-size:10.5px}.stack{display:none !important}
+  .gl th,.gl td{border-color:#888;color:#000}.gl thead th,.gl th.c{background:#eee !important}
+}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🗒️ Week at a Glance</h1>
+  <p>The whole week's lesson plans for every class on one page, from your lesson plan sheet. Print it or copy it into an email.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card">
+      <div class="ctl"><button id="pv" aria-label="Week before">◀</button><select id="wk" aria-label="Week"></select><button id="nx" aria-label="Week after">▶</button>
+        <label class="ck"><input type="checkbox" id="sl"> Show web addresses</label>
+        <button class="pri" id="pr">🖨️ Print</button><button id="cp">Copy as text</button><span id="msg" class="mini" aria-live="polite"></span></div>
+      <div id="sheet"><p>Reading your lesson plans…</p></div>
+    </section>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Week at a Glance</footer>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/school-cal.js?v=1"></script>
+<script src="/shared/push-back.js?v=2"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,C=MWCAL,P=MWPB,DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday"];
+let CL=[],WEEKS=[],cur="";
+const nice=(d,o)=>C.pd(d).toLocaleDateString(undefined,o||{month:"short",day:"numeric"});
+const isUrl=l=>/^https?:\/\//.test(l.trim());
+const cellTxt=(t,links)=>String(t||"").split("\n").filter(l=>l.trim()&&(links||!isUrl(l))).join("\n").trim();
+const off=t=>/^\s*no school/i.test(String(t||""));
+TT.start(async()=>{
+  try{const info=await TT.api({action:"lpInfo"});const cls=(info.ok&&!info.error?info.classes:[])||[];
+    if(!cls.length){$("sheet").innerHTML=`<p>Your lesson plan sheet isn't connected. Connect it on the Teacher Page's Pacing Guide tab.</p>`;return}
+    const rs=await Promise.all(cls.map(c=>TT.api({action:"lpRead",cls:c}).catch(()=>({ok:false}))));
+    CL=cls.map((c,i)=>({name:c.replace(/\s+/g," ").trim(),weeks:rs[i].ok?P.cleanWeeks(rs[i].weeks):[]}));
+    const set=new Set();CL.forEach(c=>c.weeks.forEach(w=>{if(w.days.some(t=>t.trim()))set.add(w.start)}));WEEKS=[...set].sort();
+    if(!WEEKS.length){$("sheet").innerHTML=`<p>No weeks with plans on your lesson plan sheet yet.</p>`;return}
+    const t=C.ymd(new Date());let m=C.monday(t);if(C.dow(t)>4)m=C.add(m,7);
+    cur=WEEKS.find(w=>w>=m)||WEEKS[WEEKS.length-1];const q=new URLSearchParams(location.search).get("w");if(q&&WEEKS.includes(q))cur=q;
+    $("wk").innerHTML=WEEKS.map(w=>`<option value="${w}">Week of ${esc(nice(w))}${C.weekOf(w)?" · school week "+C.weekOf(w):""}</option>`).join("");
+    $("wk").onchange=()=>{cur=$("wk").value;draw()};$("pv").onclick=()=>step(-1);$("nx").onclick=()=>step(1);$("sl").onchange=draw;
+    $("pr").onclick=()=>print();$("cp").onclick=copy;draw()}
+  catch(e){if(e.message!=="signin")$("sheet").innerHTML=`<p>Could not load: ${esc(e.message)}</p>`}
+});
+function step(n){const i=WEEKS.indexOf(cur)+n;if(i<0||i>=WEEKS.length)return;cur=WEEKS[i];draw()}
+function draw(){
+  $("wk").value=cur;$("pv").disabled=WEEKS.indexOf(cur)<=0;$("nx").disabled=WEEKS.indexOf(cur)>=WEEKS.length-1;$("msg").textContent="";
+  const links=$("sl").checked,end=C.add(cur,4),rows=CL.map(c=>({c,w:c.weeks.find(x=>x.start===cur)})).filter(x=>x.w);
+  const day=(x,k)=>{const t=x.w.days[k],d=C.add(cur,k),lb=C.label(d);if(off(t)||(!String(t).trim()&&lb))return {off:true,txt:String(t).trim()||lb};return {off:false,txt:cellTxt(t,links)}};
+  const fmt=s=>{const L=String(s).split("\n");return L[0]?`<span class="t">${esc(L[0])}</span>`+esc(L.slice(1).join("\n")):""};
+  $("sheet").innerHTML=`<h2>Mr. Walker · Week of ${esc(nice(cur,{month:"long",day:"numeric"}))} – ${esc(nice(end,{month:"long",day:"numeric",year:"numeric"}))}</h2><p class="mini" style="margin:0 0 10px">${C.weekOf(cur)?"School week "+C.weekOf(cur)+" · ":""}${rows.length} class${rows.length===1?"":"es"}</p>
+   <table class="gl"><thead><tr><th class="c">Class</th>${DAYS.map((d,k)=>`<th>${d} ${esc(nice(C.add(cur,k)))}</th>`).join("")}</tr></thead><tbody>${rows.map(x=>`<tr><th class="c">${esc(x.c.name)}</th>${[0,1,2,3,4].map(k=>{const v=day(x,k);return `<td class="${v.off?"off":""}">${v.off?esc(v.txt):fmt(v.txt)}</td>`}).join("")}</tr>
+     ${x.w.objective||x.w.standard?`<tr class="obj"><td colspan="6">${x.w.standard?`<b>Standard:</b> ${esc(x.w.standard)} `:""}${x.w.objective?`<b>Objective:</b> ${esc(x.w.objective)}`:""}</td></tr>`:""}`).join("")}</tbody></table>
+   <div class="stack">${rows.map(x=>`<div class="cl"><h3>${esc(x.c.name)}</h3>${x.w.standard?`<p class="mini" style="margin:0 0 4px"><b>Standard:</b> ${esc(x.w.standard)}</p>`:""}${[0,1,2,3,4].map(k=>{const v=day(x,k);return `<div class="dy"><b>${DAYS[k]} ${esc(nice(C.add(cur,k)))}</b>${v.off?`<i>${esc(v.txt)}</i>`:esc(v.txt)||"<span class='mini'>—</span>"}</div>`}).join("")}${x.w.objective?`<p class="mini" style="margin:6px 0 0"><b>Objective:</b> ${esc(x.w.objective)}</p>`:""}</div>`).join("")}</div>`;
+}
+async function copy(){
+  const links=$("sl").checked,end=C.add(cur,4),out=[`Mr. Walker · Week of ${nice(cur,{month:"long",day:"numeric"})} – ${nice(end,{month:"long",day:"numeric",year:"numeric"})}`,""];
+  CL.forEach(c=>{const w=c.weeks.find(x=>x.start===cur);if(!w)return;out.push(c.name.toUpperCase());if(w.standard)out.push("Standard: "+w.standard);if(w.objective)out.push("Objective: "+w.objective);
+    w.days.forEach((t,k)=>{const lb=C.label(C.add(cur,k));const v=off(t)?String(t).trim():(!String(t).trim()&&lb)?lb:cellTxt(t,links).replace(/\n/g,"; ");out.push(DAYS[k]+": "+(v||"—"))});out.push("")});
+  const txt=out.join("\n");try{await navigator.clipboard.writeText(txt);$("msg").textContent="✓ Copied. Paste it into an email or a doc."}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");$("msg").textContent="✓ Copied."}catch(x){$("msg").textContent="Your browser blocked copying."}ta.remove()}
+}
+}
+</script>
+</body>
+</html>

@@ -139,7 +139,7 @@
     var cur = bar.querySelector('.wlt-tabs [aria-current]'); if (cur && cur.scrollIntoView && bar.querySelector('.wlt-tabs').scrollWidth > bar.offsetWidth) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
 
-  function go() { if (W.WLIcon) build(); else load('/shared/wl-icons.js?v=1', build); }
+  function go() { if (W.WLIcon) build(); else load('/shared/wl-icons.js?v=1', build); if (!W.MWCAL) load('/shared/school-cal.js?v=1', function () {}); }
   W.WLT = { tools: tools, find: find };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', go); else go();
 })();

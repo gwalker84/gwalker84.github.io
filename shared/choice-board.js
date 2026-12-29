@@ -26,6 +26,9 @@
   function monOf(s) { var d = pd(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); }
   function today() { return ymd(new Date()); }
   /* calendar week number of a Monday (null on a break week or outside the year) */
+  /* School Calendar: use the saved copy now, and the fresh one when it loads */
+  try { var sc0 = JSON.parse(localStorage.getItem("mwSchoolCal") || "null"); if (sc0 && Array.isArray(sc0.off)) { CAL.off = sc0.off.slice(); var od = {}; Object.keys(sc0.days || {}).forEach(function (d) { var x = pd(d), k = (x.getDay() + 6) % 7; if (k > 4) return; x.setDate(x.getDate() - k); var m = ymd(x); (od[m] = od[m] || [0, 0, 0, 0, 0])[k] = 1; }); CAL.dOff = od; } } catch (e) {}
+  if (window.MWCAL) MWCAL.bind(CAL); else if (typeof document !== "undefined") { var scs = document.createElement("script"); scs.src = "/shared/school-cal.js?v=1"; scs.onload = function () { MWCAL.bind(CAL); }; document.head.appendChild(scs); }
   function calWeek(m) { if (m < CAL.start || CAL.off.indexOf(m) >= 0) return null; var n = 0; for (var s = CAL.start; s <= m; s = add(s, 7)) if (CAL.off.indexOf(s) < 0) n++; return n <= CAL.weeks ? n : null; }
   /* the Monday of calendar week n */
   function monOfWeek(n) { var c = 0; for (var s = CAL.start, g = 0; g < 60; s = add(s, 7), g++) { if (CAL.off.indexOf(s) >= 0) continue; if (++c === n) return s; } return null; }
