@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-30', i: '👑', n: 'Crown & Banner', k: 'game', h: '/crown-and-banner/',
+    t: 'A grand strategy game just for fun. Pick one of almost 200 real nations of 1453, from France and the Ottomans to Ming China, the Inca and the Cherokee, and rule for 300 years. March armies across 1,200 provinces, fight battles where terrain and generals matter, besiege forts, forge claims, make alliances and peace deals, settle empty land and research better ships and weapons. Conquer too fast and your neighbors may team up against you.' },
   { d: '2026-12-30', i: '👫', n: 'Compound Island: Build with friends', k: 'upgrade', h: '/virtual-labs/compound-island/',
     t: 'Build on the same island with up to 3 friends. One of you presses Build with friends and starts a room, and the others join with its 5-letter code. You see each other walking around, every block anyone builds shows up for everyone, and you can send friendly messages from a list.' },
   { d: '2026-12-30', i: '🛠️', n: 'Science Dash Level Maker', k: 'upgrade', h: '/virtual-labs/science-dash/',
