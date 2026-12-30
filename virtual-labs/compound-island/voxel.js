@@ -412,7 +412,7 @@ Renderer.prototype.resize = function () {
   var c = this.cv, dpr = Math.min(G.devicePixelRatio || 1, 1.75), w = Math.max(1, Math.round(c.clientWidth * dpr)), h = Math.max(1, Math.round(c.clientHeight * dpr));
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
 };
-Renderer.prototype.draw = function (cam, extra) {
+Renderer.prototype.draw = function (cam, extra, figs) {
   var gl = this.gl, L = this.loc; this.resize();
   gl.viewport(0, 0, this.cv.width, this.cv.height);
   var sky = this.dark ? [0.17, 0.23, 0.40] : [0.62, 0.82, 0.96];
@@ -443,7 +443,35 @@ Renderer.prototype.draw = function (cam, extra) {
     });
     gl.enable(gl.DEPTH_TEST);
   }
+  if (figs && figs.length) this.drawFigs(figs, mvp);
   gl.disable(gl.BLEND);
+};
+/* friends building on the same island: a simple block person for each one (body, head, eyes facing where they look) */
+function figBox(o, cx, cy, cz, sx, sy, sz, yaw) {
+  var c = Math.cos(yaw), s = Math.sin(yaw);
+  function P(x, y, z) { return [cx + x * c + z * s, cy + y, cz - x * s + z * c]; }
+  var x0 = -sx / 2, x1 = sx / 2, z0 = -sz / 2, z1 = sz / 2, y0 = 0, y1 = sy;
+  function q(k, a, b, d, e) { var A = P.apply(null, a), B = P.apply(null, b), C = P.apply(null, d), E = P.apply(null, e); o[k].push(A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], A[0], A[1], A[2], C[0], C[1], C[2], E[0], E[1], E[2]); }
+  q('top', [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]);
+  q('side', [x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]); q('side', [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]);
+  q('front', [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]); q('back', [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]);
+  q('bot', [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]);
+}
+Renderer.prototype.drawFigs = function (figs, mvp) {
+  var gl = this.gl, L = this.loc, self = this;
+  gl.useProgram(this.lp); gl.uniformMatrix4fv(L.lm, false, mvp); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+  function put(v, col) { if (!v.length) return; gl.bindBuffer(gl.ARRAY_BUFFER, self.bl); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STREAM_DRAW); gl.enableVertexAttribArray(L.lpp); gl.vertexAttribPointer(L.lpp, 3, gl.FLOAT, false, 12, 0); gl.uniform4fv(L.lc, col); gl.drawArrays(gl.TRIANGLES, 0, v.length / 3); }
+  var sh = { top: 1, side: 0.78, front: 0.9, back: 0.66, bot: 0.55 };
+  figs.forEach(function (f) {
+    var p = f.p, y = f.yaw || 0, col = f.col || [0.9, 0.5, 0.1], bob = f.bob || 0;
+    var body = { top: [], side: [], front: [], back: [], bot: [] }, head = { top: [], side: [], front: [], back: [], bot: [] }, eye = { top: [], side: [], front: [], back: [], bot: [] };
+    figBox(body, p[0], p[1] + bob, p[2], 0.6, 1.05, 0.38, y);
+    figBox(head, p[0], p[1] + 1.08 + bob, p[2], 0.5, 0.5, 0.5, y);
+    /* eyes: two dark squares on the side the person faces (yaw 0 looks toward -z) */
+    var c = Math.cos(y), s = Math.sin(y);
+    [-0.12, 0.12].forEach(function (ex) { var fx = p[0] + ex * c + (-0.26) * s, fz = p[2] - ex * s + (-0.26) * c; figBox(eye, fx, p[1] + 1.32 + bob, fz, 0.09, 0.1, 0.04, y); });
+    Object.keys(sh).forEach(function (k) { var m = sh[k]; put(body[k], [col[0] * m, col[1] * m, col[2] * m, 1]); put(head[k], [0.96 * m, 0.82 * m, 0.66 * m, 1]); put(eye[k], [0.08, 0.1, 0.16, 1]); });
+  });
 };
 function boxLines(x, y, z, e) {
   e = e || 0.02; var a = [x - e, y - e, z - e], b = [x + 1 + e, y + 1 + e, z + 1 + e], v = [];

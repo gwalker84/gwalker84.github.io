@@ -47,7 +47,7 @@ var S = { m: null, free: false, w: null, atoms: {}, inv: {}, sel: null, tool: 't
 var R = null, cam = null, dirty = true;
 
 function saveRun() {
-  if (!S.w) return;
+  if (!S.w || (CO.on && CO.role === 'client')) return;
   var o = { w: S.w.save(), atoms: S.atoms, inv: S.inv, nat: S.nat, fails: S.fails, tfirst: S.tfirst, bonus: S.bonus, done: S.done, cam: [cam.t, cam.yaw, cam.pitch, cam.dist], fp: [cam.p, cam.yaw, cam.look, !!S.fly] };
   if (S.ch) P.chw[S.ch.code] = o; else if (S.free) P.free = o; else P.cur[S.m.id] = o;
   store();
@@ -55,13 +55,13 @@ function saveRun() {
 
 /* ---------- menu ---------- */
 function menu() {
-  stopLoop(); stopTick(); stopCh(); R = null; S.m = null; S.free = false; S.ch = null; S.w = null;
+  coLeave(); stopLoop(); stopTick(); stopCh(); R = null; S.m = null; S.free = false; S.ch = null; S.w = null;
   var next = CI.M.find(function (m) { return !P.stars[m.id]; });
   var nd = Object.keys(P.disc).length;
   app.innerHTML = '<div class="card hero"><div><h2>Build an island out of real chemistry</h2>' +
     '<p>Every block on Compound Island is made of atoms. Tap atom crystals to collect atoms. Take them to the <b>Bonding Bench</b> and join them into real compounds like water (H₂O), salt (NaCl) and limestone (CaCO₃). Then build with the blocks you made.</p>' +
-    '<p class="k">Explore a big island with a forest, swamp, desert, red rock mesas, granite mountains and a volcano. Walk in first person: W A S D or the arrow keys walk, Space jumps, F flies. Click to look with the mouse, left click uses your tool, right click puts down a block. On a touchscreen, the stick walks and you drag to look. The 🗺️ button shows the island from above.</p>' +
-    '<div class="row"><button type="button" id="bookB" class="g">📓 Compound Journal (' + nd + ' of ' + CI.R.length + ')</button><button type="button" id="freeB" class="g">🏗️ Free Build</button><button type="button" id="chB" class="g">🏆 Class Build Challenge</button></div></div>' +
+    '<p class="k">Explore a big island with a forest, swamp, desert, red rock mesas, granite mountains and a volcano. Walk in first person: W A S D or the arrow keys walk, Space jumps, F flies. Click to look with the mouse, left click uses your tool, right click puts down a block. On a touchscreen, the stick walks and you drag to look. The 🗺️ button shows the island from above. Press 👫 Build with friends to build on one island with up to 3 friends.</p>' +
+    '<div class="row"><button type="button" id="bookB" class="g">📓 Compound Journal (' + nd + ' of ' + CI.R.length + ')</button><button type="button" id="freeB" class="g">🏗️ Free Build</button><button type="button" id="coB" class="g">👫 Build with friends</button><button type="button" id="chB" class="g">🏆 Class Build Challenge</button></div></div>' +
     '<canvas class="heropic" id="heroCv" aria-label="A small block island with a lighthouse"></canvas></div>' +
     '<h2 style="margin-top:18px">Missions</h2><div class="chaps">' + CI.M.map(function (m, i) {
       var st = P.stars[m.id] || 0, has = !!P.cur[m.id], open = missionOpen(i);
@@ -75,6 +75,7 @@ function menu() {
   app.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { intro(CI.M[+b.dataset.m]); }; });
   $('#bookB').onclick = function () { openBook(); };
   $('#freeB').onclick = function () { startFree(); };
+  $('#coB').onclick = function () { coScreen(); };
   $('#chB').onclick = function () { chJoinScreen(); };
   heroPic();
 }
@@ -118,6 +119,7 @@ function play(m, saved, ch) {
   var sameSize = !!(saved && saved.w && saved.w.s === V.SIZE);
   if (saved) { if (sameSize) { try { S.w.load(saved.w); } catch (e) {} } S.atoms = saved.atoms || {}; S.inv = saved.inv || {}; S.nat = saved.nat || {}; S.fails = saved.fails || {}; S.tfirst = saved.tfirst || {}; S.bonus = !!saved.bonus; S.done = !!saved.done; }
   S.tool = S.free ? 'build' : 'take';
+  if (CO.on) coHookWorld(S.w);
   app.innerHTML = '<div class="play"><div id="playL"><div class="view" id="view"><canvas id="cv" tabindex="0" role="application" aria-label="3D view of Compound Island. In first person, W A S D or the arrow keys walk, Space jumps, and Enter uses your tool on the block in the middle. Press V for the overview." aria-describedby="kbhelp"></canvas>' +
     '<div class="hud"><div class="tag" id="tag"></div><div class="topbtns"><button type="button" id="benchB" aria-label="Open the Bonding Bench">⚗️ Bench</button><button type="button" id="bookB2" aria-label="Open the Compound Journal">📓</button><button type="button" id="viewB" aria-pressed="false"></button><button type="button" id="fsB" aria-pressed="false" aria-label="Full screen" title="Full screen">⛶</button><button type="button" id="helpB" aria-label="How to play">?</button><button type="button" id="menuB" aria-label="Back to missions">☰</button></div></div>' +
     '<div class="xh" aria-hidden="true"></div><div class="fphint" id="fphint"></div>' +
@@ -127,7 +129,7 @@ function play(m, saved, ch) {
     '<div class="pad orbpad" role="group" aria-label="Camera"><button type="button" data-c="rl" aria-label="Turn left">⟲</button><button type="button" data-c="up" aria-label="Slide away">▲</button><button type="button" data-c="rr" aria-label="Turn right">⟳</button>' +
     '<button type="button" data-c="lf" aria-label="Slide left">◀</button><button type="button" data-c="dn" aria-label="Slide closer">▼</button><button type="button" data-c="rt" aria-label="Slide right">▶</button>' +
     '<button type="button" data-c="zi" aria-label="Zoom in">＋</button><button type="button" data-c="ho" aria-label="Back to the building area">⌂</button><button type="button" data-c="zo" aria-label="Zoom out">－</button></div>' +
-    '<div class="toast" id="toast" role="status" aria-live="polite"></div></div>' +
+    '<div class="cotags" id="coTags" aria-hidden="true"></div><div class="toast" id="toast" role="status" aria-live="polite"></div></div>' +
     '<div class="tools" role="group" aria-label="Tool"><button type="button" data-t="take" aria-pressed="false">🖐 Collect / pick up</button><button type="button" data-t="build" aria-pressed="false">🧱 Build</button><button type="button" data-t="look" aria-pressed="false">🔍 Look</button></div>' +
     '<div class="hot" id="hot" role="group" aria-label="Your blocks"></div>' +
     '<p class="sr" id="kbhelp">First person: W A S D or arrow keys walk, Q and E turn, Page Up and Page Down look up and down, Space jumps, F flies, Enter uses your tool on the block in the middle, B puts down your block, Delete picks up, 1 to 9 pick a block. V switches to the overview, where arrow keys move a gold box and Enter uses your tool there.</p></div>' +
@@ -534,6 +536,7 @@ function check() {
 function refreshGoal() {
   var el = $('#goal'), tag = $('#tag'); if (!el) return;
   if (S.ch) { chGoal(el, tag); return; }
+  if (S.free && CO.on) { coGoal(el, tag); return; }
   if (S.free) {
     tag.innerHTML = '<b>🏗️ Free Build</b>';
     el.innerHTML = '<h3>Free Build</h3><p>Build anything you want. Every compound you discover in the Compound Journal becomes a block you can use as much as you like.</p><p class="k">' + Object.keys(P.disc).length + ' of ' + CI.R.length + ' discovered.</p>' +
@@ -628,7 +631,7 @@ function frame() {
   if (!cam.fp && (S.kbd || document.activeElement === cv)) {
     var h = curHit(); if (h) { var g = S.tool === 'build' ? [h.px, h.py, h.pz] : [h.x, h.y, h.z]; ex.push({ v: V.boxLines(g[0], g[1], g[2], 0.06), c: [0.95, 0.71, 0.2, 1], top: true }); }
   }
-  R.draw(cam, ex);
+  var figs = coFigs(); R.draw(cam, ex, figs); if (CO.on) coTags(figs);
 }
 
 /* ---------- reactions and states of matter (checked twice a second) ---------- */
@@ -638,7 +641,7 @@ function stopTick() { if (tickT) clearInterval(tickT); tickT = 0; }
 var NB = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 function nbr(x, y, z, test) { for (var k = 0; k < 6; k++) { var a = x + NB[k][0], b = y + NB[k][1], c = z + NB[k][2], id = S.w.get(a, b, c); if (id && test(id)) return [a, b, c]; } return null; }
 function tick() {
-  if (!S.w || !R || document.hidden) return;
+  if (!S.w || !R || document.hidden || (CO.on && CO.role === 'client')) return;
   var w = S.w, W = V.W, D = V.D, ID = { water: V.recId('h2o'), soda: V.recId('nahco3'), vin: V.recId('vinegar'), naac: V.recId('naac'), fe: V.recId('fe'), rust: V.recId('fe2o3'), co2: V.recId('co2'), sugar: V.recId('c6h12o6'), o2: V.recId('o2') };
   var ev = [], ch = [], moved = {};
   var heat = function (id) { return id === 25; }, cold = function (id) { return id === 26; };
@@ -667,6 +670,7 @@ function tick() {
   }
   if (!ch.length) return;
   ch.forEach(function (c) { w.set(c[0], c[1], c[2], c[3]); });
+  if (CO.on && CO.role === 'host') ev.forEach(function (e) { if (e[0] !== 'fx') CO.ev.push(e); });
   var said = false;
   ev.forEach(function (e) {
     if (e[0] !== 'st' || !RM) S.fx.push({ x: e[2], y: e[3], z: e[4], t: performance.now() });
@@ -1057,6 +1061,242 @@ function chEnd() {
 }
 
 addEventListener('pagehide', function () { if (S.w) saveRun(); });
+/* ---------- 👫 build with friends (up to 4 on one island) ----------
+   The host's Free Build island is the real one. A friend who joins gets a copy of it, then every block anyone
+   puts down or picks up goes to the host, and the host sends it to everyone. Reactions (rust, ice, steam, plants)
+   run only on the host's device, so every island stays the same. Names and chat are picked from lists: nothing typed. */
+var NET = window.CINET || {}, CO_VER = 1, CO_MAX = 4, CO_CHUNK = 40000, CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+var CO_NAMES = ['Captain Carbon', 'Hydro Hawk', 'Neon Nova', 'Oxy Otter', 'Iron Fox', 'Copper Cub', 'Sulfur Sam', 'Silicon Sky', 'Gold Rush', 'Calcium Kat', 'Nitro Nate', 'Titan Tess'];
+var CO_COLS = ['#e8701a', '#2f6fde', '#2e8b57', '#c2255c'];
+var CO_SAY = ['👋 Hi!', '🙌 Nice build!', '📍 Over here!', '🏗️ Let\'s build a tower', '🌉 Let\'s build a bridge', '🆘 Can you help me?', '⏳ Wait for me', '✅ Done!', '👍 Good idea', '😂 Ha ha'];
+var CO = { on: false, role: '', code: '', peer: null, conns: {}, host: null, me: '', name: '', col: '', pl: {}, out: [], ev: [], pend: [], applying: false, t1: 0, t2: 0, lastPos: '' };
+function coRoom(c) { return 'cisland-room-' + c; }
+function coClean(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); }
+function coErr(t) {
+  return t === 'unavailable-id' ? 'That room code is in use.' : t === 'peer-unavailable' ? 'No room has that code. Check the code, and make sure your friend still has Compound Island open.' :
+    t === 'fb-rules' ? 'The game server said no (F-RULES). Ask Mr. Walker to check the database rules.' : t === 'no-db' ? 'Building with friends isn\'t set up yet.' :
+    'Couldn\'t reach the game server (F-NET). Check the internet, or open the game in Chrome instead of an app\'s built-in browser.';
+}
+function hexRGB(h) { var n = parseInt(String(h).slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; }
+function coPick() { try { var n = localStorage.getItem('ciFriendName'); return CO_NAMES.indexOf(n) >= 0 ? n : CO_NAMES[Math.floor(Math.random() * CO_NAMES.length)]; } catch (e) { return CO_NAMES[0]; } }
+
+function coScreen(msg) {
+  coLeave(); stopLoop(); stopTick(); R = null; S.w = null;
+  var nm = coPick();
+  app.innerHTML = '<div class="card" style="max-width:820px"><h2 style="font-size:30px">👫 Build with friends</h2>' +
+    '<p>Build on the same island with up to 3 friends. One of you starts a room and the others join with its code. Everyone sees each other and every block anyone builds.</p>' +
+    '<div class="co2"><div class="card"><h3>Start a room</h3><p class="k">Friends build on your Free Build island, and it stays saved on your device.' + (P.free ? '' : ' You don\'t have one yet, so you get a fresh island.') + '</p><button type="button" id="coHost">🏝️ Start a room</button></div>' +
+    '<div class="card"><h3>Join a room</h3><label class="k" for="coCode">Room code from your friend</label><input id="coCode" class="coin" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"><button type="button" id="coJoin" style="margin-top:8px">➡️ Join</button></div></div>' +
+    '<label class="k" for="coName" style="display:block;margin-top:12px">Your player name</label><select id="coName" class="coin">' + CO_NAMES.map(function (n) { return '<option' + (n === nm ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>' +
+    '<p class="err" id="coMsg" role="status" aria-live="polite">' + esc(msg || '') + '</p>' +
+    '<div class="safe">👀 You can only send the friendly messages on the list, and names come from the list too. Play in Chrome on the same Wi-Fi works best. The host has to keep the game open.</div>' +
+    '<div class="row"><button type="button" class="g" id="coBack">← Back</button></div></div>';
+  var say = function (t) { $('#coMsg').textContent = t; };
+  var nameOf = function () { var n = $('#coName').value; try { localStorage.setItem('ciFriendName', n); } catch (e) {} return n; };
+  $('#coBack').onclick = menu;
+  $('#coCode').addEventListener('input', function () { this.value = coClean(this.value); });
+  $('#coCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#coJoin').click(); });
+  $('#coHost').onclick = function () { this.disabled = true; say('Starting a room…'); coHost(nameOf(), 0, function (t) { $('#coHost').disabled = false; say(t); }); };
+  $('#coJoin').onclick = function () {
+    var c = coClean($('#coCode').value); if (c.length !== 5) { say('Room codes have 5 letters and numbers.'); $('#coCode').focus(); return; }
+    this.disabled = true; say('Joining room ' + c + '…'); coJoin(c, nameOf(), function (t) { $('#coJoin').disabled = false; say(t); });
+  };
+}
+function coHost(name, tries, onErr) {
+  if (!NET.Peer) { onErr(coErr('no-db')); return; }
+  var code = ''; for (var i = 0; i < 5; i++) code += CODE_CH[Math.floor(Math.random() * CODE_CH.length)];
+  var p = new NET.Peer(coRoom(code)), started = false;
+  CO.peer = p; CO.role = 'host'; CO.code = code; CO.conns = {}; CO.pl = {}; CO.me = 'host'; CO.name = name; CO.col = CO_COLS[0];
+  p.on('open', function () { if (started) return; started = true; CO.on = true; play(null, P.free || null); coStartTimers(); toast('👫 Room ' + code + ' is open. Friends join with this code.'); });
+  p.on('error', function (e) {
+    if (e.type === 'unavailable-id' && tries < 4 && !started) { p.destroy(); coHost(name, tries + 1, onErr); return; }
+    if (!started) { CO.peer = null; CO.role = ''; try { p.destroy(); } catch (x) {} onErr(coErr(e.type)); } else toast(coErr(e.type));
+  });
+  p.on('connection', function (c) {
+    c.on('data', function (d) { coHostGot(c, d); });
+    c.on('close', function () { var q = CO.pl[c.pid]; delete CO.conns[c.peer]; if (q) { delete CO.pl[c.pid]; toast(q.name + ' left.'); coBroadcast({ k: 'say', from: q.name, col: q.col, txt: 'left the island' }); coPlayers(); dirty = true; } });
+  });
+}
+function coHostGot(c, d) {
+  if (!d || typeof d !== 'object' || !S.w) return;
+  if (d.k === 'hi') {
+    if (d.v !== CO_VER) { c.send({ k: 'bye', why: 'old' }); return; }
+    if (Object.keys(CO.pl).length + 1 >= CO_MAX) { c.send({ k: 'bye', why: 'full' }); return; }
+    var used = {}; used[CO.col] = 1; Object.keys(CO.pl).forEach(function (k) { used[CO.pl[k].col] = 1; });
+    var col = CO_COLS.filter(function (x) { return !used[x]; })[0] || CO_COLS[1], pid = 'p' + Math.random().toString(36).slice(2, 8);
+    var name = CO_NAMES.indexOf(d.name) >= 0 ? d.name : 'Friend';
+    var w = S.w.save(), chunks = []; for (var i = 0; i < w.r.length; i += CO_CHUNK) chunks.push(w.r.slice(i, i + CO_CHUNK));
+    c.pid = pid; c.chunks = chunks; c.dep = w.d; CO.conns[c.peer] = c; c.full = true; /* changes from now on go to this friend too, after the copy */
+    CO.pl[pid] = { name: name, col: col, p: null, yaw: 0, t: 0 };
+    c.send({ k: 'welcome', pid: pid, col: col, n: chunks.length, code: CO.code, host: CO.name });
+    c.send({ k: 'wc', i: 0, r: chunks[0] });
+    return;
+  }
+  var q = c.pid && CO.pl[c.pid]; if (!q) return;
+  if (d.k === 'ack' && typeof d.i === 'number') {
+    var nx = d.i + 1;
+    if (nx < c.chunks.length) c.send({ k: 'wc', i: nx, r: c.chunks[nx] });
+    else if (!c.ready) { c.ready = true; c.send({ k: 'wd', d: c.dep }); c.chunks = null; toast('👋 ' + q.name + ' joined the island.'); coBroadcast({ k: 'say', from: q.name, col: q.col, txt: 'joined the island' }, c); coPlayers(); }
+  } else if (d.k === 'b' && Array.isArray(d.c)) {
+    for (var j = 0; j + 1 < d.c.length && j < 400; j += 2) { var ix = d.c[j], v = d.c[j + 1]; if (coOkCell(ix, v)) coSetIdx(ix, v); }
+    dirty = true; saveSoon();
+  } else if (d.k === 'me' && Array.isArray(d.p) && d.p.length === 3 && d.p.every(isFinite)) {
+    q.p = [Math.max(-2, Math.min(V.W + 2, +d.p[0])), Math.max(-2, Math.min(V.H + 8, +d.p[1])), Math.max(-2, Math.min(V.D + 2, +d.p[2]))]; q.yaw = isFinite(d.y) ? +d.y : 0; q.t = performance.now(); dirty = true;
+  } else if (d.k === 'say' && typeof d.i === 'number' && CO_SAY[d.i]) {
+    var m = { k: 'say', from: q.name, col: q.col, txt: CO_SAY[d.i] }; coSay(m); coBroadcast(m, c);
+  }
+}
+function coOkCell(ix, v) { return typeof ix === 'number' && ix >= 0 && ix < V.W * V.H * V.D && (ix | 0) === ix && typeof v === 'number' && (v | 0) === v && v >= 0 && (v === 0 || !!V.BT[v]) && v !== 68 && Math.floor(ix / (V.W * V.D)) > 0; }
+function coSetIdx(ix, v) { var x = ix % V.W, z = Math.floor(ix / V.W) % V.D, y = Math.floor(ix / (V.W * V.D)); S.w.set(x, y, z, v); }
+function coBroadcast(m, except) { for (var k in CO.conns) { var c = CO.conns[k]; if (c !== except && c.full) c.send(m); } }
+
+function coJoin(code, name, onErr) {
+  if (!NET.Peer) { onErr(coErr('no-db')); return; }
+  var p = new NET.Peer(), done = false, got = [], info = null;
+  CO.peer = p; CO.role = 'client'; CO.code = code; CO.name = name; CO.pend = []; CO.pl = {};
+  var fail = setTimeout(function () { if (!done) { done = true; onErr('The room didn\'t answer. Check the code, and make sure your friend still has the game open.'); coLeave(); } }, 25000);
+  var stop = function (t) { if (!done) { done = true; clearTimeout(fail); onErr(t); coLeave(); } };
+  p.on('error', function (e) { stop(coErr(e.type)); });
+  p.on('open', function () {
+    var c = CO.host = p.connect(coRoom(code));
+    c.on('open', function () { c.send({ k: 'hi', v: CO_VER, name: name }); });
+    c.on('data', function (d) {
+      if (!d || typeof d !== 'object') return;
+      if (d.k === 'bye') { var t = d.why === 'full' ? 'That room is full (4 players).' : d.why === 'old' ? 'Your game is a different version. Reload the page and try again.' : 'Your friend closed the room.'; if (!done) stop(t); else coLost(t); return; }
+      if (!done) {
+        if (d.k === 'welcome') { info = d; CO.me = d.pid; CO.col = d.col; return; }
+        if (d.k === 'wc' && info && typeof d.r === 'string') { got[d.i] = d.r; c.send({ k: 'ack', i: d.i }); return; }
+        if (d.k === 'wd' && info) {
+          done = true; clearTimeout(fail);
+          var r = ''; for (var i = 0; i < info.n; i++) { if (typeof got[i] !== 'string') { onErr('The island copy didn\'t arrive. Try joining again.'); coLeave(); return; } r += got[i]; }
+          CO.on = true; CO.hostName = info.host || 'Host';
+          var mine = P.free || {};
+          play(null, { w: { r: r, d: d.d || {}, s: V.SIZE }, atoms: {}, inv: mine.inv || {}, nat: {} });
+          if (!S.w) { coLeave(); return; }
+          CO.applying = true; CO.pend.forEach(coGot); CO.pend = []; CO.applying = false;
+          coStartTimers(); toast('👫 You joined ' + (info.host || 'your friend') + '\'s island. Room ' + code + '.');
+          return;
+        }
+        if (d.k === 'b' || d.k === 'ev') CO.pend.push(d);
+        return;
+      }
+      coGot(d);
+    });
+    c.on('close', function () { if (done && CO.role === 'client') coLost('Your friend left, so the room closed.'); else stop('The room didn\'t answer.'); });
+  });
+  p.on('disconnected', function () { if (CO.role === 'client') coLost('Lost the connection to your friend.'); });
+}
+function coGot(d) {
+  if (d.k === 'b' && Array.isArray(d.c) && S.w) {
+    CO.applying = true; for (var j = 0; j + 1 < d.c.length; j += 2) if (coOkCell(d.c[j], d.c[j + 1]) || d.c[j + 1] === 68) coSetIdx(d.c[j], d.c[j + 1]); CO.applying = false; dirty = true;
+  } else if (d.k === 'pl' && Array.isArray(d.l)) {
+    var now = performance.now(), nw = {};
+    d.l.forEach(function (a) { if (!Array.isArray(a) || a[0] === CO.me) return; var o = CO.pl[a[0]] || {}; o.name = String(a[1]).slice(0, 30); o.col = /^#[0-9a-f]{6}$/i.test(a[2]) ? a[2] : '#888888'; o.p = a[3] != null ? [+a[3], +a[4], +a[5]] : null; o.yaw = +a[6] || 0; o.t = now; nw[a[0]] = o; });
+    var before = Object.keys(CO.pl).sort().join(), after = Object.keys(nw).sort().join(); CO.pl = nw; if (before !== after) coPlayers(); dirty = true;
+  } else if (d.k === 'ev' && Array.isArray(d.l)) {
+    var said = false;
+    d.l.forEach(function (e) {
+      if (!Array.isArray(e)) return; var list = e[0] === 'rx' ? CI.RX : CI.ST, it = list.find(function (q) { return q.id === e[1]; }); if (!it) return;
+      var book = e[0] === 'rx' ? P.rx : P.st, isNew = !book[e[1]]; book[e[1]] = 1;
+      if (e[0] === 'rx') { if (it.id === 'fizz') { P.disc.naac = 1; P.disc.co2 = 1; } if (it.id === 'photo') { P.disc.c6h12o6 = 1; P.disc.o2 = 1; } }
+      if (S.fx && e.length > 4 && (e[0] !== 'st' || !RM)) S.fx.push({ x: e[2], y: e[3], z: e[4], t: performance.now() });
+      if (said) return; said = true;
+      toast(e[0] === 'rx' ? it.e + ' ' + (isNew ? 'New reaction! ' : '') + it.n + ': ' + it.sign.split('. ')[0] + '.' : it.e + ' ' + it.n + '. Still H₂O!');
+    });
+    store(); dirty = true;
+  } else if (d.k === 'say') coSay(d);
+}
+/* every change to the island is noted, so it can be sent (the host sends it to everyone, a friend sends it to the host) */
+function coHookWorld(w) {
+  var raw = World0set; w.set = function (x, y, z, v) { raw.call(this, x, y, z, v); if (CO.on && !CO.applying && this.inb(x, y, z)) CO.out.push(this.idx(x, y, z), v); };
+}
+var World0set = V.World.prototype.set;
+function coStartTimers() {
+  clearInterval(CO.t1); clearInterval(CO.t2);
+  CO.t1 = setInterval(function () {
+    if (!CO.on) return;
+    if (CO.out.length) { var out = CO.out.splice(0, 800); if (CO.role === 'host') coBroadcast({ k: 'b', c: out }); else if (CO.host) CO.host.send({ k: 'b', c: out }); }
+    if (CO.role === 'host' && CO.ev.length) coBroadcast({ k: 'ev', l: CO.ev.splice(0, 20) });
+  }, 150);
+  CO.t2 = setInterval(function () {
+    if (!CO.on || !cam) return;
+    var p = [Math.round(cam.p[0] * 20) / 20, Math.round(cam.p[1] * 20) / 20, Math.round(cam.p[2] * 20) / 20], y = Math.round(cam.yaw * 100) / 100;
+    if (CO.role === 'client') { var s = p.join() + y, now = Date.now(); if ((s !== CO.lastPos || now - (CO.lastSent || 0) > 3000) && CO.host) { CO.lastPos = s; CO.lastSent = now; CO.host.sendLatest('me', { k: 'me', p: p, y: y }); } return; }
+    var l = [['host', CO.name, CO.col, p[0], p[1], p[2], y]];
+    Object.keys(CO.pl).forEach(function (k) { var q = CO.pl[k]; l.push(q.p ? [k, q.name, q.col, q.p[0], q.p[1], q.p[2], q.yaw] : [k, q.name, q.col, null, null, null, 0]); });
+    for (var k in CO.conns) { var c = CO.conns[k]; if (c.full && c.ready) c.sendLatest('pl', { k: 'pl', l: l }); }
+  }, 200);
+}
+function coLeave() {
+  clearInterval(CO.t1); clearInterval(CO.t2);
+  var p = CO.peer, wasHost = CO.role === 'host';
+  if (wasHost) coBroadcast({ k: 'bye', why: 'end' });
+  CO.on = false; CO.role = ''; CO.peer = null; CO.chat = []; CO.conns = {}; CO.host = null; CO.pl = {}; CO.out = []; CO.ev = []; CO.pend = [];
+  var tg = document.getElementById('coTags'); if (tg) tg.innerHTML = '';
+  if (p) {
+    var fl = function () { try { p._flush(); } catch (e) {} };
+    if (wasHost) { fl(); setTimeout(fl, 200); setTimeout(fl, 450); }
+    setTimeout(function () { try { p.destroy(); } catch (e) {} }, wasHost ? 700 : 0);
+  }
+}
+function coLost(t) { if (!CO.on && CO.role !== 'client') return; coLeave(); coScreen('😢 ' + t + ' Your own islands are still saved on your device.'); }
+function coSend(i) { if (!CO.on || !CO_SAY[i]) return; var m = { k: 'say', from: CO.name, col: CO.col, txt: CO_SAY[i], me: 1 }; coSay(m); if (CO.role === 'host') coBroadcast({ k: 'say', from: CO.name, col: CO.col, txt: CO_SAY[i] }); else if (CO.host) CO.host.send({ k: 'say', i: i }); }
+function coSay(m) {
+  var line = '<li><b style="color:' + (/^#[0-9a-f]{6}$/i.test(m.col) ? m.col : 'inherit') + '">' + esc(m.me ? 'You' : m.from) + '</b> ' + esc(m.txt) + '</li>';
+  CO.chat = (CO.chat || []).concat(line).slice(-6);
+  var box = document.getElementById('coChat'); if (box) box.innerHTML = CO.chat.join('');
+  if (!m.me) toast(m.from + ': ' + m.txt);
+}
+function coPlayers() {
+  var el = document.getElementById('coPl'); if (!el) return;
+  var list = [{ name: CO.name + ' (you)', col: CO.col }];
+  if (CO.role === 'client') list.push({ name: CO.hostName + ' (started the room)', col: CO_COLS[0] });
+  Object.keys(CO.pl).forEach(function (k) { if (k !== 'host') list.push(CO.pl[k]); });
+  el.innerHTML = list.map(function (q) { return '<li><i style="background:' + esc(q.col) + '"></i>' + esc(q.name) + '</li>'; }).join('');
+  var n = document.getElementById('coN'); if (n) n.textContent = list.length;
+}
+function coGoal(el, tag) {
+  if (el.dataset.co === CO.code + CO.role && el.querySelector('#coPl')) { coPlayers(); return; }
+  el.dataset.co = CO.code + CO.role;
+  tag.innerHTML = '<b>👫 Room ' + esc(CO.code) + '</b> · <span id="coN">1</span> on the island';
+  el.innerHTML = '<h3>👫 Building with friends</h3>' +
+    (CO.role === 'host' ? '<p>Room code: <b class="cocode">' + esc(CO.code) + '</b></p><p class="k">Friends open Compound Island → 👫 Build with friends → Join, then type this code. Keep this game open while they play: it\'s your island, and it saves on your device.</p>'
+      : '<p>You\'re on <b>' + esc(CO.hostName) + '</b>\'s island (room <b>' + esc(CO.code) + '</b>). Blocks you build stay on their island.</p>') +
+    '<ul class="copl" id="coPl"></ul><h3 style="margin-top:8px">Say something</h3><div class="cosay">' + CO_SAY.map(function (t, i) { return '<button type="button" class="g" data-say="' + i + '">' + esc(t) + '</button>'; }).join('') + '</div>' +
+    '<ul class="cochat" id="coChat" aria-live="polite">' + (CO.chat || []).join('') + '</ul><div class="row"><button type="button" class="g" id="coLeaveB">🚪 Leave the room</button></div>';
+  el.querySelectorAll('[data-say]').forEach(function (b) { b.onclick = function () { coSend(+b.dataset.say); }; });
+  $('#coLeaveB').onclick = function () { saveRun(); menu(); };
+  coPlayers();
+}
+/* where everyone is: block people in the 3D view, with their name above them */
+function coFigs() {
+  if (!CO.on) return null;
+  var out = [], now = performance.now();
+  Object.keys(CO.pl).forEach(function (k) {
+    var q = CO.pl[k]; if (!q.p) return;
+    if (!q.s) q.s = q.p.slice(); var moving = false;
+    for (var i = 0; i < 3; i++) { var d = q.p[i] - q.s[i]; if (Math.abs(d) > 6) q.s[i] = q.p[i]; else { q.s[i] += d * 0.25; if (Math.abs(d) > 0.01) moving = true; } }
+    if (moving) dirty = true;
+    q.sy = q.sy == null ? q.yaw : q.sy + (Math.atan2(Math.sin(q.yaw - q.sy), Math.cos(q.yaw - q.sy))) * 0.3;
+    out.push({ k: k, p: q.s, yaw: q.sy, col: hexRGB(q.col), name: q.name, cs: q.col, bob: moving ? Math.abs(Math.sin(now / 120)) * 0.05 : 0 });
+  });
+  return out;
+}
+function coTags(figs) {
+  var tg = document.getElementById('coTags'); if (!tg) return;
+  if (!figs || !figs.length) { tg.innerHTML = ''; return; }
+  var m = cam.mvp(R.cv.width / R.cv.height), w = R.cv.clientWidth, h = R.cv.clientHeight, e = cam.eye(), html = '';
+  figs.forEach(function (f) {
+    var v = [f.p[0], f.p[1] + 1.95, f.p[2], 1], o = [0, 0, 0, 0]; for (var j = 0; j < 4; j++) o[j] = m[j] * v[0] + m[4 + j] * v[1] + m[8 + j] * v[2] + m[12 + j] * v[3];
+    if (o[3] <= 0.05) return; var x = (o[0] / o[3] * 0.5 + 0.5) * w, y = (0.5 - o[1] / o[3] * 0.5) * h; if (x < -40 || y < -20 || x > w + 40 || y > h + 20) return;
+    var dist = Math.hypot(f.p[0] - e[0], f.p[1] - e[1], f.p[2] - e[2]); if (dist > 45) return;
+    html += '<span style="left:' + Math.round(x) + 'px;top:' + Math.round(y) + 'px;border-color:' + f.cs + '">' + esc(f.name) + '</span>';
+  });
+  tg.innerHTML = html;
+}
+window.CIcoop = { CO: CO, screen: coScreen, send: coSend };
+addEventListener('pagehide', function () { if (CO.on) coLeave(); });
+
 function project(x, y, z) { var m = cam.mvp(R.cv.width / R.cv.height), v = [x, y, z, 1], o = [0, 0, 0, 0]; for (var j = 0; j < 4; j++) o[j] = m[j] * v[0] + m[4 + j] * v[1] + m[8 + j] * v[2] + m[12 + j]; var rc = R.cv.getBoundingClientRect(); return [rc.left + (o[0] / o[3] * 0.5 + 0.5) * rc.width, rc.top + (0.5 - o[1] / o[3] * 0.5) * rc.height]; }
 window.CIgame = { redraw: function () { dirty = true; }, setView: function (v) { setView(v, true); }, fpStep: function (d) { return fpStep(d); }, actCenter: function (t) { actCenter(t); }, spawn: function () { spawn(); }, S: S, P: P, B: B, tick: function () { tick(); }, chState: function () { return CH; }, chJoin: function (c) { chJoin(c); }, renderBook: function () { renderBook(); }, act: act, bond: bond, check: check, project: project, pickAt: pickAt, findCrystal: findCrystal, cam: function () { return cam; }, menu: menu, play: play, intro: intro };
 menu();
