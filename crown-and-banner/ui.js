@@ -215,13 +215,28 @@ function loop(now) {
 function pause(on) { var S = CB.S; S.paused = on === undefined ? !S.paused : on; G.acc = 0; hud(); }
 
 // ---------------- input ----------------
-var ptrs = {}, drag = null, pinch = null, moved = false, downAt = 0;
+var ptrs = {}, drag = null, pinch = null, moved = false, downAt = 0, armyDrag = null;
+function dropArmy() {
+  var S = CB.S, d = armyDrag, i = d.to, a0 = d.list[0]; R.pathPreview = null;
+  if (i < 0 || i === a0.p) { selectArmy(a0); return; }
+  // armies dragged together from one spot march as one
+  var here = d.list.filter(function (a) { return a.p === a0.p && !a.path.length && S.A.indexOf(a) >= 0; });
+  if (here.length > 1 && here.indexOf(a0) >= 0) here.forEach(function (o) { if (o !== a0) { a0.regs = a0.regs.concat(o.regs); S.A.splice(S.A.indexOf(o), 1); } });
+  if (CB.moveArmy(a0, i)) { snd('click'); selectArmy(a0); }
+  else toast('Your army cannot reach ' + P[i].n + '. You may need permission to cross, or a sea route.', 'info');
+  R.dirty = true;
+}
 function bindInput() {
   var cv = $('map');
   cv.addEventListener('pointerdown', function (e) {
     cv.setPointerCapture(e.pointerId); ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
     var ids = Object.keys(ptrs);
-    if (ids.length === 1) { drag = { x: e.clientX, y: e.clientY, cx: R.cam.x, cy: R.cam.y }; moved = false; downAt = performance.now(); }
+    if (ids.length === 1) {
+      drag = { x: e.clientX, y: e.clientY, cx: R.cam.x, cy: R.cam.y }; moved = false; downAt = performance.now(); armyDrag = null;
+      // pressing on one of our armies starts an army drag instead of moving the map
+      var tk = G.screen === 'game' && R.tokenAt(e.clientX, e.clientY);
+      if (tk) { var own = tk.list.filter(function (a) { return a.o === CB.S.player && !a.ret && !CB.inBattle(a); }); if (own.length) armyDrag = { list: own, x: e.clientX, y: e.clientY, on: false, to: -1 }; }
+    }
     else if (ids.length === 2) { var a = ptrs[ids[0]], b = ptrs[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: R.cam.z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; drag = null; moved = true; }
   });
   cv.addEventListener('pointermove', function (e) {
@@ -231,6 +246,15 @@ function bindInput() {
       var a = ptrs[ids[0]], b = ptrs[ids[1]]; var d = Math.hypot(a.x - b.x, a.y - b.y);
       var f = (pinch.z * d / pinch.d) / R.cam.z; R.zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, f);
       var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; R.cam.x -= (mx - pinch.mx) / R.cam.z; R.cam.y -= (my - pinch.my) / R.cam.z; pinch.mx = mx; pinch.my = my; R.clampCam(); R.dirty = true;
+      return;
+    }
+    if (armyDrag && drag) {
+      if (!armyDrag.on && Math.abs(e.clientX - armyDrag.x) + Math.abs(e.clientY - armyDrag.y) > 10) { armyDrag.on = true; moved = true; R.selArmy = armyDrag.list[0].id; R.dirty = true; }
+      if (armyDrag.on) {
+        var i = R.pick(e.clientX, e.clientY), a0 = armyDrag.list[0];
+        if (i !== armyDrag.to) { armyDrag.to = i; var r = i >= 0 && i !== a0.p ? CB.pathTo(a0, i) : null; R.pathPreview = r ? { from: a0.p, path: r.path, ok: true, days: Math.round(r.days) } : null; }
+        R.dirty = true;
+      }
       return;
     }
     if (drag) {
@@ -245,10 +269,12 @@ function bindInput() {
     var wasTap = drag && !moved && Object.keys(ptrs).length === 1;
     delete ptrs[e.pointerId]; cv.classList.remove('drag');
     if (Object.keys(ptrs).length < 2) pinch = null;
-    if (wasTap) tap(e.clientX, e.clientY, e.button === 2);
+    if (armyDrag && armyDrag.on && drag) dropArmy();
+    else if (wasTap) tap(e.clientX, e.clientY, e.button === 2);
+    armyDrag = null;
     if (!Object.keys(ptrs).length) drag = null;
   };
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function (e) { delete ptrs[e.pointerId]; drag = null; pinch = null; });
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function (e) { delete ptrs[e.pointerId]; drag = null; pinch = null; if (armyDrag) { armyDrag = null; R.pathPreview = null; R.dirty = true; } });
   cv.addEventListener('pointerleave', function () { $('tip').classList.add('hide'); if (R.hover >= 0) { R.hover = -1; R.dirty = true; } });
   cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   cv.addEventListener('wheel', function (e) { e.preventDefault(); R.zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.18 : 1 / 1.18); }, { passive: false });
@@ -264,6 +290,8 @@ function bindInput() {
     else if (/^Arrow|^[wasd]$/i.test(k)) { var s = 80 / R.cam.z; if (k === 'ArrowLeft' || k === 'a') R.cam.x -= s; if (k === 'ArrowRight' || k === 'd') R.cam.x += s; if (k === 'ArrowUp' || k === 'w') R.cam.y -= s; if (k === 'ArrowDown' || k === 's') R.cam.y += s; R.clampCam(); R.dirty = true; e.preventDefault(); }
     else if (k === 'm') { var ms = ['pol', 'dip', 'ter', 'dev', 'rel']; setMode(ms[(ms.indexOf(R.mode) + 1) % ms.length]); }
     else if (k === 'r') openPanel('realm');
+    else if (k === 'Tab' || k === '.' || k === ',') { e.preventDefault(); cycleArmy(k === ',' || e.shiftKey ? -1 : 1); }
+    else if (k === 'f') openPanel('armies');
   });
 }
 var hoverT = 0;
@@ -289,7 +317,7 @@ function tap(x, y, right) {
   if (G.screen !== 'game') return;
   var S = CB.S;
   // battle icon?
-  var bt = S.battles.find(function (b) { var p = R.worldToScreen(P[b.p].lx, P[b.p].ly); return Math.hypot(p[0] - x, p[1] - y + 4) < 22; });
+  var bt = S.battles.find(function (b) { var p = R.worldToScreen(P[b.p].lx, P[b.p].ly); return Math.hypot(p[0] - x, p[1] - 16 - y) < 22; });
   var a = R.armyAt(x, y);
   var sel = R.selArmy && CB.armyById(R.selArmy);
   if (a && (!sel || a.o === S.player || !right)) {
@@ -307,6 +335,80 @@ function tap(x, y, right) {
   }
   if (i < 0) { R.sel = -1; R.selArmy = null; R.dirty = true; closePanel(); return; }
   openProv(i);
+}
+function myArmies() { var S = CB.S; return S.A.filter(function (a) { return a.o === S.player && a.regs.length; }); }
+function cycleArmy(d) {
+  var l = myArmies(); if (!l.length) { toast('You have no armies right now. Recruit some in the Armies list.', 'info'); return; }
+  var i = l.findIndex(function (a) { return a.id === R.selArmy; });
+  var a = l[(i < 0 ? (d > 0 ? 0 : l.length - 1) : (i + d + l.length) % l.length)];
+  R.centerOn(a.p); selectArmy(a);
+}
+// recruit buttons with a how-many picker (1, 3, 5 or 10 at a time)
+function recruitBlock(p, noQueue) {
+  var S = CB.S, me = S.player, n = G.rn || 1, h = '<div class="rn"><span class="sub">How many:</span>';
+  [1, 3, 5, 10].forEach(function (k) { h += B(btn(String(k), function () { G.rn = k; }, 'sm' + (n === k ? ' on' : ''))); });
+  h += '</div><div class="row">';
+  ['i', 'c', 'a'].forEach(function (t) {
+    var r = CB.canRecruit(me, p, t), u = CB.UNIT[t];
+    h += B(btn((t === 'i' ? '🛡️ ' : t === 'c' ? '🐎 ' : '💣 ') + u.n + (n > 1 ? ' ×' + n : '') + '<small>' + (r.ok ? (u.cost * n) + ' gold · ' + fmt(1000 * n) + ' men' : esc(r.why)) + '</small>', function () {
+      var res = CB.recruitMany(me, p, t, n); if (!res.ok) return { why: res.why };
+      snd('coin'); toast('Training ' + res.n + ' ' + u.n.toLowerCase() + ' in ' + P[p].n + '. Ready in 30 days.' + (res.n < n ? ' Only ' + res.n + ' of ' + n + ': ' + res.why.toLowerCase() : ''), 'good', p);
+    }, 'rbtn', !r.ok));
+  });
+  h += '</div>';
+  var q = S.queue.filter(function (x) { return x.p === p && x.o === me; });
+  if (q.length && !noQueue) h += '<p class="sub">Training here: ' + queueText(q) + '</p>';
+  return h;
+}
+function queueText(q) {
+  var g = {}; q.forEach(function (x) { var k = x.t + '|' + x.done; g[k] = (g[k] || 0) + 1; });
+  return Object.keys(g).map(function (k) { var t = k.split('|'); return g[k] + ' ' + CB.UNIT[t[0]].n.toLowerCase() + ' (' + Math.max(0, +t[1] - CB.S.day) + ' days)'; }).join(', ');
+}
+function armyStatus(a) {
+  var S = CB.S;
+  if (CB.inBattle(a)) return ['Fighting', 'r'];
+  if (a.ret) return ['Retreating', 'y'];
+  if (a.path.length) return ['Marching to ' + P[a.path[a.path.length - 1]].n, 'b'];
+  if (S.sieges[a.p] && CB.hostileToProvince(a, a.p)) return ['Besieging ' + Math.round(S.sieges[a.p].prog) + '%', 'y'];
+  return ['Camped', ''];
+}
+function armiesPanel() {
+  var S = CB.S, me = S.player; if (!me || !S.N[me].alive) return null;
+  head('Our armies', me);
+  var list = myArmies(), regs = 0, men = 0;
+  list.forEach(function (a) { regs += a.regs.length; men += CB.menOf(a); });
+  var fl = CB.forceLimit(me), n = S.N[me];
+  var h = '<div class="kv"><b>Soldiers</b><span>⚔️ ' + fmt(men) + ' men in ' + list.length + ' armies</span><b>Regiments</b><span>' + regs + ' of ' + fl + ' you can pay for easily' + (regs > fl ? ' <span class="tag r">over the limit, costs more</span>' : '') + '</span><b>Ready to recruit</b><span>👥 ' + fmt(n.mp) + ' men · 🪙 ' + Math.floor(n.gold) + ' gold</span></div>';
+  h += '<div class="bar"><i style="width:' + Math.min(100, Math.round(regs / Math.max(1, fl) * 100)) + '%;background:' + (regs > fl ? '#e5534b' : 'var(--gold)') + '"></i></div>';
+  // recruit
+  var own = CB.provsOf(me).filter(function (i) { return S.pv[i].c === me; }).sort(function (a, b) { return S.pv[b].d - S.pv[a].d; });
+  if (G.rp === undefined || own.indexOf(G.rp) < 0) G.rp = CB.recruitSpot(me);
+  h += '<div class="sec"><h3>Recruit</h3>';
+  if (G.rp >= 0) {
+    h += '<label class="sub" for="rpSel">Train them in</label> <select id="rpSel" class="sel">' + own.map(function (i) { return '<option value="' + i + '"' + (i === G.rp ? ' selected' : '') + '>' + esc(P[i].n) + (i === CB.capitalOf(me) ? ' (capital)' : '') + (S.sieges[i] ? ' (under siege)' : '') + '</option>'; }).join('') + '</select>';
+    h += recruitBlock(G.rp, true);
+  } else h += '<p class="sub">You have no free province to recruit in.</p>';
+  var q = S.queue.filter(function (x) { return x.o === me; });
+  if (q.length) { var byP = {}; q.forEach(function (x) { (byP[x.p] = byP[x.p] || []).push(x); }); h += '<p class="sub">Training: ' + Object.keys(byP).map(function (p) { return esc(P[p].n) + ': ' + queueText(byP[p]); }).join(' · ') + '</p>'; }
+  h += '</div>';
+  // armies
+  h += '<div class="sec"><h3>Armies</h3>';
+  if (!list.length) h += '<p class="sub">No armies yet. Recruit some above.</p>';
+  else {
+    var stack = {}; list.forEach(function (a) { if (!a.path.length && !a.ret && !CB.inBattle(a)) (stack[a.p] = stack[a.p] || []).push(a); });
+    var canJoin = Object.keys(stack).some(function (p) { return stack[p].length > 1; });
+    var allAuto = list.every(function (a) { return a.auto; });
+    h += '<div class="row">' + (canJoin ? B(btn('🔗 Join armies that share a province', function () { Object.keys(stack).forEach(function (p) { var l = stack[p]; if (l.length < 2) return; var a0 = l[0]; l.slice(1).forEach(function (o) { a0.regs = a0.regs.concat(o.regs); S.A.splice(S.A.indexOf(o), 1); }); }); }, 'sm')) : '') + B(btn(allAuto ? '🤖 Stop the computer leading them' : '🤖 Let the computer lead all', function () { list.forEach(function (a) { a.auto = !allAuto; }); }, 'sm' + (allAuto ? ' on' : ''))) + '</div><div class="list" style="margin-top:8px">';
+    list.forEach(function (a) {
+      var st = armyStatus(a), cnt = { i: 0, c: 0, a: 0 }, mor = 0, mm = CB.maxMorale(a.o);
+      a.regs.forEach(function (r) { cnt[r.t]++; mor += Math.max(0, r.m); }); var mf = mor / (mm * a.regs.length);
+      handlers.push(function () { R.centerOn(a.p, 1.6); selectArmy(a); });
+      h += '<button type="button" class="item" data-h="' + (handlers.length - 1) + '"><span class="grow"><b>' + fmt(CB.menOf(a)) + ' men in ' + esc(P[a.p].n) + '</b><small>🛡️ ' + cnt.i + ' · 🐎 ' + cnt.c + ' · 💣 ' + cnt.a + ' · morale ' + Math.round(mf * 100) + '%' + (a.auto ? ' · 🤖' : '') + '</small><span class="bar" style="height:4px"><i style="width:' + Math.round(mf * 100) + '%;background:' + (mf > 0.6 ? '#6fd36a' : mf > 0.3 ? '#f0c040' : '#e5534b') + '"></i></span></span><span class="tag ' + st[1] + '">' + esc(st[0]) + '</span></button>';
+    });
+    h += '</div>';
+  }
+  h += '<p class="sub">Tip: press Tab to jump from army to army, or drag an army onto a province to march.</p>';
+  return h + '</div>';
 }
 function selectArmy(a) { R.selArmy = a.id; R.sel = -1; R.dirty = true; openPanel('army', a.id); if (a.o === CB.S.player) hint('Tap any province to march there.', 3000); }
 function setMode(m) { R.mode = m; R.mapChanged(); [].forEach.call($('modes').children, function (b) { b.classList.toggle('on', b.dataset.m === m); }); }
@@ -331,11 +433,17 @@ function bindUI() {
   $('me').onclick = function () { if (CB.S.player) openPanel('realm'); };
   $('realmBtn').onclick = function () { if (CB.S.player) openPanel('realm'); else openPanel('ledger'); };
   $('warsBtn').onclick = function () { openPanel('wars'); };
+  $('armiesBtn').onclick = function () { if (CB.S.player) openPanel('armies'); };
   $('logBtn').onclick = function () { openPanel('log'); };
   $('zin').onclick = function () { R.zoomAt(innerWidth / 2, innerHeight / 2, 1.4); };
   $('zout').onclick = function () { R.zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.4); };
   $('homeBtn').onclick = function () { var id = CB.S.player; if (id) { var c = CB.capitalOf(id); if (c >= 0) R.centerOn(c, 1.4); } };
-  [].forEach.call($('modes').children, function (b) { b.onclick = function () { setMode(b.dataset.m); }; });
+  [].forEach.call($('modes').children, function (b) { b.onclick = function () {
+    var md = $('modes');
+    // on small screens the modes fold into one button: tap it to open the list, tap a mode to pick it
+    if (innerWidth <= 700 && !md.classList.contains('open')) { md.classList.add('open'); return; }
+    md.classList.remove('open'); setMode(b.dataset.m);
+  }; });
   $('pClose').onclick = function () { closePanel(); if (R.selArmy) { R.selArmy = null; R.dirty = true; } };
   $('pBack').onclick = function () { G.stack.pop(); var top = G.stack.pop(); if (top) openPanel(top.t, top.a); else closePanel(); };
 }
@@ -347,8 +455,8 @@ function toggleGfx() { R.setHq(!R.hq); opts.gfx = R.hq ? 'fancy' : 'simple'; G.g
 function toast(t, kind, p) {
   var box = $('toasts'); var d = document.createElement('div'); d.className = kind || ''; d.textContent = t;
   d.onclick = function () { if (p >= 0) { R.centerOn(p, 1.6); openProv(p); } d.remove(); };
-  box.appendChild(d); while (box.children.length > 4) box.firstChild.remove();
-  setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { d.remove(); }, 450); }, kind === 'war' ? 9000 : 5500);
+  box.appendChild(d); while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { d.remove(); }, 450); }, kind === 'war' ? 8000 : 4500);
 }
 var hintT = 0;
 function hint(t, ms) { var h = $('hint'); h.textContent = t; h.classList.remove('hide'); clearTimeout(hintT); hintT = setTimeout(function () { h.classList.add('hide'); }, ms || 3000); }
@@ -418,7 +526,7 @@ function closePanel() { $('panel').classList.add('hide'); G.panel = null; G.stac
 function refreshPanel(auto) {
   if (!G.panel) return;
   if (auto && (G.panel.t === 'peace' || G.panel.t === 'log' || G.panel.t === 'nation-war')) return;
-  if (auto && document.activeElement && $('panel').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  if (auto && document.activeElement && $('panel').contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return;
   var st = $('pbody').scrollTop; renderPanel(); $('pbody').scrollTop = st;
 }
 function head(title, shieldId) {
@@ -444,10 +552,12 @@ function renderPanel() {
     else if (p.t === 'peace') h = peacePanel(p.a);
     else if (p.t === 'log') h = logPanel();
     else if (p.t === 'ledger') h = ledgerPanel();
+    else if (p.t === 'armies') h = armiesPanel();
   } catch (e) { h = '<p>Something went wrong showing this panel.</p>'; if (window.console) console.error(e); }
   if (h === null) { closePanel(); return; }
   $('pbody').innerHTML = h;
   bindHandlers(); drawShields();
+  var rps = $('rpSel'); if (rps) rps.onchange = function () { G.rp = +rps.value; refreshPanel(); };
   [].forEach.call($('pbody').querySelectorAll('input[type=checkbox][data-pp]'), function (el) { el.onchange = function () { var pz = G.peace; var v = +el.dataset.pp; if (el.checked) pz.terms.provs.push(v); else pz.terms.provs = pz.terms.provs.filter(function (x) { return x !== v; }); refreshPanel(); }; });
 }
 function openProv(i) { R.sel = i; R.selArmy = null; R.dirty = true; openPanel('prov', i); }
@@ -479,12 +589,7 @@ function provPanel(i) {
       if (built) h += '<button type="button" class="done" disabled>' + b.e + ' ' + b.n + '<small>Built</small></button>';
       else h += B(btn(b.e + ' ' + b.n + '<small>' + (cb.ok ? cb.cost + ' gold' : esc(cb.why)) + '</small>', function () { return CB.build(me, i, b.k); }, '', !cb.ok, b.d));
     });
-    h += '</div></div><div class="sec"><h3>Recruit (ready in 30 days)</h3><div class="row">';
-    ['i', 'c', 'a'].forEach(function (t) { var r = CB.canRecruit(me, i, t); var u = CB.UNIT[t]; h += B(btn((t === 'i' ? '🛡️ ' : t === 'c' ? '🐎 ' : '💣 ') + u.n + ' ' + u.cost, function () { return CB.recruit(me, i, t); }, '', !r.ok, r.ok ? '1,000 men' : r.why)); });
-    h += '</div>';
-    var q = S.queue.filter(function (x) { return x.p === i; });
-    if (q.length) h += '<p class="sub">Training: ' + q.map(function (x) { return CB.UNIT[x.t].n + ' (' + (x.done - S.day) + ' days)'; }).join(', ') + '</p>';
-    h += '</div>';
+    h += '</div></div><div class="sec"><h3>Recruit (ready in 30 days)</h3>' + recruitBlock(i) + '</div>';
   } else if (me && pv.o !== me && S.N[me].alive) {
     var acts = '';
     var fab = S.N[me].claims[i] > S.day;
@@ -523,16 +628,18 @@ function armyPanel(id) {
   else st = '⛺ Camped';
   h += '<p>' + st + '</p>';
   if (mine) {
+    var mineList = myArmies();
+    if (mineList.length > 1) { var ix = mineList.indexOf(a); h += '<div class="row">' + B(btn('‹ Previous army', function () { cycleArmy(-1); }, 'sm')) + '<span class="sub" style="flex:none">' + (ix + 1) + ' of ' + mineList.length + '</span>' + B(btn('Next army ›', function () { cycleArmy(1); }, 'sm')) + '</div>'; }
     var others = S.A.filter(function (x) { return x !== a && x.o === a.o && x.p === a.p && !x.path.length && !CB.inBattle(x) && !x.ret; });
     h += '<div class="row">';
     if (a.path.length && !a.ret) h += B(btn('✋ Stop', function () { a.path = []; a.prog = 0; a.ed = 0; }));
     if (a.regs.length > 1) h += B(btn('✂️ Split in half', function () { if (CB.inBattle(a)) return { why: 'Not during a battle.' }; var half = a.regs.splice(Math.floor(a.regs.length / 2)); var b = CB.spawnArmy(a.o, a.p, half); b.gen = a.gen; }));
     if (others.length) h += B(btn('🔗 Join ' + others.length + ' other' + (others.length > 1 ? 's' : '') + ' here', function () { others.forEach(function (o) { a.regs = a.regs.concat(o.regs); S.A.splice(S.A.indexOf(o), 1); }); }));
-    h += '</div><div class="row">';
+    h += '</div>';
     var pv = S.pv[a.p];
-    if (pv.o === S.player && pv.c === S.player) ['i', 'c', 'a'].forEach(function (t) { var r = CB.canRecruit(S.player, a.p, t); h += B(btn('+ ' + CB.UNIT[t].n, function () { return CB.recruit(S.player, a.p, t); }, 'sm', !r.ok, r.ok ? CB.UNIT[t].cost + ' gold, 30 days' : r.why)); });
-    h += '</div><div class="row">' + B(btn(a.auto ? '🤖 Computer leads this army: on' : '🤖 Let the computer lead it', function () { a.auto = !a.auto; }, a.auto ? 'on' : '')) + B(btn('Disband', function () { confirmBox('Send these ' + fmt(men) + ' soldiers home for good?', 'Disband', function () { S.A.splice(S.A.indexOf(a), 1); R.selArmy = null; closePanel(); R.dirty = true; }); }, 'red sm')) + '</div>';
-    h += '<p class="sub">Tap a province to march. Tap an enemy army to attack it. Tap this army again to let go of it.</p>';
+    if (pv.o === S.player && pv.c === S.player && !a.path.length) h += '<div class="sec"><h3>Add troops here (30 days)</h3>' + recruitBlock(a.p) + '</div>';
+    h += '<div class="row">' + B(btn(a.auto ? '🤖 Computer leads this army: on' : '🤖 Let the computer lead it', function () { a.auto = !a.auto; }, a.auto ? 'on' : '')) + B(btn('Disband', function () { confirmBox('Send these ' + fmt(men) + ' soldiers home for good?', 'Disband', function () { S.A.splice(S.A.indexOf(a), 1); R.selArmy = null; closePanel(); R.dirty = true; }); }, 'red sm')) + '</div>';
+    h += '<p class="sub">Tap a province to march, or drag the army there. Tap an enemy army to attack it. Tap this army again to let go of it.</p>';
   } else if (a.o !== 'REB' && S.player) h += '<div class="row">' + natItem(a.o) + '</div>';
   return h;
 }
@@ -771,21 +878,23 @@ function loadMenu() {
 function howTo() {
   modal('<h2>📖 How to play</h2><div style="max-height:60vh;overflow:auto;user-select:text">' +
     '<p><b>Time:</b> press ▶ to let days pass and ⏸ to stop. Use − and + for speed. The game pauses itself when something important happens.</p>' +
-    '<p><b>Armies:</b> tap your army (the banner with a gold edge), then tap a province to march there. Tap an enemy army to attack it. Battles start when enemies meet. Terrain matters: attacking into mountains, hills, forests and marshes is harder.</p>' +
+    '<p><b>Armies:</b> tap your army (the shield with a gold edge), then tap a province to march there, or drag the shield onto a province. Tap an enemy army to attack it. Battles start when enemies meet. Terrain matters: attacking into mountains, hills, forests and marshes is harder.</p>' +
+    '<p><b>Recruiting:</b> press 🛡️ Armies at the bottom. Pick a province, pick how many (1, 3, 5 or 10) and the kind of troops. New regiments are ready in 30 days. The list also shows every army you have; tap one to go to it.</p>' +
     '<p><b>Sieges:</b> park your army in an enemy province to besiege it. Forts take a long time, and cannons help. Captured provinces give you war score.</p>' +
     '<p><b>War and peace:</b> forge a claim on a province first so your people support the war. When your war score is high, open ⚔️ Wars and make peace to take the provinces you captured.</p>' +
     '<p><b>Money:</b> provinces pay taxes. Spend gold on buildings, more wealth, regiments and stability. Too much debt leads to bankruptcy.</p>' +
     '<p><b>Friends:</b> tap any country to see what it thinks of you. Improve relations, send gifts and make alliances. Conquering too fast scares your neighbors into a coalition.</p>' +
     '<p><b>Research:</b> 📜 Statecraft, ⛵ Seafaring and 🗡️ Warfare grow on their own. Pick one as your focus in 👑 Realm.</p>' +
-    '<p><b>Map:</b> drag to move, pinch or scroll to zoom. The buttons at the bottom left switch the map: countries, friends and enemies, terrain, wealth and faith.</p>' +
-    '<p><b>Keys:</b> Space pauses, 1 to 5 set speed, arrows or WASD move the map, + and − zoom, M changes the map, R opens your realm, Esc closes panels.</p>' +
+    '<p><b>Map:</b> drag to move, pinch or scroll to zoom. The map button at the bottom left switches the map: countries, friends and enemies, terrain, wealth and faith.</p>' +
+    '<p><b>Keys:</b> Space pauses, 1 to 5 set speed, arrows or WASD move the map, + and − zoom, M changes the map, R opens your realm, F opens your armies, Tab jumps to your next army, Esc closes panels.</p>' +
     '<p class="sub">The game ends in 1750, but you can keep playing.</p></div><div class="opts"><button type="button" class="gold" id="hOk">Got it</button></div>');
   $('hOk').onclick = function () { if (G.screen === 'game') closeModal(); else closeModal(); };
 }
 var TUT = [
   ['👑 Welcome!', 'You rule your nation from 1453. Your land is marked with your color and a gold star on your capital.'],
   ['⏯️ Time', 'Time is stopped. Press ▶ at the top to start it, and − or + to change speed.'],
-  ['⚔️ Armies', 'Tap one of your banners (gold edge) and then tap a province to march there.'],
+  ['⚔️ Armies', 'Tap one of your shields (gold edge), then tap a province to march there. You can also drag the shield onto a province.'],
+  ['🛡️ Recruit', 'Press Armies at the bottom to see all your armies and train 1, 3, 5 or 10 regiments at once.'],
   ['📍 Provinces', 'Tap any province to build, recruit, or look at its owner. Tap a country to make friends or declare war.'],
   ['📜 Claims', 'Before a war, forge a claim on a province you want. Then you can declare war without upsetting your people.']
 ];

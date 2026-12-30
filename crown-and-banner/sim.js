@@ -863,6 +863,18 @@ CB.recruit = function (id, p, t) {
   S.queue.push({ p: p, o: id, t: t, done: S.day + 30 });
   return { ok: true };
 };
+// recruit up to n regiments at once; stops at the first thing that runs out
+CB.recruitMany = function (id, p, t, n) {
+  var k = 0, why = '';
+  for (; k < n; k++) { var r = CB.recruit(id, p, t); if (!r.ok) { why = r.why; break; } }
+  return { ok: k > 0, n: k, why: why };
+};
+// the best place to recruit: the capital if it can, else the richest free province
+CB.recruitSpot = function (id) {
+  var c = CB.capitalOf(id); if (c >= 0 && S.pv[c].o === id && S.pv[c].c === id && !S.sieges[c]) return c;
+  var best = -1, bd = -1; for (var i = 0; i < S.pv.length; i++) { var pv = S.pv[i]; if (pv.o === id && pv.c === id && !S.sieges[i] && pv.d > bd) { bd = pv.d; best = i; } }
+  return best;
+};
 function tickQueue() {
   for (var k = S.queue.length - 1; k >= 0; k--) {
     var q = S.queue[k]; if (q.done > S.day) continue;

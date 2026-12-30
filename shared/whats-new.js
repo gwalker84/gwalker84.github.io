@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-30', i: '🛡️', n: 'Crown & Banner: easier armies and better graphics', k: 'upgrade', h: '/crown-and-banner/',
+    t: 'Crown & Banner runs faster and looks better, with painted maps, shaded borders and new army shields. Press Armies to see all your armies and train 1, 3, 5 or 10 regiments at once. Drag an army onto a province to march, or press Tab to jump from army to army.' },
   { d: '2026-12-30', i: '👑', n: 'Crown & Banner', k: 'game', h: '/crown-and-banner/',
     t: 'A grand strategy game just for fun. Pick one of almost 200 real nations of 1453, from France and the Ottomans to Ming China, the Inca and the Cherokee, and rule for 300 years. March armies across 1,200 provinces, fight battles where terrain and generals matter, besiege forts, forge claims, make alliances and peace deals, settle empty land and research better ships and weapons. Conquer too fast and your neighbors may team up against you.' },
   { d: '2026-12-30', i: '👫', n: 'Compound Island: Build with friends', k: 'upgrade', h: '/virtual-labs/compound-island/',
