@@ -78,6 +78,13 @@ ul.goals{list-style:none;padding:0}ul.goals li{margin:6px 0}ul.goals li.ok{color
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--card);color:var(--ink);border:2px solid #0b8a8f;border-radius:14px;padding:10px 14px;max-width:min(560px,92vw);box-shadow:0 6px 24px #0004;transition:.25s;z-index:2147482000;pointer-events:none;font-size:15px}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 body.ingame header{padding:8px max(4vw,14px)}body.ingame header p{display:none}body.ingame header h1{font-size:24px}
+fieldset.modes{border:0;padding:0;margin:6px 0;display:grid;gap:8px}.mode{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:14px;padding:8px 12px;cursor:pointer}.mode:has(input:checked){border-color:#0b8a8f;background:light-dark(#e6f5f5,#13303a)}.mode input{margin-top:5px;width:18px;height:18px}.mode small{display:block;color:var(--mut);font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.st em{font-style:normal;font-size:12px;margin-left:2px}.pos{color:var(--ok)}.neg{color:var(--bad)}.st.war{border-color:var(--bad);color:var(--bad)}
+.tbl td.num{text-align:right;white-space:nowrap}.prices{display:flex;flex-wrap:wrap;gap:6px}.pr{border:1px solid var(--line);border-radius:99px;padding:2px 9px;font-size:14px;background:var(--card)}.pr em{font-style:normal}
+.row-btn.idea.got{border-color:var(--ok);opacity:.8}.card.war{border-color:var(--bad)}.card.war h3{margin-top:0}
+.occring{fill:none;stroke-dasharray:3 2}.sg{pointer-events:none}
+.wl-bar{display:inline-block;vertical-align:middle;width:120px;height:10px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden}.wl-bar i{display:block;height:100%;width:var(--p);background:#0b8a8f}
 footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 12px 70px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
@@ -91,20 +98,27 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 12px 70px}
 <p>Pick a nation below. You might be a sailor king in Portugal, the Sapa Inca in the Andes, or the Caddo and Wichita villages of what is now Oklahoma.</p>
 <div class="row"><button type="button" id="cont" class="hide"><span id="contTxt">Continue</span></button><button type="button" class="g" id="howBtn">How to play</button></div>
 </div>
-<div class="card"><h2>One class period</h2><ul>
-<li>16 turns, 5 years each, from 1450 to 1530.</li>
-<li>Each turn: 2 orders, then a history card with one question.</li>
-<li>Your game saves on this device, so you can finish another day.</li>
-<li>Meet your nation's 3 goals for 3 stars.</li></ul></div>
+<div class="card"><h2>Pick a game length</h2>
+<fieldset class="modes"><legend class="sr">Game length</legend>
+<label class="mode"><input type="radio" name="mode" value="classic" checked> <span><b>One class period</b><small>16 turns of 5 years, 1450 to 1530. About 40 minutes.</small></span></label>
+<label class="mode"><input type="radio" name="mode" value="grand"> <span><b>Grand campaign</b><small>40 turns of 2 years, 1450 to 1530. More turns to build your nation. Play over several days.</small></span></label>
+</fieldset>
+<p class="small mut">Each turn: 2 orders and 1 envoy. A history card with one question comes every 5 years. Your game saves on this device. Meet your nation's 3 goals for 3 stars.</p></div>
 </div>
 <div id="nations"></div>
 <details class="how card" id="how"><summary>How to play</summary><ul>
-<li><b>Orders.</b> Each turn you give 2 orders: <b>Trade</b>, <b>Explore</b>, <b>Diplomacy</b>, <b>Build</b>, <b>Learn</b>, <b>Festival</b> or <b>Dispute a border</b>.</li>
+<li><b>Orders.</b> Each turn you give 2 orders: <b>Trade</b>, <b>Explore</b>, <b>Build</b>, <b>Develop a region</b>, <b>Learn an idea</b>, <b>Raise regiments</b>, <b>Trading post</b>, <b>Festival</b> or <b>Declare war</b>. You also get 1 <b>envoy</b> for diplomacy: envoys, gifts, trade agreements, family ties and alliances.</li>
+<li><b>Your realm.</b> Regions have development (1 to 6). More development means more taxes, food and regiments. Set taxes and your policy toward other peoples on the Realm tab, and see exactly where your wealth, food, knowledge and harmony come from.</li>
+<li><b>Markets.</b> Every good has a price. Trade routes earn the most when the partner has valuable goods you lack. Prices change with history, like spices getting cheaper after ships sail to India.</li>
+<li><b>Ideas.</b> 21 ideas in six branches (sea, land, government, learning, trade, defense) plus one idea that belongs only to your nation. Ideas your trade partners know cost less.</li>
+<li><b>Rulers and leaders.</b> Real rulers come and go on their real dates. Each new ruler, or each new generation of council leaders, picks a focus.</li>
+<li><b>Events.</b> Harvests, droughts, comets, visiting scholars, storms and more ask you to decide.</li>
 <li><b>Trade</b> earns wealth every turn. Crops, animals and ideas (like maize, horses and the printing press) spread along trade routes. That is cultural diffusion.</li>
 <li><b>Explore</b> to meet new nations. Coasts need coastal navigation. The open ocean needs open-ocean navigation and a harbor.</li>
 <li><b>The Columbian Exchange.</b> When the two halves of the world meet, crops and animals cross the ocean. So do diseases, and nations of the Americas suffer terrible epidemics, just as in real history.</li>
 <li><b>History cards.</b> Every turn brings a real event and a question. A right answer on the first try earns 2 knowledge.</li>
-<li><b>Disputes</b> are possible but costly. They lower harmony and make other nations trust you less. Most goals are won by trade, friendship and learning.</li>
+<li><b>Wars</b> are possible but costly. Each turn of war brings campaigns and sieges, shown on the Army tab, until someone makes peace. Wars lower harmony and make other nations trust you less. Most goals are won by trade, friendship and learning.</li>
+<li><b>Colonies and trading posts.</b> Empty islands (like the Azores or Cape Verde) become colonies that grow. Trading posts in friendly ports earn wealth every turn.</li>
 <li><b>Score.</b> At 1530 you earn legacy points for goals, regions, trade, allies, knowledge, wealth, harmony and right answers.</li>
 <li>Drag the map to move it. Pinch, use the mouse wheel, or press + and − to zoom. Tap a place to read about it.</li>
 </ul>
@@ -131,5 +145,5 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 12px 70px}
 <div id="toast" role="status" aria-live="polite"></div>
 <footer>Nations of 1450 · Walker Labs · Mr. Walker's Social Studies Lab · An original strategy game. History is simplified for learning.</footer>
 <script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
-<script src="map.js?v=1"></script><script src="data.js?v=1"></script><script src="cards.js?v=1"></script><script src="/shared/wl-gfx.js"></script><script src="/shared/wl-map-art.js?v=3"></script><script src="game.js?v=2"></script><script>if(window.WLGfx)WLGfx.button(document.getElementById("gfx"));</script>
+<script src="map.js?v=1"></script><script src="data.js?v=2"></script><script src="cards.js?v=1"></script><script src="data2.js?v=1"></script><script src="/shared/wl-gfx.js"></script><script src="/shared/wl-map-art.js?v=3"></script><script src="game.js?v=3"></script><script>if(window.WLGfx)WLGfx.button(document.getElementById("gfx"));</script>
 </body></html>
