@@ -4,6 +4,11 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-29', i: '🚻', n: 'Hall Pass', k: 'feature', h: '/labs/hall-pass/',
+    t: 'Need to leave the room? Open Hall Pass (in the Menu), pick where you are going and tap I\'m leaving now. A timer runs while you are out. Tap I\'m back when you get back to class.' },
+  { d: '2026-12-29', i: '📚', n: 'Reading levels', k: 'upgrade', h: '/labs/real-life/',
+    t: 'Science in Real Life, Geography in Real Life and Lesson Sheet readings now have three levels: Easier, On level and Harder. Pick one with the buttons above the reading. Harder adds a Go deeper paragraph and a Think deeper question.',
+    more: [['Geography in Real Life', '/geography/real-life/']] },
   { d: '2026-12-27', i: '🏰', n: 'Hollow Keep', k: 'game', h: '/hollow-keep/',
     t: 'A castle-defense game just for fun. In the day, build walls, Archer Towers, Bombards, Frost Spires and Storm Rods, and train Footmen, Bowmen and Clerics at a barracks. At night, monsters pour out of the gates and head for your keep, with a boss every 5 nights. Pick a Knight, Ranger or Mender hero, three maps and three difficulties, and hold out for 20 nights. Play alone, or host a room and have up to 3 friends join with the code.' },
   { d: '2026-12-23', i: '🚚', n: 'Food Truck Tycoon', k: 'game', h: '/math/food-truck-tycoon/',

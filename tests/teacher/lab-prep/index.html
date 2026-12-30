@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab Prep List · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#1a7a3d}
+.mini{font-size:13px;color:var(--mut)}
+.wk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.wk b{font:600 19px Fredoka,sans-serif;min-width:220px;text-align:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row label{display:grid;gap:4px;font-weight:600}
+.row select,.row input{width:auto;min-height:40px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.msg{font-weight:600;min-height:1.3em;margin:0}.ok{color:#1f7a45}.bad{color:var(--bad,#c92a2a)}
+.cls h2{margin:0}.cls .src{margin:2px 0 10px}
+.day{border-top:1px solid var(--line);padding:10px 0 4px}
+.day h3{font:600 16px Lexend,sans-serif;margin:0 0 2px}.day .focus{color:var(--mut);font-size:14px;margin:0 0 6px}
+.day .plan{font-size:13px;color:var(--mut);white-space:pre-wrap;margin:0 0 6px;max-height:3.2em;overflow:hidden}
+.items{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.items li{display:flex;gap:10px;align-items:flex-start}.items input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none}
+.items label{display:flex;gap:10px;align-items:flex-start;font-weight:500;cursor:pointer}
+.items .q{font-weight:700;min-width:3.2em;display:inline-block}.items .per{color:var(--mut);font-size:13px}
+.items li.got label span{text-decoration:line-through;color:var(--mut)}
+.items .x{margin-left:auto;font-size:13px;min-height:30px;padding:2px 10px}
+.none{color:var(--mut);font-size:14px;margin:4px 0}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.add input{flex:1 1 220px;min-height:40px}.add select{min-height:40px;width:auto}
+.shop{columns:2 260px;column-gap:28px;list-style:none;padding:0;margin:8px 0 0}.shop li{break-inside:avoid;padding:4px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px}
+.shop .q{font-weight:700;min-width:3em}
+@media print{.hd,.noprint,#tt-who{display:none!important}.card{break-inside:avoid-page;box-shadow:none;border:1px solid #bbb}.items input{appearance:none;width:14px;height:14px;border:1.5px solid #333;border-radius:3px}.day .plan{max-height:none}}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🧪 Lab Prep List</h1>
+  <p>The supplies each science class needs this week, day by day, from the state pacing guide week your lesson plan is on. Counts use your class sizes. Check items off as you gather them, add your own, and print it.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card noprint">
+      <div class="wk"><button id="prev" aria-label="Week before">◀</button><b id="wT" aria-live="polite">…</b><button id="next" aria-label="Week after">▶</button><button id="now">This week</button></div>
+      <div class="row" style="margin-top:12px"><label>Students per lab group<select id="gs"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+        <div class="btns" style="margin:0"><button class="pri" id="prt">🖨 Print</button><button id="copy">📋 Copy as text</button><span class="msg" id="msg" aria-live="polite"></span></div></div>
+    </section>
+    <section class="card" id="shopC" hidden><h2>Shopping and gathering list</h2><p class="mini" style="margin:2px 0 0">Everything below, added up across classes. Items checked off in a class are left out.</p><ul class="shop" id="shop"></ul></section>
+    <div id="out"><section class="card"><p>Loading your lesson plans and pacing guides…</p></section></div>
+  </div>
+</main>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/pacing-data.js"></script>
+<script src="/shared/lab-prep-data.js?v=1"></script>
+<script src="/shared/school-cal.js?v=1"></script>
+<script src="/shared/push-back.js?v=2"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,C=MWCAL,PB=MWPB,PACE=window.MW_PACE||{},LP=window.MW_LABPREP||{};
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday"],GN={sci5:"5th grade science",sci6:"6th grade science",sci7:"7th grade science",sci8:"8th grade science"};
+const keysOf=c=>{const n=c.toLowerCase();if(/career|histor|geograph|social/.test(n))return [];if(/7th|8th/.test(n))return ["sci7","sci8"];if(/5th/.test(n))return ["sci5"];if(/6th/.test(n))return ["sci6"];return []};
+const hourOf=c=>{const m=/(\d)(st|nd|rd|th)\s*hour/i.exec(c);return m?m[1]+m[2].toLowerCase():""};
+function codesIn(t){t=String(t||"");const out=new Set();(t.match(/\b\d\.[A-Z]{2,4}\d\.\d+\b/g)||[]).forEach(x=>out.add(x));t.replace(/(?:explorers|id=)\/?(\d)-([a-z]{2,4}\d)-(\d+)/gi,(m,g,d,n)=>{out.add(g+"."+d.toUpperCase()+"."+n);return m});return [...out]}
+function nearRun(ws,n){if(!ws.length)return [];const runs=[];ws.forEach(w=>{const r=runs[runs.length-1];if(r&&w===r[r.length-1]+1)r.push(w);else runs.push([w])});const dist=r=>n<r[0]?r[0]-n:n>r[r.length-1]?n-r[r.length-1]:0;return runs.sort((x,y)=>dist(x)-dist(y)||x[0]-y[0])[0]}
+let MON="",ROWS=[],ROSTER=[],PCK={start:{}},DOC=null,DOCKEY="",GS=4,TEXT="";
+try{GS=+localStorage.getItem("mwLabPrepGS")||4}catch(e){}$("gs").value=String(GS);
+function curMonday(){const t=C.ymd(new Date());let m=C.monday(t);if(C.dow(t)>4)m=C.add(m,7);let g=0;while(C.get().off.includes(m)&&g++<10)m=C.add(m,7);return m}
+TT.start(async()=>{
+  try{const [info,r,pc]=await Promise.all([TT.api({action:"lpInfo"}).catch(()=>({ok:false})),TT.api({action:"roster"}),TT.api({action:"docGet",key:"unit:pacing-check"}).catch(()=>({ok:false})),C.load(true)]);
+    ROSTER=r.ok?r.roster||[]:[];if(pc.ok&&pc.doc&&pc.doc.start)PCK=pc.doc;
+    const classes=(info.ok&&!info.error?info.classes:[])||[];
+    if(classes.length){const reads=await Promise.all(classes.map(c=>TT.api({action:"lpRead",cls:c}).catch(()=>({ok:false}))));
+      ROWS=classes.map((c,i)=>({cls:c,name:c.replace(/\s+/g," ").trim(),keys:keysOf(c),hour:hourOf(c),weeks:reads[i].ok?PB.cleanWeeks(reads[i].weeks):[]})).filter(x=>x.keys.length)}
+    if(!ROWS.length)ROWS=["sci5","sci6","sci7","sci8"].map(k=>({cls:k,name:GN[k][0].toUpperCase()+GN[k].slice(1),keys:[k],hour:"",weeks:[]}));
+    MON=curMonday();await week()}catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><p>Couldn't load (${esc(e.message||e)}). Check the internet and reload.</p></section>`}
+});
+$("prev").onclick=()=>{MON=C.add(MON,-7);week()};$("next").onclick=()=>{MON=C.add(MON,7);week()};$("now").onclick=()=>{MON=curMonday();week()};
+$("gs").onchange=()=>{GS=+$("gs").value;try{localStorage.setItem("mwLabPrepGS",String(GS))}catch(e){}draw()};
+$("prt").onclick=()=>print();
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(TEXT);$("msg").className="msg ok";$("msg").textContent="✓ Copied. Paste it into an email or a note."}catch(e){$("msg").className="msg bad";$("msg").textContent="Couldn't copy here. Use Print instead."}};
+async function week(){
+  const f=d=>C.pd(d).toLocaleDateString(undefined,{month:"short",day:"numeric"});$("wT").textContent=`Week of ${f(MON)} to ${f(C.add(MON,4))}`;
+  DOCKEY="unit:labprep-"+MON;$("out").innerHTML=`<section class="card"><p>Loading…</p></section>`;
+  try{const j=await TT.api({action:"docGet",key:DOCKEY});DOC=j.ok&&j.doc?j.doc:{}}catch(e){DOC={}}
+  DOC.pick=DOC.pick||{};DOC.got=DOC.got||{};DOC.add=DOC.add||{};draw();
+}
+let saveT=null;function save(){clearTimeout(saveT);saveT=setTimeout(async()=>{try{const j=await TT.api({action:"docSave",key:DOCKEY,title:"Lab Prep "+MON,doc:DOC});$("msg").className="msg"+(j.ok?" ok":" bad");$("msg").textContent=j.ok?"✓ Saved":"Couldn't save"}catch(e){}},700)}
+/* which state guide week this class is on: from the standards on this week's lesson plan, or the school week */
+function detect(r){
+  const sw=C.weekOf(MON)||0,started=+(PCK.start[r.name]||1),cw=Math.max(1,Math.min(36,sw-started+1));
+  const W=r.weeks.find(w=>w.start===MON);let codes=W?codesIn(W.standard):[];if(!codes.length&&W)codes=codesIn(W.days.join("\n"));
+  let best=null;r.keys.forEach(k=>{const ws=((PACE[k]||{}).weeks||[]).filter(w=>!w.r&&(w.s||[]).some(s=>codes.includes(s))).map(w=>w.n);const run=nearRun(ws,cw);if(run.length&&(!best||run.length>best.run.length))best={key:k,run}});
+  if(best)return {key:best.key,week:best.run[0],why:"matched "+codes.slice(0,3).join(", ")+" on your lesson plan",plan:W};
+  let k=r.keys[0];try{k=localStorage.getItem("mwLabPrepKey|"+r.name)||k}catch(e){}if(!r.keys.includes(k))k=r.keys[0];
+  return {key:k,week:cw,why:W?"no standard on your lesson plan this week, so it uses school week "+cw:"from school week "+cw,plan:W};
+}
+function studentsIn(r){return r.hour?ROSTER.filter(s=>s.hour===r.hour).length:0}
+function qty(item,n,g){const m=/^(\d+(?:\.\d+)?)\/(g|s)\s+(.*)$/.exec(item);if(!m)return {q:"",t:item,per:""};const each=+m[1],t=m[3];
+  if(!n)return {q:each+"",t,per:m[2]==="g"?"per group":"per student"};const k=m[2]==="g"?g:n;return {q:String(Math.ceil(each*k)),t,per:`${each} per ${m[2]==="g"?"group":"student"}`}}
+function draw(){
+  const shop={},txt=[`Lab Prep List: ${$("wT").textContent}`,""];let any=false;
+  $("out").innerHTML=ROWS.map((r,ri)=>{
+    const auto=detect(r),pk=DOC.pick[r.name]||{},key=r.keys.includes(pk.key)?pk.key:auto.key,wk=pk.week?+pk.week:auto.week,man=!!(pk.key||pk.week);
+    const G=(PACE[key]||{}).weeks||[],gw=G.find(w=>w.n===wk)||{},n=studentsIn(r),groups=n?Math.ceil(n/GS):0;
+    const sup=(LP[key]||{})[wk]||[],adds=DOC.add[r.name]||[];
+    txt.push(`${r.name}: ${GN[key]} week ${wk}${gw.t?" ("+gw.t+")":""}${n?`, ${n} students, ${groups} groups`:""}`);
+    const days=[0,1,2,3,4].map(d=>{
+      const its=[];sup.filter(e=>e[0]===d).forEach(e=>e.slice(1).forEach(it=>its.push({it,own:false})));adds.forEach((a,ai)=>{if(a.d===d)its.push({it:a.t,own:true,ai})});
+      const focus=(gw.d||[])[d]||"",plan=auto.plan?String(auto.plan.days[d]||"").split("\n").filter(x=>!/^https?:/.test(x.trim())).join("\n").trim():"";
+      if(its.length)txt.push("  "+DAYS[d]+(focus?": "+focus:""));
+      const lis=its.map((o,ii)=>{const id=r.name+"|"+wk+"|"+d+"|"+o.it,got=!!DOC.got[id],q=qty(o.it,n,groups);any=true;
+        txt.push(`    [${got?"x":" "}] ${q.q?q.q+" × ":""}${q.t}${q.per&&!n?" ("+q.per+")":""}`);
+        if(!got){const sk=q.t.toLowerCase();const s=shop[sk]||(shop[sk]={t:q.t,q:0,fixed:0,cls:new Set()});if(q.q)s.q+=+q.q;else s.fixed++;s.cls.add(r.name.replace(/\s*science\s*/i," ").trim())}
+        return `<li class="${got?"got":""}"><label><input type="checkbox" data-id="${esc(id)}"${got?" checked":""}><span>${q.q?`<span class="q">${esc(q.q)} ×</span>`:""}${esc(q.t)}${q.per?` <span class="per">(${esc(q.per)})</span>`:""}</span></label>${o.own?`<button class="x noprint" data-del="${ri}|${o.ai}" aria-label="Remove ${esc(o.it)}">Remove</button>`:""}</li>`}).join("");
+      return `<div class="day"><h3>${DAYS[d]}</h3>${focus?`<p class="focus">Pacing guide: ${esc(focus)}</p>`:""}${plan?`<p class="plan" title="${esc(plan)}">Your lesson plan: ${esc(plan)}</p>`:""}${lis?`<ul class="items">${lis}</ul>`:`<p class="none">No lab supplies.</p>`}</div>`}).join("");
+    txt.push("");
+    return `<section class="card cls"><h2>${esc(r.name)}</h2>
+      <p class="src mini">${esc(GN[key])}, pacing guide week ${wk}${gw.t?": <b>"+esc(gw.t)+"</b>":""} · ${man?"you picked this week":esc(auto.why)}${n?` · ${n} students, ${groups} groups of ${GS}`:r.hour?"":" · counts are per group and per student"}</p>
+      <div class="row noprint">${r.keys.length>1?`<label>Pacing guide<select data-k="${ri}">${r.keys.map(k=>`<option value="${k}"${k===key?" selected":""}>${GN[k]}</option>`).join("")}</select></label>`:""}
+        <label>Guide week<select data-w="${ri}">${G.map(w=>`<option value="${w.n}"${w.n===wk?" selected":""}>Week ${w.n}: ${esc(w.t)}</option>`).join("")}</select></label>${man?`<button data-auto="${ri}">Use my lesson plan's week</button>`:""}</div>
+      ${days}
+      <form class="add noprint" data-add="${ri}"><select aria-label="Day"><option value="0">Mon</option><option value="1">Tue</option><option value="2">Wed</option><option value="3">Thu</option><option value="4">Fri</option></select><input placeholder="Add your own item, like 2/g paper towels or 1 box of tissues" aria-label="New item"><button>Add</button></form>
+    </section>`}).join("")+`<p class="mini noprint">Counts: "1 per group" items are multiplied by the number of groups, "per student" items by the class size from your roster. Supplies are suggestions for each pacing guide week; change or add anything. Checks and your own items are saved for this week.</p>`;
+  const S=Object.values(shop).sort((a,b)=>a.t.localeCompare(b.t));
+  $("shopC").hidden=!S.length;$("shop").innerHTML=S.map(s=>`<li><span class="q">${s.q?s.q+" ×":""}</span><span>${esc(s.t)} <span class="mini">(${esc([...s.cls].join(", "))})</span></span></li>`).join("");
+  if(S.length)txt.push("Shopping and gathering list:",...S.map(s=>`  ${s.q?s.q+" × ":""}${s.t}`));
+  if(!any)txt.push("No lab supplies this week.");TEXT=txt.join("\n");
+}
+$("out").addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.id){if(t.checked)DOC.got[t.dataset.id]=1;else delete DOC.got[t.dataset.id];save();draw();return}
+  if(t.dataset.k!=null){const r=ROWS[+t.dataset.k];DOC.pick[r.name]=Object.assign({},DOC.pick[r.name],{key:t.value});try{localStorage.setItem("mwLabPrepKey|"+r.name,t.value)}catch(x){}save();draw();return}
+  if(t.dataset.w!=null){const r=ROWS[+t.dataset.w];DOC.pick[r.name]=Object.assign({},DOC.pick[r.name],{week:+t.value});save();draw()}});
+$("out").addEventListener("click",e=>{const b=e.target.closest("[data-del],[data-auto]");if(!b)return;
+  if(b.dataset.auto!=null){delete DOC.pick[ROWS[+b.dataset.auto].name];save();draw();return}
+  const [ri,ai]=b.dataset.del.split("|").map(Number),r=ROWS[ri];(DOC.add[r.name]||[]).splice(ai,1);save();draw()});
+$("out").addEventListener("submit",e=>{const f=e.target.closest("[data-add]");if(!f)return;e.preventDefault();const r=ROWS[+f.dataset.add],t=f.querySelector("input").value.trim().slice(0,120);if(!t)return;
+  (DOC.add[r.name]=DOC.add[r.name]||[]).push({d:+f.querySelector("select").value,t});save();draw()});
+}
+</script>
+</body>
+</html>

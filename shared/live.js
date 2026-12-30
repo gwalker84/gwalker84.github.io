@@ -101,5 +101,5 @@
   document.addEventListener('input', function () { if (Date.now() - lastSent > 8000) send(false); }, true);
   cfg(function () { setTimeout(function () { events.push(stamp() + ' opened'); send(false); }, 1500); setInterval(loop, 5000); });
   if (document.body) helpUI(); else document.addEventListener('DOMContentLoaded', helpUI);
-  window.mwLive = { send: send };
+  window.mwLive = { send: send, note: function (t) { events.push(stamp() + ' ' + String(t || '').slice(0, 120)); send(false); } };
 })();

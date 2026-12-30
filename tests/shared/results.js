@@ -30,6 +30,8 @@ window.sendResult = async function (d) {
   if (!url()) return "off";
   d.area = d.area || (/ELA/.test(String(d.grade || "")) ? "ela" : / Math/.test(String(d.grade || "")) ? "math" : /Geography|U\.S\. History|SS Vocab/.test(String(d.grade || "")) ? "ss" : "sci");
   d.sid = d.sid || Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  /* Test Lock Mode: how many times the student left the test goes on the results as a note */
+  if (window.MW_TESTLOCK && window.MW_TESTLOCK.on() && !/^sheet:/.test(String(d.id || ""))) { try { const n = window.MW_TESTLOCK.note(); if (n) { let m = String(d.missed || ""); if (m.length + n.length + 3 > 200) m = m.slice(0, Math.max(0, 196 - n.length)) + "…"; d.missed = m + (m ? " · " : "") + n; } window.MW_TESTLOCK.clear(); } catch (e) {} }
   if (window.MW_SIG && !d.sig && !/^lab-/.test(d.sid)) { try { d.sig = window.MW_SIG.take(); const rp = window.MW_SIG.replay(); if (rp) d.rp = rp; window.MW_SIG.reset(); } catch (e) {} }
   try { const j = await post(d); if (j && j.queued) return "queued"; window.MW_LAST_RESULT = j; if (j && j.fish) fishToast(j.fish); return "saved"; }
   catch (e) { const q = readQ(); q.push(d); writeQ(q); return "queued"; }

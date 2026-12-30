@@ -41,6 +41,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <script src="/shared/objectives.js"></script>
 <script src="/shared/careers-pace.js"></script>
 <script src="/shared/lesson-content.js"></script>
+<script src="/shared/lesson-levels.js?v=1"></script>
+<script src="/shared/reading-levels.js?v=1"></script>
 <script>
 {
 /* A lesson sheet built from one day of Mr. Walker's state pacing guide: ?p=sci6&w=19&d=0 (d: 0 = Monday … 4 = Friday). */
@@ -63,6 +65,11 @@ else{
  const KEY=`ls:${key}-${W.n}-${d}`;let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
  let stu={};try{stu=JSON.parse(localStorage.getItem("mwStudent")||"{}")}catch(e){}
  const C=(window.MW_LESSON||{})[`${key}-${W.n}-${d}`]||null;
+ /* reading levels (/shared/reading-levels.js): Easier swaps the paragraphs, Harder adds a Go deeper box */
+ const LV=(window.MW_LESSON_LV||{})[`${key}-${W.n}-${d}`]||null,RL=LV?window.MWRL:null;
+ const lvl=()=>RL?RL.level():"o",paras=()=>lvl()==="e"&&LV.e?LV.e:C.r;
+ const passInner=()=>{let si=0;return paras().map(par=>`<p>${(par.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g)||[par]).map(x=>`<span class="s" data-i="${si++}">${esc(x)}</span>`).join("")}</p>`).join("")};
+ const deepHTML=()=>lvl()==="x"&&RL?RL.deep(LV,esc):"";
  const T=s=>s.replace(/[.?!]$/,""),low=s=>/^\d|^7th:/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
  const Q=[
   ["warm","Warm-up","Before the lesson",`What do you already know about ${low(T(focus))}? Write at least two ideas, or a question you have.`],
@@ -88,8 +95,7 @@ else{
   g.d.forEach((p,i)=>{const w=String(p[0]).split(" "),lines=[];let cur="";w.forEach(x=>{if((cur+" "+x).trim().length>14&&cur){lines.push(cur);cur=x}else cur=(cur+" "+x).trim()});lines.push(cur);lines.slice(0,3).forEach((t,k)=>{o+=`<text x="${cx(i)}" y="${H-B+18+k*14}" text-anchor="middle" font-size="12" fill="currentColor">${esc(t)}</text>`})});
   o+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">${esc(g.x)}</text><text transform="translate(16 ${(Tp+H-B)/2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">${esc(g.y)}</text></svg>`;
   return `<div class="chart">${o}${g.n?`<div class="note">Source: ${esc(g.n)}</div>`:""}</div>`}
- let si=0;
- if(C){H.push(`<section class="card"><h2>Read: ${esc(C.t)}</h2><p class="sub">Read the passage. Press <b>Read to me</b> to hear it while each sentence lights up.</p><div class="ra"><button class="pri" id="play" type="button">🔊 Read to me</button><button id="stop" type="button" hidden>⏹ Stop</button><label>Speed <select id="rate"><option value=".75">Slow</option><option value=".9" selected>Normal</option><option value="1.1">Fast</option></select></label></div><div class="passage" id="pass">${C.r.map(par=>`<p>${(par.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g)||[par]).map(x=>`<span class="s" data-i="${si++}">${esc(x)}</span>`).join("")}</p>`).join("")}</div></section>`);
+ if(C){H.push(`<section class="card"><h2>Read: ${esc(C.t)}</h2><p class="sub">Read the passage. Press <b>Read to me</b> to hear it while each sentence lights up.</p><div class="ra"><button class="pri" id="play" type="button">🔊 Read to me</button><button id="stop" type="button" hidden>⏹ Stop</button><label>Speed <select id="rate"><option value=".75">Slow</option><option value=".9" selected>Normal</option><option value="1.1">Fast</option></select></label></div><div id="lvl"></div><div class="passage" id="pass">${passInner()}</div><div id="deep">${deepHTML()}</div></section>`);
   H.push(`<section class="card"><h2>Graph</h2><p class="sub">Study the graph. Read the title, both axis labels, and the numbers.</p>${chart(C.g)}</section>`)}
  let sec="";
  Q.forEach(([id,h,sub,q,big],i)=>{const head=Q[i][0]==="claim"?`<section class="card"><h2>Claim · Evidence · Reasoning</h2><p class="sub">Answer the question with a claim, back it up, and explain why.</p>`:"";
@@ -105,19 +111,22 @@ else{
  const upd=()=>{$("cnt").textContent=`${count()} of ${Q.length} answered`;try{localStorage.setItem(KEY,JSON.stringify(collect()))}catch(e){}};
  document.querySelectorAll("textarea,input,select").forEach(x=>x.addEventListener("input",upd));upd();
  $("print").onclick=()=>print();
- if(C&&$("play")){const synth=window.speechSynthesis,sp=[...document.querySelectorAll("#pass .s")];let reading=false;
+ if(C&&$("play")){const synth=window.speechSynthesis;let sp=[...document.querySelectorAll("#pass .s")],reading=false;
   const clr=()=>sp.forEach(x=>x.classList.remove("on"));
   const say=k=>{if(!reading||k>=sp.length){reading=false;clr();$("play").textContent="🔊 Read to me";$("stop").hidden=true;return}clr();sp[k].classList.add("on");const u=new SpeechSynthesisUtterance(sp[k].textContent);u.rate=+$("rate").value;u.onend=()=>say(k+1);synth.speak(u)};
   if(!synth){$("play").disabled=true}else{
   $("play").onclick=()=>{if(reading){if(synth.paused){synth.resume();$("play").textContent="⏸ Pause"}else{synth.pause();$("play").textContent="▶ Resume"}return}reading=true;$("play").textContent="⏸ Pause";$("stop").hidden=false;synth.cancel();say(0)};
   $("stop").onclick=()=>{reading=false;synth.cancel();clr();$("play").textContent="🔊 Read to me";$("stop").hidden=true};
-  sp.forEach((x,i)=>x.addEventListener("click",()=>{synth.cancel();reading=true;$("play").textContent="⏸ Pause";$("stop").hidden=false;say(i)}))}}
+  const bind=()=>{sp=[...document.querySelectorAll("#pass .s")];sp.forEach((x,i)=>x.addEventListener("click",()=>{synth.cancel();reading=true;$("play").textContent="⏸ Pause";$("stop").hidden=false;say(i)}))};bind();
+  window.__lsRebind=()=>{reading=false;synth.cancel();$("play").textContent="🔊 Read to me";$("stop").hidden=true;bind()}}}
+ if(C&&RL){const redraw=()=>{$("pass").innerHTML=passInner();$("deep").innerHTML=deepHTML();if(window.__lsRebind)window.__lsRebind();const L=$("lvl");L.innerHTML="";L.appendChild(RL.chips(redraw))};
+  redraw();RL.load().then(redraw);addEventListener("mwstudent",()=>RL.refresh().then(redraw))}
  $("turn").onclick=async()=>{const o=collect(),name=o.nm.trim();
   if(!name||!o.hr){$("msg").innerHTML='<span class="err">Type your name and choose your class hour at the top first.</span>';$("nm").scrollIntoView({block:"center"});return}
   const n=count();if(n<Q.length&&!confirm(`You have ${Q.length-n} box${Q.length-n===1?"":"es"} left blank. Turn in anyway?`))return;
   try{localStorage.setItem("mwStudent",JSON.stringify(Object.assign(stu,{name,hour:o.hr,grade})))}catch(e){}
   const pct=Math.round(100*n/Q.length);$("turn").disabled=true;$("msg").textContent="Sending to Mr. Walker…";
-  const written=Q.map((q,k)=>`${k+1}. ${q[1]}: ${q[3]}\n→ ${(o[q[0]]||"").trim()||"(blank)"}`).join("\n\n");
+  const written=(LV?`Reading level: ${RL.NAMES[lvl()]}\n\n`:"")+Q.map((q,k)=>`${k+1}. ${q[1]}: ${q[3]}\n→ ${(o[q[0]]||"").trim()||"(blank)"}`).join("\n\n");
   const st=window.sendResult?await window.sendResult({area,name,hour:o.hr,grade,test:`Lesson Sheet: Week ${W.n} ${DAYN[d]} – ${focus}`.slice(0,140),standards:W.s.join(", "),mc:"",fib:"",lab:"",bonus:"",score:pct,total:pct,missed:`Completed ${n} of ${Q.length} boxes (completion score; Mr. Walker reads the answers)`,id:KEY,written}):"off";
   $("msg").innerHTML=st==="saved"?"✓ Turned in! Mr. Walker can read your answers.":st==="queued"?"📶 No Wi-Fi right now. Your work is saved on this device and will send to Mr. Walker by itself when the Wi-Fi is back.":"Saved on this device only.";
   $("turn").disabled=false;$("turn").textContent="📤 Turn in again"};

@@ -57,6 +57,8 @@
 </main>
 <script>window.MW_NO_LAB_ROW = true; /* this page sends its own row */</script>
 <script src="/shared/real-life-stories.js?v=2"></script>
+<script src="/shared/real-life-levels.js?v=1"></script>
+<script src="/shared/reading-levels.js?v=1"></script>
 <script src="/shared/tracker.js"></script>
 <script>
 (function(){
@@ -81,6 +83,9 @@ function setRec(v){if(PREVIEW){PV[key()]=v;return}var a=ls('wlRL')||{};a[key()+'
 /* answers made before signing in move to the student who signs in, if that student has none yet */
 function claim(){if(PREVIEW||who()==='anon')return;var a=ls('wlRL')||{},ch=false;Object.keys(a).forEach(function(k){if(/\|anon$/.test(k)){var t=k.replace(/anon$/,who());if(!a[t])a[t]=a[k];delete a[k];ch=true}});if(ch)ls('wlRL',a)}
 function story(){return (R.weeks[W]||{})[G]}
+var LVD=window.WL_RL_LV||{},RL=window.MWRL;
+function lvl(){return RL&&LVD[key()]?RL.level():'o'}
+function paras(){var s=story(),l=lvl(),d=LVD[key()];return l==='e'&&d&&d.e?d.e:s.p}
 function nameSlug(s){return String(s.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,24)}
 
 /* class chips and week picker */
@@ -102,7 +107,8 @@ function talk(){
   var b=$('say');if(!b)return;
   if(b.getAttribute('aria-pressed')==='true'){stopTalk();return}
   var s=story();if(!s)return;
-  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(s.t+'. '+s.p.join(' ')+' Fun fact: '+s.f);u.rate=0.92;u.onend=u.onerror=function(){stopTalk()};speechSynthesis.speak(u);b.textContent='⏹ Stop reading';b.setAttribute('aria-pressed','true')}catch(e){}
+  var d=LVD[key()],xx=lvl()==='x'&&d?' Go deeper. '+d.x:'';
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(s.t+'. '+paras().join(' ')+xx+' Fun fact: '+s.f);u.rate=0.92;u.onend=u.onerror=function(){stopTalk()};speechSynthesis.speak(u);b.textContent='⏹ Stop reading';b.setAttribute('aria-pressed','true')}catch(e){}
 }
 
 function draw(){
@@ -112,9 +118,10 @@ function draw(){
   $('story').innerHTML='<div class="meta"><span class="wl-pill '+(s.k.indexOf('Oklahoma')===0?'orange':'blue')+'">'+(s.k.indexOf('Oklahoma')===0?'📍 ':'🔬 ')+esc(s.k)+'</span><a class="wl-pill purple" href="/search/?q='+encodeURIComponent(s.s)+'">'+esc(s.s)+'</a><span class="wl-pill">Week '+W+' · '+esc(s.top)+'</span></div>'+
     '<h2>'+esc(s.t)+'</h2>'+
     '<div class="tools">'+(CAN?'<button class="wl-btn sm ghost" type="button" id="say" aria-pressed="false">🔊 Read it to me</button>':'')+'<button class="wl-btn sm ghost" type="button" id="prn">🖨 Print</button></div>'+
-    s.p.map(function(t){return'<p class="t">'+esc(t)+'</p>'}).join('')+
+    '<div id="lvl"></div>'+paras().map(function(t){return'<p class="t">'+esc(t)+'</p>'}).join('')+(lvl()==='x'&&RL?RL.deep(LVD[key()],esc):'')+
     '<p class="fun"><b>⭐ Fun fact</b><span>'+esc(s.f)+'</span></p>'+
     '<p class="src">Facts checked with: '+s.src.map(esc).join('; ')+'.</p>';
+  if(RL&&LVD[key()])$('lvl').appendChild(RL.chips(function(){stopTalk();draw()}));
   if($('say'))$('say').onclick=talk;
   $('prn').onclick=function(){window.print()};
   drawQs();
@@ -162,7 +169,7 @@ function row(){
   var s=stu(),st=story(),r=rec();if(!s||!st||!r||!r.fin)return null;
   var right=st.q.filter(function(q,i){return r.a[i]===q.a}).length,n=st.q.length,pct=Math.round(100*right/n),L='ABCD';
   var miss=st.q.map(function(q,i){return r.a[i]===q.a?null:'Q'+(i+1)+' picked '+L[r.a[i]]+', answer '+L[q.a]}).filter(Boolean);
-  var written=['Science in Real Life · Week '+W+' · '+R.classes[G],'Story: '+st.t+' ('+st.s+')',''].concat(st.q.map(function(q,i){return(i+1)+'. '+q.q+'\nAnswered: '+L[r.a[i]]+'. '+q.o[r.a[i]]+(r.a[i]===q.a?' (right)':' (right answer: '+L[q.a]+'. '+q.o[q.a]+')')})).join('\n');
+  var written=['Science in Real Life · Week '+W+' · '+R.classes[G],'Story: '+st.t+' ('+st.s+')','Reading level: '+(RL?RL.NAMES[lvl()]:'On level'),''].concat(st.q.map(function(q,i){return(i+1)+'. '+q.q+'\nAnswered: '+L[r.a[i]]+'. '+q.o[r.a[i]]+(r.a[i]===q.a?' (right)':' (right answer: '+L[q.a]+'. '+q.o[q.a]+')')})).join('\n');
   return{id:'lab:/labs/real-life/?w='+W+'&g='+G,sid:'rl-w'+W+'-'+G+'-'+nameSlug(s)+'-'+String(s.hour||'').replace(/\W+/g,''),name:s.name,hour:s.hour,grade:s.grade,
     test:('Science in Real Life: '+st.t).slice(0,120),standards:'Science Lab',mc:right,fib:n,score:pct,total:pct,bonus:'',
     missed:(right+' of '+n+' right'+(miss.length?' · '+miss.join('; '):'')).slice(0,200),written:written.slice(0,3900),area:'sci'};
@@ -183,13 +190,14 @@ function paintSave(){
   d.innerHTML='⚠ Sign in so Mr. Walker can see your answers. <button type="button" id="sgn">Sign in</button>';
   $('sgn').onclick=function(){if(window.mwStudent)window.mwStudent.signIn()};
 }
-addEventListener('mwstudent',function(){claim();drawQs();var r=rec();if(r&&r.fin)send()});
+addEventListener('mwstudent',function(){claim();if(RL)RL.refresh().then(draw);drawQs();var r=rec();if(r&&r.fin)send()});
 /* the sign-in script may load after this one */
 setTimeout(function(){claim();drawQs();var r=rec();if(r&&r.fin)send()},1500);
 window.mwLiveProgress=function(){var r=rec()||{a:[]};return'Science in Real Life · Week '+W+' · '+r.a.filter(function(x){return x!=null}).length+' of 2 answered'};
 window.addEventListener('pagehide',stopTalk);
 
 claim();drawBar();draw();
+if(RL)RL.load().then(draw);
 })();
 </script>
 <script src="/shared/home-button.js" defer></script>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hall Pass · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#0b6e7a}
+.mini{font-size:13px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 14px;align-items:end}
+.grid2 label{display:grid;gap:4px;font-weight:600}
+.ck{display:inline-flex;gap:8px;align-items:center;font-weight:600}.ck input{width:20px;height:20px;min-height:0;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.msg{font-weight:600;min-height:1.3em;margin:10px 0 0}.ok{color:#1f7a45}.bad{color:var(--bad,#c92a2a)}
+.outs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));margin-top:10px}
+.oc{border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px;background:var(--card)}
+.oc b{font:600 19px Fredoka,sans-serif}.oc .tm{font:700 30px Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.oc.warn{border-color:#e8701a}.oc.warn .tm{color:#c25a0c}.oc.late{border-color:#c92a2a;background:color-mix(in srgb,#c92a2a 8%,var(--card))}.oc.late .tm{color:#c92a2a}
+.oc .row{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--soft)}
+.tag.red{background:#fde2e2;color:#8a1c1c}.tag.or{background:#ffe8d4;color:#8a3d06}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.tw table{width:100%;border-collapse:collapse;font-size:14px}
+.tw th,.tw td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tw th{background:var(--soft);font-size:13px}
+.wk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.wk b{font:600 18px Fredoka,sans-serif;min-width:200px;text-align:center}
+#board{position:fixed;inset:0;z-index:9000;background:#0d1b2e;color:#fff;padding:28px clamp(16px,4vw,48px);overflow:auto}
+#board h2{font:700 clamp(30px,4vw,52px) Fredoka,sans-serif;margin:0 0 18px;color:#fff}
+#board .bl{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+#board .bi{background:#1b2f4d;border-radius:20px;padding:18px 22px;border:3px solid transparent}
+#board .bi.warn{border-color:#f2a23a}#board .bi.late{border-color:#ff6b6b}
+#board .bi .n{font:700 clamp(26px,3vw,40px) Fredoka,sans-serif}#board .bi .p{font-size:22px;opacity:.85}
+#board .bi .t{font:700 clamp(40px,5vw,64px) Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+#board .none{font-size:28px;opacity:.8}
+#board .x{position:fixed;top:14px;right:14px}
+@media print{.hd,.noprint,#board{display:none!important}.card{break-inside:avoid}}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🚻 Hall Pass</h1>
+  <p>Students tap out and back in on Walker Labs (Menu → Hall Pass). See who's out right now and for how long, how often each student goes, and set the rules.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card" id="cOut">
+      <div class="btns" style="margin-top:0;justify-content:space-between"><h2 style="margin:0">Out right now</h2><span class="noprint"><button id="bBoard">📺 Show on the board</button></span></div>
+      <p class="mini" id="outNote" aria-live="polite">Loading…</p>
+      <div class="outs" id="outs"></div>
+      <details class="noprint" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Send a student out from here (no device needed)</summary>
+        <div class="grid2" style="margin-top:10px"><label>Hour<select id="mH"></select></label><label>Student<select id="mS"></select></label><label>Going to<select id="mP"></select></label><button class="pri" id="mGo">Start pass</button></div>
+      </details>
+    </section>
+    <section class="card">
+      <div class="btns" style="margin-top:0;justify-content:space-between"><h2 style="margin:0">Today</h2><label class="noprint" style="font-weight:600">Hour <select id="tH"></select></label></div>
+      <div id="today"></div>
+    </section>
+    <section class="card">
+      <h2>How often</h2>
+      <div class="wk noprint"><button id="wPrev" aria-label="Week before">◀</button><b id="wT" aria-live="polite"></b><button id="wNext" aria-label="Week after">▶</button><button id="wNow">This week</button>
+        <label style="font-weight:600;margin-left:8px">Hour <select id="wH"></select></label></div>
+      <div id="week"></div>
+      <div class="btns noprint"><button id="csv">⬇ Download (CSV)</button><button id="prt">🖨 Print</button><span class="msg" id="wMsg" style="margin:0"></span></div>
+    </section>
+    <section class="card noprint">
+      <h2>Rules</h2>
+      <p style="margin:0 0 12px"><label class="ck"><input type="checkbox" id="sOn"> Students can use the hall pass</label></p>
+      <div class="grid2">
+        <label>Minutes before a pass is late<input type="number" id="sMax" min="1" max="60"></label>
+        <label>Out at once, per class<select id="sAt"><option value="1">1 at a time</option><option value="2">2 at a time</option><option value="3">3 at a time</option><option value="0">No limit</option></select></label>
+        <label>Passes per student per week<input type="number" id="sWk" min="0" max="50"><span class="mini">0 = no limit</span></label>
+        <label>Places students can pick<input id="sPl"><span class="mini">Separate them with commas</span></label>
+        <label id="sArL" hidden>Subject on the Live tab<select id="sAr"></select></label>
+      </div>
+      <div class="btns"><button class="pri" id="sSave">Save rules</button><span class="msg" id="sMsg" aria-live="polite"></span></div>
+      <p class="mini">Students see the limits when they tap out. The one-at-a-time and weekly limits use this page's count, so they work best while this page is open in class (it updates about every 15 seconds). With this page closed, each student's own device still counts their passes. Trips are saved for the whole school year.</p>
+    </section>
+  </div>
+</main>
+<div id="board" hidden role="dialog" aria-modal="true" aria-labelledby="boardH"><button class="x" id="bX">Close board</button><h2 id="boardH">🚻 Out right now</h2><div class="bl" id="bl"></div></div>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="/shared/hall-pass.js?v=1"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,H=MWHP;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+let S=H.settings(null),SDOC=null,ROSTER=[],LOGS={},DIRTY={},LIVE={},NOWPUB="",NOWAT=0,WK=H.monday(new Date()),FIRST=true,POLL=null,TICK=null,SAVET=null;
+const name1=n=>{const p=String(n||"").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1][0]+".":p[0]||""};
+const hourSort=(a,b)=>HOURS.indexOf(a)-HOURS.indexOf(b);
+async function getDoc(k){const j=await TT.api({action:"docGet",key:k});return j.ok?j.doc:null}
+async function log(k){if(LOGS[k])return LOGS[k];const d=await getDoc(k);LOGS[k]=d&&d.t?d:{t:{}};return LOGS[k]}
+function saveSoon(){clearTimeout(SAVET);SAVET=setTimeout(saveLogs,4000)}
+async function saveLogs(){for(const k of Object.keys(DIRTY)){delete DIRTY[k];const d=H.trim(LOGS[k]);try{const j=await TT.api({action:"docSave",key:k,title:"Hall Pass week of "+k.slice(8),doc:d});if(!j.ok)DIRTY[k]=1}catch(e){if(e.message!=="signin")DIRTY[k]=1}}}
+TT.start(async()=>{
+  try{
+    const [sd,r]=await Promise.all([getDoc("unit:hall-pass"),TT.api({action:"roster"})]);
+    SDOC=sd;S=H.settings(sd);ROSTER=r.ok?r.roster||[]:[];
+    const ar=TT.areas();if(!sd&&ar.length&&!ar.includes("sci")){S.area=ar[0];await TT.api({action:"docSave",key:"unit:hall-pass",title:"Hall Pass rules",doc:S})}
+    fillRules();fillHours();await log(H.weekKey(new Date()));await poll();
+    POLL=setInterval(poll,15000);TICK=setInterval(drawOut,1000);
+    if(new URLSearchParams(location.search).get("board")==="1")board(true);
+  }catch(e){if(e.message!=="signin")$("outNote").textContent="Couldn't load the hall pass ("+(e.message||e)+"). Check the internet and reload."}
+});
+function fillHours(){
+  const hs=[...new Set(ROSTER.map(s=>s.hour))].filter(Boolean).sort(hourSort),opt=hs.map(h=>`<option>${esc(h)}</option>`).join("");
+  $("tH").innerHTML=`<option value="">All hours</option>`+opt;$("wH").innerHTML=`<option value="">All hours</option>`+opt;
+  $("mH").innerHTML=opt;const pick=()=>{$("mS").innerHTML=ROSTER.filter(s=>s.hour===$("mH").value).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option>${esc(s.name)}</option>`).join("")};
+  $("mH").onchange=pick;pick();$("mP").innerHTML=S.places.map(p=>`<option>${esc(p)}</option>`).join("");
+  $("tH").onchange=drawToday;$("wH").onchange=drawWeek;
+}
+function fillRules(){
+  $("sOn").checked=S.on;$("sMax").value=S.max;$("sAt").value=String(S.atOnce);$("sWk").value=S.perWeek;$("sPl").value=S.places.join(", ");
+  const ar=TT.areas(),AN={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};
+  if(ar.length>1){$("sArL").hidden=false;$("sAr").innerHTML=ar.map(a=>`<option value="${a}">${AN[a]}</option>`).join("");$("sAr").value=S.area}
+}
+$("sSave").onclick=async()=>{
+  const d=H.settings({on:$("sOn").checked,max:$("sMax").value,atOnce:$("sAt").value,perWeek:$("sWk").value,places:$("sPl").value.split(","),area:$("sArL").hidden?S.area:$("sAr").value});
+  $("sMsg").className="msg";$("sMsg").textContent="Saving…";
+  try{const j=await TT.api({action:"docSave",key:"unit:hall-pass",title:"Hall Pass rules",doc:d});if(!j.ok)throw new Error(j.error);
+    const areaCh=d.area!==S.area;S=d;SDOC=d;fillRules();$("mP").innerHTML=S.places.map(p=>`<option>${esc(p)}</option>`).join("");
+    $("sMsg").className="msg ok";$("sMsg").textContent="✓ Saved. Students get the new rules the next time they open the hall pass.";if(areaCh){FIRST=true;poll()}publish(true);drawOut()}
+  catch(e){$("sMsg").className="msg bad";$("sMsg").textContent="Couldn't save ("+(e.message||e)+")."}
+};
+
+/* ---------- reading the trips ---------- */
+async function poll(){
+  let j;try{j=await TT.api({action:"live",area:S.area,hours:FIRST?24:1})}catch(e){if(e.message!=="signin")$("outNote").textContent="Can't reach your Google Sheet right now. Trying again…";return}
+  if(!j.ok){$("outNote").textContent=j.error==="access"?"Your account can't see this subject's Live tab. Pick another subject under Rules.":"Couldn't read the Live tab ("+j.error+").";return}
+  FIRST=false;const T=H.trips(j.rows);Object.assign(LIVE,T);
+  const byWeek={};Object.values(T).forEach(t=>{(byWeek[H.weekKey(t.o)]=byWeek[H.weekKey(t.o)]||[]).push(t)});
+  for(const k of Object.keys(byWeek)){const L=await log(k);if(H.merge(L,byWeek[k]))DIRTY[k]=1}
+  if(Object.keys(DIRTY).length)saveSoon();
+  drawOut();drawToday();drawWeek();publish(false);
+}
+function cur(){return LOGS[H.weekKey(new Date())]||{t:{}}}
+function outNow(){const t=cur().t,cut=Date.now()-12*36e5;return Object.keys(t).filter(k=>!t[k].b&&t[k].o>cut).map(k=>Object.assign({s:k},t[k])).sort((a,b)=>a.o-b.o)}
+function lateCls(ms){const lim=S.max*6e4;return ms>lim?"late":ms>lim-2*6e4?"warn":""}
+function drawOut(){
+  const L=outNow(),now=Date.now();
+  $("outNote").textContent=L.length?`${L.length} student${L.length===1?" is":"s are"} out. Late after ${S.max} minutes.`:"Nobody is out right now."+(S.on?"":" The hall pass is off for students (Rules below).");
+  const sig=L.map(t=>t.s).join();
+  if($("outs").dataset.sig!==sig){$("outs").dataset.sig=sig;
+    $("outs").innerHTML=L.map(t=>`<div class="oc" data-s="${esc(t.s)}"><div class="row"><b>${esc(t.n)}</b><span class="tag">${esc(t.h)} hour</span></div><span>${esc(t.p)} · out at ${H.time(t.o)}${t.by?" · sent from here":""}</span><span class="tm" data-o="${t.o}"></span><span class="sig mini"></span><div class="row noprint"><button class="sm" data-back="${esc(t.s)}">Mark back</button></div></div>`).join("");}
+  $("outs").querySelectorAll(".oc").forEach(el=>{const t=L.find(x=>x.s===el.dataset.s);if(!t)return;const ms=now-t.o;el.className="oc "+lateCls(ms);el.querySelector(".tm").textContent=H.clock(ms)+(ms>S.max*6e4?" · late":"");
+    const lv=LIVE[t.s];el.querySelector(".sig").textContent=!t.by&&lv&&now-lv.l>4*6e4?"Their page hasn't checked in for "+H.mins(now-lv.l)+" min (closed or no Wi-Fi). Their pass is still counting.":""});
+  if(!$("board").hidden)drawBoard(L);
+}
+$("outs").addEventListener("click",async e=>{const b=e.target.closest("[data-back]");if(!b)return;b.disabled=true;await markBack(b.dataset.back)});
+async function markBack(sid){const L=cur();const t=L.t[sid];if(!t)return;t.b=Date.now();t.m=1;DIRTY[H.weekKey(t.o)]=1;await saveLogs();
+  const back=(BACK=BACK.concat([{s:sid,at:Date.now()}]).filter(x=>x.at>Date.now()-12*36e5).slice(-30));publish(true);drawOut();drawToday();drawWeek()}
+let BACK=[];
+$("mGo").onclick=async()=>{const n=$("mS").value,h=$("mH").value,p=$("mP").value;if(!n)return;const k=H.weekKey(new Date()),L=await log(k);
+  H.merge(L,[{s:"hpT-"+Date.now().toString(36),n,h,p,o:Date.now(),b:0,by:"t"}]);DIRTY[k]=1;await saveLogs();drawOut();drawToday();drawWeek();publish(true)};
+
+/* what students may see: how many are out in each hour, each student's count this week under a scrambled key, and trips marked back */
+async function publish(force){
+  const L=outNow(),out={};L.forEach(t=>{out[t.h]=(out[t.h]||0)+1});
+  const wk={},T=cur().t;for(const k of Object.keys(T)){const t=T[k],hk=await H.hash(t.n,t.h);wk[hk]=(wk[hk]||0)+1}
+  const body={out,wk,back:BACK.map(x=>x.s)},sig=JSON.stringify(body);
+  if(!force&&sig===NOWPUB&&Date.now()-NOWAT<5*6e4)return;
+  NOWPUB=sig;NOWAT=Date.now();
+  try{await TT.api({action:"docSave",key:"unit:hall-pass-now",title:"Hall Pass (who's out count)",doc:Object.assign({at:Date.now()},body)})}catch(e){}
+}
+
+/* ---------- today and the week ---------- */
+function rowsOf(L,h){return Object.keys(L.t).map(k=>Object.assign({s:k},L.t[k])).filter(t=>!h||t.h===h)}
+function dur(t){return t.b?H.mins(t.b-t.o)+" min":"still out"}
+function drawToday(){
+  const day=H.ymd(new Date()),h=$("tH").value,R=rowsOf(cur(),h).filter(t=>H.ymd(t.o)===day).sort((a,b)=>b.o-a.o);
+  $("today").innerHTML=R.length?`<div class="tw"><table><thead><tr><th>Student</th><th>Hour</th><th>Place</th><th>Out</th><th>Back</th><th>Time out</th></tr></thead><tbody>${R.map(t=>{const late=t.b&&t.b-t.o>S.max*6e4;return `<tr><td>${esc(t.n)}</td><td>${esc(t.h)}</td><td>${esc(t.p)}</td><td>${H.time(t.o)}</td><td>${t.b?H.time(t.b)+(t.m?" <span class='tag'>marked by you</span>":""):"—"}</td><td>${dur(t)}${late?" <span class='tag red'>late</span>":""}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="sub">No hall passes yet today${h?" for "+esc(h)+" hour":""}.</p>`;
+}
+async function drawWeek(){
+  const k=H.weekKey(WK),f=d=>d.toLocaleDateString(undefined,{month:"short",day:"numeric"}),e=new Date(WK);e.setDate(e.getDate()+4);$("wT").textContent=`Week of ${f(WK)} to ${f(e)}`;
+  const L=await log(k),h=$("wH").value,R=rowsOf(L,h),by={};
+  R.forEach(t=>{const kk=H.skey(t.n,t.h),o=by[kk]||(by[kk]={n:t.n,h:t.h,c:0,m:0,lg:0,late:0,pl:{}});o.c++;const m=t.b?H.mins(t.b-t.o):0;o.m+=m;o.lg=Math.max(o.lg,m);if(t.b&&t.b-t.o>S.max*6e4)o.late++;o.pl[t.p]=(o.pl[t.p]||0)+1});
+  R.forEach(t=>{if(!t.b)by[H.skey(t.n,t.h)].out=1});const A=Object.values(by).sort((a,b)=>b.c-a.c||b.m-a.m||a.n.localeCompare(b.n));WEEK={k,R,A};
+  $("wMsg").textContent=R.length?`${R.length} pass${R.length===1?"":"es"} by ${A.length} student${A.length===1?"":"s"}`:"";
+  $("week").innerHTML=A.length?`<div class="tw"><table><thead><tr><th>Student</th><th>Hour</th><th>Passes</th><th>Total time</th><th>Longest</th><th>Where</th></tr></thead><tbody>${A.map(o=>`<tr><td>${esc(o.n)}</td><td>${esc(o.h)}</td><td>${o.c}${S.perWeek&&o.c>S.perWeek?` <span class="tag red">over ${S.perWeek}</span>`:""}</td><td>${o.m} min${o.out?" <span class='tag'>still out</span>":""}</td><td>${o.lg} min${o.late?` <span class="tag or">${o.late} late</span>`:""}</td><td>${Object.keys(o.pl).map(p=>esc(p)+(o.pl[p]>1?" ×"+o.pl[p]:"")).join(", ")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="sub">No hall passes this week${h?" for "+esc(h)+" hour":""}.</p>`;
+}
+let WEEK=null;
+$("wPrev").onclick=()=>{WK.setDate(WK.getDate()-7);drawWeek()};$("wNext").onclick=()=>{WK.setDate(WK.getDate()+7);drawWeek()};$("wNow").onclick=()=>{WK=H.monday(new Date());drawWeek()};
+$("prt").onclick=()=>print();
+$("csv").onclick=()=>{if(!WEEK||!WEEK.R.length){$("wMsg").textContent="No passes to download this week.";return}
+  const q=v=>/[",\n]/.test(v=String(v))?'"'+v.replace(/"/g,'""')+'"':v;
+  const rows=[["Student","Hour","Place","Date","Out","Back","Minutes","Marked back by teacher"]].concat(WEEK.R.sort((a,b)=>a.o-b.o).map(t=>[t.n,t.h,t.p,H.ymd(t.o),H.time(t.o),t.b?H.time(t.b):"",t.b?H.mins(t.b-t.o):"",t.m?"yes":""]));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="hall-pass-"+WEEK.k.slice(8)+".csv";a.click()};
+
+/* ---------- projector board ---------- */
+function board(on){$("board").hidden=!on;if(on){drawBoard(outNow());$("bX").focus()}}
+$("bBoard").onclick=()=>board(true);$("bX").onclick=()=>board(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("board").hidden)board(false)});
+function drawBoard(L){const now=Date.now();$("bl").innerHTML=L.length?L.map(t=>{const ms=now-t.o;return `<div class="bi ${lateCls(ms)}"><div class="n">${esc(name1(t.n))}</div><div class="p">${esc(t.p)} · ${esc(t.h)} hour</div><div class="t">${H.clock(ms)}</div></div>`}).join(""):`<p class="none">Nobody is out. ✅</p>`}
+}
+</script>
+</body>
+</html>

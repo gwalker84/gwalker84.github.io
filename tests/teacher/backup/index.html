@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Semester Backup · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#2d4a6a}
+.mini{font-size:13px;color:var(--mut)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.big{font-size:18px;padding:12px 22px}
+.steps{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.steps li{display:flex;gap:10px;align-items:center;font-size:15px}
+.steps li .i{width:24px;text-align:center}
+.pbar{height:12px;border-radius:999px;background:var(--soft);overflow:hidden;margin:10px 0}.pbar i{display:block;height:100%;width:0;background:#2f6fde;transition:width .3s}
+.msg{font-weight:600;min-height:1.3em;margin:10px 0 0}.ok{color:#1f7a45}.bad{color:var(--bad,#c92a2a)}
+.tw{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.tw table{width:100%;border-collapse:collapse;font-size:14px}
+.tw th,.tw td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.tw th{background:var(--soft);font-size:13px;position:sticky;top:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.cards div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.cards b{display:block;font:700 24px Fredoka,sans-serif}
+@media (prefers-reduced-motion:reduce){.pbar i{transition:none}}
+@media print{.hd,.noprint{display:none!important}.tw{max-height:none;overflow:visible}}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>💾 Semester Backup</h1>
+  <p>One button saves a copy of every student's scores, progress and Lab Coins to a file on your computer, so you have a record before 2nd semester starts.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card">
+      <h2>Save a backup</h2>
+      <p class="sub" style="margin-top:0">What goes in the file: your class rosters, every turned-in score with written answers and your grade changes, your gradebook columns, assignments, pacing guides, each student's Lab Coins and XP, class points, streaks, goals, accommodations, and your saved edits and settings (worksheet edits, hall pass history and more). Student PINs and your private student notes are left out.</p>
+      <p id="last" class="mini"></p>
+      <div class="btns"><button class="pri big" id="go">💾 Save a backup now</button><span class="msg" id="msg" aria-live="polite" style="margin:0"></span></div>
+      <div id="prog" hidden><div class="pbar" aria-hidden="true"><i id="fill"></i></div><ol class="steps" id="steps" aria-live="polite"></ol></div>
+      <p class="mini">It takes a minute or two (it reads each student's Lab Coins one by one). Nothing on the site changes. You get two files: the full backup (.json, for keeping) and a student summary spreadsheet (.csv) you can open in Excel or Google Sheets.</p>
+    </section>
+    <section class="card">
+      <h2>Open a backup</h2>
+      <p class="sub" style="margin-top:0">Look inside a backup file: every student's totals, with a search box. This only reads the file on your computer.</p>
+      <div class="btns noprint"><label class="pri" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:10px 16px;border-radius:12px;border:2px solid var(--line)">📂 Choose a backup file<input type="file" id="file" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label><span class="msg" id="fMsg" style="margin:0"></span></div>
+      <div id="view"></div>
+    </section>
+  </div>
+</main>
+<script src="/shared/xp.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],AN={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+let LAST=null;try{LAST=JSON.parse(localStorage.getItem("mwBackupLast")||"null")}catch(e){}
+function showLast(){$("last").textContent=LAST?`Last backup from this computer: ${new Date(LAST.at).toLocaleString()} (${LAST.students} students, ${LAST.scores} scores).`:"No backup saved from this computer yet."}
+TT.start(()=>{showLast()});
+let STEPS=[];
+function step(txt){STEPS.push({txt,st:"…"});paint();return STEPS.length-1}
+function done(i,txt,bad){STEPS[i].st=bad?"⚠":"✓";if(txt)STEPS[i].txt=txt;paint()}
+function paint(){$("steps").innerHTML=STEPS.map(s=>`<li><span class="i" aria-hidden="true">${s.st==="…"?"⏳":s.st==="✓"?"✅":"⚠️"}</span><span>${esc(s.txt)}</span></li>`).join("")}
+function pct(n){$("fill").style.width=Math.round(n)+"%"}
+async function safe(d){try{const j=await TT.api(d);return j&&j.ok?j:null}catch(e){if(e.message==="signin")throw e;return null}}
+/* run jobs a few at a time so the Google Sheet isn't flooded */
+async function pool(items,n,fn,tick){let i=0,out=new Array(items.length);await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;out[k]=await fn(items[k]);tick&&tick()}}));return out}
+$("go").onclick=async()=>{
+  const btn=$("go");btn.disabled=true;STEPS=[];$("prog").hidden=false;pct(2);$("msg").className="msg";$("msg").textContent="Working… keep this page open.";
+  const B={kind:"walker-labs-backup",v:1,made:new Date().toISOString(),by:(TT.me()||{}).name||"",site:location.host,areas:TT.areas(),data:{}},D=B.data;
+  try{
+    let s=step("Class rosters");const r=await safe({action:"roster"});D.roster=r?r.roster:[];done(s,`Class rosters: ${D.roster.length} students`,!r);pct(6);
+    s=step("Assignments and pacing guides");const [a,g]=await Promise.all([safe({action:"assignments"}),safe({action:"guideList"})]);D.assignments=a?a.items:[];D.guides=g?g.items:[];done(s,`Assignments: ${D.assignments.length}, pacing guides: ${D.guides.length}`,!a);pct(10);
+    D.scores={};D.gradebookCols={};let n=0;
+    for(const ar of B.areas){s=step(AN[ar]+" scores");const [x,y]=await Promise.all([safe({action:"results",area:ar}),safe({action:"gb",area:ar})]);
+      D.scores[ar]=x?x.rows:(y?y.rows:[]);D.gradebookCols[ar]=y?y.cols||[]:[];n+=D.scores[ar].length;
+      /* the gradebook copy has your grade changes; add them to the full rows */
+      if(x&&y){const adj={};(y.rows||[]).forEach(q=>{if(q.sid)adj[q.sid]=q});D.scores[ar].forEach(q=>{const z=adj[q.sid];if(z){if(q.adj===undefined)q.adj=z.adj;if(q.note===undefined)q.note=z.note}})}
+      done(s,`${AN[ar]} scores: ${D.scores[ar].length}`,!x&&!y);pct(10+20*(B.areas.indexOf(ar)+1)/B.areas.length)}
+    s=step("Class points, streaks, goals and accommodations");const [p,st,go,ac]=await Promise.all([safe({action:"ptList"}),safe({action:"streakAll"}),safe({action:"goalAll"}),safe({action:"accList"})]);
+    D.points=p?p.rows:[];D.streaks=st?st.items:[];D.goals=go?go.goals:[];D.accommodations=ac?ac.items:[];done(s,`Class points: ${D.points.length}, streaks: ${D.streaks.length}, goals: ${D.goals.length}`);pct(34);
+    s=step("Lab Coins and XP for each student");const who=D.roster.filter(x=>x.name);let k=0;
+    D.coins=(await pool(who,4,async x=>{const j=await safe({action:"npGet",name:x.name,hour:x.hour});return {name:x.name,hour:x.hour,grade:x.grade,coins:j?j.coins:null,xp:j?j.xp:null,bonus:j?j.bonus:null,points:j?j.pts:null,spent:j?j.spent:null,owned:j?j.owned:[]}},()=>{k++;STEPS[s].txt=`Lab Coins and XP: ${k} of ${who.length} students`;paint();pct(34+40*k/Math.max(1,who.length))})).filter(Boolean);
+    const miss=D.coins.filter(c=>c.coins==null).length;done(s,`Lab Coins and XP: ${D.coins.length-miss} of ${who.length} students`+(miss?` (${miss} couldn't be read)`:""),miss>0);pct(75);
+    s=step("Your saved edits and settings");const dl=await safe({action:"docList"});const keys=dl?dl.items.map(x=>x.key):[];D.docs={};let m=0;
+    await pool(keys,4,async key=>{const j=await safe({action:"docGet",key});if(j)D.docs[key]=j.doc},()=>{m++;STEPS[s].txt=`Your saved edits and settings: ${m} of ${keys.length}`;paint();pct(75+20*m/Math.max(1,keys.length))});
+    done(s,`Your saved edits and settings: ${Object.keys(D.docs).length} of ${keys.length}`,!dl);pct(97);
+    const sum=summary(B);B.summary=sum;
+    const day=ymd(new Date()),json=JSON.stringify(B);
+    download(new Blob([json],{type:"application/json"}),`walker-labs-backup-${day}.json`);
+    setTimeout(()=>download(new Blob([csv(sum)],{type:"text/csv"}),`walker-labs-students-${day}.csv`),600);
+    LAST={at:Date.now(),students:sum.length,scores:n};try{localStorage.setItem("mwBackupLast",JSON.stringify(LAST))}catch(e){}showLast();
+    TT.api({action:"docSave",key:"unit:backup-last",title:"Last semester backup",doc:{at:LAST.at,by:B.by,students:sum.length,scores:n,kb:Math.round(json.length/1024)}}).catch(()=>{});
+    pct(100);$("msg").className="msg ok";$("msg").textContent=`✓ Saved: walker-labs-backup-${day}.json (${Math.max(1,Math.round(json.length/1024))} KB) and the student summary. Look in your Downloads folder, and keep a copy in Google Drive too.`;
+    view(B);
+  }catch(e){$("msg").className="msg bad";$("msg").textContent=e.message==="signin"?"Your sign-in ran out. Sign in and press the button again.":"The backup stopped ("+(e.message||e)+"). Check the internet and try again."}
+  btn.disabled=false;
+};
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+/* one line per student: scores, averages by subject, coins */
+function summary(B){
+  const D=B.data,S={},add=(name,hour,grade)=>{const k=nk(name)+"|"+hour;return S[k]||(S[k]={name,hour,grade:grade||"",n:{},sum:{},cnt:{},last:"",coins:"",xp:"",points:""})};
+  (D.roster||[]).forEach(x=>add(x.name,x.hour,x.grade));
+  Object.keys(D.scores||{}).forEach(ar=>(D.scores[ar]||[]).forEach(r=>{if(!r.name)return;const o=add(String(r.name).replace(/\s*\(no PIN\)$/,""),r.hour,r.grade);o.n[ar]=(o.n[ar]||0)+1;
+    const v=window.MW_XP?MW_XP.scoreOf(r):Number(r.score);if(v!=null&&isFinite(v)){o.sum[ar]=(o.sum[ar]||0)+v;o.cnt[ar]=(o.cnt[ar]||0)+1}if(String(r.at)>o.last)o.last=String(r.at)}));
+  (D.coins||[]).forEach(c=>{const o=add(c.name,c.hour,c.grade);o.coins=c.coins==null?"":c.coins;o.xp=c.xp==null?"":c.xp;o.points=c.points==null?"":c.points});
+  return Object.values(S).sort((a,b)=>HOURS.indexOf(a.hour)-HOURS.indexOf(b.hour)||a.name.split(" ").pop().localeCompare(b.name.split(" ").pop())).map(o=>{
+    const row={name:o.name,hour:o.hour,grade:o.grade,coins:o.coins,xp:o.xp,points:o.points,last:o.last?o.last.slice(0,10):""};
+    (B.areas||[]).forEach(ar=>{row[ar+"_n"]=o.n[ar]||0;row[ar+"_avg"]=o.cnt[ar]?Math.round(o.sum[ar]/o.cnt[ar]):""});return row});
+}
+function cols(sum,areas){return [["name","Student"],["hour","Hour"],["grade","Grade"]].concat(...areas.map(a=>[[a+"_n",AN[a]+" turned in"],[a+"_avg",AN[a]+" average %"]]),[["coins","Lab Coins"],["xp","XP"],["points","Class points"],["last","Last turned in"]])}
+function csv(sum){const areas=(sum.areas||Object.keys(sum[0]||{}).filter(k=>/_n$/.test(k)).map(k=>k.slice(0,-2)));const C=cols(sum,areas),q=v=>/[",\n]/.test(v=String(v==null?"":v))?'"'+v.replace(/"/g,'""')+'"':v;
+  return [C.map(c=>c[1])].concat(sum.map(r=>C.map(c=>r[c[0]]))).map(r=>r.map(q).join(",")).join("\n")}
+function view(B){
+  const sum=B.summary||summary(B),areas=B.areas||[],D=B.data||{},C=cols(sum,areas);
+  const nScores=Object.values(D.scores||{}).reduce((a,x)=>a+(x||[]).length,0);
+  $("view").innerHTML=`<p class="sub">Backup made ${esc(new Date(B.made).toLocaleString())}${B.by?" by "+esc(B.by):""}.</p>
+  <div class="cards"><div><b>${sum.length}</b>students</div><div><b>${nScores}</b>scores</div><div><b>${(D.assignments||[]).length}</b>assignments</div><div><b>${Object.keys(D.docs||{}).length}</b>saved edits and settings</div></div>
+  <div class="btns noprint"><input id="q" type="search" placeholder="Find a student" aria-label="Find a student" style="max-width:260px"><button id="vCsv">⬇ Student summary (CSV)</button><button id="vPrt">🖨 Print</button></div>
+  <div class="tw"><table><thead><tr>${C.map(c=>`<th>${esc(c[1])}</th>`).join("")}</tr></thead><tbody id="vb"></tbody></table></div>`;
+  const draw=()=>{const q=nk($("q").value);$("vb").innerHTML=sum.filter(r=>!q||nk(r.name).includes(q)).map(r=>`<tr>${C.map(c=>`<td>${esc(r[c[0]])}</td>`).join("")}</tr>`).join("")};
+  $("q").oninput=draw;draw();$("vCsv").onclick=()=>download(new Blob([csv(sum)],{type:"text/csv"}),"walker-labs-students-"+String(B.made).slice(0,10)+".csv");$("vPrt").onclick=()=>print();
+}
+$("file").onchange=()=>{const f=$("file").files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const B=JSON.parse(rd.result);if(!B||B.kind!=="walker-labs-backup")throw new Error("not a Walker Labs backup");$("fMsg").className="msg ok";$("fMsg").textContent="✓ Opened "+f.name;view(B)}catch(e){$("fMsg").className="msg bad";$("fMsg").textContent="That file isn't a Walker Labs backup."}};rd.readAsText(f)};
+}
+</script>
+</body>
+</html>

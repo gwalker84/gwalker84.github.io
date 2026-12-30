@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Test Lock · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#7a2335}
+.mini{font-size:13px;color:var(--mut)}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:8px 0}.ck input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none}
+.ck span small{display:block;font-weight:400;color:var(--mut)}
+.radio{display:grid;gap:8px;margin:6px 0 12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;align-items:end}
+.grid2 label{display:grid;gap:4px;font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.msg{font-weight:600;min-height:1.3em;margin:10px 0 0}.ok{color:#1f7a45}.bad{color:var(--bad,#c92a2a)}
+.big{font:700 18px Lexend,sans-serif;display:inline-flex;gap:10px;align-items:center;padding:10px 16px;border-radius:999px;background:var(--soft)}
+.big.on{background:#dff3e6;color:#145c32}.big.off{background:#f3e3e3;color:#7a1f1f}
+.code{font:700 22px monospace;letter-spacing:.2em}
+.studs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px;max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+.studs label{display:flex;gap:8px;align-items:center;font-weight:500}.studs input{width:18px;height:18px;min-height:0;margin:0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.tw table{width:100%;border-collapse:collapse;font-size:14px}
+.tw th,.tw td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tw th{background:var(--soft);font-size:13px}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:#fde2e2;color:#8a1c1c}
+@media print{.hd,.noprint{display:none!important}}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🔒 Test Lock</h1>
+  <p>Tests open full screen, and leaving the test is caught: it shows on your Live monitor, goes on the student's results, and can lock the test until you type your unlock code.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card">
+      <div class="btns" style="margin-top:0;justify-content:space-between"><h2 style="margin:0">Test Lock is <span id="stT">…</span></h2><span class="big" id="stB">…</span></div>
+      <label class="ck"><input type="checkbox" id="on"><span>Use Test Lock<small>Students see a short note before the test starts. Review and Vocab Sheet practice are never locked.</small></span></label>
+      <p style="font-weight:600;margin:14px 0 4px">Which tests</p>
+      <label class="ck"><input type="checkbox" id="unit"><span>Unit tests and vocab tests in the Test Center</span></label>
+      <label class="ck"><input type="checkbox" id="bench"><span>9 Weeks and Semester tests</span></label>
+      <label class="ck"><input type="checkbox" id="fs"><span>Start the test full screen<small>Leaving full screen counts as leaving the test. On iPads and some phones, full screen isn't possible, so only switching tabs and apps is caught there.</small></span></label>
+      <p style="font-weight:600;margin:14px 0 4px">When a student leaves the test</p>
+      <div class="radio" role="radiogroup" aria-label="When a student leaves the test">
+        <label class="ck"><input type="radio" name="act" value="lock"><span>Lock the test until I type my unlock code<small>A full-screen lock covers the test. Their answers stay. You walk over and type the code on their device.</small></span></label>
+        <label class="ck"><input type="radio" name="act" value="warn"><span>Let them keep going, and note it<small>It still shows on your Live monitor and on their results.</small></span></label>
+      </div>
+      <div class="grid2"><label>Unlock code (4 to 8 digits)<input id="code" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Type a new code"></label><div><p class="mini" id="codeN" style="margin:0"></p></div></div>
+      <div class="btns"><button class="pri" id="save">Save</button><span class="msg" id="msg" aria-live="polite" style="margin:0"></span></div>
+      <p class="mini">Students never get the code itself, only a scrambled copy that can check a code they type. The code is kept on this device so you can see it here. Five wrong tries make the lock wait a minute. Test Lock can't stop a student from using a second device or closing the browser, but closing the page and coming back keeps the test locked.</p>
+    </section>
+    <section class="card">
+      <h2>Students who skip Test Lock</h2>
+      <p class="sub" style="margin-top:0">For accommodations, or a student who needs to step away. Their tests never lock or go full screen.</p>
+      <label style="font-weight:600">Hour <select id="sh"></select></label>
+      <div class="studs" id="studs"></div>
+      <div class="btns"><button id="saveSkip">Save students</button><span class="msg" id="skMsg" style="margin:0" aria-live="polite"></span></div>
+    </section>
+    <section class="card">
+      <div class="btns" style="margin-top:0;justify-content:space-between"><h2 style="margin:0">Today's log</h2><button class="noprint" id="refresh">↻ Refresh</button></div>
+      <p class="sub" style="margin-top:0">Every student who left a test today, from the Live tab. Each student's results also say how many times they left.</p>
+      <div id="log"><p class="sub">Loading…</p></div>
+    </section>
+  </div>
+</main>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"];
+const DEF={on:false,unit:true,bench:true,fs:true,act:"lock",h:"",salt:"",skip:[]};
+let S=Object.assign({},DEF),ROSTER=[],SKIPH={};
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const skipKey=s=>sha("wl-tl|"+nk(s.name)+"|"+s.hour).then(h=>h.slice(0,12));
+const localCode=()=>{try{return localStorage.getItem("mwTLcode")||""}catch(e){return""}};
+TT.start(async()=>{
+  try{const [d,r]=await Promise.all([TT.api({action:"docGet",key:"unit:test-lock"}),TT.api({action:"roster"})]);
+    S=Object.assign({},DEF,d.ok&&d.doc?d.doc:{});ROSTER=r.ok?r.roster||[]:[];
+    for(const s of ROSTER)SKIPH[await skipKey(s)]=s;
+    form();studs();loadLog()}catch(e){if(e.message!=="signin")$("msg").textContent="Couldn't load ("+(e.message||e)+")."}
+});
+function status(){const on=S.on&&(S.unit||S.bench);$("stT").textContent=on?"on":"off";$("stB").className="big "+(on?"on":"off");$("stB").textContent=on?(S.act==="lock"?"🔒 Locks the test":"👀 Notes it"):"Off";}
+function form(){
+  $("on").checked=!!S.on;$("unit").checked=S.unit!==false;$("bench").checked=S.bench!==false;$("fs").checked=S.fs!==false;
+  document.querySelectorAll("input[name=act]").forEach(r=>r.checked=r.value===(S.act||"lock"));
+  const lc=localCode();$("codeN").innerHTML=S.h?(lc?`Your code on this device: <span class="code">${esc(lc)}</span>`:"A code is set. Type a new one to change it."):"No code yet. Lock mode needs one.";
+  status();
+}
+$("save").onclick=async()=>{
+  const code=$("code").value.replace(/\D/g,""),act=(document.querySelector("input[name=act]:checked")||{}).value||"lock";
+  const m=$("msg");m.className="msg";
+  if($("code").value&&(code.length<4||code.length>8)){m.className="msg bad";m.textContent="Use 4 to 8 digits for the code.";return}
+  if(act==="lock"&&!S.h&&!code&&$("on").checked){m.className="msg bad";m.textContent="Lock mode needs an unlock code. Type one first.";$("code").focus();return}
+  const d=Object.assign({},S,{on:$("on").checked,unit:$("unit").checked,bench:$("bench").checked,fs:$("fs").checked,act});
+  if(code){d.salt=crypto.getRandomValues(new Uint32Array(2)).join("-");d.h=await sha(d.salt+code)}
+  m.textContent="Saving…";
+  try{const j=await TT.api({action:"docSave",key:"unit:test-lock",title:"Test Lock settings",doc:d});if(!j.ok)throw new Error(j.error);
+    S=d;if(code){try{localStorage.setItem("mwTLcode",code)}catch(e){}}$("code").value="";form();m.className="msg ok";m.textContent="✓ Saved. Tests opened from now on use these settings."}
+  catch(e){m.className="msg bad";m.textContent="Couldn't save ("+(e.message||e)+")."}
+};
+function studs(){
+  const hs=[...new Set(ROSTER.map(s=>s.hour))].filter(Boolean).sort((a,b)=>HOURS.indexOf(a)-HOURS.indexOf(b));
+  if(!$("sh").options.length){$("sh").innerHTML=hs.map(h=>`<option>${esc(h)}</option>`).join("");$("sh").onchange=studs}
+  const set=new Set(S.skip||[]),list=ROSTER.filter(s=>s.hour===$("sh").value).sort((a,b)=>a.name.localeCompare(b.name));
+  Promise.all(list.map(skipKey)).then(keys=>{$("studs").innerHTML=list.length?list.map((s,i)=>`<label><input type="checkbox" data-k="${keys[i]}"${set.has(keys[i])?" checked":""}> ${esc(s.name)}</label>`).join(""):`<p class="sub">No students in this hour.</p>`;
+    const n=(S.skip||[]).filter(k=>SKIPH[k]).length;$("skMsg").className="msg";$("skMsg").textContent=n?n+" student"+(n===1?" skips":"s skip")+" Test Lock in all hours.":"";});
+}
+$("saveSkip").onclick=async()=>{
+  const set=new Set(S.skip||[]);$("studs").querySelectorAll("input[data-k]").forEach(c=>{if(c.checked)set.add(c.dataset.k);else set.delete(c.dataset.k)});
+  const d=Object.assign({},S,{skip:[...set].slice(0,400)});
+  try{const j=await TT.api({action:"docSave",key:"unit:test-lock",title:"Test Lock settings",doc:d});if(!j.ok)throw new Error(j.error);S=d;studs();$("skMsg").className="msg ok";$("skMsg").textContent="✓ Saved. "+$("skMsg").textContent}
+  catch(e){$("skMsg").className="msg bad";$("skMsg").textContent="Couldn't save ("+(e.message||e)+")."}
+};
+async function loadLog(){
+  $("log").innerHTML=`<p class="sub">Loading…</p>`;
+  const day=new Date().toDateString(),rows=[];
+  for(const a of TT.areas()){try{const j=await TT.api({action:"live",area:a,hours:14});if(j.ok)j.rows.forEach(r=>{if(/Test Lock: left/.test(String(r.events||""))&&new Date(r.at).toDateString()===day)rows.push(r)})}catch(e){if(e.message==="signin")return}}
+  rows.sort((a,b)=>b.at-a.at);
+  $("log").innerHTML=rows.length?`<div class="tw"><table><thead><tr><th>Student</th><th>Hour</th><th>Test</th><th>Left</th><th>What happened (latest)</th></tr></thead><tbody>${rows.map(r=>{const ev=String(r.events||"").split(" · ").filter(x=>/Test Lock/.test(x)).map(x=>x.replace("Test Lock: ",""));const n=ev.filter(x=>/left the test/.test(x)).length;
+    return `<tr><td>${esc(r.name)}</td><td>${esc(r.hour)}</td><td>${esc(String(r.page||"").replace(/^TEST:\s*/,""))}</td><td>${n?`<span class="tag">${n}×</span>`:""}</td><td>${ev.map(esc).join("<br>")}</td></tr>`}).join("")}</tbody></table></div><p class="mini">The Live tab keeps each student's last 8 events, so a student who left many times shows the latest ones. Their results show the full count.</p>`:`<p class="sub">Nobody has left a test today.</p>`;
+}
+$("refresh").onclick=loadLog;
+}
+</script>
+</body>
+</html>

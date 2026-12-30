@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reading Levels · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#4b3a8c}
+.mini{font-size:13px;color:var(--mut)}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:8px 0}.ck input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none}
+.ck span small{display:block;font-weight:400;color:var(--mut)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.msg{font-weight:600;min-height:1.3em;margin:10px 0 0}.ok{color:#1f7a45}.bad{color:var(--bad,#c92a2a)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.tw table{width:100%;border-collapse:collapse;font-size:15px}
+.tw th,.tw td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tw th{background:var(--soft);font-size:13px}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{min-height:36px;border:0;border-radius:0;padding:4px 12px;background:transparent;font:600 14px Lexend,sans-serif;cursor:pointer;color:inherit}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:#e6e0fb;color:#3d2a8a}
+.links{display:grid;gap:8px;margin:8px 0 0}.links a{font-weight:600}
+.cnt{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.cnt span{background:var(--soft);border-radius:999px;padding:3px 11px;font-size:14px;font-weight:600}
+@media (max-width:560px){.seg button{padding:4px 8px;font-size:13px}}
+@media print{.hd,.noprint{display:none!important}}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>📚 Reading Levels</h1>
+  <p>Science in Real Life, Geography in Real Life and Lesson Sheet readings come in Easier, On level and Harder. Students switch with three buttons above the reading.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card">
+      <h2 style="margin-top:0">How it works</h2>
+      <p style="margin:0 0 6px"><b>Easier</b> is the same reading in shorter sentences and simpler words, so every question still works. <b>Harder</b> is the on-level reading plus a "Go deeper" paragraph and a Think deeper question.</p>
+      <label class="ck"><input type="checkbox" id="swap"><span>Let students switch levels<small>When this is off, each student reads at the level you set below (On level if you set none), and the buttons are hidden.</small></span></label>
+      <div class="btns"><button class="pri" id="save">Save</button><span class="msg" id="msg" aria-live="polite" style="margin:0"></span></div>
+      <p style="font-weight:600;margin:16px 0 4px">See it as a student</p>
+      <div class="links">
+        <a href="/labs/real-life/?w=24&g=6&preview=1" target="_blank" rel="noopener">Science in Real Life (6th grade, week 24) ↗</a>
+        <a href="/geography/real-life/?w=24&g=6&preview=1" target="_blank" rel="noopener">Geography in Real Life (6th grade, week 24) ↗</a>
+        <a href="/assignments/lesson/?p=sci6&w=20&d=0" target="_blank" rel="noopener">Lesson Sheet (6th science, pacing week 20, Monday) ↗</a>
+      </div>
+    </section>
+    <section class="card">
+      <h2 style="margin-top:0">Starting level for each student</h2>
+      <p class="sub" style="margin-top:0">Pick where a student starts. If switching is on, they can still change it on their own device. Names stay on this page; students' devices only get a scrambled key.</p>
+      <label style="font-weight:600">Hour <select id="sh"></select></label>
+      <div class="cnt" id="cnt"></div>
+      <div id="studs"><p class="sub">Loading…</p></div>
+      <div class="btns"><button class="pri" id="saveLv">Save levels</button><button id="allO">Set this hour to On level</button><span class="msg" id="lvMsg" style="margin:0" aria-live="polite"></span></div>
+    </section>
+  </div>
+</main>
+<script src="../../shared/config.js"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],NAMES={e:"Easier",o:"On level",x:"Harder"};
+let S={swap:true,lv:{}},ROSTER=[],KEYS=new Map(),DIRTY={};
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].slice(0,6).map(x=>x.toString(16).padStart(2,"0")).join("")}
+const key=s=>sha("wl-rl|"+nk(s.name)+"|"+s.hour);
+TT.start(async()=>{
+  try{const [d,r]=await Promise.all([TT.api({action:"docGet",key:"unit:reading-levels"}),TT.api({action:"roster"})]);
+    S=Object.assign({swap:true,lv:{}},d.ok&&d.doc?d.doc:{});S.lv=S.lv||{};ROSTER=r.ok?r.roster||[]:[];
+    for(const s of ROSTER)KEYS.set(s,await key(s));
+    $("swap").checked=S.swap!==false;hours();draw()}catch(e){if(e.message!=="signin")$("msg").textContent="Couldn't load ("+(e.message||e)+")."}
+});
+function hours(){const hs=[...new Set(ROSTER.map(s=>s.hour))].filter(Boolean).sort((a,b)=>HOURS.indexOf(a)-HOURS.indexOf(b));
+  $("sh").innerHTML=hs.map(h=>`<option>${esc(h)}</option>`).join("");$("sh").onchange=draw}
+const cur=k=>k in DIRTY?DIRTY[k]:(S.lv[k]||"o");
+function draw(){
+  const list=ROSTER.filter(s=>s.hour===$("sh").value).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!list.length){$("studs").innerHTML=`<p class="sub">${ROSTER.length?"No students in this hour.":"Your roster is empty. Add students on the Roster page first."}</p>`;$("cnt").innerHTML="";return}
+  $("studs").innerHTML=`<div class="tw"><table><thead><tr><th>Student</th><th>Starting level</th></tr></thead><tbody>${list.map(s=>{const k=KEYS.get(s),v=cur(k);
+    return `<tr><td>${esc(s.name)}</td><td><span class="seg" role="group" aria-label="Starting level for ${esc(s.name)}">${["e","o","x"].map(l=>`<button type="button" data-k="${k}" data-l="${l}" aria-pressed="${v===l}">${NAMES[l]}</button>`).join("")}</span></td></tr>`}).join("")}</tbody></table></div>`;
+  const n={e:0,o:0,x:0};list.forEach(s=>n[cur(KEYS.get(s))]++);
+  $("cnt").innerHTML=`<span>${n.e} Easier</span><span>${n.o} On level</span><span>${n.x} Harder</span>`;
+}
+$("studs").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;DIRTY[b.dataset.k]=b.dataset.l;$("lvMsg").className="msg";$("lvMsg").textContent="Not saved yet.";draw()});
+$("allO").onclick=()=>{ROSTER.filter(s=>s.hour===$("sh").value).forEach(s=>DIRTY[KEYS.get(s)]="o");$("lvMsg").className="msg";$("lvMsg").textContent="Not saved yet.";draw()};
+async function save(d,m,okText){m.className="msg";m.textContent="Saving…";
+  try{const j=await TT.api({action:"docSave",key:"unit:reading-levels",title:"Reading levels",doc:d});if(!j.ok)throw new Error(j.error);S=d;m.className="msg ok";m.textContent=okText;return true}
+  catch(e){m.className="msg bad";m.textContent="Couldn't save ("+(e.message||e)+").";return false}}
+$("save").onclick=()=>save(Object.assign({},S,{swap:$("swap").checked}),$("msg"),$("swap").checked?"✓ Saved. Students can switch levels.":"✓ Saved. Students read at the level you set.");
+$("saveLv").onclick=async()=>{const lv=Object.assign({},S.lv);for(const k in DIRTY){if(DIRTY[k]==="o")delete lv[k];else lv[k]=DIRTY[k]}
+  const known=new Set(KEYS.values());for(const k in lv)if(!known.has(k))delete lv[k];
+  if(await save(Object.assign({},S,{lv}),$("lvMsg"),"✓ Saved. Students see their level the next time a reading opens.")){DIRTY={};draw()}};
+}
+</script>
+</body>
+</html>

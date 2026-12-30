@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hall Pass · Walker Labs</title>
+<meta name="description" content="Tap out when you leave class and tap back in when you return.">
+<meta name="robots" content="noindex">
+<script>try{var t=JSON.parse(localStorage.getItem('wlTheme')||'null');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-wl-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/shared/wl-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/wl.css?v=2">
+<style>
+.hp{margin-top:-30px;position:relative;max-width:760px;margin-left:auto;margin-right:auto}
+.hp h2{font:700 24px var(--wl-head);margin:0 0 6px}
+.who{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+.places{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));margin:10px 0 16px}
+.places button{min-height:64px;border-radius:var(--wl-r);border:2px solid var(--wl-line);background:var(--wl-card);color:var(--wl-ink);font:600 18px var(--wl-font);cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center;padding:8px}
+.places button[aria-pressed=true]{border-color:var(--wl-primary);background:var(--wl-blue-bg);color:var(--wl-primary)}
+.places button:focus-visible,.big:focus-visible{outline:3px solid var(--wl-gold);outline-offset:3px}
+.big{width:100%;min-height:64px;border-radius:var(--wl-r);border:0;font:700 22px var(--wl-head);cursor:pointer;color:#fff;background:var(--wl-primary)}
+.big:disabled{opacity:.5;cursor:default}
+.big.back{background:var(--wl-green)}
+.out{text-align:center;padding:8px 0}
+.out .pl{font:700 22px var(--wl-head);margin:0}
+.out .tm{font:700 clamp(64px,18vw,120px)/1 var(--wl-head);margin:14px 0 6px;font-variant-numeric:tabular-nums}
+.out .since{color:var(--wl-mut);font-size:17px;margin:0 0 18px}
+.out.warn .tm{color:var(--wl-orange)}
+.out.late .tm{color:var(--wl-red)}
+.msg{padding:12px 14px;border-radius:var(--wl-r-sm);font-size:17px;line-height:1.5;margin:12px 0}
+.msg.info{background:var(--wl-blue-bg)}.msg.warn{background:var(--wl-orange-bg)}.msg.bad{background:var(--wl-red-bg)}.msg.ok{background:var(--wl-green-bg)}
+.hist{list-style:none;margin:8px 0 0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--wl-line);padding:10px 0;font-size:16px}
+.hist li:first-child{border-top:0}
+.note{color:var(--wl-mut);font-size:15px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body class="wl">
+<section class="wl-hero"><div class="wl-hero-in" style="padding-bottom:34px"><div class="wl-tagline">Explore. Experiment. Discover.</div><h1>🚻 Hall Pass</h1><p>Tap out when you leave class. Tap back in when you get back.</p></div></section>
+<main class="wl-main">
+  <section class="wl-card hp" id="app" aria-live="polite"><p class="note">Loading…</p></section>
+  <section class="wl-card hp" id="histC" style="margin-top:18px" hidden><h2>Your passes this week</h2><ul class="hist" id="hist"></ul><p class="note" id="histN"></p></section>
+</main>
+<script>window.MW_NO_LAB_ROW=true;window.__mwLive=true; /* this page sends its own updates, and has no I'm stuck button */</script>
+<script src="/tests/shared/config.js"></script>
+<script src="/shared/hall-pass.js?v=1"></script>
+<script src="/shared/tracker.js"></script>
+<script>
+(function(){
+var H=window.MWHP,$=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+var ICON={restroom:'🚻',water:'🚰',nurse:'🩺',office:'🏫',locker:'🔐',counselor:'💬',library:'📚',other:'🚶'};
+function icon(p){var k=String(p).toLowerCase();for(var i in ICON)if(k.indexOf(i)>=0)return ICON[i];return '🚶'}
+var S=H.settings(ls('mwHPset')),NOW=null,PICK='',WHY='',TRIP=ls('mwHallPass'),timer=null,poll=null,busy=false;
+function stu(){try{var s=window.mwStudent&&window.mwStudent.get();return s&&s.name?s:null}catch(e){return null}}
+var PREVIEW=!!window.MW_PREVIEW;
+function api(d){var u=window.RESULTS_URL;if(!u)return Promise.reject(new Error('off'));return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(r){return r.json()})}
+function doc(k){return api({action:'docGet',key:k}).then(function(j){return j&&j.ok?j.doc:null})}
+/* this device's own history: [{n, h, p, o, b}] for the last 2 weeks */
+function hist(){var a=ls('mwHPlog')||[],cut=Date.now()-14*864e5;return a.filter(function(x){return x&&x.o>cut})}
+function addHist(t){var a=hist();a.push({n:t.n,h:t.h,p:t.p,o:t.o,b:t.b});ls('mwHPlog',a.slice(-60))}
+function mine(s){var mk=H.skey(s.name,s.hour),wk=+H.monday(new Date());return hist().filter(function(x){return H.skey(x.n,x.h)===mk&&x.o>=wk-12*36e5})}
+
+/* one live update for this trip (the teacher's Hall Pass board and Live monitor read these) */
+function ping(t,done,beacon){
+  if(PREVIEW||!window.RESULTS_URL)return;
+  var mins=H.mins((done?t.b:Date.now())-t.o);
+  var ev=[H.time(t.o)+' out ('+t.p+')'];if(done)ev.push(H.time(t.b)+' back after '+mins+' min');if(t.tb)ev.push('marked back by teacher');
+  var d={live:1,sid:t.s,area:S.area,name:t.n,hour:t.h,grade:t.g||'',page:('HALL PASS: '+t.p).slice(0,90),path:'/labs/hall-pass/',
+    prog:done?'Back after '+mins+' min':'Out '+mins+' min',status:done?'done':'away',leaves:0,away:Math.round(((done?t.b:Date.now())-t.o)/1000),events:ev.join(' · ')};
+  var body=JSON.stringify(d);
+  try{if(beacon&&navigator.sendBeacon&&navigator.sendBeacon(window.RESULTS_URL,new Blob([body],{type:'text/plain;charset=utf-8'})))return}catch(e){}
+  try{fetch(window.RESULTS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,keepalive:true}).catch(function(){})}catch(e){}
+}
+
+function refresh(){
+  return Promise.all([doc('unit:hall-pass').catch(function(){return undefined}),doc('unit:hall-pass-now').catch(function(){return null})]).then(function(r){
+    if(r[0]!==undefined){S=H.settings(r[0]);ls('mwHPset',r[0]||{})}
+    NOW=r[1]&&typeof r[1]==='object'?r[1]:null;
+  });
+}
+/* the board's numbers count only if the teacher's board updated them in the last 20 minutes */
+function fresh(){return NOW&&Number(NOW.at)>Date.now()-20*6e4}
+
+function draw(){
+  clearInterval(timer);timer=null;
+  var s=stu(),el=$('app');drawHist();
+  if(TRIP&&!TRIP.b){drawOut();return}
+  if(!s){el.innerHTML='<h2>Sign in first</h2><p>Sign in so Mr. Walker knows who has the hall pass.</p><button class="big" type="button" id="sgn">Sign in</button>';$('sgn').onclick=function(){window.mwStudent&&window.mwStudent.signIn()};return}
+  if(!S.on){el.innerHTML='<h2>The hall pass is off</h2><p class="msg info">'+(s.tch?'Your teacher':'Mr. Walker')+' turned the hall pass off on the site. Ask before you leave.</p>';return}
+  var h='<div class="who"><span><b>'+esc(s.name)+'</b> · '+esc(s.hour||'')+' hour</span><a href="#" id="nme">Not you?</a></div>';
+  h+='<h2>Where are you going?</h2><div class="places" role="group" aria-label="Where are you going?">'+S.places.map(function(p){return'<button type="button" data-p="'+esc(p)+'" aria-pressed="'+(p===PICK)+'"><span aria-hidden="true">'+icon(p)+'</span>'+esc(p)+'</button>'}).join('')+'</div>';
+  h+='<div id="why">'+WHY+'</div><button class="big" type="button" id="go"'+(PICK&&!busy?'':' disabled')+'>'+(busy?'Checking…':WHY?'Try again':'I\'m leaving now')+'</button>';
+  h+='<p class="note" style="margin-top:12px">'+(s.tch?'Your teacher':'Mr. Walker')+' can see when you leave, where you went and when you get back. Please be back in '+S.max+' minutes or less.</p>';
+  el.innerHTML=h;
+  $('nme').onclick=function(e){e.preventDefault();window.mwStudent&&window.mwStudent.signIn()};
+  el.querySelector('.places').onclick=function(e){var b=e.target.closest('button');if(!b)return;PICK=b.dataset.p;WHY='';draw();var g=$('go');if(g)g.focus()};
+  $('go').onclick=leave;
+}
+function leave(){
+  var s=stu();if(!s||!PICK||busy)return;busy=true;draw();
+  refresh().catch(function(){}).then(function(){
+    return H.hash(s.name,s.hour).then(function(hk){
+      busy=false;
+      if(!S.on){draw();return}
+      var used=mine(s).length;if(fresh()&&NOW.wk&&Number(NOW.wk[hk])>used)used=Number(NOW.wk[hk]);
+      var out=fresh()&&NOW.out?Number(NOW.out[s.hour])||0:0,tw=s.tch?'your teacher':'Mr. Walker';
+      if(S.perWeek&&used>=S.perWeek){WHY='<p class="msg bad">You have used all '+S.perWeek+' of your hall passes this week. Ask '+tw+' if you really need to go.</p>';draw();return}
+      if(S.atOnce&&out>=S.atOnce){WHY='<p class="msg warn">'+(S.atOnce===1?'Someone from your class has the hall pass right now.':out+' students from your class are out right now.')+' Wait until they get back, then try again.</p>';draw();return}
+      WHY='';
+      TRIP={s:'hp-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:s.name,h:s.hour||'',g:s.grade||'',p:PICK,o:Date.now(),b:0};
+      ls('mwHallPass',TRIP);ping(TRIP,false);PICK='';draw();
+    });
+  });
+}
+function back(by){
+  if(!TRIP||TRIP.b)return;TRIP.b=Date.now();if(by)TRIP.tb=1;ls('mwHallPass',TRIP);ping(TRIP,true);addHist(TRIP);
+  var m=H.mins(TRIP.b-TRIP.o),t=TRIP;TRIP=null;ls('mwHallPass',null);clearInterval(poll);poll=null;draw();
+  $('app').insertAdjacentHTML('afterbegin','<p class="msg ok" role="status">'+(by?'✅ '+((stu()||{}).tch?'Your teacher':'Mr. Walker')+' marked you back.':'✅ Welcome back!')+' You were out '+m+' minute'+(m===1?'':'s')+' ('+esc(t.p)+').</p>');
+}
+function drawOut(){
+  var t=TRIP,el=$('app');
+  el.innerHTML='<div class="out" id="outBox"><p class="pl">'+icon(t.p)+' '+esc(t.p)+'</p><p class="tm" id="tm" aria-live="off">0:00</p><p class="since">'+esc(t.n)+' · out since '+H.time(t.o)+'</p><div id="late"></div><button class="big back" type="button" id="bk">✅ I\'m back</button></div><p class="note" style="margin-top:12px">Keep this page open, or come back to it. Your pass keeps counting until you tap I\'m back.</p>';
+  $('bk').onclick=function(){back(false)};
+  function tick(){var ms=Date.now()-t.o,box=$('outBox');if(!box)return;$('tm').textContent=H.clock(ms);var lim=S.max*6e4;
+    box.className='out'+(ms>lim?' late':ms>lim-2*6e4?' warn':'');
+    $('late').innerHTML=ms>lim?'<p class="msg bad">You have been out more than '+S.max+' minutes. Please head back to class.</p>':'';}
+  tick();timer=setInterval(tick,1000);
+  /* every minute: a live update, and a look at whether the teacher marked this trip back */
+  clearInterval(poll);poll=setInterval(function(){if(!TRIP||TRIP.b)return;ping(TRIP,false);doc('unit:hall-pass-now').then(function(n){if(n&&Array.isArray(n.back)&&TRIP&&n.back.indexOf(TRIP.s)>=0)back(true)}).catch(function(){})},60000);
+}
+function drawHist(){
+  var s=stu();if(!s){$('histC').hidden=true;return}
+  var a=mine(s).sort(function(x,y){return y.o-x.o});$('histC').hidden=false;
+  $('hist').innerHTML=a.length?a.map(function(x){var d=new Date(x.o);return'<li><span>'+d.toLocaleDateString([],{weekday:'short'})+' '+H.time(x.o)+' · '+esc(x.p)+'</span><span>'+H.mins(x.b-x.o)+' min</span></li>'}).join(''):'<li><span>No passes yet this week.</span></li>';
+  $('histN').textContent=S.perWeek?'You get '+S.perWeek+' hall passes a week. '+Math.max(0,S.perWeek-a.length)+' left on this device.':'';
+}
+addEventListener('pagehide',function(){if(TRIP&&!TRIP.b)ping(TRIP,false,true)});
+addEventListener('mwstudent',draw);
+addEventListener('storage',function(e){if(e.key==='mwHallPass'){TRIP=ls('mwHallPass');draw()}});
+draw();
+refresh().then(function(){if(TRIP&&!TRIP.b&&NOW&&Array.isArray(NOW.back)&&NOW.back.indexOf(TRIP.s)>=0){back(true);return}if(TRIP&&!TRIP.b)ping(TRIP,false);draw()}).catch(function(){});
+setTimeout(draw,1500); /* the sign-in script may load after this one */
+})();
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

@@ -140,6 +140,33 @@
   }
 
   function go() { if (W.WLIcon) build(); else load('/shared/wl-icons.js?v=1', build); if (!W.MWCAL) load('/shared/school-cal.js?v=1', function () {}); }
+  /* Hall Pass: every 90 minutes, a signed-in teacher page quietly saves the last day's hall pass trips (from the Live tab)
+     into the week's log, so the history is kept even on days the Hall Pass page is never opened. */
+  function hallPassSync() {
+    var tok = ''; try { tok = sessionStorage.getItem('mwTeacherToken') || ''; } catch (e) {}
+    if (!tok || !W.RESULTS_URL || /\/tests\/teacher\/hall-pass\//.test(path)) return;
+    var last = 0; try { last = +localStorage.getItem('mwHPsync') || 0; } catch (e) {}
+    if (Date.now() - last < 90 * 6e4) return;
+    try { localStorage.setItem('mwHPsync', String(Date.now())); } catch (e) {}
+    function api(d) { d.token = tok; return fetch(W.RESULTS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) }).then(function (r) { return r.json(); }); }
+    load('/shared/hall-pass.js?v=1', function () {
+      var H = W.MWHP; if (!H) return;
+      api({ action: 'docGet', key: 'unit:hall-pass' }).then(function (j) {
+        var S = H.settings(j && j.doc); return api({ action: 'live', area: S.area, hours: 24 });
+      }).then(function (j) {
+        if (!j || !j.ok) return;
+        var T = H.trips(j.rows), by = {};
+        Object.keys(T).forEach(function (k) { var t = T[k], wk = H.weekKey(t.o); (by[wk] = by[wk] || []).push(t); });
+        Object.keys(by).forEach(function (wk) {
+          api({ action: 'docGet', key: wk }).then(function (g) {
+            var L = g && g.doc && g.doc.t ? g.doc : { t: {} };
+            if (H.merge(L, by[wk])) api({ action: 'docSave', key: wk, title: 'Hall Pass week of ' + wk.slice(8), doc: H.trim(L) });
+          });
+        });
+      }).catch(function () {});
+    });
+  }
   W.WLT = { tools: tools, find: find };
+  setTimeout(hallPassSync, 8000);
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', go); else go();
 })();
