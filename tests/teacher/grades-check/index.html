@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Missing Grades Check · Teacher Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/tests.css">
+<style>
+.hd{background:#1f5c4a}.hd .top{max-width:1200px}.wrap{max-width:1200px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-bottom:10px}
+.ctl label{display:grid;gap:4px;font-size:13px;font-weight:600}.ctl select,.ctl input[type=date]{min-height:42px;font-size:15px;padding:6px 8px;width:100%;box-sizing:border-box}
+.cks{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 0;font-size:14px}.cks label{display:flex;gap:8px;align-items:center;font-weight:600}.cks input{width:20px;height:20px}
+.ctl label[hidden]{display:none}
+.per{font-size:14px;color:var(--mut);margin:8px 0 0}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.sum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:600;flex:1 1 150px}.sum b{display:block;font:700 28px Fredoka,sans-serif}
+.sum .g b{color:var(--ok)}.sum .r b{color:var(--bad)}.sum .w b{color:#b7791f}
+.hr{margin:0 0 16px}.hr h2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.hr h2 .st{font:600 15px Lexend,sans-serif;color:var(--mut)}
+.hr h2 .st.done{color:var(--ok)}
+.meter{height:12px;border-radius:999px;background:var(--soft);overflow:hidden;margin:4px 0 10px;border:1px solid var(--line)}.meter i{display:block;height:100%;background:var(--ok);border-radius:999px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.tools button{min-height:38px;font-size:14px}
+.row{display:grid;grid-template-columns:minmax(150px,220px) 74px 1fr;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.row .nm{font-weight:600}.row .nm small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.row .av{font:700 22px Fredoka,sans-serif;text-align:center}.row .av small{display:block;font:500 11px Lexend,sans-serif;color:var(--mut)}
+.row .av.lo{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 12px;font-size:14px;background:var(--soft);max-width:100%}
+.chip .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:330px}
+.chip small{color:var(--mut)}.chip button,.chip a.btnlike{min-height:30px;padding:0 10px;font-size:12.5px;border-radius:999px}
+.chip.mi{border-color:light-dark(#e0a0a0,#7a3a40);background:var(--wl-red-bg)}.chip.wt{border-color:light-dark(#e7c46a,#7a6326);background:var(--wl-orange-bg)}.chip.ng{border-color:light-dark(#a9bcd6,#3b5679);background:var(--wl-blue-bg)}
+.chip input{width:58px;min-height:30px;padding:2px 6px;font-size:14px;border-radius:999px;border:1px solid var(--line)}
+a.btnlike{display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.ok{color:var(--ok);font-weight:600}
+.lbl{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:2px 0 4px;width:100%}
+.help{font-size:14px}.help li{margin:4px 0}
+#msg{min-height:1.4em;font-weight:600;color:var(--ok);margin:6px 0 0}
+@media (max-width:640px){.row{grid-template-columns:1fr 64px}.row .chips{grid-column:1/-1}.chip{flex-wrap:wrap;width:100%;border-radius:14px;padding:6px 8px 6px 12px;box-sizing:border-box}.chip .t{max-width:none;white-space:normal;flex:1 1 100%}.chip form{margin-left:auto!important}.hr h2{font-size:20px}}
+@media print{.hd,.ctl,.cks,.tools,footer,#tt-who,.noprint,.chip button,.chip input,.chip a.btnlike{display:none!important}body{background:#fff}.hr{break-inside:auto}.row{break-inside:avoid}}
+</style>
+<link rel="stylesheet" href="/shared/wl.css?v=1">
+<link rel="stylesheet" href="/shared/wl-teacher.css?v=1">
+<script src="/shared/wl-icons.js?v=1" defer></script>
+<script src="/shared/wl-teacher.js?v=1" defer></script>
+</head>
+<body>
+<header class="hd"><div class="top">
+  <a class="back" href="/teacher/">← Teacher Home</a>
+  <h1>🧾 Missing Grades Check</h1>
+  <p>Get report cards done fast. For each class, see who still has graded work missing, work turned in that waits for your grade, and blanks in your own grade columns. Fix each one right here, then copy the averages.</p>
+</div></header>
+<main class="wrap">
+  <div id="tt-gate"></div>
+  <div id="tt-app" hidden>
+    <p class="sub" id="tt-who"></p>
+    <section class="card noprint">
+      <div class="ctl">
+        <label>Subject<select id="fA"></select></label>
+        <label>Grading period<select id="fP"></select></label>
+        <label id="lF" hidden>From<input type="date" id="fF"></label>
+        <label id="lT" hidden>To<input type="date" id="fT"></label>
+        <label>Hour<select id="fH"><option value="">All hours</option></select></label>
+      </div>
+      <div class="cks">
+        <label><input type="checkbox" id="fO" checked> Only students with something to fix</label>
+        <label><input type="checkbox" id="fZ"> Count missing work as 0 in the average</label>
+      </div>
+      <p class="per" id="per"></p>
+    </section>
+    <div id="out"><p class="sub">Loading…</p></div>
+    <p id="msg" aria-live="polite"></p>
+    <section class="card noprint help">
+      <h2>How this check works</h2>
+      <ul>
+        <li><b>Missing</b> means graded work that was due in this grading period, before today, that the student was given and never turned in. Give a 0, excuse it (EX), or type a score.</li>
+        <li><b>Waiting for your grade</b> means it was turned in but has no score yet (Question of the Day answers, written exit tickets, choice boards, science fair steps). <b>Grade it</b> opens it in Turned-In Work.</li>
+        <li><b>Blank</b> means a grade column you made in the Gradebook has no score for this student yet.</li>
+        <li>Only work that counts as Graded in the Gradebook is checked. The average is the same one the Gradebook shows for these dates. Excused work and work waiting for a grade don't count in it.</li>
+        <li>Every change is saved in your Gradebook, the same as changing it there.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<footer>Mr. Walker's Test Center · Missing Grades Check</footer>
+<script src="/shared/catalog.js"></script>
+<script src="/shared/xp.js"></script>
+<script src="../../shared/config.js"></script>
+<script src="/shared/school-cal.js?v=1"></script>
+<script src="../remember.js"></script>
+<script src="../tt.js"></script>
+<script src="../graded.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=TT.esc,X=MW_XP,G=window.MW_GRADED,CAL=window.MWCAL;
+const HOURS=["1st","2nd","3rd","4th","5th","6th","7th","8th"],AN={sci:"Science",ss:"Social Studies",ela:"ELA",math:"Math"};
+const ICON={"Choice board":"🧩","Test":"✅","Unit test":"✅","Vocab test":"📖","9 Weeks test":"📝","Worksheet":"📄","Vocab sheet":"🗒️","Live quiz":"🎮","Exit ticket":"🎟️","Grade":"✏️","Lesson sheet":"🗒️","Question of the Day":"❓","QOTD quiz":"❓","Science fair":"🔬"};
+const nk=n=>{const p=String(n||"").toLowerCase().replace(/[^a-z' -]/g," ").trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1]:p[0]||""};
+const gOf=v=>(String(v||"").match(/[5-8]/)||[""])[0];
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const loc=s=>{if(!s)return"";if(/^\d{4}-\d\d-\d\d$/.test(s))return s;const d=new Date(s);return isNaN(d)?"":ymd(d)};
+const today=()=>ymd(new Date());
+const dd=d=>d?new Date(d+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}):"";
+const lastN=n=>{const p=String(n).trim().split(/\s+/);return p[p.length-1]};
+const lf=n=>{const p=String(n).trim().split(/\s+/);return p.length>1?p[p.length-1]+", "+p.slice(0,-1).join(" "):n};
+let DATA={},ROSTER=[],ASG=[],VIEW=null,PREF={};
+try{PREF=JSON.parse(localStorage.getItem("mwGC")||"{}")||{}}catch(e){}
+const savePref=()=>{try{localStorage.setItem("mwGC",JSON.stringify({a:$("fA").value,p:$("fP").value,f:$("fF").value,t:$("fT").value,h:$("fH").value,o:$("fO").checked,z:$("fZ").checked}))}catch(e){}};
+/* grading periods from the School Calendar: the 1st semester runs to the last school day before winter break,
+   the 2nd from the week after it to the last school week. A 9 weeks is 9 school weeks (break weeks don't count). */
+function periods(){
+  const P=[];if(!CAL)return [{id:"c",label:"Pick dates…"}];
+  const C=CAL.get(),wk=n=>CAL.mondayOfWeek(n),fri=m=>CAL.add(m,4),start=wk(1),endY=wk(C.weeks);
+  /* winter break: the first break week in December or January */
+  const br=C.off.find(m=>m>start&&/-(12|01)-/.test(m));
+  let s1e=null,s2s=null;
+  if(br){s1e=CAL.add(br,-3);s2s=br;while(C.off.indexOf(s2s)>=0)s2s=CAL.add(s2s,7)}else{s1e=fri(wk(18));s2s=wk(19)}
+  const add=(id,label,a,b)=>{if(a&&b&&a<=b)P.push({id,label,from:a,to:b})};
+  const w2=CAL.weekOf(s2s)||19;
+  add("s1","1st semester",start,s1e);add("s2","2nd semester",s2s,endY?fri(endY):"");
+  add("q1","1st 9 weeks",start,fri(wk(9)));add("q2","2nd 9 weeks",wk(10),s1e);
+  add("q3","3rd 9 weeks",s2s,wk(w2+8)?fri(wk(w2+8)):"");add("q4","4th 9 weeks",wk(w2+9),endY?fri(endY):"");
+  P.push({id:"c",label:"Pick dates…"});return P;
+}
+function defPeriod(P){
+  /* the 1st semester stays picked for two weeks into the 2nd, while report cards are being finished */
+  const t=today(),s2=P.find(p=>p.id==="s2");if(s2&&t>=CAL.add(s2.from,14))return"s2";return"s1";
+}
+function span(){
+  const P=periods(),id=$("fP").value,p=P.find(x=>x.id===id);
+  if(id==="c"){const f=$("fF").value,t=$("fT").value;return {from:f||"0000",to:t||"9999",label:f||t?`${f?dd(f):"the start"} to ${t?dd(t):"today"}`:"all year"}}
+  return p?{from:p.from,to:p.to,label:p.label}:{from:"0000",to:"9999",label:"all year"};
+}
+TT.start(async()=>{
+  const ar=TT.areas();$("fA").innerHTML=ar.map(a=>`<option value="${a}">${AN[a]||a}</option>`).join("");
+  $("fH").innerHTML=`<option value="">All hours</option>`+HOURS.map(h=>`<option>${h}</option>`).join("");
+  try{if(CAL)await CAL.load()}catch(e){}
+  const P=periods();$("fP").innerHTML=P.map(p=>`<option value="${p.id}">${esc(p.label)}${p.from?` (${dd(p.from)} – ${dd(p.to)})`:""}</option>`).join("");
+  $("fP").value=PREF.p&&P.some(p=>p.id===PREF.p)?PREF.p:defPeriod(P);
+  if(PREF.a&&ar.includes(PREF.a))$("fA").value=PREF.a;if(PREF.h!=null)$("fH").value=PREF.h;
+  if(PREF.f)$("fF").value=PREF.f;if(PREF.t)$("fT").value=PREF.t;if(PREF.o===false)$("fO").checked=false;$("fZ").checked=!!PREF.z;
+  const qs=new URLSearchParams(location.search);if(qs.get("h")&&HOURS.includes(qs.get("h")))$("fH").value=qs.get("h");if(qs.get("p")&&P.some(p=>p.id===qs.get("p")))$("fP").value=qs.get("p");
+  const showC=()=>{const c=$("fP").value==="c";$("lF").hidden=!c;$("lT").hidden=!c};showC();
+  ["fP","fF","fT","fH","fO","fZ"].forEach(id=>$(id).onchange=()=>{showC();savePref();draw()});
+  $("fA").onchange=()=>{savePref();load()};
+  load();
+});
+async function load(){
+  const A=$("fA").value||"sci";$("out").innerHTML=`<p class="sub">Loading ${esc((AN[A]||A).toLowerCase())} grades…</p>`;
+  try{const [g,r,s]=await Promise.all([TT.api({action:"gb",area:A}),TT.api({action:"roster"}),TT.api({action:"assignments"}),G.load()]);
+    if(!g.ok)throw new Error(g.error);if(!s.ok)throw new Error(s.error);
+    g.rows.forEach(x=>{if(!x.area)x.area=A});DATA[A]=g;ROSTER=r.ok?r.roster:[];ASG=s.items||[];draw()}
+  catch(e){if(e.message!=="signin")$("out").innerHTML=`<section class="card"><h2>Could not load grades</h2><p>${esc(e.message||e)}. Check the internet and try again.</p><p><button id="again">Try again</button></p></section>`;const b=$("again");if(b)b.onclick=load}
+}
+const assignedTo=(a,s)=>a.students&&a.students.length?a.students.some(n=>nk(n)===nk(s.name)):(a.hours||[]).includes(s.hour);
+/* everything for one subject, worked out for every student */
+function build(){
+  const A=$("fA").value,g=DATA[A];if(!g)return null;const {from,to}=span(),t=today(),fh=$("fH").value,z=$("fZ").checked;
+  const inP=d=>d&&d>=from&&d<=to;
+  /* students: roster plus anyone with work in this subject */
+  const S={},addS=(name,hour,grade)=>{const k=nk(name)+"|"+hour;if(!S[k])S[k]={k,name,hour,grade:gOf(grade),rows:[]};else if(!S[k].grade)S[k].grade=gOf(grade);return S[k]};
+  ROSTER.filter(s=>!fh||s.hour===fh).forEach(s=>addS(s.name,s.hour,s.grade));
+  g.rows.filter(r=>!fh||r.hour===fh).forEach(r=>addS(r.name,r.hour,r.grade).rows.push(r));
+  /* the date each item belongs to: its due date when it was assigned, else the day it was first turned in */
+  const due={};ASG.forEach(a=>{if(a.area===A&&a.key&&a.due&&(!due[a.key]||a.due>due[a.key]))due[a.key]=a.due});
+  const asg=ASG.filter(a=>a.area===A&&a.key&&a.due&&a.due<t&&inP(a.due)&&!(a.start&&a.start>t)&&G.isGraded(a.key,X.typeOf(a.key),A));
+  const cols=(g.cols||[]).filter(c=>G.isGraded(c.key,"Grade",A)&&inP(loc(c.at)));
+  const studs=Object.values(S).map(s=>{
+    const its=X.items(s.rows),miss=[],wait=[],blank=[];let tot=0,n=0;
+    Object.values(its).forEach(it=>{
+      const key=it.id||it.title,d=due[key]||loc(it.first);if(!inP(d))return;if(!G.isGraded(key,it.type==="Other"?"Grade":it.type,A))return;
+      if(it.excused)return;if(it.pending){wait.push({key,title:it.title,type:it.type,d});return}
+      if(it.best!=null){tot+=it.best;n++}
+    });
+    asg.forEach(a=>{if(!assignedTo(a,s))return;const it=its[a.key];if(it&&(it.excused||it.pending||it.best!=null))return;if(miss.some(m=>m.key===a.key))return;miss.push({key:a.key,title:a.title,type:X.typeOf(a.key),d:a.due,std:a.standards||""})});
+    cols.forEach(c=>{if(c.grade&&s.grade&&gOf(c.grade)!==s.grade)return;const it=its[c.key];if(it&&(it.excused||it.pending||it.best!=null))return;if(miss.some(m=>m.key===c.key))return;blank.push({key:c.key,title:c.title,type:"Grade",d:loc(c.at),std:c.standards||"",manual:true})});
+    if(z){n+=miss.length+blank.length}
+    miss.sort((a,b)=>a.d.localeCompare(b.d));wait.sort((a,b)=>a.d.localeCompare(b.d));blank.sort((a,b)=>a.d.localeCompare(b.d));
+    const avg=n?Math.round(tot/n):null,fix=miss.length+wait.length+blank.length;
+    return Object.assign(s,{its,miss,wait,blank,avg,scored:n,fix,ready:!fix&&n>0,none:n===0&&!fix});
+  }).sort((a,b)=>HOURS.indexOf(a.hour)-HOURS.indexOf(b.hour)||lastN(a.name).localeCompare(lastN(b.name))||a.name.localeCompare(b.name));
+  return {A,studs};
+}
+function draw(){
+  const sp=span();$("per").textContent=`Checking ${sp.label}${sp.from&&sp.from!=="0000"?`: ${dd(sp.from)} to ${dd(sp.to)}`:""}. Work due after today isn't counted as missing yet.`;
+  VIEW=build();if(!VIEW)return;const {A,studs}=VIEW,only=$("fO").checked,O=$("out");
+  if(!studs.length){O.innerHTML=`<section class="card"><p>No students or ${esc((AN[A]||A).toLowerCase())} work found${$("fH").value?" for "+esc($("fH").value)+" hour":""}. Try another subject or hour.</p></section>`;return}
+  const ready=studs.filter(s=>s.ready).length,fixS=studs.filter(s=>s.fix).length,M=studs.reduce((t,s)=>t+s.miss.length+s.blank.length,0),W=studs.reduce((t,s)=>t+s.wait.length,0);
+  const hrs=HOURS.filter(h=>studs.some(s=>s.hour===h)).concat([...new Set(studs.map(s=>s.hour))].filter(h=>!HOURS.includes(h)));
+  O.innerHTML=`<div class="sum"><div class="g"><b>${ready}</b>of ${studs.length} students ready</div><div class="r"><b>${M}</b>missing or blank</div><div class="w"><b>${W}</b>waiting for your grade</div><div><b>${hrs.filter(h=>studs.filter(s=>s.hour===h).every(s=>!s.fix)).length} of ${hrs.length}</b>classes ready</div></div>
+   <div class="tools noprint"><button id="cpAll">📋 Copy all averages</button><button id="csv">⬇️ Download CSV</button><button id="prt">🖨 Print</button></div>`+
+   hrs.map(h=>{const hs=studs.filter(s=>s.hour===h),hr=hs.filter(s=>s.ready||s.none&&!s.fix).length,f=hs.filter(s=>s.fix),pct=hs.length?Math.round(100*hs.filter(s=>!s.fix).length/hs.length):0;
+     const show=only?f:hs;
+     return `<section class="card hr" data-h="${esc(h)}"><h2><span>${esc(h)} hour</span><span class="st${f.length?"":" done"}">${f.length?`${f.length} of ${hs.length} students have something to fix`:`✅ Ready for report cards`}</span></h2>
+      <div class="meter" role="img" aria-label="${pct}% of students ready"><i style="width:${pct}%"></i></div>
+      <div class="tools noprint"><button data-cp="${esc(h)}">📋 Copy ${esc(h)} hour averages</button><a class="btnlike" style="min-height:38px;padding:0 12px;border-radius:10px" href="/tests/teacher/gradebook/">📊 Gradebook</a></div>
+      ${show.length?show.map(s=>row(s)).join(""):`<p class="ok" style="margin:6px 0 0">🎉 Every student in ${esc(h)} hour has all their graded work in.${hs.some(s=>s.none)?` ${hs.filter(s=>s.none).length} student${hs.filter(s=>s.none).length===1?" has":"s have"} no graded work in this period.`:""}</p>`}
+      ${only&&f.length&&f.length<hs.length?`<p class="sub" style="margin:8px 0 0">${hs.length-f.length} other student${hs.length-f.length===1?" is":"s are"} ready. Untick “Only students with something to fix” to see everyone.</p>`:""}</section>`}).join("");
+  $("cpAll").onclick=()=>copy(avgText(studs),`✓ Copied ${studs.length} averages. Paste them into your report card sheet.`);
+  $("csv").onclick=csv;$("prt").onclick=()=>print();
+  O.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{const hs=studs.filter(s=>s.hour===b.dataset.cp);copy(avgText(hs),`✓ Copied ${hs.length} averages for ${b.dataset.cp} hour, sorted by last name.`)});
+  O.querySelectorAll("[data-fix]").forEach(b=>b.onclick=()=>fix(b));
+  O.querySelectorAll("form[data-sc]").forEach(f=>f.onsubmit=e=>{e.preventDefault();const v=f.querySelector("input").value.trim();if(v==="")return;if(!/^\d{1,3}(\.\d+)?$/.test(v)||+v>150){alert("Type a score from 0 to 100 (or up to 150 for extra credit).");return}fix(f.querySelector("button"),v)});
+}
+function row(s){
+  const k=esc(s.k),av=s.avg==null?"–":s.avg;
+  const mi=s.miss.map((m,j)=>chip(s,m,"mi",j,"m")).join(""),bl=s.blank.map((m,j)=>chip(s,m,"ng",j,"b")).join("");
+  const wt=s.wait.map(m=>`<span class="chip wt"><span class="t" title="${esc(m.title)}">${ICON[m.type]||"⏳"} ${esc(m.title)}</span><small>${dd(m.d)}</small><a class="btnlike" href="/tests/teacher/review/?show=grade&find=${encodeURIComponent(s.name)}">Grade it</a></span>`).join("");
+  return `<div class="row" data-k="${k}"><div class="nm">${esc(s.name)}<small>${s.grade?s.grade+"th grade · ":""}${s.ready?"✅ ready":s.none&&!s.fix?"no graded work yet":`${s.fix} to fix`}</small></div>
+    <div class="av${s.avg!=null&&s.avg<60?" lo":""}">${av}<small>average</small></div>
+    <div class="chips">${s.miss.length?`<div class="lbl">Missing (${s.miss.length})</div>${mi}`:""}${s.wait.length?`<div class="lbl">Waiting for your grade (${s.wait.length})</div>${wt}`:""}${s.blank.length?`<div class="lbl">Blank in your grade columns (${s.blank.length})</div>${bl}`:""}${s.fix?"":`<span class="ok">${s.none?"Nothing graded yet in this period":"All graded work is in"}</span>`}</div></div>`;
+}
+function chip(s,m,cls,j,kind){
+  const id=`${esc(s.k)}::${kind}::${j}`,lab=`${esc(s.name)}, ${esc(m.title)}`;
+  return `<span class="chip ${cls}"><span class="t" title="${esc(m.title)}">${ICON[m.type]||"📌"} ${esc(m.title)}</span><small>${m.manual?"":"due "}${dd(m.d)}</small><button data-fix="${id}" data-v="0" aria-label="Give a 0: ${lab}">0</button><button data-fix="${id}" data-v="EX" aria-label="Excuse: ${lab}">EX</button><form data-sc="${id}" style="display:inline-flex;gap:4px;margin:0"><input inputmode="decimal" aria-label="Score for ${lab}" placeholder="score"><button data-id="${id}" type="submit" aria-label="Save score: ${lab}">Save</button></form></span>`;
+}
+async function fix(btn,val){
+  const id=btn.dataset.fix||btn.dataset.id,v=val!=null?val:btn.dataset.v,[k,kind,j]=id.split("::"),s=VIEW.studs.find(x=>x.k===k);if(!s)return;
+  const m=(kind==="b"?s.blank:s.miss)[+j];if(!m)return;const A=VIEW.A;
+  const chipEl=btn.closest(".chip");chipEl.querySelectorAll("button,input").forEach(b=>b.disabled=true);btn.textContent="…";
+  try{const j2=await TT.api({action:"gbAdd",area:A,name:s.name,hour:s.hour,grade:s.grade||"",key:m.key,title:m.title,standards:m.std||"",score:v,note:v==="EX"?"Excused in Missing Grades Check":v==="0"?"Zero from Missing Grades Check":"Score from Missing Grades Check"});
+    if(!j2.ok)throw new Error(j2.error);
+    const num=v==="EX"?"":Number(v);
+    DATA[A].rows.push({area:A,at:new Date().toISOString(),name:s.name,hour:s.hour,grade:s.grade,test:m.title,id:m.key,sid:j2.sid,row:j2.row,score:v==="EX"?"":num,total:"",adj:v==="EX"?"EX":num,note:"",missed:"",standards:m.std||""});
+    $("msg").textContent=`✓ Saved ${v==="EX"?"EX":v} for ${s.name} on ${m.title}.`;draw();
+    const r=document.querySelector(`.row[data-k="${CSS.escape(k)}"]`);if(r){const b=r.querySelector("button,input");if(b)b.focus()}}
+  catch(e){chipEl.querySelectorAll("button,input").forEach(b=>b.disabled=false);btn.textContent=btn.dataset.v||"Save";if(e.message!=="signin")alert("Could not save: "+e.message)}
+}
+const avgText=list=>list.slice().sort((a,b)=>lastN(a.name).localeCompare(lastN(b.name))||a.name.localeCompare(b.name)).map(s=>`${lf(s.name)}\t${s.avg==null?"":s.avg}`).join("\n");
+function csv(){
+  const {A,studs}=VIEW,sp=span(),q=v=>{let x=String(v);if(/^[=+\-@]/.test(x)&&!/^-?\d/.test(x))x="'"+x;return /[",\n]/.test(x)?`"${x.replace(/"/g,'""')}"`:x};
+  const lines=[["Student","Hour","Grade","Average","Ready","Missing","Waiting for grade","Blank","What's missing"]].concat(studs.map(s=>[lf(s.name),s.hour,s.grade,s.avg==null?"":s.avg,s.ready?"Yes":s.fix?"No":"No graded work",s.miss.length,s.wait.length,s.blank.length,s.miss.concat(s.blank).map(m=>m.title).join("; ")]));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  a.download=`grades-check-${(AN[A]||A).toLowerCase().replace(/ /g,"-")}-${sp.label.toLowerCase().replace(/[^a-z0-9]+/g,"-")}.csv`;document.body.appendChild(a);a.click();a.remove();$("msg").textContent="✓ Downloaded. It opens in Excel or Google Sheets.";
+}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);$("msg").textContent=ok}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");$("msg").textContent=ok}catch(x){$("msg").textContent="Couldn't copy. Use Download CSV instead."}ta.remove()}}
+window.__GC={build:()=>VIEW};
+}
+</script>
+<script src="/shared/home-button.js" defer></script>
+</body>
+</html>
