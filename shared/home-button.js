@@ -11,12 +11,19 @@
   /* the shared shell: theme, navigation and search */
   try {
     if (!window.WLShell && !document.querySelector('script[src^="/shared/wl-shell.js"]')) {
-      var sh = document.createElement('script'); sh.src = '/shared/wl-shell.js?v=8'; sh.async = true;
+      var sh = document.createElement('script'); sh.src = '/shared/wl-shell.js?v=9'; sh.async = true;
       (document.head || document.documentElement).appendChild(sh);
     }
   } catch (e) {}
 
   try { if (window.top !== window.self) return; } catch (e) { return; }
+
+  /* Walker Labs as an app: manifest, offline page and the Install button */
+  try {
+    if (!window.WLApp && !document.querySelector('script[src^="/shared/wl-app.js"]')) {
+      var ap = document.createElement('script'); ap.src = '/shared/wl-app.js?v=1'; ap.async = true; (document.head || document.documentElement).appendChild(ap);
+    }
+  } catch (e) {}
 
   var path = location.pathname.replace(/index\.html$/, '');
   if (!/\/$/.test(path) && !/\.[a-z0-9]+$/i.test(path)) path += '/';

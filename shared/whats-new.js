@@ -4,6 +4,12 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-30', i: '👫', n: 'Compound Island: Build with friends', k: 'upgrade', h: '/virtual-labs/compound-island/',
+    t: 'Build on the same island with up to 3 friends. One of you presses Build with friends and starts a room, and the others join with its 5-letter code. You see each other walking around, every block anyone builds shows up for everyone, and you can send friendly messages from a list.' },
+  { d: '2026-12-30', i: '🛠️', n: 'Science Dash Level Maker', k: 'upgrade', h: '/virtual-labs/science-dash/',
+    t: 'Make your own Science Dash level! Put down blocks, spikes, jump pads, question portals and power-ups, pick the look, speed and gravity, then test it. Share the code or link with friends so they can play it. Question portals ask each player questions from their own grade.' },
+  { d: '2026-12-30', i: '📲', n: 'Walker Labs as an app', k: 'feature', h: '/labs/',
+    t: 'Put Walker Labs on your Chromebook shelf or phone home screen. Press Install on the Walker Labs home page (or in the Menu), and it opens in its own window like an app. On an iPhone or iPad, use Share, then Add to Home Screen in Safari.' },
   { d: '2026-12-29', i: '🚻', n: 'Hall Pass', k: 'feature', h: '/labs/hall-pass/',
     t: 'Need to leave the room? Open Hall Pass (in the Menu), pick where you are going and tap I\'m leaving now. A timer runs while you are out. Tap I\'m back when you get back to class.' },
   { d: '2026-12-29', i: '📚', n: 'Reading levels', k: 'upgrade', h: '/labs/real-life/',

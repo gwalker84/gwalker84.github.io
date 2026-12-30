@@ -227,10 +227,12 @@
         '<div data-wln-sbox></div>' +
         (s && s.name ? '<p class="wln-who">Signed in as <b>' + esc(s.name) + '</b> · ' + esc(s.hour) + ' hour</p>' : '') +
         '<nav aria-label="Walker Labs"><ul class="wln-dl">' + linkList(NAV) + '</ul><p class="wln-dt">More</p><ul class="wln-dl">' + linkList(MORE) + '</ul></nav>' +
+        '<div data-wln-app></div>' +
         '<div><p class="wln-dt" id="wlnTm">Color theme</p><div class="wln-modes" role="group" aria-labelledby="wlnTm">' +
         '<button type="button" data-wln-mode="auto">' + ic('sun-moon', 16) + 'Auto</button><button type="button" data-wln-mode="light">' + ic('sun', 16) + 'Light</button><button type="button" data-wln-mode="dark">' + ic('moon', 16) + 'Dark</button></div></div>' +
         '</aside>';
       ov.querySelector('[data-wln-sbox]').appendChild(searchBox());
+      try { if (W.WLApp && !W.WLApp.installed()) ov.querySelector('[data-wln-app]').appendChild(W.WLApp.menuButton()); } catch (e) {}
       D.body.appendChild(ov);
       ov.addEventListener('click', function (e) {
         if (e.target === ov || e.target.closest('[data-wln-close]')) return closeMenu();
