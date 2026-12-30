@@ -127,7 +127,17 @@
   select:disabled,.seg button:disabled{opacity:.55;cursor:not-allowed}
   .chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;cursor:pointer}
   .chk input{width:18px;height:18px;flex:none}
-  .bigbtn{flex:1;min-width:220px;text-align:left;border-radius:14px;padding:12px 14px;border:2px solid transparent;cursor:pointer;color:var(--ink);font:inherit;display:flex;flex-direction:column;gap:3px}
+  .bigbtn.maker{background:linear-gradient(135deg,#3a2a0b,#1b2a4a);border-color:#ffd54a66}
+.lvmine{display:grid;gap:6px;max-height:260px;overflow:auto}.lvrow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border-radius:10px;padding:6px 8px}.lvrow b{font-family:'Russo One'}
+.edcard{width:min(97%,1100px)}.edtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.edtools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.edtools button{font:inherit;font-weight:800;font-size:14px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;min-height:40px}
+.edtools button.on{border-color:var(--gold);background:#3a2f0b}
+.edview canvas{display:block;width:100%;border-radius:10px;touch-action:none;cursor:pointer}.edview canvas:focus-visible{outline:3px solid var(--gold)}
+.edscroll{display:flex;gap:8px;align-items:center;margin-top:6px}.edscroll input{flex:1}.edscroll .btn{margin:0}
+.edname select{flex:1 1 110px;min-width:0}.edmsg{min-height:1.3em;color:var(--gold);font-weight:800;margin:4px 0}
+.edset{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.edset label{display:grid;gap:4px;font-weight:800;font-size:13px;color:var(--muted)}
+@media (max-width:700px){.edtools button{font-size:13px;padding:6px 8px}}
+.bigbtn{flex:1;min-width:220px;text-align:left;border-radius:14px;padding:12px 14px;border:2px solid transparent;cursor:pointer;color:var(--ink);font:inherit;display:flex;flex-direction:column;gap:3px}
   .bigbtn b{font-family:'Russo One';font-size:clamp(15px,1.9vw,19px)}
   .bigbtn span{font-size:13px;opacity:.9}
   .bigbtn.daily{background:linear-gradient(135deg,#0e3a4a,#1d2a6a);border-color:#5ce1ff66}
@@ -225,6 +235,7 @@
     <div class="row" style="margin-top:12px">
       <button class="bigbtn daily" id="dailyBtn"><b>📅 Daily Challenge</b><span id="dailyInfo"></span></button>
       <button class="bigbtn review" id="reviewBtn"><b>🔁 Review My Misses</b><span id="reviewInfo"></span></button>
+      <button class="bigbtn maker" id="makerBtn"><b>🛠️ Level Maker</b><span>Build your own level and share it with a code</span></button>
     </div>
     <h3>LEVELS</h3>
     <div class="levels" id="levelGrid"></div>
@@ -375,6 +386,54 @@
     <div id="endBadges" class="unlock hidden" style="text-align:center"></div>
     <div id="missedWrap"><h3>REVIEW WHAT YOU MISSED</h3><div class="missed" id="missed"></div></div>
     <div class="row" style="margin-top:12px"><button class="btn" id="nextBtn">Next Level ▶</button><button class="btn" id="againBtn">Try Again</button><button class="btn alt" id="toHubBtn">Level Map</button></div>
+  </div></div>
+
+  <!-- LEVEL MAKER: my levels + play a friend's code -->
+  <div class="overlay hidden" id="myLvlScreen"><div class="card">
+    <h2 style="margin-top:0">🛠️ LEVEL MAKER</h2>
+    <div class="note" style="margin-bottom:10px">Build your own Science Dash level, test it, then share its code with friends. Question portals in your level ask each player questions from <b>their own</b> grade and topic.</div>
+    <div class="split">
+      <div class="box">
+        <h3 style="margin-top:0">🎮 PLAY A FRIEND'S LEVEL</h3>
+        <textarea id="lvCodeIn" rows="3" placeholder="Paste a level code (it starts with SD-)" spellcheck="false" autocomplete="off"></textarea>
+        <div class="err" id="lvCodeErr"></div>
+        <div id="lvPreview" class="note"></div>
+        <button class="btn" id="lvPlayBtn" style="width:100%;margin-top:6px">Play this level ▶</button>
+      </div>
+      <div class="box">
+        <h3 style="margin-top:0">📐 MY LEVELS</h3>
+        <button class="btn gold" id="lvNewBtn" style="width:100%;margin-bottom:8px">➕ Make a new level</button>
+        <div id="lvMine" class="lvmine"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn alt" id="lvBackBtn">Level Map</button></div>
+  </div></div>
+
+  <!-- LEVEL MAKER: editor -->
+  <div class="overlay hidden" id="makerScreen"><div class="card edcard">
+    <div class="edtop">
+      <h2 style="margin:0">🛠️ <span id="edTitle"></span></h2>
+      <div class="row" style="margin:0"><button class="btn small" id="edTestBtn">▶ Test play</button><button class="btn gold small" id="edShareBtn">🔗 Share</button><button class="btn alt small" id="edDoneBtn">Done</button></div>
+    </div>
+    <div class="edtools" role="group" aria-label="What to put down">
+      <button data-et="b" class="on">🟦 Block</button><button data-et="s">🔺 Spike</button><button data-et="p">🟨 Jump pad</button><button data-et="q">❓ Question</button><button data-et="u">⭐ Power-up</button><button data-et=".">🧽 Eraser</button>
+    </div>
+    <div class="edview"><canvas id="edCv" width="960" height="280" aria-label="Your level. Tap a square to put down the selected piece. Tap it again to take it away."></canvas></div>
+    <div class="edscroll"><button class="btn alt small" id="edL" aria-label="Scroll left">◀</button><input type="range" id="edScroll" min="0" max="100" value="0" aria-label="Scroll through the level"><button class="btn alt small" id="edR" aria-label="Scroll right">▶</button><span class="note" id="edPos"></span></div>
+    <div id="edMsg" class="note edmsg" aria-live="polite"></div>
+    <div class="edset">
+      <label>Name<span class="row edname" style="margin:0;gap:6px"><select id="edNameA" aria-label="First word of the name"></select><select id="edNameB" aria-label="Second word of the name"></select></span></label>
+      <label>Look<select id="edTheme"></select></label>
+      <label>Speed<select id="edSpeed"><option value="0">🐢 Slow</option><option value="1">🏃 Medium</option><option value="2">🚀 Fast</option></select></label>
+      <label>Gravity<select id="edGrav"><option value="0">🌍 Earth</option><option value="1">🌙 Low (floaty)</option></select></label>
+      <label>Length<select id="edLen"><option value="80">Short</option><option value="150">Medium</option><option value="250">Long</option><option value="400">Very long</option></select></label>
+    </div>
+    <div id="edShareBox" class="box hidden" style="margin-top:10px">
+      <div class="note" style="margin-bottom:6px">Send this code to friends. They open Science Dash → 🛠️ Level Maker and paste it. The link opens your level right away.</div>
+      <textarea id="edCodeOut" rows="3" readonly></textarea>
+      <div class="row" style="justify-content:flex-start;margin-top:6px"><button class="btn small" id="edCopyCode">Copy code</button><button class="btn small alt" id="edCopyLink">Copy link</button><span class="note" id="edCopyMsg"></span></div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn danger small" id="edDelBtn">Delete this level</button></div>
   </div></div>
 </div><div id="rotHint">📱 Tap anywhere to jump. Turn your phone sideways for a bigger screen.</div></div>
 
@@ -2548,7 +2607,7 @@ if(!canSpeak)$("speakBtn").classList.add("hidden");
 $("speakBtn").onclick=e=>{e.target.blur();readQuestion();};
 
 // ================= SCREENS =================
-const SCREENS=["profileScreen","hubScreen","lockerScreen","badgeScreen","reportScreen","pinScreen","teacherScreen","sessionScreen","qScreen","pauseScreen","endScreen"];
+const SCREENS=["myLvlScreen","makerScreen","profileScreen","hubScreen","lockerScreen","badgeScreen","reportScreen","pinScreen","teacherScreen","sessionScreen","qScreen","pauseScreen","endScreen"];
 let state="menu";
 function show(id){SCREENS.forEach(s=>$(s).classList.toggle("hidden",s!==id));if(id!=="qScreen")stopSpeak();}
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
@@ -2603,6 +2662,7 @@ function linkFocus(p){if(linkFocus.done)return;const f=new URLSearchParams(locat
 function renderHub(){
  renderLabSave();
  const p=P();if(!p){renderProfiles();return;}
+ if(LV_PENDING){const c=LV_PENDING;LV_PENDING=null;setTimeout(()=>lvScreen(c),0);}
  linkFocus(p);
  state="menu";show("hubScreen");$("pauseBtn").classList.add("hidden");G=null;
  const t=T(),g=effGrade();
@@ -2859,6 +2919,7 @@ function startLevel(L){
   nextSpawn:700,portalTimer:0,portalEvery:t.freq||9,invuln:0,countdown:1.2,right:0,wrong:0,missed:[],streak:0,t:0,flash:0,stars:[],lostHeart:false,
   tier:2,maxTier:2,recent:[],pups:[],puTimer:3,slowT:0,dblT:0,ghostT:0,hints:0,toast:null,pupCount:0,boss:null,bossDone:false,lastQ:null};
  for(let i=0;i<70;i++)G.stars.push({x:Math.random()*W,y:Math.random()*GROUND,s:Math.random()*2+.5,z:Math.random()*.6+.2});
+if(L.custom){G.noAdapt=true;G.portalEvery=1e9;lvPlace(L.d);}
 {const ss=curSession(p);ss.r++;ss.e=Date.now();saveDB();}
  badgeQueue=[];show(null);$("pauseBtn").classList.remove("hidden");state="play";holding=false;fitCanvas();last=performance.now();
 }
@@ -2941,7 +3002,7 @@ function update(dt){
  G.stars.forEach(s=>{s.x-=dx*s.z*.15;if(s.x<0)s.x+=W;});
  const remaining=L.endless?Infinity:L.len-G.dist;
  G.portalTimer+=dt;G.puTimer+=dt;G.nextSpawn-=dx;
- if(G.nextSpawn<=0&&remaining>W+500){
+ if(!L.custom&&G.nextSpawn<=0&&remaining>W+500){
   const startX=W+40;
   if(G.portalTimer>=G.portalEvery&&remaining>W+1400){G.portalTimer=0;G.portals.push({x:startX+120,used:false});G.nextSpawn=380+airDist();}
   else{const end=spawnPattern(startX);const gap=airDist()*Math.max(1,(1.05+G.rnd()*1.1)*TT.gap);G.nextSpawn=(end-startX)+gap;
@@ -3090,7 +3151,7 @@ $("qContinue").onclick=()=>{
 let lastLevel=LEVELS[0];
 function finishLevel(won){
  state="over";$("pauseBtn").classList.add("hidden");
- labRun(G.L.endless?"Endless run":G.L.daily?(won?"Daily Challenge done":"Daily Challenge not finished"):"Level "+G.L.n+(won?" beaten":" not finished"));
+ labRun(G.L.endless?"Endless run":G.L.custom?"Level Maker: "+G.L.name+(won?" beaten":" not finished"):G.L.daily?(won?"Daily Challenge done":"Daily Challenge not finished"):"Level "+G.L.n+(won?" beaten":" not finished"));
  const p=P(),L=G.L,sc=Math.round(G.score),tot=G.right+G.wrong,acc=tot?G.right/tot:0;lastLevel=L;
  $("sScore").textContent=sc;$("sRight").textContent=G.right+" / "+tot;$("sAcc").textContent=tot?Math.round(acc*100)+"%":"—";
  let msg="";
@@ -3106,6 +3167,15 @@ function finishLevel(won){
    if(!p.daily.days.includes(todayStr())){p.daily.days.push(todayStr());p.daily.days=p.daily.days.slice(-60);}award("daily");if(p.daily.days.length>=5)award("daily5");sfx.win();}
   else{$("endTitle").textContent="📅 DAILY CHALLENGE — OUT OF HEARTS";$("endTitle").style.color="var(--hot)";$("sProg").textContent=Math.min(99,Math.round(G.dist/L.len*100))+"%";}
   msg="Today's best: "+p.daily.best[key]+" · Everyone in your grade gets the same course today. Compare scores with your class!";
+ }else if(L.custom){
+  $("endStars").textContent="";$("sProgL").textContent="Progress";
+  const key=L.code.slice(-2)+L.code.length+L.code.slice(4,14);p.custom=p.custom||{};
+  if(won){$("endTitle").textContent="🛠️ "+L.name.toUpperCase()+" BEATEN!";$("endTitle").style.color="var(--accent)";$("sProg").textContent="100%";
+   const prev=p.custom[key];if(prev===undefined||sc>prev)p.custom[key]=sc;const ks=Object.keys(p.custom);if(ks.length>60)delete p.custom[ks[0]];
+   msg="Best on this level: "+p.custom[key]+".";
+   if(L.mine){lvLoad();const m=LVM.find(x=>x.id===L.mine);if(m){const d=lvDecode(m.code);if(d&&!d.v){d.v=true;m.code=lvEncode(d);lvSave();msg+="  ✅ You beat your own level, so its share code now shows friends it can be done.";}}}
+   sfx.win();}
+  else{$("endTitle").textContent="OUT OF HEARTS";$("endTitle").style.color="var(--hot)";$("sProg").textContent=Math.min(99,Math.round(G.dist/L.len*100))+"%";msg=L.mine?"Too hard? Open the editor and take out a spike or add a power-up.":"So close! Try it again.";}
  }else if(won){
   const stars=1+(tot&&acc>=.7?1:0)+(!G.lostHeart?1:0);
   const rec=p.levels[L.n]||{done:false,stars:0,best:0};const wasDone=rec.done;
@@ -3131,16 +3201,163 @@ function finishLevel(won){
  msg+="  ·  Power-ups grabbed: "+G.pupCount;
  $("endMsg").textContent=msg;
  const bl=badgeLine();$("endBadges").textContent=bl;$("endBadges").classList.toggle("hidden",!bl);
- $("nextBtn").classList.toggle("hidden",!(won&&!L.endless&&!L.daily&&L.n<6));
+ $("nextBtn").classList.toggle("hidden",!(L.custom||won&&!L.endless&&!L.daily&&L.n<6));$("nextBtn").textContent=L.custom?(L.mine?"🛠️ Back to the editor":"🛠️ Level Maker"):"Next Level ▶";
  const ms=$("missed");ms.innerHTML="";const uniq=[...new Map(G.missed.map(q=>[q.q,q])).values()];
  $("missedWrap").classList.toggle("hidden",!uniq.length);
  uniq.forEach(q=>{const d=el("div");d.append(el("b","","["+q.s+"] "),document.createTextNode(q.q+" → "),el("em","",q.c[0]));ms.appendChild(d);});
  if(uniq.length)ms.appendChild(el("div","note","These are saved to 🔁 Review My Misses on the level map."));
  show("endScreen");
 }
-$("nextBtn").onclick=()=>startLevel(LEVELS[lastLevel.n]);
+$("nextBtn").onclick=()=>{if(lastLevel&&lastLevel.custom){if(lastLevel.mine&&(lvLoad(),LVM.some(x=>x.id===lastLevel.mine)))edOpen(lastLevel.mine);else lvScreen();return;}startLevel(LEVELS[lastLevel.n]);};
 $("againBtn").onclick=()=>startLevel(lastLevel);
 $("toHubBtn").onclick=renderHub;
+
+
+// ================= LEVEL MAKER =================
+// Students build a level on a grid (6 rows tall), test it, and share it as a code. Names come from word lists,
+// so nothing typed is ever shared. Levels live in this browser; the code is the only thing that travels.
+const ED_ROWS=6,ED_X0=960,ED_MAXQ=40;
+const ED_ADJ=["Speedy","Spiky","Tricky","Bouncy","Cosmic","Fiery","Frozen","Electric","Mega","Sneaky","Wild","Lucky","Super","Mighty","Tiny","Gooey","Glowing","Jumpy"];
+const ED_NOUN=["Atom","Volcano","Comet","Cell","Wave","Magnet","Glacier","Galaxy","Tornado","Crystal","Rocket","Fossil","Planet","Neuron","Canyon","Lightning","Molecule","Tsunami"];
+const ED_SPEED=[340,400,470],ED_GRAV=[[2600,830],[1650,680]],ED_PCS="bspqu";
+const LV_KEY="scienceDash_levels";
+let ED=null,LVM=[],LV_PENDING=(()=>{try{const v=new URLSearchParams(location.search).get("lvl");return v?String(v).slice(0,4000):null}catch(e){return null}})();
+function lvLoad(){try{LVM=JSON.parse(localStorage.getItem(LV_KEY)||"[]")||[]}catch(e){LVM=[]}if(!Array.isArray(LVM))LVM=[];LVM=LVM.filter(m=>m&&m.id&&lvDecode(m.code));}
+function lvSave(){try{localStorage.setItem(LV_KEY,JSON.stringify(LVM.slice(0,30)))}catch(e){}}
+function edBlank(cols){return Array.from({length:ED_ROWS},()=>Array(cols).fill("."));}
+function lvChk(s){let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%1296;return ("0"+h.toString(36)).slice(-2);}
+function lvName(d){return ED_ADJ[d.a]+" "+ED_NOUN[d.b];}
+function lvEncode(d){
+ const head="1"+d.th+d.sp+d.gr+d.a.toString(36)+d.b.toString(36)+(d.v?1:0)+("00"+d.cols.toString(36)).slice(-3);
+ const rows=d.grid.map(r=>{let o="",i=0;while(i<r.length){const c=r[i];let n=1;while(i+n<r.length&&r[i+n]===c)n++;o+=c+(n>1?n:"");i+=n;}return o;});
+ const body=head+"~"+rows.join("_");return "SD-"+body+"-"+lvChk(body);}
+function lvDecode(code){
+ code=String(code||"").replace(/\s+/g,"");
+ const m0=code.match(/[?&]lvl=([^&#]+)/);if(m0){try{code=decodeURIComponent(m0[1])}catch(e){return null}}
+ const m=code.match(/^SD-(1[0-5][0-2][01][0-9a-z][0-9a-z][01][0-9a-z]{3}~[.bspqu0-9_]+)-([0-9a-z]{2})$/);if(!m||lvChk(m[1])!==m[2])return null;
+ const b=m[1],d={th:+b[1],sp:+b[2],gr:+b[3],a:parseInt(b[4],36),b:parseInt(b[5],36),v:b[6]==="1",cols:parseInt(b.slice(7,10),36)};
+ if(d.a>=ED_ADJ.length||d.b>=ED_NOUN.length||d.cols<20||d.cols>400)return null;
+ const rows=b.slice(11).split("_");if(rows.length!==ED_ROWS)return null;
+ d.grid=[];for(let r=0;r<ED_ROWS;r++){const out=[],re=/([.bspqu])(\d*)/g;let mm,len=0;
+  while((mm=re.exec(rows[r]))){const n=mm[2]?+mm[2]:1;if(n<1||len+n>d.cols)return null;for(let k=0;k<n;k++)out.push(r>0&&mm[1]==="p"?".":mm[1]);len+=n;}
+  if(len!==d.cols)return null;d.grid.push(out);}
+ return d;}
+function lvCount(d,c){let n=0;d.grid.forEach(r=>r.forEach(x=>{if(x===c)n++}));return n;}
+function lvSecs(d){return Math.round((d.cols*40+ED_X0-180)/ED_SPEED[d.sp]);}
+function lvLevel(d,mine){const th=LEVELS[d.th]||LEVELS[0];
+ return {n:0,custom:true,mine:mine||null,d,code:lvEncode(d),name:lvName(d),desc:"",len:ED_X0-180+PS+d.cols*40+120,speed:ED_SPEED[d.sp],grav:ED_GRAV[d.gr][0],jump:ED_GRAV[d.gr][1],pats:["s"],theme:th.theme,col:th.col};}
+/* put every piece of a made level on the course at the start of the run */
+function lvPlace(d){
+ const X=c=>ED_X0+c*40;
+ for(let r=0;r<ED_ROWS;r++){const row=d.grid[r];let c=0;
+  while(c<d.cols){const k=row[c];
+   if(k==="b"){let n=1;while(c+n<d.cols&&row[c+n]==="b")n++;G.obs.push({t:"block",x:X(c),w:n*40,h:40,y:GROUND-(r+1)*40});c+=n;continue;}
+   if(k==="s")G.obs.push({t:"spike",x:X(c),w:40,h:40,y:GROUND-(r+1)*40});
+   else if(k==="p"&&r===0)G.obs.push({t:"pad",x:X(c),w:40,h:10,y:GROUND-10});
+   else if(k==="q")G.portals.push({x:X(c)+20,used:false});
+   else if(k==="u")G.pups.push({type:pickPup(),x:X(c)+20,y:GROUND-20-r*40,taken:false});
+   c++;}}
+ G.portals.sort((a,b)=>a.x-b.x);G.portals=G.portals.filter((p,i,a)=>!i||p.x!==a[i-1].x);}
+
+/* ---- my levels + play a friend's code ---- */
+function lvScreen(code){
+ lvLoad();state="menu";G=null;show("myLvlScreen");$("pauseBtn").classList.add("hidden");
+ const box=$("lvMine");box.innerHTML="";
+ if(!LVM.length)box.appendChild(el("div","note","You haven't made a level yet."));
+ LVM.forEach(m=>{const d=lvDecode(m.code);const row=el("div","lvrow");const t=el("div");
+  t.append(el("b","",lvName(d)),el("span","note"," · "+lvSecs(d)+" s · "+(d.v?"✅ you beat it":"⚠️ not beaten yet")));
+  const e=el("button","btn small","Edit");e.onclick=()=>edOpen(m.id);const p=el("button","btn alt small","Play");p.onclick=()=>{initAudio();startLevel(lvLevel(d,m.id));};
+  row.append(t,el("span","row",""));row.lastChild.style.margin="0";row.lastChild.append(e,p);box.appendChild(row);});
+ $("lvCodeIn").value=code||"";$("lvCodeErr").textContent="";lvPreview();
+ if(code)setTimeout(()=>$("lvPlayBtn").focus(),50);
+}
+function lvPreview(){const v=$("lvCodeIn").value.trim(),d=v?lvDecode(v):null;
+ $("lvPreview").innerHTML="";$("lvCodeErr").textContent=v&&!d?"That code isn't right. Check that you copied all of it, from SD- to the end.":"";
+ if(d){const th=LEVELS[d.th];$("lvPreview").append(el("b","",lvName(d)),document.createTextNode(" · "+th.name+" look · "+["slow","medium","fast"][d.sp]+(d.gr?" · low gravity":"")+" · about "+lvSecs(d)+" seconds · "+lvCount(d,"q")+" question portals · "+(d.v?"✅ its maker beat it":"⚠️ its maker hasn't beaten it yet")));}
+ return d;}
+$("lvCodeIn").addEventListener("input",lvPreview);
+$("lvPlayBtn").onclick=()=>{const d=lvPreview();if(!d){if(!$("lvCodeIn").value.trim())$("lvCodeErr").textContent="Paste a level code first.";return;}initAudio();
+ startLevel(lvLevel(d,null));};
+$("lvNewBtn").onclick=()=>edOpen(null);
+$("lvBackBtn").onclick=renderHub;
+
+/* ---- the editor ---- */
+function edOpen(id){
+ lvLoad();let m=id?LVM.find(x=>x.id===id):null;
+ if(!m){const cols=150,d={th:Math.random()*6|0,sp:0,gr:0,a:Math.random()*ED_ADJ.length|0,b:Math.random()*ED_NOUN.length|0,v:false,cols,grid:edBlank(cols)};
+  for(let c=8;c<cols-4;c+=9){d.grid[0][c]=c%27===8?"b":"s";}d.grid[0][24]="q";d.grid[0][60]="q";d.grid[1][40]="u";
+  m={id:"L"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),code:lvEncode(d),at:Date.now()};LVM.unshift(m);lvSave();}
+ ED={m,d:lvDecode(m.code),tool:"b",x:0,cur:[0,0],paint:null};
+ state="menu";G=null;show("makerScreen");$("pauseBtn").classList.add("hidden");$("edShareBox").classList.add("hidden");$("edMsg").textContent="";
+ const fill=(sel,list,v)=>{$(sel).innerHTML="";list.forEach((t,i)=>{const o=el("option","",t);o.value=i;$(sel).appendChild(o);});$(sel).value=v;};
+ fill("edNameA",ED_ADJ,ED.d.a);fill("edNameB",ED_NOUN,ED.d.b);fill("edTheme",LEVELS.slice(0,6).map(L=>L.name),ED.d.th);
+ $("edSpeed").value=ED.d.sp;$("edGrav").value=ED.d.gr;
+ const ln=$("edLen");if(![...ln.options].some(o=>+o.value===ED.d.cols)){const o=el("option","",ED.d.cols+" squares");o.value=ED.d.cols;ln.appendChild(o);}ln.value=ED.d.cols;
+ edTool("b");edSync();edDraw();
+}
+function edTool(t){ED.tool=t;document.querySelectorAll("[data-et]").forEach(b=>{const on=b.dataset.et===t;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));});}
+document.querySelectorAll("[data-et]").forEach(b=>b.onclick=()=>edTool(b.dataset.et));
+function edVis(){const w=$("edCv").clientWidth||960;return w<560?12:w<820?18:24;}
+function edSync(){const vc=edVis(),mx=Math.max(0,ED.d.cols-vc+2);ED.x=Math.max(0,Math.min(mx,ED.x));const sc=$("edScroll");sc.max=mx;sc.value=ED.x;
+ $("edPos").textContent="Squares "+(ED.x+1)+"–"+Math.min(ED.d.cols,ED.x+vc)+" of "+ED.d.cols;$("edTitle").textContent=lvName(ED.d);}
+function edChanged(why){ED.d.v=false;ED.m.code=lvEncode(ED.d);ED.m.at=Date.now();lvSave();$("edShareBox").classList.add("hidden");if(why!==undefined)$("edMsg").textContent=why;edSync();edDraw();}
+function edCellAt(e){const cv=$("edCv"),r=cv.getBoundingClientRect(),vc=edVis(),cs=r.width/vc,c=Math.floor((e.clientX-r.left)/cs)+ED.x,row=ED_ROWS-1-Math.floor((e.clientY-r.top)/cs);return [c,row];}
+function edPut(c,r,v){
+ if(c<0||c>=ED.d.cols||r<0||r>=ED_ROWS)return false;const g=ED.d.grid;
+ if(v==="p"&&r!==0){$("edMsg").textContent="🟨 Jump pads go on the ground (the bottom row).";return false;}
+ if(v==="q"&&g[r][c]!=="q"&&lvCount(ED.d,"q")>=ED_MAXQ){$("edMsg").textContent="That's the most question portals a level can have ("+ED_MAXQ+").";return false;}
+ if(g[r][c]===v)return false;g[r][c]=v;return true;}
+(function(){const cv=$("edCv");
+ cv.addEventListener("pointerdown",e=>{if(!ED)return;e.preventDefault();cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);const [c,r]=edCellAt(e);ED.cur=[c,r];
+  if(c<0||c>=ED.d.cols||r<0||r>=ED_ROWS)return;const cur=ED.d.grid[r][c];ED.paint=ED.tool==="."||cur===ED.tool?".":ED.tool;$("edMsg").textContent="";if(edPut(c,r,ED.paint))edChanged();else edDraw();});
+ cv.addEventListener("pointermove",e=>{if(!ED||!ED.paint)return;const [c,r]=edCellAt(e);if(edPut(c,r,ED.paint))edChanged();});
+ const up=()=>{if(ED)ED.paint=null;};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+ cv.tabIndex=0;cv.addEventListener("keydown",e=>{if(!ED)return;const k=e.key;let [c,r]=ED.cur;
+  if(k==="ArrowLeft")c--;else if(k==="ArrowRight")c++;else if(k==="ArrowUp")r++;else if(k==="ArrowDown")r--;
+  else if(k==="Enter"||k===" "){e.preventDefault();const cur=ED.d.grid[r][c];if(edPut(c,r,ED.tool==="."||cur===ED.tool?".":ED.tool))edChanged();return;}
+  else if(/^[1-6]$/.test(k)){edTool("bspqu."[+k-1]);return;}else return;
+  e.preventDefault();ED.cur=[Math.max(0,Math.min(ED.d.cols-1,c)),Math.max(0,Math.min(ED_ROWS-1,r))];const vc=edVis();if(ED.cur[0]<ED.x)ED.x=ED.cur[0];if(ED.cur[0]>=ED.x+vc)ED.x=ED.cur[0]-vc+1;edSync();edDraw();});
+ cv.addEventListener("focus",()=>edDraw());cv.addEventListener("blur",()=>edDraw());
+ try{new ResizeObserver(()=>{if(ED&&!$("makerScreen").classList.contains("hidden")){edSync();edDraw();}}).observe(cv);}catch(e){}
+})();
+$("edScroll").oninput=e=>{ED.x=+e.target.value;edSync();edDraw();};
+$("edL").onclick=()=>{ED.x-=Math.max(4,edVis()-4);edSync();edDraw();};$("edR").onclick=()=>{ED.x+=Math.max(4,edVis()-4);edSync();edDraw();};
+$("edNameA").onchange=e=>{ED.d.a=+e.target.value;edChanged();};$("edNameB").onchange=e=>{ED.d.b=+e.target.value;edChanged();};
+$("edTheme").onchange=e=>{ED.d.th=+e.target.value;edChanged();};$("edSpeed").onchange=e=>{ED.d.sp=+e.target.value;edChanged();};$("edGrav").onchange=e=>{ED.d.gr=+e.target.value;edChanged();};
+$("edLen").onchange=e=>{const n=+e.target.value,g=ED.d.grid;const cut=g.some(r=>r.slice(n).some(x=>x!=="."));
+ if(n<ED.d.cols&&cut&&!confirmLen){confirmLen=true;$("edMsg").textContent="⚠️ Making it shorter takes away the pieces at the end. Pick the length again to do it.";e.target.value=ED.d.cols;setTimeout(()=>confirmLen=false,5000);return;}
+ confirmLen=false;ED.d.grid=g.map(r=>r.length>=n?r.slice(0,n):r.concat(Array(n-r.length).fill(".")));ED.d.cols=n;edChanged("");};
+let confirmLen=false;
+$("edTestBtn").onclick=()=>{initAudio();startLevel(lvLevel(ED.d,ED.m.id));};
+$("edDoneBtn").onclick=()=>lvScreen();
+$("edShareBtn").onclick=()=>{$("edShareBox").classList.remove("hidden");$("edCodeOut").value=ED.m.code;$("edCopyMsg").textContent=ED.d.v?"✅ You beat this level, so friends will see it can be done.":"Tip: beat it in ▶ Test play first, so friends see it can be done.";};
+async function edClip(t){try{await navigator.clipboard.writeText(t);$("edCopyMsg").textContent="Copied!";}catch(e){const ta=$("edCodeOut");ta.value=t;ta.focus();ta.select();$("edCopyMsg").textContent="Selected. Press Ctrl+C (or ⌘+C) to copy.";}}
+$("edCopyCode").onclick=()=>edClip(ED.m.code);
+$("edCopyLink").onclick=()=>edClip(location.origin+location.pathname+"?lvl="+encodeURIComponent(ED.m.code));
+let edDelArmed=false;
+$("edDelBtn").onclick=()=>{if(!edDelArmed){edDelArmed=true;$("edDelBtn").textContent="Tap again to delete "+lvName(ED.d);setTimeout(()=>{edDelArmed=false;$("edDelBtn").textContent="Delete this level";},4000);return;}
+ edDelArmed=false;$("edDelBtn").textContent="Delete this level";LVM=LVM.filter(x=>x.id!==ED.m.id);lvSave();ED=null;lvScreen();};
+function edDraw(){
+ if(!ED)return;const cv=$("edCv"),vc=edVis(),cw=cv.clientWidth||960,dpr=Math.min(2,window.devicePixelRatio||1),cs=cw/vc,hh=cs*(ED_ROWS+0.5);
+ cv.style.height=hh+"px";cv.width=Math.round(cw*dpr);cv.height=Math.round(hh*dpr);const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
+ const th=LEVELS[ED.d.th]||LEVELS[0],col=th.col,bg=c.createLinearGradient(0,0,0,hh);bg.addColorStop(0,th.theme[1]);bg.addColorStop(1,th.theme[0]);c.fillStyle=bg;c.fillRect(0,0,cw,hh);
+ const gy=cs*ED_ROWS;c.fillStyle="#070915";c.fillRect(0,gy,cw,hh-gy);c.fillStyle=col;c.fillRect(0,gy,cw,2);
+ c.strokeStyle="rgba(255,255,255,.12)";c.lineWidth=1;
+ for(let i=0;i<=vc;i++){c.beginPath();c.moveTo(i*cs+.5,0);c.lineTo(i*cs+.5,gy);c.stroke();}
+ for(let r=0;r<ED_ROWS;r++){c.beginPath();c.moveTo(0,r*cs+.5);c.lineTo(cw,r*cs+.5);c.stroke();}
+ c.font="600 "+Math.max(10,cs*.28)+"px 'Russo One', sans-serif";c.textAlign="center";c.textBaseline="middle";
+ for(let i=0;i<vc;i++){const col0=ED.x+i;if(col0>=ED.d.cols){c.fillStyle="rgba(0,0,0,.45)";c.fillRect(i*cs,0,cs,gy);continue;}if(col0%10===0){c.fillStyle="rgba(255,255,255,.55)";c.fillText(String(col0+1),i*cs+cs/2,gy+(hh-gy)/2);}}
+ const fx=(ED.d.cols-ED.x)*cs;if(fx>=0&&fx<cw){for(let r=0;r<ED_ROWS*2;r++){c.fillStyle=r%2?"#fff":"#111";c.fillRect(fx,r*cs/2,cs/4,cs/2);c.fillStyle=r%2?"#111":"#fff";c.fillRect(fx+cs/4,r*cs/2,cs/4,cs/2);}}
+ for(let r=0;r<ED_ROWS;r++)for(let i=0;i<vc;i++){const k=ED.d.grid[r][ED.x+i];if(!k||k===".")continue;const x=i*cs,y=(ED_ROWS-1-r)*cs,p=cs*.08;
+  if(k==="b"){c.fillStyle=col;c.globalAlpha=.85;c.fillRect(x+1,y+1,cs-2,cs-2);c.globalAlpha=1;c.strokeStyle="rgba(0,0,0,.45)";c.lineWidth=2;c.strokeRect(x+3,y+3,cs-6,cs-6);}
+  else if(k==="s"){c.fillStyle="#ff4f8b";c.beginPath();c.moveTo(x+p,y+cs-p);c.lineTo(x+cs/2,y+p*1.5);c.lineTo(x+cs-p,y+cs-p);c.closePath();c.fill();c.strokeStyle="#fff";c.lineWidth=1.5;c.stroke();}
+  else if(k==="p"){c.fillStyle="#ffd54a";c.fillRect(x+p,y+cs*.72,cs-2*p,cs*.22);c.fillStyle="#0b0e1f";c.fillText("⇧",x+cs/2,y+cs*.5);}
+  else if(k==="q"){c.strokeStyle="#c99bff";c.lineWidth=Math.max(2,cs*.08);c.beginPath();c.ellipse(x+cs/2,y+cs/2,cs*.3,cs*.42,0,0,7);c.stroke();c.fillStyle="#fff";c.fillText("?",x+cs/2,y+cs/2);}
+  else if(k==="u"){c.fillStyle="#a6ff3d";c.beginPath();c.arc(x+cs/2,y+cs/2,cs*.3,0,7);c.fill();c.fillStyle="#0b0e1f";c.fillText("★",x+cs/2,y+cs/2+1);}}
+ if(ED.x===0){c.fillStyle="rgba(255,255,255,.7)";c.textAlign="left";c.fillText("▶ start",4,gy-cs*.2);c.textAlign="center";}
+ if(document.activeElement===cv){const [cc,cr]=ED.cur,i=cc-ED.x;if(i>=0&&i<vc){c.strokeStyle="#ffd54a";c.lineWidth=3;c.strokeRect(i*cs+2,(ED_ROWS-1-cr)*cs+2,cs-4,cs-4);}}
+}
+$("makerBtn").onclick=()=>{initAudio();lvScreen();};
 
 // ================= DRAW =================
 function drawBoss(L){
@@ -3214,9 +3431,9 @@ function draw(){
  ctx.font="24px sans-serif";let hx=20;for(let i=0;i<3;i++){ctx.globalAlpha=i<G.lives?1:.2;ctx.fillText("❤️",hx,98);hx+=32;}
  ctx.globalAlpha=1;for(let i=0;i<G.shield;i++){ctx.fillText("🛡️",hx+6,98);hx+=32;}
  ctx.textAlign="center";ctx.font="14px Russo One, sans-serif";ctx.fillStyle=col;
- ctx.fillText(L.endless?"ENDLESS · "+Math.round(G.dist/40)+" m":L.daily?"📅 DAILY CHALLENGE · "+todayStr():"LEVEL "+L.n+" · "+L.name.toUpperCase(),W/2,22);
+ ctx.fillText(L.endless?"ENDLESS · "+Math.round(G.dist/40)+" m":L.daily?"📅 DAILY CHALLENGE · "+todayStr():L.custom?"🛠️ "+L.name.toUpperCase()+(L.mine?" · TEST PLAY":""):"LEVEL "+L.n+" · "+L.name.toUpperCase(),W/2,22);
  if(!L.endless){const pr=Math.min(1,G.dist/L.len);ctx.fillStyle="rgba(255,255,255,.12)";ctx.fillRect(W/2-150,30,300,10);ctx.fillStyle=col;ctx.fillRect(W/2-150,30,300*pr,10);ctx.font="12px Nunito, sans-serif";ctx.fillStyle="#fff";ctx.fillText(Math.round(pr*100)+"%",W/2+175,40);}
- if(!G.boss){const qp=Math.min(1,G.portalTimer/G.portalEvery);ctx.fillStyle="rgba(255,255,255,.1)";ctx.fillRect(W/2-80,48,160,5);ctx.fillStyle="#ffd54a";ctx.fillRect(W/2-80,48,160*qp,5);
+ if(!G.boss&&!L.custom){const qp=Math.min(1,G.portalTimer/G.portalEvery);ctx.fillStyle="rgba(255,255,255,.1)";ctx.fillRect(W/2-80,48,160,5);ctx.fillStyle="#ffd54a";ctx.fillRect(W/2-80,48,160*qp,5);
   ctx.font="11px Nunito, sans-serif";ctx.fillStyle="#ffd54a";ctx.fillText("NEXT QUESTION",W/2,66);}
  if(G.streak>=3){ctx.fillStyle="#39f0c6";ctx.font="16px Russo One, sans-serif";ctx.fillText("🔥 STREAK x"+G.streak,W/2,88);}
  if(G.countdown>0&&state==="play"){ctx.fillStyle="rgba(0,0,0,.25)";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.font="60px Russo One, sans-serif";ctx.fillText(G.countdown>.45?"READY":"GO!",W/2,H/2);}
