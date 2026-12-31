@@ -19,7 +19,7 @@ function boot() {
   CB.boot(); P = CB.P; NS = CB.NS;
   R.init($('map'));
   if (opts.gfx === 'simple') R.setHq(false);
-  if (!CB.S) { CB.newGame(null, { noHist: true }); CB.S.paused = true; }
+  if (!CB.S) { CB.newGame(null, { noHist: true, start: G.start || 1300 }); CB.S.paused = true; }
   hookSim();
   bindInput();
   bindUI();
@@ -87,9 +87,20 @@ var REGIONS = [
   ['Asia', function (p) { return p.lo >= 65; }],
   ['Americas', function (p) { return p.lo <= -30; }]
 ];
+var STARTS1300 = ['FRA', 'ENG', 'CAS', 'POR', 'OTT', 'BYZ', 'VEN', 'MOS', 'LIT', 'POL', 'HUN', 'SER', 'ILK', 'GHO', 'MNG', 'JAP', 'DEL', 'MAL', 'ETH', 'INC', 'AZT', 'CHE'];
 var STARTS = ['FRA', 'OTT', 'CAS', 'ENG', 'MOS', 'BYZ', 'VEN', 'POR', 'POL', 'MNG', 'AZT', 'INC', 'VIJ', 'MAL', 'ETH', 'CHE', 'JAP', 'TIM'];
+// the start year: 1300 (the age of the Mongol khans) or 1453 (the fall of Constantinople)
+function setPickStart(y) {
+  G.start = y; G.pickId = null; R.sel = -1;
+  CB.newGame(null, { noHist: true, start: y }); CB.S.paused = true; R.mapChanged();
+  [].forEach.call(document.querySelectorAll('#pickStart button'), function (b) { b.classList.toggle('on', +b.dataset.start === y); });
+  $('pickInfo').textContent = y === 1300 ? 'The Mongol khans rule from China to Russia, the Ottomans are one small Turkish land, and the Black Death is coming. Tap a nation to read about it.' : 'Constantinople is about to fall, ships are reaching for new oceans, and Spain and Portugal look west. Tap a nation to read about it.';
+  listPick();
+}
 function showPick() {
   G.screen = 'pick';
+  if (!G.start) G.start = 1300;
+  if (!CB.S || (CB.S.sy || 1453) !== G.start || CB.S.player) setPickStart(G.start); else [].forEach.call(document.querySelectorAll('#pickStart button'), function (b) { b.classList.toggle('on', +b.dataset.start === G.start); });
   $('title').classList.add('hide'); $('pick').classList.remove('hide');
   var tabs = $('pickTabs'); tabs.innerHTML = '';
   var all = ['⭐ Suggested'].concat(REGIONS.map(function (r) { return r[0]; }));
@@ -102,7 +113,7 @@ function listPick() {
   var q = ($('pickSearch').value || '').toLowerCase();
   var ids = CB.NIDS.filter(function (id) { return S.N[id].alive; });
   if (q) ids = ids.filter(function (id) { return NS[id].n.toLowerCase().indexOf(q) >= 0; });
-  else if (G.pickTab === 0) ids = STARTS.filter(function (id) { return S.N[id]; });
+  else if (G.pickTab === 0) ids = (S.sy === 1300 ? STARTS1300 : STARTS).filter(function (id) { return S.N[id] && S.N[id].alive; });
   else { var f = REGIONS[G.pickTab - 1][1]; ids = ids.filter(function (id) { var c = CB.capitalOf(id); return c >= 0 && f(P[c]); }); }
   ids.sort(function (a, b) { return CB.devOf(b) - CB.devOf(a); });
   var box = $('pickList'); box.innerHTML = '';
@@ -117,6 +128,30 @@ function listPick() {
   });
   $('pickGo').disabled = !G.pickId;
 }
+var BLURB1300 = {
+  FRA: 'The richest kingdom in western Europe, ruled by the iron-willed Philippe. England still holds Bordeaux in the south.',
+  ENG: 'A warrior king rules England and Wales, holds Bordeaux in France and is at war with Scotland.',
+  CAS: 'The biggest kingdom in Spain, ruled by a boy king. Muslim Granada still holds the far south.',
+  POR: 'A small seafaring kingdom with a wise king who loves farming and books. The ocean is waiting.',
+  OTT: 'A tiny Turkish land on the edge of Byzantium, led by Osman. Can you build a great empire from one province?',
+  BYZ: 'The old Roman Empire, much smaller than before but still rich. Turkish lands press in from the east.',
+  VEN: 'A trading republic of canals and ships, with islands across the eastern Mediterranean.',
+  MOS: 'A tiny forest princedom that pays tribute to the Golden Horde. Your rivals Tver and Vladimir are close.',
+  LIT: 'The last pagan realm in Europe, deep in the forests by the Baltic Sea.',
+  POL: 'A kingdom split into pieces and ruled by the king of Bohemia. Can you put Poland back together?',
+  HUN: 'A large kingdom whose royal family is about to die out. Rival lords will fight over the crown.',
+  SER: 'A strong Balkan kingdom that is growing at the expense of Byzantium.',
+  ILK: 'The Mongol khans of Persia, ruling from Tabriz. Their realm is huge, but it may not last.',
+  GHO: 'Mongol khans who rule the steppe and take tribute from the Russian princes.',
+  MNG: 'The Yuan, the Mongol emperors of China, rule the largest and richest realm in the world.',
+  JAP: 'An island realm ruled by the shoguns, who just drove off two Mongol invasions.',
+  DEL: 'A sultanate of northern India with a bold ruler and armies that hold off Mongol raids.',
+  MAL: 'A West African empire of gold, about to reach its greatest size under the mansas.',
+  ETH: 'An ancient Christian kingdom in the highlands of East Africa.',
+  INC: 'One small kingdom in the Andes around Cusco. Every great empire starts somewhere.',
+  AZT: 'A city in the Valley of Mexico. The Mexica will soon build Tenochtitlan on a nearby lake.',
+  CHE: 'A nation of the southern Appalachian mountains in North America, with open land all around.'
+};
 var BLURB = {
   FRA: 'The biggest realm in western Europe, fresh from driving the English out. Rich and strong, but surrounded by rivals.',
   OTT: 'A rising empire on two continents. The great city of Constantinople lies in the middle of your land.',
@@ -138,12 +173,12 @@ var BLURB = {
   TIM: 'The heirs of a great conqueror, holding Persia and Central Asia but split by family quarrels.'
 };
 function pickInfo(id) {
-  var n = CB.S.N[id];
-  $('pickInfo').innerHTML = '<b style="font-family:Cinzel;font-size:18px;color:#ffe3a0">' + esc(NS[id].n) + '</b><br>' + (BLURB[id] ? esc(BLURB[id]) + '<br>' : '') +
+  var n = CB.S.N[id], bl = (CB.S.sy === 1300 ? BLURB1300 : BLURB)[id];
+  $('pickInfo').innerHTML = '<b style="font-family:Cinzel;font-size:18px;color:#ffe3a0">' + esc(NS[id].n) + '</b><br>' + (bl ? esc(bl) + '<br>' : '') +
     '<span class="sub">' + CB.GOV[NS[id].g] + ' · ' + CB.REL[NS[id].r] + ' · ruler ' + esc(n.ruler.n) + ' · wealth ' + CB.devOf(id) + ' · army ' + fmt(CB.S.A.filter(function (a) { return a.o === id; }).reduce(function (t, a) { return t + CB.menOf(a); }, 0)) + ' men</span>';
 }
 function startGame(id) {
-  CB.newGame(id, { diff: G.diff });
+  CB.newGame(id, { diff: G.diff, start: G.start || 1300 });
   CB.S.paused = true; CB.S.speed = 2;
   G.screen = 'game';
   $('pick').classList.add('hide');
@@ -422,7 +457,8 @@ function bindUI() {
   $('tGfx').onclick = function () { toggleGfx(); };
   $('tSnd').onclick = function () { opts.snd = opts.snd === false; store(OPTS, opts); sndLabel(); };
   $('pickSearch').oninput = listPick;
-  $('pickBack').onclick = function () { showTitle(); CB.newGame(null, { noHist: true }); R.sel = -1; R.mapChanged(); };
+  $('pickBack').onclick = function () { showTitle(); CB.newGame(null, { noHist: true, start: G.start }); R.sel = -1; R.mapChanged(); };
+  [].forEach.call(document.querySelectorAll('#pickStart button'), function (b) { b.onclick = function () { setPickStart(+b.dataset.start); }; });
   $('pickGo').onclick = function () { if (G.pickId) startGame(G.pickId); };
   $('pickWatch').onclick = function () { startGame(null); };
   [].forEach.call(document.querySelectorAll('[data-diff]'), function (b) { b.onclick = function () { G.diff = b.dataset.diff; [].forEach.call(document.querySelectorAll('[data-diff]'), function (x) { x.classList.toggle('on', x === b); }); }; });
@@ -505,7 +541,7 @@ function showDead() {
 function showEnd() {
   var S = CB.S; var ids = CB.NIDS.filter(function (id) { return S.N[id].alive; }).sort(function (a, b) { return CB.scoreOf(b) - CB.scoreOf(a); });
   var rank = S.player ? ids.indexOf(S.player) + 1 : 0;
-  var h = '<h2>⌛ The year ' + CB.END_Y + '</h2><p>Three hundred years have passed.' + (rank ? ' ' + esc(NS[S.player].n) + ' finished <b>#' + rank + '</b> of ' + ids.length + ' nations.' : '') + '</p><ol class="sub">';
+  var h = '<h2>⌛ The year ' + CB.END_Y + '</h2><p>' + (CB.END_Y - (S.sy || 1453)) + ' years have passed.' + (rank ? ' ' + esc(NS[S.player].n) + ' finished <b>#' + rank + '</b> of ' + ids.length + ' nations.' : '') + '</p><ol class="sub">';
   ids.slice(0, 8).forEach(function (id) { h += '<li>' + esc(NS[id].n) + ' · score ' + CB.scoreOf(id) + '</li>'; });
   modal(h + '</ol><div class="opts"><button type="button" class="gold" id="mGo">Keep playing</button><button type="button" id="mNew">New game</button></div>');
   $('mGo').onclick = closeModal; $('mNew').onclick = function () { closeModal(); showPick(); };
@@ -887,11 +923,11 @@ function howTo() {
     '<p><b>Research:</b> 📜 Statecraft, ⛵ Seafaring and 🗡️ Warfare grow on their own. Pick one as your focus in 👑 Realm.</p>' +
     '<p><b>Map:</b> drag to move, pinch or scroll to zoom. The map button at the bottom left switches the map: countries, friends and enemies, terrain, wealth and faith.</p>' +
     '<p><b>Keys:</b> Space pauses, 1 to 5 set speed, arrows or WASD move the map, + and − zoom, M changes the map, R opens your realm, F opens your armies, Tab jumps to your next army, Esc closes panels.</p>' +
-    '<p class="sub">The game ends in 1750, but you can keep playing.</p></div><div class="opts"><button type="button" class="gold" id="hOk">Got it</button></div>');
+    '<p class="sub">The game ends in 1910, but you can keep playing.</p></div><div class="opts"><button type="button" class="gold" id="hOk">Got it</button></div>');
   $('hOk').onclick = function () { if (G.screen === 'game') closeModal(); else closeModal(); };
 }
 var TUT = [
-  ['👑 Welcome!', 'You rule your nation from 1453. Your land is marked with your color and a gold star on your capital.'],
+  ['👑 Welcome!', 'You rule your nation from ' + ((CB.S && CB.S.sy) || 1453) + '. Your land is marked with your color and a gold star on your capital.'],
   ['⏯️ Time', 'Time is stopped. Press ▶ at the top to start it, and − or + to change speed.'],
   ['⚔️ Armies', 'Tap one of your shields (gold edge), then tap a province to march there. You can also drag the shield onto a province.'],
   ['🛡️ Recruit', 'Press Armies at the bottom to see all your armies and train 1, 3, 5 or 10 regiments at once.'],

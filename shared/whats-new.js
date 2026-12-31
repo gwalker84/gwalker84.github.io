@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2026-12-31', i: '🏹', n: 'Crown & Banner: start in 1300 and play to 1910', k: 'upgrade', h: '/crown-and-banner/',
+    t: 'Crown & Banner can now start in 1300, when the Mongol khans ruled from China to Russia and the Ottomans were one small Turkish land. Live through the Black Death, the Hundred Years\' War and the fall of the Yuan, or start in 1453 as before. Every game now runs to 1910, with factories and railways along the way.' },
   { d: '2026-12-30', i: '🛡️', n: 'Crown & Banner: easier armies and better graphics', k: 'upgrade', h: '/crown-and-banner/',
     t: 'Crown & Banner runs faster and looks better, with painted maps, shaded borders and new army shields. Press Armies to see all your armies and train 1, 3, 5 or 10 regiments at once. Drag an army onto a province to march, or press Tab to jump from army to army.' },
   { d: '2026-12-30', i: '👑', n: 'Crown & Banner', k: 'game', h: '/crown-and-banner/',

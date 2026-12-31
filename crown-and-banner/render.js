@@ -327,9 +327,14 @@ function drawTexts(sw, sh, z) {
   // nation names: they fade out as province names fade in, so the two never pile up
   var na = Math.max(0, Math.min(0.8, (1.85 - z) / 0.5));
   if (na > 0.02 && R.mode !== 'ter') {
-    nationLabels.forEach(function (L) {
+    var took = [];
+    nationLabels.slice().sort(function (a, b) { return b.s - a.s; }).forEach(function (L) {
       var fs = L.s * z; if (fs < 9) return; if (fs > 44) fs = 44;
       var p = R.worldToScreen(L.x, L.y); if (!onScreen(p, sw, sh, 300)) return;
+      // skip a name that would sit on top of a bigger one
+      var hw = L.n.length * fs * 0.42, hh = fs * 0.7, ca = Math.abs(Math.cos(L.a)), sa = Math.abs(Math.sin(L.a)), bw = hw * ca + hh * sa, bh = hw * sa + hh * ca;
+      if (took.some(function (o) { return Math.abs(o[0] - p[0]) < (o[2] + bw) * 0.8 && Math.abs(o[1] - p[1]) < (o[3] + bh) * 0.8; })) return;
+      took.push([p[0], p[1], bw, bh]);
       g.save(); g.translate(p[0], p[1]); g.rotate(L.a);
       g.font = '700 ' + fs.toFixed(1) + 'px ' + serif;
       var sp = R.hq ? fs * 0.22 : 0, txt = L.n;

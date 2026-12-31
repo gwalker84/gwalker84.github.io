@@ -38,7 +38,34 @@ var FIELDS = CB.FIELDS = [
 ];
 var MONTHS = CB.MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 var MLEN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-var START_Y = CB.START_Y = 1453, END_Y = CB.END_Y = 1750;
+var START_Y = CB.START_Y = 1453, END_Y = CB.END_Y = 1910;
+CB.STARTS = [1300, 1453];
+var ST13 = window.CB_START1300 || null, NS0 = {};
+// a game can start in 1300 or 1453; renames and the start year follow the game being played
+function setStart(y) {
+  START_Y = CB.START_Y = y;
+  NIDS.forEach(function (id) { var o = NS0[id]; NS[id].n = o.n; NS[id].g = o.g; });
+  if (y === 1300 && ST13) Object.keys(ST13.ren).forEach(function (id) { var r = ST13.ren[id]; if (!NS[id]) return; NS[id].n = r.n; if (r.g) NS[id].g = r.g; });
+  if (S && S.ren) Object.keys(S.ren).forEach(function (id) { var r = S.ren[id]; if (!NS[id]) return; NS[id].n = r.n; if (r.g) NS[id].g = r.g; });
+}
+CB.rename = function (id, n, g) { S.ren = S.ren || {}; S.ren[id] = g ? { n: n, g: g } : { n: n }; NS[id].n = n; if (g) NS[id].g = g; };
+// history: a nation breaks away with the given provinces (used by events)
+CB.releaseNation = function (id, from, provs, name, g) {
+  provs = provs.filter(function (i) { return S.pv[i].o === from; }); if (!provs.length || !S.N[id]) return false;
+  var old = S.N[id]; S.N[id] = makeNation(id); S.N[id].tech = S.N[from].tech.slice(); S.N[id].rel = S.N[from].rel; if (old && old.claims) S.N[id].claims = {};
+  if (name) CB.rename(id, name, g);
+  provs.forEach(function (i, k) { var pv = S.pv[i]; pv.o = id; pv.c = id; pv.cap = k === 0 ? 1 : 0; pv.sep = 0; });
+  S.queue = S.queue.filter(function (q) { return provs.indexOf(q.p) < 0; });
+  CB.ownDirty = true; rebuildWarCache();
+  var n = S.N[id]; n.gold = Math.round(20 + devOf(id) * 0.8); n.mp = Math.round(mpMax(id) * 0.5);
+  var regs = [], target = Math.max(2, Math.round(forceLimit(id) * 0.6)); for (var k = 0; k < target; k++) regs.push(newReg(k < target * 0.3 ? 'c' : 'i', id));
+  spawnArmy(id, provs[0], regs);
+  S.N[from].truce[id] = S.day + 365 * 5; n.truce[from] = S.day + 365 * 5;
+  if (CB.onMapChange) CB.onMapChange();
+  return true;
+};
+CB.provByName = function (nm) { return P.findIndex(function (p) { return p.n === nm; }); };
+CB.setStart = setStart;
 var DPY = 365;
 
 var NAMES = {
@@ -63,7 +90,19 @@ var HIST = {
   TEU: ['Ludwig', 2, 2, 2, 50], WAL: ['Vladislav', 2, 2, 3, 40], SER: ['Durad', 3, 3, 2, 76], ALB: ['Skanderbeg', 4, 4, 6, 48], GEO: ['Giorgi', 2, 2, 3, 35], TRE: ['Ioannes', 2, 3, 2, 50], KAR: ['Ibrahim', 3, 2, 3, 40],
   SAX: ['Friedrich', 3, 3, 2, 41], BRA: ['Friedrich', 3, 2, 3, 40], BAV: ['Albrecht', 3, 3, 2, 52], PAL: ['Friedrich', 3, 3, 5, 28], SAV: ['Louis', 1, 2, 1, 40], GRA: ['Muhammad', 2, 2, 3, 40], MOR: ['Abd al-Haqq', 1, 2, 2, 34]
 };
+var HIST1300 = {
+  FRA: ['Philippe', 4, 5, 3, 32], ENG: ['Edward', 4, 3, 6, 61], SCO: ['John Comyn', 2, 2, 3, 30], CAS: ['Fernando', 2, 2, 2, 15], ARA: ['Jaume', 4, 4, 3, 33], POR: ['Dinis', 5, 4, 2, 39], NAV: ['Juana', 3, 3, 1, 27],
+  DEN: ['Erik', 2, 2, 2, 26], SWE: ['Birger', 2, 2, 2, 20], NOR: ['Haakon', 3, 3, 3, 30], AUS: ['Albrecht', 4, 3, 4, 45], BOH: ['Vaclav', 5, 4, 2, 29], POL: ['Vaclav', 5, 4, 2, 29], HUN: ['Andras', 2, 3, 3, 35],
+  BYZ: ['Andronikos', 2, 3, 1, 41], OTT: ['Osman', 3, 3, 5, 42], MAM: ['al-Nasir Muhammad', 3, 3, 3, 15], ILK: ['Ghazan', 5, 4, 5, 29], GHO: ['Toqta', 3, 3, 4, 30], MNG: ['Temur', 3, 3, 3, 35], JOS: ['Chungnyeol', 2, 2, 1, 64],
+  JAP: ['Go-Fushimi', 2, 3, 1, 12], DEL: ['Alauddin', 3, 3, 6, 34], MAL: ['Sakura', 3, 3, 5, 40], ETH: ['Wedem Arad', 3, 3, 3, 40], VEN: ['Pietro Gradenigo', 4, 5, 2, 49], PAP: ['Boniface', 3, 5, 1, 65], NAP: ['Carlo', 3, 3, 2, 46],
+  SIC: ['Federico', 3, 3, 4, 28], SER: ['Stefan Milutin', 4, 4, 4, 47], BUL: ['Todor Svetoslav', 3, 3, 4, 30], LIT: ['Vytenis', 3, 3, 5, 40], MOS: ['Daniil', 3, 3, 2, 39], TVE: ['Mikhail', 3, 3, 3, 29], VLA: ['Andrei', 2, 2, 3, 45],
+  MOG: ['Duwa', 3, 3, 5, 50], MIL: ['Matteo Visconti', 4, 4, 3, 50], MAJ: ['Jaume', 3, 3, 2, 57], GAL: ['Yuri', 3, 3, 3, 48], VIJ: ['Ballala', 3, 3, 3, 40], BAH: ['Ramachandra', 3, 3, 2, 60], KAK: ['Prataparudra', 3, 3, 4, 40],
+  PAN: ['Kulasekara', 4, 3, 4, 50], DAI: ['Tran Anh Tong', 3, 3, 3, 24], MJP: ['Kertarajasa', 4, 3, 5, 40], KHM: ['Indravarman', 3, 3, 2, 40], AYU: ['Loe Thai', 3, 3, 2, 30], LNA: ['Mangrai', 4, 4, 5, 61], FLA: ['Gwijde', 2, 3, 3, 74], HOL: ['Jan', 2, 2, 2, 53]
+};
 var HIST_SUB = { WAL: 'OTT', SER: 'OTT', ATH: 'OTT', DUL: 'MAM', RAG: 'HUN', MOL: 'POL' };
+var HIST_SUB1300 = { GEO: 'ILK', SHI: 'ILK', JOS: 'MNG', TIB: 'MNG', RAG: 'VEN', PSK: 'NOV' };
+var HIST_ALLY1300 = [['FRA', 'SCO'], ['ENG', 'FLA'], ['ARA', 'SIC'], ['NAP', 'PAP'], ['MAM', 'GHO'], ['POL', 'BOH'], ['FRA', 'NAV'], ['BYZ', 'GEN'], ['CAS', 'POR']];
+var HIST_RM1300 = [['FRA', 'NAV'], ['POL', 'BOH'], ['CAS', 'POR']];
 var HIST_ALLY = [['POL', 'LIT'], ['FRA', 'SCO'], ['ARA', 'NAP'], ['AUS', 'HUN'], ['HUN', 'BOH'], ['MIL', 'FLO'], ['ALB', 'NAP'], ['MOS', 'TVE'], ['CAS', 'FRA'], ['VEN', 'BYZ'], ['ENG', 'POR'], ['AZT', 'TLX']];
 var HIST_RM = [['POL', 'LIT'], ['ARA', 'NAP'], ['AUS', 'BOH'], ['FRA', 'SCO'], ['CAS', 'POR']];
 
@@ -82,6 +121,8 @@ CB.clamp = clamp;
 CB.boot = function () {
   if (P.length) return;
   DP.nations.forEach(function (n) { NS[n.id] = { id: n.id, n: n.n, c: n.c, r: n.r, t: n.t, g: n.g, k: n.k }; NIDS.push(n.id); });
+  if (ST13) ST13.extra.forEach(function (n) { if (NS[n.id]) return; NS[n.id] = { id: n.id, n: n.n, c: n.c, r: n.r, t: n.t, g: n.g, k: n.k }; NIDS.push(n.id); });
+  NIDS.forEach(function (id) { NS0[id] = { n: NS[id].n, g: NS[id].g }; });
   DP.provs.forEach(function (d, i) {
     var m = M.p[i];
     P.push({ i: i, n: d.n, t: d.t, co: d.co, x: d.x, la: d.la, lo: d.lo, lx: m.lx, ly: m.ly, lr: m.lr, a: m.a, nb: [], d0: d.d, o0: d.o, c0: d.c, rel: d.o ? NS[d.o].r : 'trad' });
@@ -115,41 +156,50 @@ CB.year = function () { return START_Y + Math.floor(S.day / DPY); };
 // ---------------- new game ----------------
 function makeRuler(id, first) {
   var ns = NS[id];
-  if (first && HIST[id]) { var h = HIST[id]; return { n: h[0], a: h[1], d: h[2], m: h[3], age: h[4] }; }
+  var HH = START_Y === 1300 ? HIST1300 : HIST;
+  if (first && HH[id]) { var h = HH[id]; return { n: h[0], a: h[1], d: h[2], m: h[3], age: h[4] }; }
   if (ns.t === 'n' && ns.g === 'tr') return { n: 'Council of Elders', a: 2 + rnd(3), d: 2 + rnd(3), m: 2 + rnd(3), age: 40, council: 1 };
   var list = (NAMES[ns.k] || NAMES.en).split(' ');
   var r = function () { return Math.min(6, rnd(4) + rnd(4)); };
   return { n: pick(list), a: r(), d: r(), m: r(), age: first ? 20 + rnd(35) : 15 + rnd(25) };
 }
-function startTech(t) { return { w: [3, 3, 3], e: [2, 2, 3], m: [3, 2, 3], i: [2, 2, 2], c: [3, 2, 2], a: [1, 1, 1], n: [0, 0, 0] }[t].slice(); }
+function startTech(t) { var v = { w: [3, 3, 3], e: [2, 2, 3], m: [3, 2, 3], i: [2, 2, 2], c: [3, 2, 2], a: [1, 1, 1], n: [0, 0, 0] }[t].slice(); if (START_Y === 1300) v = v.map(function (x) { return Math.max(0, x - 2); }); return v; }
+function makeNation(id) {
+  var ns = NS[id];
+  return { alive: 1, gold: 40, mp: 0, pres: 0, stab: 1, we: 0, tech: startTech(ns.t), rp: [0, 0, 0], focus: 2, ruler: makeRuler(id, true),
+    allies: [], rm: [], loans: 0, ae: {}, om: {}, ir: {}, truce: {}, claims: {}, env: [], cols: [], lastWar: -9999, aggr: Math.random(), rel: ns.r,
+    score: 0, warsWon: 0, lost: 0, rejected: {} };
+}
 
 CB.newGame = function (player, opts) {
   CB.boot();
   opts = opts || {};
+  var sy = opts.start === 1300 && ST13 ? 1300 : 1453;
+  setStart(sy);
   S = CB.S = {
-    v: 1, day: 0, player: player || null, diff: opts.diff || 'normal', speed: 2, paused: true,
+    v: 1, sy: sy, day: 0, player: player || null, diff: opts.diff || 'normal', speed: 2, paused: true,
     N: {}, pv: [], A: [], wars: [], battles: [], sieges: {}, queue: [], sub: {}, coal: [], msgs: [], nextId: 1, seen: {}, ended: false, rebN: 0
   };
   rebuildWarCache(); CB.ownDirty = true;
-  NIDS.forEach(function (id) {
-    var ns = NS[id];
-    S.N[id] = {
-      alive: 1, gold: 40, mp: 0, pres: 0, stab: 1, we: 0, tech: startTech(ns.t), rp: [0, 0, 0], focus: 2, ruler: makeRuler(id, true),
-      allies: [], rm: [], loans: 0, ae: {}, om: {}, ir: {}, truce: {}, claims: {}, env: [], cols: [], lastWar: -9999, aggr: Math.random(), rel: ns.r,
-      score: 0, warsWon: 0, lost: 0, rejected: {}
-    };
-  });
+  NIDS.forEach(function (id) { S.N[id] = makeNation(id); });
   DP.provs.forEach(function (d, i) {
-    S.pv.push({ o: d.o || '', c: d.o || '', d: d.d, b: 0, u: 0, sep: 0, col: 0, colBy: '', cap: d.c ? 1 : 0, nat: d.o ? 0 : (d.x ? 0 : d.d + rnd(3)), r: P[i].rel });
+    var o = d.o || '', cap = d.c ? 1 : 0, r = P[i].rel;
+    if (sy === 1300) { o = ST13.o[i] || ''; cap = ST13.c[i]; if (o) r = NS[o].r; else if (d.o) r = NS[d.o].r; }
+    S.pv.push({ o: o, c: o, d: d.d, b: 0, u: 0, sep: 0, col: 0, colBy: '', cap: cap, nat: o ? 0 : (d.x ? 0 : d.d + rnd(3)), r: r });
   });
+  CB.ownDirty = true;
+  // nations with no land in this start sit it out
+  NIDS.forEach(function (id) { if (!provsOf(id).length) S.N[id].alive = 0; });
   // starting buildings: capitals get a fort, rich provinces a market
   S.pv.forEach(function (pv, i) { if (!pv.o) return; if (pv.cap && pv.d >= 6) pv.b |= 4; if (pv.d >= 9) pv.b |= 1; if (pv.d >= 12) pv.b |= 16; });
-  HIST_ALLY.forEach(function (a) { if (S.N[a[0]] && S.N[a[1]]) { ally(a[0], a[1]); } });
-  HIST_RM.forEach(function (a) { if (S.N[a[0]] && S.N[a[1]]) { S.N[a[0]].rm.push(a[1]); S.N[a[1]].rm.push(a[0]); } });
-  Object.keys(HIST_SUB).forEach(function (c) { S.sub[c] = { o: HIST_SUB[c], since: -3650, annex: 0 }; });
+  var live = function (id) { return S.N[id] && S.N[id].alive; };
+  (sy === 1300 ? HIST_ALLY1300 : HIST_ALLY).forEach(function (a) { if (live(a[0]) && live(a[1])) { ally(a[0], a[1]); } });
+  (sy === 1300 ? HIST_RM1300 : HIST_RM).forEach(function (a) { if (live(a[0]) && live(a[1])) { S.N[a[0]].rm.push(a[1]); S.N[a[1]].rm.push(a[0]); } });
+  var hs = sy === 1300 ? HIST_SUB1300 : HIST_SUB;
+  Object.keys(hs).forEach(function (c) { if (live(c) && live(hs[c])) S.sub[c] = { o: hs[c], since: -3650, annex: 0 }; });
   // starting gold, manpower, armies
   NIDS.forEach(function (id) {
-    var n = S.N[id]; var dev = devOf(id);
+    var n = S.N[id]; if (!n.alive) return; var dev = devOf(id);
     n.mp = Math.round(mpMax(id) * 0.6); n.gold = Math.round(20 + dev * 0.8);
     var fl = forceLimit(id); var target = Math.max(1, Math.round(fl * (NS[id].t === 'n' ? 0.6 : 0.75)));
     var cap = capitalOf(id); if (cap < 0) return;
@@ -161,12 +211,15 @@ CB.newGame = function (player, opts) {
     if (regs.length > 14) { var h = Math.floor(regs.length / 2); spawnArmy(id, cap, regs.slice(0, h)); var p2 = biggestBorderProv(id, cap); spawnArmy(id, p2, regs.slice(h)); }
     else spawnArmy(id, cap, regs);
   });
-  // Denmark and Sweden are already at war in 1453
-  if (!opts.noHist) { startWar('DEN', 'SWE', 'claim', true); }
+  // wars already going on when the game starts
+  if (!opts.noHist) {
+    if (sy === 1300) [['ENG', 'SCO'], ['FRA', 'FLA'], ['SIC', 'NAP'], ['MAM', 'ILK']].forEach(function (w) { if (live(w[0]) && live(w[1])) startWar(w[0], w[1], 'claim', true); });
+    else startWar('DEN', 'SWE', 'claim', true);
+  }
   rebuildWarCache();
   NIDS.forEach(function (id) { S.N[id].score = scoreOf(id); });
   if (player) S.seen[player] = 1;
-  CB.msg('The year is 1453. ' + (player ? 'You rule ' + NS[player].n + '.' : 'You are watching the world.'), 'info');
+  CB.msg('The year is ' + sy + '. ' + (player ? 'You rule ' + NS[player].n + '.' : 'You are watching the world.'), 'info');
   return S;
 };
 CB.state = function () { return S; };
@@ -913,7 +966,11 @@ CB.incomeGross = function (id) {
   for (var i = 0; i < S.pv.length; i++) { var pv = S.pv[i]; if (pv.o !== id || pv.c !== id) continue; t += pv.d * 0.1 * ((pv.b & 1) ? 1.5 : 1) * (pv.sep > 0 ? 0.5 : 1) + (P[i].co ? pv.d * 0.035 : 0); }
   return t * (1 + n.tech[0] * 0.03) + 1;
 };
-CB.techCost = function (id, f) { var lvl = S.N[id].tech[f]; return Math.round((70 + lvl * 32) * TG[NS[id].t].k); };
+// research gets dearer the further a nation is ahead of its time, and cheaper when it is behind
+var ERA = [[1300, 1], [1400, 2.5], [1453, 3.5], [1500, 6], [1600, 11], [1700, 16], [1800, 22], [1910, 30]];
+function eraLevel(y) { if (y <= ERA[0][0]) return ERA[0][1]; for (var k = 1; k < ERA.length; k++) if (y <= ERA[k][0]) { var a = ERA[k - 1], b = ERA[k]; return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]); } return ERA[ERA.length - 1][1] + (y - 1910) / 15; }
+CB.eraLevel = eraLevel;
+CB.techCost = function (id, f) { var lvl = S.N[id].tech[f]; var era = Math.max(0.4, Math.min(20, Math.pow(2, 1.2 * (lvl - eraLevel(CB.year()))))); return Math.round((70 + lvl * 32) * TG[NS[id].t].k * era); };
 CB.researchRate = function (id, f) { var n = S.N[id]; var r = 1.6 + [n.ruler.a, n.ruler.d, n.ruler.m][f] * 0.55 + Math.min(4, devOf(id) / 160); if (n.focus === f) r *= 1.5; if (n.stab < 0) r *= 0.85; return r; };
 CB.stabCost = function (id) { var n = S.N[id]; return Math.round((40 + Math.sqrt(devOf(id)) * 6) * (n.stab + 4) / 4 * (1 - n.tech[0] * 0.02)); };
 CB.investCost = function (p) { return Math.round(25 + S.pv[p].d * 9); };
@@ -1101,7 +1158,7 @@ function monthly() {
     var mx = mpMax(id); n.mp = Math.min(mx, n.mp + mx / 90 * (1 + Math.max(0, n.stab) * 0.05));
     // research
     for (var f = 0; f < 3; f++) {
-      if (n.tech[f] >= 30) continue;
+      if (n.tech[f] >= 32) continue;
       n.rp[f] += CB.researchRate(id, f);
       var c = CB.techCost(id, f);
       if (n.rp[f] >= c) { n.rp[f] -= c; n.tech[f]++; if (id === S.player) CB.msg(FIELDS[f].e + ' ' + FIELDS[f].n + ' reached level ' + n.tech[f] + '.', 'good'); if (CB.onTech) CB.onTech(id, f); }
@@ -1211,6 +1268,10 @@ CB.loadData = function (str) {
   var s = JSON.parse(str);
   if (!s || s.v !== 1 || !s.pv || s.pv.length !== P.length) throw new Error('This save does not fit this version of the map.');
   S = CB.S = s;
+  if (!S.sy) S.sy = 1453;
+  setStart(S.sy);
+  // saves made before new nations were added: those nations sit the game out
+  NIDS.forEach(function (id) { if (!S.N[id]) { S.N[id] = makeNation(id); S.N[id].alive = 0; } });
   CB.ownDirty = true;
   rebuildWarCache();
   return S;
