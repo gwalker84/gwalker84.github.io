@@ -752,6 +752,11 @@ function provPanel(i) {
   var own = pv.o === me && pv.c === me;
   h += '<div class="row" style="margin-top:6px">' + natItem(pv.o, CB.GOV[NS[pv.o].g] + (CB.overlordOf(pv.o) ? ' · vassal of ' + NS[CB.overlordOf(pv.o)].n : '')) + '</div>';
   if (pv.c !== pv.o) h += '<p style="color:#ff9a8a">⚠️ Held by ' + (pv.c === 'REB' ? 'rebels' : esc(NS[pv.c].n)) + '.</p>';
+  if (pv.c === 'REB' && pv.o === me) {
+    var guardRegs = 0; S.A.forEach(function (x) { if (x.o === 'REB' && x.p === i) guardRegs += x.regs.length; });
+    h += '<p class="sub">It is still ours, but the rebels hold it and we get no taxes from it. ' + (guardRegs ? 'A rebel army of ' + guardRegs + ' regiments is there, so we must beat it first. Then any' : 'No rebel army is left inside, so any') + ' army of ours that stands here wins it back in about 20 days.' + (guardRegs ? '' : ' If we leave it, the rebels give up after a year and a half.') + '</p>';
+    h += '<div class="row">' + B(btn('⚔️ Send an army to win it back', function () { var r = CB.sendToRetake(me, i); if (r.ok && r.msg) toast(r.msg); return r; }, 'gold')) + '</div>';
+  }
   var income = pv.d * 0.1 * ((pv.b & 1) ? 1.5 : 1) * (pv.sep > 0 ? 0.5 : 1) + (pp.co ? pv.d * 0.035 * ((pv.b & 8) ? 2 : 1) : 0);
   h += '<div class="kv"><b>Wealth</b><span>💰 ' + pv.d + '</span><b>Taxes and trade</b><span>' + income.toFixed(1) + ' gold a month</span><b>Fort level</b><span>' + CB.fortLevel(i) + '</span><b>Unrest</b><span>' + (pv.u > 5 ? '🔥 ' : '') + pv.u + (pv.u > 5 ? ' (rebels may rise)' : '') + '</span>' + (pv.sep > 0 ? '<b>Settling in</b><span>' + pv.sep + ' months (half taxes)</span>' : '') + '</div>';
   if (CB.blockaded(i)) h += '<p style="color:#ffcf7a">⛓ Blockaded by an enemy fleet: no trade, and sieges here go faster.</p>';
@@ -1344,7 +1349,7 @@ function lobby() {
   Nt.onStart = function () { closeModal(); G.screen = 'game'; $('title').classList.add('hide'); $('pick').classList.add('hide'); ['top', 'modes', 'dock', 'zoom'].forEach(function (k) { $(k).classList.remove('hide'); }); var id = CB.S.player; if (id) { R.shield($('meShield'), id); $('meName').textContent = NS[id].n; var c = CB.capitalOf(id); if (c >= 0) R.centerOn(c, 1.6); } R.mapChanged(); layout(); hud(); toast('The game has started. You rule ' + NS[id].n + '.', 'good'); };
   Nt.onLost = function (why) { G.screen = 'title'; showTitle(); alertBox(why); };
 }
-CB.UI = { customSpot: function (i) { customSpot(i); }, toast: toast, hud: hud, refreshPanel: refreshPanel, modal: modal, closeModal: closeModal, alertBox: alertBox, showEvent: showEvent, showPeaceOffer: showPeaceOffer, askAlliance: askAlliance, startGame: startGame, showTitle: showTitle, enterGame: function () { resumeGame(); }, esc: esc, snd: snd, G: G, load: load, store: store };
+CB.UI = { customSpot: function (i) { customSpot(i); }, openProv: function (i) { openProv(i); }, toast: toast, hud: hud, refreshPanel: refreshPanel, modal: modal, closeModal: closeModal, alertBox: alertBox, showEvent: showEvent, showPeaceOffer: showPeaceOffer, askAlliance: askAlliance, startGame: startGame, showTitle: showTitle, enterGame: function () { resumeGame(); }, esc: esc, snd: snd, G: G, load: load, store: store };
 window.addEventListener('beforeunload', function () { autosave(); });
 document.addEventListener('visibilitychange', function () { if (document.hidden) { autosave(); if (CB.S && G.screen === 'game') pause(true); } });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

@@ -926,6 +926,10 @@ function retreat(a) {
 // ---------------- sieges ----------------
 function fortLevel(i) { var pv = S.pv[i]; return Math.min(4, (pv.cap ? 1 : 0) + ((pv.b & 4) ? 2 : 0) + (pv.d >= 14 ? 1 : 0) + (pv.cap && pv.o && underdog(pv.o) > 0.3 ? 1 : 0)); }
 CB.fortLevel = fortLevel;
+function rebelHeld(id) { var l = owned()[id] || [], r = []; for (var k = 0; k < l.length; k++) if (S.pv[l[k]].c === 'REB') r.push(l[k]); return r; }
+CB.rebelHeld = rebelHeld;
+// rebels hold walls badly: with no rebel army left inside, a rebel-held province falls after a short siege
+function rebelGarrison(i) { return S.A.some(function (x) { return x.o === 'REB' && x.p === i; }); }
 function hostileToProvince(a, i) {
   var pv = S.pv[i];
   if (!pv.o) return false;
@@ -951,6 +955,7 @@ function tickSieges() {
     if (!sg) sg = S.sieges[p] = { o: lead.o, reb: lead.reb || '', days: 0, bonus: 0, prog: 0 };
     sg.days++;
     var fl = fortLevel(p);
+    if (S.pv[p].c === 'REB' && !rebelGarrison(p)) fl = 0;
     var regs = 0, art = 0; bes.forEach(function (a) { regs += a.regs.length; art += a.regs.filter(function (r) { return r.t === 'a'; }).length; });
     var done = false;
     if (fl === 0) { sg.prog = Math.min(100, sg.days / 20 * 100); if (sg.days >= 20) done = true; }
@@ -980,8 +985,8 @@ function occupy(p, a) {
   }
   humansOf().forEach(function (pl) {
     if (!(pv.o === pl || a.o === pl || prev === pl)) return;
-    if (a.o === pl) CB.msg(pv.c === pl ? 'We captured ' + P[p].n + '.' : 'We freed ' + P[p].n + '.', 'good', pv.o, p, pl);
-    else if (pv.c === 'REB') CB.msg('Rebels took ' + P[p].n + '!', 'bad', '', p, pl);
+    if (a.o === pl) CB.msg(prev === 'REB' && pv.o === pl ? 'We won ' + P[p].n + ' back from the rebels.' : pv.c === pl ? 'We captured ' + P[p].n + '.' : 'We freed ' + P[p].n + '.', 'good', pv.o, p, pl);
+    else if (pv.c === 'REB') CB.msg('Rebels took ' + P[p].n + '! Move an army there to win it back.', 'bad', '', p, pl);
     else if (prev === pl) CB.msg('The enemy captured ' + P[p].n + '!', 'bad', a.o, p, pl);
   });
   if (CB.onMapChange) CB.onMapChange();
@@ -1331,6 +1336,11 @@ function monthly() {
   S.pv.forEach(function (pv, i) {
     if (!pv.o) return;
     var n = S.N[pv.o]; if (!n) return;
+    // rebels with no army left in a province give up after a year and a half
+    if (pv.c === 'REB') {
+      if (rebelGarrison(i) || S.sieges[i]) pv.rebM = 0;
+      else if ((pv.rebM = (pv.rebM || 0) + 1) >= 18) { pv.c = pv.o; pv.rebM = 0; pv.u = Math.min(pv.u, 3); if (isHuman(pv.o)) CB.msg('The rebels in ' + P[i].n + ' gave up. It is ours again.', 'good', '', i, pv.o); }
+    } else if (pv.rebM) pv.rebM = 0;
     if (pv.sep > 0) pv.sep--;
     if (pv.r !== n.rel && pv.sep === 0 && Math.random() < 0.012) pv.r = n.rel;
     if (pv.b & 16) n.pres = Math.min(100, n.pres + 0.1);
@@ -1364,6 +1374,18 @@ function monthly() {
   // end of the game
   if (y >= END_Y && !S.ended) { S.ended = true; if (CB.onEnd) CB.onEnd(); }
 }
+// an army sent to win back rebel land keeps going after a fight on the way
+function retakeDaily() {
+  if (S.day % 3) return;
+  for (var k = 0; k < S.A.length; k++) {
+    var a = S.A[k]; if (a.rt == null) continue;
+    var pv = S.pv[a.rt];
+    if (!pv || pv.c !== 'REB' || pv.o !== a.o) { delete a.rt; continue; }
+    if (a.ret || a.path.length || inBattle(a) || a.p === a.rt) continue;
+    if (!CB.moveArmy(a, a.rt)) delete a.rt;
+  }
+}
+CB.dailyHooks.push(retakeDaily);
 function spawnRebels(i) {
   var pv = S.pv[i]; var o = pv.o;
   if (S.A.some(function (a) { return a.p === i && a.o === o; })) return;
@@ -1425,6 +1447,25 @@ CB.proposePeace = function (from, w, winSide, terms, give) {
 };
 // ---------------- small army orders (one place for them, so friends' games can send them too) ----------------
 CB.stopArmy = function (a) { if (!a || a.ret) return { ok: false }; a.path = []; a.prog = 0; a.ed = 0; return { ok: true }; };
+// send the nearest free army to win back a province the rebels hold
+CB.sendToRetake = function (id, i) {
+  if (S.pv[i].o !== id || S.pv[i].c !== 'REB') return { ok: false, why: 'The rebels do not hold it.' };
+  var guard = 0; S.A.forEach(function (x) { if (x.o === 'REB' && x.p === i) guard += armyStr(x); });
+  var best = null, bc = 1e9;
+  S.A.forEach(function (a) {
+    if (a.o !== id || a.ret || inBattle(a)) return;
+    if (a.p === i) { best = a; bc = 0; return; }
+    if (guard && armyStr(a) < guard * 1.1) return;
+    var r = CB.pathTo(a, i); if (!r) return;
+    var c = r.days != null ? r.days : r.path.length;
+    if (c < bc) { bc = c; best = a; }
+  });
+  if (!best) return { ok: false, why: guard ? 'None of our armies is strong enough to beat the rebel army there. Recruit more or join armies first.' : 'We have no army that can get there. Recruit one first.' };
+  best.rt = i;
+  if (best.p === i) return { ok: true, msg: 'Our army is already there. It will win the province back in about 20 days.' };
+  CB.moveArmy(best, i);
+  return { ok: true, msg: 'An army is marching to ' + P[i].n + '. Once it arrives it takes about 20 days' + (guard ? ', after it beats the rebels there' : '') + '.' };
+};
 CB.setAuto = function (a, on) { if (!a) return { ok: false }; a.auto = !!on; return { ok: true }; };
 CB.setAllAuto = function (id, on) { S.A.forEach(function (a) { if (a.o === id) a.auto = !!on; }); return { ok: true }; };
 CB.setFocus = function (id, f) { S.N[id].focus = f; return { ok: true }; };

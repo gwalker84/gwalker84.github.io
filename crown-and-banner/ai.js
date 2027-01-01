@@ -304,7 +304,8 @@ function armyThink(a) {
   }
   var enemies = CB.warsOf(id).length;
   var rebelsVsMe = st.A.filter(function (x) { return x.o === 'REB' && x.reb === id; });
-  if (!enemies && !rebelsVsMe.length) {
+  var rebelHeld = CB.rebelHeld(id);
+  if (!enemies && !rebelsVsMe.length && !rebelHeld.length) {
     var pv = st.pv[a.p];
     if (pv.o !== id) { CB.sendHome(a); return; }
     var cap = CB.capitalOf(id);
@@ -313,7 +314,7 @@ function armyThink(a) {
   }
   // gather info within reach
   var seen = [];
-  CB.search(id, a.p, function (u, c) { seen.push([u, c]); return false; }, enemies ? 50 : 30, CB.armySpeed(a));
+  CB.search(id, a.p, function (u, c) { seen.push([u, c]); return false; }, enemies || rebelHeld.length ? 50 : 30, CB.armySpeed(a));
   seen.unshift([a.p, 0]);
   var foeAt = {};
   st.A.forEach(function (x) { if (x.ret || !CB.hostile(id, x.o, a, x)) return; (foeAt[x.p] = foeAt[x.p] || []).push(x); });
@@ -343,9 +344,9 @@ function armyThink(a) {
       if (foeAt[u]) continue;
       if (!CB.hostileToProvince(a, u)) continue;
       var pv2 = st.pv[u];
-      var fl = CB.fortLevel(u);
+      var fl = pv2.c === 'REB' && !st.A.some(function (x) { return x.o === 'REB' && x.p === u; }) ? 0 : CB.fortLevel(u);
       if (fl > 0 && a.regs.length < fl * 3) continue;
-      var v2 = pv2.d * 1.5 - c * 1.2 - fl * 10 + (u === leadCap ? 25 : 0) + (pv2.o === id ? 20 : 0) + (st.sieges[u] && st.sieges[u].o === id ? 15 : 0);
+      var v2 = pv2.d * 1.5 - c * 1.2 - fl * 10 + (u === leadCap ? 25 : 0) + (pv2.o === id ? (pv2.c === 'REB' ? 35 : 20) : 0) + (st.sieges[u] && st.sieges[u].o === id ? 15 : 0);
       if (st.A.some(function (x) { return x !== a && x.o === id && (x.p === u || x.path[x.path.length - 1] === u); })) v2 -= 30;
       if (v2 > tv) { tv = v2; target = u; }
     }
