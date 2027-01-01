@@ -26,7 +26,7 @@
     'html.wlr-dys.wlr-sp body :is(p,li,label,dd,dt,td,th,blockquote,figcaption,legend,summary,textarea,.qt,.q,.prompt,.passage,.read,.note,.mut,.sub,small,h1,h2,h3,h4){letter-spacing:0 !important;word-spacing:.08em !important}' +
     'html.wlr-sp body p{margin-block-end:max(1em,.8em)}' +
     /* the settings box */
-    '.wlr-ov{position:fixed;inset:0;z-index:2147482600;background:rgba(8,14,30,.45);display:grid;place-items:center;padding:12px;color-scheme:light dark}' +
+    '.wlr-ov{position:fixed;inset:0;z-index:2147482600;background:rgba(8,14,30,.45);display:grid;place-items:center;padding:12px}' +
     '.wlr-box{background:light-dark(#fff,#15213a);color:light-dark(#14203a,#e8eefc);border-radius:18px;width:min(420px,100%);max-height:calc(100vh - 24px);overflow:auto;padding:18px;box-shadow:0 18px 50px #0006;font:15px/1.45 Lexend,system-ui,sans-serif;display:grid;gap:12px;text-align:left}' +
     '.wlr-box *{box-sizing:border-box}.wlr-box h2{margin:0;font:600 22px Fredoka,Lexend,sans-serif}.wlr-box p{margin:0;font-size:13.5px;color:light-dark(#526078,#a6b3cf)}' +
     '.wlr-set{display:grid;gap:12px}.wlr-t{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:light-dark(#526078,#a6b3cf)}' +

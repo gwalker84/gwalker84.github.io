@@ -295,7 +295,7 @@
   /* ---------------- avatars on nameplates (/shared/nameplates.js) ---------------- */
   var css = '.np .np-av{display:inline-block;width:1.75em;height:1.75em;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 2px #ffffffb0}.np .np-av svg{width:100%;height:100%}' +
     '.np[data-avd] .np-a{font-size:.78em;width:1.35em;height:1.35em;margin-left:-1.05em;align-self:flex-end;position:relative;background:#ffffffd0;box-shadow:0 1px 3px #0003}' +
-    '.wlav-ov{position:fixed;inset:0;z-index:2147482500;background:rgba(8,14,30,.55);display:grid;place-items:center;padding:12px;font:16px/1.45 Lexend,system-ui,sans-serif;color-scheme:light dark}' +
+    '.wlav-ov{position:fixed;inset:0;z-index:2147482500;background:rgba(8,14,30,.55);display:grid;place-items:center;padding:12px;font:16px/1.45 Lexend,system-ui,sans-serif}' +
     '.wlav-box{background:light-dark(#fff,#15213a);color:light-dark(#14203a,#e8eefc);border-radius:20px;width:min(760px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:grid;grid-template-columns:230px minmax(0,1fr);overflow:hidden;box-shadow:0 20px 60px #0007}' +
     '.wlav-box *{box-sizing:border-box}.wlav-side{padding:20px 16px;background:light-dark(#f1f5fc,#101a30);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}' +
     '.wlav-big svg{width:100%;height:100%}.wlav-side h2{margin:0;font:600 23px Fredoka,Lexend,sans-serif}.wlav-side p{margin:0;font-size:13.5px;color:light-dark(#526078,#a6b3cf)}.wlav-big{width:176px;height:176px;border-radius:50%;box-shadow:0 6px 18px #0003}' +
