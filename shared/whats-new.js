@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2027-01-01', i: '⚔️', n: 'Crown & Banner: see who you will fight before a war', k: 'upgrade', h: '/crown-and-banner/',
+    t: 'The declare war screen now shows how many nations would fight on each side and how many troops they have, with a table of every nation, its troops and ships, and any ally likely to refuse to join.' },
   { d: '2027-01-01', i: '👥', n: 'Crown & Banner: manpower refills faster', k: 'upgrade', h: '/crown-and-banner/',
     t: 'Soldiers come back much sooner after a war. An empty manpower pool now fills up in about 2 years instead of 7 and a half, and the Realm tab shows how many men you gain each month.' },
   { d: '2027-01-01', i: '⚔️', n: 'Crown & Banner: win back land from rebels', k: 'upgrade', h: '/crown-and-banner/',

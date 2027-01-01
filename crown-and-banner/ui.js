@@ -920,14 +920,19 @@ function declareFlow(target) {
   var c = CB.canDeclare(me, target);
   if (!c.ok) { alertBox(c.why.join(' ')); return; }
   var lord = CB.topLord(target);
-  var their = [lord].concat(CB.subjectsOf(lord)).concat(S.N[lord].allies.filter(function (a) { return a !== me && !CB.allied(a, me); }));
-  var ours = S.N[me].allies.filter(function (a) { return !CB.allied(a, lord); });
+  var pv = CB.warPreview(me, target);
   var h = '<h2>⚔️ War on ' + esc(NS[lord].n) + '?</h2>';
-  h += '<p>' + (c.cb === 'claim' ? 'We have a claim, so our people will support this war.' : '<b>We have no claim.</b> Forge a claim first (from one of their provinces) to avoid losing stability.') + '</p>';
+  var nThem = pv.them.length, nUs = pv.us.length;
+  h += '<div class="cols" style="display:flex;gap:10px;margin:6px 0 8px"><div style="flex:1;text-align:center;padding:8px;border:1px solid var(--line);border-radius:10px"><div class="sub">We would fight</div><div style="font:700 22px Cinzel;color:#ff9a8a">' + nThem + ' nation' + (nThem === 1 ? '' : 's') + '</div><div>⚔️ ' + fmt(pv.themMen) + ' troops</div></div><div style="flex:1;text-align:center;padding:8px;border:1px solid var(--line);border-radius:10px"><div class="sub">Our side</div><div style="font:700 22px Cinzel;color:#9fe0a0">' + nUs + ' nation' + (nUs === 1 ? '' : 's') + '</div><div>⚔️ ' + fmt(pv.usMen) + ' troops</div></div></div>';
+  var ratio = pv.themMen / Math.max(1, pv.usMen);
+  h += '<p>' + (ratio > 1.5 ? '⚠️ They have about ' + ratio.toFixed(1) + ' times as many troops as our side.' : ratio < 0.67 ? '👍 Our side has about ' + (1 / Math.max(0.01, ratio)).toFixed(1) + ' times as many troops.' : 'The two sides are about even.') + '</p>';
+  var table = function (list, title) { return '<h3 style="margin:10px 0 4px">' + title + '</h3><table class="led" style="width:100%"><tr><th style="text-align:left">Nation</th><th>Troops</th><th>Ships</th></tr>' + list.map(function (r) { return '<tr><td style="text-align:left">' + esc(NS[r.id].n) + (r.id === me ? ' (us)' : '') + '</td><td>' + fmt(r.men) + '</td><td>' + r.ships + '</td></tr>'; }).join('') + '</table>'; };
+  h += table(pv.them, 'Against us');
+  h += table(pv.us, 'With us');
+  if (pv.refuse.length) h += '<p class="sub">These allies would likely refuse and end our alliance: ' + pv.refuse.map(function (x) { return esc(NS[x].n); }).join(', ') + '.</p>';
+  h += '<p style="margin-top:8px">' + (c.cb === 'claim' ? 'We have a claim, so our people will support this war.' : '<b>We have no claim.</b> Forge a claim first (from one of their provinces) to avoid losing stability.') + '</p>';
   if (c.why.length) h += '<ul class="why">' + c.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>';
-  h += '<p class="sub">They will likely fight with: ' + their.map(function (x) { return esc(NS[x].n); }).join(', ') + '.' + (ours.length ? ' We will call our allies: ' + ours.map(function (x) { return esc(NS[x].n); }).join(', ') + '.' : '') + '</p>';
-  var mine = CB.strengthOf(me), theirs = their.reduce(function (t, x) { return t + CB.strengthOf(x); }, 0);
-  h += '<p class="sub">Our army strength ' + Math.round(mine) + ' vs theirs about ' + Math.round(theirs) + '.</p>';
+  h += '<p class="sub">Troops count soldiers in armies today. Allies decide when the war starts, so this is a best guess.</p>';
   modal(h + '<div class="opts"><button type="button" class="red" id="mYes">Declare war</button><button type="button" id="mNo">Not now</button></div>');
   $('mYes').onclick = function () { closeModal(); var w = CB.declareWar(me, target); if (w) { snd('war'); refreshPanel(); hud(); R.mapChanged(); } };
   $('mNo').onclick = closeModal;
@@ -1349,7 +1354,7 @@ function lobby() {
   Nt.onStart = function () { closeModal(); G.screen = 'game'; $('title').classList.add('hide'); $('pick').classList.add('hide'); ['top', 'modes', 'dock', 'zoom'].forEach(function (k) { $(k).classList.remove('hide'); }); var id = CB.S.player; if (id) { R.shield($('meShield'), id); $('meName').textContent = NS[id].n; var c = CB.capitalOf(id); if (c >= 0) R.centerOn(c, 1.6); } R.mapChanged(); layout(); hud(); toast('The game has started. You rule ' + NS[id].n + '.', 'good'); };
   Nt.onLost = function (why) { G.screen = 'title'; showTitle(); alertBox(why); };
 }
-CB.UI = { customSpot: function (i) { customSpot(i); }, openProv: function (i) { openProv(i); }, toast: toast, hud: hud, refreshPanel: refreshPanel, modal: modal, closeModal: closeModal, alertBox: alertBox, showEvent: showEvent, showPeaceOffer: showPeaceOffer, askAlliance: askAlliance, startGame: startGame, showTitle: showTitle, enterGame: function () { resumeGame(); }, esc: esc, snd: snd, G: G, load: load, store: store };
+CB.UI = { customSpot: function (i) { customSpot(i); }, declareFlow: function (t) { declareFlow(t); }, openProv: function (i) { openProv(i); }, toast: toast, hud: hud, refreshPanel: refreshPanel, modal: modal, closeModal: closeModal, alertBox: alertBox, showEvent: showEvent, showPeaceOffer: showPeaceOffer, askAlliance: askAlliance, startGame: startGame, showTitle: showTitle, enterGame: function () { resumeGame(); }, esc: esc, snd: snd, G: G, load: load, store: store };
 window.addEventListener('beforeunload', function () { autosave(); });
 document.addEventListener('visibilitychange', function () { if (document.hidden) { autosave(); if (CB.S && G.screen === 'game') pause(true); } });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

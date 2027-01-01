@@ -500,6 +500,29 @@ function startWar(a, b, cb, quiet) {
   if (CB.onWar) CB.onWar(w);
   return w;
 }
+// who would fight on each side if a declared war on b now (same rules as startWar, changes nothing)
+CB.warPreview = function (a, b) {
+  var dl = topLord(b), A = [a], D = [dl];
+  var add = function (side, id) { if (A.indexOf(id) < 0 && D.indexOf(id) < 0) side.push(id); };
+  subjectsOf(a).forEach(function (s) { add(A, s); });
+  subjectsOf(dl).forEach(function (s) { add(D, s); subjectsOf(s).forEach(function (s2) { add(D, s2); }); });
+  if (b !== dl) add(D, b);
+  S.N[dl].allies.forEach(function (al) {
+    if (A.indexOf(al) >= 0 || allied(al, a) || overlordOf(al) || sheltered(al)) return;
+    if (isHuman(al) || CB.opinion(al, dl) > -30) { add(D, al); subjectsOf(al).forEach(function (s) { add(D, s); }); }
+  });
+  S.coal.forEach(function (c) { if (c.t === a) c.m.forEach(function (m) { if (S.N[m].alive && A.indexOf(m) < 0 && !allied(m, a) && !sheltered(m)) add(D, m); }); });
+  var refuse = [];
+  S.N[a].allies.forEach(function (al) {
+    if (D.indexOf(al) >= 0 || sheltered(al)) return;
+    if (callAccept(al, a, dl)) { add(A, al); subjectsOf(al).forEach(function (s) { add(A, s); }); } else refuse.push(al);
+  });
+  var men = function (id) { var t = 0; for (var k = 0; k < S.A.length; k++) if (S.A[k].o === id) t += menOf(S.A[k]); return Math.round(t); };
+  var row = function (id) { return { id: id, men: men(id), ships: (S.F || []).filter(function (f) { return f.o === id; }).reduce(function (t, f) { return t + f.ships.length; }, 0) }; };
+  var sum = function (l) { return l.reduce(function (t, r) { return t + r.men; }, 0); };
+  var us = A.map(row), them = D.map(row);
+  return { us: us, them: them, usMen: sum(us), themMen: sum(them), refuse: refuse };
+};
 CB.declareWar = function (a, b, cb) { var c = CB.canDeclare(a, b); if (!c.ok) return null; return startWar(a, b, cb || c.cb); };
 CB.startWar = startWar;
 
