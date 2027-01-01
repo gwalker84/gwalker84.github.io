@@ -382,6 +382,7 @@ function bindInput() {
     else if (k === 'r') openPanel('realm');
     else if (k === 'Tab' || k === '.' || k === ',') { e.preventDefault(); cycleArmy(k === ',' || e.shiftKey ? -1 : 1); }
     else if (k === 'f') openPanel('armies');
+    else if (k === 't' && CB.S.player) openPanel('lands');
   });
 }
 var hoverT = 0;
@@ -599,6 +600,7 @@ function bindUI() {
   $('realmBtn').onclick = function () { if (CB.S.player) openPanel('realm'); else openPanel('ledger'); };
   $('warsBtn').onclick = function () { openPanel('wars'); };
   $('armiesBtn').onclick = function () { if (CB.S.player) openPanel('armies'); };
+  $('landsBtn').onclick = function () { if (CB.S.player) { if (G.landOpen === undefined) G.landOpen = -1; openPanel('lands'); } };
   $('logBtn').onclick = function () { openPanel('log'); };
   $('zin').onclick = function () { R.zoomAt(innerWidth / 2, innerHeight / 2, 1.4); };
   $('zout').onclick = function () { R.zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.4); };
@@ -718,6 +720,7 @@ function renderPanel() {
     else if (p.t === 'log') h = logPanel();
     else if (p.t === 'ledger') h = ledgerPanel();
     else if (p.t === 'armies') h = armiesPanel();
+    else if (p.t === 'lands') h = landsPanel();
     else if (p.t === 'fleet') h = fleetPanel(p.a);
   } catch (e) { h = '<p>Something went wrong showing this panel.</p>'; if (window.console) console.error(e); }
   if (h === null) { closePanel(); return; }
@@ -731,6 +734,61 @@ function renderPanel() {
 }
 function openProv(i) { R.sel = i; R.selArmy = null; R.dirty = true; openPanel('prov', i); }
 
+function provIncome(i) { var pv = CB.S.pv[i], pp = P[i]; return pv.d * 0.1 * ((pv.b & 1) ? 1.5 : 1) * (pv.sep > 0 ? 0.5 : 1) + (pp.co ? pv.d * 0.035 * ((pv.b & 8) ? 2 : 1) : 0); }
+// one menu for every territory: see them all, then improve, build and recruit in any of them
+function landsPanel() {
+  var S = CB.S, me = S.player; if (!me || !S.N[me] || !S.N[me].alive) return null;
+  var n = S.N[me]; head('Territories', me);
+  var all = CB.provsOf(me).sort(function (a, b) { return S.pv[b].d - S.pv[a].d; });
+  var mine = all.filter(function (i) { return S.pv[i].c === me; });
+  var canAny = function (i) { return CB.BLD.some(function (b) { return CB.canBuild(me, i, b.k).ok; }); };
+  var f = G.landF || 'all';
+  var list = f === 'build' ? mine.filter(canAny) : f === 'unrest' ? all.filter(function (i) { return S.pv[i].u > 0 || S.pv[i].c !== me; }) : f === 'coast' ? all.filter(function (i) { return P[i].co; }) : all;
+  var regs = CB.regsOf(me), fl = CB.forceLimit(me), tot = 0; mine.forEach(function (i) { tot += provIncome(i); });
+  var h = '<div class="kv"><b>Territories</b><span>🏰 ' + all.length + (all.length > mine.length ? ' (' + (all.length - mine.length) + ' held by others)' : '') + ' · ' + tot.toFixed(1) + ' gold a month</span><b>Gold</b><span>🪙 ' + Math.floor(n.gold) + '</span><b>Manpower</b><span>👥 ' + fmt(n.mp) + ' (+' + fmt(CB.mpGain(me)) + ' a month)</span><b>Regiments</b><span>' + regs + ' of ' + fl + ' you can keep without extra cost</span></div>';
+  // quick jobs: do the best one of each kind without hunting for the spot
+  var quick = '';
+  var inv = mine.filter(function (i) { return S.pv[i].d < 30; }).sort(function (a, b) { return CB.investCost(a) - CB.investCost(b); })[0];
+  if (inv !== undefined) quick += B(btn('💰 Invest where it is cheapest<small>' + esc(P[inv].n) + ' · ' + CB.investCost(inv) + ' gold</small>', function () { G.landOpen = inv; return CB.invest(me, inv); }, '', n.gold < CB.investCost(inv)));
+  CB.BLD.forEach(function (b) {
+    var spots = mine.filter(function (i) { return CB.canBuild(me, i, b.k).ok; });
+    if (!spots.length) return;
+    var best = spots[0], c = CB.canBuild(me, best, b.k).cost;
+    quick += B(btn(b.e + ' ' + b.n + ' in the best spot<small>' + esc(P[best].n) + ' · ' + c + ' gold</small>', function () { G.landOpen = best; return CB.build(me, best, b.k); }, '', false, b.d));
+  });
+  h += '<div class="sec"><h3>Quick jobs</h3>' + (quick ? '<div class="bld">' + quick + '</div>' : '<p class="sub">Nothing you can afford to invest in or build right now.</p>') + '</div>';
+  var fs = [['all', 'All'], ['build', 'Can build'], ['unrest', 'Trouble'], ['coast', 'Coast']];
+  h += '<div class="sec"><h3>Your territories</h3><div class="tabs">' + fs.map(function (x) { return B(btn(x[1], function () { G.landF = x[0]; }, f === x[0] ? 'on' : '')); }).join('') + '</div>';
+  if (!list.length) h += '<p class="sub">' + (f === 'build' ? 'No territory has a building you can afford right now.' : f === 'unrest' ? 'No unrest or lost land. All is calm.' : 'None.') + '</p>';
+  h += '<div class="list">';
+  list.forEach(function (i) {
+    var pv = S.pv[i], open = G.landOpen === i, held = pv.c !== me;
+    var icons = CB.BLD.map(function (b, k) { return (pv.b & (1 << k)) ? b.e : ''; }).join('');
+    var q = S.queue.filter(function (x) { return x.p === i && x.o === me; }).length;
+    handlers.push(function () { G.landOpen = open ? -1 : i; });
+    h += '<button type="button" class="item' + (open ? ' on' : '') + '" data-h="' + (handlers.length - 1) + '"><span class="grow"><b>' + (pv.cap ? '👑 ' : '') + esc(P[i].n) + '</b><small>💰 ' + pv.d + ' · +' + provIncome(i).toFixed(1) + ' gold' + (icons ? ' · ' + icons : '') + (pv.u > 0 ? ' · 🔥 unrest ' + pv.u : '') + (q ? ' · training ' + q : '') + (held ? ' · ⚠️ held by ' + (pv.c === 'REB' ? 'rebels' : esc(NS[pv.c].n)) : '') + '</small></span><span>' + (open ? '▾' : '▸') + '</span></button>';
+    if (!open) return;
+    h += '<div class="sec">';
+    if (held) {
+      h += '<p class="sub">' + (pv.c === 'REB' ? 'Rebels hold it, so you cannot build or recruit here until an army wins it back.' : esc(NS[pv.c].n) + ' holds it in the war, so you cannot build or recruit here.') + '</p>';
+      if (pv.c === 'REB') h += '<div class="row">' + B(btn('⚔️ Send an army to win it back', function () { var r = CB.sendToRetake(me, i); if (r.ok && r.msg) toast(r.msg); return r; }, 'gold')) + '</div>';
+    } else {
+      h += '<div class="kv"><b>Fort level</b><span>' + CB.fortLevel(i) + '</span><b>Unrest</b><span>' + (pv.u > 5 ? '🔥 ' + pv.u + ' (rebels may rise)' : pv.u) + '</span></div>';
+      h += '<h3 style="margin-top:8px">Improve</h3><div class="row">' + B(btn('💰 Invest: +1 wealth (' + CB.investCost(i) + ')', function () { return CB.invest(me, i); }, '', n.gold < CB.investCost(i) || pv.d >= 30)) + '</div>';
+      h += '<h3 style="margin-top:8px">Build</h3><div class="bld">';
+      CB.BLD.forEach(function (b, k) {
+        if (b.co && !P[i].co) return;
+        if (pv.b & (1 << k)) { h += '<button type="button" class="done" disabled>' + b.e + ' ' + b.n + '<small>Built</small></button>'; return; }
+        var cb = CB.canBuild(me, i, b.k);
+        h += B(btn(b.e + ' ' + b.n + '<small>' + (cb.ok ? cb.cost + ' gold' : esc(cb.why)) + '</small>', function () { return CB.build(me, i, b.k); }, '', !cb.ok, b.d));
+      });
+      h += '</div><h3 style="margin-top:8px">Recruit (ready in 30 days)</h3>' + recruitBlock(i);
+      if (P[i].co) h += '<h3 style="margin-top:8px">⚓ Shipyard</h3>' + shipBlock(i);
+    }
+    h += '<div class="row">' + B(btn('📍 Show on map', function () { R.centerOn(i, 1.6); R.sel = i; }, 'sm')) + '</div></div>';
+  });
+  return h + '</div></div>';
+}
 function provPanel(i) {
   var S = CB.S, pv = S.pv[i], pp = P[i], me = S.player;
   head(pp.n, pv.o || null);
