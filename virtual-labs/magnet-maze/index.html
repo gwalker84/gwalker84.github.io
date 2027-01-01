@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magnet Maze · Walker Labs</title>
+<meta name="description" content="Magnet Maze: steer a steel ball and a magnet puck through 15 mazes by switching electromagnets on and off, changing the current and coil turns, and flipping poles. Learn how distance, current, coils and poles change magnetic force, and see the invisible field with compass needles (8.PS2.3, 8.PS2.5).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1f3f8,#0b1020);--card:light-dark(#fff,#151b30);--ink:light-dark(#141a2e,#e6e9f5);--mut:light-dark(#525b75,#a3abc6);--line:light-dark(#d6dbea,#2b3452);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--soft:light-dark(#eef1f8,#1b2340);--acc:light-dark(#b4441c,#ff9a6b);--n:#e03131;--s:#1c7ed6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(135deg,#3b0d11,#8f1d24 45%,#1d3f8f);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+main{max-width:1180px;margin:auto;padding:14px max(2vw,10px) 120px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+button[aria-pressed="true"].g{border-color:#f2b632;background:light-dark(#fff4d6,#3a2f12)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.stage h2{font-size:clamp(22px,3.6vw,28px);margin-bottom:6px}.stage p{margin:6px 0}.stage h3{font-size:19px;margin:12px 0 4px}
+.k{color:var(--mut);font-size:14px}.stars{color:#d99a00;letter-spacing:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.chs{display:grid;gap:12px;margin-top:12px}
+.ch{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--soft)}
+.ch h3{margin:0 0 2px;font-size:20px}.ch .e{font-size:26px;margin-right:6px}
+.lvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:8px}
+.lvs button{display:grid;gap:2px;justify-items:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:8px 10px}
+.lvs button b{font-weight:600}.lvs button.next{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63255}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;background:var(--card);display:inline-flex;align-items:center;gap:6px}
+.ebar{width:120px;height:12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);position:relative;overflow:hidden}
+.ebar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2e9d52,#f2b632);border-radius:999px}
+.ebar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.7}
+.ebar.over i{background:#c92a2a}
+.play{display:grid;gap:12px;align-items:start}@media(min-width:980px){.play{grid-template-columns:minmax(0,1fr) 290px}.pcol .mags{grid-template-columns:1fr;margin-top:0}}
+.bcol{min-width:0}.boardwrap{max-width:max(340px,calc((100vh - 190px) * 1.6));margin:0 auto;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--soft);touch-action:manipulation}
+canvas{display:block;width:100%;height:auto;aspect-ratio:8/5;cursor:pointer}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0009;padding:12px}
+.ov .card{max-width:480px;width:100%;max-height:100%;overflow:auto}
+.mags{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+.mag{border:2px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card)}
+.mag.on{border-color:#f2b632;box-shadow:0 0 0 3px #f2b63240}
+.mag h4{margin:0;font:600 16px Fredoka,Lexend,sans-serif;display:flex;align-items:center;gap:6px}
+.mag .dot{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:13px;font-weight:700;background:#8a5a2b}
+.mag .row{margin-top:6px;gap:6px}.mag button{min-height:40px;padding:4px 10px}
+.mag .pw{min-width:86px}.mag .bat{font-size:15px;min-width:64px;text-align:center}
+.mag .pole.N{background:var(--n);border-color:var(--n);color:#fff}.mag .pole.S{background:var(--s);border-color:var(--s);color:#fff}
+.perm{font-size:14px;color:var(--mut);margin-top:8px}
+.tipbox{border-left:4px solid #f2b632;padding:6px 10px;background:var(--soft);border-radius:8px;margin-top:10px;font-size:15px}
+.sci{margin-top:12px}.sci summary{cursor:pointer;font-weight:600}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opts button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24)}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.opts button.ok:disabled{opacity:1}
+.fb{border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}
+.ck{list-style:none;padding:0;margin:8px 0}.ck li{margin:4px 0}
+.big{font:700 clamp(30px,6vw,44px) Fredoka,Lexend,sans-serif}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:8px}.legend span{display:inline-flex;gap:5px;align-items:center}
+.sw{width:14px;height:14px;border-radius:50%;display:inline-block}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+.sr{position:absolute;left:-9999px}
+@media(pointer:coarse){.legend .keys{display:none}}
+@media(min-width:980px){.pcol .mag{padding:6px 10px}.pcol .mag .row{margin-top:4px}.pcol .mag button{min-height:38px}}
+@media(max-width:600px){.mags{grid-template-columns:repeat(2,minmax(0,1fr))}.mag{padding:8px}.mag .row{gap:4px}.mag .pw{flex:1 1 100%}.mag .bat{min-width:0;flex:1;font-size:13px}.mag .pole{flex:1 1 100%}.mag h4{font-size:15px}.mag .k{display:block;font-size:12px}.mag h4{flex-wrap:wrap}.legend{gap:4px 12px}.hud .pill{font-size:14px;padding:2px 9px}.ebar{width:80px}}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🧲 Magnet Maze</h1><p>Steer a steel ball through the maze with magnets you switch on and off. No touching allowed!</p></header>
+<main>
+<p class="save" id="save"></p>
+<section class="card stage" id="stage" aria-live="polite"></section>
+<p class="sr" id="say" aria-live="assertive"></p>
+<footer>Walker Labs · Magnet Maze · 8.PS2.3 · 8.PS2.5</footer>
+</main>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

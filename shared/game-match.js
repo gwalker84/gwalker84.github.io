@@ -109,6 +109,9 @@
       "7.PS3.5": "Watch the heat bar grow as rusty wheels turn the cart's kinetic energy into thermal energy on a long track.",
       "8.PS2.1": "Crash into a parked cart and read the equal and opposite forces, then design a bumper and seat belt that keep a test buddy safe in a crash.",
       "8.PS2.2": "See that heavy and light carts fly the same path off a jump, and that an unbelted rider keeps moving when the cart stops." }],
+    ["mmaze", "🧲", "Magnet Maze", "/virtual-labs/magnet-maze/", "sci", "Game", {
+      "8.PS2.3": "Steer a ball with electromagnets: see the pull fade with distance, add batteries and coil turns to make it stronger, and reverse the current to swap the poles.",
+      "8.PS2.5": "Move a ball without touching it, pull it through wooden walls, and turn on compass needles to see the invisible field around each magnet." }],
     ["bridge", "🌉", "Bridge Builder", "/virtual-labs/bridge-builder/", "sci", "Game", {
       "8.PS2.2": "See that a bridge stands still because the pushes and pulls at every joint add up to zero, and watch it move the moment a piece breaks and the forces become unbalanced.",
       "8.PS2.1": "Read how hard the bridge pushes down on each bank, pier and tower and how hard each one pushes back, and see a cable and the road pull on each other.",
