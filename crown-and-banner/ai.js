@@ -15,11 +15,16 @@ function personalityAggr(id) {
   var diff = { easy: 0.75, normal: 1, hard: 1.2 }[S().diff] || 1;
   return base * k * diff;
 }
-function allyPower(id, enemy) {
-  var t = CB.strengthOf(id);
+function allyPower(id, enemy, attacking) {
+  var t = CB.strengthOf(id), best = 0;
   CB.subjectsOf(id).forEach(function (c) { t += CB.strengthOf(c); });
-  S().N[id].allies.forEach(function (a) { if (a !== enemy && !CB.allied(a, enemy) && !CB.inWar(a)) t += CB.strengthOf(a) * (CB.opinion(a, id) > 20 ? 0.7 : 0.3); });
-  return t;
+  S().N[id].allies.forEach(function (a) {
+    if (a === enemy || CB.allied(a, enemy) || CB.inWar(a)) return;
+    var v = CB.strengthOf(a) * (CB.opinion(a, id) > 20 ? 0.7 : 0.3);
+    // when a computer nation attacks, only one computer ally answers its call
+    if (attacking) { if (!hum(a) && v > best) best = v; } else t += v;
+  });
+  return t + best;
 }
 function defPower(target, attacker) {
   var lord = CB.topLord(target);
@@ -192,7 +197,7 @@ function maybeWar(id, n) {
     if (!st.N[t].alive || CB.friendly(id, t) || st.N[id].truce[t] > st.day || CB.atWar(id, t)) return;
     if (CB.sheltered(t) || CB.sheltered(CB.topLord(t))) return;
     var lord = CB.topLord(t); if (lord === id || st.N[id].truce[lord] > st.day) return;
-    var mine = allyPower(id, lord), theirs = defPower(t, id);
+    var mine = allyPower(id, lord, true), theirs = defPower(t, id);
     var ratio = mine / Math.max(0.5, theirs);
     var need = 1.6 - aggr * 0.4;
     if (ratio < need) return;

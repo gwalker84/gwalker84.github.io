@@ -455,6 +455,22 @@ function callAccept(ally_, caller, enemyLeader) {
   var score = o / 3 + 25 - w * 2 - (inWar(ally_) ? 25 : 0) + (strengthOf(caller) > strengthOf(enemyLeader) ? 10 : -5);
   return score > 0;
 }
+// which of the attacker's allies answer the call. A player may call all allies; a computer nation
+// calls at most one computer ally (the keenest one, preferring a neighbor of the enemy), never a player,
+// and the allies it does not call stay allied.
+function attackCalls(a, dl, D) {
+  var r = { join: [], refuse: [], sheltered: [] };
+  var list = S.N[a].allies.filter(function (al) { if (D.indexOf(al) >= 0) return false; if (sheltered(al)) { r.sheltered.push(al); return false; } return true; });
+  if (isHuman(a)) { list.forEach(function (al) { (callAccept(al, a, dl) ? r.join : r.refuse).push(al); }); return r; }
+  var best = null, bv = -1e9;
+  list.forEach(function (al) {
+    if (isHuman(al) || !callAccept(al, a, dl)) return;
+    var v = CB.opinion(al, a) + (bordering(al, dl) ? 40 : 0) + strengthOf(al) * 0.5;
+    if (v > bv) { bv = v; best = al; }
+  });
+  if (best) r.join.push(best);
+  return r;
+}
 function startWar(a, b, cb, quiet) {
   var check = CB.canDeclare(a, b); if (!check.ok) return null;
   var dl = topLord(b);
@@ -476,12 +492,10 @@ function startWar(a, b, cb, quiet) {
   // coalition against the attacker
   S.coal.forEach(function (c) { if (c.t === a) c.m.forEach(function (m) { if (S.N[m].alive && w.A.indexOf(m) < 0 && !allied(m, a) && !sheltered(m)) addSide(w.D, m); }); });
   // attacker's allies (call to arms)
-  S.N[a].allies.slice().forEach(function (al) {
-    if (w.D.indexOf(al) >= 0) return;
-    if (sheltered(al)) { stayedOut.push(al); return; }
-    if (callAccept(al, a, dl)) { addSide(w.A, al); subjectsOf(al).forEach(function (s) { addSide(w.A, s); }); }
-    else { unally(al, a); addOm(a, al, -30); if (involvesPlayer(a, al)) CB.msg(NS[al].n + ' refused the call to arms. The alliance is broken.', 'bad', al); }
-  });
+  var calls = attackCalls(a, dl, w.D);
+  stayedOut = stayedOut.concat(calls.sheltered);
+  calls.join.forEach(function (al) { addSide(w.A, al); subjectsOf(al).forEach(function (s) { addSide(w.A, s); }); });
+  calls.refuse.forEach(function (al) { unally(al, a); addOm(a, al, -30); if (involvesPlayer(a, al)) CB.msg(NS[al].n + ' refused the call to arms. The alliance is broken.', 'bad', al); });
   S.wars.push(w);
   S.N[a].lastWar = S.day;
   stayedOut.forEach(function (h) { CB.msg(NS[a].n + ' declared war on ' + NS[dl].n + '. As a small realm under the peace promise, we stayed out of it. Our alliance still stands.', 'info', a, -1, h); });
@@ -512,11 +526,8 @@ CB.warPreview = function (a, b) {
     if (isHuman(al) || CB.opinion(al, dl) > -30) { add(D, al); subjectsOf(al).forEach(function (s) { add(D, s); }); }
   });
   S.coal.forEach(function (c) { if (c.t === a) c.m.forEach(function (m) { if (S.N[m].alive && A.indexOf(m) < 0 && !allied(m, a) && !sheltered(m)) add(D, m); }); });
-  var refuse = [];
-  S.N[a].allies.forEach(function (al) {
-    if (D.indexOf(al) >= 0 || sheltered(al)) return;
-    if (callAccept(al, a, dl)) { add(A, al); subjectsOf(al).forEach(function (s) { add(A, s); }); } else refuse.push(al);
-  });
+  var calls = attackCalls(a, dl, D), refuse = calls.refuse;
+  calls.join.forEach(function (al) { add(A, al); subjectsOf(al).forEach(function (s) { add(A, s); }); });
   var men = function (id) { var t = 0; for (var k = 0; k < S.A.length; k++) if (S.A[k].o === id) t += menOf(S.A[k]); return Math.round(t); };
   var row = function (id) { return { id: id, men: men(id), ships: (S.F || []).filter(function (f) { return f.o === id; }).reduce(function (t, f) { return t + f.ships.length; }, 0) }; };
   var sum = function (l) { return l.reduce(function (t, r) { return t + r.men; }, 0); };
