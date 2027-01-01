@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2027-01-01', i: '🎛️', n: 'Sound Studio', k: 'game', h: '/virtual-labs/sound-studio/',
+    t: 'Be the sound engineer! Turn the pitch and loudness knobs to match the band\'s sounds, watch air particles squeeze together, power an energy meter, soundproof a recording booth and record digitally in 7 sessions, plus a free play studio.' },
   { d: '2027-01-01', i: '🔦', n: 'Laser Maze', k: 'game', h: '/virtual-labs/laser-maze/',
     t: 'Aim laser beams with mirrors, half mirrors, glass, colored filters and dark panels to light every crystal, and don\'t wake the sleeping bats! 18 puzzle levels in three labs (Mirror Hall, Bat Cave and Color Lab) on how light is reflected, absorbed or transmitted, plus a Light Lab where you build your own puzzles.' },
   { d: '2027-01-01', i: '🕊️', n: 'Crown & Banner: envoy list', k: 'upgrade', h: '/crown-and-banner/',

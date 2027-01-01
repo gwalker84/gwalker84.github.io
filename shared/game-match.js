@@ -151,6 +151,11 @@
     ["lmaze", "🔦", "Laser Maze", "/virtual-labs/laser-maze/", "sci", "Game", {
       "6.PS4.2": "Steer laser beams with mirrors, send them through glass, soak them up with dark panels and filter colors with colored glass to light every crystal.",
       "8.PS4.2": "Solve light puzzles where mirrors reflect, glass transmits, dark panels absorb, and half mirrors reflect and transmit at the same time." }],
+    ["sstudio", "🎛️", "Sound Studio", "/virtual-labs/sound-studio/", "sci", "Game", {
+      "6.PS4.2": "Pump the air out of a bell jar to see that sound needs a medium, then test foam, brick, glass and more to see how each reflects, absorbs and transmits sound.",
+      "8.PS4.1": "Turn the pitch and loudness knobs to match target waves, see that energy grows with amplitude squared, and tune wavelengths with wavelength = 343 / frequency.",
+      "8.PS4.2": "Soundproof a recording booth by choosing wall layers that absorb echoes and transmit very little sound to the neighbor.",
+      "8.PS4.3": "Sample a wave to make a digital copy, and compare 5 tape copies that pick up noise with 5 digital copies that stay exactly the same." }],
     ["dsd", "🌊", "Deep Sea Dive", "/virtual-labs/deep-sea-dive/", "sci", "Game", {
       "6.PS4.2": "Watch sunlight lose red, then orange, yellow and green as you sink, and use sonar echoes to find the seafloor and a hidden vent.",
       "5.LS2.1": "Follow marine snow, scavengers and decomposers as they move matter from the surface to the deep seafloor and a whale fall.",
