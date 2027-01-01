@@ -190,6 +190,7 @@ function maybeWar(id, n) {
   var best = null, bv = 0;
   nbrs.forEach(function (t) {
     if (!st.N[t].alive || CB.friendly(id, t) || st.N[id].truce[t] > st.day || CB.atWar(id, t)) return;
+    if (CB.sheltered(t) || CB.sheltered(CB.topLord(t))) return;
     var lord = CB.topLord(t); if (lord === id || st.N[id].truce[lord] > st.day) return;
     var mine = allyPower(id, lord), theirs = defPower(t, id);
     var ratio = mine / Math.max(0.5, theirs);

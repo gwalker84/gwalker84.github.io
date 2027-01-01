@@ -125,7 +125,8 @@ function listPick() {
   ids.forEach(function (id) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'pickrow' + (G.pickId === id ? ' on' : '');
     var dev = CB.devOf(id), np = CB.provsOf(id).length;
-    var hard = dev > 120 ? 'Easy start' : dev > 50 ? 'Medium' : dev > 20 ? 'Hard' : 'Very hard';
+    var helped = dev < 45 && (!$('pickFair') || $('pickFair').checked);
+    var hard = dev > 120 ? 'Easy start' : dev > 50 ? 'Medium' : dev > 20 ? 'Hard' : helped ? 'Hard, with help' : 'Very hard';
     b.innerHTML = '<canvas width="56" height="64"></canvas><span class="grow"><b>' + esc(NS[id].n) + '</b><br><small>' + np + ' province' + (np === 1 ? '' : 's') + ' · ' + CB.REL[NS[id].r] + ' · ' + hard + '</small></span>';
     R.shield(b.querySelector('canvas'), id);
     b.onclick = function () { G.pickId = id; listPick(); pickInfo(id); var c = CB.capitalOf(id); if (c >= 0) { R.sel = c; R.centerOn(c, 1.2); } };
@@ -225,7 +226,7 @@ function customSpot(i) {
   $('pickGo').disabled = false;
 }
 function startGame(id, extra) {
-  var o = { diff: G.diff, start: G.start || 1300, fog: $('pickFog').checked && !!id };
+  var o = { diff: G.diff, start: G.start || 1300, fog: $('pickFog').checked && !!id, fair: !$('pickFair') || $('pickFair').checked };
   if (extra) for (var k in extra) o[k] = extra[k];
   CB.newGame(id, o);
   G.achGot = {};
@@ -593,6 +594,7 @@ function bindUI() {
   $('tAch').onclick = function () { achModal(); };
   $('tFriends').onclick = function () { if (CB.Net) friendsMenu(); };
   $('pickCustom').onclick = function () { customDesigner(); };
+  $('pickFair').onchange = function () { listPick(); };
   $('me').onclick = function () { if (CB.S.player) openPanel('realm'); };
   $('realmBtn').onclick = function () { if (CB.S.player) openPanel('realm'); else openPanel('ledger'); };
   $('warsBtn').onclick = function () { openPanel('wars'); };
@@ -935,7 +937,8 @@ function realmPanel(tab) {
     h += '<div class="kv"><b>Ruler</b><span>' + esc(n.ruler.n) + (n.ruler.council ? '' : ', age ' + Math.floor(n.ruler.age)) + ' · 📜' + n.ruler.a + ' ⛵' + n.ruler.d + ' 🗡️' + n.ruler.m + '</span><b>Government</b><span>' + CB.GOV[NS[me].g] + ' · ' + CB.REL[n.rel] + '</span><b>Stability</b><span>' + sgn(n.stab) + ' (from −3 to +3)</span><b>Prestige</b><span>' + Math.round(n.pres) + '</span><b>War weariness</b><span>' + n.we.toFixed(1) + '</span><b>Manpower</b><span>' + fmt(n.mp) + ' of ' + fmt(CB.mpMax(me)) + '</span><b>Army limit</b><span>' + CB.regsOf(me) + ' of ' + CB.forceLimit(me) + ' regiments</span></div>';
     h += '<div class="row">' + B(btn('⚖️ Raise stability (' + CB.stabCost(me) + ')', function () { return CB.raiseStab(me); }, '', n.stab >= 3 || n.gold < CB.stabCost(me))) + '</div>';
     h += rulerSec(me, true);
-    h += '<div class="sec"><h3>Gold each month: ' + sgn(inc.net, 1) + '</h3><div class="kv"><b>Taxes</b><span>+' + inc.tax.toFixed(1) + '</span><b>Trade</b><span>+' + inc.trade.toFixed(1) + '</span>' + (inc.trib ? '<b>From vassals</b><span>+' + inc.trib.toFixed(1) + '</span>' : '') + '<b>Army</b><span>−' + inc.army.toFixed(1) + '</span>' + (inc.forts ? '<b>Forts</b><span>−' + inc.forts.toFixed(1) + '</span>' : '') + (inc.loans ? '<b>Loan interest</b><span>−' + inc.loans.toFixed(1) + '</span>' : '') + (inc.cols ? '<b>Settlers</b><span>−' + inc.cols.toFixed(1) + '</span>' : '') + (inc.out ? '<b>To our overlord</b><span>−' + inc.out.toFixed(1) + '</span>' : '') + '</div>';
+    h += smallHelpSec(me);
+    h += '<div class="sec"><h3>Gold each month: ' + sgn(inc.net, 1) + '</h3><div class="kv"><b>Taxes</b><span>+' + inc.tax.toFixed(1) + '</span><b>Trade</b><span>+' + inc.trade.toFixed(1) + '</span>' + (inc.help ? '<b>Help for small realms</b><span>+' + inc.help.toFixed(1) + '</span>' : '') + (inc.trib ? '<b>From vassals</b><span>+' + inc.trib.toFixed(1) + '</span>' : '') + '<b>Army</b><span>−' + inc.army.toFixed(1) + '</span>' + (inc.forts ? '<b>Forts</b><span>−' + inc.forts.toFixed(1) + '</span>' : '') + (inc.loans ? '<b>Loan interest</b><span>−' + inc.loans.toFixed(1) + '</span>' : '') + (inc.cols ? '<b>Settlers</b><span>−' + inc.cols.toFixed(1) + '</span>' : '') + (inc.out ? '<b>To our overlord</b><span>−' + inc.out.toFixed(1) + '</span>' : '') + '</div>';
     h += '<div class="row">' + B(btn('🏦 Take a loan (+100)', function () { return CB.takeLoan(me); }, 'sm')) + B(btn('Repay a loan (100)', function () { return CB.repayLoan(me); }, 'sm', !n.loans || n.gold < 100)) + '</div><p class="sub">Loans: ' + n.loans + ' (each costs 0.4 gold a month).</p></div>';
     h += '<div class="sec"><h3>Envoys (' + n.env.length + ' of ' + CB.envoys(me) + ' busy)</h3>';
     if (!n.env.length) h += '<p class="sub">Free envoys can improve relations, forge claims or annex vassals. Open a nation to use them.</p>';
@@ -964,6 +967,19 @@ function realmPanel(tab) {
   else if (tab === 'trade') h += tradeTab(me);
   else if (tab === 'goals') h += goalsBody();
   else h += ledgerBody();
+  return h;
+}
+// ---------- help for small realms ----------
+function smallHelpSec(me) {
+  var u = CB.underdog(me); if (u <= 0) return '';
+  var S = CB.S, pct = Math.round(u * 100), h = '<div class="sec"><h3>🛡️ Help for small realms (' + pct + '%)</h3>';
+  h += '<p class="sub">Small realms get a fair start. This help shrinks as we grow and ends at about 45 wealth.</p><ul class="traits" style="padding-left:18px;margin:6px 0">';
+  if (CB.sheltered(me)) h += '<li>Peace promise: no nation will attack us, and we stay out of our allies\' wars, until ' + CB.dateStr(S.graceEnd) + '. Starting a war of our own ends it early.</li>';
+  h += '<li>+' + (u * 4).toFixed(1) + ' gold a month, +' + fmt(u * 8000) + ' men and room for ' + Math.round(u * 6) + ' more regiments</li>';
+  h += '<li>Research ' + Math.round(u * 50) + '% faster</li>';
+  if (u > 0.3) h += '<li>Our capital\'s walls are one level stronger</li>';
+  if (CB.lastHome(me)) h += '<li>While we hold 3 provinces or fewer, no peace deal can take our capital</li>';
+  h += '<li>Other realms are keener to ally with us, and our conquests scare neighbors less</li></ul></div>';
   return h;
 }
 // ---------- court: generals, hired armies, spies, faith and forming nations ----------

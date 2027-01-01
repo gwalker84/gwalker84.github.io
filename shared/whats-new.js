@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2027-01-01', i: '🛡️', n: 'Crown & Banner: a fair start for tiny nations', k: 'upgrade', h: '/crown-and-banner/',
+    t: 'Starting as a one-province nation is now a fair fight. Small realms get a 10-year peace promise from their neighbors, extra gold, soldiers and research, and stronger walls at home, and a lost war can no longer take your capital while you are tiny. The help fades as you grow, and a switch on the nation picker turns it off.' },
   { d: '2027-01-01', i: '🙂', n: 'Make your avatar', k: 'feature', h: '/labs/progress/?tab=shop',
     t: 'Build your own character: skin, hair, eyes, glasses, hats, a lab coat and more. Make it once and it shows up on your nameplate, the leaderboard, the Live Quiz, Draw It, Typing Quest races and game save boxes. In Science Dash, pick the My Avatar cube in the Locker. It\'s free. Make it on My Progress, in the Customize tab.' },
   { d: '2027-01-01', i: '🔠', n: 'Reading comfort', k: 'feature', h: '/labs/',

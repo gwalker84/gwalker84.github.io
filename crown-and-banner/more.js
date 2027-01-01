@@ -263,7 +263,7 @@ function holyMonthly() {
   if (Math.random() > 0.35) return;
   NIDS.forEach(function (id) {
     var n = st.N[id]; if (!n.alive || CB.isHuman(id) || CB.inWar(id) || CB.overlordOf(id) || n.aggr < 0.5 || Math.random() > 0.01) return;
-    var tg = CB.neighbors(id).filter(function (b) { return CB.canHolyWar(id, b).ok && CB.strengthOf(b) < CB.strengthOf(id) * 0.9; });
+    var tg = CB.neighbors(id).filter(function (b) { return CB.canHolyWar(id, b).ok && !CB.sheltered(b) && !CB.sheltered(CB.topLord(b)) && CB.strengthOf(b) < CB.strengthOf(id) * 0.9; });
     if (tg.length) CB.declareHolyWar(id, pick(tg));
   });
 }
@@ -696,3 +696,11 @@ CB.loadHooks.push(function () { var st = S(); if (!st.L) st.L = []; if (!st.TR) 
 var baseSave = CB.saveData;
 CB.saveData = function () { packKnown(); var st = S(), keep = st.knA; delete st.knA; var s = baseSave(); st.knA = keep; return s; };
 })();
+// runs after the custom nation is placed
+CB.newHooks.push(function () {
+  var st = CB.S; if (!st.fair) return;
+  CB.humansOf().forEach(function (h) {
+    if (CB.underdog(h) <= 0) return;
+    CB.msg('🛡️ We are a small realm. Our neighbors have promised to leave us in peace until ' + (st.sy + 10) + ', and while we are small we get extra gold, men, research and a stronger capital. Starting a war of our own ends the promise early.', 'good', null, -1, h);
+  });
+});
