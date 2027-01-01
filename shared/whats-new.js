@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2027-01-01', i: '🔦', n: 'Laser Maze', k: 'game', h: '/virtual-labs/laser-maze/',
+    t: 'Aim laser beams with mirrors, half mirrors, glass, colored filters and dark panels to light every crystal, and don\'t wake the sleeping bats! 18 puzzle levels in three labs (Mirror Hall, Bat Cave and Color Lab) on how light is reflected, absorbed or transmitted, plus a Light Lab where you build your own puzzles.' },
   { d: '2027-01-01', i: '🕊️', n: 'Crown & Banner: envoy list', k: 'upgrade', h: '/crown-and-banner/',
     t: 'Tap the new dove counter at the top to see every envoy: what it is doing, how far along it is and when it finishes. It also suggests jobs for free envoys and tells you when one comes home.' },
   { d: '2027-01-01', i: '🏰', n: 'Crown & Banner: one Territories menu', k: 'upgrade', h: '/crown-and-banner/',

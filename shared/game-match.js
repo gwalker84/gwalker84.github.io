@@ -148,6 +148,9 @@
       "5.ESS1.2": "Play the night to watch the stars circle the North Star, and track Orion month by month to see which stars show up in each season.",
       "8.ESS1.1": "Use the orbit map to explain why the night side of Earth faces different constellations as Earth orbits the Sun.",
       "8.ESS1.3": "Find Venus, Mars, Jupiter and Saturn near the ecliptic and see why planets wander and why Venus stays near the Sun." }],
+    ["lmaze", "🔦", "Laser Maze", "/virtual-labs/laser-maze/", "sci", "Game", {
+      "6.PS4.2": "Steer laser beams with mirrors, send them through glass, soak them up with dark panels and filter colors with colored glass to light every crystal.",
+      "8.PS4.2": "Solve light puzzles where mirrors reflect, glass transmits, dark panels absorb, and half mirrors reflect and transmit at the same time." }],
     ["dsd", "🌊", "Deep Sea Dive", "/virtual-labs/deep-sea-dive/", "sci", "Game", {
       "6.PS4.2": "Watch sunlight lose red, then orange, yellow and green as you sink, and use sonar echoes to find the seafloor and a hidden vent.",
       "5.LS2.1": "Follow marine snow, scavengers and decomposers as they move matter from the surface to the deep seafloor and a whale fall.",
