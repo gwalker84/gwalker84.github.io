@@ -83,8 +83,11 @@ R.RELC = RELC; R.TERC = TERC;
 function provFill(i) {
   var S = CB.S, pv = S.pv[i], P = CB.P[i];
   if (P.x) return R.hq ? '#a39985' : '#9d9483';
-  var m = R.mode;
+  var m = R.mode, vw = R.viewer();
+  if (vw && S.fog && !CB.known(vw, i)) return R.hq ? '#5a4d3c' : '#5d5246';
   if (m === 'ter') return TERC[P.t];
+  if (m === 'trade') { if (!pv.o) return '#d8cfb4'; var mk = CB.isMarket(i), tv = Math.min(1, pv.d / 18); if (mk) return '#f2c14a'; var tr = R.tradeEnds(); if (tr[i]) return tr[i] === 2 ? '#e9a63a' : '#d9b36a'; return 'hsl(40,' + Math.round(12 + tv * 30) + '%,' + Math.round(72 - tv * 18) + '%)'; }
+  if (m === 'ally') { if (!pv.o) return '#d8cfb4'; var bl = R.blocs(), lead = R.blocLead()[bl[pv.o]]; if (!lead || R.blocSize()[bl[pv.o]] < 2) return shade(COLOR[pv.o], 0.62); return shade(COLOR[lead], 0.05); }
   if (m === 'rel') return pv.o ? RELC[pv.r] || '#888' : '#d8cfb4';
   if (m === 'dev') { if (!pv.o) return '#d8cfb4'; var t = Math.min(1, pv.d / 16); return 'hsl(' + Math.round(10 + t * 110) + ',' + 60 + '%,' + Math.round(70 - t * 30) + '%)'; }
   if (!pv.o) return pv.colBy ? shade(COLOR[pv.colBy], 0.55) : (R.hq ? '#d9cfb3' : '#d6cdb2');
@@ -101,6 +104,13 @@ function provFill(i) {
   return COLOR[pv.o];
 }
 R.provFill = provFill;
+// whose eyes the map is drawn through (the local player)
+R.viewer = function () { return CB.S && (CB.localId ? CB.localId() : CB.S.player); };
+var blocV = -1, blocM = null, blocL = null, blocN = null;
+function blocCalc() { if (blocV === mapVer && blocM) return; blocV = mapVer; blocM = {}; blocL = {}; blocN = {}; var S = CB.S; CB.NIDS.forEach(function (id) { if (!S.N[id].alive) return; var lord = CB.topLord(id), grp = [lord].concat(S.N[lord].allies), best = lord; grp.forEach(function (x) { if (S.N[x] && S.N[x].alive && CB.devOf(x) > CB.devOf(best)) best = x; }); blocM[id] = best; blocL[best] = best; blocN[best] = (blocN[best] || 0) + 1; }); Object.keys(blocN).forEach(function (b) { blocN[b] = Math.max(blocN[b], S.N[b].allies.length + 1); }); }
+R.blocs = function () { blocCalc(); return blocM; }; R.blocLead = function () { blocCalc(); return blocL; }; R.blocSize = function () { blocCalc(); return blocN; };
+var trV = -1, trE = null;
+R.tradeEnds = function () { if (trV === mapVer && trE) return trE; trV = mapVer; trE = {}; var vw = R.viewer(); (CB.S.TR || []).forEach(function (r) { if (vw && r.o !== vw) return; trE[r.a] = 2; if (!trE[r.b]) trE[r.b] = 1; }); return trE; };
 
 // ---------- camera ----------
 R.clampCam = function () {
@@ -135,7 +145,13 @@ R.armyScreenPos = function (a) {
 };
 
 // ---------- cache of the whole map at low zoom ----------
-R.mapChanged = function () { cacheDirty = true; labelsDirty = true; R.dirty = true; mapVer++; };
+R.recolorAll = function () { CB.NIDS.forEach(function (id) { COLOR[id] = mixHex(CB.NS[id].c, '#e6d6b0', 0.13); }); sprites = {}; spriteN = 0; stripePats = {}; };
+var colKey = '';
+R.mapChanged = function () {
+  var S = CB.S, k = S ? JSON.stringify(S.ren || {}) + JSON.stringify(S.cus || {}) : ''; if (k !== colKey) { colKey = k; R.recolorAll(); }
+  cacheDirty = true; labelsDirty = true; R.dirty = true; mapVer++;
+};
+CB.onRecolor = function () { colKey = ''; };
 var coastGlow = null;
 function getCoastGlow() {
   if (coastGlow) return coastGlow;
@@ -178,7 +194,8 @@ function drawProvinces(x, view, z) {
     // terrain hints under the colors, very light
     if (z > (R.mode === 'ter' ? 0.75 : 1.2)) {
       x.save(); x.globalAlpha = 0.8;
-      for (i = 0; i < paths.length; i++) { if (!visible(bbox[i], view)) continue; var t = CB.P[i].t; if (!terPats[t] || t === 'p') continue; x.globalAlpha = S.pv[i].o ? 0.8 : 0.45; if (!terPats[t].pat) terPats[t].pat = x.createPattern(terPats[t], 'repeat'); if (terPats[t].pz !== z) { terPats[t].pat.setTransform(new DOMMatrix().scale(0.5 / z * Math.pow(z, 0.6))); terPats[t].pz = z; } x.fillStyle = terPats[t].pat; x.fill(paths[i], 'evenodd'); }
+      var fvw = S.fog && R.viewer();
+      for (i = 0; i < paths.length; i++) { if (!visible(bbox[i], view)) continue; if (fvw && !CB.known(fvw, i)) continue; var t = CB.P[i].t; if (!terPats[t] || t === 'p') continue; x.globalAlpha = S.pv[i].o ? 0.8 : 0.45; if (!terPats[t].pat) terPats[t].pat = x.createPattern(terPats[t], 'repeat'); if (terPats[t].pz !== z) { terPats[t].pat.setTransform(new DOMMatrix().scale(0.5 / z * Math.pow(z, 0.6))); terPats[t].pz = z; } x.fillStyle = terPats[t].pat; x.fill(paths[i], 'evenodd'); }
       x.restore();
     }
   }
@@ -187,7 +204,8 @@ var bPaths = null, bVer = -1;
 function borderPaths() {
   if (bPaths && bVer === mapVer) return bPaths;
   var S = CB.S, same = new Path2D(), nat = new Path2D(), col = new Path2D();
-  for (var k = 0; k < borders.length; k++) { var b = borders[k], o1 = S.pv[b.a].o, o2 = S.pv[b.b].o; (o1 === o2 ? same : (!o1 || !o2) ? col : nat).addPath(b.p); }
+  var fvw = S.fog && R.viewer();
+  for (var k = 0; k < borders.length; k++) { var b = borders[k], o1 = S.pv[b.a].o, o2 = S.pv[b.b].o; if (fvw) { var ka = CB.known(fvw, b.a), kb = CB.known(fvw, b.b); if (!ka && !kb) continue; if (ka !== kb) { col.addPath(b.p); continue; } } (o1 === o2 ? same : (!o1 || !o2) ? col : nat).addPath(b.p); }
   bPaths = { same: same, nat: nat, col: col }; bVer = mapVer; return bPaths;
 }
 function drawBorders(x, view, z, cache) {
@@ -224,6 +242,7 @@ function buildLabels() {
     if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
     ang = Math.max(-0.6, Math.min(0.6, ang));
     var spread = Math.sqrt(Math.max(xx, yy) / sw) * 2 + Math.sqrt(bestA) * 0.6;
+    if (S.fog && R.viewer() && !best.some(function (u) { return CB.known(R.viewer(), u); })) return;
     var name = CB.NS[id].n.toUpperCase();
     var size = Math.max(5, Math.min(48, spread * 1.25 / Math.max(5, name.length) * 1.5, Math.sqrt(bestA) * 0.3));
     nationLabels.push({ id: id, x: cx, y: cy, a: ang, s: size, n: name });
@@ -280,6 +299,8 @@ R.draw = function (now) {
     }
   }
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (R.mode === 'trade' || R.showRoutes) drawRoutes(sw, sh, z);
+  drawFleets(sw, sh, z);
   drawArmies(sw, sh, z);
   drawIcons(sw, sh, z);
   R.dirty = (cacheDirty && !vector0) || scaled || bgVer !== mapVer;
@@ -354,6 +375,7 @@ function drawTexts(sw, sh, z) {
     for (var j = 0; j < byLr.length; j++) {
       var i = byLr[j], pp = P[i]; if (pp.lr * z < 10) continue;
       if ((pp.x || !S.pv[i].o) && z < 2.6) continue;
+      if (S.fog && R.viewer() && !CB.known(R.viewer(), i)) continue;
       var fs = Math.min(14, Math.max(8, pp.lr * z * 0.42));
       var p = R.worldToScreen(pp.lx, pp.ly); if (!onScreen(p, sw, sh, 60)) continue;
       g.font = '600 ' + fs.toFixed(1) + 'px ' + (R.hq ? 'Lexend, system-ui, sans-serif' : 'sans-serif');
@@ -371,6 +393,7 @@ function drawStaticIcons(sw, sh, z) {
   if (z > 0.9) {
     for (var i = 0; i < P.length; i++) {
       var pv = S.pv[i]; if (!pv.o) continue;
+      if (S.fog && R.viewer() && !CB.known(R.viewer(), i)) continue;
       var big = pv.cap || (z > 2 && (pv.b & 4));
       if (!big) continue;
       var p = R.worldToScreen(P[i].lx, P[i].ly); if (!onScreen(p, sw, sh, 20)) continue;
@@ -425,9 +448,11 @@ function tokens() {
   var S = CB.S, z = cam.z, me = S.player, sel = R.selArmy, tok = tokSize();
   var fight = {}; S.battles.forEach(function (b) { fight[b.p] = 1; }); Object.keys(S.sieges).forEach(function (k) { fight[k] = 1; });
   var cl = {}, order = [];
+  var vw = R.viewer(), fog = S.fog && vw;
   S.A.forEach(function (a) {
     if (!a.regs.length) return;
     var mine = a.o === me;
+    if (fog && !mine && !CB.known(vw, a.p)) return;
     if (z < 0.42 && !mine && sel !== a.id) return;
     if (z < 1 && !mine && sel !== a.id && !(me && (CB.atWar(me, a.o) || CB.allied(me, a.o))) && !fight[a.p] && a.o !== 'REB' && me) return;
     var big = mine || sel === a.id || z >= 1.9 || !me && z >= 0.9 || a.o === 'REB' || fight[a.p] || (me && (CB.atWar(me, a.o) || CB.allied(me, a.o)));
@@ -510,11 +535,12 @@ function tokenSprite(a, men, list, s) {
   if (n > 1) { var bx = bw / 2 + 1, byy = top + 2; x.beginPath(); x.arc(bx, byy, s * 0.19, 0, 7); x.fillStyle = '#e8c870'; x.fill(); x.lineWidth = 1; x.strokeStyle = '#3a2a10'; x.stroke(); x.fillStyle = '#2a1c05'; x.font = '800 ' + Math.round(s * 0.26) + 'px Lexend, sans-serif'; x.fillText(String(n), bx, byy + 0.5); }
   sp = sprites[key] = { c: c, w: w, h: h, ax: ax, ay: ay }; return sp;
 }
-function drawPath(from, path, col, a, days) {
+function drawPath(from, path, col, a, days, start) {
   var P = CB.P;
   g.save(); g.setLineDash([7, 6]); g.lineDashOffset = -tAnim / 40; g.lineWidth = 3.5; g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineCap = 'round'; g.lineJoin = 'round';
   var pts = [R.worldToScreen(P[from].lx, P[from].ly)];
   if (a) pts[0] = R.armyScreenPos(a);
+  if (start) pts[0] = start;
   path.forEach(function (q) { var p = R.worldToScreen(P[q].lx, P[q].ly); var last = pts[pts.length - 1]; if (last && Math.abs(p[0] - last[0]) > innerWidth * 0.7) { pts.push(null); } pts.push(p); });
   function stroke() { g.beginPath(); var mv = true; pts.forEach(function (p) { if (!p) { mv = true; return; } if (mv) { g.moveTo(p[0], p[1]); mv = false; } else g.lineTo(p[0], p[1]); }); g.stroke(); }
   stroke(); g.lineWidth = 2; g.strokeStyle = col; stroke();
@@ -527,6 +553,90 @@ function drawPath(from, path, col, a, days) {
   }
   g.restore();
 }
+// ---------- trade routes: gold arcs with moving dots ----------
+function drawRoutes(sw, sh, z) {
+  var S = CB.S, P = CB.P, vw = R.viewer(); if (!S.TR) return;
+  g.save(); g.lineCap = 'round';
+  S.TR.forEach(function (r) {
+    var mine = r.o === vw, tous = vw && S.pv[r.b].o === vw; if (!mine && !(R.mode === 'trade' && (tous || !vw))) return;
+    if (S.fog && vw && (!CB.known(vw, r.a) || !CB.known(vw, r.b))) return;
+    var a = R.worldToScreen(P[r.a].lx, P[r.a].ly), b = R.worldToScreen(P[r.b].lx, P[r.b].ly);
+    if (Math.abs(a[0] - b[0]) > sw * 1.5) return;
+    if (!onScreen(a, sw, sh, 400) && !onScreen(b, sw, sh, 400)) return;
+    var ok = CB.routeOk(r), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 - Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.18;
+    g.setLineDash(ok ? [] : [4, 6]);
+    g.lineWidth = mine ? 3 : 1.8; g.strokeStyle = ok ? (mine ? 'rgba(255,208,80,0.9)' : 'rgba(150,220,255,0.6)') : 'rgba(220,90,70,0.7)';
+    g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(mx, my, b[0], b[1]); g.stroke();
+    if (ok && mine) { var t = ((tAnim / 2400) + (r.b % 10) / 10) % 1, u = 1 - t; var px = u * u * a[0] + 2 * u * t * mx + t * t * b[0], py = u * u * a[1] + 2 * u * t * my + t * t * b[1]; g.beginPath(); g.arc(px, py, 3.2, 0, 7); g.fillStyle = '#fff3c0'; g.fill(); }
+  });
+  g.setLineDash([]); g.restore();
+  if (R.mode === 'trade') CB.markets().forEach(function (p) { if (S.fog && vw && !CB.known(vw, p)) return; var q = R.worldToScreen(P[p].lx, P[p].ly); if (!onScreen(q, sw, sh, 20)) return; g.font = '15px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🪙', q[0], q[1] - 12); });
+}
+// ---------- fleets: a ship on the water off each port ----------
+var seaOff = null;
+function seaDir(p) {
+  if (!seaOff) seaOff = [];
+  if (seaOff[p]) return seaOff[p];
+  var P = CB.P, dx = 0, dy = 0, n = 0;
+  P[p].nb.forEach(function (e) { if (e.k === 'e' || e.k === 'o' || e.k === 's') { var d = wrapDx(P[e.to].lx - P[p].lx); dx += d; dy += P[e.to].ly - P[p].ly; n++; } });
+  if (!n) { dx = 0.6; dy = 0.8; }
+  var l = Math.hypot(dx, dy) || 1; seaOff[p] = [dx / l, dy / l]; return seaOff[p];
+}
+R.fleetScreenPos = function (f) {
+  var P = CB.P, d = seaDir(f.p), p = R.worldToScreen(P[f.p].lx, P[f.p].ly), k = Math.max(16, Math.min(34, 10 + cam.z * 8));
+  var x = p[0] + d[0] * k, y = p[1] + d[1] * k;
+  if (f.path.length && f.ed) { var q = f.path[0], d2 = seaDir(q), p2 = R.worldToScreen(P[q].lx, P[q].ly), t = f.prog / f.ed; if (Math.abs(p2[0] - p[0]) < innerWidth) { x += (p2[0] + d2[0] * k - x) * t; y += (p2[1] + d2[1] * k - y) * t; } }
+  return [x, y];
+};
+var fleetToks = [];
+function drawFleets(sw, sh, z) {
+  var S = CB.S, vw = R.viewer(), me = S.player; fleetToks = [];
+  if (!S.F || !S.F.length) return;
+  var sf = R.selFleet && CB.fleetById(R.selFleet);
+  if (sf && sf.path.length) drawPath(sf.p, sf.path, '#8fd0ff', null, CB.fleetEta(sf), R.fleetScreenPos(sf));
+  if (R.fleetPreview) drawPath(R.fleetPreview.from, R.fleetPreview.path, R.fleetPreview.ok ? '#9fe0ff' : '#ff8a7a', null, R.fleetPreview.days);
+  var groups = {};
+  S.F.forEach(function (f) {
+    var mine = f.o === vw;
+    if (S.fog && vw && !mine && !CB.known(vw, f.p)) return;
+    if (z < 0.55 && !mine) return;
+    if (z < 1.5 && !mine && !(vw && (CB.atWar(vw, f.o) || CB.allied(vw, f.o))) && f.id !== R.selFleet) return;
+    var k = (f.path.length ? 'm' + f.id : 'p' + f.p) + '|' + f.o; (groups[k] = groups[k] || []).push(f);
+  });
+  var s = Math.round(Math.max(16, Math.min(26, 11 + z * 4.5)));
+  Object.keys(groups).forEach(function (k) {
+    var list = groups[k], f = list[0], pos = R.fleetScreenPos(f); if (!onScreen(pos, sw, sh, 40)) return;
+    var ships = 0; list.forEach(function (x) { ships += x.ships.length; });
+    var sel = list.some(function (x) { return x.id === R.selFleet; });
+    if (sel) { g.beginPath(); g.ellipse(pos[0], pos[1] + s * 0.3, s * 0.75, s * 0.28, 0, 0, 7); g.fillStyle = 'rgba(143,208,255,0.4)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#8fd0ff'; g.stroke(); }
+    ship(pos[0], pos[1], s, COLOR[f.o] || '#888', f.o === me, ships, list.some(function (x) { return x.ret; }), CB.blockaded(f.p) && f.o !== S.pv[f.p].o);
+    fleetToks.push({ x: pos[0], y: pos[1], list: list, s: s });
+  });
+}
+function ship(x, y, s, col, mine, n, ret, blk) {
+  g.save(); g.translate(x, y);
+  if (R.hq) { g.beginPath(); g.ellipse(0, s * 0.28, s * 0.62, s * 0.14, 0, 0, 7); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fill(); }
+  // hull
+  g.beginPath(); g.moveTo(-s * 0.55, -s * 0.02); g.lineTo(s * 0.55, -s * 0.02); g.lineTo(s * 0.38, s * 0.24); g.lineTo(-s * 0.4, s * 0.24); g.closePath();
+  g.fillStyle = '#5a3a1e'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(20,10,0,0.9)'; g.stroke();
+  // mast and sail in the nation's color
+  g.beginPath(); g.moveTo(0, -s * 0.02); g.lineTo(0, -s * 0.78); g.strokeStyle = '#3a2810'; g.lineWidth = 1.6; g.stroke();
+  g.beginPath(); g.moveTo(s * 0.04, -s * 0.72); g.quadraticCurveTo(s * 0.5, -s * 0.44, s * 0.04, -s * 0.12); g.closePath(); g.fillStyle = col; g.fill(); g.lineWidth = mine ? 2 : 1; g.strokeStyle = mine ? '#ffe27a' : 'rgba(15,10,5,0.85)'; g.stroke();
+  g.beginPath(); g.moveTo(-s * 0.04, -s * 0.62); g.quadraticCurveTo(-s * 0.34, -s * 0.4, -s * 0.04, -s * 0.16); g.closePath(); g.fillStyle = shade(col, 0.3); g.fill(); g.stroke();
+  // ship count
+  g.font = '700 ' + Math.round(s * 0.42) + 'px Lexend, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  var t = String(n), tw = g.measureText(t).width + 8;
+  g.fillStyle = 'rgba(12,16,24,0.88)'; g.fillRect(-tw / 2, s * 0.3, tw, s * 0.42); g.fillStyle = ret ? '#ff9a8a' : '#e6f4ff'; g.fillText(t, 0, s * 0.52);
+  if (blk) { g.font = Math.round(s * 0.45) + 'px sans-serif'; g.fillText('⛓', s * 0.6, -s * 0.5); }
+  g.restore();
+}
+R.fleetAt = function (sx, sy) {
+  var best = null, bd = 1e9;
+  fleetToks.forEach(function (t) { var d = Math.hypot(sx - t.x, sy - (t.y - t.s * 0.25)); if (d < t.s * 0.8 && d < bd) { bd = d; best = t; } });
+  if (!best) return null;
+  var sel = R.selFleet, i = best.list.findIndex(function (f) { return f.id === sel; });
+  return i >= 0 && best.list.length > 1 ? best.list[(i + 1) % best.list.length] : best.list[0];
+};
 R.etaDays = function (a) { if (!a.path.length) return 0; var t = (a.ed || 0) - a.prog; var u = a.path[0]; for (var k = 1; k < a.path.length; k++) { t += CB.edgeDays(a, u, a.path[k]); u = a.path[k]; } return Math.max(1, Math.round(t)); };
 R.tokenAt = function (sx, sy) {
   var tok = tokSize(), list = tokens(), best = null, bd = 1e9;
@@ -548,12 +658,35 @@ R.armyAt = function (sx, sy) {
   var sel = R.selArmy, i = best.list.findIndex(function (a) { return a.id === sel; });
   return i >= 0 && best.list.length > 1 ? best.list[(i + 1) % best.list.length] : best.a;
 };
+// a player's own coat of arms: two colors, a pattern and a symbol
+R.flag = function (canvas, f) {
+  var x = canvas.getContext('2d'), w = canvas.width, h = canvas.height, col = f.c || '#b04ad0', alt = f.c2 || '#f2e6c0', pat = f.pat | 0;
+  x.clearRect(0, 0, w, h); x.save();
+  x.beginPath(); x.moveTo(w * 0.08, h * 0.06); x.lineTo(w * 0.92, h * 0.06); x.lineTo(w * 0.92, h * 0.5); x.quadraticCurveTo(w * 0.9, h * 0.86, w * 0.5, h * 0.96); x.quadraticCurveTo(w * 0.1, h * 0.86, w * 0.08, h * 0.5); x.closePath();
+  x.fillStyle = col; x.fill(); x.clip(); x.fillStyle = alt;
+  if (pat === 0) x.fillRect(0, h * 0.38, w, h * 0.22);
+  else if (pat === 1) { x.fillRect(w * 0.4, 0, w * 0.2, h); x.fillRect(0, h * 0.36, w, h * 0.2); }
+  else if (pat === 2) { x.beginPath(); x.moveTo(0, h * 0.75); x.lineTo(w / 2, h * 0.3); x.lineTo(w, h * 0.75); x.lineTo(w, h * 0.95); x.lineTo(w / 2, h * 0.5); x.lineTo(0, h * 0.95); x.fill(); }
+  else if (pat === 3) x.fillRect(w / 2, 0, w / 2, h);
+  else if (pat === 4) { x.fillRect(0, 0, w / 2, h / 2); x.fillRect(w / 2, h / 2, w / 2, h / 2); }
+  else if (pat === 5) { x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.lineTo(w, h * 0.7); x.lineTo(w * 0.3, 0); x.fill(); }
+  else if (pat === 6) { x.beginPath(); x.arc(w / 2, h * 0.45, w * 0.24, 0, 7); x.fill(); }
+  else if (pat === 7) { x.lineWidth = w * 0.16; x.strokeStyle = alt; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke(); }
+  else if (pat === 8) { x.lineWidth = w * 0.18; x.strokeStyle = alt; x.stroke(); }
+  else { x.fillRect(0, h * 0.2, w, h * 0.14); x.fillRect(0, h * 0.48, w, h * 0.14); x.fillRect(0, h * 0.76, w, h * 0.14); }
+  x.restore();
+  if (f.sym) { x.font = Math.round(w * 0.42) + 'px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; var lum = parseInt(col.slice(1, 3), 16) * 0.3 + parseInt(col.slice(3, 5), 16) * 0.59 + parseInt(col.slice(5, 7), 16) * 0.11; x.fillStyle = pat === 6 ? col : lum > 150 ? '#201408' : '#fffaf0'; x.fillText(f.sym, w / 2, h * 0.47); }
+  x.lineWidth = Math.max(1.5, w / 16); x.strokeStyle = '#e8c870';
+  x.beginPath(); x.moveTo(w * 0.08, h * 0.06); x.lineTo(w * 0.92, h * 0.06); x.lineTo(w * 0.92, h * 0.5); x.quadraticCurveTo(w * 0.9, h * 0.86, w * 0.5, h * 0.96); x.quadraticCurveTo(w * 0.1, h * 0.86, w * 0.08, h * 0.5); x.closePath(); x.stroke();
+};
 // small coat of arms for a nation, drawn into any canvas
 R.shield = function (canvas, id) {
   var x = canvas.getContext('2d'); var w = canvas.width, h = canvas.height;
   x.clearRect(0, 0, w, h);
   var col = id === 'REB' ? '#333' : COLOR[id] || '#888';
   var hsh = 0; for (var i = 0; i < id.length; i++) hsh = (hsh * 31 + id.charCodeAt(i)) >>> 0;
+  var cus = CB.S && CB.S.cus && CB.S.cus[id];
+  if (cus || canvas.dataset.flag) { if (!cus) { try { cus = JSON.parse(canvas.dataset.flag); } catch (e) { cus = null; } } if (cus) return R.flag(canvas, cus); }
   x.save();
   x.beginPath(); x.moveTo(w * 0.08, h * 0.06); x.lineTo(w * 0.92, h * 0.06); x.lineTo(w * 0.92, h * 0.5); x.quadraticCurveTo(w * 0.9, h * 0.86, w * 0.5, h * 0.96); x.quadraticCurveTo(w * 0.1, h * 0.86, w * 0.08, h * 0.5); x.closePath();
   x.fillStyle = col; x.fill(); x.clip();

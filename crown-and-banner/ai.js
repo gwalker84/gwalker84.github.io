@@ -7,7 +7,8 @@ function S() { return CB.S; }
 function rnd(n) { return Math.floor(Math.random() * n); }
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
-function isAI(id) { return id !== S().player; }
+function isAI(id) { return !CB.isHuman(id); }
+function hum(id) { return CB.isHuman(id); }
 function personalityAggr(id) {
   var g = NS[id].g, base = S().N[id].aggr;
   var k = { h: 1.35, k: 1, o: 1.1, tr: 0.7, r: 0.6, t: 0.5 }[g] || 1;
@@ -24,7 +25,7 @@ function defPower(target, attacker) {
   var lord = CB.topLord(target);
   var t = CB.strengthOf(lord);
   CB.subjectsOf(lord).forEach(function (c) { t += CB.strengthOf(c); });
-  S().N[lord].allies.forEach(function (a) { if (a !== attacker && !CB.allied(a, attacker)) t += CB.strengthOf(a) * (a === S().player ? 1 : 0.8); });
+  S().N[lord].allies.forEach(function (a) { if (a !== attacker && !CB.allied(a, attacker)) t += CB.strengthOf(a) * (hum(a) ? 1 : 0.8); });
   S().coal.forEach(function (c) { if (c.t === attacker) c.m.forEach(function (m) { t += CB.strengthOf(m) * 0.7; }); });
   return t;
 }
@@ -32,7 +33,7 @@ function defPower(target, attacker) {
 // ---------- monthly ----------
 CB.aiMonthly = function () {
   var st = S();
-  var aiWars = st.wars.filter(function (w) { return w.la !== st.player && w.ld !== st.player; }).length;
+  var aiWars = st.wars.filter(function (w) { return !hum(w.la) && !hum(w.ld); }).length;
   var alive = NIDS.filter(function (id) { return st.N[id].alive; });
   coalitions(alive);
   alive.forEach(function (id) {
@@ -128,7 +129,7 @@ function diplomacy(id, n) {
       if (op < -40 && CB.strengthOf(id) > CB.strengthOf(lord) * 0.7 && Math.random() < 0.08) {
         CB.release(id); CB.addOm(lord, id, -80);
         var w = CB.declareWar(id, lord);
-        if (w && lord === st.player) CB.msg(NS[id].n + ' rose up to break free from your rule!', 'war', id);
+        if (w && hum(lord)) CB.msg(NS[id].n + ' rose up to break free from your rule!', 'war', id, -1, lord);
       }
     }
     return;
@@ -158,8 +159,8 @@ function diplomacy(id, n) {
     cands.sort(function () { return Math.random() - 0.5; });
     for (var k = 0; k < Math.min(4, cands.length); k++) {
       var c = cands[k];
-      if (c === st.player) {
-        if (CB.allianceScore(c, id).v > 10 && CB.opinion(id, c) > 30 && !(n.rejected['ask' + c] > st.day) && CB.onAsk) { n.rejected['ask' + c] = st.day + 730; CB.onAsk('alliance', id); break; }
+      if (hum(c)) {
+        if (CB.allianceScore(c, id).v > 10 && CB.opinion(id, c) > 30 && !(n.rejected['ask' + c] > st.day) && CB.onAsk) { n.rejected['ask' + c] = st.day + 730; CB.onAsk('alliance', id, c); break; }
         continue;
       }
       if (CB.allianceScore(id, c).v > 0 && CB.allianceScore(c, id).v > 0) { CB.ally(id, c); break; }
@@ -168,11 +169,11 @@ function diplomacy(id, n) {
   // drop allies we have come to hate
   n.allies.slice().forEach(function (a) { if (CB.opinion(id, a) < -40 && !CB.atWar(id, a) && !CB.warsOf(id).some(function (w) { return CB.sideOf(w, a) === CB.sideOf(w, id); })) CB.breakAlliance(id, a); });
   // royal marriages
-  if (NS[id].g === 'k' && n.rm.length < 2 && Math.random() < 0.05) { var al = n.allies.filter(function (a) { return a !== st.player && n.rm.indexOf(a) < 0; })[0]; if (al) CB.royalMarriage(id, al); }
+  if (NS[id].g === 'k' && n.rm.length < 2 && Math.random() < 0.05) { var al = n.allies.filter(function (a) { return !hum(a) && n.rm.indexOf(a) < 0; })[0]; if (al) CB.royalMarriage(id, al); }
   // vassals: annex after 10 years, or offer vassalage to tiny neighbors
-  CB.subjectsOf(id).forEach(function (c) { if (c === st.player) return; if (st.day - st.sub[c].since > 3650 && !n.env.some(function (e) { return e.k === 'annex' && e.t === c; }) && n.gold > CB.devOf(c) * 5 + 50) CB.startEnvoy(id, 'annex', c); });
+  CB.subjectsOf(id).forEach(function (c) { if (hum(c)) return; if (st.day - st.sub[c].since > 3650 && !n.env.some(function (e) { return e.k === 'annex' && e.t === c; }) && n.gold > CB.devOf(c) * 5 + 50) CB.startEnvoy(id, 'annex', c); });
   if (!CB.inWar(id) && Math.random() < 0.05) {
-    var small = CB.neighbors(id).filter(function (x) { return x !== st.player && st.N[x].alive && !CB.overlordOf(x) && CB.devOf(x) < CB.devOf(id) / 6; });
+    var small = CB.neighbors(id).filter(function (x) { return !hum(x) && st.N[x].alive && !CB.overlordOf(x) && CB.devOf(x) < CB.devOf(id) / 6; });
     if (small.length) { var s = small[rnd(small.length)]; if (CB.vassalScore(id, s).v > 0) { CB.makeSubject(s, id); } }
   }
 }
@@ -195,7 +196,7 @@ function maybeWar(id, n) {
     var need = 1.6 - aggr * 0.4;
     if (ratio < need) return;
     var claim = CB.hasClaimOn(id, t);
-    var v = ratio + (claim ? 1.5 : 0) + (st.N[id].rel !== st.N[t].rel ? 0.4 : 0) - (t === st.player ? 0.3 : 0) + Math.random();
+    var v = ratio + (claim ? 1.5 : 0) + (st.N[id].rel !== st.N[t].rel ? 0.4 : 0) - (hum(t) ? 0.3 : 0) + Math.random();
     if (!claim && n.stab < 1) v -= 1;
     if (v > bv) { bv = v; best = t; }
   });
@@ -211,15 +212,15 @@ function coalitions(alive) {
     var mem = alive.filter(function (m) { return m !== t && (st.N[m].ae[t] || 0) > 50 && CB.opinion(m, t) < -20 && !CB.friendly(m, t) && !CB.overlordOf(m); });
     if (mem.length < 2) return;
     st.coal.push({ t: t, m: mem });
-    if (t === st.player && !st.N[t].coalWarned) { st.N[t].coalWarned = 1; CB.msg('Your conquests scared your neighbors. ' + mem.length + ' nations formed a coalition against you: ' + mem.map(function (m) { return NS[m].n; }).join(', ') + '.', 'bad'); }
+    if (hum(t) && !st.N[t].coalWarned) { st.N[t].coalWarned = 1; CB.msg('Your conquests scared your neighbors. ' + mem.length + ' nations formed a coalition against you: ' + mem.map(function (m) { return NS[m].n; }).join(', ') + '.', 'bad', '', -1, t); }
     // coalition war when they feel strong enough
     if (CB.inWar(t)) return;
     var power = 0; mem.forEach(function (m) { power += CB.strengthOf(m); });
     var lead = mem.slice().sort(function (a, b) { return CB.strengthOf(b) - CB.strengthOf(a); })[0];
-    if (lead === st.player || st.N[lead].truce[t] > st.day || CB.inWar(lead)) return;
+    if (hum(lead) || st.N[lead].truce[t] > st.day || CB.inWar(lead)) return;
     if (power > allyPower(t, lead) * 1.2 && Math.random() < 0.15) {
       var w = CB.declareWar(lead, t);
-      if (w) { mem.forEach(function (m) { if (m !== lead && w.A.indexOf(m) < 0 && w.D.indexOf(m) < 0 && m !== st.player && !CB.overlordOf(m)) w.A.push(m); }); w.name = 'Coalition against ' + NS[t].n; CB.rebuildWarCache(); }
+      if (w) { mem.forEach(function (m) { if (m !== lead && w.A.indexOf(m) < 0 && w.D.indexOf(m) < 0 && !hum(m) && !CB.overlordOf(m)) w.A.push(m); }); w.name = 'Coalition against ' + NS[t].n; CB.rebuildWarCache(); }
     }
   });
   alive.forEach(function (t) { if (!st.coal.some(function (c) { return c.t === t; })) st.N[t].coalWarned = 0; });
@@ -243,14 +244,14 @@ function peaceTalks(id, n) {
         return (nb - na) * 100 + st.pv[b].d - st.pv[a].d;
       });
       var terms = { provs: [] };
-      var limit = Math.min(100, ws + (other === st.player ? 0 : 10));
+      var limit = Math.min(100, ws + (hum(other) ? 0 : 10));
       for (var k = 0; k < valid.length; k++) {
         terms.provs.push(valid[k]);
         if (CB.peaceCost(w, side, terms) > limit) { terms.provs.pop(); }
       }
       if (!terms.provs.length) { if (ws > 30) terms.gold = Math.round(Math.max(20, st.N[other].gold * 0.5)); else return; }
       w.lastTalk = st.day;
-      if (other === st.player) { if (CB.onPeaceOffer) CB.onPeaceOffer(w, side, terms, id); return; }
+      if (hum(other)) { if (CB.onPeaceOffer) CB.onPeaceOffer(w, side, terms, id, false, other); return; }
       if (CB.aiAcceptPeace(w, side, terms).ok) CB.makePeace(w, side, terms);
       return;
     }
@@ -263,14 +264,14 @@ function peaceTalks(id, n) {
       for (var j = 0; j < valid2.length; j++) { terms2.provs.push(valid2[j]); if (CB.peaceCost(w, oside, terms2) > -ws) { terms2.provs.pop(); break; } }
       if (!terms2.provs.length) terms2 = { white: true };
       w.lastTalk = st.day;
-      if (other === st.player) { if (CB.onPeaceOffer) CB.onPeaceOffer(w, oside, terms2, id, true); return; }
+      if (hum(other)) { if (CB.onPeaceOffer) CB.onPeaceOffer(w, oside, terms2, id, true, other); return; }
       CB.makePeace(w, oside, terms2);
       return;
     }
     // long stalemate: white peace
     if (months > 30 && Math.abs(ws) < 15 && (n.we > 5 || months > 60)) {
       w.lastTalk = st.day;
-      if (other === st.player) { if (CB.onPeaceOffer) CB.onPeaceOffer(w, side, { white: true }, id); return; }
+      if (hum(other)) { if (CB.onPeaceOffer) CB.onPeaceOffer(w, side, { white: true }, id, false, other); return; }
       if (CB.aiAcceptPeace(w, side, { white: true }).ok) CB.makePeace(w, side, { white: true });
     }
   });
@@ -282,7 +283,7 @@ CB.aiDaily = function () {
   var day = st.day;
   for (var k = 0; k < st.A.length; k++) {
     var a = st.A[k];
-    if (a.o === st.player) continue;
+    if (hum(a.o)) continue;
     if (a.ret || a.path.length) continue;
     if ((a.id + day) % 5 !== 0) continue;
     if (CB.inBattle(a)) continue;

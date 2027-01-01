@@ -16,7 +16,7 @@ var TER = CB.TER = {
   s: { n: 'Marsh', mv: 1.4, w: 16, pen: 1, sup: 0.7 }
 };
 var REL = CB.REL = { cat: 'Catholic', prot: 'Protestant', orth: 'Orthodox', sun: 'Sunni', shia: 'Shia', cop: 'Coptic', hin: 'Hindu', bud: 'Buddhist', conf: 'Confucian', shin: 'Shinto', trad: 'Traditional' };
-var RELGRP = { cat: 'chr', prot: 'chr', orth: 'chr', cop: 'chr', sun: 'mus', shia: 'mus', hin: 'dh', bud: 'dh', conf: 'ea', shin: 'ea', trad: 'tr' };
+var RELGRP = CB.RELGRP = { cat: 'chr', prot: 'chr', orth: 'chr', cop: 'chr', sun: 'mus', shia: 'mus', hin: 'dh', bud: 'dh', conf: 'ea', shin: 'ea', trad: 'tr' };
 var TG = CB.TG = { w: { n: 'Western', k: 1, f: 1 }, e: { n: 'Eastern', k: 1.08, f: 0.95 }, m: { n: 'Islamic', k: 1.08, f: 1 }, i: { n: 'Indian', k: 1.15, f: 0.9 }, c: { n: 'East Asian', k: 1.12, f: 0.92 }, a: { n: 'African', k: 1.3, f: 0.82 }, n: { n: 'American', k: 1.45, f: 0.6 } };
 var GOV = CB.GOV = { k: 'Kingdom', r: 'Republic', t: 'Church state', h: 'Horde', o: 'Knightly order', tr: 'Tribal federation' };
 var UNIT = CB.UNIT = {
@@ -44,11 +44,12 @@ var ST13 = window.CB_START1300 || null, NS0 = {};
 // a game can start in 1300 or 1453; renames and the start year follow the game being played
 function setStart(y) {
   START_Y = CB.START_Y = y;
-  NIDS.forEach(function (id) { var o = NS0[id]; NS[id].n = o.n; NS[id].g = o.g; });
+  NIDS.forEach(function (id) { var o = NS0[id]; NS[id].n = o.n; NS[id].g = o.g; NS[id].c = o.c; if (NS[id].cus) { NS[id].r = o.r; NS[id].t = o.t; NS[id].k = o.k; } });
   if (y === 1300 && ST13) Object.keys(ST13.ren).forEach(function (id) { var r = ST13.ren[id]; if (!NS[id]) return; NS[id].n = r.n; if (r.g) NS[id].g = r.g; });
-  if (S && S.ren) Object.keys(S.ren).forEach(function (id) { var r = S.ren[id]; if (!NS[id]) return; NS[id].n = r.n; if (r.g) NS[id].g = r.g; });
+  if (S && S.ren) Object.keys(S.ren).forEach(function (id) { var r = S.ren[id]; if (!NS[id]) return; NS[id].n = r.n; if (r.g) NS[id].g = r.g; if (r.c) NS[id].c = r.c; });
+  if (S && S.cus) Object.keys(S.cus).forEach(function (id) { var c = S.cus[id]; if (!NS[id]) return; NS[id].n = c.n; NS[id].c = c.c; NS[id].r = c.r; NS[id].t = c.t; NS[id].g = c.g; NS[id].k = c.k; });
 }
-CB.rename = function (id, n, g) { S.ren = S.ren || {}; S.ren[id] = g ? { n: n, g: g } : { n: n }; NS[id].n = n; if (g) NS[id].g = g; };
+CB.rename = function (id, n, g, c) { S.ren = S.ren || {}; S.ren[id] = g ? { n: n, g: g } : { n: n }; if (c) S.ren[id].c = c; NS[id].n = n; if (g) NS[id].g = g; if (c) { NS[id].c = c; if (CB.onRecolor) CB.onRecolor(id); } };
 // history: a nation breaks away with the given provinces (used by events)
 CB.releaseNation = function (id, from, provs, name, g) {
   provs = provs.filter(function (i) { return S.pv[i].o === from; }); if (!provs.length || !S.N[id]) return false;
@@ -68,7 +69,7 @@ CB.provByName = function (nm) { return P.findIndex(function (p) { return p.n ===
 CB.setStart = setStart;
 var DPY = 365;
 
-var NAMES = {
+var NAMES = CB.NAMES = {
   ib: 'Juan Enrique Fernando Alfonso Pedro Manuel Felipe Carlos Isabel Juana João Sancho', fr: 'Louis Charles François Henri Philippe Jean René Anne Marie Antoine', en: 'Henry Edward Richard James William Elizabeth Mary Robert Charles John',
   no: 'Christian Eric Gustav Karl Hans Frederik Magnus Margaret Sten Johan', de: 'Friedrich Albrecht Ludwig Johann Ernst Wilhelm Heinrich Maximilian Georg Otto Philipp Moritz',
   sl: 'Kazimierz Wladyslaw Zygmunt Jan Stefan Vladislav Jiri Alexander Anna Boleslaw', it: 'Francesco Lorenzo Cosimo Ludovico Giovanni Ercole Galeazzo Pietro Leonardo Federico Andrea',
@@ -118,11 +119,14 @@ function pick(a) { return a[rnd(a.length)]; }
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 CB.clamp = clamp;
 
+CB.dailyHooks = []; CB.monthlyHooks = []; CB.loadHooks = []; CB.newHooks = [];
 CB.boot = function () {
   if (P.length) return;
   DP.nations.forEach(function (n) { NS[n.id] = { id: n.id, n: n.n, c: n.c, r: n.r, t: n.t, g: n.g, k: n.k }; NIDS.push(n.id); });
   if (ST13) ST13.extra.forEach(function (n) { if (NS[n.id]) return; NS[n.id] = { id: n.id, n: n.n, c: n.c, r: n.r, t: n.t, g: n.g, k: n.k }; NIDS.push(n.id); });
-  NIDS.forEach(function (id) { NS0[id] = { n: NS[id].n, g: NS[id].g }; });
+  // four open slots for nations that players design themselves
+  ['CU1', 'CU2', 'CU3', 'CU4'].forEach(function (id, k) { NS[id] = { id: id, n: 'Custom nation ' + (k + 1), c: ['#b04ad0', '#2aa198', '#d2691e', '#6b8e23'][k], r: 'cat', t: 'w', g: 'k', k: 'en', cus: 1 }; NIDS.push(id); });
+  NIDS.forEach(function (id) { NS0[id] = { n: NS[id].n, g: NS[id].g, c: NS[id].c, r: NS[id].r, t: NS[id].t, k: NS[id].k }; });
   DP.provs.forEach(function (d, i) {
     var m = M.p[i];
     P.push({ i: i, n: d.n, t: d.t, co: d.co, x: d.x, la: d.la, lo: d.lo, lx: m.lx, ly: m.ly, lr: m.lr, a: m.a, nb: [], d0: d.d, o0: d.o, c0: d.c, rel: d.o ? NS[d.o].r : 'trad' });
@@ -154,7 +158,52 @@ CB.dateStr = function (day, short) { var d = CB.dateOf(day); return short ? MONT
 CB.year = function () { return START_Y + Math.floor(S.day / DPY); };
 
 // ---------------- new game ----------------
+// ---------------- ruler traits ----------------
+var TRAITS = {
+  war: { n: 'Warrior', e: '⚔️', g: 1, d: 'Soldiers fight harder (+10% morale) and generals are better.' },
+  bld: { n: 'Builder', e: '🏗️', g: 1, d: 'Buildings and investments cost 20% less.' },
+  sch: { n: 'Scholar', e: '📚', g: 1, d: 'Research goes 15% faster.' },
+  dip: { n: 'Charmer', e: '🤝', g: 1, d: 'Other rulers like us more (+15).' },
+  mer: { n: 'Shrewd', e: '💰', g: 1, d: '10% more gold every month.' },
+  jus: { n: 'Just', e: '⚖️', g: 1, d: 'Less unrest in every province.' },
+  cru: { n: 'Cruel', e: '🩸', g: 0, d: 'More unrest, and other rulers like us less (-10).' },
+  laz: { n: 'Lazy', e: '💤', g: 0, d: 'Research goes 15% slower.' },
+  spd: { n: 'Spendthrift', e: '🍷', g: 0, d: '10% less gold every month.' },
+  cow: { n: 'Timid', e: '😰', g: 0, d: 'Soldiers fight with less spirit (-10% morale).' },
+  sic: { n: 'Sickly', e: '🤒', g: 0, d: 'Likely to die young.' },
+  fol: { n: 'Foolish', e: '🤡', g: 0, d: 'Raising stability costs 25% more.' }
+};
+var GOODT = ['war', 'bld', 'sch', 'dip', 'mer', 'jus'], BADT = ['cru', 'laz', 'spd', 'cow', 'sic', 'fol'];
+CB.TRAITS = TRAITS;
+function hasT(id, k) { var n = S.N[id]; if (!n || !n.ruler || !n.ruler.tr) return false; return n.ruler.tr.indexOf(k) >= 0; }
+CB.hasT = hasT;
+// pick traits: good chance rises with skill, bad chance falls
+function rollTraits(a, d, m, badOdds) {
+  var tr = [], cnt = Math.random() < 0.15 ? 0 : Math.random() < 0.6 ? 1 : 2, tot = a + d + m;
+  var favored = m >= 5 ? 'war' : a >= 5 ? (Math.random() < 0.5 ? 'sch' : 'bld') : d >= 5 ? (Math.random() < 0.5 ? 'dip' : 'mer') : null;
+  if (favored && cnt) { tr.push(favored); cnt--; }
+  var bad = badOdds === undefined ? clamp(0.55 - tot * 0.03, 0.1, 0.5) : badOdds;
+  for (var k = 0; k < 6 && cnt > 0; k++) {
+    var t = Math.random() < bad ? pick(BADT) : pick(GOODT);
+    if (tr.indexOf(t) >= 0 || (t === 'cow' && tr.indexOf('war') >= 0) || (t === 'war' && tr.indexOf('cow') >= 0) || (t === 'laz' && tr.indexOf('sch') >= 0) || (t === 'sch' && tr.indexOf('laz') >= 0) || (t === 'spd' && tr.indexOf('mer') >= 0) || (t === 'mer' && tr.indexOf('spd') >= 0) || (t === 'cru' && tr.indexOf('jus') >= 0) || (t === 'jus' && tr.indexOf('cru') >= 0)) continue;
+    tr.push(t); cnt--;
+  }
+  return tr;
+}
+CB.rollTraits = rollTraits;
+function makeHeir(id, born) {
+  var ns = NS[id], list = (NAMES[ns.k] || NAMES.en).split(' ');
+  var r = function () { return Math.min(6, rnd(4) + rnd(4)); };
+  var h = { n: pick(list), a: r(), d: r(), m: r(), age: born ? 0 : rnd(14), edu: 0 };
+  h.tr = rollTraits(h.a, h.d, h.m, 0.45);
+  return h;
+}
+CB.makeHeir = makeHeir;
 function makeRuler(id, first) {
+  var rr = makeRuler0(id, first); if (!rr.council && !rr.tr) rr.tr = rollTraits(rr.a, rr.d, rr.m); if (!rr.tr) rr.tr = [];
+  return rr;
+}
+function makeRuler0(id, first) {
   var ns = NS[id];
   var HH = START_Y === 1300 ? HIST1300 : HIST;
   if (first && HH[id]) { var h = HH[id]; return { n: h[0], a: h[1], d: h[2], m: h[3], age: h[4] }; }
@@ -168,14 +217,14 @@ function makeNation(id) {
   var ns = NS[id];
   return { alive: 1, gold: 40, mp: 0, pres: 0, stab: 1, we: 0, tech: startTech(ns.t), rp: [0, 0, 0], focus: 2, ruler: makeRuler(id, true),
     allies: [], rm: [], loans: 0, ae: {}, om: {}, ir: {}, truce: {}, claims: {}, env: [], cols: [], lastWar: -9999, aggr: Math.random(), rel: ns.r,
-    score: 0, warsWon: 0, lost: 0, rejected: {} };
+    score: 0, warsWon: 0, lost: 0, rejected: {}, heir: (ns.t === 'n' && ns.g === 'tr') ? null : makeHeir(id, false) };
 }
 
 CB.newGame = function (player, opts) {
   CB.boot();
   opts = opts || {};
   var sy = opts.start === 1300 && ST13 ? 1300 : 1453;
-  setStart(sy);
+  S = null; setStart(sy);
   S = CB.S = {
     v: 1, sy: sy, day: 0, player: player || null, diff: opts.diff || 'normal', speed: 2, paused: true,
     N: {}, pv: [], A: [], wars: [], battles: [], sieges: {}, queue: [], sub: {}, coal: [], msgs: [], nextId: 1, seen: {}, ended: false, rebN: 0
@@ -188,6 +237,8 @@ CB.newGame = function (player, opts) {
     S.pv.push({ o: o, c: o, d: d.d, b: 0, u: 0, sep: 0, col: 0, colBy: '', cap: cap, nat: o ? 0 : (d.x ? 0 : d.d + rnd(3)), r: r });
   });
   CB.ownDirty = true;
+  if (opts.custom && CB.placeCustom) CB.placeCustom(opts.custom, sy);
+  if (opts.humans) S.humans = opts.humans.filter(function (h) { return h && h !== player; });
   // nations with no land in this start sit it out
   NIDS.forEach(function (id) { if (!provsOf(id).length) S.N[id].alive = 0; });
   // starting buildings: capitals get a fort, rich provinces a market
@@ -219,6 +270,7 @@ CB.newGame = function (player, opts) {
   rebuildWarCache();
   NIDS.forEach(function (id) { S.N[id].score = scoreOf(id); });
   if (player) S.seen[player] = 1;
+  CB.newHooks.forEach(function (f) { f(opts); });
   CB.msg('The year is ' + sy + '. ' + (player ? 'You rule ' + NS[player].n + '.' : 'You are watching the world.'), 'info');
   return S;
 };
@@ -235,7 +287,7 @@ function spawnArmy(o, p, regs, reb) {
   S.A.push(a); return a;
 }
 CB.spawnArmy = function (o, p, regs, reb) { return spawnArmy(o, p, regs, reb); };
-function genSkill(o) { if (o === 'REB') return 1; var r = S.N[o].ruler; return Math.min(5, Math.round((r.m + rnd(4)) / 2)); }
+function genSkill(o) { if (o === 'REB') return 1; var r = S.N[o].ruler; return clamp(Math.round((r.m + rnd(4)) / 2) + (hasT(o, 'war') ? 1 : 0) - (hasT(o, 'cow') ? 1 : 0), 0, 6); }
 
 // ---------------- helpers ----------------
 var ownCache = null, ownDay = -1;
@@ -253,11 +305,11 @@ CB.capitalOf = capitalOf;
 function has(i, bit) { return (S.pv[i].b & bit) !== 0; }
 CB.hasB = function (i, k) { var idx = BLD.findIndex(function (b) { return b.k === k; }); return has(i, 1 << idx); };
 function bitOf(k) { return 1 << BLD.findIndex(function (b) { return b.k === k; }); }
-function mpMax(id) { var t = 3000; for (var i = 0; i < S.pv.length; i++) { var pv = S.pv[i]; if (pv.o === id) t += pv.d * 140 * ((pv.b & 2) ? 2 : 1) * (pv.sep > 0 ? 0.5 : 1); } return Math.round(t); }
+function mpMax(id) { var t = 3000, l = owned()[id] || []; for (var k = 0; k < l.length; k++) { var pv = S.pv[l[k]]; t += pv.d * 140 * ((pv.b & 2) ? 2 : 1) * (pv.sep > 0 ? 0.5 : 1); } return Math.round(t); }
 CB.mpMax = mpMax;
-function forceLimit(id) { var t = 5, nb = 0; for (var i = 0; i < S.pv.length; i++) { var pv = S.pv[i]; if (pv.o === id) { t += pv.d / 5; if (pv.b & 2) nb++; } } t += nb; Object.keys(S.sub).forEach(function (c) { if (S.sub[c].o === id) t += devOf(c) / 15; }); return Math.round(t + S.N[id].tech[2] * 0.6); }
+function forceLimit(id) { var t = 5, nb = 0, l = owned()[id] || []; for (var k = 0; k < l.length; k++) { var pv = S.pv[l[k]]; t += pv.d / 5; if (pv.b & 2) nb++; } t += nb; Object.keys(S.sub).forEach(function (c) { if (S.sub[c].o === id) t += devOf(c) / 15; }); return Math.round(t + S.N[id].tech[2] * 0.6); }
 CB.forceLimit = forceLimit;
-function maxMorale(id) { if (id === 'REB') return 1.8; var n = S.N[id]; return 2 + n.tech[2] * 0.12 + n.pres / 500 + n.stab * 0.05; }
+function maxMorale(id) { if (id === 'REB') return 1.8; var n = S.N[id]; return (2 + n.tech[2] * 0.12 + n.pres / 500 + n.stab * 0.05) * (hasT(id, 'war') ? 1.1 : hasT(id, 'cow') ? 0.9 : 1); }
 CB.maxMorale = maxMorale;
 function regsOf(id) { var t = 0; for (var k = 0; k < S.A.length; k++) if (S.A[k].o === id) t += S.A[k].regs.length; return t; }
 CB.regsOf = regsOf;
@@ -292,12 +344,19 @@ CB.bordering = bordering;
 function capDist(a, b) { var ca = capitalOf(a), cb = capitalOf(b); if (ca < 0 || cb < 0) return 1e5; return hav(P[ca].lo, P[ca].la, P[cb].lo, P[cb].la); }
 CB.capDist = capDist;
 
-CB.msg = function (t, kind, who, at) {
-  S.msgs.push({ t: t, k: kind || 'info', d: S.day, w: who || '', p: at === undefined ? -1 : at });
+// to: the nation a message is for (friends games); none means the host's own player
+CB.msg = function (t, kind, who, at, to) {
+  var m = { t: t, k: kind || 'info', d: S.day, w: who || '', p: at === undefined ? -1 : at };
+  if (to && to !== S.player) m.o = to;
+  S.msgs.push(m);
   if (S.msgs.length > 200) S.msgs.splice(0, S.msgs.length - 200);
   if (CB.onMsg) CB.onMsg(S.msgs[S.msgs.length - 1]);
 };
-function involvesPlayer() { for (var i = 0; i < arguments.length; i++) { var x = arguments[i]; if (!x || !S.player) continue; if (x === S.player) return true; if (Array.isArray(x) && x.indexOf(S.player) >= 0) return true; } return false; }
+function isHuman(id) { return !!id && (id === S.player || (!!S.humans && S.humans.indexOf(id) >= 0)); }
+CB.isHuman = isHuman;
+function humansOf() { var h = S.humans ? S.humans.slice() : []; if (S.player && h.indexOf(S.player) < 0) h.unshift(S.player); return h; }
+CB.humansOf = humansOf;
+function involvesPlayer() { for (var i = 0; i < arguments.length; i++) { var x = arguments[i]; if (!x) continue; if (typeof x === 'string' && isHuman(x)) return true; if (Array.isArray(x) && x.some(isHuman)) return true; } return false; }
 
 // ---------------- opinion ----------------
 CB.opinion = function (a, b, why) {
@@ -315,6 +374,8 @@ CB.opinion = function (a, b, why) {
   if (na.ir[b]) add(na.ir[b], 'Good relations');
   if (na.om[b]) add(na.om[b], na.om[b] > 0 ? 'Friendly acts' : 'Bad blood');
   if (na.ae[b]) add(-na.ae[b], 'Fear of their conquests');
+  if (hasT(b, 'dip')) add(15, 'Their charming ruler');
+  if (hasT(b, 'cru')) add(-10, 'Their cruel ruler');
   var cl = 0; Object.keys(S.N[b].claims).forEach(function (p) { if (S.N[b].claims[p] > S.day && S.pv[p].o === a) cl++; });
   if (cl) add(-20 - cl * 5, 'They claim our land');
   var t = 0; parts.forEach(function (x) { t += x[1]; });
@@ -376,7 +437,7 @@ function hasClaimOn(a, b) {
 }
 CB.hasClaimOn = hasClaimOn;
 function callAccept(ally_, caller, enemyLeader) {
-  if (ally_ === S.player) return true; // player always honors by default (can leave later)
+  if (isHuman(ally_)) return true; // player always honors by default (can leave later)
   if (atWar(ally_, enemyLeader) || allied(ally_, enemyLeader) || friendly(ally_, enemyLeader)) return false;
   var o = CB.opinion(ally_, caller);
   var w = S.N[ally_].we;
@@ -386,7 +447,7 @@ function callAccept(ally_, caller, enemyLeader) {
 function startWar(a, b, cb, quiet) {
   var check = CB.canDeclare(a, b); if (!check.ok) return null;
   var dl = topLord(b);
-  if (cb !== 'claim') { S.N[a].stab = Math.max(-3, S.N[a].stab - 1); S.N[a].pres -= 10; }
+  if (cb !== 'claim' && cb !== 'holy') { S.N[a].stab = Math.max(-3, S.N[a].stab - 1); S.N[a].pres -= 10; }
   if (S.N[a].truce[dl] > S.day || S.N[a].truce[b] > S.day) { S.N[a].stab = Math.max(-3, S.N[a].stab - 2); S.N[a].pres -= 15; }
   var w = { id: S.nextId++, la: a, ld: dl, A: [a], D: [dl], bs: 0, start: S.day, cb: cb, name: NS[a].n + ' against ' + NS[dl].n, ws: 0 };
   var addSide = function (side, id) { if (w.A.indexOf(id) < 0 && w.D.indexOf(id) < 0) side.push(id); };
@@ -396,7 +457,7 @@ function startWar(a, b, cb, quiet) {
   // defensive allies
   S.N[dl].allies.slice().forEach(function (al) {
     if (w.A.indexOf(al) >= 0 || allied(al, a) || overlordOf(al)) return;
-    if (al === S.player || CB.opinion(al, dl) > -30) { addSide(w.D, al); subjectsOf(al).forEach(function (s) { addSide(w.D, s); }); }
+    if (isHuman(al) || CB.opinion(al, dl) > -30) { addSide(w.D, al); subjectsOf(al).forEach(function (s) { addSide(w.D, s); }); }
   });
   // coalition against the attacker
   S.coal.forEach(function (c) { if (c.t === a) c.m.forEach(function (m) { if (S.N[m].alive && w.A.indexOf(m) < 0 && !allied(m, a)) addSide(w.D, m); }); });
@@ -411,17 +472,20 @@ function startWar(a, b, cb, quiet) {
   rebuildWarCache();
   w.A.concat(w.D).forEach(function (x) { S.N[x].rm.forEach(function (y) { if (w.A.indexOf(y) >= 0 !== (w.A.indexOf(x) >= 0) && (w.A.indexOf(y) >= 0 || w.D.indexOf(y) >= 0)) {} }); });
   if (!quiet || involvesPlayer(w.A, w.D)) {
-    var pl = S.player;
     var txt = NS[a].n + ' declared war on ' + NS[dl].n + '.';
-    if (pl && w.D.indexOf(pl) >= 0) CB.msg(txt + ' You must defend!', 'war', a, capitalOf(pl));
-    else if (pl && w.A.indexOf(pl) >= 0 && a !== pl) CB.msg(txt + ' You joined as their ally.', 'war', a);
-    else if (pl && a === pl) CB.msg('You declared war on ' + NS[dl].n + '. ' + (w.D.length > 1 ? 'Their side: ' + w.D.map(function (x) { return NS[x].n; }).join(', ') + '.' : ''), 'war', dl);
-    else if (pl && (bordering(pl, a) || bordering(pl, dl) || S.N[pl].allies.indexOf(dl) >= 0)) CB.msg(txt, 'info', a);
+    humansOf().forEach(function (pl) {
+      if (!S.N[pl] || !S.N[pl].alive) return;
+      if (w.D.indexOf(pl) >= 0) CB.msg(txt + ' You must defend!', 'war', a, capitalOf(pl), pl);
+      else if (w.A.indexOf(pl) >= 0 && a !== pl) CB.msg(txt + ' You joined as their ally.', 'war', a, -1, pl);
+      else if (a === pl) CB.msg('You declared war on ' + NS[dl].n + '. ' + (w.D.length > 1 ? 'Their side: ' + w.D.map(function (x) { return NS[x].n; }).join(', ') + '.' : ''), 'war', dl, -1, pl);
+      else if (bordering(pl, a) || bordering(pl, dl) || S.N[pl].allies.indexOf(dl) >= 0) CB.msg(txt, 'info', a, -1, pl);
+    });
   }
   if (CB.onWar) CB.onWar(w);
   return w;
 }
-CB.declareWar = function (a, b) { var c = CB.canDeclare(a, b); if (!c.ok) return null; return startWar(a, b, c.cb); };
+CB.declareWar = function (a, b, cb) { var c = CB.canDeclare(a, b); if (!c.ok) return null; return startWar(a, b, cb || c.cb); };
+CB.startWar = startWar;
 
 function sideOf(w, id) { if (w.A.indexOf(id) >= 0) return 'A'; if (w.D.indexOf(id) >= 0) return 'D'; return null; }
 CB.sideOf = sideOf;
@@ -498,19 +562,22 @@ CB.makePeace = function (w, side, terms) {
     if (terms.vassal && S.N[loseLead].alive) { makeSubject(loseLead, winLead); }
     S.N[winLead].pres = Math.min(100, S.N[winLead].pres + 10); S.N[loseLead].pres = Math.max(-100, S.N[loseLead].pres - 10);
     S.N[winLead].warsWon++;
+    if (w.holy && w.la === winLead) S.N[winLead].holyWon = 1;
   }
   // truces
   w.A.forEach(function (a) { w.D.forEach(function (d) { S.N[a].truce[d] = S.day + 5 * DPY; S.N[d].truce[a] = S.day + 5 * DPY; }); });
   endWar(w);
-  var pl = S.player;
-  if (pl && (w.A.indexOf(pl) >= 0 || w.D.indexOf(pl) >= 0)) {
+  humansOf().forEach(function (pl) {
+  if (!S.N[pl] || !S.N[pl].alive) return;
+  if (w.A.indexOf(pl) >= 0 || w.D.indexOf(pl) >= 0) {
     var won = winSide.indexOf(pl) >= 0;
     var txt = terms.white ? 'White peace: the war against ' + NS[won ? loseLead : (winSide.indexOf(pl) >= 0 ? loseLead : winLead)].n + ' ended with no changes.'
       : (won ? 'Victory! ' : 'Defeat. ') + NS[winLead].n + ' made peace with ' + NS[loseLead].n + '.' + (taken.length ? ' Provinces handed over: ' + taken.map(function (p) { return P[p].n; }).join(', ') + '.' : '') + (terms.gold ? ' Gold paid: ' + terms.gold + '.' : '') + (terms.vassal ? ' ' + NS[loseLead].n + ' became a vassal.' : '');
-    CB.msg(txt, terms.white ? 'info' : won ? 'good' : 'bad', won ? loseLead : winLead);
-  } else if (pl && taken.some(function (p) { return bordering(pl, S.pv[p].o); })) {
-    CB.msg(NS[winLead].n + ' won a war against ' + NS[loseLead].n + ' and took ' + taken.length + ' province' + (taken.length === 1 ? '' : 's') + '.', 'info', winLead);
+    CB.msg(txt, terms.white ? 'info' : won ? 'good' : 'bad', won ? loseLead : winLead, -1, pl);
+  } else if (taken.some(function (p) { return bordering(pl, S.pv[p].o); })) {
+    CB.msg(NS[winLead].n + ' won a war against ' + NS[loseLead].n + ' and took ' + taken.length + ' province' + (taken.length === 1 ? '' : 's') + '.', 'info', winLead, -1, pl);
   }
+  });
 };
 function endWar(w) {
   S.wars = S.wars.filter(function (x) { return x !== w; });
@@ -576,8 +643,10 @@ function killNation(id, by) {
   });
   rebuildWarCache();
   S.queue = S.queue.filter(function (q) { return q.o !== id; });
-  if (S.player === id) { CB.msg('Your realm has fallen. ' + NS[id].n + ' is no more.', 'bad'); if (CB.onPlayerDead) CB.onPlayerDead(); }
-  else if (S.player && S.N[S.player].alive && (by === S.player || allied(S.player, id) || (by && NS[by] && capDist(S.player, by) < 1400))) CB.msg(NS[id].n + ' has fallen' + (by && NS[by] ? ' to ' + NS[by].n : '') + '.', 'info', by);
+  humansOf().forEach(function (pl) {
+    if (pl === id) { CB.msg('Your realm has fallen. ' + NS[id].n + ' is no more.', 'bad', '', -1, pl); if (CB.onPlayerDead) CB.onPlayerDead(pl); }
+    else if (S.N[pl] && S.N[pl].alive && (by === pl || allied(pl, id) || (by && NS[by] && capDist(pl, by) < 1400))) CB.msg(NS[id].n + ' has fallen' + (by && NS[by] ? ' to ' + NS[by].n : '') + '.', 'info', by, -1, pl);
+  });
 }
 CB.killNation = killNation;
 function makeSubject(c, o) {
@@ -629,6 +698,7 @@ function search(o, from, goal, maxDays, speed) {
     for (var k = 0; k < nb.length; k++) {
       var e = nb[k], v = e.to;
       if (!edgeOk(o, e)) continue;
+      if (e.k !== 'l' && CB.seaLane && !CB.seaLane(o, u, v)) continue;
       if (!canEnter(o, v)) continue;
       var nc = c + e.days / speed;
       if (STAMP[v] !== stampN || nc < DIST[v]) { STAMP[v] = stampN; DIST[v] = nc; PREV[v] = u; h.push(nc, v); }
@@ -674,7 +744,7 @@ function tickMovement() {
     a.prog++;
     if (a.prog >= a.ed) {
       var nx = a.path[0];
-      if (!canEnter(a.o, nx) || !P[a.p].nb.some(function (e) { return e.to === nx && edgeOk(a.o, e); })) { a.path = []; a.prog = 0; a.ed = 0; continue; }
+      if (!canEnter(a.o, nx) || !P[a.p].nb.some(function (e) { return e.to === nx && edgeOk(a.o, e) && (e.k === 'l' || !CB.seaLane || CB.seaLane(a.o, a.p, nx)); })) { if (isHuman(a.o) && P[a.p].nb.some(function (e) { return e.to === nx && e.k !== 'l'; })) CB.msg('An enemy fleet blocks the sea crossing from ' + P[a.p].n + '. Our army stopped.', 'bad', '', a.p, a.o); a.path = []; a.prog = 0; a.ed = 0; continue; }
       a.p = nx; a.path.shift(); a.prog = 0;
       a.ed = a.path.length ? edgeDays(a, a.p, a.path[0]) : 0;
       if (!a.path.length && a.ret) a.ret = 0;
@@ -711,7 +781,7 @@ function joinOrStartBattle(a, foes) {
   bt.men0[1] = defs.reduce(function (t, x) { return t + menOf(x); }, 0);
   S.battles.push(bt);
   var owners = atts.concat(defs).map(function (x) { return x.o; });
-  if (S.player && owners.indexOf(S.player) >= 0) { if (CB.onBattle) CB.onBattle(bt); }
+  if (owners.some(isHuman)) { if (CB.onBattle) CB.onBattle(bt, owners); }
 }
 function fire(t, tech) { if (t === 'i') return 0.32 + tech * 0.05; if (t === 'c') return 0.1 + tech * 0.02; return 0.9 + tech * 0.1; }
 function shock(t, tech) { if (t === 'i') return 0.4 + tech * 0.035; if (t === 'c') return 0.95 + tech * 0.07; return 0.1; }
@@ -719,7 +789,7 @@ CB.unitPower = function (t, tech) { return { f: fire(t, tech), s: shock(t, tech)
 function sideInfo(ids) {
   var arms = ids.map(armyById).filter(function (x) { return x && x.regs.length; });
   var regs = []; var o = arms.length ? arms[0].o : 'REB'; var gen = 0; var tech = 0, tg = 1;
-  arms.forEach(function (a) { a.regs.forEach(function (r) { regs.push({ r: r, a: a }); }); gen = Math.max(gen, a.gen); });
+  arms.forEach(function (a) { a.regs.forEach(function (r) { regs.push({ r: r, a: a }); }); gen = Math.max(gen, a.gen + (a.ldr && CB.ldrBonus ? CB.ldrBonus(a) : 0)); });
   if (o !== 'REB' && S.N[o]) { tech = S.N[o].tech[2]; tg = TG[NS[o].t].f; } else tech = Math.max(0, Math.floor(CB.year() - START_Y) / 25);
   return { arms: arms, regs: regs, o: o, gen: gen, tech: tech, tg: tg };
 }
@@ -811,11 +881,12 @@ function endBattle(b, win, sides) {
   W_.arms.forEach(function (a) { if (!a.regs.length) S.A = S.A.filter(function (x) { return x !== a; }); });
   var res = { p: b.p, win: wo, lose: lo, lossW: lossW, lossL: lossL, days: b.day, menW: b.men0[win], menL: b.men0[lose] };
   S.lastBattle = res;
-  if (S.player && (wo === S.player || lo === S.player || W_.arms.concat(L.arms).some(function (a) { return a.o === S.player; }))) {
-    var pw = W_.arms.some(function (a) { return a.o === S.player; });
-    CB.msg((pw ? 'Victory at ' : 'Defeat at ') + P[b.p].n + '! ' + (pw ? 'We lost ' + fmtMen(lossW) + ', the enemy lost ' + fmtMen(lossL) + '.' : 'We lost ' + fmtMen(lossL) + ', the enemy lost ' + fmtMen(lossW) + '. Our army is retreating.'), pw ? 'good' : 'bad', pw ? lo : wo, b.p);
-    if (CB.onBattleEnd) CB.onBattleEnd(res, pw);
-  }
+  humansOf().forEach(function (pl) {
+    if (!(wo === pl || lo === pl || W_.arms.concat(L.arms).some(function (a) { return a.o === pl; }))) return;
+    var pw = W_.arms.some(function (a) { return a.o === pl; });
+    CB.msg((pw ? 'Victory at ' : 'Defeat at ') + P[b.p].n + '! ' + (pw ? 'We lost ' + fmtMen(lossW) + ', the enemy lost ' + fmtMen(lossL) + '.' : 'We lost ' + fmtMen(lossL) + ', the enemy lost ' + fmtMen(lossW) + '. Our army is retreating.'), pw ? 'good' : 'bad', pw ? lo : wo, b.p, pl);
+    if (CB.onBattleEnd) CB.onBattleEnd(res, pw, pl);
+  });
   // remaining winners may now siege / keep fighting others
   W_.arms.forEach(function (a) { arrive(a); });
 }
@@ -832,7 +903,7 @@ function retreat(a) {
   };
   var r = search(o, a.p, function (u) { return safe(u); }, 120, 1);
   if (!r) r = search(o, a.p, function (u) { return !S.A.some(function (x) { return x.p === u && hostile(o, x.o, a, x); }); }, 60, 1);
-  if (!r || !r.path.length) { S.A = S.A.filter(function (x) { return x !== a; }); if (o === S.player) CB.msg('An army had nowhere to retreat and was destroyed.', 'bad'); return; }
+  if (!r || !r.path.length) { S.A = S.A.filter(function (x) { return x !== a; }); if (isHuman(o)) CB.msg('An army had nowhere to retreat and was destroyed.', 'bad', '', -1, o); return; }
   a.path = r.path; a.ed = edgeDays(a, a.p, a.path[0]);
 }
 
@@ -871,7 +942,7 @@ function tickSieges() {
       var need = 30 + fl * 6;
       sg.prog = Math.min(99, (sg.bonus / 12) * 100 + (sg.days % need) / need * 8);
       if (sg.days % need === 0) {
-        var roll = 1 + rnd(14) + sg.bonus + Math.min(3, Math.floor(art / Math.max(1, fl))) + (regs >= fl * 3 ? 1 : -2) + Math.floor(lead.gen / 2) - fl;
+        var roll = 1 + rnd(14) + sg.bonus + Math.min(3, Math.floor(art / Math.max(1, fl))) + (regs >= fl * 3 ? 1 : -2) + Math.floor(lead.gen / 2) - fl + (CB.blockaded && CB.blockaded(p) ? 2 : 0);
         if (roll >= 13) done = true; else if (roll >= 4) sg.bonus = Math.min(12, sg.bonus + 1);
       }
     }
@@ -891,11 +962,12 @@ function occupy(p, a) {
     else if (pv.o === a.o) pv.c = a.o;
     else pv.c = a.o;
   }
-  if (S.player && (pv.o === S.player || a.o === S.player || prev === S.player)) {
-    if (a.o === S.player) CB.msg(pv.c === S.player ? 'We captured ' + P[p].n + '.' : 'We freed ' + P[p].n + '.', 'good', pv.o, p);
-    else if (pv.c === 'REB') CB.msg('Rebels took ' + P[p].n + '!', 'bad', '', p);
-    else if (prev === S.player) CB.msg('The enemy captured ' + P[p].n + '!', 'bad', a.o, p);
-  }
+  humansOf().forEach(function (pl) {
+    if (!(pv.o === pl || a.o === pl || prev === pl)) return;
+    if (a.o === pl) CB.msg(pv.c === pl ? 'We captured ' + P[p].n + '.' : 'We freed ' + P[p].n + '.', 'good', pv.o, p, pl);
+    else if (pv.c === 'REB') CB.msg('Rebels took ' + P[p].n + '!', 'bad', '', p, pl);
+    else if (prev === pl) CB.msg('The enemy captured ' + P[p].n + '!', 'bad', a.o, p, pl);
+  });
   if (CB.onMapChange) CB.onMapChange();
 }
 
@@ -940,30 +1012,38 @@ function tickQueue() {
 }
 
 // ---------------- economy ----------------
+// income is worked out once a day while the clock runs
+var incC = {}, incD = -1;
 CB.income = function (id) {
-  var n = S.N[id], tax = 0, trade = 0, forts = 0;
-  for (var i = 0; i < S.pv.length; i++) {
-    var pv = S.pv[i]; if (pv.o !== id) continue;
+  if (CB.inTick) { if (incD !== S.day) { incC = {}; incD = S.day; } if (incC[id]) return incC[id]; return (incC[id] = income0(id)); }
+  return income0(id);
+};
+function income0(id) {
+  var n = S.N[id], tax = 0, trade = 0, forts = 0, ol = owned()[id] || [];
+  for (var oi = 0; oi < ol.length; oi++) {
+    var i = ol[oi], pv = S.pv[i];
     if (pv.b & 4) forts++;
     if (pv.c !== id) continue;
     var m = ((pv.b & 1) ? 1.5 : 1) * (pv.sep > 0 ? 0.5 : 1) * (1 - Math.min(0.5, Math.max(0, pv.u) * 0.05));
     tax += pv.d * 0.1 * m;
-    if (P[i].co) trade += pv.d * 0.035 * ((pv.b & 8) ? 2 : 1) * (1 + n.tech[1] * 0.04);
+    if (P[i].co && !(CB.blockaded && CB.blockaded(i))) trade += pv.d * 0.035 * ((pv.b & 8) ? 2 : 1) * (1 + n.tech[1] * 0.04);
   }
-  var mult = 1 + n.tech[0] * 0.03 + n.stab * 0.05 + (NS[id].g === 'r' ? 0.1 : 0);
+  var mult = 1 + n.tech[0] * 0.03 + n.stab * 0.05 + (NS[id].g === 'r' ? 0.1 : 0) + (hasT(id, 'mer') ? 0.1 : 0) - (hasT(id, 'spd') ? 0.1 : 0);
   var trib = 0; subjectsOf(id).forEach(function (c) { trib += Math.max(0, CB.incomeGross(c) * 0.2); });
-  var gross = (tax + trade) * mult + 1;
-  var army = 0, regs = 0;
-  S.A.forEach(function (a) { if (a.o !== id) return; a.regs.forEach(function (r) { army += UNIT[r.t].up; regs++; }); });
+  var ex = CB.incomeExtra ? CB.incomeExtra(id) : { routes: 0, fleet: 0 };
+  var gross = (tax + trade + ex.routes) * mult + 1;
+  var army = 0, regs = 0, merc = 0;
+  S.A.forEach(function (a) { if (a.o !== id) return; a.regs.forEach(function (r) { if (r.mer) merc += UNIT[r.t].up * 2.5; else army += UNIT[r.t].up; regs++; }); });
   var fl = forceLimit(id); if (regs > fl) army *= 1 + (regs - fl) / Math.max(1, fl) * 1.5;
   if (!inWar(id)) army *= 0.85;
-  var exp = army + forts * 0.5 + n.loans * 0.4 + n.cols.length * 0.5;
+  if (!inWar(id)) merc *= 0.85;
+  var exp = army + merc + ex.fleet + forts * 0.5 + n.loans * 0.4 + n.cols.length * 0.5;
   var out = overlordOf(id) ? gross * 0.2 : 0;
-  return { tax: tax * mult, trade: trade * mult, trib: trib, gross: gross + trib, army: army, forts: forts * 0.5, loans: n.loans * 0.4, cols: n.cols.length * 0.5, out: out, exp: exp + out, net: gross + trib - exp - out };
-};
+  return { tax: tax * mult, trade: trade * mult, routes: ex.routes * mult, merc: merc, fleet: ex.fleet, trib: trib, gross: gross + trib, army: army, forts: forts * 0.5, loans: n.loans * 0.4, cols: n.cols.length * 0.5, out: out, exp: exp + out, net: gross + trib - exp - out };
+}
 CB.incomeGross = function (id) {
   var n = S.N[id], t = 0;
-  for (var i = 0; i < S.pv.length; i++) { var pv = S.pv[i]; if (pv.o !== id || pv.c !== id) continue; t += pv.d * 0.1 * ((pv.b & 1) ? 1.5 : 1) * (pv.sep > 0 ? 0.5 : 1) + (P[i].co ? pv.d * 0.035 : 0); }
+  var ol = owned()[id] || []; for (var oi = 0; oi < ol.length; oi++) { var i = ol[oi], pv = S.pv[i]; if (pv.c !== id) continue; t += pv.d * 0.1 * ((pv.b & 1) ? 1.5 : 1) * (pv.sep > 0 ? 0.5 : 1) + (P[i].co ? pv.d * 0.035 : 0); }
   return t * (1 + n.tech[0] * 0.03) + 1;
 };
 // research gets dearer the further a nation is ahead of its time, and cheaper when it is behind
@@ -971,10 +1051,28 @@ var ERA = [[1300, 1], [1400, 2.5], [1453, 3.5], [1500, 6], [1600, 11], [1700, 16
 function eraLevel(y) { if (y <= ERA[0][0]) return ERA[0][1]; for (var k = 1; k < ERA.length; k++) if (y <= ERA[k][0]) { var a = ERA[k - 1], b = ERA[k]; return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]); } return ERA[ERA.length - 1][1] + (y - 1910) / 15; }
 CB.eraLevel = eraLevel;
 CB.techCost = function (id, f) { var lvl = S.N[id].tech[f]; var era = Math.max(0.4, Math.min(20, Math.pow(2, 1.2 * (lvl - eraLevel(CB.year()))))); return Math.round((70 + lvl * 32) * TG[NS[id].t].k * era); };
-CB.researchRate = function (id, f) { var n = S.N[id]; var r = 1.6 + [n.ruler.a, n.ruler.d, n.ruler.m][f] * 0.55 + Math.min(4, devOf(id) / 160); if (n.focus === f) r *= 1.5; if (n.stab < 0) r *= 0.85; return r; };
-CB.stabCost = function (id) { var n = S.N[id]; return Math.round((40 + Math.sqrt(devOf(id)) * 6) * (n.stab + 4) / 4 * (1 - n.tech[0] * 0.02)); };
-CB.investCost = function (p) { return Math.round(25 + S.pv[p].d * 9); };
-CB.buildCost = function (p, k) { var b = BLD.find(function (x) { return x.k === k; }); return Math.round(b.cost * (1 + S.pv[p].d / 40)); };
+CB.researchRate = function (id, f) { var n = S.N[id]; var r = 1.6 + [n.ruler.a, n.ruler.d, n.ruler.m][f] * 0.55 + Math.min(4, devOf(id) / 160); if (n.focus === f) r *= 1.5; if (n.stab < 0) r *= 0.85; if (hasT(id, 'sch')) r *= 1.15; if (hasT(id, 'laz')) r *= 0.85; return r; };
+CB.eduCost = function (id) { return Math.round(40 + devOf(id) * 0.6); };
+CB.canEducate = function (id) {
+  var n = S.N[id]; if (!n.heir) return { ok: false, why: 'We have no heir yet.' };
+  if (n.heir.edu && n.heir.edu > S.day) return { ok: false, why: 'The tutors need time. Try again in ' + Math.ceil((n.heir.edu - S.day) / 30) + ' months.' };
+  if (n.gold < CB.eduCost(id)) return { ok: false, why: 'Costs ' + CB.eduCost(id) + ' gold.' };
+  return { ok: true };
+};
+// tutors: may drop a bad trait, add a good one or raise a skill
+CB.educateHeir = function (id) {
+  var c = CB.canEducate(id); if (!c.ok) return c;
+  var n = S.N[id], h = n.heir; n.gold -= CB.eduCost(id); h.edu = S.day + 3 * 365;
+  var bad = h.tr.filter(function (t) { return BADT.indexOf(t) >= 0; }), roll = Math.random(), txt;
+  if (bad.length && roll < 0.5) { var t = pick(bad); h.tr.splice(h.tr.indexOf(t), 1); txt = h.n + ' is no longer ' + TRAITS[t].n.toLowerCase() + '.'; }
+  else if (roll < 0.75 && h.tr.length < 3) { var g = GOODT.filter(function (x) { return h.tr.indexOf(x) < 0; }); var t2 = pick(g); h.tr.push(t2); txt = h.n + ' learned to be ' + TRAITS[t2].n.toLowerCase() + '.'; }
+  else if (roll < 0.92) { var k = pick(['a', 'd', 'm']); if (h[k] < 6) h[k]++; txt = h.n + ' grew more skilled.'; }
+  else txt = 'The tutors did their best, but ' + h.n + ' learned nothing.';
+  return { ok: true, txt: txt };
+};
+CB.stabCost = function (id) { var n = S.N[id]; return Math.round((40 + Math.sqrt(devOf(id)) * 6) * (n.stab + 4) / 4 * (1 - n.tech[0] * 0.02) * (hasT(id, 'fol') ? 1.25 : 1)); };
+CB.investCost = function (p) { return Math.round((25 + S.pv[p].d * 9) * (hasT(S.pv[p].o, 'bld') ? 0.8 : 1)); };
+CB.buildCost = function (p, k) { var b = BLD.find(function (x) { return x.k === k; }); return Math.round(b.cost * (1 + S.pv[p].d / 40) * (hasT(S.pv[p].o, 'bld') ? 0.8 : 1)); };
 CB.canBuild = function (id, p, k) {
   var pv = S.pv[p], b = BLD.find(function (x) { return x.k === k; }), n = S.N[id];
   if (pv.o !== id || pv.c !== id) return { ok: false, why: 'Not in your control.' };
@@ -1013,7 +1111,7 @@ function tickColonies(id) {
     pv.col += (6 + n.tech[1] * 0.6) / (1 + pv.nat * 0.25);
     if (pv.col >= 100) {
       CB.ownDirty = true; pv.o = id; pv.c = id; pv.d = Math.max(1, Math.round(pv.nat * 0.6) + 1); pv.nat = 0; pv.colBy = ''; pv.col = 0; pv.sep = 60;
-      if (id === S.player) CB.msg('Our settlers founded a new province in ' + P[p].n + '.', 'good', '', p);
+      if (isHuman(id)) CB.msg('Our settlers founded a new province in ' + P[p].n + '.', 'good', '', p, id);
       if (CB.onMapChange) CB.onMapChange();
       return false;
     }
@@ -1046,13 +1144,13 @@ CB.offerAlliance = function (from, to) {
   if (allied(from, to)) return { ok: false, why: 'Already allies.' };
   if (atWar(from, to)) return { ok: false, why: 'You are at war with them.' };
   if (S.N[from].allies.length >= 3 + Math.floor(S.N[from].tech[1] / 5)) return { ok: false, why: 'You have too many allies to keep.' };
-  if (to === S.player) { if (CB.onAsk) CB.onAsk('alliance', from); return { ok: true, pending: true }; }
+  if (isHuman(to)) { if (CB.onAsk) CB.onAsk('alliance', from, to); return { ok: true, pending: true }; }
   var s = CB.allianceScore(from, to);
   if (s.v > 0) { ally(from, to); if (involvesPlayer(from, to)) CB.msg(NS[to].n + ' accepted our alliance.', 'good', to); return { ok: true }; }
   S.N[to].rejected[from] = S.day + 365;
   return { ok: false, why: NS[to].n + ' said no.', parts: s.parts };
 };
-CB.breakAlliance = function (a, b) { unally(a, b); addOm(b, a, -40); if (b === S.player) CB.msg(NS[a].n + ' ended our alliance.', 'bad', a); };
+CB.breakAlliance = function (a, b) { unally(a, b); addOm(b, a, -40); if (isHuman(b)) CB.msg(NS[a].n + ' ended our alliance.', 'bad', a, -1, b); };
 CB.ally = ally;
 CB.unally = unally;
 CB.sendGift = function (from, to, amt) { var n = S.N[from]; if (n.gold < amt) return { ok: false, why: 'Not enough gold.' }; n.gold -= amt; addOm(to, from, Math.round(Math.min(40, amt / Math.max(2, Math.sqrt(devOf(to))) * 4))); return { ok: true }; };
@@ -1063,7 +1161,7 @@ CB.royalMarriage = function (from, to) {
   if (atWar(from, to)) return { ok: false, why: 'Not while at war.' };
   if (NS[from].g !== 'k' || NS[to].g !== 'k') return { ok: false, why: 'Only kingdoms make royal marriages.' };
   var o = CB.opinion(to, from);
-  if (to !== S.player && (o < 10 || RELGRP[a.rel] !== RELGRP[b.rel])) { b.rejected['rm' + from] = S.day + 365; return { ok: false, why: NS[to].n + ' declined.' }; }
+  if (!isHuman(to) && (o < 10 || RELGRP[a.rel] !== RELGRP[b.rel])) { b.rejected['rm' + from] = S.day + 365; return { ok: false, why: NS[to].n + ' declined.' }; }
   a.rm.push(to); b.rm.push(from); return { ok: true };
 };
 CB.startEnvoy = function (from, kind, to, p) {
@@ -1103,7 +1201,7 @@ CB.vassalScore = function (from, to) {
 };
 CB.offerVassal = function (from, to) {
   if (atWar(from, to) || overlordOf(to) || overlordOf(from)) return { ok: false, why: 'Not possible now.' };
-  if (to === S.player) return { ok: false };
+  if (isHuman(to)) return { ok: false };
   var s = CB.vassalScore(from, to);
   if (s.v > 0) { makeSubject(to, from); return { ok: true }; }
   S.N[to].rejected['v' + from] = S.day + 365;
@@ -1119,7 +1217,7 @@ function tickEnvoys(id) {
       if (S.day >= e.end) {
         n.claims[e.p] = S.day + 25 * DPY;
         addOm(e.t, id, -10);
-        if (id === S.player) CB.msg('We now have a claim on ' + P[e.p].n + '. We can declare war on ' + NS[e.t].n + ' without losing stability.', 'good', e.t, e.p);
+        if (isHuman(id)) CB.msg('We now have a claim on ' + P[e.p].n + '. We can declare war on ' + NS[e.t].n + ' without losing stability.', 'good', e.t, e.p, id);
         return false;
       }
       return true;
@@ -1132,7 +1230,7 @@ function tickEnvoys(id) {
         S.A.forEach(function (a) { if (a.o === e.t) a.o = id; });
         subjectsOf(e.t).forEach(function (c) { S.sub[c].o = id; });
         killNation(e.t, id);
-        if (id === S.player) CB.msg(name + ' has joined our realm peacefully.', 'good');
+        if (isHuman(id)) CB.msg(name + ' has joined our realm peacefully.', 'good', '', -1, id);
         if (CB.onMapChange) CB.onMapChange();
         return false;
       }
@@ -1141,6 +1239,26 @@ function tickEnvoys(id) {
     return false;
   });
 }
+
+// ---------------- inheritance ----------------
+// a crown with no heir may pass to a royal family it married into; people never lose their own nation this way
+function inheritCrown(id) {
+  var n = S.N[id]; if (isHuman(id) || overlordOf(id) || subjectsOf(id).length > 2) return false;
+  if (Math.random() > 0.4) return false;
+  var c = n.rm.filter(function (b) { return S.N[b] && S.N[b].alive && !overlordOf(b) && !atWar(id, b) && b !== 'REB' && devOf(b) > devOf(id) * 0.6; });
+  if (!c.length) return false;
+  c.sort(function (a, b) { return devOf(b) - devOf(a) + (isHuman(b) ? 1e6 : 0) - (isHuman(a) ? 1e6 : 0); });
+  var heir = c[0];
+  makeSubject(id, heir); S.sub[id].pu = 1;
+  S.N[heir].pres = Math.min(100, S.N[heir].pres + 15);
+  humansOf().forEach(function (h) {
+    if (h === heir) CB.msg('The last ruler of ' + NS[id].n + ' died with no heir. Through our royal marriage, our crown now rules ' + NS[id].n + ' too! It joins us as a partner realm.', 'good', id, capitalOf(id), h);
+    else if (allied(h, id) || bordering(h, id) || bordering(h, heir)) CB.msg(NS[id].n + ' had no heir, so its crown passed to ' + NS[heir].n + '.', 'info', heir, capitalOf(id), h);
+  });
+  if (CB.onMapChange) CB.onMapChange();
+  return true;
+}
+CB.inheritCrown = inheritCrown;
 
 // ---------------- monthly upkeep ----------------
 function monthly() {
@@ -1151,8 +1269,8 @@ function monthly() {
     var inc = CB.income(id);
     n.gold += inc.net;
     if (n.gold < 0) {
-      if (n.loans < 8) { n.loans++; n.gold += 100; if (id === S.player) CB.msg('Our treasury ran dry, so we took a loan of 100 gold.', 'bad'); }
-      else { n.loans = 0; n.gold = 0; n.stab = -3; n.pres = Math.max(-100, n.pres - 40); S.A.forEach(function (a) { if (a.o === id) a.regs.forEach(function (r) { r.m *= 0.3; }); }); if (id === S.player) CB.msg('We went bankrupt! All loans are gone, but stability and morale collapsed.', 'bad'); }
+      if (n.loans < 8) { n.loans++; n.gold += 100; if (isHuman(id)) CB.msg('Our treasury ran dry, so we took a loan of 100 gold.', 'bad', '', -1, id); }
+      else { n.loans = 0; n.gold = 0; n.stab = -3; n.pres = Math.max(-100, n.pres - 40); S.A.forEach(function (a) { if (a.o === id) a.regs.forEach(function (r) { r.m *= 0.3; }); }); if (isHuman(id)) CB.msg('We went bankrupt! All loans are gone, but stability and morale collapsed.', 'bad', '', -1, id); }
     }
     // manpower
     var mx = mpMax(id); n.mp = Math.min(mx, n.mp + mx / 90 * (1 + Math.max(0, n.stab) * 0.05));
@@ -1161,7 +1279,7 @@ function monthly() {
       if (n.tech[f] >= 32) continue;
       n.rp[f] += CB.researchRate(id, f);
       var c = CB.techCost(id, f);
-      if (n.rp[f] >= c) { n.rp[f] -= c; n.tech[f]++; if (id === S.player) CB.msg(FIELDS[f].e + ' ' + FIELDS[f].n + ' reached level ' + n.tech[f] + '.', 'good'); if (CB.onTech) CB.onTech(id, f); }
+      if (n.rp[f] >= c) { n.rp[f] -= c; n.tech[f]++; if (isHuman(id)) CB.msg(FIELDS[f].e + ' ' + FIELDS[f].n + ' reached level ' + n.tech[f] + (CB.inventionAt && CB.inventionAt(f, n.tech[f]) !== CB.inventionAt(f, n.tech[f] - 1) ? ': ' + CB.inventionAt(f, n.tech[f]) + '!' : '.'), 'good', '', -1, id); if (CB.onTech) CB.onTech(id, f); }
     }
     // prestige, war exhaustion, opinions
     n.pres *= 0.985;
@@ -1171,11 +1289,21 @@ function monthly() {
     Object.keys(n.ir).forEach(function (k) { var active = S.N[k] && S.N[k].env.some(function (e) { return e.k === 'imp' && e.t === id; }); if (!active) { n.ir[k] -= 0.5; if (n.ir[k] <= 0) delete n.ir[k]; } });
     // ruler
     var r = n.ruler; r.age += 1 / 12;
-    var dChance = r.age < 40 ? 0.0008 : (r.age - 40) * 0.00055;
+    var dChance = (r.age < 40 ? 0.0008 : (r.age - 40) * 0.00055) * (hasT(id, 'sic') ? 2.5 : 1);
+    if (!n.heir && !r.council && isHuman(id) && r.age > 55 && !(n.heirWarn > S.day)) { n.heirWarn = S.day + 5 * 365; CB.msg(r.n + ' is getting old and has no heir. If the ruler dies with no heir, the realm will be shaken.', 'bad', '', -1, id); }
+    if (n.heir) { n.heir.age += 1 / 12; if (Math.random() < 0.0004) { if (isHuman(id)) CB.msg('Our heir ' + n.heir.n + ' has died.', 'bad', '', -1, id); n.heir = null; } }
+    else if (!r.council && r.age > 18 && r.age < 60 && Math.random() < 1 / 30) {
+      n.heir = makeHeir(id, true);
+      if (isHuman(id)) CB.msg('An heir is born: ' + n.heir.n + '.' + (n.heir.tr.length ? ' Early signs: ' + n.heir.tr.map(function (t) { return TRAITS[t].n; }).join(', ') + '.' : ''), 'info', '', -1, id);
+    }
     if (Math.random() < dChance) {
-      var old = r.n; n.ruler = makeRuler(id, false);
-      if (!n.ruler.council && Math.random() < 0.25) { n.stab = Math.max(-3, n.stab - 1); }
-      if (id === S.player && !r.council) CB.msg(old + ' has died. ' + n.ruler.n + ' now rules ' + NS[id].n + '.', 'info');
+      var old = r.n, h = n.heir;
+      if (h && !r.council) { n.ruler = { n: h.n, a: h.a, d: h.d, m: h.m, age: Math.max(h.age, 12), tr: h.tr || [] }; n.heir = null; }
+      else {
+        n.ruler = makeRuler(id, false); if (!n.ruler.council && Math.random() < 0.6) n.stab = Math.max(-3, n.stab - 1);
+        if (!r.council && inheritCrown(id)) return;
+      }
+      if (isHuman(id) && !r.council) CB.msg(old + ' has died. ' + n.ruler.n + ' now rules ' + NS[id].n + '.' + (n.ruler.tr.length ? ' Traits: ' + n.ruler.tr.map(function (t) { return TRAITS[t].n; }).join(', ') + '.' : '') + (h ? '' : ' There was no heir, so the realm was shaken.'), 'info', '', -1, id);
     }
     tickEnvoys(id);
     tickColonies(id);
@@ -1188,7 +1316,7 @@ function monthly() {
     if (pv.sep > 0) pv.sep--;
     if (pv.r !== n.rel && pv.sep === 0 && Math.random() < 0.012) pv.r = n.rel;
     if (pv.b & 16) n.pres = Math.min(100, n.pres + 0.1);
-    var u = 1 - n.stab + (pv.r !== n.rel ? 2 : 0) + (pv.sep > 0 ? 2 : 0) + n.we * 0.35 - ((pv.b & 16) ? 2 : 0) + (n.loans > 4 ? 1 : 0) - (pv.cap ? 2 : 0);
+    var u = 1 - n.stab + (pv.r !== n.rel ? 2 : 0) + (pv.sep > 0 ? 2 : 0) + n.we * 0.35 - ((pv.b & 16) ? 2 : 0) + (n.loans > 4 ? 1 : 0) - (pv.cap ? 2 : 0) - (hasT(pv.o, 'jus') ? 1 : 0) + (hasT(pv.o, 'cru') ? 1 : 0);
     pv.u = Math.round(u * 10) / 10;
     if (pv.u > 5 && pv.c === pv.o && Math.random() < (pv.u - 5) * 0.012) spawnRebels(i);
   });
@@ -1214,6 +1342,7 @@ function monthly() {
   CB.updateWarScores();
   if (CB.aiMonthly) CB.aiMonthly();
   if (CB.eventsMonthly) CB.eventsMonthly();
+  for (var hk = 0; hk < CB.monthlyHooks.length; hk++) CB.monthlyHooks[hk]();
   // end of the game
   if (y >= END_Y && !S.ended) { S.ended = true; if (CB.onEnd) CB.onEnd(); }
 }
@@ -1224,7 +1353,7 @@ function spawnRebels(i) {
   var regs = []; for (var k = 0; k < size; k++) regs.push({ t: k % 4 === 3 ? 'c' : 'i', s: 1000, m: 1.8 });
   spawnArmy('REB', i, regs, o);
   S.rebN++;
-  if (o === S.player) CB.msg('Rebels rose up in ' + P[i].n + '! Unrest there was too high.', 'bad', '', i);
+  if (isHuman(o)) CB.msg('Rebels rose up in ' + P[i].n + '! Unrest there was too high.', 'bad', '', i, o);
 }
 CB.spawnRebels = spawnRebels;
 function scoreOf(id) { var n = S.N[id]; return Math.round(devOf(id) * 2 + n.tech[0] * 5 + n.tech[1] * 5 + n.tech[2] * 5 + n.pres + regsOf(id) + subjectsOf(id).reduce(function (t, c) { return t + devOf(c); }, 0)); }
@@ -1233,6 +1362,10 @@ CB.scoreOf = scoreOf;
 // ---------------- daily tick ----------------
 CB.tick = function () {
   if (S.ended && S.endPaused) return;
+  CB.inTick = true;
+  try { tick0(); } finally { CB.inTick = false; }
+};
+function tick0() {
   S.day++;
   tickMovement();
   // armies standing together with enemies start battles
@@ -1257,12 +1390,36 @@ CB.tick = function () {
   tickSieges();
   tickQueue();
   if (CB.aiDaily) CB.aiDaily();
+  for (var hk = 0; hk < CB.dailyHooks.length; hk++) CB.dailyHooks[hk]();
   if (CB.dateOf(S.day).d === 1) monthly();
   if (CB.dateOf(S.day).m === 0 && CB.dateOf(S.day).d === 1 && CB.onNewYear) CB.onNewYear();
+}
+
+// a war leader offers peace; a person leading the other side is asked, the computer decides on its own
+CB.proposePeace = function (from, w, winSide, terms, give) {
+  if (S.wars.indexOf(w) < 0) return { ok: false };
+  var side = sideOf(w, from); if (!side || (side === 'A' ? w.la : w.ld) !== from) return { ok: false, why: 'Only the war leader can make peace.' };
+  var enemy = side === 'A' ? w.ld : w.la;
+  if (isHuman(enemy)) { if (CB.onPeaceOffer) CB.onPeaceOffer(w, winSide, terms, from, !!give, enemy); return { ok: false, pending: true, why: 'Our offer was sent to ' + NS[enemy].n + '.' }; }
+  var ok = give ? true : CB.aiAcceptPeace(w, side, terms).ok;
+  if (!ok) { w.lastTalk = S.day; return { ok: false, why: NS[enemy].n + ' refused our offer.' }; }
+  CB.makePeace(w, winSide, terms); return { ok: true };
 };
+// ---------------- small army orders (one place for them, so friends' games can send them too) ----------------
+CB.stopArmy = function (a) { if (!a || a.ret) return { ok: false }; a.path = []; a.prog = 0; a.ed = 0; return { ok: true }; };
+CB.setAuto = function (a, on) { if (!a) return { ok: false }; a.auto = !!on; return { ok: true }; };
+CB.setAllAuto = function (id, on) { S.A.forEach(function (a) { if (a.o === id) a.auto = !!on; }); return { ok: true }; };
+CB.setFocus = function (id, f) { S.N[id].focus = f; return { ok: true }; };
+CB.joinArmies = function (a, others) { if (!a) return { ok: false }; others.forEach(function (o) { if (!o || o === a || o.o !== a.o || o.p !== a.p || inBattle(o)) return; a.regs = a.regs.concat(o.regs); if (!a.ldr && o.ldr) a.ldr = o.ldr; S.A.splice(S.A.indexOf(o), 1); }); return { ok: true }; };
+CB.joinStacks = function (id) { var st = {}; S.A.forEach(function (a) { if (a.o === id && !a.path.length && !a.ret && !inBattle(a)) (st[a.p] = st[a.p] || []).push(a); }); Object.keys(st).forEach(function (p) { var l = st[p]; if (l.length > 1) CB.joinArmies(l[0], l.slice(1)); }); return { ok: true }; };
+CB.splitArmy = function (a) { if (!a || inBattle(a) || a.regs.length < 2) return { ok: false, why: 'Not during a battle.' }; var half = a.regs.splice(Math.floor(a.regs.length / 2)); var b = spawnArmy(a.o, a.p, half); b.gen = a.gen; return { ok: true, b: b }; };
+CB.disband = function (a) { if (!a) return { ok: false }; var i = S.A.indexOf(a); if (i >= 0) S.A.splice(i, 1); return { ok: true }; };
+CB.marchTogether = function (list, to) { if (!list.length) return { ok: false }; var a0 = list[0]; var here = list.filter(function (a) { return a.p === a0.p && !a.path.length && S.A.indexOf(a) >= 0; }); if (here.length > 1) CB.joinArmies(a0, here.slice(1)); return { ok: CB.moveArmy(a0, to) }; };
 
 // ---------------- saving ----------------
 CB.saveData = function () { return JSON.stringify(S); };
+// a friend's device takes the world the host sends
+CB.adopt = function (st) { CB.boot(); S = CB.S = st; setStart(S.sy || 1453); CB.ownDirty = true; rebuildWarCache(); CB.loadHooks.forEach(function (f) { f(); }); return S; };
 CB.loadData = function (str) {
   CB.boot();
   var s = JSON.parse(str);
@@ -1272,6 +1429,8 @@ CB.loadData = function (str) {
   setStart(S.sy);
   // saves made before new nations were added: those nations sit the game out
   NIDS.forEach(function (id) { if (!S.N[id]) { S.N[id] = makeNation(id); S.N[id].alive = 0; } });
+  CB.loadHooks.forEach(function (f) { f(); });
+  NIDS.forEach(function (id) { var n = S.N[id]; if (n.ruler && !n.ruler.tr) n.ruler.tr = n.ruler.council ? [] : rollTraits(n.ruler.a, n.ruler.d, n.ruler.m); if (n.heir === undefined) n.heir = null; });
   CB.ownDirty = true;
   rebuildWarCache();
   return S;

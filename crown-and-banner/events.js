@@ -81,35 +81,37 @@ CB.fireEvent = function (id, ev) {
   ev = ev || choose(id);
   var ctx = {};
   var text = ev.txt(id, ctx);
-  if (id === S().player && CB.onEvent) CB.onEvent(ev, text, ctx);
+  if (CB.isHuman(id) && CB.onEvent) CB.onEvent(ev, text, ctx, id);
   else { var o = ev.o[rnd(ev.o.length)]; o.fx(id, ctx); }
 };
-CB.applyEvent = function (ev, k, ctx) { return ev.o[k].fx(S().player, ctx || {}); };
+CB.applyEvent = function (ev, k, ctx, id) { return ev.o[k].fx(id || S().player, ctx || {}); };
+function tellAll(t, k, who, at, test) { CB.humansOf().forEach(function (h) { if (S().N[h] && S().N[h].alive && (!test || test(h))) CB.msg(t, k, who, at, h); }); }
+CB.tellAll = tellAll;
 
 var PROT = ['SAX', 'BRA', 'HES', 'POM', 'MEC', 'SWE', 'DEN', 'HAN', 'BRU', 'PAL', 'WUR', 'OLD', 'SWI'];
 function provs(names) { return names.map(CB.provByName).filter(function (i) { return i >= 0; }); }
 function history1300(st, y, d) {
-  var pl = st.player;
+  var H = CB.isHuman;
   // the Hundred Years' War begins
   if (!st.flags.hyw && y >= 1337 && d.m >= 4) {
     st.flags.hyw = 1;
     var fr = provs(['Bordeaux', 'Bayonne', 'Auch', 'Calais']).filter(function (i) { return st.pv[i].o === 'ENG'; });
     if (st.N.ENG.alive && st.N.FRA.alive && fr.length && !CB.atWar('ENG', 'FRA') && !CB.allied('ENG', 'FRA')) {
       provs(['Paris', 'Rouen', 'Caen', 'Poitiers', 'Limoges']).forEach(function (i) { if (st.pv[i].o === 'FRA') st.N.ENG.claims[i] = st.day + 30 * 365; });
-      if (pl === 'ENG') CB.msg('Our king claims the crown of France! We have claims on French lands and can declare war without losing stability.', 'good', 'FRA');
-      else { CB.declareWar('ENG', 'FRA'); if (pl) CB.msg('The Hundred Years\' War has begun: England claims the French crown and attacks France.', pl === 'FRA' ? 'war' : 'info', 'ENG'); }
+      if (H('ENG')) CB.msg('Our king claims the crown of France! We have claims on French lands and can declare war without losing stability.', 'good', 'FRA', -1, 'ENG');
+      else { CB.declareWar('ENG', 'FRA'); CB.humansOf().forEach(function (h) { CB.msg('The Hundred Years\' War has begun: England claims the French crown and attacks France.', h === 'FRA' ? 'war' : 'info', 'ENG', -1, h); }); }
     }
   }
   // the Ilkhanate breaks apart after its last strong khan dies
   if (!st.flags.ilk && y >= 1335 && d.m >= 11) {
     st.flags.ilk = 1;
     if (st.N.ILK.alive) {
-      if (pl === 'ILK') { st.N.ILK.stab = Math.max(-3, st.N.ILK.stab - 2); CB.msg('Our khan died with no heir. Nobles fight over the throne (-2 stability).', 'bad'); }
+      if (H('ILK')) { st.N.ILK.stab = Math.max(-3, st.N.ILK.stab - 2); CB.msg('Our khan died with no heir. Nobles fight over the throne (-2 stability).', 'bad', '', -1, 'ILK'); }
       else {
         CB.releaseNation('DUL', 'ILK', provs(['Kayseri', 'Sivas', 'Ankara', 'Amasya', 'Tokat', 'Malatya']), 'Eretna', 'k');
         CB.releaseNation('TIM', 'ILK', provs(['Herat', 'Mashhad', 'Nishapur', 'Merv', 'Ghor', 'Zaranj', 'Gorgan', 'Sari']), 'Kartids', 'k');
         CB.rename('ILK', 'Jalayirids', 'k');
-        if (pl) CB.msg('The Ilkhanate in Persia broke apart. Eretna in Anatolia and the Kartids in the east are now free, and the Jalayirids hold the rest.', 'info');
+        tellAll('The Ilkhanate in Persia broke apart. Eretna in Anatolia and the Kartids in the east are now free, and the Jalayirids hold the rest.', 'info');
       }
     }
   }
@@ -124,18 +126,18 @@ function history1300(st, y, d) {
     });
     Object.keys(hit).forEach(function (id) { st.N[id].mp *= 0.4; });
     if (CB.onMapChange) CB.onMapChange();
-    if (pl) CB.msg('The Black Death: a terrible plague swept across Europe, North Africa and the Middle East. ' + (hit[pl] ? 'Many of our people died. Our provinces lost wealth and most of our manpower.' : 'Our lands were spared.'), hit[pl] ? 'bad' : 'info');
+    CB.humansOf().forEach(function (pl) { CB.msg('The Black Death: a terrible plague swept across Europe, North Africa and the Middle East. ' + (hit[pl] ? 'Many of our people died. Our provinces lost wealth and most of our manpower.' : 'Our lands were spared.'), hit[pl] ? 'bad' : 'info', '', -1, pl); });
   }
   // the Yuan dynasty falls and the Ming rises
   if (!st.flags.ming && y >= 1368 && d.m >= 1) {
     st.flags.ming = 1;
     var bj = CB.provByName('Beijing');
     if (st.N.MNG.alive && st.pv[bj].o === 'MNG') {
-      if (pl === 'MNG') { st.N.MNG.stab = Math.max(-3, st.N.MNG.stab - 2); CB.msg('Red Turban rebels rise across our empire (-2 stability).', 'bad'); }
+      if (H('MNG')) { st.N.MNG.stab = Math.max(-3, st.N.MNG.stab - 2); CB.msg('Red Turban rebels rise across our empire (-2 stability).', 'bad', '', -1, 'MNG'); }
       else {
         CB.releaseNation('MON', 'MNG', provs(['Karakorum', 'Kerulen', 'Selenge', 'Hulunbuir', 'Khorchin', 'Chahar', 'Hohhot', 'Ordos']), 'Northern Yuan', 'h');
         CB.rename('MNG', 'Ming', 'k');
-        if (pl) CB.msg('The Yuan dynasty fell. China is now ruled by the Ming, and the Mongols went back to the steppe as the Northern Yuan.', 'info');
+        tellAll('The Yuan dynasty fell. China is now ruled by the Ming, and the Mongols went back to the steppe as the Northern Yuan.', 'info');
       }
     }
   }
@@ -143,9 +145,9 @@ function history1300(st, y, d) {
 CB.eventsMonthly = function () {
   var st = S(); var y = CB.year(), d = CB.dateOf(st.day);
   // the player's random event
-  if (st.player && st.N[st.player].alive && Math.random() < 1 / 22 && y > CB.START_Y) CB.fireEvent(st.player);
+  CB.humansOf().forEach(function (h) { if (st.N[h] && st.N[h].alive && Math.random() < 1 / 22 && y > CB.START_Y) CB.fireEvent(h); });
   // computer nations: occasional small events
-  CB.NIDS.forEach(function (id) { if (id !== st.player && st.N[id].alive && Math.random() < 1 / 60) CB.fireEvent(id); });
+  CB.NIDS.forEach(function (id) { if (!CB.isHuman(id) && st.N[id].alive && Math.random() < 1 / 60) CB.fireEvent(id); });
   // history: the Sultan marches on Constantinople (spring 1453)
   if (!st.flags) st.flags = {};
   if (!st.flags.konst && (y > 1453 || (y === 1453 && d.m >= 3))) {
@@ -153,7 +155,7 @@ CB.eventsMonthly = function () {
     var k = CB.P.findIndex(function (p) { return p.n === 'Konstantinopolis'; });
     if (st.N.OTT.alive && st.N.BYZ.alive && st.pv[k].o === 'BYZ') {
       st.N.OTT.claims[k] = st.day + 25 * 365;
-      if (st.player === 'OTT') CB.msg('Our sultan claims Constantinople, the greatest city in the world. We can declare war on Byzantium without losing stability.', 'good', 'BYZ', k);
+      if (CB.isHuman('OTT')) CB.msg('Our sultan claims Constantinople, the greatest city in the world. We can declare war on Byzantium without losing stability.', 'good', 'BYZ', k, 'OTT');
       else if (!CB.atWar('OTT', 'BYZ')) { CB.declareWar('OTT', 'BYZ'); }
     }
   }
@@ -161,36 +163,38 @@ CB.eventsMonthly = function () {
   if (!st.flags.press && y >= 1456) {
     st.flags.press = 1;
     CB.NIDS.forEach(function (id) { if (st.N[id].alive && CB.NS[id].t === 'w') st.N[id].rp[0] += 30; });
-    if (st.player && CB.NS[st.player].t === 'w') CB.msg('Printed books are spreading from Mainz. Our scholars learn faster (+30 Statecraft progress).', 'good');
+    tellAll('Printed books are spreading from Mainz. Our scholars learn faster (+30 Statecraft progress).', 'good', '', -1, function (h) { return CB.NS[h].t === 'w'; });
   }
   // reformation
   if (!st.flags.ref && y >= 1517 && d.m >= 9) {
     st.flags.ref = 1;
-    PROT.forEach(function (id) { if (id !== st.player && st.N[id] && st.N[id].alive && st.N[id].rel === 'cat' && Math.random() < 0.7) { st.N[id].rel = 'prot'; CB.provsOf(id).forEach(function (p) { if (Math.random() < 0.6) st.pv[p].r = 'prot'; }); } });
-    if (st.player && st.N[st.player].rel === 'cat' && CB.NS[st.player].t === 'w' && CB.onEvent) {
+    PROT.forEach(function (id) { if (!CB.isHuman(id) && st.N[id] && st.N[id].alive && st.N[id].rel === 'cat' && Math.random() < 0.7) { st.N[id].rel = 'prot'; CB.provsOf(id).forEach(function (p) { if (Math.random() < 0.6) st.pv[p].r = 'prot'; }); } });
+    var refH = CB.humansOf().filter(function (h) { return st.N[h] && st.N[h].alive && st.N[h].rel === 'cat' && CB.NS[h].t === 'w'; });
+    CB.humansOf().forEach(function (h) { if (refH.indexOf(h) < 0) CB.msg('The Reformation began: several northern realms turned Protestant.', 'info', '', -1, h); });
+    if (refH.length && CB.onEvent) {
       var ev = { id: 'ref', t: 'A monk challenges the Church', e: '📜', o: [
         { t: 'Stay loyal to the Pope', fx: function (id) { S().N[id].pres += 10; return '+10 prestige'; } },
         { t: 'Join the new Protestant faith', fx: function (id) { var n = S().N[id]; n.rel = 'prot'; n.stab = Math.max(-3, n.stab - 1); CB.provsOf(id).forEach(function (p) { if (Math.random() < 0.5) S().pv[p].r = 'prot'; }); return 'Your faith is now Protestant. -1 stability while the provinces convert.'; } }] };
-      CB.onEvent(ev, 'A monk named Martin Luther posted ideas that split the Church. Many rulers in the north are leaving the Pope. What will we do?', {});
-    } else if (st.player) CB.msg('The Reformation began: several northern realms turned Protestant.', 'info');
+      refH.forEach(function (h) { CB.onEvent(ev, 'A monk named Martin Luther posted ideas that split the Church. Many rulers in the north are leaving the Pope. What will we do?', {}, h); });
+    }
   }
   if (st.sy === 1300) history1300(st, y, d);
   // steam and factories
   if (!st.flags.ind && y >= 1760) {
     st.flags.ind = 1;
     CB.NIDS.forEach(function (id) { var n = st.N[id]; if (n.alive && CB.NS[id].t === 'w') { n.rp[0] += 80; n.rp[1] += 40; } });
-    if (st.player) CB.msg('Steam engines and factories are spreading from Britain. Western realms research faster (+80 Statecraft, +40 Seafaring progress).', 'info');
+    tellAll('Steam engines and factories are spreading from Britain. Western realms research faster (+80 Statecraft, +40 Seafaring progress).', 'info');
   }
   // railways and steamships
   if (!st.flags.rail && y >= 1830) {
     st.flags.rail = 1;
     CB.NIDS.forEach(function (id) { var n = st.N[id]; if (n.alive) { n.rp[1] += 60; n.rp[2] += 60; } });
-    if (st.player) CB.msg('Railways and steamships are changing the world. Every nation gets +60 Seafaring and +60 Warfare progress.', 'info');
+    tellAll('Railways and steamships are changing the world. Every nation gets +60 Seafaring and +60 Warfare progress.', 'info');
   }
   // the New World is found
   if (!st.flags.nw && y >= 1492 && d.m >= 9) {
     st.flags.nw = 1;
-    if (st.player && ['w'].indexOf(CB.NS[st.player].t) >= 0) CB.msg('Sailors have reached lands across the ocean. With Seafaring 7, our ships can cross oceans and settle far coasts.', 'info');
+    tellAll('Sailors have reached lands across the ocean. With Seafaring 7, our ships can cross oceans and settle far coasts.', 'info', '', -1, function (h) { return CB.NS[h].t === 'w'; });
   }
 };
 })();

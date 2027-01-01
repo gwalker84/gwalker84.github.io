@@ -40,6 +40,12 @@ a{color:#ffd98a}
 #spd i.on{background:var(--gold)}
 #pauseBtn.paused{background:#7c2a24;border-color:#b0483f}
 /* side buttons */
+.tog{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mut);cursor:pointer}.tog input{width:20px;height:20px}
+.ttree{overflow-x:auto;padding:4px 0 8px}.trow{display:flex;align-items:center;gap:0;margin:10px 0;min-width:max-content}.trow .tl0{width:96px;flex:none;font-size:13px;color:var(--mut)}.tnode{flex:none;width:92px;min-height:54px;padding:5px 6px;border-radius:9px;border:1px solid var(--line);font-size:11.5px;line-height:1.25;background:rgba(0,0,0,.25);position:relative}.tnode b{display:block;font-size:11px;color:var(--mut)}.tnode.done{background:rgba(111,211,106,.14);border-color:rgba(111,211,106,.5)}.tnode.next{background:rgba(232,200,112,.18);border-color:var(--gold);box-shadow:0 0 0 2px rgba(232,200,112,.25)}.tlink{flex:none;width:14px;height:2px;background:var(--line)}.tlink.done{background:rgba(111,211,106,.6)}
+table.led{width:100%;border-collapse:collapse;font-size:13px}table.led th{position:sticky;top:0;background:var(--panel);text-align:right;padding:6px 4px;cursor:pointer;white-space:nowrap;color:var(--mut)}table.led th:first-child,table.led td:first-child{text-align:left}table.led td{padding:6px 4px;text-align:right;border-top:1px solid rgba(255,255,255,.06)}table.led tr.me td{background:rgba(232,200,112,.12)}table.led th.on{color:var(--gold)}table.led tr{cursor:pointer}
+.ach{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;border:1px solid var(--line);margin:6px 0}.ach .ae{font-size:26px;width:36px;text-align:center}.ach.off{opacity:.55;filter:grayscale(.7)}.ach small{display:block;color:var(--mut)}
+.swatch{width:34px;height:34px;min-width:34px;min-height:34px;flex:0 0 34px;max-width:34px;border-radius:50%;padding:0;border:2px solid transparent}.swatch.on{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}.symb{min-width:40px;font-size:18px}
+.traits{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}.trait{font-size:12.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}.trait.good{background:rgba(111,211,106,.13);border-color:rgba(111,211,106,.45)}.trait.bad{background:rgba(229,83,75,.13);border-color:rgba(229,83,75,.45)}ul.tl{margin:4px 0 0 18px;padding:0;font-size:13px;line-height:1.45}
 #modes{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;display:flex;gap:0;flex-wrap:wrap;max-width:60vw;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 #modes button{min-width:44px;min-height:40px;padding:4px 10px;background:none;border:1px solid transparent;border-radius:9px}
 #modes button.on{background:rgba(232,200,112,.16);border-color:rgba(232,200,112,.55);box-shadow:none}
@@ -165,6 +171,7 @@ a{color:#ffd98a}
     <button id="fastBtn" type="button" aria-label="Faster">+</button>
     <button id="pauseBtn" type="button" aria-label="Pause or play">▶</button>
     <span id="date"></span>
+    <button id="muteBtn" type="button" aria-label="Sound on or off">🔊</button>
     <button id="menuBtn" type="button" aria-label="Menu">☰</button>
   </div>
 </div>
@@ -174,6 +181,8 @@ a{color:#ffd98a}
   <button type="button" data-m="ter" title="Terrain">⛰️<span>Terrain</span></button>
   <button type="button" data-m="dev" title="Wealth">💰<span>Wealth</span></button>
   <button type="button" data-m="rel" title="Faith">🙏<span>Faith</span></button>
+  <button type="button" data-m="trade" title="Trade routes and markets">🐪<span>Trade</span></button>
+  <button type="button" data-m="ally" title="Alliances">🛡️<span>Alliances</span></button>
 </div>
 <div id="dock" class="hide">
   <button type="button" id="realmBtn">👑<span> Realm</span></button>
@@ -203,9 +212,11 @@ a{color:#ffd98a}
     <div class="stack">
       <button type="button" class="gold hide" id="tContinue">Continue</button>
       <button type="button" id="tNew">New game</button>
+      <button type="button" id="tFriends">👥 Play with friends</button>
       <button type="button" id="tLoad">Load a saved game</button>
       <button type="button" id="tHow">How to play</button>
-      <div class="row" style="justify-content:space-between"><button type="button" id="tGfx" style="flex:1">Graphics: Fancy</button><button type="button" id="tSnd" style="flex:1">🔊 Sound on</button></div>
+      <button type="button" id="tAch">🏆 Goals to chase</button>
+      <div class="row" style="justify-content:space-between"><button type="button" id="tGfx" style="flex:1">Graphics: Fancy</button><button type="button" id="tSnd" style="flex:1">🔊 Sounds on</button><button type="button" id="tMus" style="flex:1">🎵 Music on</button></div>
       <a href="/labs/" style="text-align:center;padding:8px">← Walker Labs home</a>
     </div>
     <p class="sub" style="text-align:center;margin-top:18px">Just for fun. Nothing here counts for a grade. Map from Natural Earth (public domain).</p>
@@ -223,6 +234,7 @@ a{color:#ffd98a}
     </div>
     <div class="card">
       <div id="pickInfo" class="sub">Tap a nation to read about it.</div>
+      <div class="row"><button type="button" id="pickCustom">🚩 Make your own nation</button><label class="tog"><input type="checkbox" id="pickFog" checked> 🌫️ Unknown world: explorers must map far lands</label></div>
       <div class="row"><label class="sub">Computer nations:</label><button type="button" class="sm" data-diff="easy">Calm</button><button type="button" class="sm on" data-diff="normal">Normal</button><button type="button" class="sm" data-diff="hard">Warlike</button></div>
       <div class="row"><button type="button" id="pickBack">← Back</button><button type="button" id="pickWatch">👁 Just watch</button><button type="button" class="gold" id="pickGo" disabled>Start</button></div>
     </div>
@@ -236,6 +248,11 @@ a{color:#ffd98a}
 <script src="sim.js"></script>
 <script src="ai.js"></script>
 <script src="events.js"></script>
+<script src="more.js"></script>
+<script src="navy.js"></script>
+<script src="audio.js"></script>
 <script src="render.js"></script>
+<script src="firebase-config.js"></script>
+<script src="net.js"></script>
 <script src="ui.js"></script>
 </body></html>

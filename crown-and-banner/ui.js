@@ -12,6 +12,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 function fmt(n) { n = Math.round(n); return Math.abs(n) >= 10000 ? (n / 1000).toFixed(0) + 'k' : Math.abs(n) >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n); }
 function sgn(n, d) { var v = (Math.round(n * (d ? 10 : 1)) / (d ? 10 : 1)); return (v >= 0 ? '+' : '') + v; }
 var SPEEDS = [1, 2.5, 6, 14, 30];
+CB.localId = function () { return CB.S ? CB.S.player : null; };
 var G = { running: false, acc: 0, last: 0, panel: null, stack: [], gfxChosen: !!opts.gfx, pickId: null, diff: 'normal', battleId: null };
 
 // ---------------- boot ----------------
@@ -23,6 +24,7 @@ function boot() {
   hookSim();
   bindInput();
   bindUI();
+  if (CB.Audio) { CB.Audio.music = opts.music !== false && opts.snd !== false; CB.Audio.sfx = opts.snd !== false; var un = function () { CB.Audio.unlock(); if (!CB.Audio.music) CB.Audio.setMusic(false); window.removeEventListener('pointerdown', un, true); window.removeEventListener('keydown', un, true); }; window.addEventListener('pointerdown', un, true); window.addEventListener('keydown', un, true); }
   $('loading').classList.add('hide');
   showTitle();
   requestAnimationFrame(loop);
@@ -34,6 +36,7 @@ function layout() { var t = $('top'); document.documentElement.style.setProperty
 var actx = null;
 function snd(kind) {
   if (opts.snd === false) return;
+  if (CB.Audio) { CB.Audio.sfxPlay(kind); return; }
   try {
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
     var t = actx.currentTime, o = actx.createOscillator(), gn = actx.createGain();
@@ -51,6 +54,7 @@ function snd(kind) {
 function hookSim() {
   CB.onMsg = function (m) {
     if (!CB.S.player || G.screen !== 'game') return;
+    if (m.o && m.o !== CB.localId()) return;
     if (m.k === 'info' && !/declared war|fallen|Rebels/.test(m.t)) { if (m.t.length < 4) return; }
     toast(m.t, m.k, m.p);
     if (m.k === 'war') { snd('war'); pause(true); }
@@ -58,14 +62,15 @@ function hookSim() {
   };
   CB.onMapChange = function () { R.mapChanged(); };
   CB.onWar = function () { R.mapChanged(); refreshPanel(); };
-  CB.onBattle = function (b) { G.battleId = b.id; snd('battle'); };
+  CB.onBattle = function (b, owners) { if (owners && owners.indexOf(CB.localId()) < 0) return; G.battleId = b.id; snd('battle'); };
+  CB.onSeaBattle = function () { snd('cannon'); };
   CB.onBattleEnd = function () { };
-  CB.onEvent = function (ev, text, ctx) { pause(true); showEvent(ev, text, ctx); };
-  CB.onPeaceOffer = function (w, side, terms, from, concession) { pause(true); showPeaceOffer(w, side, terms, from, concession); };
-  CB.onAsk = function (kind, from) { if (kind === 'alliance') { pause(true); askAlliance(from); } };
-  CB.onPlayerDead = function () { pause(true); setTimeout(showDead, 200); };
+  CB.onEvent = function (ev, text, ctx, id) { if (id && id !== CB.localId()) { if (CB.Net && CB.Net.forwardEvent) CB.Net.forwardEvent(id, ev, text, ctx); else CB.applyEvent(ev, 0, ctx, id); return; } if (!CB.Net || !CB.Net.role) pause(true); showEvent(ev, text, ctx); };
+  CB.onPeaceOffer = function (w, side, terms, from, concession, to) { if (to && to !== CB.localId()) { if (CB.Net && CB.Net.forwardPeace) CB.Net.forwardPeace(to, w, side, terms, from, concession); return; } if (!CB.Net || !CB.Net.role) pause(true); showPeaceOffer(w, side, terms, from, concession); };
+  CB.onAsk = function (kind, from, to) { if (to && to !== CB.localId()) { if (CB.Net && CB.Net.forwardAsk) CB.Net.forwardAsk(to, kind, from); return; } if (kind === 'alliance') { if (!CB.Net || !CB.Net.role) pause(true); askAlliance(from); } };
+  CB.onPlayerDead = function (id) { if (id && id !== CB.localId()) return; if (!CB.Net || !CB.Net.role) pause(true); setTimeout(showDead, 200); };
   CB.onEnd = function () { pause(true); showEnd(); };
-  CB.onNewYear = function () { autosave(); };
+  CB.onNewYear = function () { autosave(); checkAch(); };
 }
 
 // ---------------- title and nation pick ----------------
@@ -91,7 +96,7 @@ var STARTS1300 = ['FRA', 'ENG', 'CAS', 'POR', 'OTT', 'BYZ', 'VEN', 'MOS', 'LIT',
 var STARTS = ['FRA', 'OTT', 'CAS', 'ENG', 'MOS', 'BYZ', 'VEN', 'POR', 'POL', 'MNG', 'AZT', 'INC', 'VIJ', 'MAL', 'ETH', 'CHE', 'JAP', 'TIM'];
 // the start year: 1300 (the age of the Mongol khans) or 1453 (the fall of Constantinople)
 function setPickStart(y) {
-  G.start = y; G.pickId = null; R.sel = -1;
+  G.start = y; G.pickId = null; R.sel = -1; G.pickMode = ''; R.hiProvs = null; $('pickGo').textContent = 'Start';
   CB.newGame(null, { noHist: true, start: y }); CB.S.paused = true; R.mapChanged();
   [].forEach.call(document.querySelectorAll('#pickStart button'), function (b) { b.classList.toggle('on', +b.dataset.start === y); });
   $('pickInfo').textContent = y === 1300 ? 'The Mongol khans rule from China to Russia, the Ottomans are one small Turkish land, and the Black Death is coming. Tap a nation to read about it.' : 'Constantinople is about to fall, ships are reaching for new oceans, and Spain and Portugal look west. Tap a nation to read about it.';
@@ -177,8 +182,53 @@ function pickInfo(id) {
   $('pickInfo').innerHTML = '<b style="font-family:Cinzel;font-size:18px;color:#ffe3a0">' + esc(NS[id].n) + '</b><br>' + (bl ? esc(bl) + '<br>' : '') +
     '<span class="sub">' + CB.GOV[NS[id].g] + ' · ' + CB.REL[NS[id].r] + ' · ruler ' + esc(n.ruler.n) + ' · wealth ' + CB.devOf(id) + ' · army ' + fmt(CB.S.A.filter(function (a) { return a.o === id; }).reduce(function (t, a) { return t + CB.menOf(a); }, 0)) + ' men</span>';
 }
-function startGame(id) {
-  CB.newGame(id, { diff: G.diff, start: G.start || 1300 });
+// ---------- design your own nation ----------
+var CU_COLS = ['#b03a3a', '#d9742b', '#e0b62c', '#5b9a3a', '#2f7d6a', '#2f6fb0', '#3a3f9a', '#7a3a9a', '#b04a8a', '#6b4a2a', '#2a2a2a', '#e8e0c8'];
+var CU_COLS2 = ['#f2e6c0', '#ffffff', '#e8c870', '#1a1a1a', '#b03a3a', '#2f6fb0', '#5b9a3a', '#7a3a9a'];
+function customDesigner() {
+  var d = G.custom || (G.custom = { n: 'New Realm', c: '#2f6fb0', c2: '#f2e6c0', pat: 1, sym: '★', r: 'cat', g: 'k', rn: 'Queen Aldis', ra: 3, rd: 3, rm: 3, tr: [], size: 3 });
+  var left = 9 - d.ra - d.rd - d.rm;
+  var h = '<h2>🚩 Make your own nation</h2><div style="text-align:left;max-height:64vh;overflow:auto">';
+  h += '<div class="row" style="align-items:center"><canvas id="cuFlag" width="84" height="96"></canvas><div class="grow"><label class="sub" for="cuName">Name</label><input id="cuName" maxlength="28" value="' + esc(d.n) + '" style="width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);padding:6px 10px;font:16px Lexend"></div></div>';
+  h += '<p class="sub">Main color</p><div class="row">' + CU_COLS.map(function (c) { return '<button type="button" class="swatch' + (d.c === c ? ' on' : '') + '" data-cu="c" data-v="' + c + '" style="background:' + c + '" aria-label="Color"></button>'; }).join('') + '</div>';
+  h += '<p class="sub">Second color</p><div class="row">' + CU_COLS2.map(function (c) { return '<button type="button" class="swatch' + (d.c2 === c ? ' on' : '') + '" data-cu="c2" data-v="' + c + '" style="background:' + c + '" aria-label="Second color"></button>'; }).join('') + '</div>';
+  h += '<p class="sub">Pattern</p><div class="row">' + CB.FLAG_PATS.map(function (n, k) { return '<button type="button" class="sm' + (d.pat === k ? ' on' : '') + '" data-cu="pat" data-v="' + k + '">' + esc(n) + '</button>'; }).join('') + '</div>';
+  h += '<p class="sub">Symbol</p><div class="row">' + CB.FLAG_SYMS.map(function (y) { return '<button type="button" class="sm symb' + (d.sym === y ? ' on' : '') + '" data-cu="sym" data-v="' + y + '">' + (y || 'None') + '</button>'; }).join('') + '</div>';
+  h += '<p class="sub">Faith</p><div class="row">' + Object.keys(CB.REL).map(function (r) { return '<button type="button" class="sm' + (d.r === r ? ' on' : '') + '" data-cu="r" data-v="' + r + '">' + CB.REL[r] + '</button>'; }).join('') + '</div>';
+  h += '<p class="sub">Government</p><div class="row">' + ['k', 'r', 't', 'h', 'tr'].map(function (g) { return '<button type="button" class="sm' + (d.g === g ? ' on' : '') + '" data-cu="g" data-v="' + g + '">' + CB.GOV[g] + '</button>'; }).join('') + '</div>';
+  h += '<p class="sub">Ruler</p><input id="cuRuler" maxlength="24" value="' + esc(d.rn) + '" style="width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);padding:6px 10px;font:15px Lexend">';
+  h += '<p class="sub">Skills (' + left + ' points left to spend)</p>';
+  [['ra', '📜 Statecraft'], ['rd', '⛵ Seafaring'], ['rm', '🗡️ Warfare']].forEach(function (x) { h += '<div class="row" style="align-items:center"><span style="flex:1">' + x[1] + ': <b>' + d[x[0]] + '</b></span><button type="button" class="sm" data-cu="-" data-v="' + x[0] + '"' + (d[x[0]] <= 0 ? ' disabled' : '') + '>−</button><button type="button" class="sm" data-cu="+" data-v="' + x[0] + '"' + (d[x[0]] >= 6 || left <= 0 ? ' disabled' : '') + '>+</button></div>'; });
+  h += '<p class="sub">One good trait for the ruler (optional)</p><div class="row">' + ['war', 'bld', 'sch', 'dip', 'mer', 'jus'].map(function (t) { var T = CB.TRAITS[t]; return '<button type="button" class="sm' + (d.tr[0] === t ? ' on' : '') + '" data-cu="tr" data-v="' + t + '" title="' + esc(T.d) + '">' + T.e + ' ' + T.n + '</button>'; }).join('') + '</div>';
+  h += '<p class="sub">Size at the start</p><div class="row">' + [[1, '1 province'], [3, '3 provinces'], [5, '5 provinces']].map(function (x) { return '<button type="button" class="sm' + (d.size === x[0] ? ' on' : '') + '" data-cu="size" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  h += '</div><div class="opts"><button type="button" class="gold" id="cuGo">Pick a place on the map →</button><button type="button" id="cuNo">Cancel</button></div>';
+  modal(h);
+  R.flag($('cuFlag'), d);
+  var keep = function () { d.n = $('cuName').value.trim() || 'New Realm'; d.rn = $('cuRuler').value.trim() || 'Our founder'; };
+  [].forEach.call(document.querySelectorAll('#modalBox [data-cu]'), function (b) {
+    b.onclick = function () { keep(); var k = b.dataset.cu, v = b.dataset.v;
+      if (k === '+') d[v] = Math.min(6, d[v] + 1); else if (k === '-') d[v] = Math.max(0, d[v] - 1);
+      else if (k === 'pat' || k === 'size') d[k] = +v; else if (k === 'tr') d.tr = d.tr[0] === v ? [] : [v]; else d[k] = v;
+      customDesigner(); };
+  });
+  $('cuName').oninput = function () { d.n = $('cuName').value; };
+  $('cuGo').onclick = function () { keep(); closeModal(); G.pickMode = 'custom'; G.customP = -1; $('pickGo').disabled = true; $('pickGo').textContent = 'Start as ' + d.n; $('pickInfo').innerHTML = '🚩 <b>' + esc(d.n) + '</b>: tap any land province on the map to found your nation there. ' + (d.size > 1 ? 'It also takes up to ' + (d.size - 1) + ' provinces next to it.' : ''); hint('Tap a province on the map to place ' + d.n + '.', 4000); };
+  $('cuNo').onclick = closeModal;
+}
+function colorNear(a, b) { if (!a || !b) return false; var h = function (c, k) { return parseInt(c.slice(1 + k * 2, 3 + k * 2), 16); }; var d = 0; for (var k = 0; k < 3; k++) d += Math.abs(h(a, k) - h(b, k)); return d < 90; }
+function customSpot(i) {
+  var d = G.custom; if (!d) return;
+  var why = CB.customCheck(i); if (why) { $('pickInfo').textContent = why; return; }
+  G.customP = i; R.sel = i; R.hiProvs = CB.customLands(i, d.size); R.dirty = true;
+  var o = CB.S.pv[i].o;
+  $('pickInfo').innerHTML = '🚩 <b>' + esc(d.n) + '</b> will start in <b>' + esc(P[i].n) + '</b>' + (R.hiProvs.length > 1 ? ' and ' + (R.hiProvs.length - 1) + ' more province' + (R.hiProvs.length > 2 ? 's' : '') : '') + (o ? ', taken from ' + esc(NS[o].n) + '. They will sign a 5-year truce with you.' : ', on empty land.') + ' Tap another province to move it, or press Start.' + (o && colorNear(d.c, NS[o].c) ? '<br>🎨 Your color looks a lot like ' + esc(NS[o].n) + '\'s. You could pick another in the designer so your land stands out.' : '');
+  $('pickGo').disabled = false;
+}
+function startGame(id, extra) {
+  var o = { diff: G.diff, start: G.start || 1300, fog: $('pickFog').checked && !!id };
+  if (extra) for (var k in extra) o[k] = extra[k];
+  CB.newGame(id, o);
+  G.achGot = {};
   CB.S.paused = true; CB.S.speed = 2;
   G.screen = 'game';
   $('pick').classList.add('hide');
@@ -227,7 +277,8 @@ function simStep() {
   var now = performance.now();
   var dt = Math.min(0.5, (now - (G.simLast || now)) / 1000); G.simLast = now;
   var modalOpen = !$('modal').classList.contains('hide');
-  if (G.screen !== 'game' || S.paused || modalOpen) { G.acc = 0; return; }
+  if (CB.Net && CB.Net.role === 'guest') { G.acc = 0; return; }
+  if (G.screen !== 'game' || S.paused || (modalOpen && !(CB.Net && CB.Net.role))) { G.acc = 0; return; }
   G.acc += dt * SPEEDS[S.speed - 1];
   var n = 0;
   while (G.acc >= 1 && n < 16) { G.acc -= 1; CB.tick(); n++; if (performance.now() - now > 28) { G.acc = Math.min(G.acc, 1); break; } if (S.paused) break; }
@@ -236,8 +287,10 @@ function simStep() {
 setInterval(simStep, 40);
 function loop(now) {
   requestAnimationFrame(loop);
+  if (CB.Net && CB.Net.role === 'host') CB.Net.tickHost();
   var S = CB.S; if (!S) return;
   var running = G.screen === 'game' && !S.paused;
+  if (G.ticked && CB.fogDirty && now - (G.fogAt || 0) > 1500) { CB.fogDirty = false; G.fogAt = now; R.mapChanged(); }
   if (G.ticked) { G.ticked = false; if (now - lastHud > 200) { hud(); lastHud = now; } if (now - lastPanel > 700) { refreshPanel(true); lastPanel = now; } updateBattleBox(); }
   var anim = running ? R.hq : (R.hq && R.selArmy && G.screen === 'game');
   var minGap = running ? (R.hq ? 40 : 60) : (R.dirty ? 16 : 80);
@@ -247,7 +300,8 @@ function loop(now) {
     if (!perf.done && !G.gfxChosen && running && R.hq && gap < 2000) { perf.n++; perf.sum += gap; if (perf.n >= 90) { var avg = perf.sum / perf.n; perf.n = 0; perf.sum = 0; if (avg > 110) { perf.done = true; R.setHq(false); toast('The game switched to Simple graphics to run faster. You can change it in the ☰ menu.', 'info'); } } }
   }
 }
-function pause(on) { var S = CB.S; S.paused = on === undefined ? !S.paused : on; G.acc = 0; hud(); }
+function setSpeed(v) { v = Math.max(1, Math.min(5, v)); if (CB.Net && CB.Net.role === 'guest') { CB.Net.cmdClock({ speed: v }); return; } CB.S.speed = v; hud(); if (CB.Net && CB.Net.role === 'host') CB.Net.clockChanged(); }
+function pause(on) { var S = CB.S; var v = on === undefined ? !S.paused : on; if (CB.Net && CB.Net.role === 'guest') { if (on === undefined) CB.Net.cmdClock({ paused: v }); return; } S.paused = v; G.acc = 0; hud(); if (CB.Net && CB.Net.role === 'host') CB.Net.clockChanged(); }
 
 // ---------------- input ----------------
 var ptrs = {}, drag = null, pinch = null, moved = false, downAt = 0, armyDrag = null;
@@ -256,8 +310,8 @@ function dropArmy() {
   if (i < 0 || i === a0.p) { selectArmy(a0); return; }
   // armies dragged together from one spot march as one
   var here = d.list.filter(function (a) { return a.p === a0.p && !a.path.length && S.A.indexOf(a) >= 0; });
-  if (here.length > 1 && here.indexOf(a0) >= 0) here.forEach(function (o) { if (o !== a0) { a0.regs = a0.regs.concat(o.regs); S.A.splice(S.A.indexOf(o), 1); } });
-  if (CB.moveArmy(a0, i)) { snd('click'); selectArmy(a0); }
+  if (here.length > 1 && here.indexOf(a0) >= 0) CB.joinArmies(a0, here.filter(function (o) { return o !== a0; }));
+  if (CB.moveArmy(a0, i)) { snd('march'); selectArmy(a0); }
   else toast('Your army cannot reach ' + P[i].n + '. You may need permission to cross, or a sea route.', 'info');
   R.dirty = true;
 }
@@ -318,12 +372,12 @@ function bindInput() {
     if (!$('modal').classList.contains('hide')) { if (e.key === 'Escape') closeModal(); return; }
     var k = e.key;
     if (k === ' ') { e.preventDefault(); pause(); }
-    else if (k >= '1' && k <= '5') { CB.S.speed = +k; hud(); }
+    else if (k >= '1' && k <= '5') setSpeed(+k);
     else if (k === '+' || k === '=') R.zoomAt(innerWidth / 2, innerHeight / 2, 1.25);
     else if (k === '-' || k === '_') R.zoomAt(innerWidth / 2, innerHeight / 2, 0.8);
     else if (k === 'Escape') { if (R.selArmy) { R.selArmy = null; R.dirty = true; closePanel(); } else closePanel(); }
     else if (/^Arrow|^[wasd]$/i.test(k)) { var s = 80 / R.cam.z; if (k === 'ArrowLeft' || k === 'a') R.cam.x -= s; if (k === 'ArrowRight' || k === 'd') R.cam.x += s; if (k === 'ArrowUp' || k === 'w') R.cam.y -= s; if (k === 'ArrowDown' || k === 's') R.cam.y += s; R.clampCam(); R.dirty = true; e.preventDefault(); }
-    else if (k === 'm') { var ms = ['pol', 'dip', 'ter', 'dev', 'rel']; setMode(ms[(ms.indexOf(R.mode) + 1) % ms.length]); }
+    else if (k === 'm') { var ms = ['pol', 'dip', 'ter', 'dev', 'rel', 'trade', 'ally']; setMode(ms[(ms.indexOf(R.mode) + 1) % ms.length]); }
     else if (k === 'r') openPanel('realm');
     else if (k === 'Tab' || k === '.' || k === ',') { e.preventDefault(); cycleArmy(k === ',' || e.shiftKey ? -1 : 1); }
     else if (k === 'f') openPanel('armies');
@@ -337,6 +391,7 @@ function hover(x, y) {
   if (i < 0) { tip.classList.add('hide'); R.pathPreview = null; return; }
   var S = CB.S, pv = S.pv[i];
   var t = P[i].n + (pv.o ? ' · ' + NS[pv.o].n : P[i].x ? ' · wasteland' : ' · empty land');
+  if (S.fog && CB.localId() && !CB.known(CB.localId(), i)) t = 'Unknown land';
   if (pv.c && pv.c !== pv.o) t += ' (held by ' + (pv.c === 'REB' ? 'rebels' : NS[pv.c].n) + ')';
   var a = R.selArmy && CB.armyById(R.selArmy);
   if (a && a.o === S.player && i !== a.p) {
@@ -348,11 +403,19 @@ function hover(x, y) {
   tip.textContent = t; tip.style.left = (x + 14) + 'px'; tip.style.top = (y + 12) + 'px'; tip.classList.remove('hide');
 }
 function tap(x, y, right) {
+  if (G.screen === 'pick' && G.pickMode === 'custom') { customSpot(R.pick(x, y)); return; }
   if (G.screen === 'pick') { var ip = R.pick(x, y); if (ip >= 0 && CB.S.pv[ip].o) { G.pickId = CB.topLord(CB.S.pv[ip].o) === CB.S.pv[ip].o ? CB.S.pv[ip].o : CB.S.pv[ip].o; listPick(); pickInfo(G.pickId); R.sel = ip; R.dirty = true; } return; }
   if (G.screen !== 'game') return;
   var S = CB.S;
   // battle icon?
   var bt = S.battles.find(function (b) { var p = R.worldToScreen(P[b.p].lx, P[b.p].ly); return Math.hypot(p[0] - x, p[1] - 16 - y) < 22; });
+  var fl = R.fleetAt(x, y), sf = R.selFleet && CB.fleetById(R.selFleet);
+  if (fl && !(sf && fl.id === sf.id)) { selectFleet(fl); return; }
+  if (fl && sf && fl.id === sf.id) { R.selFleet = null; R.dirty = true; closePanel(); return; }
+  if (sf && sf.o === CB.localId()) {
+    var ip2 = R.pick(x, y);
+    if (ip2 >= 0) { if (!P[ip2].co) { toast('Fleets sail to coastal provinces. Tap a province by the sea.', 'info'); return; } if (CB.moveFleet(sf, ip2)) { snd('sail'); R.fleetPreview = null; R.dirty = true; refreshPanel(); } else toast('Our fleet cannot reach ' + P[ip2].n + '. Crossing open ocean needs Seafaring 7.', 'info'); return; }
+  }
   var a = R.armyAt(x, y);
   var sel = R.selArmy && CB.armyById(R.selArmy);
   if (a && (!sel || a.o === S.player || !right)) {
@@ -364,11 +427,11 @@ function tap(x, y, right) {
   var i = R.pick(x, y);
   if (sel && sel.o === S.player && i >= 0) {
     if (i === sel.p && !sel.path.length) { openProv(i); return; }
-    if (CB.moveArmy(sel, i)) { snd('click'); R.pathPreview = null; R.dirty = true; refreshPanel(); }
+    if (CB.moveArmy(sel, i)) { snd('march'); R.pathPreview = null; R.dirty = true; refreshPanel(); }
     else toast(sel.ret ? 'This army is retreating and cannot take orders.' : CB.inBattle(sel) ? 'This army is fighting a battle.' : 'Your army cannot reach ' + P[i].n + '. You may need permission to cross, or a sea route.', 'info');
     return;
   }
-  if (i < 0) { R.sel = -1; R.selArmy = null; R.dirty = true; closePanel(); return; }
+  if (i < 0) { R.sel = -1; R.selArmy = null; R.selFleet = null; R.dirty = true; closePanel(); return; }
   openProv(i);
 }
 function myArmies() { var S = CB.S; return S.A.filter(function (a) { return a.o === S.player && a.regs.length; }); }
@@ -433,7 +496,7 @@ function armiesPanel() {
     var stack = {}; list.forEach(function (a) { if (!a.path.length && !a.ret && !CB.inBattle(a)) (stack[a.p] = stack[a.p] || []).push(a); });
     var canJoin = Object.keys(stack).some(function (p) { return stack[p].length > 1; });
     var allAuto = list.every(function (a) { return a.auto; });
-    h += '<div class="row">' + (canJoin ? B(btn('🔗 Join armies that share a province', function () { Object.keys(stack).forEach(function (p) { var l = stack[p]; if (l.length < 2) return; var a0 = l[0]; l.slice(1).forEach(function (o) { a0.regs = a0.regs.concat(o.regs); S.A.splice(S.A.indexOf(o), 1); }); }); }, 'sm')) : '') + B(btn(allAuto ? '🤖 Stop the computer leading them' : '🤖 Let the computer lead all', function () { list.forEach(function (a) { a.auto = !allAuto; }); }, 'sm' + (allAuto ? ' on' : ''))) + '</div><div class="list" style="margin-top:8px">';
+    h += '<div class="row">' + (canJoin ? B(btn('🔗 Join armies that share a province', function () { return CB.joinStacks(me); }, 'sm')) : '') + B(btn(allAuto ? '🤖 Stop the computer leading them' : '🤖 Let the computer lead all', function () { return CB.setAllAuto(me, !allAuto); }, 'sm' + (allAuto ? ' on' : ''))) + '</div><div class="list" style="margin-top:8px">';
     list.forEach(function (a) {
       var st = armyStatus(a), cnt = { i: 0, c: 0, a: 0 }, mor = 0, mm = CB.maxMorale(a.o);
       a.regs.forEach(function (r) { cnt[r.t]++; mor += Math.max(0, r.m); }); var mf = mor / (mm * a.regs.length);
@@ -442,30 +505,94 @@ function armiesPanel() {
     });
     h += '</div>';
   }
-  h += '<p class="sub">Tip: press Tab to jump from army to army, or drag an army onto a province to march.</p>';
+  h += '<p class="sub">Tip: press Tab to jump from army to army, or drag an army onto a province to march.</p></div>';
+  h += navySec(me);
+  h += '<div class="row">' + B(btn('💰 Hire soldiers', function () { openPanel('realm', 'court'); }, 'sm')) + B(btn('⭐ Generals', function () { openPanel('realm', 'court'); }, 'sm')) + '</div>';
+  return h;
+}
+function shipBlock(p) {
+  var me = CB.localId(), n = G.sn || 1, h = '<div class="rn"><span class="sub">How many:</span>';
+  [1, 3, 5, 10].forEach(function (k) { h += B(btn(String(k), function () { G.sn = k; }, 'sm' + (n === k ? ' on' : ''))); });
+  h += '</div><div class="row">';
+  ['w', 'l'].forEach(function (t) {
+    var r = CB.canBuildShip(me, p, t), u = CB.SHIP[t];
+    h += B(btn((t === 'w' ? '🚢 ' : '⛵ ') + CB.shipName(t) + (n > 1 ? ' ×' + n : '') + '<small>' + (r.ok ? (u.cost * n) + ' gold · ' + (t === 'w' ? 'strong in battle' : 'fast, good at blockades') : esc(r.why)) + '</small>', function () {
+      var res = CB.buildShips(me, p, t, n); if (!res.ok) return { why: res.why };
+      snd('coin'); toast('Building ' + res.n + ' ' + CB.shipName(t).toLowerCase() + ' in ' + P[p].n + '.', 'good', p);
+    }, 'rbtn', !r.ok));
+  });
   return h + '</div>';
 }
-function selectArmy(a) { R.selArmy = a.id; R.sel = -1; R.dirty = true; openPanel('army', a.id); if (a.o === CB.S.player) hint('Tap any province to march there.', 3000); }
+function navySec(me) {
+  var S = CB.S, fl = CB.fleetsOf(me), ships = CB.shipsOf(me), lim = CB.navalLimit(me);
+  var h = '<div class="sec"><h3>⚓ Navy: ' + ships + ' ships (ports can keep ' + lim + ')</h3>';
+  if (!lim) return h + '<p class="sub">We have no coast, so we cannot build ships.</p></div>';
+  var ports = CB.provsOf(me).filter(function (i) { return P[i].co && S.pv[i].c === me; }).sort(function (a, b) { return S.pv[b].d - S.pv[a].d; });
+  if (G.fp === undefined || ports.indexOf(G.fp) < 0) G.fp = CB.bestPort(me);
+  if (G.fp >= 0) h += '<label class="sub" for="fpSel">Build ships in</label> <select id="fpSel" class="sel">' + ports.map(function (i) { return '<option value="' + i + '"' + (i === G.fp ? ' selected' : '') + '>' + esc(P[i].n) + ((S.pv[i].b & 8) ? ' (harbor)' : '') + '</option>'; }).join('') + '</select>' + shipBlock(G.fp);
+  var q = (S.FQ || []).filter(function (x) { return x.o === me; }); if (q.length) h += '<p class="sub">In the shipyards: ' + q.length + ' ships, the next one in ' + Math.max(0, Math.min.apply(null, q.map(function (x) { return x.done - S.day; }))) + ' days.</p>';
+  h += '<div class="list">';
+  fl.forEach(function (f) {
+    var w = f.ships.filter(function (x) { return x.t === 'w'; }).length, hp = 0; f.ships.forEach(function (x) { hp += x.h; }); hp = hp / Math.max(1, f.ships.length);
+    handlers.push(function () { R.centerOn(f.p, 1.4); selectFleet(f); });
+    h += '<button type="button" class="item" data-h="' + (handlers.length - 1) + '"><span class="grow"><b>' + f.ships.length + ' ships at ' + esc(P[f.p].n) + '</b><small>🚢 ' + w + ' · ⛵ ' + (f.ships.length - w) + ' · hulls ' + Math.round(hp * 100) + '%' + (CB.fleetLeader(f) ? ' · ⚓ ' + esc(CB.fleetLeader(f).n) : '') + '</small></span><span class="tag ' + (f.path.length ? 'b' : CB.blockaded(f.p) && f.o !== S.pv[f.p].o ? 'y' : '') + '">' + (f.ret ? 'Fleeing' : f.path.length ? 'Sailing' : CB.blockaded(f.p) && f.o !== S.pv[f.p].o ? 'Blockading' : 'In port') + '</span></button>';
+  });
+  h += '</div><p class="sub">Fleets fight enemy fleets, blockade enemy ports (no trade, faster sieges) and stop enemy armies crossing the sea.</p>';
+  return h + '</div>';
+}
+function fleetPanel(id) {
+  var S = CB.S, f = CB.fleetById(id), me = CB.localId();
+  if (!f) { R.selFleet = null; return null; }
+  var mine = f.o === me;
+  head(mine ? 'Our fleet' : 'Fleet of ' + NS[f.o].n, f.o);
+  var w = f.ships.filter(function (x) { return x.t === 'w'; }).length, hp = 0; f.ships.forEach(function (x) { hp += x.h; }); hp = hp / Math.max(1, f.ships.length);
+  var h = '<div class="kv"><b>Ships</b><span>🚢 ' + w + ' ' + CB.shipName('w').toLowerCase() + ' · ⛵ ' + (f.ships.length - w) + ' ' + CB.shipName('l').toLowerCase() + '</span><b>Hulls</b><span>' + Math.round(hp * 100) + '%</span><b>Fighting power</b><span>' + Math.round(CB.fleetPower(f)) + '</span><b>Blockade power</b><span>' + CB.blockPower(f).toFixed(1) + '</span></div>';
+  var st = f.ret ? '🏃 Fleeing to ' + esc(P[f.path[f.path.length - 1]].n) : f.path.length ? '⛵ Sailing to ' + esc(P[f.path[f.path.length - 1]].n) + ' (' + CB.fleetEta(f) + ' days)' : CB.blockaded(f.p) && S.pv[f.p].o !== f.o ? '⛓ Blockading ' + esc(P[f.p].n) : '⚓ At ' + esc(P[f.p].n);
+  h += '<p>' + st + '</p>';
+  var ld = CB.fleetLeader(f); if (ld) h += '<p>' + (ld.fam ? '⭐ ' : '⚓ ') + 'Admiral <b>' + esc(ld.n) + '</b> (skill ' + ld.sk + ')</p>';
+  if (mine) {
+    var adm = CB.leadersOf(me, 'a');
+    if (adm.length) { h += '<div class="row"><span class="sub" style="flex:none">Admiral:</span>'; adm.forEach(function (l) { h += B(btn((l.fam ? '⭐ ' : '') + esc(l.n) + ' (' + l.sk + ')', function () { return CB.assignLeader(l.id, f.id); }, 'sm' + (f.ldr === l.id ? ' on' : ''))); }); h += '</div>'; }
+    var others = (S.F || []).filter(function (x) { return x !== f && x.o === me && x.p === f.p && !x.path.length; });
+    h += '<div class="row">';
+    if (f.path.length && !f.ret) h += B(btn('✋ Stop', function () { return CB.stopFleet(f); }));
+    h += B(btn('🏠 Sail home', function () { if (!CB.fleetHome(f)) return { why: 'No safe port in reach.' }; }));
+    if (f.ships.length > 1) h += B(btn('✂️ Split in half', function () { CB.splitFleet(f); }));
+    if (others.length) h += B(btn('🔗 Join ' + others.length + ' other' + (others.length > 1 ? 's' : ''), function () { CB.mergeFleets(f, others); }));
+    h += '</div>';
+    var pv = S.pv[f.p]; if (pv.o === me && pv.c === me && !f.path.length) h += '<div class="sec"><h3>Build more ships here</h3>' + shipBlock(f.p) + '</div>';
+    h += '<div class="row">' + B(btn('Scrap the fleet', function () { confirmBox('Scrap these ' + f.ships.length + ' ships for good?', 'Scrap', function () { CB.scrapFleet(f); R.selFleet = null; closePanel(); R.dirty = true; }); }, 'red sm')) + '</div>';
+    h += '<p class="sub">Tap a province by the sea to sail there. Park the fleet next to an enemy port at war to blockade it.</p>';
+  } else h += '<div class="row">' + natItem(f.o) + '</div>';
+  return h;
+}
+function selectFleet(f) { R.selFleet = f.id; R.selArmy = null; R.sel = -1; R.dirty = true; openPanel('fleet', f.id); if (f.o === CB.localId()) hint('Tap a province by the sea to sail there.', 3000); }
+function selectArmy(a) { R.selArmy = a.id; R.selFleet = null; R.sel = -1; R.dirty = true; openPanel('army', a.id); if (a.o === CB.S.player) hint('Tap any province to march there.', 3000); }
 function setMode(m) { R.mode = m; R.mapChanged(); [].forEach.call($('modes').children, function (b) { b.classList.toggle('on', b.dataset.m === m); }); }
 
 // ---------------- buttons ----------------
 function bindUI() {
   $('tNew').onclick = function () { snd('click'); showPick(); };
-  $('tContinue').onclick = function () { var sv = load(SAVE + 'auto'); if (!sv) return; try { CB.loadData(sv.data); resumeGame(); } catch (e) { alertBox('This save could not be loaded: ' + e.message); } };
+  $('tContinue').onclick = function () { var sv = load(SAVE + 'auto'); if (!sv) return; try { CB.loadData(sv.data); CB.S.humans = []; resumeGame(); } catch (e) { alertBox('This save could not be loaded: ' + e.message); } };
   $('tLoad').onclick = function () { loadMenu(); };
   $('tHow').onclick = function () { howTo(); };
   $('tGfx').onclick = function () { toggleGfx(); };
-  $('tSnd').onclick = function () { opts.snd = opts.snd === false; store(OPTS, opts); sndLabel(); };
+  $('tSnd').onclick = function () { opts.snd = opts.snd === false; store(OPTS, opts); if (CB.Audio) { CB.Audio.setSfx(opts.snd); if (!opts.snd) CB.Audio.setMusic(false); else CB.Audio.setMusic(opts.music !== false); } sndLabel(); };
   $('pickSearch').oninput = listPick;
   $('pickBack').onclick = function () { showTitle(); CB.newGame(null, { noHist: true, start: G.start }); R.sel = -1; R.mapChanged(); };
   [].forEach.call(document.querySelectorAll('#pickStart button'), function (b) { b.onclick = function () { setPickStart(+b.dataset.start); }; });
-  $('pickGo').onclick = function () { if (G.pickId) startGame(G.pickId); };
+  $('pickGo').onclick = function () { if (G.pickMode === 'custom') { if (G.custom && G.customP >= 0) { var c = {}; for (var k in G.custom) c[k] = G.custom[k]; c.p = G.customP; c.id = 'CU1'; G.pickMode = ''; R.hiProvs = null; startGame('CU1', { custom: c }); } return; } if (G.pickId) startGame(G.pickId); };
   $('pickWatch').onclick = function () { startGame(null); };
   [].forEach.call(document.querySelectorAll('[data-diff]'), function (b) { b.onclick = function () { G.diff = b.dataset.diff; [].forEach.call(document.querySelectorAll('[data-diff]'), function (x) { x.classList.toggle('on', x === b); }); }; });
   $('pauseBtn').onclick = function () { pause(); };
-  $('slowBtn').onclick = function () { CB.S.speed = Math.max(1, CB.S.speed - 1); hud(); };
-  $('fastBtn').onclick = function () { CB.S.speed = Math.min(5, CB.S.speed + 1); hud(); };
+  $('slowBtn').onclick = function () { setSpeed(CB.S.speed - 1); };
+  $('fastBtn').onclick = function () { setSpeed(CB.S.speed + 1); };
   $('menuBtn').onclick = function () { gameMenu(); };
+  $('muteBtn').onclick = function () { var on = opts.snd === false; opts.snd = on; opts.music = on; store(OPTS, opts); if (CB.Audio) { CB.Audio.setSfx(on); CB.Audio.setMusic(on); } sndLabel(); };
+  $('tMus').onclick = function () { opts.music = opts.music === false; if (opts.music && opts.snd === false) opts.snd = true; store(OPTS, opts); if (CB.Audio) { CB.Audio.setSfx(opts.snd !== false); CB.Audio.setMusic(opts.music); } sndLabel(); };
+  $('tAch').onclick = function () { achModal(); };
+  $('tFriends').onclick = function () { if (CB.Net) friendsMenu(); };
+  $('pickCustom').onclick = function () { customDesigner(); };
   $('me').onclick = function () { if (CB.S.player) openPanel('realm'); };
   $('realmBtn').onclick = function () { if (CB.S.player) openPanel('realm'); else openPanel('ledger'); };
   $('warsBtn').onclick = function () { openPanel('wars'); };
@@ -480,11 +607,11 @@ function bindUI() {
     if (innerWidth <= 700 && !md.classList.contains('open')) { md.classList.add('open'); return; }
     md.classList.remove('open'); setMode(b.dataset.m);
   }; });
-  $('pClose').onclick = function () { closePanel(); if (R.selArmy) { R.selArmy = null; R.dirty = true; } };
+  $('pClose').onclick = function () { closePanel(); if (R.selArmy || R.selFleet) { R.selArmy = null; R.selFleet = null; R.dirty = true; } };
   $('pBack').onclick = function () { G.stack.pop(); var top = G.stack.pop(); if (top) openPanel(top.t, top.a); else closePanel(); };
 }
 function gfxLabel() { $('tGfx').textContent = 'Graphics: ' + (R.hq ? 'Fancy' : 'Simple'); }
-function sndLabel() { $('tSnd').textContent = opts.snd === false ? '🔇 Sound off' : '🔊 Sound on'; }
+function sndLabel() { $('tSnd').textContent = opts.snd === false ? '🔇 Sounds off' : '🔊 Sounds on'; $('tMus').textContent = opts.music === false || opts.snd === false ? '🎵 Music off' : '🎵 Music on'; $('muteBtn').textContent = opts.snd === false ? '🔇' : '🔊'; }
 function toggleGfx() { R.setHq(!R.hq); opts.gfx = R.hq ? 'fancy' : 'simple'; G.gfxChosen = true; store(OPTS, opts); gfxLabel(); }
 
 // ---------------- toasts, hints, modals ----------------
@@ -505,7 +632,7 @@ function showEvent(ev, text, ctx) {
   ev.o.forEach(function (o, k) { h += '<button type="button" data-k="' + k + '">' + esc(o.t) + '</button>'; });
   modal(h + '</div><p class="sub" id="mRes"></p>');
   [].forEach.call(document.querySelectorAll('#modalBox [data-k]'), function (b) {
-    b.onclick = function () { var r = CB.applyEvent(ev, +b.dataset.k, ctx); closeModal(); if (r) toast(ev.e + ' ' + r, 'info'); hud(); R.mapChanged(); refreshPanel(); };
+    b.onclick = function () { var r = ev.remote ? ev.remote(+b.dataset.k) : CB.applyEvent(ev, +b.dataset.k, ctx, CB.localId()); closeModal(); if (r) toast(ev.e + ' ' + r, 'info'); hud(); R.mapChanged(); refreshPanel(); };
   });
 }
 function termsText(terms) {
@@ -558,7 +685,7 @@ function openPanel(t, a) {
   renderPanel();
   $('pbody').scrollTop = 0;
 }
-function closePanel() { $('panel').classList.add('hide'); G.panel = null; G.stack = []; if (R.sel >= 0) { R.sel = -1; R.dirty = true; } R.hiProvs = null; }
+function closePanel() { $('panel').classList.add('hide'); G.panel = null; G.stack = []; if (R.selFleet) { R.selFleet = null; R.fleetPreview = null; R.dirty = true; } if (R.sel >= 0) { R.sel = -1; R.dirty = true; } R.hiProvs = null; }
 function refreshPanel(auto) {
   if (!G.panel) return;
   if (auto && (G.panel.t === 'peace' || G.panel.t === 'log' || G.panel.t === 'nation-war')) return;
@@ -589,11 +716,15 @@ function renderPanel() {
     else if (p.t === 'log') h = logPanel();
     else if (p.t === 'ledger') h = ledgerPanel();
     else if (p.t === 'armies') h = armiesPanel();
+    else if (p.t === 'fleet') h = fleetPanel(p.a);
   } catch (e) { h = '<p>Something went wrong showing this panel.</p>'; if (window.console) console.error(e); }
   if (h === null) { closePanel(); return; }
   $('pbody').innerHTML = h;
   bindHandlers(); drawShields();
   var rps = $('rpSel'); if (rps) rps.onchange = function () { G.rp = +rps.value; refreshPanel(); };
+  var fps = $('fpSel'); if (fps) fps.onchange = function () { G.fp = +fps.value; refreshPanel(); };
+  [].forEach.call($('pbody').querySelectorAll('[data-sort]'), function (el) { el.onclick = function (e) { e.stopPropagation(); var k = el.dataset.sort; G.ledSort = G.ledSort === k ? k + '-' : k; refreshPanel(); }; });
+  [].forEach.call($('pbody').querySelectorAll('tr[data-nat]'), function (el) { el.onclick = function () { openPanel('nation', el.dataset.nat); }; });
   [].forEach.call($('pbody').querySelectorAll('input[type=checkbox][data-pp]'), function (el) { el.onchange = function () { var pz = G.peace; var v = +el.dataset.pp; if (el.checked) pz.terms.provs.push(v); else pz.terms.provs = pz.terms.provs.filter(function (x) { return x !== v; }); refreshPanel(); }; });
 }
 function openProv(i) { R.sel = i; R.selArmy = null; R.dirty = true; openPanel('prov', i); }
@@ -601,8 +732,15 @@ function openProv(i) { R.sel = i; R.selArmy = null; R.dirty = true; openPanel('p
 function provPanel(i) {
   var S = CB.S, pv = S.pv[i], pp = P[i], me = S.player;
   head(pp.n, pv.o || null);
-  var h = '<div class="sub">' + CB.TER[pp.t].n + (pp.co ? ' · coast' : '') + (pv.o ? ' · ' + CB.REL[pv.r] : '') + '</div>';
+  var h = '<div class="sub">' + CB.TER[pp.t].n + (pp.co ? ' · coast' : '') + (pv.o ? ' · ' + CB.REL[pv.r] : '') + (CB.isMarket(i) ? ' · 🪙 great market' : '') + '</div>';
   if (pp.x) return h + '<p>Wasteland. No one can live or march here.</p>';
+  if (S.fog && me && !CB.known(me, i)) {
+    head('Unknown land', null);
+    var ce = CB.canExplore(me, i);
+    h = '<p>🌫️ Our maps end here. No one at our court knows what lies in this land.</p><div class="row">' + B(btn('🧭 Send explorers here (' + CB.exploreCost(me) + ' gold)', function () { var r = CB.sendExplorer(me, i); if (r.ok) toast('Our explorers set out. They should arrive in about ' + r.months + ' months, mapping the way.', 'good'); return r.ok ? null : r; }, ce.ok ? 'gold' : '', !ce.ok)) + '</div>' + (ce.ok ? '' : '<p class="sub">' + esc(ce.why) + '</p>');
+    var ex = (S.EX || []).filter(function (e) { return e.o === me; }); if (ex.length) h += '<p class="sub">Expeditions out: ' + ex.map(function (e) { return 'to ' + esc(P[e.to].n); }).join(', ') + '.</p>';
+    return h;
+  }
   if (!pv.o) {
     h += '<p>Empty land' + (pv.nat ? ', home to about ' + fmt(pv.nat * 900) + ' native people who live outside any big nation' : '') + '.</p>';
     if (pv.colBy) { h += '<p>' + (pv.colBy === me ? 'Our' : esc(NS[pv.colBy].n) + '\'s') + ' settlers are building a town here.</p><div class="bar"><i style="width:' + Math.round(pv.col) + '%"></i></div>'; }
@@ -614,6 +752,7 @@ function provPanel(i) {
   if (pv.c !== pv.o) h += '<p style="color:#ff9a8a">⚠️ Held by ' + (pv.c === 'REB' ? 'rebels' : esc(NS[pv.c].n)) + '.</p>';
   var income = pv.d * 0.1 * ((pv.b & 1) ? 1.5 : 1) * (pv.sep > 0 ? 0.5 : 1) + (pp.co ? pv.d * 0.035 * ((pv.b & 8) ? 2 : 1) : 0);
   h += '<div class="kv"><b>Wealth</b><span>💰 ' + pv.d + '</span><b>Taxes and trade</b><span>' + income.toFixed(1) + ' gold a month</span><b>Fort level</b><span>' + CB.fortLevel(i) + '</span><b>Unrest</b><span>' + (pv.u > 5 ? '🔥 ' : '') + pv.u + (pv.u > 5 ? ' (rebels may rise)' : '') + '</span>' + (pv.sep > 0 ? '<b>Settling in</b><span>' + pv.sep + ' months (half taxes)</span>' : '') + '</div>';
+  if (CB.blockaded(i)) h += '<p style="color:#ffcf7a">⛓ Blockaded by an enemy fleet: no trade, and sieges here go faster.</p>';
   var sg = S.sieges[i]; if (sg) h += '<p>⛏ Under siege by ' + (sg.o === 'REB' ? 'rebels' : esc(NS[sg.o].n)) + ' (' + Math.round(sg.prog) + '%)</p>';
   if (own) {
     h += '<div class="sec"><h3>Improve</h3><div class="row">' + B(btn('💰 Invest: +1 wealth (' + CB.investCost(i) + ')', function () { return CB.invest(me, i); }, '', S.N[me].gold < CB.investCost(i))) + '</div>';
@@ -626,6 +765,7 @@ function provPanel(i) {
       else h += B(btn(b.e + ' ' + b.n + '<small>' + (cb.ok ? cb.cost + ' gold' : esc(cb.why)) + '</small>', function () { return CB.build(me, i, b.k); }, '', !cb.ok, b.d));
     });
     h += '</div></div><div class="sec"><h3>Recruit (ready in 30 days)</h3>' + recruitBlock(i) + '</div>';
+    if (pp.co) h += '<div class="sec"><h3>⚓ Shipyard</h3>' + shipBlock(i) + '</div>';
   } else if (me && pv.o !== me && S.N[me].alive) {
     var acts = '';
     var fab = S.N[me].claims[i] > S.day;
@@ -637,7 +777,18 @@ function provPanel(i) {
     }
     if (acts) h += '<div class="row">' + acts + '</div>';
   }
-  return h + armiesHere(i);
+  if (me && S.N[me] && S.N[me].alive && pv.o) {
+    var tr = CB.routesOf(me).find(function (r) { return r.b === i; });
+    if (tr) h += '<div class="row"><span class="sub" style="flex:1">🐪 Our merchants trade here: +' + CB.routeVal(tr).toFixed(1) + ' gold a month' + (CB.routeOk(tr) ? '' : ' (cut off now)') + '.</span>' + B(btn('End route', function () { CB.endRoute(me, i); R.mapChanged(); }, 'sm')) + '</div>';
+    else if (pv.d >= 6 || CB.isMarket(i)) { var cr = CB.canRoute(me, i); if (cr.ok || /busy|far/.test(cr.why)) h += '<div class="row">' + B(btn('🐪 Open a trade route here' + (cr.ok ? ' (+' + CB.routeVal({ o: me, a: cr.a, b: i }).toFixed(1) + ' a month)' : ''), function () { var r = CB.startRoute(me, i); if (r.ok) { snd('coin'); R.mapChanged(); } return r.ok ? null : r; }, cr.ok ? 'sm gold' : 'sm', !cr.ok)) + (cr.ok ? '' : '<span class="sub">' + esc(cr.why) + '</span>') + '</div>'; }
+  }
+  return h + armiesHere(i) + fleetsHere(i);
+}
+function fleetsHere(i) {
+  var S = CB.S; var list = (S.F || []).filter(function (f) { return f.p === i; }); if (!list.length) return '';
+  var h = '<div class="sec"><h3>Fleets here</h3><div class="list">';
+  list.forEach(function (f) { handlers.push(function () { selectFleet(f); }); h += '<button type="button" class="item" data-h="' + (handlers.length - 1) + '"><canvas width="44" height="50" data-shield="' + f.o + '"></canvas><span class="grow"><b>' + esc(NS[f.o].n) + '</b><small>' + f.ships.length + ' ships</small></span></button>'; });
+  return h + '</div></div>';
 }
 function armiesHere(i) {
   var S = CB.S; var list = S.A.filter(function (a) { return a.p === i; });
@@ -663,18 +814,24 @@ function armyPanel(id) {
   else if (S.sieges[a.p] && CB.hostileToProvince(a, a.p)) st = '⛏ Besieging ' + esc(P[a.p].n) + ' (' + Math.round(S.sieges[a.p].prog) + '%)';
   else st = '⛺ Camped';
   h += '<p>' + st + '</p>';
+  var ld = CB.ldrOf(a), merc = a.regs.filter(function (r) { return r.mer; }).length;
+  if (ld) h += '<p>' + (ld.fam ? '⭐ ' : '🎖️ ') + 'Led by <b>' + esc(ld.n) + '</b> (skill ' + ld.sk + ': +' + ld.sk + ' to battle rolls)' + (ld.note ? '<br><small class="sub">' + esc(ld.note) + '</small>' : '') + '</p>';
+  if (merc) h += '<p class="sub">💰 ' + merc + ' hired regiment' + (merc > 1 ? 's' : '') + (a.merc ? ' of ' + esc(a.merc) : '') + '. They cost 2.5 times as much to keep.</p>';
   if (mine) {
+    var gens = CB.leadersOf(a.o, 'g');
+    if (gens.length) { h += '<div class="row"><span class="sub" style="flex:none">General:</span>'; gens.forEach(function (l) { h += B(btn((l.fam ? '⭐ ' : '') + esc(l.n) + ' (' + l.sk + ')', function () { return CB.assignLeader(l.id, a.id); }, 'sm' + (a.ldr === l.id ? ' on' : ''))); }); h += '</div>'; }
+    if (merc) h += '<div class="row">' + B(btn('Send the hired soldiers away', function () { CB.dismissMercs(a); }, 'sm')) + '</div>';
     var mineList = myArmies();
     if (mineList.length > 1) { var ix = mineList.indexOf(a); h += '<div class="row">' + B(btn('‹ Previous army', function () { cycleArmy(-1); }, 'sm')) + '<span class="sub" style="flex:none">' + (ix + 1) + ' of ' + mineList.length + '</span>' + B(btn('Next army ›', function () { cycleArmy(1); }, 'sm')) + '</div>'; }
     var others = S.A.filter(function (x) { return x !== a && x.o === a.o && x.p === a.p && !x.path.length && !CB.inBattle(x) && !x.ret; });
     h += '<div class="row">';
-    if (a.path.length && !a.ret) h += B(btn('✋ Stop', function () { a.path = []; a.prog = 0; a.ed = 0; }));
-    if (a.regs.length > 1) h += B(btn('✂️ Split in half', function () { if (CB.inBattle(a)) return { why: 'Not during a battle.' }; var half = a.regs.splice(Math.floor(a.regs.length / 2)); var b = CB.spawnArmy(a.o, a.p, half); b.gen = a.gen; }));
-    if (others.length) h += B(btn('🔗 Join ' + others.length + ' other' + (others.length > 1 ? 's' : '') + ' here', function () { others.forEach(function (o) { a.regs = a.regs.concat(o.regs); S.A.splice(S.A.indexOf(o), 1); }); }));
+    if (a.path.length && !a.ret) h += B(btn('✋ Stop', function () { return CB.stopArmy(a); }));
+    if (a.regs.length > 1) h += B(btn('✂️ Split in half', function () { var r = CB.splitArmy(a); return r.ok ? null : r; }));
+    if (others.length) h += B(btn('🔗 Join ' + others.length + ' other' + (others.length > 1 ? 's' : '') + ' here', function () { return CB.joinArmies(a, others); }));
     h += '</div>';
     var pv = S.pv[a.p];
     if (pv.o === S.player && pv.c === S.player && !a.path.length) h += '<div class="sec"><h3>Add troops here (30 days)</h3>' + recruitBlock(a.p) + '</div>';
-    h += '<div class="row">' + B(btn(a.auto ? '🤖 Computer leads this army: on' : '🤖 Let the computer lead it', function () { a.auto = !a.auto; }, a.auto ? 'on' : '')) + B(btn('Disband', function () { confirmBox('Send these ' + fmt(men) + ' soldiers home for good?', 'Disband', function () { S.A.splice(S.A.indexOf(a), 1); R.selArmy = null; closePanel(); R.dirty = true; }); }, 'red sm')) + '</div>';
+    h += '<div class="row">' + B(btn(a.auto ? '🤖 Computer leads this army: on' : '🤖 Let the computer lead it', function () { return CB.setAuto(a, !a.auto); }, a.auto ? 'on' : '')) + B(btn('Disband', function () { confirmBox('Send these ' + fmt(men) + ' soldiers home for good?', 'Disband', function () { CB.disband(a); R.selArmy = null; closePanel(); R.dirty = true; }); }, 'red sm')) + '</div>';
     h += '<p class="sub">Tap a province to march, or drag the army there. Tap an enemy army to attack it. Tap this army again to let go of it.</p>';
   } else if (a.o !== 'REB' && S.player) h += '<div class="row">' + natItem(a.o) + '</div>';
   return h;
@@ -697,7 +854,7 @@ function nationPanel(id) {
   var h = '<div class="sub">' + CB.GOV[NS[id].g] + ' · ' + CB.REL[n.rel] + ' · ' + CB.TG[NS[id].t].n + ' troops</div>';
   if (!n.alive) return h + '<p>This nation no longer exists.</p>';
   var men = S.A.filter(function (a) { return a.o === id; }).reduce(function (t, a) { return t + CB.menOf(a); }, 0);
-  h += '<div class="kv"><b>Ruler</b><span>' + esc(n.ruler.n) + (n.ruler.council ? '' : ' (age ' + Math.floor(n.ruler.age) + ')') + '</span><b>Wealth</b><span>💰 ' + CB.devOf(id) + ' in ' + CB.provsOf(id).length + ' provinces</span><b>Army</b><span>⚔️ ' + fmt(men) + ' men</span><b>Research</b><span>📜' + n.tech[0] + ' ⛵' + n.tech[1] + ' 🗡️' + n.tech[2] + '</span>' + (n.allies.length ? '<b>Allies</b><span>' + n.allies.map(function (x) { return esc(NS[x].n); }).join(', ') + '</span>' : '') + (CB.overlordOf(id) ? '<b>Overlord</b><span>' + esc(NS[CB.overlordOf(id)].n) + '</span>' : '') + (CB.subjectsOf(id).length ? '<b>Vassals</b><span>' + CB.subjectsOf(id).map(function (x) { return esc(NS[x].n); }).join(', ') + '</span>' : '') + '</div>';
+  h += '<div class="kv"><b>Ruler</b><span>' + esc(n.ruler.n) + (n.ruler.council ? '' : ' (age ' + Math.floor(n.ruler.age) + ')') + (n.ruler.tr && n.ruler.tr.length ? '<span class="traits">' + traitChips(n.ruler.tr) + '</span>' : '') + (n.heir ? '<small class="sub">Heir: ' + esc(n.heir.n) + '</small>' : '') + '</span><b>Wealth</b><span>💰 ' + CB.devOf(id) + ' in ' + CB.provsOf(id).length + ' provinces</span><b>Army</b><span>⚔️ ' + fmt(men) + ' men</span><b>Research</b><span>📜' + n.tech[0] + ' ⛵' + n.tech[1] + ' 🗡️' + n.tech[2] + '</span>' + (n.allies.length ? '<b>Allies</b><span>' + n.allies.map(function (x) { return esc(NS[x].n); }).join(', ') + '</span>' : '') + (CB.overlordOf(id) ? '<b>Overlord</b><span>' + esc(NS[CB.overlordOf(id)].n) + '</span>' : '') + (CB.subjectsOf(id).length ? '<b>Vassals</b><span>' + CB.subjectsOf(id).map(function (x) { return esc(NS[x].n); }).join(', ') + '</span>' : '') + '</div>';
   var wars = CB.warsOf(id); if (wars.length) h += '<p class="sub">At war: ' + wars.map(function (w) { return esc(w.name); }).join('; ') + '</p>';
   h += '<div class="row">' + B(btn('📍 Show on map', function () { var c = CB.capitalOf(id); if (c >= 0) R.centerOn(c, 1.3); R.hiProvs = CB.provsOf(id); setTimeout(function () { R.hiProvs = null; R.dirty = true; }, 2500); }, 'sm')) + '</div>';
   if (!me || me === id || !S.N[me].alive) return h;
@@ -725,9 +882,31 @@ function nationPanel(id) {
     var sc2 = CB.allianceScore(me, id);
     h += '<details class="sub" style="margin-top:6px"><summary>Would they ally with us?</summary><ul class="why">' + sc2.parts.map(function (p) { return '<li>' + esc(p[0]) + ': ' + (p[1] > 0 ? '+' : '') + p[1] + '</li>'; }).join('') + '<li><b>Total: ' + sc2.v + ' (needs more than 0)</b></li></ul></details>';
   }
-  if (!CB.friendly(me, id) && !atWar) h += '<div class="row">' + B(btn('⚔️ Declare war', function () { declareFlow(id); }, 'red')) + '</div>';
+  if (!CB.friendly(me, id) && !atWar) {
+    h += '<div class="row">' + B(btn('⚔️ Declare war', function () { declareFlow(id); }, 'red'));
+    var hw = CB.canHolyWar(me, id);
+    if (CB.RELGRP[S.N[me].rel] !== CB.RELGRP[n.rel]) h += B(btn('✝️ Call a ' + CB.crusadeName(me).toLowerCase(), function () { holyFlow(id); }, 'red', !hw.ok, hw.ok ? 'No stability cost. Friends of our faith may join.' : hw.why));
+    h += '</div>';
+    if (CB.RELGRP[S.N[me].rel] !== CB.RELGRP[n.rel] && !hw.ok) h += '<p class="sub">' + esc(CB.crusadeName(me)) + ': ' + esc(hw.why) + '</p>';
+  }
+  var sp = CB.spyOf(me);
+  if (!CB.allied(me, id)) {
+    h += '<div class="sec"><h3>🕵️ Spies</h3>';
+    if (sp && sp.t === id) h += '<p class="sub">Our network in ' + esc(NS[id].n) + ': ' + Math.floor(sp.net) + ' / 100 · caught chance ' + CB.spyOdds(me) + '%</p><div class="bar"><i style="width:' + Math.floor(sp.net) + '%"></i></div>' + spyButtons(me);
+    else h += '<div class="row">' + B(btn('🕵️ Build a spy network here' + (sp ? ' (stops the one in ' + esc(NS[sp.t].n) + ')' : ''), function () { return CB.startSpy(me, id); }, 'sm')) + '</div><p class="sub">The network grows each month. Spies can steal research, stir up trouble, forge claims or rob the treasury, but if they are caught, ' + esc(NS[id].n) + ' will be furious.</p>';
+    h += '</div>';
+  }
   if (atWar) { var w = CB.warOf(me, id); h += '<div class="row">' + B(btn('🕊️ Peace talks', function () { openPeace(w); }, 'gold')) + '</div>'; }
   return h + '</div>';
+}
+function holyFlow(target) {
+  var S = CB.S, me = CB.localId(), c = CB.canHolyWar(me, target); if (!c.ok) { alertBox(c.why); return; }
+  var j = CB.holyJoiners(me, target), nm = CB.crusadeName(me);
+  var h = '<h2>✝️ ' + esc(nm) + ' against ' + esc(NS[CB.topLord(target)].n) + '?</h2><p>A holy war costs 10 prestige but no stability. Our allies are called as usual.</p>';
+  h += '<p class="sub">' + (j.length ? 'Realms of our faith that may join: ' + j.map(function (x) { return esc(NS[x].n); }).join(', ') + '.' : 'No other realm of our faith is ready to join.') + '</p><p class="sub">After this we must wait 15 years before the next one.</p>';
+  modal(h + '<div class="opts"><button type="button" class="red" id="mYes">Call the ' + esc(nm.toLowerCase()) + '</button><button type="button" id="mNo">Not now</button></div>');
+  $('mYes').onclick = function () { closeModal(); var w = CB.declareHolyWar(me, target); if (w) { snd('war'); refreshPanel(); hud(); R.mapChanged(); } };
+  $('mNo').onclick = closeModal;
 }
 function declareFlow(target) {
   var S = CB.S, me = S.player;
@@ -749,12 +928,13 @@ function declareFlow(target) {
 function realmPanel(tab) {
   var S = CB.S, me = S.player; if (!me) return ledgerPanel();
   var n = S.N[me]; head(NS[me].n, me);
-  var tabs = [['over', 'Realm'], ['tech', 'Research'], ['dip', 'Friends'], ['ledger', 'Rankings']];
+  var tabs = [['over', 'Realm'], ['tech', 'Research'], ['dip', 'Friends'], ['court', 'Court'], ['trade', 'Trade'], ['ledger', 'Rankings'], ['goals', 'Goals']];
   var h = '<div class="tabs">' + tabs.map(function (t) { return B(btn(t[1], function () { G.panel.a = t[0]; G.stack[G.stack.length - 1].a = t[0]; }, tab === t[0] ? 'on' : '')); }).join('') + '</div>';
   if (tab === 'over') {
     var inc = CB.income(me);
     h += '<div class="kv"><b>Ruler</b><span>' + esc(n.ruler.n) + (n.ruler.council ? '' : ', age ' + Math.floor(n.ruler.age)) + ' · 📜' + n.ruler.a + ' ⛵' + n.ruler.d + ' 🗡️' + n.ruler.m + '</span><b>Government</b><span>' + CB.GOV[NS[me].g] + ' · ' + CB.REL[n.rel] + '</span><b>Stability</b><span>' + sgn(n.stab) + ' (from −3 to +3)</span><b>Prestige</b><span>' + Math.round(n.pres) + '</span><b>War weariness</b><span>' + n.we.toFixed(1) + '</span><b>Manpower</b><span>' + fmt(n.mp) + ' of ' + fmt(CB.mpMax(me)) + '</span><b>Army limit</b><span>' + CB.regsOf(me) + ' of ' + CB.forceLimit(me) + ' regiments</span></div>';
     h += '<div class="row">' + B(btn('⚖️ Raise stability (' + CB.stabCost(me) + ')', function () { return CB.raiseStab(me); }, '', n.stab >= 3 || n.gold < CB.stabCost(me))) + '</div>';
+    h += rulerSec(me, true);
     h += '<div class="sec"><h3>Gold each month: ' + sgn(inc.net, 1) + '</h3><div class="kv"><b>Taxes</b><span>+' + inc.tax.toFixed(1) + '</span><b>Trade</b><span>+' + inc.trade.toFixed(1) + '</span>' + (inc.trib ? '<b>From vassals</b><span>+' + inc.trib.toFixed(1) + '</span>' : '') + '<b>Army</b><span>−' + inc.army.toFixed(1) + '</span>' + (inc.forts ? '<b>Forts</b><span>−' + inc.forts.toFixed(1) + '</span>' : '') + (inc.loans ? '<b>Loan interest</b><span>−' + inc.loans.toFixed(1) + '</span>' : '') + (inc.cols ? '<b>Settlers</b><span>−' + inc.cols.toFixed(1) + '</span>' : '') + (inc.out ? '<b>To our overlord</b><span>−' + inc.out.toFixed(1) + '</span>' : '') + '</div>';
     h += '<div class="row">' + B(btn('🏦 Take a loan (+100)', function () { return CB.takeLoan(me); }, 'sm')) + B(btn('Repay a loan (100)', function () { return CB.repayLoan(me); }, 'sm', !n.loans || n.gold < 100)) + '</div><p class="sub">Loans: ' + n.loans + ' (each costs 0.4 gold a month).</p></div>';
     h += '<div class="sec"><h3>Envoys (' + n.env.length + ' of ' + CB.envoys(me) + ' busy)</h3>';
@@ -768,8 +948,9 @@ function realmPanel(tab) {
     CB.FIELDS.forEach(function (f, k) {
       var cost = CB.techCost(me, k), rate = CB.researchRate(me, k);
       h += '<div class="sec"><h3>' + f.e + ' ' + f.n + ': level ' + n.tech[k] + '</h3><p class="sub">' + esc(f.d) + '</p><div class="bar"><i style="width:' + Math.min(100, Math.round(n.rp[k] / cost * 100)) + '%"></i></div><p class="sub">' + Math.round(n.rp[k]) + ' / ' + cost + ' · ' + rate.toFixed(1) + ' a month · next level in about ' + Math.ceil((cost - n.rp[k]) / rate) + ' months</p>';
-      h += '<div class="row">' + B(btn(n.focus === k ? '★ Our focus (+50%)' : 'Make this our focus', function () { n.focus = k; }, n.focus === k ? 'on sm' : 'sm')) + '</div></div>';
+      h += '<div class="row">' + B(btn(n.focus === k ? '★ Our focus (+50%)' : 'Make this our focus', function () { return CB.setFocus(me, k); }, n.focus === k ? 'on sm' : 'sm')) + '</div></div>';
     });
+    h += techTree(me);
     h += '<p class="sub">Unlocks: Barracks and Fortress at Statecraft 2 / Warfare 2, Harbor at Statecraft 1 + Seafaring 1. Cannons at Warfare 3. Sea crossings at Seafaring 3, ocean voyages and far colonies at Seafaring 7.</p>';
   } else if (tab === 'dip') {
     var list = [];
@@ -779,18 +960,147 @@ function realmPanel(tab) {
     CB.neighbors(me).forEach(function (x) { if (!list.some(function (l) { return l[0] === x; })) list.push([x, 'Neighbor']); });
     h += '<div class="list">' + list.map(function (l) { var o = CB.opinion(l[0], me); return natItem(l[0], l[1] + ' · thinks of us: ' + o + (CB.atWar(me, l[0]) ? ' · AT WAR' : '')); }).join('') + '</div>';
     var coal = S.coal.find(function (c) { return c.t === me; }); if (coal) h += '<p style="color:#ff9a8a">⚠️ Coalition against us: ' + coal.m.map(function (x) { return esc(NS[x].n); }).join(', ') + '. Conquer slowly and improve relations to calm them.</p>';
-  } else h += ledgerBody();
+  } else if (tab === 'court') h += courtTab(me);
+  else if (tab === 'trade') h += tradeTab(me);
+  else if (tab === 'goals') h += goalsBody();
+  else h += ledgerBody();
   return h;
 }
-function ledgerBody() {
-  var S = CB.S; var ids = CB.NIDS.filter(function (id) { return S.N[id].alive; });
-  ids.sort(function (a, b) { return S.N[b].score - S.N[a].score; });
-  var me = S.player; var h = '<p class="sub">The 15 strongest nations (wealth, research, prestige and armies).</p><div class="list">';
-  ids.slice(0, 15).forEach(function (id, k) { h += natItem(id, '#' + (k + 1) + ' · score ' + S.N[id].score + ' · wealth ' + CB.devOf(id)); });
-  if (me && S.N[me].alive && ids.indexOf(me) >= 15) h += natItem(me, '#' + (ids.indexOf(me) + 1) + ' · score ' + S.N[me].score);
+// ---------- court: generals, hired armies, spies, faith and forming nations ----------
+function courtTab(me) {
+  var S = CB.S, n = S.N[me], h = '';
+  // leaders
+  var L = CB.leadersOf(me);
+  h += '<div class="sec"><h3>⭐ Generals and admirals (' + L.length + ' of 6)</h3>';
+  if (!L.length) h += '<p class="sub">No leaders yet. A good general adds their skill to every battle roll. Famous commanders like Joan of Arc or Napoleon join the nations they served in history.</p>';
+  L.forEach(function (l) {
+    var where = l.k === 'a' ? (S.F || []).find(function (f) { return f.ldr === l.id; }) : S.A.find(function (a) { return a.ldr === l.id; });
+    h += '<div class="item" style="cursor:default"><span class="grow"><b>' + (l.fam ? '⭐ ' : '') + esc(l.n) + '</b><small>' + (l.k === 'a' ? '⚓ Admiral' : '⚔️ General') + ' · skill ' + l.sk + (l.note ? ' · ' + esc(l.note) : '') + ' · ' + (where ? (l.k === 'a' ? 'leads a fleet at ' : 'leads an army at ') + esc(P[where.p].n) : 'waiting for a command') + '</small></span></div>';
+  });
+  h += '<div class="row">' + B(btn('⚔️ Hire a general (' + CB.leaderCost(me) + ')', function () { var r = CB.hireLeader(me, 'g'); if (r.ok) toast(r.l.n + ' (skill ' + r.l.sk + ') joined us. Put them in charge of an army from its panel.', 'good'); return r.ok ? null : r; }, 'sm', n.gold < CB.leaderCost(me))) + B(btn('⚓ Hire an admiral (' + CB.leaderCost(me) + ')', function () { var r = CB.hireLeader(me, 'a'); if (r.ok) toast(r.l.n + ' (skill ' + r.l.sk + ') joined us. Put them in charge of a fleet.', 'good'); return r.ok ? null : r; }, 'sm', n.gold < CB.leaderCost(me))) + '</div></div>';
+  // mercenaries
+  h += '<div class="sec"><h3>💰 Soldiers for hire</h3><p class="sub">Ready today and need no manpower, but they cost a lot and their pay is 2.5 times a normal regiment. One company a year.</p><div class="list">';
+  CB.mercOffers(me).forEach(function (o) {
+    handlers.push(function () { var r = CB.hireMercs(me, o.k); if (r.ok) { snd('coin'); toast(r.txt, 'good', r.a.p); R.centerOn(r.a.p); } return r.ok ? null : r; });
+    h += '<button type="button" class="item" data-h="' + (handlers.length - 1) + '"' + (n.gold < o.cost || (n.mercT > S.day) ? ' disabled' : '') + '><span class="grow"><b>' + esc(o.n) + '</b><small>' + (o.size + o.art) + ',000 men (🐎 ' + o.cav + ', 💣 ' + o.art + ') · ' + o.cost + ' gold</small></span><span class="tag">Hire</span></button>';
+  });
+  h += '</div>' + (n.mercT > S.day ? '<p class="sub">The next company comes looking for work in ' + Math.ceil((n.mercT - S.day) / 30) + ' months.</p>' : '') + '</div>';
+  // spies
+  var sp = CB.spyOf(me);
+  h += '<div class="sec"><h3>🕵️ Spies</h3>';
+  if (!sp) h += '<p class="sub">No spy network. Open another nation and press Spy on them. The network grows each month, then you can steal research, stir up trouble, forge claims or rob their treasury.</p>';
+  else {
+    h += '<p>Spying on <b>' + esc(NS[sp.t].n) + '</b> · network ' + Math.floor(sp.net) + ' / 100 (+' + CB.spyRate(me).toFixed(1) + ' a month) · chance of being caught ' + CB.spyOdds(me) + '%</p><div class="bar"><i style="width:' + Math.floor(sp.net) + '%"></i></div>' + spyButtons(me);
+    h += '<div class="row">' + B(btn('Call the spies home', function () { CB.stopSpy(me); }, 'sm')) + '</div>';
+  }
+  h += '</div>';
+  // faith
+  h += '<div class="sec"><h3>🙏 Faith: ' + CB.REL[n.rel] + '</h3>';
+  var rels = {}; CB.provsOf(me).forEach(function (p) { rels[S.pv[p].r] = (rels[S.pv[p].r] || 0) + 1; });
+  h += '<p class="sub">Our provinces: ' + Object.keys(rels).map(function (r) { return CB.REL[r] + ' ' + rels[r]; }).join(' · ') + '</p>';
+  Object.keys(rels).forEach(function (r) { if (r === n.rel) return; var c = CB.canConvert(me, r); h += '<div class="row">' + B(btn('Become ' + CB.REL[r] + ' (' + CB.convertCost(me) + ' gold, −2 stability)', function () { return CB.convertFaith(me, r); }, 'sm', !c.ok)) + (c.ok ? '' : '<span class="sub">' + esc(c.why) + '</span>') + '</div>'; });
+  if (n.holyT > S.day) h += '<p class="sub">We can call another holy war in ' + Math.ceil((n.holyT - S.day) / 365) + ' years.</p>'; else h += '<p class="sub">Open a neighbor of another faith to call a holy war. Friends of our faith may join it.</p>';
+  h += '</div>';
+  // forming nations
+  h += '<div class="sec"><h3>👑 Form a new nation</h3>';
+  if (n.formed) h += '<p>We formed ' + esc(CB.FORM.find(function (f) { return f.k === n.formed; }).n) + '.</p>';
+  var shown = 0;
+  CB.FORM.forEach(function (f) {
+    var st = CB.formStatus(me, f); if (!st.cult && st.have < st.total * 0.25) return; shown++;
+    var c = CB.canForm(me, f);
+    h += '<div class="item" style="cursor:default"><span class="grow"><b>' + esc(f.n) + '</b><small>' + esc(f.d) + ' · we hold ' + st.have + ' of ' + st.need + ' needed' + (st.done ? ' · already formed' : '') + '</small><span class="bar" style="height:4px"><i style="width:' + Math.min(100, Math.round(st.have / st.need * 100)) + '%"></i></span></span>' + B(btn('Form', function () { var r = CB.formNation(me, f.k); if (r.ok) { snd('ach'); R.mapChanged(); head(NS[me].n, me); $('meName').textContent = NS[me].n; R.shield($('meShield'), me); } return r.ok ? null : r; }, 'sm gold', !c.ok)) + '</div>';
+  });
+  if (!shown && !n.formed) h += '<p class="sub">No new nation fits our people yet. Germany, Italy, Spain, Great Britain, Russia, Scandinavia, Hindustan and Arabia can be formed by the right peoples.</p>';
+  h += '</div>';
+  return h;
+}
+function spyButtons(me) {
+  var sp = CB.spyOf(me), h = '<div class="row">';
+  Object.keys(CB.SPY_ACTS).forEach(function (k) { var A = CB.SPY_ACTS[k]; h += B(btn(A.e + ' ' + A.n + '<small>needs ' + A.need + '</small>', function () { var r = CB.spyAct(me, k); if (r.ok) { toast('🕵️ ' + r.txt, r.caught ? 'bad' : 'good'); return; } return r; }, 'rbtn', !sp || sp.net < A.need, A.d)); });
   return h + '</div>';
 }
-function ledgerPanel() { head('Rankings', null); return ledgerBody(); }
+// ---------- trade ----------
+function tradeTab(me) {
+  var S = CB.S, h = '', mine = CB.routesOf(me), inc = CB.routeIncome(me), share = CB.routeShare(me);
+  h += '<div class="kv"><b>Merchants</b><span>🐪 ' + mine.length + ' of ' + CB.merchants(me) + ' busy</span><b>Trade routes earn</b><span>+' + inc.toFixed(1) + ' gold a month</span><b>Foreign merchants pay us</b><span>+' + share.toFixed(1) + ' gold a month</span></div>';
+  h += '<div class="row">' + B(btn(R.showRoutes ? '🗺️ Hide routes on the map' : '🗺️ Show our routes on the map', function () { R.showRoutes = !R.showRoutes; R.dirty = true; }, 'sm')) + B(btn('🐪 Trade map', function () { setMode('trade'); }, 'sm')) + '</div>';
+  h += '<div class="sec"><h3>Our routes</h3>';
+  if (!mine.length) h += '<p class="sub">No routes yet. Send a merchant to a rich city below. Routes to the great markets (🪙) and far places pay the most.</p>';
+  h += '<div class="list">';
+  mine.forEach(function (r) {
+    var ok = CB.routeOk(r), v = CB.routeVal(r);
+    h += '<div class="item" style="cursor:default"><span class="grow"><b>' + esc(P[r.a].n) + ' → ' + esc(P[r.b].n) + (CB.isMarket(r.b) ? ' 🪙' : '') + '</b><small>' + (ok ? '+' + v.toFixed(1) + ' gold a month' : '⚠️ Cut off: war, enemy troops or a blockade') + (S.pv[r.b].o && S.pv[r.b].o !== me ? ' · ' + esc(NS[S.pv[r.b].o].n) : '') + '</small></span>' + B(btn('End', function () { CB.endRoute(me, r.b); R.mapChanged(); }, 'sm')) + '</div>';
+  });
+  h += '</div></div>';
+  if (mine.length < CB.merchants(me)) {
+    h += '<div class="sec"><h3>Best places to trade</h3><div class="list">';
+    CB.bestRoutes(me, 8).forEach(function (o) {
+      handlers.push(function () { var r = CB.startRoute(me, o.p); if (r.ok) { snd('coin'); toast('A new trade route to ' + P[o.p].n + ' earns +' + r.v.toFixed(1) + ' gold a month.', 'good'); R.mapChanged(); } return r.ok ? null : r; });
+      h += '<button type="button" class="item" data-h="' + (handlers.length - 1) + '"><span class="grow"><b>' + esc(P[o.p].n) + (CB.isMarket(o.p) ? ' 🪙' : '') + '</b><small>' + (S.pv[o.p].o ? esc(NS[S.pv[o.p].o].n) + ' · ' : '') + '+' + o.v.toFixed(1) + ' gold a month</small></span><span class="tag g">Trade</span></button>';
+    });
+    h += '</div><p class="sub">You can also tap any province and open a route to it.</p></div>';
+  }
+  return h;
+}
+// ---------- inventions tree ----------
+function techTree(me) {
+  var n = CB.S.N[me], h = '<div class="sec"><h3>🌳 Inventions</h3><div class="ttree">';
+  CB.FIELDS.forEach(function (f, k) {
+    var nx = CB.nextInvention(k, n.tech[k]);
+    h += '<div class="trow"><span class="tl0">' + f.e + ' ' + esc(f.n) + '</span>';
+    CB.INVENTIONS[k].forEach(function (iv, j) {
+      var done = n.tech[k] >= iv[0], next = nx && nx[0] === iv[0];
+      if (j) h += '<span class="tlink' + (done ? ' done' : '') + '"></span>';
+      h += '<span class="tnode' + (done ? ' done' : next ? ' next' : '') + '"><b>Level ' + iv[0] + '</b>' + esc(iv[1]) + (next ? '<br><small>' + Math.max(1, Math.ceil((CB.techCost(me, k) - n.rp[k]) / Math.max(0.1, CB.researchRate(me, k)) + (iv[0] - n.tech[k] - 1) * CB.techCost(me, k) / Math.max(0.1, CB.researchRate(me, k)))) + ' months</small>' : '') + '</span>';
+    });
+    h += '</div>';
+  });
+  return h + '</div><p class="sub">Green is done, gold is next. Slide sideways to see more.</p></div>';
+}
+function traitChips(tr) { return (tr || []).map(function (t) { var T = CB.TRAITS[t]; return '<span class="trait ' + (T.g ? 'good' : 'bad') + '" title="' + esc(T.d) + '">' + T.e + ' ' + esc(T.n) + '</span>'; }).join(''); }
+function traitList(tr) { return (tr || []).map(function (t) { var T = CB.TRAITS[t]; return '<li>' + T.e + ' <b>' + esc(T.n) + ':</b> ' + esc(T.d) + '</li>'; }).join(''); }
+function rulerSec(id, mine) {
+  var n = CB.S.N[id], r = n.ruler, hh = n.heir;
+  var h = '<div class="sec"><h3>👑 ' + esc(r.n) + (r.council ? '' : ', age ' + Math.floor(r.age)) + '</h3>';
+  if (r.council) return h + '<p class="sub">A council of elders leads, so there is no single ruler or heir.</p></div>';
+  h += '<div class="traits">' + (r.tr && r.tr.length ? traitChips(r.tr) : '<span class="sub">No special traits.</span>') + '</div>';
+  if (mine && r.tr && r.tr.length) h += '<ul class="tl">' + traitList(r.tr) + '</ul>';
+  if (hh) {
+    h += '<p style="margin:8px 0 4px"><b>Heir:</b> ' + esc(hh.n) + ', age ' + Math.floor(hh.age) + ' · 📜' + hh.a + ' ⛵' + hh.d + ' 🗡️' + hh.m + '</p><div class="traits">' + (hh.tr.length ? traitChips(hh.tr) : '<span class="sub">No special traits yet.</span>') + '</div>';
+    if (mine) { var ce = CB.canEducate(id); h += '<div class="row">' + B(btn('🎓 Hire tutors for the heir (' + CB.eduCost(id) + ')', function () { var r2 = CB.educateHeir(id); if (r2.ok) toast(r2.txt, 'good'); return r2; }, 'sm', !ce.ok)) + '</div>' + (!ce.ok ? '<p class="sub">' + esc(ce.why) + '</p>' : '<p class="sub">Tutors may cure a bad trait, teach a good one or raise a skill.</p>'); }
+  } else h += '<p class="sub" style="margin-top:8px">' + (mine ? 'No heir yet. If the ruler dies with no heir, the realm will be shaken, and a crown we married into could even claim the throne of a realm with no heir.' : 'No heir.') + '</p>';
+  return h + '</div>';
+}
+function ledgerBody() {
+  var S = CB.S, me = CB.localId(); var ids = CB.NIDS.filter(function (id) { return S.N[id].alive; });
+  var cols = [['n', 'Nation'], ['score', 'Score'], ['land', 'Land'], ['dev', 'Wealth'], ['gold', 'Gold'], ['army', 'Army'], ['navy', 'Ships'], ['tech', 'Research']];
+  var rows = ids.map(function (id) { var n = S.N[id]; return { id: id, n: NS[id].n, score: n.score, land: CB.provsOf(id).length, dev: CB.devOf(id), gold: Math.round(n.gold), army: S.A.reduce(function (t, a) { return a.o === id ? t + CB.menOf(a) : t; }, 0), navy: CB.shipsOf ? CB.shipsOf(id) : 0, tech: n.tech[0] + n.tech[1] + n.tech[2] }; });
+  var sk = (G.ledSort || 'score').replace('-', ''), asc = /-$/.test(G.ledSort || '');
+  rows.sort(function (a, b) { var v = sk === 'n' ? (a.n < b.n ? -1 : 1) : b[sk] - a[sk]; return asc ? -v : v; });
+  var h = '<p class="sub">Every nation in the world. Tap a column to sort, and a nation to open it.</p><div style="max-height:62vh;overflow:auto"><table class="led"><tr>' + cols.map(function (c) { return '<th data-sort="' + c[0] + '" class="' + (sk === c[0] ? 'on' : '') + '">' + c[1] + (sk === c[0] ? (asc ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '</tr>';
+  rows.forEach(function (r, k) { h += '<tr data-nat="' + r.id + '" class="' + (r.id === me ? 'me' : '') + '"><td>' + (k + 1) + '. ' + esc(r.n) + '</td><td>' + r.score + '</td><td>' + r.land + '</td><td>' + r.dev + '</td><td>' + fmt(r.gold) + '</td><td>' + fmt(r.army) + '</td><td>' + r.navy + '</td><td>' + r.tech + '</td></tr>'; });
+  return h + '</table></div>';
+}
+function ledgerPanel() { head('World ledger', null); return ledgerBody(); }
+// ---------- achievements (kept on this device across games) ----------
+var ACHK = 'cbAch';
+function achStore() { return load(ACHK) || {}; }
+function checkAch() {
+  var me = CB.localId(); if (!me || !CB.S.N[me] || !CB.S.N[me].alive) return;
+  var have = achStore(), got = CB.checkAch(me), fresh = [];
+  got.forEach(function (id) { if (!have[id]) { have[id] = { d: Date.now(), n: NS[me].n, y: CB.year() }; fresh.push(id); } });
+  if (!fresh.length) return;
+  store(ACHK, have);
+  fresh.forEach(function (id, k) { var a = CB.ACH.find(function (x) { return x.id === id; }); setTimeout(function () { toast('🏆 Goal reached: ' + a.e + ' ' + a.n + '!', 'good'); snd('ach'); }, k * 1200); });
+}
+function goalsBody() {
+  var have = achStore(), n = Object.keys(have).filter(function (k) { return CB.ACH.some(function (a) { return a.id === k; }); }).length;
+  var h = '<p class="sub">' + n + ' of ' + CB.ACH.length + ' goals reached on this device. They count across all your games.</p>';
+  CB.ACH.forEach(function (a) { var g = have[a.id]; h += '<div class="ach' + (g ? '' : ' off') + '"><span class="ae">' + a.e + '</span><span class="grow"><b>' + esc(a.n) + '</b><small>' + esc(a.d) + (g ? ' · reached with ' + esc(g.n) + ' in ' + g.y : '') + '</small></span>' + (g ? '<span class="tag g">Done</span>' : '') + '</div>'; });
+  return h;
+}
+function achModal() { modal('<h2>🏆 Goals to chase</h2><div style="max-height:62vh;overflow:auto;text-align:left">' + goalsBody() + '</div><div class="opts"><button type="button" class="gold" id="mOk">OK</button></div>'); $('mOk').onclick = closeModal; }
+
 function warsPanel() {
   var S = CB.S, me = S.player; head('Wars', null);
   var mine = me ? CB.warsOf(me) : [];
@@ -804,6 +1114,7 @@ function warsPanel() {
     h += '<div class="row">' + (leader ? B(btn('🕊️ Peace talks', function () { openPeace(w); }, 'gold')) : B(btn('Leave the war', function () { confirmBox('Leave this war on your own? You lose some prestige.', 'Leave', function () { CB.leaveWar(me, w); refreshPanel(); hud(); }); }))) + '</div></div>';
   });
   var others = S.wars.filter(function (w) { return mine.indexOf(w) < 0; });
+  if (me) others.filter(function (w) { return w.holy && CB.RELGRP[S.N[me].rel] === CB.RELGRP[S.N[w.la].rel] && !CB.allied(me, w.ld); }).forEach(function (w) { h += '<div class="sec"><h3>✝️ ' + esc(w.name) + '</h3><p class="sub">A war of our faith. Joining gives +5 prestige.</p><div class="row">' + B(btn('Join the holy war', function () { var r = CB.joinHolyWar(me, w); if (r.ok) toast('We joined ' + w.name + '.', 'war'); return r.ok ? null : r; }, 'red sm')) + '</div></div>'; });
   if (others.length) { h += '<div class="sec"><h3>Other wars in the world</h3><div class="list">'; others.slice(0, 25).forEach(function (w) { h += '<div class="item" style="cursor:default"><span class="grow"><b>' + esc(w.name) + '</b><small>Score ' + w.ws + ' · ' + w.A.length + ' vs ' + w.D.length + ' nations</small></span></div>'; }); h += '</div></div>'; }
   return h;
 }
@@ -841,9 +1152,9 @@ function peacePanel() {
   h += '<p>Cost: <b>' + cost + '</b> · ' + (acc.ok ? '<span style="color:#9ee08f">They would accept.</span>' : '<span style="color:#ff9a8a">They would refuse.</span>') + '</p>';
   h += '<div class="row">' + B(btn('Send the offer', function () {
     if (S.wars.indexOf(w) < 0) return;
-    var ok = pz.mode === 'give' ? true : CB.aiAcceptPeace(w, side, terms).ok;
-    if (ok) { CB.makePeace(w, winSide, terms); G.peace = null; closePanel(); R.mapChanged(); hud(); }
-    else { toast(NS[enemy].n + ' refused our offer.', 'bad'); w.lastTalk = S.day; }
+    var r = CB.proposePeace(me, w, winSide, terms, pz.mode === 'give');
+    if (r.ok) { G.peace = null; closePanel(); R.mapChanged(); hud(); }
+    else if (r.why) toast(r.why, r.pending ? 'info' : 'bad');
   }, 'gold', pz.mode === 'give' && !terms.provs.length)) + '</div>';
   setTimeout(function () { var v = $('pzV'); if (v) v.onchange = function () { pz.terms.vassal = v.checked; refreshPanel(); }; }, 0);
   return h;
@@ -881,19 +1192,22 @@ function gameMenu() {
   pause(true);
   var h = '<h2>☰ Menu</h2><div class="opts">';
   h += '<button type="button" id="gResume" class="gold">Back to the game</button>';
+  if (CB.Net && CB.Net.role) h += '<div class="sub" style="text-align:left">👥 Room ' + esc(CB.Net.code) + ': ' + CB.Net.roster.map(function (r) { return esc(r.name) + (r.nat ? ' (' + esc(NS[r.nat].n) + ')' : '') + (r.on ? '' : ' · away'); }).join(', ') + '</div><button type="button" id="gChat">💬 Send a message to everyone</button>';
   if (CB.S.player) h += '<button type="button" id="gSave">💾 Save game</button>';
-  h += '<button type="button" id="gLoad">📂 Load game</button><button type="button" id="gGfx">Graphics: ' + (R.hq ? 'Fancy' : 'Simple') + '</button><button type="button" id="gSnd">' + (opts.snd === false ? '🔇 Sound off' : '🔊 Sound on') + '</button><button type="button" id="gHow">How to play</button><button type="button" id="gQuit">Quit to title</button></div><p class="sub" style="text-align:center"><a href="/labs/">← Walker Labs home</a></p>';
+  h += '<button type="button" id="gLoad">📂 Load game</button><button type="button" id="gGfx">Graphics: ' + (R.hq ? 'Fancy' : 'Simple') + '</button><button type="button" id="gSnd">' + (opts.snd === false ? '🔇 Sound off' : '🔊 Sound on') + '</button><button type="button" id="gMus">' + (opts.music === false || opts.snd === false ? '🎵 Music off' : '🎵 Music on') + '</button><button type="button" id="gHow">How to play</button><button type="button" id="gQuit">Quit to title</button></div><p class="sub" style="text-align:center"><a href="/labs/">← Walker Labs home</a></p>';
   modal(h);
   $('gResume').onclick = closeModal;
+  if ($('gChat')) $('gChat').onclick = function () { modal('<h2>💬 Message</h2><input id="chatT" maxlength="120" style="width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);padding:6px 10px;font:16px Lexend"><div class="opts"><button type="button" class="gold" id="chatGo">Send</button><button type="button" id="chatNo">Cancel</button></div>'); $('chatGo').onclick = function () { var t = $('chatT').value.trim(); if (t) { CB.Net.chat(t); toast('💬 You: ' + t, 'info'); } closeModal(); }; $('chatNo').onclick = closeModal; };
   if ($('gSave')) $('gSave').onclick = saveMenu;
   $('gLoad').onclick = loadMenu;
   $('gGfx').onclick = function () { toggleGfx(); gameMenu(); };
-  $('gSnd').onclick = function () { opts.snd = opts.snd === false; store(OPTS, opts); gameMenu(); };
+  $('gSnd').onclick = function () { $('muteBtn').onclick(); gameMenu(); };
+  if ($('gMus')) $('gMus').onclick = function () { $('tMus').onclick(); gameMenu(); };
   $('gHow').onclick = howTo;
-  $('gQuit').onclick = function () { autosave(); closeModal(); showTitle(); };
+  $('gQuit').onclick = function () { autosave(); closeModal(); if (CB.Net && CB.Net.role) CB.Net.leave(); showTitle(); };
 }
 function meta() { var S = CB.S; return { n: S.player ? NS[S.player].n : 'Watching', d: CB.dateStr(S.day, 1), at: Date.now() }; }
-function autosave() { if (!CB.S || !CB.S.player || G.screen !== 'game') return; trim(); store(SAVE + 'auto', { meta: meta(), data: CB.saveData() }); }
+function autosave() { if (!CB.S || !CB.S.player || G.screen !== 'game' || (CB.Net && CB.Net.role === 'guest')) return; trim(); store(SAVE + 'auto', { meta: meta(), data: CB.saveData() }); }
 function trim() { var S = CB.S; if (S.msgs.length > 60) S.msgs = S.msgs.slice(-60); }
 function saveMenu() {
   var h = '<h2>💾 Save game</h2><div class="opts">';
@@ -947,9 +1261,74 @@ var _aiDaily = CB.aiDaily;
 CB.aiDaily = function () {
   _aiDaily();
   var S = CB.S; if (!S.player) return;
-  S.A.forEach(function (a) { if (a.o === S.player && a.auto && !a.ret && !a.path.length && !CB.inBattle(a) && (a.id + S.day) % 5 === 0) CB.aiArmyThink(a); });
+  S.A.forEach(function (a) { if (CB.isHuman(a.o) && a.auto && !a.ret && !a.path.length && !CB.inBattle(a) && (a.id + S.day) % 5 === 0) CB.aiArmyThink(a); });
 };
 
+// ---------- playing with friends ----------
+function friendsMenu() {
+  var nm = opts.mpName || '';
+  var h = '<h2>👥 Play with friends</h2><p>Up to 4 players share one world. One person hosts and the others join with a 5-letter code. The host\'s device runs the game, so the host should keep the game open.</p>';
+  h += '<label class="sub" for="mpName">Your name</label><input id="mpName" maxlength="16" value="' + esc(nm) + '" placeholder="Your first name" style="width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);padding:6px 10px;font:16px Lexend">';
+  h += '<div class="opts"><button type="button" class="gold" id="mpHost">Host a game</button></div>';
+  h += '<label class="sub" for="mpCode">Or join with a code</label><div class="row"><input id="mpCode" maxlength="5" placeholder="ABCDE" style="flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);padding:6px 10px;font:20px Lexend;letter-spacing:4px;text-transform:uppercase"><button type="button" id="mpJoin">Join</button></div>';
+  h += '<p class="sub" id="mpStat">Checking the game server…</p><div class="opts"><button type="button" id="mpBack">Back</button></div>';
+  modal(h);
+  CB.Net.check().then(function (r) { var e = $('mpStat'); if (e) e.textContent = r === 'ok' ? '✅ The game server is ready (F-OK).' : r === 'rules' ? '⚠️ The game server said no (F-RULES). Ask Mr. Walker to check the database rules.' : r === 'none' ? 'Playing with friends is not set up yet.' : '⚠️ Could not reach the game server (F-NET). Check the internet, or use Chrome.'; });
+  var getName = function () { var v = ($('mpName').value || '').trim().slice(0, 16); if (!v) { $('mpStat').textContent = 'Type your name first.'; return ''; } opts.mpName = v; store(OPTS, opts); return v; };
+  $('mpHost').onclick = function () {
+    var n = getName(); if (!n) return; $('mpStat').textContent = 'Opening a room…';
+    G.start = G.start || 1300; CB.newGame(null, { noHist: true, start: CB.Net.lobby.start }); R.mapChanged();
+    CB.Net.host(n, function () { lobby(); }, function (why) { $('mpStat').textContent = why; });
+  };
+  $('mpJoin').onclick = function () {
+    var n = getName(); if (!n) return; var code = CB.Net.cleanCode($('mpCode').value);
+    if (code.length !== 5) { $('mpStat').textContent = 'Room codes have 5 letters and numbers.'; return; }
+    $('mpStat').textContent = 'Joining room ' + code + '…';
+    CB.Net.join(code, n, function () { lobby(); }, function (why) { if ($('mpStat')) $('mpStat').textContent = why; else alertBox(why); });
+  };
+  $('mpBack').onclick = closeModal;
+}
+function lobby() {
+  var Nt = CB.Net, host = Nt.role === 'host', L = Nt.lobby;
+  G.screen = 'lobby';
+  // friends need the right year's world to pick a nation from
+  if (!CB.S || CB.S.sy !== L.start || CB.S.player) { CB.newGame(null, { noHist: true, start: L.start }); R.mapChanged(); }
+  var me = host ? Nt.roster[0] : Nt.roster.find(function (r) { return r.name === Nt.myName; });
+  var h = '<h2>👥 ' + (host ? 'Your room' : 'Room ' + esc(Nt.code)) + '</h2>';
+  if (host) h += '<p style="text-align:center">Room code<br><b style="font-size:34px;letter-spacing:6px;color:#ffe3a0">' + esc(Nt.code) + '</b></p><p class="sub" style="text-align:center">Friends press Play with friends, type this code and join.</p>';
+  h += '<p class="sub">Start: <b>' + L.start + '</b> · Unknown world: <b>' + (L.fog ? 'on' : 'off') + '</b></p>';
+  if (host) h += '<div class="row">' + [1300, 1453].map(function (y) { return '<button type="button" class="sm' + (L.start === y ? ' on' : '') + '" data-ly="' + y + '">' + y + '</button>'; }).join('') + '<button type="button" class="sm' + (L.fog ? ' on' : '') + '" id="lFog">🌫️ Unknown world</button></div>';
+  h += '<div class="list">';
+  Nt.roster.forEach(function (r, k) { h += '<div class="item" style="cursor:default">' + (r.nat ? '<canvas width="44" height="50" data-shield="' + r.nat + '"></canvas>' : '') + '<span class="grow"><b>' + esc(r.name) + (k === 0 ? ' (host)' : '') + '</b><small>' + (r.nat ? esc(NS[r.nat].n) : 'Picking a nation…') + (r.on ? '' : ' · not connected') + '</small></span></div>'; });
+  h += '</div>';
+  var q = G.lq || '';
+  h += '<label class="sub" for="lq">Pick your nation</label><input id="lq" value="' + esc(q) + '" placeholder="Search…" style="width:100%;min-height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);padding:6px 10px;font:15px Lexend"><div class="list" style="max-height:32vh;overflow:auto" id="lList"></div>';
+  h += '<div class="opts">' + (host ? '<button type="button" class="gold" id="lGo"' + (me && me.nat ? '' : ' disabled') + '>Start the game</button>' : '<p class="sub">The host starts the game when everyone is ready.</p>') + '<button type="button" id="lLeave">Leave</button></div><p class="sub" id="lMsg"></p>';
+  modal(h);
+  [].forEach.call($('modalBox').querySelectorAll('canvas[data-shield]'), function (c) { R.shield(c, c.dataset.shield); });
+  var list = function () {
+    var S = CB.S, qq = ($('lq').value || '').toLowerCase(); G.lq = $('lq').value;
+    var ids = CB.NIDS.filter(function (id) { return S.N[id].alive && (!qq || NS[id].n.toLowerCase().indexOf(qq) >= 0); }).sort(function (a, b) { return CB.devOf(b) - CB.devOf(a); }).slice(0, qq ? 40 : 30);
+    var box = $('lList'); box.innerHTML = '';
+    ids.forEach(function (id) {
+      var taken = Nt.roster.some(function (r) { return r.nat === id && r !== me; });
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'item' + (me && me.nat === id ? ' on' : ''); b.disabled = taken;
+      b.innerHTML = '<canvas width="40" height="46"></canvas><span class="grow"><b>' + esc(NS[id].n) + '</b><small>' + CB.provsOf(id).length + ' provinces' + (taken ? ' · taken' : '') + '</small></span>';
+      R.shield(b.querySelector('canvas'), id);
+      b.onclick = function () { if (host) { me.nat = id; Nt.lobbyChanged(); } else Nt.pick(id); };
+      box.appendChild(b);
+    });
+  };
+  list(); $('lq').oninput = list;
+  [].forEach.call($('modalBox').querySelectorAll('[data-ly]'), function (b) { b.onclick = function () { L.start = +b.dataset.ly; Nt.roster.forEach(function (r) { r.nat = null; }); CB.newGame(null, { noHist: true, start: L.start }); R.mapChanged(); Nt.lobbyChanged(); }; });
+  if ($('lFog')) $('lFog').onclick = function () { L.fog = !L.fog; Nt.lobbyChanged(); };
+  if ($('lGo')) $('lGo').onclick = function () { var why = Nt.startGame(); if (why) $('lMsg').textContent = why; else closeModal(); };
+  $('lLeave').onclick = function () { Nt.leave(); closeModal(); G.screen = 'title'; showTitle(); };
+  Nt.onLobby = function () { if (G.screen === 'lobby' && !Nt.lobby.started) lobby(); };
+  Nt.onStart = function () { closeModal(); G.screen = 'game'; $('title').classList.add('hide'); $('pick').classList.add('hide'); ['top', 'modes', 'dock', 'zoom'].forEach(function (k) { $(k).classList.remove('hide'); }); var id = CB.S.player; if (id) { R.shield($('meShield'), id); $('meName').textContent = NS[id].n; var c = CB.capitalOf(id); if (c >= 0) R.centerOn(c, 1.6); } R.mapChanged(); layout(); hud(); toast('The game has started. You rule ' + NS[id].n + '.', 'good'); };
+  Nt.onLost = function (why) { G.screen = 'title'; showTitle(); alertBox(why); };
+}
+CB.UI = { customSpot: function (i) { customSpot(i); }, toast: toast, hud: hud, refreshPanel: refreshPanel, modal: modal, closeModal: closeModal, alertBox: alertBox, showEvent: showEvent, showPeaceOffer: showPeaceOffer, askAlliance: askAlliance, startGame: startGame, showTitle: showTitle, enterGame: function () { resumeGame(); }, esc: esc, snd: snd, G: G, load: load, store: store };
 window.addEventListener('beforeunload', function () { autosave(); });
 document.addEventListener('visibilitychange', function () { if (document.hidden) { autosave(); if (CB.S && G.screen === 'game') pause(true); } });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
