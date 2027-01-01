@@ -286,6 +286,15 @@
       "6.3.2": "Meet Caddoan towns, Plains bison hunters, Cahokia and Gulf Coast peoples, and read the Spiro Story.",
       "6.3.9": "Barter without money, and see how supply, demand and a drought change what goods are worth.",
       "6.5.3": "See how Spiro and its trade partners depended on each other for goods they could not get at home." }],
+    ["rome", "🦅", "Rise of Rome", "/geography/rise-of-rome/", "ss", "Game", {
+      "6.1.2": "Use directions and latitude to place Rome, Greece, Carthage and Egypt on a map of the Mediterranean.",
+      "6.1.5": "See how geography shaped real events: Rome needed a navy to fight Carthage across the sea, and rivers became its borders.",
+      "6.2.1": "March over the Alps and the Apennines, cross narrow straits and follow the Tiber, the Rhine, the Danube and the Nile.",
+      "6.2.2": "Learn why a Mediterranean climate has hot, dry summers and mild, rainy winters, and what grows there.",
+      "6.2.3": "Take lands for their resources: Sicily's wheat, Spain's silver, Britain's tin and Egypt's Nile farmland.",
+      "6.3.3": "Keep a growing city fed and watered with grain from the provinces and aqueducts from the hills.",
+      "6.3.5": "Lead the Roman Republic with its consuls and Senate, then decide if Rome should become an empire.",
+      "7.6": "See the roots of representative government in the Roman Republic, its written laws and its Senate." }],
     ["migration", "🧳", "Migration Lab", "/geography/migration/", "ss", "Lab", {
       "6.3.4": "Sort push and pull factors and follow families during the Dust Bowl.",
       "6.3.3": "See what makes people move to a new place." }],

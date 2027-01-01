@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rise of Rome · Walker Labs</title>
+<meta name="description" content="Rise of Rome: lead Rome from one small city on the Tiber River in 509 BCE to an empire around the Mediterranean in 117 CE. Build roads, ports and aqueducts, answer the Senate's geography and history questions, and decide if Rome stays a republic.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f2ea,#15110f);--card:light-dark(#fff,#221b18);--ink:light-dark(#24160f,#f0e6dc);--mut:light-dark(#62503f,#bba896);--line:light-dark(#e0d3c2,#3e3129);--soft:light-dark(#f4ece0,#2c231e);--ac:#8e1b1b;--ok:light-dark(#2e7d4f,#5fd08a);--bad:light-dark(#c92a2a,#ff8a8a);--warn:light-dark(#9a5b00,#f2b632);
+--sea:light-dark(#bcd9ec,#0f2537);--land:light-dark(#ece2c8,#3a3828);--coast:light-dark(#a08a5c,#7d8a66);--river:light-dark(#3f86c4,#5fa8e0);--lbl:light-dark(#4b3826,#e0d0bc);--halo:light-dark(#ffffffd8,#15110fd8);--water:light-dark(#1f5f92,#93c8ef)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#4a0d0d,#8e1b1b 55%,#b0781a);color:#fff;padding:14px max(4vw,14px) 16px}
+header a{color:#fff;font-size:14px}h1,h2,h3,h4{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffde;max-width:900px}
+main{max-width:1320px;margin:auto;padding:16px max(3vw,12px) 40px}
+.save{font-size:14px;color:var(--mut);margin:0 0 12px}
+button,.mwg-sign{font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:transparent;color:inherit;border-color:var(--line)}button.sm{min-height:38px;padding:4px 10px;font-size:14px}button:disabled{opacity:.45;cursor:default}
+button.go{background:#8e1b1b;border-color:#8e1b1b;color:#fff}
+button:focus-visible,summary:focus-visible,#map .reg:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.card h3{font-size:20px;margin-bottom:6px}.card h4{font-size:16px;margin:10px 0 4px}.card p{margin:6px 0}
+.hide{display:none!important}.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}.small{font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row.sp{justify-content:space-between;align-items:flex-start}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:10px}
+.modes button{min-height:120px;text-align:left;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:6px solid var(--c,#8e1b1b);padding:12px 16px;font-weight:400;display:block;width:100%}
+.modes b{font:700 21px Fredoka,sans-serif;display:block}.modes small{color:var(--mut);display:block;font-size:14px}.modes .st{color:var(--warn);font-weight:600}
+.how{margin-top:10px}.how summary{cursor:pointer;font-weight:600}.how ul{margin:6px 0 0;padding-left:20px}.how li{margin:3px 0}
+.cont{border:2px dashed #8e1b1b;border-radius:16px;padding:10px 14px;margin-top:12px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 12px;font-weight:600;font-size:14.5px}
+.pill.low{border-color:#c92a2a;color:var(--bad)}.pill.yr{background:#8e1b1b;color:#fff;border-color:#8e1b1b}
+.wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(330px,1fr);gap:14px;align-items:start}
+.mapc{padding:8px;position:sticky;top:8px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.mapc{position:static}}
+#map{display:block;width:100%;height:auto;max-height:calc(100vh - 130px);margin:auto;border-radius:12px;background:var(--sea);touch-action:manipulation}
+@media(max-width:900px){#map{max-height:64vh}}
+#map .land{fill:var(--land);stroke:var(--coast);stroke-width:1;vector-effect:non-scaling-stroke}
+#map .lake{fill:var(--sea)}
+#map .reg{fill:#ffffff00;stroke:light-dark(#6b5a4466,#e0d6c444);stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .2s}
+#map .reg:hover{fill:light-dark(#ffffff55,#ffffff22)}
+#map .reg.wild{fill:light-dark(#7a726a40,#00000055);cursor:default}
+#map .reg.own{fill:light-dark(#b3262b70,#d8434a66);stroke:light-dark(#6e1010,#ff9a9a);stroke-width:1.5}
+#map .reg.own.unl{fill:light-dark(#b3262b40,#d8434a38);stroke-dasharray:5 3}
+#map .reg.tgt{fill:light-dark(#f2b63233,#f2b63226);stroke:#c98a1a;stroke-width:2;stroke-dasharray:6 4}
+#map .reg.sel{stroke:#f2b632;stroke-width:4;stroke-dasharray:none}
+#map .riv{fill:none;stroke:var(--river);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}#map .riv.tiber{stroke-width:2.4}
+#map .peak{fill:light-dark(#8a735580,#d8c8b040);stroke:light-dark(#6b563c,#c8b8a0);stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+#map text{font-family:Lexend,sans-serif;paint-order:stroke;stroke:var(--halo);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+#map .ml.sea{fill:var(--water);font-style:italic}#map .ml.mtn{fill:light-dark(#6b4a2a,#e0c8a8);font-weight:600;letter-spacing:1px}#map .ml.land{fill:light-dark(#6a5e52,#c8bcae);letter-spacing:2px;text-transform:uppercase}#map .ml.riv{fill:var(--water);font-style:italic}
+#map .rl{fill:var(--lbl);font-weight:600}#map .rl.o{fill:light-dark(#6e1010,#ffd0d0);font-weight:700}#map .ri{stroke:none}
+#map .road{stroke:light-dark(#6b5a44,#e8dcc6);stroke-width:2.4;stroke-dasharray:1 0;fill:none;vector-effect:non-scaling-stroke;pointer-events:none;stroke-linecap:round}
+#map .lane{stroke:light-dark(#1f5f92,#93c8ef);stroke-width:1.6;stroke-dasharray:5 5;fill:none;vector-effect:non-scaling-stroke;pointer-events:none}
+#map .rome circle{fill:#f2b632;stroke:#6e1010;stroke-width:2;vector-effect:non-scaling-stroke}#map .rome .rn{fill:#6e1010;font-family:Fredoka,sans-serif;font-weight:700}
+@media (prefers-color-scheme:dark){#map .rome .rn{fill:#ffd0d0}}
+.zoom{display:flex;gap:6px;flex-wrap:wrap;margin:8px 4px 0}.zoom button{min-height:38px;font-size:14px;padding:4px 10px;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}.zoom button[aria-pressed=true]{border-color:#8e1b1b;background:light-dark(#f8e3e0,#3a1c1a);font-weight:600}
+.cap{margin:6px 4px 0;font-size:13.5px;color:var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 4px 0;font-size:13.5px;color:var(--mut)}.key i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid}
+.side{display:grid;gap:12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.acts button{flex:1 1 200px;text-align:left}
+.cost{font-weight:400;opacity:.85;white-space:nowrap}
+.turn h3{font-size:22px}.dots{display:flex;gap:5px}.dot{width:16px;height:16px;border-radius:50%;border:2px solid #8e1b1b}.dot.on{background:#8e1b1b}
+.goals{list-style:none;margin:0;padding:0;display:grid;gap:4px}.goals li{display:flex;gap:8px;align-items:center;font-size:15px}.goals .gi{font-size:20px;width:26px;text-align:center}.goals .chk{margin-left:auto;font-weight:700;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:38px;padding:3px 10px;font-size:14px;font-weight:600;background:light-dark(#fff6e0,#33291a);color:var(--ink);border:1px solid #c98a1a;border-radius:99px}.chip.own{background:light-dark(#f8e3e0,#3a1c1a);border-color:#b3262b}.chip small{font-weight:400}
+.camp{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.ctl{display:flex;gap:4px;align-items:center}.ctl button{min-width:44px;padding:4px 6px}.ctl output{min-width:34px;text-align:center;font-weight:700;font-size:18px}
+.shields{letter-spacing:1px}
+.meter{height:14px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--c,#8e1b1b);border-radius:99px}
+.bal{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:14px;margin:8px 0}
+.log{margin:0;padding-left:18px;font-size:14px;max-height:220px;overflow:auto}.log li{margin:2px 0}
+.ov{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;z-index:2147483000}
+.box{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;max-width:640px;width:100%;max-height:92vh;overflow:auto;border:1px solid var(--line);border-top:6px solid #8e1b1b}
+.box h2{font-size:25px;margin-bottom:6px}.box p{margin:8px 0}.kick{font-size:13px;font-weight:600;color:var(--ac);text-transform:uppercase;letter-spacing:1px;margin:0 0 2px!important}
+@media (prefers-color-scheme:dark){.kick{color:#ff9a9a}}
+.qq{font-size:18px}.qopts{display:grid;gap:8px;margin:12px 0}.qopts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400}
+.qopts button:disabled{opacity:1}.qopts button.right{border-color:#2e9d52;background:light-dark(#e3f4ea,#173826)}.qopts button.wrong{border-color:#c92a2a;background:light-dark(#fde8e8,#3a1616)}
+.choices{display:grid;gap:10px;margin-top:12px}.choices .ch{text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid #8e1b1b;font-weight:400}.choices .ch b{display:block;font-size:17px}.choices .ch small{display:block;color:var(--mut)}
+.msg{background:var(--soft);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:15px}.msg.bad{border-left:5px solid #c92a2a}.msg.good{border-left:5px solid #2e9d52}.msg.fact{border-left:5px solid #2f6fde}
+.rep{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.rep li{display:grid;grid-template-columns:28px 1fr;gap:6px;font-size:15px}
+.book{display:grid;gap:10px}.book .pg{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;font-size:15px}.book .pg .e{font-size:28px;text-align:center}
+.bigstar{font-size:44px;letter-spacing:4px;color:#f2b632}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#24160f;color:#fff;border-radius:12px;padding:10px 16px;z-index:2147482000;max-width:90vw;font-size:15px;box-shadow:0 6px 20px #0006}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:10px 0 30px}
+@media(max-width:600px){.box{padding:16px}.acts button{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🦅 Rise of Rome</h1><p>It is 509 BCE. Rome is one small city on the Tiber River. Lead it to rule the whole Mediterranean Sea by 117 CE, with roads, ports, aqueducts, legions and a Senate full of questions.</p></header>
+<main>
+<p class="save" id="save"></p>
+<section id="menu">
+<div class="card"><h2>Choose how hard to play</h2>
+<div id="cont"></div>
+<div class="modes" id="mlist"></div>
+<div class="row" style="margin-top:12px"><button class="g" id="bookbtn">📖 Roman Atlas</button></div>
+<details class="how" open><summary>How to play</summary><ul>
+<li><b>14 turns, 626 years.</b> Each turn jumps to a real moment in Rome's history, from 509 BCE to 117 CE, with news and a question.</li>
+<li><b>3 actions a turn.</b> Build, recruit legions or send an army. Each uses one action. Speaking in the Senate is free, once a turn.</li>
+<li><b>Take new lands.</b> Lands marked ⚔️ are ones you can reach. Tap one and pick how many legions to send. Mountains, forests and deserts are harder to fight in.</li>
+<li><b>Geography matters.</b> You can march to a neighbor by land or across a narrow strait. To cross the sea you need a port and a fleet.</li>
+<li><b>Link provinces to Rome</b> with roads and ports. Linked provinces pay full taxes. Unlinked ones pay half and may rebel.</li>
+<li><b>Feed and water Rome.</b> A bigger city needs more grain and more aqueducts. Hungry or thirsty people get angry.</li>
+<li><b>Stars:</b> reach your province goal, grow Rome with the people on your side, and get 75% of the questions right.</li>
+</ul></details>
+</div>
+</section>
+<section id="game" class="hide">
+<div class="bar" id="bar"></div>
+<div class="wrap">
+<div class="card mapc"><svg id="map" role="group" aria-label="Map of the Mediterranean world. Tap a region."></svg>
+<div class="zoom" id="zoom" role="group" aria-label="Zoom the map"><button data-z="all" aria-pressed="true">🌍 Whole map</button><button data-z="italy" aria-pressed="false">🥾 Italy</button><button data-z="west" aria-pressed="false">⬅️ West</button><button data-z="east" aria-pressed="false">➡️ East</button></div>
+<div class="key"><span><i style="background:#b3262b70;border-color:#6e1010"></i>Rome's provinces</span><span><i style="background:#f2b63233;border-color:#c98a1a;border-style:dashed"></i>⚔️ You can attack</span><span>⚠️ Not linked to Rome</span><span>🛣️ road · ⚓ port · 🌾 farms · 🏰 fort</span></div>
+<p class="cap">Simplified map for learning. North is up. Region borders are simplified. Map data: Natural Earth.</p></div>
+<div class="side" id="side"></div>
+</div>
+</section>
+<section id="done" class="hide"></section>
+<div class="row" style="justify-content:center;margin-top:14px"><button class="g" id="gfx" type="button">Graphics</button></div>
+</main>
+<div class="ov hide" id="ov"><div class="box" id="box" role="dialog" aria-modal="true" aria-labelledby="boxh"></div></div>
+<div class="toast hide" id="toast" role="status"></div>
+<p class="sr" id="live" aria-live="polite"></p>
+<footer>Rise of Rome · Walker Labs · Mr. Walker's Social Studies Lab · The events and dates follow real Roman history, simplified for learning. What you do in the game is up to you. Map data: Natural Earth (public domain).</footer>
+<script src="/shared/tracker.js"></script><script src="/shared/game-save.js"></script>
+<script src="/shared/wl-gfx.js"></script><script src="/shared/wl-map-art.js?v=2"></script>
+<script src="map.js?v=1"></script><script src="data.js?v=1"></script><script src="game.js?v=1"></script><script>if(window.WLGfx){WLGfx.button(document.getElementById("gfx"));var sy=function(){document.body.classList.toggle("gfx-simple",!WLGfx.q.fancy);};sy();WLGfx.onChange(sy);}</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

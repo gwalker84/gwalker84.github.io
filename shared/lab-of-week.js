@@ -61,7 +61,8 @@
     ['spiro', '🐚', 'Spiro Mound Traders', '/geography/spiro-traders/', 'Trade by canoe from Spiro around 1200 for shells, copper and bison robes', 'ss'],
     ['ftruck', '🚚', 'Food Truck Tycoon', '/math/food-truck-tycoon/', 'Run a food truck: find the better buy, set your prices and turn a profit with math', 'math'],
     ['lmaze', '🔦', 'Laser Maze', '/virtual-labs/laser-maze/', 'Aim lasers with mirrors, glass and dark panels to light every crystal without waking the bats', 'sci'],
-    ['sstudio', '🎛️', 'Sound Studio', '/virtual-labs/sound-studio/', 'Turn the pitch and loudness knobs to match sound waves and soundproof a recording booth', 'sci']
+    ['sstudio', '🎛️', 'Sound Studio', '/virtual-labs/sound-studio/', 'Turn the pitch and loudness knobs to match sound waves and soundproof a recording booth', 'sci'],
+    ['rome', '🦅', 'Rise of Rome', '/geography/rise-of-rome/', 'Lead Rome from one city to an empire with roads, aqueducts, legions and the Senate', 'ss']
   ];
   /* the three weekly bonuses: each is a "pr:gotw:<week>:<k>" results row worth 20 XP and 20 Lab Coins (the Practice rule: 5 + 15% of 100) */
   var BONUS = [

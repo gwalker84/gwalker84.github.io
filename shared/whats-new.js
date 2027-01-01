@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2027-01-01', i: '🦅', n: 'Rise of Rome', k: 'game', h: '/geography/rise-of-rome/',
+    t: 'Lead Rome from one small city on the Tiber River in 509 BCE to an empire around the whole Mediterranean Sea by 117 CE. Take new lands over the Alps and across the sea, link them to Rome with roads and ports, build aqueducts so the city can grow, and answer the Senate\'s geography and history questions. Live through Hannibal\'s elephants, Caesar in Gaul and Vesuvius, and decide if Rome stays a republic or gets an emperor.' },
   { d: '2027-01-01', i: '🎛️', n: 'Sound Studio', k: 'game', h: '/virtual-labs/sound-studio/',
     t: 'Be the sound engineer! Turn the pitch and loudness knobs to match the band\'s sounds, watch air particles squeeze together, power an energy meter, soundproof a recording booth and record digitally in 7 sessions, plus a free play studio.' },
   { d: '2027-01-01', i: '🔦', n: 'Laser Maze', k: 'game', h: '/virtual-labs/laser-maze/',
