@@ -38,7 +38,11 @@
       L.boxes.forEach(function (d) {
         d.innerHTML = ''; d.hidden = false;
         if (!s && (document.getElementById('mw-bar') || document.getElementById('mws-strip'))) { d.hidden = true; return; } /* the sign-in bar at the top already asks */
-        if (s) { d.textContent = '✅ Your ' + o.name + ' scores are saved for Mr. Walker as ' + s.name + '.'; return; }
+        if (s) {
+          var av = window.MW_AV && MW_AV.mine();
+          if (av) { var i = document.createElement('span'); i.setAttribute('aria-hidden', 'true'); i.style.cssText = 'display:inline-block;width:26px;height:26px;border-radius:50%;overflow:hidden;vertical-align:-8px;margin-right:6px'; i.innerHTML = MW_AV.svg(av, 26); d.appendChild(i); }
+          d.appendChild(document.createTextNode((av ? '' : '✅ ') + 'Your ' + o.name + ' scores are saved for Mr. Walker as ' + s.name + '.')); return;
+        }
         d.appendChild(document.createTextNode('⚠ Sign in so Mr. Walker can see your scores and you earn Lab Coins. '));
         var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Sign in'; b.className = 'mwg-sign';
         b.onclick = function () { if (window.mwStudent) window.mwStudent.signIn(); }; d.appendChild(b);
@@ -48,6 +52,8 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && L.dirty) send(true); });
     setInterval(function () { if (L.dirty) send(false); }, 120000);
     addEventListener('mwstudent', function () { paint(); if (L.n || L.runs.length) send(false); });
+    addEventListener('wlavatar', paint);
+    if (!window.MW_AV && !document.querySelector('script[src^="/shared/avatar.js"]')) { var av = document.createElement('script'); av.src = '/shared/avatar.js?v=1'; av.async = true; av.onload = paint; document.head.appendChild(av); }
     window.mwLiveProgress = function () { var w = ''; try { w = o.where ? o.where() : ''; } catch (e) {} return (w ? w + ' · ' : '') + L.c + ' of ' + L.n + ' right this visit'; };
     var t = null;
     return {

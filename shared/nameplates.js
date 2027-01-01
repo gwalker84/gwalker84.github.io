@@ -107,7 +107,9 @@
   function html(name, eq, extra) {
     eq = eq || {}; var a = IDX[eq.animal] || IDX[DEF.animal], b = IDX[eq.bg] || IDX[DEF.bg], r = IDX[eq.border] || IDX[DEF.border];
     var st = "background:" + b.css + ";" + (b.ink ? "color:" + b.ink + ";" : "") + (r.css ? "box-shadow:" + r.css + ";" : "");
-    return '<span class="np" style="' + st + '"><span class="np-a" aria-hidden="true">' + a.icon + '</span><span class="np-n">' + esc(name) + '</span>' + (extra || "") + '</span>';
+    return '<span class="np" data-avn="' + esc(name) + '" style="' + st + '"><span class="np-a" aria-hidden="true">' + a.icon + '</span><span class="np-n">' + esc(name) + '</span>' + (extra || "") + '</span>';
   }
+  /* avatars (/shared/avatar.js) are added to each nameplate by that file; load it once */
+  try { if (!window.MW_AV && !document.querySelector('script[src^="/shared/avatar.js"]')) { var av = document.createElement("script"); av.src = "/shared/avatar.js?v=1"; av.async = true; (document.head || document.documentElement).appendChild(av); } } catch (e) {}
   window.MW_NP = { fresh: NEW35, limited: LTD_ITEMS, badgeItems: BADGE_ITEMS, season: function (k) { return SEASON[k]; }, inSeason: inSeason, seasonsNow: seasonsNow, nextSeason: nextSeason, endDate: endDate, animals: A.map(function (x) { return IDX[x[0]]; }), bgs: B.map(function (x) { return IDX[x[0]]; }), borders: R.map(function (x) { return IDX[x[0]]; }), item: function (id) { return IDX[id]; }, def: DEF, html: html };
 })();

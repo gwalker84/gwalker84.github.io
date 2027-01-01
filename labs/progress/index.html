@@ -75,7 +75,7 @@ tr.me td{background:light-dark(#fff3cd,#3a2f12);font-weight:700}
   <h1>⭐ My Progress</h1>
   <p>Your level, badges, and how you're doing on every standard.</p>
   <div class="lvl" id="lvl"></div>
-  <nav id="tabs" role="tablist" hidden><button data-v="wk" class="on">📅 This week</button><button data-v="std">🎯 Standards</button><button data-v="bdg">🏅 Badges</button><button data-v="goal">🏁 Goals</button><button data-v="prac">🎯 Practice</button><button data-v="aq">🧭 Collections</button><button data-v="shop">🎨 Customize (nameplate shop)</button><button data-v="candy">🍬 Candy</button><button data-v="lb">🏆 Leaderboard</button><button data-v="his">🕘 My work</button></nav>
+  <nav id="tabs" role="tablist" hidden><button data-v="wk" class="on">📅 This week</button><button data-v="std">🎯 Standards</button><button data-v="bdg">🏅 Badges</button><button data-v="goal">🏁 Goals</button><button data-v="prac">🎯 Practice</button><button data-v="aq">🧭 Collections</button><button data-v="shop">🎨 Customize (avatar and nameplate)</button><button data-v="candy">🍬 Candy</button><button data-v="lb">🏆 Leaderboard</button><button data-v="his">🕘 My work</button></nav>
 </div></header>
 <main><div id="out" aria-live="polite"></div></main>
 <script src="/shared/catalog.js"></script>
@@ -164,7 +164,11 @@ function draw(){
     const extra=ltd+`<section class="card"><h2>🏅 Badge rewards</h2><p class="mut" style="margin:0 0 10px">Earn the badge, then buy the item. Check the Badges tab to see how.</p><div class="bgs">${MW_NP.badgeItems.map(card).join("")}</div></section>`
       +(coll.length?`<section class="card"><h2>🎁 My limited-time collection</h2><div class="bgs">${coll.map(card).join("")}</div></section>`:"")
       +(nx&&!now.some(x=>x.key===nx.s.key)?`<p class="mut" style="text-align:center">Coming next: ${nx.s.icon} <b>${esc(nx.s.name)}</b> items on ${nx.date.toLocaleDateString(undefined,{month:"long",day:"numeric"})}</p>`:"");
-    O.innerHTML=`<section class="card"><h2>🎨 Nameplate shop</h2><p style="margin:0 0 10px">Your nameplate shows in live class quizzes and on the leaderboard.</p>
+    const avm=window.MW_AV?MW_AV.mine():"";
+    const avCard=`<section class="card" id="avCard" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div style="width:110px;height:110px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 4px 14px #0003;display:grid;place-items:center;background:var(--card2,#eef3fd);font-size:54px">${avm?MW_AV.svg(avm,110,"Your avatar"):"🙂"}</div>
+      <div style="flex:1;min-width:200px"><h2 style="margin:0 0 4px">🙂 My avatar</h2><p style="margin:0 0 10px">${avm?"Your avatar shows on your nameplate, the leaderboard, the Live Quiz, Draw It, Science Dash and Typing Quest races.":"Build a character once and it shows on your nameplate, the leaderboard, the Live Quiz, Draw It, Science Dash and Typing Quest races. It's free."}</p>
+      <button class="pri" id="avEdit">${avm?"✏️ Change my avatar":"✨ Make my avatar"}</button></div></section>`;
+    O.innerHTML=avCard+`<section class="card"><h2>🎨 Nameplate shop</h2><p style="margin:0 0 10px">Your nameplate shows in live class quizzes and on the leaderboard.</p>
       <div style="font-size:26px;margin:8px 0">${MW_NP.html(D.s.name,N.eq)}</div>
       <p><b>🪙 ${N.coins.toLocaleString()} Lab Coins</b> <span class="mut">· You earn 1 coin for every XP, ${N.ptCoins||10} coins for every class point from Mr. Walker, and bonus coins for placing in a live quiz (1st +30, 2nd +20, 3rd +10, everyone who plays +5).</span></p>
       <p style="margin:0 0 8px"><a class="btnlink" href="?tab=aq">🎁 Try a loot box (Collections tab)</a></p>
@@ -172,6 +176,7 @@ function draw(){
       ${extra}<section class="card"><h2>Animals</h2><div class="bgs">${MW_NP.animals.map(card).join("")}</div></section>
       <section class="card"><h2>Backgrounds</h2><div class="bgs">${MW_NP.bgs.map(card).join("")}</div></section>
       <section class="card"><h2>Borders</h2><div class="bgs">${MW_NP.borders.map(card).join("")}</div></section>`;
+    $("avEdit").onclick=()=>{if(window.MW_AV)MW_AV.open({done:()=>{if(V==="shop")draw()}});else $("avEdit").textContent="Loading… try again in a moment";};
     const act=async(d,msg)=>{if(NPB)return;NPB=true;$("shm").textContent=msg;
       try{const r=await post(Object.assign({name:D.s.name,hour:D.s.hour},d));NPB=false;
         if(!r.ok){$("shm").textContent=r.error==="submode"?"It's a sub day, so the shop is closed today. Work on My Assignments instead.":r.error==="coins"?"Not enough Lab Coins yet.":r.error==="season"?"That item is not in the shop right now.":r.error==="busy"?"The shop is busy. Try again.":"Could not do that ("+r.error+").";return}
@@ -628,7 +633,7 @@ async function load(quiet){
     reBadges(true);$("tabs").hidden=false;header();if(!quiet)draw();checkGoals();
   }catch(e){if(quiet)return;O.innerHTML=`<section class="card"><h2>Could not load your progress</h2><p>${esc(e.message||e)}</p><button class="pri" id="rt">Try again</button></section>`;$("rt").onclick=()=>load()}
 }
-addEventListener("mwstudent",()=>load());addEventListener("mwbadges",()=>{if(D&&D.its){reBadges();header();if(V==="bdg")draw()}});addEventListener("mwstreak",()=>{if(D)header()});load();
+addEventListener("mwstudent",()=>load());addEventListener("mwbadges",()=>{if(D&&D.its){reBadges();header();if(V==="bdg")draw()}});addEventListener("mwstreak",()=>{if(D)header()});addEventListener("wlavatar",()=>{if(D&&V==="shop")draw()});load();
 }
 </script>
 <script src="/shared/bench-review-banner.js?v=1" defer></script>

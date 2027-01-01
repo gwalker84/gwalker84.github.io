@@ -105,6 +105,17 @@
     return b;
   }
 
+  /* reading comfort button (/shared/wl-read.js: bigger text, dyslexia-friendly font, more spacing) */
+  function readBtn() {
+    var b = D.createElement('button'); b.type = 'button'; b.className = 'wlt-ib wlr-aa'; b.id = 'wltRead';
+    b.innerHTML = '<span aria-hidden="true" style="font:700 17px/1 Lexend,system-ui,sans-serif">Aa</span><span class="wlt-tl">Reading</span>';
+    b.title = 'Reading comfort: bigger text, dyslexia-friendly font, more spacing'; b.setAttribute('aria-label', b.title);
+    function need(cb) { if (W.WLRead) return cb(); var s = D.querySelector('script[src^="/shared/wl-read.js"]'); if (!s) { s = D.createElement('script'); s.src = '/shared/wl-read.js?v=1'; D.head.appendChild(s); } s.addEventListener('load', cb); }
+    b.onclick = function () { need(function () { W.WLRead.open(b); }); };
+    need(function () { b.setAttribute('aria-pressed', String(W.WLRead.on())); });
+    return b;
+  }
+
   function current(h) {
     if (h === TT) return path === TT;
     if (h === '/teacher/') return path === '/teacher/';
@@ -127,6 +138,7 @@
     var row = bar.firstChild;
     row.appendChild(searchBox());
     row.appendChild(themeBtn());
+    row.appendChild(readBtn());
 
     /* "Signed in as … · Sign out" moves into the bar; it shows only while the page is signed in */
     var who = D.getElementById('tt-who'), app = D.getElementById('tt-app');

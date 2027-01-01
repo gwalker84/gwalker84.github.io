@@ -601,9 +601,12 @@ function race() {
     onEnd: modeDone("m=race", "Typing Quest: Typing Race", goal, (r, g) => '<p class="place">' + ["🥇 1st place!", "🥈 2nd place", "🥉 3rd place", "4th place"][g.place - 1] + "</p>") });
   drawRace();
 }
+/* a small Walker Labs avatar (/shared/avatar.js) before a racer's name: the student's own, or a classmate's */
+function lnAv(code) { return code && window.MW_AV ? '<span class="lnav" aria-hidden="true" style="display:inline-block;width:22px;height:22px;vertical-align:-6px;margin-right:4px;border-radius:50%;overflow:hidden">' + MW_AV.svg(code, 22) + "</span>" : ""; }
+function myAv() { return window.MW_AV ? MW_AV.mine() : ""; }
 function drawRace() {
   if (!$("race")) return; const lanes = [["🏎️", "You"]].concat(BOTS.map(b => [b[0], b[1]]));
-  $("race").innerHTML = lanes.map((l, i) => '<div class="lane"><span class="ln">' + esc(l[1]) + '</span><div class="trk"><span class="car" id="car' + i + '">' + l[0] + '</span><span class="fin">🏁</span></div></div>').join("");
+  $("race").innerHTML = lanes.map((l, i) => '<div class="lane"><span class="ln">' + (i === 0 ? lnAv(myAv()) : "") + esc(l[1]) + '</span><div class="trk"><span class="car" id="car' + i + '">' + l[0] + '</span><span class="fin">🏁</span></div></div>').join("");
 }
 function raceTick() {
   if (!G || G.mode !== "race") return; const len = G.screens[0].t.length, el = G.t0 ? (Date.now() - G.t0) / 1000 : 0;
@@ -733,10 +736,11 @@ function crBoard() {
 }
 function crLanes() {
   const box = $("race"); if (!box || !CR) return; const st = CR.st, len = st.text.length, all = crBoard();
+  if (window.MW_AV) MW_AV.loadClass();
   let show = all.slice(0, 5); if (!show.some(x => x.i === CR.slot)) show = show.slice(0, 4).concat(all.filter(x => x.i === CR.slot));
   const wait = crNow() < st.opens;
   box.innerHTML = (wait ? '<p class="place">🚦 Starts in ' + Math.max(1, Math.ceil((st.opens - crNow()) / 1000)) + "…</p>" : '<p class="k" style="margin:0">⏱ ' + Math.max(0, Math.ceil((st.opens + st.limit * 1000 - crNow()) / 1000)) + " seconds left · " + all.length + " racers</p>") +
-    show.map(x => { const p = Math.min(1, x.g.ch / len), me = x.i === CR.slot; return '<div class="lane' + (me ? " me" : "") + '"><span class="ln">' + (all.indexOf(x) + 1) + ". " + esc(me ? "You" : x.n.split(" ")[0]) + '</span><div class="trk"><span class="car" style="left:calc(' + (p * 100).toFixed(1) + "% - " + (p * 34).toFixed(1) + 'px)">' + (me ? "🏎️" : ["🚙", "🚕", "🚓", "🚗", "🛻", "🚐"][x.i % 6]) + '</span><span class="fin">🏁</span></div></div>'; }).join("");
+    show.map(x => { const p = Math.min(1, x.g.ch / len), me = x.i === CR.slot; return '<div class="lane' + (me ? " me" : "") + '"><span class="ln">' + (all.indexOf(x) + 1) + ". " + lnAv(me ? myAv() : window.MW_AV ? MW_AV.find(x.n) : "") + esc(me ? "You" : x.n.split(" ")[0]) + '</span><div class="trk"><span class="car" style="left:calc(' + (p * 100).toFixed(1) + "% - " + (p * 34).toFixed(1) + 'px)">' + (me ? "🏎️" : ["🚙", "🚕", "🚓", "🚗", "🛻", "🚐"][x.i % 6]) + '</span><span class="fin">🏁</span></div></div>'; }).join("");
 }
 function crDone(r, g) {
   const st = CR.st, ft = g.pos >= st.text.length ? Math.max(1, Math.round((Date.now() + CR.off - st.opens) / 100)) : 0, acc = Math.min(100, r.acc);

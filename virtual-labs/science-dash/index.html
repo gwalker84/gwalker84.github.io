@@ -2352,7 +2352,7 @@ const LEVELS=[
 const DAILY_L={n:"D",name:"Daily Challenge",boss:"The Daily Dragon",daily:true,desc:"",len:16000,speed:400,grav:2600,jump:830,pats:["s","ss","sss","b","bs","stair","pad","blockspike"],theme:["#0e3a4a","#1d2a6a"],col:"#5ce1ff"};
 
 const ICONS=[
- {id:"classic",name:"Classic",need:0},{id:"atom",name:"Atom",need:0},{id:"cell",name:"Cell",need:5},
+ {id:"avatar",name:"My Avatar",need:0},{id:"classic",name:"Classic",need:0},{id:"atom",name:"Atom",need:0},{id:"cell",name:"Cell",need:5},
  {id:"wave",name:"Wave",need:10},{id:"bolt",name:"Lightning",need:20},{id:"planet",name:"Planet",need:30},
  {id:"dna",name:"DNA",need:45},{id:"magnet",name:"Magnet",need:60},{id:"flask",name:"Flask",need:80},{id:"star",name:"Science Star",need:100},
  {id:"trophy",name:"Trophy",badge:"daily5"}];
@@ -2490,6 +2490,11 @@ window.addEventListener("resize",fitCanvas);
 try{new ResizeObserver(()=>fitCanvas()).observe(cv);}catch(e){}
 function colorOf(id,t){if(id==="aurora")return "hsl("+(140+Math.sin(t*1.2)*60)+",85%,60%)";if(id==="diamond")return "hsl("+(190+Math.sin(t*4)*15)+",90%,"+(80+Math.sin(t*6)*12)+"%)";if(id==="galaxy")return "hsl("+(235+Math.sin(t*1.5)*35)+",85%,65%)";const c=COLORS.find(x=>x.id===id)||COLORS[0];return c.hex||("hsl("+((t*120)%360)+",90%,62%)");}
 const ICON_DRAW={
+ avatar(c,r){/* the student's Walker Labs avatar (/shared/avatar.js); a smiley until they make one */
+  const im=window.MW_AV&&MW_AV.mine()?MW_AV.image(MW_AV.mine()):null;
+  if(im&&!im.complete&&!im._sd){im._sd=1;im.addEventListener("load",()=>{const l=document.getElementById("lockerScreen");if(l&&!l.classList.contains("hidden"))renderLocker();});}
+  if(im&&im.complete&&im.naturalWidth){c.save();c.shadowBlur=0;c.beginPath();c.arc(0,0,r*1.2,0,7);c.clip();c.drawImage(im,-r*1.2,-r*1.2,r*2.4,r*2.4);c.restore();return;}
+  c.beginPath();c.arc(0,0,r*.9,0,7);c.stroke();c.beginPath();c.arc(-r*.32,-r*.18,r*.11,0,7);c.arc(r*.32,-r*.18,r*.11,0,7);c.fill();c.beginPath();c.arc(0,r*.08,r*.45,.2,Math.PI-.2);c.stroke();},
  classic(c,r){c.fillRect(-r*.62,-r*.62,r*1.24,r*1.24);},
  atom(c,r){[0,1.05,-1.05].forEach(a=>{c.beginPath();c.ellipse(0,0,r,r*.36,a,0,Math.PI*2);c.stroke();});c.beginPath();c.arc(0,0,r*.2,0,7);c.fill();},
  cell(c,r){c.beginPath();c.arc(0,0,r*.92,0,7);c.stroke();c.beginPath();c.arc(r*.18,-r*.12,r*.34,0,7);c.fill();[[-.45,.35],[.35,.5],[-.35,-.45]].forEach(([x,y])=>{c.beginPath();c.arc(x*r,y*r,r*.09,0,7);c.fill();});},
@@ -2723,7 +2728,7 @@ function renderLocker(){
   if(kind==="trail")trailSwatch(cnv,it.id);else paintMini(cnv,{...p.skin,[kind]:it.id},2);
   b.append(cnv,el("small","",(it.badge?"🏅 ":"")+it.name));
   if(locked)b.appendChild(el("div","lk",it.badge?"🏅 "+BADGES.find(x=>x.id===it.badge).name:"🔒 "+it.need+" ✔"));
-  else b.onclick=()=>{p.skin[kind]=it.id;saveDB();renderLocker();};
+  else b.onclick=()=>{if(it.id==="avatar"&&window.MW_AV&&!MW_AV.mine()){MW_AV.open({done:()=>{p.skin[kind]="avatar";saveDB();renderLocker();}});return;}p.skin[kind]=it.id;saveDB();renderLocker();};
   box.appendChild(b);});};
  build($("gIcons"),ICONS,"icon");build($("gColors"),COLORS,"color");build($("gHats"),HATS,"hat");build($("gTrails"),TRAILS,"trail");
 }
@@ -3454,6 +3459,7 @@ syncAudioBtns();fitCanvas();renderProfiles();requestAnimationFrame(loop);
 <script src="/shared/explain-pics.js?v=1"></script>
 <script src="/shared/explain.js?v=2"></script>
 <script src="/shared/tracker.js"></script>
+<script src="/shared/avatar.js?v=1"></script>
 <script src="/shared/home-button.js" defer></script>
 </body>
 </html>

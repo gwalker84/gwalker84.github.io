@@ -186,7 +186,7 @@
     '.wln-ov[hidden]{display:none}' +
     '.wln-dr{width:min(380px,100%);height:100%;background:var(--n-bg);color:var(--n-ink);display:flex;flex-direction:column;gap:12px;padding:16px;overflow:auto;box-shadow:8px 0 40px rgba(0,0,0,.3);animation:wlnIn .2s ease}' +
     '@keyframes wlnIn{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}' +
-    '.wln-dr a{color:inherit;text-decoration:none}' +
+    '.wln-dr>*{flex:none}.wln-dr nav{display:block;margin:0;overflow:visible}.wln-dr a{color:inherit;text-decoration:none}' +
     '.wln-dh{display:flex;align-items:center;justify-content:space-between;gap:10px}' +
     '.wln-dr .wln-search{max-width:none;margin:0;flex:none}' +
     '.wln-dl{display:grid;gap:2px;margin:0;padding:0;list-style:none}' +
@@ -197,7 +197,9 @@
     '.wln-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}' +
     '.wln-modes button{min-height:44px;border-radius:12px;border:2px solid var(--n-line);background:transparent;color:var(--n-ink);font:600 14px Lexend,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}' +
     '.wln-modes button[aria-pressed=true]{border-color:var(--n-pri);background:light-dark(#e6efff,#1c2f57);color:var(--n-pri)}' +
-    '.wln-who{font-size:14px;color:var(--n-mut);padding:0 4px}' +
+    '.wln-who{font-size:14px;color:var(--n-mut);padding:0 4px;margin:0}' +
+    '.wln-me{display:flex;align-items:center;gap:8px}.wln-me [data-wln-av]:empty{display:none}' +
+    '.wln-link{border:0;background:none;padding:2px 0;color:var(--n-pri);font:600 14px Lexend,system-ui,sans-serif;cursor:pointer;text-decoration:underline;min-height:32px}' +
     '#wlDock .wl-ic{width:17px;height:17px}' +
     'body:has(#wlNav) #wlDock{display:none}' +
     '@media print{.wln,.wln-ov,#wlDock{display:none !important}}' +
@@ -214,6 +216,25 @@
   }
   function linkList(arr) { return arr.map(function (n) { return '<li><a href="' + n[0] + '"' + (active(n[0]) ? ' aria-current="page"' : '') + '><span class="ic">' + ic(n[2], 18) + '</span>' + n[1] + '</a></li>'; }).join(''); }
 
+  /* ---------- avatar (/shared/avatar.js) and reading comfort (/shared/wl-read.js) in the menu ---------- */
+  function needScript(glob, src, cb) {
+    if (W[glob]) return cb();
+    var sc = D.querySelector('script[src^="' + src.split('?')[0] + '"]');
+    if (!sc) { sc = D.createElement('script'); sc.src = src; D.head.appendChild(sc); }
+    var n = 0; (function wait() { if (W[glob]) return cb(); if (n++ < 60) setTimeout(wait, 100); })();
+  }
+  function needAv(cb) { needScript('MW_AV', '/shared/avatar.js?v=1', cb); }
+  function menuExtras() {
+    if (!ov) return;
+    var r = ov.querySelector('[data-wln-read]');
+    if (r && !r.firstChild) needScript('WLRead', '/shared/wl-read.js?v=1', function () { if (!r.firstChild) r.appendChild(W.WLRead.controls()); });
+    var a = ov.querySelector('[data-wln-av]');
+    if (a) needAv(function () {
+      if (!a.firstChild) a.appendChild(W.MW_AV.chip(48));
+      var ed = ov.querySelector('[data-wln-avedit]'); if (ed) ed.textContent = W.MW_AV.mine() ? 'Change my avatar' : 'Make my avatar';
+    });
+  }
+
   /* ---------- menu drawer ---------- */
   var ov = null, opener = null;
   function openMenu(btn) {
@@ -225,17 +246,19 @@
         '<div class="wln-dh"><a class="wln-logo" href="/labs/"><img src="/shared/wl-logo.svg" alt="" width="38" height="38" style="width:38px;height:38px"><span><b>Walker Labs</b><small>Explore. Experiment. Discover.</small></span></a>' +
         '<button type="button" class="wln-ib" data-wln-close aria-label="Close menu">' + ic('x', 20) + '</button></div>' +
         '<div data-wln-sbox></div>' +
-        (s && s.name ? '<p class="wln-who">Signed in as <b>' + esc(s.name) + '</b> · ' + esc(s.hour) + ' hour</p>' : '') +
+        (s && s.name ? '<div class="wln-me"><span data-wln-av></span><p class="wln-who">Signed in as <b>' + esc(s.name) + '</b> · ' + esc(s.hour) + ' hour<br><button type="button" class="wln-link" data-wln-avedit>Make my avatar</button></p></div>' : '') +
         '<nav aria-label="Walker Labs"><ul class="wln-dl">' + linkList(NAV) + '</ul><p class="wln-dt">More</p><ul class="wln-dl">' + linkList(MORE) + '</ul></nav>' +
         '<div data-wln-app></div>' +
         '<div><p class="wln-dt" id="wlnTm">Color theme</p><div class="wln-modes" role="group" aria-labelledby="wlnTm">' +
         '<button type="button" data-wln-mode="auto">' + ic('sun-moon', 16) + 'Auto</button><button type="button" data-wln-mode="light">' + ic('sun', 16) + 'Light</button><button type="button" data-wln-mode="dark">' + ic('moon', 16) + 'Dark</button></div></div>' +
+        '<div><p class="wln-dt">Reading comfort</p><div data-wln-read></div></div>' +
         '</aside>';
       ov.querySelector('[data-wln-sbox]').appendChild(searchBox());
       try { if (W.WLApp && !W.WLApp.installed()) ov.querySelector('[data-wln-app]').appendChild(W.WLApp.menuButton()); } catch (e) {}
       D.body.appendChild(ov);
       ov.addEventListener('click', function (e) {
         if (e.target === ov || e.target.closest('[data-wln-close]')) return closeMenu();
+        if (e.target.closest('[data-wln-avedit]')) { needAv(function () { closeMenu(); W.MW_AV.open(); }); return; }
         var m = e.target.closest('[data-wln-mode]'); if (m) themeSet(m.getAttribute('data-wln-mode'));
       });
       ov.addEventListener('keydown', function (e) {
@@ -245,7 +268,7 @@
         if (e.shiftKey && D.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && D.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
       });
     }
-    themeApply(); ov.hidden = false; D.documentElement.style.overflow = 'hidden';
+    themeApply(); menuExtras(); ov.hidden = false; D.documentElement.style.overflow = 'hidden';
     [].forEach.call(D.querySelectorAll('[data-wln-open]'), function (b) { b.setAttribute('aria-expanded', 'true'); });
     setTimeout(function () { var i = ov.querySelector('input'); if (i && matchMedia('(min-width:600px)').matches) i.focus(); else ov.querySelector('[data-wln-close]').focus(); }, 30);
   }
@@ -262,10 +285,11 @@
     var h = D.createElement('div'); h.id = 'wlNav'; h.className = 'wln';
     h.innerHTML = '<a class="wln-sr" href="#wlMain" data-wln-skip>Skip to main content</a><div class="wln-in"><a class="wln-logo" href="/labs/" aria-label="Walker Labs home"><img src="/shared/wl-logo.svg" alt="" width="38" height="38"><span><b>Walker Labs</b><small>Explore. Experiment. Discover.</small></span></a>' +
       '<span data-wln-sbox style="display:contents"></span>' +
-      '<button type="button" class="wln-ib" data-wln-theme></button>' +
+      '<button type="button" class="wln-ib" data-wln-theme></button><span data-wln-aa style="display:contents"></span>' +
       '<button type="button" class="wln-ib wln-menu" data-wln-open aria-expanded="false" aria-haspopup="dialog">' + ic('menu', 20) + '<span>Menu</span></button></div>' +
       '<nav class="wln-tabs" aria-label="Walker Labs">' + NAV.map(function (n) { return '<a href="' + n[0] + '"' + (active(n[0]) ? ' aria-current="page"' : '') + '>' + ic(n[2], 17) + n[1] + '</a>'; }).join('') + '</nav>';
     h.querySelector('[data-wln-sbox]').replaceWith(searchBox());
+    needScript('WLRead', '/shared/wl-read.js?v=1', function () { var sp = h.querySelector('[data-wln-aa]'); if (sp) sp.replaceWith(W.WLRead.button('wln-ib')); });
     D.body.insertBefore(h, D.body.firstChild);
     /* skip link target: the page's <main>, or the first thing after the bars */
     var m = D.querySelector('main'), sk = h.querySelector('[data-wln-skip]');

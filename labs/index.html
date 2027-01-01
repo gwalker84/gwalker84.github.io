@@ -46,9 +46,10 @@ details.more>summary:focus-visible{outline:3px solid var(--wl-gold);outline-offs
 footer{text-align:center;color:var(--wl-mut);font-size:14px;padding:0 16px 40px}
 footer .tl{display:inline-block;margin-top:8px;color:var(--wl-mut);font-size:13px;text-decoration:none;border:1px solid var(--wl-line);border-radius:999px;padding:3px 12px}
 footer .tl:hover,footer .tl:focus-visible{color:var(--wl-ink);border-color:var(--wl-mut)}
+.hero-me{display:flex;gap:16px;align-items:center}#heroAv .wlav-chip{box-shadow:0 0 0 3px #ffffffa0,0 6px 16px #0003}@media (max-width:520px){#heroAv .wlav-chip{width:52px!important;height:52px!important}#heroAv svg{width:52px;height:52px}}
 </style></head><body class="wl">
 <section class="wl-hero"><div class="wl-hero-in hero-row">
-  <div><div class="wl-tagline">Explore. Experiment. Discover.</div><h1 id="hello">Good morning, Scientist!</h1><p>Ready to discover something new?</p></div>
+  <div class="hero-me"><span id="heroAv" hidden></span><div><div class="wl-tagline">Explore. Experiment. Discover.</div><h1 id="hello">Good morning, Scientist!</h1><p>Ready to discover something new?</p></div></div>
   <div class="hero-chips" id="heroChips"></div>
 </div></section>
 <main class="wl-main">
@@ -210,7 +211,9 @@ function hello(){var h=new Date().getHours(),part=h<12?'morning':h<17?'afternoon
     if(st&&st.n===s.name&&st.streak>0)c+='<a href="/labs/progress/?tab=bdg">🔥 '+esc(st.streak)+'-day streak</a>';
     c+='<button type="button" id="who" aria-label="Signed in as '+esc(s.name)+'. Change">👤 '+esc(first(s.name))+' · '+esc(s.hour)+' hour</button>';
   }
-  $('heroChips').innerHTML=c;if($('who'))$('who').onclick=signIn;
+  var hv=$('heroAv');if(hv){if(s&&window.MW_AV){if(!hv.firstChild)hv.appendChild(MW_AV.chip(68));hv.hidden=false}else hv.hidden=true}
+  if(s&&window.MW_AV&&!MW_AV.mine())c+='<button type="button" id="mkAv">✨ Make your avatar</button>';
+  $('heroChips').innerHTML=c;if($('who'))$('who').onclick=signIn;if($('mkAv'))$('mkAv').onclick=function(){MW_AV.open()};
 }
 
 /* assignments */
@@ -293,7 +296,7 @@ if(window.MWComeback)MWComeback.load().then(function(){if(AS_LAST)showAs(AS_LAST
 
 (function(){var d=$('moreAll');if(!d)return;try{d.open=localStorage.getItem('wlMoreOpen')==='1'}catch(e){}d.addEventListener('toggle',function(){try{localStorage.setItem('wlMoreOpen',d.open?'1':'0')}catch(e){}})})();
 function render(){hello();loadAs();showRecent();showProg();feat();cbFresh()}
-addEventListener('mwstudent',render);addEventListener('mwstreak',function(){hello();showProg()});
+addEventListener('mwstudent',render);addEventListener('wlavatar',hello);addEventListener('load',hello);addEventListener('mwstreak',function(){hello();showProg()});
 addEventListener('pageshow',function(e){if(e.persisted)render()});
 render();
 if(window.MWGames)MWGames.loadShift().then(function(ch){if(ch){feat();showRecent()}});
@@ -301,6 +304,7 @@ if(window.MWGames)MWGames.loadShift().then(function(ch){if(ch){feat();showRecent
 </script>
 <script src="/shared/bench-review-banner.js?v=1" defer></script>
 <script src="/shared/review-banner.js?v=1" defer></script>
+<script src="/shared/avatar.js?v=1"></script>
 <script src="/shared/tracker.js"></script>
 <script src="/shared/home-button.js" defer></script>
 </body></html>

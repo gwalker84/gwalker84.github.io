@@ -8,10 +8,19 @@
   if (window.__wlHomeButton) return;
   window.__wlHomeButton = true;
 
+  /* reading comfort (bigger text, dyslexia-friendly font, more spacing; saved on the device): set it right away, then load /shared/wl-read.js */
+  try {
+    var rv = JSON.parse(localStorage.getItem('wlRead') || 'null'), hc = document.documentElement.classList;
+    if (rv) { if (rv.size === 1) hc.add('wlr-s1'); if (rv.size === 2) hc.add('wlr-s2'); if (rv.font === 1) hc.add('wlr-dys'); if (rv.space) hc.add('wlr-sp'); }
+    if (!window.WLRead && !document.querySelector('script[src^="/shared/wl-read.js"]')) {
+      var rd = document.createElement('script'); rd.src = '/shared/wl-read.js?v=1'; rd.async = true; (document.head || document.documentElement).appendChild(rd);
+    }
+  } catch (e) {}
+
   /* the shared shell: theme, navigation and search */
   try {
     if (!window.WLShell && !document.querySelector('script[src^="/shared/wl-shell.js"]')) {
-      var sh = document.createElement('script'); sh.src = '/shared/wl-shell.js?v=9'; sh.async = true;
+      var sh = document.createElement('script'); sh.src = '/shared/wl-shell.js?v=10'; sh.async = true;
       (document.head || document.documentElement).appendChild(sh);
     }
   } catch (e) {}

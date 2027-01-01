@@ -1,0 +1,69 @@
+/**
+ * Walker Labs add-on — VERSION 39 (student avatars follow students to every computer).
+ * Put this in its OWN script file (＋ → Script, name it "Walker Labs v39"), at the VERY BOTTOM, below every other file
+ * (below v38 too). Do not change the other files. It needs version 24 (student sign-in) and works with or without v33.
+ *
+ * - Students build an avatar from ready-made parts on Walker Labs (no typing, no photos). The avatar is a short code
+ *   like "a2110100000" (one letter or digit per part), so there is nothing to check or approve.
+ * - It adds one tab, "Avatars": Student, Hour, Avatar, Updated. One row per student.
+ * - avSet saves the signed-in student's avatar (with PINs on, the PIN sign-in is checked first, like Lab Coins).
+ * - avMine gives the student their own avatar on a new computer.
+ * - avClass gives a student the short names and avatars of their own hour (the same short names the XP leaderboard
+ *   already shows), and gives a signed-in teacher everyone, for the Leaderboard, Live Quiz and Draw It screens.
+ * - Everything is wrapped in (function () { ... })(); so its names never clash with other files.
+ */
+/* ---------- version 39: avatars ---------- */
+(function () {
+  const AV_TAB = "Avatars", AV_HEAD = ["Student", "Hour", "Avatar", "Updated"], AV_CACHE = "av_all";
+  const AV_LEN = 12; /* "a" + 11 parts */
+  function avOk_(c) { return typeof c === "string" && c.length === AV_LEN && /^a[0-9a-z]{11}$/.test(c); }
+  function avAll_() {
+    const c = cache14_(), hit = c.get(AV_CACHE); if (hit) return JSON.parse(hit);
+    const sh = tab_(AV_TAB, AV_HEAD), last = sh.getLastRow(), out = {};
+    if (last > 1) sh.getRange(2, 1, last - 1, 3).getValues().forEach((r, i) => {
+      if (!r[0] || !avOk_(String(r[2]))) return;
+      out[nmz_(r[0]) + "|" + String(r[1])] = { row: i + 2, name: String(r[0]), hour: String(r[1]), av: String(r[2]) };
+    });
+    try { c.put(AV_CACHE, JSON.stringify(out), 300); } catch (e) {}
+    return out;
+  }
+  function avSave_(name, hour, av) {
+    const lk = LockService.getScriptLock(); if (!lk.tryLock(10000)) return false;
+    try {
+      cache14_().remove(AV_CACHE);
+      const sh = tab_(AV_TAB, AV_HEAD), cur = avAll_()[nmz_(name) + "|" + hour], row = [cleanName_(name), hour, av, new Date()];
+      if (cur && String(sh.getRange(cur.row, 1).getValue()) === cur.name) sh.getRange(cur.row, 1, 1, row.length).setValues([row]);
+      else sh.appendRow(row);
+      cache14_().remove(AV_CACHE);
+      return true;
+    } finally { lk.releaseLock(); }
+  }
+  api_ = (function (orig) {
+    return function (d) {
+      const a = String(d && d.action || "");
+      if (a === "avSet" || a === "avMine") {
+        const name = cleanName_(d.name || ""), hour = String(d.hour || "");
+        if (name.length < 2 || / \(no PIN\)$/.test(name)) return out_({ ok: false, error: "name" });
+        if (a === "avMine") { const m = avAll_()[nmz_(name) + "|" + hour]; return out_({ ok: true, v39: true, av: m ? m.av : "" }); }
+        const av = String(d.av || ""); if (!avOk_(av)) return out_({ ok: false, error: "avatar" });
+        if (!avSave_(name, hour, av)) return out_({ ok: false, error: "busy" });
+        return out_({ ok: true, v39: true, av: av });
+      }
+      if (a === "avClass") {
+        const all = avAll_(), list = [];
+        if (d.token) {
+          if (!readToken_(d.token)) return out_({ ok: false, error: "signin" });
+          Object.keys(all).forEach(k => { const x = all[k]; list.push({ n: x.name, s: shortName_(x.name), hour: x.hour, av: x.av }); });
+        } else {
+          const name = cleanName_(d.name || ""), hour = String(d.hour || "");
+          if (name.length < 2 || !hour) return out_({ ok: false, error: "name" });
+          Object.keys(all).forEach(k => { const x = all[k]; if (x.hour === hour) list.push({ n: shortName_(x.name), s: shortName_(x.name), av: x.av }); });
+        }
+        return out_({ ok: true, v39: true, list: list });
+      }
+      const res = orig(d);
+      if (a === "ver") { try { const j = JSON.parse(res.getContent()); if (j && j.ok) { j.av39 = true; return out_(j); } } catch (e) {} }
+      return res;
+    };
+  })(api_);
+})();

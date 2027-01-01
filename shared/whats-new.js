@@ -4,6 +4,10 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2027-01-01', i: '🙂', n: 'Make your avatar', k: 'feature', h: '/labs/progress/?tab=shop',
+    t: 'Build your own character: skin, hair, eyes, glasses, hats, a lab coat and more. Make it once and it shows up on your nameplate, the leaderboard, the Live Quiz, Draw It, Typing Quest races and game save boxes. In Science Dash, pick the My Avatar cube in the Locker. It\'s free. Make it on My Progress, in the Customize tab.' },
+  { d: '2027-01-01', i: '🔠', n: 'Reading comfort', k: 'feature', h: '/labs/',
+    t: 'Make Walker Labs easier to read. Press Aa Reading at the top of the page, or open the Menu, to pick bigger text, a dyslexia-friendly font, or more space between lines and words. It stays on for every page on your computer. Full-screen games keep their own size.' },
   { d: '2027-01-01', i: '⚓', n: 'Crown & Banner: navies, trade, friends play and more', k: 'upgrade', h: '/crown-and-banner/',
     t: 'Crown & Banner got 17 new things. Build fleets and fight sea battles, open trade routes, and watch the Reformation split Europe. Rulers now have good and bad traits, and famous generals lead your armies. You can hire mercenaries, send spies, start holy wars, form Germany or Italy, and explore an unknown world. There is also a nation you design yourself, achievements, a world ranking, music for each age and play with up to 4 friends.' },
   { d: '2026-12-31', i: '🏹', n: 'Crown & Banner: start in 1300 and play to 1910', k: 'upgrade', h: '/crown-and-banner/',
