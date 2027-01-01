@@ -257,16 +257,19 @@ function hud() {
   var pb = $('pauseBtn'); pb.textContent = S.paused ? '▶' : '⏸'; pb.classList.toggle('paused', S.paused);
   [].forEach.call($('spd').children, function (i, k) { i.style.height = (6 + k * 3) + 'px'; i.classList.toggle('on', k < S.speed); });
   var id = S.player, c = $('chips');
-  if (!id || !S.N[id].alive) { c.innerHTML = '<span class="chip">' + (id ? 'Your realm has fallen' : '👁 Watching the world') + '</span>'; return; }
+  if (!id || !S.N[id].alive) { G.hudHtml = null; c.innerHTML = '<span class="chip">' + (id ? 'Your realm has fallen' : '👁 Watching the world') + '</span>'; return; }
   var n = S.N[id], inc = CB.income(id);
   var regs = CB.regsOf(id), fl = CB.forceLimit(id);
-  c.innerHTML =
+  var html =
     '<span class="chip" title="Gold">🪙 ' + fmt(n.gold) + ' <small class="' + (inc.net >= 0 ? 'pos' : 'neg') + '">' + sgn(inc.net, 1) + '</small></span>' +
     '<span class="chip" title="Manpower (men ready to recruit)">👥 ' + fmt(n.mp) + '</span>' +
     '<span class="chip" title="Army size / limit">⚔️ ' + regs + '/' + fl + '</span>' +
     '<span class="chip" title="Stability">⚖️ ' + sgn(n.stab) + '</span>' +
+    '<button type="button" class="chip" id="envChip" title="Envoys busy / all">🕊️ ' + n.env.length + '/' + CB.envoys(id) + '</button>' +
     '<span class="chip wide" title="Prestige">⭐ ' + Math.round(n.pres) + '</span>' +
     '<span class="chip wide" title="Research levels">📜' + n.tech[0] + ' ⛵' + n.tech[1] + ' 🗡️' + n.tech[2] + '</span>';
+  // only redraw when something changed, so a tap on the envoy chip is not lost
+  if (html !== G.hudHtml) { c.innerHTML = html; G.hudHtml = html; }
   var wars = CB.warsOf(id).length; var wb = $('warBadge'); wb.classList.toggle('hide', !wars); wb.textContent = wars;
 }
 
@@ -383,6 +386,7 @@ function bindInput() {
     else if (k === 'Tab' || k === '.' || k === ',') { e.preventDefault(); cycleArmy(k === ',' || e.shiftKey ? -1 : 1); }
     else if (k === 'f') openPanel('armies');
     else if (k === 't' && CB.S.player) openPanel('lands');
+    else if (k === 'e' && CB.S.player) openPanel('envoys');
   });
 }
 var hoverT = 0;
@@ -597,6 +601,7 @@ function bindUI() {
   $('pickCustom').onclick = function () { customDesigner(); };
   $('pickFair').onchange = function () { listPick(); };
   $('me').onclick = function () { if (CB.S.player) openPanel('realm'); };
+  $('chips').addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('#envChip'); if (t && CB.S.player) openPanel('envoys'); });
   $('realmBtn').onclick = function () { if (CB.S.player) openPanel('realm'); else openPanel('ledger'); };
   $('warsBtn').onclick = function () { openPanel('wars'); };
   $('armiesBtn').onclick = function () { if (CB.S.player) openPanel('armies'); };
@@ -721,11 +726,14 @@ function renderPanel() {
     else if (p.t === 'ledger') h = ledgerPanel();
     else if (p.t === 'armies') h = armiesPanel();
     else if (p.t === 'lands') h = landsPanel();
+    else if (p.t === 'envoys') h = envoysPanel();
     else if (p.t === 'fleet') h = fleetPanel(p.a);
   } catch (e) { h = '<p>Something went wrong showing this panel.</p>'; if (window.console) console.error(e); }
   if (h === null) { closePanel(); return; }
   $('pbody').innerHTML = h;
   bindHandlers(); drawShields();
+  if (p.t === 'envoys' && CB.S.player) { R.hiProvs = CB.S.N[CB.S.player].env.map(envoySpot).filter(function (x) { return x >= 0; }); R.dirty = true; } else if (G.hiEnv) R.hiProvs = null;
+  G.hiEnv = p.t === 'envoys';
   var rps = $('rpSel'); if (rps) rps.onchange = function () { G.rp = +rps.value; refreshPanel(); };
   var fps = $('fpSel'); if (fps) fps.onchange = function () { G.fp = +fps.value; refreshPanel(); };
   [].forEach.call($('pbody').querySelectorAll('[data-sort]'), function (el) { el.onclick = function (e) { e.stopPropagation(); var k = el.dataset.sort; G.ledSort = G.ledSort === k ? k + '-' : k; refreshPanel(); }; });
@@ -734,6 +742,40 @@ function renderPanel() {
 }
 function openProv(i) { R.sel = i; R.selArmy = null; R.dirty = true; openPanel('prov', i); }
 
+// where an envoy works: the claimed province, or the target's capital
+function envoySpot(e) { return e.k === 'fab' ? e.p : CB.capitalOf(e.t); }
+function envoyText(e) { return e.k === 'imp' ? '🕊️ Improving relations with ' + NS[e.t].n : e.k === 'fab' ? '📜 Forging a claim on ' + P[e.p].n + ' (' + NS[e.t].n + ')' : '🫱 Annexing ' + NS[e.t].n; }
+// every envoy in one list: what each one does, how far along it is, and ideas for free envoys
+function envoysPanel() {
+  var S = CB.S, me = S.player; if (!me || !S.N[me] || !S.N[me].alive) return null;
+  var n = S.N[me], max = CB.envoys(me), free = max - n.env.length; head('Envoys', me);
+  var h = '<div class="kv"><b>Envoys</b><span>🕊️ ' + n.env.length + ' busy · ' + free + ' free · ' + max + ' in all</span><b>Gold</b><span>🪙 ' + Math.floor(n.gold) + '</span></div>';
+  h += '<p class="sub">You get one more envoy at Seafaring 5, and another at Seafaring 10. The places they work are lit up on the map.</p>';
+  h += '<div class="sec"><h3>At work</h3>';
+  if (!n.env.length) h += '<p class="sub">All your envoys are at home.</p>';
+  h += '<div class="list">';
+  n.env.forEach(function (e, k) {
+    var pr = CB.envoyProgress(me, e), spot = envoySpot(e);
+    var line = e.k === 'imp' ? (pr.full ? '✅ Relations are as good as they get (+100). Call this envoy back to use them somewhere else.' : 'Relations bonus +' + pr.v + ' of +100, rising 3 a month. ' + NS[e.t].n + ' thinks of us: ' + CB.opinion(e.t, me) + '.') : (e.k === 'fab' ? 'The claim is ready' : 'They join our realm') + ' on ' + CB.dateStr(pr.end) + ', in about ' + Math.max(1, Math.ceil(pr.left / 30)) + ' month' + (Math.ceil(pr.left / 30) === 1 ? '' : 's') + '.';
+    h += '<div class="item" style="cursor:default;flex-wrap:wrap"><canvas width="44" height="50" data-shield="' + e.t + '"></canvas><span class="grow"><b>' + esc(envoyText(e)) + '</b><small>' + esc(line) + '</small><span class="bar" style="height:5px"><i style="width:' + Math.round(pr.f * 100) + '%;background:' + (pr.full ? '#6fd36a' : 'var(--gold)') + '"></i></span></span>';
+    h += '<span class="row" style="width:100%;margin-top:4px">' + (spot >= 0 ? B(btn('📍 Show', function () { R.centerOn(spot, 1.5); }, 'sm')) : '') + B(btn('Open ' + esc(NS[e.t].n), function () { openPanel('nation', e.t); }, 'sm')) + B(btn('Call back', function () { if (e.k === 'imp') { CB.stopEnvoy(me, n.env.indexOf(e)); return; } confirmBox('Call this envoy back? The work so far is lost' + (e.k === 'fab' ? ', and the 25 gold is not paid back.' : ', and the gold is not paid back.'), 'Call back', function () { var x = n.env.indexOf(e); if (x >= 0) CB.stopEnvoy(me, x); refreshPanel(); }); }, 'sm' + (pr.full ? ' gold' : ''))) + '</span></div>';
+  });
+  h += '</div></div>';
+  // ideas for free envoys
+  h += '<div class="sec"><h3>' + (free > 0 ? 'Send a free envoy' : 'Ideas for when an envoy is free') + '</h3>';
+  var busyImp = function (x) { return n.env.some(function (e) { return e.k === 'imp' && e.t === x; }); };
+  var nb = CB.neighbors(me), pool = {};
+  n.allies.concat(nb, CB.subjectsOf(me)).forEach(function (x) { if (S.N[x] && S.N[x].alive && x !== me && !CB.atWar(me, x) && !busyImp(x) && ((S.N[x].ir[me] || 0) < 80)) pool[x] = 1; });
+  var imp = Object.keys(pool).map(function (x) { return [x, (CB.allied(me, x) ? 60 : 0) + (CB.overlordOf(x) === me ? 40 : 0) + (nb.indexOf(x) >= 0 ? 20 : 0) - (S.N[x].ir[me] || 0) / 2 - Math.max(0, CB.opinion(x, me)) / 4]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
+  var rows = '';
+  imp.forEach(function (x) { var id = x[0], why = CB.allied(me, id) ? 'Ally' : CB.overlordOf(id) === me ? 'Our vassal' : 'Neighbor'; rows += '<div class="item" style="cursor:default"><canvas width="44" height="50" data-shield="' + id + '"></canvas><span class="grow"><b>🕊️ Improve relations with ' + esc(NS[id].n) + '</b><small>' + why + ' · thinks of us: ' + CB.opinion(id, me) + ' · free</small></span>' + B(btn('Send', function () { return CB.startEnvoy(me, 'imp', id); }, 'sm', free <= 0)) + '</div>'; });
+  var claims = [];
+  CB.provsOf(me).forEach(function (i) { P[i].nb.forEach(function (e) { if (e.k === 'o' || e.k === 'e') return; var q = e.to, o = S.pv[q].o; if (!o || o === me || CB.friendly(me, o) || n.claims[q] > S.day || claims.indexOf(q) >= 0 || n.env.some(function (v) { return v.k === 'fab' && v.p === q; })) return; claims.push(q); }); });
+  claims.sort(function (a, b) { return S.pv[b].d - S.pv[a].d; }).slice(0, 2).forEach(function (q) { var o = S.pv[q].o; rows += '<div class="item" style="cursor:default"><canvas width="44" height="50" data-shield="' + o + '"></canvas><span class="grow"><b>📜 Forge a claim on ' + esc(P[q].n) + '</b><small>' + esc(NS[o].n) + ' · wealth ' + S.pv[q].d + ' · 25 gold, 6 months</small></span>' + B(btn('Send', function () { return CB.startEnvoy(me, 'fab', o, q); }, 'sm', free <= 0 || n.gold < 25)) + '</div>'; });
+  CB.subjectsOf(me).forEach(function (c) { if (n.env.some(function (e) { return e.k === 'annex' && e.t === c; })) return; var yrs = Math.ceil((3650 - (S.day - S.sub[c].since)) / 365), cost = Math.round(CB.devOf(c) * 5); rows += '<div class="item" style="cursor:default"><canvas width="44" height="50" data-shield="' + c + '"></canvas><span class="grow"><b>🫱 Annex ' + esc(NS[c].n) + '</b><small>' + (yrs > 0 ? 'Possible in ' + yrs + ' more year' + (yrs > 1 ? 's' : '') : cost + ' gold, 1 year') + '</small></span>' + B(btn('Send', function () { return CB.startEnvoy(me, 'annex', c); }, 'sm', free <= 0 || yrs > 0 || n.gold < cost)) + '</div>'; });
+  h += rows ? '<div class="list">' + rows + '</div>' : '<p class="sub">No good ideas right now. Open any nation to send an envoy there.</p>';
+  return h + '</div>';
+}
 function provIncome(i) { var pv = CB.S.pv[i], pp = P[i]; return pv.d * 0.1 * ((pv.b & 1) ? 1.5 : 1) * (pv.sep > 0 ? 0.5 : 1) + (pp.co ? pv.d * 0.035 * ((pv.b & 8) ? 2 : 1) : 0); }
 // one menu for every territory: see them all, then improve, build and recruit in any of them
 function landsPanel() {
@@ -1008,7 +1050,7 @@ function realmPanel(tab) {
     h += smallHelpSec(me);
     h += '<div class="sec"><h3>Gold each month: ' + sgn(inc.net, 1) + '</h3><div class="kv"><b>Taxes</b><span>+' + inc.tax.toFixed(1) + '</span><b>Trade</b><span>+' + inc.trade.toFixed(1) + '</span>' + (inc.help ? '<b>Help for small realms</b><span>+' + inc.help.toFixed(1) + '</span>' : '') + (inc.trib ? '<b>From vassals</b><span>+' + inc.trib.toFixed(1) + '</span>' : '') + '<b>Army</b><span>−' + inc.army.toFixed(1) + '</span>' + (inc.forts ? '<b>Forts</b><span>−' + inc.forts.toFixed(1) + '</span>' : '') + (inc.loans ? '<b>Loan interest</b><span>−' + inc.loans.toFixed(1) + '</span>' : '') + (inc.cols ? '<b>Settlers</b><span>−' + inc.cols.toFixed(1) + '</span>' : '') + (inc.out ? '<b>To our overlord</b><span>−' + inc.out.toFixed(1) + '</span>' : '') + '</div>';
     h += '<div class="row">' + B(btn('🏦 Take a loan (+100)', function () { return CB.takeLoan(me); }, 'sm')) + B(btn('Repay a loan (100)', function () { return CB.repayLoan(me); }, 'sm', !n.loans || n.gold < 100)) + '</div><p class="sub">Loans: ' + n.loans + ' (each costs 0.4 gold a month).</p></div>';
-    h += '<div class="sec"><h3>Envoys (' + n.env.length + ' of ' + CB.envoys(me) + ' busy)</h3>';
+    h += '<div class="sec"><h3>Envoys (' + n.env.length + ' of ' + CB.envoys(me) + ' busy)</h3><div class="row">' + B(btn('🕊️ Open the envoy list', function () { openPanel('envoys'); }, 'sm')) + '</div>';
     if (!n.env.length) h += '<p class="sub">Free envoys can improve relations, forge claims or annex vassals. Open a nation to use them.</p>';
     n.env.forEach(function (e, k) { var t = e.k === 'imp' ? '🕊️ Improving relations with ' + NS[e.t].n : e.k === 'fab' ? '📜 Forging a claim on ' + P[e.p].n + ' (' + Math.ceil((e.end - S.day) / 30) + ' months)' : '🫱 Annexing ' + NS[e.t].n + ' (' + Math.ceil((e.end - S.day) / 30) + ' months)'; h += '<div class="row"><span style="flex:1">' + esc(t) + '</span>' + B(btn('Stop', function () { CB.stopEnvoy(me, k); }, 'sm')) + '</div>'; });
     h += '</div>';

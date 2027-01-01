@@ -1249,6 +1249,11 @@ CB.startEnvoy = function (from, kind, to, p) {
   return { ok: true };
 };
 CB.stopEnvoy = function (from, idx) { S.N[from].env.splice(idx, 1); };
+// how far along an envoy is: 0 to 1, and the day it finishes (none for relations, which go on until called back)
+CB.envoyProgress = function (from, e) {
+  if (e.k === 'imp') { var v = (S.N[e.t] && S.N[e.t].ir[from]) || 0; return { f: Math.min(1, v / 100), v: Math.round(v), full: v >= 100 }; }
+  var len = e.k === 'fab' ? 180 : 365; return { f: clamp(1 - (e.end - S.day) / len, 0, 1), left: Math.max(0, e.end - S.day), end: e.end };
+};
 CB.vassalScore = function (from, to) {
   var parts = []; var add = function (v, t) { parts.push([t, Math.round(v)]); };
   var o = CB.opinion(to, from); add(o / 2 - 40, 'Their opinion of you (' + o + ')');
@@ -1269,11 +1274,17 @@ CB.offerVassal = function (from, to) {
 };
 function tickEnvoys(id) {
   var n = S.N[id];
+  var home = function (e, why) { if (isHuman(id)) CB.msg('Our envoy ' + (e.k === 'fab' ? 'forging a claim on ' + P[e.p].n : e.k === 'annex' ? 'annexing ' + NS[e.t].n : 'in ' + NS[e.t].n) + ' came home: ' + why + ' The envoy is free again.', 'info', e.t, e.k === 'fab' ? e.p : -1, id); return false; };
   n.env = n.env.filter(function (e) {
-    if (!S.N[e.t] || !S.N[e.t].alive) return false;
-    if (e.k === 'imp') { var t = S.N[e.t]; t.ir[id] = Math.min(100, (t.ir[id] || 0) + 3); if (atWar(id, e.t)) return false; return true; }
+    if (!S.N[e.t] || !S.N[e.t].alive) return home(e, NS[e.t].n + ' is gone.');
+    if (e.k === 'imp') {
+      var t = S.N[e.t]; t.ir[id] = Math.min(100, (t.ir[id] || 0) + 3);
+      if (atWar(id, e.t)) return home(e, 'we are at war with them.');
+      if (t.ir[id] >= 100 && !e.full) { e.full = 1; if (isHuman(id)) CB.msg('Our envoy has raised relations with ' + NS[e.t].n + ' as high as they go. You can call the envoy back in the Envoys list and send them somewhere else.', 'good', e.t, -1, id); }
+      return true;
+    }
     if (e.k === 'fab') {
-      if (S.pv[e.p].o !== e.t) return false;
+      if (S.pv[e.p].o !== e.t) return home(e, P[e.p].n + ' changed hands.');
       if (S.day >= e.end) {
         n.claims[e.p] = S.day + 25 * DPY;
         addOm(e.t, id, -10);
@@ -1283,7 +1294,7 @@ function tickEnvoys(id) {
       return true;
     }
     if (e.k === 'annex') {
-      var sb = S.sub[e.t]; if (!sb || sb.o !== id) return false;
+      var sb = S.sub[e.t]; if (!sb || sb.o !== id) return home(e, NS[e.t].n + ' no longer serves us.');
       if (S.day >= e.end) {
         var name = NS[e.t].n;
         provsOf(e.t).forEach(function (p) { S.pv[p].o = id; S.pv[p].c = id; S.pv[p].sep = 24; S.pv[p].cap = 0; }); CB.ownDirty = true;
