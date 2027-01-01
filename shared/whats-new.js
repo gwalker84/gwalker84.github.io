@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2027-01-01', i: '👥', n: 'Crown & Banner: manpower refills faster', k: 'upgrade', h: '/crown-and-banner/',
+    t: 'Soldiers come back much sooner after a war. An empty manpower pool now fills up in about 2 years instead of 7 and a half, and the Realm tab shows how many men you gain each month.' },
   { d: '2027-01-01', i: '⚔️', n: 'Crown & Banner: win back land from rebels', k: 'upgrade', h: '/crown-and-banner/',
     t: 'Land taken by rebels can now be won back. Tap a rebel-held province and press Send an army to win it back, and any army standing there retakes it in about 20 days. Armies on auto and computer nations go back for rebel land too, and rebels with no army left give up after a year and a half.' },
   { d: '2027-01-01', i: '🛡️', n: 'Crown & Banner: a fair start for tiny nations', k: 'upgrade', h: '/crown-and-banner/',

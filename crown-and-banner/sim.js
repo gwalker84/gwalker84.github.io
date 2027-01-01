@@ -308,6 +308,9 @@ CB.hasB = function (i, k) { var idx = BLD.findIndex(function (b) { return b.k ==
 function bitOf(k) { return 1 << BLD.findIndex(function (b) { return b.k === k; }); }
 function mpMax(id) { var t = 3000 + underdog(id) * 8000, l = owned()[id] || []; for (var k = 0; k < l.length; k++) { var pv = S.pv[l[k]]; t += pv.d * 140 * ((pv.b & 2) ? 2 : 1) * (pv.sep > 0 ? 0.5 : 1); } return Math.round(t); }
 CB.mpMax = mpMax;
+// men who become ready each month: a full refill takes about 2 years (it was 7 and a half)
+function mpGain(id) { return mpMax(id) / 24 * (1 + Math.max(0, S.N[id].stab) * 0.05); }
+CB.mpGain = mpGain;
 function forceLimit(id) { var t = 5, nb = 0, l = owned()[id] || []; for (var k = 0; k < l.length; k++) { var pv = S.pv[l[k]]; t += pv.d / 5; if (pv.b & 2) nb++; } t += nb; Object.keys(S.sub).forEach(function (c) { if (S.sub[c].o === id) t += devOf(c) / 15; }); return Math.round(t + S.N[id].tech[2] * 0.6 + underdog(id) * 6); }
 CB.forceLimit = forceLimit;
 function maxMorale(id) { if (id === 'REB') return 1.8; var n = S.N[id]; return (2 + n.tech[2] * 0.12 + n.pres / 500 + n.stab * 0.05) * (hasT(id, 'war') ? 1.1 : hasT(id, 'cow') ? 0.9 : 1); }
@@ -1296,7 +1299,7 @@ function monthly() {
       else { n.loans = 0; n.gold = 0; n.stab = -3; n.pres = Math.max(-100, n.pres - 40); S.A.forEach(function (a) { if (a.o === id) a.regs.forEach(function (r) { r.m *= 0.3; }); }); if (isHuman(id)) CB.msg('We went bankrupt! All loans are gone, but stability and morale collapsed.', 'bad', '', -1, id); }
     }
     // manpower
-    var mx = mpMax(id); n.mp = Math.min(mx, n.mp + mx / 90 * (1 + Math.max(0, n.stab) * 0.05));
+    var mx = mpMax(id); n.mp = Math.min(mx, n.mp + mpGain(id));
     // research
     for (var f = 0; f < 3; f++) {
       if (n.tech[f] >= 32) continue;
