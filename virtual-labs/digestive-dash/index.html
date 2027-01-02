@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digestive Dash · Walker Labs</title>
+<meta name="description" content="Digestive Dash: ride a bite of food through the digestive system. Steer Mo the Morsel through the mouth, esophagus, stomach, small intestine and large intestine, grab saliva, acid, bile and enzymes to break food down, absorb nutrients through the villi, then ride the bloodstream to a muscle cell. A check question at every organ. Five meals from an apple slice to Taco Tuesday (6.LS1.3, 7.LS1.7, 5.PS3.1).">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf4f1,#150c14);--card:light-dark(#fff,#22141f);--ink:light-dark(#2b1522,#f5e8ef);--mut:light-dark(#6e5463,#c6aebb);--line:light-dark(#efd9e1,#45283a);--soft:light-dark(#fcf0ee,#2d1a27);--ok:light-dark(#1f7a3d,#6fd08f);--no:light-dark(#b42318,#ff8a80);--acc:light-dark(#b8336a,#ff8ab6)}
+html[data-wl-theme="light"]{color-scheme:light}html[data-wl-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+header{background:linear-gradient(110deg,#4b1d6b,#b8336a 52%,#ef8a45);color:#fff;padding:14px max(4vw,14px) 16px}header a{color:#fff;font-size:14px}
+h1,h2,h3{font-family:Fredoka,Lexend,sans-serif;margin:0;line-height:1.15}header h1{font-size:clamp(28px,5vw,40px);margin-top:4px}header p{margin:2px 0 0;color:#ffffffd9}
+h2.sec{font-size:24px;margin:18px 0 0}
+main{max-width:1100px;margin:auto;padding:14px max(2vw,10px) 120px}.save{font-size:14px;color:var(--mut);margin:0 0 10px}
+button,.mwg-sign{-webkit-tap-highlight-color:transparent;font:600 15px Lexend,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #f2b632;background:#f2b632;color:#231a00;cursor:pointer}
+button.g{background:var(--card);color:var(--ink);border-color:var(--line)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}
+.k{color:var(--mut);font-size:14px}.stars{color:#c48a00;letter-spacing:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.okt{color:var(--ok)}.not{color:var(--no)}
+/* menu */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:16px;align-items:center}@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.hero h2{font-size:clamp(24px,4vw,32px)}.hero p{margin:8px 0}
+svg.body{width:100%;max-width:260px;height:auto;display:block;margin:auto}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}.seg button{border:0;border-radius:0;background:var(--card);color:var(--ink);font-weight:400;min-height:40px}.seg button.sel{background:#f2b632;color:#231a00;font-weight:600}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.chaps button{display:grid;gap:3px;justify-items:start;align-content:start;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;padding:12px}
+.chaps button .e{font-size:34px;line-height:1}.chaps button b{font:600 19px Fredoka,Lexend,sans-serif}.chaps button small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.chaps button.next{border-color:#f2b632;box-shadow:0 0 0 2px #f2b63255}
+.route{font-size:13px;color:var(--mut)}
+.teach{margin-top:14px}.teach summary{cursor:pointer;font-weight:600}.teach p,.teach li{font-size:14.5px}
+/* play */
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14.5px;background:var(--soft);white-space:nowrap}
+.hud .sp{flex:1}.meter{display:inline-block;width:90px;height:10px;border-radius:6px;background:var(--line);vertical-align:middle;overflow:hidden;margin-left:4px}.meter i{display:block;height:100%;background:linear-gradient(90deg,#f2b632,#2e9d52);width:0}
+.trip{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px}.trip span{font-size:13px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.trip span.now{border-color:#f2b632;background:light-dark(#fff4d6,#3a2f12);color:var(--ink);font-weight:600}.trip span.done{color:var(--ok);border-color:var(--ok)}
+.wrap{position:relative}
+canvas#cv{display:block;width:100%;border-radius:18px;touch-action:none;background:#3a0f1c;cursor:pointer}
+.tipbar{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:min(560px,92%);background:#000b;color:#fff;border-radius:12px;padding:6px 12px;font-size:14.5px;text-align:center;pointer-events:none}
+.tipbar[hidden]{display:none}.tipbar.bad{border:2px solid #ff8a80}.tipbar.good{border:2px solid #6fd08f}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:#0009;border-radius:18px;color:#fff;text-align:center;padding:12px}
+.over[hidden]{display:none}.over h3{font-size:26px;margin:0 0 6px}.over p{margin:4px 0 10px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.ctl .sp{flex:1}.ctl .arrow{min-width:70px;font-size:18px}
+.keys{font-size:14px;color:var(--mut);margin-top:6px}
+@media(max-width:640px){.keys{display:none}.hud .pill{font-size:13px;padding:2px 9px}.meter{width:60px}.hud .mealp,.trip{display:none}.tipbar{font-size:13px;top:6px;padding:4px 10px}}
+/* panels (intro, question) */
+.panel{max-width:760px;margin:0 auto}
+.oh{display:flex;gap:12px;align-items:center}.oh .e{font-size:44px;line-height:1}.oh small{color:var(--mut)}.oh h3{font-size:28px}
+.ogrid{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;align-items:center;margin-top:8px}@media(max-width:560px){.ogrid{grid-template-columns:1fr}.ogrid svg.body{max-width:150px}}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;margin:2px 3px 2px 0;font-size:14px;border:1px solid var(--line);background:var(--soft)}
+.chip.good{border-color:#2e9d52}.chip.bad{border-color:#c92a2a}
+.coach{border-left:6px solid #f2b632;background:light-dark(#fff8e4,#2d2614);border-radius:12px;padding:8px 12px;margin:10px 0}
+.opts{display:grid;gap:8px;margin:10px 0}.opts button{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:400;text-align:left}
+.opts button.ok{border-color:#2e9d52;background:light-dark(#e3f6e8,#173a24);opacity:1}.opts button.no{border-color:#c92a2a;background:light-dark(#fde6e6,#3d1a1a)}
+.fb{border-radius:12px;padding:8px 12px;margin:10px 0;border:1px solid var(--line);background:var(--soft)}.fb.ok{border-color:#2e9d52}.fb.no{border-color:#c92a2a}
+/* finish + guide */
+.fgrid{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;align-items:center}@media(max-width:640px){.fgrid{grid-template-columns:1fr}}
+.starlist{padding-left:4px;list-style:none}.starlist li{margin:4px 0}
+.big{font:600 40px Fredoka,Lexend,sans-serif;margin:6px 0}
+table.log{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:8px}table.log td,table.log th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+dialog{border:none;border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(860px,96vw);max-height:92vh;box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#14060aaa}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}.dh h2{font-size:24px}
+.db{padding:12px 16px 18px;overflow:auto}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.bk{border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:start;font-size:14px}
+.bk .e{font-size:28px;line-height:1.1}.bk b{font:600 17px Fredoka,Lexend,sans-serif}.bk p{margin:2px 0 0;line-height:1.4}
+.bk.lock{background:var(--soft);color:var(--mut)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* body map colors */
+svg.body .skin{fill:light-dark(#f3dccf,#3b2a30);stroke:light-dark(#d9b9a8,#5b4450)}
+svg.body .org{stroke:light-dark(#0002,#fff3);stroke-width:1.5;opacity:.35;transition:opacity .3s}
+svg.body .org.lit{opacity:1}svg.body .org.cur{opacity:1;filter:drop-shadow(0 0 3px #f2b632) drop-shadow(0 0 6px #f2b632)}
+svg.body text{font:600 11px Lexend,sans-serif;fill:var(--ink)}
+@media (prefers-reduced-motion:reduce){svg.body .org{transition:none}}
+</style>
+</head><body>
+<header><a href="/labs/">← Walker Labs</a><h1>🍎 Digestive Dash</h1><p>Ride a bite of food through your body, one organ at a time.</p></header>
+<main>
+<p class="save" id="save"></p>
+<div id="app"></div>
+<div class="row" style="justify-content:center;margin:12px 0"><button class="g" id="gfx" type="button">Graphics</button></div>
+<p id="live" class="sr" aria-live="polite"></p>
+<dialog id="dlg" aria-label="Gut Guide"></dialog>
+</main>
+<script src="/shared/tracker.js"></script>
+<script src="/shared/game-save.js"></script>
+<script src="data.js"></script>
+<script src="/shared/wl-gfx.js"></script>
+<script src="game.js"></script><script>if(window.WLGfx)WLGfx.button(document.getElementById("gfx"));</script>
+<script src="/shared/home-button.js" defer></script>
+</body></html>

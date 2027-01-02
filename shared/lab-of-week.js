@@ -63,7 +63,8 @@
     ['lmaze', '🔦', 'Laser Maze', '/virtual-labs/laser-maze/', 'Aim lasers with mirrors, glass and dark panels to light every crystal without waking the bats', 'sci'],
     ['sstudio', '🎛️', 'Sound Studio', '/virtual-labs/sound-studio/', 'Turn the pitch and loudness knobs to match sound waves and soundproof a recording booth', 'sci'],
     ['rome', '🦅', 'Rise of Rome', '/geography/rise-of-rome/', 'Lead Rome from one city to an empire with roads, aqueducts, legions and the Senate', 'ss'],
-    ['mmaze', '🧲', 'Magnet Maze', '/virtual-labs/magnet-maze/', 'Steer a steel ball through mazes with magnets you switch on and off', 'sci']
+    ['mmaze', '🧲', 'Magnet Maze', '/virtual-labs/magnet-maze/', 'Steer a steel ball through mazes with magnets you switch on and off', 'sci'],
+    ['ddash', '🍎', 'Digestive Dash', '/virtual-labs/digestive-dash/', 'Ride a bite of food through the digestive system and answer a question at every organ', 'sci']
   ];
   /* the three weekly bonuses: each is a "pr:gotw:<week>:<k>" results row worth 20 XP and 20 Lab Coins (the Practice rule: 5 + 15% of 100) */
   var BONUS = [

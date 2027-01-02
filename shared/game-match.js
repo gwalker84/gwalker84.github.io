@@ -178,6 +178,10 @@
       "6.LS1.3": "Guide a red blood cell through the heart, lungs and body and see the circulatory, respiratory, nervous, digestive, immune, skin and skeletal systems work together.",
       "6.LS1.2": "See how a red blood cell's shape and missing nucleus help it carry oxygen, and how one-cell-thick capillaries let oxygen through.",
       "7.LS1.7": "Deliver oxygen to cells that have sugar from lunch and watch them release energy and give off carbon dioxide and water." }],
+    ["ddash", "🍎", "Digestive Dash", "/virtual-labs/digestive-dash/", "sci", "Game", {
+      "6.LS1.3": "Ride a bite of food through the mouth, esophagus, stomach and intestines, see what each organ does, and follow the nutrients into the blood to a muscle cell.",
+      "7.LS1.7": "Watch enzymes break starch, proteins and fats into small molecules, then see cells use glucose and oxygen to release energy.",
+      "5.PS3.1": "Find out how food gives the body energy and the materials it needs to grow." }],
     ["outb", "🦠", "Outbreak HQ", "/virtual-labs/outbreak/", "sci", "Game", {
       "6.LS1.3": "Answer immune system questions (white blood cells, antibodies, fever, vaccines) while leading a health team against a made-up illness.",
       "7.LS2.4": "See how an illness changes a population, read the case graph, and use testing, staying home and vaccines to bend the curve.",

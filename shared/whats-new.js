@@ -4,6 +4,8 @@
    d: date (YYYY-MM-DD), i: emoji, n: name, k: game | lab | feature | upgrade, t: what it is in plain words,
    h: link, more: optional extra links [[name, link], ...] */
 window.WL_NEW = [
+  { d: '2027-01-01', i: '🍎', n: 'Digestive Dash', k: 'game', h: '/virtual-labs/digestive-dash/',
+    t: 'Ride along as Mo the Morsel, a bite of food, through the mouth, esophagus, stomach, small intestine and large intestine. Grab saliva, stomach acid, bile and pancreas juice to break food down, zap germs, jump the folds, and answer a question at every organ. Five meals from an apple slice to Taco Tuesday, plus a ride through the bloodstream to a muscle cell.' },
   { d: '2027-01-01', i: '🧲', n: 'Magnet Maze', k: 'game', h: '/virtual-labs/magnet-maze/',
     t: 'Steer a steel ball and a magnet puck through 15 mazes without touching them. Switch electromagnets on and off, add batteries, flip the poles, open steel doors and slide across ice.' },
   { d: '2027-01-01', i: '🦅', n: 'Rise of Rome', k: 'game', h: '/geography/rise-of-rome/',
